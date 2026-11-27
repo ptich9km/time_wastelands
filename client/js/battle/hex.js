@@ -74,6 +74,30 @@ export function hexNeighbors(hex) {
   return DIRECTIONS.map((d) => ({ q: hex.q + d.q, r: hex.r + d.r }));
 }
 
+// v0.2-A2: client mirror of the server's getArmorAngle. The multipliers match
+// data/config/battle.json armor.angleMult and drive the shot preview only.
+export const ARMOR_ANGLE_MULT = { front: 1.0, side: 0.8, back: 0.6 };
+
+export function getArmorAngle({ attackerHex, targetHex, targetFacing }) {
+  if (hexEquals(attackerHex, targetHex)) return 'front';
+
+  let attackDir;
+  const exact = hexNeighbors(targetHex).findIndex((n) => hexEquals(n, attackerHex));
+  if (exact >= 0) {
+    attackDir = exact;
+  } else {
+    const t = hexToPixel(targetHex, 1);
+    const a = hexToPixel(attackerHex, 1);
+    const deg = (Math.atan2(a.y - t.y, a.x - t.x) * 180) / Math.PI;
+    attackDir = ((Math.round(-deg / 60) % 6) + 6) % 6;
+  }
+
+  const diff = ((attackDir - targetFacing) % 6 + 6) % 6;
+  if (diff === 3) return 'back';
+  if (diff === 2 || diff === 4) return 'side';
+  return 'front';
+}
+
 // Stage 5d: the server's move action is single-step, while the highlight
 // contains every hex reachable within the AP budget. This BFS inside the
 // allowed set turns one click into a sequence of adjacent moves.

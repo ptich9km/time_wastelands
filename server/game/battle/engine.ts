@@ -3,17 +3,26 @@
 
 import {
   applyCrit,
+  applyZoneDamage,
   armorAbsorb,
+  burstAccuracyPenalty,
   damageWithPenetration,
+  effectMinMultiplier,
+  effectMultiplier,
+  effectNumber,
+  getArmorAngle,
+  hasEffect,
   hitChance,
+  LIMB_BREAK_CHANCE,
   rollCrit,
   rollDamage,
   rollPenetration,
   xpForKill,
 } from './formulas';
+import type { ArmorAngle } from './formulas';
 import { canMoveTo, hasLineOfSight, hasMeleePath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
-import { hexDistance, hexKey, type HexCoord } from './hex';
+import { hexDistance, hexEquals, hexKey, hexNeighbors, type HexCoord } from './hex';
 import type {
   BattleLogEntry,
   BattleLogType,
@@ -68,6 +77,12 @@ function findWeapon(items: Item[], weaponId: string | null): WeaponItem | null {
   return item && item.type === 'weapon' ? item : null;
 }
 
+// v0.2-A2: facing follows the move direction; it never affects LOS or cost.
+function facingToward(from: HexCoord, to: HexCoord): number | null {
+  const index = hexNeighbors(from).findIndex((n) => hexEquals(n, to));
+  return index >= 0 ? index : null;
+}
+
 function aliveMobs(state: BattleState): Participant[] {
   return state.participants.filter((p) => p.kind === 'mob' && p.hp > 0);
 }
@@ -80,6 +95,24 @@ export function aimBonusFor(effects: Effect[]): number {
       const bonus = e.payload?.hitBonus;
       return sum + (typeof bonus === 'number' ? bonus : 0);
     }, 0);
+}
+
+// v0.2-A1: a broken arm shortens effective range, a broken leg increases the
+// AP cost of every movement step.
+function effectiveWeaponRange(participant: Participant, baseRange: number): number {
+  const mult = effectMinMultiplier(participant.effects, 'rangeMultiplier');
+  return Math.max(1, Math.floor(baseRange * mult));
+}
+
+function movementCost(participant: Participant, baseCost: number): number {
+  const mult = effectMultiplier(participant.effects, 'moveCostMultiplier');
+  return Math.max(1, Math.ceil(baseCost * mult));
+}
+
+function meleeDamage(participant: Participant, weaponRange: number, damage: number): number {
+  if (weaponRange !== 1) return damage;
+  const mult = effectMinMultiplier(participant.effects, 'meleeDamageMultiplier');
+  return Math.max(1, Math.round(damage * mult));
 }
 
 /**
@@ -95,6 +128,8 @@ export function shootChance(params: {
   config: BattleConfig;
   // Stage 9: accuracy bonus from the player's weapon skill (0..10).
   weaponSkillBonus?: number;
+  // v0.2-A3: hit angle; a back hit disables the target's dodge.
+  angle?: ArmorAngle;
 }): number {
   const { player, target, weapon, zone, distanceHexes, config } = params;
   const base = hitChance({
@@ -102,7 +137,11 @@ export function shootChance(params: {
     agiTarget: target.stats.agi,
     zone,
     distanceHexes,
-    weapon: { range: weapon.range, spread: weapon.spread, sniper: weapon.sniper },
+    weapon: {
+      range: effectiveWeaponRange(player, weapon.range),
+      spread: weapon.spread,
+      sniper: weapon.sniper,
+    },
     positionAttacker: player.position,
     positionTarget: target.position,
     coverTarget: target.position === 'cover',
@@ -110,6 +149,9 @@ export function shootChance(params: {
     perConfig: config.per,
     sniperConfig: config.distance.sniper,
     weaponSkillBonus: params.weaponSkillBonus,
+    attackerHitPenalty: effectNumber(player.effects, 'hitPenalty'),
+    targetDodgePenalty: effectNumber(target.effects, 'dodgePenalty'),
+    angle: params.angle,
   });
   return clamp(base.chance + aimBonusFor(player.effects), 0, 100);
 }
@@ -188,15 +230,18 @@ export function applyAction(params: {
         mapHeight: next.map.height,
       });
       if (!check.ok) return { ok: false, error: check.reason };
-      const cost =
+      const baseCost =
         player.position === 'run'
           ? config.apCosts.moveRun
           : player.position === 'crouch'
             ? config.apCosts.moveCrouch
             : config.apCosts.moveStand;
+      const cost = movementCost(player, baseCost);
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+      const facing = facingToward(player.hex, action.to);
       player.ap -= cost;
       player.hex = { ...action.to };
+      if (facing !== null) player.facing = facing;
       push('info', t('battle.log.move', lang, { q: action.to.q, r: action.to.r }));
       break;
     }
@@ -209,6 +254,9 @@ export function applyAction(params: {
       const weapon = findWeapon(items, player.equipment.weaponId);
       if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
       if (!weapon) return { ok: false, error: 'unknown_item' };
+      if (weapon.handsRequired === 2 && hasEffect(player.effects, 'arm_broken')) {
+        return { ok: false, error: 'arm_broken_two_handed' };
+      }
 
       const charges = player.weaponCharges ?? weapon.charges;
       if (weapon.charges !== undefined && (charges ?? 0) <= 0) {
@@ -227,7 +275,9 @@ export function applyAction(params: {
         });
         if (!meleePath) return { ok: false, error: 'melee_blocked' };
       }
-      if (distance > weapon.range) return { ok: false, error: 'out_of_range' };
+      if (distance > effectiveWeaponRange(player, weapon.range)) {
+        return { ok: false, error: 'out_of_range' };
+      }
       const los = hasLineOfSight({
         from: player.hex,
         to: target.hex,
@@ -240,7 +290,13 @@ export function applyAction(params: {
       const cost = config.apCosts[SHOOT_COST_KEY[weapon.weaponCategory]];
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
 
-      const chance = shootChance({
+      // v0.2-A3: the same angle drives both armor absorption and dodge.
+      const angle = getArmorAngle({
+        attackerHex: player.hex,
+        targetHex: target.hex,
+        targetFacing: target.facing,
+      });
+      const baseChance = shootChance({
         player,
         target,
         weapon,
@@ -248,25 +304,57 @@ export function applyAction(params: {
         distanceHexes: distance,
         config,
         weaponSkillBonus: params.weaponSkillBonus,
+        angle,
       });
 
-      player.ap -= cost;
+      // v0.2-A4: burst fire. One AP cost covers the whole burst; charges are
+      // spent per shot and the burst stops early once the target is dead.
+      let burst = weapon.burst ?? 1;
       if (weapon.charges !== undefined) {
-        player.weaponCharges = (charges ?? weapon.charges) - 1;
+        burst = Math.min(burst, Math.max(charges ?? 0, 1));
       }
+
+      player.ap -= cost;
       // Aim is consumed by the shot it applies to.
       player.effects = player.effects.filter((e) => e.id !== 'aim');
 
       const targetName = t(target.mobNameKey ?? '', lang);
       const zoneName = t(`ui.battle.zone.${action.zone}`, lang);
+      const weaponName = t(weapon.nameKey, lang);
 
-      if (rng() * 100 >= chance) {
-        push('miss', t('battle.log.shoot_miss', lang, { target: targetName }));
-      } else {
+      if (burst > 1) {
+        push('info', t('battle.log.burst_start', lang, { weapon: weaponName, burst }));
+      }
+
+      let shotsFired = 0;
+      let hits = 0;
+      for (let i = 0; i < burst; i++) {
+        // The rest of the burst is not spent on a corpse.
+        if (target.hp <= 0) break;
+
+        const penalty = burstAccuracyPenalty(i, config.burst);
+        const chance =
+          penalty > 0
+            ? clamp(baseChance - penalty, config.hit.clampMin, config.hit.clampMax)
+            : baseChance;
+
+        shotsFired += 1;
+        if (weapon.charges !== undefined) {
+          // A charge is spent even on a miss.
+          player.weaponCharges = (player.weaponCharges ?? weapon.charges) - 1;
+        }
+
+        if (rng() * 100 >= chance) {
+          push('miss', t('battle.log.shoot_miss', lang, { target: targetName }));
+          continue;
+        }
+
+        hits += 1;
         weaponCategoryHit = weapon.weaponCategory;
         let damage = rollDamage({ weaponDamage: weapon.damage, ammoBonus: 0, rng });
         const crit = rollCrit({ intel: player.stats.intel, config: config.damage, rng });
         if (crit) damage = applyCrit(damage, config.damage);
+        damage = meleeDamage(player, weapon.range, damage);
 
         const armorId = target.equipment.armor[action.zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
@@ -275,6 +363,7 @@ export function applyAction(params: {
         const absorb = armorAbsorb({
           armorValue,
           weaponLevel: weapon.level,
+          angle,
           config: config.armor,
         });
         const penetrated = rollPenetration({ pen: weapon.pen, rng });
@@ -285,7 +374,12 @@ export function applyAction(params: {
           config: config.penetration,
           damageConfig: config.damage,
         });
-        target.hp = Math.max(0, target.hp - finalDamage);
+        // A broken zone does not stop the burst: the next shots hit the same zone.
+        const zoneResult = applyZoneDamage(target, action.zone, finalDamage, {
+          breakChance: LIMB_BREAK_CHANCE,
+          rng,
+        });
+        Object.assign(target, zoneResult.newParticipant);
 
         push(
           crit ? 'crit' : 'hit',
@@ -295,9 +389,43 @@ export function applyAction(params: {
             zone: zoneName,
           }),
         );
+        if (angle === 'back') {
+          // v0.2-A3: report the disabled dodge when the target actually had
+          // something to dodge with; otherwise the ordinary back-attack line.
+          push(
+            'info',
+            t(
+              target.stats.agi > 0
+                ? 'battle.log.back_attack_no_dodge'
+                : 'battle.log.back_attack',
+              lang,
+              { target: targetName },
+            ),
+          );
+        } else if (angle === 'side') {
+          push('info', t('battle.log.side_attack', lang, { target: targetName }));
+        }
+        if (zoneResult.instantBreak) {
+          push(
+            'info',
+            t('battle.log.instant_break', lang, { target: targetName, zone: zoneName }),
+          );
+        } else if (zoneResult.zoneBroke) {
+          push(
+            'info',
+            t('battle.log.zone_broke', lang, { target: targetName, zone: zoneName }),
+          );
+        }
         if (target.hp === 0) {
           push('death', t('battle.log.shoot_death', lang, { target: targetName }));
         }
+      }
+
+      if (burst > 1) {
+        push(
+          'info',
+          t('battle.log.burst_end', lang, { hits, total: shotsFired }),
+        );
       }
       break;
     }
@@ -454,7 +582,7 @@ export function runEnemyTurn(params: {
     if (!mob || mob.kind !== 'mob' || mob.hp <= 0) continue;
 
     const def = mobs.find((m) => m.id === mob.refId) ?? null;
-    const moveCost = mobMoveAp(def);
+    const moveCost = movementCost(mob, mobMoveAp(def));
     const attackCost = mobAttackAp(def);
     const mobLabel = t(mob.mobNameKey ?? '', lang);
 
@@ -486,8 +614,11 @@ export function runEnemyTurn(params: {
           mapHeight: next.map.height,
         });
         if (!check.ok) break;
+        if (mob.ap < moveCost) break;
+        const facing = facingToward(mob.hex, decision.to);
         mob.ap -= moveCost;
         mob.hex = { ...decision.to };
+        if (facing !== null) mob.facing = facing;
         push(
           'info',
           t('battle.log.mob_move', lang, {
@@ -507,19 +638,33 @@ export function runEnemyTurn(params: {
         mob.ap -= attackCost;
 
         const distance = hexDistance(mob.hex, player.hex);
+        // v0.2-A3: mobs also bypass dodge on a back hit; the same angle is
+        // used for armor below.
+        const angle = getArmorAngle({
+          attackerHex: mob.hex,
+          targetHex: player.hex,
+          targetFacing: player.facing,
+        });
         const chance = hitChance({
           perAttacker: mob.stats.per,
           agiTarget: player.stats.agi,
           zone: decision.zone,
           distanceHexes: distance,
           // Mob attacks have no spread modifier: 100 keeps the distance mod at 1.
-          weapon: { range: def.attack.range, spread: 100, sniper: false },
+          weapon: {
+            range: effectiveWeaponRange(mob, def.attack.range),
+            spread: 100,
+            sniper: false,
+          },
           positionAttacker: mob.position,
           positionTarget: player.position,
           coverTarget: player.position === 'cover',
           config: config.hit,
           perConfig: config.per,
           sniperConfig: config.distance.sniper,
+          attackerHitPenalty: effectNumber(mob.effects, 'hitPenalty'),
+          targetDodgePenalty: effectNumber(player.effects, 'dodgePenalty'),
+          angle,
         });
 
         if (rng() * 100 >= chance.chance) {
@@ -534,6 +679,7 @@ export function runEnemyTurn(params: {
         });
         const crit = rollCrit({ intel: mob.stats.intel, config: config.damage, rng });
         if (crit) damage = applyCrit(damage, config.damage);
+        damage = meleeDamage(mob, def.attack.range, damage);
 
         const armorId = player.equipment.armor[decision.zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
@@ -542,6 +688,7 @@ export function runEnemyTurn(params: {
         const absorb = armorAbsorb({
           armorValue,
           weaponLevel: mob.mobLevel ?? def.level,
+          angle,
           config: config.armor,
         });
         const penetrated = rollPenetration({ pen: def.attack.pen, rng });
@@ -552,7 +699,11 @@ export function runEnemyTurn(params: {
           config: config.penetration,
           damageConfig: config.damage,
         });
-        player.hp = Math.max(0, player.hp - finalDamage);
+        const zoneResult = applyZoneDamage(player, decision.zone, finalDamage, {
+          breakChance: LIMB_BREAK_CHANCE,
+          rng,
+        });
+        Object.assign(player, zoneResult.newParticipant);
         push(
           crit ? 'crit' : 'hit',
           t(crit ? 'battle.log.mob_shoot_crit' : 'battle.log.mob_shoot_hit', lang, {
@@ -561,6 +712,21 @@ export function runEnemyTurn(params: {
           }),
           mob.id,
         );
+        const targetName = player.characterName ?? player.id;
+        const zoneName = t(`ui.battle.zone_hp.${decision.zone}`, lang);
+        if (zoneResult.instantBreak) {
+          push(
+            'info',
+            t('battle.log.instant_break', lang, { target: targetName, zone: zoneName }),
+            mob.id,
+          );
+        } else if (zoneResult.zoneBroke) {
+          push(
+            'info',
+            t('battle.log.zone_broke', lang, { target: targetName, zone: zoneName }),
+            mob.id,
+          );
+        }
 
         if (player.hp === 0) {
           next.status = 'defeat';
@@ -597,7 +763,7 @@ export function runEnemyTurn(params: {
   for (const p of next.participants) {
     p.ap = p.apMax;
     p.effects = p.effects
-      .map((e) => ({ ...e, ttlRounds: e.ttlRounds - 1 }))
+      .map((e) => (e.ttlRounds >= 999 ? e : { ...e, ttlRounds: e.ttlRounds - 1 }))
       .filter((e) => e.ttlRounds > 0);
   }
   next.phase = next.status === 'active' ? 'player_turn' : 'finished';
@@ -644,12 +810,13 @@ export function battleHighlight(params: {
   if (!player || state.status !== 'active') return {};
 
   if (action === 'move') {
-    const cost =
+    const baseCost =
       player.position === 'run'
         ? config.apCosts.moveRun
         : player.position === 'crouch'
           ? config.apCosts.moveCrouch
           : config.apCosts.moveStand;
+    const cost = movementCost(player, baseCost);
     const maxSteps = cost > 0 ? Math.floor(player.ap / cost) : 0;
     const reachable = reachableHexes({
       from: player.hex,
@@ -665,10 +832,11 @@ export function battleHighlight(params: {
   const weapon = findWeapon(items, player.equipment.weaponId);
   if (!weapon) return { los: [] };
   const los: string[] = [];
+  const range = effectiveWeaponRange(player, weapon.range);
   for (let r = 0; r < state.map.height; r++) {
     for (let q = 0; q < state.map.width; q++) {
       const to = { q, r };
-      if (hexDistance(player.hex, to) > weapon.range) continue;
+      if (hexDistance(player.hex, to) > range) continue;
       const pathOk =
         weapon.range === 1
           ? hasMeleePath({

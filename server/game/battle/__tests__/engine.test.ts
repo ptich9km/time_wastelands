@@ -9,7 +9,7 @@ import {
 } from '../engine';
 import type { BattleState, Participant } from '../state';
 import type { Action } from '../actions';
-import { xpToNextLevel } from '../formulas';
+import { initialZoneHp, xpToNextLevel } from '../formulas';
 import { loadGameData } from '../../../schemas/loader';
 import { loadI18n, setI18n } from '../../../i18n';
 
@@ -33,6 +33,7 @@ function playerFixture(): Participant {
     stats: { str: 3, agi: 3, int: 3, end: 3, per: 10, intel: 0 },
     hp: 65,
     hpMax: 65,
+    zoneHp: initialZoneHp(65),
     ap: 21,
     apMax: 21,
     hex: { q: 1, r: 3 },
@@ -57,6 +58,7 @@ function mobFixture(): Participant {
     stats: { ...mob.stats },
     hp: mob.hp,
     hpMax: mob.hp,
+    zoneHp: initialZoneHp(mob.hp),
     ap: 4,
     apMax: 4,
     hex: { q: 3, r: 3 },
@@ -191,7 +193,9 @@ describe('applyAction: shoot', () => {
     expect(mob(res.newState).hp).toBeLessThan(22);
     expect(player(res.newState).weaponCharges).toBe(7);
     expect(player(res.newState).ap).toBe(21 - config.apCosts.shootLight);
-    expect(res.logEntries.map((e) => e.type)).toEqual(['hit']);
+    // v0.2-A2: the fixture shoots a target in the back, so the hit is
+    // followed by the angle log entry.
+    expect(res.logEntries.map((e) => e.type)).toEqual(['hit', 'info']);
   });
 
   it('промах тоже списывает патрон и ОД', () => {

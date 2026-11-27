@@ -12,7 +12,7 @@ import {
   postBattleAbandon,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
-import { buildPath } from '../battle/hex.js';
+import { ARMOR_ANGLE_MULT, buildPath, getArmorAngle } from '../battle/hex.js';
 import { showBattleResult } from './battle-result.js';
 
 const RECONNECT_DELAY_MS = 2000;
@@ -25,6 +25,11 @@ const LOG_LIMIT = 20;
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
 const STANCE_CYCLE = ['stand', 'crouch', 'cover', 'run'];
 const ZONES = ['head', 'torso', 'arms', 'legs'];
+const EFFECT_KEYS = {
+  arm_broken: 'battle.effect.arm_broken',
+  leg_broken: 'battle.effect.leg_broken',
+  concussion: 'battle.effect.concussion',
+};
 
 function participantName(p) {
   return p.kind === 'player' ? (p.characterName ?? p.id) : t(p.mobNameKey ?? '');
@@ -77,7 +82,10 @@ function renderParticipants(listEl, participants) {
       label.className = 'bar-label';
       bar.append(fill, label);
 
-      row.append(name, bar);
+      const effects = document.createElement('span');
+      effects.className = 'battle-participant-effects';
+
+      row.append(name, bar, effects);
       listEl.append(row);
     }
 
@@ -91,6 +99,20 @@ function renderParticipants(listEl, participants) {
       p.hpMax > 0 ? Math.round((p.hp / p.hpMax) * 100) : 0
     }%`;
     bar.querySelector('.bar-label').textContent = `${p.hp} / ${p.hpMax}`;
+
+    const effectsEl = row.querySelector('.battle-participant-effects');
+    const seen = new Set();
+    const badges = [];
+    for (const effect of p.effects ?? []) {
+      const key = EFFECT_KEYS[effect.id];
+      if (!key || seen.has(effect.id)) continue;
+      seen.add(effect.id);
+      const badge = document.createElement('span');
+      badge.className = `battle-effect-badge battle-effect-${effect.id}`;
+      badge.textContent = t(key);
+      badges.push(badge);
+    }
+    effectsEl.replaceChildren(...badges);
   }
   for (const stale of existing.values()) stale.remove();
 }
@@ -271,6 +293,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
       </div>
       <p class="battle-hint"></p>
       <div class="battle-zones" hidden>
+        <p class="battle-angle-preview"></p>
+        <p class="battle-burst-preview" hidden></p>
+        <p class="battle-dodge-preview" hidden></p>
         ${ZONES.map(
           (zone) =>
             `<button class="btn btn-secondary battle-zone-btn" data-zone="${zone}">${t(
@@ -307,6 +332,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
   const hintEl = el.querySelector('.battle-hint');
   const errorEl = el.querySelector('.battle-error');
   const zonesEl = el.querySelector('.battle-zones');
+  const anglePreviewEl = el.querySelector('.battle-angle-preview');
+  const burstPreviewEl = el.querySelector('.battle-burst-preview');
+  const dodgePreviewEl = el.querySelector('.battle-dodge-preview');
   const itemsEl = el.querySelector('.battle-items');
   const buttonsEl = el.querySelector('.battle-buttons');
   const logButton = el.querySelector('.battle-log-new');
@@ -338,6 +366,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
   let resultHandle = null;
   let resultShown = false;
   let resultTimer = null;
+  // v0.2-A4: weaponId → burst, used only for the zone-preview hint.
+  const weaponBurst = new Map();
 
   function setConnectionState(kind, key = `ui.battle.ws.${kind}`) {
     statusEl.className = `battle-ws-status ${kind}`;
@@ -474,6 +504,37 @@ export async function renderBattleMap(container, battleId, options = {}) {
           ? t('ui.battle.mode.shoot')
           : '';
 
+    const pendingTarget =
+      ui.pendingTarget && state.participants.find((p) => p.id === ui.pendingTarget && p.hp > 0);
+    if (anglePreviewEl) {
+      if (player && pendingTarget) {
+        const angle = getArmorAngle({
+          attackerHex: player.hex,
+          targetHex: pendingTarget.hex,
+          targetFacing: pendingTarget.facing,
+        });
+        anglePreviewEl.textContent = t('ui.battle.angle.preview', {
+          angle: t(`ui.battle.angle.${angle}`),
+          mult: ARMOR_ANGLE_MULT[angle].toFixed(1),
+        });
+        anglePreviewEl.dataset.angle = angle;
+      } else {
+        anglePreviewEl.textContent = '';
+        anglePreviewEl.removeAttribute('data-angle');
+      }
+    }
+    if (dodgePreviewEl) {
+      const backHit = player && pendingTarget && anglePreviewEl?.dataset.angle === 'back';
+      dodgePreviewEl.hidden = !backHit;
+      dodgePreviewEl.textContent = backHit ? t('ui.battle.angle.dodge_disabled') : '';
+    }
+    if (burstPreviewEl) {
+      const burst = player ? (weaponBurst.get(player.equipment.weaponId) ?? 1) : 1;
+      const showBurst = Boolean(pendingTarget) && burst > 1;
+      burstPreviewEl.hidden = !showBurst;
+      burstPreviewEl.textContent = showBurst ? t('ui.battle.burst.preview', { burst }) : '';
+    }
+
     // Button availability (server still validates everything).
     const hasWeapon = player && player.equipment.weaponId !== null;
     const hasMagazine = hasWeapon && player.weaponCharges !== undefined;
@@ -487,9 +548,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
       flee: active && player.position === 'run',
       end_turn: active,
     };
+    const playerArmBroken =
+      player?.effects?.some((effect) => effect.id === 'arm_broken') ?? false;
     for (const btn of buttonsEl.querySelectorAll('.battle-btn')) {
       btn.disabled = !availability[btn.dataset.action];
       btn.classList.toggle('active', btn.dataset.action === ui.mode);
+      if (btn.dataset.action === 'shoot' && playerArmBroken) {
+        btn.title = t('battle.error.arm_broken');
+      } else {
+        btn.removeAttribute('title');
+      }
     }
 
     const highlight = {
@@ -986,6 +1054,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
     doAction({ type: 'shoot', targetId, zone });
   });
 
+  async function loadWeaponBurst() {
+    const { status, data } = await getInventory().catch(() => ({ status: 0, data: null }));
+    if (status !== 200 || !data?.items) return;
+    for (const row of data.items) {
+      if (row.item?.type !== 'weapon') continue;
+      weaponBurst.set(row.item.id, row.item.burst ?? 1);
+    }
+    redraw();
+  }
+
   renderMute();
+  loadWeaponBurst();
   connect();
 }

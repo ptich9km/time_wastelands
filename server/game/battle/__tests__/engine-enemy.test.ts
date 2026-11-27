@@ -3,6 +3,7 @@ import path from 'node:path';
 import { runEnemyTurn } from '../engine';
 import { decideMobAction } from '../ai';
 import type { BattleState, Obstacle, Participant } from '../state';
+import { initialZoneHp } from '../formulas';
 import { loadGameData } from '../../../schemas/loader';
 import { loadI18n, setI18n } from '../../../i18n';
 
@@ -26,6 +27,7 @@ function playerFixture(over: Partial<Participant> = {}): Participant {
     stats: { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0 },
     hp: 65,
     hpMax: 65,
+    zoneHp: initialZoneHp(65),
     ap: 21,
     apMax: 21,
     hex: { q: 1, r: 3 },
@@ -55,6 +57,7 @@ function mobFixture(
     stats: { ...def.stats },
     hp: def.hp,
     hpMax: def.hp,
+    zoneHp: initialZoneHp(def.hp),
     ap: def.moveAp + def.attackAp,
     apMax: def.moveAp + def.attackAp,
     hex,

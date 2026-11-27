@@ -11,6 +11,7 @@ import type { Item } from '../../schemas/items';
 import type { BattleConfig } from '../../schemas/battle_config';
 import { loadGameData } from '../../schemas/loader';
 import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLogEntry } from './state';
+import { initialZoneHp } from './formulas';
 import { applyElite } from '../world/spawn';
 import { t, type Lang } from '../../i18n';
 
@@ -118,6 +119,7 @@ export function buildBattleState(
     },
     hp: character.hp_current,
     hpMax: character.hp_max,
+    zoneHp: initialZoneHp(character.hp_max, character.hp_current),
     ap: character.ap_max,
     apMax: character.ap_max,
     hex: PLAYER_SPAWN,
@@ -139,12 +141,14 @@ export function buildBattleState(
       stats: { ...effective.stats },
       hp: effective.hp,
       hpMax: effective.hp,
+      zoneHp: initialZoneHp(effective.hp),
       // Stage 5e: a mob's AP pool is one move + one attack (pipe_rat: 4 + 8 = 12).
       ap: effective.moveAp + effective.attackAp,
       apMax: effective.moveAp + effective.attackAp,
       hex: MOB_SPAWNS[i],
       position: 'stand',
-      facing: 0,
+      // Mobs spawn to the east and look west, toward the player.
+      facing: 3,
       equipment: { weaponId: null, armor: { head: null, torso: null, arms: null, legs: null } },
       effects: [],
       mobLevel: effective.level,

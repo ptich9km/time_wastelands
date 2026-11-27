@@ -41,6 +41,7 @@ export const WeaponItemSchema = BaseItem.extend({
   type: z.literal('weapon'),
   slot: z.literal('weapon'),
   weaponCategory: WeaponCategorySchema,
+  handsRequired: z.union([z.literal(1), z.literal(2)]).default(1),
   level: z.number().int().min(1),                 // weapon level for the armor formula
   damage: RangeSchema,
   range: z.number().int().min(1),                 // hexes
@@ -51,6 +52,8 @@ export const WeaponItemSchema = BaseItem.extend({
   pen: z.number().int().min(0).max(100),          // armor penetration %
   charges: z.number().int().min(1).optional(),    // magazine size (firearms)
   ammoType: AmmoTypeSchema.optional(),
+  // v0.2-A4: shots fired per attack (1 = single shot, up to maxBurst in config).
+  burst: z.number().int().min(1).max(5).default(1),
 })
   .refine(w => !w.charges || !!w.ammoType, 'Если есть charges, нужен ammoType')
   .superRefine(checkSniperConsistency);

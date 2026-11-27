@@ -98,6 +98,23 @@ describe('battle-repo: сериализация/восстановление', (
     expect(() => BattleStateSchema.parse(state)).not.toThrow();
   });
 
+  it('buildBattleState инициализирует zoneHp: torso = HP, head 0.6, limbs 0.4', () => {
+    const state = makeState(db);
+    for (const participant of state.participants) {
+      expect(participant.zoneHp.torso.hp).toBe(participant.hp);
+      expect(participant.zoneHp.torso.hpMax).toBe(participant.hpMax);
+      expect(participant.zoneHp.head.hpMax).toBe(
+        Math.max(1, Math.round(participant.hpMax * 0.6)),
+      );
+      expect(participant.zoneHp.arms.hpMax).toBe(
+        Math.max(1, Math.round(participant.hpMax * 0.4)),
+      );
+      expect(participant.zoneHp.legs.hpMax).toBe(
+        Math.max(1, Math.round(participant.hpMax * 0.4)),
+      );
+    }
+  });
+
   it('updateBattleState: новое hp и 2 новые записи лога → без дублей', () => {
     const state = makeState(db);
     createBattle(db, state);

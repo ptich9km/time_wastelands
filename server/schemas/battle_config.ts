@@ -54,6 +54,12 @@ export const ArmorConfigSchema = z.object({
   // Stage 10a: linear diminishing returns above `diminishingAfter` percent.
   diminishingAfter: z.number().min(0).max(100),
   diminishingFactor: z.number().min(0).max(1),
+  // v0.2-A2: armor effectiveness depends on the hit angle.
+  angleMult: z.object({
+    front: z.number().min(0),
+    side: z.number().min(0),
+    back: z.number().min(0),
+  }),
 }).refine((c) => c.diminishingAfter <= c.maxAbsorb, 'armor.diminishingAfter <= maxAbsorb');
 
 export const PenetrationConfigSchema = z.object({
@@ -82,6 +88,12 @@ export const XpConfigSchema = z.object({
 export const HealLimitConfigSchema = z.object({
   startMult: z.number().min(0),
   regenPerRoundMult: z.number().min(0),
+});
+
+// v0.2-A4: burst fire. Each shot after the first loses accuracy.
+export const BurstConfigSchema = z.object({
+  accuracyPenaltyPerShot: z.number().min(0).max(100),
+  maxBurst: z.number().int().min(1).max(5),
 });
 
 // Stage 5d: AP costs per action (data/config/battle.json → apCosts).
@@ -155,6 +167,7 @@ export const BattleConfigSchema = z.object({
   distance: DistanceConfigSchema,
   xp: XpConfigSchema,
   healLimit: HealLimitConfigSchema,
+  burst: BurstConfigSchema,
   apCosts: ApCostsSchema,
   ai: AiConfigSchema,
   spawn: SpawnConfigSchema,
@@ -167,6 +180,7 @@ export type ArmorConfig = z.infer<typeof ArmorConfigSchema>;
 export type PenetrationConfig = z.infer<typeof PenetrationConfigSchema>;
 export type DistanceConfig = z.infer<typeof DistanceConfigSchema>;
 export type XpConfig = z.infer<typeof XpConfigSchema>;
+export type BurstConfig = z.infer<typeof BurstConfigSchema>;
 export type ApCosts = z.infer<typeof ApCostsSchema>;
 export type AiProfileConfig = z.infer<typeof AiProfileConfigSchema>;
 export type AiConfig = z.infer<typeof AiConfigSchema>;

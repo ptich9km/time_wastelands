@@ -5,6 +5,7 @@ import { hexDistance, hexKey, hexNeighbors, type HexCoord } from './hex';
 import { hasLineOfSight, reachableHexes } from './los';
 import type { BattleState, Obstacle, Participant } from './state';
 import type { Zone } from './actions';
+import { effectMinMultiplier, effectMultiplier } from './formulas';
 import type { BattleConfig } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob } from '../../schemas/mobs';
@@ -17,8 +18,11 @@ export type MobDecision =
 
 // Defaults come from mobs.json (moveAp/attackAp have schema defaults), but the
 // engine keeps hard fallbacks for hand-built states in tests.
-export function mobMoveAp(def: Mob | null): number {
-  return def?.moveAp ?? 4;
+export function mobMoveAp(def: Mob | null, mob?: Participant): number {
+  const base = def?.moveAp ?? 4;
+  if (!mob) return base;
+  const mult = effectMultiplier(mob.effects, 'moveCostMultiplier');
+  return Math.max(1, Math.ceil(base * mult));
 }
 
 export function mobAttackAp(def: Mob | null): number {
@@ -168,9 +172,12 @@ export function decideMobAction(params: {
   if (!def) return { type: 'wait' };
 
   const profile = config.ai[def.ai];
-  const moveCost = mobMoveAp(def);
+  const moveCost = mobMoveAp(def, mob);
   const attackCost = mobAttackAp(def);
-  const weaponRange = def.attack.range;
+  const weaponRange = Math.max(
+    1,
+    Math.floor(def.attack.range * effectMinMultiplier(mob.effects, 'rangeMultiplier')),
+  );
   const mapWidth = state.map.width;
   const mapHeight = state.map.height;
   const obstacles = state.map.obstacles;

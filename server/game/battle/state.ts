@@ -46,6 +46,25 @@ export const EffectSchema = z.object({
 });
 export type Effect = z.infer<typeof EffectSchema>;
 
+// v0.2-A1: separate limb HP. Torso is the character's life; other zones
+// disable the participant without killing them.
+export const ZoneSchema = z.enum(['head', 'torso', 'arms', 'legs']);
+export type Zone = z.infer<typeof ZoneSchema>;
+
+export const ZoneHpSchema = z.object({
+  hp: z.number().int().min(0),
+  hpMax: z.number().int().min(1),
+});
+export type ZoneHp = z.infer<typeof ZoneHpSchema>;
+
+export const ZoneHpMapSchema = z.object({
+  head: ZoneHpSchema,
+  torso: ZoneHpSchema,
+  arms: ZoneHpSchema,
+  legs: ZoneHpSchema,
+});
+export type ZoneHpMap = z.infer<typeof ZoneHpMapSchema>;
+
 export const ParticipantSchema = z.object({
   id: z.string(), // unique within the battle: "player" | "mob_1" | "mob_2"
   kind: ParticipantKindSchema,
@@ -53,11 +72,14 @@ export const ParticipantSchema = z.object({
   stats: Stats6Schema,
   hp: z.number().int().min(0),
   hpMax: z.number().int().min(1),
+  zoneHp: ZoneHpMapSchema,
   ap: z.number().int().min(0),
   apMax: z.number().int().min(0),
   hex: HexCoordSchema,
   position: PositionSchema,
-  facing: z.number().int().min(0).max(5), // v0.2
+  // v0.2-A2: look direction as a hex index (0=E, 1=NE, 2=NW, 3=W, 4=SW, 5=SE).
+  // Used only for the armor angle; it does not affect LOS, movement or cost.
+  facing: z.number().int().min(0).max(5),
   equipment: EquipmentSchema,
   effects: z.array(EffectSchema),
   // Stage 5d: rounds left in the weapon magazine. Kept in the battle state so

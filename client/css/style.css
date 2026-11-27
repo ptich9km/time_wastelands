@@ -847,10 +847,26 @@ body {
 
 .battle-zones {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--border);
+}
+
+.battle-angle-preview {
+  width: 100%;
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* v0.2-A2: facing arrow on participant tokens (visual only). */
+.facing-arrow {
+  fill: var(--accent);
+  opacity: 0.85;
+  pointer-events: none;
 }
 
 .battle-items {

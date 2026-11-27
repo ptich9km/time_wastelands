@@ -7,6 +7,17 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const PADDING = 8;
 
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
+const ZONE_ORDER = ['head', 'torso', 'arms', 'legs'];
+// v0.2-A2: screen angle for each facing index (E, NE, NW, W, SW, SE).
+const FACING_ANGLE_DEG = [0, -60, -120, 180, 120, 60];
+
+function zoneHpClass(zone) {
+  const ratio = zone && zone.hpMax > 0 ? zone.hp / zone.hpMax : 0;
+  if (ratio <= 0) return 'zone-hp-broken';
+  if (ratio < 0.3) return 'zone-hp-low';
+  if (ratio < 0.6) return 'zone-hp-mid';
+  return 'zone-hp-ok';
+}
 
 function svgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
@@ -154,6 +165,30 @@ export function hexRender(container, params) {
         }),
       );
 
+      if (p.zoneHp) {
+        const barW = 4;
+        const gap = 1;
+        const totalW = ZONE_ORDER.length * barW + (ZONE_ORDER.length - 1) * gap;
+        let x = -totalW / 2;
+        const y = hexSize * 0.45;
+        for (const zoneName of ZONE_ORDER) {
+          const zone = p.zoneHp[zoneName];
+          if (!zone) continue;
+          g.append(svgEl('rect', {
+            x, y, width: barW, height: 2, class: 'zone-hp-bg',
+          }));
+          const ratio = zone.hpMax > 0 ? Math.max(0, Math.min(1, zone.hp / zone.hpMax)) : 0;
+          g.append(svgEl('rect', {
+            x,
+            y,
+            width: barW * ratio,
+            height: 2,
+            class: `zone-hp-fill ${zoneHpClass(zone)}`,
+          }));
+          x += barW + gap;
+        }
+      }
+
       const label = svgEl('text', { y: 6, 'text-anchor': 'middle', class: 'participant-label' });
       label.textContent = p.kind === 'player' ? '@' : (t(p.mobNameKey ?? '') || '?').charAt(0).toUpperCase();
       g.append(label);
@@ -166,6 +201,22 @@ export function hexRender(container, params) {
       });
       pos.textContent = POSITION_ICON[p.position] ?? '';
       g.append(pos);
+
+      // v0.2-A2: a small arrow on the token rim shows the facing direction.
+      // Purely visual: it has no pointer events and does not affect clicks.
+      if (typeof p.facing === 'number') {
+        const deg = FACING_ANGLE_DEG[p.facing] ?? 0;
+        const rad = (deg * Math.PI) / 180;
+        const dist = hexSize * 0.62;
+        const arrow = svgEl('polygon', {
+          points: '4,0 -3,-3 -3,3',
+          class: 'facing-arrow',
+          transform: `translate(${(dist * Math.cos(rad)).toFixed(2)},${(
+            dist * Math.sin(rad)
+          ).toFixed(2)}) rotate(${deg})`,
+        });
+        g.append(arrow);
+      }
 
       if (p.kind === 'mob' && p.refId) {
         const files = p.isElite

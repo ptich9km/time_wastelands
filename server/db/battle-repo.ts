@@ -8,6 +8,7 @@ import {
   type BattleLogEntry,
   type BattleStatus,
 } from '../game/battle/state';
+import { initialZoneHp } from '../game/battle/formulas';
 import type { BattleRewards } from '../game/battle/sync';
 
 function stateToJson(state: BattleState): string {
@@ -49,6 +50,21 @@ export function createBattle(db: Database.Database, state: BattleState): void {
   run();
 }
 
+// v0.2-A1: battles saved before zoneHp existed must still load. The zone HP
+// is derived from hpMax (torso uses the saved current HP).
+function backfillZoneHp(parsed: Record<string, unknown>): Record<string, unknown> {
+  const participants = parsed.participants;
+  if (!Array.isArray(participants)) return parsed;
+  const migrated = participants.map((entry) => {
+    if (!entry || typeof entry !== 'object' || 'zoneHp' in entry) return entry;
+    const participant = entry as Record<string, unknown>;
+    const hpMax = typeof participant.hpMax === 'number' ? participant.hpMax : 1;
+    const hp = typeof participant.hp === 'number' ? participant.hp : hpMax;
+    return { ...participant, zoneHp: initialZoneHp(hpMax, hp) };
+  });
+  return { ...parsed, participants: migrated };
+}
+
 function rowToState(db: Database.Database, row: SessionRow): BattleState {
   const parsed = JSON.parse(row.state_json) as Record<string, unknown>;
   const log = (db.prepare(SELECT_LOG_SQL).all(row.id) as LogRow[]).map((r) => ({
@@ -58,7 +74,7 @@ function rowToState(db: Database.Database, row: SessionRow): BattleState {
     text: r.text,
     createdAt: r.created_at,
   }));
-  return BattleStateSchema.parse({ ...parsed, log });
+  return BattleStateSchema.parse({ ...backfillZoneHp(parsed), log });
 }
 
 export function getBattle(db: Database.Database, id: string): BattleState | null {

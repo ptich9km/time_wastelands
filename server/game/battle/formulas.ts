@@ -1,7 +1,8 @@
 // Stage 5b: battle formulas — pure functions, all RNG is injected.
 // No actions, no map, no AI (steps 5c–5e, 6).
 
-import type { Position } from './state';
+import type { Effect, HexCoord, Participant, Position, Zone, ZoneHpMap } from './state';
+import { hexEquals, hexNeighbors, hexToPixel } from './hex';
 import type {
   HitConfig,
   PerConfig,
@@ -10,6 +11,7 @@ import type {
   PenetrationConfig,
   DistanceConfig,
   XpConfig,
+  BurstConfig,
 } from '../../schemas/battle_config';
 import type { LevelTable } from '../../schemas/level_table';
 
@@ -37,6 +39,12 @@ export interface HitChanceParams {
   sniperConfig: DistanceConfig['sniper'];
   // Stage 9: weapon skill accuracy bonus (0..10), additive on the final chance.
   weaponSkillBonus?: number;
+  // v0.2-A1: percentage-point modifiers from limb effects.
+  attackerHitPenalty?: number;
+  targetDodgePenalty?: number;
+  // v0.2-A3: hit angle relative to the target's facing. A back hit disables
+  // the target's dodge (agility); position and limb-effect modifiers still apply.
+  angle?: ArmorAngle;
 }
 
 export interface HitChanceResult {
@@ -47,6 +55,8 @@ export interface HitChanceResult {
   positionMod: number;
   coverMod: number;
   pointBlank: boolean;
+  // v0.2-A3: agility actually used against the shot (0 on a back hit).
+  dodgeTarget: number;
 }
 
 export function hitChance(params: HitChanceParams): HitChanceResult {
@@ -86,7 +96,10 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
       1.0 + (minMod - 1.0) * ((params.distanceHexes - 1) / (effectiveRange - 1));
   }
 
-  const baseRatio = params.perAttacker / Math.max(params.agiTarget, 1);
+  // v0.2-A3: a shot in the back bypasses dodging. Position (run/cover) and
+  // limb effects (leg_broken/concussion) are not dodge and keep working.
+  const dodgeTarget = params.angle === 'back' ? 0 : params.agiTarget;
+  const baseRatio = params.perAttacker / Math.max(dodgeTarget, 1);
   const zoneMod =
     baseRatio >= 1 ? config.zoneModsIfPerAboveAgi : config.zoneMods[params.zone];
 
@@ -102,15 +115,40 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
     (params.positionTarget === 'stand' || params.positionTarget === 'crouch')
   ) {
     // Guaranteed hit in melee comfort — clamp does not apply.
-    return { chance: 100, effectiveRange, distanceMod, zoneMod, positionMod, coverMod, pointBlank };
+    return {
+      chance: 100,
+      effectiveRange,
+      distanceMod,
+      zoneMod,
+      positionMod,
+      coverMod,
+      pointBlank,
+      dodgeTarget,
+    };
   }
 
+  const effectMod =
+    (params.targetDodgePenalty ?? 0) - (params.attackerHitPenalty ?? 0);
   const chance = clamp(
-    100 * baseRatio * zoneMod * distanceMod * positionMod * coverMod + (params.weaponSkillBonus ?? 0),
+    100 * baseRatio * zoneMod * distanceMod * positionMod * coverMod +
+      (params.weaponSkillBonus ?? 0) +
+      effectMod,
     config.clampMin,
     config.clampMax,
   );
-  return { chance, effectiveRange, distanceMod, zoneMod, positionMod, coverMod, pointBlank };
+  return { chance, effectiveRange, distanceMod, zoneMod, positionMod, coverMod, pointBlank, dodgeTarget };
+}
+
+// --- Burst fire (v0.2-A4) ---
+
+/**
+ * Accuracy penalty in percentage points for a shot inside a burst.
+ * The first shot (index 0) has no penalty; every next shot adds
+ * `accuracyPenaltyPerShot` (5, 10, 15, ...).
+ */
+export function burstAccuracyPenalty(burstIndex: number, config: BurstConfig): number {
+  if (burstIndex <= 0) return 0;
+  return burstIndex * config.accuracyPenaltyPerShot;
 }
 
 // --- Damage ---
@@ -140,10 +178,50 @@ export function applyCrit(damage: number, config: DamageConfig): number {
 
 // --- Armor ---
 
+// v0.2-A2: armor effectiveness depends on the attacker's angle relative to the
+// target's facing. `facing` is a hex direction index (0 = E, 1 = NE, 2 = NW,
+// 3 = W, 4 = SW, 5 = SE).
+export type ArmorAngle = 'front' | 'side' | 'back';
+
+/**
+ * Angle of an incoming hit. Adjacent attackers use the exact hex direction;
+ * distant attackers are approximated by their pixel angle rounded to the six
+ * hex directions. Same hex is always a point-blank front hit.
+ */
+export function getArmorAngle(params: {
+  attackerHex: HexCoord;
+  targetHex: HexCoord;
+  targetFacing: number;
+}): ArmorAngle {
+  const { attackerHex, targetHex, targetFacing } = params;
+  if (hexEquals(attackerHex, targetHex)) return 'front';
+
+  let attackDir: number;
+  const exact = hexNeighbors(targetHex).findIndex((n) => hexEquals(n, attackerHex));
+  if (exact >= 0) {
+    attackDir = exact;
+  } else {
+    // Approximate direction from the pixel-space vector. Screen y grows
+    // downwards, so E = 0°, SE = 60°, SW = 120°, W = 180°, NW = -120°,
+    // NE = -60°; negating maps it back to the E, NE, NW, W, SW, SE order.
+    const targetPx = hexToPixel(targetHex, 1);
+    const attackerPx = hexToPixel(attackerHex, 1);
+    const angleDeg =
+      (Math.atan2(attackerPx.y - targetPx.y, attackerPx.x - targetPx.x) * 180) / Math.PI;
+    attackDir = ((Math.round(-angleDeg / 60) % 6) + 6) % 6;
+  }
+
+  const diff = ((attackDir - targetFacing) % 6 + 6) % 6;
+  if (diff === 3) return 'back';
+  if (diff === 2 || diff === 4) return 'side';
+  return 'front'; // diff 0, 1 or 5 — within 60° of the facing direction
+}
+
 // Returns absorbed percentage, 0..config.maxAbsorb.
 export function armorAbsorb(params: {
   armorValue: number; // Y
   weaponLevel: number; // X
+  angle?: ArmorAngle; // v0.2-A2, default 'front'
   config: ArmorConfig;
 }): number {
   const { config } = params;
@@ -162,6 +240,10 @@ export function armorAbsorb(params: {
       config.diminishingAfter +
       (absorb - config.diminishingAfter) * config.diminishingFactor;
   }
+  // v0.2-A2: diminishing returns are an armor property and apply first; the
+  // angle multiplier is positional and applies to the resulting value.
+  const angleMult = config.angleMult[params.angle ?? 'front'];
+  absorb = Math.round(absorb * angleMult * 1e6) / 1e6;
   return clamp(absorb, 0, config.maxAbsorb);
 }
 
@@ -218,6 +300,164 @@ export function damageOutsideRange(params: {
   const divisor = params.config.outsideRangeDivisor;
   const final = params.damage / divisor ** (params.distanceHexes - params.weaponRange);
   return Math.max(Math.round(final), params.damageConfig.minDamage);
+}
+
+// --- Limb zones (v0.2-A1) ---
+
+// Small independent chance to cripple an arm/leg before its zone HP reaches 0.
+export const LIMB_BREAK_CHANCE = 0.05;
+export const CONCUSSION_HIT_PENALTY = 30;
+export const ARM_BROKEN_HIT_PENALTY = 20;
+export const ARM_BROKEN_RANGE_MULTIPLIER = 0.5;
+export const ARM_BROKEN_MELEE_DAMAGE_MULTIPLIER = 0.5;
+export const LEG_BROKEN_DODGE_PENALTY = 40;
+export const LEG_BROKEN_MOVE_COST_MULTIPLIER = 1.5;
+
+export function initialZoneHp(hpMax: number, torsoHp = hpMax): ZoneHpMap {
+  const scale = (mult: number): number => Math.max(1, Math.round(hpMax * mult));
+  const head = scale(0.6);
+  const limbs = scale(0.4);
+  const torsoMax = Math.max(1, Math.round(hpMax));
+  return {
+    head: { hp: head, hpMax: head },
+    torso: { hp: Math.max(0, Math.min(Math.round(torsoHp), torsoMax)), hpMax: torsoMax },
+    arms: { hp: limbs, hpMax: limbs },
+    legs: { hp: limbs, hpMax: limbs },
+  };
+}
+
+export function hasEffect(effects: Effect[], id: string): boolean {
+  return effects.some((e) => e.id === id);
+}
+
+export function effectNumber(effects: Effect[], key: string): number {
+  return effects.reduce((sum, e) => {
+    const value = e.payload?.[key];
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+}
+
+export function effectMultiplier(effects: Effect[], key: string): number {
+  return effects.reduce((best, e) => {
+    const value = e.payload?.[key];
+    return typeof value === 'number' ? Math.max(best, value) : best;
+  }, 1);
+}
+
+export function effectMinMultiplier(effects: Effect[], key: string): number {
+  return effects.reduce((lowest, e) => {
+    const value = e.payload?.[key];
+    return typeof value === 'number' ? Math.min(lowest, value) : lowest;
+  }, 1);
+}
+
+export interface ZoneDamageOptions {
+  breakChance?: number;
+  rng?: Rng;
+}
+
+export interface ZoneDamageResult {
+  newParticipant: Participant;
+  zoneBroke: boolean;
+  instantBreak?: boolean;
+  effect?: Effect;
+}
+
+/**
+ * Pure hybrid zone-damage application. Every hit reduces both the target zone
+ * and the participant's life HP; the torso zone mirrors the life HP. A zone at
+ * 0 applies its debuff only while the participant is still alive.
+ */
+export function applyZoneDamage(
+  participant: Participant,
+  zone: Zone,
+  damage: number,
+  options: ZoneDamageOptions = {},
+): ZoneDamageResult {
+  const amount = Math.max(0, Math.round(damage));
+  const current = participant.zoneHp[zone];
+  const nextZoneHp = { ...current };
+  const next: Participant = {
+    ...participant,
+    zoneHp: { ...participant.zoneHp, [zone]: nextZoneHp },
+    effects: [...participant.effects],
+  };
+
+  const nextLife = Math.max(0, participant.hp - amount);
+  next.hp = nextLife;
+  nextZoneHp.hp = Math.max(0, current.hp - amount);
+  // The torso is the life bar: keep it equal to the current HP after any hit.
+  next.zoneHp.torso.hp = nextLife;
+
+  const dead = nextLife <= 0;
+  let zoneBroke = current.hp > 0 && nextZoneHp.hp === 0;
+  let instantBreak = false;
+
+  if (
+    !dead &&
+    !zoneBroke &&
+    current.hp > 0 &&
+    (zone === 'arms' || zone === 'legs') &&
+    options.rng &&
+    (options.breakChance ?? 0) > 0 &&
+    options.rng() < (options.breakChance ?? 0)
+  ) {
+    zoneBroke = true;
+    instantBreak = true;
+    nextZoneHp.hp = 0;
+  }
+
+  if (!zoneBroke || dead) {
+    return {
+      newParticipant: next,
+      zoneBroke,
+      ...(instantBreak ? { instantBreak: true } : {}),
+    };
+  }
+
+  const effect =
+    zone === 'head'
+      ? {
+          id: 'concussion',
+          kind: 'debuff' as const,
+          ttlRounds: 3,
+          payload: { hitPenalty: CONCUSSION_HIT_PENALTY },
+        }
+      : zone === 'arms'
+        ? {
+            id: 'arm_broken',
+            kind: 'debuff' as const,
+            ttlRounds: 999,
+            payload: {
+              hitPenalty: ARM_BROKEN_HIT_PENALTY,
+              rangeMultiplier: ARM_BROKEN_RANGE_MULTIPLIER,
+              meleeDamageMultiplier: ARM_BROKEN_MELEE_DAMAGE_MULTIPLIER,
+            },
+          }
+        : {
+            id: 'leg_broken',
+            kind: 'debuff' as const,
+            ttlRounds: 999,
+            payload: {
+              dodgePenalty: LEG_BROKEN_DODGE_PENALTY,
+              moveCostMultiplier: LEG_BROKEN_MOVE_COST_MULTIPLIER,
+            },
+          };
+
+  if (!next.effects.some((e) => e.id === effect.id)) {
+    next.effects.push(effect);
+    return {
+      newParticipant: next,
+      zoneBroke: true,
+      ...(instantBreak ? { instantBreak: true } : {}),
+      effect,
+    };
+  }
+  return {
+    newParticipant: next,
+    zoneBroke: true,
+    ...(instantBreak ? { instantBreak: true } : {}),
+  };
 }
 
 // --- XP ---

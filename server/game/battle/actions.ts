@@ -31,6 +31,8 @@ export type ActionError =
   | 'out_of_range'
   | 'no_line_of_sight'
   | 'melee_blocked'
+  | 'arm_broken'
+  | 'arm_broken_two_handed'
   | 'no_weapon'
   | 'no_ammo'
   | 'occupied'

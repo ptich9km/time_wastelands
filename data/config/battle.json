@@ -27,7 +27,8 @@
     "formulaUpTo6": { "cap": 80, "mult50": 50 },
     "maxAbsorb": 80,
     "diminishingAfter": 50,
-    "diminishingFactor": 0.5
+    "diminishingFactor": 0.5,
+    "angleMult": { "front": 1.0, "side": 0.8, "back": 0.6 }
   },
   "penetration": {
     "fullDamageBelow": 40,
@@ -49,6 +50,10 @@
   "healLimit": {
     "startMult": 1.2,
     "regenPerRoundMult": 0.2
+  },
+  "burst": {
+    "accuracyPenaltyPerShot": 5,
+    "maxBurst": 5
   },
   "apCosts": {
     "moveStand": 4,
