@@ -7,15 +7,24 @@ import {
   getCharacter,
   getInventory,
   getNpc,
+  getQuests,
+  startQuest,
+  claimQuest,
   beggar,
   travel,
   rest,
   heal,
   useItem,
+  getDungeonCurrent,
+  enterDungeon,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
+import { dungeonsAt } from '../dungeons.js';
 import { npcPortrait } from '../icons.js';
+import { openProfessionModal } from './profession.js';
+import { questErrorText, rewardsText } from './quests.js';
+import { dungeonErrorText } from './dungeon.js';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -49,8 +58,83 @@ function describeError(data) {
   return t('ui.error.data');
 }
 
+// v0.2-C1b: quest block of the NPC dialog — take, claim or in-progress line.
+// `message` survives a refresh so the claim reward text stays visible.
+async function renderNpcQuests(npcId, container, handlers, message = '') {
+  container.replaceChildren();
+  const { status, data } = await getQuests();
+  if (status !== 200 || !data) return;
+
+  const all = [
+    ...(data.available ?? []),
+    ...(data.active ?? []),
+    ...(data.completed ?? []),
+  ];
+  const mine = all.filter((quest) => quest.giverNpcId === npcId);
+  if (mine.length === 0 && !message) return;
+
+  const messageEl = document.createElement('p');
+  messageEl.className = 'npc-quest-message';
+  messageEl.textContent = message;
+  container.append(messageEl);
+
+  const refresh = (text) => renderNpcQuests(npcId, container, handlers, text);
+
+  for (const quest of mine) {
+    const row = document.createElement('div');
+    row.className = `npc-quest ${quest.status}`;
+
+    if (quest.status === 'available' && quest.canStart) {
+      const btn = document.createElement('button');
+      btn.className = 'btn npc-quest-btn';
+      btn.textContent = `${t('ui.quest.take')}: ${t(quest.nameKey)}`;
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        const res = await startQuest(quest.questId);
+        if (res.status === 200) {
+          await refresh('');
+        } else {
+          btn.disabled = false;
+          messageEl.textContent = questErrorText(res.data?.error);
+        }
+      });
+      row.append(btn);
+    } else if (quest.status === 'completed') {
+      const btn = document.createElement('button');
+      btn.className = 'btn npc-quest-btn npc-quest-claim';
+      btn.textContent = `${t('ui.quest.claim')}: ${t(quest.nameKey)}`;
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        const res = await claimQuest(quest.questId);
+        if (res.status === 200) {
+          handlers.onCharacter?.(res.data.character);
+          await refresh(`${t('ui.quest.claimed')} ${rewardsText(res.data.rewards)}`);
+        } else {
+          btn.disabled = false;
+          messageEl.textContent = questErrorText(res.data?.error);
+        }
+      });
+      row.append(btn);
+    } else if (quest.status === 'active') {
+      const objective = quest.objectives?.[0];
+      const current = Math.min(quest.progress?.[0] ?? 0, objective?.count ?? 0);
+      const line = document.createElement('p');
+      line.className = 'npc-quest-progress';
+      line.textContent = t('ui.quest.in_progress', {
+        name: t(quest.nameKey),
+        current,
+        total: objective?.count ?? 0,
+      });
+      row.append(line);
+    }
+    if (row.children.length > 0) container.append(row);
+  }
+}
+
 // Stage 8: NPC dialog modal — line plus an optional rumor.
-async function openNpcDialog(npcId, errorEl) {
+// v0.2-C1b: quest actions for the giver NPC and an entry to the quest log.
+// handlers: { onQuests(), onCharacter(character) }
+async function openNpcDialog(npcId, errorEl, handlers = {}) {
   const { status, data } = await getNpc(npcId, getLang());
   if (status !== 200 || !data?.npc) {
     errorEl.textContent = t('ui.error.data');
@@ -76,16 +160,33 @@ async function openNpcDialog(npcId, errorEl) {
     rumorEl.textContent = `${t('ui.npc.rumor')} ${data.npc.rumor}`;
     dialog.append(rumorEl);
   }
+  const questSection = document.createElement('div');
+  questSection.className = 'npc-quests';
+  dialog.append(questSection);
+
+  const actions = document.createElement('div');
+  actions.className = 'npc-dialog-actions';
+  const logBtn = document.createElement('button');
+  logBtn.className = 'btn btn-secondary';
+  logBtn.textContent = t('ui.quests.button.open');
+  logBtn.addEventListener('click', () => {
+    overlay.remove();
+    handlers.onQuests?.();
+  });
   const closeBtn = document.createElement('button');
   closeBtn.className = 'btn btn-secondary';
   closeBtn.textContent = t('ui.inventory.button.close');
   closeBtn.addEventListener('click', () => overlay.remove());
-  dialog.append(closeBtn);
+  actions.append(logBtn, closeBtn);
+  dialog.append(actions);
+
   overlay.append(dialog);
   overlay.addEventListener('click', (e) => {
     if (e.target === overlay) overlay.remove();
   });
   document.body.append(overlay);
+
+  renderNpcQuests(npcId, questSection, handlers);
 }
 
 // options: { onMap(), onCharacter(), onTraveled(travelResult) }
@@ -129,6 +230,7 @@ export function renderLocation(root, locationId, options) {
   let currentLoc = null;
   let character = null;
   let inventory = [];
+  let activeDungeonRun = null;
   let busy = false;
 
   function makeButton(text, disabled, onClick) {
@@ -138,6 +240,31 @@ export function renderLocation(root, locationId, options) {
     btn.disabled = disabled;
     btn.addEventListener('click', onClick);
     return btn;
+  }
+
+  // v0.2-C2b: the server owns every rule (location, level, no other run/battle);
+  // the client only forwards the id and shows the error inline.
+  async function enterDungeonFlow(dungeon) {
+    if (busy) return;
+    busy = true;
+    errorEl.textContent = '';
+    messageEl.textContent = '';
+    renderActions();
+
+    let status = 0;
+    let data = null;
+    try {
+      ({ status, data } = await enterDungeon(dungeon.id));
+    } catch (err) {
+      console.error(err);
+    }
+    busy = false;
+    if (status === 200 && data) {
+      options.onDungeon?.();
+      return;
+    }
+    errorEl.textContent = dungeonErrorText(data?.error);
+    renderActions();
   }
 
   function renderActions() {
@@ -159,6 +286,27 @@ export function renderLocation(root, locationId, options) {
       <p class="location-meta">${t('ui.character.money', { money: character.money })}</p>
     `;
     actionsEl.append(status);
+
+    // v0.2-C2b: dungeon entry. An active run always wins: resuming is possible
+    // from any location, entering only from the dungeon's own location.
+    if (activeDungeonRun) {
+      const continueBtn = makeButton(t('ui.dungeon.continue'), busy, () =>
+        options.onDungeon?.(),
+      );
+      continueBtn.classList.add('dungeon-entry-btn');
+      actionsEl.append(continueBtn);
+    } else {
+      const dungeonHere = dungeonsAt(currentLoc.id)[0] ?? null;
+      if (dungeonHere && character.level >= dungeonHere.minLevel) {
+        const enterBtn = makeButton(
+          t('ui.dungeon.enter', { name: t(dungeonHere.nameKey) }),
+          busy,
+          () => enterDungeonFlow(dungeonHere),
+        );
+        enterBtn.classList.add('dungeon-entry-btn');
+        actionsEl.append(enterBtn);
+      }
+    }
 
     const fullHp = character.hp_current >= character.hp_max;
 
@@ -197,6 +345,23 @@ export function renderLocation(root, locationId, options) {
             options.onShop(currentLoc.shopId),
           ),
         );
+      }
+
+      // v0.2-B2b: the one-time profession choice is offered only in a city.
+      if (character.profession === null) {
+        const professionBtn = makeButton(t('ui.profession.choose'), busy, () => {
+          errorEl.textContent = '';
+          openProfessionModal({
+            current: character.profession,
+            onChosen: (updated) => {
+              character = updated;
+              options.onCharacterUpdated?.(updated);
+              renderActions();
+            },
+          });
+        });
+        professionBtn.classList.add('profession-open-btn');
+        actionsEl.append(professionBtn);
       }
 
       // Stage 8: begging is offered only when truly desperate.
@@ -263,11 +428,12 @@ export function renderLocation(root, locationId, options) {
   }
 
   (async () => {
-    const [{ status, data: loc }, worldRes, charRes, invRes] = await Promise.all([
+    const [{ status, data: loc }, worldRes, charRes, invRes, dungeonRes] = await Promise.all([
       getLocation(locationId),
       getWorld(),
       getCharacter(),
       getInventory(),
+      getDungeonCurrent().catch(() => ({ status: 0, data: null })),
     ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
@@ -280,6 +446,7 @@ export function renderLocation(root, locationId, options) {
     currentLoc = loc;
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
+    if (dungeonRes.status === 200) activeDungeonRun = dungeonRes.data?.run ?? null;
 
     title.textContent = `${t(loc.nameKey)}${loc.isCurrent ? ` — ${t('ui.location.current')}` : ''}`;
 
@@ -323,7 +490,14 @@ export function renderLocation(root, locationId, options) {
       btn.append(npcPortrait(npcId, '💬', 'npc-portrait'), label);
       btn.addEventListener('click', () => {
         errorEl.textContent = '';
-        openNpcDialog(npcId, errorEl);
+        openNpcDialog(npcId, errorEl, {
+          onQuests: () => options.onQuests?.(),
+          onCharacter: (updated) => {
+            character = updated;
+            options.onCharacterUpdated?.(updated);
+            renderActions();
+          },
+        });
       });
       npcList.append(btn);
     }

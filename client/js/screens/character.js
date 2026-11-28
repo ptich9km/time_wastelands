@@ -1,7 +1,7 @@
 // Character screen (stage 2): stats, HP/AP, money, location. Display only.
 
 import { t } from '../i18n.js';
-import { getInventory } from '../api.js';
+import { getInventory, getQuests } from '../api.js';
 import { itemIcon } from '../icons.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
@@ -23,21 +23,22 @@ function statRow(key, value) {
     </div>`;
 }
 
-// Stage 9: weapon skills (5 categories), display only — no spending buttons.
-function weaponSkillsPanel(skills) {
+// v0.2-B3/B4: all 7 skills (5 weapons + armor + medicine), display only.
+function skillsPanel(skills) {
   if (!Array.isArray(skills) || skills.length === 0) return '';
   const rows = skills
     .map(
       (s) => `
       <div class="stat-row">
-        <span class="stat-name">${t(`ui.weapon_category.${s.weaponCategory}`)}</span>
-        <span class="stat-value">${t('ui.character.weapon_skill.row', { category: t(`ui.weapon_category.${s.weaponCategory}`), skill: s.skill, hits: s.hits })}</span>
+        <span class="stat-name">${t(`ui.skill.${s.skillType}`)}</span>
+        <span class="stat-value">${t('ui.skill.value', { value: s.value })}</span>
+        <span class="stat-value muted">${t('ui.skill.progress', { uses: s.uses })}</span>
       </div>`,
     )
     .join('');
   return `
-    <div class="panel char-weapon-skills">
-      <p class="equip-title">${t('ui.character.weapon_skills')}</p>
+    <div class="panel char-skills">
+      <p class="equip-title">${t('ui.skills.title')}</p>
       ${rows}
     </div>`;
 }
@@ -60,10 +61,14 @@ export function renderCharacter(root, character, options = {}) {
         <p>${t('ui.character.xp', { xp: character.xp, next: xpNext })}</p>
         <p title="${t('ui.character.money_tooltip')}">🪖 ${t('ui.character.money', { money: character.money })}</p>
         <p>${t('ui.character.location', { name: locationName })}</p>
+        ${character.profession
+          ? `<p>${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
+          : `<p class="muted">${t('ui.profession.none')}</p>`}
         ${character.perk_points > 0
           ? `<p>${t('ui.character.perk_points', { n: character.perk_points })}
                <span class="muted">— ${t('ui.character.perk_points_note')}</span></p>`
           : ''}
+        <p class="char-quests-counter" hidden></p>
       </div>
     </div>
     <div class="panel">
@@ -82,9 +87,9 @@ export function renderCharacter(root, character, options = {}) {
       ${statRow('per', character.per)}
       ${statRow('intel', character.intel)}
     </div>
-    ${weaponSkillsPanel(character.weaponSkills)}
+    ${skillsPanel(character.skills)}
   `;
-  if (options.onOpenMap || options.onOpenInventory || options.onTestBattle) {
+  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onTestBattle) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons';
     // Dev-only button (stage 5c); removed in stage 6.
@@ -101,6 +106,20 @@ export function renderCharacter(root, character, options = {}) {
       invBtn.textContent = t('ui.inventory.title');
       invBtn.addEventListener('click', () => options.onOpenInventory());
       nav.append(invBtn);
+    }
+    if (options.onOpenPerks) {
+      const perksBtn = document.createElement('button');
+      perksBtn.className = 'btn btn-secondary';
+      perksBtn.textContent = t('ui.character.button.perks');
+      perksBtn.addEventListener('click', () => options.onOpenPerks());
+      nav.append(perksBtn);
+    }
+    if (options.onOpenQuests) {
+      const questsBtn = document.createElement('button');
+      questsBtn.className = 'btn btn-secondary';
+      questsBtn.textContent = t('ui.quests.button.log');
+      questsBtn.addEventListener('click', () => options.onOpenQuests());
+      nav.append(questsBtn);
     }
     if (options.onOpenMap) {
       const mapBtn = document.createElement('button');
@@ -147,4 +166,16 @@ export function renderCharacter(root, character, options = {}) {
     }
   })();
   root.replaceChildren(el);
+
+  // v0.2-C1b: active quest counter next to the other character stats.
+  (async () => {
+    const { status, data } = await getQuests();
+    if (status !== 200 || !data) return;
+    const activeCount = (data.active ?? []).length;
+    const counter = el.querySelector('.char-quests-counter');
+    if (activeCount > 0 && counter) {
+      counter.textContent = t('ui.quests.counter', { n: activeCount });
+      counter.hidden = false;
+    }
+  })();
 }

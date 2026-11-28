@@ -110,10 +110,10 @@ describe('character API', () => {
 
     const getRes = await get();
     expect(getRes.status).toBe(200);
-    // Stage 9: GET additionally carries weaponSkills; the rest matches POST.
-    const { weaponSkills, ...fetched } = (await getRes.json()).character;
+    // v0.2-B3: GET additionally carries the 7 skills; the rest matches POST.
+    const { skills, ...fetched } = (await getRes.json()).character;
     expect(fetched).toEqual(created);
-    expect(weaponSkills).toHaveLength(5);
+    expect(skills).toHaveLength(7);
   });
 
   it('повторный POST → 409 character_exists', async () => {

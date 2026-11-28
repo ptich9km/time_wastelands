@@ -34,6 +34,8 @@ import type { Action, ActionResult, ActionError, Zone } from './actions';
 import type { ApCosts, BattleConfig } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob } from '../../schemas/mobs';
+import type { PerkBonuses } from '../entities/perk';
+import type { ProfessionBonuses } from '../entities/profession';
 import { t, type Lang } from '../../i18n';
 
 const PLAYER_ID = 'player';
@@ -130,6 +132,11 @@ export function shootChance(params: {
   weaponSkillBonus?: number;
   // v0.2-A3: hit angle; a back hit disables the target's dodge.
   angle?: ArmorAngle;
+  // v0.2-B1a: perk modifiers for the attacker and the target.
+  attackerBonuses?: { hitBonusFlat?: number };
+  targetBonuses?: { dodgeBonusFlat?: number };
+  // v0.2-B2a: profession accuracy bonus (player only).
+  professionBonuses?: { hitBonusFlat?: number };
 }): number {
   const { player, target, weapon, zone, distanceHexes, config } = params;
   const base = hitChance({
@@ -152,6 +159,9 @@ export function shootChance(params: {
     attackerHitPenalty: effectNumber(player.effects, 'hitPenalty'),
     targetDodgePenalty: effectNumber(target.effects, 'dodgePenalty'),
     angle: params.angle,
+    attackerBonuses: params.attackerBonuses,
+    targetBonuses: params.targetBonuses,
+    professionBonuses: params.professionBonuses,
   });
   return clamp(base.chance + aimBonusFor(player.effects), 0, 100);
 }
@@ -197,6 +207,10 @@ export function applyAction(params: {
   lang: Lang;
   // Stage 9: accuracy bonus from the player's weapon skill (0..10).
   weaponSkillBonus?: number;
+  // v0.2-B1a: aggregated perk bonuses of the player (never of a mob).
+  playerBonuses?: PerkBonuses;
+  // v0.2-B2a: aggregated profession bonuses of the player (never of a mob).
+  professionBonuses?: Partial<ProfessionBonuses>;
 }): ActionResult {
   const { state, action, config, items, rng, lang } = params;
 
@@ -305,6 +319,8 @@ export function applyAction(params: {
         config,
         weaponSkillBonus: params.weaponSkillBonus,
         angle,
+        attackerBonuses: { hitBonusFlat: params.playerBonuses?.hitBonusFlat },
+        professionBonuses: params.professionBonuses,
       });
 
       // v0.2-A4: burst fire. One AP cost covers the whole burst; charges are
@@ -352,9 +368,21 @@ export function applyAction(params: {
         hits += 1;
         weaponCategoryHit = weapon.weaponCategory;
         let damage = rollDamage({ weaponDamage: weapon.damage, ammoBonus: 0, rng });
-        const crit = rollCrit({ intel: player.stats.intel, config: config.damage, rng });
+        const crit = rollCrit({
+          intel: player.stats.intel,
+          config: config.damage,
+          rng,
+          critChanceFlat: params.playerBonuses?.critChanceFlat,
+        });
         if (crit) damage = applyCrit(damage, config.damage);
         damage = meleeDamage(player, weapon.range, damage);
+        // v0.2-B1a: perk damage multiplier applies before armor/penetration.
+        // v0.2-B2a: the profession damage multiplier stacks on top of it.
+        damage = Math.round(
+          damage *
+            (params.playerBonuses?.damageMult ?? 1) *
+            (params.professionBonuses?.damageMult ?? 1),
+        );
 
         const armorId = target.equipment.armor[action.zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
@@ -365,6 +393,11 @@ export function applyAction(params: {
           weaponLevel: weapon.level,
           angle,
           config: config.armor,
+          // v0.2-B1c-fix: player shots always target mobs, and mobs have no
+          // perks. The shooter's own armor must never shield the target.
+          armorBonusFlat: 0,
+          // v0.2-B3: mobs have no armor skill either.
+          armorSkillBonus: 0,
         });
         const penetrated = rollPenetration({ pen: weapon.pen, rng });
         const finalDamage = damageWithPenetration({
@@ -557,6 +590,12 @@ export function runEnemyTurn(params: {
   mobs: Mob[];
   rng: () => number;
   lang: Lang;
+  // v0.2-B1a: the player's dodge perks weaken incoming mob shots.
+  playerBonuses?: PerkBonuses;
+  // v0.2-B2a: the player's profession armor bonus applies to incoming shots.
+  professionBonuses?: Partial<ProfessionBonuses>;
+  // v0.2-B3: the player's armor skill adds flat armor against mob shots.
+  armorSkillBonus?: number;
 }): { newState: BattleState; logEntries: BattleLogEntry[] } {
   const { state, config, items, mobs, rng, lang } = params;
 
@@ -665,6 +704,7 @@ export function runEnemyTurn(params: {
           attackerHitPenalty: effectNumber(mob.effects, 'hitPenalty'),
           targetDodgePenalty: effectNumber(player.effects, 'dodgePenalty'),
           angle,
+          targetBonuses: { dodgeBonusFlat: params.playerBonuses?.dodgeBonusFlat },
         });
 
         if (rng() * 100 >= chance.chance) {
@@ -690,6 +730,12 @@ export function runEnemyTurn(params: {
           weaponLevel: mob.mobLevel ?? def.level,
           angle,
           config: config.armor,
+          // v0.2-B1c-fix: mobs shoot the player, so the player's flat armor
+          // perks apply here. Mobs have no perks of their own.
+          armorBonusFlat: params.playerBonuses?.armorBonusFlat ?? 0,
+          professionBonuses: params.professionBonuses,
+          // v0.2-B3: armor skill (already scaled by skills.armor.bonusPerLevel).
+          armorSkillBonus: params.armorSkillBonus ?? 0,
         });
         const penetrated = rollPenetration({ pen: def.attack.pen, rng });
         const finalDamage = damageWithPenetration({
@@ -783,6 +829,8 @@ export function battleVictoryXp(params: {
   mobs: Mob[];
   playerLevel: number;
   config: BattleConfig;
+  // v0.2-B1a: player XP perks.
+  xpBonusMult?: number;
 }): number {
   let xp = 0;
   for (const p of params.state.participants) {
@@ -793,6 +841,7 @@ export function battleVictoryXp(params: {
       mobLevel: p.mobLevel ?? mob?.level ?? 1,
       playerLevel: params.playerLevel,
       config: params.config.xp,
+      xpBonusMult: params.xpBonusMult,
     });
   }
   return xp;

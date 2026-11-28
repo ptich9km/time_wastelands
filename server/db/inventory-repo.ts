@@ -3,6 +3,8 @@
 import type Database from 'better-sqlite3';
 import type { Item } from '../schemas/items';
 import type { Character } from '../game/entities/character';
+import type { Quest } from '../schemas/quests';
+import { onItemAdded } from '../game/entities/quest';
 
 export const EQUIP_SLOTS = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
@@ -52,12 +54,16 @@ export function getItemById(
 
 // Adds qty of itemId. If an unequipped stack of the same item exists, grows it;
 // otherwise creates a new row. Equipped rows are never merged into.
+// v0.2-C1a: `quests` is optional and only passed by callers that want the
+// fetch-objective hook to fire (battle loot, shop purchases, direct grants).
 export function addItem(
   db: Database.Database,
   itemId: string,
   qty: number,
   equippedSlot: EquipSlot | null = null,
+  quests: Quest[] = [],
 ): InventoryRow {
+  let row: InventoryRow;
   if (equippedSlot === null) {
     const existing = db
       .prepare(
@@ -66,9 +72,11 @@ export function addItem(
       .get(itemId) as { id: number } | undefined;
     if (existing) {
       db.prepare('UPDATE inventory SET qty = qty + ? WHERE id = ?').run(qty, existing.id);
-      return toRow(
+      row = toRow(
         db.prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ?').get(existing.id) as Row,
       );
+      if (quests.length > 0) onItemAdded(db, itemId, qty, quests);
+      return row;
     }
   }
   const res = db
@@ -76,9 +84,11 @@ export function addItem(
       'INSERT INTO inventory (character_id, item_id, qty, equipped_slot) VALUES (1, ?, ?, ?)',
     )
     .run(itemId, qty, equippedSlot);
-  return toRow(
+  row = toRow(
     db.prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ?').get(res.lastInsertRowid) as Row,
   );
+  if (quests.length > 0) onItemAdded(db, itemId, qty, quests);
+  return row;
 }
 
 // Decreases qty; removes the row when it reaches zero.

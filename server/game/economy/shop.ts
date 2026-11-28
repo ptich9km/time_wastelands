@@ -15,6 +15,12 @@ import {
   upsertShopState,
   type ShopStateRow,
 } from '../../db/shop-repo';
+import { getCharacterPerkBonuses } from '../entities/perk';
+import { getCharacterProfessionBonuses } from '../entities/profession';
+
+function applyMult(price: number, mult: number): number {
+  return Math.max(1, Math.round(price * mult));
+}
 
 export type BuyError =
   | 'not_found'
@@ -68,7 +74,18 @@ export function buyItem(
 
   const states = restockIfNeeded(db, shop);
   const state = states.find((s) => s.itemId === itemId)!;
-  const price = getPrice(item.price, shop.multiplier, state.inflation);
+  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
+  const professionBonuses = getCharacterProfessionBonuses(
+    db,
+    gameData.professions.professions,
+  );
+  const price = applyMult(
+    applyMult(
+      getPrice(item.price, shop.multiplier, state.inflation),
+      perkBonuses.buyPriceMult,
+    ),
+    professionBonuses.buyPriceMult,
+  );
 
   const check = canBuy(character, item, { ...state, stock: state.stock }, price * qty);
   if (!check.ok) return { ok: false, error: check.reason };
@@ -77,7 +94,7 @@ export function buyItem(
   const total = price * qty;
   const apply = db.transaction(() => {
     updateCharacter(db, { id: 1, money: character.money - total });
-    addItem(db, itemId, qty);
+    addItem(db, itemId, qty, null, gameData.quests.quests);
     upsertShopState(db, shopId, itemId, {
       stock: state.stock - qty,
       inflation: state.inflation,
@@ -121,7 +138,15 @@ export function sellItem(
 
   const states = restockIfNeeded(db, shop);
   const isTrend = states.find((s) => s.itemId === item.id)?.trend === 1;
-  const price = getSellPrice(item.price, isTrend);
+  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
+  const professionBonuses = getCharacterProfessionBonuses(
+    db,
+    gameData.professions.professions,
+  );
+  const price = applyMult(
+    applyMult(getSellPrice(item.price, isTrend), perkBonuses.sellPriceMult),
+    professionBonuses.sellPriceMult,
+  );
 
   const apply = db.transaction(() => {
     removeItem(db, inventoryId, 1);

@@ -14,6 +14,8 @@ import {
   type EquipSlot,
 } from '../db/inventory-repo';
 import type { Item } from '../schemas/items';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { getSkillFlatBonus, incrementSkill } from '../game/entities/skills';
 
 const MAX_SLOTS = 20;
 
@@ -31,6 +33,10 @@ function buildState(app: FastifyInstance) {
     equipped[e.slot] = { inventoryId: e.inventoryId, itemId: e.itemId };
   }
   const character = getCharacter(app.db)!;
+  const professionBonuses = getCharacterProfessionBonuses(
+    app.db,
+    app.gameData.professions.professions,
+  );
   const itemById = new Map(app.gameData.items.items.map((i: Item) => [i.id, i]));
   const usedWeight = rows.reduce(
     (sum, r) => sum + (itemById.get(r.itemId)?.weight ?? 0) * r.qty,
@@ -41,7 +47,7 @@ function buildState(app: FastifyInstance) {
     equipped,
     capacity: {
       usedWeight: Math.round(usedWeight * 100) / 100,
-      maxWeight: 1000 * character.str,
+      maxWeight: Math.round(1000 * character.str * professionBonuses.carryCapacityMult),
       usedSlots: rows.length,
       maxSlots: MAX_SLOTS,
     },
@@ -116,13 +122,28 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (character.hp_current === character.hp_max) {
       return reply.status(400).send({ error: 'full_hp' });
     }
-    const heal = Math.min(healAmount, character.hp_max - character.hp_current);
+    // v0.2-B4: medicine adds flat HP to every medkit (+2 HP per skill level).
+    const medicineBonus = getSkillFlatBonus(
+      app.db,
+      'medicine',
+      app.gameData.battleConfig.skills.medicine.bonusPerLevel,
+    );
+    const heal = Math.min(
+      healAmount + medicineBonus,
+      character.hp_max - character.hp_current,
+    );
     const apply = app.db.transaction(() => {
       const updated = updateCharacter(app.db, {
         id: 1,
         hp_current: character.hp_current + heal,
       });
       removeItem(app.db, inventoryId, 1);
+      // v0.2-B4: a spent medkit counts as one medicine use.
+      incrementSkill(
+        app.db,
+        'medicine',
+        app.gameData.battleConfig.skills.medicine.growUses,
+      );
       return updated;
     });
     const updated = apply();

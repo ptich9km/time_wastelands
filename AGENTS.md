@@ -1,7 +1,7 @@
 # Repository notes
 
 ## Source of truth
-- `README.md` stops at stage 5d-fix and is stale for battle (still mentions polling and a removed test button). Current contracts are `spec-06a.txt`, `spec-06b.txt`, `spec-06b-fix.txt`, `spec-07.txt` and `spec-08.txt`; executable code wins over prose.
+- `README.md` stops at stage 5d-fix and is stale for battle (still mentions polling and a removed test button). `spec-10b.txt` is the last spec file in the repo; the v0.2 perk work (B1a/B1b) has no spec file, so executable code and tests are the contract. Executable code wins over prose.
 - No bundler: `client/` is served as static ES modules by `server/index.ts`. `npm run build` is only `tsc --noEmit` — no JS is emitted.
 - No lint, formatter, CI, pre-commit, or `opencode.json` config exists here.
 
@@ -17,6 +17,7 @@ npx vitest run server/game/battle/__tests__/engine.test.ts
 find client/js -name '*.js' -exec node --check {} \;
 ```
 - Tests are self-contained: Fastify listens on port 0 and DBs are in-memory; no running server or seeded DB needed.
+- Node version matters: `better-sqlite3` in `node_modules` is built for Node 22 (`NODE_MODULE_VERSION` 127). Running tests/dev under the system Node 26 (147) fails with a module ABI error, not a code error. Verified working invocation: `npm exec --yes --package=node@22 -- node node_modules/vitest/vitest.mjs run` (same `--package=node@22 -- node ...` trick works for `typescript/bin/tsc` and `tsx`).
 - `npm run sim` runs 10k battle simulations; its balance warnings are informational, not test failures.
 - `tsconfig.json` includes only `server` and `tests`; client JS is not typechecked, so syntax-check touched client files manually.
 
@@ -84,6 +85,21 @@ find client/js -name '*.js' -exec node --check {} \;
 - README.md is the final version (fan-made disclaimer, 3-command launch, stage-10 balance notes).
 - `sync.ts` logs `battle.log.loot_army_tag` (with `{mob}`) when `army_tag` is actually in rewards; key exists in both RU/EN dictionaries.
 - `spec-10b.txt` is truncated mid-sentence after "3 команды до игры:" — implemented the remaining listed tasks from its title/README context; no literal 30-minute manual session was possible, replaced by HTTP smoke + full test suite.
+
+## v0.2-B1a (perk data, DB, formulas, API)
+- `data/perks.json`: 6 perks, 3 branches (`combat`/`survival`/`social`), tiers 1–2. Validated by `server/schemas/perks.ts`: `previousPerks` must exist, sit on a lower tier, and the graph must be acyclic.
+- DB: `characters.perk_points` (explicit `openDb()` migration for old DBs, like the other added columns) and `character_perks (character_id, perk_id)` in `schema.sql`.
+- `server/game/entities/perk.ts`: `getAvailablePerks` reports ONE reason with priority `taken` → `previous` → `level` → `stats` → `no_points`. `takePerk` validates and writes in a single transaction, then re-applies `recalcDerivedStats` so flat HP/AP perks land in `characters.hp_max/ap_max/hp_current` (battle and UI read the same row).
+- `server/api/perks.ts`: `GET /api/perks` → `{ available[], takenIds, perkPoints }`; `POST /api/perks/take { perkId }` → 200 `{ character, perks, takenIds, perkPoints }` or 400 `{ error: not_found | taken | requirements | no_points }`. 404 `no_character` when the DB has no character.
+- Perk points from level-ups are cumulative (`applyLevelUp` replaces `perk_points` with the table row, not `+=`). `data/level_table.json` (version `2.0`) carries `perkPoints`.
+
+## v0.2-B1b (perk UI)
+- `client/js/screens/perks.js` + route `'perks'` in `main.js`; entry button on the character screen (`ui.character.button.perks`).
+- Renders three columns sorted by `tier`, then `nameKey`. Branch icons are emoji (`⚔️ 🛡️ 💬`) — no PNG. Cards show name, tier, description, requirements, status and a take button; the button and card tooltip carry the server `reason`.
+- Requirements are displayed from the additive `requirements` field in the `GET /api/perks` reply (added in B1b to `serializePerks`). Keep it if you touch that serializer.
+- After a successful take the screen rebuilds from the POST reply and `main.js` refreshes the cached `character` via `onCharacterUpdated` (so `perk_points`/`hp_max` are not stale on the character screen).
+- i18n: B1a keys stay `ui.perk.branch.*` / `ui.perk.reason.*`; B1b added only `ui.perks.*` (title, statuses, buttons, requirements, errors, `tier`) and reuses `ui.character.perk_points` for the header. Do not duplicate branch/reason strings into `ui.perks.*`.
+- No UI tests; `tests/stage-b1a*.test.ts` cover the server only and must stay green.
 
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.

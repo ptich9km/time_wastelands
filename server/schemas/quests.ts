@@ -1,0 +1,186 @@
+// v0.2-C1a: quest definitions (data/quests.json).
+// Structural validation lives here; targetId references are checked against the
+// other data files through createQuestsFileSchema (loader) so the schema stays
+// independent of the rest of the data set in unit tests.
+
+import { z } from 'zod';
+import { IdSchema, I18nKey } from './common';
+
+// v0.2-C1c: mirrors RequirementsSchema but adds the quest-chain prerequisite.
+// Kept local so the generic requirements object stays free of quest semantics.
+export const QuestRequirementsSchema = z
+  .object({
+    level: z.number().int().min(1).optional(),
+    str: z.number().int().min(1).optional(),
+    agi: z.number().int().min(1).optional(),
+    int: z.number().int().min(1).optional(),
+    end: z.number().int().min(1).optional(),
+    per: z.number().int().min(1).optional(),
+    intel: z.number().int().min(1).optional(),
+    previousQuests: z.array(IdSchema).default([]),
+  })
+  .default({ previousQuests: [] });
+export type QuestRequirements = z.infer<typeof QuestRequirementsSchema>;
+
+export const QuestObjectiveTypeSchema = z.enum(['kill', 'fetch', 'explore', 'talk']);
+export type QuestObjectiveType = z.infer<typeof QuestObjectiveTypeSchema>;
+
+export const QuestObjectiveSchema = z.object({
+  type: QuestObjectiveTypeSchema,
+  targetId: IdSchema,
+  count: z.number().int().min(1),
+  descriptionKey: I18nKey,
+});
+export type QuestObjective = z.infer<typeof QuestObjectiveSchema>;
+
+export const QuestRewardItemSchema = z.object({
+  itemId: IdSchema,
+  qty: z.number().int().min(1),
+});
+export type QuestRewardItem = z.infer<typeof QuestRewardItemSchema>;
+
+export const QuestRewardsSchema = z.object({
+  xp: z.number().int().min(0),
+  money: z.number().int().min(0),
+  items: z.array(QuestRewardItemSchema).default([]),
+});
+export type QuestRewards = z.infer<typeof QuestRewardsSchema>;
+
+export const QuestSchema = z.object({
+  id: IdSchema,
+  nameKey: I18nKey,
+  descriptionKey: I18nKey,
+  giverNpcId: IdSchema,
+  requirements: QuestRequirementsSchema,
+  objectives: z.array(QuestObjectiveSchema).min(1).max(3),
+  rewards: QuestRewardsSchema,
+});
+export type Quest = z.infer<typeof QuestSchema>;
+
+/**
+ * Returns the first previousQuests cycle as an id path (A → B → A), or null.
+ * Quest ids that are not part of the file are ignored here; existence is
+ * reported separately by the superRefine below.
+ */
+export function findPreviousQuestCycle(quests: Quest[]): string[] | null {
+  const byId = new Map(quests.map((quest) => [quest.id, quest]));
+  const state = new Map<string, 'visiting' | 'done'>();
+  const stack: string[] = [];
+
+  const visit = (id: string): string[] | null => {
+    const mark = state.get(id);
+    if (mark === 'visiting') {
+      const start = stack.indexOf(id);
+      return [...stack.slice(start), id];
+    }
+    if (mark === 'done') return null;
+
+    state.set(id, 'visiting');
+    stack.push(id);
+    for (const previous of byId.get(id)?.requirements.previousQuests ?? []) {
+      if (!byId.has(previous)) continue;
+      const cycle = visit(previous);
+      if (cycle) return cycle;
+    }
+    stack.pop();
+    state.set(id, 'done');
+    return null;
+  };
+
+  for (const quest of quests) {
+    const cycle = visit(quest.id);
+    if (cycle) return cycle;
+  }
+  return null;
+}
+
+export const QuestsFileSchema = z
+  .object({
+    version: z.string(),
+    quests: z.array(QuestSchema).min(1),
+  })
+  .superRefine((data, ctx) => {
+    const seen = new Set<string>();
+    for (const [i, quest] of data.quests.entries()) {
+      if (seen.has(quest.id)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `Дубликат quest.id: ${quest.id}`,
+          path: ['quests', i, 'id'],
+        });
+      }
+      seen.add(quest.id);
+    }
+
+    // v0.2-C1c: chain references must exist and must not loop.
+    for (const [i, quest] of data.quests.entries()) {
+      for (const [j, previous] of (quest.requirements.previousQuests ?? []).entries()) {
+        if (previous === quest.id) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `quest.${quest.id}: previousQuests содержит самоссылку`,
+            path: ['quests', i, 'requirements', 'previousQuests', j],
+          });
+        } else if (!seen.has(previous)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `quest.${quest.id}: неизвестный previousQuest ${previous}`,
+            path: ['quests', i, 'requirements', 'previousQuests', j],
+          });
+        }
+      }
+    }
+
+    const cycle = findPreviousQuestCycle(data.quests);
+    if (cycle) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Цикл в previousQuests: ${cycle.join(' -> ')}`,
+        path: ['quests'],
+      });
+    }
+  });
+
+export type QuestsFile = z.infer<typeof QuestsFileSchema>;
+
+export interface QuestTargetRefs {
+  mobIds: Set<string>;
+  itemIds: Set<string>;
+  locationIds: Set<string>;
+  npcIds: Set<string>;
+}
+
+/** Set of known ids for the data file an objective type points at. */
+export function targetsForType(type: QuestObjectiveType, refs: QuestTargetRefs): Set<string> {
+  switch (type) {
+    case 'kill':
+      return refs.mobIds;
+    case 'fetch':
+      return refs.itemIds;
+    case 'explore':
+      return refs.locationIds;
+    case 'talk':
+      return refs.npcIds;
+  }
+}
+
+/**
+ * Reference-aware schema used by the loader at startup: every objective
+ * targetId must exist in the matching data file.
+ */
+export function createQuestsFileSchema(refs: QuestTargetRefs) {
+  return QuestsFileSchema.superRefine((data, ctx) => {
+    for (const [i, quest] of data.quests.entries()) {
+      for (const [j, objective] of quest.objectives.entries()) {
+        const known = targetsForType(objective.type, refs);
+        if (!known.has(objective.targetId)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `quest.${quest.id}: неизвестный targetId ${objective.targetId} для типа ${objective.type}`,
+            path: ['quests', i, 'objectives', j, 'targetId'],
+          });
+        }
+      }
+    }
+  });
+}

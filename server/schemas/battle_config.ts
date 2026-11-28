@@ -62,6 +62,18 @@ export const ArmorConfigSchema = z.object({
   }),
 }).refine((c) => c.diminishingAfter <= c.maxAbsorb, 'armor.diminishingAfter <= maxAbsorb');
 
+// v0.2-B3/B4: skill growth and per-level bonuses (data/config/battle.json → skills).
+export const SkillConfigSchema = z.object({
+  bonusPerLevel: z.number().min(0),
+  growUses: z.number().int().min(1),
+});
+
+export const SkillsConfigSchema = z.object({
+  armor: SkillConfigSchema,
+  medicine: SkillConfigSchema,
+  weapon: SkillConfigSchema,
+});
+
 export const PenetrationConfigSchema = z.object({
   fullDamageBelow: z.number().min(0).max(100),
   linearFrom: z.number().min(0).max(100),
@@ -163,6 +175,7 @@ export const BattleConfigSchema = z.object({
   per: PerConfigSchema,
   damage: DamageConfigSchema,
   armor: ArmorConfigSchema,
+  skills: SkillsConfigSchema,
   penetration: PenetrationConfigSchema,
   distance: DistanceConfigSchema,
   xp: XpConfigSchema,
@@ -177,6 +190,8 @@ export type HitConfig = z.infer<typeof HitConfigSchema>;
 export type PerConfig = z.infer<typeof PerConfigSchema>;
 export type DamageConfig = z.infer<typeof DamageConfigSchema>;
 export type ArmorConfig = z.infer<typeof ArmorConfigSchema>;
+export type SkillConfig = z.infer<typeof SkillConfigSchema>;
+export type SkillsConfig = z.infer<typeof SkillsConfigSchema>;
 export type PenetrationConfig = z.infer<typeof PenetrationConfigSchema>;
 export type DistanceConfig = z.infer<typeof DistanceConfigSchema>;
 export type XpConfig = z.infer<typeof XpConfigSchema>;

@@ -1,0 +1,259 @@
+{
+  "version": "1.1",
+  "quests": [
+    {
+      "id": "rat_plague",
+      "nameKey": "quest.rat_plague.name",
+      "descriptionKey": "quest.rat_plague.desc",
+      "giverNpcId": "koval",
+      "requirements": { "level": 1 },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "pipe_rat",
+          "count": 5,
+          "descriptionKey": "quest.rat_plague.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 50,
+        "money": 20,
+        "items": [{ "itemId": "medkit", "qty": 1 }]
+      }
+    },
+    {
+      "id": "medkit_for_vera",
+      "nameKey": "quest.medkit_for_vera.name",
+      "descriptionKey": "quest.medkit_for_vera.desc",
+      "giverNpcId": "vera",
+      "requirements": { "level": 1 },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "medkit",
+          "count": 3,
+          "descriptionKey": "quest.medkit_for_vera.obj"
+        }
+      ],
+      "rewards": { "xp": 30, "money": 15 }
+    },
+    {
+      "id": "mine_scout",
+      "nameKey": "quest.mine_scout.name",
+      "descriptionKey": "quest.mine_scout.desc",
+      "giverNpcId": "molchun",
+      "requirements": { "level": 2 },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "mine_entrance",
+          "count": 1,
+          "descriptionKey": "quest.mine_scout.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 40,
+        "money": 25,
+        "items": [{ "itemId": "ammo_light", "qty": 1 }]
+      }
+    },
+    {
+      "id": "metal_for_forge",
+      "nameKey": "quest.metal_for_forge.name",
+      "descriptionKey": "quest.metal_for_forge.desc",
+      "giverNpcId": "koval",
+      "requirements": { "level": 1 },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "scrap_metal",
+          "count": 5,
+          "descriptionKey": "quest.metal_for_forge.obj"
+        }
+      ],
+      "rewards": { "xp": 25, "money": 15 }
+    },
+    {
+      "id": "rat_hunt",
+      "nameKey": "quest.rat_hunt.name",
+      "descriptionKey": "quest.rat_hunt.desc",
+      "giverNpcId": "koval",
+      "requirements": { "level": 2 },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "pipe_rat",
+          "count": 10,
+          "descriptionKey": "quest.rat_hunt.obj"
+        }
+      ],
+      "rewards": { "xp": 50, "money": 25 }
+    },
+    {
+      "id": "bandit_trail",
+      "nameKey": "quest.bandit_trail.name",
+      "descriptionKey": "quest.bandit_trail.desc",
+      "giverNpcId": "koval",
+      "requirements": { "level": 3 },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "bandit_scout",
+          "count": 3,
+          "descriptionKey": "quest.bandit_trail.obj"
+        }
+      ],
+      "rewards": { "xp": 80, "money": 40 }
+    },
+    {
+      "id": "miner_charm",
+      "nameKey": "quest.miner_charm.name",
+      "descriptionKey": "quest.miner_charm.desc",
+      "giverNpcId": "molchun",
+      "requirements": { "level": 3 },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "deep_mine",
+          "count": 1,
+          "descriptionKey": "quest.miner_charm.obj"
+        }
+      ],
+      "rewards": { "xp": 60, "money": 30 }
+    },
+    {
+      "id": "rat_elder_hunt",
+      "nameKey": "quest.rat_elder_hunt.name",
+      "descriptionKey": "quest.rat_elder_hunt.desc",
+      "giverNpcId": "molchun",
+      "requirements": { "level": 4, "previousQuests": ["miner_charm"] },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "rat_elder",
+          "count": 1,
+          "descriptionKey": "quest.rat_elder_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 100,
+        "money": 50,
+        "items": [{ "itemId": "medkit", "qty": 2 }]
+      }
+    },
+    {
+      "id": "medkit_supply",
+      "nameKey": "quest.medkit_supply.name",
+      "descriptionKey": "quest.medkit_supply.desc",
+      "giverNpcId": "vera",
+      "requirements": { "level": 2 },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "medkit",
+          "count": 5,
+          "descriptionKey": "quest.medkit_supply.obj"
+        }
+      ],
+      "rewards": { "xp": 35, "money": 20 }
+    },
+    {
+      "id": "double_trouble",
+      "nameKey": "quest.double_trouble.name",
+      "descriptionKey": "quest.double_trouble.desc",
+      "giverNpcId": "koval",
+      "requirements": { "level": 5 },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "bandit_brute",
+          "count": 1,
+          "descriptionKey": "quest.double_trouble.obj.1"
+        },
+        {
+          "type": "kill",
+          "targetId": "bandit_scout",
+          "count": 2,
+          "descriptionKey": "quest.double_trouble.obj.2"
+        }
+      ],
+      "rewards": {
+        "xp": 120,
+        "money": 60,
+        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+      }
+    },
+    {
+      "id": "strange_spores",
+      "nameKey": "quest.strange_spores.name",
+      "descriptionKey": "quest.strange_spores.desc",
+      "giverNpcId": "vera",
+      "requirements": { "level": 2 },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "spore_sample",
+          "count": 3,
+          "descriptionKey": "quest.strange_spores.obj"
+        }
+      ],
+      "rewards": { "xp": 40, "money": 20 }
+    },
+    {
+      "id": "institute_9_scout",
+      "nameKey": "quest.institute_9_scout.name",
+      "descriptionKey": "quest.institute_9_scout.desc",
+      "giverNpcId": "vera",
+      "requirements": { "level": 4, "previousQuests": ["strange_spores"] },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "institute_9",
+          "count": 1,
+          "descriptionKey": "quest.institute_9_scout.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "money": 40,
+        "items": [{ "itemId": "military_flashlight", "qty": 1 }]
+      }
+    },
+    {
+      "id": "spore_priest_hunt",
+      "nameKey": "quest.spore_priest_hunt.name",
+      "descriptionKey": "quest.spore_priest_hunt.desc",
+      "giverNpcId": "vera",
+      "requirements": { "level": 6, "previousQuests": ["institute_9_scout"] },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "spore_priest",
+          "count": 1,
+          "descriptionKey": "quest.spore_priest_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 150,
+        "money": 80,
+        "items": [{ "itemId": "stimpack", "qty": 1 }]
+      }
+    },
+    {
+      "id": "truth_of_silent_hour",
+      "nameKey": "quest.truth_of_silent_hour.name",
+      "descriptionKey": "quest.truth_of_silent_hour.desc",
+      "giverNpcId": "vera",
+      "requirements": { "level": 8, "previousQuests": ["spore_priest_hunt"] },
+      "objectives": [
+        {
+          "type": "talk",
+          "targetId": "molchun",
+          "count": 1,
+          "descriptionKey": "quest.truth_of_silent_hour.obj"
+        }
+      ],
+      "rewards": { "xp": 200, "money": 100 }
+    }
+  ]
+}

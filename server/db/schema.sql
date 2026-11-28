@@ -24,6 +24,8 @@ CREATE TABLE IF NOT EXISTS characters (
   location_id TEXT NOT NULL,
   -- Stage 9: accumulated perk points (spent on perks in v0.2).
   perk_points INTEGER NOT NULL DEFAULT 0,
+  -- v0.2-B2a: chosen profession; NULL = not chosen yet.
+  profession TEXT NULL,
   -- Stage 06b-fix: last out-of-battle rest timestamp (ISO string).
   last_rest_at TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -96,16 +98,54 @@ CREATE TABLE IF NOT EXISTS shop_state (
 );
 CREATE INDEX IF NOT EXISTS idx_shop_state_shop ON shop_state(shop_id);
 
--- Stage 9: weapon skills per category. skill grows by 1 per 10 successful
--- attacks (hits counter); displayed on the character screen.
-CREATE TABLE IF NOT EXISTS weapon_skills (
+-- v0.2-B3: unified skills table. `value` grows by 1 per `growUses` uses
+-- (uses counter 0..9); replaces the stage 9 weapon_skills table.
+CREATE TABLE IF NOT EXISTS skills (
   character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
-  weapon_category TEXT NOT NULL CHECK (weapon_category IN ('light','medium','heavy','sniper','melee')),
-  skill INTEGER NOT NULL DEFAULT 0 CHECK (skill >= 0 AND skill <= 100),
-  hits INTEGER NOT NULL DEFAULT 0 CHECK (hits >= 0),
-  PRIMARY KEY (character_id, weapon_category),
+  skill_type TEXT NOT NULL CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine')),
+  value INTEGER NOT NULL DEFAULT 0 CHECK (value >= 0 AND value <= 100),
+  uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0 AND uses <= 9),
+  PRIMARY KEY (character_id, skill_type),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
+
+-- v0.2-B1a: perks taken by the character (single-player — character_id = 1).
+CREATE TABLE IF NOT EXISTS character_perks (
+  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  perk_id TEXT NOT NULL,
+  taken_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (character_id, perk_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+-- v0.2-C1a: quest state per character. progress_json maps objective index to
+-- the accumulated counter, e.g. {"0": 3}.
+CREATE TABLE IF NOT EXISTS character_quests (
+  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  quest_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'turned_in')) DEFAULT 'active',
+  progress_json TEXT NOT NULL DEFAULT '{}',
+  started_at TEXT NOT NULL DEFAULT (datetime('now')),
+  completed_at TEXT,
+  turned_in_at TEXT,
+  PRIMARY KEY (character_id, quest_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_character_quests_status ON character_quests(character_id, status);
+
+-- v0.2-C2a: dungeon runs. current_room is the index of the room the player is
+-- currently fighting (or about to fight); the last room is always the boss.
+CREATE TABLE IF NOT EXISTS dungeon_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  dungeon_id TEXT NOT NULL,
+  current_room INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'failed')) DEFAULT 'active',
+  started_at TEXT NOT NULL DEFAULT (datetime('now')),
+  finished_at TEXT,
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_dungeon_runs_character_status ON dungeon_runs(character_id, status);
 
 CREATE TABLE IF NOT EXISTS battle_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

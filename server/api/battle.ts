@@ -2,16 +2,15 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { buildBattleState } from '../game/battle/start';
 import { battleHighlight } from '../game/battle/engine';
 import { ActionSchema, type Action } from '../game/battle/actions';
-import type { BattleState } from '../game/battle/state';
+import { getBattle, getActiveBattleForCharacter } from '../db/battle-repo';
 import {
-  createBattle,
-  getBattle,
-  getActiveBattleForCharacter,
-} from '../db/battle-repo';
-import { abandonBattle, getBattleRewards, processBattleAction } from '../game/battle/service';
+  abandonBattle,
+  getBattleRewards,
+  processBattleAction,
+  startBattle,
+} from '../game/battle/service';
 import { closeBattleRoom } from '../ws/battle';
 import type { Lang } from '../i18n';
 
@@ -35,38 +34,22 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         ? body.mobIds.filter((m): m is string => typeof m === 'string')
         : [];
       // Stage 7: optional elite flags from rollEncounter; absent = all normal.
-      const isElite = Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [];
       if (mobIds.length < 1 || mobIds.length > 3) {
         return reply.status(400).send({ error: 'invalid_mob_ids' });
       }
-      const mobs = mobIds.map((id) => app.gameData.mobs.mobs.find((m) => m.id === id));
-      if (mobs.some((m) => m === undefined)) {
-        return reply.status(400).send({ error: 'unknown_mob' });
-      }
-      if (getActiveBattleForCharacter(app.db)) {
-        return reply.status(409).send({ error: 'battle_already_active' });
-      }
-      const totalLevel = mobs.reduce((sum, m) => sum + m!.level, 0);
-      if (totalLevel > character.level + 5) {
-        return reply.status(400).send({ error: 'too_hard' });
-      }
-      if (!app.gameData.world.locations.some((l) => l.id === character.location_id)) {
-        return reply.status(400).send({ error: 'unknown_location' });
-      }
-
-      const lang = resolveLang(req.query);
-      const state = buildBattleState(
-        app.db,
-        app.gameData.world,
+      const result = startBattle({
+        db: app.db,
+        gameData: app.gameData,
         character,
-        mobs as never[],
-        lang,
-        app.gameData.items.items,
-        isElite,
-        app.gameData.battleConfig,
-      );
-      createBattle(app.db, state);
-      return reply.status(201).send({ battleId: state.id, state });
+        mobIds,
+        lang: resolveLang(req.query),
+        isElite: Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [],
+      });
+      if (!result.ok) {
+        const status = result.error === 'battle_already_active' ? 409 : 400;
+        return reply.status(status).send({ error: result.error });
+      }
+      return reply.status(201).send({ battleId: result.state.id, state: result.state });
     },
   );
 

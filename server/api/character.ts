@@ -3,7 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import { createCharacter, getCharacter } from '../game/entities/character';
 import { updateCharacter } from '../db/character-repo';
-import { getAllWeaponSkills } from '../game/entities/weapon-skill';
+import { getAllSkills } from '../game/entities/skills';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -24,8 +24,8 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
-    // Stage 9: weapon skills ride along with the character payload.
-    return { character: { ...character, weaponSkills: getAllWeaponSkills(app.db) } };
+    // v0.2-B3: all 7 skills ride along with the character payload.
+    return { character: { ...character, skills: getAllSkills(app.db) } };
   });
 
   app.post<{ Body: unknown }>('/api/character', async (req, reply) => {

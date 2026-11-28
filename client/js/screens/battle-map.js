@@ -685,13 +685,36 @@ export async function renderBattleMap(container, battleId, options = {}) {
       items = inventory.data.items.map((row) => row.item).filter(Boolean);
     }
 
+    const dungeonBattle = state.context?.dungeonRunId !== undefined;
     resultHandle = showBattleResult(el, {
       result: state.status,
       rewards: rewards ?? ui.rewards ?? {},
       items,
       cityName,
       hpMax,
-      onReturn: () => leaveBattle(returnLocationId),
+      // v0.2-C2b: a dungeon room returns to the dungeon screen (the run decides
+      // what happens next), every other battle keeps the location flow.
+      returnKey: dungeonBattle
+        ? 'ui.dungeon.return'
+        : 'ui.battle.result.button_return',
+      onReturn: () => {
+        if (!dungeonBattle) {
+          leaveBattle(returnLocationId);
+        } else if (state.status === 'defeat') {
+          // The server closed the run as 'failed' during sync; the dungeon
+          // endpoint only exposes active runs, so the failure screen is shown
+          // directly.
+          disconnect();
+          clearMode();
+          options.onDungeonFailed?.();
+        } else {
+          leaveToDungeon({
+            runId: state.context?.dungeonRunId,
+            room: state.context?.dungeonRoom,
+            status: state.status,
+          });
+        }
+      },
     });
   }
 
@@ -964,6 +987,15 @@ export async function renderBattleMap(container, battleId, options = {}) {
     disconnect();
     clearMode();
     options.onAbandoned?.(locationId);
+  }
+
+  // v0.2-C2b: the dungeon screen refetches the run itself, so only the transport
+  // and the map view are torn down here. The context tells the router which room
+  // was just resolved (a victory marks it as cleared).
+  function leaveToDungeon(info) {
+    disconnect();
+    clearMode();
+    options.onDungeonReturn?.(info);
   }
 
   abandonBtn.addEventListener('click', () => {

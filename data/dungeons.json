@@ -1,0 +1,45 @@
+{
+  "version": "1.0",
+  "dungeons": [
+    {
+      "id": "deep_mine_dungeon",
+      "nameKey": "dungeon.deep_mine.name",
+      "descriptionKey": "dungeon.deep_mine.desc",
+      "locationId": "mine_entrance",
+      "minLevel": 2,
+      "rooms": [
+        { "type": "combat", "mobIds": ["pipe_rat", "pipe_rat"], "nameKey": "dungeon.deep_mine.room.1" },
+        { "type": "combat", "mobIds": ["spore_youth", "pipe_rat"], "nameKey": "dungeon.deep_mine.room.2" },
+        {
+          "type": "boss",
+          "mobIds": ["rat_elder"],
+          "nameKey": "dungeon.deep_mine.boss",
+          "guaranteedLoot": [
+            { "itemId": "medkit", "qty": 2 },
+            { "itemId": "army_tag", "qty": 5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "institute_9_dungeon",
+      "nameKey": "dungeon.institute_9.name",
+      "descriptionKey": "dungeon.institute_9.desc",
+      "locationId": "rotten_hollow",
+      "minLevel": 4,
+      "rooms": [
+        { "type": "combat", "mobIds": ["rot_walker", "spore_youth"], "nameKey": "dungeon.institute_9.room.1" },
+        { "type": "combat", "mobIds": ["rot_walker", "rot_walker"], "nameKey": "dungeon.institute_9.room.2" },
+        {
+          "type": "boss",
+          "mobIds": ["spore_priest"],
+          "nameKey": "dungeon.institute_9.boss",
+          "guaranteedLoot": [
+            { "itemId": "stimpack", "qty": 1 },
+            { "itemId": "military_flashlight", "qty": 1 }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -9,11 +9,11 @@ import { characterRoutes } from '../server/api/character';
 import { battleRoutes } from '../server/api/battle';
 import { createCharacter } from '../server/game/entities/character';
 import {
-  getWeaponSkill,
-  getAllWeaponSkills,
-  incrementWeaponSkill,
+  getSkill,
+  getAllSkills,
+  incrementSkill,
   getSkillBonus,
-} from '../server/game/entities/weapon-skill';
+} from '../server/game/entities/skills';
 import { applyLevelUp, hitChance } from '../server/game/battle/formulas';
 import { getBattle, updateBattleState } from '../server/db/battle-repo';
 import type { BattleState } from '../server/game/battle/state';
@@ -109,48 +109,48 @@ describe('weapon skills', () => {
   beforeEach(() => { db = makeDb(); });
   afterEach(() => db.close());
 
-  it('createCharacter инициализирует 5 строк (skill 0, hits 0)', () => {
-    const rows = getAllWeaponSkills(db);
-    expect(rows).toHaveLength(5);
-    expect(rows.map((r) => r.weaponCategory).sort())
-      .toEqual(['heavy', 'light', 'medium', 'melee', 'sniper']);
+  it('createCharacter инициализирует 7 строк (value 0, uses 0)', () => {
+    const rows = getAllSkills(db);
+    expect(rows).toHaveLength(7);
+    expect(rows.map((r) => r.skillType).sort())
+      .toEqual(['armor', 'medicine', 'weapon_heavy', 'weapon_light', 'weapon_medium', 'weapon_melee', 'weapon_sniper']);
     for (const row of rows) {
-      expect(row.skill).toBe(0);
-      expect(row.hits).toBe(0);
+      expect(row.value).toBe(0);
+      expect(row.uses).toBe(0);
     }
   });
 
-  it('getWeaponSkill без строки → 0 (ленивая инициализация)', () => {
+  it('getSkill без строки → 0 (ленивая инициализация)', () => {
     const empty = openDb(':memory:');
     createCharacter(empty, {
       name: 'Странник',
       startLocationId: gameData.world.startLocationId,
     });
-    empty.prepare('DELETE FROM weapon_skills').run();
-    expect(getWeaponSkill(empty, 'light')).toBe(0);
+    empty.prepare('DELETE FROM skills').run();
+    expect(getSkill(empty, 'weapon_light')).toBe(0);
     empty.close();
   });
 
-  it('1 успешная атака → hits 1, skill 0', () => {
-    expect(incrementWeaponSkill(db, 'light', 1)).toBe(0);
-    const row = getAllWeaponSkills(db).find((r) => r.weaponCategory === 'light')!;
-    expect(row.hits).toBe(1);
-    expect(row.skill).toBe(0);
+  it('1 успешная атака → uses 1, value 0', () => {
+    expect(incrementSkill(db, 'weapon_light', 10)).toEqual({ value: 0, uses: 1 });
+    const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
+    expect(row.uses).toBe(1);
+    expect(row.value).toBe(0);
   });
 
-  it('10 успешных атак → skill 1, hits 0', () => {
-    for (let i = 0; i < 10; i++) incrementWeaponSkill(db, 'light', 1);
-    const row = getAllWeaponSkills(db).find((r) => r.weaponCategory === 'light')!;
-    expect(row.skill).toBe(1);
-    expect(row.hits).toBe(0);
+  it('10 успешных атак → value 1, uses 0', () => {
+    for (let i = 0; i < 10; i++) incrementSkill(db, 'weapon_light', 10);
+    const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
+    expect(row.value).toBe(1);
+    expect(row.uses).toBe(0);
   });
 
-  it('skill 100 → +1 успех: skill остаётся 100 (clamp), hits 1', () => {
-    db.prepare("UPDATE weapon_skills SET skill = 100 WHERE weapon_category = 'light'").run();
-    expect(incrementWeaponSkill(db, 'light', 1)).toBe(100);
-    const row = getAllWeaponSkills(db).find((r) => r.weaponCategory === 'light')!;
-    expect(row.skill).toBe(100);
-    expect(row.hits).toBe(1);
+  it('value 100 → +1 использование: value остаётся 100 (clamp), uses 1', () => {
+    db.prepare("UPDATE skills SET value = 100 WHERE skill_type = 'weapon_light'").run();
+    expect(incrementSkill(db, 'weapon_light', 10)).toEqual({ value: 100, uses: 1 });
+    const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
+    expect(row.value).toBe(100);
+    expect(row.uses).toBe(1);
   });
 
   it('getSkillBonus: 0 → 0, 10 → 1, 55 → 5, 100 → 10', () => {
@@ -241,21 +241,21 @@ describe('stage 9 API', () => {
     return state;
   }
 
-  it('GET /api/character → perk_points и weaponSkills (5 категорий)', async () => {
+  it('GET /api/character → perk_points и skills (7 навыков)', async () => {
     const res = await fetch(`${baseUrl}/api/character`);
     expect(res.status).toBe(200);
     const data = (await res.json()) as {
-      character: { perk_points: number; weaponSkills: Array<{ weaponCategory: string; skill: number; hits: number }> };
+      character: { perk_points: number; skills: Array<{ skillType: string; value: number; uses: number }> };
     };
     expect(data.character.perk_points).toBe(0);
-    expect(data.character.weaponSkills).toHaveLength(5);
-    for (const s of data.character.weaponSkills) {
-      expect(s.skill).toBe(0);
-      expect(s.hits).toBe(0);
+    expect(data.character.skills).toHaveLength(7);
+    for (const s of data.character.skills) {
+      expect(s.value).toBe(0);
+      expect(s.uses).toBe(0);
     }
   });
 
-  it('успешный выстрел (труба, вплотную) → hits += 1', async () => {
+  it('успешный выстрел (труба, вплотную) → uses += 1', async () => {
     const battleId = await startBattle();
     setupShot(battleId, 1);
     vi.spyOn(Math, 'random').mockReturnValue(0.999); // point-blank: всё равно попадание
@@ -263,11 +263,11 @@ describe('stage 9 API', () => {
       action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
     });
     expect(res.status).toBe(200);
-    const row = getAllWeaponSkills(app.db).find((r) => r.weaponCategory === 'melee')!;
-    expect(row.hits).toBe(1);
+    const row = getAllSkills(app.db).find((r) => r.skillType === 'weapon_melee')!;
+    expect(row.uses).toBe(1);
   });
 
-  it('промах (пистолет на дистанции, RNG 0.999) → hits не меняется', async () => {
+  it('промах (пистолет на дистанции, RNG 0.999) → uses не меняется', async () => {
     // Equip the pistol before the battle starts.
     app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
     app.db
@@ -280,12 +280,12 @@ describe('stage 9 API', () => {
       action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
     });
     expect(res.status).toBe(200);
-    const skills = getAllWeaponSkills(app.db);
-    expect(skills.find((r) => r.weaponCategory === 'light')!.hits).toBe(0);
-    expect(skills.every((r) => r.hits === 0)).toBe(true);
+    const skills = getAllSkills(app.db);
+    expect(skills.find((r) => r.skillType === 'weapon_light')!.uses).toBe(0);
+    expect(skills.every((r) => r.uses === 0)).toBe(true);
   });
 
-  it('10 попаданий подряд → skill = 1', async () => {
+  it('10 попаданий подряд → value = 1', async () => {
     for (let i = 0; i < 10; i++) {
       const battleId = await startBattle();
       setupShot(battleId, 1);
@@ -298,8 +298,8 @@ describe('stage 9 API', () => {
       await post(`/api/battle/${battleId}/abandon`);
       vi.restoreAllMocks();
     }
-    const row = getAllWeaponSkills(app.db).find((r) => r.weaponCategory === 'melee')!;
-    expect(row.skill).toBe(1);
-    expect(row.hits).toBe(0);
+    const row = getAllSkills(app.db).find((r) => r.skillType === 'weapon_melee')!;
+    expect(row.value).toBe(1);
+    expect(row.uses).toBe(0);
   });
 });

@@ -10,6 +10,15 @@ import { BattleConfigSchema, type BattleConfig } from './battle_config';
 import { LevelTableSchema, type LevelTable } from './level_table';
 import { ShopsFileSchema, type ShopsFile } from './shops';
 import { NpcsFileSchema, type NpcsFile } from './npcs';
+import { PerksFileSchema, type PerksFile } from './perks';
+import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
+import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
+import {
+  createQuestsFileSchema,
+  targetsForType,
+  type QuestsFile,
+  type QuestTargetRefs,
+} from './quests';
 
 function readJson(filePath: string): unknown {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -31,6 +40,10 @@ export type GameData = {
   levelTable: LevelTable;
   shops: ShopsFile;
   npcs: NpcsFile;
+  perks: PerksFile;
+  professions: ProfessionsFile;
+  quests: QuestsFile;
+  dungeons: DungeonsFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -44,9 +57,52 @@ export function loadGameData(dataDir: string): GameData {
   const levelTable = LevelTableSchema.parse(readJson(path.join(dataDir, 'level_table.json')));
   const shops = ShopsFileSchema.parse(readJson(path.join(dataDir, 'shops.json')));
   const npcs = NpcsFileSchema.parse(readJson(path.join(dataDir, 'npcs.json')));
+  const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
+  const professions = ProfessionsFileSchema.parse(
+    readJson(path.join(dataDir, 'professions.json')),
+  );
+  const quests = createQuestsFileSchema({
+    mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
+    itemIds: new Set(items.items.map((item) => item.id)),
+    locationIds: new Set(world.locations.map((location) => location.id)),
+    npcIds: new Set(npcs.npcs.map((npc) => npc.id)),
+  }).parse(readJson(path.join(dataDir, 'quests.json')));
+  const dungeons = createDungeonsFileSchema({
+    locationIds: new Set(world.locations.map((location) => location.id)),
+    mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
+    itemIds: new Set(items.items.map((item) => item.id)),
+  }).parse(readJson(path.join(dataDir, 'dungeons.json')));
 
-  crossValidate({ world, items, mobs, phrases, i18n: { ru, en }, battleConfig, levelTable, shops, npcs });
-  return { world, items, mobs, phrases, i18n: { ru, en }, battleConfig, levelTable, shops, npcs };
+  crossValidate({
+    world,
+    items,
+    mobs,
+    phrases,
+    i18n: { ru, en },
+    battleConfig,
+    levelTable,
+    shops,
+    npcs,
+    perks,
+    professions,
+    quests,
+    dungeons,
+  });
+  return {
+    world,
+    items,
+    mobs,
+    phrases,
+    i18n: { ru, en },
+    battleConfig,
+    levelTable,
+    shops,
+    npcs,
+    perks,
+    professions,
+    quests,
+    dungeons,
+  };
 }
 
 export function crossValidate(data: GameData): void {
@@ -122,6 +178,28 @@ export function crossValidate(data: GameData): void {
     npc.dialogueKeys.forEach((k) => requiredKeys.add(k));
     npc.rumorKeys.forEach((k) => requiredKeys.add(k));
   }
+  for (const perk of data.perks.perks) {
+    requiredKeys.add(perk.nameKey);
+    requiredKeys.add(perk.descriptionKey);
+  }
+  for (const profession of data.professions.professions) {
+    requiredKeys.add(profession.nameKey);
+    requiredKeys.add(profession.descriptionKey);
+  }
+  for (const quest of data.quests.quests) {
+    requiredKeys.add(quest.nameKey);
+    requiredKeys.add(quest.descriptionKey);
+    for (const objective of quest.objectives) {
+      requiredKeys.add(objective.descriptionKey);
+    }
+  }
+  for (const dungeon of data.dungeons.dungeons) {
+    requiredKeys.add(dungeon.nameKey);
+    requiredKeys.add(dungeon.descriptionKey);
+    for (const room of dungeon.rooms) {
+      requiredKeys.add(room.nameKey);
+    }
+  }
 
   for (const lang of i18nLangs) {
     const dict = data.i18n[lang];
@@ -193,6 +271,57 @@ export function crossValidate(data: GameData): void {
   for (const npc of data.npcs.npcs) {
     if (!locById.has(npc.locationId)) {
       errors.push(`npcs.${npc.id}: неизвестная locationId ${npc.locationId}`);
+    }
+  }
+
+  // 7. v0.2-C1a: quests reference NPCs, items and objective targets.
+  // v0.2-C1c: previousQuests must point at quests that exist.
+  const questById = new Map(data.quests.quests.map((quest) => [quest.id, quest]));
+  const questRefs: QuestTargetRefs = {
+    mobIds,
+    itemIds,
+    locationIds: new Set(locById.keys()),
+    npcIds,
+  };
+  for (const quest of data.quests.quests) {
+    if (!npcIds.has(quest.giverNpcId)) {
+      errors.push(`quests.${quest.id}: неизвестный giverNpcId ${quest.giverNpcId}`);
+    }
+    for (const previous of quest.requirements.previousQuests ?? []) {
+      if (!questById.has(previous)) {
+        errors.push(`quests.${quest.id}: неизвестный previousQuest ${previous}`);
+      }
+    }
+    for (const reward of quest.rewards.items) {
+      if (!itemIds.has(reward.itemId)) {
+        errors.push(`quests.${quest.id}.rewards: неизвестный itemId ${reward.itemId}`);
+      }
+    }
+    for (const objective of quest.objectives) {
+      if (!targetsForType(objective.type, questRefs).has(objective.targetId)) {
+        errors.push(
+          `quests.${quest.id}: неизвестный targetId ${objective.targetId} для типа ${objective.type}`,
+        );
+      }
+    }
+  }
+
+  // 8. v0.2-C2a: dungeons reference existing locations, mobs and items.
+  for (const dungeon of data.dungeons.dungeons) {
+    if (!locById.has(dungeon.locationId)) {
+      errors.push(`dungeons.${dungeon.id}: неизвестная locationId ${dungeon.locationId}`);
+    }
+    for (const room of dungeon.rooms) {
+      for (const mobId of room.mobIds) {
+        if (!mobIds.has(mobId)) {
+          errors.push(`dungeons.${dungeon.id}: неизвестный mobId ${mobId}`);
+        }
+      }
+      for (const loot of room.guaranteedLoot ?? []) {
+        if (!itemIds.has(loot.itemId)) {
+          errors.push(`dungeons.${dungeon.id}: неизвестный itemId ${loot.itemId}`);
+        }
+      }
     }
   }
 

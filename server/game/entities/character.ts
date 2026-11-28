@@ -7,10 +7,21 @@ import {
   type CharacterRow,
 } from '../../db/character-repo';
 import { addItem } from '../../db/inventory-repo';
-import { initWeaponSkills } from './weapon-skill';
+import { initSkills } from './skills';
 import type { Item } from '../../schemas/items';
+import type { PerkBonuses } from './perk';
+import type { ProfessionBonuses } from './profession';
 
 export type Character = CharacterRow;
+
+// Minimal shape recalcDerivedStats needs; keeps the helper usable for both
+// the persisted CharacterRow and the pure LevelableCharacter in formulas.ts.
+export interface DerivedStats {
+  end: number;
+  hp_current: number;
+  hp_max: number;
+  ap_max: number;
+}
 
 // Starting values (TimeZero, 6 stats): 3/3/3/3/0/0
 export const START_STATS = {
@@ -36,6 +47,28 @@ export function calcHpMax(end: number): number {
 
 export function calcApMax(end: number): number {
   return 15 + 2 * end;
+}
+
+// v0.2-B1a-fix: hp_max/ap_max are stored in the characters row already
+// including perk bonuses, so the UI, the API and the battle see one value.
+// hp_current is capped by the new maximum and is never raised here.
+// v0.2-B2a: profession flat HP/AP bonuses are added on top of perks.
+export function recalcDerivedStats<T extends DerivedStats>(
+  character: T,
+  perkBonuses: Pick<PerkBonuses, 'maxHpFlat' | 'apFlat'>,
+  professionBonuses: Pick<ProfessionBonuses, 'maxHpFlat' | 'apFlat'> = {
+    maxHpFlat: 0,
+    apFlat: 0,
+  },
+): T {
+  const hpMax =
+    calcHpMax(character.end) + perkBonuses.maxHpFlat + professionBonuses.maxHpFlat;
+  return {
+    ...character,
+    hp_max: hpMax,
+    ap_max: calcApMax(character.end) + perkBonuses.apFlat + professionBonuses.apFlat,
+    hp_current: Math.min(character.hp_current, hpMax),
+  };
 }
 
 export function getCharacter(db: Database.Database): Character | null {
@@ -76,6 +109,15 @@ export function createCharacter(
     throw new Error('character_exists');
   }
   const hpMax = calcHpMax(START_STATS.end);
+  const base = recalcDerivedStats(
+    {
+      end: START_STATS.end,
+      hp_current: hpMax,
+      hp_max: hpMax,
+      ap_max: calcApMax(START_STATS.end),
+    },
+    { maxHpFlat: 0, apFlat: 0 },
+  );
   const create = db.transaction(() => {
     const character = insertCharacter(db, {
       name: input.name as string,
@@ -85,17 +127,17 @@ export function createCharacter(
       end: START_STATS.end,
       per: START_STATS.per,
       intel: START_STATS.intel,
-      hp_current: hpMax,
-      hp_max: hpMax,
-      ap_max: calcApMax(START_STATS.end),
+      hp_current: base.hp_current,
+      hp_max: base.hp_max,
+      ap_max: base.ap_max,
       money: START_MONEY,
       location_id: input.startLocationId,
     });
     if (input.items) {
       grantStarterKit(db, input.items);
     }
-    // Stage 9: 5 weapon skill rows (skill 0, hits 0).
-    initWeaponSkills(db);
+    // v0.2-B3: 7 skill rows (5 weapon skills + armor + medicine), all 0/0.
+    initSkills(db);
     return character;
   });
   return create();

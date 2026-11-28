@@ -56,6 +56,7 @@ export function showBattleResult(container, params) {
     items = [],
     cityName,
     hpMax,
+    returnKey = 'ui.battle.result.button_return',
     onReturn,
   } = params;
   const overlay = document.createElement('div');
@@ -115,7 +116,7 @@ export function showBattleResult(container, params) {
 
   const button = document.createElement('button');
   button.className = 'btn btn-secondary battle-result-return';
-  button.textContent = t('ui.battle.result.button_return');
+  button.textContent = t(returnKey);
   button.disabled = true;
   button.addEventListener('click', () => {
     if (!button.disabled) onReturn?.();

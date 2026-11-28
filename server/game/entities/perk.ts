@@ -1,0 +1,218 @@
+// v0.2-B1a: perk system core — taken perks, availability and aggregated
+// bonuses. Pure aggregation; only takePerk touches the database.
+
+import type Database from 'better-sqlite3';
+import { getCharacter as getCharacterRow, type CharacterRow } from '../../db/character-repo';
+import type { Perk, PerkEffectType } from '../../schemas/perks';
+import type { ProfessionBonuses } from './profession';
+import { recalcDerivedStats } from './character';
+
+export type PerkCharacter = Pick<
+  CharacterRow,
+  'level' | 'str' | 'agi' | 'int' | 'end' | 'per' | 'intel' | 'perk_points'
+>;
+
+export type PerkUnavailableReason = 'level' | 'stats' | 'previous' | 'no_points' | 'taken';
+
+export interface AvailablePerk {
+  perk: Perk;
+  isTaken: boolean;
+  canTake: boolean;
+  reason?: PerkUnavailableReason;
+}
+
+export type TakePerkError = 'not_found' | 'taken' | 'requirements' | 'no_points';
+export type TakePerkResult = { ok: true } | { ok: false; error: TakePerkError };
+
+export interface PerkBonuses {
+  maxHpFlat: number;
+  apFlat: number;
+  hitBonusFlat: number;
+  damageMult: number;
+  critChanceFlat: number;
+  dodgeBonusFlat: number;
+  armorBonusFlat: number;
+  sellPriceMult: number;
+  buyPriceMult: number;
+  xpBonusMult: number;
+  initiativeBonusFlat: number;
+}
+
+const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
+
+export function getCharacterPerks(db: Database.Database, characterId = 1): string[] {
+  const rows = db
+    .prepare('SELECT perk_id FROM character_perks WHERE character_id = ? ORDER BY perk_id')
+    .all(characterId) as { perk_id: string }[];
+  return rows.map((row) => row.perk_id);
+}
+
+/**
+ * Returns every perk with its state for this character.
+ * Reason priority is deliberate: a taken perk and a missing prerequisite are
+ * reported before level/stats, because those are the blockers the player must
+ * resolve first on a tier tree (see the B1a acceptance example for iron_grip).
+ */
+export function getAvailablePerks(
+  db: Database.Database,
+  character: PerkCharacter,
+  perks: Perk[],
+): AvailablePerk[] {
+  const taken = new Set(getCharacterPerks(db, 1));
+
+  return perks.map((perk) => {
+    const isTaken = taken.has(perk.id);
+    if (isTaken) {
+      return { perk, isTaken: true, canTake: false, reason: 'taken' };
+    }
+
+    const req = perk.requirements;
+    const missingPrevious = req.previousPerks.some((id) => !taken.has(id));
+    if (missingPrevious) {
+      return { perk, isTaken: false, canTake: false, reason: 'previous' };
+    }
+    if (character.level < req.level) {
+      return { perk, isTaken: false, canTake: false, reason: 'level' };
+    }
+    const statsOk = STAT_KEYS.every((key) => {
+      const need = req[key];
+      return need === undefined || character[key] >= need;
+    });
+    if (!statsOk) {
+      return { perk, isTaken: false, canTake: false, reason: 'stats' };
+    }
+    if (character.perk_points <= 0) {
+      return { perk, isTaken: false, canTake: false, reason: 'no_points' };
+    }
+    return { perk, isTaken: false, canTake: true };
+  });
+}
+
+/**
+ * Spends one perk point on `perkId`. Validation and both writes run inside a
+ * single transaction so the taken-perk row and the point balance cannot drift.
+ */
+export function takePerk(
+  db: Database.Database,
+  character: PerkCharacter,
+  perkId: string,
+  perks: Perk[],
+  // v0.2-B2a: profession flats must survive the perk recalculation.
+  professionBonuses: Pick<ProfessionBonuses, 'maxHpFlat' | 'apFlat'> = {
+    maxHpFlat: 0,
+    apFlat: 0,
+  },
+): TakePerkResult {
+  const perk = perks.find((p) => p.id === perkId);
+  if (!perk) return { ok: false, error: 'not_found' };
+
+  const taken = getCharacterPerks(db, 1);
+  if (taken.includes(perkId)) return { ok: false, error: 'taken' };
+
+  // The caller's character row may be stale: the point balance is what the
+  // transaction must protect, so read it fresh before validating.
+  const row = db
+    .prepare('SELECT perk_points FROM characters WHERE id = 1')
+    .get() as { perk_points: number } | undefined;
+  const current: PerkCharacter = { ...character, perk_points: row?.perk_points ?? 0 };
+
+  const available = getAvailablePerks(db, current, perks).find((a) => a.perk.id === perkId);
+  if (!available) return { ok: false, error: 'not_found' };
+  if (available.reason === 'no_points') return { ok: false, error: 'no_points' };
+  if (!available.canTake) return { ok: false, error: 'requirements' };
+
+  const apply = db.transaction(() => {
+    db.prepare('INSERT INTO character_perks (character_id, perk_id) VALUES (1, ?)').run(perkId);
+    db.prepare(
+      'UPDATE characters SET perk_points = perk_points - 1, updated_at = datetime(\'now\') WHERE id = 1',
+    ).run();
+
+    // v0.2-B1a-fix: flat HP/AP perks live in the characters row, so the UI and
+    // the battle read the same effective maximum. The new perk row is already
+    // visible inside this transaction.
+    const fresh = getCharacterRow(db);
+    if (fresh) {
+      const derived = recalcDerivedStats(fresh, getCharacterPerkBonuses(db, perks), professionBonuses);
+      db.prepare(
+        `UPDATE characters
+         SET hp_max = ?, ap_max = ?, hp_current = ?, updated_at = datetime('now')
+         WHERE id = 1`,
+      ).run(derived.hp_max, derived.ap_max, derived.hp_current);
+    }
+  });
+  apply();
+  return { ok: true };
+}
+
+/** Aggregated effect values of the taken perks. Multipliers default to 1. */
+export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
+  const bonuses: PerkBonuses = {
+    maxHpFlat: 0,
+    apFlat: 0,
+    hitBonusFlat: 0,
+    damageMult: 1,
+    critChanceFlat: 0,
+    dodgeBonusFlat: 0,
+    armorBonusFlat: 0,
+    sellPriceMult: 1,
+    buyPriceMult: 1,
+    xpBonusMult: 1,
+    initiativeBonusFlat: 0,
+  };
+
+  const byId = new Map(perks.map((perk) => [perk.id, perk]));
+  for (const id of perkIds) {
+    const perk = byId.get(id);
+    if (!perk) continue;
+    for (const effect of perk.effects) {
+      addEffect(bonuses, effect.type, effect.value);
+    }
+  }
+  return bonuses;
+}
+
+function addEffect(bonuses: PerkBonuses, type: PerkEffectType, value: number): void {
+  switch (type) {
+    case 'max_hp_flat':
+      bonuses.maxHpFlat += value;
+      break;
+    case 'ap_flat':
+      bonuses.apFlat += value;
+      break;
+    case 'hit_bonus_flat':
+      bonuses.hitBonusFlat += value;
+      break;
+    case 'crit_chance_flat':
+      bonuses.critChanceFlat += value;
+      break;
+    case 'dodge_bonus_flat':
+      bonuses.dodgeBonusFlat += value;
+      break;
+    case 'armor_bonus_flat':
+      bonuses.armorBonusFlat += value;
+      break;
+    case 'initiative_bonus_flat':
+      bonuses.initiativeBonusFlat += value;
+      break;
+    case 'damage_mult':
+      bonuses.damageMult *= value;
+      break;
+    case 'sell_price_mult':
+      bonuses.sellPriceMult *= value;
+      break;
+    case 'buy_price_mult':
+      bonuses.buyPriceMult *= value;
+      break;
+    case 'xp_bonus_mult':
+      bonuses.xpBonusMult *= value;
+      break;
+  }
+}
+
+/** Convenience: bonuses for the taken perks of the single character. */
+export function getCharacterPerkBonuses(
+  db: Database.Database,
+  perks: Perk[],
+): PerkBonuses {
+  return getPerkBonuses(getCharacterPerks(db), perks);
+}

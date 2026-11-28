@@ -133,6 +133,10 @@ export const BattleContextSchema = z.object({
   isAmbush: z.boolean(),
   cover: z.boolean(),
   timeOfDay: z.enum(['day', 'night']), // 'day' for now, v0.2
+  // v0.2-C2a: set only for battles started by a dungeon room; used to link the
+  // fight back to its run without a second table.
+  dungeonRunId: z.number().int().min(1).optional(),
+  dungeonRoom: z.number().int().min(0).optional(),
 });
 export type BattleContext = z.infer<typeof BattleContextSchema>;
 

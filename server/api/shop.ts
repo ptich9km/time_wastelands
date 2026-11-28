@@ -4,11 +4,19 @@ import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { getPrice, getShop, restockIfNeeded, type ShopStateRow } from '../db/shop-repo';
 import { buyItem, sellItem } from '../game/economy/shop';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import type { Shop } from '../schemas/shops';
 
 // Serializes the shop for the client: base catalog merged with live state.
 function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[]) {
   const byItem = new Map(states.map((s) => [s.itemId, s]));
+  // v0.2-B1a: show the same buy price the purchase will actually charge.
+  // v0.2-B2a: the profession discount stacks on top of perks.
+  const buyMult =
+    getCharacterPerkBonuses(app.db, app.gameData.perks.perks).buyPriceMult *
+    getCharacterProfessionBonuses(app.db, app.gameData.professions.professions)
+      .buyPriceMult;
   return {
     id: shop.id,
     nameKey: shop.nameKey,
@@ -22,7 +30,10 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
         icon: item.icon,
         ...(item.iconImage ? { iconImage: item.iconImage } : {}),
         rarity: item.rarity,
-        price: getPrice(item.price, shop.multiplier, state?.inflation ?? 0),
+        price: Math.max(
+          1,
+          Math.round(getPrice(item.price, shop.multiplier, state?.inflation ?? 0) * buyMult),
+        ),
         stock: state?.stock ?? 0,
         trend: state?.trend === 1,
         requirements: item.requirements,

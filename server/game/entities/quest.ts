@@ -1,0 +1,424 @@
+// v0.2-C1a: quest framework — availability, starting, objective progress,
+// claiming rewards and the progress hooks used by battles, inventory, travel
+// and NPC dialogue. Hooks never throw: a quest bug must not break the caller.
+
+import type Database from 'better-sqlite3';
+import type { Character } from './character';
+import { getCharacter } from './character';
+import { updateCharacter } from '../../db/character-repo';
+import { addItem } from '../../db/inventory-repo';
+import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
+import type { LevelTable } from '../../schemas/level_table';
+import type { XpConfig } from '../../schemas/battle_config';
+import type { Quest, QuestObjectiveType, QuestRewards } from '../../schemas/quests';
+
+export type QuestStatus = 'active' | 'completed' | 'turned_in';
+export type QuestAvailabilityStatus = 'available' | 'active' | 'completed' | 'turned_in';
+
+export interface CharacterQuest {
+  questId: string;
+  status: QuestStatus;
+  progress: Record<number, number>;
+  startedAt: string;
+  completedAt: string | null;
+  turnedInAt: string | null;
+}
+
+export type QuestUnavailableReason =
+  | 'level'
+  | 'previous'
+  | 'already_taken'
+  | 'already_completed';
+
+export interface AvailableQuest {
+  quest: Quest;
+  status: QuestAvailabilityStatus;
+  progress: Record<number, number>;
+  canStart: boolean;
+  reason?: QuestUnavailableReason;
+}
+
+export type StartQuestError = 'not_found' | 'already_taken' | 'requirements';
+export type StartQuestResult = { ok: true } | { ok: false; error: StartQuestError };
+
+export interface QuestClaimDeps {
+  levelTable?: LevelTable;
+  xpConfig?: XpConfig;
+  perkBonuses?: { maxHpFlat?: number; apFlat?: number };
+  professionBonuses?: { maxHpFlat?: number; apFlat?: number };
+}
+
+export interface QuestClaimRewards extends QuestRewards {
+  levelUp: boolean;
+  newLevel?: number;
+}
+
+export type ClaimQuestError = 'not_found' | 'not_completed';
+export type ClaimQuestResult =
+  | { ok: true; rewards: QuestClaimRewards }
+  | { ok: false; error: ClaimQuestError };
+
+const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
+
+interface QuestRow {
+  quest_id: string;
+  status: QuestStatus;
+  progress_json: string;
+  started_at: string;
+  completed_at: string | null;
+  turned_in_at: string | null;
+}
+
+export function getQuest(questId: string, quests: Quest[]): Quest | null {
+  return quests.find((quest) => quest.id === questId) ?? null;
+}
+
+function parseProgress(json: string): Record<number, number> {
+  try {
+    const parsed = JSON.parse(json) as Record<string, unknown>;
+    const result: Record<number, number> = {};
+    for (const [key, value] of Object.entries(parsed)) {
+      const index = Number(key);
+      if (Number.isInteger(index) && typeof value === 'number') {
+        result[index] = value;
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function getCharacterQuests(db: Database.Database): CharacterQuest[] {
+  const rows = db
+    .prepare(
+      `SELECT quest_id, status, progress_json, started_at, completed_at, turned_in_at
+       FROM character_quests WHERE character_id = 1 ORDER BY started_at, quest_id`,
+    )
+    .all() as QuestRow[];
+  return rows.map((row) => ({
+    questId: row.quest_id,
+    status: row.status,
+    progress: parseProgress(row.progress_json),
+    startedAt: row.started_at,
+    completedAt: row.completed_at,
+    turnedInAt: row.turned_in_at,
+  }));
+}
+
+function getCharacterQuest(db: Database.Database, questId: string): CharacterQuest | null {
+  const row = db
+    .prepare(
+      `SELECT quest_id, status, progress_json, started_at, completed_at, turned_in_at
+       FROM character_quests WHERE character_id = 1 AND quest_id = ?`,
+    )
+    .get(questId) as QuestRow | undefined;
+  if (!row) return null;
+  return {
+    questId: row.quest_id,
+    status: row.status,
+    progress: parseProgress(row.progress_json),
+    startedAt: row.started_at,
+    completedAt: row.completed_at,
+    turnedInAt: row.turned_in_at,
+  };
+}
+
+function meetsRequirements(character: Character, quest: Quest): boolean {
+  const req = quest.requirements;
+  if (req.level !== undefined && character.level < req.level) return false;
+  return STAT_KEYS.every((key) => {
+    const need = req[key];
+    return need === undefined || character[key] >= need;
+  });
+}
+
+// v0.2-C1c: every quest in the chain must already be turned in.
+function meetsPreviousQuests(
+  quest: Quest,
+  statusOf: (questId: string) => QuestStatus | undefined,
+): boolean {
+  return (quest.requirements.previousQuests ?? []).every(
+    (previousId) => statusOf(previousId) === 'turned_in',
+  );
+}
+
+/**
+ * Every quest with its per-character state. Locked quests stay in the list
+ * with `canStart: false` and a reason so the UI can show them greyed out.
+ */
+export function getAvailableQuests(
+  db: Database.Database,
+  character: Character,
+  quests: Quest[],
+  _npcs: unknown[] = [],
+  _world: unknown = null,
+): AvailableQuest[] {
+  const rows = new Map(getCharacterQuests(db).map((row) => [row.questId, row]));
+
+  return quests.map((quest) => {
+    const row = rows.get(quest.id);
+    if (row) {
+      const status: QuestAvailabilityStatus = row.status;
+      return {
+        quest,
+        status,
+        progress: row.progress,
+        canStart: false,
+        reason: row.status === 'active' ? 'already_taken' : 'already_completed',
+      };
+    }
+    if (!meetsPreviousQuests(quest, (questId) => rows.get(questId)?.status)) {
+      return { quest, status: 'available', progress: {}, canStart: false, reason: 'previous' };
+    }
+    if (!meetsRequirements(character, quest)) {
+      return { quest, status: 'available', progress: {}, canStart: false, reason: 'level' };
+    }
+    return { quest, status: 'available', progress: {}, canStart: true };
+  });
+}
+
+export function startQuest(
+  db: Database.Database,
+  character: Character,
+  questId: string,
+  quests: Quest[],
+): StartQuestResult {
+  const quest = getQuest(questId, quests);
+  if (!quest) return { ok: false, error: 'not_found' };
+  if (getCharacterQuest(db, questId)) return { ok: false, error: 'already_taken' };
+  if (!meetsPreviousQuests(quest, (id) => getCharacterQuest(db, id)?.status)) {
+    return { ok: false, error: 'requirements' };
+  }
+  if (!meetsRequirements(character, quest)) return { ok: false, error: 'requirements' };
+
+  db.prepare(
+    `INSERT INTO character_quests (character_id, quest_id, status, progress_json)
+     VALUES (1, ?, 'active', '{}')`,
+  ).run(questId);
+  return { ok: true };
+}
+
+/**
+ * Adds `delta` to one objective and flips the quest to `completed` once every
+ * objective has reached its count. Returns whether the quest just completed.
+ */
+export function updateProgress(
+  db: Database.Database,
+  _character: Character,
+  quest: Quest,
+  objectiveIndex: number,
+  delta: number,
+): { completed: boolean } {
+  const row = getCharacterQuest(db, quest.id);
+  if (!row || row.status !== 'active') return { completed: false };
+  if (objectiveIndex < 0 || objectiveIndex >= quest.objectives.length) {
+    return { completed: false };
+  }
+
+  const progress = { ...row.progress };
+  progress[objectiveIndex] = Math.max(0, (progress[objectiveIndex] ?? 0) + delta);
+
+  const completed = quest.objectives.every(
+    (objective, index) => (progress[index] ?? 0) >= objective.count,
+  );
+
+  if (completed) {
+    db.prepare(
+      `UPDATE character_quests
+       SET progress_json = ?, status = 'completed', completed_at = datetime('now')
+       WHERE character_id = 1 AND quest_id = ?`,
+    ).run(JSON.stringify(progress), quest.id);
+  } else {
+    db.prepare(
+      'UPDATE character_quests SET progress_json = ? WHERE character_id = 1 AND quest_id = ?',
+    ).run(JSON.stringify(progress), quest.id);
+  }
+  return { completed };
+}
+
+export function getQuestProgress(
+  db: Database.Database,
+  questId: string,
+): Record<number, number> {
+  return getCharacterQuest(db, questId)?.progress ?? {};
+}
+
+/**
+ * Advances every active quest objective with the given type and target.
+ * Used by the kill/fetch/explore/talk hooks.
+ */
+export function progressByObjective(
+  db: Database.Database,
+  type: QuestObjectiveType,
+  targetId: string,
+  delta: number,
+  quests: Quest[],
+): number {
+  const character = getCharacter(db);
+  if (!character || quests.length === 0) return 0;
+
+  let updated = 0;
+  for (const row of getCharacterQuests(db)) {
+    if (row.status !== 'active') continue;
+    const quest = getQuest(row.questId, quests);
+    if (!quest) continue;
+    for (const [index, objective] of quest.objectives.entries()) {
+      if (objective.type !== type || objective.targetId !== targetId) continue;
+      updateProgress(db, character, quest, index, delta);
+      updated += 1;
+    }
+  }
+  return updated;
+}
+
+/**
+ * Turns in a completed quest: grants XP (with level ups), money and items in a
+ * single transaction. The definition and the row are re-checked inside the
+ * transaction, so a duplicate claim cannot pay out twice.
+ */
+export function claimQuest(
+  db: Database.Database,
+  _character: Character,
+  questId: string,
+  quests: Quest[],
+  deps: QuestClaimDeps = {},
+): ClaimQuestResult {
+  const quest = getQuest(questId, quests);
+  if (!quest) return { ok: false, error: 'not_found' };
+
+  const apply = db.transaction((): ClaimQuestResult => {
+    const row = getCharacterQuest(db, questId);
+    if (!row || row.status !== 'completed') return { ok: false, error: 'not_completed' };
+
+    const current = getCharacter(db);
+    if (!current) return { ok: false, error: 'not_completed' };
+
+    const rewards: QuestClaimRewards = {
+      xp: quest.rewards.xp,
+      money: quest.rewards.money,
+      items: quest.rewards.items.map((item) => ({ ...item })),
+      levelUp: false,
+    };
+
+    let newXp = current.xp + rewards.xp;
+    let levelable = {
+      str: current.str,
+      agi: current.agi,
+      int: current.int,
+      end: current.end,
+      per: current.per,
+      intel: current.intel,
+      hp: current.hp_current,
+      hpMax: current.hp_max,
+      apMax: current.ap_max,
+      level: current.level,
+      perkPoints: current.perk_points,
+    };
+
+    if (deps.levelTable && deps.xpConfig) {
+      const maxLevel = Math.max(...deps.levelTable.levels.map((level) => level.level));
+      while (
+        levelable.level < maxLevel &&
+        newXp >= xpToNextLevel({ level: levelable.level, config: deps.xpConfig })
+      ) {
+        const need = xpToNextLevel({ level: levelable.level, config: deps.xpConfig });
+        const up = applyLevelUp({
+          character: levelable,
+          newLevel: levelable.level + 1,
+          levelTable: deps.levelTable,
+          perkBonuses: deps.perkBonuses,
+          professionBonuses: deps.professionBonuses,
+        });
+        if (!up.leveled) break;
+        levelable = up.character;
+        newXp -= need;
+      }
+      rewards.levelUp = levelable.level > current.level;
+      if (rewards.levelUp) rewards.newLevel = levelable.level;
+    }
+
+    updateCharacter(db, {
+      id: 1,
+      xp: newXp,
+      money: current.money + rewards.money,
+      level: levelable.level,
+      str: levelable.str,
+      agi: levelable.agi,
+      int: levelable.int,
+      end: levelable.end,
+      per: levelable.per,
+      intel: levelable.intel,
+      hp_current: levelable.hp,
+      hp_max: levelable.hpMax,
+      ap_max: levelable.apMax,
+      perk_points: levelable.perkPoints,
+    });
+
+    // Reward items are granted without quest hooks: claiming must not feed
+    // progress back into another quest.
+    for (const reward of rewards.items) {
+      addItem(db, reward.itemId, reward.qty);
+    }
+
+    db.prepare(
+      `UPDATE character_quests
+       SET status = 'turned_in', turned_in_at = datetime('now')
+       WHERE character_id = 1 AND quest_id = ?`,
+    ).run(questId);
+
+    return { ok: true, rewards };
+  });
+
+  return apply();
+}
+
+function warnHook(hook: string, err: unknown): void {
+  console.warn(`[quests] ${hook} hook failed:`, err instanceof Error ? err.message : err);
+}
+
+export function onKill(
+  db: Database.Database,
+  mobId: string,
+  count: number,
+  quests: Quest[],
+): void {
+  try {
+    progressByObjective(db, 'kill', mobId, count, quests);
+  } catch (err) {
+    warnHook('kill', err);
+  }
+}
+
+export function onItemAdded(
+  db: Database.Database,
+  itemId: string,
+  qty: number,
+  quests: Quest[],
+): void {
+  try {
+    progressByObjective(db, 'fetch', itemId, qty, quests);
+  } catch (err) {
+    warnHook('fetch', err);
+  }
+}
+
+export function onExplore(
+  db: Database.Database,
+  locationId: string,
+  quests: Quest[],
+): void {
+  try {
+    progressByObjective(db, 'explore', locationId, 1, quests);
+  } catch (err) {
+    warnHook('explore', err);
+  }
+}
+
+export function onTalk(db: Database.Database, npcId: string, quests: Quest[]): void {
+  try {
+    progressByObjective(db, 'talk', npcId, 1, quests);
+  } catch (err) {
+    warnHook('talk', err);
+  }
+}

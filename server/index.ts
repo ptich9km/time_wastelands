@@ -10,6 +10,11 @@ import { inventoryRoutes } from './api/inventory';
 import { battleRoutes } from './api/battle';
 import { shopRoutes } from './api/shop';
 import { npcRoutes } from './api/npc';
+import { perkRoutes } from './api/perks';
+import { professionRoutes } from './api/profession';
+import { skillRoutes } from './api/skills';
+import { questRoutes } from './api/quest';
+import { dungeonRoutes } from './api/dungeon';
 import { battleWebsocketPlugin } from './ws/battle';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
@@ -74,6 +79,11 @@ await app.register(inventoryRoutes);
 await app.register(battleRoutes);
 await app.register(shopRoutes);
 await app.register(npcRoutes);
+await app.register(perkRoutes);
+await app.register(professionRoutes);
+await app.register(skillRoutes);
+await app.register(questRoutes);
+await app.register(dungeonRoutes);
 await app.register(battleWebsocketPlugin);
 
 await app.register(fastifyStatic, {

@@ -50,6 +50,8 @@ export function rollEncounter(params: {
   mobs: Mob[];
   rng: () => number;
   now?: number;
+  // v0.2-B2a: flat subtraction from the encounter chance (player profession).
+  encounterReduction?: number;
 }): EncounterRoll {
   const { location, worldState, config, mobs, rng } = params;
   const now = params.now ?? Date.now();
@@ -60,7 +62,11 @@ export function rollEncounter(params: {
   }
   const chance = Math.min(
     1,
-    Math.max(0, (location.dangerLevel / 100) * config.encounterChanceMultiplier),
+    Math.max(
+      0,
+      (location.dangerLevel / 100) * config.encounterChanceMultiplier -
+        (params.encounterReduction ?? 0),
+    ),
   );
   if (rng() >= chance) return { encounter: false };
   if (location.spawnTable.length === 0) return { encounter: false };

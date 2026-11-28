@@ -12,9 +12,12 @@ import {
   openNeighbors,
 } from '../db/world-repo';
 import { canTravel } from '../game/world/travel';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { rollEncounter } from '../game/world/spawn';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
+import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
 // Public location shape for the map screen — no description/ambients/art/spawn data.
@@ -119,12 +122,17 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
 
     // Stage 7: an encounter may trigger on arrival, before the location update.
     const target = world.locations.find((l) => l.id === targetId)!;
+    const professionBonuses = getCharacterProfessionBonuses(
+      app.db,
+      app.gameData.professions.professions,
+    );
     const roll = rollEncounter({
       location: target,
       worldState: getWorldState(app.db, targetId),
       config: app.gameData.battleConfig.spawn,
       mobs: app.gameData.mobs.mobs,
       rng: Math.random,
+      encounterReduction: professionBonuses.encounterReduction,
     });
     if (roll.encounter) {
       if (getActiveBattleForCharacter(app.db)) {
@@ -141,11 +149,13 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         app.gameData.items.items,
         roll.isElite,
         app.gameData.battleConfig,
+        getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
       );
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: 1, location_id: targetId });
       markVisited(app.db, targetId);
       openNeighbors(app.db, targetId, world);
+      onExplore(app.db, targetId, app.gameData.quests.quests);
       return {
         character: updated,
         fromLocationId: character.location_id,
@@ -157,6 +167,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const updated = updateCharacter(app.db, { id: 1, location_id: targetId });
     markVisited(app.db, targetId);
     openNeighbors(app.db, targetId, world);
+    onExplore(app.db, targetId, app.gameData.quests.quests);
     return {
       character: updated,
       fromLocationId: character.location_id,

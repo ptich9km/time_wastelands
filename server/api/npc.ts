@@ -2,6 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { beggar, getNpcDialog } from '../game/economy/npc';
+import { onTalk } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
 function resolveLang(query: unknown): Lang {
@@ -18,6 +19,7 @@ export async function npcRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(404).send({ error: 'not_found' });
       }
       const dialog = getNpcDialog(npc, resolveLang(req.query));
+      onTalk(app.db, npc.id, app.gameData.quests.quests);
       return {
         npc: {
           id: npc.id,

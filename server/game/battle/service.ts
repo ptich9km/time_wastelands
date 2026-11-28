@@ -9,11 +9,16 @@ import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { applyAction, runEnemyTurn } from './engine';
 import { getInventory, removeItem } from '../../db/inventory-repo';
-import { getBattle, getSyncStatus, updateBattleState } from '../../db/battle-repo';
+import { getBattle, getActiveBattleForCharacter, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, randInt } from '../world/spawn';
-import { getSkillBonus, getWeaponSkill, incrementWeaponSkill } from '../entities/weapon-skill';
-import type { WeaponCategory } from '../entities/weapon-skill';
+import { getSkill, getSkillBonus, getSkillFlatBonus, getWeaponSkillType, incrementSkill } from '../entities/skills';
+import type { WeaponCategory } from '../entities/skills';
+import { getCharacterPerkBonuses } from '../entities/perk';
+import { getCharacterProfessionBonuses } from '../entities/profession';
+import { isDungeonBattle } from '../entities/dungeon';
+import { buildBattleState } from './start';
+import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
 type WeaponItem = Extract<Item, { type: 'weapon' }>;
 import type { Mob } from '../../schemas/mobs';
@@ -28,6 +33,76 @@ function mobsForEngine(state: BattleState, mobs: Mob[]): Mob[] {
       ? applyElite(mob, true)
       : mob,
   );
+}
+
+export type StartBattleError =
+  | 'invalid_mob_ids'
+  | 'unknown_mob'
+  | 'battle_already_active'
+  | 'too_hard'
+  | 'unknown_location';
+
+export interface StartBattleParams {
+  db: Database.Database;
+  gameData: GameData;
+  character: Character;
+  mobIds: string[];
+  lang: Lang;
+  isElite?: boolean[];
+  // Dungeon rooms allow up to 5 mobs; the manual start endpoint keeps 3.
+  maxMobs?: number;
+  // v0.2-C2a: links the battle to a run/room without a separate table.
+  dungeonRun?: { id: number; room: number };
+}
+
+export type StartBattleResult =
+  | { ok: true; state: BattleState }
+  | { ok: false; error: StartBattleError };
+
+/**
+ * Shared battle creation used by POST /api/battle/start and the dungeon room
+ * flow. Behaviour is unchanged from the stage 7 route.
+ */
+export function startBattle(params: StartBattleParams): StartBattleResult {
+  const { db, gameData, character, mobIds, lang } = params;
+  const maxMobs = params.maxMobs ?? 3;
+  const isElite = params.isElite ?? [];
+
+  if (mobIds.length < 1 || mobIds.length > maxMobs) {
+    return { ok: false, error: 'invalid_mob_ids' };
+  }
+  const mobs = mobIds.map((id) => gameData.mobs.mobs.find((m) => m.id === id));
+  if (mobs.some((m) => m === undefined)) {
+    return { ok: false, error: 'unknown_mob' };
+  }
+  if (getActiveBattleForCharacter(db)) {
+    return { ok: false, error: 'battle_already_active' };
+  }
+  const totalLevel = mobs.reduce((sum, m) => sum + m!.level, 0);
+  if (totalLevel > character.level + 5) {
+    return { ok: false, error: 'too_hard' };
+  }
+  if (!gameData.world.locations.some((l) => l.id === character.location_id)) {
+    return { ok: false, error: 'unknown_location' };
+  }
+
+  const state = buildBattleState(
+    db,
+    gameData.world,
+    character,
+    mobs as never[],
+    lang,
+    gameData.items.items,
+    isElite,
+    gameData.battleConfig,
+    getCharacterPerkBonuses(db, gameData.perks.perks).initiativeBonusFlat,
+  );
+  if (params.dungeonRun) {
+    state.context.dungeonRunId = params.dungeonRun.id;
+    state.context.dungeonRoom = params.dungeonRun.room;
+  }
+  createBattle(db, state);
+  return { ok: true, state };
 }
 
 export type ProcessActionResult =
@@ -71,8 +146,21 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
         | undefined)
     : undefined;
   const weaponSkillBonus = playerWeapon
-    ? getSkillBonus(getWeaponSkill(db, playerWeapon.weaponCategory))
+    ? getSkillBonus(getSkill(db, getWeaponSkillType(playerWeapon.weaponCategory)))
     : 0;
+  // v0.2-B3: the armor skill adds flat armor against incoming mob shots.
+  const armorSkillBonus = getSkillFlatBonus(
+    db,
+    'armor',
+    gameData.battleConfig.skills.armor.bonusPerLevel,
+  );
+  // v0.2-B1a: player perks feed accuracy, crits and damage. Mobs never get them.
+  const playerBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
+  // v0.2-B2a: the chosen profession feeds the same player-only formulas.
+  const professionBonuses = getCharacterProfessionBonuses(
+    db,
+    gameData.professions.professions,
+  );
   const result = applyAction({
     state,
     action,
@@ -82,12 +170,18 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     rng,
     lang,
     weaponSkillBonus,
+    playerBonuses,
+    professionBonuses,
   });
   if (!result.ok) return result;
 
   // Stage 9: a successful player shot grows the weapon skill (+1 per 10 hits).
   if (result.weaponCategoryHit) {
-    incrementWeaponSkill(db, result.weaponCategoryHit as WeaponCategory, 1);
+    incrementSkill(
+      db,
+      getWeaponSkillType(result.weaponCategoryHit as WeaponCategory),
+      gameData.battleConfig.skills.weapon.growUses,
+    );
   }
 
   let finalState = result.newState;
@@ -100,6 +194,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       mobs: engineMobs,
       rng,
       lang,
+      playerBonuses,
+      professionBonuses,
+      armorSkillBonus,
     });
     finalState = enemyTurn.newState;
     logEntries.push(...enemyTurn.logEntries);
@@ -117,17 +214,24 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       world: gameData.world,
       lang,
       rng,
+      perks: gameData.perks.perks,
+      professions: gameData.professions.professions,
+      quests: gameData.quests.quests,
     });
     rewards = sync.rewards;
     finalState = { ...finalState, log: [...finalState.log, ...sync.logEntries] };
     logEntries.push(...sync.logEntries);
     // Stage 7: the battle location respawns its mobs after the fight.
-    const spawnCfg = gameData.battleConfig.spawn;
-    markRespawn(
-      db,
-      finalState.context.locationId,
-      randInt(spawnCfg.respawnMinMinutes, spawnCfg.respawnMaxMinutes, rng),
-    );
+    // v0.2-C2a: instanced dungeon rooms do not touch the overworld timer and
+    // never trigger an encounter — the player advances via /api/dungeon/next.
+    if (!isDungeonBattle(db, finalState, gameData.dungeons.dungeons)) {
+      const spawnCfg = gameData.battleConfig.spawn;
+      markRespawn(
+        db,
+        finalState.context.locationId,
+        randInt(spawnCfg.respawnMinMinutes, spawnCfg.respawnMaxMinutes, rng),
+      );
+    }
   }
 
   updateBattleState(db, finalState);
@@ -176,14 +280,19 @@ export function abandonBattle(params: AbandonBattleParams): {
     world: gameData.world,
     lang,
     rng: params.rng ?? Math.random,
+    perks: gameData.perks.perks,
+    professions: gameData.professions.professions,
+    quests: gameData.quests.quests,
   });
   const state = { ...base, log: [...base.log, ...sync.logEntries] };
-  const spawnCfg = gameData.battleConfig.spawn;
-  markRespawn(
-    db,
-    state.context.locationId,
-    randInt(spawnCfg.respawnMinMinutes, spawnCfg.respawnMaxMinutes, params.rng ?? Math.random),
-  );
+  if (!isDungeonBattle(db, state, gameData.dungeons.dungeons)) {
+    const spawnCfg = gameData.battleConfig.spawn;
+    markRespawn(
+      db,
+      state.context.locationId,
+      randInt(spawnCfg.respawnMinMinutes, spawnCfg.respawnMaxMinutes, params.rng ?? Math.random),
+    );
+  }
   updateBattleState(db, state);
   return { state, rewards: sync.rewards };
 }

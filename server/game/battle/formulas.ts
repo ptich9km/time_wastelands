@@ -14,8 +14,19 @@ import type {
   BurstConfig,
 } from '../../schemas/battle_config';
 import type { LevelTable } from '../../schemas/level_table';
+import { recalcDerivedStats } from '../entities/character';
 
 export type Rng = () => number; // 0 <= rng() < 1
+
+// v0.2-B1a: perk-derived flat modifiers. Mobs never carry perks, so both
+// objects are optional and default to zero.
+export interface AttackerBonus {
+  hitBonusFlat?: number;
+}
+
+export interface TargetBonus {
+  dodgeBonusFlat?: number;
+}
 
 function clamp(v: number, min: number, max: number): number {
   return Math.min(Math.max(v, min), max);
@@ -45,6 +56,13 @@ export interface HitChanceParams {
   // v0.2-A3: hit angle relative to the target's facing. A back hit disables
   // the target's dodge (agility); position and limb-effect modifiers still apply.
   angle?: ArmorAngle;
+  // v0.2-B1a: perk modifiers. `hitBonusFlat` is added to the chance in
+  // percentage points; `dodgeBonusFlat` is subtracted from it. A back hit
+  // bypasses dodge entirely, so the target bonus does not apply there either.
+  // v0.2-B2a: profession modifiers are summed into the same flat bonuses.
+  attackerBonuses?: AttackerBonus;
+  targetBonuses?: TargetBonus;
+  professionBonuses?: { hitBonusFlat?: number };
 }
 
 export interface HitChanceResult {
@@ -129,10 +147,15 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
 
   const effectMod =
     (params.targetDodgePenalty ?? 0) - (params.attackerHitPenalty ?? 0);
+  const perkMod =
+    (params.attackerBonuses?.hitBonusFlat ?? 0) +
+    (params.professionBonuses?.hitBonusFlat ?? 0) -
+    (params.angle === 'back' ? 0 : (params.targetBonuses?.dodgeBonusFlat ?? 0));
   const chance = clamp(
     100 * baseRatio * zoneMod * distanceMod * positionMod * coverMod +
       (params.weaponSkillBonus ?? 0) +
-      effectMod,
+      effectMod +
+      perkMod,
     config.clampMin,
     config.clampMax,
   );
@@ -167,8 +190,14 @@ export function rollCrit(params: {
   intel: number;
   config: DamageConfig;
   rng: Rng;
+  // v0.2-B1a: flat percentage points from perks (player only).
+  critChanceFlat?: number;
 }): boolean {
-  const chance = (params.config.critChanceBase + params.intel * params.config.critChancePerIntel) / 100;
+  const chance =
+    (params.config.critChanceBase +
+      params.intel * params.config.critChancePerIntel +
+      (params.critChanceFlat ?? 0)) /
+    100;
   return params.rng() < chance;
 }
 
@@ -223,15 +252,27 @@ export function armorAbsorb(params: {
   weaponLevel: number; // X
   angle?: ArmorAngle; // v0.2-A2, default 'front'
   config: ArmorConfig;
+  // v0.2-B1c-fix: flat armor from perks (player only). Mobs always pass 0.
+  armorBonusFlat?: number;
+  // v0.2-B2a: flat armor from the player's profession.
+  professionBonuses?: { armorBonusFlat?: number };
+  // v0.2-B3: flat armor earned by the armor skill, already scaled by
+  // skills.armor.bonusPerLevel (5 armor points per skill level).
+  armorSkillBonus?: number;
 }): number {
   const { config } = params;
+  const effectiveArmor =
+    params.armorValue +
+    (params.armorBonusFlat ?? 0) +
+    (params.professionBonuses?.armorBonusFlat ?? 0) +
+    (params.armorSkillBonus ?? 0);
   let absorb: number;
   if (params.weaponLevel <= 6) {
-    absorb = (params.armorValue * config.formulaUpTo6.mult50) / config.formulaUpTo6.cap;
+    absorb = (effectiveArmor * config.formulaUpTo6.mult50) / config.formulaUpTo6.cap;
   } else {
     const denom = config.formulaAbove6.coef * params.weaponLevel - config.formulaAbove6.offset;
     // Zero/negative denominator: the armor is effectively "infinite" at this weapon level.
-    absorb = denom <= 0 ? config.maxAbsorb : (params.armorValue * config.formulaAbove6.mult50) / denom;
+    absorb = denom <= 0 ? config.maxAbsorb : (effectiveArmor * config.formulaAbove6.mult50) / denom;
   }
   absorb = clamp(absorb, 0, config.maxAbsorb);
   // Stage 10a: linear diminishing returns above the 50% threshold, e.g. 80 → 65.
@@ -467,6 +508,8 @@ export function xpForKill(params: {
   mobLevel: number;
   playerLevel: number;
   config: XpConfig;
+  // v0.2-B1a: player XP multiplier from perks (mobs never have one).
+  xpBonusMult?: number;
 }): number {
   const diff = params.mobLevel - params.playerLevel;
   const mod = clamp(
@@ -474,7 +517,9 @@ export function xpForKill(params: {
     params.config.levelDiffClampMin,
     params.config.levelDiffClampMax,
   );
-  return Math.floor(params.mobHp * params.config.perHpBase * mod);
+  return Math.floor(
+    params.mobHp * params.config.perHpBase * mod * (params.xpBonusMult ?? 1),
+  );
 }
 
 export function xpToNextLevel(params: { level: number; config: XpConfig }): number {
@@ -502,6 +547,11 @@ export function applyLevelUp(params: {
   character: LevelableCharacter;
   newLevel: number;
   levelTable: LevelTable;
+  // v0.2-B1a-fix: flat perk bonuses must survive a level up, because hp_max
+  // and ap_max are persisted already including them.
+  // v0.2-B2a: profession flat bonuses must survive it as well.
+  perkBonuses?: { maxHpFlat?: number; apFlat?: number };
+  professionBonuses?: { maxHpFlat?: number; apFlat?: number };
 }): { character: LevelableCharacter; leveled: boolean; oldLevel: number } {
   const { character, newLevel, levelTable } = params;
   const oldLevel = character.level;
@@ -512,6 +562,18 @@ export function applyLevelUp(params: {
   if (!row) {
     throw new Error(`level_table: нет строки для уровня ${newLevel}`);
   }
+  // Level up fully restores HP, so the input HP is the new base maximum.
+  const derived = recalcDerivedStats(
+    { end: row.end, hp_current: row.hpMax, hp_max: row.hpMax, ap_max: row.apMax },
+    {
+      maxHpFlat: params.perkBonuses?.maxHpFlat ?? 0,
+      apFlat: params.perkBonuses?.apFlat ?? 0,
+    },
+    {
+      maxHpFlat: params.professionBonuses?.maxHpFlat ?? 0,
+      apFlat: params.professionBonuses?.apFlat ?? 0,
+    },
+  );
   return {
     character: {
       ...character,
@@ -521,9 +583,9 @@ export function applyLevelUp(params: {
       end: row.end,
       per: row.per,
       intel: row.intel,
-      hpMax: row.hpMax,
-      apMax: row.apMax,
-      hp: row.hpMax, // HP is fully restored on level up (MVP)
+      hpMax: derived.hp_max,
+      apMax: derived.ap_max,
+      hp: derived.hp_max, // HP is fully restored on level up (MVP)
       level: row.level,
       // row.perkPoints is the CUMULATIVE total for that level — replace, not +=.
       perkPoints: row.perkPoints,

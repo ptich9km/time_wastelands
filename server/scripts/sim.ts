@@ -13,6 +13,7 @@ import type { Character } from '../game/entities/character';
 import { createCharacter, getCharacter } from '../game/entities/character';
 import { addItem, equipItem, getInventory } from '../db/inventory-repo';
 import { updateCharacter } from '../db/character-repo';
+import { getPerkBonuses, type PerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
 import { applyAction, runEnemyTurn } from '../game/battle/engine';
 import { hasLineOfSight, reachableHexes } from '../game/battle/los';
@@ -32,7 +33,16 @@ function parseHex(key: string): HexCoord {
   return { q, r };
 }
 
-function makeFighter(db: Database.Database): Character {
+// v0.2-B1c-fix: the reference build used for the "with perks" simulation.
+export const PERK_BUILD = [
+  'tough_skin',
+  'quick_hands',
+  'sharp_eye',
+  'iron_grip',
+  'lucky_star',
+] as const;
+
+export function makeFighter(db: Database.Database): Character {
   const character = createCharacter(db, {
     name: 'Симулятор',
     startLocationId: gameData.world.startLocationId,
@@ -45,6 +55,32 @@ function makeFighter(db: Database.Database): Character {
     if (!equipped.ok) throw new Error(`sim: cannot equip ${id}: ${equipped.error}`);
   }
   return getCharacter(db)!;
+}
+
+/**
+ * Grants the perk build to the sim fighter without going through the level-up
+ * rules (the sim character is level 1). Flat HP/AP are written into the same
+ * character row the battle reads; the rest is passed as engine bonuses.
+ */
+export function applyPerkBuild(
+  db: Database.Database,
+  fighter: Character,
+  perkIds: readonly string[],
+): { fighter: Character; bonuses: PerkBonuses } {
+  const insert = db.prepare(
+    'INSERT OR IGNORE INTO character_perks (character_id, perk_id) VALUES (1, ?)',
+  );
+  for (const id of perkIds) insert.run(id);
+
+  const bonuses = getPerkBonuses([...perkIds], gameData.perks.perks);
+  const hpMax = fighter.hp_max + bonuses.maxHpFlat;
+  const updated = updateCharacter(db, {
+    id: 1,
+    hp_max: hpMax,
+    hp_current: hpMax,
+    ap_max: fighter.ap_max + bonuses.apFlat,
+  });
+  return { fighter: updated, bonuses };
 }
 
 function resetFighter(db: Database.Database, fighter: Character): void {
@@ -139,12 +175,18 @@ function chooseAction(state: BattleState): Action {
   return { type: 'endTurn' };
 }
 
-interface SimResult {
+export interface SimResult {
   wins: number;
   rounds: number[];
 }
 
-function simulate(db: Database.Database, fighter: Character, mobIds: string[], battles: number): SimResult {
+export function simulate(
+  db: Database.Database,
+  fighter: Character,
+  mobIds: string[],
+  battles: number,
+  playerBonuses?: PerkBonuses,
+): SimResult {
   const mobs: Mob[] = mobIds.map((id) => {
     const mob = gameData.mobs.mobs.find((m) => m.id === id);
     if (!mob) throw new Error(`sim: mob ${id} not found`);
@@ -163,6 +205,7 @@ function simulate(db: Database.Database, fighter: Character, mobIds: string[], b
       items,
       mobs.map(() => false),
       config,
+      playerBonuses?.initiativeBonusFlat ?? 0,
     );
 
     // 200 actions is a generous guard against a stalled fight; normal fights
@@ -179,6 +222,7 @@ function simulate(db: Database.Database, fighter: Character, mobIds: string[], b
         mobs,
         rng: Math.random,
         lang: 'ru',
+        playerBonuses,
       });
       if (!step.ok) {
         const fallback = applyAction({
@@ -189,6 +233,7 @@ function simulate(db: Database.Database, fighter: Character, mobIds: string[], b
           mobs,
           rng: Math.random,
           lang: 'ru',
+          playerBonuses,
         });
         if (!fallback.ok) break;
         state = fallback.newState;
@@ -204,6 +249,7 @@ function simulate(db: Database.Database, fighter: Character, mobIds: string[], b
           mobs,
           rng: Math.random,
           lang: 'ru',
+          playerBonuses,
         }).newState;
       }
     }
@@ -213,13 +259,26 @@ function simulate(db: Database.Database, fighter: Character, mobIds: string[], b
   return result;
 }
 
-function report(label: string, mobIds: string[], expected: string, check: (winrate: number) => boolean) {
+function report(
+  label: string,
+  mobIds: string[],
+  expected: string,
+  check: (winrate: number) => boolean,
+  perkIds: readonly string[] = [],
+) {
   // Full engine cycles are much heavier than formula-only rolls; 1000 fights
   // keeps the run interactive (override with SIM_BATTLES for a longer soak).
   const battles = Math.max(1, Number(process.env.SIM_BATTLES ?? 1000));
   const db = openDb(':memory:');
-  const fighter = makeFighter(db);
-  const r = simulate(db, fighter, mobIds, battles);
+  let fighter = makeFighter(db);
+  let bonuses: PerkBonuses | undefined;
+  if (perkIds.length > 0) {
+    const applied = applyPerkBuild(db, fighter, perkIds);
+    fighter = applied.fighter;
+    bonuses = applied.bonuses;
+  }
+  const r = simulate(db, fighter, mobIds, battles, bonuses);
+  db.close();
   const winrate = (r.wins / battles) * 100;
   const avgRounds = r.rounds.reduce((s, x) => s + x, 0) / battles;
   console.log(
@@ -232,13 +291,30 @@ function report(label: string, mobIds: string[], expected: string, check: (winra
   return { winrate, avgRounds };
 }
 
-const r1 = report('1 ур. vs pipe_rat', ['pipe_rat'], '85–100%', (w) => w >= 85 && w <= 100);
-report('1 ур. vs 3 × pipe_rat', ['pipe_rat', 'pipe_rat', 'pipe_rat'], '20–50%', (w) => w >= 20 && w <= 50);
-report('1 ур. vs 5 × pipe_rat', Array(5).fill('pipe_rat'), '0–20%', (w) => w <= 20);
-report('1 ур. vs 8 × pipe_rat', Array(8).fill('pipe_rat'), '0–10%', (w) => w <= 10);
-report('1 ур. vs 12 × pipe_rat', Array(12).fill('pipe_rat'), '0%', (w) => w === 0);
-report('1 ур. vs 16 × pipe_rat', Array(16).fill('pipe_rat'), '0%', (w) => w === 0);
-report('1 ур. vs rust_hulk (6 ур.)', ['rust_hulk'], '<= 20%', (w) => w <= 20);
-if (r1.avgRounds > 6) {
-  console.log(`⚠️  ПРЕДУПРЕЖДЕНИЕ: средняя длина боя 1v1 = ${r1.avgRounds.toFixed(2)} > 6 раундов`);
+function main(): void {
+  const r1 = report('1 ур. vs pipe_rat', ['pipe_rat'], '85–100%', (w) => w >= 85 && w <= 100);
+  report('1 ур. vs 3 × pipe_rat', ['pipe_rat', 'pipe_rat', 'pipe_rat'], '20–50%', (w) => w >= 20 && w <= 50);
+  report('1 ур. vs 5 × pipe_rat', Array(5).fill('pipe_rat'), '0–20%', (w) => w <= 20);
+  report('1 ур. vs 8 × pipe_rat', Array(8).fill('pipe_rat'), '0–10%', (w) => w <= 10);
+  report('1 ур. vs 12 × pipe_rat', Array(12).fill('pipe_rat'), '0%', (w) => w === 0);
+  report('1 ур. vs 16 × pipe_rat', Array(16).fill('pipe_rat'), '0%', (w) => w === 0);
+  report('1 ур. vs rust_hulk (6 ур.)', ['rust_hulk'], '<= 20%', (w) => w <= 20);
+  if (r1.avgRounds > 6) {
+    console.log(`⚠️  ПРЕДУПРЕЖДЕНИЕ: средняя длина боя 1v1 = ${r1.avgRounds.toFixed(2)} > 6 раундов`);
+  }
+
+  // v0.2-B1c-fix: the same scenarios with the reference five-perk build.
+  console.log('\n— с перками: tough_skin, quick_hands, sharp_eye, iron_grip, lucky_star —');
+  report('1 ур. vs pipe_rat [перки]', ['pipe_rat'], 'без рамок', () => true, PERK_BUILD);
+  report(
+    '1 ур. vs 3 × pipe_rat [перки]',
+    ['pipe_rat', 'pipe_rat', 'pipe_rat'],
+    '<= 70%',
+    (w) => w <= 70,
+    PERK_BUILD,
+  );
+  report('1 ур. vs 5 × pipe_rat [перки]', Array(5).fill('pipe_rat'), 'без рамок', () => true, PERK_BUILD);
 }
+
+// Importing this module from tests must not run the whole simulation.
+if (!process.env.VITEST) main();

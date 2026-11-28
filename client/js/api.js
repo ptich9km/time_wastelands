@@ -180,6 +180,40 @@ export async function sellItem(shopId, inventoryId) {
   return { status: res.status, data };
 }
 
+// v0.2-B1b: perk tree and taking a perk.
+export async function getPerks() {
+  const res = await fetch('/api/perks');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function takePerk(perkId) {
+  const res = await fetch('/api/perks/take', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ perkId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.2-B2b: profession catalog and the one-time choice.
+export async function getProfession() {
+  const res = await fetch('/api/profession');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function chooseProfession(professionId) {
+  const res = await fetch('/api/profession/choose', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ professionId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getNpc(npcId, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}${query}`);
@@ -191,6 +225,72 @@ export async function beggar(npcId) {
   const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}/beggar`, {
     method: 'POST',
   });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.2-C1b: quest log, starting and claiming quests.
+export async function getQuests() {
+  const res = await fetch('/api/quests');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function startQuest(questId) {
+  const res = await fetch('/api/quests/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ questId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function claimQuest(questId) {
+  const res = await fetch('/api/quests/claim', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ questId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.2-C2b: dungeon UI. The server returns JSON null for "no active run".
+export async function getDungeonCurrent() {
+  const res = await fetch('/api/dungeon/current');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function enterDungeon(dungeonId) {
+  const res = await fetch('/api/dungeon/enter', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ dungeonId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function dungeonNext(lang) {
+  const res = await fetch('/api/dungeon/next', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function dungeonExit() {
+  const res = await fetch('/api/dungeon/exit', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function getDungeonBattle() {
+  const res = await fetch('/api/dungeon/battle');
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }

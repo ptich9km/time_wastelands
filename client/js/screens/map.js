@@ -1,6 +1,7 @@
 // Stage 3: world map screen — 20x20 grid with fog of war.
 
 import { getWorld, travel } from '../api.js';
+import { DUNGEONS } from '../dungeons.js';
 import { getLang, t } from '../i18n.js';
 
 export const TYPE_ICONS = {
@@ -94,6 +95,8 @@ export function renderMap(root, options) {
     for (const loc of data.locations) {
       byCell.set(`${loc.coords.x},${loc.coords.y}`, loc);
     }
+    // v0.2-C2b: a small marker over locations that have a dungeon entrance.
+    const dungeonByLocation = new Map(DUNGEONS.map((d) => [d.locationId, d]));
     const current = data.locations.find((l) => l.id === data.current);
     const adjacent = new Set((current?.connections ?? []).map((c) => c.to));
     locBtn.addEventListener('click', () => options.onLocation(data.current));
@@ -141,6 +144,14 @@ export function renderMap(root, options) {
             level: `${loc.levelRange[0]}–${loc.levelRange[1]}`,
             danger: loc.dangerLevel,
           });
+          const dungeonHere = dungeonByLocation.get(loc.id);
+          if (dungeonHere) {
+            const badge = document.createElement('span');
+            badge.className = 'map-hex-dungeon';
+            badge.textContent = loc.type === 'mine' ? '⛏️' : '💀';
+            badge.title = t(dungeonHere.nameKey);
+            cell.append(badge);
+          }
           cell.addEventListener('click', () => onCellClick(loc));
           if (loc.id === data.current) {
             cell.classList.add('current');

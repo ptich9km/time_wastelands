@@ -1,0 +1,281 @@
+{
+  "version": "1.1",
+  "perks": [
+    {
+      "id": "tough_skin",
+      "nameKey": "perk.tough_skin.name",
+      "descriptionKey": "perk.tough_skin.desc",
+      "branch": "survival",
+      "tier": 1,
+      "requirements": { "level": 2, "end": 4, "previousPerks": [] },
+      "effects": [{ "type": "max_hp_flat", "value": 10 }]
+    },
+    {
+      "id": "quick_hands",
+      "nameKey": "perk.quick_hands.name",
+      "descriptionKey": "perk.quick_hands.desc",
+      "branch": "combat",
+      "tier": 1,
+      "requirements": { "level": 2, "agi": 4, "previousPerks": [] },
+      "effects": [{ "type": "ap_flat", "value": 3 }]
+    },
+    {
+      "id": "sharp_eye",
+      "nameKey": "perk.sharp_eye.name",
+      "descriptionKey": "perk.sharp_eye.desc",
+      "branch": "combat",
+      "tier": 1,
+      "requirements": { "level": 3, "per": 2, "previousPerks": [] },
+      "effects": [{ "type": "hit_bonus_flat", "value": 5 }]
+    },
+    {
+      "id": "iron_grip",
+      "nameKey": "perk.iron_grip.name",
+      "descriptionKey": "perk.iron_grip.desc",
+      "branch": "combat",
+      "tier": 2,
+      "requirements": { "level": 4, "str": 9, "previousPerks": ["sharp_eye"] },
+      "effects": [{ "type": "damage_mult", "value": 1.1 }]
+    },
+    {
+      "id": "lucky_star",
+      "nameKey": "perk.lucky_star.name",
+      "descriptionKey": "perk.lucky_star.desc",
+      "branch": "survival",
+      "tier": 2,
+      "requirements": { "level": 4, "end": 13, "previousPerks": ["tough_skin"] },
+      "effects": [{ "type": "crit_chance_flat", "value": 5 }]
+    },
+    {
+      "id": "silver_tongue",
+      "nameKey": "perk.silver_tongue.name",
+      "descriptionKey": "perk.silver_tongue.desc",
+      "branch": "social",
+      "tier": 1,
+      "requirements": { "level": 2, "intel": 1, "previousPerks": [] },
+      "effects": [{ "type": "sell_price_mult", "value": 1.1 }]
+    },
+    {
+      "id": "marksman",
+      "nameKey": "perk.marksman.name",
+      "descriptionKey": "perk.marksman.desc",
+      "branch": "combat",
+      "tier": 1,
+      "requirements": { "level": 3, "per": 2, "previousPerks": [] },
+      "effects": [{ "type": "hit_bonus_flat", "value": 3 }]
+    },
+    {
+      "id": "duelist",
+      "nameKey": "perk.duelist.name",
+      "descriptionKey": "perk.duelist.desc",
+      "branch": "combat",
+      "tier": 2,
+      "requirements": { "level": 5, "agi": 5, "per": 3, "previousPerks": ["quick_hands"] },
+      "effects": [{ "type": "crit_chance_flat", "value": 7 }]
+    },
+    {
+      "id": "assassin",
+      "nameKey": "perk.assassin.name",
+      "descriptionKey": "perk.assassin.desc",
+      "branch": "combat",
+      "tier": 2,
+      "requirements": { "level": 5, "str": 11, "previousPerks": ["marksman"] },
+      "effects": [{ "type": "damage_mult", "value": 1.15 }]
+    },
+    {
+      "id": "blade_master",
+      "nameKey": "perk.blade_master.name",
+      "descriptionKey": "perk.blade_master.desc",
+      "branch": "combat",
+      "tier": 3,
+      "requirements": { "level": 7, "str": 15, "previousPerks": ["iron_grip"] },
+      "effects": [{ "type": "damage_mult", "value": 1.2 }]
+    },
+    {
+      "id": "executioner",
+      "nameKey": "perk.executioner.name",
+      "descriptionKey": "perk.executioner.desc",
+      "branch": "combat",
+      "tier": 3,
+      "requirements": { "level": 7, "agi": 8, "previousPerks": ["duelist"] },
+      "effects": [
+        { "type": "crit_chance_flat", "value": 12 },
+        { "type": "damage_mult", "value": 1.1 }
+      ]
+    },
+    {
+      "id": "angel_of_death",
+      "nameKey": "perk.angel_of_death.name",
+      "descriptionKey": "perk.angel_of_death.desc",
+      "branch": "combat",
+      "tier": 4,
+      "requirements": {
+        "level": 10,
+        "str": 30,
+        "per": 12,
+        "previousPerks": ["blade_master", "executioner"]
+      },
+      "effects": [
+        { "type": "damage_mult", "value": 1.3 },
+        { "type": "crit_chance_flat", "value": 10 }
+      ]
+    },
+    {
+      "id": "fast_legs",
+      "nameKey": "perk.fast_legs.name",
+      "descriptionKey": "perk.fast_legs.desc",
+      "branch": "survival",
+      "tier": 1,
+      "requirements": { "level": 2, "agi": 4, "previousPerks": [] },
+      "effects": [{ "type": "dodge_bonus_flat", "value": 5 }]
+    },
+    {
+      "id": "second_wind",
+      "nameKey": "perk.second_wind.name",
+      "descriptionKey": "perk.second_wind.desc",
+      "branch": "survival",
+      "tier": 1,
+      "requirements": { "level": 3, "end": 5, "previousPerks": [] },
+      "effects": [{ "type": "max_hp_flat", "value": 15 }]
+    },
+    {
+      "id": "thick_hide",
+      "nameKey": "perk.thick_hide.name",
+      "descriptionKey": "perk.thick_hide.desc",
+      "branch": "survival",
+      "tier": 2,
+      "requirements": { "level": 5, "end": 13, "previousPerks": ["tough_skin"] },
+      "effects": [{ "type": "armor_bonus_flat", "value": 10 }]
+    },
+    {
+      "id": "regeneration",
+      "nameKey": "perk.regeneration.name",
+      "descriptionKey": "perk.regeneration.desc",
+      "branch": "survival",
+      "tier": 2,
+      "requirements": { "level": 5, "end": 13, "previousPerks": ["tough_skin"] },
+      "effects": [{ "type": "max_hp_flat", "value": 20 }]
+    },
+    {
+      "id": "survivor",
+      "nameKey": "perk.survivor.name",
+      "descriptionKey": "perk.survivor.desc",
+      "branch": "survival",
+      "tier": 3,
+      "requirements": { "level": 7, "end": 24, "previousPerks": ["thick_hide"] },
+      "effects": [
+        { "type": "max_hp_flat", "value": 30 },
+        { "type": "armor_bonus_flat", "value": 15 }
+      ]
+    },
+    {
+      "id": "evasion",
+      "nameKey": "perk.evasion.name",
+      "descriptionKey": "perk.evasion.desc",
+      "branch": "survival",
+      "tier": 3,
+      "requirements": { "level": 7, "agi": 8, "previousPerks": ["fast_legs"] },
+      "effects": [{ "type": "dodge_bonus_flat", "value": 15 }]
+    },
+    {
+      "id": "immortal",
+      "nameKey": "perk.immortal.name",
+      "descriptionKey": "perk.immortal.desc",
+      "branch": "survival",
+      "tier": 4,
+      "requirements": {
+        "level": 10,
+        "end": 42,
+        "previousPerks": ["survivor", "evasion"]
+      },
+      "effects": [
+        { "type": "max_hp_flat", "value": 50 },
+        { "type": "armor_bonus_flat", "value": 20 },
+        { "type": "dodge_bonus_flat", "value": 10 }
+      ]
+    },
+    {
+      "id": "trader",
+      "nameKey": "perk.trader.name",
+      "descriptionKey": "perk.trader.desc",
+      "branch": "social",
+      "tier": 1,
+      "requirements": { "level": 2, "intel": 1, "previousPerks": [] },
+      "effects": [{ "type": "buy_price_mult", "value": 0.9 }]
+    },
+    {
+      "id": "charm",
+      "nameKey": "perk.charm.name",
+      "descriptionKey": "perk.charm.desc",
+      "branch": "social",
+      "tier": 1,
+      "requirements": { "level": 3, "intel": 2, "previousPerks": [] },
+      "effects": [{ "type": "sell_price_mult", "value": 1.15 }]
+    },
+    {
+      "id": "rich_man",
+      "nameKey": "perk.rich_man.name",
+      "descriptionKey": "perk.rich_man.desc",
+      "branch": "social",
+      "tier": 2,
+      "requirements": { "level": 5, "intel": 3, "previousPerks": ["silver_tongue"] },
+      "effects": [
+        { "type": "sell_price_mult", "value": 1.2 },
+        { "type": "buy_price_mult", "value": 0.85 }
+      ]
+    },
+    {
+      "id": "negotiator",
+      "nameKey": "perk.negotiator.name",
+      "descriptionKey": "perk.negotiator.desc",
+      "branch": "social",
+      "tier": 2,
+      "requirements": { "level": 5, "intel": 3, "previousPerks": ["trader"] },
+      "effects": [
+        { "type": "buy_price_mult", "value": 0.85 },
+        { "type": "sell_price_mult", "value": 1.1 }
+      ]
+    },
+    {
+      "id": "magnate",
+      "nameKey": "perk.magnate.name",
+      "descriptionKey": "perk.magnate.desc",
+      "branch": "social",
+      "tier": 3,
+      "requirements": { "level": 7, "intel": 5, "previousPerks": ["rich_man"] },
+      "effects": [
+        { "type": "sell_price_mult", "value": 1.3 },
+        { "type": "buy_price_mult", "value": 0.8 }
+      ]
+    },
+    {
+      "id": "fixer",
+      "nameKey": "perk.fixer.name",
+      "descriptionKey": "perk.fixer.desc",
+      "branch": "social",
+      "tier": 3,
+      "requirements": { "level": 7, "intel": 5, "previousPerks": ["negotiator"] },
+      "effects": [
+        { "type": "xp_bonus_mult", "value": 1.15 },
+        { "type": "sell_price_mult", "value": 1.2 }
+      ]
+    },
+    {
+      "id": "wasteland_king",
+      "nameKey": "perk.wasteland_king.name",
+      "descriptionKey": "perk.wasteland_king.desc",
+      "branch": "social",
+      "tier": 4,
+      "requirements": {
+        "level": 10,
+        "intel": 6,
+        "previousPerks": ["magnate", "fixer"]
+      },
+      "effects": [
+        { "type": "sell_price_mult", "value": 1.5 },
+        { "type": "buy_price_mult", "value": 0.7 },
+        { "type": "xp_bonus_mult", "value": 1.2 }
+      ]
+    }
+  ]
+}

@@ -95,11 +95,19 @@ export function buildBattleState(
   items: Item[] = [],
   isElite: boolean[] = [],
   battleConfig?: BattleConfig,
+  // v0.2-B1c-fix: initiative_bonus_flat is simplified to bonus starting AP.
+  // The engine still runs player-then-mobs; see README Backlog.
+  initiativeBonusFlat = 0,
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
   const location = world.locations.find((l) => l.id === character.location_id);
   const equipment = playerEquipment(db);
+  // v0.2-B1a-fix: characters.hp_max/ap_max already include perk bonuses, so
+  // the battle takes them as-is and must not apply maxHpFlat/apFlat again.
+  const hpMax = character.hp_max;
+  const hpCurrent = character.hp_current;
+  const apMax = character.ap_max + initiativeBonusFlat;
   // Stage 5d: the magazine starts full; charges live in the battle state.
   const weapon = equipment.weaponId ? items.find((i) => i.id === equipment.weaponId) : undefined;
   const weaponCharges =
@@ -117,11 +125,11 @@ export function buildBattleState(
       per: character.per,
       intel: character.intel,
     },
-    hp: character.hp_current,
-    hpMax: character.hp_max,
-    zoneHp: initialZoneHp(character.hp_max, character.hp_current),
-    ap: character.ap_max,
-    apMax: character.ap_max,
+    hp: hpCurrent,
+    hpMax,
+    zoneHp: initialZoneHp(hpMax, hpCurrent),
+    ap: apMax,
+    apMax,
     hex: PLAYER_SPAWN,
     position: 'stand',
     facing: 0,

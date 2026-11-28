@@ -9,16 +9,23 @@ import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
 import { renderInventory } from './screens/inventory.js';
 import { renderShop } from './screens/shop.js';
+import { renderPerks } from './screens/perks.js';
+import { renderQuests } from './screens/quests.js';
+import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
 import { renderBattleMap } from './screens/battle-map.js';
+import { renderDungeon } from './screens/dungeon.js';
+import { renderDungeonResult } from './screens/dungeon-result.js';
 
 const root = document.getElementById('screen-root');
 
 let character = null;
-// Current screen: 'create' | 'character' | 'map' | 'location' | 'inventory' | 'battle-map'.
+// Current screen: 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'battle-map'.
 let screen = 'character';
 let currentLocationId = null;
 let currentBattleId = null;
 let currentShopId = null;
+// v0.2-C2b: payload for the dungeon end screen (completed rewards or failed exit).
+let currentDungeonResult = null;
 
 function syncUrl() {
   const url = new URL(window.location.href);
@@ -35,6 +42,7 @@ function go(next, param = null) {
   currentLocationId = next === 'location' ? param : null;
   currentBattleId = next === 'battle-map' ? param : null;
   currentShopId = next === 'shop' ? param : null;
+  if (next !== 'dungeon-result') currentDungeonResult = null;
   syncUrl();
   renderCurrent();
 }
@@ -62,6 +70,8 @@ async function startTestBattle() {
 }
 
 function renderCurrent() {
+  // The tracker is a body-level widget; every screen change rebuilds it.
+  removeQuestTracker();
   if (!character) {
     renderCharacterCreate(root, {
       onCreated: (c) => {
@@ -75,6 +85,7 @@ function renderCurrent() {
     renderMap(root, {
       onCharacter: () => go('character'),
       onLocation: (id) => go('location', id),
+      onQuests: () => go('quests'),
       onTraveled: (result) => {
         character = result.character;
         // Stage 7: an encounter on arrival opens the battle screen.
@@ -82,23 +93,67 @@ function renderCurrent() {
         else go('location', result.toLocationId);
       },
     });
+    renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'location' && currentLocationId) {
     renderLocation(root, currentLocationId, {
       onMap: () => go('map'),
       onCharacter: () => go('character'),
+      onQuests: () => go('quests'),
       onTraveled: (result) => {
         character = result.character;
         if (result.battle) go('battle-map', result.battle.id);
         else go('location', result.toLocationId);
       },
       onShop: (shopId) => go('shop', shopId),
+      // v0.2-C2b: the dungeon screen refetches the run; entering needs no
+      // character reload because location and stats do not change.
+      onDungeon: () => go('dungeon'),
+      // v0.2-B2b: taking a profession changes HP/AP, so the cached character is
+      // updated from the POST reply.
+      onCharacterUpdated: (updated) => { character = updated; },
     });
+    renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
       onBack: () => go('location', character.location_id),
     });
   } else if (screen === 'inventory') {
     renderInventory(root, {
+      onCharacter: () => go('character'),
+    });
+  } else if (screen === 'perks') {
+    // B1b: taking a perk changes perk_points and effective hp_max/ap_max, so
+    // the cached character is refreshed from the POST reply.
+    renderPerks(root, {
+      onBack: () => go('character'),
+      onCharacter: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
+    });
+  } else if (screen === 'quests') {
+    // C1b: claiming a quest grants XP/money/items, so the cached character is
+    // refreshed from the POST reply.
+    renderQuests(root, {
+      onBack: () => go('character'),
+      onCharacter: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
+    });
+  } else if (screen === 'dungeon') {
+    renderDungeon(root, {
+      onLocation: (id) => go('location', id ?? character?.location_id),
+      onCharacter: () => go('character'),
+      onInventory: () => go('inventory'),
+      onBattle: (battleId) => go('battle-map', battleId),
+      onResult: (result) => {
+        if (result.character) character = result.character;
+        currentDungeonResult = result;
+        go('dungeon-result');
+      },
+    });
+    renderQuestTracker({ onOpen: () => go('quests') });
+  } else if (screen === 'dungeon-result' && currentDungeonResult) {
+    renderDungeonResult(root, {
+      ...currentDungeonResult,
+      onLocation: () => go('location', character?.location_id),
       onCharacter: () => go('character'),
     });
   } else if (screen === 'battle-map' && currentBattleId) {
@@ -109,11 +164,30 @@ function renderCurrent() {
         const updated = await loadCharacter().catch(() => null);
         go('location', updated?.location_id ?? locationId);
       },
+      // v0.2-C2b: a finished dungeon room goes back to the dungeon screen; the
+      // run is re-read there (completed/failed/next room). A victory marks the
+      // room as cleared so the next room is shown as current.
+      onDungeonReturn: async (info) => {
+        await loadCharacter().catch(() => null);
+        if (info?.status === 'victory' && info.runId !== undefined && info.room !== undefined) {
+          sessionStorage.setItem(`dungeonCleared:${info.runId}`, String(info.room));
+        }
+        go('dungeon');
+      },
+      // A defeat closes the run on the server, so there is no active run left
+      // to read: show the failure screen directly.
+      onDungeonFailed: async () => {
+        await loadCharacter().catch(() => null);
+        currentDungeonResult = { status: 'failed' };
+        go('dungeon-result');
+      },
     });
   } else {
     renderCharacter(root, character, {
       onOpenMap: () => go('map'),
       onOpenInventory: () => go('inventory'),
+      onOpenPerks: () => go('perks'),
+      onOpenQuests: () => go('quests'),
       onTestBattle: () => startTestBattle(),
     });
   }

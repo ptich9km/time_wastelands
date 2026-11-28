@@ -1,0 +1,62 @@
+{
+  "version": "1.0",
+  "professions": [
+    {
+      "id": "stalker",
+      "nameKey": "profession.stalker.name",
+      "descriptionKey": "profession.stalker.desc",
+      "effects": [
+        { "type": "travel_speed_mult", "value": 1.2 },
+        { "type": "encounter_reduction", "value": 0.1 },
+        { "type": "hit_bonus_flat", "value": 3 }
+      ]
+    },
+    {
+      "id": "engineer",
+      "nameKey": "profession.engineer.name",
+      "descriptionKey": "profession.engineer.desc",
+      "effects": [
+        { "type": "repair_discount", "value": 0.2 },
+        { "type": "armor_bonus_flat", "value": 5 },
+        { "type": "ap_flat", "value": 2 }
+      ]
+    },
+    {
+      "id": "trader",
+      "nameKey": "profession.trader.name",
+      "descriptionKey": "profession.trader.desc",
+      "effects": [
+        { "type": "sell_price_mult", "value": 1.15 },
+        { "type": "buy_price_mult", "value": 0.9 },
+        { "type": "max_hp_flat", "value": 5 }
+      ]
+    },
+    {
+      "id": "medic",
+      "nameKey": "profession.medic.name",
+      "descriptionKey": "profession.medic.desc",
+      "effects": [
+        { "type": "heal_mult", "value": 1.3 },
+        { "type": "max_hp_flat", "value": 10 }
+      ]
+    },
+    {
+      "id": "mercenary",
+      "nameKey": "profession.mercenary.name",
+      "descriptionKey": "profession.mercenary.desc",
+      "effects": [
+        { "type": "damage_mult", "value": 1.1 },
+        { "type": "ap_flat", "value": 3 }
+      ]
+    },
+    {
+      "id": "scavenger",
+      "nameKey": "profession.scavenger.name",
+      "descriptionKey": "profession.scavenger.desc",
+      "effects": [
+        { "type": "loot_bonus_mult", "value": 1.15 },
+        { "type": "carry_capacity_mult", "value": 1.2 }
+      ]
+    }
+  ]
+}

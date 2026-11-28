@@ -9,6 +9,9 @@ import type { Mob } from '../../schemas/mobs';
 import type { WorldFile } from '../../schemas/world';
 import type { BattleConfig } from '../../schemas/battle_config';
 import type { LevelTable } from '../../schemas/level_table';
+import type { Perk } from '../../schemas/perks';
+import type { Profession } from '../../schemas/professions';
+import type { Quest } from '../../schemas/quests';
 import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
@@ -16,6 +19,11 @@ import { getInventory, addItem, removeItem } from '../../db/inventory-repo';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
+import { getCharacterPerkBonuses } from '../entities/perk';
+import { getCharacterProfessionBonuses } from '../entities/profession';
+import { incrementSkill } from '../entities/skills';
+import { onKill } from '../entities/quest';
+import { exitDungeon, getActiveRun } from '../entities/dungeon';
 import type { BattleState, BattleLogEntry } from './state';
 
 // Re-exported for callers that only need the type.
@@ -48,6 +56,12 @@ export interface SyncAfterBattleParams {
   world: WorldFile;
   lang: Lang;
   rng?: () => number;
+  // v0.2-B1a: perk definitions for the XP multiplier (optional for old callers).
+  perks?: Perk[];
+  // v0.2-B2a: profession definitions for loot and flat HP/AP on level up.
+  professions?: Profession[];
+  // v0.2-C1a: quest definitions for the kill/fetch progress hooks.
+  quests?: Quest[];
 }
 
 function emptyRewards(): BattleRewards {
@@ -63,6 +77,7 @@ function collectLoot(
   state: BattleState,
   mobs: Mob[],
   rng: () => number,
+  lootBonusMult = 1,
 ): LootReward[] {
   const totals = new Map<string, number>();
   for (const participant of state.participants) {
@@ -82,7 +97,12 @@ function collectLoot(
       if (rng() < chance) add(rare.itemId, rollLootQty(rare, rng));
     }
   }
-  return [...totals].map(([itemId, qty]) => ({ itemId, qty }));
+  // v0.2-B2a: the scavenger profession increases the amount of loot, rounded
+  // per aggregated item stack.
+  return [...totals].map(([itemId, qty]) => ({
+    itemId,
+    qty: Math.max(1, Math.round(qty * lootBonusMult)),
+  }));
 }
 
 /**
@@ -115,7 +135,20 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
     const rewards = emptyRewards();
 
     if (state.status === 'victory') {
-      const xp = battleVictoryXp({ state, mobs, playerLevel: current.level, config });
+      // v0.2-B1a-fix: the same bonuses drive XP and the persisted HP/AP on
+      // level up, so they are computed once.
+      const perkBonuses = getCharacterPerkBonuses(db, params.perks ?? []);
+      const professionBonuses = getCharacterProfessionBonuses(
+        db,
+        params.professions ?? [],
+      );
+      const xp = battleVictoryXp({
+        state,
+        mobs,
+        playerLevel: current.level,
+        config,
+        xpBonusMult: perkBonuses.xpBonusMult,
+      });
       rewards.xp = xp;
       if (xp > 0) log(t('battle.log.xp_reward', lang, { xp }));
 
@@ -143,6 +176,8 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
           character: levelable,
           newLevel: levelable.level + 1,
           levelTable,
+          perkBonuses,
+          professionBonuses,
         });
         if (!up.leveled) break;
         levelable = up.character;
@@ -152,7 +187,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       rewards.levelUp = levelable.level > current.level;
       if (rewards.levelUp) rewards.newLevel = levelable.level;
 
-      rewards.loot = collectLoot(state, mobs, rng);
+      rewards.loot = collectLoot(state, mobs, rng, professionBonuses.lootBonusMult);
       // Stage 10b: the lore line is logged only when a tag actually dropped.
       if (rewards.loot.some((reward) => reward.itemId === 'army_tag')) {
         const carrier = state.participants
@@ -172,7 +207,21 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
           .map((reward) => `${reward.itemId} ×${reward.qty}`)
           .join(', ');
         log(t('battle.log.loot', lang, { loot: names }));
-        for (const reward of rewards.loot) addItem(db, reward.itemId, reward.qty);
+        for (const reward of rewards.loot) {
+          addItem(db, reward.itemId, reward.qty, null, params.quests ?? []);
+        }
+      }
+
+      // v0.2-C1a: one kill objective tick per defeated mob (5 rats → +5).
+      if (params.quests && params.quests.length > 0) {
+        const killed = new Map<string, number>();
+        for (const participant of state.participants) {
+          if (participant.kind !== 'mob' || participant.hp > 0 || !participant.refId) continue;
+          killed.set(participant.refId, (killed.get(participant.refId) ?? 0) + 1);
+        }
+        for (const [mobId, count] of killed) {
+          onKill(db, mobId, count, params.quests);
+        }
       }
 
       character = updateCharacter(db, {
@@ -199,8 +248,20 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         money: Math.floor(current.money * 0.9),
         location_id: world.startLocationId,
       });
+      // v0.2-C2a: a defeat ends the dungeon run — the player is already in the
+      // starting city, so the run cannot be resumed.
+      const activeRun = getActiveRun(db);
+      if (activeRun) {
+        exitDungeon(db, activeRun, 'failed');
+      }
     } else {
       character = updateCharacter(db, { id: 1, hp_current: player?.hp ?? 0 });
+    }
+
+    // v0.2-B3: armor is learned by taking hits — exactly one use per battle
+    // in which the player lost HP, regardless of the number of hits.
+    if (player && player.hp < current.hp_current) {
+      incrementSkill(db, 'armor', config.skills.armor.growUses);
     }
 
     // Ammo is consumed for shots fired in active fights; medkits were already

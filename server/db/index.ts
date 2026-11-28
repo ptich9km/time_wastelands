@@ -24,6 +24,29 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('perk_points')) {
     db.exec('ALTER TABLE characters ADD COLUMN perk_points INTEGER NOT NULL DEFAULT 0');
   }
+  if (!characterColumns.has('profession')) {
+    db.exec('ALTER TABLE characters ADD COLUMN profession TEXT NULL');
+  }
+
+  // v0.2-B3: the stage 9 weapon_skills table moved into the unified skills
+  // table. Idempotent: a database migrated before has no weapon_skills left.
+  const tableExists = (name: string): boolean =>
+    db
+      .prepare("SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .get(name) !== undefined;
+  if (tableExists('weapon_skills')) {
+    db.transaction(() => {
+      const count = (db.prepare('SELECT COUNT(*) AS c FROM skills').get() as { c: number }).c;
+      if (count === 0) {
+        db.exec(
+          `INSERT INTO skills (character_id, skill_type, value, uses)
+           SELECT character_id, 'weapon_' || weapon_category, skill, MIN(hits, 9)
+           FROM weapon_skills`,
+        );
+      }
+      db.exec('DROP TABLE weapon_skills');
+    })();
+  }
 
   const columns = new Set(
     (db.prepare("PRAGMA table_info('battle_sessions')").all() as { name: string }[]).map(

@@ -47,6 +47,8 @@ export function getTravelOptions(
   world: WorldFile,
   character: Character,
   targetId: string,
+  // v0.2-B2a: profession travel speed; 1 = normal.
+  travelSpeedMult = 1,
 ): TravelOptions | null {
   const from = findLocation(world, character.location_id);
   const to = findLocation(world, targetId);
@@ -60,9 +62,11 @@ export function getTravelOptions(
     Math.abs(from.coords.y - to.coords.y),
   );
   const state = getWorldState(db, targetId);
+  const baseTimeMs = conn.type === 'road' ? 900 : 1500;
   return {
     distance,
-    baseTimeMs: conn.type === 'road' ? 900 : 1500,
+    // v0.2-B2a: a faster profession shortens the travel time shown to the client.
+    baseTimeMs: Math.max(1, Math.round(baseTimeMs / Math.max(travelSpeedMult, 0.01))),
     type: conn.type,
     canQuick: state !== null && state.lastVisitedAt !== null,
   };
