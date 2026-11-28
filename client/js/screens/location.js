@@ -20,7 +20,7 @@ import {
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
-import { dungeonsAt } from '../dungeons.js';
+import { availableDungeons, loadDungeons } from '../dungeon-catalog.js';
 import { npcPortrait } from '../icons.js';
 import { openProfessionModal } from './profession.js';
 import { questErrorText, rewardsText } from './quests.js';
@@ -48,6 +48,8 @@ function describeError(data) {
     return t('ui.location.rest.cooldown', { sec: data.remainingSec });
   }
   if (code === 'full_hp') return t('ui.location.rest.full_hp');
+  // v0.2-C2b-fix: travel/rest/heal are blocked while a dungeon run is active.
+  if (code === 'active_dungeon_run') return t('ui.dungeon.error.active_dungeon_run');
   if (code === 'not_in_city' || code === 'not_enough_money' || code === 'no_medkit') {
     return t(`ui.location.error.${code}`);
   }
@@ -231,6 +233,7 @@ export function renderLocation(root, locationId, options) {
   let character = null;
   let inventory = [];
   let activeDungeonRun = null;
+  let dungeonCatalog = [];
   let busy = false;
 
   function makeButton(text, disabled, onClick) {
@@ -289,6 +292,8 @@ export function renderLocation(root, locationId, options) {
 
     // v0.2-C2b: dungeon entry. An active run always wins: resuming is possible
     // from any location, entering only from the dungeon's own location.
+    // v0.2-C2b-fix: every dungeon of the location gets its own button, not
+    // just the first one found.
     if (activeDungeonRun) {
       const continueBtn = makeButton(t('ui.dungeon.continue'), busy, () =>
         options.onDungeon?.(),
@@ -296,12 +301,11 @@ export function renderLocation(root, locationId, options) {
       continueBtn.classList.add('dungeon-entry-btn');
       actionsEl.append(continueBtn);
     } else {
-      const dungeonHere = dungeonsAt(currentLoc.id)[0] ?? null;
-      if (dungeonHere && character.level >= dungeonHere.minLevel) {
+      for (const dungeon of availableDungeons(dungeonCatalog, currentLoc.id, character.level)) {
         const enterBtn = makeButton(
-          t('ui.dungeon.enter', { name: t(dungeonHere.nameKey) }),
+          t('ui.dungeon.enter', { name: t(dungeon.nameKey) }),
           busy,
-          () => enterDungeonFlow(dungeonHere),
+          () => enterDungeonFlow(dungeon),
         );
         enterBtn.classList.add('dungeon-entry-btn');
         actionsEl.append(enterBtn);
@@ -428,13 +432,15 @@ export function renderLocation(root, locationId, options) {
   }
 
   (async () => {
-    const [{ status, data: loc }, worldRes, charRes, invRes, dungeonRes] = await Promise.all([
-      getLocation(locationId),
-      getWorld(),
-      getCharacter(),
-      getInventory(),
-      getDungeonCurrent().catch(() => ({ status: 0, data: null })),
-    ]);
+    const [{ status, data: loc }, worldRes, charRes, invRes, dungeonRes, catalog] =
+      await Promise.all([
+        getLocation(locationId),
+        getWorld(),
+        getCharacter(),
+        getInventory(),
+        getDungeonCurrent().catch(() => ({ status: 0, data: null })),
+        loadDungeons(),
+      ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
       options.onMap();
@@ -446,7 +452,13 @@ export function renderLocation(root, locationId, options) {
     currentLoc = loc;
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
-    if (dungeonRes.status === 200) activeDungeonRun = dungeonRes.data?.run ?? null;
+    // v0.2-C2b-fix: GET /current also reports finished runs (the result screen
+    // needs them), so only an active one offers "Continue dungeon".
+    activeDungeonRun =
+      dungeonRes.status === 200 && dungeonRes.data?.run?.status === 'active'
+        ? dungeonRes.data.run
+        : null;
+    dungeonCatalog = catalog;
 
     title.textContent = `${t(loc.nameKey)}${loc.isCurrent ? ` — ${t('ui.location.current')}` : ''}`;
 
@@ -533,7 +545,10 @@ export function renderLocation(root, locationId, options) {
           options.onTraveled(result.data);
         } else {
           const code = result.data?.error ?? 'unknown_location';
-          errorEl.textContent = t(`ui.map.error.${code}`);
+          errorEl.textContent =
+            code === 'active_dungeon_run'
+              ? t('ui.dungeon.error.active_dungeon_run')
+              : t(`ui.map.error.${code}`);
         }
       });
       connList.append(btn);

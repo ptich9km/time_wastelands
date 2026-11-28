@@ -1,11 +1,14 @@
 // v0.2-C2b: dungeon end screen — completed (with rewards) or failed.
 //
-// The screen is reached from the dungeon route (POST /api/dungeon/next returned
-// `completed`) or after a confirmed exit (run status becomes 'failed'). It never
-// offers a "next room" button: the run is over.
+// The screen is reached from the dungeon route (GET /api/dungeon/current
+// reported a finished run) or after a confirmed exit. It never offers a "next
+// room" button: the run is over. The dungeon name comes from GET /api/dungeons.
+//
+// v0.2-C2b-fix: the name is resolved through the server catalog by dungeonId,
+// so a failed run opened after a page reload still shows the right name.
 
 import { getInventory } from '../api.js';
-import { getDungeonDef } from '../dungeons.js';
+import { dungeonNameKey, loadDungeons } from '../dungeon-catalog.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 
@@ -49,10 +52,11 @@ async function renderRewards(block, rewards) {
 }
 
 // params: { status: 'completed'|'failed', rewards, dungeonId, onLocation, onCharacter }
-export function renderDungeonResult(container, params) {
+export async function renderDungeonResult(container, params) {
   const { status, rewards = null, dungeonId = null, onLocation, onCharacter } = params;
   const completed = status === 'completed';
-  const dungeon = getDungeonDef(dungeonId);
+  const catalog = await loadDungeons();
+  const nameKey = dungeonNameKey(catalog, dungeonId);
 
   const wrap = document.createElement('div');
   wrap.className = `dungeon-result ${completed ? 'completed' : 'failed'}`;
@@ -69,10 +73,10 @@ export function renderDungeonResult(container, params) {
 
   wrap.append(icon, title);
 
-  if (dungeon) {
+  if (nameKey || dungeonId) {
     const name = document.createElement('p');
     name.className = 'dungeon-result-name';
-    name.textContent = t(dungeon.nameKey);
+    name.textContent = nameKey ? t(nameKey) : dungeonId;
     wrap.append(name);
   }
 

@@ -217,14 +217,15 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       perks: gameData.perks.perks,
       professions: gameData.professions.professions,
       quests: gameData.quests.quests,
+      dungeons: gameData.dungeons.dungeons,
     });
     rewards = sync.rewards;
     finalState = { ...finalState, log: [...finalState.log, ...sync.logEntries] };
     logEntries.push(...sync.logEntries);
     // Stage 7: the battle location respawns its mobs after the fight.
-    // v0.2-C2a: instanced dungeon rooms do not touch the overworld timer and
-    // never trigger an encounter — the player advances via /api/dungeon/next.
-    if (!isDungeonBattle(db, finalState, gameData.dungeons.dungeons)) {
+    // v0.2-C2b-fix: only a real dungeon battle skips the respawn timer; an
+    // overworld encounter at a dungeon entrance is a normal fight.
+    if (!isDungeonBattle(finalState)) {
       const spawnCfg = gameData.battleConfig.spawn;
       markRespawn(
         db,
@@ -283,9 +284,10 @@ export function abandonBattle(params: AbandonBattleParams): {
     perks: gameData.perks.perks,
     professions: gameData.professions.professions,
     quests: gameData.quests.quests,
+    dungeons: gameData.dungeons.dungeons,
   });
   const state = { ...base, log: [...base.log, ...sync.logEntries] };
-  if (!isDungeonBattle(db, state, gameData.dungeons.dungeons)) {
+  if (!isDungeonBattle(state)) {
     const spawnCfg = gameData.battleConfig.spawn;
     markRespawn(
       db,

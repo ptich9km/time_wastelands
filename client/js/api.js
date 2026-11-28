@@ -256,6 +256,14 @@ export async function claimQuest(questId) {
   return { status: res.status, data };
 }
 
+// v0.2-C2b-fix: public dungeon catalog (no mobs, no loot). The in-memory cache
+// lives in dungeon-catalog.js so every screen shares one request.
+export async function getDungeons() {
+  const res = await fetch('/api/dungeons');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.2-C2b: dungeon UI. The server returns JSON null for "no active run".
 export async function getDungeonCurrent() {
   const res = await fetch('/api/dungeon/current');

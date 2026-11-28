@@ -23,7 +23,13 @@ import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { incrementSkill } from '../entities/skills';
 import { onKill } from '../entities/quest';
-import { exitDungeon, getActiveRun } from '../entities/dungeon';
+import {
+  completeDungeon,
+  exitDungeon,
+  getActiveRun,
+  getDungeon,
+} from '../entities/dungeon';
+import type { Dungeon } from '../../schemas/dungeons';
 import type { BattleState, BattleLogEntry } from './state';
 
 // Re-exported for callers that only need the type.
@@ -62,6 +68,8 @@ export interface SyncAfterBattleParams {
   professions?: Profession[];
   // v0.2-C1a: quest definitions for the kill/fetch progress hooks.
   quests?: Quest[];
+  // v0.2-C2b-fix: dungeon catalog for the room auto-advance after a win.
+  dungeons?: Dungeon[];
 }
 
 function emptyRewards(): BattleRewards {
@@ -103,6 +111,39 @@ function collectLoot(
     itemId,
     qty: Math.max(1, Math.round(qty * lootBonusMult)),
   }));
+}
+
+/**
+ * v0.2-C2b-fix: applies the dungeon outcome of a won room inside the sync
+ * transaction — advance to the next room, or complete the run on the boss room
+ * and add its guaranteed loot to the battle rewards. The run is matched by id,
+ * so a battle that belongs to an already closed run advances nothing.
+ */
+function advanceDungeonAfterVictory(
+  db: Database.Database,
+  state: BattleState,
+  dungeons: Dungeon[],
+  rewards: BattleRewards,
+): void {
+  const runId = state.context.dungeonRunId;
+  if (runId === undefined) return;
+  const run = getActiveRun(db);
+  if (!run || run.id !== runId) return;
+  const dungeon = getDungeon(run.dungeonId, dungeons);
+  if (!dungeon) return;
+
+  const room = state.context.dungeonRoom ?? run.currentRoom;
+  if (room === dungeon.rooms.length - 1) {
+    const done = completeDungeon(db, run, dungeon, null);
+    if (done.ok) rewards.loot.push(...done.rewards.items);
+    return;
+  }
+  // The room must still be the run's current one: a stale id cannot advance.
+  if (room !== run.currentRoom) return;
+  db.prepare(
+    `UPDATE dungeon_runs SET current_room = current_room + 1
+     WHERE id = ? AND status = 'active'`,
+  ).run(run.id);
 }
 
 /**
@@ -239,6 +280,11 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         ap_max: levelable.apMax,
         perk_points: levelable.perkPoints,
       });
+
+      // v0.2-C2b-fix: room progression is part of the battle outcome. The run
+      // advances (or completes on the boss room) inside the same transaction,
+      // so the client no longer has to hint the cleared room.
+      advanceDungeonAfterVictory(db, state, params.dungeons ?? [], rewards);
     } else if (state.status === 'defeat') {
       const moneyLost = current.money - Math.floor(current.money * 0.9);
       rewards.moneyLost = moneyLost;

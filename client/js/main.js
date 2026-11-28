@@ -1,6 +1,6 @@
 // Client entry: language + screen routing (create / character / map / location).
 
-import { getHealth, getCharacter, startBattle, getActiveBattle } from './api.js';
+import { getHealth, getCharacter, getActiveBattle, getDungeonCurrent, startBattle } from './api.js';
 import { armAudioOnGesture } from './audio.js';
 import { initLang, setLang, t } from './i18n.js';
 import { renderCharacterCreate } from './screens/character-create.js';
@@ -26,6 +26,8 @@ let currentBattleId = null;
 let currentShopId = null;
 // v0.2-C2b: payload for the dungeon end screen (completed rewards or failed exit).
 let currentDungeonResult = null;
+// v0.2-C2b-fix: dungeon of the battle in progress, kept for the failed screen.
+let currentDungeonId = null;
 
 function syncUrl() {
   const url = new URL(window.location.href);
@@ -142,7 +144,10 @@ function renderCurrent() {
       onLocation: (id) => go('location', id ?? character?.location_id),
       onCharacter: () => go('character'),
       onInventory: () => go('inventory'),
-      onBattle: (battleId) => go('battle-map', battleId),
+      onBattle: (battleId, dungeonId) => {
+        currentDungeonId = dungeonId ?? null;
+        go('battle-map', battleId);
+      },
       onResult: (result) => {
         if (result.character) character = result.character;
         currentDungeonResult = result;
@@ -164,21 +169,23 @@ function renderCurrent() {
         const updated = await loadCharacter().catch(() => null);
         go('location', updated?.location_id ?? locationId);
       },
-      // v0.2-C2b: a finished dungeon room goes back to the dungeon screen; the
-      // run is re-read there (completed/failed/next room). A victory marks the
-      // room as cleared so the next room is shown as current.
-      onDungeonReturn: async (info) => {
+      // v0.2-C2b-fix: the server advanced the run inside syncAfterBattle, so the
+      // dungeon screen only has to re-read GET /api/dungeon/current.
+      onDungeonReturn: async () => {
         await loadCharacter().catch(() => null);
-        if (info?.status === 'victory' && info.runId !== undefined && info.room !== undefined) {
-          sessionStorage.setItem(`dungeonCleared:${info.runId}`, String(info.room));
-        }
+        currentDungeonId = null;
         go('dungeon');
       },
       // A defeat closes the run on the server, so there is no active run left
       // to read: show the failure screen directly.
+      // v0.2-C2b-fix: the dungeon id is kept for the result heading; after a
+      // reload it is recovered from the finished run in GET /dungeon/current.
       onDungeonFailed: async () => {
         await loadCharacter().catch(() => null);
-        currentDungeonResult = { status: 'failed' };
+        const current = await getDungeonCurrent().catch(() => ({ status: 0, data: null }));
+        const dungeonId = current?.data?.run?.dungeonId ?? currentDungeonId ?? null;
+        currentDungeonId = null;
+        currentDungeonResult = { status: 'failed', dungeonId };
         go('dungeon-result');
       },
     });

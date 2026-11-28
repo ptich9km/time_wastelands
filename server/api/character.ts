@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import { createCharacter, getCharacter } from '../game/entities/character';
 import { updateCharacter } from '../db/character-repo';
 import { getAllSkills } from '../game/entities/skills';
+import { getActiveRun } from '../game/entities/dungeon';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -56,6 +57,11 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
+    // v0.2-C2b-fix: recovery is not available inside a dungeon run; a medkit
+    // from the inventory still is (POST /api/inventory/use).
+    if (getActiveRun(app.db)) {
+      return reply.status(400).send({ error: 'active_dungeon_run' });
+    }
     if (!isCity(app, character.location_id)) {
       return reply.status(400).send({ error: 'not_in_city' });
     }
@@ -79,6 +85,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     const character = getCharacter(app.db);
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
+    }
+    if (getActiveRun(app.db)) {
+      return reply.status(400).send({ error: 'active_dungeon_run' });
     }
     if (!isCity(app, character.location_id)) {
       return reply.status(400).send({ error: 'not_in_city' });

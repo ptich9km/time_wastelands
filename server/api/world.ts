@@ -12,6 +12,7 @@ import {
   openNeighbors,
 } from '../db/world-repo';
 import { canTravel } from '../game/world/travel';
+import { getActiveRun } from '../game/entities/dungeon';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { rollEncounter } from '../game/world/spawn';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
@@ -114,6 +115,11 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const character = getCharacter(app.db);
     if (!character) {
       return reply.status(400).send({ error: 'no_character' });
+    }
+    // v0.2-C2b-fix: a dungeon run is instanced — leaving it would allow free
+    // healing at a city and a resume from anywhere. Exit or finish first.
+    if (getActiveRun(app.db)) {
+      return reply.status(400).send({ error: 'active_dungeon_run' });
     }
     const check = canTravel(world, character, targetId);
     if (!check.ok) {

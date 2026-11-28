@@ -10,8 +10,7 @@ import {
   exitDungeon,
   getActiveRun,
   getDungeon,
-  isRoomCleared,
-  nextRoom,
+  getLatestRun,
 } from '../game/entities/dungeon';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import type { Lang } from '../i18n';
@@ -25,8 +24,26 @@ function resolveLang(body: unknown, query: unknown): Lang {
 export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
   const dungeons = app.gameData.dungeons.dungeons;
 
+  // v0.2-C2b-fix: room list for the client without exposing mobs or loot.
+  app.get('/api/dungeons', async () => ({
+    dungeons: dungeons.map((dungeon) => {
+      const boss = dungeon.rooms[dungeon.rooms.length - 1];
+      return {
+        id: dungeon.id,
+        nameKey: dungeon.nameKey,
+        descriptionKey: dungeon.descriptionKey,
+        locationId: dungeon.locationId,
+        minLevel: dungeon.minLevel,
+        roomsCount: dungeon.rooms.length,
+        bossNameKey: boss?.nameKey,
+      };
+    }),
+  }));
+
   app.get('/api/dungeon/current', async (_req, reply) => {
-    const run = getActiveRun(app.db);
+    // v0.2-C2b-fix: the newest run of any status, so a just-completed run can
+    // report `completed` and its boss loot; rules still use getActiveRun.
+    const run = getLatestRun(app.db);
     if (!run) {
       // Explicit JSON null so the client can distinguish "no run" from 404.
       return reply.type('application/json; charset=utf-8').send('null');
@@ -36,7 +53,14 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
       return reply.type('application/json; charset=utf-8').send('null');
     }
     const room = dungeon.rooms[run.currentRoom] ?? null;
-    return { run, room };
+    let rewards: { items: { itemId: string; qty: number }[]; xp: number; money: number } | null =
+      null;
+    if (run.status === 'completed') {
+      // Already paid out by completeDungeon; replayed here for the result screen.
+      const boss = dungeon.rooms[dungeon.rooms.length - 1];
+      rewards = { items: boss.guaranteedLoot ?? [], xp: 0, money: 0 };
+    }
+    return { run, room, rewards };
   });
 
   app.post<{ Body: unknown; Querystring: { lang?: string } }>(
@@ -57,6 +81,8 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
+  // v0.2-C2b-fix: the run already advanced in sync, so "next" only starts the
+  // battle for the room the run currently points at. No clear heuristic.
   app.post<{ Body: unknown; Querystring: { lang?: string } }>(
     '/api/dungeon/next',
     async (req, reply) => {
@@ -66,7 +92,9 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
       }
       const run = getActiveRun(app.db);
       if (!run) {
-        return reply.status(400).send({ error: 'no_active_run' });
+        const latest = getLatestRun(app.db);
+        const error = latest?.status === 'completed' ? 'already_completed' : 'no_active_run';
+        return reply.status(400).send({ error });
       }
       if (getActiveBattleForCharacter(app.db)) {
         return reply.status(400).send({ error: 'active_battle' });
@@ -75,58 +103,24 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
       if (!dungeon) {
         return reply.status(400).send({ error: 'not_found' });
       }
+      const room = dungeon.rooms[run.currentRoom];
+      if (!room) {
+        return reply.status(400).send({ error: 'not_found' });
+      }
       const lang = resolveLang(req.body, req.query);
-      const startError = (error: StartBattleError, currentRoom: number) => {
-        // Roll the room advance back so the player can retry the same room.
-        app.db
-          .prepare('UPDATE dungeon_runs SET current_room = ? WHERE id = ?')
-          .run(currentRoom, run.id);
-        return reply.status(400).send({ error });
-      };
-
-      // First press in a room: start its battle without advancing. The run
-      // advances only after a victory in the current room.
-      if (!isRoomCleared(app.db, run)) {
-        const room = dungeon.rooms[run.currentRoom];
-        if (!room) {
-          return reply.status(400).send({ error: 'not_found' });
-        }
-        const started = startBattle({
-          db: app.db,
-          gameData: app.gameData,
-          character,
-          mobIds: room.mobIds,
-          lang,
-          maxMobs: 5,
-          dungeonRun: { id: run.id, room: run.currentRoom },
-        });
-        if (!started.ok) {
-          return reply.status(400).send({ error: started.error });
-        }
-        return { run, room, battle: started.state };
-      }
-
-      const result = nextRoom(app.db, run, dungeons);
-      if (!result.ok) {
-        return reply.status(400).send({ error: result.error });
-      }
-      if ('completed' in result) {
-        return { run: result.run, completed: true, rewards: result.rewards };
-      }
-
       const started = startBattle({
         db: app.db,
         gameData: app.gameData,
         character,
-        mobIds: result.room.mobIds,
+        mobIds: room.mobIds,
         lang,
         maxMobs: 5,
-        dungeonRun: { id: run.id, room: result.run.currentRoom },
+        dungeonRun: { id: run.id, room: run.currentRoom },
       });
       if (!started.ok) {
-        return startError(started.error, run.currentRoom);
+        return reply.status(400).send({ error: started.error as StartBattleError });
       }
-      return { run: result.run, room: result.room, battle: started.state };
+      return { run, room, battle: started.state };
     },
   );
 

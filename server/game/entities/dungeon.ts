@@ -75,6 +75,22 @@ export function getActiveRun(db: Database.Database): DungeonRun | null {
   return row ? rowToRun(row) : null;
 }
 
+/**
+ * v0.2-C2b-fix: newest run of any status. GET /api/dungeon/current needs it to
+ * report the just-finished run (the completion screen has no other source),
+ * while every rule still works against getActiveRun.
+ */
+export function getLatestRun(db: Database.Database): DungeonRun | null {
+  const row = db
+    .prepare(
+      `SELECT id, dungeon_id, current_room, status, started_at, finished_at
+       FROM dungeon_runs WHERE character_id = 1
+       ORDER BY id DESC LIMIT 1`,
+    )
+    .get() as RunRow | undefined;
+  return row ? rowToRun(row) : null;
+}
+
 export type CanEnterResult = { ok: true } | { ok: false; error: DungeonError };
 
 /**
@@ -211,53 +227,10 @@ export function completeDungeon(
 }
 
 /**
- * v0.2-C2a: true when the battle belongs to the given run and room. Used by
- * the API to decide whether the current room was already cleared and by sync
- * to keep the overworld respawn timer out of instanced dungeon rooms.
+ * v0.2-C2b-fix: a battle belongs to a dungeon only when it carries the run id.
+ * The old location heuristic turned every overworld encounter at a dungeon
+ * entrance into a dungeon fight and skipped its respawn timer.
  */
-export function isDungeonBattle(
-  db: Database.Database,
-  state: BattleState,
-  dungeons: Dungeon[],
-): boolean {
-  const run = getActiveRun(db);
-  if (!run) return false;
-  const dungeon = getDungeon(run.dungeonId, dungeons);
-  if (!dungeon) return false;
-  if (dungeon.locationId !== state.context.locationId) return false;
-  if (state.context.dungeonRunId !== undefined) {
-    return state.context.dungeonRunId === run.id;
-  }
-  return true;
-}
-
-/**
- * True when the current room already has a won battle for this run. The
- * battle state carries dungeonRunId/dungeonRoom, so no extra column is needed.
- */
-export function isRoomCleared(db: Database.Database, run: DungeonRun): boolean {
-  const rows = db
-    .prepare(
-      `SELECT status, state_json FROM battle_sessions
-       WHERE character_id = 1 AND status = 'victory'
-       ORDER BY rowid DESC LIMIT 20`,
-    )
-    .all() as Array<{ status: string; state_json: string }>;
-
-  for (const row of rows) {
-    try {
-      const parsed = JSON.parse(row.state_json) as {
-        context?: { dungeonRunId?: number; dungeonRoom?: number };
-      };
-      if (
-        parsed.context?.dungeonRunId === run.id &&
-        parsed.context?.dungeonRoom === run.currentRoom
-      ) {
-        return true;
-      }
-    } catch {
-      // A corrupt row cannot mark a room as cleared.
-    }
-  }
-  return false;
+export function isDungeonBattle(state: BattleState): boolean {
+  return state.context.dungeonRunId !== undefined;
 }

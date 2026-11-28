@@ -1,8 +1,12 @@
 // v0.2-C2b: dungeon screen — entry state, room progress, next room and exit.
 //
 // The screen never resolves combat itself: "next room" asks the server, which
-// either starts a normal battle (the client opens battle-map) or closes the run
-// with the completion rewards.
+// starts a normal battle (the client opens battle-map). Room progress comes
+// straight from GET /api/dungeon/current — the server advances the run inside
+// syncAfterBattle, so no client-side hint is kept.
+//
+// v0.2-C2b-fix: the dungeon catalog is fetched from GET /api/dungeons instead
+// of a duplicated client copy, and sessionStorage is no longer used.
 
 import {
   getCharacter,
@@ -11,11 +15,11 @@ import {
   dungeonExit,
   dungeonNext,
 } from '../api.js';
-import { getDungeonDef } from '../dungeons.js';
+import { getDungeonDef, loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
 import { renderDungeonResult } from './dungeon-result.js';
 
-const DUNGEON_ERRORS = new Set([
+export const DUNGEON_ERRORS = new Set([
   'level',
   'not_in_location',
   'already_in_dungeon',
@@ -23,6 +27,8 @@ const DUNGEON_ERRORS = new Set([
   'not_found',
   'no_active_run',
   'not_active',
+  'no_character',
+  'already_completed',
 ]);
 
 export function dungeonErrorText(code) {
@@ -30,10 +36,10 @@ export function dungeonErrorText(code) {
 }
 
 function roomCard(dungeon, index, currentRoom) {
-  const room = dungeon.rooms[index] ?? { type: 'combat', nameKey: '' };
+  const total = dungeon.roomsCount;
   const passed = index < currentRoom;
   const current = index === currentRoom;
-  const boss = room.type === 'boss';
+  const boss = index === total - 1;
 
   const card = document.createElement('div');
   const classes = ['dungeon-room'];
@@ -52,9 +58,15 @@ function roomCard(dungeon, index, currentRoom) {
 
   const label = document.createElement('span');
   label.className = 'dungeon-room-label';
-  if ((passed || current) && room.nameKey) label.textContent = t(room.nameKey);
-  else if (boss) label.textContent = t('ui.dungeon.boss_room');
-  else label.textContent = t('ui.dungeon.room_hidden');
+  if (passed || current) {
+    label.textContent = boss
+      ? t(dungeon.bossNameKey ?? 'ui.dungeon.boss_room')
+      : t('ui.dungeon.room_label', { number: index + 1 });
+  } else if (boss) {
+    label.textContent = t('ui.dungeon.boss_room');
+  } else {
+    label.textContent = t('ui.dungeon.room_hidden');
+  }
 
   card.append(icon, label);
   return card;
@@ -80,17 +92,14 @@ function emptyState(container, locationId, options) {
 }
 
 export async function renderDungeon(container, options = {}) {
-  const [currentRes, charRes, battleRes] = await Promise.all([
+  const [currentRes, charRes, battleRes, catalog] = await Promise.all([
     getDungeonCurrent().catch(() => ({ status: 0, data: null })),
     getCharacter().catch(() => ({ status: 0, data: null })),
     getDungeonBattle().catch(() => ({ status: 0, data: null })),
+    loadDungeons(),
   ]);
   const locationId = charRes?.data?.character?.location_id ?? null;
 
-  if (currentRes.status !== 200 && currentRes.status !== 0) {
-    emptyState(container, locationId, options);
-    return;
-  }
   const payload = currentRes.data;
   if (!payload?.run) {
     emptyState(container, locationId, options);
@@ -98,54 +107,26 @@ export async function renderDungeon(container, options = {}) {
   }
 
   const { run } = payload;
-  const dungeon = getDungeonDef(run.dungeonId);
+  const dungeon = getDungeonDef(catalog, run.dungeonId);
   if (!dungeon) {
     emptyState(container, locationId, options);
     return;
   }
   // A finished run belongs to the result screen: no "next room" there.
   if (run.status !== 'active') {
-    sessionStorage.removeItem(`dungeonCleared:${run.id}`);
-    options.onResult?.({ status: run.status, dungeonId: run.dungeonId });
+    options.onResult?.({
+      status: run.status,
+      dungeonId: run.dungeonId,
+      rewards: payload.rewards ?? null,
+    });
     return;
   }
 
-  const total = dungeon.rooms.length;
-  const currentRoom = run.currentRoom;
-  // The server advances current_room together with the next battle start, so a
-  // won room N leaves current_room at N until the player presses "next". The
-  // battle result writes the cleared room into sessionStorage; showing N+1 as
-  // the current room keeps the progress in sync with what the player has done.
-  const clearedKey = `dungeonCleared:${run.id}`;
-  const storedCleared = sessionStorage.getItem(clearedKey);
-  let clearedRoom = storedCleared === null ? -1 : Number(storedCleared);
-  if (!Number.isInteger(clearedRoom) || clearedRoom !== currentRoom) clearedRoom = -1;
-  let displayRoom = clearedRoom === currentRoom ? currentRoom + 1 : currentRoom;
+  const total = dungeon.roomsCount;
+  const currentRoom = Math.min(Math.max(run.currentRoom, 0), total - 1);
   let hasActiveBattle = battleRes.status === 200;
   const activeBattleId = battleRes?.data?.state?.id ?? null;
   let busy = false;
-
-  // The boss room was just won: finalize the run (the server grants the
-  // guaranteed loot) and go straight to the completion screen.
-  if (displayRoom >= total) {
-    const res = await dungeonNext(getLang()).catch(() => ({ status: 0, data: null }));
-    sessionStorage.removeItem(clearedKey);
-    if (res.status === 200 && res.data?.completed) {
-      options.onResult?.({
-        status: 'completed',
-        rewards: res.data.rewards ?? null,
-        dungeonId: run.dungeonId,
-      });
-      return;
-    }
-    // A stale hint must not swallow a real boss fight: the server answers with
-    // the battle it just started, so show it.
-    if (res.status === 200 && res.data?.battle?.id) {
-      options.onBattle?.(res.data.battle.id);
-      return;
-    }
-    displayRoom = total - 1;
-  }
 
   const wrap = document.createElement('div');
   wrap.className = 'dungeon-screen';
@@ -179,13 +160,13 @@ export async function renderDungeon(container, options = {}) {
   const progressTitle = document.createElement('p');
   progressTitle.className = 'dungeon-progress-title';
   progressTitle.textContent = t('ui.dungeon.room', {
-    current: Math.min(displayRoom + 1, total),
+    current: currentRoom + 1,
     total,
   });
   const rooms = document.createElement('div');
   rooms.className = 'dungeon-rooms';
   for (let index = 0; index < total; index += 1) {
-    rooms.append(roomCard(dungeon, index, displayRoom));
+    rooms.append(roomCard(dungeon, index, currentRoom));
   }
   progress.append(progressTitle, rooms);
 
@@ -198,7 +179,7 @@ export async function renderDungeon(container, options = {}) {
     const battleBtn = document.createElement('button');
     battleBtn.className = 'btn btn-secondary';
     battleBtn.textContent = t('ui.dungeon.continue_battle');
-    battleBtn.addEventListener('click', () => options.onBattle?.(activeBattleId));
+    battleBtn.addEventListener('click', () => options.onBattle?.(activeBattleId, run.dungeonId));
     actions.append(battleBtn);
   }
   const exitBtn = document.createElement('button');
@@ -264,9 +245,10 @@ export async function renderDungeon(container, options = {}) {
       return;
     }
     if (data.battle?.id) {
-      options.onBattle?.(data.battle.id);
+      options.onBattle?.(data.battle.id, run.dungeonId);
       return;
     }
+    // The server completes the run during sync; this only fires on a race.
     if (data.completed) {
       showResult({
         status: 'completed',
@@ -275,8 +257,6 @@ export async function renderDungeon(container, options = {}) {
       });
       return;
     }
-    // A room advance without a battle should not happen, but refresh instead of
-    // leaving the screen in a stale state.
     hasActiveBattle = false;
     refreshButtons();
   });
@@ -304,7 +284,6 @@ export async function renderDungeon(container, options = {}) {
       refreshButtons();
       return;
     }
-    sessionStorage.removeItem(clearedKey);
     showResult({
       status: 'failed',
       character: data.character ?? null,

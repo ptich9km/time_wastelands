@@ -19,7 +19,6 @@ import {
   exitDungeon,
   getActiveRun,
   getDungeon,
-  isRoomCleared,
   nextRoom,
 } from '../server/game/entities/dungeon';
 import { dungeonRoutes } from '../server/api/dungeon';
@@ -82,6 +81,7 @@ function winBattle(db: Database.Database, battleId: string) {
     perks: gameData.perks.perks,
     professions: gameData.professions.professions,
     quests: gameData.quests.quests,
+    dungeons: gameData.dungeons.dungeons,
   });
   return { victory, result };
 }
@@ -296,7 +296,7 @@ describe('dungeon runs', () => {
 });
 
 describe('battle integration', () => {
-  it('после победы в комнате run остаётся active, бой не создаётся сам', () => {
+  it('после победы в комнате run остаётся active и сдвигается вперёд', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
     const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
@@ -326,8 +326,8 @@ describe('battle integration', () => {
     expect(getActiveBattleForCharacter(db)).toBeNull();
     const run = getActiveRun(db)!;
     expect(run.status).toBe('active');
-    expect(run.currentRoom).toBe(0);
-    expect(isRoomCleared(db, run)).toBe(true);
+    // v0.2-C2b-fix: sync advances the run instead of leaving a client hint.
+    expect(run.currentRoom).toBe(1);
     db.close();
   });
 
@@ -413,14 +413,16 @@ describe('dungeon REST API', () => {
     expect(mobs.every((p: { refId: string }) => p.refId === 'pipe_rat')).toBe(true);
   });
 
-  it('полный проход: комнаты 0→1→2→completed с наградами', async () => {
+  it('полный проход: sync сдвигает run, босс завершает забег', async () => {
     const enter = await post('/api/dungeon/enter', { dungeonId: 'deep_mine_dungeon' });
     expect(enter.statusCode).toBe(200);
 
-    // Room 0: two pipe rats.
+    // Room 0: two pipe rats — the win itself advances the run to room 1.
     const first = (await post('/api/dungeon/next')).json();
     expect(first.run.currentRoom).toBe(0);
     winBattle(db, first.battle.id);
+    const afterFirst = (await app.inject({ method: 'GET', url: '/api/dungeon/current' })).json();
+    expect(afterFirst.run.currentRoom).toBe(1);
 
     // Room 1: spore youth + pipe rat.
     const second = (await post('/api/dungeon/next')).json();
@@ -434,16 +436,20 @@ describe('dungeon REST API', () => {
     expect(third.room.type).toBe('boss');
     winBattle(db, third.battle.id);
 
-    // After the boss the run completes and pays the guaranteed loot.
-    const done = (await post('/api/dungeon/next')).json();
-    expect(done.completed).toBe(true);
-    expect(done.run.status).toBe('completed');
-    expect(done.rewards.items).toEqual([
+    // v0.2-C2b-fix: the boss win completes the run inside sync and pays loot.
+    const current = (await app.inject({ method: 'GET', url: '/api/dungeon/current' })).json();
+    expect(current.run.status).toBe('completed');
+    expect(current.rewards.items).toEqual([
       { itemId: 'medkit', qty: 2 },
       { itemId: 'army_tag', qty: 5 },
     ]);
     const inventory = getInventory(db);
     expect(inventory.some((row) => row.itemId === 'army_tag')).toBe(true);
+
+    // Nothing left to start.
+    const done = await post('/api/dungeon/next');
+    expect(done.statusCode).toBe(400);
+    expect(done.json()).toEqual({ error: 'already_completed' });
   });
 
   it('next при активном бою → 400 active_battle', async () => {
