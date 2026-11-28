@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "dungeons": [
     {
       "id": "deep_mine_dungeon",
@@ -37,6 +37,89 @@
           "guaranteedLoot": [
             { "itemId": "stimpack", "qty": 1 },
             { "itemId": "military_flashlight", "qty": 1 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quiet_domes_ruins",
+      "nameKey": "dungeon.quiet_domes.name",
+      "descriptionKey": "dungeon.quiet_domes.desc",
+      "locationId": "quiet_domes",
+      "minLevel": 3,
+      "rooms": [
+        { "type": "combat", "mobIds": ["bandit_scout", "bandit_scout"], "nameKey": "dungeon.quiet_domes.room.1" },
+        { "type": "combat", "mobIds": ["bandit_scout", "bandit_brute"], "nameKey": "dungeon.quiet_domes.room.2" },
+        {
+          "type": "boss",
+          "mobIds": ["bandit_brute"],
+          "nameKey": "dungeon.quiet_domes.boss",
+          "guaranteedLoot": [
+            { "itemId": "ammo_medium", "qty": 2 },
+            { "itemId": "old_coin", "qty": 10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pine_forest_cave",
+      "nameKey": "dungeon.pine_cave.name",
+      "descriptionKey": "dungeon.pine_cave.desc",
+      "locationId": "pine_forest",
+      "minLevel": 2,
+      "rooms": [
+        { "type": "combat", "mobIds": ["ash_dog", "ash_dog"], "nameKey": "dungeon.pine_cave.room.1" },
+        { "type": "combat", "mobIds": ["gray_widow", "pipe_rat", "pipe_rat"], "nameKey": "dungeon.pine_cave.room.2" },
+        {
+          "type": "boss",
+          "mobIds": ["rat_elder"],
+          "nameKey": "dungeon.pine_cave.boss",
+          "guaranteedLoot": [
+            { "itemId": "medkit", "qty": 2 },
+            { "itemId": "rat_pelt", "qty": 5 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "institute_9_lab",
+      "nameKey": "dungeon.institute_lab.name",
+      "descriptionKey": "dungeon.institute_lab.desc",
+      "locationId": "institute_9",
+      "minLevel": 5,
+      "rooms": [
+        { "type": "combat", "mobIds": ["spore_priest"], "nameKey": "dungeon.institute_lab.room.1" },
+        { "type": "combat", "mobIds": ["rot_walker", "rot_walker", "spore_hound"], "nameKey": "dungeon.institute_lab.room.2" },
+        { "type": "combat", "mobIds": ["spore_hound", "spore_hound", "rot_walker"], "nameKey": "dungeon.institute_lab.room.3" },
+        {
+          "type": "boss",
+          "mobIds": ["rust_hulk"],
+          "nameKey": "dungeon.institute_lab.boss",
+          "guaranteedLoot": [
+            { "itemId": "stimpack", "qty": 2 },
+            { "itemId": "military_flashlight", "qty": 1 },
+            { "itemId": "army_tag", "qty": 10 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "waste_edge_pit",
+      "nameKey": "dungeon.waste_pit.name",
+      "descriptionKey": "dungeon.waste_pit.desc",
+      "locationId": "waste_edge",
+      "minLevel": 4,
+      "rooms": [
+        { "type": "combat", "mobIds": ["rot_walker", "rot_walker"], "nameKey": "dungeon.waste_pit.room.1" },
+        { "type": "combat", "mobIds": ["spore_hound", "rot_walker"], "nameKey": "dungeon.waste_pit.room.2" },
+        {
+          "type": "boss",
+          "mobIds": ["rust_hulk"],
+          "nameKey": "dungeon.waste_pit.boss",
+          "guaranteedLoot": [
+            { "itemId": "spore_sample", "qty": 3 },
+            { "itemId": "spore_cloak", "qty": 1 },
+            { "itemId": "army_tag", "qty": 8 }
           ]
         }
       ]

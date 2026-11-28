@@ -109,8 +109,8 @@ function loseBattle(db: Database.Database, battleId: string) {
 }
 
 describe('data/dungeons.json + schemas', () => {
-  it('загружает 2 подземелья, i18n-ключи есть в обоих языках', () => {
-    expect(DUNGEONS.length).toBe(2);
+  it('загружает 6 подземелий, i18n-ключи есть в обоих языках', () => {
+    expect(DUNGEONS.length).toBe(6);
     for (const dungeon of DUNGEONS) {
       expect(gameData.i18n.ru[dungeon.nameKey]).toBeTruthy();
       expect(gameData.i18n.en[dungeon.nameKey]).toBeTruthy();

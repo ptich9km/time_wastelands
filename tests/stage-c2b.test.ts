@@ -311,13 +311,14 @@ describe('dungeon REST: /next and /current after the fix', () => {
     expect(res.json()).toEqual({ error: 'already_completed' });
   });
 
-  it('GET /api/dungeons → 2 подземелья, roomsCount 3, без mobIds', async () => {
+  it('GET /api/dungeons → 6 подземелий, без mobIds', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/dungeons' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.dungeons).toHaveLength(2);
+    expect(body.dungeons).toHaveLength(6);
     for (const dungeon of body.dungeons) {
-      expect(dungeon.roomsCount).toBe(3);
+      expect(dungeon.roomsCount).toBeGreaterThanOrEqual(3);
+      expect(dungeon.roomsCount).toBeLessThanOrEqual(4);
       expect(dungeon.bossNameKey).toBeTruthy();
       expect(dungeon).not.toHaveProperty('rooms');
       expect(dungeon).not.toHaveProperty('mobIds');
