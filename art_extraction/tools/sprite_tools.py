@@ -71,7 +71,15 @@ def flood_border(seed: np.ndarray) -> np.ndarray:
 
 
 def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
-    """Extract alpha and unmixed RGB from a sheet on a magenta background."""
+    """Extract alpha and unmixed RGB from a sheet on a magenta background.
+
+    Only the anti-aliased rim is unmixed. Interior pixels are opaque by
+    definition, and the old version ran the projection on them too: any pixel
+    brighter than the sheet average projected to alpha < 1 and then got divided
+    by it, which pushed colours away from magenta — i.e. it tinted the whole
+    sprite green and crushed blue. The matte is now a distance ratio against a
+    robust object-to-background distance, and the interior keeps its own colour.
+    """
     a = rgb.astype(np.float32)
     dist = np.sqrt(((a - ref) ** 2).sum(axis=2))
     dark_magenta = (a[..., 1] < a[..., 2] - 25) & ((a[..., 0] - a[..., 1]) > 60)
@@ -80,12 +88,14 @@ def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
     core = (~seen) & (~near)
     alpha = core.astype(np.float32)
     if int(core.sum()) > 8:
-        # pixel = alpha*fg + (1-alpha)*BG; project onto the object-minus-BG axis.
-        direction = a[core].mean(axis=0) - ref
-        denom = max(float(np.dot(direction, direction)), 1e-6)
-        alpha = np.clip(((a - ref) @ direction) / denom, 0.0, 1.0)
+        # Object-to-background distance: the 80th percentile of opaque pixels is
+        # far enough from the key colour to act as the "fully covered" mark.
+        d_ref = max(float(np.percentile(dist[core], 80)), 1.0)
+        alpha = np.clip(dist / d_ref, 0.0, 1.0)
         alpha[seen] = 0.0
+        alpha[core] = 1.0
         tt = np.maximum(alpha[..., None], 1e-3)
+        # alpha == 1 in the interior, so (a - 0 * ref) / 1 leaves colours as is.
         clean = np.clip((a - (1.0 - tt) * ref) / tt, 0, 255)
     else:
         clean = a.copy()
@@ -430,6 +440,60 @@ def cut_sheet(path: Path, out: Path, prefix: str = "frame", panels: int = 4,
     return meta
 
 
+def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
+             canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
+             figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
+             tol: float = 45.0, min_ratio: float = 0.03,
+             keep_ratio: float = 0.05) -> dict:
+    """Cut a fixed grid atlas cell by cell, writing ``<name>.png`` per cell.
+
+    ``cut_sheet`` follows the widest row of figures, which is right for single
+    strip sheets but wrong for multi-row grids (atlases 8A/8B/9 are 4x3, 4x2 and
+    4x5). Here the cell is the unit: every cell gets its own alpha extraction,
+    small detached fragments are dropped, and the remaining figure is fitted to
+    the same canvas contract. Empty cells are skipped, so trailing slots need no
+    placeholder names beyond the list itself.
+    """
+    rgb = np.array(Image.open(path).convert("RGB"))
+    if len(names) > cols * rows:
+        raise ValueError(f"expected at most {cols * rows} names, got {len(names)}")
+    # Trailing cells may stay unnamed: atlas 8A has 10 figures in 12 cells.
+    names = names + [""] * (cols * rows - len(names))
+    cell_h, cell_w = rgb.shape[0] // rows, rgb.shape[1] // cols
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    empty = []
+    for index, name in enumerate(names):
+        if not name:
+            continue
+        cx, cy = index % cols, index // cols
+        cell = rgb[cy * cell_h:(cy + 1) * cell_h, cx * cell_w:(cx + 1) * cell_w]
+        ref = corner_median(cell)
+        clean, alpha = sheet_alpha(cell, ref, tol)
+        boxes = component_boxes(alpha > 0.5, min_ratio=min_ratio)
+        if not boxes:
+            print(f"WARNING {name}: cell {cx},{cy} is empty (grid misaligned?)")
+            empty.append(name)
+            continue
+        biggest = max(b["area"] for b in boxes)
+        keep = [b for b in boxes if b["area"] >= biggest * keep_ratio]
+        x0 = min(b["x0"] for b in keep)
+        y0 = min(b["y0"] for b in keep)
+        x1 = max(b["x1"] for b in keep)
+        y1 = max(b["y1"] for b in keep)
+        frame, stats = fit_frame(clean[y0:y1 + 1, x0:x1 + 1],
+                                 alpha[y0:y1 + 1, x0:x1 + 1],
+                                 canvas, figure_h, feet_y)
+        frame.save(out / f"{name}.png")
+        written.append({"name": name, "cell": [cx, cy], **stats})
+        print(f"{name}: {stats['width']}x{stats['height']} -> {out / (name + '.png')}")
+    meta = {"source": str(path), "cols": cols, "rows": rows,
+            "canvas": list(canvas), "figure_height": figure_h,
+            "feet_y": feet_y, "frames": written, "empty": empty}
+    print(f"wrote {len(written)} frames to {out}")
+    return meta
+
+
 def expand_inputs(paths: list[Path]) -> list[Path]:
     """Expand shell-style wildcards for native-callers that do not glob."""
     out: list[Path] = []
@@ -469,6 +533,19 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--min-figure-h", type=int, default=8)
     p.add_argument("--tol", type=float, default=45.0)
 
+    p = sub.add_parser("cut-grid", help="cut a fixed multi-row grid cell by cell")
+    p.add_argument("image", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--cols", type=int, required=True)
+    p.add_argument("--rows", type=int, required=True)
+    p.add_argument("--names", required=True,
+                   help="comma-separated file names, one per cell, row-major")
+    p.add_argument("--canvas-w", type=int, default=CANVAS_W)
+    p.add_argument("--canvas-h", type=int, default=CANVAS_H)
+    p.add_argument("--figure-h", type=int, default=FIGURE_H)
+    p.add_argument("--feet-y", type=int, default=FEET_Y)
+    p.add_argument("--tol", type=float, default=45.0)
+
     p = sub.add_parser("check", help="validate exported frames")
     p.add_argument("directory", type=Path)
     p.add_argument("--expect", type=int, default=4)
@@ -500,6 +577,12 @@ def main(argv: list[str] | None = None) -> int:
                   (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
                   args.min_figure_h, args.tol)
         return 0
+    if args.command == "cut-grid":
+        names = [n.strip() for n in args.names.split(",") if n.strip()]
+        meta = cut_grid(args.image, args.out, names, args.cols, args.rows,
+                        (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
+                        args.tol)
+        return 1 if meta["empty"] else 0
     if args.command == "check":
         ok = check_frames(args.directory, args.expect,
                           (args.canvas_w, args.canvas_h), args.figure_h,

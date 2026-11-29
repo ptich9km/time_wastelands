@@ -20,6 +20,8 @@
 | 5. Действия/статусы | 25 | 8 действий + 4 позы + 4 зоны (`data/i18n/ru.json`, `battle.json`) | Добавлены 5 исходов попадания и 4 ресурса. |
 | 6. Панели | 6 | нет готового арта | 6 типов UI-заготовок под текущую тёмную палитру. |
 | 7. Препятствия | 25 | 4 типа (`server/game/battle/start.ts`: wall, rock, tree, crate) | 8/6/6/5 вариантов этих же четырёх типов. `crate` не блокирует LOS, остальные блокируют. |
+| 8. Мобы v0.4 | 10 + 6 | 24 моба, 10 без спрайта; 6 элитных кандидатов | 10 базовых (лист 8A) + 6 элитных (лист 8B). Золотые — перекраска `gold_variant.py`, не генерация. **Готово 30.11.2026:** оба листа нарезаны в `client/assets/mobs`, золото сгенерировано; элита `spore_hound` взята перекраской (`--preset elite`), потому что панель 8B уехала от базового силуэта. |
+| 9. Предметы крафта | 20 | 50 предметов, 20 без `iconImage` (все из `recipes.json` 1.2) | Только 20 нужных иконок, без запасных: 4×5 ячеек ровно. **Готово 30.11.2026:** 20 PNG в `client/assets/icons/{equipment,loot}`, `iconImage` прописан. |
 
 Палитра взята из `data/world.json`: `#3a322c`, `#1a1614`, `#2a2420`, `#0f0c0a`, `#3a5a3a`. Остальные цвета — производные ржавые/споровые оттенки.
 
@@ -142,9 +144,38 @@ GAMEPLAY READ: panels 1-20 are tall: they block both movement and line of sight,
 LAYOUT_TAIL: ONE 2048x2048 PNG. Strict 5 columns x 5 rows. Panel centers: x = 200, 610, 1024, 1438, 1848; y = 200, 610, 1024, 1438, 1848. Keep every obstacle inside a 300x300 px box around its center, leaving at least 55 px of clean magenta on all sides. Object 1 is row 1 column 1, object 25 is row 5 column 5.
 ```
 
+## 8. Мобы v0.4: 10 новых + 6 элитных
+
+Нужен для мобов из `data/mobs.json`, у которых нет спрайта. Золотые варианты **не рисуются моделью** — их делает `tools/gold_variant.py`, потому что золотой моб в оригинале был палитровым свапом того же спрайта.
+
+Формат промта здесь другой, чем в №1–7: он повторяет рабочие генераторы из `C:\Work\Allodshome\tests\gen_items_atlas_kodik.py` / `gen_loot_icons_kodik.py` — **предмет описания идёт первым**, раскладка и стиль — последним абзацем, никаких заголовков `SUBJECT:` / `ART DIRECTION:` / `LAYOUT_TAIL:` в самом тексте (это имена переменных в коде, а не разметка для модели). Проверено: 4×4 «сетка с ровно N иконками, по одной в ячейке, порядок слева-направо, сверху-вниз» работает.
+
+### 8A. 10 базовых мобов (4 колонки × 3 ряда, 2 ячейки пустые)
+
+```text
+Grid sheet with exactly 10 creature icons, one per cell, in 4 columns and 3 rows, reading order left to right then top to bottom: 1 cave bat - broad leathery bat with a thick wing membrane and a blunt muzzle; 2 spore wolf - grey wolf on four legs with wide olive mushroom patches on its back; 3 mutated bear - massive brown bear with a humped back and exposed ribs; 4 marauder - heavy human raider in a thick patched jacket holding a broad machete; 5 cultist - hooded human in a wide dark robe with a big round fungus medallion; 6 bandit leader - broad warlord in a heavy steel chest plate with a thick fur collar and one big shoulder pad; 7 spore shaman - hunched humanoid with a wide mushroom crown and a thick gnarled staff; 8 spore brute - squat muscular mutant with huge shoulders and a wide fungal skull plate; 9 spore titan - giant bulky mutant with a massive torso, thick arms and a wide cap-like head; 10 plague hound - wide-jawed dog with swollen green sacs along its back. Cells 11 and 12 stay completely flat magenta with nothing drawn in them. Style for every icon: chunky cel-shaded 2D game sprite for a post-apocalyptic wasteland, seen from about 30 degrees above, thick dark outline, rust brown and spore green palette with muted orange accents, light from the upper left, the whole creature visible with a clear empty margin, flat solid magenta #FF00FF background everywhere, no ground, no cast shadow, no scenery, no grid lines, no text, no labels, no numbers, no frames. IMPORTANT: every creature is entirely inside its own cell and never touches or crosses a cell border, never draw one creature across two cells.
+```
+
+### 8B. 6 элитных (4 колонки × 2 ряда, 2 ячейки пустые)
+
+Опционально: если элитные панели уедут от базового силуэта, дешевле и точнее `gold_variant.py --preset elite` (красный вариант того же спрайта).
+
+```text
+Grid sheet with exactly 6 elite creature icons, one per cell, in 4 columns and 2 rows, reading order left to right then top to bottom: 1 elite bandit brute - massive human in a wide rusty steel plate, broader than an ordinary brute; 2 elite spore hound - four-legged beast with a wide mushroom crest; 3 elite spore priest - hooded humanoid with a large capped mushroom staff head; 4 elite mutated bear - massive brown bear with a humped back and exposed ribs; 5 elite bandit leader - broad warlord in a heavy steel chest plate with a thick fur collar; 6 elite spore titan - giant bulky mutant with a massive torso and a wide cap-like head. Everything about the silhouette stays the same as the normal version of that creature, only 30 percent bulkier, and every elite carries bold red scar paint across the body and shoulders. Cells 7 and 8 stay completely flat magenta with nothing drawn in them. Style for every icon: chunky cel-shaded 2D game sprite for a post-apocalyptic wasteland, seen from about 30 degrees above, thick dark outline, rust brown and spore green palette with bold red markings, light from the upper left, the whole creature visible with a clear empty margin, flat solid magenta #FF00FF background everywhere, no ground, no cast shadow, no scenery, no grid lines, no text, no labels, no numbers, no frames. IMPORTANT: every creature is entirely inside its own cell and never touches or crosses a cell border.
+```
+
+## 9. Иконки предметов v0.3/v0.4 (крафт) — 20 штук
+
+Закрывает предметы из `data/recipes.json` версии 1.2, у которых нет `iconImage`. Запасных ячеек здесь нет: 4 колонки × 5 рядов = ровно 20.
+
+```text
+Grid sheet with exactly 20 game item icons, one per cell, in 4 columns and 5 rows, reading order left to right then top to bottom: 1 combat shotgun - broad pump shotgun with a fat receiver and a short thick barrel; 2 assault rifle - chunky rifle with a wide curved magazine; 3 hunting rifle - bolt rifle with a fat wooden stock and a short scope; 4 plasma pistol - bulky pistol with a wide glowing coil chamber; 5 minigun - very thick multi-barrel gun with a large drum body; 6 katana - broad single-edged blade in a thick lacquered scabbard with a wide guard; 7 combat helmet - heavy helmet with a wide visor plate and a thick chin strap; 8 reinforced pants - bulky trousers with wide stitched knee plates; 9 titan armor - massive chest plate with broad shoulder blocks and thick orange straps; 10 stalker cloak - heavy hooded cloak in dull olive with wide wraps; 11 large medkit - wide hard case with two big latches and a bold red cross; 12 super stimpack - fat double-chamber syringe with bright orange fluid; 13 universal antidote - squat bottle with a broad green cap and a thick label plate; 14 energy ammo - two fat glowing cells with wide contacts; 15 armor-piercing ammo - three heavy rounds with black tips and thick belt links; 16 electronics - chunky circuit board block with one big capacitor; 17 chemicals - squat canister with a broad warning band; 18 rare crystal - big faceted crystal, thick and opaque, not a thin shard; 19 energy cell - wide battery block with a bold gauge; 20 combat stim - wide injector pod with an orange band. Style for every icon: chunky cel-shaded 2D game item icon, three-quarter view, thick dark outline, rust brown and steel grey palette with muted orange accents, light from the upper left, one object per cell, object fully inside its cell, flat solid magenta #FF00FF background everywhere, no ground, no cast shadow, no scenery, no grid lines, no text, no labels, no numbers, no frames. IMPORTANT: no thin blades, no thin scopes, no hairline wires, no tiny loose rounds, every item must read as one chunky mass at 32x32 pixels.
+```
+
 ## После генерации
 
-1. На каждом листе: `py -3 art_extraction\tools\sprite_tools.py preflight import\atlasN.png --panels 25` (для №3 `--panels 4`, №4 `--panels 16`, №6 `--panels 6`).
+1. На каждом листе: `py -3 art_extraction\tools\sprite_tools.py preflight import\atlasN.png --panels 25` (для №3 `--panels 4`, №6 `--panels 6`). Для сеток N×M `preflight` смотрит только самую широкую полосу и честно падает на `figures`/`feet_line` — это нормально: проверяй сетку нарезкой (§3) и контактным листом.
 2. Если сетка сломана: `layout`, затем резка по компонентам; не перегенерировать весь лист сразу — сначала `--pick` по годным ячейкам (`01-pipeline.md`, шаги 3–4).
-3. Резка: `cut` → `check` → `sheet` (контактный лист на шахматке).
+3. Резка сеток N×M — по ячейкам: `py -3 art_extraction\tools\sprite_tools.py cut-grid import\atlas8a.png --out client\assets\mobs --cols 4 --rows 3 --names cave_bat,spore_wolf,mutated_bear,marauder,cultist,bandit_leader,spore_shaman,spore_brute,spore_titan,plague_hound --canvas-w 48 --canvas-h 48 --figure-h 40 --feet-y 46`. Имена — построчно слева-направо, хвостовые пустые ячейки не называются. `cut` с `--panels` оставь для однополосных листов. Иконки предметов режутся в 32×32 (`--canvas-w 32 --canvas-h 32 --figure-h 28 --feet-y 30`), элиты — в `client\assets\mobs` с суффиксом `_elite` в имени.
 4. Просмотр в реальном размере: иконки 32×32, мобы/препятствия 48×48, портреты 128×128. Картинка не готова, пока не проверена в игре.
+5. Позолота мобов — **после** импорта базовых спрайтов: `py -3 art_extraction\tools\gold_variant.py --force --preview %TEMP%\golden_preview.png`. Скрипт пишет `<mob>_golden.png` для каждого базового спрайта и собирает контактный лист «база сверху, золото снизу». Если элитная панель из №8B уехала от базы — `--preset elite --only <mob>` даёт красный вариант с тем же силуэтом.

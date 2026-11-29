@@ -10,7 +10,7 @@
 | `02-recipes.md` | Проверенные алгоритмы с готовым кодом: маска мадженты, нормализация фона, компоненты, группировка по линии стоп, premultiplied resize, unmix, семантические якоря. |
 | `03-pitfalls.md` | 22 ловушки с симптомом, причиной, лечением и ссылкой на реальный случай в исходном проекте. |
 | `04-toolbox.md` | Инвентарь скриптов Allodshome: какие копировать в первую очередь, у кого какие флаги и константы, зависимости и среда. |
-| `tools/sprite_tools.py` | Самостоятельный инструмент на Python (только Pillow + numpy): `preflight`, `layout`, `cut`, `check`, `sheet`. |
+| `tools/sprite_tools.py` | Самостоятельный инструмент на Python (только Pillow + numpy): `preflight`, `layout`, `cut`, `cut-grid`, `check`, `sheet`. |
 
 ## Быстрый старт
 
@@ -22,7 +22,10 @@ py -3 art_extraction\tools\sprite_tools.py layout import\raw_sheet.png
 py -3 art_extraction\tools\sprite_tools.py cut import\raw_sheet.png --out assets\frames\hero --prefix idle --panels 4
 py -3 art_extraction\tools\sprite_tools.py check assets\frames\hero --expect 4
 py -3 art_extraction\tools\sprite_tools.py sheet assets\frames\hero\*.png --out assets\frames\hero\_contact.png
+py -3 art_extraction\tools\sprite_tools.py cut-grid import\creature_atlas.png --out client\assets\mobs --cols 4 --rows 3 --names cave_bat,spore_wolf,... --canvas-w 48 --canvas-h 48 --figure-h 40 --feet-y 46
 ```
+
+`cut` идёт по самой широкой полосе фигур и потому годится только для однополосных листов. Для сеток N×M (атласы 8A 4×3, 8B 4×2, 9 4×5) есть `cut-grid`: ячейка — единица реза, внутри ячейки альфа-канал, компоненты и линия стоп считаются так же, как в `cut`. Имена задаются построчно слева-направо; хвостовые пустые ячейки можно не называть, а если названная ячейка пуста — инструмент печатает `WARNING` и возвращает 1 (защита от съехавшей сетки).
 
 `preflight` и `check` возвращают код 1 при браке — их можно ставить в CI/пакетный прогон.
 
@@ -40,6 +43,6 @@ py -3 art_extraction\tools\sprite_tools.py sheet assets\frames\hero\*.png --out 
 ## Статус проверки
 
 - Описание алгоритмов и чисел сверено с исходниками `Allodshome` (пути и строки указаны в документах).
-- `tools/sprite_tools.py` прогнан на синтетическом атласе: `preflight`, `layout`, `cut`, `check`, `sheet` работают.
+- `tools/sprite_tools.py` прогнан на синтетическом атласе: `preflight`, `layout`, `cut`, `check`, `sheet` работают. `cut-grid` проверен на реальных атласах 8A (4×3, 10 фигур), 8B (4×2, 6 фигур) и 9 (4×5, 20 иконок): результат побайтово совпадает с ручной нарезкой по ячейкам. 30.11.2026 в `sheet_alpha` исправлен цветовой баг (pitfall 23): старый unmix красил спрайты в зелень, новые листы 8A/8B/9 перерезаны исправленной версией.
 - Актуальность тарифов и наличие эндпоинтов у моделей KodikRouter **не проверялись** — в документах зафиксирован опыт проекта, а не живой ответ API.
 - Если между этим конспектом и кодом `C:\Work\Allodshome\tests\*.py` есть расхождение, источник правды — код.

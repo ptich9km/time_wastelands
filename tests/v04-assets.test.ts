@@ -1,0 +1,80 @@
+// v0.4: asset contract. Every mob needs a base and a golden sprite (golden rolls
+// on any mob), every elite-capable mob needs an elite sprite, and every item
+// that declares `iconImage` must point at a real 32x32 PNG. A typo here is
+// invisible in the game: the client silently falls back to an emoji.
+
+import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadGameData } from '../server/schemas/loader';
+
+const ROOT = path.resolve(__dirname, '..');
+const CLIENT = path.join(ROOT, 'client');
+const data = loadGameData(path.join(ROOT, 'data'));
+
+/** Reads width/height from the PNG IHDR chunk without an image library. */
+function pngSize(file: string): { width: number; height: number } {
+  const head = Buffer.alloc(24);
+  const fd = fs.openSync(file, 'r');
+  try {
+    fs.readSync(fd, head, 0, 24, 0);
+  } finally {
+    fs.closeSync(fd);
+  }
+  expect(head.subarray(1, 4).toString('ascii')).toBe('PNG');
+  return { width: head.readUInt32BE(16), height: head.readUInt32BE(20) };
+}
+
+function clientFile(url: string): string {
+  return path.join(CLIENT, url.replace(/^\//, ''));
+}
+
+describe('v0.4 sprite assets', () => {
+  it('every mob has a 48x48 base sprite', () => {
+    for (const mob of data.mobs.mobs) {
+      const file = clientFile(`/assets/mobs/${mob.id}.png`);
+      expect(fs.existsSync(file), `missing sprite for ${mob.id}`).toBe(true);
+      expect(pngSize(file), mob.id).toEqual({ width: 48, height: 48 });
+    }
+  });
+
+  it('every mob has a 48x48 golden variant', () => {
+    for (const mob of data.mobs.mobs) {
+      const file = clientFile(`/assets/mobs/${mob.id}_golden.png`);
+      expect(fs.existsSync(file), `missing golden sprite for ${mob.id}`).toBe(true);
+      expect(pngSize(file), mob.id).toEqual({ width: 48, height: 48 });
+    }
+  });
+
+  it('every elite-capable mob has an elite variant', () => {
+    const elites = data.mobs.mobs.filter(
+      (mob) => (mob as { elite?: unknown }).elite || mob.tags?.includes('elite_candidate'),
+    );
+    expect(elites.length).toBeGreaterThan(0);
+    for (const mob of elites) {
+      const file = clientFile(`/assets/mobs/${mob.id}_elite.png`);
+      expect(fs.existsSync(file), `missing elite sprite for ${mob.id}`).toBe(true);
+      expect(pngSize(file), mob.id).toEqual({ width: 48, height: 48 });
+    }
+  });
+
+  it('every item iconImage is a real 32x32 PNG named after the item', () => {
+    for (const item of data.items.items) {
+      if (!item.iconImage) continue;
+      expect(item.iconImage.startsWith('/assets/icons/'), item.id).toBe(true);
+      expect(item.iconImage.endsWith(`/${item.id}.png`), item.iconImage).toBe(true);
+      const file = clientFile(item.iconImage);
+      expect(fs.existsSync(file), `missing icon for ${item.id}`).toBe(true);
+      expect(pngSize(file), item.id).toEqual({ width: 32, height: 32 });
+    }
+  });
+
+  it('the crafted v0.3/v0.4 recipe outputs all have icons', () => {
+    const crafted = new Set(data.recipes.recipes.map((recipe) => recipe.output.itemId));
+    for (const id of crafted) {
+      const item = data.items.items.find((candidate) => candidate.id === id);
+      expect(item, `recipe output ${id} is not an item`).toBeTruthy();
+      expect(item!.iconImage, `recipe output ${id} has no icon`).toBeTruthy();
+    }
+  });
+});
