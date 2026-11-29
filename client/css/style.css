@@ -1936,3 +1936,174 @@ body {
   line-height: 1;
   pointer-events: none;
 }
+
+/* v0.2-C6b: workbench screen. Large readable recipe cards, two per row. */
+.craft-screen {
+  margin-top: 24px;
+}
+
+.craft-screen .location-head {
+  align-items: flex-start;
+}
+
+.craft-recipes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 20px;
+  align-items: stretch;
+}
+
+.craft-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius);
+}
+
+.craft-card.disabled {
+  border-top-color: var(--danger);
+}
+
+.craft-card-name {
+  margin: 0 0 6px;
+  font-size: 17px;
+  color: var(--accent);
+}
+
+.craft-card-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  opacity: 0.85;
+}
+
+.craft-requirements {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+
+.craft-requirements-label {
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.6;
+}
+
+.craft-requirement {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.craft-section-label {
+  margin: 4px 0 0;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  opacity: 0.6;
+}
+
+.craft-inputs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.craft-input {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.craft-input.ok {
+  border-color: #3d5a34;
+}
+
+.craft-input.missing {
+  border-color: #5a2a2a;
+}
+
+.craft-input-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 18px;
+}
+
+.craft-input-name {
+  flex: 1;
+  font-size: 14px;
+}
+
+.craft-input-progress {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.craft-input.ok .craft-input-progress {
+  color: #7fb356;
+}
+
+.craft-input.missing .craft-input-progress {
+  color: var(--danger);
+}
+
+.craft-output {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  background: #211c18;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.craft-output-icon {
+  width: 28px;
+  height: 28px;
+  font-size: 20px;
+}
+
+.craft-output-name {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.craft-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.craft-btn {
+  min-width: 150px;
+}
+
+.craft-created {
+  margin: 0;
+  color: #7fb356;
+  font-size: 14px;
+}
+
+.craft-error {
+  margin: 8px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.craft-actions .craft-error {
+  margin: 0;
+}

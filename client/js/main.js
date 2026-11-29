@@ -9,6 +9,7 @@ import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
 import { renderInventory } from './screens/inventory.js';
 import { renderShop } from './screens/shop.js';
+import { renderCraft } from './screens/craft.js';
 import { renderPerks } from './screens/perks.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
@@ -19,7 +20,7 @@ import { renderDungeonResult } from './screens/dungeon-result.js';
 const root = document.getElementById('screen-root');
 
 let character = null;
-// Current screen: 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'battle-map'.
+// Current screen: 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'craft' | 'battle-map'.
 let screen = 'character';
 let currentLocationId = null;
 let currentBattleId = null;
@@ -107,6 +108,8 @@ function renderCurrent() {
         else go('location', result.toLocationId);
       },
       onShop: (shopId) => go('shop', shopId),
+      // v0.2-C6a: workbench entry (the craft screen itself is C6b).
+      onCraft: () => go('craft'),
       // v0.2-C2b: the dungeon screen refetches the run; entering needs no
       // character reload because location and stats do not change.
       onDungeon: () => go('dungeon'),
@@ -118,6 +121,15 @@ function renderCurrent() {
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
       onBack: () => go('location', character.location_id),
+    });
+  } else if (screen === 'craft') {
+    // v0.2-C6b: crafting changes money and inventory, so the cached character
+    // is refreshed from the POST reply; the other two routes are shortcuts.
+    renderCraft(root, {
+      onBack: () => go('location', character.location_id),
+      onInventory: () => go('inventory'),
+      onCharacter: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
     });
   } else if (screen === 'inventory') {
     renderInventory(root, {

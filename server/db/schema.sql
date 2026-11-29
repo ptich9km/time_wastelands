@@ -158,3 +158,13 @@ CREATE TABLE IF NOT EXISTS battle_log (
   FOREIGN KEY (battle_id) REFERENCES battle_sessions(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_battle_log_battle ON battle_log(battle_id, id);
+
+-- v0.2-C6a: crafting knowledge. Every recipe is implicitly known in C6a
+-- (canCraft ignores this table); the rows exist for v0.3 recipe learning.
+CREATE TABLE IF NOT EXISTS recipes_known (
+  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  recipe_id TEXT NOT NULL,
+  learned_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (character_id, recipe_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);

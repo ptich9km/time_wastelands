@@ -19,6 +19,10 @@ import {
   type QuestsFile,
   type QuestTargetRefs,
 } from './quests';
+import {
+  createRecipesFileSchema,
+  type RecipesFile,
+} from './recipes';
 
 function readJson(filePath: string): unknown {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
@@ -44,6 +48,7 @@ export type GameData = {
   professions: ProfessionsFile;
   quests: QuestsFile;
   dungeons: DungeonsFile;
+  recipes: RecipesFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -72,6 +77,10 @@ export function loadGameData(dataDir: string): GameData {
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
   }).parse(readJson(path.join(dataDir, 'dungeons.json')));
+  const recipes = createRecipesFileSchema({
+    itemIds: new Set(items.items.map((item) => item.id)),
+    professionIds: new Set(professions.professions.map((profession) => profession.id)),
+  }).parse(readJson(path.join(dataDir, 'recipes.json')));
 
   crossValidate({
     world,
@@ -87,6 +96,7 @@ export function loadGameData(dataDir: string): GameData {
     professions,
     quests,
     dungeons,
+    recipes,
   });
   return {
     world,
@@ -102,6 +112,7 @@ export function loadGameData(dataDir: string): GameData {
     professions,
     quests,
     dungeons,
+    recipes,
   };
 }
 
@@ -200,6 +211,10 @@ export function crossValidate(data: GameData): void {
       requiredKeys.add(room.nameKey);
     }
   }
+  for (const recipe of data.recipes.recipes) {
+    requiredKeys.add(recipe.nameKey);
+    requiredKeys.add(recipe.descriptionKey);
+  }
 
   for (const lang of i18nLangs) {
     const dict = data.i18n[lang];
@@ -259,8 +274,8 @@ export function crossValidate(data: GameData): void {
     const loc = locById.get(shop.locationId);
     if (!loc) {
       errors.push(`shops.${shop.id}: неизвестная locationId ${shop.locationId}`);
-    } else if (loc.type !== 'city') {
-      errors.push(`shops.${shop.id}: locationId ${shop.locationId} не city (type=${loc.type})`);
+    } else if (loc.type !== 'city' && loc.type !== 'camp') {
+      errors.push(`shops.${shop.id}: locationId ${shop.locationId} не city и не camp (type=${loc.type})`);
     }
     for (const entry of shop.stock) {
       if (!itemIds.has(entry.itemId)) {
@@ -322,6 +337,27 @@ export function crossValidate(data: GameData): void {
           errors.push(`dungeons.${dungeon.id}: неизвестный itemId ${loot.itemId}`);
         }
       }
+    }
+  }
+
+  // 9. v0.2-C6a: recipes reference existing items and professions.
+  const professionIds = new Set(data.professions.professions.map((profession) => profession.id));
+  for (const recipe of data.recipes.recipes) {
+    for (const input of recipe.inputs) {
+      if (!itemIds.has(input.itemId)) {
+        errors.push(`recipes.${recipe.id}: неизвестный input.itemId ${input.itemId}`);
+      }
+    }
+    if (!itemIds.has(recipe.output.itemId)) {
+      errors.push(`recipes.${recipe.id}: неизвестный output.itemId ${recipe.output.itemId}`);
+    }
+    if (
+      recipe.requirements.profession !== undefined &&
+      !professionIds.has(recipe.requirements.profession)
+    ) {
+      errors.push(
+        `recipes.${recipe.id}: неизвестная profession ${recipe.requirements.profession}`,
+      );
     }
   }
 

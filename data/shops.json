@@ -31,6 +31,34 @@
         { "itemId": "spore_antidote", "baseQty": 2 },
         { "itemId": "ammo_heavy", "baseQty": 2 }
       ]
+    },
+    {
+      "id": "rusty_key_shop",
+      "nameKey": "shop.rusty_key.name",
+      "locationId": "rusty_key",
+      "multiplier": 1.1,
+      "stock": [
+        { "itemId": "medkit", "baseQty": 4 },
+        { "itemId": "ammo_medium", "baseQty": 4 },
+        { "itemId": "combat_helmet", "baseQty": 2 },
+        { "itemId": "reinforced_pants", "baseQty": 2 },
+        { "itemId": "stalker_cloak", "baseQty": 1 },
+        { "itemId": "combat_shotgun", "baseQty": 1 },
+        { "itemId": "large_medkit", "baseQty": 3 }
+      ]
+    },
+    {
+      "id": "caravan_shop",
+      "nameKey": "shop.caravan.name",
+      "locationId": "caravan_stop",
+      "multiplier": 1.0,
+      "stock": [
+        { "itemId": "medkit", "baseQty": 3 },
+        { "itemId": "ammo_light", "baseQty": 4 },
+        { "itemId": "combat_helmet", "baseQty": 1 },
+        { "itemId": "large_medkit", "baseQty": 2 },
+        { "itemId": "ammo_ap", "baseQty": 2 }
+      ]
     }
   ]
 }

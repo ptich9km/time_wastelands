@@ -351,6 +351,13 @@ export function renderLocation(root, locationId, options) {
         );
       }
 
+      // v0.2-C6a: the workbench lives in every city; the screen itself is C6b.
+      const craftBtn = makeButton(t('ui.craft.button.open'), busy, () =>
+        options.onCraft?.(),
+      );
+      craftBtn.classList.add('craft-open-btn');
+      actionsEl.append(craftBtn);
+
       // v0.2-B2b: the one-time profession choice is offered only in a city.
       if (character.profession === null) {
         const professionBtn = makeButton(t('ui.profession.choose'), busy, () => {

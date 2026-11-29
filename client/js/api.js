@@ -303,3 +303,20 @@ export async function getDungeonBattle() {
   return { status: res.status, data };
 }
 
+// v0.2-C6a: workbench — recipe list with availability and the craft action.
+export async function getCraft() {
+  const res = await fetch('/api/craft');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function craftItem(recipeId) {
+  const res = await fetch('/api/craft', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ recipeId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+

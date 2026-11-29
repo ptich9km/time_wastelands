@@ -1,0 +1,230 @@
+{
+  "version": "1.1",
+  "recipes": [
+    {
+      "id": "craft_medkit",
+      "nameKey": "recipe.craft_medkit.name",
+      "descriptionKey": "recipe.craft_medkit.desc",
+      "requirements": { "level": 1 },
+      "inputs": [{ "itemId": "bandage", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
+      "output": { "itemId": "medkit", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_ammo_light",
+      "nameKey": "recipe.craft_ammo_light.name",
+      "descriptionKey": "recipe.craft_ammo_light.desc",
+      "requirements": { "level": 2 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
+      "output": { "itemId": "ammo_light", "qty": 2 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_energy_cell",
+      "nameKey": "recipe.craft_energy_cell.name",
+      "descriptionKey": "recipe.craft_energy_cell.desc",
+      "requirements": { "level": 3 },
+      "inputs": [{ "itemId": "electronics", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
+      "output": { "itemId": "energy_cell", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_leather_jacket",
+      "nameKey": "recipe.craft_leather_jacket.name",
+      "descriptionKey": "recipe.craft_leather_jacket.desc",
+      "requirements": { "level": 1 },
+      "inputs": [{ "itemId": "rat_pelt", "qty": 3 }],
+      "output": { "itemId": "leather_jacket", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_combat_shotgun",
+      "nameKey": "recipe.craft_combat_shotgun.name",
+      "descriptionKey": "recipe.craft_combat_shotgun.desc",
+      "requirements": { "level": 5 },
+      "inputs": [
+        { "itemId": "scrap_metal", "qty": 5 },
+        { "itemId": "chemicals", "qty": 2 },
+        { "itemId": "electronics", "qty": 1 }
+      ],
+      "output": { "itemId": "combat_shotgun", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_assault_rifle",
+      "nameKey": "recipe.craft_assault_rifle.name",
+      "descriptionKey": "recipe.craft_assault_rifle.desc",
+      "requirements": { "level": 6 },
+      "inputs": [
+        { "itemId": "scrap_metal", "qty": 8 },
+        { "itemId": "electronics", "qty": 3 },
+        { "itemId": "rare_crystal", "qty": 1 }
+      ],
+      "output": { "itemId": "assault_rifle", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_hunting_rifle",
+      "nameKey": "recipe.craft_hunting_rifle.name",
+      "descriptionKey": "recipe.craft_hunting_rifle.desc",
+      "requirements": { "level": 5 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 6 }, { "itemId": "electronics", "qty": 2 }],
+      "output": { "itemId": "hunting_rifle", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_plasma_pistol",
+      "nameKey": "recipe.craft_plasma_pistol.name",
+      "descriptionKey": "recipe.craft_plasma_pistol.desc",
+      "requirements": { "level": 7 },
+      "inputs": [
+        { "itemId": "electronics", "qty": 5 },
+        { "itemId": "rare_crystal", "qty": 2 },
+        { "itemId": "energy_cell", "qty": 3 }
+      ],
+      "output": { "itemId": "plasma_pistol", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_katana",
+      "nameKey": "recipe.craft_katana.name",
+      "descriptionKey": "recipe.craft_katana.desc",
+      "requirements": { "level": 6 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 4 }, { "itemId": "chemicals", "qty": 2 }],
+      "output": { "itemId": "katana", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_combat_helmet",
+      "nameKey": "recipe.craft_combat_helmet.name",
+      "descriptionKey": "recipe.craft_combat_helmet.desc",
+      "requirements": { "level": 4 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 3 }, { "itemId": "rat_pelt", "qty": 2 }],
+      "output": { "itemId": "combat_helmet", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_reinforced_pants",
+      "nameKey": "recipe.craft_reinforced_pants.name",
+      "descriptionKey": "recipe.craft_reinforced_pants.desc",
+      "requirements": { "level": 5 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 4 }, { "itemId": "rat_pelt", "qty": 3 }],
+      "output": { "itemId": "reinforced_pants", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_hitech_vest",
+      "nameKey": "recipe.craft_hitech_vest.name",
+      "descriptionKey": "recipe.craft_hitech_vest.desc",
+      "requirements": { "level": 5 },
+      "inputs": [
+        { "itemId": "scrap_metal", "qty": 6 },
+        { "itemId": "chemicals", "qty": 3 },
+        { "itemId": "electronics", "qty": 2 }
+      ],
+      "output": { "itemId": "hitech_vest", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_stalker_cloak",
+      "nameKey": "recipe.craft_stalker_cloak.name",
+      "descriptionKey": "recipe.craft_stalker_cloak.desc",
+      "requirements": { "level": 6 },
+      "inputs": [{ "itemId": "rat_pelt", "qty": 5 }, { "itemId": "chemicals", "qty": 2 }],
+      "output": { "itemId": "stalker_cloak", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_titan_armor",
+      "nameKey": "recipe.craft_titan_armor.name",
+      "descriptionKey": "recipe.craft_titan_armor.desc",
+      "requirements": { "level": 7 },
+      "inputs": [
+        { "itemId": "scrap_metal", "qty": 10 },
+        { "itemId": "hitech_vest", "qty": 1 },
+        { "itemId": "electronics", "qty": 4 }
+      ],
+      "output": { "itemId": "titan_armor", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_large_medkit",
+      "nameKey": "recipe.craft_large_medkit.name",
+      "descriptionKey": "recipe.craft_large_medkit.desc",
+      "requirements": { "level": 2 },
+      "inputs": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
+      "output": { "itemId": "large_medkit", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_super_stimpack",
+      "nameKey": "recipe.craft_super_stimpack.name",
+      "descriptionKey": "recipe.craft_super_stimpack.desc",
+      "requirements": { "level": 4 },
+      "inputs": [
+        { "itemId": "large_medkit", "qty": 2 },
+        { "itemId": "chemicals", "qty": 3 },
+        { "itemId": "spore_sample", "qty": 1 }
+      ],
+      "output": { "itemId": "super_stimpack", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_universal_antidote",
+      "nameKey": "recipe.craft_universal_antidote.name",
+      "descriptionKey": "recipe.craft_universal_antidote.desc",
+      "requirements": { "level": 3 },
+      "inputs": [
+        { "itemId": "spore_antidote", "qty": 2 },
+        { "itemId": "chemicals", "qty": 2 }
+      ],
+      "output": { "itemId": "universal_antidote", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_spore_antidote",
+      "nameKey": "recipe.craft_spore_antidote.name",
+      "descriptionKey": "recipe.craft_spore_antidote.desc",
+      "requirements": { "level": 2 },
+      "inputs": [{ "itemId": "spore_sample", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
+      "output": { "itemId": "spore_antidote", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_ammo_medium",
+      "nameKey": "recipe.craft_ammo_medium.name",
+      "descriptionKey": "recipe.craft_ammo_medium.desc",
+      "requirements": { "level": 3 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
+      "output": { "itemId": "ammo_medium", "qty": 2 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_ammo_heavy",
+      "nameKey": "recipe.craft_ammo_heavy.name",
+      "descriptionKey": "recipe.craft_ammo_heavy.desc",
+      "requirements": { "level": 4 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 3 }, { "itemId": "chemicals", "qty": 2 }],
+      "output": { "itemId": "ammo_heavy", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_ammo_ap",
+      "nameKey": "recipe.craft_ammo_ap.name",
+      "descriptionKey": "recipe.craft_ammo_ap.desc",
+      "requirements": { "level": 5 },
+      "inputs": [{ "itemId": "ammo_medium", "qty": 2 }, { "itemId": "scrap_metal", "qty": 1 }],
+      "output": { "itemId": "ammo_ap", "qty": 1 },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_electronics",
+      "nameKey": "recipe.craft_electronics.name",
+      "descriptionKey": "recipe.craft_electronics.desc",
+      "requirements": { "level": 3 },
+      "inputs": [{ "itemId": "scrap_metal", "qty": 2 }, { "itemId": "rare_crystal", "qty": 1 }],
+      "output": { "itemId": "electronics", "qty": 1 },
+      "craftTime": 0
+    }
+  ]
+}

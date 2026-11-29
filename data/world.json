@@ -78,7 +78,8 @@
       "connections": [
         { "to": "ash_road", "type": "road" },
         { "to": "pepel", "type": "road" },
-        { "to": "waste_edge", "type": "plain" }
+        { "to": "waste_edge", "type": "plain" },
+        { "to": "ash_fields", "type": "plain" }
       ],
       "spawnTable": [
         { "mobId": "ash_dog", "weight": 60, "min": 1, "max": 2 },
@@ -108,7 +109,8 @@
       "levelRange": [1, 6],
       "connections": [
         { "to": "old_crossing", "type": "road" },
-        { "to": "mine_entrance", "type": "road" }
+        { "to": "mine_entrance", "type": "road" },
+        { "to": "south_road", "type": "road" }
       ],
       "spawnTable": [],
       "cover": false,
@@ -170,7 +172,8 @@
       "levelRange": [1, 3],
       "connections": [
         { "to": "pine_guard", "type": "plain" },
-        { "to": "quiet_domes", "type": "plain" }
+        { "to": "quiet_domes", "type": "plain" },
+        { "to": "bone_yard", "type": "plain" }
       ],
       "spawnTable": [
         { "mobId": "spore_youth", "weight": 50, "min": 1, "max": 1 },
@@ -201,7 +204,9 @@
       "levelRange": [2, 4],
       "connections": [
         { "to": "pine_forest", "type": "plain" },
-        { "to": "rotten_hollow", "type": "plain" }
+        { "to": "rotten_hollow", "type": "plain" },
+        { "to": "dead_forest", "type": "plain" },
+        { "to": "hunter_camp", "type": "plain" }
       ],
       "spawnTable": [
         { "mobId": "rust_digger", "weight": 60, "min": 1, "max": 1 },
@@ -262,7 +267,10 @@
       "dangerLevel": 60,
       "levelRange": [4, 6],
       "connections": [
-        { "to": "rotten_hollow", "type": "plain" }
+        { "to": "rotten_hollow", "type": "plain" },
+        { "to": "rusty_key", "type": "plain" },
+        { "to": "old_hospital", "type": "plain" },
+        { "to": "hunter_camp", "type": "plain" }
       ],
       "spawnTable": [
         { "mobId": "rot_walker", "weight": 60, "min": 1, "max": 2 },
@@ -323,7 +331,8 @@
       "dangerLevel": 55,
       "levelRange": [3, 5],
       "connections": [
-        { "to": "mine_entrance", "type": "plain" }
+        { "to": "mine_entrance", "type": "plain" },
+        { "to": "coal_pit", "type": "plain" }
       ],
       "spawnTable": [
         { "mobId": "rat_elder", "weight": 40, "min": 1, "max": 1 },
@@ -354,7 +363,9 @@
       "levelRange": [1, 3],
       "connections": [
         { "to": "old_crossing", "type": "plain" },
-        { "to": "pine_guard", "type": "plain" }
+        { "to": "pine_guard", "type": "plain" },
+        { "to": "ash_fields", "type": "plain" },
+        { "to": "bone_yard", "type": "plain" }
       ],
       "spawnTable": [
         { "mobId": "ash_dog", "weight": 60, "min": 0, "max": 2 },
@@ -369,6 +380,334 @@
         "silhouettes": [
           { "type": "rock", "x": 0.3, "y": 0.85, "scale": 0.7, "color": "#0f0c0a" },
           { "type": "rock", "x": 0.7, "y": 0.9, "scale": 0.5, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "rusty_key",
+      "type": "city",
+      "nameKey": "location.rusty_key.name",
+      "descriptionKey": "location.rusty_key.desc",
+      "ambientKeys": [
+        "location.rusty_key.ambient.1",
+        "location.rusty_key.ambient.2"
+      ],
+      "coords": { "x": 11, "y": 5 },
+      "dangerLevel": 0,
+      "levelRange": [5, 10],
+      "connections": [
+        { "to": "institute_9", "type": "plain" }
+      ],
+      "spawnTable": [],
+      "cover": false,
+      "shopId": "rusty_key_shop",
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "weather": "fog",
+        "silhouettes": [
+          { "type": "factory", "x": 0.3, "y": 0.5, "scale": 1.2, "color": "#0f0c0a" },
+          { "type": "pipe", "x": 0.72, "y": 0.6, "scale": 1.1, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "ash_fields",
+      "type": "waste",
+      "nameKey": "location.ash_fields.name",
+      "descriptionKey": "location.ash_fields.desc",
+      "ambientKeys": [
+        "location.ash_fields.ambient.1",
+        "location.ash_fields.ambient.2"
+      ],
+      "coords": { "x": 6, "y": 8 },
+      "dangerLevel": 30,
+      "levelRange": [3, 5],
+      "connections": [
+        { "to": "old_crossing", "type": "plain" },
+        { "to": "waste_edge", "type": "plain" },
+        { "to": "south_road", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "ash_dog", "weight": 60, "min": 2, "max": 3 },
+        { "mobId": "bandit_scout", "weight": 40, "min": 1, "max": 2 },
+        { "mobId": "cave_bat", "weight": 15, "min": 1, "max": 2 },
+        { "mobId": "marauder", "weight": 10, "min": 1, "max": 1 }
+      ],
+      "cover": false,
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "weather": "fog",
+        "silhouettes": [
+          { "type": "rubble", "x": 0.25, "y": 0.85, "scale": 0.6, "color": "#0f0c0a" },
+          { "type": "fence", "x": 0.7, "y": 0.75, "scale": 0.8, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "bone_yard",
+      "type": "waste",
+      "nameKey": "location.bone_yard.name",
+      "descriptionKey": "location.bone_yard.desc",
+      "ambientKeys": [
+        "location.bone_yard.ambient.1",
+        "location.bone_yard.ambient.2"
+      ],
+      "coords": { "x": 7, "y": 7 },
+      "dangerLevel": 40,
+      "levelRange": [4, 6],
+      "connections": [
+        { "to": "waste_edge", "type": "plain" },
+        { "to": "pine_forest", "type": "plain" },
+        { "to": "rusty_factory", "type": "plain" },
+        { "to": "dead_forest", "type": "plain" },
+        { "to": "caravan_stop", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "rot_walker", "weight": 60, "min": 1, "max": 2 },
+        { "mobId": "spore_hound", "weight": 40, "min": 1, "max": 1 },
+        { "mobId": "spore_wolf", "weight": 20, "min": 1, "max": 2 },
+        { "mobId": "plague_hound", "weight": 15, "min": 1, "max": 1 }
+      ],
+      "cover": false,
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "silhouettes": [
+          { "type": "rock", "x": 0.3, "y": 0.85, "scale": 0.6, "color": "#d4c9b8" },
+          { "type": "rock", "x": 0.65, "y": 0.9, "scale": 0.4, "color": "#d4c9b8" }
+        ]
+      }
+    },
+    {
+      "id": "dead_forest",
+      "type": "waste",
+      "nameKey": "location.dead_forest.name",
+      "descriptionKey": "location.dead_forest.desc",
+      "ambientKeys": [
+        "location.dead_forest.ambient.1",
+        "location.dead_forest.ambient.2"
+      ],
+      "coords": { "x": 8, "y": 7 },
+      "dangerLevel": 45,
+      "levelRange": [5, 7],
+      "connections": [
+        { "to": "bone_yard", "type": "plain" },
+        { "to": "quiet_domes", "type": "plain" },
+        { "to": "old_hospital", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "spore_hound", "weight": 60, "min": 2, "max": 2 },
+        { "mobId": "gray_widow", "weight": 40, "min": 1, "max": 1 },
+        { "mobId": "mutated_bear", "weight": 10, "min": 1, "max": 1 },
+        { "mobId": "spore_brute", "weight": 20, "min": 1, "max": 1 }
+      ],
+      "cover": true,
+      "anomaly": "rot_low",
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "weather": "spore_mist",
+        "silhouettes": [
+          { "type": "tree", "x": 0.2, "y": 0.6, "scale": 1.2, "color": "#0f0c0a" },
+          { "type": "anomaly_glow", "x": 0.8, "y": 0.7, "scale": 0.9, "color": "#3a5a3a" }
+        ]
+      }
+    },
+    {
+      "id": "rusty_factory",
+      "type": "ruins",
+      "nameKey": "location.rusty_factory.name",
+      "descriptionKey": "location.rusty_factory.desc",
+      "ambientKeys": [
+        "location.rusty_factory.ambient.1",
+        "location.rusty_factory.ambient.2"
+      ],
+      "coords": { "x": 7, "y": 8 },
+      "dangerLevel": 50,
+      "levelRange": [4, 6],
+      "connections": [
+        { "to": "bone_yard", "type": "plain" },
+        { "to": "south_road", "type": "plain" },
+        { "to": "caravan_stop", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "rust_digger", "weight": 60, "min": 2, "max": 2 },
+        { "mobId": "bandit_scout", "weight": 40, "min": 1, "max": 2 },
+        { "mobId": "marauder", "weight": 20, "min": 1, "max": 2 },
+        { "mobId": "cultist", "weight": 15, "min": 1, "max": 1 }
+      ],
+      "cover": true,
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "weather": "fog",
+        "silhouettes": [
+          { "type": "factory", "x": 0.35, "y": 0.5, "scale": 1.3, "color": "#0f0c0a" },
+          { "type": "cover_box", "x": 0.72, "y": 0.8, "scale": 0.9, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "old_hospital",
+      "type": "ruins",
+      "nameKey": "location.old_hospital.name",
+      "descriptionKey": "location.old_hospital.desc",
+      "ambientKeys": [
+        "location.old_hospital.ambient.1",
+        "location.old_hospital.ambient.2"
+      ],
+      "coords": { "x": 9, "y": 7 },
+      "dangerLevel": 55,
+      "levelRange": [5, 7],
+      "connections": [
+        { "to": "dead_forest", "type": "plain" },
+        { "to": "institute_9", "type": "plain" },
+        { "to": "caravan_stop", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "rot_walker", "weight": 70, "min": 2, "max": 2 },
+        { "mobId": "spore_priest", "weight": 30, "min": 1, "max": 1 },
+        { "mobId": "spore_shaman", "weight": 20, "min": 1, "max": 1 },
+        { "mobId": "spore_brute", "weight": 15, "min": 1, "max": 1 }
+      ],
+      "cover": true,
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "silhouettes": [
+          { "type": "ruin", "x": 0.3, "y": 0.55, "scale": 1.2, "color": "#0f0c0a" },
+          { "type": "rubble", "x": 0.7, "y": 0.85, "scale": 0.7, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "coal_pit",
+      "type": "mine",
+      "nameKey": "location.coal_pit.name",
+      "descriptionKey": "location.coal_pit.desc",
+      "ambientKeys": [
+        "location.coal_pit.ambient.1",
+        "location.coal_pit.ambient.2"
+      ],
+      "coords": { "x": 6, "y": 10 },
+      "dangerLevel": 45,
+      "levelRange": [4, 6],
+      "connections": [
+        { "to": "south_road", "type": "plain" },
+        { "to": "deep_mine", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "rat_elder", "weight": 30, "min": 1, "max": 1 },
+        { "mobId": "gray_widow", "weight": 30, "min": 1, "max": 1 },
+        { "mobId": "pipe_rat", "weight": 40, "min": 2, "max": 3 },
+        { "mobId": "cave_bat", "weight": 20, "min": 2, "max": 2 },
+        { "mobId": "spore_wolf", "weight": 15, "min": 1, "max": 1 }
+      ],
+      "cover": true,
+      "anomaly": "spore_low",
+      "art": {
+        "sky": ["#1a1614", "#0f0c0a"],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          { "type": "cave", "x": 0.5, "y": 0.6, "scale": 1.3, "color": "#000000" },
+          { "type": "cover_box", "x": 0.25, "y": 0.85, "scale": 0.8, "color": "#000000" }
+        ]
+      }
+    },
+    {
+      "id": "south_road",
+      "type": "road",
+      "nameKey": "location.south_road.name",
+      "descriptionKey": "location.south_road.desc",
+      "ambientKeys": [
+        "location.south_road.ambient.1",
+        "location.south_road.ambient.2"
+      ],
+      "coords": { "x": 6, "y": 9 },
+      "dangerLevel": 15,
+      "levelRange": [2, 4],
+      "connections": [
+        { "to": "pepel", "type": "road" },
+        { "to": "ash_fields", "type": "plain" },
+        { "to": "rusty_factory", "type": "plain" },
+        { "to": "coal_pit", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "ash_dog", "weight": 60, "min": 1, "max": 2 },
+        { "mobId": "bandit_scout", "weight": 40, "min": 1, "max": 1 }
+      ],
+      "cover": false,
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "silhouettes": [
+          { "type": "fence", "x": 0.3, "y": 0.75, "scale": 1, "color": "#0f0c0a" },
+          { "type": "rubble", "x": 0.75, "y": 0.85, "scale": 0.5, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "hunter_camp",
+      "type": "camp",
+      "nameKey": "location.hunter_camp.name",
+      "descriptionKey": "location.hunter_camp.desc",
+      "ambientKeys": [
+        "location.hunter_camp.ambient.1",
+        "location.hunter_camp.ambient.2"
+      ],
+      "coords": { "x": 9, "y": 5 },
+      "dangerLevel": 20,
+      "levelRange": [3, 5],
+      "connections": [
+        { "to": "institute_9", "type": "plain" },
+        { "to": "quiet_domes", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "ash_dog", "weight": 100, "min": 1, "max": 2 },
+        { "mobId": "cave_bat", "weight": 30, "min": 1, "max": 1 },
+        { "mobId": "spore_wolf", "weight": 20, "min": 1, "max": 1 }
+      ],
+      "cover": true,
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "silhouettes": [
+          { "type": "tree", "x": 0.18, "y": 0.6, "scale": 1.1, "color": "#0f0c0a" },
+          { "type": "cover_box", "x": 0.55, "y": 0.75, "scale": 0.8, "color": "#0f0c0a" }
+        ]
+      }
+    },
+    {
+      "id": "caravan_stop",
+      "type": "camp",
+      "nameKey": "location.caravan_stop.name",
+      "descriptionKey": "location.caravan_stop.desc",
+      "ambientKeys": [
+        "location.caravan_stop.ambient.1",
+        "location.caravan_stop.ambient.2"
+      ],
+      "coords": { "x": 8, "y": 8 },
+      "dangerLevel": 15,
+      "levelRange": [3, 5],
+      "connections": [
+        { "to": "old_hospital", "type": "plain" },
+        { "to": "rusty_factory", "type": "plain" },
+        { "to": "bone_yard", "type": "plain" }
+      ],
+      "spawnTable": [
+        { "mobId": "pipe_rat", "weight": 100, "min": 1, "max": 2 },
+        { "mobId": "marauder", "weight": 10, "min": 1, "max": 1 }
+      ],
+      "cover": true,
+      "shopId": "caravan_shop",
+      "art": {
+        "sky": ["#3a322c", "#1a1614"],
+        "ground": "#2a2420",
+        "silhouettes": [
+          { "type": "cover_box", "x": 0.3, "y": 0.7, "scale": 0.9, "color": "#0f0c0a" },
+          { "type": "fence", "x": 0.7, "y": 0.8, "scale": 0.8, "color": "#0f0c0a" }
         ]
       }
     }

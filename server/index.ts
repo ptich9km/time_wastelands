@@ -15,6 +15,7 @@ import { professionRoutes } from './api/profession';
 import { skillRoutes } from './api/skills';
 import { questRoutes } from './api/quest';
 import { dungeonRoutes } from './api/dungeon';
+import { craftRoutes } from './api/craft';
 import { battleWebsocketPlugin } from './ws/battle';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
@@ -84,6 +85,7 @@ await app.register(professionRoutes);
 await app.register(skillRoutes);
 await app.register(questRoutes);
 await app.register(dungeonRoutes);
+await app.register(craftRoutes);
 await app.register(battleWebsocketPlugin);
 
 await app.register(fastifyStatic, {

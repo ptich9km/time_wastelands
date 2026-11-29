@@ -6,7 +6,8 @@ import {
 
 // v2.0: five weapon categories in MVP (no thrown/energy/bio).
 export const WeaponCategorySchema = z.enum(['light', 'medium', 'heavy', 'sniper', 'melee']);
-export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy']);
+// v0.2-C5: "energy" added for plasma weapons.
+export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy']);
 export const ArmorSlotSchema = z.enum(['head', 'torso', 'jacket', 'legs', 'boots']);
 export const EffectKindSchema = z.enum(['poison', 'bleed', 'stun']);
 
