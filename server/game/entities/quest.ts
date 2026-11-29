@@ -7,6 +7,7 @@ import type { Character } from './character';
 import { getCharacter } from './character';
 import { updateCharacter } from '../../db/character-repo';
 import { addItem } from '../../db/inventory-repo';
+import { activeCharacterId } from '../../db/context';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
 import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
@@ -93,9 +94,9 @@ export function getCharacterQuests(db: Database.Database): CharacterQuest[] {
   const rows = db
     .prepare(
       `SELECT quest_id, status, progress_json, started_at, completed_at, turned_in_at
-       FROM character_quests WHERE character_id = 1 ORDER BY started_at, quest_id`,
+       FROM character_quests WHERE character_id = ? ORDER BY started_at, quest_id`,
     )
-    .all() as QuestRow[];
+    .all(activeCharacterId(db)) as QuestRow[];
   return rows.map((row) => ({
     questId: row.quest_id,
     status: row.status,
@@ -110,9 +111,9 @@ function getCharacterQuest(db: Database.Database, questId: string): CharacterQue
   const row = db
     .prepare(
       `SELECT quest_id, status, progress_json, started_at, completed_at, turned_in_at
-       FROM character_quests WHERE character_id = 1 AND quest_id = ?`,
+       FROM character_quests WHERE character_id = ? AND quest_id = ?`,
     )
-    .get(questId) as QuestRow | undefined;
+    .get(activeCharacterId(db), questId) as QuestRow | undefined;
   if (!row) return null;
   return {
     questId: row.quest_id,
@@ -194,8 +195,8 @@ export function startQuest(
 
   db.prepare(
     `INSERT INTO character_quests (character_id, quest_id, status, progress_json)
-     VALUES (1, ?, 'active', '{}')`,
-  ).run(questId);
+     VALUES (?, ?, 'active', '{}')`,
+  ).run(activeCharacterId(db), questId);
   return { ok: true };
 }
 
@@ -227,12 +228,12 @@ export function updateProgress(
     db.prepare(
       `UPDATE character_quests
        SET progress_json = ?, status = 'completed', completed_at = datetime('now')
-       WHERE character_id = 1 AND quest_id = ?`,
-    ).run(JSON.stringify(progress), quest.id);
+       WHERE character_id = ? AND quest_id = ?`,
+    ).run(JSON.stringify(progress), activeCharacterId(db), quest.id);
   } else {
     db.prepare(
-      'UPDATE character_quests SET progress_json = ? WHERE character_id = 1 AND quest_id = ?',
-    ).run(JSON.stringify(progress), quest.id);
+      'UPDATE character_quests SET progress_json = ? WHERE character_id = ? AND quest_id = ?',
+    ).run(JSON.stringify(progress), activeCharacterId(db), quest.id);
   }
   return { completed };
 }
@@ -339,7 +340,7 @@ export function claimQuest(
     }
 
     updateCharacter(db, {
-      id: 1,
+      id: current.id,
       xp: newXp,
       money: current.money + rewards.money,
       level: levelable.level,
@@ -364,8 +365,8 @@ export function claimQuest(
     db.prepare(
       `UPDATE character_quests
        SET status = 'turned_in', turned_in_at = datetime('now')
-       WHERE character_id = 1 AND quest_id = ?`,
-    ).run(questId);
+       WHERE character_id = ? AND quest_id = ?`,
+    ).run(current.id, questId);
 
     return { ok: true, rewards };
   });

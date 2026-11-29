@@ -29,6 +29,70 @@ export async function createCharacter(name) {
   return { status: res.status, data };
 }
 
+// v0.4: accounts, character selection and deletion. The session lives in an
+// HttpOnly cookie, so same-origin fetch sends it automatically.
+export async function getAuthMe() {
+  const res = await fetch('/api/auth/me');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function authLogin(login, password) {
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ login, password }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function authRegister(login, password) {
+  const res = await fetch('/api/auth/register', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ login, password }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function authLogout() {
+  const res = await fetch('/api/auth/logout', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function getCharacters() {
+  const res = await fetch('/api/characters');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function createAccountCharacter(name, gender, stats) {
+  const res = await fetch('/api/characters', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name, gender, stats }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function selectCharacter(id) {
+  const res = await fetch(`/api/characters/${encodeURIComponent(id)}/select`, {
+    method: 'POST',
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function deleteCharacter(id) {
+  const res = await fetch(`/api/characters/${encodeURIComponent(id)}`, { method: 'DELETE' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // Stage 06b-fix: out-of-battle recovery.
 export async function rest() {
   const res = await fetch('/api/character/rest', { method: 'POST' });
@@ -334,6 +398,13 @@ export async function trainRecipe(npcId, recipeId) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ recipeId }),
   });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.3-LANa1b: public LAN lobby list (no IPs, names and counts only).
+export async function getLobbies() {
+  const res = await fetch('/api/lobby');
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }

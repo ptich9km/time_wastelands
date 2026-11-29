@@ -4,10 +4,33 @@ CREATE TABLE IF NOT EXISTS meta (
   value TEXT NOT NULL
 );
 
--- Stage 2: character (single-player — exactly one row, id = 1).
+-- v0.4 accounts: a login owns up to 6 characters. One account can exist without
+-- characters; the game APIs stay inert until a character is selected.
+CREATE TABLE IF NOT EXISTS accounts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  login TEXT NOT NULL COLLATE NOCASE UNIQUE,
+  password_hash TEXT NOT NULL,
+  salt TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_login_at TEXT NULL
+);
+
+-- v0.4: one row per logged-in browser. `character_id` is the selected character;
+-- NULL means the account is on the character-select screen.
+CREATE TABLE IF NOT EXISTS sessions (
+  token TEXT PRIMARY KEY,
+  account_id INTEGER NOT NULL REFERENCES accounts(id) ON DELETE CASCADE,
+  character_id INTEGER NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_seen_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_account ON sessions(account_id);
+
+-- Stage 2: character (v0.4: up to 6 per account, id is an autoincrement row).
 -- IMPORTANT: "end" is a potentially reserved word, ALWAYS in double quotes.
 CREATE TABLE IF NOT EXISTS characters (
-  id INTEGER PRIMARY KEY CHECK (id = 1),
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_id INTEGER NULL REFERENCES accounts(id) ON DELETE CASCADE,
   name TEXT NOT NULL CHECK (length(name) BETWEEN 2 AND 20),
   level INTEGER NOT NULL DEFAULT 1,
   xp INTEGER NOT NULL DEFAULT 0,
@@ -22,6 +45,8 @@ CREATE TABLE IF NOT EXISTS characters (
   ap_max INTEGER NOT NULL,
   money INTEGER NOT NULL DEFAULT 50,
   location_id TEXT NOT NULL,
+  -- v0.4: chosen at creation; cosmetic only (no mechanics read it).
+  gender TEXT NOT NULL DEFAULT 'male' CHECK (gender IN ('male', 'female')),
   -- Stage 9: accumulated perk points (spent on perks in v0.2).
   perk_points INTEGER NOT NULL DEFAULT 0,
   -- v0.2-B2a: chosen profession; NULL = not chosen yet.
@@ -51,10 +76,10 @@ CREATE TABLE IF NOT EXISTS world_state (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
--- Stage 4b: inventory and equipment (single-player — character_id = 1).
+-- Stage 4b: inventory and equipment (v0.4: rows are scoped by character_id).
 CREATE TABLE IF NOT EXISTS inventory (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   item_id TEXT NOT NULL,
   qty INTEGER NOT NULL DEFAULT 1 CHECK (qty >= 1),
   equipped_slot TEXT,                  -- NULL = not equipped; "weapon" | "head" | "torso" | "jacket" | "legs" | "boots"
@@ -71,7 +96,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_inventory_slot ON inventory(character_id, e
 -- never contains the log — only state_json was updated by updateBattleState.
 CREATE TABLE IF NOT EXISTS battle_sessions (
   id TEXT PRIMARY KEY,                       -- uuid v4
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('active', 'victory', 'defeat', 'fled')),
   state_json TEXT NOT NULL,                  -- BattleState without log
   synced_at TEXT NULL,                       -- stage 6a: post-battle sync timestamp
@@ -101,7 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_shop_state_shop ON shop_state(shop_id);
 -- v0.2-B3: unified skills table. `value` grows by 1 per `growUses` uses
 -- (uses counter 0..9); replaces the stage 9 weapon_skills table.
 CREATE TABLE IF NOT EXISTS skills (
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   skill_type TEXT NOT NULL CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine')),
   value INTEGER NOT NULL DEFAULT 0 CHECK (value >= 0 AND value <= 100),
   uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0 AND uses <= 9),
@@ -109,9 +134,9 @@ CREATE TABLE IF NOT EXISTS skills (
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 
--- v0.2-B1a: perks taken by the character (single-player — character_id = 1).
+-- v0.2-B1a: perks taken by a character.
 CREATE TABLE IF NOT EXISTS character_perks (
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   perk_id TEXT NOT NULL,
   taken_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (character_id, perk_id),
@@ -121,7 +146,7 @@ CREATE TABLE IF NOT EXISTS character_perks (
 -- v0.2-C1a: quest state per character. progress_json maps objective index to
 -- the accumulated counter, e.g. {"0": 3}.
 CREATE TABLE IF NOT EXISTS character_quests (
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   quest_id TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'turned_in')) DEFAULT 'active',
   progress_json TEXT NOT NULL DEFAULT '{}',
@@ -137,7 +162,7 @@ CREATE INDEX IF NOT EXISTS idx_character_quests_status ON character_quests(chara
 -- currently fighting (or about to fight); the last room is always the boss.
 CREATE TABLE IF NOT EXISTS dungeon_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   dungeon_id TEXT NOT NULL,
   current_room INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'failed')) DEFAULT 'active',
@@ -162,7 +187,7 @@ CREATE INDEX IF NOT EXISTS idx_battle_log_battle ON battle_log(battle_id, id);
 -- v0.2-C6a: crafting knowledge. Every recipe is implicitly known in C6a
 -- (canCraft ignores this table); the rows exist for v0.3 recipe learning.
 CREATE TABLE IF NOT EXISTS recipes_known (
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   recipe_id TEXT NOT NULL,
   learned_at TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (character_id, recipe_id),
@@ -173,7 +198,7 @@ CREATE TABLE IF NOT EXISTS recipes_known (
 -- unique index); claimed rows are kept as history.
 CREATE TABLE IF NOT EXISTS craft_jobs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  character_id INTEGER NOT NULL,
   recipe_id TEXT NOT NULL,
   started_at TEXT NOT NULL,
   finishes_at TEXT NOT NULL,

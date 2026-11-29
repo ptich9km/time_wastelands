@@ -3,6 +3,7 @@
 // persists the progress towards the next point.
 
 import type Database from 'better-sqlite3';
+import { activeCharacterId } from '../../db/context';
 
 export const WEAPON_CATEGORIES = ['light', 'medium', 'heavy', 'sniper', 'melee'] as const;
 export type WeaponCategory = (typeof WEAPON_CATEGORIES)[number];
@@ -34,15 +35,15 @@ export function getWeaponSkillType(weaponCategory: WeaponCategory): SkillType {
 // Skill value (0..100); 0 when the row does not exist yet.
 export function getSkill(db: Database.Database, skillType: SkillType): number {
   const row = db
-    .prepare('SELECT value FROM skills WHERE character_id = 1 AND skill_type = ?')
-    .get(skillType) as { value: number } | undefined;
+    .prepare('SELECT value FROM skills WHERE character_id = ? AND skill_type = ?')
+    .get(activeCharacterId(db), skillType) as { value: number } | undefined;
   return row?.value ?? 0;
 }
 
 export function getSkillUses(db: Database.Database, skillType: SkillType): number {
   const row = db
-    .prepare('SELECT uses FROM skills WHERE character_id = 1 AND skill_type = ?')
-    .get(skillType) as { uses: number } | undefined;
+    .prepare('SELECT uses FROM skills WHERE character_id = ? AND skill_type = ?')
+    .get(activeCharacterId(db), skillType) as { uses: number } | undefined;
   return row?.uses ?? 0;
 }
 
@@ -50,8 +51,8 @@ export function getSkillUses(db: Database.Database, skillType: SkillType): numbe
 // characters created before v0.2-B3).
 export function getAllSkills(db: Database.Database): SkillRow[] {
   const rows = db
-    .prepare('SELECT skill_type, value, uses FROM skills WHERE character_id = 1')
-    .all() as { skill_type: SkillType; value: number; uses: number }[];
+    .prepare('SELECT skill_type, value, uses FROM skills WHERE character_id = ?')
+    .all(activeCharacterId(db)) as { skill_type: SkillType; value: number; uses: number }[];
   const byType = new Map(rows.map((r) => [r.skill_type, r]));
   return SKILL_TYPES.map((skillType) => {
     const row = byType.get(skillType);
@@ -67,9 +68,10 @@ export function incrementSkill(
   usesPerLevel = 10,
 ): { value: number; uses: number } {
   return db.transaction(() => {
+    const characterId = activeCharacterId(db);
     const row = db
-      .prepare('SELECT value, uses FROM skills WHERE character_id = 1 AND skill_type = ?')
-      .get(skillType) as { value: number; uses: number } | undefined;
+      .prepare('SELECT value, uses FROM skills WHERE character_id = ? AND skill_type = ?')
+      .get(characterId, skillType) as { value: number; uses: number } | undefined;
     let value = row?.value ?? 0;
     let uses = (row?.uses ?? 0) + 1;
     if (uses >= usesPerLevel) {
@@ -78,10 +80,10 @@ export function incrementSkill(
     }
     db.prepare(
       `INSERT INTO skills (character_id, skill_type, value, uses)
-       VALUES (1, ?, ?, ?)
+       VALUES (?, ?, ?, ?)
        ON CONFLICT (character_id, skill_type)
        DO UPDATE SET value = excluded.value, uses = excluded.uses`,
-    ).run(skillType, value, uses);
+    ).run(characterId, skillType, value, uses);
     return { value, uses };
   })();
 }
@@ -102,10 +104,11 @@ export function getSkillFlatBonus(
 
 // Called on character creation: 7 rows (5 weapon skills + armor + medicine).
 export function initSkills(db: Database.Database): void {
+  const characterId = activeCharacterId(db);
   const insert = db.prepare(
-    'INSERT OR IGNORE INTO skills (character_id, skill_type, value, uses) VALUES (1, ?, 0, 0)',
+    'INSERT OR IGNORE INTO skills (character_id, skill_type, value, uses) VALUES (?, ?, 0, 0)',
   );
   for (const skillType of SKILL_TYPES) {
-    insert.run(skillType);
+    insert.run(characterId, skillType);
   }
 }

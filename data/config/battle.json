@@ -111,6 +111,18 @@
     "soloMin": 1,
     "soloMax": 3,
     "eliteChance": 0.10,
+    "golden": {
+      "chance": 0.02,
+      "hpMult": 1.2,
+      "dmgMult": 1.1,
+      "xpMult": 2.5,
+      "rareChanceBonus": 0.5,
+      "bonusLoot": [
+        { "itemId": "rare_crystal", "weight": 40, "qty": [1, 1] },
+        { "itemId": "energy_cell", "weight": 30, "qty": [1, 2] },
+        { "itemId": "plasma_pistol", "weight": 8, "qty": [1, 1] }
+      ]
+    },
     "respawnMinMinutes": 10,
     "respawnMaxMinutes": 15
   }

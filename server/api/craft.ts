@@ -25,10 +25,26 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     const known = getKnownRecipeIds(app.db);
     const inventory = getInventory(app.db);
     const activeJob = describeActiveJob(app.db, recipes);
+    const visible = getAllRecipes(recipes).filter((recipe) => known.has(recipe.id));
+    // v0.4: the workbench used to hardcode emoji and never showed sprite icons.
+    // Ship the item definitions for the visible recipes so the client can use
+    // `iconImage` for both inputs and outputs.
+    const usedItemIds = new Set<string>();
+    for (const recipe of visible) {
+      for (const input of recipe.inputs) usedItemIds.add(input.itemId);
+      usedItemIds.add(recipe.output.itemId);
+    }
+    const itemDefs = app.gameData.items.items
+      .filter((item) => usedItemIds.has(item.id))
+      .map((item) => ({
+        id: item.id,
+        nameKey: item.nameKey,
+        icon: item.icon,
+        iconImage: item.iconImage,
+      }));
 
     return {
-      recipes: getAllRecipes(recipes)
-        .filter((recipe) => known.has(recipe.id))
+      recipes: visible
         .map((recipe) => {
           const check = canCraft(
             app.db,
@@ -53,6 +69,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
         }),
       knownRecipeIds: [...known],
       activeJob,
+      items: itemDefs,
     };
   });
 

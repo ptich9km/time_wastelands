@@ -1,5 +1,6 @@
 import/
 node_modules/
+.tools/
 game.db
 game.db-shm
 game.db-wal

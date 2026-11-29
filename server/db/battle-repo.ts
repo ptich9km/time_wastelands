@@ -10,6 +10,7 @@ import {
 } from '../game/battle/state';
 import { initialZoneHp } from '../game/battle/formulas';
 import type { BattleRewards } from '../game/battle/sync';
+import { activeCharacterId } from './context';
 
 function stateToJson(state: BattleState): string {
   const { log: _log, ...rest } = state;
@@ -41,8 +42,15 @@ function insertLogEntry(db: Database.Database, battleId: string, entry: BattleLo
 export function createBattle(db: Database.Database, state: BattleState): void {
   const run = db.transaction(() => {
     db.prepare(
-      'INSERT INTO battle_sessions (id, character_id, status, state_json, created_at, updated_at) VALUES (?, 1, ?, ?, ?, ?)',
-    ).run(state.id, state.status, stateToJson(state), state.createdAt, state.updatedAt);
+      'INSERT INTO battle_sessions (id, character_id, status, state_json, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
+    ).run(
+      state.id,
+      activeCharacterId(db),
+      state.status,
+      stateToJson(state),
+      state.createdAt,
+      state.updatedAt,
+    );
     for (const entry of state.log) {
       insertLogEntry(db, state.id, entry);
     }
@@ -116,8 +124,10 @@ export function appendLog(
 
 export function getActiveBattleForCharacter(db: Database.Database): BattleState | null {
   const row = db
-    .prepare("SELECT id, state_json FROM battle_sessions WHERE character_id = 1 AND status = 'active'")
-    .get() as SessionRow | undefined;
+    .prepare(
+      "SELECT id, state_json FROM battle_sessions WHERE character_id = ? AND status = 'active'",
+    )
+    .get(activeCharacterId(db)) as SessionRow | undefined;
   return row ? rowToState(db, row) : null;
 }
 

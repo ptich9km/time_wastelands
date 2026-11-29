@@ -90,6 +90,8 @@ export const ParticipantSchema = z.object({
   characterName: z.string().optional(),
   // Stage 7: elite mobs get boosted HP/damage at battle creation.
   isElite: z.boolean().optional(),
+  // v0.4: golden mobs are a rare loot variant; never combined with isElite.
+  isGolden: z.boolean().optional(),
 });
 export type Participant = z.infer<typeof ParticipantSchema>;
 

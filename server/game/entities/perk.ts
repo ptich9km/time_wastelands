@@ -1,8 +1,9 @@
-// v0.2-B1a: perk system core — taken perks, availability and aggregated
+﻿// v0.2-B1a: perk system core — taken perks, availability and aggregated
 // bonuses. Pure aggregation; only takePerk touches the database.
 
 import type Database from 'better-sqlite3';
 import { getCharacter as getCharacterRow, type CharacterRow } from '../../db/character-repo';
+import { activeCharacterId } from '../../db/context';
 import type { Perk, PerkEffectType } from '../../schemas/perks';
 import type { ProfessionBonuses } from './profession';
 import { recalcDerivedStats } from './character';
@@ -40,7 +41,10 @@ export interface PerkBonuses {
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
 
-export function getCharacterPerks(db: Database.Database, characterId = 1): string[] {
+export function getCharacterPerks(
+  db: Database.Database,
+  characterId = activeCharacterId(db),
+): string[] {
   const rows = db
     .prepare('SELECT perk_id FROM character_perks WHERE character_id = ? ORDER BY perk_id')
     .all(characterId) as { perk_id: string }[];
@@ -58,7 +62,7 @@ export function getAvailablePerks(
   character: PerkCharacter,
   perks: Perk[],
 ): AvailablePerk[] {
-  const taken = new Set(getCharacterPerks(db, 1));
+  const taken = new Set(getCharacterPerks(db, activeCharacterId(db)));
 
   return perks.map((perk) => {
     const isTaken = taken.has(perk.id);
@@ -106,14 +110,15 @@ export function takePerk(
   const perk = perks.find((p) => p.id === perkId);
   if (!perk) return { ok: false, error: 'not_found' };
 
-  const taken = getCharacterPerks(db, 1);
+  const taken = getCharacterPerks(db, activeCharacterId(db));
   if (taken.includes(perkId)) return { ok: false, error: 'taken' };
 
   // The caller's character row may be stale: the point balance is what the
   // transaction must protect, so read it fresh before validating.
+  const characterId = activeCharacterId(db);
   const row = db
-    .prepare('SELECT perk_points FROM characters WHERE id = 1')
-    .get() as { perk_points: number } | undefined;
+    .prepare('SELECT perk_points FROM characters WHERE id = ?')
+    .get(characterId) as { perk_points: number } | undefined;
   const current: PerkCharacter = { ...character, perk_points: row?.perk_points ?? 0 };
 
   const available = getAvailablePerks(db, current, perks).find((a) => a.perk.id === perkId);
@@ -122,10 +127,11 @@ export function takePerk(
   if (!available.canTake) return { ok: false, error: 'requirements' };
 
   const apply = db.transaction(() => {
-    db.prepare('INSERT INTO character_perks (character_id, perk_id) VALUES (1, ?)').run(perkId);
+    db.prepare('INSERT INTO character_perks (character_id, perk_id) VALUES (?, ?)').run(characterId, perkId,
+    );
     db.prepare(
-      'UPDATE characters SET perk_points = perk_points - 1, updated_at = datetime(\'now\') WHERE id = 1',
-    ).run();
+      'UPDATE characters SET perk_points = perk_points - 1, updated_at = datetime(\'now\') WHERE id = ?',
+    ).run(characterId);
 
     // v0.2-B1a-fix: flat HP/AP perks live in the characters row, so the UI and
     // the battle read the same effective maximum. The new perk row is already
@@ -136,8 +142,8 @@ export function takePerk(
       db.prepare(
         `UPDATE characters
          SET hp_max = ?, ap_max = ?, hp_current = ?, updated_at = datetime('now')
-         WHERE id = 1`,
-      ).run(derived.hp_max, derived.ap_max, derived.hp_current);
+         WHERE id = ?`,
+      ).run(derived.hp_max, derived.ap_max, derived.hp_current, characterId);
     }
   });
   apply();

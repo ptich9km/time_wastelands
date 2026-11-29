@@ -245,6 +245,18 @@
   pointer-events: none;
 }
 
+/* v0.4: golden mobs — a warm glow ring around the token, no animation so the
+   battle redraws stay cheap. The sprite already carries the gold palette. */
+.battle-map-svg .participant.golden .mob-icon {
+  filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.9));
+}
+.battle-map-svg .participant.golden .hp-fill {
+  fill: #ffd166;
+}
+.battle-participant.golden .battle-participant-name {
+  color: #ffd166;
+}
+
 /* v0.2-A1: four limb HP bars under each token. */
 .zone-hp-bg {
   fill: #2a2420;

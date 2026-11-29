@@ -1,6 +1,7 @@
 // Stage 5b: battle formulas config (data/config/battle.json).
 
 import { z } from 'zod';
+import { LootEntrySchema } from './common';
 
 const PositionModsSchema = z.object({
   enemyPenalty: z.number(),
@@ -153,6 +154,18 @@ export const PackSizeBandSchema = z.object({
   max: z.number().int().min(1),
 }).refine((b) => b.min <= b.max, 'spawn.packSizeByLevel: min <= max');
 
+// v0.4: golden mobs are a rare palette-swapped variant of any mob. They are
+// mutually exclusive with elites: one loot-focused roll, one damage roll.
+export const SpawnGoldenConfigSchema = z.object({
+  chance: z.number().min(0).max(1),
+  hpMult: z.number().positive(),
+  dmgMult: z.number().positive(),
+  xpMult: z.number().positive(),
+  rareChanceBonus: z.number().min(0).max(1),
+  // Extra independent rolls on top of the mob's own rare table; weight = percent.
+  bonusLoot: z.array(LootEntrySchema).default([]),
+});
+
 // Stage 7: mob spawn / encounter tuning (data/config/battle.json → spawn).
 export const SpawnConfigSchema = z.object({
   encounterChanceMultiplier: z.number().min(0),
@@ -162,6 +175,9 @@ export const SpawnConfigSchema = z.object({
   soloMin: z.number().int().min(1),
   soloMax: z.number().int().min(1),
   eliteChance: z.number().min(0).max(1),
+  // Optional so hand-built configs in tests stay valid; spawnConfigGolden()
+  // supplies the runtime fallback.
+  golden: SpawnGoldenConfigSchema.optional(),
   respawnMinMinutes: z.number().int().min(1),
   respawnMaxMinutes: z.number().int().min(1),
 }).refine((c) => c.packMin <= c.packMax, 'spawn.packMin <= packMax')
@@ -201,4 +217,20 @@ export type AiProfileConfig = z.infer<typeof AiProfileConfigSchema>;
 export type AiConfig = z.infer<typeof AiConfigSchema>;
 export type PackSizeBand = z.infer<typeof PackSizeBandSchema>;
 export type SpawnConfig = z.infer<typeof SpawnConfigSchema>;
+export type SpawnGoldenConfig = z.infer<typeof SpawnGoldenConfigSchema>;
+
+// Runtime fallback for configs that predate the golden block (tests, old saves).
+export const DEFAULT_SPAWN_GOLDEN: SpawnGoldenConfig = {
+  chance: 0.02,
+  hpMult: 1.2,
+  dmgMult: 1.1,
+  xpMult: 2.5,
+  rareChanceBonus: 0.5,
+  bonusLoot: [],
+};
+
+export function spawnConfigGolden(config: SpawnConfig): SpawnGoldenConfig {
+  return config.golden ?? DEFAULT_SPAWN_GOLDEN;
+}
+
 export type BattleConfig = z.infer<typeof BattleConfigSchema>;

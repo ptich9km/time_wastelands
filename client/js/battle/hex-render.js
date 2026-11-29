@@ -145,7 +145,9 @@ export function hexRender(container, params) {
       if (p.hp <= 0) continue;
       const center = hexToPixel(p.hex, hexSize);
       const g = svgEl('g', {
-        class: `participant ${p.kind}${p.kind === 'mob' ? ` mob-${p.refId}` : ''}`,
+        class: `participant ${p.kind}${
+          p.kind === 'mob' ? ` mob-${p.refId}${p.isGolden ? ' golden' : ''}` : ''
+        }`,
         transform: `translate(${center.x},${center.y})`,
         'data-participant': p.id,
         'data-hex': hexKey(p.hex),
@@ -219,9 +221,11 @@ export function hexRender(container, params) {
       }
 
       if (p.kind === 'mob' && p.refId) {
-        const files = p.isElite
-          ? [`${p.refId}_elite.png`, `${p.refId}.png`]
-          : [`${p.refId}.png`];
+        const files = p.isGolden
+          ? [`${p.refId}_golden.png`, `${p.refId}_elite.png`, `${p.refId}.png`]
+          : p.isElite
+            ? [`${p.refId}_elite.png`, `${p.refId}.png`]
+            : [`${p.refId}.png`];
         const size = hexSize * 1.1;
         g.append(
           svgSprite(

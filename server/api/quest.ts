@@ -93,7 +93,10 @@ export async function questRoutes(app: FastifyInstance): Promise<void> {
     if (!result.ok) {
       return reply.status(400).send({ error: result.error });
     }
-    return { quests: serialize(app) };
+    // `quests` keeps the flat list for older clients/tests; the grouped fields
+    // are what the quest log renders, the same shape GET /api/quests returns.
+    const entries = serialize(app);
+    return { quests: entries, ...group(entries) };
   });
 
   app.post<{ Body: unknown }>('/api/quests/claim', async (req, reply) => {

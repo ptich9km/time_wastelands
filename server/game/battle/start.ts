@@ -9,10 +9,11 @@ import type { Mob } from '../../schemas/mobs';
 import type { WorldFile } from '../../schemas/world';
 import type { Item } from '../../schemas/items';
 import type { BattleConfig } from '../../schemas/battle_config';
+import { spawnConfigGolden } from '../../schemas/battle_config';
 import { loadGameData } from '../../schemas/loader';
 import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLogEntry } from './state';
 import { initialZoneHp } from './formulas';
-import { applyElite } from '../world/spawn';
+import { applyElite, applyGolden } from '../world/spawn';
 import { t, type Lang } from '../../i18n';
 
 const MAP_SIZE = 10;
@@ -98,6 +99,8 @@ export function buildBattleState(
   // v0.2-B1c-fix: initiative_bonus_flat is simplified to bonus starting AP.
   // The engine still runs player-then-mobs; see README Backlog.
   initiativeBonusFlat = 0,
+  // v0.4: golden flags; appended last so existing positional callers stay valid.
+  isGolden: boolean[] = [],
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
@@ -139,9 +142,17 @@ export function buildBattleState(
     characterName: character.name,
   };
 
+  // v0.4: golden wins over elite if both flags somehow arrive from a caller.
+  // The config is resolved once: loadGameData() reads every data file.
+  const effectiveConfig = battleConfig ?? loadGameData(path.resolve('data')).battleConfig;
+  const goldenCfg = spawnConfigGolden(effectiveConfig.spawn);
+  const isGoldenFinal = mobs.map((_, i) => isGolden[i] === true);
+  const isEliteFinal = mobs.map((_, i) => isElite[i] === true && !isGoldenFinal[i]);
+
   const mobParticipants: Participant[] = mobs.map((mob, i) => {
-    const elite = isElite[i] === true;
-    const effective = applyElite(mob, elite);
+    const golden = isGoldenFinal[i];
+    const elite = isEliteFinal[i];
+    const effective = golden ? applyGolden(mob, true, goldenCfg) : applyElite(mob, elite);
     return {
       id: `mob_${i + 1}`,
       kind: 'mob',
@@ -162,11 +173,12 @@ export function buildBattleState(
       mobLevel: effective.level,
       mobNameKey: effective.nameKey,
       ...(elite ? { isElite: true } : {}),
+      ...(golden ? { isGolden: true } : {}),
     };
   });
 
   // Stage 10a: the healing cap now comes from battle.json (1.2× by default).
-  const healConfig = (battleConfig ?? loadGameData(path.resolve('data')).battleConfig).healLimit;
+  const healConfig = effectiveConfig.healLimit;
   const healMax = Math.floor(character.hp_max * healConfig.startMult);
   const target = t(mobs[0].nameKey, lang);
 
@@ -179,12 +191,21 @@ export function buildBattleState(
       createdAt: now,
     },
   ];
-  for (const mob of mobs.filter((_, i) => isElite[i] === true)) {
+  for (const mob of mobs.filter((_, i) => isEliteFinal[i])) {
     log.push({
       round: 1,
       actor: 'system',
       type: 'system',
       text: t('battle.log.elite_spawn', lang, { mob: t(mob.nameKey, lang) }),
+      createdAt: now,
+    });
+  }
+  for (const mob of mobs.filter((_, i) => isGoldenFinal[i])) {
+    log.push({
+      round: 1,
+      actor: 'system',
+      type: 'system',
+      text: t('battle.log.golden_spawn', lang, { mob: t(mob.nameKey, lang) }),
       createdAt: now,
     });
   }

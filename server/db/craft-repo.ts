@@ -2,6 +2,7 @@
 
 import type Database from 'better-sqlite3';
 import type { RecipeOutput } from '../schemas/recipes';
+import { activeCharacterId } from './context';
 
 export interface CraftJobRow {
   id: number;
@@ -41,15 +42,15 @@ function toJob(row: JobDbRow): CraftJobRow {
 
 export function getKnownRecipeIds(db: Database.Database): Set<string> {
   const rows = db
-    .prepare('SELECT recipe_id FROM recipes_known WHERE character_id = 1')
-    .all() as { recipe_id: string }[];
+    .prepare('SELECT recipe_id FROM recipes_known WHERE character_id = ?')
+    .all(activeCharacterId(db)) as { recipe_id: string }[];
   return new Set(rows.map((row) => row.recipe_id));
 }
 
 export function insertKnownRecipe(db: Database.Database, recipeId: string): void {
   db.prepare(
-    'INSERT OR IGNORE INTO recipes_known (character_id, recipe_id) VALUES (1, ?)',
-  ).run(recipeId);
+    'INSERT OR IGNORE INTO recipes_known (character_id, recipe_id) VALUES (?, ?)',
+  ).run(activeCharacterId(db), recipeId);
 }
 
 export function getActiveCraftJob(db: Database.Database): CraftJobRow | null {
@@ -57,11 +58,11 @@ export function getActiveCraftJob(db: Database.Database): CraftJobRow | null {
     .prepare(
       `SELECT id, recipe_id, started_at, finishes_at, output_json
        FROM craft_jobs
-       WHERE character_id = 1 AND claimed_at IS NULL
+       WHERE character_id = ? AND claimed_at IS NULL
        ORDER BY id
        LIMIT 1`,
     )
-    .get() as JobDbRow | undefined;
+    .get(activeCharacterId(db)) as JobDbRow | undefined;
   return row ? toJob(row) : null;
 }
 
@@ -78,9 +79,9 @@ export function insertCraftJob(
     .prepare(
       `INSERT INTO craft_jobs
          (character_id, recipe_id, started_at, finishes_at, output_json)
-       VALUES (1, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?)`,
     )
-    .run(job.recipeId, job.startedAt, job.finishesAt, JSON.stringify(job.output));
+    .run(activeCharacterId(db), job.recipeId, job.startedAt, job.finishesAt, JSON.stringify(job.output));
   const row = db
     .prepare(
       `SELECT id, recipe_id, started_at, finishes_at, output_json

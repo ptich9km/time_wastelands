@@ -15,6 +15,7 @@ import {
 import type { Recipe, RecipeOutput } from '../../schemas/recipes';
 import type { WorldFile } from '../../schemas/world';
 import type { Character } from './character';
+import { activeCharacterId } from '../../db/context';
 
 export interface MissingIngredient {
   itemId: string;
@@ -180,10 +181,10 @@ function consumeItem(db: Database.Database, itemId: string, qty: number): void {
   const rows = db
     .prepare(
       `SELECT id, qty, equipped_slot FROM inventory
-       WHERE character_id = 1 AND item_id = ?
+       WHERE character_id = ? AND item_id = ?
        ORDER BY (equipped_slot IS NOT NULL), id`,
     )
-    .all(itemId) as { id: number; qty: number; equipped_slot: string | null }[];
+    .all(activeCharacterId(db), itemId) as { id: number; qty: number; equipped_slot: string | null }[];
 
   let left = qty;
   for (const row of rows) {

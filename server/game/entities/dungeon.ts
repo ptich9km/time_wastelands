@@ -7,6 +7,7 @@ import type { Character } from './character';
 import type { Dungeon, DungeonLootEntry, DungeonRoom } from '../../schemas/dungeons';
 import { getActiveBattleForCharacter } from '../../db/battle-repo';
 import { addItem } from '../../db/inventory-repo';
+import { activeCharacterId } from '../../db/context';
 import type { BattleState } from '../battle/state';
 
 export type DungeonRunStatus = 'active' | 'completed' | 'failed';
@@ -67,10 +68,10 @@ export function getActiveRun(db: Database.Database): DungeonRun | null {
   const row = db
     .prepare(
       `SELECT id, dungeon_id, current_room, status, started_at, finished_at
-       FROM dungeon_runs WHERE character_id = 1 AND status = 'active'
+       FROM dungeon_runs WHERE character_id = ? AND status = 'active'
        ORDER BY id DESC LIMIT 1`,
     )
-    .get() as RunRow | undefined;
+    .get(activeCharacterId(db)) as RunRow | undefined;
   return row ? rowToRun(row) : null;
 }
 
@@ -83,10 +84,10 @@ export function getLatestRun(db: Database.Database): DungeonRun | null {
   const row = db
     .prepare(
       `SELECT id, dungeon_id, current_room, status, started_at, finished_at
-       FROM dungeon_runs WHERE character_id = 1
+       FROM dungeon_runs WHERE character_id = ?
        ORDER BY id DESC LIMIT 1`,
     )
-    .get() as RunRow | undefined;
+    .get(activeCharacterId(db)) as RunRow | undefined;
   return row ? rowToRun(row) : null;
 }
 
@@ -135,9 +136,9 @@ export function enterDungeon(
   const info = db
     .prepare(
       `INSERT INTO dungeon_runs (character_id, dungeon_id, current_room, status)
-       VALUES (1, ?, 0, 'active')`,
+       VALUES (?, ?, 0, 'active')`,
     )
-    .run(dungeonId);
+    .run(activeCharacterId(db), dungeonId);
   const run = getRunById(db, Number(info.lastInsertRowid));
   if (!run) return { ok: false, error: 'not_found' };
   return { ok: true, run, room: dungeon.rooms[0] };

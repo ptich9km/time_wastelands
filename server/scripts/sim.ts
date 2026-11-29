@@ -1,4 +1,4 @@
-// Stage 10a / 10a-fix: balance simulation built on the real battle engine. Every fight
+﻿// Stage 10a / 10a-fix: balance simulation built on the real battle engine. Every fight
 // runs a full turn cycle (move/shoot/endTurn + runEnemyTurn) on a 10x10 map,
 // using the same configs as the live server. Warnings never fail the script.
 
@@ -78,7 +78,7 @@ export function makeFighter(db: Database.Database, level = 1): Character {
     const row = gameData.levelTable.levels.find((l) => l.level === level);
     if (!row) throw new Error(`sim: no level_table row for level ${level}`);
     updateCharacter(db, {
-      id: 1,
+      id: character.id,
       level: row.level,
       str: row.str,
       agi: row.agi,
@@ -112,24 +112,24 @@ export function applyPerkBuild(
   perkIds: readonly string[],
 ): { fighter: Character; bonuses: PerkBonuses } {
   const insert = db.prepare(
-    'INSERT OR IGNORE INTO character_perks (character_id, perk_id) VALUES (1, ?)',
+    'INSERT OR IGNORE INTO character_perks (character_id, perk_id) VALUES (?, ?)',
   );
-  for (const id of perkIds) insert.run(id);
+  for (const id of perkIds) insert.run(fighter.id, id);
 
   const bonuses = getPerkBonuses([...perkIds], gameData.perks.perks);
   const hpMax = fighter.hp_max + bonuses.maxHpFlat;
   const updated = updateCharacter(db, {
-    id: 1,
+    id: fighter.id,
     hp_max: hpMax,
     hp_current: hpMax,
     ap_max: fighter.ap_max + bonuses.apFlat,
-  });
+  })!;
   return { fighter: updated, bonuses };
 }
 
 function resetFighter(db: Database.Database, fighter: Character): void {
   updateCharacter(db, {
-    id: 1,
+    id: fighter.id,
     hp_current: fighter.hp_max,
     hp_max: fighter.hp_max,
     ap_max: fighter.ap_max,
@@ -399,7 +399,7 @@ export function simulateDungeon(
       const state = runBattle(db, resolveMobs(room.mobIds), playerBonuses);
       totalRounds += state.round;
       const player = playerOf(state);
-      updateCharacter(db, { id: 1, hp_current: Math.max(0, player.hp) });
+      updateCharacter(db, { id: fighter.id, hp_current: Math.max(0, player.hp) });
       if (state.status !== 'victory') {
         survived = false;
         break;

@@ -1,7 +1,7 @@
 // Character screen (stage 2): stats, HP/AP, money, location. Display only.
 
 import { t } from '../i18n.js';
-import { getInventory, getQuests } from '../api.js';
+import { getInventory, getQuests, getActiveBattle } from '../api.js';
 import { itemIcon } from '../icons.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
@@ -58,6 +58,9 @@ export function renderCharacter(root, character, options = {}) {
       <div>
         <h2 class="char-name">${character.name}</h2>
         <p>${t('ui.character.level', { level: character.level })}</p>
+        <p>${t('ui.character.gender', {
+          gender: t(`ui.character.create.gender.${character.gender === 'female' ? 'female' : 'male'}`),
+        })}</p>
         <p>${t('ui.character.xp', { xp: character.xp, next: xpNext })}</p>
         <p title="${t('ui.character.money_tooltip')}">🪖 ${t('ui.character.money', { money: character.money })}</p>
         <p>${t('ui.character.location', { name: locationName })}</p>
@@ -89,7 +92,7 @@ export function renderCharacter(root, character, options = {}) {
     </div>
     ${skillsPanel(character.skills)}
   `;
-  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onTestBattle) {
+  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenLobby || options.onTestBattle || options.onOpenCharacters) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons';
     // Dev-only button (stage 5c); removed in stage 6.
@@ -121,12 +124,36 @@ export function renderCharacter(root, character, options = {}) {
       questsBtn.addEventListener('click', () => options.onOpenQuests());
       nav.append(questsBtn);
     }
+    if (options.onOpenLobby) {
+      // v0.3-LANa1b: hidden while a battle is active (the lobby must not be
+      // entered mid-fight). GET /api/battle/active answers 404 when there is
+      // none, so only that status reveals the entry.
+      const lobbyBtn = document.createElement('button');
+      lobbyBtn.className = 'btn btn-secondary';
+      lobbyBtn.textContent = t('ui.lobby.button.open');
+      lobbyBtn.hidden = true;
+      lobbyBtn.addEventListener('click', () => options.onOpenLobby());
+      nav.append(lobbyBtn);
+      getActiveBattle()
+        .then(({ status }) => {
+          lobbyBtn.hidden = status !== 404;
+        })
+        .catch(() => {});
+    }
     if (options.onOpenMap) {
       const mapBtn = document.createElement('button');
       mapBtn.className = 'btn btn-secondary';
       mapBtn.textContent = t('ui.location.button.map');
       mapBtn.addEventListener('click', () => options.onOpenMap());
       nav.append(mapBtn);
+    }
+    // v0.4: back to the character list (and logout) without losing this save.
+    if (options.onOpenCharacters) {
+      const charsBtn = document.createElement('button');
+      charsBtn.className = 'btn btn-secondary';
+      charsBtn.textContent = t('ui.character.button.characters');
+      charsBtn.addEventListener('click', () => options.onOpenCharacters());
+      nav.append(charsBtn);
     }
     el.append(nav);
   }

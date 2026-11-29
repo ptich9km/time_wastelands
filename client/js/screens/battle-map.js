@@ -89,9 +89,13 @@ function renderParticipants(listEl, participants) {
       listEl.append(row);
     }
 
-    row.className = `battle-participant${p.hp <= 0 ? ' dead' : ''}`;
+    row.className = `battle-participant${p.hp <= 0 ? ' dead' : ''}${
+      p.isGolden ? ' golden' : ''
+    }`;
     row.querySelector('.battle-participant-pose').textContent = POSITION_ICON[p.position] ?? '';
-    row.querySelector('.battle-participant-text').textContent = participantName(p);
+    row.querySelector('.battle-participant-text').textContent = p.isGolden
+      ? `✦ ${participantName(p)}`
+      : participantName(p);
 
     const bar = row.querySelector('.battle-hp-bar');
     bar.className = `hp-bar battle-hp-bar ${hpClass(p.hp, p.hpMax)}`;

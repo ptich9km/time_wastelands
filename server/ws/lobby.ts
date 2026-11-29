@@ -8,6 +8,7 @@ import { WebSocket, WebSocketServer } from 'ws';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { randomUUID } from 'node:crypto';
+import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
 
 export type LobbyMode = 'pvp' | 'coop';
 export type LobbyStatus = 'waiting' | 'starting' | 'in_game';
@@ -207,6 +208,10 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
     const url = new URL(req.url ?? '', 'http://localhost');
     if (url.pathname !== '/ws/lobby' && url.pathname !== '/ws/lobby/') return;
+    if (!resolveUpgrade(app.db, req)) {
+      rejectUpgrade(socket);
+      return;
+    }
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   };
   app.server.on('upgrade', onUpgrade);

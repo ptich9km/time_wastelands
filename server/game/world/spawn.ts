@@ -2,7 +2,8 @@
 
 import type { Location } from '../../schemas/world';
 import type { Mob } from '../../schemas/mobs';
-import type { SpawnConfig } from '../../schemas/battle_config';
+import type { SpawnConfig, SpawnGoldenConfig } from '../../schemas/battle_config';
+import { spawnConfigGolden } from '../../schemas/battle_config';
 import type { WorldState } from '../../db/world-repo';
 
 export function randInt(min: number, max: number, rng: () => number): number {
@@ -28,7 +29,7 @@ function pickWeighted<T extends { weight: number }>(entries: T[], rng: () => num
 
 export type EncounterRoll =
   | { encounter: false }
-  | { encounter: true; mobIds: string[]; isElite: boolean[] };
+  | { encounter: true; mobIds: string[]; isElite: boolean[]; isGolden: boolean[] };
 
 // Stage 10a-fix: the first band whose maxLevel covers the location wins.
 // The fallback keeps older/incomplete configs usable at runtime; the Zod
@@ -85,11 +86,22 @@ export function rollEncounter(params: {
     ? packSizeForLevel(config, level)
     : { min: config.soloMin, max: config.soloMax };
   const count = randInt(range.min, range.max, rng);
-  const isElite = Array.from(
-    { length: count },
-    () => mob.elite !== undefined && rng() < config.eliteChance,
-  );
-  return { encounter: true, mobIds: Array(count).fill(mob.id), isElite };
+  // v0.4: golden is rolled first and wins over elite, so a mob is never both.
+  // That keeps the render chain (_golden → _elite → base) and the loot rules
+  // unambiguous.
+  const goldenCfg = spawnConfigGolden(config);
+  const isGolden: boolean[] = [];
+  const isElite: boolean[] = [];
+  for (let i = 0; i < count; i += 1) {
+    if (goldenCfg.chance > 0 && rng() < goldenCfg.chance) {
+      isGolden.push(true);
+      isElite.push(false);
+      continue;
+    }
+    isGolden.push(false);
+    isElite.push(mob.elite !== undefined && rng() < config.eliteChance);
+  }
+  return { encounter: true, mobIds: Array(count).fill(mob.id), isElite, isGolden };
 }
 
 export function applyElite(mob: Mob, isElite: boolean): Mob {
@@ -101,6 +113,25 @@ export function applyElite(mob: Mob, isElite: boolean): Mob {
       ...mob.attack,
       min: Math.floor(mob.attack.min * mob.elite.dmgMult),
       max: Math.floor(mob.attack.max * mob.elite.dmgMult),
+    },
+  };
+}
+
+// v0.4: golden mobs are a loot variant, not a tank: HP/damage barely move,
+// the payout (rare chance + bonusLoot + XP) is where the value sits.
+export function applyGolden(
+  mob: Mob,
+  isGolden: boolean,
+  golden: SpawnGoldenConfig,
+): Mob {
+  if (!isGolden) return mob;
+  return {
+    ...mob,
+    hp: Math.max(1, Math.round(mob.hp * golden.hpMult)),
+    attack: {
+      ...mob.attack,
+      min: Math.max(0, Math.floor(mob.attack.min * golden.dmgMult)),
+      max: Math.max(0, Math.floor(mob.attack.max * golden.dmgMult)),
     },
   };
 }

@@ -17,13 +17,15 @@ import { questRoutes } from './api/quest';
 import { dungeonRoutes } from './api/dungeon';
 import { craftRoutes } from './api/craft';
 import { lobbyRoutes } from './api/lobby';
+import { authRoutes, installCharacterContext } from './api/auth';
+import { charactersRoutes } from './api/characters';
 import { battleWebsocketPlugin } from './ws/battle';
 import { lobbyWebsocketPlugin } from './ws/lobby';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
 
 const VERSION = '0.1.0';
-const PORT = 3000;
+const PORT = Number(process.env.PORT ?? 3000);
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -33,6 +35,11 @@ declare module 'fastify' {
 }
 
 const app = Fastify({ logger: true });
+
+// v0.4: every route body runs with the request's character in
+// AsyncLocalStorage, so repositories can stay id-free. The auth hook fills in
+// `req.characterId` before the wrapper runs.
+installCharacterContext(app);
 
 let data: GameData;
 try {
@@ -48,9 +55,9 @@ try {
 const dicts = loadI18n(path.resolve('data'));
 setI18n(dicts);
 
-const db = openDb(path.resolve('game.db'));
+const db = openDb(process.env.GAME_DB ? path.resolve(process.env.GAME_DB) : path.resolve('game.db'));
 app.decorate('db', db);
-app.log.info('База данных открыта: game.db (WAL, busy_timeout=5000)');
+app.log.info(`База данных открыта: ${process.env.GAME_DB ?? 'game.db'} (WAL, busy_timeout=5000)`);
 const removed = cleanupWorldState(db, data.world);
 if (removed > 0) {
   app.log.info(`world_state: удалено ${removed} строк на удалённых локаций`);
@@ -76,6 +83,8 @@ app.get<{ Params: { lang: string } }>('/api/i18n/:lang', async (req, reply) => {
   return getDictionary(lang as Lang);
 });
 
+await app.register(authRoutes);
+await app.register(charactersRoutes);
 await app.register(characterRoutes);
 await app.register(worldRoutes);
 await app.register(inventoryRoutes);

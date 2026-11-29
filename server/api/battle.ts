@@ -29,7 +29,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       if (!character) {
         return reply.status(404).send({ error: 'no_character' });
       }
-      const body = (req.body ?? {}) as { mobIds?: unknown; isElite?: unknown };
+      const body = (req.body ?? {}) as { mobIds?: unknown; isElite?: unknown; isGolden?: unknown };
       const mobIds = Array.isArray(body.mobIds)
         ? body.mobIds.filter((m): m is string => typeof m === 'string')
         : [];
@@ -44,6 +44,8 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         mobIds,
         lang: resolveLang(req.query),
         isElite: Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [],
+        // v0.4: dev endpoint parity with the elite flags.
+        isGolden: Array.isArray(body.isGolden) ? body.isGolden.map(Boolean) : [],
       });
       if (!result.ok) {
         const status = result.error === 'battle_already_active' ? 409 : 400;

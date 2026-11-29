@@ -4,6 +4,7 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
 import { getCharacter, updateCharacter, type CharacterRow } from '../../db/character-repo';
+import { activeCharacterId } from '../../db/context';
 import { addItem, getInventory, getItemById, removeItem, type InventoryRow } from '../../db/inventory-repo';
 import {
   getShop,
@@ -129,8 +130,8 @@ export function sellItem(
   if (!character) return { ok: false, error: 'no_character' };
 
   const row = db
-    .prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ? AND character_id = 1')
-    .get(inventoryId) as { id: number; item_id: string; qty: number; equipped_slot: string | null } | undefined;
+    .prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ? AND character_id = ?')
+    .get(inventoryId, activeCharacterId(db)) as { id: number; item_id: string; qty: number; equipped_slot: string | null } | undefined;
   if (!row) return { ok: false, error: 'not_found' };
   if (row.equipped_slot !== null) return { ok: false, error: 'not_sellable' };
   const item = getItemById(gameData, row.item_id);

@@ -562,9 +562,24 @@ export function applyLevelUp(params: {
   if (!row) {
     throw new Error(`level_table: нет строки для уровня ${newLevel}`);
   }
+  // v0.4: the table is a reference build, not an absolute stat sheet. The
+  // character gets the table's increments on top of its own stats, so a custom
+  // creation allocation survives levelling. With the default build this yields
+  // exactly the table row (the tests pin that).
+  const previous = levelTable.levels.find((l) => l.level === character.level);
+  const growth = (key: 'str' | 'agi' | 'int' | 'end' | 'per' | 'intel'): number =>
+    previous ? row[key] - previous[key] : row[key];
+  const stats = {
+    str: character.str + growth('str'),
+    agi: character.agi + growth('agi'),
+    int: character.int + growth('int'),
+    end: character.end + growth('end'),
+    per: character.per + growth('per'),
+    intel: character.intel + growth('intel'),
+  };
   // Level up fully restores HP, so the input HP is the new base maximum.
   const derived = recalcDerivedStats(
-    { end: row.end, hp_current: row.hpMax, hp_max: row.hpMax, ap_max: row.apMax },
+    { end: stats.end, hp_current: 0, hp_max: 0, ap_max: 0 },
     {
       maxHpFlat: params.perkBonuses?.maxHpFlat ?? 0,
       apFlat: params.perkBonuses?.apFlat ?? 0,
@@ -577,12 +592,12 @@ export function applyLevelUp(params: {
   return {
     character: {
       ...character,
-      str: row.str,
-      agi: row.agi,
-      int: row.int,
-      end: row.end,
-      per: row.per,
-      intel: row.intel,
+      str: stats.str,
+      agi: stats.agi,
+      int: stats.int,
+      end: stats.end,
+      per: stats.per,
+      intel: stats.intel,
       hpMax: derived.hp_max,
       apMax: derived.ap_max,
       hp: derived.hp_max, // HP is fully restored on level up (MVP)

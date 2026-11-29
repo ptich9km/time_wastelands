@@ -118,11 +118,24 @@ export function renderCraft(root, options = {}) {
   let notice = '';
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
   const results = new Map();
+  // v0.4: item definitions (id -> { icon, iconImage }) shipped with GET /api/craft,
+  // so ingredient and output slots can use real sprites, not emoji only.
+  const itemDefs = new Map();
 
   function countItem(itemId) {
     return inventory
       .filter((row) => row.itemId === itemId)
       .reduce((sum, row) => sum + row.qty, 0);
+  }
+
+  function itemDef(itemId) {
+    return itemDefs.get(itemId) ?? { icon: ITEM_ICONS[itemId] ?? '❓' };
+  }
+
+  function rememberItemDefs(craftData) {
+    for (const def of craftData?.items ?? []) {
+      itemDefs.set(def.id, def);
+    }
   }
 
   function renderMoney() {
@@ -289,7 +302,7 @@ export function renderCraft(root, options = {}) {
       row.className = `craft-input ${ok ? 'ok' : 'missing'}`;
 
       const icon = itemIcon(
-        { icon: ITEM_ICONS[input.itemId] ?? '❓' },
+        itemDef(input.itemId),
         '❓',
         'craft-input-icon item-icon',
       );
@@ -312,7 +325,7 @@ export function renderCraft(root, options = {}) {
     const output = document.createElement('div');
     output.className = 'craft-output';
     const outputIcon = itemIcon(
-      { icon: ITEM_ICONS[recipe.output.itemId] ?? '❓' },
+      itemDef(recipe.output.itemId),
       '❓',
       'craft-output-icon item-icon',
     );
@@ -395,6 +408,7 @@ export function renderCraft(root, options = {}) {
     if (craftRes.status === 200 && craftRes.data) {
       recipes = craftRes.data.recipes ?? [];
       activeJob = craftRes.data.activeJob ?? null;
+      rememberItemDefs(craftRes.data);
     } else if (craftRes.status === 404) {
       recipes = [];
       activeJob = null;
@@ -425,6 +439,7 @@ export function renderCraft(root, options = {}) {
     if (craftRes.status === 200 && craftRes.data) {
       recipes = craftRes.data.recipes ?? [];
       activeJob = craftRes.data.activeJob ?? null;
+      rememberItemDefs(craftRes.data);
     } else if (craftRes.status === 404) {
       errorEl.textContent = t('ui.craft.error.no_character');
     } else {

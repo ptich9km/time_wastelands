@@ -5,6 +5,7 @@ import type { Item } from '../schemas/items';
 import type { Character } from '../game/entities/character';
 import type { Quest } from '../schemas/quests';
 import { onItemAdded } from '../game/entities/quest';
+import { activeCharacterId } from './context';
 
 export const EQUIP_SLOTS = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
@@ -34,14 +35,14 @@ interface Row {
 }
 
 const SELECT_SQL =
-  'SELECT id, item_id, qty, equipped_slot FROM inventory WHERE character_id = 1 ORDER BY id';
+  'SELECT id, item_id, qty, equipped_slot FROM inventory WHERE character_id = ? ORDER BY id';
 
 function toRow(r: Row): InventoryRow {
   return { id: r.id, itemId: r.item_id, qty: r.qty, equippedSlot: r.equipped_slot as EquipSlot | null };
 }
 
 export function getInventory(db: Database.Database): InventoryRow[] {
-  return (db.prepare(SELECT_SQL).all() as Row[]).map(toRow);
+  return (db.prepare(SELECT_SQL).all(activeCharacterId(db)) as Row[]).map(toRow);
 }
 
 // Item definitions live in gameData, not in the database.
@@ -64,12 +65,13 @@ export function addItem(
   quests: Quest[] = [],
 ): InventoryRow {
   let row: InventoryRow;
+  const characterId = activeCharacterId(db);
   if (equippedSlot === null) {
     const existing = db
       .prepare(
-        'SELECT id FROM inventory WHERE character_id = 1 AND item_id = ? AND equipped_slot IS NULL',
+        'SELECT id FROM inventory WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL',
       )
-      .get(itemId) as { id: number } | undefined;
+      .get(characterId, itemId) as { id: number } | undefined;
     if (existing) {
       db.prepare('UPDATE inventory SET qty = qty + ? WHERE id = ?').run(qty, existing.id);
       row = toRow(
@@ -81,9 +83,9 @@ export function addItem(
   }
   const res = db
     .prepare(
-      'INSERT INTO inventory (character_id, item_id, qty, equipped_slot) VALUES (1, ?, ?, ?)',
+      'INSERT INTO inventory (character_id, item_id, qty, equipped_slot) VALUES (?, ?, ?, ?)',
     )
-    .run(itemId, qty, equippedSlot);
+    .run(characterId, itemId, qty, equippedSlot);
   row = toRow(
     db.prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ?').get(res.lastInsertRowid) as Row,
   );
@@ -94,8 +96,8 @@ export function addItem(
 // Decreases qty; removes the row when it reaches zero.
 export function removeItem(db: Database.Database, inventoryId: number, qty: number): void {
   const row = db
-    .prepare('SELECT qty FROM inventory WHERE id = ? AND character_id = 1')
-    .get(inventoryId) as { qty: number } | undefined;
+    .prepare('SELECT qty FROM inventory WHERE id = ? AND character_id = ?')
+    .get(inventoryId, activeCharacterId(db)) as { qty: number } | undefined;
   if (!row) return;
   const left = row.qty - qty;
   if (left <= 0) {
@@ -135,8 +137,8 @@ export function equipItem(
   gameData: { items: { items: Item[] } },
 ): EquipResult {
   const row = db
-    .prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ? AND character_id = 1')
-    .get(inventoryId) as Row | undefined;
+    .prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ? AND character_id = ?')
+    .get(inventoryId, activeCharacterId(db)) as Row | undefined;
   if (!row) return { ok: false, error: 'not_found' };
   const item = getItemById(gameData, row.item_id);
   if (!item) return { ok: false, error: 'not_found' };
@@ -147,10 +149,11 @@ export function equipItem(
   }
   // Reached only for weapon/armor.
   const slot: EquipSlot = item.type === 'weapon' ? 'weapon' : (item as { slot: EquipSlot }).slot;
+  const characterId = activeCharacterId(db);
   const apply = db.transaction(() => {
     db.prepare(
-      'UPDATE inventory SET equipped_slot = NULL WHERE character_id = 1 AND equipped_slot = ?',
-    ).run(slot);
+      'UPDATE inventory SET equipped_slot = NULL WHERE character_id = ? AND equipped_slot = ?',
+    ).run(characterId, slot);
     db.prepare('UPDATE inventory SET equipped_slot = ? WHERE id = ?').run(slot, inventoryId);
   });
   apply();
@@ -162,8 +165,8 @@ export function unequipItem(
   inventoryId: number,
 ): { ok: true } | { ok: false; error: 'not_found' | 'not_equipped' } {
   const row = db
-    .prepare('SELECT equipped_slot FROM inventory WHERE id = ? AND character_id = 1')
-    .get(inventoryId) as { equipped_slot: string | null } | undefined;
+    .prepare('SELECT equipped_slot FROM inventory WHERE id = ? AND character_id = ?')
+    .get(inventoryId, activeCharacterId(db)) as { equipped_slot: string | null } | undefined;
   if (!row) return { ok: false, error: 'not_found' };
   if (row.equipped_slot === null) return { ok: false, error: 'not_equipped' };
   db.prepare('UPDATE inventory SET equipped_slot = NULL WHERE id = ?').run(inventoryId);
@@ -174,9 +177,9 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
   const rows = db
     .prepare(
       `SELECT id, item_id, equipped_slot FROM inventory
-       WHERE character_id = 1 AND equipped_slot IS NOT NULL`,
+       WHERE character_id = ? AND equipped_slot IS NOT NULL`,
     )
-    .all() as Row[];
+    .all(activeCharacterId(db)) as Row[];
   return rows.map((r) => ({
     slot: r.equipped_slot as EquipSlot,
     inventoryId: r.id,

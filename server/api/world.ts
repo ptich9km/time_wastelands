@@ -156,9 +156,10 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         roll.isElite,
         app.gameData.battleConfig,
         getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        roll.isGolden,
       );
       createBattle(app.db, battle);
-      const updated = updateCharacter(app.db, { id: 1, location_id: targetId });
+      const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
       markVisited(app.db, targetId);
       openNeighbors(app.db, targetId, world);
       onExplore(app.db, targetId, app.gameData.quests.quests);
@@ -170,7 +171,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       };
     }
 
-    const updated = updateCharacter(app.db, { id: 1, location_id: targetId });
+    const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
     markVisited(app.db, targetId);
     openNeighbors(app.db, targetId, world);
     onExplore(app.db, targetId, app.gameData.quests.quests);

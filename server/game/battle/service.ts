@@ -11,7 +11,8 @@ import { applyAction, runEnemyTurn } from './engine';
 import { getInventory, removeItem } from '../../db/inventory-repo';
 import { getBattle, getActiveBattleForCharacter, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
-import { applyElite, randInt } from '../world/spawn';
+import { applyElite, applyGolden, randInt } from '../world/spawn';
+import { spawnConfigGolden } from '../../schemas/battle_config';
 import { getSkill, getSkillBonus, getSkillFlatBonus, getWeaponSkillType, incrementSkill } from '../entities/skills';
 import type { WeaponCategory } from '../entities/skills';
 import { getCharacterPerkBonuses } from '../entities/perk';
@@ -24,15 +25,22 @@ type WeaponItem = Extract<Item, { type: 'weapon' }>;
 import type { Mob } from '../../schemas/mobs';
 import { syncAfterBattle, type BattleRewards } from './sync';
 
-// Elite participants keep their boosted attack out of the engine's reach
-// (it looks mobs up by refId), so the engine gets elite-adjusted definitions.
+// Elite and golden participants keep their boosted attack out of the engine's
+// reach (it looks mobs up by refId), so the engine gets adjusted definitions.
 // The engine itself stays untouched.
-function mobsForEngine(state: BattleState, mobs: Mob[]): Mob[] {
-  return mobs.map((mob) =>
-    state.participants.some((p) => p.kind === 'mob' && p.refId === mob.id && p.isElite === true)
-      ? applyElite(mob, true)
-      : mob,
-  );
+function mobsForEngine(
+  state: BattleState,
+  mobs: Mob[],
+  goldenConfig: ReturnType<typeof spawnConfigGolden>,
+): Mob[] {
+  return mobs.map((mob) => {
+    const flags = state.participants.filter(
+      (p) => p.kind === 'mob' && p.refId === mob.id,
+    );
+    if (flags.some((p) => p.isGolden === true)) return applyGolden(mob, true, goldenConfig);
+    if (flags.some((p) => p.isElite === true)) return applyElite(mob, true);
+    return mob;
+  });
 }
 
 export type StartBattleError =
@@ -49,6 +57,8 @@ export interface StartBattleParams {
   mobIds: string[];
   lang: Lang;
   isElite?: boolean[];
+  // v0.4: golden loot variants; mutually exclusive with isElite.
+  isGolden?: boolean[];
   // Dungeon rooms allow up to 5 mobs; the manual start endpoint keeps 3.
   maxMobs?: number;
   // v0.2-C2a: links the battle to a run/room without a separate table.
@@ -67,6 +77,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   const { db, gameData, character, mobIds, lang } = params;
   const maxMobs = params.maxMobs ?? 3;
   const isElite = params.isElite ?? [];
+  const isGolden = params.isGolden ?? [];
 
   if (mobIds.length < 1 || mobIds.length > maxMobs) {
     return { ok: false, error: 'invalid_mob_ids' };
@@ -96,6 +107,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     isElite,
     gameData.battleConfig,
     getCharacterPerkBonuses(db, gameData.perks.perks).initiativeBonusFlat,
+    isGolden,
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
@@ -137,7 +149,11 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     }
   }
 
-  const engineMobs = mobsForEngine(state, gameData.mobs.mobs);
+  const engineMobs = mobsForEngine(
+    state,
+    gameData.mobs.mobs,
+    spawnConfigGolden(gameData.battleConfig.spawn),
+  );
   // Stage 9: the player's weapon skill adds 0..10 accuracy (engine stays pure).
   const playerWeaponId = state.participants.find((p) => p.kind === 'player')?.equipment.weaponId;
   const playerWeapon = playerWeaponId

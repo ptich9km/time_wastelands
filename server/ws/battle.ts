@@ -10,6 +10,8 @@ import { ActionSchema, type Action } from '../game/battle/actions';
 import type { BattleRewards } from '../game/battle/sync';
 import { processBattleAction } from '../game/battle/service';
 import { t, type Lang } from '../i18n';
+import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
+import { runWithCharacter } from '../db/context';
 
 type OutgoingMessage =
   | { type: 'state'; state: unknown }
@@ -59,12 +61,19 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
     const url = new URL(req.url ?? '', 'http://localhost');
     if (!/^\/ws\/battle\/[^/]+\/?$/.test(url.pathname)) return;
+    const identity = resolveUpgrade(app.db, req);
+    if (!identity) {
+      rejectUpgrade(socket);
+      return;
+    }
+    (req as IncomingMessage & { characterId?: number | null }).characterId = identity.characterId;
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   };
   app.server.on('upgrade', onUpgrade);
 
   wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     const url = new URL(req.url ?? '', 'http://localhost');
+    const characterId = (req as IncomingMessage & { characterId?: number | null }).characterId ?? null;
     const battleId = decodeURIComponent(
       url.pathname.replace(/^\/ws\/battle\//, '').replace(/\/$/, ''),
     );
@@ -90,6 +99,7 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
     }, 30_000);
 
     ws.on('message', (raw) => {
+      runWithCharacter(characterId, () => {
       let message: unknown;
       try {
         message = JSON.parse(raw.toString());
@@ -156,6 +166,7 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
       if (outcome.state.status !== 'active') {
         closeBattleRoom(battleId, outcome.state, outcome.rewards);
       }
+      });
     });
 
     ws.on('close', () => {

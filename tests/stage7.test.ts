@@ -13,6 +13,7 @@ import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import type { Location } from '../server/schemas/world';
 import type { SpawnConfig } from '../server/schemas/battle_config';
+import { spawnConfigGolden } from '../server/schemas/battle_config';
 import type { WorldState } from '../server/db/world-repo';
 import { createCharacter as createChar } from '../server/game/entities/character';
 
@@ -170,7 +171,12 @@ describe('rollEncounter', () => {
         spawnTable: [{ mobId: 'rat_elder', weight: 1, min: 0, max: 1 }],
       }),
       worldState: null,
-      config: { ...SPAWN, eliteChance: 1 },
+      config: {
+        ...SPAWN,
+        eliteChance: 1,
+        // v0.4: golden is rolled first and wins over elite, so disable it here.
+        golden: { ...spawnConfigGolden(SPAWN), chance: 0 },
+      },
       mobs: gameData.mobs.mobs,
       rng: () => 0,
     });

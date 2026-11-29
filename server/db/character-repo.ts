@@ -1,9 +1,11 @@
-// Character repository. Prepared statements; "end" is always in double quotes.
+﻿// Character repository. Prepared statements; "end" is always in double quotes.
 
 import type Database from 'better-sqlite3';
+import { activeCharacterId } from './context';
 
 export interface CharacterRow {
   id: number;
+  account_id: number | null;
   name: string;
   level: number;
   xp: number;
@@ -18,6 +20,7 @@ export interface CharacterRow {
   ap_max: number;
   money: number;
   location_id: string;
+  gender: string;
   perk_points: number;
   profession: string | null;
   last_rest_at: string | null;
@@ -26,15 +29,58 @@ export interface CharacterRow {
 }
 
 const SELECT_SQL = `
-  SELECT id, name, level, xp, str, agi, int, "end", per, intel,
-         hp_current, hp_max, ap_max, money, location_id, perk_points, profession,
+  SELECT id, account_id, name, level, xp, str, agi, int, "end", per, intel,
+         hp_current, hp_max, ap_max, money, location_id, gender, perk_points, profession,
          last_rest_at, created_at, updated_at
-  FROM characters WHERE id = 1
+  FROM characters WHERE id = ?
 `;
 
-export function getCharacter(db: Database.Database): CharacterRow | null {
-  const row = db.prepare(SELECT_SQL).get() as CharacterRow | undefined;
+/**
+ * The character for the current request. Without an explicit id the request
+ * context (or, outside a request, the oldest character) decides.
+ */
+export function getCharacter(
+  db: Database.Database,
+  characterId?: number,
+): CharacterRow | null {
+  const id = characterId ?? activeCharacterId(db);
+  if (!id) return null;
+  const row = db.prepare(SELECT_SQL).get(id) as CharacterRow | undefined;
   return row ?? null;
+}
+
+export interface CharacterSummary {
+  id: number;
+  name: string;
+  level: number;
+  hp_current: number;
+  hp_max: number;
+  money: number;
+  location_id: string;
+  created_at: string;
+}
+
+const SUMMARY_SQL = `
+  SELECT id, name, level, hp_current, hp_max, money, location_id, created_at
+  FROM characters
+`;
+
+export function listCharacters(db: Database.Database, accountId: number | null): CharacterSummary[] {
+  if (accountId === null) {
+    return (db.prepare(`${SUMMARY_SQL} WHERE account_id IS NULL ORDER BY id`).all() as CharacterSummary[]);
+  }
+  return (db
+    .prepare(`${SUMMARY_SQL} WHERE account_id = ? ORDER BY id`)
+    .all(accountId) as CharacterSummary[]);
+}
+
+export function countCharacters(db: Database.Database, accountId: number | null): number {
+  const row = (accountId === null
+    ? db.prepare('SELECT COUNT(*) AS c FROM characters WHERE account_id IS NULL').get()
+    : db.prepare('SELECT COUNT(*) AS c FROM characters WHERE account_id = ?').get(accountId)) as {
+    c: number;
+  };
+  return row.c;
 }
 
 export interface InsertCharacterInput {
@@ -50,26 +96,32 @@ export interface InsertCharacterInput {
   ap_max: number;
   money: number;
   location_id: string;
+  gender: string;
 }
 
 export function insertCharacter(
   db: Database.Database,
   c: InsertCharacterInput,
+  accountId: number | null,
 ): CharacterRow {
-  db.prepare(
-    `INSERT INTO characters
-       (id, name, str, agi, int, "end", per, intel,
-        hp_current, hp_max, ap_max, money, location_id)
-     VALUES
-       (1, @name, @str, @agi, @int, @end, @per, @intel,
-        @hp_current, @hp_max, @ap_max, @money, @location_id)`,
-  ).run({ ...c, end: c.end });
-  return getCharacter(db)!;
+  const res = db
+    .prepare(
+      `INSERT INTO characters
+         (account_id, name, str, agi, int, "end", per, intel,
+          hp_current, hp_max, ap_max, money, location_id, gender)
+       VALUES
+         (@account_id, @name, @str, @agi, @int, @end, @per, @intel,
+          @hp_current, @hp_max, @ap_max, @money, @location_id, @gender)`,
+    )
+    .run({ ...c, end: c.end, account_id: accountId });
+  return getCharacter(db, Number(res.lastInsertRowid))!;
 }
 
 export function updateCharacter(
   db: Database.Database,
-  c: Partial<Omit<CharacterRow, 'id' | 'created_at' | 'updated_at'>> & { id: 1 },
+  c: Partial<Omit<CharacterRow, 'id' | 'account_id' | 'created_at' | 'updated_at'>> & {
+    id: number;
+  },
 ): CharacterRow {
   const fields: Record<string, string> = {
     name: 'name', level: 'level', xp: 'xp', str: 'str', agi: 'agi',
@@ -79,15 +131,45 @@ export function updateCharacter(
     profession: 'profession', last_rest_at: 'last_rest_at',
   };
   const sets: string[] = [];
-  const params: Record<string, unknown> = { id: 1 };
+  const params: Record<string, unknown> = { id: c.id };
   for (const [key, col] of Object.entries(fields)) {
     if (key in c) {
       sets.push(`${col} = @${key}`);
       params[key] = (c as Record<string, unknown>)[key];
     }
   }
-  if (sets.length === 0) return getCharacter(db)!;
+  if (sets.length === 0) return getCharacter(db, c.id)!;
   sets.push(`updated_at = datetime('now')`);
-  db.prepare(`UPDATE characters SET ${sets.join(', ')} WHERE id = 1`).run(params);
-  return getCharacter(db)!;
+  db.prepare(`UPDATE characters SET ${sets.join(', ')} WHERE id = @id`).run(params);
+  return getCharacter(db, c.id)!;
+}
+
+// Character-scoped tables. Deletion is explicit because foreign keys are off
+// on existing databases (the legacy schema could not enable them safely).
+const CHILD_TABLES = [
+  'inventory',
+  'skills',
+  'character_perks',
+  'character_quests',
+  'dungeon_runs',
+  'recipes_known',
+  'craft_jobs',
+] as const;
+
+/** Deletes the character and every row scoped to it, in one transaction. */
+export function deleteCharacter(db: Database.Database, characterId: number): boolean {
+  const exists = db.prepare('SELECT 1 AS f FROM characters WHERE id = ?').get(characterId);
+  if (!exists) return false;
+  const run = db.transaction(() => {
+    db.prepare(
+      'DELETE FROM battle_log WHERE battle_id IN (SELECT id FROM battle_sessions WHERE character_id = ?)',
+    ).run(characterId);
+    db.prepare('DELETE FROM battle_sessions WHERE character_id = ?').run(characterId);
+    for (const table of CHILD_TABLES) {
+      db.prepare(`DELETE FROM ${table} WHERE character_id = ?`).run(characterId);
+    }
+    db.prepare('DELETE FROM characters WHERE id = ?').run(characterId);
+  });
+  run();
+  return true;
 }

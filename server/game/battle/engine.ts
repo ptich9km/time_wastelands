@@ -32,6 +32,7 @@ import type {
 } from './state';
 import type { Action, ActionResult, ActionError, Zone } from './actions';
 import type { ApCosts, BattleConfig } from '../../schemas/battle_config';
+import { spawnConfigGolden } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob } from '../../schemas/mobs';
 import type { PerkBonuses } from '../entities/perk';
@@ -866,13 +867,22 @@ export function battleVictoryXp(params: {
   for (const p of params.state.participants) {
     if (p.kind !== 'mob' || p.hp > 0) continue;
     const mob = params.mobs.find((m) => m.id === p.refId);
-    xp += xpForKill({
-      mobHp: p.hpMax,
-      mobLevel: p.mobLevel ?? mob?.level ?? 1,
-      playerLevel: params.playerLevel,
-      config: params.config.xp,
-      xpBonusMult: params.xpBonusMult,
-    });
+    // v0.4 fix: elite/golden xpMult used to be a dead config field; boosted HP
+    // was the only (accidental) reason elites gave more XP. Apply it explicitly.
+    const variantMult = p.isGolden === true
+      ? spawnConfigGolden(params.config.spawn).xpMult
+      : p.isElite === true
+        ? (mob?.elite?.xpMult ?? 1)
+        : 1;
+    xp += Math.round(
+      xpForKill({
+        mobHp: p.hpMax,
+        mobLevel: p.mobLevel ?? mob?.level ?? 1,
+        playerLevel: params.playerLevel,
+        config: params.config.xp,
+        xpBonusMult: params.xpBonusMult,
+      }) * variantMult,
+    );
   }
   return xp;
 }

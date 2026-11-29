@@ -80,7 +80,12 @@ describe('applyLevelUp (stage 9)', () => {
   });
 
   it('level 2 → 3: статы 7/4/4/9/2/0, perkPoints заменяется на 2 (не +=)', () => {
-    const char = { ...BASE_CHAR, level: 2, perkPoints: 1 };
+    // v0.4: levelling adds the table's growth to the current stats, so the
+    // input must be a consistent level-2 character (the level-2 table row).
+    const char = {
+      str: 4, agi: 4, int: 4, end: 4, per: 0, intel: 0,
+      hp: 70, hpMax: 70, apMax: 23, level: 2, perkPoints: 1,
+    };
     const r = applyLevelUp({ character: char, newLevel: 3, levelTable });
     const c = r.character;
     expect([c.str, c.agi, c.int, c.end, c.per, c.intel]).toEqual([7, 4, 4, 9, 2, 0]);

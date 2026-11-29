@@ -139,7 +139,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     );
     const apply = app.db.transaction(() => {
       const updated = updateCharacter(app.db, {
-        id: 1,
+        id: character.id,
         hp_current: character.hp_current + heal,
       });
       removeItem(app.db, inventoryId, 1);

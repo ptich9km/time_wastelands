@@ -35,9 +35,16 @@ export function itemIcon(item, fallbackText = '?', className = 'item-icon') {
 export function mobIcon(participant, fallbackText = '?', className = 'mob-icon') {
   const refId = participant?.refId;
   if (!refId) return fallbackElement(fallbackText, className);
-  const sources = participant.isElite
-    ? [`/assets/mobs/${refId}_elite.png`, `/assets/mobs/${refId}.png`]
-    : [`/assets/mobs/${refId}.png`];
+  // v0.4: golden wins over elite; a missing _golden asset falls back to base.
+  const sources = participant.isGolden
+    ? [
+        `/assets/mobs/${refId}_golden.png`,
+        `/assets/mobs/${refId}_elite.png`,
+        `/assets/mobs/${refId}.png`,
+      ]
+    : participant.isElite
+      ? [`/assets/mobs/${refId}_elite.png`, `/assets/mobs/${refId}.png`]
+      : [`/assets/mobs/${refId}.png`];
   return imageWithFallbacks(sources, fallbackText, className);
 }
 

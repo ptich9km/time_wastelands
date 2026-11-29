@@ -7,7 +7,8 @@ import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
 import type { Mob } from '../../schemas/mobs';
 import type { WorldFile } from '../../schemas/world';
-import type { BattleConfig } from '../../schemas/battle_config';
+import type { BattleConfig, SpawnGoldenConfig } from '../../schemas/battle_config';
+import { DEFAULT_SPAWN_GOLDEN, spawnConfigGolden } from '../../schemas/battle_config';
 import type { LevelTable } from '../../schemas/level_table';
 import type { Perk } from '../../schemas/perks';
 import type { Profession } from '../../schemas/professions';
@@ -86,6 +87,7 @@ function collectLoot(
   mobs: Mob[],
   rng: () => number,
   lootBonusMult = 1,
+  golden: SpawnGoldenConfig = DEFAULT_SPAWN_GOLDEN,
 ): LootReward[] {
   const totals = new Map<string, number>();
   for (const participant of state.participants) {
@@ -98,11 +100,25 @@ function collectLoot(
     for (const entry of mob.loot.guaranteed) {
       add(entry.itemId, rollLootQty(entry, rng));
     }
+    const isGolden = participant.isGolden === true;
     for (const rare of mob.loot.rare) {
       // Stage 7: the elite rare-loot bonus applies only to actual elites.
-      const bonus = participant.isElite === true ? (mob.elite?.rareChanceBonus ?? 0) : 0;
+      // v0.4: golden mobs use their own (much larger) bonus instead.
+      const bonus = isGolden
+        ? golden.rareChanceBonus
+        : participant.isElite === true
+          ? (mob.elite?.rareChanceBonus ?? 0)
+          : 0;
       const chance = Math.min(1, rare.weight / 100 + bonus);
       if (rng() < chance) add(rare.itemId, rollLootQty(rare, rng));
+    }
+    // v0.4: golden-only table, rolled independently of the mob's own rares.
+    if (isGolden) {
+      for (const entry of golden.bonusLoot) {
+        if (rng() < Math.min(1, entry.weight / 100)) {
+          add(entry.itemId, rollLootQty(entry, rng));
+        }
+      }
     }
   }
   // v0.2-B2a: the scavenger profession increases the amount of loot, rounded
@@ -228,7 +244,13 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       rewards.levelUp = levelable.level > current.level;
       if (rewards.levelUp) rewards.newLevel = levelable.level;
 
-      rewards.loot = collectLoot(state, mobs, rng, professionBonuses.lootBonusMult);
+      rewards.loot = collectLoot(
+        state,
+        mobs,
+        rng,
+        professionBonuses.lootBonusMult,
+        spawnConfigGolden(config.spawn),
+      );
       // Stage 10b: the lore line is logged only when a tag actually dropped.
       if (rewards.loot.some((reward) => reward.itemId === 'army_tag')) {
         const carrier = state.participants
@@ -242,6 +264,13 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         if (carrier) {
           log(t('battle.log.loot_army_tag', lang, { mob: t(carrier.nameKey, lang) }));
         }
+      }
+      // v0.4: one line per defeated golden mob, before the loot summary.
+      for (const participant of state.participants) {
+        if (participant.kind !== 'mob' || participant.isGolden !== true) continue;
+        const goldenMob = mobs.find((m) => m.id === participant.refId);
+        if (!goldenMob) continue;
+        log(t('battle.log.loot_golden', lang, { mob: t(goldenMob.nameKey, lang) }));
       }
       if (rewards.loot.length > 0) {
         const names = rewards.loot

@@ -1,8 +1,9 @@
-// v0.2-B2a: profession core — lookup, aggregated bonuses and the one-time
+﻿// v0.2-B2a: profession core — lookup, aggregated bonuses and the one-time
 // choice. Pure aggregation; only chooseProfession touches the database.
 
 import type Database from 'better-sqlite3';
 import { getCharacter as getCharacterRow, type CharacterRow } from '../../db/character-repo';
+import { activeCharacterId } from '../../db/context';
 import type { Perk } from '../../schemas/perks';
 import type { Profession, ProfessionEffectType } from '../../schemas/professions';
 import { recalcDerivedStats } from './character';
@@ -102,8 +103,8 @@ export function chooseProfession(
   const bonuses = getProfessionBonuses(professionId, professions);
   const apply = db.transaction(() => {
     db.prepare(
-      `UPDATE characters SET profession = ?, updated_at = datetime('now') WHERE id = 1`,
-    ).run(professionId);
+      `UPDATE characters SET profession = ?, updated_at = datetime('now') WHERE id = ?`,
+    ).run(professionId, activeCharacterId(db));
 
     // Flat HP/AP effects live in the characters row, exactly like perk flats:
     // the UI and the battle then read the same effective maximum.
@@ -118,8 +119,8 @@ export function chooseProfession(
         db.prepare(
           `UPDATE characters
            SET hp_max = ?, ap_max = ?, hp_current = ?, updated_at = datetime('now')
-           WHERE id = 1`,
-        ).run(derived.hp_max, derived.ap_max, derived.hp_current);
+           WHERE id = ?`,
+        ).run(derived.hp_max, derived.ap_max, derived.hp_current, activeCharacterId(db));
       }
     }
   });

@@ -1,9 +1,18 @@
 // Client entry: language + screen routing (create / character / map / location).
 
-import { getHealth, getCharacter, getActiveBattle, getDungeonCurrent, startBattle } from './api.js';
+import {
+  getHealth,
+  getCharacter,
+  getActiveBattle,
+  getDungeonCurrent,
+  startBattle,
+  getAuthMe,
+} from './api.js';
 import { armAudioOnGesture } from './audio.js';
 import { initLang, setLang, t } from './i18n.js';
 import { acquireTabLock } from './tab-lock.js';
+import { renderAuth } from './screens/auth.js';
+import { renderCharacterSelect } from './screens/character-select.js';
 import { renderCharacterCreate } from './screens/character-create.js';
 import { renderCharacter } from './screens/character.js';
 import { renderMap } from './screens/map.js';
@@ -12,6 +21,7 @@ import { renderInventory } from './screens/inventory.js';
 import { renderShop } from './screens/shop.js';
 import { renderCraft } from './screens/craft.js';
 import { renderPerks } from './screens/perks.js';
+import { renderLobby, disposeLobbyScreen } from './screens/lobby.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
 import { renderBattleMap } from './screens/battle-map.js';
@@ -21,10 +31,13 @@ import { renderDungeonResult } from './screens/dungeon-result.js';
 const root = document.getElementById('screen-root');
 
 let character = null;
+// v0.4: logged-in account and the characters it owns.
+let account = null;
+let characters = [];
 // v0.3: a tab without the single-tab lock must not render or call game APIs.
 let tabLocked = true;
-// Current screen: 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'craft' | 'battle-map'.
-let screen = 'character';
+// Current screen: 'auth' | 'select' | 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'craft' | 'lobby' | 'battle-map'.
+let screen = 'auth';
 let currentLocationId = null;
 let currentBattleId = null;
 let currentShopId = null;
@@ -44,6 +57,9 @@ function syncUrl() {
 }
 
 function go(next, param = null) {
+  // The lobby socket dies with the screen: the server treats a disconnect as
+  // leaving the room, so keeping it open in the background would be a lie.
+  if (screen === 'lobby' && next !== 'lobby') disposeLobbyScreen();
   screen = next;
   currentLocationId = next === 'location' ? param : null;
   currentBattleId = next === 'battle-map' ? param : null;
@@ -80,13 +96,55 @@ function renderCurrent() {
   if (tabLocked) return;
   // The tracker is a body-level widget; every screen change rebuilds it.
   removeQuestTracker();
-  if (!character) {
+  if (screen === 'auth') {
+    renderAuth(root, {
+      onAuthenticated: async (data) => {
+        account = data?.account ?? null;
+        characters = data?.characters ?? [];
+        if (characters.length === 1) {
+          await loadCharacter().catch(() => null);
+          go('character');
+          return;
+        }
+        go('select');
+      },
+    });
+    return;
+  }
+  if (screen === 'select') {
+    renderCharacterSelect(root, {
+      account,
+      characters,
+      onCreate: () => go('create'),
+      onCharacterSelected: async () => {
+        await loadCharacter().catch(() => null);
+        go('character');
+      },
+      onCharactersChanged: (list) => {
+        characters = list;
+      },
+      onLogout: () => {
+        account = null;
+        characters = [];
+        character = null;
+        go('auth');
+      },
+    });
+    return;
+  }
+  if (screen === 'create') {
     renderCharacterCreate(root, {
-      onCreated: (c) => {
-        character = c;
+      onBack: () => go('select'),
+      onCreated: async (_created, list) => {
+        if (Array.isArray(list)) characters = list;
+        await loadCharacter().catch(() => null);
         go('character');
       },
     });
+    return;
+  }
+  if (!character) {
+    go('select');
     return;
   }
   if (screen === 'map') {
@@ -178,6 +236,12 @@ function renderCurrent() {
       onLocation: () => go('location', character?.location_id),
       onCharacter: () => go('character'),
     });
+  } else if (screen === 'lobby') {
+    renderLobby(root, {
+      character,
+      onBack: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
+    });
   } else if (screen === 'battle-map' && currentBattleId) {
     renderBattleMap(root, currentBattleId, {
       // Stage 6a: sync changes HP/XP/level/money/location, so the cached
@@ -212,6 +276,8 @@ function renderCurrent() {
       onOpenInventory: () => go('inventory'),
       onOpenPerks: () => go('perks'),
       onOpenQuests: () => go('quests'),
+      onOpenLobby: () => go('lobby'),
+      onOpenCharacters: () => go('select'),
       onTestBattle: () => startTestBattle(),
     });
   }
@@ -252,13 +318,24 @@ async function init() {
   try {
     // Sanity-check the server (health is kept for /health diagnostics).
     await getHealth();
-    await loadCharacter();
-    // Deep link: ?battle=<id> restores the battle map after a page reload.
-    const battleParam = new URLSearchParams(window.location.search).get('battle');
-    if (character && battleParam) {
-      go('battle-map', battleParam);
+    const me = await getAuthMe();
+    if (me.status === 200) {
+      account = me.data?.account ?? null;
+      characters = me.data?.characters ?? [];
+      if (characters.length === 0) {
+        go('select');
+        return;
+      }
+      await loadCharacter();
+      // Deep link: ?battle=<id> restores the battle map after a page reload.
+      const battleParam = new URLSearchParams(window.location.search).get('battle');
+      if (character && battleParam) {
+        go('battle-map', battleParam);
+      } else {
+        go(character ? 'character' : 'select');
+      }
     } else {
-      go(character ? 'character' : 'create');
+      go('auth');
     }
   } catch (err) {
     console.error(err);

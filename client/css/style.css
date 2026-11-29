@@ -2253,3 +2253,503 @@ body {
 .npc-training-status.error {
   color: var(--danger);
 }
+
+/* v0.3-LANa1b: LAN lobby screen */
+.lobby-head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.lobby-head .screen-buttons {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+.lobby-title {
+  margin: 0;
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.lobby-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.lobby-connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.lobby-connection.online {
+  color: #8ec98a;
+}
+
+.lobby-connection.online .lobby-connection-dot {
+  background: #6a9f6a;
+}
+
+.lobby-connection.offline {
+  color: #c98a8a;
+}
+
+.lobby-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: var(--danger);
+  font-size: 14px;
+}
+
+.lobby-toolbar {
+  margin-top: 16px;
+}
+
+.lobby-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 520px;
+  margin-top: 16px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lobby-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.lobby-input {
+  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+}
+
+.lobby-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.lobby-create-form .lobby-actions {
+  margin-top: 0;
+}
+
+.lobby-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.lobby-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lobby-card.host {
+  border-color: var(--accent);
+}
+
+.lobby-card-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lobby-card-host {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lobby-card-mode {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lobby-card-meta {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #a89b8a;
+}
+
+.lobby-card-join {
+  align-self: flex-start;
+}
+
+.lobby-empty {
+  margin-top: 16px;
+  padding: 24px;
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #8a7f70;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius);
+}
+
+.lobby-room {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+  margin-top: 16px;
+}
+
+.lobby-room-info {
+  margin-top: 0;
+}
+
+.lobby-room-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.lobby-room-id {
+  margin: 0 0 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #7a6f61;
+  word-break: break-all;
+}
+
+.lobby-room-meta {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: #a89b8a;
+}
+
+.lobby-players {
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lobby-players-title {
+  margin: 0 0 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8a7f70;
+}
+
+.lobby-player {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.lobby-player:last-child {
+  border-bottom: none;
+}
+
+.lobby-player.host .lobby-player-name {
+  color: var(--accent);
+}
+
+.lobby-player.ready .lobby-player-ready {
+  color: #8ec98a;
+}
+
+.lobby-player-crown {
+  font-size: 14px;
+}
+
+.lobby-player-name {
+  flex: 1;
+}
+
+.lobby-player-ready {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.lobby-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.lobby-room > .lobby-actions {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.lobby-join-target {
+  margin: 0;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+/* v0.4: auth and character selection screens. */
+.auth-screen,
+.select-screen {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+.auth-title,
+.select-title {
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.auth-subtitle {
+  margin: 0 0 20px;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.auth-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-label,
+.select-create-label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.9rem;
+}
+
+.auth-input,
+.select-create-input {
+  padding: 8px 10px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font: inherit;
+}
+
+.auth-input:focus,
+.select-create-input:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.auth-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  opacity: 0.7;
+}
+
+.auth-error,
+.select-message {
+  margin: 0;
+  min-height: 1.2em;
+  color: var(--danger);
+}
+
+.auth-submit {
+  align-self: flex-start;
+}
+
+.select-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.select-account {
+  opacity: 0.75;
+  font-size: 0.9rem;
+}
+
+.select-logout {
+  margin-left: auto;
+}
+
+.select-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.select-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.select-card-name {
+  margin: 0;
+  color: var(--accent);
+}
+
+.select-card-meta {
+  margin: 0;
+  font-size: 0.85rem;
+  opacity: 0.8;
+}
+
+.select-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.select-empty {
+  opacity: 0.7;
+}
+
+.select-create {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.select-create-label {
+  flex: 1 1 200px;
+}
+
+/* v0.4: character creation — gender and stat allocation. */
+.char-create-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.char-create-header h2 {
+  margin: 0 0 16px;
+}
+
+.char-create-gender {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.char-create-label-text {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.gender-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.gender-option.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.char-create-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 460px;
+  margin-top: 16px;
+}
+
+.char-create-stat {
+  display: grid;
+  grid-template-columns: 1fr 36px 48px 36px;
+  align-items: center;
+  gap: 8px;
+}
+
+.char-create-stat-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.char-create-stat-value {
+  text-align: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.stat-btn {
+  min-width: 32px;
+  padding: 4px 0;
+  line-height: 1;
+}
+
+.char-create-points {
+  margin: 4px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.char-create-points.empty {
+  color: var(--text);
+  opacity: 0.6;
+}
+
+.char-create .char-create-preview {
+  margin: 4px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.char-create-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+}

@@ -2,7 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { createCharacter, getCharacter } from '../game/entities/character';
-import { updateCharacter } from '../db/character-repo';
+import { listCharacters, updateCharacter } from '../db/character-repo';
 import { getAllSkills } from '../game/entities/skills';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
@@ -31,13 +31,21 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post<{ Body: unknown }>('/api/character', async (req, reply) => {
-    const body = (req.body ?? {}) as { name?: unknown };
-    // Extra fields (str, agi, ...) are ignored — stats are always fixed.
+    const body = (req.body ?? {}) as { name?: unknown; gender?: unknown; stats?: unknown };
+    const accountId = req.account?.id ?? null;
+    // Legacy mode keeps the single-slot rule the stage-2 tests pin.
+    if (accountId === null && listCharacters(app.db, null).length > 0) {
+      return reply.status(409).send({ error: 'character_exists' });
+    }
+    // Stats and gender are validated server-side; unknown fields are ignored.
     try {
       const character = createCharacter(app.db, {
         name: body.name,
         startLocationId: app.gameData.world.startLocationId,
         items: app.gameData.items?.items ?? [],
+        accountId,
+        gender: body.gender,
+        stats: body.stats,
       });
       return reply.status(201).send({ character });
     } catch (err) {
@@ -45,8 +53,14 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       if (msg === 'invalid_name') {
         return reply.status(400).send({ error: 'invalid_name' });
       }
+      if (msg === 'invalid_gender' || msg === 'invalid_stats') {
+        return reply.status(400).send({ error: msg });
+      }
       if (msg === 'character_exists') {
         return reply.status(409).send({ error: 'character_exists' });
+      }
+      if (msg === 'character_limit') {
+        return reply.status(409).send({ error: 'character_limit' });
       }
       throw err;
     }
@@ -81,7 +95,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     ).healMult;
     const restored = Math.floor(character.hp_max * 0.3 * healMult);
     const updated = updateCharacter(app.db, {
-      id: 1,
+      id: character.id,
       hp_current: Math.min(character.hp_max, character.hp_current + restored),
       last_rest_at: new Date(now).toISOString(),
     });
@@ -107,7 +121,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'not_enough_money', cost, have: character.money });
     }
     const updated = updateCharacter(app.db, {
-      id: 1,
+      id: character.id,
       hp_current: character.hp_max,
       money: character.money - cost,
     });
