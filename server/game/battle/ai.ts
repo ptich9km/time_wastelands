@@ -236,7 +236,29 @@ export function decideMobAction(params: {
     return step ? { type: 'move', to: step } : { type: 'wait' };
   }
 
-  // 2. Normal behaviour: shoot if already in range with LOS (melee needs no LOS).
+  // 2. Ranged mobs try to keep the player out of melee range: step away and
+  // still shoot, but only when the AP pool covers both actions. Without this
+  // a marauder stands in melee and fires point-blank forever.
+  if (
+    isRanged &&
+    profile.approach &&
+    distance < weaponRange &&
+    mob.ap >= moveCost + attackCost
+  ) {
+    const retreat = findRetreatStep({
+      from: mob.hex,
+      targetHex: player.hex,
+      distance,
+      weaponRange,
+      obstacles,
+      occupiedHexes,
+      mapWidth,
+      mapHeight,
+    });
+    if (retreat) return { type: 'move', to: retreat };
+  }
+
+  // 3. Normal behaviour: shoot if already in range with LOS (melee needs no LOS).
   if (distance <= weaponRange && (!isRanged || hasLos)) {
     if (mob.ap < attackCost) return { type: 'wait' };
     return { type: 'shoot', targetId: player.id, zone: profile.preferZone };
@@ -314,6 +336,54 @@ function findCoverGoal(params: {
       bestDistance = distance;
       bestKey = key;
     }
+  }
+  return best;
+}
+
+/**
+ * Neighbouring hex that increases the distance to the target while keeping
+ * LOS and staying inside weapon range. Prefers the farthest such hex; ties
+ * are broken by hexKey so the decision is deterministic.
+ */
+function findRetreatStep(params: {
+  from: HexCoord;
+  targetHex: HexCoord;
+  distance: number;
+  weaponRange: number;
+  obstacles: Obstacle[];
+  occupiedHexes: HexCoord[];
+  mapWidth: number;
+  mapHeight: number;
+}): HexCoord | null {
+  const {
+    from,
+    targetHex,
+    distance,
+    weaponRange,
+    obstacles,
+    occupiedHexes,
+    mapWidth,
+    mapHeight,
+  } = params;
+  const occupied = new Set(occupiedHexes.map(hexKey));
+  let best: HexCoord | null = null;
+  let bestDistance = distance;
+  for (const nb of hexNeighbors(from)) {
+    if (nb.q < 0 || nb.q >= mapWidth || nb.r < 0 || nb.r >= mapHeight) continue;
+    if (obstacles.some((o) => o.blocksMove && o.hex.q === nb.q && o.hex.r === nb.r)) continue;
+    if (occupied.has(hexKey(nb))) continue;
+    const nextDistance = hexDistance(nb, targetHex);
+    if (nextDistance <= bestDistance || nextDistance > weaponRange) continue;
+    const los = hasLineOfSight({
+      from: nb,
+      to: targetHex,
+      obstacles,
+      mapWidth,
+      mapHeight,
+    });
+    if (!los) continue;
+    best = nb;
+    bestDistance = nextDistance;
   }
   return best;
 }

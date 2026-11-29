@@ -19,7 +19,6 @@ import {
   exitDungeon,
   getActiveRun,
   getDungeon,
-  nextRoom,
 } from '../server/game/entities/dungeon';
 import { dungeonRoutes } from '../server/api/dungeon';
 import { battleRoutes } from '../server/api/battle';
@@ -221,38 +220,6 @@ describe('dungeon runs', () => {
       current_room: number;
     };
     expect(row.current_room).toBe(0);
-    db.close();
-  });
-
-  it('nextRoom: комната 0 → 1', () => {
-    const db = makeDb();
-    const character = getCharacter(db)!;
-    const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
-    if (!entered.ok) throw new Error('expected enter');
-    const result = nextRoom(db, entered.run, DUNGEONS);
-    expect(result.ok).toBe(true);
-    if (!result.ok || 'completed' in result) throw new Error('expected room');
-    expect(result.run.currentRoom).toBe(1);
-    expect(result.room).toEqual(DEEP_MINE.rooms[1]);
-    db.close();
-  });
-
-  it('nextRoom: последняя комната → completed + награды', () => {
-    const db = makeDb();
-    const character = getCharacter(db)!;
-    const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
-    if (!entered.ok) throw new Error('expected enter');
-    db.prepare('UPDATE dungeon_runs SET current_room = 2 WHERE id = ?').run(entered.run.id);
-
-    const result = nextRoom(db, { ...entered.run, currentRoom: 2 }, DUNGEONS);
-    expect(result.ok).toBe(true);
-    if (!result.ok || !('completed' in result)) throw new Error('expected completed');
-    expect(result.run.status).toBe('completed');
-    expect(result.run.finishedAt).not.toBeNull();
-    expect(result.rewards.items).toEqual([
-      { itemId: 'medkit', qty: 2 },
-      { itemId: 'army_tag', qty: 5 },
-    ]);
     db.close();
   });
 

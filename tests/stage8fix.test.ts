@@ -37,7 +37,7 @@ describe('army_tag item', () => {
 describe('army_tag in mob loot', () => {
   it('every mob drops army_tag (guaranteed or rare)', () => {
     for (const m of gameData.mobs.mobs) {
-      const inGuaranteed = m.loot.guaranteed?.itemId === 'army_tag';
+      const inGuaranteed = m.loot.guaranteed.some((g) => g.itemId === 'army_tag');
       const inRare = m.loot.rare.some((r) => r.itemId === 'army_tag');
       expect(inGuaranteed || inRare, m.id).toBe(true);
     }

@@ -129,8 +129,8 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 49 предметов', () => {
-    expect(ITEMS.length).toBe(49);
+  it('валиден и содержит 50 предметов', () => {
+    expect(ITEMS.length).toBe(50);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 
@@ -195,12 +195,12 @@ describe('data/items.json (C5 content)', () => {
   it('все 3 новых расходника дают heal или cure', () => {
     for (const id of NEW_CONSUMABLES) {
       const c = consumable(id);
-      const effective = c.effect.heal > 0 || !!c.effect.cure || (c.effect.durationRounds ?? 0) > 0;
+      const effective = c.effect.heal > 0 || c.effect.cure.length > 0 || (c.effect.durationRounds ?? 0) > 0;
       expect(effective, id).toBe(true);
     }
     expect(consumable('large_medkit').effect.heal).toBe(50);
     expect(consumable('super_stimpack').effect.heal).toBe(80);
-    expect(consumable('universal_antidote').effect.cure).toBeTruthy();
+    expect(consumable('universal_antidote').effect.cure).toEqual(['poison', 'bleed']);
   });
 
   it('все 2 новых патрона имеют ammoType и charges', () => {
@@ -310,10 +310,7 @@ describe('data/mobs.json (C5 loot)', () => {
   it('весь лут мобов ссылается на существующие предметы', () => {
     const itemIds = new Set(ITEMS.map((i) => i.id));
     for (const m of MOBS) {
-      const all = [
-        ...(m.loot.guaranteed ? [m.loot.guaranteed] : []),
-        ...m.loot.rare,
-      ];
+      const all = [...m.loot.guaranteed, ...m.loot.rare];
       for (const entry of all) {
         expect(itemIds.has(entry.itemId), `${m.id}: ${entry.itemId}`).toBe(true);
       }

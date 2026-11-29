@@ -3,6 +3,14 @@
 import { z } from 'zod';
 import { IdSchema, I18nKey } from './common';
 
+// v0.3: recipes a trainer NPC sells. The price lives here, not on the recipe,
+// so the same recipe could be taught in several places later.
+export const NpcTrainingEntrySchema = z.object({
+  recipeId: IdSchema,
+  price: z.number().int().min(1),
+});
+export type NpcTrainingEntry = z.infer<typeof NpcTrainingEntrySchema>;
+
 export const NpcSchema = z.object({
   id: IdSchema,
   nameKey: I18nKey,
@@ -11,6 +19,7 @@ export const NpcSchema = z.object({
   portrait: z.string().min(1).optional(),
   dialogueKeys: z.array(I18nKey).min(1),
   rumorKeys: z.array(I18nKey).default([]),
+  training: z.array(NpcTrainingEntrySchema).default([]),
 });
 
 export const NpcsFileSchema = z
@@ -25,6 +34,17 @@ export const NpcsFileSchema = z
         ctx.addIssue({ code: 'custom', message: `Дубликат npc.id: ${npc.id}`, path: ['npcs', i, 'id'] });
       }
       seen.add(npc.id);
+      const recipes = new Set<string>();
+      for (const [j, entry] of npc.training.entries()) {
+        if (recipes.has(entry.recipeId)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `npc.${npc.id}: дубликат training.recipeId ${entry.recipeId}`,
+            path: ['npcs', i, 'training', j, 'recipeId'],
+          });
+        }
+        recipes.add(entry.recipeId);
+      }
     }
   });
 

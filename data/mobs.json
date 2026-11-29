@@ -15,7 +15,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "rat_pelt", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "rat_pelt", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "medkit", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [1, 3],
@@ -35,7 +35,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "scrap_metal", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "bandage", "weight": 1, "qty": [1, 2] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [1, 3],
@@ -55,7 +55,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "spore_antidote", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
       },
       "spawnLevelRange": [2, 4],
@@ -75,7 +75,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "old_coin", "weight": 1, "qty": [1, 3] },
+        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [1, 3] }],
         "rare": [{ "itemId": "military_flashlight", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
       },
       "spawnLevelRange": [2, 4],
@@ -95,7 +95,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "scrap_metal", "weight": 1, "qty": [1, 2] },
+        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [1, 2] }],
         "rare": [{ "itemId": "medkit", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
       },
       "spawnLevelRange": [3, 5],
@@ -115,7 +115,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "rat_pelt", "weight": 1, "qty": [1, 2] },
+        "guaranteed": [{ "itemId": "rat_pelt", "weight": 1, "qty": [1, 2] }],
         "rare": [{ "itemId": "stimpack", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [3, 5],
@@ -136,7 +136,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "old_coin", "weight": 1, "qty": [2, 5] },
+        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [2, 5] }],
         "rare": [{ "itemId": "ammo_light", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
       },
       "spawnLevelRange": [2, 4],
@@ -156,7 +156,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "scrap_metal", "weight": 1, "qty": [2, 4] },
+        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [2, 4] }],
         "rare": [{ "itemId": "army_vest", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
       },
       "spawnLevelRange": [4, 6],
@@ -176,7 +176,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "old_coin", "weight": 1, "qty": [2, 6] },
+        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [2, 6] }],
         "rare": [
           { "itemId": "ammo_light", "weight": 1, "qty": [1, 2] },
           { "itemId": "army_pistol", "weight": 1, "qty": [1, 1] },
@@ -200,7 +200,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [1, 2] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 2] }],
         "rare": [{ "itemId": "spore_antidote", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
       },
       "spawnLevelRange": [4, 6],
@@ -220,7 +220,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [1, 2] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 2] }],
         "rare": [{ "itemId": "spore_cloak", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
       },
       "spawnLevelRange": [4, 6],
@@ -240,7 +240,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [2, 3] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 3] }],
         "rare": [
           { "itemId": "stimpack", "weight": 1, "qty": [1, 1] },
           { "itemId": "military_flashlight", "weight": 1, "qty": [1, 1] },
@@ -264,7 +264,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "scrap_metal", "weight": 1, "qty": [3, 5] },
+        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [3, 5] }],
         "rare": [
           { "itemId": "army_vest", "weight": 1, "qty": [1, 1] },
           { "itemId": "rusty_carbine", "weight": 1, "qty": [1, 1] },
@@ -289,7 +289,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "spore_antidote", "weight": 1, "qty": [1, 2] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [4, 6],
@@ -308,7 +308,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "rat_pelt", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "rat_pelt", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "medkit", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [3, 5],
@@ -327,7 +327,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "spore_antidote", "weight": 15, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [4, 6],
@@ -346,7 +346,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "scrap_metal", "weight": 1, "qty": [2, 2] },
+        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [2, 2] }],
         "rare": [{ "itemId": "army_vest", "weight": 10, "qty": [1, 1] }, { "itemId": "hitech_vest", "weight": 5, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [5, 7],
@@ -366,7 +366,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "old_coin", "weight": 1, "qty": [3, 3] },
+        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [3, 3] }],
         "rare": [{ "itemId": "ammo_light", "weight": 20, "qty": [1, 1] }, { "itemId": "combat_helmet", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
       },
       "spawnLevelRange": [3, 5],
@@ -385,7 +385,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [2, 2] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 2] }],
         "rare": [{ "itemId": "stimpack", "weight": 10, "qty": [1, 1] }, { "itemId": "universal_antidote", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
       },
       "spawnLevelRange": [4, 6],
@@ -404,7 +404,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "army_tag", "weight": 1, "qty": [10, 10] },
+        "guaranteed": [{ "itemId": "army_tag", "weight": 1, "qty": [10, 10] }],
         "rare": [{ "itemId": "army_vest", "weight": 20, "qty": [1, 1] }, { "itemId": "rusty_carbine", "weight": 10, "qty": [1, 1] }, { "itemId": "combat_shotgun", "weight": 10, "qty": [1, 1] }, { "itemId": "assault_rifle", "weight": 5, "qty": [1, 1] }]
       },
       "spawnLevelRange": [6, 8],
@@ -424,7 +424,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [2, 2] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 2] }],
         "rare": [{ "itemId": "spore_antidote", "weight": 20, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
       },
       "spawnLevelRange": [4, 6],
@@ -443,7 +443,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [2, 2] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 2] }],
         "rare": [{ "itemId": "spore_cloak", "weight": 10, "qty": [1, 1] }, { "itemId": "titan_armor", "weight": 5, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
       },
       "spawnLevelRange": [5, 7],
@@ -462,7 +462,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "army_tag", "weight": 1, "qty": [15, 15] },
+        "guaranteed": [{ "itemId": "army_tag", "weight": 1, "qty": [15, 15] }],
         "rare": [{ "itemId": "stimpack", "weight": 100, "qty": [2, 2] }, { "itemId": "hitech_vest", "weight": 5, "qty": [1, 1] }, { "itemId": "plasma_pistol", "weight": 5, "qty": [1, 1] }, { "itemId": "rare_crystal", "weight": 10, "qty": [1, 1] }]
       },
       "spawnLevelRange": [7, 9],
@@ -482,7 +482,7 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": { "itemId": "spore_sample", "weight": 1, "qty": [1, 1] },
+        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
         "rare": [{ "itemId": "medkit", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
       },
       "spawnLevelRange": [4, 6],

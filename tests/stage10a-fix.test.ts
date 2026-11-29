@@ -66,7 +66,7 @@ describe('pipe_rat: урон 10a-fix', () => {
     expect(rat.attackAp).toBe(8);
     expect(rat.spawnLevelRange).toEqual([1, 3]);
     expect(rat.tags).toEqual(['animal', 'rodent', 'pack']);
-    expect(rat.loot.guaranteed).toEqual({ itemId: 'rat_pelt', weight: 1, qty: [1, 1] });
+    expect(rat.loot.guaranteed).toEqual([{ itemId: 'rat_pelt', weight: 1, qty: [1, 1] }]);
   });
 });
 

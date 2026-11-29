@@ -140,7 +140,9 @@ export function openProfessionModal(options = {}) {
 
   function setBusy(value) {
     busy = value;
-    for (const btn of grid.querySelectorAll('.profession-choose-btn')) {
+    for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
+      grid.querySelectorAll('.profession-choose-btn')
+    )) {
       btn.disabled = value;
     }
     cancelBtn.disabled = value;

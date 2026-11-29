@@ -272,6 +272,37 @@ describe('runEnemyTurn: раунд и состояние', () => {
     }
   });
 
+  it('apBonus добавляется к стартовому ОД и тикает', () => {
+    const state = makeState([playerFixture(), mobFixture('mob_1', 'pipe_rat', { q: 9, r: 9 })]);
+    playerOf(state).effects.push({
+      id: 'combat_stim',
+      kind: 'buff',
+      ttlRounds: 3,
+      payload: { apBonus: 6 },
+    });
+    const { newState } = run(state);
+    expect(playerOf(newState).ap).toBe(playerOf(newState).apMax + 6);
+    expect(playerOf(newState).effects[0].ttlRounds).toBe(2);
+  });
+
+  it('после истечения apBonus ОД возвращается к apMax', () => {
+    const state = makeState([playerFixture(), mobFixture('mob_1', 'pipe_rat', { q: 9, r: 9 })]);
+    playerOf(state).effects.push({
+      id: 'combat_stim',
+      kind: 'buff',
+      ttlRounds: 1,
+      payload: { apBonus: 6 },
+    });
+    const first = run(state).newState;
+    // Last buffed round: AP is already set, effect expires at its end.
+    expect(playerOf(first).effects).toHaveLength(0);
+    expect(playerOf(first).ap).toBe(playerOf(first).apMax + 6);
+
+    first.phase = 'enemy_turn';
+    const second = run(first).newState;
+    expect(playerOf(second).ap).toBe(playerOf(second).apMax);
+  });
+
   it('эффекты тикают и истекают на новом раунде', () => {
     const state = makeState([playerFixture(), mobFixture('mob_1', 'pipe_rat', { q: 9, r: 9 })]);
     playerOf(state).effects.push({

@@ -1,0 +1,559 @@
+// @vitest-environment jsdom
+// v0.3: first DOM tests for framework-free screens. They pin what the user
+// sees (rendered text/state) and the click -> API -> re-render loop, without a
+// real server. i18n uses the real RU dictionary so missing keys fail tests.
+
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+vi.mock('../client/js/api.js', async (importOriginal) => {
+  const actual = await importOriginal();
+  return {
+    ...actual,
+    getDictionary: vi.fn(),
+    getInventory: vi.fn(),
+    getQuests: vi.fn(),
+    getPerks: vi.fn(),
+    takePerk: vi.fn(),
+    getShop: vi.fn(),
+    getCharacter: vi.fn(),
+    buyItem: vi.fn(),
+    sellItem: vi.fn(),
+    getCraft: vi.fn(),
+    craftItem: vi.fn(),
+    claimCraft: vi.fn(),
+    getLocation: vi.fn(),
+    getNpc: vi.fn(),
+    trainRecipe: vi.fn(),
+  };
+});
+
+import * as api from '../client/js/api.js';
+import { setLang, t } from '../client/js/i18n.js';
+import { renderCharacter } from '../client/js/screens/character.js';
+import { renderPerks } from '../client/js/screens/perks.js';
+import { renderShop } from '../client/js/screens/shop.js';
+import { renderCraft } from '../client/js/screens/craft.js';
+import { renderNpcTraining } from '../client/js/screens/location.js';
+
+const ROOT = path.resolve(__dirname, '..');
+const RU = JSON.parse(readFileSync(path.join(ROOT, 'data', 'i18n', 'ru.json'), 'utf8'));
+
+let root = null;
+
+function settle() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+beforeAll(async () => {
+  api.getDictionary.mockResolvedValue(RU);
+  await setLang('ru');
+});
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  api.getDictionary.mockResolvedValue(RU);
+  document.body.innerHTML = '<section id="root"></section>';
+  root = document.getElementById('root');
+});
+
+afterEach(() => {
+  document.body.innerHTML = '';
+});
+
+const CHARACTER = {
+  name: 'Test Runner',
+  level: 2,
+  xp: 100,
+  money: 50,
+  location_id: 'zarya',
+  hp_current: 40,
+  hp_max: 65,
+  ap_max: 21,
+  str: 3,
+  agi: 3,
+  int: 3,
+  end: 3,
+  per: 0,
+  intel: 0,
+  profession: null,
+  perk_points: 2,
+  skills: [],
+};
+
+function inventoryResponse() {
+  return {
+    status: 200,
+    data: {
+      equipped: {
+        weapon: { inventoryId: 7 },
+        head: null,
+        torso: null,
+        jacket: null,
+        legs: null,
+        boots: null,
+      },
+      items: [
+        {
+          inventoryId: 7,
+          item: { id: 'rusty_pipe', nameKey: 'item.rusty_pipe.name', icon: '🔧' },
+        },
+      ],
+    },
+  };
+}
+
+describe('character screen', () => {
+  it('renders stats, buttons and async equipment/quest counter', async () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [{}, {}] } });
+    const onOpenMap = vi.fn();
+    const onOpenInventory = vi.fn();
+
+    renderCharacter(root, CHARACTER, { onOpenMap, onOpenInventory });
+    expect(root.textContent).toContain('Test Runner');
+    expect(root.textContent).toContain(t('ui.character.level', { level: 2 }));
+    expect(root.textContent).toContain(t('ui.character.money', { money: 50 }));
+    expect(root.textContent).toContain(t('ui.character.perk_points', { n: 2 }));
+    expect(root.querySelector('.hp-bar-fill').style.width).toBe('62%');
+
+    const buttons = [...root.querySelectorAll('button')];
+    buttons.find((b) => b.textContent === t('ui.inventory.title')).click();
+    buttons.find((b) => b.textContent === t('ui.location.button.map')).click();
+    expect(onOpenInventory).toHaveBeenCalledTimes(1);
+    expect(onOpenMap).toHaveBeenCalledTimes(1);
+
+    await settle();
+    expect(root.querySelector('.char-equipment').textContent).toContain(
+      t('item.rusty_pipe.name'),
+    );
+    const counter = root.querySelector('.char-quests-counter');
+    expect(counter.hidden).toBe(false);
+    expect(counter.textContent).toContain('2');
+  });
+
+  it('keeps the equipment panel empty when inventory is unavailable', async () => {
+    api.getInventory.mockResolvedValue({ status: 500, data: null });
+    api.getQuests.mockResolvedValue({ status: 500, data: null });
+
+    renderCharacter(root, CHARACTER, { onOpenMap: vi.fn() });
+    await settle();
+    expect(root.querySelector('.char-equipment').children).toHaveLength(0);
+    expect(root.querySelector('.char-quests-counter').hidden).toBe(true);
+  });
+});
+
+const PERKS = [
+  {
+    perkId: 'tough_skin',
+    nameKey: 'perk.tough_skin.name',
+    descriptionKey: 'perk.tough_skin.desc',
+    branch: 'survival',
+    tier: 1,
+    canTake: true,
+    isTaken: false,
+    requirements: { level: 2, end: 4, previousPerks: [] },
+  },
+  {
+    perkId: 'quick_hands',
+    nameKey: 'perk.quick_hands.name',
+    descriptionKey: 'perk.quick_hands.desc',
+    branch: 'combat',
+    tier: 1,
+    canTake: false,
+    isTaken: false,
+    reason: 'level',
+    requirements: { level: 2, agi: 4, previousPerks: [] },
+  },
+  {
+    perkId: 'silver_tongue',
+    nameKey: 'perk.silver_tongue.name',
+    descriptionKey: 'perk.silver_tongue.desc',
+    branch: 'social',
+    tier: 1,
+    canTake: true,
+    isTaken: false,
+    requirements: { level: 2, intel: 1, previousPerks: [] },
+  },
+];
+
+function perksResponse(available = PERKS, perkPoints = 1) {
+  return {
+    status: 200,
+    data: { available, takenIds: [], perkPoints },
+  };
+}
+
+function perkCardByName(nameKey) {
+  return [...root.querySelectorAll('.perk-card')].find((card) =>
+    card.querySelector('.perk-name')?.textContent === t(nameKey),
+  );
+}
+
+describe('perks screen', () => {
+  it('groups cards by branch and takes a perk through the API', async () => {
+    api.getPerks.mockResolvedValue(perksResponse());
+    const onCharacterUpdated = vi.fn();
+    const updatedCharacter = { ...CHARACTER, perk_points: 0 };
+
+    renderPerks(root, { onBack: vi.fn(), onCharacterUpdated });
+    await settle();
+
+    expect(root.querySelectorAll('.perk-branch')).toHaveLength(3);
+    expect(root.querySelectorAll('.perk-card')).toHaveLength(3);
+    expect(root.querySelector('.perks-points').textContent).toContain('1');
+
+    const tough = perkCardByName('perk.tough_skin.name');
+    expect(tough.classList.contains('available')).toBe(true);
+    const takeBtn = tough.querySelector('.perk-take');
+    expect(takeBtn.disabled).toBe(false);
+
+    api.takePerk.mockResolvedValue({
+      status: 200,
+      data: {
+        perks: PERKS.map((p) =>
+          p.perkId === 'tough_skin' ? { ...p, isTaken: true, canTake: false } : p,
+        ),
+        takenIds: ['tough_skin'],
+        perkPoints: 0,
+        character: updatedCharacter,
+      },
+    });
+    takeBtn.click();
+    await settle();
+
+    expect(api.takePerk).toHaveBeenCalledWith('tough_skin');
+    expect(onCharacterUpdated).toHaveBeenCalledWith(updatedCharacter);
+    expect(root.querySelector('.perks-points').textContent).toContain('0');
+    const taken = perkCardByName('perk.tough_skin.name');
+    expect(taken.classList.contains('taken')).toBe(true);
+    expect(taken.querySelector('.perk-take').disabled).toBe(true);
+  });
+
+  it('shows the server reason for a rejected take', async () => {
+    api.getPerks.mockResolvedValue(perksResponse([PERKS[0]], 1));
+    api.takePerk.mockResolvedValue({ status: 400, data: { error: 'not_found' } });
+
+    renderPerks(root, { onBack: vi.fn() });
+    await settle();
+    perkCardByName('perk.tough_skin.name').querySelector('.perk-take').click();
+    await settle();
+
+    expect(root.querySelector('.perks-error').textContent).toBe(
+      t('ui.perks.error.not_found'),
+    );
+  });
+
+  it('shows the data error when GET /api/perks fails', async () => {
+    api.getPerks.mockResolvedValue({ status: 500, data: null });
+    renderPerks(root, { onBack: vi.fn() });
+    await settle();
+    expect(root.querySelector('.perks-error').textContent).toBe(t('ui.error.data'));
+  });
+});
+
+const SHOP = {
+  id: 'zarya_shop',
+  nameKey: 'shop.zarya.name',
+  items: [
+    {
+      itemId: 'medkit',
+      nameKey: 'item.medkit.name',
+      price: 30,
+      stock: 5,
+      trend: false,
+      rarity: 'common',
+      requirements: {},
+      icon: '💊',
+    },
+  ],
+};
+
+const SELL_ROW = {
+  inventoryId: 11,
+  qty: 2,
+  equippedSlot: null,
+  item: {
+    id: 'rat_pelt',
+    nameKey: 'item.rat_pelt.name',
+    price: 15,
+    rarity: 'common',
+    icon: '🐀',
+  },
+};
+
+function shopResponse(shop = SHOP) {
+  return { status: 200, data: { shop } };
+}
+
+describe('shop screen', () => {
+  it('loads the buy tab, buys an item and refreshes money/stock', async () => {
+    api.getShop.mockResolvedValue(shopResponse());
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 100 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.shop-screen')).not.toBeNull();
+    expect(root.querySelectorAll('.shop-row')).toHaveLength(2);
+    expect(root.textContent).toContain(t('item.medkit.name'));
+    expect(root.querySelector('.location-meta').textContent).toContain('100');
+
+    const buyRow = [...root.querySelectorAll('.shop-row')].find(
+      (row) => row.querySelector('.shop-name')?.textContent === t('item.medkit.name'),
+    );
+    const buyBtn = buyRow.querySelector('button');
+    expect(buyBtn.disabled).toBe(false);
+
+    api.buyItem.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, money: 70 },
+        inventory: [],
+        shop: { ...SHOP, items: [{ ...SHOP.items[0], stock: 4 }] },
+      },
+    });
+    buyBtn.click();
+    await settle();
+
+    expect(api.buyItem).toHaveBeenCalledWith('zarya_shop', 'medkit');
+    expect(root.querySelector('.location-meta').textContent).toContain('70');
+    expect(root.querySelector('.shop-stock').textContent).toBe('4');
+  });
+
+  it('switches to the sell tab, shows the 50% price and sells', async () => {
+    api.getShop.mockResolvedValue(shopResponse());
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 100 } },
+    });
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: { items: [SELL_ROW] },
+    });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    const tabs = root.querySelectorAll('.shop-tab');
+    tabs[1].click();
+    expect(root.textContent).toContain(`${t('item.rat_pelt.name')} ×2`);
+    expect(root.querySelector('.shop-price').textContent).toBe('7');
+
+    api.sellItem.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, money: 107 },
+        inventory: [],
+        shop: SHOP,
+        price: 7,
+      },
+    });
+    root.querySelector('.shop-row:not(.shop-row-head) button').click();
+    await settle();
+
+    expect(api.sellItem).toHaveBeenCalledWith('zarya_shop', 11);
+    expect(root.querySelector('.location-action-message').textContent).toBe(
+      t('ui.shop.sold', { price: 7 }),
+    );
+    expect(root.querySelector('.location-meta').textContent).toContain('107');
+  });
+
+  it('shows a shop error and no rows when GET /api/shop fails', async () => {
+    api.getShop.mockResolvedValue({ status: 400, data: { error: 'not_in_city' } });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.inline-error').textContent).toBe(
+      t('ui.shop.error.not_in_city'),
+    );
+    expect(root.querySelectorAll('.shop-row')).toHaveLength(0);
+  });
+});
+
+const CRAFT_AMMO = {
+  recipeId: 'craft_ammo_light',
+  nameKey: 'recipe.craft_ammo_light.name',
+  descriptionKey: 'recipe.craft_ammo_light.desc',
+  requirements: { level: 2 },
+  inputs: [
+    { itemId: 'scrap_metal', qty: 2 },
+    { itemId: 'chemicals', qty: 1 },
+  ],
+  output: { itemId: 'ammo_light', qty: 2 },
+  craftTime: 20,
+  canCraft: true,
+};
+
+function craftInventory() {
+  return {
+    status: 200,
+    data: {
+      items: [
+        { inventoryId: 1, itemId: 'scrap_metal', qty: 2, qtyOwned: 2 },
+        { inventoryId: 2, itemId: 'chemicals', qty: 1, qtyOwned: 1 },
+      ],
+    },
+  };
+}
+
+function jobFixture(over = {}) {
+  const now = Date.now();
+  return {
+    id: 1,
+    recipeId: 'craft_ammo_light',
+    nameKey: 'recipe.craft_ammo_light.name',
+    output: { itemId: 'ammo_light', qty: 2 },
+    startedAt: new Date(now - 1000).toISOString(),
+    finishesAt: new Date(now + 20000).toISOString(),
+    remainingMs: 20000,
+    ready: false,
+    ...over,
+  };
+}
+
+function mockCraftLoad(craftData) {
+  api.getCraft.mockResolvedValue({ status: 200, data: craftData });
+  api.getCharacter.mockResolvedValue({
+    status: 200,
+    data: { character: { ...CHARACTER, money: 1000, level: 2 } },
+  });
+  api.getInventory.mockResolvedValue(craftInventory());
+  api.getLocation.mockResolvedValue({ status: 200, data: { type: 'city' } });
+}
+
+describe('craft screen with real-time jobs', () => {
+  it('starts a timed job and shows the countdown panel', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    const job = jobFixture();
+    api.craftItem.mockResolvedValue({
+      status: 200,
+      data: {
+        mode: 'job',
+        character: { ...CHARACTER, money: 1000, level: 2 },
+        inventory: craftInventory().data.items,
+        job,
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+    // The reload after POST returns the active job and busy recipes.
+    api.getCraft.mockResolvedValue({
+      status: 200,
+      data: {
+        recipes: [{ ...CRAFT_AMMO, canCraft: false, error: 'job_in_progress' }],
+        activeJob: job,
+      },
+    });
+    root.querySelector('.craft-card .craft-btn').click();
+    await settle();
+
+    expect(api.craftItem).toHaveBeenCalledWith('craft_ammo_light');
+    expect(root.querySelector('.craft-job')).not.toBeNull();
+    expect(root.querySelector('.craft-job-name').textContent).toBe(
+      t('recipe.craft_ammo_light.name'),
+    );
+    expect(root.querySelector('.location-action-message').textContent).toBe(
+      t('ui.craft.job.started', { name: t('recipe.craft_ammo_light.name') }),
+    );
+  });
+
+  it('collects a finished job and refreshes the recipes', async () => {
+    const ready = jobFixture({
+      finishesAt: new Date(Date.now() - 1000).toISOString(),
+      remainingMs: 0,
+      ready: true,
+    });
+    mockCraftLoad({
+      recipes: [{ ...CRAFT_AMMO, canCraft: false, error: 'job_in_progress' }],
+      activeJob: ready,
+    });
+    api.claimCraft.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, money: 1000, level: 2 },
+        inventory: craftInventory().data.items,
+        output: { itemId: 'ammo_light', qty: 2 },
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+    // The post-claim reload has no active job.
+    api.getCraft.mockResolvedValue({ status: 200, data: { recipes: [CRAFT_AMMO], activeJob: null } });
+    const claimBtn = root.querySelector('.craft-job .craft-btn');
+    expect(claimBtn.disabled).toBe(false);
+    claimBtn.click();
+    await settle();
+
+    expect(api.claimCraft).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('.craft-job')).toBeNull();
+    expect(root.querySelector('.location-action-message').textContent).toBe(
+      t('ui.craft.job.claimed', { name: t('item.ammo_light.name') }),
+    );
+  });
+});
+
+describe('trainer dialog block', () => {
+  it('renders prices and learns a recipe through the API', async () => {
+    const container = document.createElement('div');
+    const entry = {
+      recipeId: 'craft_ammo_light',
+      nameKey: 'recipe.craft_ammo_light.name',
+      descriptionKey: 'recipe.craft_ammo_light.desc',
+      price: 25,
+      requirements: { level: 2 },
+      known: false,
+      canBuy: true,
+    };
+    const knownEntry = {
+      ...entry,
+      recipeId: 'craft_medkit',
+      nameKey: 'recipe.craft_medkit.name',
+      price: 0,
+      known: true,
+      canBuy: false,
+      error: 'already_known',
+    };
+    api.getNpc
+      .mockResolvedValueOnce({ status: 200, data: { npc: { training: [entry, knownEntry] } } })
+      .mockResolvedValueOnce({
+        status: 200,
+        data: {
+          npc: {
+            training: [
+              { ...entry, known: true, canBuy: false, error: 'already_known' },
+              knownEntry,
+            ],
+          },
+        },
+      });
+    api.trainRecipe.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 75 }, recipeId: 'craft_ammo_light' },
+    });
+    const onCharacter = vi.fn();
+
+    await renderNpcTraining('koval', container, { onCharacter });
+    expect(container.querySelectorAll('.npc-training-row')).toHaveLength(2);
+    expect(container.textContent).toContain(t('ui.trainer.price', { price: 25 }));
+    expect(container.textContent).toContain(t('ui.trainer.known'));
+
+    container.querySelector('.npc-training-btn').click();
+    await settle();
+
+    expect(api.trainRecipe).toHaveBeenCalledWith('koval', 'craft_ammo_light');
+    expect(onCharacter).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain(
+      t('ui.trainer.learned', { name: t('recipe.craft_ammo_light.name') }),
+    );
+    expect(container.querySelector('.npc-training-btn')).toBeNull();
+  });
+});

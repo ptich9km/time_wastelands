@@ -95,8 +95,8 @@ function collectLoot(
     const add = (itemId: string, qty: number) => {
       totals.set(itemId, (totals.get(itemId) ?? 0) + qty);
     };
-    if (mob.loot.guaranteed) {
-      add(mob.loot.guaranteed.itemId, rollLootQty(mob.loot.guaranteed, rng));
+    for (const entry of mob.loot.guaranteed) {
+      add(entry.itemId, rollLootQty(entry, rng));
     }
     for (const rare of mob.loot.rare) {
       // Stage 7: the elite rare-loot bonus applies only to actual elites.
@@ -236,7 +236,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
           .map((p) => mobs.find((m) => m.id === p.refId))
           .find(
             (m) =>
-              m?.loot.guaranteed?.itemId === 'army_tag' ||
+              m?.loot.guaranteed.some((g) => g.itemId === 'army_tag') ||
               m?.loot.rare.some((r) => r.itemId === 'army_tag'),
           );
         if (carrier) {

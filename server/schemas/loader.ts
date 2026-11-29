@@ -133,10 +133,7 @@ export function crossValidate(data: GameData): void {
 
   // 2. Лут мобов ссылается на существующие предметы
   for (const mob of data.mobs.mobs) {
-    const all = [
-      ...(mob.loot.guaranteed ? [mob.loot.guaranteed] : []),
-      ...mob.loot.rare,
-    ];
+    const all = [...mob.loot.guaranteed, ...mob.loot.rare];
     for (const entry of all) {
       if (!itemIds.has(entry.itemId)) {
         errors.push(`mobs.${mob.id}.loot: неизвестный itemId ${entry.itemId}`);
@@ -358,6 +355,22 @@ export function crossValidate(data: GameData): void {
       errors.push(
         `recipes.${recipe.id}: неизвестная profession ${recipe.requirements.profession}`,
       );
+    }
+  }
+
+  // 10. v0.3: trainer NPCs sell existing recipes and stand in a city.
+  const recipeIds = new Set(data.recipes.recipes.map((recipe) => recipe.id));
+  for (const npc of data.npcs.npcs) {
+    for (const entry of npc.training) {
+      if (!recipeIds.has(entry.recipeId)) {
+        errors.push(`npcs.${npc.id}: неизвестный training.recipeId ${entry.recipeId}`);
+      }
+    }
+    if (npc.training.length > 0) {
+      const location = locById.get(npc.locationId);
+      if (location && location.type !== 'city') {
+        errors.push(`npcs.${npc.id}: тренер должен находиться в городе`);
+      }
     }
   }
 

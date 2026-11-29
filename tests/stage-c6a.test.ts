@@ -44,6 +44,11 @@ function makeDb(locationId = 'zarya'): Database.Database {
     startLocationId: locationId,
     items: gameData.items.items,
   });
+  // These tests predate recipe learning: keep all recipes known.
+  const insert = db.prepare(
+    'INSERT OR IGNORE INTO recipes_known (character_id, recipe_id) VALUES (1, ?)',
+  );
+  for (const recipe of gameData.recipes.recipes) insert.run(recipe.id);
   return db;
 }
 
@@ -156,6 +161,9 @@ describe('canCraft', () => {
       id: 'craft_medkit_engineer',
       requirements: { level: 1, profession: 'engineer' },
     };
+    db.prepare(
+      'INSERT OR IGNORE INTO recipes_known (character_id, recipe_id) VALUES (1, ?)',
+    ).run(recipe.id);
     addItem(db, 'bandage', 2);
     addItem(db, 'chemicals', 1);
     expect(canCraft(db, getCharacter(db)!, recipe, getInventory(db)))
@@ -221,7 +229,7 @@ describe('craft', () => {
       world: gameData.world,
     });
     expect(result.ok).toBe(true);
-    if (result.ok) {
+    if (result.ok && result.mode === 'instant') {
       expect(result.output).toEqual({ itemId: 'medkit', qty: 1 });
       expect(result.inventory.some((row) => row.itemId === 'bandage')).toBe(false);
     }

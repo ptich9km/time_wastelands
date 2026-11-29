@@ -9,6 +9,7 @@ import { openDb } from '../db';
 import type Database from 'better-sqlite3';
 import type { Item } from '../schemas/items';
 import type { Mob } from '../schemas/mobs';
+import type { Dungeon } from '../schemas/dungeons';
 import type { Character } from '../game/entities/character';
 import { createCharacter, getCharacter } from '../game/entities/character';
 import { addItem, equipItem, getInventory } from '../db/inventory-repo';
@@ -16,9 +17,9 @@ import { updateCharacter } from '../db/character-repo';
 import { getPerkBonuses, type PerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
 import { applyAction, runEnemyTurn } from '../game/battle/engine';
-import { hasLineOfSight, reachableHexes } from '../game/battle/los';
+import { hasLineOfSight } from '../game/battle/los';
 import type { ApCosts } from '../schemas/battle_config';
-import { hexDistance, hexKey } from '../game/battle/hex';
+import { hexDistance, hexKey, hexNeighbors } from '../game/battle/hex';
 import type { Action } from '../game/battle/actions';
 import type { BattleState, HexCoord } from '../game/battle/state';
 
@@ -28,12 +29,8 @@ setI18n(loadI18n(DATA_DIR));
 const config = gameData.battleConfig;
 const items: Item[] = gameData.items.items;
 
-function parseHex(key: string): HexCoord {
-  const [q, r] = key.split(',').map(Number);
-  return { q, r };
-}
-
-// v0.2-B1c-fix: the reference build used for the "with perks" simulation.
+// v0.2-B1c-fix: the reference build used by the old "with perks" simulation.
+// It is legal only from level 6 (5 points), see LEGAL_PERK_BUILDS.
 export const PERK_BUILD = [
   'tough_skin',
   'quick_hands',
@@ -42,16 +39,63 @@ export const PERK_BUILD = [
   'lucky_star',
 ] as const;
 
-export function makeFighter(db: Database.Database): Character {
+// v0.3: legal perk picks per level. Each build is a prefix that satisfies the
+// level/stat requirements and fits into the cumulative perkPoints of the row.
+export const LEGAL_PERK_BUILDS: Readonly<Record<number, readonly string[]>> = {
+  1: [],
+  2: ['quick_hands'],
+  3: ['quick_hands', 'sharp_eye'],
+  4: ['quick_hands', 'sharp_eye', 'iron_grip'],
+  5: ['quick_hands', 'sharp_eye', 'iron_grip', 'duelist'],
+  6: ['quick_hands', 'sharp_eye', 'iron_grip', 'duelist', 'tough_skin'],
+  7: ['quick_hands', 'sharp_eye', 'iron_grip', 'duelist', 'tough_skin', 'lucky_star'],
+  8: [
+    'quick_hands',
+    'sharp_eye',
+    'iron_grip',
+    'duelist',
+    'tough_skin',
+    'lucky_star',
+    'thick_hide',
+  ],
+};
+
+/** Level-appropriate starter gear; requirements are checked by equipItem. */
+function gearForLevel(level: number): string[] {
+  const weapon = level >= 7 ? 'katana' : level >= 3 ? 'fire_axe' : 'rusty_pipe';
+  // hitech_vest is epic (price 2600); only the high-level run assumes it.
+  const armor = level >= 7 ? 'hitech_vest' : level >= 3 ? 'army_vest' : 'leather_jacket';
+  return [weapon, armor];
+}
+
+export function makeFighter(db: Database.Database, level = 1): Character {
   const character = createCharacter(db, {
     name: 'Симулятор',
     startLocationId: gameData.world.startLocationId,
     items,
   });
-  for (const id of ['rusty_pipe', 'leather_jacket']) {
+  if (level > 1) {
+    const row = gameData.levelTable.levels.find((l) => l.level === level);
+    if (!row) throw new Error(`sim: no level_table row for level ${level}`);
+    updateCharacter(db, {
+      id: 1,
+      level: row.level,
+      str: row.str,
+      agi: row.agi,
+      int: row.int,
+      end: row.end,
+      per: row.per,
+      intel: row.intel,
+      hp_max: row.hpMax,
+      hp_current: row.hpMax,
+      ap_max: row.apMax,
+      perk_points: row.perkPoints,
+    });
+  }
+  for (const id of gearForLevel(level)) {
     let row = getInventory(db).find((r) => r.itemId === id);
     if (!row) row = addItem(db, id, 1);
-    const equipped = equipItem(db, character, row.id, { items: gameData.items });
+    const equipped = equipItem(db, getCharacter(db)!, row.id, { items: gameData.items });
     if (!equipped.ok) throw new Error(`sim: cannot equip ${id}: ${equipped.error}`);
   }
   return getCharacter(db)!;
@@ -136,48 +180,184 @@ function chooseAction(state: BattleState): Action {
     : config.apCosts.shootMelee;
 
   if (distance <= range) {
-    const los = hasLineOfSight({
-      from: player.hex,
-      to: target.hex,
-      obstacles: state.map.obstacles,
-      mapWidth: state.map.width,
-      mapHeight: state.map.height,
-    });
+    // Melee does not need LOS (the engine follows the same rule); requiring it
+    // here made the policy stall next to a wall in earlier runs.
+    const los =
+      range > 1
+        ? hasLineOfSight({
+            from: player.hex,
+            to: target.hex,
+            obstacles: state.map.obstacles,
+            mapWidth: state.map.width,
+            mapHeight: state.map.height,
+          })
+        : true;
     if (los) return { type: 'shoot', targetId: target.id, zone: 'torso' };
   }
 
-  const occupied = state.participants.filter((p) => p.hp > 0).map((p) => p.hex);
-  const reachable = reachableHexes({
+  const occupied = state.participants
+    .filter((p) => p.hp > 0 && p.id !== player.id)
+    .map((p) => p.hex);
+  const step = stepTowardRange({
     from: player.hex,
-    maxSteps: 1,
+    targetHex: target.hex,
+    range,
     obstacles: state.map.obstacles,
     occupiedHexes: occupied,
     mapWidth: state.map.width,
     mapHeight: state.map.height,
   });
-  const steps = [...reachable]
-    .map(parseHex)
-    .filter((hex) => !occupied.some((o) => hexKey(o) === hexKey(hex)))
-    .sort(
-      (a, b) =>
-        hexDistance(a, target.hex) - hexDistance(b, target.hex) ||
-        a.q - b.q ||
-        a.r - b.r,
-    );
-  // Keep enough AP for the shot after closing in; otherwise end the turn.
-  if (
-    steps.length > 0 &&
-    hexDistance(steps[0], target.hex) < distance &&
-    player.ap >= config.apCosts.moveStand + attackCost
-  ) {
-    return { type: 'move', to: steps[0] };
+  // Keep enough AP for the attack after the step; otherwise end the turn and
+  // let the AP refill instead of walking into a free enemy round.
+  if (step && player.ap >= config.apCosts.moveStand + attackCost) {
+    return { type: 'move', to: step };
   }
   return { type: 'endTurn' };
+}
+
+/**
+ * First step of a BFS path to any hex that can attack the target. The old
+ * one-step greedy policy stalled behind walls and produced 200-round fights.
+ */
+function stepTowardRange(params: {
+  from: HexCoord;
+  targetHex: HexCoord;
+  range: number;
+  obstacles: BattleState['map']['obstacles'];
+  occupiedHexes: HexCoord[];
+  mapWidth: number;
+  mapHeight: number;
+}): HexCoord | null {
+  const { from, targetHex, range, obstacles, occupiedHexes, mapWidth, mapHeight } = params;
+  const occupied = new Set(occupiedHexes.map(hexKey));
+  const startKey = hexKey(from);
+  const parent = new Map<string, HexCoord>();
+  const visited = new Set<string>([startKey]);
+  const queue: HexCoord[] = [from];
+
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    if (hexKey(current) !== startKey) {
+      const inRange = hexDistance(current, targetHex) <= range;
+      const los =
+        range > 1
+          ? hasLineOfSight({
+              from: current,
+              to: targetHex,
+              obstacles,
+              mapWidth,
+              mapHeight,
+            })
+          : true;
+      if (inRange && los) {
+        let node = current;
+        let back = parent.get(hexKey(node));
+        while (back && hexKey(back) !== startKey) {
+          node = back;
+          back = parent.get(hexKey(node));
+        }
+        return node;
+      }
+    }
+
+    for (const next of hexNeighbors(current)) {
+      if (next.q < 0 || next.q >= mapWidth || next.r < 0 || next.r >= mapHeight) continue;
+      const key = hexKey(next);
+      if (visited.has(key) || occupied.has(key)) continue;
+      if (obstacles.some((o) => o.blocksMove && o.hex.q === next.q && o.hex.r === next.r)) {
+        continue;
+      }
+      visited.add(key);
+      parent.set(key, current);
+      queue.push(next);
+    }
+  }
+  return null;
 }
 
 export interface SimResult {
   wins: number;
   rounds: number[];
+}
+
+export interface DungeonSimResult {
+  wins: number;
+  rooms: number[];
+  rounds: number[];
+}
+
+function resolveMobs(mobIds: string[]): Mob[] {
+  return mobIds.map((id) => {
+    const mob = gameData.mobs.mobs.find((m) => m.id === id);
+    if (!mob) throw new Error(`sim: mob ${id} not found`);
+    return mob;
+  });
+}
+
+/** Runs one full battle against the current character row. */
+function runBattle(
+  db: Database.Database,
+  mobs: Mob[],
+  playerBonuses?: PerkBonuses,
+): BattleState {
+  let state = buildBattleState(
+    db,
+    gameData.world,
+    getCharacter(db)!,
+    mobs,
+    'ru',
+    items,
+    mobs.map(() => false),
+    config,
+    playerBonuses?.initiativeBonusFlat ?? 0,
+  );
+
+  // 200 actions is a generous guard against a stalled fight; normal fights
+  // finish in well under 30 engine actions.
+  for (let guard = 0; guard < 200 && state.status === 'active'; guard++) {
+    const player = playerOf(state);
+    const action: Action = player.ap <= 0 ? { type: 'endTurn' } : chooseAction(state);
+    let applied: Action = action;
+    const step = applyAction({
+      state,
+      action,
+      config,
+      items,
+      mobs,
+      rng: Math.random,
+      lang: 'ru',
+      playerBonuses,
+    });
+    if (!step.ok) {
+      const fallback = applyAction({
+        state,
+        action: { type: 'endTurn' },
+        config,
+        items,
+        mobs,
+        rng: Math.random,
+        lang: 'ru',
+        playerBonuses,
+      });
+      if (!fallback.ok) break;
+      state = fallback.newState;
+      applied = { type: 'endTurn' };
+    } else {
+      state = step.newState;
+    }
+    if (applied.type === 'endTurn' && state.status === 'active') {
+      state = runEnemyTurn({
+        state,
+        config,
+        items,
+        mobs,
+        rng: Math.random,
+        lang: 'ru',
+        playerBonuses,
+      }).newState;
+    }
+  }
+  return state;
 }
 
 export function simulate(
@@ -187,74 +367,48 @@ export function simulate(
   battles: number,
   playerBonuses?: PerkBonuses,
 ): SimResult {
-  const mobs: Mob[] = mobIds.map((id) => {
-    const mob = gameData.mobs.mobs.find((m) => m.id === id);
-    if (!mob) throw new Error(`sim: mob ${id} not found`);
-    return mob;
-  });
-
+  const mobs = resolveMobs(mobIds);
   const result: SimResult = { wins: 0, rounds: [] };
   for (let b = 0; b < battles; b++) {
     resetFighter(db, fighter);
-    let state = buildBattleState(
-      db,
-      gameData.world,
-      getCharacter(db)!,
-      mobs,
-      'ru',
-      items,
-      mobs.map(() => false),
-      config,
-      playerBonuses?.initiativeBonusFlat ?? 0,
-    );
-
-    // 200 actions is a generous guard against a stalled fight; normal fights
-    // finish in well under 30 engine actions.
-    for (let guard = 0; guard < 200 && state.status === 'active'; guard++) {
-      const player = playerOf(state);
-      const action: Action = player.ap <= 0 ? { type: 'endTurn' } : chooseAction(state);
-      let applied: Action = action;
-      const step = applyAction({
-        state,
-        action,
-        config,
-        items,
-        mobs,
-        rng: Math.random,
-        lang: 'ru',
-        playerBonuses,
-      });
-      if (!step.ok) {
-        const fallback = applyAction({
-          state,
-          action: { type: 'endTurn' },
-          config,
-          items,
-          mobs,
-          rng: Math.random,
-          lang: 'ru',
-          playerBonuses,
-        });
-        if (!fallback.ok) break;
-        state = fallback.newState;
-        applied = { type: 'endTurn' };
-      } else {
-        state = step.newState;
-      }
-      if (applied.type === 'endTurn' && state.status === 'active') {
-        state = runEnemyTurn({
-          state,
-          config,
-          items,
-          mobs,
-          rng: Math.random,
-          lang: 'ru',
-          playerBonuses,
-        }).newState;
-      }
-    }
+    const state = runBattle(db, mobs, playerBonuses);
     if (state.status === 'victory') result.wins += 1;
     result.rounds.push(state.round);
+  }
+  return result;
+}
+
+/**
+ * Runs every room of a dungeon back to back without out-of-battle healing.
+ * HP carries over, AP and the heal cap reset per room like a real battle.
+ */
+export function simulateDungeon(
+  db: Database.Database,
+  fighter: Character,
+  dungeon: Dungeon,
+  battles: number,
+  playerBonuses?: PerkBonuses,
+): DungeonSimResult {
+  const result: DungeonSimResult = { wins: 0, rooms: [], rounds: [] };
+  for (let b = 0; b < battles; b++) {
+    resetFighter(db, fighter);
+    let roomsCleared = 0;
+    let totalRounds = 0;
+    let survived = true;
+    for (const room of dungeon.rooms) {
+      const state = runBattle(db, resolveMobs(room.mobIds), playerBonuses);
+      totalRounds += state.round;
+      const player = playerOf(state);
+      updateCharacter(db, { id: 1, hp_current: Math.max(0, player.hp) });
+      if (state.status !== 'victory') {
+        survived = false;
+        break;
+      }
+      roomsCleared += 1;
+    }
+    if (survived) result.wins += 1;
+    result.rooms.push(roomsCleared);
+    result.rounds.push(totalRounds);
   }
   return result;
 }
@@ -265,12 +419,13 @@ function report(
   expected: string,
   check: (winrate: number) => boolean,
   perkIds: readonly string[] = [],
+  level = 1,
 ) {
   // Full engine cycles are much heavier than formula-only rolls; 1000 fights
   // keeps the run interactive (override with SIM_BATTLES for a longer soak).
   const battles = Math.max(1, Number(process.env.SIM_BATTLES ?? 1000));
   const db = openDb(':memory:');
-  let fighter = makeFighter(db);
+  let fighter = makeFighter(db, level);
   let bonuses: PerkBonuses | undefined;
   if (perkIds.length > 0) {
     const applied = applyPerkBuild(db, fighter, perkIds);
@@ -291,6 +446,26 @@ function report(
   return { winrate, avgRounds };
 }
 
+function reportDungeon(dungeonId: string, level: number): void {
+  const dungeon = gameData.dungeons.dungeons.find((d) => d.id === dungeonId);
+  if (!dungeon) throw new Error(`sim: dungeon ${dungeonId} not found`);
+  const battles = Math.max(1, Number(process.env.SIM_DUNGEONS ?? 200));
+  const perkIds = LEGAL_PERK_BUILDS[level] ?? [];
+  const db = openDb(':memory:');
+  const fighter = makeFighter(db, level);
+  const applied = applyPerkBuild(db, fighter, perkIds);
+  const r = simulateDungeon(db, applied.fighter, dungeon, battles, applied.bonuses);
+  db.close();
+  const winrate = (r.wins / battles) * 100;
+  const avgRooms = r.rooms.reduce((s, x) => s + x, 0) / battles;
+  const avgRounds = r.rounds.reduce((s, x) => s + x, 0) / battles;
+  console.log(
+    `${dungeonId} @ ${level} ур. [${perkIds.length} перков]: ` +
+      `полный забег ${winrate.toFixed(1)}% | комнат ${avgRooms.toFixed(2)}/${dungeon.rooms.length} | ` +
+      `ср. ${avgRounds.toFixed(2)} раунда`,
+  );
+}
+
 function main(): void {
   const r1 = report('1 ур. vs pipe_rat', ['pipe_rat'], '85–100%', (w) => w >= 85 && w <= 100);
   report('1 ур. vs 3 × pipe_rat', ['pipe_rat', 'pipe_rat', 'pipe_rat'], '20–50%', (w) => w >= 20 && w <= 50);
@@ -299,21 +474,44 @@ function main(): void {
   report('1 ур. vs 12 × pipe_rat', Array(12).fill('pipe_rat'), '0%', (w) => w === 0);
   report('1 ур. vs 16 × pipe_rat', Array(16).fill('pipe_rat'), '0%', (w) => w === 0);
   report('1 ур. vs rust_hulk (6 ур.)', ['rust_hulk'], '<= 20%', (w) => w <= 20);
+  report('1 ур. vs marauder', ['marauder'], 'инфо', () => true);
+  report('1 ур. vs 2 × marauder', ['marauder', 'marauder'], 'инфо', () => true);
   if (r1.avgRounds > 6) {
     console.log(`⚠️  ПРЕДУПРЕЖДЕНИЕ: средняя длина боя 1v1 = ${r1.avgRounds.toFixed(2)} > 6 раундов`);
   }
 
-  // v0.2-B1c-fix: the same scenarios with the reference five-perk build.
-  console.log('\n— с перками: tough_skin, quick_hands, sharp_eye, iron_grip, lucky_star —');
-  report('1 ур. vs pipe_rat [перки]', ['pipe_rat'], 'без рамок', () => true, PERK_BUILD);
-  report(
-    '1 ур. vs 3 × pipe_rat [перки]',
-    ['pipe_rat', 'pipe_rat', 'pipe_rat'],
-    '<= 70%',
-    (w) => w <= 70,
-    PERK_BUILD,
-  );
-  report('1 ур. vs 5 × pipe_rat [перки]', Array(5).fill('pipe_rat'), 'без рамок', () => true, PERK_BUILD);
+  // v0.3: compare the same level with and without the legal perk picks.
+  console.log('\n— перки: база vs легальный набор на своём уровне —');
+  const scenarios: Array<{ level: number; mobIds: string[]; label: string }> = [
+    { level: 2, mobIds: ['marauder', 'pipe_rat'], label: '2 ур. vs marauder + rat' },
+    { level: 2, mobIds: Array(4).fill('pipe_rat'), label: '2 ур. vs 4 × pipe_rat' },
+    { level: 3, mobIds: Array(4).fill('marauder'), label: '3 ур. vs 4 × marauder' },
+    { level: 5, mobIds: Array(6).fill('marauder'), label: '5 ур. vs 6 × marauder' },
+    { level: 7, mobIds: Array(16).fill('marauder'), label: '7 ур. vs 16 × marauder' },
+  ];
+  for (const s of scenarios) {
+    const perkIds = LEGAL_PERK_BUILDS[s.level] ?? [];
+    const base = report(`${s.label} [база]`, s.mobIds, 'без рамок', () => true, [], s.level);
+    const perked = report(
+      `${s.label} [перки ${perkIds.length}]`,
+      s.mobIds,
+      'без рамок',
+      () => true,
+      perkIds,
+      s.level,
+    );
+    console.log(
+      `  Δ winrate: ${(perked.winrate - base.winrate).toFixed(1)} п.п. | ` +
+        `Δ раунды: ${(perked.avgRounds - base.avgRounds).toFixed(2)}`,
+    );
+  }
+
+  // v0.3: dungeon attrition — no healing between rooms.
+  console.log('\n— подземелья: полный забег без лечения —');
+  reportDungeon('institute_9_lab', 5);
+  reportDungeon('institute_9_lab', 6);
+  reportDungeon('waste_edge_pit', 4);
+  reportDungeon('waste_edge_pit', 5);
 }
 
 // Importing this module from tests must not run the whole simulation.

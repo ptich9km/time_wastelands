@@ -128,8 +128,13 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       'medicine',
       app.gameData.battleConfig.skills.medicine.bonusPerLevel,
     );
+    // v0.3: the medic's heal_mult scales the whole heal (item + skill bonus).
+    const healMult = getCharacterProfessionBonuses(
+      app.db,
+      app.gameData.professions.professions,
+    ).healMult;
     const heal = Math.min(
-      healAmount + medicineBonus,
+      Math.floor((healAmount + medicineBonus) * healMult),
       character.hp_max - character.hp_current,
     );
     const apply = app.db.transaction(() => {

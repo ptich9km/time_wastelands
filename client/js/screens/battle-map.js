@@ -320,31 +320,31 @@ export async function renderBattleMap(container, battleId, options = {}) {
   `;
   container.replaceChildren(el);
 
-  const roundEl = el.querySelector('.battle-round');
-  const turnEl = el.querySelector('.battle-turn');
-  const bannerEl = el.querySelector('.battle-banner');
-  const mapWrap = el.querySelector('.battle-map-wrap');
-  const participantsEl = el.querySelector('.battle-participants');
-  const logEl = el.querySelector('.battle-log');
-  const apEl = el.querySelector('.battle-ap');
-  const positionEl = el.querySelector('.battle-position');
-  const weaponEl = el.querySelector('.battle-weapon');
-  const hintEl = el.querySelector('.battle-hint');
-  const errorEl = el.querySelector('.battle-error');
-  const zonesEl = el.querySelector('.battle-zones');
-  const anglePreviewEl = el.querySelector('.battle-angle-preview');
-  const burstPreviewEl = el.querySelector('.battle-burst-preview');
-  const dodgePreviewEl = el.querySelector('.battle-dodge-preview');
-  const itemsEl = el.querySelector('.battle-items');
-  const buttonsEl = el.querySelector('.battle-buttons');
-  const logButton = el.querySelector('.battle-log-new');
-  const abandonBtn = el.querySelector('.battle-abandon-btn');
-  const modalEl = el.querySelector('.battle-modal');
-  const abandonYes = el.querySelector('.battle-abandon-yes');
-  const abandonNo = el.querySelector('.battle-abandon-no');
-  const statusEl = el.querySelector('.battle-ws-status');
-  const statusLabelEl = el.querySelector('.battle-ws-label');
-  const muteBtn = el.querySelector('.battle-mute-btn');
+  const roundEl = /** @type {HTMLElement} */ (el.querySelector('.battle-round'));
+  const turnEl = /** @type {HTMLElement} */ (el.querySelector('.battle-turn'));
+  const bannerEl = /** @type {HTMLElement} */ (el.querySelector('.battle-banner'));
+  const mapWrap = /** @type {HTMLElement} */ (el.querySelector('.battle-map-wrap'));
+  const participantsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-participants'));
+  const logEl = /** @type {HTMLElement} */ (el.querySelector('.battle-log'));
+  const apEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ap'));
+  const positionEl = /** @type {HTMLElement} */ (el.querySelector('.battle-position'));
+  const weaponEl = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon'));
+  const hintEl = /** @type {HTMLElement} */ (el.querySelector('.battle-hint'));
+  const errorEl = /** @type {HTMLElement} */ (el.querySelector('.battle-error'));
+  const zonesEl = /** @type {HTMLElement} */ (el.querySelector('.battle-zones'));
+  const anglePreviewEl = /** @type {HTMLElement} */ (el.querySelector('.battle-angle-preview'));
+  const burstPreviewEl = /** @type {HTMLElement} */ (el.querySelector('.battle-burst-preview'));
+  const dodgePreviewEl = /** @type {HTMLElement} */ (el.querySelector('.battle-dodge-preview'));
+  const itemsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-items'));
+  const buttonsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-buttons'));
+  const logButton = /** @type {HTMLElement} */ (el.querySelector('.battle-log-new'));
+  const abandonBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-btn'));
+  const modalEl = /** @type {HTMLElement} */ (el.querySelector('.battle-modal'));
+  const abandonYes = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-yes'));
+  const abandonNo = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-no'));
+  const statusEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ws-status'));
+  const statusLabelEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ws-label'));
+  const muteBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-mute-btn'));
 
   const ui = {
     state: null,
@@ -427,16 +427,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
   }
 
   function flashHeal(participantId) {
-    const row = [...participantsEl.querySelectorAll('[data-participant-id]')].find(
-      (node) => node.dataset.participantId === participantId,
-    );
+    const row = /** @type {HTMLElement[]} */ ([
+      ...participantsEl.querySelectorAll('[data-participant-id]'),
+    ]).find((node) => node.dataset.participantId === participantId);
     restartClass(row?.querySelector('.battle-hp-bar'), 'hp-heal-flash');
   }
 
   function flashPose(participantId) {
-    const row = [...participantsEl.querySelectorAll('[data-participant-id]')].find(
-      (node) => node.dataset.participantId === participantId,
-    );
+    const row = /** @type {HTMLElement[]} */ ([
+      ...participantsEl.querySelectorAll('[data-participant-id]'),
+    ]).find((node) => node.dataset.participantId === participantId);
     restartClass(row?.querySelector('.battle-participant-pose'), 'anim-stance-pulse');
   }
 
@@ -550,7 +550,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
     };
     const playerArmBroken =
       player?.effects?.some((effect) => effect.id === 'arm_broken') ?? false;
-    for (const btn of buttonsEl.querySelectorAll('.battle-btn')) {
+    for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
+      buttonsEl.querySelectorAll('.battle-btn')
+    )) {
       btn.disabled = !availability[btn.dataset.action];
       btn.classList.toggle('active', btn.dataset.action === ui.mode);
       if (btn.dataset.action === 'shoot' && playerArmBroken) {
@@ -663,7 +665,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
       await new Promise((resolve) => {
         resultTimer = setTimeout(() => {
           resultTimer = null;
-          resolve();
+          resolve(undefined);
         }, delayMs);
       });
     }
@@ -950,7 +952,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
       (row) =>
         row.item &&
         row.item.type === 'consumable' &&
-        ((row.item.effect?.heal ?? 0) > 0 || row.item.effect?.cure),
+        ((row.item.effect?.heal ?? 0) > 0 ||
+          (row.item.effect?.cure?.length ?? 0) > 0 ||
+          Boolean(row.item.effect?.buff)),
     );
     itemsEl.replaceChildren();
     const title = document.createElement('p');
@@ -1036,7 +1040,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
   });
 
   buttonsEl.addEventListener('click', (event) => {
-    const btn = event.target.closest('.battle-btn');
+    const btn = /** @type {HTMLButtonElement | null} */ (
+      /** @type {Element} */ (event.target).closest('.battle-btn')
+    );
     if (!btn || btn.disabled) return;
     const action = btn.dataset.action;
     const player = playerOf(ui.state);
@@ -1071,7 +1077,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
   });
 
   zonesEl.addEventListener('click', (event) => {
-    const btn = event.target.closest('button');
+    const btn = /** @type {Element} */ (event.target).closest('button');
     if (!btn) return;
     const zone = btn.dataset.zone;
     if (zone === 'cancel') {

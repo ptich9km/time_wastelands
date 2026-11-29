@@ -172,7 +172,7 @@ export function renderCharacter(root, character, options = {}) {
     const { status, data } = await getQuests();
     if (status !== 200 || !data) return;
     const activeCount = (data.active ?? []).length;
-    const counter = el.querySelector('.char-quests-counter');
+    const counter = /** @type {HTMLElement | null} */ (el.querySelector('.char-quests-counter'));
     if (activeCount > 0 && counter) {
       counter.textContent = t('ui.quests.counter', { n: activeCount });
       counter.hidden = false;

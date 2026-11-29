@@ -66,14 +66,30 @@ export const ArmorItemSchema = BaseItem.extend({
   armor: ZoneArmorSchema,
 });
 
+// v0.3: timed positive effects. Only AP is consumed by the engine for now;
+// unknown payload keys would be dead data, so the schema stays narrow.
+export const ConsumableBuffSchema = z.object({
+  apBonus: z.number().int().min(1).max(50),
+});
+
 export const ConsumableItemSchema = BaseItem.extend({
   type: z.literal('consumable'),
   effect: z.object({
     heal: z.number().int().min(0).default(0),
-    cure: EffectKindSchema.optional(),
+    // v0.3: one consumable can clear several negative effects.
+    cure: z.array(EffectKindSchema).default([]),
     restoreCharges: z.number().int().min(0).optional(),
     durationRounds: z.number().int().min(1).optional(),
+    buff: ConsumableBuffSchema.optional(),
   }),
+}).superRefine((item, ctx) => {
+  if (item.effect.buff && item.effect.durationRounds === undefined) {
+    ctx.addIssue({
+      code: 'custom',
+      message: 'effect.buff требует durationRounds',
+      path: ['effect', 'durationRounds'],
+    });
+  }
 });
 
 export const AmmoItemSchema = BaseItem.extend({

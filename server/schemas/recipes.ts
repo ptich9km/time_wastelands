@@ -30,7 +30,11 @@ export const RecipeSchema = z.object({
   requirements: RecipeRequirementsSchema.default({ level: 1 }),
   inputs: z.array(RecipeInputSchema).min(1).max(3),
   output: RecipeOutputSchema,
+  // v0.3: seconds of real-time work at the workbench. 0 = instant.
   craftTime: z.number().int().min(0).default(0),
+  // v0.3: starter recipes are known from the first workbench visit; all other
+  // recipes must be bought from a trainer NPC.
+  starter: z.boolean().default(false),
 });
 export type Recipe = z.infer<typeof RecipeSchema>;
 

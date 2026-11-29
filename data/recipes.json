@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "recipes": [
     {
       "id": "craft_medkit",
@@ -8,7 +8,8 @@
       "requirements": { "level": 1 },
       "inputs": [{ "itemId": "bandage", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
       "output": { "itemId": "medkit", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 0,
+      "starter": true
     },
     {
       "id": "craft_ammo_light",
@@ -17,7 +18,7 @@
       "requirements": { "level": 2 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
       "output": { "itemId": "ammo_light", "qty": 2 },
-      "craftTime": 0
+      "craftTime": 20
     },
     {
       "id": "craft_energy_cell",
@@ -26,7 +27,7 @@
       "requirements": { "level": 3 },
       "inputs": [{ "itemId": "electronics", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
       "output": { "itemId": "energy_cell", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 45
     },
     {
       "id": "craft_leather_jacket",
@@ -35,7 +36,8 @@
       "requirements": { "level": 1 },
       "inputs": [{ "itemId": "rat_pelt", "qty": 3 }],
       "output": { "itemId": "leather_jacket", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 0,
+      "starter": true
     },
     {
       "id": "craft_combat_shotgun",
@@ -48,7 +50,7 @@
         { "itemId": "electronics", "qty": 1 }
       ],
       "output": { "itemId": "combat_shotgun", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 120
     },
     {
       "id": "craft_assault_rifle",
@@ -61,7 +63,7 @@
         { "itemId": "rare_crystal", "qty": 1 }
       ],
       "output": { "itemId": "assault_rifle", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 180
     },
     {
       "id": "craft_hunting_rifle",
@@ -70,7 +72,7 @@
       "requirements": { "level": 5 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 6 }, { "itemId": "electronics", "qty": 2 }],
       "output": { "itemId": "hunting_rifle", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 150
     },
     {
       "id": "craft_plasma_pistol",
@@ -83,7 +85,7 @@
         { "itemId": "energy_cell", "qty": 3 }
       ],
       "output": { "itemId": "plasma_pistol", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 240
     },
     {
       "id": "craft_katana",
@@ -92,7 +94,7 @@
       "requirements": { "level": 6 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 4 }, { "itemId": "chemicals", "qty": 2 }],
       "output": { "itemId": "katana", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 90
     },
     {
       "id": "craft_combat_helmet",
@@ -101,7 +103,7 @@
       "requirements": { "level": 4 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 3 }, { "itemId": "rat_pelt", "qty": 2 }],
       "output": { "itemId": "combat_helmet", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 90
     },
     {
       "id": "craft_reinforced_pants",
@@ -110,7 +112,7 @@
       "requirements": { "level": 5 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 4 }, { "itemId": "rat_pelt", "qty": 3 }],
       "output": { "itemId": "reinforced_pants", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 120
     },
     {
       "id": "craft_hitech_vest",
@@ -123,7 +125,7 @@
         { "itemId": "electronics", "qty": 2 }
       ],
       "output": { "itemId": "hitech_vest", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 180
     },
     {
       "id": "craft_stalker_cloak",
@@ -132,7 +134,7 @@
       "requirements": { "level": 6 },
       "inputs": [{ "itemId": "rat_pelt", "qty": 5 }, { "itemId": "chemicals", "qty": 2 }],
       "output": { "itemId": "stalker_cloak", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 120
     },
     {
       "id": "craft_titan_armor",
@@ -145,7 +147,7 @@
         { "itemId": "electronics", "qty": 4 }
       ],
       "output": { "itemId": "titan_armor", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 240
     },
     {
       "id": "craft_large_medkit",
@@ -154,7 +156,7 @@
       "requirements": { "level": 2 },
       "inputs": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
       "output": { "itemId": "large_medkit", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 45
     },
     {
       "id": "craft_super_stimpack",
@@ -167,7 +169,7 @@
         { "itemId": "spore_sample", "qty": 1 }
       ],
       "output": { "itemId": "super_stimpack", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 60
     },
     {
       "id": "craft_universal_antidote",
@@ -179,7 +181,7 @@
         { "itemId": "chemicals", "qty": 2 }
       ],
       "output": { "itemId": "universal_antidote", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 40
     },
     {
       "id": "craft_spore_antidote",
@@ -188,7 +190,7 @@
       "requirements": { "level": 2 },
       "inputs": [{ "itemId": "spore_sample", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
       "output": { "itemId": "spore_antidote", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 30
     },
     {
       "id": "craft_ammo_medium",
@@ -197,7 +199,7 @@
       "requirements": { "level": 3 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 2 }, { "itemId": "chemicals", "qty": 1 }],
       "output": { "itemId": "ammo_medium", "qty": 2 },
-      "craftTime": 0
+      "craftTime": 30
     },
     {
       "id": "craft_ammo_heavy",
@@ -206,7 +208,7 @@
       "requirements": { "level": 4 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 3 }, { "itemId": "chemicals", "qty": 2 }],
       "output": { "itemId": "ammo_heavy", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 40
     },
     {
       "id": "craft_ammo_ap",
@@ -215,7 +217,7 @@
       "requirements": { "level": 5 },
       "inputs": [{ "itemId": "ammo_medium", "qty": 2 }, { "itemId": "scrap_metal", "qty": 1 }],
       "output": { "itemId": "ammo_ap", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 60
     },
     {
       "id": "craft_electronics",
@@ -224,7 +226,7 @@
       "requirements": { "level": 3 },
       "inputs": [{ "itemId": "scrap_metal", "qty": 2 }, { "itemId": "rare_crystal", "qty": 1 }],
       "output": { "itemId": "electronics", "qty": 1 },
-      "craftTime": 0
+      "craftTime": 30
     }
   ]
 }

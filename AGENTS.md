@@ -1,8 +1,8 @@
 # Repository notes
 
 ## Source of truth
-- `README.md` stops at stage 5d-fix and is stale for battle (still mentions polling and a removed test button). `spec-10b.txt` is the last spec file in the repo; the v0.2 perk work (B1a/B1b) has no spec file, so executable code and tests are the contract. Executable code wins over prose.
-- No bundler: `client/` is served as static ES modules by `server/index.ts`. `npm run build` is only `tsc --noEmit` — no JS is emitted.
+- `README.md` stops at stage 5d-fix and is stale for battle (still mentions polling and a removed test button). `specs/spec-10b.txt` is the last spec file in the repo; the v0.2 perk work (B1a/B1b) has no spec file, so executable code and tests are the contract. Executable code wins over prose.
+- No bundler: `client/` is served as static ES modules by `server/index.ts`. `npm run build` runs `tsc` (server/tests) and `tsc -p client/tsconfig.json` (JSDoc + `checkJs`); no JS is emitted.
 - No lint, formatter, CI, pre-commit, or `opencode.json` config exists here.
 
 ## Commands
@@ -10,16 +10,20 @@
 npm i
 npm run validate-data
 npm run validate-i18n
-npx tsc --noEmit          # same as npm run build
+npx tsc --noEmit          # server + tests only
+npm run typecheck:client  # client JS via JSDoc + checkJs
+npm run build             # both typechecks
 npm test                  # vitest run, all suites
 npx vitest run tests/stage6a.test.ts
 npx vitest run server/game/battle/__tests__/engine.test.ts
+npx vitest run tests/client-screens.test.js tests/client-hex-parity.test.js
 find client/js -name '*.js' -exec node --check {} \;
 ```
 - Tests are self-contained: Fastify listens on port 0 and DBs are in-memory; no running server or seeded DB needed.
 - Node version matters: `better-sqlite3` in `node_modules` is built for Node 22 (`NODE_MODULE_VERSION` 127). Running tests/dev under the system Node 26 (147) fails with a module ABI error, not a code error. Verified working invocation: `npm exec --yes --package=node@22 -- node node_modules/vitest/vitest.mjs run` (same `--package=node@22 -- node ...` trick works for `typescript/bin/tsc` and `tsx`).
 - `npm run sim` runs 10k battle simulations; its balance warnings are informational, not test failures.
-- `tsconfig.json` includes only `server` and `tests`; client JS is not typechecked, so syntax-check touched client files manually.
+- Root `tsconfig.json` includes only `server` and `tests`; `client/tsconfig.json` typechecks `client/js/**/*.js` with `allowJs` + `checkJs` (no emit). Client `strict` is intentionally off until the JSDoc backlog is annotated; DOM-property and signature errors are still caught. `tests/client-*.test.js` are JS and outside tsc, but Vitest runs them.
+- `jsdom` is a devDependency for DOM tests. `tests/client-screens.test.js` opts in with `// @vitest-environment jsdom`; plain node tests stay in the default environment. `tests/client-hex-parity.test.js` compares `client/js/battle/hex.js` with server `hex.ts` / `los.ts` / `formulas.ts` — keep it green when touching either side.
 
 ## Data and i18n
 - `data/*.json` and `data/config/battle.json` are Zod-validated at server startup; invalid data exits the process.
@@ -42,11 +46,14 @@ find client/js -name '*.js' -exec node --check {} \;
 - Post-battle HP/XP/loot/ammo sync is server-side in `server/game/battle/sync.ts`; do not duplicate it in the client.
 - Stage 6b work is client-only except i18n keys. Do not rewrite WS, sync, or engine for UI/polish tasks.
 - Client router is `client/js/main.js` (create / character / map / location / inventory / battle-map) and keeps the `?battle=<id>` deep link.
+- v0.3 single-tab lock: `client/js/tab-lock.js` is awaited in `init()` before any game API call. Web Locks is primary; a localStorage heartbeat (2s beat, 8s stale) is the fallback. `renderCurrent()` is gated by `tabLocked`, so a blocked tab never renders screens. The overlay uses `ui.tab_lock.*` keys. Do not move `loadCharacter()` / `getHealth()` before `acquireTabLock()`.
 - `client/index.html` loads `style.css` then `battle.css`, then `main.js` as a module.
 - Battle animations/sounds are derived from WS state diffs in `detectEffects()` (`client/js/screens/battle-map.js`). No HP/log delta means no effect by design. The result overlay is deliberately delayed ~900 ms so the hit/death animation and HP-bar transition remain visible.
 - `client/js/battle/hex.js` is a manual port of server `hex.ts` / `los.ts`; keep both in sync when touching movement or LOS.
+- v0.3 AI: `decideMobAction` moves a ranged mob one hex away (`findRetreatStep`) when `distance < weaponRange` and `ap >= move + attack`. The step must keep LOS and stay inside weapon range; otherwise the mob shoots. Do not remove the AP gate — without it mobs kite forever and melee players never get a turn.
+- v0.3 consumables: `effect.buff = { apBonus }` + `durationRounds`. `useItem` immediately adds AP and pushes an effect with id = item id (re-use refreshes). `runEnemyTurn` starts each round with `apMax + effectNumber(effects, 'apBonus')`; the effect ticks down at round end. The client item filter must include `effect.buff` (and use `cure.length`, because `[]` is truthy).
 - The character screen still has the dev-only “Начать тестовый бой” button (`startTestBattle()`), despite comments claiming it was removed in stage 6.
-- Out-of-battle healing is outside the battle stack: `POST /api/character/rest`, `/api/character/heal`, `POST /api/inventory/use` (`spec-06b-fix.txt`). `characters.last_rest_at` also needs the explicit migration in `openDb()` for old DBs.
+- Out-of-battle healing is outside the battle stack: `POST /api/character/rest`, `/api/character/heal`, `POST /api/inventory/use` (`specs/spec-06b-fix.txt`). `characters.last_rest_at` also needs the explicit migration in `openDb()` for old DBs.
 
 ## Stage 7 (spawn / encounters)
 - `server/game/world/spawn.ts` (`rollEncounter`) needs `mobs` passed in — the spec signature omits it, but the level/tags/elite checks are impossible without it.
@@ -62,11 +69,12 @@ find client/js -name '*.js' -exec node --check {} \;
 - `getSellPrice` uses `Math.floor`, not the spec's `round` — the acceptance example sells rat_pelt (base 15) for 7.
 - Shop/NPC logic lives in `server/game/economy/{shop,npc}.ts`; REST in `server/api/{shop,npc}.ts`. Buying requires the character to stand in the shop's city; begging requires money < 20 AND hp < 30% (checked before the 24h `meta.last_beggar_at` cooldown).
 - `GET /api/location/:id` now returns `shopId`/`npcIds`; the shop screen is `client/js/screens/shop.js` (route `'shop'` in main.js), NPC dialog is a modal in `location.js`.
+- v0.3: `data/npcs.json` has `training: [{ recipeId, price }]`; Koval teaches the 20 non-starter recipes. Loader validates the recipe IDs, duplicate entries and that a trainer stands in a city. `GET /api/npc/:id` appends `training` with `known/canBuy/error`; `POST /api/npc/:npcId/train { recipeId }` requires the character to be in the NPC's location and returns `{ character, recipeId, knownRecipeIds }`.
 
 ## Stage 8-fix (army tags currency lore)
 - UI currency is «Армейские жетоны» / «Army tags» — i18n values only; `characters.money`, shop API and prices are untouched. `item.old_coin` strings stay as they are (an item, not currency).
 - `army_tag` is a misc ITEM (price 1, tag `currency`), not code-level money. Note: selling it yields `floor(1×0.5) = 0` — kept as spec'd (price 1).
-- Mob loot: `loot.guaranteed` is a SINGLE object, so humans (rust_digger, both bandits, bandit_shooter) carry army_tag as a rare entry with `weight 100` (= always); animals 30–50%, spores 10–20%. `battle.log.loot_army_tag` exists as an i18n key but is not wired into sync.ts (spec: no code changes).
+- Mob loot: `loot.guaranteed` is an ARRAY of entries (v0.3), so a mob can carry several guaranteed drops. Humans (rust_digger, both bandits, bandit_shooter) still carry army_tag as a rare entry with `weight 100` (= always); animals 30–50%, spores 10–20%. `collectLoot` iterates the array, and `battle.log.loot_army_tag` is wired in `sync.ts`.
 
 ## Stage 9 (progression / weapon skills)
 - `data/level_table.json` is the actual TimeZero-Rebirth table (v2.0) with cumulative `perkPoints` (0..9); `superRefine` enforces `apMax = 15+2×end`, `hpMax = 50+5×end`.
@@ -79,12 +87,12 @@ find client/js -name '*.js' -exec node --check {} \;
 ## Stage 10a (balance)
 - `battle.json`: `per.rangeBonusPerPoint = 10` (effectiveRange used by both hit curve and sniper plateau), `armor.diminishingAfter = 50` / `diminishingFactor = 0.5` (80 → 65), `healLimit.startMult = 1.2`.
 - `buildBattleState` takes an optional final `BattleConfig` arg; production routes pass `app.gameData.battleConfig`, tests without it load config from `data/`. Heal cap is `floor(hpMax × startMult)`, regen `floor(hpMax × regenPerRoundMult)`.
-- `server/scripts/sim.ts` is now a full engine simulation (`applyAction` + `runEnemyTurn`, move/shoot/endTurn) with 1000 fights per scenario by default; `SIM_BATTLES` overrides. Observed (1000 fights): 1v1 100%, 1v3 100%, hulk 0.1%; warnings only — no data tuning allowed by spec.
+- `server/scripts/sim.ts` is a full engine simulation (`applyAction` + `runEnemyTurn`, move/shoot/endTurn) with 1000 fights per scenario by default; `SIM_BATTLES` and `SIM_DUNGEONS` override. v0.3 made it level-aware: `makeFighter(db, level)` takes stats/HP/AP/perk points from `level_table`, `LEGAL_PERK_BUILDS` contains only legal builds, and `simulateDungeon` runs rooms back to back without healing. The player policy uses BFS (`stepTowardRange`) because the old greedy step stalled behind walls (200-round fights). Observed (200 fights, after ranged retreat): 1v1 100%, 1v3 ~39%, marauder ~98%, rust_hulk 0%; dungeon runs at `minLevel` 100%. Perks barely move winrate in easy fights but matter at the threshold (~L2 vs 4 rats 1→54%, ~L7 vs 16 marauders 3.5→74%). `tests/v03-sim.test.ts` pins build legality and the level base.
 
 ## Stage 10b (polish)
 - README.md is the final version (fan-made disclaimer, 3-command launch, stage-10 balance notes).
 - `sync.ts` logs `battle.log.loot_army_tag` (with `{mob}`) when `army_tag` is actually in rewards; key exists in both RU/EN dictionaries.
-- `spec-10b.txt` is truncated mid-sentence after "3 команды до игры:" — implemented the remaining listed tasks from its title/README context; no literal 30-minute manual session was possible, replaced by HTTP smoke + full test suite.
+- `specs/spec-10b.txt` is truncated mid-sentence after "3 команды до игры:" — implemented the remaining listed tasks from its title/README context; no literal 30-minute manual session was possible, replaced by HTTP smoke + full test suite.
 
 ## v0.2-B1a (perk data, DB, formulas, API)
 - `data/perks.json`: 6 perks, 3 branches (`combat`/`survival`/`social`), tiers 1–2. Validated by `server/schemas/perks.ts`: `previousPerks` must exist, sit on a lower tier, and the graph must be acyclic.
@@ -99,7 +107,15 @@ find client/js -name '*.js' -exec node --check {} \;
 - Requirements are displayed from the additive `requirements` field in the `GET /api/perks` reply (added in B1b to `serializePerks`). Keep it if you touch that serializer.
 - After a successful take the screen rebuilds from the POST reply and `main.js` refreshes the cached `character` via `onCharacterUpdated` (so `perk_points`/`hp_max` are not stale on the character screen).
 - i18n: B1a keys stay `ui.perk.branch.*` / `ui.perk.reason.*`; B1b added only `ui.perks.*` (title, statuses, buttons, requirements, errors, `tier`) and reuses `ui.character.perk_points` for the header. Do not duplicate branch/reason strings into `ui.perks.*`.
-- No UI tests; `tests/stage-b1a*.test.ts` cover the server only and must stay green.
+- UI tests exist since v0.3: `tests/client-screens.test.js` (jsdom) covers character/perks/shop/craft rendering, the trainer block and the click → API → re-render loop with a mocked `api.js`. `tests/stage-b1a*.test.ts` still cover the perk server only and must stay green.
+
+## v0.3 crafting (recipes_known + craft_jobs)
+- `data/recipes.json` version `1.2`: `starter` marks recipes known from the first workbench visit (currently medkit + leather jacket), `craftTime` is seconds (`0` = instant, advanced recipes 20–240).
+- `ensureStarterRecipes()` seeds starter rows once and writes `meta.recipes_seeded_v03`; call it from `GET/POST /api/craft` paths (`craft()` also calls it). `canCraft` now checks `recipes_known` and an active job before ingredients.
+- `GET /api/craft` returns ONLY learned recipes plus `activeJob`; `POST /api/craft` returns `{ mode: 'instant', output }` or `{ mode: 'job', job }`; `POST /api/craft/claim` returns `not_ready` with `remainingMs` until `finishes_at`.
+- `craft_jobs` keeps one unclaimed job per character via `idx_craft_jobs_active` (partial unique index); claim marks `claimed_at` and keeps history. `server/db/craft-repo.ts` owns the SQL.
+- Client workbench uses `recipe.recipeId` (the API field), not `recipe.id`; it shows only learned recipes, a live job timer and a claim button. Training rows live in `renderNpcTraining()` in `location.js`.
+- Tests: `tests/v03-craft-jobs.test.ts` (entity + REST), plus craft/trainer cases in `tests/client-screens.test.js`.
 
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.

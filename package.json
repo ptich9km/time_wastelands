@@ -1,7 +1,8 @@
 {
   "scripts": {
     "dev": "tsx watch server/index.ts",
-    "build": "tsc",
+    "build": "tsc && tsc -p client/tsconfig.json",
+    "typecheck:client": "tsc -p client/tsconfig.json",
     "validate-data": "tsx server/scripts/validate-data.ts",
     "validate-i18n": "tsx server/scripts/validate-i18n.ts",
     "sim": "tsx server/scripts/sim.ts",
@@ -23,6 +24,7 @@
   "private": true,
   "devDependencies": {
     "@types/ws": "^8.18.2",
+    "jsdom": "^31.0.1",
     "typescript": "^7.0.2"
   }
 }

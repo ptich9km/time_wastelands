@@ -31,11 +31,15 @@ export function t(key, params) {
 export function applyTranslations() {
   document.title = t('ui.title');
   document.documentElement.lang = currentLang;
-  for (const el of document.querySelectorAll('[data-i18n]')) {
-    el.textContent = t(el.dataset.i18n);
+  for (const el of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('[data-i18n]')
+  )) {
+    el.textContent = t(el.dataset.i18n ?? '');
   }
-  for (const el of document.querySelectorAll('[data-i18n-placeholder]')) {
-    el.placeholder = t(el.dataset.i18nPlaceholder);
+  for (const el of /** @type {NodeListOf<HTMLInputElement>} */ (
+    document.querySelectorAll('[data-i18n-placeholder]')
+  )) {
+    el.placeholder = t(el.dataset.i18nPlaceholder ?? '');
   }
 }
 
@@ -45,7 +49,9 @@ export async function setLang(lang) {
   localStorage.setItem(STORAGE_KEY, lang);
   dict = await getDictionary(lang);
   applyTranslations();
-  for (const btn of document.querySelectorAll('.lang-btn')) {
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('.lang-btn')
+  )) {
     btn.classList.toggle('active', btn.dataset.lang === lang);
   }
 }

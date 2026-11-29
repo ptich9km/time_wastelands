@@ -320,3 +320,21 @@ export async function craftItem(recipeId) {
   return { status: res.status, data };
 }
 
+// v0.3: claim a finished real-time craft job.
+export async function claimCraft() {
+  const res = await fetch('/api/craft/claim', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.3: buy a recipe from a trainer NPC.
+export async function trainRecipe(npcId, recipeId) {
+  const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}/train`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ recipeId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+

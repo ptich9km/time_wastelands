@@ -1,10 +1,18 @@
-// v0.2-C6a: crafting REST API — the recipe list with per-recipe availability
-// and the craft action. The workbench UI is v0.2-C6b.
+// v0.2-C6a: crafting REST API — the learned recipe list with per-recipe
+// availability, the craft action and (v0.3) the active job claim.
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { getInventory } from '../db/inventory-repo';
-import { canCraft, craft, getAllRecipes } from '../game/entities/craft';
+import { getKnownRecipeIds } from '../db/craft-repo';
+import {
+  canCraft,
+  claimCraft,
+  craft,
+  describeActiveJob,
+  ensureStarterRecipes,
+  getAllRecipes,
+} from '../game/entities/craft';
 
 export async function craftRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/craft', async (_req, reply) => {
@@ -12,30 +20,39 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
+    const recipes = app.gameData.recipes.recipes;
+    ensureStarterRecipes(app.db, recipes);
+    const known = getKnownRecipeIds(app.db);
     const inventory = getInventory(app.db);
+    const activeJob = describeActiveJob(app.db, recipes);
 
     return {
-      recipes: getAllRecipes(app.gameData.recipes.recipes).map((recipe) => {
-        const check = canCraft(
-          app.db,
-          character,
-          recipe,
-          inventory,
-          app.gameData.world,
-        );
-        return {
-          recipeId: recipe.id,
-          nameKey: recipe.nameKey,
-          descriptionKey: recipe.descriptionKey,
-          requirements: recipe.requirements,
-          inputs: recipe.inputs,
-          output: recipe.output,
-          canCraft: check.ok,
-          ...(check.ok
-            ? {}
-            : { error: check.error, ...(check.missing ? { missing: check.missing } : {}) }),
-        };
-      }),
+      recipes: getAllRecipes(recipes)
+        .filter((recipe) => known.has(recipe.id))
+        .map((recipe) => {
+          const check = canCraft(
+            app.db,
+            character,
+            recipe,
+            inventory,
+            app.gameData.world,
+          );
+          return {
+            recipeId: recipe.id,
+            nameKey: recipe.nameKey,
+            descriptionKey: recipe.descriptionKey,
+            requirements: recipe.requirements,
+            inputs: recipe.inputs,
+            output: recipe.output,
+            craftTime: recipe.craftTime,
+            canCraft: check.ok,
+            ...(check.ok
+              ? {}
+              : { error: check.error, ...(check.missing ? { missing: check.missing } : {}) }),
+          };
+        }),
+      knownRecipeIds: [...known],
+      activeJob,
     };
   });
 
@@ -57,9 +74,30 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       });
     }
     return {
+      mode: result.mode,
+      character: result.character,
+      inventory: result.inventory,
+      ...(result.mode === 'instant' ? { output: result.output } : { job: result.job }),
+    };
+  });
+
+  app.post('/api/craft/claim', async (_req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) {
+      return reply.status(404).send({ error: 'no_character' });
+    }
+    const result = claimCraft(app.db, app.gameData.recipes.recipes);
+    if (!result.ok) {
+      return reply.status(400).send({
+        error: result.error,
+        ...(result.remainingMs !== undefined ? { remainingMs: result.remainingMs } : {}),
+      });
+    }
+    return {
       character: result.character,
       inventory: result.inventory,
       output: result.output,
+      jobId: result.jobId,
     };
   });
 }

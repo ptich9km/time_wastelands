@@ -101,11 +101,14 @@ describe('C6c: recipes content', () => {
     }
   });
 
-  it('every recipe requires level >= 1 and craftTime 0', () => {
+  it('every recipe requires level >= 1 and has a non-negative craftTime', () => {
     for (const recipe of RECIPES) {
       expect(recipe.requirements.level, recipe.id).toBeGreaterThanOrEqual(1);
-      expect(recipe.craftTime, recipe.id).toBe(0);
+      expect(recipe.craftTime, recipe.id).toBeGreaterThanOrEqual(0);
     }
+    // v0.3: basic recipes stay instant, advanced ones use real-time jobs.
+    expect(getRecipe('craft_medkit', RECIPES)?.craftTime).toBe(0);
+    expect(getRecipe('craft_ammo_light', RECIPES)?.craftTime).toBeGreaterThan(0);
   });
 
   it('has no cyclic recipes at the item level', () => {

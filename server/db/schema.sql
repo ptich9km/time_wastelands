@@ -168,3 +168,21 @@ CREATE TABLE IF NOT EXISTS recipes_known (
   PRIMARY KEY (character_id, recipe_id),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
+
+-- v0.3: real-time crafting jobs. One unclaimed job per character (partial
+-- unique index); claimed rows are kept as history.
+CREATE TABLE IF NOT EXISTS craft_jobs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL DEFAULT 1 CHECK (character_id = 1),
+  recipe_id TEXT NOT NULL,
+  started_at TEXT NOT NULL,
+  finishes_at TEXT NOT NULL,
+  output_json TEXT NOT NULL,
+  claimed_at TEXT NULL,
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_craft_jobs_active
+  ON craft_jobs(character_id) WHERE claimed_at IS NULL;
+CREATE INDEX IF NOT EXISTS idx_craft_jobs_character
+  ON craft_jobs(character_id, claimed_at);

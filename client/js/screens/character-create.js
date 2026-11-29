@@ -25,9 +25,9 @@ export function renderCharacterCreate(root, { onCreated }) {
   `;
   root.replaceChildren(el);
 
-  const input = el.querySelector('#char-name');
-  const errorEl = el.querySelector('#char-create-error');
-  const submitBtn = el.querySelector('#char-create-submit');
+  const input = /** @type {HTMLInputElement} */ (el.querySelector('#char-name'));
+  const errorEl = /** @type {HTMLElement} */ (el.querySelector('#char-create-error'));
+  const submitBtn = /** @type {HTMLButtonElement} */ (el.querySelector('#char-create-submit'));
 
   const showError = (key) => {
     errorEl.textContent = t(key);

@@ -238,7 +238,7 @@ export function renderShop(root, shopId, options) {
 
       const priceEl = document.createElement('span');
       priceEl.className = 'shop-price';
-      priceEl.textContent = price;
+      priceEl.textContent = String(price);
 
       const sellBtn = document.createElement('button');
       sellBtn.className = 'btn btn-secondary';

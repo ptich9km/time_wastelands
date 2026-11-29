@@ -162,7 +162,7 @@ describe('crossValidate (v2.0)', () => {
 
   it('loot моба ссылается на несуществующий itemId → ошибка', () => {
     const data = loadGameData(DATA_DIR);
-    data.mobs.mobs[0].loot.guaranteed = { itemId: 'no_such_item', weight: 1 };
+    data.mobs.mobs[0].loot.guaranteed = [{ itemId: 'no_such_item', weight: 1 }];
     expect(() => crossValidate(data)).toThrow(/no_such_item/);
   });
 

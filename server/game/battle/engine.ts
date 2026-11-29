@@ -522,8 +522,11 @@ export function applyAction(params: {
       const item = items.find((i) => i.id === action.itemId);
       if (!item || item.type !== 'consumable') return { ok: false, error: 'unknown_item' };
       const healAmount = item.effect.heal ?? 0;
-      const cure = item.effect.cure;
-      if (healAmount <= 0 && !cure) return { ok: false, error: 'unknown_item' };
+      const cures: readonly string[] = item.effect.cure;
+      const buff = item.effect.buff;
+      if (healAmount <= 0 && cures.length === 0 && !buff) {
+        return { ok: false, error: 'unknown_item' };
+      }
       const cost = config.apCosts.useItem;
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
       player.ap -= cost;
@@ -531,14 +534,40 @@ export function applyAction(params: {
       let healed = 0;
       if (healAmount > 0) {
         const room = Math.max(0, player.hpMax - player.hp);
-        healed = Math.min(healAmount, room, next.healLimit.current);
+        // v0.3: the medic's heal_mult scales in-battle item healing as well.
+        const healMult = params.professionBonuses?.healMult ?? 1;
+        healed = Math.min(
+          Math.floor(healAmount * healMult),
+          room,
+          next.healLimit.current,
+        );
         player.hp += healed;
         next.healLimit.current -= healed;
       }
-      if (cure) player.effects = player.effects.filter((e) => e.kind !== cure);
+      if (cures.length > 0) {
+        player.effects = player.effects.filter((e) => !cures.includes(e.kind));
+      }
+      if (buff) {
+        const ttl = item.effect.durationRounds ?? 1;
+        // Re-using the same stim refreshes its duration instead of stacking.
+        player.effects = player.effects.filter((e) => e.id !== item.id);
+        player.effects.push({
+          id: item.id,
+          kind: 'buff',
+          ttlRounds: ttl,
+          payload: { apBonus: buff.apBonus },
+        });
+        player.ap += buff.apBonus;
+      }
 
       const itemName = t(item.nameKey, lang);
-      if (healed > 0) {
+      if (buff) {
+        push('info', t('battle.log.buff', lang, {
+          item: itemName,
+          ap: buff.apBonus,
+          rounds: item.effect.durationRounds ?? 1,
+        }));
+      } else if (healed > 0) {
         push('heal', t('battle.log.heal', lang, { item: itemName, hp: healed }));
       } else if (healAmount > 0) {
         push('info', t('battle.log.heal_limit_exceeded', lang, { item: itemName }));
@@ -807,7 +836,8 @@ export function runEnemyTurn(params: {
     next.healLimit.current + next.healLimit.regenPerRound,
   );
   for (const p of next.participants) {
-    p.ap = p.apMax;
+    // v0.3: timed AP buffs (combat_stim) add to the start-of-round pool.
+    p.ap = p.apMax + effectNumber(p.effects, 'apBonus');
     p.effects = p.effects
       .map((e) => (e.ttlRounds >= 999 ? e : { ...e, ttlRounds: e.ttlRounds - 1 }))
       .filter((e) => e.ttlRounds > 0);

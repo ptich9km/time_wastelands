@@ -1,12 +1,11 @@
 // v0.2-C2a: dungeon run rules — entering, room progression, completion and
 // exit. No combat logic lives here: the API starts a normal battle for a room
-// and the player advances manually after a victory.
+// and battle sync advances the run after a victory.
 
 import type Database from 'better-sqlite3';
 import type { Character } from './character';
 import type { Dungeon, DungeonLootEntry, DungeonRoom } from '../../schemas/dungeons';
 import { getActiveBattleForCharacter } from '../../db/battle-repo';
-import { getCharacter as getCharacterRow } from '../../db/character-repo';
 import { addItem } from '../../db/inventory-repo';
 import type { BattleState } from '../battle/state';
 
@@ -148,37 +147,6 @@ export interface DungeonCompletionRewards {
   items: DungeonLootEntry[];
   xp: number;
   money: number;
-}
-
-export type NextRoomResult =
-  | { ok: true; run: DungeonRun; room: DungeonRoom }
-  | {
-      ok: true;
-      completed: true;
-      run: DungeonRun;
-      rewards: DungeonCompletionRewards;
-    }
-  | { ok: false; error: DungeonError };
-
-export function nextRoom(
-  db: Database.Database,
-  run: DungeonRun,
-  dungeons: Dungeon[],
-): NextRoomResult {
-  const dungeon = getDungeon(run.dungeonId, dungeons);
-  if (!dungeon) return { ok: false, error: 'not_found' };
-  if (run.status !== 'active') return { ok: false, error: 'not_active' };
-
-  const next = run.currentRoom + 1;
-  if (next >= dungeon.rooms.length) {
-    const character = getCharacterRow(db);
-    const done = completeDungeon(db, run, dungeon, character);
-    if (!done.ok) return done;
-    return { ok: true, completed: true, run: done.run, rewards: done.rewards };
-  }
-
-  db.prepare('UPDATE dungeon_runs SET current_room = ? WHERE id = ?').run(next, run.id);
-  return { ok: true, run: { ...run, currentRoom: next }, room: dungeon.rooms[next] };
 }
 
 export function exitDungeon(

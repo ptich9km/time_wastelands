@@ -35,7 +35,11 @@ export class AudioSynth {
       if (this.ctx?.state === 'suspended') this.ctx.resume();
       return;
     }
-    const Ctor = window.AudioContext || window.webkitAudioContext;
+    const Ctor =
+      window.AudioContext ||
+      /** @type {typeof AudioContext | undefined} */ (
+        /** @type {any} */ (window).webkitAudioContext
+      );
     if (!Ctor) return;
     this.ctx = new Ctor();
     this.master = this.ctx.createGain();
@@ -88,7 +92,7 @@ export class AudioSynth {
     const start = this.ctx.currentTime + delay;
     const osc = this.ctx.createOscillator();
     const amp = this.ctx.createGain();
-    osc.type = wave;
+    osc.type = /** @type {OscillatorType} */ (wave);
     osc.frequency.setValueAtTime(from, start);
     if (to !== from) {
       osc.frequency.exponentialRampToValueAtTime(Math.max(1, to), start + duration);
@@ -112,7 +116,7 @@ export class AudioSynth {
     const source = this.ctx.createBufferSource();
     source.buffer = buffer;
     const filter = this.ctx.createBiquadFilter();
-    filter.type = filterType;
+    filter.type = /** @type {BiquadFilterType} */ (filterType);
     filter.frequency.value = freq;
     const amp = this.ctx.createGain();
     amp.gain.setValueAtTime(gain, start);

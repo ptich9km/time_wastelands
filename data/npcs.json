@@ -8,7 +8,29 @@
       "role": "blacksmith",
       "portrait": "/assets/npcs/koval.png",
       "dialogueKeys": ["npc.koval.line.1", "npc.koval.line.2", "npc.koval.line.3", "npc.koval.line.4", "npc.koval.line.5", "npc.koval.line.6"],
-      "rumorKeys": ["npc.koval.rumor.1"]
+      "rumorKeys": ["npc.koval.rumor.1"],
+      "training": [
+        { "recipeId": "craft_ammo_light", "price": 25 },
+        { "recipeId": "craft_energy_cell", "price": 90 },
+        { "recipeId": "craft_combat_shotgun", "price": 450 },
+        { "recipeId": "craft_assault_rifle", "price": 800 },
+        { "recipeId": "craft_hunting_rifle", "price": 550 },
+        { "recipeId": "craft_plasma_pistol", "price": 1400 },
+        { "recipeId": "craft_katana", "price": 500 },
+        { "recipeId": "craft_combat_helmet", "price": 350 },
+        { "recipeId": "craft_reinforced_pants", "price": 400 },
+        { "recipeId": "craft_hitech_vest", "price": 1300 },
+        { "recipeId": "craft_stalker_cloak", "price": 700 },
+        { "recipeId": "craft_titan_armor", "price": 1600 },
+        { "recipeId": "craft_large_medkit", "price": 60 },
+        { "recipeId": "craft_super_stimpack", "price": 180 },
+        { "recipeId": "craft_universal_antidote", "price": 90 },
+        { "recipeId": "craft_spore_antidote", "price": 45 },
+        { "recipeId": "craft_ammo_medium", "price": 30 },
+        { "recipeId": "craft_ammo_heavy", "price": 45 },
+        { "recipeId": "craft_ammo_ap", "price": 120 },
+        { "recipeId": "craft_electronics", "price": 55 }
+      ]
     },
     {
       "id": "vera",

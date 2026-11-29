@@ -3,6 +3,7 @@
 import { getHealth, getCharacter, getActiveBattle, getDungeonCurrent, startBattle } from './api.js';
 import { armAudioOnGesture } from './audio.js';
 import { initLang, setLang, t } from './i18n.js';
+import { acquireTabLock } from './tab-lock.js';
 import { renderCharacterCreate } from './screens/character-create.js';
 import { renderCharacter } from './screens/character.js';
 import { renderMap } from './screens/map.js';
@@ -20,6 +21,8 @@ import { renderDungeonResult } from './screens/dungeon-result.js';
 const root = document.getElementById('screen-root');
 
 let character = null;
+// v0.3: a tab without the single-tab lock must not render or call game APIs.
+let tabLocked = true;
 // Current screen: 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'craft' | 'battle-map'.
 let screen = 'character';
 let currentLocationId = null;
@@ -73,6 +76,8 @@ async function startTestBattle() {
 }
 
 function renderCurrent() {
+  // A blocked tab shows only the lock overlay; the first tab keeps the game.
+  if (tabLocked) return;
   // The tracker is a body-level widget; every screen change rebuilds it.
   removeQuestTracker();
   if (!character) {
@@ -225,15 +230,24 @@ async function loadCharacter() {
 }
 
 async function init() {
-  for (const btn of document.querySelectorAll('.lang-btn')) {
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('.lang-btn')
+  )) {
     btn.addEventListener('click', async () => {
-      await setLang(btn.dataset.lang);
+      await setLang(btn.dataset.lang ?? 'ru');
       renderCurrent(); // language switch re-renders the current screen
     });
   }
 
   armAudioOnGesture();
   await setLang(initLang());
+
+  // v0.3: hold the game lock for the whole tab lifetime. A second tab waits
+  // on the lock overlay and boots automatically when this tab closes.
+  await acquireTabLock({
+    onAcquired: () => { tabLocked = false; },
+    onLost: () => { tabLocked = true; },
+  });
 
   try {
     // Sanity-check the server (health is kept for /health diagnostics).

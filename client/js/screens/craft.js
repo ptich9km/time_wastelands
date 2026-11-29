@@ -2,7 +2,14 @@
 // craft action and its inline result. The recipe data, rules and the craft
 // transaction stay server-side (v0.2-C6a); this module only renders them.
 
-import { getCraft, getCharacter, getInventory, getLocation, craftItem } from '../api.js';
+import {
+  getCraft,
+  getCharacter,
+  getInventory,
+  getLocation,
+  craftItem,
+  claimCraft,
+} from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 
@@ -25,9 +32,20 @@ const CRAFT_ERRORS = new Set([
   'level',
   'missing_ingredients',
   'profession',
+  'not_known',
+  'job_in_progress',
+  'not_ready',
+  'no_job',
   'not_found',
   'no_character',
 ]);
+
+function formatDuration(ms) {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, '0')}`;
+}
 
 function itemName(itemId) {
   return t(`item.${itemId}.name`);
@@ -81,11 +99,13 @@ export function renderCraft(root, options = {}) {
 
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
+  const messageEl = document.createElement('p');
+  messageEl.className = 'location-action-message';
 
   const list = document.createElement('div');
   list.className = 'craft-recipes';
 
-  wrap.append(head, moneyEl, cityError, errorEl, list);
+  wrap.append(head, moneyEl, cityError, errorEl, messageEl, list);
   root.replaceChildren(wrap);
 
   let recipes = [];
@@ -93,6 +113,9 @@ export function renderCraft(root, options = {}) {
   let inventory = [];
   let inCity = true;
   let busy = false;
+  let activeJob = null;
+  let jobTimer = null;
+  let notice = '';
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
   const results = new Map();
 
@@ -108,12 +131,23 @@ export function renderCraft(root, options = {}) {
       : '';
   }
 
+  function stopJobTimer() {
+    if (jobTimer) {
+      clearInterval(jobTimer);
+      jobTimer = null;
+    }
+  }
+
   function render() {
+    stopJobTimer();
     renderMoney();
     list.replaceChildren();
+    messageEl.textContent = notice;
 
     cityError.hidden = inCity;
     if (!inCity) cityError.textContent = t('ui.craft.error.not_in_city');
+
+    if (activeJob) list.append(buildJobPanel());
 
     if (recipes.length === 0) {
       const empty = document.createElement('p');
@@ -126,6 +160,78 @@ export function renderCraft(root, options = {}) {
     for (const recipe of recipes) {
       list.append(buildCard(recipe));
     }
+  }
+
+  function buildJobPanel() {
+    const panel = document.createElement('div');
+    panel.className = `craft-job${activeJob.ready ? ' ready' : ''}`;
+
+    const title = document.createElement('h3');
+    title.className = 'craft-job-title';
+    title.textContent = t('ui.craft.job.title');
+
+    const name = document.createElement('p');
+    name.className = 'craft-job-name';
+    name.textContent = t(activeJob.nameKey);
+
+    const timer = document.createElement('p');
+    timer.className = 'craft-job-timer';
+
+    const claimBtn = document.createElement('button');
+    claimBtn.className = 'btn craft-btn';
+    claimBtn.textContent = t('ui.craft.job.claim');
+
+    const update = () => {
+      if (!panel.isConnected) {
+        stopJobTimer();
+        return;
+      }
+      const left = Math.max(0, Date.parse(activeJob.finishesAt) - Date.now());
+      timer.textContent = left > 0
+        ? t('ui.craft.job.remaining', { time: formatDuration(left) })
+        : t('ui.craft.job.ready');
+      claimBtn.disabled = busy || left > 0;
+      panel.classList.toggle('ready', left === 0);
+    };
+
+    claimBtn.addEventListener('click', claim);
+    panel.append(title, name, timer, claimBtn);
+    update();
+    if (!activeJob.ready) jobTimer = setInterval(update, 1000);
+    return panel;
+  }
+
+  async function claim() {
+    if (busy || !activeJob) return;
+    busy = true;
+    errorEl.textContent = '';
+    notice = '';
+    let status = 0;
+    let data = null;
+    try {
+      ({ status, data } = await claimCraft());
+    } catch (err) {
+      console.error(err);
+    }
+    if (status === 200 && data) {
+      character = data.character ?? character;
+      inventory = data.inventory ?? inventory;
+      options.onCharacterUpdated?.(character);
+      results.set(activeJob.recipeId, {
+        ok: true,
+        itemId: data.output?.itemId ?? activeJob.output.itemId,
+        qty: data.output?.qty ?? activeJob.output.qty,
+      });
+      activeJob = null;
+      notice = t('ui.craft.job.claimed', {
+        name: t(`item.${data.output?.itemId ?? ''}.name`),
+      });
+      await reloadRecipes();
+    } else {
+      errorEl.textContent = postErrorText(data?.error);
+    }
+    busy = false;
+    render();
   }
 
   function buildCard(recipe) {
@@ -161,6 +267,14 @@ export function renderCraft(root, options = {}) {
         profession: t(`profession.${recipe.requirements.profession}.name`),
       });
       requirements.append(profession);
+    }
+    if (recipe.craftTime > 0) {
+      const time = document.createElement('span');
+      time.className = 'craft-requirement';
+      time.textContent = t('ui.craft.craft_time', {
+        time: formatDuration(recipe.craftTime * 1000),
+      });
+      requirements.append(time);
     }
 
     const inputsLabel = document.createElement('p');
@@ -216,7 +330,7 @@ export function renderCraft(root, options = {}) {
     if (!recipe.canCraft) craftBtn.title = craftErrorText(recipe);
     craftBtn.addEventListener('click', () => craft(recipe));
 
-    const result = results.get(recipe.id);
+    const result = results.get(recipe.recipeId);
     const resultEl = document.createElement('p');
     if (result?.ok) {
       resultEl.className = 'craft-created';
@@ -237,13 +351,14 @@ export function renderCraft(root, options = {}) {
   async function craft(recipe) {
     if (busy || !recipe.canCraft) return;
     busy = true;
-    results.delete(recipe.id);
+    results.delete(recipe.recipeId);
+    notice = '';
     render();
 
     let status = 0;
     let data = null;
     try {
-      ({ status, data } = await craftItem(recipe.id));
+      ({ status, data } = await craftItem(recipe.recipeId));
     } catch (err) {
       console.error(err);
     }
@@ -252,14 +367,19 @@ export function renderCraft(root, options = {}) {
       character = data.character ?? character;
       inventory = data.inventory ?? inventory;
       options.onCharacterUpdated?.(character);
-      results.set(recipe.id, {
-        ok: true,
-        itemId: data.output?.itemId ?? recipe.output.itemId,
-        qty: data.output?.qty ?? recipe.output.qty,
-      });
+      if (data.mode === 'job') {
+        activeJob = data.job ?? null;
+        notice = t('ui.craft.job.started', { name: t(recipe.nameKey) });
+      } else {
+        results.set(recipe.recipeId, {
+          ok: true,
+          itemId: data.output?.itemId ?? recipe.output.itemId,
+          qty: data.output?.qty ?? recipe.output.qty,
+        });
+      }
       await reloadRecipes();
     } else {
-      results.set(recipe.id, { ok: false, error: data?.error });
+      results.set(recipe.recipeId, { ok: false, error: data?.error });
       // A rejected craft means the cached list is stale: refresh ingredients.
       await reloadRecipes();
     }
@@ -274,8 +394,10 @@ export function renderCraft(root, options = {}) {
     const [craftRes, invRes] = await Promise.all([getCraft(), getInventory()]);
     if (craftRes.status === 200 && craftRes.data) {
       recipes = craftRes.data.recipes ?? [];
+      activeJob = craftRes.data.activeJob ?? null;
     } else if (craftRes.status === 404) {
       recipes = [];
+      activeJob = null;
       errorEl.textContent = t('ui.craft.error.no_character');
     }
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
@@ -302,6 +424,7 @@ export function renderCraft(root, options = {}) {
 
     if (craftRes.status === 200 && craftRes.data) {
       recipes = craftRes.data.recipes ?? [];
+      activeJob = craftRes.data.activeJob ?? null;
     } else if (craftRes.status === 404) {
       errorEl.textContent = t('ui.craft.error.no_character');
     } else {

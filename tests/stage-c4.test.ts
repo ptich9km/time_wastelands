@@ -143,8 +143,10 @@ describe('data/mobs.json (C4 content)', () => {
     const itemIds = new Set(ITEMS.map((i) => i.id));
     for (const id of NEW_MOBS) {
       const guaranteed = mob(id).loot.guaranteed;
-      expect(guaranteed, id).toBeDefined();
-      expect(itemIds.has(guaranteed!.itemId), `${id}: ${guaranteed!.itemId}`).toBe(true);
+      expect(guaranteed.length, id).toBeGreaterThan(0);
+      for (const entry of guaranteed) {
+        expect(itemIds.has(entry.itemId), `${id}: ${entry.itemId}`).toBe(true);
+      }
     }
   });
 
@@ -305,7 +307,7 @@ describe('i18n (C4 mobs)', () => {
 
   it('все мобы по-прежнему приносят army_tag (инвариант stage 8-fix)', () => {
     for (const m of MOBS) {
-      const inGuaranteed = m.loot.guaranteed?.itemId === 'army_tag';
+      const inGuaranteed = m.loot.guaranteed.some((g) => g.itemId === 'army_tag');
       const inRare = m.loot.rare.some((r) => r.itemId === 'army_tag');
       expect(inGuaranteed || inRare, m.id).toBe(true);
     }

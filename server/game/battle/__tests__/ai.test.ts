@@ -3,6 +3,7 @@ import path from 'node:path';
 import { decideMobAction, findBestMoveHex } from '../ai';
 import type { BattleState, Obstacle, Participant } from '../state';
 import { initialZoneHp } from '../formulas';
+import { hexDistance } from '../hex';
 import { loadGameData } from '../../../schemas/loader';
 import { loadI18n, setI18n } from '../../../i18n';
 
@@ -150,6 +151,35 @@ describe('decideMobAction: aggressive', () => {
     const mob = mobFixture('bandit_shooter', { q: 5, r: 3 });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state).type).toBe('move');
+  });
+
+  it('стрелок: distance 1, range 3, AP хватает → отходит на дистанцию', () => {
+    const player = playerFixture();
+    const mob = mobFixture('bandit_shooter', { q: 2, r: 3 });
+    const state = makeState([player, mob]);
+    const decision = decide(mob, state);
+    expect(decision.type).toBe('move');
+    if (decision.type === 'move') {
+      expect(hexDistance(decision.to, player.hex)).toBeGreaterThan(1);
+      expect(hexDistance(decision.to, player.hex)).toBeLessThanOrEqual(3);
+    }
+  });
+
+  it('стрелок: distance 1, AP не хватает на шаг+выстрел → стреляет в упор', () => {
+    const mob = mobFixture('bandit_shooter', { q: 2, r: 3 }, { ap: 11 });
+    const state = makeState([playerFixture(), mob]);
+    expect(decide(mob, state)).toMatchObject({ type: 'shoot', targetId: 'player' });
+  });
+
+  it('стрелок: distance 2, range 3 → отходит до дистанции 3', () => {
+    const player = playerFixture();
+    const mob = mobFixture('bandit_shooter', { q: 3, r: 3 });
+    const state = makeState([player, mob]);
+    const decision = decide(mob, state);
+    expect(decision.type).toBe('move');
+    if (decision.type === 'move') {
+      expect(hexDistance(decision.to, player.hex)).toBe(3);
+    }
   });
 });
 

@@ -1,10 +1,17 @@
-// v0.2-C6a: crafting core — recipe lookup, possibility check and the atomic
-// craft. `recipes_known` exists for v0.3 learning, so every recipe is treated
-// as known here and canCraft does not consult the table.
+// v0.2-C6a: crafting core — recipe lookup, possibility check, the instant
+// craft and (v0.3) real-time jobs plus recipe learning.
 
 import type Database from 'better-sqlite3';
 import { addItem, getInventory, removeItem, type InventoryRow } from '../../db/inventory-repo';
-import { getCharacter as getCharacterRow } from '../../db/character-repo';
+import { getCharacter as getCharacterRow, updateCharacter } from '../../db/character-repo';
+import {
+  getActiveCraftJob,
+  getKnownRecipeIds,
+  insertCraftJob,
+  insertKnownRecipe,
+  markCraftJobClaimed,
+  type CraftJobRow,
+} from '../../db/craft-repo';
 import type { Recipe, RecipeOutput } from '../../schemas/recipes';
 import type { WorldFile } from '../../schemas/world';
 import type { Character } from './character';
@@ -15,7 +22,13 @@ export interface MissingIngredient {
   have: number;
 }
 
-export type CanCraftError = 'not_in_city' | 'level' | 'missing_ingredients' | 'profession';
+export type CanCraftError =
+  | 'not_in_city'
+  | 'level'
+  | 'profession'
+  | 'not_known'
+  | 'job_in_progress'
+  | 'missing_ingredients';
 
 export type CanCraftResult =
   | { ok: true }
@@ -26,11 +39,53 @@ export type CraftError = 'not_found' | CanCraftError;
 export type CraftResult =
   | {
       ok: true;
+      mode: 'instant';
       character: Character;
       inventory: InventoryRow[];
       output: RecipeOutput;
     }
+  | {
+      ok: true;
+      mode: 'job';
+      character: Character;
+      inventory: InventoryRow[];
+      job: ActiveCraftJob;
+    }
   | { ok: false; error: CraftError; missing?: MissingIngredient[] };
+
+export interface ActiveCraftJob {
+  id: number;
+  recipeId: string;
+  nameKey: string;
+  output: RecipeOutput;
+  startedAt: string;
+  finishesAt: string;
+  remainingMs: number;
+  ready: boolean;
+}
+
+export type LearnError =
+  | 'not_found'
+  | 'already_known'
+  | 'level'
+  | 'profession'
+  | 'not_enough_money';
+
+export type LearnResult =
+  | { ok: true; character: Character; recipeId: string }
+  | { ok: false; error: LearnError };
+
+export type ClaimResult =
+  | {
+      ok: true;
+      character: Character;
+      inventory: InventoryRow[];
+      output: RecipeOutput;
+      jobId: number;
+    }
+  | { ok: false; error: 'no_job' | 'not_ready' | 'not_found'; remainingMs?: number };
+
+const STARTER_META_KEY = 'recipes_seeded_v03';
 
 export function getRecipe(recipeId: string, recipes: Recipe[]): Recipe | null {
   return recipes.find((recipe) => recipe.id === recipeId) ?? null;
@@ -48,10 +103,30 @@ function countItem(inventory: InventoryRow[], itemId: string): number {
 }
 
 /**
- * Checks location, level, profession and ingredients. When `world` is passed,
- * the character must stand in a city; the check is first so the UI never offers
- * a craft the POST would reject with `not_in_city`. `db` is accepted for the
- * future recipes_known lookup (v0.3) and is intentionally unused in C6a.
+ * Starter recipes are known from the first workbench visit. The marker in
+ * `meta` makes this idempotent even if a character already learned one recipe
+ * before the first v0.3 craft call.
+ */
+export function ensureStarterRecipes(db: Database.Database, recipes: Recipe[]): void {
+  const marker = db
+    .prepare('SELECT value FROM meta WHERE key = ?')
+    .get(STARTER_META_KEY) as { value: string } | undefined;
+  if (marker) return;
+
+  db.transaction(() => {
+    for (const recipe of recipes) {
+      if (recipe.starter) insertKnownRecipe(db, recipe.id);
+    }
+    db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(
+      STARTER_META_KEY,
+      new Date().toISOString(),
+    );
+  })();
+}
+
+/**
+ * Checks location, level, profession, learned recipe, active job and
+ * ingredients. When `world` is passed, the character must stand in a city.
  */
 export function canCraft(
   db: Database.Database,
@@ -60,8 +135,6 @@ export function canCraft(
   inventory: InventoryRow[],
   world?: WorldFile,
 ): CanCraftResult {
-  void db;
-
   if (world) {
     const location = world.locations.find((loc) => loc.id === character.location_id);
     if (!location || location.type !== 'city') {
@@ -76,6 +149,14 @@ export function canCraft(
   const requiredProfession = recipe.requirements.profession;
   if (requiredProfession !== undefined && character.profession !== requiredProfession) {
     return { ok: false, error: 'profession' };
+  }
+
+  if (!getKnownRecipeIds(db).has(recipe.id)) {
+    return { ok: false, error: 'not_known' };
+  }
+
+  if (getActiveCraftJob(db)) {
+    return { ok: false, error: 'job_in_progress' };
   }
 
   const missing: MissingIngredient[] = [];
@@ -113,38 +194,167 @@ function consumeItem(db: Database.Database, itemId: string, qty: number): void {
   }
 }
 
+export function describeActiveJob(
+  db: Database.Database,
+  recipes: Recipe[],
+  now: number = Date.now(),
+): ActiveCraftJob | null {
+  const row = getActiveCraftJob(db);
+  if (!row) return null;
+  const recipe = getRecipe(row.recipeId, recipes);
+  const finish = Date.parse(row.finishesAt);
+  const remainingMs = Number.isFinite(finish) ? Math.max(0, finish - now) : 0;
+  return {
+    id: row.id,
+    recipeId: row.recipeId,
+    nameKey: recipe?.nameKey ?? `recipe.${row.recipeId}.name`,
+    output: row.output,
+    startedAt: row.startedAt,
+    finishesAt: row.finishesAt,
+    remainingMs,
+    ready: remainingMs === 0,
+  };
+}
+
+function jobFromRow(
+  row: CraftJobRow,
+  recipes: Recipe[],
+  now: number,
+): ActiveCraftJob {
+  const recipe = getRecipe(row.recipeId, recipes);
+  const finish = Date.parse(row.finishesAt);
+  const remainingMs = Number.isFinite(finish) ? Math.max(0, finish - now) : 0;
+  return {
+    id: row.id,
+    recipeId: row.recipeId,
+    nameKey: recipe?.nameKey ?? `recipe.${row.recipeId}.name`,
+    output: row.output,
+    startedAt: row.startedAt,
+    finishesAt: row.finishesAt,
+    remainingMs,
+    ready: remainingMs === 0,
+  };
+}
+
 /**
- * Validates and crafts inside one transaction: ingredients out, output in.
- * When `world` is passed, the character must stand in a city (the API always
- * does; unit tests may omit it to exercise the recipe alone).
+ * Validates and starts a craft. Instant recipes change the inventory in the
+ * same transaction; timed recipes consume inputs and create one active job.
  */
 export function craft(
   db: Database.Database,
   character: Character,
   recipeId: string,
   recipes: Recipe[],
-  options: { world?: WorldFile } = {},
+  options: { world?: WorldFile; now?: number } = {},
 ): CraftResult {
   const recipe = getRecipe(recipeId, recipes);
   if (!recipe) return { ok: false, error: 'not_found' };
+  ensureStarterRecipes(db, recipes);
 
   const check = canCraft(db, character, recipe, getInventory(db), options.world);
   if (!check.ok) {
     return { ok: false, error: check.error, ...(check.missing ? { missing: check.missing } : {}) };
   }
 
-  const apply = db.transaction(() => {
+  const now = options.now ?? Date.now();
+
+  const jobRow = db.transaction((): CraftJobRow | null => {
     for (const input of recipe.inputs) {
       consumeItem(db, input.itemId, input.qty);
     }
+    if (recipe.craftTime > 0) {
+      return insertCraftJob(db, {
+        recipeId: recipe.id,
+        startedAt: new Date(now).toISOString(),
+        finishesAt: new Date(now + recipe.craftTime * 1000).toISOString(),
+        output: recipe.output,
+      });
+    }
     addItem(db, recipe.output.itemId, recipe.output.qty);
+    return null;
+  })();
+
+  const updated = getCharacterRow(db) ?? character;
+  const inventory = getInventory(db);
+  if (jobRow) {
+    return { ok: true, mode: 'job', character: updated, inventory, job: jobFromRow(jobRow, recipes, now) };
+  }
+  return {
+    ok: true,
+    mode: 'instant',
+    character: updated,
+    inventory,
+    output: recipe.output,
+  };
+}
+
+/**
+ * Adds the output of a finished job to the inventory. A job that is still
+ * running returns `not_ready` with the remaining milliseconds.
+ */
+export function claimCraft(
+  db: Database.Database,
+  recipes: Recipe[],
+  now: number = Date.now(),
+): ClaimResult {
+  const row = getActiveCraftJob(db);
+  if (!row) return { ok: false, error: 'no_job' };
+
+  const recipe = getRecipe(row.recipeId, recipes);
+  if (!recipe || !row.output.itemId || row.output.qty <= 0) {
+    return { ok: false, error: 'not_found' };
+  }
+
+  const finish = Date.parse(row.finishesAt);
+  if (Number.isFinite(finish) && now < finish) {
+    return { ok: false, error: 'not_ready', remainingMs: finish - now };
+  }
+
+  const apply = db.transaction(() => {
+    addItem(db, row.output.itemId, row.output.qty);
+    markCraftJobClaimed(db, row.id, new Date(now).toISOString());
   });
   apply();
 
   return {
     ok: true,
-    character: getCharacterRow(db) ?? character,
+    character: getCharacterRow(db)!,
     inventory: getInventory(db),
-    output: recipe.output,
+    output: row.output,
+    jobId: row.id,
+  };
+}
+
+/** Learns a recipe from a trainer. The price comes from the NPC's catalog. */
+export function learnRecipe(
+  db: Database.Database,
+  character: Character,
+  recipe: Recipe,
+  price: number,
+): LearnResult {
+  if (getKnownRecipeIds(db).has(recipe.id)) {
+    return { ok: false, error: 'already_known' };
+  }
+  if (character.level < recipe.requirements.level) {
+    return { ok: false, error: 'level' };
+  }
+  const requiredProfession = recipe.requirements.profession;
+  if (requiredProfession !== undefined && character.profession !== requiredProfession) {
+    return { ok: false, error: 'profession' };
+  }
+  if (character.money < price) {
+    return { ok: false, error: 'not_enough_money' };
+  }
+
+  const apply = db.transaction(() => {
+    updateCharacter(db, { id: 1, money: character.money - price });
+    insertKnownRecipe(db, recipe.id);
+  });
+  apply();
+
+  return {
+    ok: true,
+    character: getCharacterRow(db)!,
+    recipeId: recipe.id,
   };
 }

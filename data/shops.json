@@ -11,6 +11,7 @@
         { "itemId": "hunting_knife", "baseQty": 2 },
         { "itemId": "leather_jacket", "baseQty": 2 },
         { "itemId": "medkit", "baseQty": 5 },
+        { "itemId": "combat_stim", "baseQty": 4 },
         { "itemId": "bandage", "baseQty": 10 },
         { "itemId": "ammo_light", "baseQty": 5 },
         { "itemId": "ammo_medium", "baseQty": 3 }

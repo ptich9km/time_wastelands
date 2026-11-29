@@ -238,12 +238,12 @@ describe('stage 8 API', () => {
     });
   const get = (url: string) => fetch(`${baseUrl}${url}`);
 
-  it('GET /api/shop/:shopId: в городе → 200, 7 предметов, цены и сток', async () => {
+  it('GET /api/shop/:shopId: в городе → 200, 8 предметов, цены и сток', async () => {
     const res = await get('/api/shop/zarya_shop');
     expect(res.status).toBe(200);
     const { shop } = await res.json();
     expect(shop.id).toBe('zarya_shop');
-    expect(shop.items).toHaveLength(7);
+    expect(shop.items).toHaveLength(8);
     const medkit = shop.items.find((i: { itemId: string }) => i.itemId === 'medkit');
     expect(medkit.price).toBe(30);
     expect(medkit.stock).toBe(5);

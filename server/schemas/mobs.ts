@@ -23,7 +23,8 @@ export const MobAttackSchema = z.object({
 }).refine(a => a.max >= a.min, 'attack.max >= attack.min');
 
 export const MobLootSchema = z.object({
-  guaranteed: LootEntrySchema.optional(),
+  // v0.3: a mob can carry more than one guaranteed drop (e.g. ammo + tag).
+  guaranteed: z.array(LootEntrySchema).default([]),
   rare: z.array(LootEntrySchema).default([]),
 });
 

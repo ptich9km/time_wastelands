@@ -525,6 +525,32 @@ describe('applyAction: useItem', () => {
     expect(res.logEntries).toHaveLength(1);
   });
 
+  it('combat_stim: +6 ОД сразу и buff на 3 хода', () => {
+    const res = act(state(), { type: 'useItem', itemId: 'combat_stim', inventoryId: 1 });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    const p = player(res.newState);
+    expect(p.ap).toBe(21 - config.apCosts.useItem + 6);
+    const stim = p.effects.find((e) => e.id === 'combat_stim');
+    expect(stim).toMatchObject({
+      kind: 'buff',
+      ttlRounds: 3,
+      payload: { apBonus: 6 },
+    });
+    expect(res.logEntries[0].text).toContain('+6');
+  });
+
+  it('combat_stim: повторное использование обновляет длительность, не стакается', () => {
+    const first = act(state(), { type: 'useItem', itemId: 'combat_stim', inventoryId: 1 });
+    if (!first.ok) throw new Error('first stim failed');
+    const second = act(first.newState, { type: 'useItem', itemId: 'combat_stim', inventoryId: 1 });
+    expect(second.ok).toBe(true);
+    if (!second.ok) return;
+    const p = player(second.newState);
+    expect(p.effects.filter((e) => e.id === 'combat_stim')).toHaveLength(1);
+    expect(p.effects.find((e) => e.id === 'combat_stim')!.ttlRounds).toBe(3);
+  });
+
   it('неизвестный предмет → unknown_item', () => {
     expect(act(state(), { type: 'useItem', itemId: 'nope', inventoryId: 1 })).toMatchObject({
       ok: false,

@@ -5,6 +5,7 @@ import { createCharacter, getCharacter } from '../game/entities/character';
 import { updateCharacter } from '../db/character-repo';
 import { getAllSkills } from '../game/entities/skills';
 import { getActiveRun } from '../game/entities/dungeon';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -73,9 +74,15 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (character.hp_current === character.hp_max) {
       return reply.status(400).send({ error: 'full_hp' });
     }
+    // v0.3: the medic's heal_mult boosts every healing source, rest included.
+    const healMult = getCharacterProfessionBonuses(
+      app.db,
+      app.gameData.professions.professions,
+    ).healMult;
+    const restored = Math.floor(character.hp_max * 0.3 * healMult);
     const updated = updateCharacter(app.db, {
       id: 1,
-      hp_current: Math.min(character.hp_max, character.hp_current + Math.floor(character.hp_max * 0.3)),
+      hp_current: Math.min(character.hp_max, character.hp_current + restored),
       last_rest_at: new Date(now).toISOString(),
     });
     return { character: updated };
