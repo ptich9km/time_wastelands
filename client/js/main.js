@@ -27,6 +27,7 @@ import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
 import { renderDungeonResult } from './screens/dungeon-result.js';
+import { showTravelEncounter } from './screens/travel-encounter.js';
 
 const root = document.getElementById('screen-root');
 
@@ -91,8 +92,25 @@ async function startTestBattle() {
   root.append(err);
 }
 
-function renderCurrent() {
-  // A blocked tab shows only the lock overlay; the first tab keeps the game.
+// v0.5: shared post-travel routing. A mob battle wins over a road patrol;
+// otherwise a patrol chat appears and the player chooses to attack or pass.
+function handleTravelResult(result) {
+  character = result.character;
+  if (result.battle) {
+    go('battle-map', result.battle.id);
+    return;
+  }
+  if (result.npcEncounter) {
+    showTravelEncounter(result.npcEncounter, {
+      onPass: () => go('location', result.toLocationId),
+      onAttack: (battleId) => go('battle-map', battleId),
+    });
+    return;
+  }
+  go('location', result.toLocationId);
+}
+
+function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
   // The tracker is a body-level widget; every screen change rebuilds it.
   removeQuestTracker();
@@ -148,12 +166,7 @@ function renderCurrent() {
       onCharacter: () => go('character'),
       onLocation: (id) => go('location', id),
       onQuests: () => go('quests'),
-      onTraveled: (result) => {
-        character = result.character;
-        // Stage 7: an encounter on arrival opens the battle screen.
-        if (result.battle) go('battle-map', result.battle.id);
-        else go('location', result.toLocationId);
-      },
+      onTraveled: (result) => handleTravelResult(result),
     });
     renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'location' && currentLocationId) {
@@ -161,17 +174,14 @@ function renderCurrent() {
       onMap: () => go('map'),
       onCharacter: () => go('character'),
       onQuests: () => go('quests'),
-      onTraveled: (result) => {
-        character = result.character;
-        if (result.battle) go('battle-map', result.battle.id);
-        else go('location', result.toLocationId);
-      },
+      onTraveled: (result) => handleTravelResult(result),
       onShop: (shopId) => go('shop', shopId),
       // v0.2-C6a: workbench entry (the craft screen itself is C6b).
       onCraft: () => go('craft'),
       // v0.2-C2b: the dungeon screen refetches the run; entering needs no
       // character reload because location and stats do not change.
       onDungeon: () => go('dungeon'),
+      onBattle: (battleId) => go('battle-map', battleId),
       // v0.2-B2b: taking a profession changes HP/AP, so the cached character is
       // updated from the POST reply.
       onCharacterUpdated: (updated) => { character = updated; },

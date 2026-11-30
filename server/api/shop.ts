@@ -6,11 +6,14 @@ import { getPrice, getShop, restockIfNeeded, type ShopStateRow } from '../db/sho
 import { buyItem, sellItem } from '../game/economy/shop';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { factionIdOfTags, getFactionStates } from '../game/entities/faction';
 import type { Shop } from '../schemas/shops';
 
 // Serializes the shop for the client: base catalog merged with live state.
 function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[]) {
   const byItem = new Map(states.map((s) => [s.itemId, s]));
+  const factionStates = getFactionStates(app.db);
+  const reputation = new Map(factionStates.map((faction) => [faction.id, faction.reputation]));
   // v0.2-B1a: show the same buy price the purchase will actually charge.
   // v0.2-B2a: the profession discount stacks on top of perks.
   const buyMult =
@@ -21,15 +24,26 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
     id: shop.id,
     nameKey: shop.nameKey,
     locationId: shop.locationId,
+    factions: factionStates,
     items: shop.stock.map((entry) => {
       const item = app.gameData.items.items.find((i) => i.id === entry.itemId)!;
       const state = byItem.get(entry.itemId);
+      const factionId = factionIdOfTags(item.tags);
+      const requiredRep = item.type === 'weapon' ? item.factionRep : 0;
+      const unlocked =
+        !factionId ||
+        requiredRep === 0 ||
+        (reputation.get(factionId) ?? 0) >= requiredRep;
       return {
         itemId: item.id,
         nameKey: item.nameKey,
         icon: item.icon,
         ...(item.iconImage ? { iconImage: item.iconImage } : {}),
         rarity: item.rarity,
+        tags: item.tags,
+        factionId: factionId ?? null,
+        requiredRep,
+        unlocked,
         price: Math.max(
           1,
           Math.round(getPrice(item.price, shop.multiplier, state?.inflation ?? 0) * buyMult),

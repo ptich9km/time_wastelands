@@ -2,6 +2,13 @@
 
 import { hexToPixel, hexCorners, hexKey } from './hex.js';
 import { colorForHex, makePatternMarks, terrainPalette } from './terrain.js';
+import {
+  basePlayerClip,
+  mirrorsFacing,
+  playerClip,
+  playerFrameUrl,
+  playerSpriteDir,
+} from './player-sprites.js';
 import { t } from '../i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -114,6 +121,82 @@ export function hexRender(container, params) {
   let hoverKeyInternal = null;
   let bounds = null;
   let currentHexSize = 28;
+
+  // v0.5: player battle sprite. draw() rebuilds the whole SVG, so the frame
+  // loop writes the current frame onto the live <image> node instead of
+  // triggering another redraw.
+  const ANIM_TICK_MS = 100;
+  const playerAnim = {
+    clip: 'idle',
+    frame: 0,
+    accum: 0,
+    base: 'idle',
+    oneShot: false,
+    facing: 1,
+    stanceFacing: 1,
+    dir: 'player',
+  };
+  let animTimer = null;
+  let animLast = 0;
+
+  function playerImage() {
+    return /** @type {SVGImageElement | null} */ (
+      svg.querySelector('.participant.player .player-sprite')
+    );
+  }
+
+  function applyPlayerFrame() {
+    const image = playerImage();
+    if (!image) return;
+    image.setAttribute('href', playerFrameUrl(playerAnim.clip, playerAnim.frame, playerAnim.dir));
+    if (playerAnim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+    else image.removeAttribute('transform');
+  }
+
+  function animTick() {
+    const now = Date.now();
+    const elapsed = animLast ? now - animLast : ANIM_TICK_MS;
+    animLast = now;
+    const clip = playerClip(playerAnim.clip);
+    playerAnim.accum += elapsed;
+    const step = 1000 / clip.fps;
+    if (playerAnim.accum < step) return;
+    playerAnim.accum = Math.min(playerAnim.accum - step, step);
+    if (playerAnim.oneShot) {
+      playerAnim.frame += 1;
+      if (playerAnim.frame >= clip.frames) {
+        playerAnim.oneShot = false;
+        playerAnim.clip = playerAnim.base;
+        playerAnim.frame = 0;
+        playerAnim.accum = 0;
+        playerAnim.facing = playerAnim.stanceFacing;
+      }
+    } else {
+      playerAnim.frame = (playerAnim.frame + 1) % clip.frames;
+    }
+    applyPlayerFrame();
+  }
+
+  function ensureAnimTimer() {
+    if (animTimer !== null) return;
+    animLast = 0;
+    animTimer = setInterval(animTick, ANIM_TICK_MS);
+  }
+
+  /**
+   * Plays a one-shot action clip (walk step, shot, melee swing) and returns to
+   * the stance loop when it ends. `facingSign` is -1 for left, 1 for right.
+   * @param {string} name
+   * @param {number | null} [facingSign]
+   */
+  function playPlayerClip(name, facingSign = null) {
+    playerAnim.clip = name;
+    playerAnim.frame = 0;
+    playerAnim.accum = 0;
+    playerAnim.oneShot = true;
+    if (facingSign !== null) playerAnim.facing = facingSign < 0 ? -1 : 1;
+    applyPlayerFrame();
+  }
 
   function setHover(key) {
     if (hoverKeyInternal === key) return;
@@ -265,9 +348,41 @@ export function hexRender(container, params) {
         }
       }
 
-      const label = svgEl('text', { y: 6, 'text-anchor': 'middle', class: 'participant-label' });
-      label.textContent = p.kind === 'player' ? '@' : (t(p.mobNameKey ?? '') || '?').charAt(0).toUpperCase();
-      g.append(label);
+      if (p.kind === 'player') {
+        // The stance loop follows the server position; one-shot action clips
+        // finish on their own and fall back to it.
+        playerAnim.base = basePlayerClip(p.position);
+        playerAnim.dir = playerSpriteDir(p.gender);
+        playerAnim.stanceFacing = mirrorsFacing(p.facing) ? -1 : 1;
+        if (!playerAnim.oneShot) {
+          if (playerAnim.clip !== playerAnim.base) {
+            playerAnim.clip = playerAnim.base;
+            playerAnim.frame = 0;
+            playerAnim.accum = 0;
+          }
+          playerAnim.facing = playerAnim.stanceFacing;
+        }
+        const size = hexSize * 1.15;
+        const image = svgEl('image', {
+          class: 'player-sprite',
+          x: -size / 2,
+          y: -size / 2,
+          width: size,
+          height: size,
+          preserveAspectRatio: 'xMidYMid meet',
+        });
+        image.setAttribute(
+          'href',
+          playerFrameUrl(playerAnim.clip, playerAnim.frame, playerAnim.dir),
+        );
+        if (playerAnim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+        g.append(image);
+        ensureAnimTimer();
+      } else {
+        const label = svgEl('text', { y: 6, 'text-anchor': 'middle', class: 'participant-label' });
+        label.textContent = (t(p.mobNameKey ?? '') || '?').charAt(0).toUpperCase();
+        g.append(label);
+      }
 
       const pos = svgEl('text', {
         x: hexSize * 0.45,
@@ -372,6 +487,7 @@ export function hexRender(container, params) {
       );
       restart(group?.querySelector('.position-icon'), 'anim-stance-pulse');
     },
+    playPlayerClip,
     floatingLabel(hex, text, className) {
       if (!bounds) return;
       const center = hexToPixel(hex, currentHexSize);
@@ -384,6 +500,10 @@ export function hexRender(container, params) {
       label.addEventListener('animationend', () => label.remove(), { once: true });
     },
     destroy() {
+      if (animTimer !== null) {
+        clearInterval(animTimer);
+        animTimer = null;
+      }
       svg.removeEventListener('click', onClick);
       svg.removeEventListener('mouseover', onOver);
       svg.removeEventListener('mouseout', onOut);

@@ -18,6 +18,8 @@ import {
 } from '../../db/shop-repo';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
+import { factionIdOfTags } from '../entities/faction';
+import { getReputation } from '../../db/faction-repo';
 
 function applyMult(price: number, mult: number): number {
   return Math.max(1, Math.round(price * mult));
@@ -28,7 +30,8 @@ export type BuyError =
   | 'no_character'
   | 'out_of_stock'
   | 'not_enough_money'
-  | 'requirements_not_met';
+  | 'requirements_not_met'
+  | 'reputation_not_met';
 
 export type SellError = 'not_found' | 'no_character' | 'not_sellable';
 
@@ -75,6 +78,11 @@ export function buyItem(
 
   const states = restockIfNeeded(db, shop);
   const state = states.find((s) => s.itemId === itemId)!;
+  const factionId = factionIdOfTags(item.tags);
+  const requiredRep = item.type === 'weapon' ? item.factionRep : 0;
+  if (factionId && requiredRep > 0 && getReputation(db, factionId) < requiredRep) {
+    return { ok: false, error: 'reputation_not_met' };
+  }
   const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
   const professionBonuses = getCharacterProfessionBonuses(
     db,

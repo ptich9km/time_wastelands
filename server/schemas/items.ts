@@ -55,6 +55,9 @@ export const WeaponItemSchema = BaseItem.extend({
   ammoType: AmmoTypeSchema.optional(),
   // v0.2-A4: shots fired per attack (1 = single shot, up to maxBurst in config).
   burst: z.number().int().min(1).max(5).default(1),
+  // v0.5: reputation needed with the item's `faction:<id>` tag to buy it.
+  // 0 is the faction's default starter weapon; the rest unlock through contracts.
+  factionRep: z.number().int().min(0).default(0),
 })
   .refine(w => !w.charges || !!w.ammoType, 'Если есть charges, нужен ammoType')
   .superRefine(checkSniperConsistency);

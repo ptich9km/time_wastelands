@@ -12,6 +12,23 @@ const RARITY_COLORS = {
   epic: '#a83232',
 };
 
+// v0.5 shop departments: one counter per faction. Weapons are routed by the
+// `faction:<id>` tag; untagged goods (medkits, ammo, armor, base weapons) stay
+// on the general counter. Keep this list in sync with the item tags.
+const DEPARTMENTS = [
+  { id: 'soviet', nameKey: 'ui.shop.department.soviet' },
+  { id: 'usa', nameKey: 'ui.shop.department.usa' },
+  { id: 'europe', nameKey: 'ui.shop.department.europe' },
+  { id: 'china', nameKey: 'ui.shop.department.china' },
+];
+
+const FACTION_PREFIX = 'faction:';
+
+function itemFaction(entry) {
+  const tag = (entry.tags ?? []).find((value) => value.startsWith(FACTION_PREFIX));
+  return tag ? tag.slice(FACTION_PREFIX.length) : null;
+}
+
 function requirementText(requirements) {
   const keys = ['level', 'str', 'agi', 'int', 'end', 'per', 'intel'];
   const parts = [];
@@ -88,7 +105,7 @@ export function renderShop(root, shopId, options) {
     const code = data?.error;
     const known = [
       'not_enough_money', 'out_of_stock', 'requirements_not_met',
-      'not_in_city', 'not_found', 'not_sellable',
+      'not_in_city', 'not_found', 'not_sellable', 'reputation_not_met',
     ];
     return known.includes(code) ? t(`ui.shop.error.${code}`) : t('ui.error.data');
   }
@@ -122,6 +139,91 @@ export function renderShop(root, shopId, options) {
   }
 
   function renderBuyTab() {
+    const supply = shop.items.filter((entry) => itemFaction(entry) === null);
+
+    if (supply.length > 0) {
+      content.append(renderDepartment({ id: 'supply', nameKey: 'ui.shop.supply' }, supply));
+    }
+
+    for (const department of DEPARTMENTS) {
+      const items = shop.items.filter((entry) => itemFaction(entry) === department.id);
+      content.append(renderDepartment(department, items));
+    }
+  }
+
+  function renderDepartment(department, entries) {
+    const section = document.createElement('section');
+    section.className = 'shop-department';
+    section.dataset.faction = department.id;
+
+    const head = document.createElement('div');
+    head.className = 'shop-department-head';
+    const title = document.createElement('h3');
+    title.className = 'shop-department-title';
+    title.textContent = t(department.nameKey);
+    const count = document.createElement('span');
+    count.className = 'shop-department-count';
+    count.textContent = t('ui.shop.department.count', { count: entries.length });
+    head.append(title, count);
+    section.append(head);
+
+    const faction = shop.factions?.find((entry) => entry.id === department.id);
+    if (faction) {
+      const meta = document.createElement('div');
+      meta.className = 'shop-department-meta';
+
+      const reputation = document.createElement('span');
+      reputation.className = 'shop-department-reputation';
+      reputation.textContent = t('ui.shop.department.reputation', {
+        rep: faction.reputation,
+      });
+      meta.append(reputation);
+
+      const target = shop.factions.find((entry) => entry.id === faction.contract.targetFactionId);
+      const contract = document.createElement('span');
+      contract.className = 'shop-department-contract';
+      contract.textContent = t('ui.shop.department.contract', {
+        target: target ? t(target.nameKey) : faction.contract.targetFactionId,
+        progress: faction.contract.progress,
+        count: faction.contract.count,
+        reward: faction.contract.repReward,
+      });
+      meta.append(contract);
+
+      const ally = shop.factions.find((entry) => entry.id === faction.allyId);
+      if (ally) {
+        const allyEl = document.createElement('span');
+        allyEl.className = 'shop-department-ally';
+        allyEl.textContent = t('ui.shop.department.ally', {
+          faction: t(ally.nameKey),
+        });
+        meta.append(allyEl);
+      }
+
+      if (faction.contract.completed > 0) {
+        const done = document.createElement('span');
+        done.className = 'shop-department-contract-done';
+        done.textContent = t('ui.shop.department.contract_done', {
+          count: faction.contract.completed,
+        });
+        meta.append(done);
+      }
+      section.append(meta);
+    }
+
+    if (entries.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'shop-department-empty';
+      empty.textContent = t('ui.shop.department.empty');
+      section.append(empty);
+      return section;
+    }
+
+    section.append(buildShopTable(entries));
+    return section;
+  }
+
+  function buildShopTable(entries) {
     const table = document.createElement('div');
     table.className = 'shop-table';
 
@@ -137,11 +239,12 @@ export function renderShop(root, shopId, options) {
     `;
     table.append(header);
 
-    for (const entry of shop.items) {
+    for (const entry of entries) {
       const met = requirementsMet(character, entry.requirements);
-      const buyable = entry.stock > 0 && character.money >= entry.price && met;
+      const unlocked = entry.unlocked !== false;
+      const buyable = unlocked && entry.stock > 0 && character.money >= entry.price && met;
       const row = document.createElement('div');
-      row.className = `shop-row${buyable ? '' : ' disabled'}`;
+      row.className = `shop-row${buyable ? '' : ' disabled'}${unlocked ? '' : ' locked'}`;
 
       const icon = itemIcon(entry, '❓', 'shop-icon item-icon');
 
@@ -166,18 +269,26 @@ export function renderShop(root, shopId, options) {
 
       const req = document.createElement('span');
       req.className = `shop-requirements${met ? '' : ' unmet'}`;
-      req.textContent = requirementText(entry.requirements) || '—';
+      const requirementParts = [];
+      if (!unlocked) {
+        requirementParts.push(t('ui.shop.department.locked', { rep: entry.requiredRep }));
+      }
+      const baseRequirement = requirementText(entry.requirements);
+      if (baseRequirement) requirementParts.push(baseRequirement);
+      req.textContent = requirementParts.join(' · ') || '—';
 
       const buyBtn = document.createElement('button');
       buyBtn.className = 'btn btn-secondary';
       buyBtn.textContent = t('ui.shop.button.buy');
       buyBtn.disabled = !buyable;
       if (!buyable) {
-        buyBtn.title = entry.stock <= 0
-          ? t('ui.shop.error.out_of_stock')
-          : character.money < entry.price
-            ? t('ui.shop.error.not_enough_money')
-            : t('ui.shop.error.requirements_not_met');
+        buyBtn.title = !unlocked
+          ? t('ui.shop.department.locked', { rep: entry.requiredRep })
+          : entry.stock <= 0
+            ? t('ui.shop.error.out_of_stock')
+            : character.money < entry.price
+              ? t('ui.shop.error.not_enough_money')
+              : t('ui.shop.error.requirements_not_met');
       }
       buyBtn.addEventListener('click', async () => {
         messageEl.textContent = '';
@@ -197,7 +308,7 @@ export function renderShop(root, shopId, options) {
       row.append(icon, name, price, stock, req, buyBtn);
       table.append(row);
     }
-    content.append(table);
+    return table;
   }
 
   function renderSellTab() {

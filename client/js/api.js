@@ -264,6 +264,28 @@ export async function sellItem(shopId, inventoryId) {
   return { status: res.status, data };
 }
 
+// v0.5: attack a faction patrol met on the road.
+export async function attackFactionNpc(npcId, lang) {
+  const res = await fetch('/api/faction/attack', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ npcId, lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.5: attack a generated location actor.
+export async function attackLocationActor(actorId, lang) {
+  const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/attack`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.2-B1b: perk tree and taking a perk.
 export async function getPerks() {
   const res = await fetch('/api/perks');

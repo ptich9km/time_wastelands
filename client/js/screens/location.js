@@ -18,6 +18,7 @@ import {
   getDungeonCurrent,
   enterDungeon,
   trainRecipe,
+  attackLocationActor,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
@@ -615,6 +616,88 @@ export function renderLocation(root, locationId, options) {
       npcList.append(btn);
     }
 
+    // v0.5: generated stub players of this location. The faction icon sits next
+    // to the name; the attack button opens an inline confirmation.
+    const actors = loc.actors ?? [];
+    const actorTitle = document.createElement('h3');
+    actorTitle.className = 'location-connections-title';
+    actorTitle.textContent = t('ui.location.players.title');
+    const actorList = document.createElement('div');
+    actorList.className = 'actor-list';
+    if (actors.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.location.players.empty');
+      actorList.append(empty);
+    }
+    for (const actor of actors) {
+      const row = document.createElement('div');
+      row.className = 'actor-row';
+
+      const badge = document.createElement('span');
+      badge.className = 'actor-faction';
+      badge.dataset.faction = actor.factionId;
+      badge.textContent = actor.icon;
+      badge.title = t(actor.factionNameKey);
+
+      const name = document.createElement('span');
+      name.className = 'actor-name';
+      name.textContent = t(actor.nameKey);
+
+      const meta = document.createElement('span');
+      meta.className = 'actor-meta';
+      meta.textContent = t('ui.location.players.meta', {
+        level: actor.level,
+        weapon: actor.weaponNameKey ? t(actor.weaponNameKey) : '—',
+      });
+
+      const attackBtn = document.createElement('button');
+      attackBtn.className = 'btn btn-secondary actor-attack';
+      attackBtn.textContent = t('ui.location.players.attack');
+
+      const confirm = document.createElement('div');
+      confirm.className = 'actor-confirm hidden';
+      const question = document.createElement('span');
+      question.className = 'actor-question';
+      question.textContent = t('ui.location.players.confirm', {
+        name: t(actor.nameKey),
+        faction: t(actor.factionNameKey),
+        level: actor.level,
+      });
+      const cancel = document.createElement('button');
+      cancel.className = 'btn btn-secondary';
+      cancel.textContent = t('ui.location.players.cancel');
+      const go = document.createElement('button');
+      go.className = 'btn btn-danger';
+      go.textContent = t('ui.location.players.attack');
+      confirm.append(question, cancel, go);
+
+      attackBtn.addEventListener('click', () => {
+        confirm.classList.remove('hidden');
+        attackBtn.classList.add('hidden');
+      });
+      cancel.addEventListener('click', () => {
+        confirm.classList.add('hidden');
+        attackBtn.classList.remove('hidden');
+      });
+      go.addEventListener('click', async () => {
+        go.disabled = true;
+        cancel.disabled = true;
+        errorEl.textContent = '';
+        const res = await attackLocationActor(actor.id, getLang());
+        if (res.status === 201 && res.data?.battleId) {
+          options.onBattle?.(res.data.battleId);
+          return;
+        }
+        go.disabled = false;
+        cancel.disabled = false;
+        errorEl.textContent = t('ui.location.players.error');
+      });
+
+      row.append(badge, name, meta, attackBtn, confirm);
+      actorList.append(row);
+    }
+
     const connTitle = document.createElement('h3');
     connTitle.className = 'location-connections-title';
     connTitle.textContent = t('ui.location.connections');
@@ -659,6 +742,7 @@ export function renderLocation(root, locationId, options) {
     if (loc.type !== 'city') body.append(respawnEl);
     body.append(desc, ambient, actionsEl, messageEl);
     if (npcList.children.length > 0) body.append(npcList);
+    body.append(actorTitle, actorList);
     body.append(connTitle, connList);
     renderActions();
   })();

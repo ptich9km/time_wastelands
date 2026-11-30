@@ -17,6 +17,8 @@ import { getSkill, getSkillBonus, getSkillFlatBonus, getWeaponSkillType, increme
 import type { WeaponCategory } from '../entities/skills';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
+import { getPatrolMobs } from '../entities/faction';
+import { getActorMobs, markActorsDeadForBattle } from '../entities/location-actor';
 import { isDungeonBattle } from '../entities/dungeon';
 import { buildBattleState } from './start';
 import type { Character } from '../entities/character';
@@ -151,7 +153,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
 
   const engineMobs = mobsForEngine(
     state,
-    gameData.mobs.mobs,
+    [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db)],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
   // Stage 9: the player's weapon skill adds 0..10 accuracy (engine stays pure).
@@ -224,7 +226,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       db,
       state: finalState,
       items: gameData.items.items,
-      mobs: gameData.mobs.mobs,
+      mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db)],
       config: gameData.battleConfig,
       levelTable: gameData.levelTable,
       world: gameData.world,
@@ -238,6 +240,13 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     rewards = sync.rewards;
     finalState = { ...finalState, log: [...finalState.log, ...sync.logEntries] };
     logEntries.push(...sync.logEntries);
+    markActorsDeadForBattle(
+      db,
+      finalState.status,
+      finalState.participants
+        .filter((participant) => participant.kind === 'mob')
+        .map((participant) => participant.refId),
+    );
     // Stage 7: the battle location respawns its mobs after the fight.
     // v0.2-C2b-fix: only a real dungeon battle skips the respawn timer; an
     // overworld encounter at a dungeon entrance is a normal fight.
@@ -291,7 +300,7 @@ export function abandonBattle(params: AbandonBattleParams): {
     db,
     state: base,
     items: gameData.items.items,
-    mobs: gameData.mobs.mobs,
+    mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db)],
     config: gameData.battleConfig,
     levelTable: gameData.levelTable,
     world: gameData.world,

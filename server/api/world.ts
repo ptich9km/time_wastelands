@@ -15,6 +15,13 @@ import { canTravel } from '../game/world/travel';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { rollEncounter } from '../game/world/spawn';
+import { getFaction, rollRoadEncounter } from '../game/entities/faction';
+import {
+  actorToMob,
+  ensureLocationActors,
+  getLocationActors,
+  rollActorAmbush,
+} from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
@@ -81,6 +88,22 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(403).send(notVisitedResponse());
     }
     const state = getWorldState(app.db, loc.id);
+    ensureLocationActors(app.db, world, character);
+    const actors = getLocationActors(app.db, loc.id).map((actor) => {
+      const faction = getFaction(actor.factionId);
+      const weapon = app.gameData.items.items.find((item) => item.id === actor.weaponId);
+      return {
+        id: actor.id,
+        nameKey: actor.nameKey,
+        factionId: actor.factionId,
+        factionNameKey: faction?.nameKey ?? actor.factionId,
+        icon: faction?.icon ?? '?',
+        level: actor.level,
+        hp: actor.hp,
+        hpMax: actor.hpMax,
+        weaponNameKey: weapon?.nameKey ?? null,
+      };
+    });
     return {
       id: loc.id,
       type: loc.type,
@@ -106,6 +129,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       // Stage 8: shop and NPC entry points on the location screen.
       shopId: loc.shopId ?? null,
       npcIds: loc.npcIds,
+      actors,
     };
   });
 
@@ -175,11 +199,42 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     markVisited(app.db, targetId);
     openNeighbors(app.db, targetId, world);
     onExplore(app.db, targetId, app.gameData.quests.quests);
+
+    ensureLocationActors(app.db, world, character);
+    const ambush = rollActorAmbush(app.db, targetId);
+    if (ambush && !getActiveBattleForCharacter(app.db)) {
+      const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const battle = buildBattleState(
+        app.db,
+        world,
+        { ...character, location_id: targetId },
+        [actorToMob(ambush)],
+        lang,
+        app.gameData.items.items,
+        [],
+        app.gameData.battleConfig,
+        getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+      );
+      createBattle(app.db, battle);
+      return {
+        character: updated,
+        fromLocationId: character.location_id,
+        toLocationId: targetId,
+        battle,
+        ambush: {
+          actorId: ambush.id,
+          nameKey: ambush.nameKey,
+          factionId: ambush.factionId,
+        },
+      };
+    }
+
     return {
       character: updated,
       fromLocationId: character.location_id,
       toLocationId: targetId,
       battle: null,
+      npcEncounter: rollRoadEncounter(),
     };
   });
 }

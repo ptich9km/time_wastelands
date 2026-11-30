@@ -41,14 +41,18 @@ export async function travelWithProgress(progressEl, toId, name, baseTimeMs) {
   // Stage 7: an encounter flashes a notice before the battle screen opens.
   if (result.status === 200 && result.data?.battle) {
     const participants = result.data.battle.participants ?? [];
-    const key = participants.some((p) => p.isGolden)
-      ? 'ui.travel.encounter_golden'
-      : participants.some((p) => p.isElite)
-        ? 'ui.travel.encounter_elite'
-        : 'ui.travel.encounter';
+    const key = result.data?.ambush
+      ? 'ui.travel.ambush'
+      : participants.some((p) => p.isGolden)
+        ? 'ui.travel.encounter_golden'
+        : participants.some((p) => p.isElite)
+          ? 'ui.travel.encounter_elite'
+          : 'ui.travel.encounter';
     const notice = document.createElement('span');
     notice.className = 'bar-label';
-    notice.textContent = t(key);
+    notice.textContent = t(key, result.data?.ambush
+      ? { name: t(result.data.ambush.nameKey) }
+      : {});
     progressEl.append(notice);
     await delay(800);
     progressEl.replaceChildren();

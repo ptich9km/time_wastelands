@@ -973,6 +973,200 @@ body {
   border-color: #c9a227;
   color: #c9a227;
 }
+
+/* v0.5: faction departments inside the buy tab. */
+.shop-department {
+  margin-top: 20px;
+  --dept: #c9a227;
+}
+.shop-department[data-faction="supply"] { --dept: #6f7568; }
+.shop-department[data-faction="soviet"] { --dept: #a83232; }
+.shop-department[data-faction="usa"] { --dept: #5a8ba8; }
+.shop-department[data-faction="europe"] { --dept: #8a6fb0; }
+.shop-department[data-faction="china"] { --dept: #c9a227; }
+.shop-department-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 10px;
+  border-left: 3px solid var(--dept);
+  background: rgba(255, 255, 255, 0.03);
+}
+.shop-department-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dept);
+}
+.shop-department-count {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.shop-department-empty {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  opacity: 0.6;
+  font-style: italic;
+}
+.shop-department-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 6px 10px 0;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  opacity: 0.85;
+}
+.shop-department-reputation { color: var(--dept); }
+.shop-department-contract { color: var(--text); }
+.shop-department-contract-done { opacity: 0.6; }
+.shop-row.locked .shop-name::after {
+  content: ' 🔒';
+  font-size: 11px;
+  opacity: 0.8;
+}
+
+/* v0.5: generated location actors. */
+.actor-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0 16px;
+}
+.actor-row {
+  display: grid;
+  grid-template-columns: 32px 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.02);
+}
+.actor-faction {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  font-size: 16px;
+}
+.actor-name { font-weight: 600; }
+.actor-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  opacity: 0.75;
+}
+.actor-confirm {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+.actor-confirm.hidden,
+.actor-attack.hidden {
+  display: none;
+}
+.actor-question { flex: 1 1 100%; }
+.encounter-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.62);
+}
+.encounter-panel {
+  width: min(520px, calc(100vw - 48px));
+  padding: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+.encounter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.encounter-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 16px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.encounter-faction {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  background: rgba(201, 162, 39, 0.12);
+  color: var(--text);
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+}
+.encounter-faction:hover {
+  background: rgba(201, 162, 39, 0.28);
+}
+.encounter-chat {
+  padding: 12px 14px;
+  background: rgba(0, 0, 0, 0.22);
+  border-left: 3px solid var(--accent);
+}
+.encounter-name-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
+.encounter-name {
+  color: var(--accent);
+  font-weight: 600;
+}
+.encounter-line {
+  margin: 0;
+  line-height: 1.45;
+}
+.encounter-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  opacity: 0.7;
+}
+.encounter-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+.encounter-confirm {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.encounter-question {
+  margin: 0;
+  line-height: 1.45;
+}
+.encounter-confirm.hidden,
+.encounter-hint.hidden,
+.encounter-actions.hidden {
+  display: none;
+}
 .shop-table {
   display: flex;
   flex-direction: column;

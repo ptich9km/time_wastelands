@@ -20,6 +20,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getCharacter: vi.fn(),
     buyItem: vi.fn(),
     sellItem: vi.fn(),
+    attackFactionNpc: vi.fn(),
     getCraft: vi.fn(),
     craftItem: vi.fn(),
     claimCraft: vi.fn(),
@@ -36,6 +37,7 @@ import { renderPerks } from '../client/js/screens/perks.js';
 import { renderShop } from '../client/js/screens/shop.js';
 import { renderCraft } from '../client/js/screens/craft.js';
 import { renderNpcTraining } from '../client/js/screens/location.js';
+import { showTravelEncounter } from '../client/js/screens/travel-encounter.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const RU = JSON.parse(readFileSync(path.join(ROOT, 'data', 'i18n', 'ru.json'), 'utf8'));
@@ -326,6 +328,124 @@ describe('shop screen', () => {
     expect(root.querySelector('.shop-stock').textContent).toBe('4');
   });
 
+  it('splits stock into four faction departments and a general counter', async () => {
+    const taggedShop = {
+      ...SHOP,
+      items: [
+        SHOP.items[0],
+        {
+          itemId: 'ak47',
+          nameKey: 'item.ak47.name',
+          price: 1100,
+          stock: 1,
+          trend: false,
+          rarity: 'rare',
+          requirements: {},
+          icon: '🔫',
+          tags: ['firearm', 'rifle', 'faction:soviet'],
+        },
+        {
+          itemId: 'm4a1',
+          nameKey: 'item.m4a1.name',
+          price: 1400,
+          stock: 1,
+          trend: false,
+          rarity: 'rare',
+          requirements: {},
+          icon: '🔫',
+          tags: ['firearm', 'rifle', 'faction:usa'],
+        },
+      ],
+    };
+    api.getShop.mockResolvedValue(shopResponse(taggedShop));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 5000 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    const titles = [...root.querySelectorAll('.shop-department-title')]
+      .map((el) => el.textContent);
+    expect(titles).toEqual([
+      t('ui.shop.supply'),
+      t('ui.shop.department.soviet'),
+      t('ui.shop.department.usa'),
+      t('ui.shop.department.europe'),
+      t('ui.shop.department.china'),
+    ]);
+    const soviet = root.querySelector('.shop-department[data-faction="soviet"]');
+    expect(soviet.querySelectorAll('.shop-row')).toHaveLength(2); // header + AK
+    expect(soviet.textContent).toContain(t('item.ak47.name'));
+    expect(root.querySelector('.shop-department[data-faction="europe"] .shop-department-empty'))
+      .not.toBeNull();
+  });
+
+  it('locks weapons behind reputation and shows the contract', async () => {
+    const lockedShop = {
+      ...SHOP,
+      factions: [
+        {
+          id: 'soviet',
+          nameKey: 'faction.soviet.name',
+          icon: '☭',
+          allyId: 'china',
+          defaultWeaponId: 'nagant_1895',
+          reputation: 0,
+          contract: {
+            targetFactionId: 'usa',
+            count: 3,
+            repReward: 20,
+            progress: 1,
+            completed: 0,
+          },
+        },
+      ],
+      items: [
+        SHOP.items[0],
+        {
+          itemId: 'ppsh41',
+          nameKey: 'item.ppsh41.name',
+          price: 2500,
+          stock: 1,
+          trend: false,
+          rarity: 'rare',
+          requirements: {},
+          icon: '🔫',
+          tags: ['firearm', 'smg', 'faction:soviet'],
+          factionId: 'soviet',
+          requiredRep: 20,
+          unlocked: false,
+        },
+      ],
+    };
+    api.getShop.mockResolvedValue(shopResponse(lockedShop));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 5000 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    const dept = root.querySelector('.shop-department[data-faction="soviet"]');
+    expect(dept.textContent).toContain(t('ui.shop.department.reputation', { rep: 0 }));
+    expect(dept.textContent).toContain(t('ui.shop.department.contract', {
+      target: 'usa', progress: 1, count: 3, reward: 20,
+    }));
+    const ppshRow = [...root.querySelectorAll('.shop-row')].find(
+      (row) => row.textContent.includes(t('item.ppsh41.name')),
+    );
+    expect(ppshRow.classList.contains('locked')).toBe(true);
+    expect(ppshRow.querySelector('button').disabled).toBe(true);
+    expect(ppshRow.textContent).toContain(
+      t('ui.shop.department.locked', { rep: 20 }),
+    );
+  });
+
   it('switches to the sell tab, shows the 50% price and sells', async () => {
     api.getShop.mockResolvedValue(shopResponse());
     api.getCharacter.mockResolvedValue({
@@ -555,5 +675,42 @@ describe('trainer dialog block', () => {
       t('ui.trainer.learned', { name: t('recipe.craft_ammo_light.name') }),
     );
     expect(container.querySelector('.npc-training-btn')).toBeNull();
+  });
+});
+
+describe('travel encounter', () => {
+  it('puts the faction icon next to the name and confirms the attack', async () => {
+    api.attackFactionNpc.mockResolvedValue({
+      status: 201,
+      data: { battleId: 'battle-1' },
+    });
+    const onAttack = vi.fn();
+    const onPass = vi.fn();
+
+    showTravelEncounter({
+      factionId: 'soviet',
+      factionNameKey: 'faction.soviet.name',
+      icon: '?',
+      npcId: 'soviet_patrol',
+      nameKey: 'faction.soviet.npc.name',
+      lineKey: 'faction.soviet.npc.line',
+      mobId: 'soviet_patrol',
+    }, { onAttack, onPass });
+
+    const badge = document.querySelector('.encounter-faction');
+    expect(badge).not.toBeNull();
+    expect(badge.textContent).toBe('?');
+    expect(document.querySelector('.encounter-name').textContent)
+      .toBe(t('faction.soviet.npc.name'));
+
+    badge.click();
+    expect(document.querySelector('.encounter-confirm').classList.contains('hidden'))
+      .toBe(false);
+    document.querySelector('.encounter-confirm .btn-danger').click();
+    await settle();
+
+    expect(api.attackFactionNpc).toHaveBeenCalledWith('soviet_patrol', 'ru');
+    expect(onAttack).toHaveBeenCalledWith('battle-1');
+    expect(document.querySelector('.encounter-overlay')).toBeNull();
   });
 });

@@ -12,7 +12,8 @@ import {
   postBattleAbandon,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
-import { ARMOR_ANGLE_MULT, buildPath, getArmorAngle } from '../battle/hex.js';
+import { mirrorsFacing } from '../battle/player-sprites.js';
+import { ARMOR_ANGLE_MULT, buildPath, getArmorAngle, hexToPixel } from '../battle/hex.js';
 import { showBattleResult } from './battle-result.js';
 
 const RECONNECT_DELAY_MS = 2000;
@@ -150,6 +151,8 @@ function detectEffects(previous, next) {
     deaths: [],
     heals: [],
     stances: [],
+    moves: [],
+    playerAttack: null,
     reload: false,
   };
   if (!previous) return effects;
@@ -172,11 +175,26 @@ function detectEffects(previous, next) {
     if (old.hp > 0 && p.hp <= 0) effects.deaths.push(p);
     if (p.hp > old.hp) effects.heals.push(p);
     if (p.kind === 'player' && p.position !== old.position) effects.stances.push(p);
+    if (
+      p.kind === 'player' &&
+      old.hex &&
+      (p.hex.q !== old.hex.q || p.hex.r !== old.hex.r)
+    ) {
+      effects.moves.push(p);
+    }
   }
   for (const entry of fresh) {
     if (entry.type !== 'miss') continue;
     const target = targetOfEntry(entry, next.participants);
     if (target) effects.misses.push(target);
+  }
+  // The player sprite plays the shoot/melee strip when the player attacked.
+  // Mob attacks never reach this branch because their log actor is a mob id.
+  for (const entry of fresh) {
+    if (entry.actor !== 'player') continue;
+    if (entry.type !== 'hit' && entry.type !== 'crit' && entry.type !== 'miss') continue;
+    const target = targetOfEntry(entry, next.participants);
+    if (target && target.kind === 'mob') effects.playerAttack = target;
   }
   const oldPlayer = before.get('player') ?? previous.participants.find((p) => p.kind === 'player');
   const player = next.participants.find((p) => p.kind === 'player');
@@ -371,7 +389,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
   let resultHandle = null;
   let resultShown = false;
   let resultTimer = null;
-  // v0.2-A4: weaponId → burst, used only for the zone-preview hint.
+  // v0.2-A4: weaponId → { burst, category }, used by the zone-preview hint and
+  // to pick the shoot vs melee player animation.
   const weaponBurst = new Map();
 
   function setConnectionState(kind, key = `ui.battle.ws.${kind}`) {
@@ -545,7 +564,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
       dodgePreviewEl.textContent = backHit ? t('ui.battle.angle.dodge_disabled') : '';
     }
     if (burstPreviewEl) {
-      const burst = player ? (weaponBurst.get(player.equipment.weaponId) ?? 1) : 1;
+      const burst = player ? (weaponBurst.get(player.equipment.weaponId)?.burst ?? 1) : 1;
       const showBurst = Boolean(pendingTarget) && burst > 1;
       burstPreviewEl.hidden = !showBurst;
       burstPreviewEl.textContent = showBurst ? t('ui.battle.burst.preview', { burst }) : '';
@@ -634,7 +653,24 @@ export async function renderBattleMap(container, battleId, options = {}) {
     if (state.status !== 'active' && previousStatus === 'active') clearMode();
   }
 
+  function attackClip(target) {
+    const player = playerOf(ui.state);
+    if (!player) return;
+    const weaponId = player.equipment?.weaponId;
+    const info = weaponId ? weaponBurst.get(weaponId) : null;
+    const melee = info?.category === 'melee';
+    const clip = melee ? 'melee' : player.position === 'crouch' ? 'shootCrouch' : 'shoot';
+    const from = hexToPixel(player.hex, 1);
+    const to = hexToPixel(target.hex, 1);
+    const facing = to.x < from.x ? -1 : 1;
+    ui.mapView?.playPlayerClip(clip, facing);
+  }
+
   function playEffects(effects) {
+    for (const moved of effects.moves) {
+      ui.mapView?.playPlayerClip('walk', mirrorsFacing(moved.facing) ? -1 : 1);
+    }
+    if (effects.playerAttack) attackClip(effects.playerAttack);
     for (const hit of effects.hits) {
       ui.mapView?.animateHex(hit.participant.hex, hit.crit ? 'anim-crit' : 'anim-hit');
       if (hit.damage !== null) {
@@ -1191,7 +1227,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
     if (status !== 200 || !data?.items) return;
     for (const row of data.items) {
       if (row.item?.type !== 'weapon') continue;
-      weaponBurst.set(row.item.id, row.item.burst ?? 1);
+      weaponBurst.set(row.item.id, {
+        burst: row.item.burst ?? 1,
+        category: row.item.weaponCategory,
+      });
     }
     redraw();
   }

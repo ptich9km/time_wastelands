@@ -133,6 +133,9 @@ export const ParticipantSchema = z.object({
   mobLevel: z.number().int().min(1).optional(),
   mobNameKey: z.string().optional(),
   characterName: z.string().optional(),
+  // v0.5: the player token uses the male or female animation atlas. Mobs leave
+  // it unset; the client defaults to the male sheet.
+  gender: z.enum(['male', 'female']).optional(),
   // Stage 7: elite mobs get boosted HP/damage at battle creation.
   isElite: z.boolean().optional(),
   // v0.4: golden mobs are a rare loot variant; never combined with isElite.

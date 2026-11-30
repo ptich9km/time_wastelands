@@ -258,7 +258,8 @@ body:has(.battle-screen) .battle-map-svg {
 
 /* Stage 10c-3: sprite overlays must not steal hex hover/click events. */
 .obstacle-sprite,
-.battle-map-svg .mob-icon {
+.battle-map-svg .mob-icon,
+.battle-map-svg .player-sprite {
   pointer-events: none;
 }
 

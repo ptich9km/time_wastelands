@@ -243,10 +243,13 @@ describe('stage 8 API', () => {
     expect(res.status).toBe(200);
     const { shop } = await res.json();
     expect(shop.id).toBe('zarya_shop');
-    expect(shop.items).toHaveLength(14);
+    expect(shop.items).toHaveLength(17);
     const medkit = shop.items.find((i: { itemId: string }) => i.itemId === 'medkit');
     expect(medkit.price).toBe(30);
     expect(medkit.stock).toBe(5);
+    expect(medkit.tags).not.toContain('faction:soviet');
+    const ppsh = shop.items.find((i: { itemId: string }) => i.itemId === 'ppsh41');
+    expect(ppsh.tags).toContain('faction:soviet');
     expect(shop.items.filter((i: { trend: boolean }) => i.trend)).toHaveLength(1);
   });
 

@@ -239,6 +239,7 @@ export function buildBattleState(
     armorHits: { head: 0, torso: 0, arms: 0, legs: 0 },
     effects: [],
     characterName: character.name,
+    gender: character.gender === 'female' ? 'female' : 'male',
   };
 
   // v0.4: golden wins over elite if both flags somehow arrive from a caller.

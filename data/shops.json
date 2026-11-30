@@ -62,6 +62,18 @@
         {
           "itemId": "toz34",
           "baseQty": 1
+        },
+        {
+          "itemId": "m1911a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "luger_p08",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type54",
+          "baseQty": 1
         }
       ]
     },
@@ -121,6 +133,26 @@
         },
         {
           "itemId": "rpk",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "nagant_1895",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1911a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "luger_p08",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type54",
           "baseQty": 1
         }
       ]
@@ -190,6 +222,26 @@
         {
           "itemId": "vepr12",
           "baseQty": 1
+        },
+        {
+          "itemId": "pm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "nagant_1895",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1911a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "luger_p08",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type54",
+          "baseQty": 1
         }
       ]
     },
@@ -229,6 +281,26 @@
         },
         {
           "itemId": "mosin",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "nagant_1895",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1911a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "luger_p08",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type54",
           "baseQty": 1
         }
       ]

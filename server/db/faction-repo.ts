@@ -1,0 +1,60 @@
+// v0.5: per-character faction reputation and repeatable faction contracts.
+
+import type Database from 'better-sqlite3';
+import { activeCharacterId } from './context';
+
+export interface ContractRow {
+  factionId: string;
+  progress: number;
+  completed: number;
+}
+
+export function getReputation(db: Database.Database, factionId: string): number {
+  const row = db
+    .prepare('SELECT value FROM character_reputation WHERE character_id = ? AND faction_id = ?')
+    .get(activeCharacterId(db), factionId) as { value: number } | undefined;
+  return row?.value ?? 0;
+}
+
+export function getReputationMap(db: Database.Database): Record<string, number> {
+  const rows = db
+    .prepare('SELECT faction_id, value FROM character_reputation WHERE character_id = ?')
+    .all(activeCharacterId(db)) as Array<{ faction_id: string; value: number }>;
+  const out: Record<string, number> = {};
+  for (const row of rows) out[row.faction_id] = row.value;
+  return out;
+}
+
+export function addReputation(db: Database.Database, factionId: string, delta: number): number {
+  const next = Math.max(-100, getReputation(db, factionId) + delta);
+  db.prepare(
+    `INSERT INTO character_reputation (character_id, faction_id, value)
+     VALUES (?, ?, ?)
+     ON CONFLICT(character_id, faction_id) DO UPDATE SET value = excluded.value`,
+  ).run(activeCharacterId(db), factionId, next);
+  return next;
+}
+
+export function getContract(db: Database.Database, factionId: string): ContractRow {
+  const row = db
+    .prepare(
+      `SELECT progress, completed FROM character_faction_contracts
+       WHERE character_id = ? AND faction_id = ?`,
+    )
+    .get(activeCharacterId(db), factionId) as { progress: number; completed: number } | undefined;
+  return { factionId, progress: row?.progress ?? 0, completed: row?.completed ?? 0 };
+}
+
+export function setContract(
+  db: Database.Database,
+  factionId: string,
+  progress: number,
+  completed: number,
+): void {
+  db.prepare(
+    `INSERT INTO character_faction_contracts (character_id, faction_id, progress, completed)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(character_id, faction_id)
+     DO UPDATE SET progress = excluded.progress, completed = excluded.completed`,
+  ).run(activeCharacterId(db), factionId, progress, completed);
+}

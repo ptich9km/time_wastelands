@@ -178,6 +178,43 @@ CREATE TABLE IF NOT EXISTS character_quests (
 );
 CREATE INDEX IF NOT EXISTS idx_character_quests_status ON character_quests(character_id, status);
 
+-- v0.5: faction reputation and repeatable faction contracts. Reputation unlocks
+-- shop stock; contracts are advanced by attacking faction patrols on the road.
+CREATE TABLE IF NOT EXISTS character_reputation (
+  character_id INTEGER NOT NULL,
+  faction_id TEXT NOT NULL,
+  value INTEGER NOT NULL DEFAULT 0 CHECK (value >= -100),
+  PRIMARY KEY (character_id, faction_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS character_faction_contracts (
+  character_id INTEGER NOT NULL,
+  faction_id TEXT NOT NULL,
+  progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),
+  completed INTEGER NOT NULL DEFAULT 0 CHECK (completed >= 0),
+  PRIMARY KEY (character_id, faction_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+-- v0.5: generated "stub players" per location. They are seeded once per
+-- character from a deterministic PRNG, so a save always gets the same cast.
+CREATE TABLE IF NOT EXISTS location_actors (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  name_key TEXT NOT NULL,
+  faction_id TEXT NOT NULL,
+  level INTEGER NOT NULL,
+  hp INTEGER NOT NULL,
+  hp_max INTEGER NOT NULL,
+  weapon_id TEXT NULL,
+  status TEXT NOT NULL DEFAULT 'alive' CHECK (status IN ('alive', 'dead')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_location_actors_character ON location_actors(character_id, location_id);
+
 -- v0.2-C2a: dungeon runs. current_room is the index of the room the player is
 -- currently fighting (or about to fight); the last room is always the boss.
 CREATE TABLE IF NOT EXISTS dungeon_runs (

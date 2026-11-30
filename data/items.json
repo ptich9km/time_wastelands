@@ -1262,17 +1262,18 @@
       "nameKey": "item.nagant_1895.name",
       "descriptionKey": "item.nagant_1895.desc",
       "icon": "🔫",
-      "price": 250,
+      "iconImage": "/assets/icons/equipment/nagant_1895.png",
+      "price": 500,
       "weight": 0.8,
       "level": 1,
       "damage": {
-        "min": 5,
+        "min": 6,
         "max": 9
       },
       "range": 2,
-      "spread": 65,
+      "spread": 70,
       "sniper": false,
-      "apCost": 5,
+      "apCost": 8,
       "reloadAp": 4,
       "pen": 8,
       "charges": 7,
@@ -1287,8 +1288,10 @@
         "firearm",
         "pistol",
         "revolver",
-        "imperial"
-      ]
+        "imperial",
+        "faction:soviet"
+      ],
+      "factionRep": 0
     },
     {
       "id": "tt_pistol",
@@ -1299,19 +1302,20 @@
       "nameKey": "item.tt_pistol.name",
       "descriptionKey": "item.tt_pistol.desc",
       "icon": "🔫",
-      "price": 380,
+      "iconImage": "/assets/icons/equipment/tt_pistol.png",
+      "price": 400,
       "weight": 0.9,
       "level": 2,
       "damage": {
-        "min": 6,
-        "max": 10
+        "min": 7,
+        "max": 12
       },
       "range": 3,
       "spread": 70,
       "sniper": false,
-      "apCost": 5,
+      "apCost": 8,
       "reloadAp": 4,
-      "pen": 12,
+      "pen": 14,
       "charges": 8,
       "ammoType": "light",
       "burst": 1,
@@ -1324,8 +1328,10 @@
       "tags": [
         "firearm",
         "pistol",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 10
     },
     {
       "id": "pm_pistol",
@@ -1336,17 +1342,18 @@
       "nameKey": "item.pm_pistol.name",
       "descriptionKey": "item.pm_pistol.desc",
       "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/pm_pistol.png",
       "price": 500,
       "weight": 0.7,
       "level": 3,
       "damage": {
         "min": 6,
-        "max": 11
+        "max": 10
       },
       "range": 3,
       "spread": 72,
       "sniper": false,
-      "apCost": 5,
+      "apCost": 8,
       "reloadAp": 4,
       "pen": 10,
       "charges": 8,
@@ -1361,8 +1368,10 @@
       "tags": [
         "firearm",
         "pistol",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 5
     },
     {
       "id": "psm_pistol",
@@ -1373,17 +1382,18 @@
       "nameKey": "item.psm_pistol.name",
       "descriptionKey": "item.psm_pistol.desc",
       "icon": "🔫",
-      "price": 550,
+      "iconImage": "/assets/icons/equipment/psm_pistol.png",
+      "price": 700,
       "weight": 0.5,
       "level": 3,
       "damage": {
         "min": 4,
-        "max": 8
+        "max": 6
       },
       "range": 3,
       "spread": 75,
       "sniper": false,
-      "apCost": 5,
+      "apCost": 8,
       "reloadAp": 4,
       "pen": 15,
       "charges": 8,
@@ -1398,8 +1408,10 @@
       "tags": [
         "firearm",
         "pistol",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 10
     },
     {
       "id": "aps_pistol",
@@ -1410,17 +1422,18 @@
       "nameKey": "item.aps_pistol.name",
       "descriptionKey": "item.aps_pistol.desc",
       "icon": "🔫",
-      "price": 750,
+      "iconImage": "/assets/icons/equipment/aps_pistol.png",
+      "price": 1300,
       "weight": 1.0,
       "level": 4,
       "damage": {
-        "min": 5,
-        "max": 9
+        "min": 6,
+        "max": 10
       },
       "range": 3,
-      "spread": 65,
+      "spread": 70,
       "sniper": false,
-      "apCost": 6,
+      "apCost": 8,
       "reloadAp": 5,
       "pen": 10,
       "charges": 20,
@@ -1436,8 +1449,10 @@
         "firearm",
         "pistol",
         "automatic",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 25
     },
     {
       "id": "gsh18",
@@ -1448,7 +1463,8 @@
       "nameKey": "item.gsh18.name",
       "descriptionKey": "item.gsh18.desc",
       "icon": "🔫",
-      "price": 1100,
+      "iconImage": "/assets/icons/equipment/gsh18.png",
+      "price": 1800,
       "weight": 0.8,
       "level": 5,
       "damage": {
@@ -1456,9 +1472,9 @@
         "max": 13
       },
       "range": 4,
-      "spread": 72,
+      "spread": 70,
       "sniper": false,
-      "apCost": 6,
+      "apCost": 8,
       "reloadAp": 5,
       "pen": 18,
       "charges": 18,
@@ -1473,8 +1489,10 @@
       "tags": [
         "firearm",
         "pistol",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 30
     },
     {
       "id": "pya",
@@ -1485,17 +1503,18 @@
       "nameKey": "item.pya.name",
       "descriptionKey": "item.pya.desc",
       "icon": "🔫",
-      "price": 1200,
+      "iconImage": "/assets/icons/equipment/pya.png",
+      "price": 1400,
       "weight": 0.9,
       "level": 5,
       "damage": {
-        "min": 8,
-        "max": 14
+        "min": 7,
+        "max": 12
       },
       "range": 4,
-      "spread": 74,
+      "spread": 72,
       "sniper": false,
-      "apCost": 6,
+      "apCost": 8,
       "reloadAp": 5,
       "pen": 18,
       "charges": 17,
@@ -1510,8 +1529,10 @@
       "tags": [
         "firearm",
         "pistol",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 30
     },
     {
       "id": "lebedev_pl15",
@@ -1522,17 +1543,18 @@
       "nameKey": "item.lebedev_pl15.name",
       "descriptionKey": "item.lebedev_pl15.desc",
       "icon": "🔫",
-      "price": 1400,
+      "iconImage": "/assets/icons/equipment/lebedev_pl15.png",
+      "price": 1100,
       "weight": 0.8,
       "level": 6,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 7,
+        "max": 12
       },
       "range": 4,
-      "spread": 78,
+      "spread": 70,
       "sniper": false,
-      "apCost": 6,
+      "apCost": 8,
       "reloadAp": 5,
       "pen": 20,
       "charges": 14,
@@ -1547,8 +1569,10 @@
       "tags": [
         "firearm",
         "pistol",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 35
     },
     {
       "id": "ppsh41",
@@ -1559,7 +1583,8 @@
       "nameKey": "item.ppsh41.name",
       "descriptionKey": "item.ppsh41.desc",
       "icon": "🔫",
-      "price": 900,
+      "iconImage": "/assets/icons/equipment/ppsh41.png",
+      "price": 2500,
       "weight": 3.6,
       "level": 3,
       "damage": {
@@ -1569,9 +1594,9 @@
       "range": 4,
       "spread": 55,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 5,
-      "pen": 12,
+      "pen": 14,
       "charges": 71,
       "ammoType": "light",
       "burst": 4,
@@ -1584,8 +1609,10 @@
       "tags": [
         "firearm",
         "smg",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 20
     },
     {
       "id": "pps43",
@@ -1596,7 +1623,8 @@
       "nameKey": "item.pps43.name",
       "descriptionKey": "item.pps43.desc",
       "icon": "🔫",
-      "price": 850,
+      "iconImage": "/assets/icons/equipment/pps43.png",
+      "price": 1500,
       "weight": 3.0,
       "level": 3,
       "damage": {
@@ -1604,14 +1632,14 @@
         "max": 12
       },
       "range": 4,
-      "spread": 58,
+      "spread": 62,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 5,
-      "pen": 12,
+      "pen": 14,
       "charges": 35,
       "ammoType": "light",
-      "burst": 4,
+      "burst": 2,
       "requirements": {
         "level": 3,
         "str": 4
@@ -1621,8 +1649,10 @@
       "tags": [
         "firearm",
         "smg",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 15
     },
     {
       "id": "bizon",
@@ -1633,22 +1663,23 @@
       "nameKey": "item.bizon.name",
       "descriptionKey": "item.bizon.desc",
       "icon": "🔫",
-      "price": 1000,
+      "iconImage": "/assets/icons/equipment/bizon.png",
+      "price": 1800,
       "weight": 2.8,
       "level": 4,
       "damage": {
-        "min": 6,
-        "max": 11
+        "min": 5,
+        "max": 9
       },
       "range": 4,
-      "spread": 60,
+      "spread": 65,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 5,
       "pen": 10,
       "charges": 64,
       "ammoType": "light",
-      "burst": 4,
+      "burst": 3,
       "requirements": {
         "level": 4,
         "agi": 6
@@ -1658,8 +1689,10 @@
       "tags": [
         "firearm",
         "smg",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 20
     },
     {
       "id": "pp2000",
@@ -1670,22 +1703,23 @@
       "nameKey": "item.pp2000.name",
       "descriptionKey": "item.pp2000.desc",
       "icon": "🔫",
-      "price": 1200,
+      "iconImage": "/assets/icons/equipment/pp2000.png",
+      "price": 1800,
       "weight": 2.0,
       "level": 5,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 6,
+        "max": 10
       },
       "range": 4,
       "spread": 65,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 5,
-      "pen": 15,
+      "pen": 16,
       "charges": 20,
       "ammoType": "light",
-      "burst": 3,
+      "burst": 2,
       "requirements": {
         "level": 5,
         "agi": 7
@@ -1695,8 +1729,10 @@
       "tags": [
         "firearm",
         "smg",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 25
     },
     {
       "id": "sr2m",
@@ -1707,22 +1743,23 @@
       "nameKey": "item.sr2m.name",
       "descriptionKey": "item.sr2m.desc",
       "icon": "🔫",
-      "price": 1600,
+      "iconImage": "/assets/icons/equipment/sr2m.png",
+      "price": 2400,
       "weight": 2.2,
       "level": 6,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 7,
+        "max": 12
       },
-      "range": 5,
-      "spread": 68,
+      "range": 4,
+      "spread": 60,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 5,
-      "pen": 20,
+      "pen": 22,
       "charges": 18,
       "ammoType": "light",
-      "burst": 2,
+      "burst": 4,
       "requirements": {
         "level": 6,
         "agi": 8
@@ -1732,8 +1769,10 @@
       "tags": [
         "firearm",
         "smg",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 35
     },
     {
       "id": "ak47",
@@ -1744,50 +1783,13 @@
       "nameKey": "item.ak47.name",
       "descriptionKey": "item.ak47.desc",
       "icon": "🔫",
-      "price": 1500,
+      "iconImage": "/assets/icons/equipment/ak47.png",
+      "price": 1100,
       "weight": 4.3,
       "level": 5,
       "damage": {
         "min": 11,
         "max": 18
-      },
-      "range": 6,
-      "spread": 60,
-      "sniper": false,
-      "apCost": 10,
-      "reloadAp": 5,
-      "pen": 25,
-      "charges": 30,
-      "ammoType": "medium",
-      "burst": 2,
-      "requirements": {
-        "level": 5,
-        "str": 6
-      },
-      "rarity": "rare",
-      "durability": 90,
-      "tags": [
-        "firearm",
-        "rifle",
-        "soviet",
-        "classic"
-      ]
-    },
-    {
-      "id": "akm",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "medium",
-      "handsRequired": 2,
-      "nameKey": "item.akm.name",
-      "descriptionKey": "item.akm.desc",
-      "icon": "🔫",
-      "price": 1650,
-      "weight": 4.0,
-      "level": 5,
-      "damage": {
-        "min": 12,
-        "max": 19
       },
       "range": 6,
       "spread": 62,
@@ -1808,8 +1810,51 @@
         "firearm",
         "rifle",
         "soviet",
-        "classic"
-      ]
+        "classic",
+        "faction:soviet"
+      ],
+      "factionRep": 35
+    },
+    {
+      "id": "akm",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.akm.name",
+      "descriptionKey": "item.akm.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/akm.png",
+      "price": 1200,
+      "weight": 4.0,
+      "level": 5,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 6,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 26,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 5,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet",
+        "classic",
+        "faction:soviet"
+      ],
+      "factionRep": 40
     },
     {
       "id": "ak74",
@@ -1820,19 +1865,20 @@
       "nameKey": "item.ak74.name",
       "descriptionKey": "item.ak74.desc",
       "icon": "🔫",
-      "price": 1800,
+      "iconImage": "/assets/icons/equipment/ak74.png",
+      "price": 1600,
       "weight": 3.5,
       "level": 6,
       "damage": {
-        "min": 10,
-        "max": 17
+        "min": 9,
+        "max": 15
       },
-      "range": 7,
-      "spread": 65,
+      "range": 8,
+      "spread": 60,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 5,
-      "pen": 28,
+      "pen": 30,
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
@@ -1845,8 +1891,10 @@
       "tags": [
         "firearm",
         "rifle",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 50
     },
     {
       "id": "aks74u",
@@ -1857,19 +1905,20 @@
       "nameKey": "item.aks74u.name",
       "descriptionKey": "item.aks74u.desc",
       "icon": "🔫",
-      "price": 1300,
+      "iconImage": "/assets/icons/equipment/aks74u.png",
+      "price": 2000,
       "weight": 3.0,
       "level": 4,
       "damage": {
         "min": 8,
-        "max": 14
+        "max": 13
       },
       "range": 4,
-      "spread": 55,
+      "spread": 68,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 5,
-      "pen": 22,
+      "pen": 26,
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
@@ -1883,8 +1932,10 @@
         "firearm",
         "rifle",
         "soviet",
-        "compact"
-      ]
+        "compact",
+        "faction:soviet"
+      ],
+      "factionRep": 35
     },
     {
       "id": "sks",
@@ -1895,15 +1946,16 @@
       "nameKey": "item.sks.name",
       "descriptionKey": "item.sks.desc",
       "icon": "🔫",
-      "price": 950,
+      "iconImage": "/assets/icons/equipment/sks.png",
+      "price": 600,
       "weight": 4.0,
       "level": 3,
       "damage": {
-        "min": 12,
-        "max": 20
+        "min": 11,
+        "max": 18
       },
-      "range": 6,
-      "spread": 65,
+      "range": 7,
+      "spread": 60,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 5,
@@ -1920,8 +1972,10 @@
       "tags": [
         "firearm",
         "rifle",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 25
     },
     {
       "id": "svt40",
@@ -1932,19 +1986,20 @@
       "nameKey": "item.svt40.name",
       "descriptionKey": "item.svt40.desc",
       "icon": "🔫",
-      "price": 1200,
+      "iconImage": "/assets/icons/equipment/svt40.png",
+      "price": 2500,
       "weight": 4.2,
       "level": 4,
       "damage": {
-        "min": 14,
-        "max": 24
+        "min": 17,
+        "max": 28
       },
-      "range": 7,
-      "spread": 60,
+      "range": 8,
+      "spread": 62,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 6,
-      "pen": 30,
+      "pen": 38,
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
@@ -1957,8 +2012,10 @@
       "tags": [
         "firearm",
         "rifle",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 45
     },
     {
       "id": "an94",
@@ -1969,15 +2026,16 @@
       "nameKey": "item.an94.name",
       "descriptionKey": "item.an94.desc",
       "icon": "🔫",
-      "price": 2600,
+      "iconImage": "/assets/icons/equipment/an94.png",
+      "price": 5000,
       "weight": 4.4,
       "level": 7,
       "damage": {
-        "min": 11,
-        "max": 18
+        "min": 9,
+        "max": 15
       },
-      "range": 7,
-      "spread": 70,
+      "range": 8,
+      "spread": 58,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 5,
@@ -1995,8 +2053,10 @@
       "tags": [
         "firearm",
         "rifle",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 65
     },
     {
       "id": "aek971",
@@ -2007,19 +2067,61 @@
       "nameKey": "item.aek971.name",
       "descriptionKey": "item.aek971.desc",
       "icon": "🔫",
-      "price": 2500,
+      "iconImage": "/assets/icons/equipment/aek971.png",
+      "price": 4000,
       "weight": 4.1,
       "level": 7,
       "damage": {
-        "min": 11,
-        "max": 18
+        "min": 9,
+        "max": 15
       },
-      "range": 7,
-      "spread": 68,
+      "range": 8,
+      "spread": 64,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 5,
       "pen": 30,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 4,
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "rifle",
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 60
+    },
+    {
+      "id": "ak12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.ak12.name",
+      "descriptionKey": "item.ak12.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/ak12.png",
+      "price": 4000,
+      "weight": 3.8,
+      "level": 7,
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
@@ -2033,46 +2135,10 @@
       "tags": [
         "firearm",
         "rifle",
-        "russian"
-      ]
-    },
-    {
-      "id": "ak12",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "medium",
-      "handsRequired": 2,
-      "nameKey": "item.ak12.name",
-      "descriptionKey": "item.ak12.desc",
-      "icon": "🔫",
-      "price": 2700,
-      "weight": 3.8,
-      "level": 7,
-      "damage": {
-        "min": 12,
-        "max": 19
-      },
-      "range": 7,
-      "spread": 70,
-      "sniper": false,
-      "apCost": 10,
-      "reloadAp": 5,
-      "pen": 30,
-      "charges": 30,
-      "ammoType": "medium",
-      "burst": 2,
-      "requirements": {
-        "level": 7,
-        "str": 7,
-        "agi": 8
-      },
-      "rarity": "epic",
-      "durability": 95,
-      "tags": [
-        "firearm",
-        "rifle",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 65
     },
     {
       "id": "a545",
@@ -2083,22 +2149,23 @@
       "nameKey": "item.a545.name",
       "descriptionKey": "item.a545.desc",
       "icon": "🔫",
-      "price": 3000,
+      "iconImage": "/assets/icons/equipment/a545.png",
+      "price": 5000,
       "weight": 4.0,
       "level": 8,
       "damage": {
-        "min": 12,
-        "max": 20
+        "min": 9,
+        "max": 15
       },
-      "range": 7,
-      "spread": 72,
+      "range": 8,
+      "spread": 60,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 5,
       "pen": 32,
       "charges": 30,
       "ammoType": "medium",
-      "burst": 2,
+      "burst": 4,
       "requirements": {
         "level": 8,
         "str": 8,
@@ -2109,8 +2176,10 @@
       "tags": [
         "firearm",
         "rifle",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 70
     },
     {
       "id": "mosin",
@@ -2121,19 +2190,20 @@
       "nameKey": "item.mosin.name",
       "descriptionKey": "item.mosin.desc",
       "icon": "🔭",
-      "price": 700,
+      "iconImage": "/assets/icons/equipment/mosin.png",
+      "price": 450,
       "weight": 4.5,
       "level": 2,
       "damage": {
-        "min": 18,
-        "max": 30
+        "min": 17,
+        "max": 28
       },
-      "range": 8,
+      "range": 9,
       "spread": 65,
       "sniper": true,
-      "apCost": 15,
+      "apCost": 18,
       "reloadAp": 6,
-      "pen": 35,
+      "pen": 40,
       "charges": 5,
       "ammoType": "medium",
       "burst": 1,
@@ -2147,8 +2217,10 @@
         "firearm",
         "rifle",
         "sniper",
-        "imperial"
-      ]
+        "imperial",
+        "faction:soviet"
+      ],
+      "factionRep": 30
     },
     {
       "id": "svd",
@@ -2159,19 +2231,20 @@
       "nameKey": "item.svd.name",
       "descriptionKey": "item.svd.desc",
       "icon": "🔭",
-      "price": 2200,
+      "iconImage": "/assets/icons/equipment/svd.png",
+      "price": 3800,
       "weight": 4.6,
       "level": 5,
       "damage": {
-        "min": 20,
-        "max": 32
+        "min": 17,
+        "max": 28
       },
       "range": 9,
-      "spread": 70,
+      "spread": 62,
       "sniper": true,
       "apCost": 18,
       "reloadAp": 6,
-      "pen": 40,
+      "pen": 42,
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
@@ -2186,8 +2259,10 @@
         "firearm",
         "rifle",
         "sniper",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 55
     },
     {
       "id": "svds",
@@ -2198,15 +2273,16 @@
       "nameKey": "item.svds.name",
       "descriptionKey": "item.svds.desc",
       "icon": "🔭",
-      "price": 2400,
+      "iconImage": "/assets/icons/equipment/svds.png",
+      "price": 4500,
       "weight": 4.4,
       "level": 6,
       "damage": {
-        "min": 21,
-        "max": 33
+        "min": 17,
+        "max": 28
       },
       "range": 9,
-      "spread": 72,
+      "spread": 64,
       "sniper": true,
       "apCost": 18,
       "reloadAp": 6,
@@ -2225,8 +2301,10 @@
         "firearm",
         "rifle",
         "sniper",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 60
     },
     {
       "id": "vss",
@@ -2237,19 +2315,20 @@
       "nameKey": "item.vss.name",
       "descriptionKey": "item.vss.desc",
       "icon": "🔭",
-      "price": 2600,
+      "iconImage": "/assets/icons/equipment/vss.png",
+      "price": 5000,
       "weight": 3.8,
       "level": 6,
       "damage": {
-        "min": 18,
-        "max": 28
+        "min": 15,
+        "max": 26
       },
       "range": 6,
-      "spread": 75,
+      "spread": 70,
       "sniper": true,
-      "apCost": 15,
+      "apCost": 18,
       "reloadAp": 6,
-      "pen": 35,
+      "pen": 42,
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
@@ -2265,8 +2344,10 @@
         "rifle",
         "sniper",
         "russian",
-        "suppressed"
-      ]
+        "suppressed",
+        "faction:soviet"
+      ],
+      "factionRep": 60
     },
     {
       "id": "osv96",
@@ -2277,19 +2358,20 @@
       "nameKey": "item.osv96.name",
       "descriptionKey": "item.osv96.desc",
       "icon": "🔭",
-      "price": 4000,
+      "iconImage": "/assets/icons/equipment/osv96.png",
+      "price": 10000,
       "weight": 12.0,
       "level": 8,
       "damage": {
-        "min": 35,
-        "max": 55
+        "min": 34,
+        "max": 56
       },
       "range": 12,
-      "spread": 75,
+      "spread": 70,
       "sniper": true,
       "apCost": 18,
       "reloadAp": 7,
-      "pen": 60,
+      "pen": 70,
       "charges": 5,
       "ammoType": "heavy",
       "burst": 1,
@@ -2305,8 +2387,10 @@
         "rifle",
         "sniper",
         "russian",
-        "heavy"
-      ]
+        "heavy",
+        "faction:soviet"
+      ],
+      "factionRep": 85
     },
     {
       "id": "rpk",
@@ -2317,22 +2401,23 @@
       "nameKey": "item.rpk.name",
       "descriptionKey": "item.rpk.desc",
       "icon": "🔫",
-      "price": 1800,
+      "iconImage": "/assets/icons/equipment/rpk.png",
+      "price": 2500,
       "weight": 6.0,
       "level": 4,
       "damage": {
-        "min": 10,
-        "max": 16
+        "min": 12,
+        "max": 20
       },
-      "range": 6,
-      "spread": 55,
+      "range": 8,
+      "spread": 58,
       "sniper": false,
       "apCost": 15,
       "reloadAp": 7,
-      "pen": 25,
+      "pen": 26,
       "charges": 40,
       "ammoType": "medium",
-      "burst": 4,
+      "burst": 3,
       "requirements": {
         "level": 4,
         "str": 7
@@ -2342,8 +2427,10 @@
       "tags": [
         "firearm",
         "machine_gun",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 45
     },
     {
       "id": "pkm",
@@ -2354,22 +2441,23 @@
       "nameKey": "item.pkm.name",
       "descriptionKey": "item.pkm.desc",
       "icon": "🔫",
-      "price": 2600,
+      "iconImage": "/assets/icons/equipment/pkm.png",
+      "price": 8000,
       "weight": 9.0,
       "level": 5,
       "damage": {
-        "min": 12,
-        "max": 20
+        "min": 15,
+        "max": 25
       },
-      "range": 7,
-      "spread": 50,
+      "range": 10,
+      "spread": 55,
       "sniper": false,
       "apCost": 15,
       "reloadAp": 7,
-      "pen": 35,
+      "pen": 40,
       "charges": 100,
       "ammoType": "heavy",
-      "burst": 5,
+      "burst": 3,
       "requirements": {
         "level": 5,
         "str": 9
@@ -2379,8 +2467,10 @@
       "tags": [
         "firearm",
         "machine_gun",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 60
     },
     {
       "id": "pecheneg",
@@ -2391,22 +2481,23 @@
       "nameKey": "item.pecheneg.name",
       "descriptionKey": "item.pecheneg.desc",
       "icon": "🔫",
-      "price": 3000,
+      "iconImage": "/assets/icons/equipment/pecheneg.png",
+      "price": 9000,
       "weight": 8.5,
       "level": 6,
       "damage": {
-        "min": 12,
-        "max": 20
+        "min": 15,
+        "max": 25
       },
-      "range": 7,
-      "spread": 52,
+      "range": 10,
+      "spread": 55,
       "sniper": false,
       "apCost": 15,
       "reloadAp": 7,
-      "pen": 35,
+      "pen": 42,
       "charges": 100,
       "ammoType": "heavy",
-      "burst": 5,
+      "burst": 3,
       "requirements": {
         "level": 6,
         "str": 9
@@ -2416,8 +2507,10 @@
       "tags": [
         "firearm",
         "machine_gun",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 65
     },
     {
       "id": "kord",
@@ -2428,22 +2521,23 @@
       "nameKey": "item.kord.name",
       "descriptionKey": "item.kord.desc",
       "icon": "🔫",
-      "price": 3800,
+      "iconImage": "/assets/icons/equipment/kord.png",
+      "price": 12000,
       "weight": 11.0,
       "level": 7,
       "damage": {
-        "min": 20,
-        "max": 32
+        "min": 26,
+        "max": 43
       },
-      "range": 8,
-      "spread": 55,
+      "range": 10,
+      "spread": 60,
       "sniper": false,
       "apCost": 15,
       "reloadAp": 8,
-      "pen": 50,
+      "pen": 65,
       "charges": 50,
       "ammoType": "heavy",
-      "burst": 4,
+      "burst": 2,
       "requirements": {
         "level": 7,
         "str": 10
@@ -2454,8 +2548,10 @@
         "firearm",
         "machine_gun",
         "russian",
-        "heavy"
-      ]
+        "heavy",
+        "faction:soviet"
+      ],
+      "factionRep": 85
     },
     {
       "id": "nsv",
@@ -2466,22 +2562,23 @@
       "nameKey": "item.nsv.name",
       "descriptionKey": "item.nsv.desc",
       "icon": "🔫",
-      "price": 4000,
+      "iconImage": "/assets/icons/equipment/nsv.png",
+      "price": 12000,
       "weight": 11.5,
       "level": 7,
       "damage": {
-        "min": 22,
-        "max": 34
+        "min": 26,
+        "max": 43
       },
-      "range": 9,
-      "spread": 55,
+      "range": 10,
+      "spread": 58,
       "sniper": false,
       "apCost": 15,
       "reloadAp": 8,
-      "pen": 50,
+      "pen": 65,
       "charges": 50,
       "ammoType": "heavy",
-      "burst": 4,
+      "burst": 2,
       "requirements": {
         "level": 7,
         "str": 10
@@ -2492,8 +2589,10 @@
         "firearm",
         "machine_gun",
         "russian",
-        "heavy"
-      ]
+        "heavy",
+        "faction:soviet"
+      ],
+      "factionRep": 85
     },
     {
       "id": "toz34",
@@ -2504,17 +2603,18 @@
       "nameKey": "item.toz34.name",
       "descriptionKey": "item.toz34.desc",
       "icon": "🔫",
-      "price": 300,
+      "iconImage": "/assets/icons/equipment/toz34.png",
+      "price": 400,
       "weight": 3.4,
       "level": 1,
       "damage": {
-        "min": 12,
+        "min": 13,
         "max": 22
       },
       "range": 2,
       "spread": 45,
       "sniper": false,
-      "apCost": 8,
+      "apCost": 10,
       "reloadAp": 6,
       "pen": 15,
       "charges": 2,
@@ -2528,8 +2628,10 @@
       "tags": [
         "firearm",
         "shotgun",
-        "soviet"
-      ]
+        "soviet",
+        "faction:soviet"
+      ],
+      "factionRep": 5
     },
     {
       "id": "saiga12",
@@ -2540,19 +2642,20 @@
       "nameKey": "item.saiga12.name",
       "descriptionKey": "item.saiga12.desc",
       "icon": "🔫",
-      "price": 1200,
+      "iconImage": "/assets/icons/equipment/saiga12.png",
+      "price": 1000,
       "weight": 4.0,
       "level": 4,
       "damage": {
-        "min": 14,
-        "max": 24
+        "min": 13,
+        "max": 21
       },
       "range": 3,
-      "spread": 50,
+      "spread": 52,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 6,
-      "pen": 20,
+      "pen": 18,
       "charges": 8,
       "ammoType": "medium",
       "burst": 2,
@@ -2565,8 +2668,10 @@
       "tags": [
         "firearm",
         "shotgun",
-        "russian"
-      ]
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 35
     },
     {
       "id": "vepr12",
@@ -2577,19 +2682,20 @@
       "nameKey": "item.vepr12.name",
       "descriptionKey": "item.vepr12.desc",
       "icon": "🔫",
-      "price": 1400,
+      "iconImage": "/assets/icons/equipment/vepr12.png",
+      "price": 1300,
       "weight": 4.4,
       "level": 5,
       "damage": {
-        "min": 15,
-        "max": 26
+        "min": 13,
+        "max": 22
       },
       "range": 3,
       "spread": 52,
       "sniper": false,
       "apCost": 10,
       "reloadAp": 6,
-      "pen": 20,
+      "pen": 18,
       "charges": 10,
       "ammoType": "medium",
       "burst": 2,
@@ -2602,7 +2708,123 @@
       "tags": [
         "firearm",
         "shotgun",
-        "russian"
+        "russian",
+        "faction:soviet"
+      ],
+      "factionRep": 45
+    },
+    {
+      "id": "m1911a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.m1911a1.name",
+      "descriptionKey": "item.m1911a1.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m1911a1.png",
+      "price": 800,
+      "weight": 1.1,
+      "level": 1,
+      "damage": {
+        "min": 8,
+        "max": 13
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 18,
+      "charges": 7,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 0,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "luger_p08",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.luger_p08.name",
+      "descriptionKey": "item.luger_p08.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/luger_p08.png",
+      "price": 1000,
+      "weight": 0.9,
+      "level": 1,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 0,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "type54",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.type54.name",
+      "descriptionKey": "item.type54.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type54.png",
+      "price": 400,
+      "weight": 0.9,
+      "level": 1,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 0,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
       ]
     }
   ]
