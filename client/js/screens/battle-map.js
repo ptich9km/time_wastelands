@@ -362,6 +362,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     rewards: null,
     logView: { lastLength: 0, dirty: false },
   };
+  let worldLocations = [];
   let socket = null;
   let keepalive = null;
   let reconnectTimer = null;
@@ -585,12 +586,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
       reachable: ui.reachable ?? undefined,
       los: ui.los ?? undefined,
     };
+    const location = worldLocations.find(
+      (entry) => entry.id === state.context?.locationId,
+    );
     if (ui.mapView) {
       ui.mapView.update({
         map: state.map,
         participants: state.participants,
         highlight,
         currentActorId: state.currentActorId,
+        location,
+        seed: state.id,
       });
     } else {
       ui.mapView = hexRender(mapWrap, {
@@ -598,6 +604,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
         participants: state.participants,
         highlight,
         currentActorId: state.currentActorId,
+        location,
+        seed: state.id,
         onHexClick: handleHexClick,
         onHexHover: () => {
           // Hover outline is handled inside hexRender (no full redraw).
@@ -1188,6 +1196,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
     redraw();
   }
 
+  const worldRes = await getWorld().catch(() => ({ status: 0, data: null }));
+  worldLocations = worldRes.data?.locations ?? [];
   renderMute();
   loadWeaponBurst();
   connect();

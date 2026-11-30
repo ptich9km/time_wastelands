@@ -674,10 +674,16 @@ body {
 }
 
 .hex {
-  fill: var(--panel);
+  fill: var(--hex-fill, var(--panel));
+  fill-opacity: 0.9;
   stroke: var(--border);
   stroke-width: 1;
   cursor: pointer;
+}
+
+.terrain-bg,
+.terrain-grain {
+  pointer-events: none;
 }
 
 .hex.obstacle-wall { fill: #241f1b; }

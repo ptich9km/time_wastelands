@@ -1,0 +1,182 @@
+// v0.5: deterministic procedural battlefield terrain.
+// No server state is involved: the battle id seeds the hex variation and the
+// location's type/art colors choose the palette.
+
+const TYPE_PALETTES = {
+  city: {
+    kind: 'dust',
+    base: '#2b251f',
+    variants: ['#302820', '#352c23', '#28221c', '#3a3026'],
+    accent: '#59452f',
+    dark: '#1b1713',
+  },
+  road: {
+    kind: 'dust',
+    base: '#2c2a26',
+    variants: ['#33302b', '#292723', '#38342e', '#25231f'],
+    accent: '#554b3e',
+    dark: '#1b1916',
+  },
+  waste: {
+    kind: 'ash',
+    base: '#292826',
+    variants: ['#302e2b', '#252422', '#35322e', '#2b2926'],
+    accent: '#4c4942',
+    dark: '#181716',
+  },
+  ruins: {
+    kind: 'concrete',
+    base: '#2d2c29',
+    variants: ['#34322f', '#282724', '#393632', '#302e2b'],
+    accent: '#514e48',
+    dark: '#1b1a18',
+  },
+  camp: {
+    kind: 'dirt',
+    base: '#2b2820',
+    variants: ['#332e24', '#29251e', '#382f24', '#302a21'],
+    accent: '#5b4a33',
+    dark: '#1a1712',
+  },
+  mine: {
+    kind: 'mine',
+    base: '#171513',
+    variants: ['#1e1a17', '#121110', '#24201b', '#1a1714'],
+    accent: '#4a382a',
+    dark: '#090807',
+  },
+};
+
+const FOREST_PALETTE = {
+  kind: 'grass',
+  base: '#293128',
+  variants: ['#303a2d', '#252d24', '#35402f', '#2c3528'],
+  accent: '#5b7044',
+  dark: '#171c16',
+};
+
+const DEAD_FOREST_PALETTE = {
+  kind: 'dead_grass',
+  base: '#2d2b27',
+  variants: ['#34312c', '#282622', '#39352f', '#302d28'],
+  accent: '#595044',
+  dark: '#191816',
+};
+
+const SPORE_PALETTE = {
+  kind: 'spore',
+  base: '#293126',
+  variants: ['#303a2c', '#242c21', '#35402e', '#2c3527'],
+  accent: '#3a5a3a',
+  dark: '#161d15',
+};
+
+function hashString(value) {
+  let h = 2166136261;
+  const text = String(value ?? '');
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return function random() {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function hexToRgb(color) {
+  const value = String(color ?? '').replace('#', '');
+  if (!/^[0-9a-f]{6}$/i.test(value)) return { r: 42, g: 36, b: 32 };
+  return {
+    r: parseInt(value.slice(0, 2), 16),
+    g: parseInt(value.slice(2, 4), 16),
+    b: parseInt(value.slice(4, 6), 16),
+  };
+}
+
+function toHex({ r, g, b }) {
+  const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
+  return `#${clamp(r).toString(16).padStart(2, '0')}${clamp(g)
+    .toString(16)
+    .padStart(2, '0')}${clamp(b).toString(16).padStart(2, '0')}`;
+}
+
+function shade(color, amount) {
+  const rgb = hexToRgb(color);
+  return toHex({
+    r: rgb.r + amount,
+    g: rgb.g + amount,
+    b: rgb.b + amount,
+  });
+}
+
+export function terrainPalette(location) {
+  const id = String(location?.id ?? '');
+  const type = String(location?.type ?? 'waste');
+  const art = location?.art ?? {};
+  const ground = /^#[0-9a-f]{6}$/i.test(String(art.ground ?? '')) ? art.ground : null;
+
+  if (id === 'pine_forest' || id === 'pine_guard' || id === 'hunter_camp') {
+    return ground ? { ...FOREST_PALETTE, base: ground } : FOREST_PALETTE;
+  }
+  if (id === 'dead_forest') return DEAD_FOREST_PALETTE;
+  if (id === 'rotten_hollow' || art.weather === 'spore_mist') {
+    return SPORE_PALETTE;
+  }
+  const palette = TYPE_PALETTES[type] ?? TYPE_PALETTES.waste;
+  return ground ? { ...palette, base: ground } : palette;
+}
+
+export function colorForHex(palette, seed, q, r) {
+  const h = hashString(`${seed}:${q}:${r}`);
+  const random = mulberry32(h)();
+  const index = Math.floor(random * palette.variants.length) % palette.variants.length;
+  let color = palette.variants[index];
+  // Scatter a few lighter/darker patches so the field does not read as a
+  // uniform checkerboard.
+  if (random > 0.93) color = palette.accent;
+  else if (random < 0.08) color = palette.dark;
+  else if (random > 0.5) color = shade(color, 3);
+  return color;
+}
+
+/** Returns small SVG marks for a 48x48 repeating terrain pattern. */
+export function makePatternMarks(palette, seed) {
+  const random = mulberry32(hashString(`${seed}:marks`));
+  const marks = [];
+  const count =
+    palette.kind === 'grass' || palette.kind === 'dead_grass'
+      ? 14
+      : palette.kind === 'spore'
+        ? 10
+        : palette.kind === 'mine'
+          ? 8
+          : 12;
+  for (let i = 0; i < count; i++) {
+    const x = 2 + random() * 44;
+    const y = 2 + random() * 44;
+    const dot = random() > (palette.kind === 'grass' ? 0.42 : 0.7);
+    if (dot) {
+      marks.push({ type: 'dot', x, y, r: 0.7 + random() * 1.1 });
+    } else {
+      const length = 2 + random() * 5;
+      const angle = random() * Math.PI;
+      marks.push({
+        type: 'line',
+        x,
+        y,
+        x2: x + Math.cos(angle) * length,
+        y2: y + Math.sin(angle) * length,
+      });
+    }
+  }
+  return marks;
+}

@@ -1,6 +1,7 @@
 // Stage 6b: SVG hex map renderer with highlight and animation hooks.
 
 import { hexToPixel, hexCorners, hexKey } from './hex.js';
+import { colorForHex, makePatternMarks, terrainPalette } from './terrain.js';
 import { t } from '../i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -41,6 +42,61 @@ function svgSprite(sources, className, x, y, size) {
   });
   image.setAttribute('href', sources[0]);
   return image;
+}
+
+function drawTerrain(svg, bounds, palette, seed) {
+  const defs = svgEl('defs');
+  const pattern = svgEl('pattern', {
+    id: 'terrain-grain',
+    width: 48,
+    height: 48,
+    patternUnits: 'userSpaceOnUse',
+  });
+  for (const mark of makePatternMarks(palette, seed)) {
+    if (mark.type === 'dot') {
+      pattern.append(
+        svgEl('circle', {
+          cx: mark.x,
+          cy: mark.y,
+          r: mark.r,
+          fill: palette.accent,
+          opacity: 0.58,
+        }),
+      );
+    } else {
+      pattern.append(
+        svgEl('path', {
+          d: `M${mark.x.toFixed(1)} ${mark.y.toFixed(1)}L${mark.x2.toFixed(1)} ${mark.y2.toFixed(1)}`,
+          stroke: palette.accent,
+          'stroke-width': 1.4,
+          'stroke-linecap': 'round',
+          opacity: 0.42,
+        }),
+      );
+    }
+  }
+  defs.append(pattern);
+  svg.append(defs);
+  svg.append(
+    svgEl('rect', {
+      x: bounds.left,
+      y: bounds.top,
+      width: bounds.width,
+      height: bounds.height,
+      fill: palette.base,
+      class: 'terrain-bg',
+    }),
+  );
+  svg.append(
+    svgEl('rect', {
+      x: bounds.left,
+      y: bounds.top,
+      width: bounds.width,
+      height: bounds.height,
+      fill: 'url(#terrain-grain)',
+      class: 'terrain-grain',
+    }),
+  );
 }
 
 export function hexRender(container, params) {
@@ -98,6 +154,10 @@ export function hexRender(container, params) {
     svg.replaceChildren();
     polyByKey = new Map();
 
+    const palette = terrainPalette(current.location);
+    const seed = current.seed ?? current.battleId ?? 'battlefield';
+    drawTerrain(svg, bounds, palette, seed);
+
     const obstacleByKey = new Map(map.obstacles.map((o) => [hexKey(o.hex), o]));
     const selectedKey = highlight.selected ? hexKey(highlight.selected) : null;
     const hoverKey = highlight.hover ? hexKey(highlight.hover) : null;
@@ -116,9 +176,23 @@ export function hexRender(container, params) {
         class: classes.join(' '),
         'data-hex': key,
       });
+      poly.style.setProperty('--hex-fill', colorForHex(palette, seed, hex.q, hex.r));
       polyByKey.set(key, poly);
       svg.append(poly);
     }
+    // A light grain pass above the hex fills keeps the ground readable without
+    // covering the tokens and obstacle sprites that are appended next.
+    svg.append(
+      svgEl('rect', {
+        x: bounds.left,
+        y: bounds.top,
+        width: bounds.width,
+        height: bounds.height,
+        fill: 'url(#terrain-grain)',
+        class: 'terrain-grain terrain-grain-overlay',
+        opacity: 0.16,
+      }),
+    );
     // restore the hover outline after a rebuild
     if (hoverKeyInternal) polyByKey.get(hoverKeyInternal)?.classList.add('hover');
 

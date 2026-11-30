@@ -147,6 +147,7 @@ find client/js -name '*.js' -exec node --check {} \;
 - 36 new weapons were added to `data/items.json` and distributed across the four existing shops; RU/EN keys mirror them. The art prompt is `art_extraction/07-ussr-rf-firearms-atlas.md` (one 6×6 atlas; `iconImage` is intentionally not set until the PNGs exist).
 - `repair_discount` from the engineer profession is now consumed by the repair endpoint.
 - UI textures: cropped runtime copies live in `client/assets/textures/ui/`; `client/css/ui-textures.css` loads after `style.css`/`battle.css` and applies `border-image` to panels, headers, buttons, slots, dialogs and result cards. The original generated 512×512 files stay in `client/assets/textures/`; do not wire those directly because their transparent margins break `border-image-slice`.
+- Battlefield terrain is procedural and client-only: `client/js/battle/terrain.js` derives a palette from `location.type` / `location.id` / `art.ground`, seeds per-hex variation and a repeating grain pattern from `state.id`, and `hex-render.js` draws those under/over the SVG hexes. No server terrain data or image assets are involved; `world.json` `art` fields are now consumed by the battle screen.
 
 ## v0.4 golden mobs (loot variant + art)
 - Golden mobs are a rare loot variant of **any** mob, rolled in `rollEncounter` **before** the elite roll and mutually exclusive with it (golden wins). `spawn.golden` lives in `data/config/battle.json`, not in 24 `mobs.json` entries; `spawnConfigGolden()` supplies `DEFAULT_SPAWN_GOLDEN` for hand-built configs (tests).
