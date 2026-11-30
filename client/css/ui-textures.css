@@ -1,0 +1,111 @@
+/* v0.5: generated UI panel/button/slot textures.
+   The source PNGs have transparent margins; cropped copies live in
+   `assets/textures/ui/`. `border-image` keeps rivets and bevels intact while
+   the center stretches, which a plain stretched background cannot do. */
+
+:root {
+  --ui-tex-panel: url('/assets/textures/ui/panel_body.png');
+  --ui-tex-header: url('/assets/textures/ui/header_bar.png');
+  --ui-tex-slot: url('/assets/textures/ui/slot_frame.png');
+  --ui-tex-primary: url('/assets/textures/ui/button_primary.png');
+  --ui-tex-secondary: url('/assets/textures/ui/button_secondary.png');
+  --ui-tex-tooltip: url('/assets/textures/ui/tooltip_backing.png');
+}
+
+/* Main panels: screen root, battle side panels, shop, craft, perks, etc. */
+.panel,
+.inv-detail,
+.battle-result-card {
+  border: 16px solid transparent;
+  border-image: var(--ui-tex-panel) 100 fill / 16px / 0 stretch;
+  background: transparent;
+  border-radius: 0;
+}
+
+/* The NPC dialog is a floating card, so it uses the lighter tooltip backing. */
+.npc-dialog {
+  border: 16px solid transparent;
+  border-image: var(--ui-tex-tooltip) 100 fill / 16px / 0 stretch;
+  background: transparent;
+  border-radius: 0;
+}
+
+/* Header strips: page header and the compact battle header. */
+.topbar,
+.battle-head {
+  border: 10px solid transparent;
+  border-image: var(--ui-tex-header) 90 fill / 10px / 0 stretch;
+  background: transparent;
+  border-radius: 0;
+  padding: 6px 16px 12px;
+}
+
+/* Primary and secondary buttons. Text must stay light on the dark rust faces. */
+.btn,
+.btn-secondary {
+  border: 10px solid transparent;
+  border-image: var(--ui-tex-primary) 90 fill / 10px / 0 stretch;
+  background: transparent;
+  border-radius: 0;
+  padding: 4px 18px;
+  color: #f2e5d1;
+  text-shadow: 0 1px 2px #000;
+}
+
+.btn-secondary {
+  border-image-source: var(--ui-tex-secondary);
+  color: var(--text);
+}
+
+.btn-danger {
+  border-image-source: var(--ui-tex-primary);
+  color: #ffe6dc;
+}
+
+.lang-btn.active {
+  filter: brightness(1.25);
+  box-shadow: inset 0 0 0 2px rgba(201, 162, 39, 0.55);
+}
+
+.lang-btn,
+.battle-mute-btn {
+  border: 8px solid transparent;
+  border-image: var(--ui-tex-secondary) 90 fill / 8px / 0 stretch;
+  background: transparent;
+  border-radius: 0;
+  color: var(--text);
+}
+
+.btn:hover,
+.btn-secondary:hover,
+.lang-btn:hover,
+.battle-mute-btn:hover {
+  opacity: 1;
+  filter: brightness(1.14);
+}
+
+.btn:disabled,
+.btn-secondary:disabled {
+  opacity: 0.62;
+  filter: grayscale(0.55) brightness(0.78);
+}
+
+/* Compact item and equipment slots. */
+.equip-slot,
+.inv-item {
+  border: 8px solid transparent;
+  border-image: var(--ui-tex-slot) 100 fill / 8px / 0 stretch;
+  background: transparent;
+  border-radius: 0;
+}
+
+.inv-item:hover,
+.equip-slot:hover {
+  border-image-source: var(--ui-tex-slot);
+  filter: brightness(1.16);
+}
+
+.inv-item.equipped {
+  border-image-source: var(--ui-tex-slot);
+  box-shadow: inset 0 0 0 2px rgba(201, 162, 39, 0.55);
+}
