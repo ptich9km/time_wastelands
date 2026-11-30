@@ -35,6 +35,12 @@ import type { ApCosts, BattleConfig } from '../../schemas/battle_config';
 import { spawnConfigGolden } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob } from '../../schemas/mobs';
+import {
+  armorConditionValue,
+  effectiveWeapon,
+  isCriticalCondition,
+  weaponAccuracyBonus,
+} from '../items/condition';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
 import { t, type Lang } from '../../i18n';
@@ -266,9 +272,10 @@ export function applyAction(params: {
       if (!target || target.kind !== 'mob' || target.hp <= 0) {
         return { ok: false, error: 'invalid_target' };
       }
-      const weapon = findWeapon(items, player.equipment.weaponId);
+      const baseWeapon = findWeapon(items, player.equipment.weaponId);
       if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
-      if (!weapon) return { ok: false, error: 'unknown_item' };
+      if (!baseWeapon) return { ok: false, error: 'unknown_item' };
+      const weapon = effectiveWeapon(baseWeapon, player.weaponCondition, config.itemCondition);
       if (weapon.handsRequired === 2 && hasEffect(player.effects, 'arm_broken')) {
         return { ok: false, error: 'arm_broken_two_handed' };
       }
@@ -305,6 +312,19 @@ export function applyAction(params: {
       const cost = config.apCosts[SHOOT_COST_KEY[weapon.weaponCategory]];
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
 
+      // v0.5: a critically worn firearm can jam. The action and AP are spent,
+      // but no round leaves the magazine.
+      if (
+        weapon.charges !== undefined &&
+        player.weaponCondition &&
+        isCriticalCondition(player.weaponCondition, config.itemCondition) &&
+        rng() < config.itemCondition.criticalJamChance
+      ) {
+        player.ap -= cost;
+        push('info', t('battle.log.weapon_jam', lang, { weapon: t(weapon.nameKey, lang) }));
+        break;
+      }
+
       // v0.2-A3: the same angle drives both armor absorption and dodge.
       const angle = getArmorAngle({
         attackerHex: player.hex,
@@ -318,7 +338,9 @@ export function applyAction(params: {
         zone: action.zone,
         distanceHexes: distance,
         config,
-        weaponSkillBonus: params.weaponSkillBonus,
+        weaponSkillBonus:
+          (params.weaponSkillBonus ?? 0) +
+          weaponAccuracyBonus(player.weaponCondition, config.itemCondition),
         angle,
         attackerBonuses: { hitBonusFlat: params.playerBonuses?.hitBonusFlat },
         professionBonuses: params.professionBonuses,
@@ -356,6 +378,9 @@ export function applyAction(params: {
             : baseChance;
 
         shotsFired += 1;
+        if (player.weaponCondition) {
+          player.weaponShots = (player.weaponShots ?? 0) + 1;
+        }
         if (weapon.charges !== undefined) {
           // A charge is spent even on a miss.
           player.weaponCharges = (player.weaponCharges ?? weapon.charges) - 1;
@@ -367,6 +392,9 @@ export function applyAction(params: {
         }
 
         hits += 1;
+        if (player.weaponCondition) {
+          player.weaponHits = (player.weaponHits ?? 0) + 1;
+        }
         weaponCategoryHit = weapon.weaponCategory;
         let damage = rollDamage({ weaponDamage: weapon.damage, ammoBonus: 0, rng });
         const crit = rollCrit({
@@ -508,13 +536,28 @@ export function applyAction(params: {
 
     case 'reload': {
       if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
-      const weapon = findWeapon(items, player.equipment.weaponId);
-      if (!weapon) return { ok: false, error: 'unknown_item' };
+      const baseWeapon = findWeapon(items, player.equipment.weaponId);
+      if (!baseWeapon) return { ok: false, error: 'unknown_item' };
+      const weapon = effectiveWeapon(baseWeapon, player.weaponCondition, config.itemCondition);
       if (weapon.charges === undefined) return { ok: false, error: 'no_weapon' };
+      const current = player.weaponCharges ?? 0;
+      const needed = Math.max(0, weapon.charges - current);
       const cost = config.apCosts[reloadCostKey(weapon.weaponCategory)];
       if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+      // Legacy/manual fixtures without an ammo pool keep the old full-mag
+      // reload; production battles always carry ammoReserve from start.ts.
+      if (player.ammoReserve === undefined) {
+        player.ap -= cost;
+        player.weaponCharges = weapon.charges;
+        push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
+        break;
+      }
+      const reserve = player.ammoReserve;
+      if (needed > 0 && reserve <= 0) return { ok: false, error: 'no_ammo' };
+      const loaded = Math.min(needed, reserve);
       player.ap -= cost;
-      player.weaponCharges = weapon.charges;
+      player.weaponCharges = current + loaded;
+      player.ammoReserve = reserve - loaded;
       push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
     }
@@ -754,7 +797,24 @@ export function runEnemyTurn(params: {
         const armorId = player.equipment.armor[decision.zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
         const armorValue =
-          armorItem && armorItem.type === 'armor' ? armorItem.armor[decision.zone] : 0;
+          armorItem && armorItem.type === 'armor'
+            ? armorConditionValue(
+                armorItem,
+                decision.zone,
+                player.armorCondition?.[decision.zone],
+                config.itemCondition,
+              )
+            : 0;
+        if (armorValue > 0 && player.armorCondition?.[decision.zone]) {
+          player.armorHits = {
+            head: 0,
+            torso: 0,
+            arms: 0,
+            legs: 0,
+            ...player.armorHits,
+            [decision.zone]: (player.armorHits?.[decision.zone] ?? 0) + 1,
+          };
+        }
         const absorb = armorAbsorb({
           armorValue,
           weaponLevel: mob.mobLevel ?? def.level,

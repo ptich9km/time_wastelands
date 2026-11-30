@@ -16,6 +16,7 @@ import {
 } from '../server/game/entities/skills';
 import { applyLevelUp, hitChance } from '../server/game/battle/formulas';
 import { getBattle, updateBattleState } from '../server/db/battle-repo';
+import { addItem } from '../server/db/inventory-repo';
 import type { BattleState } from '../server/game/battle/state';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -278,6 +279,7 @@ describe('stage 9 API', () => {
     app.db
       .prepare("INSERT INTO inventory (character_id, item_id, qty, equipped_slot) VALUES (1, 'army_pistol', 1, 'weapon')")
       .run();
+    addItem(app.db, 'ammo_light', 2);
     const battleId = await startBattle();
     setupShot(battleId, 3); // pistol range 3, chance < 100
     vi.spyOn(Math, 'random').mockReturnValue(0.999);

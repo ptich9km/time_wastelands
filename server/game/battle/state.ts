@@ -26,6 +26,32 @@ export const Stats6Schema = z.object({
 });
 export type Stats6 = z.infer<typeof Stats6Schema>;
 
+// v0.5: per-instance condition; NULL/absent means the item has never been
+// worn or repaired and the base item.durability is still authoritative.
+export const ItemConditionSchema = z.object({
+  current: z.number().int().min(0),
+  max: z.number().int().min(0),
+  base: z.number().int().min(1),
+  accuracy: z.number().int().min(0).default(0),
+  magazine: z.number().int().min(0).default(0),
+  range: z.number().int().min(0).default(0),
+});
+export type ItemCondition = z.infer<typeof ItemConditionSchema>;
+
+const ArmorConditionSchema = z.object({
+  head: ItemConditionSchema.optional(),
+  torso: ItemConditionSchema.optional(),
+  arms: ItemConditionSchema.optional(),
+  legs: ItemConditionSchema.optional(),
+});
+
+const ArmorHitsSchema = z.object({
+  head: z.number().int().min(0).default(0),
+  torso: z.number().int().min(0).default(0),
+  arms: z.number().int().min(0).default(0),
+  legs: z.number().int().min(0).default(0),
+});
+
 // "arms" slot is not used by items.json yet — kept for compatibility.
 export const EquipmentSchema = z.object({
   weaponId: z.string().nullable(),
@@ -35,6 +61,14 @@ export const EquipmentSchema = z.object({
     arms: z.string().nullable(),
     legs: z.string().nullable(),
   }),
+  // v0.5: inventory-row identity for post-battle condition writes.
+  weaponInventoryId: z.number().int().positive().nullable().optional(),
+  armorInventoryIds: z.object({
+    head: z.number().int().positive().nullable(),
+    torso: z.number().int().positive().nullable(),
+    arms: z.number().int().positive().nullable(),
+    legs: z.number().int().positive().nullable(),
+  }).optional(),
 });
 export type Equipment = z.infer<typeof EquipmentSchema>;
 
@@ -85,6 +119,17 @@ export const ParticipantSchema = z.object({
   // Stage 5d: rounds left in the weapon magazine. Kept in the battle state so
   // the DB is not touched mid-fight; synced back to inventory at stage 6.
   weaponCharges: z.number().int().min(0).optional(),
+  // v0.5: honest ammo. `ammoReserve` is spare rounds in the inventory,
+  // `ammoTotal` is the starting pool used to settle the post-battle debit.
+  ammoReserve: z.number().int().min(0).optional(),
+  ammoTotal: z.number().int().min(0).optional(),
+  weaponCondition: ItemConditionSchema.optional(),
+  armorCondition: ArmorConditionSchema.optional(),
+  // Wear counters are accumulated by the engine and applied to inventory rows
+  // in sync.ts; this keeps the engine free of DB access.
+  weaponShots: z.number().int().min(0).optional(),
+  weaponHits: z.number().int().min(0).optional(),
+  armorHits: ArmorHitsSchema.optional(),
   mobLevel: z.number().int().min(1).optional(),
   mobNameKey: z.string().optional(),
   characterName: z.string().optional(),

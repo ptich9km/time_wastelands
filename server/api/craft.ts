@@ -83,6 +83,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
 
     const result = craft(app.db, character, recipeId, app.gameData.recipes.recipes, {
       world: app.gameData.world,
+      items: app.gameData.items.items,
     });
     if (!result.ok) {
       return reply.status(400).send({
@@ -103,7 +104,12 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
-    const result = claimCraft(app.db, app.gameData.recipes.recipes);
+    const result = claimCraft(
+      app.db,
+      app.gameData.recipes.recipes,
+      Date.now(),
+      app.gameData.items.items,
+    );
     if (!result.ok) {
       return reply.status(400).send({
         error: result.error,

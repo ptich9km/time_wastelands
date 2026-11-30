@@ -59,6 +59,26 @@
     "accuracyPenaltyPerShot": 5,
     "maxBurst": 5
   },
+  "itemCondition": {
+    "shotWearChance": 0.02,
+    "meleeWearPerHit": 1,
+    "armorWearPerHit": 1,
+    "criticalRatio": 0.25,
+    "criticalDamageMult": 0.55,
+    "criticalSpreadMult": 0.55,
+    "criticalRangePenalty": 1,
+    "criticalJamChance": 0.15,
+    "repairMaxLoss": 0.1,
+    "repairFloorRatio": 0.1,
+    "repairCostFactor": 0.35,
+    "upgrades": {
+      "maxLevel": 3,
+      "accuracyPerLevel": 2,
+      "magazinePerLevel": 1,
+      "rangeMaxLevel": 2,
+      "rangePerLevel": 1
+    }
+  },
   "apCosts": {
     "moveStand": 4,
     "moveCrouch": 4,

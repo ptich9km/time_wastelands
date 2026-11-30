@@ -108,6 +108,28 @@ export const BurstConfigSchema = z.object({
   maxBurst: z.number().int().min(1).max(5),
 });
 
+// v0.5: per-instance weapon/armor wear, repair and upgrade tuning.
+export const ItemConditionConfigSchema = z.object({
+  shotWearChance: z.number().min(0).max(1),
+  meleeWearPerHit: z.number().int().min(0),
+  armorWearPerHit: z.number().int().min(0),
+  criticalRatio: z.number().min(0).max(1),
+  criticalDamageMult: z.number().min(0).max(1),
+  criticalSpreadMult: z.number().min(0).max(1),
+  criticalRangePenalty: z.number().int().min(0),
+  criticalJamChance: z.number().min(0).max(1),
+  repairMaxLoss: z.number().min(0).max(1),
+  repairFloorRatio: z.number().min(0).max(1),
+  repairCostFactor: z.number().min(0),
+  upgrades: z.object({
+    maxLevel: z.number().int().min(1),
+    accuracyPerLevel: z.number().min(0),
+    magazinePerLevel: z.number().int().min(0),
+    rangeMaxLevel: z.number().int().min(0),
+    rangePerLevel: z.number().int().min(0),
+  }),
+});
+
 // Stage 5d: AP costs per action (data/config/battle.json → apCosts).
 export const ApCostsSchema = z.object({
   moveStand: z.number().int().min(0),
@@ -196,6 +218,7 @@ export const BattleConfigSchema = z.object({
   xp: XpConfigSchema,
   healLimit: HealLimitConfigSchema,
   burst: BurstConfigSchema,
+  itemCondition: ItemConditionConfigSchema,
   apCosts: ApCostsSchema,
   ai: AiConfigSchema,
   spawn: SpawnConfigSchema,
@@ -211,6 +234,7 @@ export type PenetrationConfig = z.infer<typeof PenetrationConfigSchema>;
 export type DistanceConfig = z.infer<typeof DistanceConfigSchema>;
 export type XpConfig = z.infer<typeof XpConfigSchema>;
 export type BurstConfig = z.infer<typeof BurstConfigSchema>;
+export type ItemConditionConfig = z.infer<typeof ItemConditionConfigSchema>;
 export type ApCosts = z.infer<typeof ApCostsSchema>;
 export type AiProfileConfig = z.infer<typeof AiProfileConfigSchema>;
 export type AiConfig = z.infer<typeof AiConfigSchema>;

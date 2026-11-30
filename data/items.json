@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "2.1",
   "items": [
     {
       "id": "rusty_pipe",
@@ -14,16 +14,24 @@
       "price": 45,
       "weight": 2.5,
       "level": 1,
-      "damage": { "min": 4, "max": 9 },
+      "damage": {
+        "min": 4,
+        "max": 9
+      },
       "range": 1,
       "spread": 100,
       "apCost": 6,
       "reloadAp": 1,
       "pen": 5,
-      "requirements": { "level": 1 },
+      "requirements": {
+        "level": 1
+      },
       "rarity": "common",
       "durability": 100,
-      "tags": ["blunt", "improvised"]
+      "tags": [
+        "blunt",
+        "improvised"
+      ]
     },
     {
       "id": "hunting_knife",
@@ -38,16 +46,24 @@
       "price": 90,
       "weight": 0.6,
       "level": 1,
-      "damage": { "min": 3, "max": 7 },
+      "damage": {
+        "min": 3,
+        "max": 7
+      },
       "range": 1,
       "spread": 100,
       "apCost": 4,
       "reloadAp": 1,
       "pen": 10,
-      "requirements": { "level": 1 },
+      "requirements": {
+        "level": 1
+      },
       "rarity": "common",
       "durability": 80,
-      "tags": ["blade", "quick"]
+      "tags": [
+        "blade",
+        "quick"
+      ]
     },
     {
       "id": "fire_axe",
@@ -62,16 +78,25 @@
       "price": 220,
       "weight": 4,
       "level": 2,
-      "damage": { "min": 9, "max": 16 },
+      "damage": {
+        "min": 9,
+        "max": 16
+      },
       "range": 1,
       "spread": 100,
       "apCost": 8,
       "reloadAp": 1,
       "pen": 15,
-      "requirements": { "level": 2, "str": 7 },
+      "requirements": {
+        "level": 2,
+        "str": 7
+      },
       "rarity": "uncommon",
       "durability": 120,
-      "tags": ["axe", "heavy"]
+      "tags": [
+        "axe",
+        "heavy"
+      ]
     },
     {
       "id": "sawnoff",
@@ -86,7 +111,10 @@
       "price": 450,
       "weight": 3,
       "level": 3,
-      "damage": { "min": 12, "max": 22 },
+      "damage": {
+        "min": 12,
+        "max": 22
+      },
       "range": 2,
       "spread": 55,
       "apCost": 8,
@@ -95,10 +123,15 @@
       "charges": 2,
       "ammoType": "medium",
       "burst": 2,
-      "requirements": { "level": 3 },
+      "requirements": {
+        "level": 3
+      },
       "rarity": "uncommon",
       "durability": 60,
-      "tags": ["firearm", "shotgun"]
+      "tags": [
+        "firearm",
+        "shotgun"
+      ]
     },
     {
       "id": "army_pistol",
@@ -113,7 +146,10 @@
       "price": 600,
       "weight": 1,
       "level": 3,
-      "damage": { "min": 6, "max": 11 },
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
       "range": 3,
       "spread": 70,
       "apCost": 5,
@@ -121,10 +157,16 @@
       "pen": 10,
       "charges": 8,
       "ammoType": "light",
-      "requirements": { "level": 3, "agi": 6 },
+      "requirements": {
+        "level": 3,
+        "agi": 6
+      },
       "rarity": "rare",
       "durability": 70,
-      "tags": ["firearm", "pistol"]
+      "tags": [
+        "firearm",
+        "pistol"
+      ]
     },
     {
       "id": "rusty_carbine",
@@ -139,7 +181,10 @@
       "price": 900,
       "weight": 3.5,
       "level": 4,
-      "damage": { "min": 9, "max": 15 },
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
       "range": 5,
       "spread": 75,
       "apCost": 6,
@@ -148,10 +193,16 @@
       "charges": 15,
       "ammoType": "medium",
       "burst": 3,
-      "requirements": { "level": 4, "agi": 7 },
+      "requirements": {
+        "level": 4,
+        "agi": 7
+      },
       "rarity": "rare",
       "durability": 80,
-      "tags": ["firearm", "rifle"]
+      "tags": [
+        "firearm",
+        "rifle"
+      ]
     },
     {
       "id": "sniper_rifle",
@@ -166,7 +217,10 @@
       "price": 2400,
       "weight": 4.5,
       "level": 4,
-      "damage": { "min": 18, "max": 30 },
+      "damage": {
+        "min": 18,
+        "max": 30
+      },
       "range": 8,
       "spread": 70,
       "sniper": true,
@@ -175,10 +229,18 @@
       "pen": 40,
       "charges": 5,
       "ammoType": "medium",
-      "requirements": { "level": 5, "agi": 7, "per": 6 },
+      "requirements": {
+        "level": 5,
+        "agi": 7,
+        "per": 6
+      },
       "rarity": "epic",
       "durability": 90,
-      "tags": ["firearm", "rifle", "sniper"]
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper"
+      ]
     },
     {
       "id": "machine_gun",
@@ -193,7 +255,10 @@
       "price": 1800,
       "weight": 9,
       "level": 4,
-      "damage": { "min": 8, "max": 14 },
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
       "range": 5,
       "spread": 40,
       "apCost": 15,
@@ -202,10 +267,16 @@
       "charges": 30,
       "ammoType": "heavy",
       "burst": 5,
-      "requirements": { "level": 5, "str": 8 },
+      "requirements": {
+        "level": 5,
+        "str": 8
+      },
       "rarity": "epic",
       "durability": 110,
-      "tags": ["firearm", "automatic"]
+      "tags": [
+        "firearm",
+        "automatic"
+      ]
     },
     {
       "id": "leather_jacket",
@@ -218,11 +289,20 @@
       "price": 80,
       "weight": 3,
       "level": 1,
-      "armor": { "head": 0, "torso": 3, "arms": 1, "legs": 0 },
-      "requirements": { "level": 1 },
+      "armor": {
+        "head": 0,
+        "torso": 3,
+        "arms": 1,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
       "rarity": "common",
       "durability": 100,
-      "tags": ["leather"]
+      "tags": [
+        "leather"
+      ]
     },
     {
       "id": "canvas_pants",
@@ -235,11 +315,20 @@
       "price": 50,
       "weight": 1.5,
       "level": 1,
-      "armor": { "head": 0, "torso": 0, "arms": 0, "legs": 2 },
-      "requirements": { "level": 1 },
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 2
+      },
+      "requirements": {
+        "level": 1
+      },
       "rarity": "common",
       "durability": 90,
-      "tags": ["canvas"]
+      "tags": [
+        "canvas"
+      ]
     },
     {
       "id": "worn_boots",
@@ -252,11 +341,20 @@
       "price": 40,
       "weight": 1.2,
       "level": 1,
-      "armor": { "head": 0, "torso": 0, "arms": 0, "legs": 1 },
-      "requirements": { "level": 1 },
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 1
+      },
+      "requirements": {
+        "level": 1
+      },
       "rarity": "common",
       "durability": 90,
-      "tags": ["leather"]
+      "tags": [
+        "leather"
+      ]
     },
     {
       "id": "welder_mask",
@@ -269,11 +367,20 @@
       "price": 120,
       "weight": 1,
       "level": 2,
-      "armor": { "head": 4, "torso": 0, "arms": 0, "legs": 0 },
-      "requirements": { "level": 2 },
+      "armor": {
+        "head": 4,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
       "rarity": "common",
       "durability": 80,
-      "tags": ["steel"]
+      "tags": [
+        "steel"
+      ]
     },
     {
       "id": "army_vest",
@@ -286,11 +393,21 @@
       "price": 280,
       "weight": 4,
       "level": 3,
-      "armor": { "head": 0, "torso": 7, "arms": 2, "legs": 0 },
-      "requirements": { "level": 3, "str": 6 },
+      "armor": {
+        "head": 0,
+        "torso": 7,
+        "arms": 2,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "str": 6
+      },
       "rarity": "uncommon",
       "durability": 110,
-      "tags": ["kevlar"]
+      "tags": [
+        "kevlar"
+      ]
     },
     {
       "id": "spore_cloak",
@@ -303,11 +420,22 @@
       "price": 350,
       "weight": 2,
       "level": 3,
-      "armor": { "head": 0, "torso": 4, "arms": 2, "legs": 2 },
-      "requirements": { "level": 3, "end": 6 },
+      "armor": {
+        "head": 0,
+        "torso": 4,
+        "arms": 2,
+        "legs": 2
+      },
+      "requirements": {
+        "level": 3,
+        "end": 6
+      },
       "rarity": "uncommon",
       "durability": 90,
-      "tags": ["spore", "light"]
+      "tags": [
+        "spore",
+        "light"
+      ]
     },
     {
       "id": "hitech_vest",
@@ -320,11 +448,22 @@
       "price": 2600,
       "weight": 5,
       "level": 4,
-      "armor": { "head": 0, "torso": 120, "arms": 30, "legs": 20 },
-      "requirements": { "level": 5, "str": 8 },
+      "armor": {
+        "head": 0,
+        "torso": 120,
+        "arms": 30,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 5,
+        "str": 8
+      },
       "rarity": "epic",
       "durability": 150,
-      "tags": ["kevlar", "hi-tech"]
+      "tags": [
+        "kevlar",
+        "hi-tech"
+      ]
     },
     {
       "id": "medkit",
@@ -335,7 +474,9 @@
       "iconImage": "/assets/icons/loot/medkit.png",
       "price": 30,
       "weight": 0.3,
-      "effect": { "heal": 20 },
+      "effect": {
+        "heal": 20
+      },
       "requirements": {},
       "rarity": "common",
       "durability": 1,
@@ -350,7 +491,9 @@
       "iconImage": "/assets/icons/loot/bandage.png",
       "price": 12,
       "weight": 0.1,
-      "effect": { "heal": 8 },
+      "effect": {
+        "heal": 8
+      },
       "requirements": {},
       "rarity": "common",
       "durability": 1,
@@ -365,7 +508,12 @@
       "iconImage": "/assets/icons/loot/spore_antidote.png",
       "price": 60,
       "weight": 0.2,
-      "effect": { "heal": 0, "cure": ["poison"] },
+      "effect": {
+        "heal": 0,
+        "cure": [
+          "poison"
+        ]
+      },
       "requirements": {},
       "rarity": "uncommon",
       "durability": 1,
@@ -380,7 +528,9 @@
       "iconImage": "/assets/icons/loot/stimpack.png",
       "price": 90,
       "weight": 0.2,
-      "effect": { "heal": 35 },
+      "effect": {
+        "heal": 35
+      },
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
@@ -395,11 +545,17 @@
       "iconImage": "/assets/icons/loot/big_medkit.png",
       "price": 150,
       "weight": 0.8,
-      "effect": { "heal": 40 },
-      "requirements": { "level": 3 },
+      "effect": {
+        "heal": 40
+      },
+      "requirements": {
+        "level": 3
+      },
       "rarity": "rare",
       "durability": 1,
-      "tags": ["medical"]
+      "tags": [
+        "medical"
+      ]
     },
     {
       "id": "stimulant",
@@ -410,11 +566,20 @@
       "iconImage": "/assets/icons/loot/stimulant.png",
       "price": 110,
       "weight": 0.15,
-      "effect": { "heal": 0, "cure": ["stun"], "durationRounds": 3 },
+      "effect": {
+        "heal": 0,
+        "cure": [
+          "stun"
+        ],
+        "durationRounds": 3
+      },
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
-      "tags": ["medical", "stim"]
+      "tags": [
+        "medical",
+        "stim"
+      ]
     },
     {
       "id": "combat_stim",
@@ -425,11 +590,21 @@
       "iconImage": "/assets/icons/loot/combat_stim.png",
       "price": 40,
       "weight": 0.15,
-      "effect": { "heal": 0, "buff": { "apBonus": 6 }, "durationRounds": 3 },
+      "effect": {
+        "heal": 0,
+        "buff": {
+          "apBonus": 6
+        },
+        "durationRounds": 3
+      },
       "requirements": {},
       "rarity": "common",
       "durability": 1,
-      "tags": ["medical", "stim", "combat"]
+      "tags": [
+        "medical",
+        "stim",
+        "combat"
+      ]
     },
     {
       "id": "ammo_light",
@@ -494,7 +669,9 @@
       "requirements": {},
       "rarity": "common",
       "durability": 1,
-      "tags": ["junk"]
+      "tags": [
+        "junk"
+      ]
     },
     {
       "id": "rat_pelt",
@@ -508,7 +685,9 @@
       "requirements": {},
       "rarity": "common",
       "durability": 1,
-      "tags": ["junk"]
+      "tags": [
+        "junk"
+      ]
     },
     {
       "id": "spore_sample",
@@ -522,7 +701,10 @@
       "requirements": {},
       "rarity": "uncommon",
       "durability": 1,
-      "tags": ["junk", "spore"]
+      "tags": [
+        "junk",
+        "spore"
+      ]
     },
     {
       "id": "old_coin",
@@ -536,7 +718,9 @@
       "requirements": {},
       "rarity": "common",
       "durability": 1,
-      "tags": ["junk"]
+      "tags": [
+        "junk"
+      ]
     },
     {
       "id": "military_flashlight",
@@ -550,7 +734,10 @@
       "requirements": {},
       "rarity": "uncommon",
       "durability": 1,
-      "tags": ["tool", "hi-tech"]
+      "tags": [
+        "tool",
+        "hi-tech"
+      ]
     },
     {
       "id": "army_tag",
@@ -564,7 +751,9 @@
       "requirements": {},
       "rarity": "common",
       "durability": 1,
-      "tags": ["currency"]
+      "tags": [
+        "currency"
+      ]
     },
     {
       "id": "combat_shotgun",
@@ -579,7 +768,10 @@
       "price": 800,
       "weight": 4.5,
       "level": 5,
-      "damage": { "min": 18, "max": 30 },
+      "damage": {
+        "min": 18,
+        "max": 30
+      },
       "range": 3,
       "spread": 50,
       "apCost": 12,
@@ -588,10 +780,16 @@
       "charges": 6,
       "ammoType": "medium",
       "burst": 1,
-      "requirements": { "level": 5, "str": 7 },
+      "requirements": {
+        "level": 5,
+        "str": 7
+      },
       "rarity": "rare",
       "durability": 90,
-      "tags": ["firearm", "shotgun"]
+      "tags": [
+        "firearm",
+        "shotgun"
+      ]
     },
     {
       "id": "assault_rifle",
@@ -606,7 +804,10 @@
       "price": 1200,
       "weight": 3.8,
       "level": 6,
-      "damage": { "min": 12, "max": 20 },
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
       "range": 5,
       "spread": 60,
       "apCost": 10,
@@ -615,10 +816,17 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "requirements": { "level": 6, "agi": 7 },
+      "requirements": {
+        "level": 6,
+        "agi": 7
+      },
       "rarity": "rare",
       "durability": 90,
-      "tags": ["firearm", "rifle", "automatic"]
+      "tags": [
+        "firearm",
+        "rifle",
+        "automatic"
+      ]
     },
     {
       "id": "hunting_rifle",
@@ -633,7 +841,10 @@
       "price": 1000,
       "weight": 4.2,
       "level": 5,
-      "damage": { "min": 20, "max": 35 },
+      "damage": {
+        "min": 20,
+        "max": 35
+      },
       "range": 8,
       "spread": 70,
       "sniper": true,
@@ -643,10 +854,18 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 1,
-      "requirements": { "level": 5, "agi": 6, "per": 6 },
+      "requirements": {
+        "level": 5,
+        "agi": 6,
+        "per": 6
+      },
       "rarity": "rare",
       "durability": 85,
-      "tags": ["firearm", "rifle", "sniper"]
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper"
+      ]
     },
     {
       "id": "plasma_pistol",
@@ -661,7 +880,10 @@
       "price": 2000,
       "weight": 1.5,
       "level": 7,
-      "damage": { "min": 15, "max": 25 },
+      "damage": {
+        "min": 15,
+        "max": 25
+      },
       "range": 4,
       "spread": 40,
       "apCost": 10,
@@ -670,10 +892,16 @@
       "charges": 6,
       "ammoType": "energy",
       "burst": 1,
-      "requirements": { "level": 7, "agi": 8 },
+      "requirements": {
+        "level": 7,
+        "agi": 8
+      },
       "rarity": "epic",
       "durability": 70,
-      "tags": ["energy", "hi-tech"]
+      "tags": [
+        "energy",
+        "hi-tech"
+      ]
     },
     {
       "id": "minigun",
@@ -688,7 +916,10 @@
       "price": 2500,
       "weight": 12,
       "level": 8,
-      "damage": { "min": 8, "max": 14 },
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
       "range": 5,
       "spread": 45,
       "apCost": 18,
@@ -697,10 +928,17 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 5,
-      "requirements": { "level": 8, "str": 10 },
+      "requirements": {
+        "level": 8,
+        "str": 10
+      },
       "rarity": "epic",
       "durability": 130,
-      "tags": ["firearm", "automatic", "heavy"]
+      "tags": [
+        "firearm",
+        "automatic",
+        "heavy"
+      ]
     },
     {
       "id": "katana",
@@ -715,17 +953,26 @@
       "price": 900,
       "weight": 1.2,
       "level": 6,
-      "damage": { "min": 12, "max": 22 },
+      "damage": {
+        "min": 12,
+        "max": 22
+      },
       "range": 1,
       "spread": 100,
       "apCost": 8,
       "reloadAp": 1,
       "pen": 20,
       "burst": 1,
-      "requirements": { "level": 6, "agi": 8 },
+      "requirements": {
+        "level": 6,
+        "agi": 8
+      },
       "rarity": "rare",
       "durability": 90,
-      "tags": ["blade", "quick"]
+      "tags": [
+        "blade",
+        "quick"
+      ]
     },
     {
       "id": "combat_helmet",
@@ -738,11 +985,21 @@
       "price": 600,
       "weight": 2,
       "level": 4,
-      "armor": { "head": 60, "torso": 0, "arms": 0, "legs": 0 },
-      "requirements": { "level": 4 },
+      "armor": {
+        "head": 60,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4
+      },
       "rarity": "rare",
       "durability": 100,
-      "tags": ["kevlar", "military"]
+      "tags": [
+        "kevlar",
+        "military"
+      ]
     },
     {
       "id": "reinforced_pants",
@@ -755,11 +1012,21 @@
       "price": 700,
       "weight": 2.5,
       "level": 5,
-      "armor": { "head": 0, "torso": 0, "arms": 0, "legs": 50 },
-      "requirements": { "level": 5 },
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 50
+      },
+      "requirements": {
+        "level": 5
+      },
       "rarity": "rare",
       "durability": 110,
-      "tags": ["kevlar", "military"]
+      "tags": [
+        "kevlar",
+        "military"
+      ]
     },
     {
       "id": "titan_armor",
@@ -772,11 +1039,23 @@
       "price": 3000,
       "weight": 10,
       "level": 7,
-      "armor": { "head": 0, "torso": 140, "arms": 40, "legs": 30 },
-      "requirements": { "level": 7, "str": 10, "end": 15 },
+      "armor": {
+        "head": 0,
+        "torso": 140,
+        "arms": 40,
+        "legs": 30
+      },
+      "requirements": {
+        "level": 7,
+        "str": 10,
+        "end": 15
+      },
       "rarity": "epic",
       "durability": 180,
-      "tags": ["hi-tech", "heavy"]
+      "tags": [
+        "hi-tech",
+        "heavy"
+      ]
     },
     {
       "id": "stalker_cloak",
@@ -789,11 +1068,22 @@
       "price": 1200,
       "weight": 2.5,
       "level": 6,
-      "armor": { "head": 0, "torso": 80, "arms": 20, "legs": 20 },
-      "requirements": { "level": 6, "agi": 8 },
+      "armor": {
+        "head": 0,
+        "torso": 80,
+        "arms": 20,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 8
+      },
       "rarity": "rare",
       "durability": 100,
-      "tags": ["light", "stealth"]
+      "tags": [
+        "light",
+        "stealth"
+      ]
     },
     {
       "id": "large_medkit",
@@ -804,11 +1094,15 @@
       "iconImage": "/assets/icons/loot/large_medkit.png",
       "price": 80,
       "weight": 0.5,
-      "effect": { "heal": 50 },
+      "effect": {
+        "heal": 50
+      },
       "requirements": {},
       "rarity": "uncommon",
       "durability": 1,
-      "tags": ["medical"]
+      "tags": [
+        "medical"
+      ]
     },
     {
       "id": "super_stimpack",
@@ -819,11 +1113,16 @@
       "iconImage": "/assets/icons/loot/super_stimpack.png",
       "price": 200,
       "weight": 0.2,
-      "effect": { "heal": 80 },
+      "effect": {
+        "heal": 80
+      },
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
-      "tags": ["medical", "stim"]
+      "tags": [
+        "medical",
+        "stim"
+      ]
     },
     {
       "id": "universal_antidote",
@@ -834,11 +1133,20 @@
       "iconImage": "/assets/icons/loot/universal_antidote.png",
       "price": 120,
       "weight": 0.2,
-      "effect": { "heal": 0, "cure": ["poison", "bleed"] },
+      "effect": {
+        "heal": 0,
+        "cure": [
+          "poison",
+          "bleed"
+        ]
+      },
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
-      "tags": ["medical", "antidote"]
+      "tags": [
+        "medical",
+        "antidote"
+      ]
     },
     {
       "id": "ammo_energy",
@@ -855,7 +1163,9 @@
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
-      "tags": ["energy"]
+      "tags": [
+        "energy"
+      ]
     },
     {
       "id": "ammo_ap",
@@ -872,7 +1182,9 @@
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
-      "tags": ["armor-piercing"]
+      "tags": [
+        "armor-piercing"
+      ]
     },
     {
       "id": "electronics",
@@ -886,7 +1198,10 @@
       "requirements": {},
       "rarity": "uncommon",
       "durability": 1,
-      "tags": ["crafting", "hi-tech"]
+      "tags": [
+        "crafting",
+        "hi-tech"
+      ]
     },
     {
       "id": "chemicals",
@@ -900,7 +1215,9 @@
       "requirements": {},
       "rarity": "uncommon",
       "durability": 1,
-      "tags": ["crafting"]
+      "tags": [
+        "crafting"
+      ]
     },
     {
       "id": "rare_crystal",
@@ -914,7 +1231,9 @@
       "requirements": {},
       "rarity": "epic",
       "durability": 1,
-      "tags": ["treasure"]
+      "tags": [
+        "treasure"
+      ]
     },
     {
       "id": "energy_cell",
@@ -928,7 +1247,1363 @@
       "requirements": {},
       "rarity": "rare",
       "durability": 1,
-      "tags": ["crafting", "energy", "hi-tech"]
+      "tags": [
+        "crafting",
+        "energy",
+        "hi-tech"
+      ]
+    },
+    {
+      "id": "nagant_1895",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.nagant_1895.name",
+      "descriptionKey": "item.nagant_1895.desc",
+      "icon": "🔫",
+      "price": 250,
+      "weight": 0.8,
+      "level": 1,
+      "damage": {
+        "min": 5,
+        "max": 9
+      },
+      "range": 2,
+      "spread": 65,
+      "sniper": false,
+      "apCost": 5,
+      "reloadAp": 4,
+      "pen": 8,
+      "charges": 7,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 70,
+      "tags": [
+        "firearm",
+        "pistol",
+        "revolver",
+        "imperial"
+      ]
+    },
+    {
+      "id": "tt_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.tt_pistol.name",
+      "descriptionKey": "item.tt_pistol.desc",
+      "icon": "🔫",
+      "price": 380,
+      "weight": 0.9,
+      "level": 2,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 5,
+      "reloadAp": 4,
+      "pen": 12,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 2,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 70,
+      "tags": [
+        "firearm",
+        "pistol",
+        "soviet"
+      ]
+    },
+    {
+      "id": "pm_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.pm_pistol.name",
+      "descriptionKey": "item.pm_pistol.desc",
+      "icon": "🔫",
+      "price": 500,
+      "weight": 0.7,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 3,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 5,
+      "reloadAp": 4,
+      "pen": 10,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 3,
+        "agi": 5
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "soviet"
+      ]
+    },
+    {
+      "id": "psm_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.psm_pistol.name",
+      "descriptionKey": "item.psm_pistol.desc",
+      "icon": "🔫",
+      "price": 550,
+      "weight": 0.5,
+      "level": 3,
+      "damage": {
+        "min": 4,
+        "max": 8
+      },
+      "range": 3,
+      "spread": 75,
+      "sniper": false,
+      "apCost": 5,
+      "reloadAp": 4,
+      "pen": 15,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 3,
+        "agi": 5
+      },
+      "rarity": "uncommon",
+      "durability": 60,
+      "tags": [
+        "firearm",
+        "pistol",
+        "soviet"
+      ]
+    },
+    {
+      "id": "aps_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.aps_pistol.name",
+      "descriptionKey": "item.aps_pistol.desc",
+      "icon": "🔫",
+      "price": 750,
+      "weight": 1.0,
+      "level": 4,
+      "damage": {
+        "min": 5,
+        "max": 9
+      },
+      "range": 3,
+      "spread": 65,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 5,
+      "pen": 10,
+      "charges": 20,
+      "ammoType": "light",
+      "burst": 3,
+      "requirements": {
+        "level": 4,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 70,
+      "tags": [
+        "firearm",
+        "pistol",
+        "automatic",
+        "soviet"
+      ]
+    },
+    {
+      "id": "gsh18",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.gsh18.name",
+      "descriptionKey": "item.gsh18.desc",
+      "icon": "🔫",
+      "price": 1100,
+      "weight": 0.8,
+      "level": 5,
+      "damage": {
+        "min": 8,
+        "max": 13
+      },
+      "range": 4,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 5,
+      "pen": 18,
+      "charges": 18,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 5,
+        "agi": 7
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "russian"
+      ]
+    },
+    {
+      "id": "pya",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.pya.name",
+      "descriptionKey": "item.pya.desc",
+      "icon": "🔫",
+      "price": 1200,
+      "weight": 0.9,
+      "level": 5,
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "range": 4,
+      "spread": 74,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 5,
+      "pen": 18,
+      "charges": 17,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 5,
+        "agi": 7
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "pistol",
+        "russian"
+      ]
+    },
+    {
+      "id": "lebedev_pl15",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.lebedev_pl15.name",
+      "descriptionKey": "item.lebedev_pl15.desc",
+      "icon": "🔫",
+      "price": 1400,
+      "weight": 0.8,
+      "level": 6,
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "range": 4,
+      "spread": 78,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 5,
+      "pen": 20,
+      "charges": 14,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "agi": 8
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "pistol",
+        "russian"
+      ]
+    },
+    {
+      "id": "ppsh41",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.ppsh41.name",
+      "descriptionKey": "item.ppsh41.desc",
+      "icon": "🔫",
+      "price": 900,
+      "weight": 3.6,
+      "level": 3,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 4,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 12,
+      "charges": 71,
+      "ammoType": "light",
+      "burst": 4,
+      "requirements": {
+        "level": 3,
+        "str": 5
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "smg",
+        "soviet"
+      ]
+    },
+    {
+      "id": "pps43",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.pps43.name",
+      "descriptionKey": "item.pps43.desc",
+      "icon": "🔫",
+      "price": 850,
+      "weight": 3.0,
+      "level": 3,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 4,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 12,
+      "charges": 35,
+      "ammoType": "light",
+      "burst": 4,
+      "requirements": {
+        "level": 3,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "smg",
+        "soviet"
+      ]
+    },
+    {
+      "id": "bizon",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.bizon.name",
+      "descriptionKey": "item.bizon.desc",
+      "icon": "🔫",
+      "price": 1000,
+      "weight": 2.8,
+      "level": 4,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 10,
+      "charges": 64,
+      "ammoType": "light",
+      "burst": 4,
+      "requirements": {
+        "level": 4,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "smg",
+        "russian"
+      ]
+    },
+    {
+      "id": "pp2000",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.pp2000.name",
+      "descriptionKey": "item.pp2000.desc",
+      "icon": "🔫",
+      "price": 1200,
+      "weight": 2.0,
+      "level": 5,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 4,
+      "spread": 65,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 15,
+      "charges": 20,
+      "ammoType": "light",
+      "burst": 3,
+      "requirements": {
+        "level": 5,
+        "agi": 7
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "russian"
+      ]
+    },
+    {
+      "id": "sr2m",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.sr2m.name",
+      "descriptionKey": "item.sr2m.desc",
+      "icon": "🔫",
+      "price": 1600,
+      "weight": 2.2,
+      "level": 6,
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "range": 5,
+      "spread": 68,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 20,
+      "charges": 18,
+      "ammoType": "light",
+      "burst": 2,
+      "requirements": {
+        "level": 6,
+        "agi": 8
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "smg",
+        "russian"
+      ]
+    },
+    {
+      "id": "ak47",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.ak47.name",
+      "descriptionKey": "item.ak47.desc",
+      "icon": "🔫",
+      "price": 1500,
+      "weight": 4.3,
+      "level": 5,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 6,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 5,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet",
+        "classic"
+      ]
+    },
+    {
+      "id": "akm",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.akm.name",
+      "descriptionKey": "item.akm.desc",
+      "icon": "🔫",
+      "price": 1650,
+      "weight": 4.0,
+      "level": 5,
+      "damage": {
+        "min": 12,
+        "max": 19
+      },
+      "range": 6,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 5,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet",
+        "classic"
+      ]
+    },
+    {
+      "id": "ak74",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.ak74.name",
+      "descriptionKey": "item.ak74.desc",
+      "icon": "🔫",
+      "price": 1800,
+      "weight": 3.5,
+      "level": 6,
+      "damage": {
+        "min": 10,
+        "max": 17
+      },
+      "range": 7,
+      "spread": 65,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 28,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 6,
+        "agi": 7
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet"
+      ]
+    },
+    {
+      "id": "aks74u",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.aks74u.name",
+      "descriptionKey": "item.aks74u.desc",
+      "icon": "🔫",
+      "price": 1300,
+      "weight": 3.0,
+      "level": 4,
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "range": 4,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 22,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "requirements": {
+        "level": 4,
+        "agi": 6
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet",
+        "compact"
+      ]
+    },
+    {
+      "id": "sks",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.sks.name",
+      "descriptionKey": "item.sks.desc",
+      "icon": "🔫",
+      "price": 950,
+      "weight": 4.0,
+      "level": 3,
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "range": 6,
+      "spread": 65,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 3,
+        "str": 5
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet"
+      ]
+    },
+    {
+      "id": "svt40",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.svt40.name",
+      "descriptionKey": "item.svt40.desc",
+      "icon": "🔫",
+      "price": 1200,
+      "weight": 4.2,
+      "level": 4,
+      "damage": {
+        "min": 14,
+        "max": 24
+      },
+      "range": 7,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 30,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 4,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "rifle",
+        "soviet"
+      ]
+    },
+    {
+      "id": "an94",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.an94.name",
+      "descriptionKey": "item.an94.desc",
+      "icon": "🔫",
+      "price": 2600,
+      "weight": 4.4,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 7,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 30,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "rifle",
+        "russian"
+      ]
+    },
+    {
+      "id": "aek971",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.aek971.name",
+      "descriptionKey": "item.aek971.desc",
+      "icon": "🔫",
+      "price": 2500,
+      "weight": 4.1,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 7,
+      "spread": 68,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 30,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "rifle",
+        "russian"
+      ]
+    },
+    {
+      "id": "ak12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.ak12.name",
+      "descriptionKey": "item.ak12.desc",
+      "icon": "🔫",
+      "price": 2700,
+      "weight": 3.8,
+      "level": 7,
+      "damage": {
+        "min": 12,
+        "max": 19
+      },
+      "range": 7,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 30,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "rifle",
+        "russian"
+      ]
+    },
+    {
+      "id": "a545",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.a545.name",
+      "descriptionKey": "item.a545.desc",
+      "icon": "🔫",
+      "price": 3000,
+      "weight": 4.0,
+      "level": 8,
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "range": 7,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "agi": 9
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "rifle",
+        "russian"
+      ]
+    },
+    {
+      "id": "mosin",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.mosin.name",
+      "descriptionKey": "item.mosin.desc",
+      "icon": "🔭",
+      "price": 700,
+      "weight": 4.5,
+      "level": 2,
+      "damage": {
+        "min": 18,
+        "max": 30
+      },
+      "range": 8,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 15,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 2,
+        "per": 5
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper",
+        "imperial"
+      ]
+    },
+    {
+      "id": "svd",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.svd.name",
+      "descriptionKey": "item.svd.desc",
+      "icon": "🔭",
+      "price": 2200,
+      "weight": 4.6,
+      "level": 5,
+      "damage": {
+        "min": 20,
+        "max": 32
+      },
+      "range": 9,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 40,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 5,
+        "per": 7,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper",
+        "soviet"
+      ]
+    },
+    {
+      "id": "svds",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.svds.name",
+      "descriptionKey": "item.svds.desc",
+      "icon": "🔭",
+      "price": 2400,
+      "weight": 4.4,
+      "level": 6,
+      "damage": {
+        "min": 21,
+        "max": 33
+      },
+      "range": 9,
+      "spread": 72,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 42,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "per": 8,
+        "agi": 7
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper",
+        "russian"
+      ]
+    },
+    {
+      "id": "vss",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.vss.name",
+      "descriptionKey": "item.vss.desc",
+      "icon": "🔭",
+      "price": 2600,
+      "weight": 3.8,
+      "level": 6,
+      "damage": {
+        "min": 18,
+        "max": 28
+      },
+      "range": 6,
+      "spread": 75,
+      "sniper": true,
+      "apCost": 15,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "per": 8,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper",
+        "russian",
+        "suppressed"
+      ]
+    },
+    {
+      "id": "osv96",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.osv96.name",
+      "descriptionKey": "item.osv96.desc",
+      "icon": "🔭",
+      "price": 4000,
+      "weight": 12.0,
+      "level": 8,
+      "damage": {
+        "min": 35,
+        "max": 55
+      },
+      "range": 12,
+      "spread": 75,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 7,
+      "pen": 60,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 9,
+        "per": 9
+      },
+      "rarity": "epic",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "rifle",
+        "sniper",
+        "russian",
+        "heavy"
+      ]
+    },
+    {
+      "id": "rpk",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpk.name",
+      "descriptionKey": "item.rpk.desc",
+      "icon": "🔫",
+      "price": 1800,
+      "weight": 6.0,
+      "level": 4,
+      "damage": {
+        "min": 10,
+        "max": 16
+      },
+      "range": 6,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 25,
+      "charges": 40,
+      "ammoType": "medium",
+      "burst": 4,
+      "requirements": {
+        "level": 4,
+        "str": 7
+      },
+      "rarity": "rare",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "machine_gun",
+        "soviet"
+      ]
+    },
+    {
+      "id": "pkm",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.pkm.name",
+      "descriptionKey": "item.pkm.desc",
+      "icon": "🔫",
+      "price": 2600,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "range": 7,
+      "spread": 50,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 35,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 5,
+      "requirements": {
+        "level": 5,
+        "str": 9
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "machine_gun",
+        "soviet"
+      ]
+    },
+    {
+      "id": "pecheneg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.pecheneg.name",
+      "descriptionKey": "item.pecheneg.desc",
+      "icon": "🔫",
+      "price": 3000,
+      "weight": 8.5,
+      "level": 6,
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "range": 7,
+      "spread": 52,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 35,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 5,
+      "requirements": {
+        "level": 6,
+        "str": 9
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "machine_gun",
+        "russian"
+      ]
+    },
+    {
+      "id": "kord",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.kord.name",
+      "descriptionKey": "item.kord.desc",
+      "icon": "🔫",
+      "price": 3800,
+      "weight": 11.0,
+      "level": 7,
+      "damage": {
+        "min": 20,
+        "max": 32
+      },
+      "range": 8,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 50,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 4,
+      "requirements": {
+        "level": 7,
+        "str": 10
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "machine_gun",
+        "russian",
+        "heavy"
+      ]
+    },
+    {
+      "id": "nsv",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.nsv.name",
+      "descriptionKey": "item.nsv.desc",
+      "icon": "🔫",
+      "price": 4000,
+      "weight": 11.5,
+      "level": 7,
+      "damage": {
+        "min": 22,
+        "max": 34
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 50,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 4,
+      "requirements": {
+        "level": 7,
+        "str": 10
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "machine_gun",
+        "russian",
+        "heavy"
+      ]
+    },
+    {
+      "id": "toz34",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.toz34.name",
+      "descriptionKey": "item.toz34.desc",
+      "icon": "🔫",
+      "price": 300,
+      "weight": 3.4,
+      "level": 1,
+      "damage": {
+        "min": 12,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 2,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 60,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "soviet"
+      ]
+    },
+    {
+      "id": "saiga12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.saiga12.name",
+      "descriptionKey": "item.saiga12.desc",
+      "icon": "🔫",
+      "price": 1200,
+      "weight": 4.0,
+      "level": 4,
+      "damage": {
+        "min": 14,
+        "max": 24
+      },
+      "range": 3,
+      "spread": 50,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 20,
+      "charges": 8,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 4,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "russian"
+      ]
+    },
+    {
+      "id": "vepr12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.vepr12.name",
+      "descriptionKey": "item.vepr12.desc",
+      "icon": "🔫",
+      "price": 1400,
+      "weight": 4.4,
+      "level": 5,
+      "damage": {
+        "min": 15,
+        "max": 26
+      },
+      "range": 3,
+      "spread": 52,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 20,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 5,
+        "str": 7
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "russian"
+      ]
     }
   ]
 }

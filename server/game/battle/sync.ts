@@ -16,7 +16,7 @@ import type { Quest } from '../../schemas/quests';
 import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
-import { getInventory, addItem, removeItem } from '../../db/inventory-repo';
+import { getInventory, addItem, removeItem, setItemCondition } from '../../db/inventory-repo';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
@@ -75,6 +75,42 @@ export interface SyncAfterBattleParams {
 
 function emptyRewards(): BattleRewards {
   return { xp: 0, loot: [], levelUp: false };
+}
+
+/** Applies accumulated wear counters to the player's inventory rows. */
+function applyWear(
+  db: Database.Database,
+  player: BattleState['participants'][number] | undefined,
+  items: Item[],
+  config: BattleConfig,
+  rng: () => number,
+): void {
+  if (!player) return;
+  const cfg = config.itemCondition;
+  const weaponRowId = player.equipment.weaponInventoryId;
+  if (weaponRowId && player.weaponCondition) {
+    const weapon = player.equipment.weaponId
+      ? items.find((item) => item.id === player.equipment.weaponId)
+      : undefined;
+    let wear = 0;
+    if (weapon?.type === 'weapon' && weapon.weaponCategory === 'melee') {
+      wear = (player.weaponHits ?? 0) * cfg.meleeWearPerHit;
+    } else {
+      for (let i = 0; i < (player.weaponShots ?? 0); i++) {
+        if (rng() < cfg.shotWearChance) wear += 1;
+      }
+    }
+    const current = Math.max(0, player.weaponCondition.current - wear);
+    setItemCondition(db, weaponRowId, current, player.weaponCondition.max);
+  }
+  for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
+    const condition = player.armorCondition?.[zone];
+    const id = player.equipment.armorInventoryIds?.[zone];
+    const hits = player.armorHits?.[zone] ?? 0;
+    if (!condition || !id || hits <= 0) continue;
+    const current = Math.max(0, condition.current - hits * cfg.armorWearPerHit);
+    setItemCondition(db, id, current, condition.max);
+  }
 }
 
 function rollLootQty(entry: { qty?: [number, number] }, rng: () => number): number {
@@ -278,7 +314,15 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
           .join(', ');
         log(t('battle.log.loot', lang, { loot: names }));
         for (const reward of rewards.loot) {
-          addItem(db, reward.itemId, reward.qty, null, params.quests ?? []);
+          const rewardItem = items.find((item) => item.id === reward.itemId);
+          addItem(
+            db,
+            reward.itemId,
+            reward.qty,
+            null,
+            params.quests ?? [],
+            rewardItem?.type === 'weapon' || rewardItem?.type === 'armor',
+          );
         }
       }
 
@@ -345,7 +389,16 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       const weaponId = player?.equipment.weaponId;
       const weapon = weaponId ? items.find((i) => i.id === weaponId) : undefined;
       if (weapon?.type === 'weapon' && weapon.charges !== undefined && weapon.ammoType) {
-        const spent = Math.max(0, weapon.charges - (player?.weaponCharges ?? weapon.charges));
+        const honest =
+          player?.ammoReserve !== undefined && player?.ammoTotal !== undefined;
+        const spent = honest
+          ? Math.max(
+              0,
+              player.ammoTotal! -
+                ((player.weaponCharges ?? 0) + player.ammoReserve!),
+            )
+          // Legacy/manual fixtures do not carry an ammo pool.
+          : Math.max(0, weapon.charges - (player?.weaponCharges ?? weapon.charges));
         if (spent > 0) {
           const ammoRows = getInventory(db).filter((row) => {
             if (row.equippedSlot !== null) return false;
@@ -355,14 +408,21 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
           let left = spent;
           for (const row of ammoRows) {
             if (left <= 0) break;
-            const taken = Math.min(left, row.qty);
+            const ammo = items.find((i) => i.id === row.itemId);
+            const roundsPerPack = ammo?.type === 'ammo' ? Math.max(1, ammo.charges) : 1;
+            // Legacy fixtures counted the inventory qty as rounds; honest
+            // battles count packs and remove the partial pack as a whole.
+            const packs = honest ? Math.ceil(left / roundsPerPack) : left;
+            const taken = Math.min(packs, row.qty);
             removeItem(db, row.id, taken);
-            left -= taken;
+            left -= honest ? taken * roundsPerPack : taken;
           }
           if (left > 0) log(t('battle.log.ammo_empty', lang, {}));
         }
       }
     }
+
+    applyWear(db, player, items, config, rng);
 
     markSynced(db, state.id, rewards);
     return { character, rewards, logEntries: entries };

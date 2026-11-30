@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import type { Character } from '../entities/character';
-import { getEquipped } from '../../db/inventory-repo';
+import { getEquipped, getInventory, type EquippedEntry } from '../../db/inventory-repo';
 import type { Mob } from '../../schemas/mobs';
 import type { WorldFile } from '../../schemas/world';
 import type { Item } from '../../schemas/items';
@@ -77,18 +77,106 @@ function rollObstacles(spawns: HexCoord[]): Obstacle[] {
   return obstacles;
 }
 
-function playerEquipment(db: Database.Database): Equipment {
-  const equipped = getEquipped(db);
-  const bySlot = new Map(equipped.map((e) => [e.slot, e.itemId]));
+interface PlayerEquipmentState {
+  equipment: Equipment;
+  weaponCondition?: import('./state').ItemCondition;
+  armorCondition?: {
+    head?: import('./state').ItemCondition;
+    torso?: import('./state').ItemCondition;
+    arms?: import('./state').ItemCondition;
+    legs?: import('./state').ItemCondition;
+  };
+  ammoTotal: number;
+  weaponCharges?: number;
+  ammoReserve?: number;
+}
+
+function rowCondition(
+  row: EquippedEntry,
+  item: Item | undefined,
+): import('./state').ItemCondition | undefined {
+  if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return undefined;
+  const base = item.durability;
+  const max = row.durabilityMax ?? base;
+  const current = row.durability ?? max;
   return {
-    weaponId: bySlot.get('weapon') ?? null,
-    armor: {
-      head: bySlot.get('head') ?? null,
-      // jacket is torso-layer armor until the "arms"/layering model of v0.2
-      torso: bySlot.get('torso') ?? bySlot.get('jacket') ?? null,
-      arms: null,
-      legs: bySlot.get('legs') ?? bySlot.get('boots') ?? null,
+    current,
+    max,
+    base,
+    accuracy: row.upgradeAccuracy,
+    magazine: row.upgradeMagazine,
+    range: row.upgradeRange,
+  };
+}
+
+function playerEquipment(
+  db: Database.Database,
+  items: Item[],
+): PlayerEquipmentState {
+  const equipped = getEquipped(db);
+  const bySlot = new Map(equipped.map((e) => [e.slot, e]));
+  const itemById = new Map(items.map((item) => [item.id, item]));
+  const weaponRow = bySlot.get('weapon');
+  const weapon = weaponRow ? itemById.get(weaponRow.itemId) : undefined;
+  const weaponCondition = weaponRow ? rowCondition(weaponRow, weapon) : undefined;
+
+  const armorRows = {
+    head: bySlot.get('head'),
+    // jacket is torso-layer armor until the "arms"/layering model of v0.2
+    torso: bySlot.get('torso') ?? bySlot.get('jacket'),
+    arms: undefined,
+    legs: bySlot.get('legs') ?? bySlot.get('boots'),
+  } as const;
+  const armorCondition: NonNullable<PlayerEquipmentState['armorCondition']> = {};
+  const armorInventoryIds = {
+    head: armorRows.head?.inventoryId ?? null,
+    torso: armorRows.torso?.inventoryId ?? null,
+    arms: null,
+    legs: armorRows.legs?.inventoryId ?? null,
+  };
+  for (const zone of ['head', 'torso', 'legs'] as const) {
+    const row = armorRows[zone];
+    if (!row) continue;
+    const item = itemById.get(row.itemId);
+    const condition = rowCondition(row, item);
+    if (condition) armorCondition[zone] = condition;
+  }
+
+  // v0.5: honest ammo. The starting pool is every loose round of the weapon's
+  // caliber; the magazine is loaded from that same pool.
+  let ammoTotal = 0;
+  let weaponCharges: number | undefined;
+  let ammoReserve: number | undefined;
+  if (weapon?.type === 'weapon' && weapon.charges !== undefined && weapon.ammoType) {
+    for (const row of getInventory(db)) {
+      if (row.equippedSlot !== null) continue;
+      const ammo = itemById.get(row.itemId);
+      if (ammo?.type === 'ammo' && ammo.ammoType === weapon.ammoType) {
+        ammoTotal += row.qty * ammo.charges;
+      }
+    }
+    const capacity = weapon.charges + (weaponCondition?.magazine ?? 0);
+    weaponCharges = Math.min(capacity, ammoTotal);
+    ammoReserve = ammoTotal - weaponCharges;
+  }
+
+  return {
+    equipment: {
+      weaponId: weaponRow?.itemId ?? null,
+      armor: {
+        head: armorRows.head?.itemId ?? null,
+        torso: armorRows.torso?.itemId ?? null,
+        arms: null,
+        legs: armorRows.legs?.itemId ?? null,
+      },
+      weaponInventoryId: weaponRow?.inventoryId ?? null,
+      armorInventoryIds,
     },
+    weaponCondition,
+    armorCondition,
+    ammoTotal,
+    weaponCharges,
+    ammoReserve,
   };
 }
 
@@ -110,16 +198,15 @@ export function buildBattleState(
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
   const location = world.locations.find((l) => l.id === character.location_id);
-  const equipment = playerEquipment(db);
+  const equippedState = playerEquipment(db, items);
+  const equipment = equippedState.equipment;
   // v0.2-B1a-fix: characters.hp_max/ap_max already include perk bonuses, so
   // the battle takes them as-is and must not apply maxHpFlat/apFlat again.
   const hpMax = character.hp_max;
   const hpCurrent = character.hp_current;
   const apMax = character.ap_max + initiativeBonusFlat;
-  // Stage 5d: the magazine starts full; charges live in the battle state.
-  const weapon = equipment.weaponId ? items.find((i) => i.id === equipment.weaponId) : undefined;
-  const weaponCharges =
-    weapon && weapon.type === 'weapon' && weapon.charges !== undefined ? weapon.charges : undefined;
+  // v0.5: the magazine starts loaded from the real ammo pool, not for free.
+  const weaponCharges = equippedState.weaponCharges;
 
   const player: Participant = {
     id: 'player',
@@ -143,6 +230,13 @@ export function buildBattleState(
     facing: 0,
     equipment,
     weaponCharges,
+    ammoReserve: equippedState.ammoReserve,
+    ammoTotal: equippedState.ammoTotal,
+    weaponCondition: equippedState.weaponCondition,
+    armorCondition: equippedState.armorCondition,
+    weaponShots: 0,
+    weaponHits: 0,
+    armorHits: { head: 0, torso: 0, arms: 0, legs: 0 },
     effects: [],
     characterName: character.name,
   };

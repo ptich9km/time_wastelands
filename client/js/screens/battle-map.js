@@ -497,8 +497,19 @@ export async function renderBattleMap(container, battleId, options = {}) {
       const hasWeapon = player.equipment.weaponId !== null;
       weaponEl.textContent =
         hasWeapon && player.weaponCharges !== undefined
-          ? t('ui.battle.weapon_charges', { n: player.weaponCharges })
+          ? player.ammoReserve !== undefined
+            ? t('ui.battle.weapon_charges_reserve', {
+                n: player.weaponCharges,
+                reserve: player.ammoReserve,
+              })
+            : t('ui.battle.weapon_charges', { n: player.weaponCharges })
           : '';
+      if (hasWeapon && player.weaponCondition) {
+        const pct = Math.round(
+          (player.weaponCondition.current / Math.max(1, player.weaponCondition.base)) * 100,
+        );
+        weaponEl.textContent += ` • ${t('ui.battle.weapon_condition', { pct })}`;
+      }
     }
 
     hintEl.textContent =
@@ -547,7 +558,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
       shoot: active && hasWeapon && (!hasMagazine || player.weaponCharges > 0) && player.ap >= 8,
       aim: active && player.ap >= 5,
       stance: active,
-      reload: active && hasMagazine,
+      reload:
+        active &&
+        hasMagazine &&
+        (player.ammoReserve === undefined || player.ammoReserve > 0),
       item: active && player.ap >= 8,
       flee: active && player.position === 'run',
       end_turn: active,

@@ -10,29 +10,58 @@ import {
   unequipItem,
   removeItem,
   getEquipped,
+  setItemCondition,
+  setItemUpgrade,
   EQUIP_SLOTS,
   type EquipSlot,
+  type InventoryRow,
 } from '../db/inventory-repo';
 import type { Item } from '../schemas/items';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { getSkillFlatBonus, incrementSkill } from '../game/entities/skills';
+import {
+  repairCost,
+  repairedMaxDurability,
+  upgradeCost,
+  type ItemCondition,
+} from '../game/items/condition';
 
 const MAX_SLOTS = 20;
 
+function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition | null {
+  if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
+  const base = item.durability;
+  const max = row.durabilityMax ?? base;
+  return {
+    current: row.durability ?? max,
+    max,
+    base,
+    accuracy: row.upgradeAccuracy,
+    magazine: row.upgradeMagazine,
+    range: row.upgradeRange,
+  };
+}
+
 function buildState(app: FastifyInstance) {
   const rows = getInventory(app.db);
-  const items = rows.map((row) => ({
-    inventoryId: row.id,
-    itemId: row.itemId,
-    qty: row.qty,
-    equippedSlot: row.equippedSlot,
-    item: getItemById(app.gameData, row.itemId) ?? null,
-  }));
+  const items = rows.map((row) => {
+    const item = getItemById(app.gameData, row.itemId) ?? null;
+    return {
+      inventoryId: row.id,
+      itemId: row.itemId,
+      qty: row.qty,
+      equippedSlot: row.equippedSlot,
+      condition: conditionOf(row, item ?? undefined),
+      item,
+    };
+  });
   const equipped: Partial<Record<EquipSlot, { inventoryId: number; itemId: string }>> = {};
   for (const e of getEquipped(app.db)) {
     equipped[e.slot] = { inventoryId: e.inventoryId, itemId: e.itemId };
   }
   const character = getCharacter(app.db)!;
+  const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
+  const city = location?.type === 'city';
   const professionBonuses = getCharacterProfessionBonuses(
     app.db,
     app.gameData.professions.professions,
@@ -45,6 +74,10 @@ function buildState(app: FastifyInstance) {
   return {
     items,
     equipped,
+    // v0.5: repair and upgrades are city services; the screen hides the
+    // buttons outside a city but the server re-checks on every write.
+    workshop: { available: city, locationId: character.location_id },
+    character,
     capacity: {
       usedWeight: Math.round(usedWeight * 100) / 100,
       maxWeight: Math.round(1000 * character.str * professionBonuses.carryCapacityMult),
@@ -52,6 +85,23 @@ function buildState(app: FastifyInstance) {
       maxSlots: MAX_SLOTS,
     },
   };
+}
+
+function findInventoryItem(app: FastifyInstance, inventoryId: number): {
+  row: InventoryRow;
+  item: Item;
+} | null {
+  const row = getInventory(app.db).find((r) => r.id === inventoryId);
+  if (!row) return null;
+  const item = getItemById(app.gameData, row.itemId);
+  return item ? { row, item } : null;
+}
+
+function cityDiscount(app: FastifyInstance): number {
+  return getCharacterProfessionBonuses(
+    app.db,
+    app.gameData.professions.professions,
+  ).repairDiscount;
 }
 
 export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
@@ -94,6 +144,73 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const state = buildState(app);
     return { equipped: state.equipped, inventory: state.items };
+  });
+
+  // v0.5: repair a weapon/armor instance. The city check, money and permanent
+  // max-durability loss are all server-side.
+  app.post<{ Body: unknown }>('/api/inventory/repair', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
+    if (location?.type !== 'city') return reply.status(400).send({ error: 'not_in_city' });
+    const body = (req.body ?? {}) as { inventoryId?: unknown };
+    const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const found = findInventoryItem(app, inventoryId);
+    if (!found) return reply.status(400).send({ error: 'not_found' });
+    const { row, item } = found;
+    if (item.type !== 'weapon' && item.type !== 'armor') {
+      return reply.status(400).send({ error: 'not_repairable' });
+    }
+    const condition = conditionOf(row, item);
+    if (!condition) return reply.status(400).send({ error: 'not_repairable' });
+    if (condition.current >= condition.max) {
+      return reply.status(400).send({ error: 'already_full' });
+    }
+    const price = repairCost(item, condition, app.gameData.battleConfig.itemCondition, cityDiscount(app));
+    if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
+    const nextMax = repairedMaxDurability(item, condition, app.gameData.battleConfig.itemCondition);
+    const apply = app.db.transaction(() => {
+      updateCharacter(app.db, { id: character.id, money: character.money - price });
+      setItemCondition(app.db, inventoryId, nextMax, nextMax);
+    });
+    apply();
+    const state = buildState(app);
+    return { character: getCharacter(app.db), inventory: state.items, equipped: state.equipped, price, condition: conditionOf({ ...row, durability: nextMax, durabilityMax: nextMax }, item) };
+  });
+
+  // v0.5: per-instance accuracy / magazine / range upgrades in a city.
+  app.post<{ Body: unknown }>('/api/inventory/upgrade', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
+    if (location?.type !== 'city') return reply.status(400).send({ error: 'not_in_city' });
+    const body = (req.body ?? {}) as { inventoryId?: unknown; stat?: unknown };
+    const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const stat = body.stat;
+    if (stat !== 'accuracy' && stat !== 'magazine' && stat !== 'range') {
+      return reply.status(400).send({ error: 'invalid_upgrade' });
+    }
+    const found = findInventoryItem(app, inventoryId);
+    if (!found) return reply.status(400).send({ error: 'not_found' });
+    const { row, item } = found;
+    if (item.type !== 'weapon') return reply.status(400).send({ error: 'not_upgradable' });
+    if (item.weaponCategory === 'melee' && stat !== 'accuracy') {
+      return reply.status(400).send({ error: 'not_upgradable' });
+    }
+    const cfg = app.gameData.battleConfig.itemCondition.upgrades;
+    const currentLevel =
+      stat === 'accuracy' ? row.upgradeAccuracy : stat === 'magazine' ? row.upgradeMagazine : row.upgradeRange;
+    const maxLevel = stat === 'range' ? cfg.rangeMaxLevel : cfg.maxLevel;
+    if (currentLevel >= maxLevel) return reply.status(400).send({ error: 'max_level' });
+    const price = upgradeCost(item, currentLevel);
+    if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
+    const apply = app.db.transaction(() => {
+      updateCharacter(app.db, { id: character.id, money: character.money - price });
+      setItemUpgrade(app.db, inventoryId, stat, currentLevel + 1);
+    });
+    apply();
+    const state = buildState(app);
+    return { character: getCharacter(app.db), inventory: state.items, equipped: state.equipped, price, stat, level: currentLevel + 1 };
   });
 
   // Out-of-battle consumable use (stage 06b-fix): healing items only.

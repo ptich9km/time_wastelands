@@ -207,6 +207,26 @@ export async function unequipItem(inventoryId) {
   return { status: res.status, data };
 }
 
+export async function repairItem(inventoryId) {
+  const res = await fetch('/api/inventory/repair', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function upgradeItem(inventoryId, stat) {
+  const res = await fetch('/api/inventory/upgrade', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId, stat }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function useItem(inventoryId) {
   const res = await fetch('/api/inventory/use', {
     method: 'POST',

@@ -96,6 +96,13 @@ CREATE TABLE IF NOT EXISTS inventory (
   item_id TEXT NOT NULL,
   qty INTEGER NOT NULL DEFAULT 1 CHECK (qty >= 1),
   equipped_slot TEXT,                  -- NULL = not equipped; "weapon" | "head" | "torso" | "jacket" | "legs" | "boots"
+  -- v0.5: per-instance condition and upgrades. NULL means "use item.durability"
+  -- until the first wear/repair/upgrade writes a concrete value.
+  durability INTEGER NULL,
+  durability_max INTEGER NULL,
+  upgrade_accuracy INTEGER NOT NULL DEFAULT 0,
+  upgrade_magazine INTEGER NOT NULL DEFAULT 0,
+  upgrade_range INTEGER NOT NULL DEFAULT 0,
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_inventory_character ON inventory(character_id);

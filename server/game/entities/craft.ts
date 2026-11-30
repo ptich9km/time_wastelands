@@ -14,6 +14,7 @@ import {
 } from '../../db/craft-repo';
 import type { Recipe, RecipeOutput } from '../../schemas/recipes';
 import type { WorldFile } from '../../schemas/world';
+import type { Item } from '../../schemas/items';
 import type { Character } from './character';
 import { activeCharacterId } from '../../db/context';
 
@@ -246,7 +247,7 @@ export function craft(
   character: Character,
   recipeId: string,
   recipes: Recipe[],
-  options: { world?: WorldFile; now?: number } = {},
+  options: { world?: WorldFile; now?: number; items?: Item[] } = {},
 ): CraftResult {
   const recipe = getRecipe(recipeId, recipes);
   if (!recipe) return { ok: false, error: 'not_found' };
@@ -271,7 +272,15 @@ export function craft(
         output: recipe.output,
       });
     }
-    addItem(db, recipe.output.itemId, recipe.output.qty);
+    const output = options.items?.find((item) => item.id === recipe.output.itemId);
+    addItem(
+      db,
+      recipe.output.itemId,
+      recipe.output.qty,
+      null,
+      [],
+      output?.type === 'weapon' || output?.type === 'armor',
+    );
     return null;
   })();
 
@@ -297,6 +306,7 @@ export function claimCraft(
   db: Database.Database,
   recipes: Recipe[],
   now: number = Date.now(),
+  items: Item[] = [],
 ): ClaimResult {
   const row = getActiveCraftJob(db);
   if (!row) return { ok: false, error: 'no_job' };
@@ -311,8 +321,16 @@ export function claimCraft(
     return { ok: false, error: 'not_ready', remainingMs: finish - now };
   }
 
+  const output = items.find((item) => item.id === row.output.itemId);
   const apply = db.transaction(() => {
-    addItem(db, row.output.itemId, row.output.qty);
+    addItem(
+      db,
+      row.output.itemId,
+      row.output.qty,
+      null,
+      [],
+      output?.type === 'weapon' || output?.type === 'armor',
+    );
     markCraftJobClaimed(db, row.id, new Date(now).toISOString());
   });
   apply();

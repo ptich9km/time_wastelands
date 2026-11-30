@@ -468,6 +468,26 @@ describe('applyAction: reload', () => {
     expect(res.logEntries[0].type).toBe('info');
   });
 
+  it('честный запас: reload берёт патроны из ammoReserve', () => {
+    const s = state((st) => {
+      player(st).weaponCharges = 1;
+      player(st).ammoReserve = 5;
+    });
+    const res = act(s, { type: 'reload' });
+    expect(res.ok).toBe(true);
+    if (!res.ok) return;
+    expect(player(res.newState).weaponCharges).toBe(6);
+    expect(player(res.newState).ammoReserve).toBe(0);
+  });
+
+  it('честный запас: пустой резерв → no_ammo', () => {
+    const s = state((st) => {
+      player(st).weaponCharges = 1;
+      player(st).ammoReserve = 0;
+    });
+    expect(act(s, { type: 'reload' })).toMatchObject({ ok: false, error: 'no_ammo' });
+  });
+
   it('без оружия → no_weapon', () => {
     const s = state((st) => {
       player(st).equipment.weaponId = null;

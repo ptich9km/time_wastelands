@@ -186,7 +186,7 @@ export function grantStarterKit(
   const ids = new Set(items.map((i) => i.id));
   for (const entry of STARTER_KIT) {
     if (ids.has(entry.itemId)) {
-      addItem(db, entry.itemId, entry.qty, entry.slot);
+      addItem(db, entry.itemId, entry.qty, entry.slot, [], entry.slot !== null);
     }
   }
 }

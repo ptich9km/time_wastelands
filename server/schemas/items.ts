@@ -134,4 +134,6 @@ export const ItemsFileSchema = z.object({
 });
 
 export type Item = z.infer<typeof ItemSchema>;
+export type WeaponItem = z.infer<typeof WeaponItemSchema>;
+export type ArmorItem = z.infer<typeof ArmorItemSchema>;
 export type ItemsFile = z.infer<typeof ItemsFileSchema>;

@@ -95,7 +95,14 @@ export function buyItem(
   const total = price * qty;
   const apply = db.transaction(() => {
     updateCharacter(db, { id: 1, money: character.money - total });
-    addItem(db, itemId, qty, null, gameData.quests.quests);
+    addItem(
+      db,
+      itemId,
+      qty,
+      null,
+      gameData.quests.quests,
+      item.type === 'weapon' || item.type === 'armor',
+    );
     upsertShopState(db, shopId, itemId, {
       stock: state.stock - qty,
       inflation: state.inflation,

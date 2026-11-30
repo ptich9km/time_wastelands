@@ -153,7 +153,7 @@ describe('data/world.json (C3 content)', () => {
     expect(Object.keys(RU).sort()).toEqual(Object.keys(EN).sort());
   });
 
-  it('rusty_key — город с магазином на 5-7 предметов', () => {
+  it('rusty_key — город с расширенным магазином', () => {
     const city = loc('rusty_key');
     expect(city.type).toBe('city');
     expect(city.dangerLevel).toBe(0);
@@ -163,11 +163,10 @@ describe('data/world.json (C3 content)', () => {
     expect(shop).toBeDefined();
     expect(shop!.locationId).toBe('rusty_key');
     expect(shop!.stock.length).toBeGreaterThanOrEqual(5);
-    expect(shop!.stock.length).toBeLessThanOrEqual(7);
     expect(shop!.multiplier).toBeGreaterThan(1);
   });
 
-  it('caravan_stop и hunter_camp — лагеря; у стоянки магазин на 3-5 предметов', () => {
+  it('caravan_stop и hunter_camp — лагеря; у стоянки есть магазин', () => {
     expect(loc('caravan_stop').type).toBe('camp');
     expect(loc('hunter_camp').type).toBe('camp');
     expect(loc('caravan_stop').cover).toBe(true);
@@ -176,7 +175,6 @@ describe('data/world.json (C3 content)', () => {
     expect(shop).toBeDefined();
     expect(shop!.locationId).toBe('caravan_stop');
     expect(shop!.stock.length).toBeGreaterThanOrEqual(3);
-    expect(shop!.stock.length).toBeLessThanOrEqual(5);
     expect(shop!.multiplier).toBe(1);
   });
 

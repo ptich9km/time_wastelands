@@ -116,6 +116,27 @@ export function openDb(dbFile: string): Database.Database {
     })();
   }
 
+  const inventoryColumns = new Set(
+    (db.prepare("PRAGMA table_info('inventory')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (!inventoryColumns.has('durability')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN durability INTEGER NULL');
+  }
+  if (!inventoryColumns.has('durability_max')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN durability_max INTEGER NULL');
+  }
+  if (!inventoryColumns.has('upgrade_accuracy')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN upgrade_accuracy INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!inventoryColumns.has('upgrade_magazine')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN upgrade_magazine INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!inventoryColumns.has('upgrade_range')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN upgrade_range INTEGER NOT NULL DEFAULT 0');
+  }
+
   const columns = new Set(
     (db.prepare("PRAGMA table_info('battle_sessions')").all() as { name: string }[]).map(
       (c) => c.name,

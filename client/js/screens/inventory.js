@@ -1,6 +1,6 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem, upgradeItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 
@@ -54,6 +54,20 @@ function detailStatLines(item) {
     );
   }
   lines.push(t('ui.inventory.detail.weight', { w: item.weight }));
+  return lines;
+}
+
+function conditionLines(entry) {
+  const c = entry.condition;
+  if (!c) return [];
+  const lines = [
+    t('ui.inventory.detail.durability', { cur: c.current, max: c.max, base: c.base }),
+  ];
+  const upgrades = [];
+  if (c.accuracy > 0) upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * 2}%`);
+  if (c.magazine > 0) upgrades.push(`${t('ui.inventory.upgrade.magazine')} +${c.magazine}`);
+  if (c.range > 0) upgrades.push(`${t('ui.inventory.upgrade.range')} +${c.range}`);
+  if (upgrades.length > 0) lines.push(`${t('ui.inventory.detail.upgrades')}: ${upgrades.join(', ')}`);
   return lines;
 }
 
@@ -132,6 +146,63 @@ export function renderInventory(root, options) {
       p.textContent = line;
       detailEl.append(p);
     }
+    for (const line of conditionLines(entry)) {
+      const p = document.createElement('p');
+      p.className = 'inv-detail-stat';
+      p.textContent = line;
+      detailEl.append(p);
+    }
+
+    async function applyItemAction(action) {
+      errorEl.textContent = '';
+      const res = await action();
+      if (res.status === 200) {
+        state = {
+          ...state,
+          items: res.data.inventory,
+          equipped: res.data.equipped ?? state.equipped,
+          character: res.data.character ?? state.character,
+        };
+        renderAll();
+        const updated = itemByInventoryId(entry.inventoryId);
+        if (updated) renderDetail(updated);
+      } else {
+        const code = res.data?.error ?? 'not_found';
+        errorEl.textContent = t(`ui.inventory.error.${code}`);
+      }
+    }
+
+    const serviceRow = document.createElement('div');
+    serviceRow.className = 'screen-buttons';
+    if (state.workshop?.available && entry.condition) {
+      if (entry.condition.current < entry.condition.max) {
+        const repairBtn = document.createElement('button');
+        repairBtn.className = 'btn';
+        repairBtn.textContent = t('ui.inventory.button.repair');
+        repairBtn.disabled = state.character.money < 10;
+        repairBtn.addEventListener('click', () => applyItemAction(() => repairItem(entry.inventoryId)));
+        serviceRow.append(repairBtn);
+      }
+      if (item.type === 'weapon') {
+        const upgrades = [
+          ['accuracy', 'ui.inventory.upgrade.accuracy'],
+          ['magazine', 'ui.inventory.upgrade.magazine'],
+          ['range', 'ui.inventory.upgrade.range'],
+        ];
+        for (const [stat, key] of upgrades) {
+          if (stat !== 'accuracy' && item.weaponCategory === 'melee') continue;
+          const level = stat === 'accuracy' ? entry.condition.accuracy : stat === 'magazine' ? entry.condition.magazine : entry.condition.range;
+          const maxLevel = stat === 'range' ? 2 : 3;
+          if (level >= maxLevel) continue;
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-secondary';
+          btn.textContent = t('ui.inventory.button.upgrade', { name: t(key) });
+          btn.addEventListener('click', () => applyItemAction(() => upgradeItem(entry.inventoryId, stat)));
+          serviceRow.append(btn);
+        }
+      }
+    }
+    if (serviceRow.childElementCount > 0) detailEl.append(serviceRow);
 
     const isEquipped = entry.equippedSlot !== null;
     const isEquippable = item.type === 'weapon' || item.type === 'armor';

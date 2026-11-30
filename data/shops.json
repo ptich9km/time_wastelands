@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "shops": [
     {
       "id": "zarya_shop",
@@ -7,14 +7,62 @@
       "locationId": "zarya",
       "multiplier": 1.0,
       "stock": [
-        { "itemId": "rusty_pipe", "baseQty": 3 },
-        { "itemId": "hunting_knife", "baseQty": 2 },
-        { "itemId": "leather_jacket", "baseQty": 2 },
-        { "itemId": "medkit", "baseQty": 5 },
-        { "itemId": "combat_stim", "baseQty": 4 },
-        { "itemId": "bandage", "baseQty": 10 },
-        { "itemId": "ammo_light", "baseQty": 5 },
-        { "itemId": "ammo_medium", "baseQty": 3 }
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 3
+        },
+        {
+          "itemId": "hunting_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "leather_jacket",
+          "baseQty": 2
+        },
+        {
+          "itemId": "medkit",
+          "baseQty": 5
+        },
+        {
+          "itemId": "combat_stim",
+          "baseQty": 4
+        },
+        {
+          "itemId": "bandage",
+          "baseQty": 10
+        },
+        {
+          "itemId": "ammo_light",
+          "baseQty": 5
+        },
+        {
+          "itemId": "ammo_medium",
+          "baseQty": 3
+        },
+        {
+          "itemId": "nagant_1895",
+          "baseQty": 1
+        },
+        {
+          "itemId": "tt_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pps43",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ppsh41",
+          "baseQty": 1
+        },
+        {
+          "itemId": "toz34",
+          "baseQty": 1
+        }
       ]
     },
     {
@@ -23,14 +71,58 @@
       "locationId": "pepel",
       "multiplier": 0.9,
       "stock": [
-        { "itemId": "rusty_pipe", "baseQty": 2 },
-        { "itemId": "fire_axe", "baseQty": 1 },
-        { "itemId": "welder_mask", "baseQty": 2 },
-        { "itemId": "canvas_pants", "baseQty": 3 },
-        { "itemId": "worn_boots", "baseQty": 3 },
-        { "itemId": "medkit", "baseQty": 3 },
-        { "itemId": "spore_antidote", "baseQty": 2 },
-        { "itemId": "ammo_heavy", "baseQty": 2 }
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 2
+        },
+        {
+          "itemId": "fire_axe",
+          "baseQty": 1
+        },
+        {
+          "itemId": "welder_mask",
+          "baseQty": 2
+        },
+        {
+          "itemId": "canvas_pants",
+          "baseQty": 3
+        },
+        {
+          "itemId": "worn_boots",
+          "baseQty": 3
+        },
+        {
+          "itemId": "medkit",
+          "baseQty": 3
+        },
+        {
+          "itemId": "spore_antidote",
+          "baseQty": 2
+        },
+        {
+          "itemId": "ammo_heavy",
+          "baseQty": 2
+        },
+        {
+          "itemId": "psm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aps_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sks",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak47",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpk",
+          "baseQty": 1
+        }
       ]
     },
     {
@@ -39,13 +131,66 @@
       "locationId": "rusty_key",
       "multiplier": 1.1,
       "stock": [
-        { "itemId": "medkit", "baseQty": 4 },
-        { "itemId": "ammo_medium", "baseQty": 4 },
-        { "itemId": "combat_helmet", "baseQty": 2 },
-        { "itemId": "reinforced_pants", "baseQty": 2 },
-        { "itemId": "stalker_cloak", "baseQty": 1 },
-        { "itemId": "combat_shotgun", "baseQty": 1 },
-        { "itemId": "large_medkit", "baseQty": 3 }
+        {
+          "itemId": "medkit",
+          "baseQty": 4
+        },
+        {
+          "itemId": "ammo_medium",
+          "baseQty": 4
+        },
+        {
+          "itemId": "combat_helmet",
+          "baseQty": 2
+        },
+        {
+          "itemId": "reinforced_pants",
+          "baseQty": 2
+        },
+        {
+          "itemId": "stalker_cloak",
+          "baseQty": 1
+        },
+        {
+          "itemId": "combat_shotgun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "large_medkit",
+          "baseQty": 3
+        },
+        {
+          "itemId": "gsh18",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pya",
+          "baseQty": 1
+        },
+        {
+          "itemId": "lebedev_pl15",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak74",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aks74u",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svd",
+          "baseQty": 1
+        },
+        {
+          "itemId": "saiga12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "vepr12",
+          "baseQty": 1
+        }
       ]
     },
     {
@@ -54,11 +199,38 @@
       "locationId": "caravan_stop",
       "multiplier": 1.0,
       "stock": [
-        { "itemId": "medkit", "baseQty": 3 },
-        { "itemId": "ammo_light", "baseQty": 4 },
-        { "itemId": "combat_helmet", "baseQty": 1 },
-        { "itemId": "large_medkit", "baseQty": 2 },
-        { "itemId": "ammo_ap", "baseQty": 2 }
+        {
+          "itemId": "medkit",
+          "baseQty": 3
+        },
+        {
+          "itemId": "ammo_light",
+          "baseQty": 4
+        },
+        {
+          "itemId": "combat_helmet",
+          "baseQty": 1
+        },
+        {
+          "itemId": "large_medkit",
+          "baseQty": 2
+        },
+        {
+          "itemId": "ammo_ap",
+          "baseQty": 2
+        },
+        {
+          "itemId": "pp2000",
+          "baseQty": 1
+        },
+        {
+          "itemId": "bizon",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mosin",
+          "baseQty": 1
+        }
       ]
     }
   ]

@@ -129,8 +129,8 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 50 предметов', () => {
-    expect(ITEMS.length).toBe(50);
+  it('валиден и содержит 86 предметов', () => {
+    expect(ITEMS.length).toBe(86);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 
@@ -274,7 +274,7 @@ describe('data/shops.json (C5 stock)', () => {
     }
   });
 
-  it('rusty_key_shop содержит новые предметы и держит 5-7 позиций', () => {
+  it('rusty_key_shop содержит новые предметы и расширенный оружейный сток', () => {
     const stock = new Set(shop('rusty_key_shop').stock.map((e) => e.itemId));
     for (const id of [
       'combat_helmet',
@@ -286,16 +286,14 @@ describe('data/shops.json (C5 stock)', () => {
       expect(stock.has(id), id).toBe(true);
     }
     expect(shop('rusty_key_shop').stock.length).toBeGreaterThanOrEqual(5);
-    expect(shop('rusty_key_shop').stock.length).toBeLessThanOrEqual(7);
   });
 
-  it('caravan_shop содержит новые предметы и держит 3-5 позиций', () => {
+  it('caravan_shop содержит новые предметы', () => {
     const stock = new Set(shop('caravan_shop').stock.map((e) => e.itemId));
     for (const id of ['combat_helmet', 'large_medkit', 'ammo_ap']) {
       expect(stock.has(id), id).toBe(true);
     }
     expect(shop('caravan_shop').stock.length).toBeGreaterThanOrEqual(3);
-    expect(shop('caravan_shop').stock.length).toBeLessThanOrEqual(5);
   });
 
   it('у магазинов нет дубликатов itemId', () => {
