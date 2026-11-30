@@ -76,6 +76,44 @@ python3 art_extraction/tools/sprite_tools.py cut-grid import/atlas11_player_batt
 
 Проверять каждый кадр в 128×128. Если силуэт «плывёт» между кадрами — перегенерировать лист, а не растягивать отдельные кадры.
 
+### 11C. Женский вариант игрока
+
+Отдельный лист для женского персонажа. Сетка, порядок кадров, костюмный набор, масштаб и якорь — **те же**, что в 11A, поэтому листы взаимозаменяемы в рантайме. Не смешивать два тела в одном листе и не менять позы. Отличия только в силуэте: чуть уже плечи, читаемая талия под пальто, толстая завязанная коса или широкий узел платка. Коса — единая чанковая форма шириной от 16 px в исходнике, без отдельных прядей и волосков.
+
+Файл после генерации: `import/atlas11_player_female.png`.
+Рантайм-каталог при нарезке: `client/assets/player_female/` (имена кадров те же). `BattleState` передаёт `gender` игрока в участнике боя, и клиент выбирает каталог кадров по нему; для старых сохранений без поля используется мужской лист.
+
+```text
+ROLE/PURPOSE: production animation atlas for a browser game. ONE PNG sheet only. Not an illustration, not a poster, not a concept sheet.
+
+SUBJECT: one female player character shown in 36 animation frames. She is a wasteland fighter in the same gear family as the male sheet: heavy patched canvas coat, broad belt, thick boots, wide dust scarf and large goggles that hide most of the face. Practical, worn, dirty field clothing; no pin-up pose, no glamour, no revealing outfit, no high heels, no makeup. Her female silhouette must read at 128x128 through a slightly narrower shoulder line, a defined waist under the coat and one thick tied-back braid or a broad knotted head-wrap. The braid is a single chunky shape at least 16 px wide at source; no loose hair, no separate strands, no flying hair. Right hand holds a short thick pipe in idle, walk, crouch and melee frames; in shooting frames the same hand holds a compact broad pistol. No long thin rifles, no scopes, no loose weapons, no extra characters.
+
+ART DIRECTION: gritty post-apocalyptic 2D game sprite, chunky readable silhouette, clean cel shading, limited palette, three-quarter top-down view about 30 degrees, light from the upper-left. Palette anchors: soot #1a1614, dust #3a322c, ground #2a2420, dark contour #0f0c0a, rust #7a3b2a, spore green #3a5a3a, warning orange #c27a33. Thick outline, broad shapes, no fine detail.
+
+MATCH THE MALE SHEET: identical costume colours, identical props, identical outline weight, identical frame scale and identical feet baseline, so the two sheets can replace each other without rescaling.
+
+GAME-SCALE READ: every frame is cut down to 128x128 px. The figure must read at that size. Minimum detail width at source: 16 px. No thin straps, no wires, no separate fingers, no thin gun barrels, no hair strands, no tiny pouches, no micro bolts, no hairline cracks.
+
+BACKGROUND: flat solid magenta #FF00FF chroma key in every empty area. No floor, no ground plane, no cast shadow, no gradient, no grid lines, no scenery, no mockup frame.
+
+LOCKS: identical scale, identical light direction, identical outline weight, identical costume across all 36 panels; exactly one figure per panel; no duplicates; nothing touches a neighboring panel.
+
+EXCLUDE: text, letters, numbers, labels, captions, watermarks, signatures, extra objects, duplicated panels, gore, blood, smoke clouds, shell casings, sexualized poses, exaggerated anatomy, childlike proportions.
+
+LAYOUT: ONE 2048x2048 PNG. Strict 6 columns x 6 rows. Cell size 341x341 px. Panel centers: x = 171, 512, 853, 1195, 1536, 1877; same y values. Keep every figure inside a 300x300 px box around its center, leaving at least 20 px of clean magenta on all sides. The character faces right in every frame; the engine mirrors it for left-facing movement. No rotation of the whole sheet. Reading order left to right, then top to bottom:
+
+ROW 1 - IDLE, 6-frame breathing loop: 1 neutral stance; 2 slight inhale, shoulders up; 3 chest up, pipe hand relaxed; 4 hold; 5 exhale, shoulders down; 6 settle back to neutral.
+ROW 2 - WALK, 6-frame loop: 1 contact step, left foot forward; 2 down, weight on left; 3 passing pose; 4 contact step, right foot forward; 5 down, weight on right; 6 passing pose.
+ROW 3 - CROUCH, 6-frame low idle loop: 1 crouch down, compact silhouette; 2 low idle; 3 low breathing in; 4 low hold; 5 low breathing out; 6 low settle. Keep the head and pipe visible; do not turn into a ball.
+ROW 4 - SHOOT STANDING, 6 frames: 1 raise compact pistol; 2 aim, both hands on the grip; 3 fire, broad orange muzzle flash; 4 recoil, shoulders back; 5 recover to aim; 6 lower the pistol.
+ROW 5 - SHOOT CROUCHING, 6 frames: 1 raise pistol from low stance; 2 aim from crouch; 3 fire, broad orange muzzle flash; 4 recoil from crouch; 5 recover to low aim; 6 lower the pistol.
+ROW 6 - MELEE AND THROW WINDUP, 6 frames: 1 windup with pipe pulled back; 2 full windup, weight on back foot; 3 swing or throw, body rotated forward; 4 follow-through, arm extended; 5 recover, pipe lowered; 6 ready stance. The same row must also read as a grenade throw windup if the engine swaps the prop.
+
+No extra row, no extra column, no text anywhere on the sheet.
+```
+
+Нарезка — та же команда из 11B, меняются только исходник и `--out` (`client/assets/player_female`). Проверка кадров и контактный лист те же.
+
 ---
 
 ## 12. Фоны локаций

@@ -205,8 +205,12 @@ def drop_small_fragments(rgba: np.ndarray, min_ratio: float = 0.15) -> int:
 def fit_frame(clean: np.ndarray, alpha: np.ndarray,
               canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
               figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
-              resample=Image.Resampling.BOX):
-    """Scale to the figure contract and paste with the feet on the baseline."""
+              resample=Image.Resampling.BOX, align: str = "bottom"):
+    """Scale to the figure contract and paste with the feet on the baseline.
+
+    ``align="center"`` is for item icons: horizontal weapons are width-limited,
+    so bottom alignment would leave most of the 32x32 cell empty above them.
+    """
     h = body_height(alpha)
     ys, xs = np.where(alpha > 0.5)
     if h <= 0:
@@ -225,7 +229,8 @@ def fit_frame(clean: np.ndarray, alpha: np.ndarray,
     removed = drop_small_fragments(small)
     cell = Image.new("RGBA", canvas, (0, 0, 0, 0))
     frame = Image.fromarray(np.clip(small, 0, 255).astype(np.uint8), "RGBA")
-    cell.paste(frame, ((canvas[0] - nw) // 2, feet_y - nh), frame)
+    y = (canvas[1] - nh) // 2 if align == "center" else feet_y - nh
+    cell.paste(frame, ((canvas[0] - nw) // 2, y), frame)
     return cell, {"width": nw, "height": nh, "fragments_removed": removed}
 
 
@@ -405,7 +410,7 @@ def cut_sheet(path: Path, out: Path, prefix: str = "frame", panels: int = 4,
               canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
               figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
               min_figure_h: int = 8, tol: float = 45.0,
-              min_component_ratio: float = 0.08) -> dict:
+              min_component_ratio: float = 0.08, align: str = "bottom") -> dict:
     """Detect panels, extract them and export contract-sized RGBA frames."""
     rgb = np.array(Image.open(path).convert("RGB"))
     ref = corner_median(rgb)
@@ -427,7 +432,8 @@ def cut_sheet(path: Path, out: Path, prefix: str = "frame", panels: int = 4,
     for i, b in enumerate(row):
         clean_crop = clean[b["y0"]:b["y1"] + 1, b["x0"]:b["x1"] + 1]
         alpha_crop = alpha[b["y0"]:b["y1"] + 1, b["x0"]:b["x1"] + 1]
-        frame, stats = fit_frame(clean_crop, alpha_crop, canvas, figure_h, feet_y)
+        frame, stats = fit_frame(clean_crop, alpha_crop, canvas, figure_h, feet_y,
+                                 align=align)
         name = f"{prefix}_{i:02d}.png"
         frame.save(out / name)
         report.append({"file": name, "source_box": [b["x0"], b["y0"], b["x1"], b["y1"]], **stats})
@@ -444,7 +450,7 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
              canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
              figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
              tol: float = 45.0, min_ratio: float = 0.03,
-             keep_ratio: float = 0.05) -> dict:
+             keep_ratio: float = 0.05, align: str = "bottom") -> dict:
     """Cut a fixed grid atlas cell by cell, writing ``<name>.png`` per cell.
 
     ``cut_sheet`` follows the widest row of figures, which is right for single
@@ -483,13 +489,13 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
         y1 = max(b["y1"] for b in keep)
         frame, stats = fit_frame(clean[y0:y1 + 1, x0:x1 + 1],
                                  alpha[y0:y1 + 1, x0:x1 + 1],
-                                 canvas, figure_h, feet_y)
+                                 canvas, figure_h, feet_y, align=align)
         frame.save(out / f"{name}.png")
         written.append({"name": name, "cell": [cx, cy], **stats})
         print(f"{name}: {stats['width']}x{stats['height']} -> {out / (name + '.png')}")
     meta = {"source": str(path), "cols": cols, "rows": rows,
             "canvas": list(canvas), "figure_height": figure_h,
-            "feet_y": feet_y, "frames": written, "empty": empty}
+            "feet_y": feet_y, "align": align, "frames": written, "empty": empty}
     print(f"wrote {len(written)} frames to {out}")
     return meta
 
@@ -532,6 +538,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--feet-y", type=int, default=FEET_Y)
     p.add_argument("--min-figure-h", type=int, default=8)
     p.add_argument("--tol", type=float, default=45.0)
+    p.add_argument("--align", choices=("bottom", "center"), default="bottom")
 
     p = sub.add_parser("cut-grid", help="cut a fixed multi-row grid cell by cell")
     p.add_argument("image", type=Path)
@@ -545,6 +552,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--figure-h", type=int, default=FIGURE_H)
     p.add_argument("--feet-y", type=int, default=FEET_Y)
     p.add_argument("--tol", type=float, default=45.0)
+    p.add_argument("--align", choices=("bottom", "center"), default="bottom")
 
     p = sub.add_parser("check", help="validate exported frames")
     p.add_argument("directory", type=Path)
@@ -575,13 +583,13 @@ def main(argv: list[str] | None = None) -> int:
     if args.command == "cut":
         cut_sheet(args.image, args.out, args.prefix, args.panels,
                   (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
-                  args.min_figure_h, args.tol)
+                  args.min_figure_h, args.tol, align=args.align)
         return 0
     if args.command == "cut-grid":
         names = [n.strip() for n in args.names.split(",") if n.strip()]
         meta = cut_grid(args.image, args.out, names, args.cols, args.rows,
                         (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
-                        args.tol)
+                        args.tol, align=args.align)
         return 1 if meta["empty"] else 0
     if args.command == "check":
         ok = check_frames(args.directory, args.expect,

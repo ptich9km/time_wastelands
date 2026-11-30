@@ -1,6 +1,6 @@
 # Атлас стрелкового оружия СССР/РФ: 36 иконок
 
-Один атлас 6×6 для новых стволов из `data/items.json`. Рантайм: `client/assets/icons/equipment/<id>.png`, 32×32. Пока `iconImage` у новых предметов не прописан — игра показывает emoji-фолбэк. После нарезки добавить пути в `data/items.json`.
+Один атлас 6×6 для новых стволов из `data/items.json`. Рантайм: `client/assets/icons/equipment/<id>.png`, 32×32. Атлас `import/firearms_icons_v0.3.0.png` нарезан, `iconImage` прописан у всех 36 стволов; emoji-фолбэк остаётся только у предметов без PNG. Баланс этих стволов описан в `specs/spec-11-weapon-balance.txt`.
 
 ## Список панелей (слева направо, сверху вниз)
 
@@ -46,29 +46,49 @@
 ## Промт
 
 ```text
-Grid sheet with exactly 36 firearm icons, one per cell, in 6 columns and 6 rows, reading order left to right then top to bottom. Each icon is a single complete firearm seen from a slightly elevated three-quarter side view, muzzle pointing right, no hands, no arms, no people.
+ROLE/PURPOSE: production icon atlas for a browser game. ONE PNG sheet only. Not an illustration, not a poster, not a concept sheet, not a collage.
 
-1 Nagant M1895 revolver - thick seven-shot cylinder and broad grip; 2 TT-33 pistol - flat slide, exposed hammer, rectangular grip; 3 Makarov PM - compact slide and short thick barrel; 4 APS Stechkin - bulky automatic pistol with a wide grip and long magazine; 5 PSM - very slim small pistol with a short slide; 6 GSh-18 - modern polymer pistol with a broad slide and chunky sights; 7 PYa Grach - heavy full-size pistol with a wide frame; 8 Lebedev PL-15 - modern pistol with a thick ergonomic grip and squared slide; 9 PPSh-41 submachine gun - large drum magazine ahead of the trigger and a broad wooden stock; 10 PPS-43 - folding metal stock and a short perforated barrel shroud; 11 PP-19 Bizon - thick helical drum magazine under a compact receiver; 12 PP-2000 - very compact SMG with a short body and a wide magazine in the grip; 13 SR-2M - small SMG with a folded stock and a fat magazine; 14 AK-47 - broad wooden stock, curved magazine and a thick gas block; 15 AKM - stamped receiver, curved magazine and a slanted muzzle; 16 AK-74 - narrower magazine, long thin-looking but still chunky barrel and a distinctive muzzle brake; 17 AKS-74U - very short carbine with a folding stock and a stubby muzzle; 18 SKS - long wooden stock, fixed box magazine and a broad receiver; 19 SVT-40 - long semi-auto rifle with a wooden stock and a box magazine; 20 AN-94 - modern rifle with a wide stock and a complex thick receiver; 21 AEK-971 - modern rifle with a broad handguard and a curved magazine; 22 AK-12 - modern rifle with a long top rail and a thick polymer handguard; 23 A-545 - modern rifle with a heavy handguard and a large curved magazine; 24 Mosin-Nagant rifle - very long wooden stock, bolt handle and a narrow-but-chunky barrel; 25 SVD Dragunov - long rifle with a broad wooden thumbhole stock and a large scope; 26 SVDS - folding-stock SVD with a broad scope and a short thick barrel; 27 VSS Vintorez - compact suppressed sniper rifle with a fat integral suppressor and a skeleton stock; 28 OSV-96 - massive anti-materiel rifle with a very thick barrel and a large muzzle brake; 29 RPK - long squad machine gun with a thick barrel, bipod and a box magazine; 30 PKM - heavy machine gun with a broad receiver, long barrel and a belt box; 31 PKP Pecheneg - heavy machine gun with a thick fixed barrel and a belt box; 32 Kord - very heavy machine gun with a huge receiver and a massive muzzle; 33 NSV Utyos - heavy machine gun with a long thick barrel, broad receiver and a belt box; 34 TOZ-34 - break-action double-barrel shotgun with two thick barrels and a broad wooden stock; 35 Saiga-12 - box-magazine shotgun with a thick receiver and a short barrel; 36 Vepr-12 - heavy box-magazine shotgun with a wide receiver and a thick barrel.
+SUBJECT: 36 firearm item icons, one complete weapon per cell, in 6 columns and 6 rows. Reading order left to right, then top to bottom.
 
-Style for every icon: chunky cel-shaded 2D game item icon for a post-apocalyptic wasteland, thick dark outline, rust brown and worn steel palette with muted orange accents, light from the upper left, one object per cell, whole weapon fully inside its cell, flat solid magenta #FF00FF background everywhere, no ground, no cast shadow, no scenery, no grid lines, no text, no labels, no numbers, no frames, no hands, no logos, no trademarks. IMPORTANT: no thin barrels, no hairline sights, no tiny screws, no narrow magazines, no fragile bipods; every weapon must read as one chunky mass at 32x32 pixels. Keep the silhouettes clearly different: revolver cylinder, drum SMG, curved AK magazine, long Mosin stock, SVD scope, fat VSS suppressor, heavy machine-gun belt box, double-barrel shotgun.
+COMPOSITION PER ICON: every weapon is shown alone in a three-quarter view from the front-left with a slight top-down tilt, lying horizontally in the picture plane with the muzzle pointing right and the grip or stock at the left. Keep this orientation consistent across the whole sheet: it matches the existing item icons and keeps long rifles readable when the cell is cut to 32x32. The whole weapon must sit inside a 300x300 px box around the cell center with at least 20 px of clean magenta on all sides. No hands, no arms, no people, no mounts, no loose parts, no second weapon.
+
+ART DIRECTION: chunky cel-shaded 2D game item icon for a post-apocalyptic wasteland, thick dark outline, worn steel and rust-brown palette with muted orange accents and occasional dark wood on stocks and handguards, light from the upper left, limited palette, broad value blocks.
+
+GAME-SCALE READ: every icon is cut down to 32x32 px. Every feature must survive that size. Minimum detail width at source: 24 px. No thin barrels, no hairline sights, no narrow magazines, no tiny screws, no fragile bipods, no thin trigger guards, no wire stocks, no micro details. Simplify the mechanism into a chunky silhouette; the outline decides recognition.
+
+CLASS READ: pistols read compact and short; submachine guns are stubby with fat magazines; assault rifles have a thick handguard and a curved magazine; sniper rifles are long with a broad scope; machine guns are massive with a belt box or drum; shotguns are thick and big-bore. Keep the silhouettes clearly different from each other: revolver cylinder, drum SMG, helical Bizon drum, curved AK magazine, long Mosin stock, SVD scope, fat VSS suppressor, heavy belt box, double-barrel shotgun.
+
+BACKGROUND: flat solid magenta #FF00FF in every empty area. No floor, no ground plane, no cast shadow, no gradient, no grid lines, no scenery, no frames, no mockup.
+
+EXCLUDE: text, letters, numbers, labels, captions, watermarks, signatures, logos, trademarks, hands, people, extra objects, duplicated panels, blood, gore.
+
+LOCKS: identical light direction, identical outline weight, identical rendering style and identical diagonal angle across all 36 cells; exactly one weapon per cell; nothing crosses a cell border; no duplicates.
+
+LAYOUT: ONE 2048x2048 PNG. Strict 6 columns x 6 rows. Cell size 341x341 px. Panel centers: x = 171, 512, 853, 1195, 1536, 1877; same y values. Keep every weapon inside a 300x300 px box around its center, leaving at least 20 px of clean magenta on all sides. Object 1 is row 1 column 1; object 36 is row 6 column 6. No extra row, no extra column, no rotation of the whole sheet.
+
+PANEL MAP - internal identification only. Never render these names, letters or numbers in the image, even when a name contains digits.
+
+ROW 1, left to right: Nagant M1895 revolver, thick seven-shot cylinder and broad grip; TT-33 pistol, flat slide, exposed hammer, rectangular grip; Makarov PM, compact slide and short thick barrel; APS Stechkin, bulky automatic pistol with a wide grip and long magazine; PSM, very small slim pistol with a short slide; GSh-18, modern polymer pistol with a broad slide and chunky sights.
+ROW 2: PYa Grach, heavy full-size pistol with a wide frame; Lebedev PL-15, modern pistol with a thick ergonomic grip and squared slide; PPSh-41 submachine gun, large drum magazine ahead of the trigger and a broad wooden stock; PPS-43, folding metal stock and a short thick perforated barrel shroud; PP-19 Bizon, thick helical drum magazine under a compact receiver; PP-2000, very compact SMG with a short body and a wide magazine in the grip.
+ROW 3: SR-2M, small SMG with a folded stock and a fat magazine; AK-47, broad wooden stock, curved magazine and a thick gas block; AKM, stamped receiver, curved magazine and a slanted muzzle brake; AK-74, thick barrel, narrow magazine and a long distinctive muzzle brake; AKS-74U, very short carbine with a folding stock and a stubby muzzle; SKS, long wooden stock, fixed box magazine and a broad receiver.
+ROW 4: SVT-40, long semi-auto rifle with a wooden stock and a box magazine; AN-94, modern rifle with a wide stock and a thick complex receiver; AEK-971, modern rifle with a broad handguard and a curved magazine; AK-12, modern rifle with a long top rail and a thick polymer handguard; A-545, modern rifle with a heavy handguard and a large curved magazine; Mosin rifle, very long wooden stock, bolt handle and a thick barrel.
+ROW 5: SVD Dragunov, long rifle with a broad wooden thumbhole stock and a large scope; SVDS, folding-stock SVD with a broad scope and a short thick barrel; VSS Vintorez, compact suppressed sniper rifle with a fat integral suppressor and a skeleton stock; OSV-96, massive anti-materiel rifle with a very thick barrel and a large muzzle brake; RPK, long squad machine gun with a thick barrel, bipod and a box magazine; PKM, heavy machine gun with a broad receiver, long thick barrel and a belt box.
+ROW 6: PKP Pecheneg, heavy machine gun with a thick fixed barrel and a belt box; Kord, very heavy machine gun with a huge receiver and a massive muzzle; NSV Utyos, heavy machine gun with a long thick barrel, broad receiver and a belt box; TOZ-34, break-action double-barrel shotgun with two thick barrels and a broad wooden stock; Saiga-12, box-magazine shotgun with a thick receiver and a short barrel; Vepr-12, heavy box-magazine shotgun with a wide receiver and a thick barrel.
 ```
 
 ## Раскладка и резка
 
-```text
-ONE 2048x2048 PNG. Strict 6 columns x 6 rows. Cell size 341x341 px.
-Panel centers: x = 171, 512, 853, 1195, 1536, 1877; same y values.
-Keep every weapon inside a 300x300 px box around its center, leaving at least 20 px of clean magenta on all sides.
-Object 1 is row 1 column 1; object 36 is row 6 column 6.
-No extra row, no extra column, no rotation of the whole sheet.
-```
+Сетка уже описана в промте; команда режет её по ячейкам. `--align center` центрирует горизонтальный ствол в 32×32, потому что по ширине он упирается в 26 px, а не в высоту.
 
 ```bash
 python3 art_extraction/tools/sprite_tools.py cut-grid import/atlas12_firearms_ussr_rf.png \
   --out client/assets/icons/equipment --cols 6 --rows 6 \
-  --canvas-w 32 --canvas-h 32 --figure-h 28 --feet-y 30 \
+  --canvas-w 32 --canvas-h 32 --figure-h 28 --align center \
   --names nagant_1895,tt_pistol,pm_pistol,aps_pistol,psm_pistol,gsh18,pya,lebedev_pl15,ppsh41,pps43,bizon,pp2000,sr2m,ak47,akm,ak74,aks74u,sks,svt40,an94,aek971,ak12,a545,mosin,svd,svds,vss,osv96,rpk,pkm,pecheneg,kord,nsv,toz34,saiga12,vepr12
 ```
+
+`--align center` is the item-icon mode added for this atlas: horizontal weapons are width-limited when fitted to 32×32, so the default bottom baseline would leave most of the cell empty above the sprite. Character/spawn sheets keep the default `bottom` alignment.
+
 
 После нарезки:
 
