@@ -2,18 +2,9 @@
 
 import { t } from '../i18n.js';
 import { getInventory, getQuests, getActiveBattle } from '../api.js';
-import { itemIcon } from '../icons.js';
+import { characterPortrait, itemIcon } from '../icons.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
-
-// Portrait placeholder: SVG silhouette with jacket #6b4e35.
-const PORTRAIT_SVG = `
-<svg class="char-portrait" viewBox="0 0 120 140" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
-  <rect width="120" height="140" fill="#1a1614"/>
-  <circle cx="60" cy="42" r="20" fill="#3a322c"/>
-  <path d="M20 140 L28 92 Q60 70 92 92 L100 140 Z" fill="#6b4e35"/>
-  <path d="M20 140 L28 92 Q60 70 92 92 L100 140 Z" fill="none" stroke="#3a322c" stroke-width="2"/>
-</svg>`;
 
 function statRow(key, value) {
   return `
@@ -54,7 +45,7 @@ export function renderCharacter(root, character, options = {}) {
   el.className = 'char-sheet';
   el.innerHTML = `
     <div class="char-head">
-      ${PORTRAIT_SVG}
+      <span class="char-portrait-placeholder"></span>
       <div>
         <h2 class="char-name">${character.name}</h2>
         <p>${t('ui.character.level', { level: character.level })}</p>
@@ -192,6 +183,7 @@ export function renderCharacter(root, character, options = {}) {
       equipPanel.append(row);
     }
   })();
+  el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
   root.replaceChildren(el);
 
   // v0.2-C1b: active quest counter next to the other character stats.

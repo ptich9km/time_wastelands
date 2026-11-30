@@ -8,6 +8,7 @@ import {
   getCharacter,
 } from '../game/entities/character';
 import { deleteCharacter, listCharacters } from '../db/character-repo';
+import { getCharacterPortrait } from '../db/portrait-repo';
 import { setSessionCharacter } from '../auth/accounts';
 
 export async function charactersRoutes(app: FastifyInstance): Promise<void> {
@@ -25,8 +26,27 @@ export async function charactersRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
+  app.get<{ Params: { id: string } }>('/api/characters/:id/portrait', async (req, reply) => {
+    const id = accountId(req);
+    const characterId = Number(req.params.id);
+    const owned = listCharacters(app.db, id).find((c) => c.id === characterId);
+    if (!owned) return reply.status(404).send({ error: 'not_found' });
+    const image = getCharacterPortrait(app.db, characterId);
+    if (!image) return reply.status(404).send({ error: 'not_found' });
+    return reply
+      .header('Content-Type', 'image/png')
+      .header('Cache-Control', 'private, no-store')
+      .send(image);
+  });
+
   app.post<{ Body: unknown }>('/api/characters', async (req, reply) => {
-    const body = (req.body ?? {}) as { name?: unknown; gender?: unknown; stats?: unknown };
+    const body = (req.body ?? {}) as {
+      name?: unknown;
+      gender?: unknown;
+      stats?: unknown;
+      portrait?: unknown;
+      customPortrait?: unknown;
+    };
     const id = accountId(req);
     const existing = listCharacters(app.db, id);
     if (existing.length >= MAX_CHARACTERS_PER_ACCOUNT) {
@@ -44,6 +64,8 @@ export async function charactersRoutes(app: FastifyInstance): Promise<void> {
         accountId: id,
         gender: body.gender,
         stats: body.stats,
+        portrait: body.portrait,
+        customPortrait: body.customPortrait,
       });
       if (req.sessionToken) setSessionCharacter(app.db, req.sessionToken, character.id);
       return reply.status(201).send({
@@ -54,7 +76,12 @@ export async function charactersRoutes(app: FastifyInstance): Promise<void> {
     } catch (err) {
       const msg = (err as Error).message;
       if (msg === 'invalid_name') return reply.status(400).send({ error: 'invalid_name' });
-      if (msg === 'invalid_gender' || msg === 'invalid_stats') {
+      if (
+        msg === 'invalid_gender' ||
+        msg === 'invalid_stats' ||
+        msg === 'invalid_portrait' ||
+        msg === 'invalid_portrait_image'
+      ) {
         return reply.status(400).send({ error: msg });
       }
       if (msg === 'character_limit') return reply.status(409).send({ error: 'character_limit' });

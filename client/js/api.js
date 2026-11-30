@@ -69,11 +69,11 @@ export async function getCharacters() {
   return { status: res.status, data };
 }
 
-export async function createAccountCharacter(name, gender, stats) {
+export async function createAccountCharacter(name, gender, stats, portrait, customPortrait) {
   const res = await fetch('/api/characters', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, gender, stats }),
+    body: JSON.stringify({ name, gender, stats, portrait, customPortrait }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

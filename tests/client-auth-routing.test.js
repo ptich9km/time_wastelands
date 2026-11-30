@@ -1,0 +1,158 @@
+// @vitest-environment jsdom
+// The account entry point must always open character selection.
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getHealth: vi.fn(),
+  getCharacter: vi.fn(),
+  getActiveBattle: vi.fn(),
+  getDungeonCurrent: vi.fn(),
+  startBattle: vi.fn(),
+  getAuthMe: vi.fn(),
+  armAudioOnGesture: vi.fn(),
+  initLang: vi.fn(),
+  setLang: vi.fn(),
+  t: vi.fn(),
+  acquireTabLock: vi.fn(),
+  renderAuth: vi.fn(),
+  renderCharacterSelect: vi.fn(),
+  renderCharacterCreate: vi.fn(),
+  renderCharacter: vi.fn(),
+  renderMap: vi.fn(),
+  renderLocation: vi.fn(),
+  renderInventory: vi.fn(),
+  renderShop: vi.fn(),
+  renderCraft: vi.fn(),
+  renderPerks: vi.fn(),
+  renderLobby: vi.fn(),
+  disposeLobbyScreen: vi.fn(),
+  renderQuests: vi.fn(),
+  renderQuestTracker: vi.fn(),
+  removeQuestTracker: vi.fn(),
+  renderBattleMap: vi.fn(),
+  renderDungeon: vi.fn(),
+  renderDungeonResult: vi.fn(),
+}));
+
+vi.mock('../client/js/api.js', () => ({
+  getHealth: mocks.getHealth,
+  getCharacter: mocks.getCharacter,
+  getActiveBattle: mocks.getActiveBattle,
+  getDungeonCurrent: mocks.getDungeonCurrent,
+  startBattle: mocks.startBattle,
+  getAuthMe: mocks.getAuthMe,
+}));
+vi.mock('../client/js/audio.js', () => ({ armAudioOnGesture: mocks.armAudioOnGesture }));
+vi.mock('../client/js/i18n.js', () => ({
+  initLang: mocks.initLang,
+  setLang: mocks.setLang,
+  t: mocks.t,
+}));
+vi.mock('../client/js/tab-lock.js', () => ({ acquireTabLock: mocks.acquireTabLock }));
+vi.mock('../client/js/screens/auth.js', () => ({ renderAuth: mocks.renderAuth }));
+vi.mock('../client/js/screens/character-select.js', () => ({
+  renderCharacterSelect: mocks.renderCharacterSelect,
+}));
+vi.mock('../client/js/screens/character-create.js', () => ({
+  renderCharacterCreate: mocks.renderCharacterCreate,
+}));
+vi.mock('../client/js/screens/character.js', () => ({ renderCharacter: mocks.renderCharacter }));
+vi.mock('../client/js/screens/map.js', () => ({ renderMap: mocks.renderMap }));
+vi.mock('../client/js/screens/location.js', () => ({ renderLocation: mocks.renderLocation }));
+vi.mock('../client/js/screens/inventory.js', () => ({ renderInventory: mocks.renderInventory }));
+vi.mock('../client/js/screens/shop.js', () => ({ renderShop: mocks.renderShop }));
+vi.mock('../client/js/screens/craft.js', () => ({ renderCraft: mocks.renderCraft }));
+vi.mock('../client/js/screens/perks.js', () => ({ renderPerks: mocks.renderPerks }));
+vi.mock('../client/js/screens/lobby.js', () => ({
+  renderLobby: mocks.renderLobby,
+  disposeLobbyScreen: mocks.disposeLobbyScreen,
+}));
+vi.mock('../client/js/screens/quests.js', () => ({ renderQuests: mocks.renderQuests }));
+vi.mock('../client/js/screens/quest-tracker.js', () => ({
+  renderQuestTracker: mocks.renderQuestTracker,
+  removeQuestTracker: mocks.removeQuestTracker,
+}));
+vi.mock('../client/js/screens/battle-map.js', () => ({ renderBattleMap: mocks.renderBattleMap }));
+vi.mock('../client/js/screens/dungeon.js', () => ({ renderDungeon: mocks.renderDungeon }));
+vi.mock('../client/js/screens/dungeon-result.js', () => ({
+  renderDungeonResult: mocks.renderDungeonResult,
+}));
+
+function flush() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+function resetMocks() {
+  for (const fn of Object.values(mocks)) fn.mockReset();
+  mocks.getHealth.mockResolvedValue({ status: 200, data: {} });
+  mocks.initLang.mockReturnValue('ru');
+  mocks.setLang.mockResolvedValue(undefined);
+  mocks.t.mockImplementation((key) => key);
+  mocks.acquireTabLock.mockImplementation(async ({ onAcquired }) => onAcquired());
+  mocks.getCharacter.mockResolvedValue({ status: 200, data: { character: { id: 1 } } });
+}
+
+describe('account entry routing', () => {
+  beforeEach(() => {
+    document.body.innerHTML = '<div id="screen-root"></div>';
+    window.history.replaceState(null, '', 'http://localhost:3000/');
+    resetMocks();
+    vi.resetModules();
+  });
+
+  it('opens character selection on reload even with exactly one character', async () => {
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [{ id: 1, name: 'First' }],
+      },
+    });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    expect(mocks.renderCharacterSelect).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacter).not.toHaveBeenCalled();
+    expect(mocks.getCharacter).not.toHaveBeenCalled();
+  });
+
+  it('opens character selection after login with exactly one character', async () => {
+    mocks.getAuthMe.mockResolvedValue({ status: 401, data: {} });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    const options = mocks.renderAuth.mock.calls[0][1];
+    options.onAuthenticated({
+      account: { id: 1, login: 'player1' },
+      characters: [{ id: 1, name: 'First' }],
+    });
+    await flush();
+
+    expect(mocks.renderCharacterSelect).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacter).not.toHaveBeenCalled();
+    expect(mocks.getCharacter).not.toHaveBeenCalled();
+  });
+
+  it('loads a character only when Play is pressed on the selection screen', async () => {
+    mocks.getAuthMe.mockResolvedValue({ status: 401, data: {} });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    const authOptions = mocks.renderAuth.mock.calls[0][1];
+    authOptions.onAuthenticated({
+      account: { id: 1, login: 'player1' },
+      characters: [{ id: 1, name: 'First' }],
+    });
+    await flush();
+
+    const selectOptions = mocks.renderCharacterSelect.mock.calls[0][1];
+    await selectOptions.onCharacterSelected();
+
+    expect(mocks.getCharacter).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacter).toHaveBeenCalledTimes(1);
+  });
+});

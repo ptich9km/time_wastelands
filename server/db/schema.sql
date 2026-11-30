@@ -47,6 +47,11 @@ CREATE TABLE IF NOT EXISTS characters (
   location_id TEXT NOT NULL,
   -- v0.4: chosen at creation; cosmetic only (no mechanics read it).
   gender TEXT NOT NULL DEFAULT 'male' CHECK (gender IN ('male', 'female')),
+  -- v0.4 portraits: cosmetic sprite id from the 8-panel atlas in import/.
+  portrait TEXT NOT NULL DEFAULT 'male_wanderer' CHECK (portrait IN (
+    'female_scavenger', 'female_medic', 'female_raider', 'female_spore',
+    'male_miner', 'male_bandit', 'male_trader', 'male_wanderer'
+  )),
   -- Stage 9: accumulated perk points (spent on perks in v0.2).
   perk_points INTEGER NOT NULL DEFAULT 0,
   -- v0.2-B2a: chosen profession; NULL = not chosen yet.
@@ -64,6 +69,14 @@ CREATE TABLE IF NOT EXISTS characters (
   CHECK (hp_current >= 0 AND hp_current <= hp_max),
   CHECK (ap_max >= 15),
   CHECK (money >= 0)
+);
+
+-- v0.4: optional custom player portrait (128x128 PNG, stored as a BLOB).
+CREATE TABLE IF NOT EXISTS character_portraits (
+  character_id INTEGER PRIMARY KEY,
+  image BLOB NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 
 -- Stage 3: world state per location (fog of war, future mob respawns).

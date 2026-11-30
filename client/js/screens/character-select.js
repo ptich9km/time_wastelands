@@ -4,6 +4,7 @@
 
 import { t } from '../i18n.js';
 import { authLogout, deleteCharacter, getCharacters, selectCharacter } from '../api.js';
+import { characterPortrait } from '../icons.js';
 
 const KNOWN_ERRORS = new Set(['not_found']);
 
@@ -14,6 +15,8 @@ function errorText(code) {
 function characterCard(entry, options) {
   const card = document.createElement('div');
   card.className = 'select-card';
+
+  const portrait = characterPortrait(entry, 'select-portrait');
 
   const name = document.createElement('h3');
   name.className = 'select-card-name';
@@ -52,7 +55,7 @@ function characterCard(entry, options) {
   });
 
   actions.append(play, remove);
-  card.append(name, meta, actions);
+  card.append(portrait, name, meta, actions);
   return card;
 }
 

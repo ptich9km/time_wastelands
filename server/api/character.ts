@@ -31,13 +31,19 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
   });
 
   app.post<{ Body: unknown }>('/api/character', async (req, reply) => {
-    const body = (req.body ?? {}) as { name?: unknown; gender?: unknown; stats?: unknown };
+    const body = (req.body ?? {}) as {
+      name?: unknown;
+      gender?: unknown;
+      stats?: unknown;
+      portrait?: unknown;
+      customPortrait?: unknown;
+    };
     const accountId = req.account?.id ?? null;
     // Legacy mode keeps the single-slot rule the stage-2 tests pin.
     if (accountId === null && listCharacters(app.db, null).length > 0) {
       return reply.status(409).send({ error: 'character_exists' });
     }
-    // Stats and gender are validated server-side; unknown fields are ignored.
+    // Stats, gender and portrait are validated server-side; unknown fields are ignored.
     try {
       const character = createCharacter(app.db, {
         name: body.name,
@@ -46,6 +52,8 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         accountId,
         gender: body.gender,
         stats: body.stats,
+        portrait: body.portrait,
+        customPortrait: body.customPortrait,
       });
       return reply.status(201).send({ character });
     } catch (err) {
@@ -53,7 +61,12 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       if (msg === 'invalid_name') {
         return reply.status(400).send({ error: 'invalid_name' });
       }
-      if (msg === 'invalid_gender' || msg === 'invalid_stats') {
+      if (
+        msg === 'invalid_gender' ||
+        msg === 'invalid_stats' ||
+        msg === 'invalid_portrait' ||
+        msg === 'invalid_portrait_image'
+      ) {
         return reply.status(400).send({ error: msg });
       }
       if (msg === 'character_exists') {

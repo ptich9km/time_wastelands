@@ -1,5 +1,7 @@
 // Stage 10c-3: sprite icons with an emoji/number fallback.
 
+import { defaultPortrait, portraitImage } from './portraits.js';
+
 function fallbackElement(text, className) {
   const el = document.createElement('span');
   el.className = className;
@@ -46,6 +48,20 @@ export function mobIcon(participant, fallbackText = '?', className = 'mob-icon')
       ? [`/assets/mobs/${refId}_elite.png`, `/assets/mobs/${refId}.png`]
       : [`/assets/mobs/${refId}.png`];
   return imageWithFallbacks(sources, fallbackText, className);
+}
+
+export function characterPortrait(character, className = 'char-portrait') {
+  const gender = character?.gender === 'female' ? 'female' : 'male';
+  const fallbackText = gender === 'female' ? '♀' : '♂';
+  const custom =
+    character?.has_custom_portrait && character?.id
+      ? `/api/characters/${encodeURIComponent(character.id)}/portrait`
+      : null;
+  return imageWithFallbacks(
+    [custom, portraitImage(character?.portrait), portraitImage(defaultPortrait(gender))],
+    fallbackText,
+    className,
+  );
 }
 
 export function npcPortrait(npc, fallbackText = '💬', className = 'npc-portrait') {

@@ -98,14 +98,10 @@ function renderCurrent() {
   removeQuestTracker();
   if (screen === 'auth') {
     renderAuth(root, {
-      onAuthenticated: async (data) => {
+      onAuthenticated: (data) => {
         account = data?.account ?? null;
         characters = data?.characters ?? [];
-        if (characters.length === 1) {
-          await loadCharacter().catch(() => null);
-          go('character');
-          return;
-        }
+        character = null;
         go('select');
       },
     });
@@ -322,18 +318,17 @@ async function init() {
     if (me.status === 200) {
       account = me.data?.account ?? null;
       characters = me.data?.characters ?? [];
-      if (characters.length === 0) {
-        go('select');
-        return;
-      }
-      await loadCharacter();
       // Deep link: ?battle=<id> restores the battle map after a page reload.
+      // Without it the account always opens on character selection.
       const battleParam = new URLSearchParams(window.location.search).get('battle');
-      if (character && battleParam) {
-        go('battle-map', battleParam);
-      } else {
-        go(character ? 'character' : 'select');
+      if (battleParam && characters.length > 0) {
+        await loadCharacter();
+        if (character) {
+          go('battle-map', battleParam);
+          return;
+        }
       }
+      go('select');
     } else {
       go('auth');
     }

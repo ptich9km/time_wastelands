@@ -21,6 +21,8 @@ export interface CharacterRow {
   money: number;
   location_id: string;
   gender: string;
+  portrait: string;
+  has_custom_portrait: number;
   perk_points: number;
   profession: string | null;
   last_rest_at: string | null;
@@ -30,8 +32,10 @@ export interface CharacterRow {
 
 const SELECT_SQL = `
   SELECT id, account_id, name, level, xp, str, agi, int, "end", per, intel,
-         hp_current, hp_max, ap_max, money, location_id, gender, perk_points, profession,
-         last_rest_at, created_at, updated_at
+         hp_current, hp_max, ap_max, money, location_id, gender, portrait,
+         EXISTS (SELECT 1 FROM character_portraits cp WHERE cp.character_id = characters.id)
+           AS has_custom_portrait,
+         perk_points, profession, last_rest_at, created_at, updated_at
   FROM characters WHERE id = ?
 `;
 
@@ -57,11 +61,17 @@ export interface CharacterSummary {
   hp_max: number;
   money: number;
   location_id: string;
+  gender: string;
+  portrait: string;
+  has_custom_portrait: number;
   created_at: string;
 }
 
 const SUMMARY_SQL = `
-  SELECT id, name, level, hp_current, hp_max, money, location_id, created_at
+  SELECT id, name, level, hp_current, hp_max, money, location_id, gender, portrait,
+         EXISTS (SELECT 1 FROM character_portraits cp WHERE cp.character_id = characters.id)
+           AS has_custom_portrait,
+         created_at
   FROM characters
 `;
 
@@ -97,6 +107,7 @@ export interface InsertCharacterInput {
   money: number;
   location_id: string;
   gender: string;
+  portrait: string;
 }
 
 export function insertCharacter(
@@ -108,10 +119,10 @@ export function insertCharacter(
     .prepare(
       `INSERT INTO characters
          (account_id, name, str, agi, int, "end", per, intel,
-          hp_current, hp_max, ap_max, money, location_id, gender)
+          hp_current, hp_max, ap_max, money, location_id, gender, portrait)
        VALUES
          (@account_id, @name, @str, @agi, @int, @end, @per, @intel,
-          @hp_current, @hp_max, @ap_max, @money, @location_id, @gender)`,
+          @hp_current, @hp_max, @ap_max, @money, @location_id, @gender, @portrait)`,
     )
     .run({ ...c, end: c.end, account_id: accountId });
   return getCharacter(db, Number(res.lastInsertRowid))!;
@@ -127,7 +138,7 @@ export function updateCharacter(
     name: 'name', level: 'level', xp: 'xp', str: 'str', agi: 'agi',
     int: 'int', end: '"end"', per: 'per', intel: 'intel',
     hp_current: 'hp_current', hp_max: 'hp_max', ap_max: 'ap_max',
-    money: 'money', location_id: 'location_id', perk_points: 'perk_points',
+    money: 'money', location_id: 'location_id', portrait: 'portrait', perk_points: 'perk_points',
     profession: 'profession', last_rest_at: 'last_rest_at',
   };
   const sets: string[] = [];
@@ -148,6 +159,7 @@ export function updateCharacter(
 // on existing databases (the legacy schema could not enable them safely).
 const CHILD_TABLES = [
   'inventory',
+  'character_portraits',
   'skills',
   'character_perks',
   'character_quests',

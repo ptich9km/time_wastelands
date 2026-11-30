@@ -22,6 +22,7 @@
 | 7. Препятствия | 25 | 4 типа (`server/game/battle/start.ts`: wall, rock, tree, crate) | 8/6/6/5 вариантов этих же четырёх типов. `crate` не блокирует LOS, остальные блокируют. |
 | 8. Мобы v0.4 | 10 + 6 | 24 моба, 10 без спрайта; 6 элитных кандидатов | 10 базовых (лист 8A) + 6 элитных (лист 8B). Золотые — перекраска `gold_variant.py`, не генерация. **Готово 30.11.2026:** оба листа нарезаны в `client/assets/mobs`, золото сгенерировано; элита `spore_hound` взята перекраской (`--preset elite`), потому что панель 8B уехала от базового силуэта. |
 | 9. Предметы крафта | 20 | 50 предметов, 20 без `iconImage` (все из `recipes.json` 1.2) | Только 20 нужных иконок, без запасных: 4×5 ячеек ровно. **Готово 30.11.2026:** 20 PNG в `client/assets/icons/{equipment,loot}`, `iconImage` прописан. |
+| 10. Портреты персонажей | 8 | 8 готовых спрайтов | 4 женских и 4 мужских bust-портрета; сетка 4×2, срез 128×128. **Готово 30.11.2026:** исходник `import/sprite_sheet_atlas_v0.3.0.png`, 8 PNG в `client/assets/portraits`, выбор встроен в создание персонажа вместе с кропом своего фото. |
 
 Палитра взята из `data/world.json`: `#3a322c`, `#1a1614`, `#2a2420`, `#0f0c0a`, `#3a5a3a`. Остальные цвета — производные ржавые/споровые оттенки.
 
@@ -170,6 +171,47 @@ Grid sheet with exactly 6 elite creature icons, one per cell, in 4 columns and 2
 
 ```text
 Grid sheet with exactly 20 game item icons, one per cell, in 4 columns and 5 rows, reading order left to right then top to bottom: 1 combat shotgun - broad pump shotgun with a fat receiver and a short thick barrel; 2 assault rifle - chunky rifle with a wide curved magazine; 3 hunting rifle - bolt rifle with a fat wooden stock and a short scope; 4 plasma pistol - bulky pistol with a wide glowing coil chamber; 5 minigun - very thick multi-barrel gun with a large drum body; 6 katana - broad single-edged blade in a thick lacquered scabbard with a wide guard; 7 combat helmet - heavy helmet with a wide visor plate and a thick chin strap; 8 reinforced pants - bulky trousers with wide stitched knee plates; 9 titan armor - massive chest plate with broad shoulder blocks and thick orange straps; 10 stalker cloak - heavy hooded cloak in dull olive with wide wraps; 11 large medkit - wide hard case with two big latches and a bold red cross; 12 super stimpack - fat double-chamber syringe with bright orange fluid; 13 universal antidote - squat bottle with a broad green cap and a thick label plate; 14 energy ammo - two fat glowing cells with wide contacts; 15 armor-piercing ammo - three heavy rounds with black tips and thick belt links; 16 electronics - chunky circuit board block with one big capacitor; 17 chemicals - squat canister with a broad warning band; 18 rare crystal - big faceted crystal, thick and opaque, not a thin shard; 19 energy cell - wide battery block with a bold gauge; 20 combat stim - wide injector pod with an orange band. Style for every icon: chunky cel-shaded 2D game item icon, three-quarter view, thick dark outline, rust brown and steel grey palette with muted orange accents, light from the upper left, one object per cell, object fully inside its cell, flat solid magenta #FF00FF background everywhere, no ground, no cast shadow, no scenery, no grid lines, no text, no labels, no numbers, no frames. IMPORTANT: no thin blades, no thin scopes, no hairline wires, no tiny loose rounds, every item must read as one chunky mass at 32x32 pixels.
+```
+
+## 10. Портреты персонажей — 8 вариантов
+
+Для выбора внешности при создании персонажа. Первый ряд — женские варианты, второй — мужские. Имена панелей построчно слева направо. Исходный лист: `import/sprite_sheet_atlas_v0.3.0.png`; после резки 8 PNG лежат в `client/assets/portraits/`, а в игре также доступна загрузка своего фото с квадратным кропом.
+
+| Панель | Имя файла | Образ |
+|---:|---|---|
+| 1 | `female_scavenger.png` | короткие тёмные волосы, толстый кожаный капюшон, ржавый шарф |
+| 2 | `female_medic.png` | светлые волосы, широкая оливковая косынка, красная повязка |
+| 3 | `female_raider.png` | плотная коса, широкий ржавый металлический наплечник, тёмный шарф |
+| 4 | `female_spore.png` | тяжёлый оливковый капюшон, крупная грибная застёжка |
+| 5 | `male_miner.png` | лысая макушка, густая седая борода, тяжёлый шлем с большой лампой |
+| 6 | `male_bandit.png` | широкий тёмный капюшон, толстый коричневый шарф, ржавый наплечник |
+| 7 | `male_trader.png` | широкий меховой ворот, большие очки с толстой оправой, плотный брезентовый плащ |
+| 8 | `male_wanderer.png` | короткие тёмные волосы, широкий ворот пальто, толстые ремни рюкзака |
+
+```text
+ROLE/PURPOSE: production sprite-sheet atlas for a browser game. ONE PNG sheet only. Not an illustration, not a poster, not a concept sheet.
+
+SUBJECT: eight head-and-shoulders character portraits in this exact reading order. Row 1: 1 female scavenger - cropped dark hair, thick leather hood, rust-red neck scarf, soot-stained brown jacket; 2 female field medic - short light hair, wide olive headscarf, broad red armband, tired but steady expression; 3 female raider - thick braid, wide rusty steel shoulder plate, dark brown scarf, hard expression; 4 female spore wanderer - heavy dull olive hood, large mushroom-shaped clasp, muted green coat. Row 2: 5 male miner - bald crown, thick grey beard, heavy helmet with one large lamp, dusty brown coat; 6 male bandit - broad dark hood, thick brown scarf, wide rusty steel shoulder plate; 7 male trader - wide fur collar, large round goggles with a very thick frame, heavy canvas coat; 8 male wanderer - short dark hair, broad coat collar, thick backpack straps, weary expression.
+
+VIEW: head-and-shoulders bust only for every portrait, same three-quarter angle about 30 degrees, same framing and same head size, faces occupy the central 60 percent of each panel height. No full bodies, no hands, no weapons.
+
+ART DIRECTION: gritty post-apocalyptic 2D game asset, chunky readable silhouette, clean cel shading, limited palette, light from upper-left. Palette anchors: soot #1a1614, dust #3a322c, ground #2a2420, dark contour #0f0c0a, rust #7a3b2a, spore green #3a5a3a, warning orange #c27a33. Name colors by part: thick leather hood, rust-red scarf, broad steel plate, olive coat — never just "clothes". All eight characters must look clearly different from each other. No glamour pose, no exaggerated anatomy.
+
+GAME-SCALE READ: portraits are cut down to 128x128 px. Everything must survive that size. Minimum detail width at source: 13 px. No thin glasses, no thin helmet wires, no individual hair strands, no tiny scars, no narrow jewelry, no micro bolts, no hairline cracks. Hoods, scarves, collars, beards and shoulder plates must be broad chunky shapes.
+
+BACKGROUND: flat solid magenta #FF00FF chroma key in every empty area. No floor, no ground plane, no cast shadow, no gradient, no grid lines, no scenery, no mockup frame.
+
+LOCKS: identical scale, identical light direction, identical outline weight across all eight panels; exactly one bust per panel; no duplicates; nothing touches a neighboring panel.
+
+EXCLUDE: text, letters, numbers, labels, captions, watermarks, signatures, extra objects, duplicated panels, small details, narrow details.
+
+LAYOUT_TAIL: ONE 2048x2048 PNG. Strict 4 columns x 2 rows. Panel centers: x = 256, 768, 1280, 1792; y = 512, 1536. Keep every bust inside a 420x700 px box around its center, leaving at least 46 px of clean magenta on the left and right and at least 162 px above and below. Portrait 1 is top-left, portrait 8 is bottom-right. No extra row, no extra column, no rotation of the whole sheet.
+```
+
+Резка после генерации:
+
+```bash
+python3 art_extraction/tools/sprite_tools.py cut-grid import/atlas10.png --out client/assets/portraits --cols 4 --rows 2 --names female_scavenger,female_medic,female_raider,female_spore,male_miner,male_bandit,male_trader,male_wanderer --canvas-w 128 --canvas-h 128 --figure-h 112 --feet-y 118
 ```
 
 ## После генерации

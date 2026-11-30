@@ -190,6 +190,8 @@ body {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   flex-shrink: 0;
+  object-fit: cover;
+  image-rendering: pixelated;
 }
 
 .char-name {
@@ -2630,6 +2632,16 @@ body {
   border-radius: var(--radius);
 }
 
+.select-portrait {
+  width: 96px;
+  height: 96px;
+  align-self: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
 .select-card-name {
   margin: 0;
   color: var(--accent);
@@ -2694,6 +2706,114 @@ body {
 .gender-option.active {
   border-color: var(--accent);
   color: var(--accent);
+}
+
+.char-create-portrait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 16px 0 0;
+}
+
+.portrait-buttons {
+  display: grid;
+  grid-template-columns: repeat(4, 88px);
+  gap: 8px;
+}
+
+.portrait-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+}
+
+.portrait-option.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.portrait-thumb {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.portrait-option-name {
+  font-size: 11px;
+  line-height: 1.1;
+  text-align: center;
+}
+
+.portrait-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.portrait-option-custom {
+  width: 88px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 4px;
+}
+
+.portrait-option-custom.active {
+  border-color: var(--accent);
+}
+
+.portrait-crop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.portrait-crop-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.portrait-crop-dialog h3 {
+  margin: 0;
+}
+
+.portrait-crop-hint {
+  margin: 0;
+  max-width: 320px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.portrait-crop-canvas {
+  width: 320px;
+  height: 320px;
+  max-width: min(320px, 80vw);
+  max-height: min(320px, 80vw);
+  border: 1px solid var(--border);
+  background: #1a1614;
+  cursor: grab;
+  touch-action: none;
+}
+
+.portrait-crop-canvas:active {
+  cursor: grabbing;
+}
+
+.portrait-crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .char-create-stats {

@@ -90,6 +90,11 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('gender')) {
     db.exec("ALTER TABLE characters ADD COLUMN gender TEXT NOT NULL DEFAULT 'male'");
   }
+  if (!characterColumns.has('portrait')) {
+    db.exec("ALTER TABLE characters ADD COLUMN portrait TEXT NOT NULL DEFAULT 'male_wanderer'");
+    // Old female characters must not inherit the male default portrait.
+    db.exec("UPDATE characters SET portrait = 'female_scavenger' WHERE gender = 'female'");
+  }
 
   // v0.2-B3: the stage 9 weapon_skills table moved into the unified skills
   // table. Idempotent: a database migrated before has no weapon_skills left.

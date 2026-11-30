@@ -9,7 +9,9 @@ import {
 } from '../../db/character-repo';
 import { addItem } from '../../db/inventory-repo';
 import { activeCharacterId, runWithCharacter } from '../../db/context';
+import { saveCharacterPortrait } from '../../db/portrait-repo';
 import { initSkills } from './skills';
+import { decodePortraitDataUrl } from './portrait-image';
 import type { Item } from '../../schemas/items';
 import type { PerkBonuses } from './perk';
 import type { ProfessionBonuses } from './profession';
@@ -61,8 +63,46 @@ export const CREATION_MIN: Record<StatKey, number> = {
 export const CREATION_MAX = 8;
 export const GENDERS: Gender[] = ['male', 'female'];
 
+// v0.4 portraits: exactly eight sprites from the atlas in import/. The client
+// mirrors this list so the picker only offers valid ids; the server rechecks
+// both the id and its gender on creation.
+export const FEMALE_PORTRAITS = [
+  'female_scavenger',
+  'female_medic',
+  'female_raider',
+  'female_spore',
+] as const;
+export const MALE_PORTRAITS = [
+  'male_miner',
+  'male_bandit',
+  'male_trader',
+  'male_wanderer',
+] as const;
+export const PORTRAIT_IDS = [...FEMALE_PORTRAITS, ...MALE_PORTRAITS] as const;
+export type PortraitId = (typeof PORTRAIT_IDS)[number];
+
+const PORTRAITS_BY_GENDER: Record<Gender, readonly string[]> = {
+  female: FEMALE_PORTRAITS,
+  male: MALE_PORTRAITS,
+};
+
 export function isGender(value: unknown): value is Gender {
   return value === 'male' || value === 'female';
+}
+
+export function isPortrait(value: unknown): value is PortraitId {
+  return typeof value === 'string' && (PORTRAIT_IDS as readonly string[]).includes(value);
+}
+
+export function defaultPortrait(gender: Gender): PortraitId {
+  return gender === 'female' ? FEMALE_PORTRAITS[0] : MALE_PORTRAITS[3];
+}
+
+/** Returns null for an unknown id or a portrait of the opposite gender. */
+export function normalizePortrait(value: unknown, gender: Gender): PortraitId | null {
+  if (value === undefined || value === null) return defaultPortrait(gender);
+  if (!isPortrait(value)) return null;
+  return PORTRAITS_BY_GENDER[gender].includes(value) ? value : null;
 }
 
 export type StatsResult =
@@ -165,6 +205,8 @@ export function createCharacter(
     accountId?: number | null;
     gender?: unknown;
     stats?: unknown;
+    portrait?: unknown;
+    customPortrait?: unknown;
   },
 ): Character {
   if (!isValidName(input.name)) {
@@ -177,6 +219,15 @@ export function createCharacter(
   const allocation = normalizeCreationStats(input.stats);
   if (!allocation.ok) throw new Error('invalid_stats');
   const stats = allocation.stats;
+  const portrait = normalizePortrait(input.portrait, gender);
+  if (!portrait) throw new Error('invalid_portrait');
+  const customPortrait =
+    input.customPortrait === undefined || input.customPortrait === null
+      ? null
+      : decodePortraitDataUrl(input.customPortrait);
+  if (input.customPortrait !== undefined && input.customPortrait !== null && !customPortrait) {
+    throw new Error('invalid_portrait_image');
+  }
   const accountId = input.accountId ?? null;
   if (accountId === null) {
     // Legacy single-player mode: one orphan character, as before v0.4.
@@ -211,6 +262,7 @@ export function createCharacter(
         money: START_MONEY,
         location_id: input.startLocationId,
         gender,
+        portrait,
       },
       accountId,
     );
@@ -222,7 +274,9 @@ export function createCharacter(
       }
       // v0.2-B3: 7 skill rows (5 weapon skills + armor + medicine), all 0/0.
       initSkills(db);
-      return character;
+      if (customPortrait) saveCharacterPortrait(db, character.id, customPortrait);
+      // Re-read the row so has_custom_portrait reflects the inserted BLOB.
+      return repoGetCharacter(db, character.id)!;
     });
   });
   return create();

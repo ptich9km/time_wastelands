@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Пустошь: Ржавый Предел
+Comment=Запустить локальный сервер игры
+Exec=sh -c "f=\\"\\$1\\"; case \\"\\$f\\" in file://*) f=\\"\\${f#file://}\\" ;; esac; cd \\"\\$(dirname \\"\\$f\\")\\" && exec ./start-game.sh" sh %k
+Terminal=true
+Icon=utilities-terminal
+Categories=Game;
+StartupNotify=true

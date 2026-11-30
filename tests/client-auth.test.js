@@ -48,6 +48,7 @@ const dictionary = {
   'ui.character.create.gender': 'Пол',
   'ui.character.create.gender.male': 'Мужской',
   'ui.character.create.gender.female': 'Женский',
+  'ui.character.create.portrait': 'Внешность',
   'ui.character.create.points': 'Осталось очков: {n}',
   'ui.character.create.hp_preview': 'HP: {hp}',
   'ui.character.create.ap_preview': 'ОД: {ap}',
@@ -59,7 +60,26 @@ const dictionary = {
   'ui.character.create.error.character_limit': 'Уже шесть персонажей.',
   'ui.character.create.error.invalid_stats': 'Потрать все очки.',
   'ui.character.create.error.invalid_gender': 'Выбери пол.',
+  'ui.character.create.error.invalid_portrait': 'Выбери внешность.',
+  'ui.character.create.error.invalid_portrait_image': 'Фото не подошло.',
   'ui.character.create.error.stats': 'Остались очки.',
+  'ui.character.create.crop.title': 'Своё фото',
+  'ui.character.create.crop.hint': 'Перетаскивай фото.',
+  'ui.character.create.crop.upload': 'Загрузить своё фото',
+  'ui.character.create.crop.change': 'Сменить фото',
+  'ui.character.create.crop.clear': 'Убрать фото',
+  'ui.character.create.crop.custom': 'Своё фото',
+  'ui.character.create.crop.cancel': 'Отмена',
+  'ui.character.create.crop.apply': 'Применить',
+  'ui.character.create.crop.error': 'Ошибка фото',
+  'ui.portrait.female_scavenger': 'Мусорщица',
+  'ui.portrait.female_medic': 'Медик',
+  'ui.portrait.female_raider': 'Рейдерша',
+  'ui.portrait.female_spore': 'Споровая',
+  'ui.portrait.male_miner': 'Шахтёр',
+  'ui.portrait.male_bandit': 'Бандит',
+  'ui.portrait.male_trader': 'Торговец',
+  'ui.portrait.male_wanderer': 'Скиталец',
   'ui.stat.str': 'Сила',
   'ui.stat.agi': 'Ловкость',
   'ui.stat.int': 'Интуиция',
@@ -233,7 +253,17 @@ describe('v0.4 client character creation', () => {
     expect(document.querySelector('.char-create-preview').textContent).toContain('ОД: 23');
   });
 
-  it('submits name, gender and stats', async () => {
+  it('shows only portraits of the selected gender', () => {
+    renderCharacterCreate(document.getElementById('root'), {});
+    expect([...document.querySelectorAll('.portrait-option')].map((b) => b.dataset.portrait))
+      .toEqual(['male_miner', 'male_bandit', 'male_trader', 'male_wanderer']);
+    [...document.querySelectorAll('.gender-option')][1].dispatchEvent(new Event('click'));
+    expect([...document.querySelectorAll('.portrait-option')].map((b) => b.dataset.portrait))
+      .toEqual(['female_scavenger', 'female_medic', 'female_raider', 'female_spore']);
+    expect(document.querySelector('.portrait-option.active').dataset.portrait).toBe('female_scavenger');
+  });
+
+  it('submits name, gender, stats and portrait', async () => {
     api.createAccountCharacter.mockResolvedValue({
       status: 201,
       data: { character: { id: 5 }, characters: [{ id: 5 }] },
@@ -243,6 +273,7 @@ describe('v0.4 client character creation', () => {
 
     document.querySelector('.char-create-input').value = 'Стрелок';
     [...document.querySelectorAll('.gender-option')][1].dispatchEvent(new Event('click'));
+    document.querySelector('.portrait-option[data-portrait="female_medic"]').dispatchEvent(new Event('click'));
     document.querySelector('.stat-minus').dispatchEvent(new Event('click'));
     [...document.querySelectorAll('.stat-plus')][5].dispatchEvent(new Event('click'));
     document.querySelector('.char-create-actions .btn').dispatchEvent(new Event('click'));
@@ -252,6 +283,8 @@ describe('v0.4 client character creation', () => {
       'Стрелок',
       'female',
       { str: 2, agi: 3, int: 3, end: 3, per: 0, intel: 1 },
+      'female_medic',
+      null,
     );
     expect(onCreated).toHaveBeenCalledWith({ id: 5 }, [{ id: 5 }]);
   });

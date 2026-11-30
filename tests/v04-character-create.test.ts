@@ -2,6 +2,7 @@
 // level-up rule that keeps a custom allocation intact.
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import fs from 'node:fs';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
@@ -15,6 +16,7 @@ import {
 } from '../server/game/entities/character';
 import { applyLevelUp } from '../server/game/battle/formulas';
 import { getInventory } from '../server/db/inventory-repo';
+import { getCharacterPortrait } from '../server/db/portrait-repo';
 
 const gameData = loadGameData(path.resolve('data'));
 const START = gameData.world.startLocationId;
@@ -42,6 +44,7 @@ describe('v0.4 starting stat allocation', () => {
     expect(character.hp_max).toBe(65);
     expect(character.ap_max).toBe(21);
     expect(character.gender).toBe('male');
+    expect(character.portrait).toBe('male_wanderer');
   });
 
   it('stores a custom allocation and derives HP/AP from endurance', () => {
@@ -56,6 +59,7 @@ describe('v0.4 starting stat allocation', () => {
     expect(character.hp_max).toBe(65);
     expect(character.ap_max).toBe(21);
     expect(character.gender).toBe('female');
+    expect(character.portrait).toBe('female_scavenger');
     expect(character.hp_current).toBe(65);
   });
 
@@ -117,6 +121,55 @@ describe('v0.4 starting stat allocation', () => {
         gender: 'robot',
       }),
     ).toThrow(/invalid_gender/);
+  });
+
+  it('stores a chosen portrait and rejects unknown or opposite-gender ids', () => {
+    const chosen = createCharacter(db, {
+      name: 'Лицо',
+      startLocationId: START,
+      items: gameData.items.items,
+      gender: 'female',
+      portrait: 'female_medic',
+    });
+    expect(chosen.portrait).toBe('female_medic');
+    expect(() =>
+      createCharacter(db, {
+        name: 'Чужое',
+        startLocationId: START,
+        gender: 'female',
+        portrait: 'male_bandit',
+      }),
+    ).toThrow(/invalid_portrait/);
+    expect(() =>
+      createCharacter(db, {
+        name: 'НетЛица',
+        startLocationId: START,
+        portrait: 'unknown_face',
+      }),
+    ).toThrow(/invalid_portrait/);
+  });
+
+  it('stores a cropped custom photo and rejects a non-128 PNG', () => {
+    const png = fs.readFileSync(path.resolve('client/assets/portraits/male_miner.png'));
+    const dataUrl = `data:image/png;base64,${png.toString('base64')}`;
+    const character = createCharacter(db, {
+      name: 'Фотограф',
+      startLocationId: START,
+      items: gameData.items.items,
+      portrait: 'male_miner',
+      customPortrait: dataUrl,
+    });
+    expect(character.has_custom_portrait).toBe(1);
+    expect(getCharacterPortrait(db, character.id)?.equals(png)).toBe(true);
+
+    const icon = fs.readFileSync(path.resolve('client/assets/icons/actions/hit.png'));
+    expect(() =>
+      createCharacter(db, {
+        name: 'Мелкий',
+        startLocationId: START,
+        customPortrait: `data:image/png;base64,${icon.toString('base64')}`,
+      }),
+    ).toThrow(/invalid_portrait_image/);
   });
 
   it('a custom allocation survives levelling', () => {

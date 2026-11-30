@@ -4,6 +4,8 @@
 
 import { t } from '../i18n.js';
 import { createAccountCharacter } from '../api.js';
+import { defaultPortrait, portraitImage, portraitsForGender } from '../portraits.js';
+import { openPortraitCrop } from './portrait-crop.js';
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'];
 const POINTS = 12;
@@ -18,6 +20,8 @@ const KNOWN_ERRORS = new Set([
   'character_limit',
   'invalid_stats',
   'invalid_gender',
+  'invalid_portrait',
+  'invalid_portrait_image',
 ]);
 
 function spent(stats) {
@@ -62,7 +66,25 @@ export function renderCharacterCreate(root, options = {}) {
   genderButtons.className = 'gender-buttons';
   genderBlock.append(genderLabel, genderButtons);
 
+  const portraitBlock = document.createElement('div');
+  portraitBlock.className = 'char-create-portrait';
+  const portraitLabel = document.createElement('span');
+  portraitLabel.className = 'char-create-label-text';
+  portraitLabel.textContent = t('ui.character.create.portrait');
+  const portraitButtons = document.createElement('div');
+  portraitButtons.className = 'portrait-buttons';
+  const customPortraitBlock = document.createElement('div');
+  customPortraitBlock.className = 'portrait-custom';
+  const portraitFile = document.createElement('input');
+  portraitFile.type = 'file';
+  portraitFile.accept = 'image/*';
+  portraitFile.hidden = true;
+  portraitFile.className = 'portrait-file';
+  portraitBlock.append(portraitLabel, portraitButtons, customPortraitBlock, portraitFile);
+
   let gender = 'male';
+  let portrait = defaultPortrait(gender);
+  let customPortrait = null;
 
   const statsPanel = document.createElement('div');
   statsPanel.className = 'panel char-create-stats';
@@ -91,7 +113,7 @@ export function renderCharacterCreate(root, options = {}) {
   reset.textContent = t('ui.character.create.reset');
   actions.append(submit, reset);
 
-  wrap.append(header, nameLabel, genderBlock, statsPanel, actions, errorEl);
+  wrap.append(header, nameLabel, genderBlock, portraitBlock, statsPanel, actions, errorEl);
   root.replaceChildren(wrap);
 
   const showError = (text) => {
@@ -109,11 +131,91 @@ export function renderCharacterCreate(root, options = {}) {
       btn.textContent = t(`ui.character.create.gender.${value}`);
       btn.addEventListener('click', () => {
         gender = value;
+        portrait = defaultPortrait(gender);
         renderGender();
+        renderPortraits();
       });
       genderButtons.append(btn);
     }
   }
+
+  function renderPortraits() {
+    portraitButtons.replaceChildren();
+    for (const id of portraitsForGender(gender)) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn btn-secondary portrait-option';
+      btn.dataset.portrait = id;
+      btn.title = t(`ui.portrait.${id}`);
+      if (!customPortrait && portrait === id) btn.classList.add('active');
+      const img = document.createElement('img');
+      img.className = 'portrait-thumb';
+      img.src = portraitImage(id);
+      img.alt = '';
+      const label = document.createElement('span');
+      label.className = 'portrait-option-name';
+      label.textContent = t(`ui.portrait.${id}`);
+      btn.append(img, label);
+      btn.addEventListener('click', () => {
+        customPortrait = null;
+        portrait = id;
+        renderPortraits();
+      });
+      portraitButtons.append(btn);
+    }
+
+    customPortraitBlock.replaceChildren();
+    if (customPortrait) {
+      const picked = document.createElement('div');
+      picked.className = 'portrait-option portrait-option-custom active';
+      const img = document.createElement('img');
+      img.className = 'portrait-thumb';
+      img.src = customPortrait;
+      img.alt = '';
+      const label = document.createElement('span');
+      label.className = 'portrait-option-name';
+      label.textContent = t('ui.character.create.crop.custom');
+      const clear = document.createElement('button');
+      clear.type = 'button';
+      clear.className = 'btn btn-secondary portrait-clear';
+      clear.textContent = t('ui.character.create.crop.clear');
+      clear.addEventListener('click', () => {
+        customPortrait = null;
+        renderPortraits();
+      });
+      picked.append(img, label);
+      customPortraitBlock.append(picked);
+      const change = document.createElement('button');
+      change.type = 'button';
+      change.className = 'btn btn-secondary portrait-upload';
+      change.textContent = t('ui.character.create.crop.change');
+      change.addEventListener('click', () => portraitFile.click());
+      customPortraitBlock.append(clear, change);
+    } else {
+      const upload = document.createElement('button');
+      upload.type = 'button';
+      upload.className = 'btn btn-secondary portrait-upload';
+      upload.textContent = t('ui.character.create.crop.upload');
+      upload.addEventListener('click', () => portraitFile.click());
+      customPortraitBlock.append(upload);
+    }
+  }
+
+  portraitFile.addEventListener('change', async () => {
+    const file = portraitFile.files?.[0];
+    portraitFile.value = '';
+    if (!file) return;
+    try {
+      const cropped = await openPortraitCrop(file);
+      if (cropped) {
+        customPortrait = cropped;
+        renderPortraits();
+      }
+    } catch (err) {
+      console.error(err);
+      showError(t('ui.character.create.crop.error'));
+    }
+  });
 
   function renderStats() {
     const left = POINTS - spent(stats);
@@ -189,7 +291,13 @@ export function renderCharacterCreate(root, options = {}) {
     }
     submit.disabled = true;
     try {
-      const { status, data } = await createAccountCharacter(name, gender, { ...stats });
+      const { status, data } = await createAccountCharacter(
+        name,
+        gender,
+        { ...stats },
+        portrait,
+        customPortrait,
+      );
       if (status === 201) {
         options.onCreated?.(data?.character ?? null, data?.characters ?? []);
         return;
@@ -207,6 +315,7 @@ export function renderCharacterCreate(root, options = {}) {
   });
 
   renderGender();
+  renderPortraits();
   renderStats();
   nameInput.focus();
 }
