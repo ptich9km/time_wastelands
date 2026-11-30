@@ -117,33 +117,24 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
   // v0.2-A3: a shot in the back bypasses dodging. Position (run/cover) and
   // limb effects (leg_broken/concussion) are not dodge and keep working.
   const dodgeTarget = params.angle === 'back' ? 0 : params.agiTarget;
-  const baseRatio = params.perAttacker / Math.max(dodgeTarget, 1);
-  const zoneMod =
-    baseRatio >= 1 ? config.zoneModsIfPerAboveAgi : config.zoneMods[params.zone];
+  const pointBlankComfort =
+    pointBlank &&
+    (params.positionAttacker === 'stand' || params.positionAttacker === 'crouch') &&
+    !params.coverTarget &&
+    (params.positionTarget === 'stand' || params.positionTarget === 'crouch');
+  // Point blank guarantees a hit on the target, but aiming at a small zone
+  // still carries its accuracy penalty. PER >= AGI no longer removes that
+  // penalty entirely; it only improves the normal accuracy ratio.
+  const baseRatio = pointBlankComfort
+    ? 1
+    : params.perAttacker / Math.max(dodgeTarget, 1);
+  const zoneMod = config.zoneMods[params.zone];
+  const effectiveDistanceMod = pointBlankComfort ? 1 : distanceMod;
 
   const posA = config.positionMods[params.positionAttacker];
   const posT = config.positionMods[params.positionTarget];
   const positionMod = 1 + (posA.selfPenalty + posT.enemyPenalty) / 100;
   const coverMod = params.coverTarget ? 1 + config.coverBonus / 100 : 1.0;
-
-  if (
-    pointBlank &&
-    (params.positionAttacker === 'stand' || params.positionAttacker === 'crouch') &&
-    !params.coverTarget &&
-    (params.positionTarget === 'stand' || params.positionTarget === 'crouch')
-  ) {
-    // Guaranteed hit in melee comfort — clamp does not apply.
-    return {
-      chance: 100,
-      effectiveRange,
-      distanceMod,
-      zoneMod,
-      positionMod,
-      coverMod,
-      pointBlank,
-      dodgeTarget,
-    };
-  }
 
   const effectMod =
     (params.targetDodgePenalty ?? 0) - (params.attackerHitPenalty ?? 0);
@@ -152,14 +143,23 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
     (params.professionBonuses?.hitBonusFlat ?? 0) -
     (params.angle === 'back' ? 0 : (params.targetBonuses?.dodgeBonusFlat ?? 0));
   const chance = clamp(
-    100 * baseRatio * zoneMod * distanceMod * positionMod * coverMod +
+    100 * baseRatio * zoneMod * effectiveDistanceMod * positionMod * coverMod +
       (params.weaponSkillBonus ?? 0) +
       effectMod +
       perkMod,
     config.clampMin,
     config.clampMax,
   );
-  return { chance, effectiveRange, distanceMod, zoneMod, positionMod, coverMod, pointBlank, dodgeTarget };
+  return {
+    chance,
+    effectiveRange,
+    distanceMod: effectiveDistanceMod,
+    zoneMod,
+    positionMod,
+    coverMod,
+    pointBlank,
+    dodgeTarget,
+  };
 }
 
 // --- Burst fire (v0.2-A4) ---

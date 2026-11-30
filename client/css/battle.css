@@ -53,6 +53,23 @@
   to { transform: scale(1.06); opacity: 1; }
 }
 
+/* v0.4: the battle is the one screen that needs the full desktop width. The
+   16x8 field is 2.5:1, close to the original TimeZero 1004x400 battle window.
+   `:has` keeps the change scoped to the battle screen without touching main.js. */
+body:has(.battle-screen) .screen {
+  max-width: 1600px;
+  padding: 20px 24px;
+}
+
+body:has(.battle-screen) #screen-root {
+  padding: 12px;
+}
+
+body:has(.battle-screen) .battle-map-view,
+body:has(.battle-screen) .battle-map-svg {
+  max-width: none;
+}
+
 /* SVG layers: animation classes are added by hex-render on WS updates. */
 .battle-map-view {
   position: relative;

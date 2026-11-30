@@ -16,27 +16,32 @@ import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
 import { t, type Lang } from '../../i18n';
 
-const MAP_SIZE = 10;
-const PLAYER_SPAWN: HexCoord = { q: 2, r: 5 };
+// v0.4: the old 10x10 field was square and, inside the 960px page shell, the
+// hexes read at ~33x38 px. The reference TimeZero battle window is 1004x400
+// (2.5:1), so the default battlefield is now 16x8. That gives a 2.5:1 SVG
+// viewBox and keeps the same encounter spacing at a much larger screen size.
+const MAP_WIDTH = 16;
+const MAP_HEIGHT = 8;
+const PLAYER_SPAWN: HexCoord = { q: 4, r: 4 };
 // Stage 10a-fix: packSizeByLevel can bring up to 16 mobs, so the spawn list
-// covers sixteen hexes on the default 10x10 map.
+// covers sixteen hexes on the default 16x8 map.
 const MOB_SPAWNS: HexCoord[] = [
-  { q: 7, r: 5 },
-  { q: 7, r: 4 },
-  { q: 7, r: 6 },
-  { q: 8, r: 5 },
-  { q: 6, r: 5 },
-  { q: 8, r: 4 },
-  { q: 8, r: 6 },
-  { q: 6, r: 4 },
-  { q: 6, r: 6 },
-  { q: 9, r: 5 },
   { q: 9, r: 4 },
-  { q: 9, r: 6 },
-  { q: 5, r: 5 },
-  { q: 5, r: 4 },
-  { q: 5, r: 6 },
   { q: 9, r: 3 },
+  { q: 9, r: 5 },
+  { q: 10, r: 4 },
+  { q: 10, r: 3 },
+  { q: 10, r: 5 },
+  { q: 11, r: 4 },
+  { q: 11, r: 3 },
+  { q: 11, r: 5 },
+  { q: 12, r: 4 },
+  { q: 12, r: 3 },
+  { q: 12, r: 5 },
+  { q: 13, r: 4 },
+  { q: 13, r: 3 },
+  { q: 13, r: 5 },
+  { q: 13, r: 2 },
 ];
 
 const OBSTACLE_TYPES: Array<Omit<Obstacle, 'hex'>> = [
@@ -60,8 +65,8 @@ function rollObstacles(spawns: HexCoord[]): Obstacle[] {
   const obstacles: Obstacle[] = [];
   while (obstacles.length < count) {
     const hex: HexCoord = {
-      q: Math.floor(Math.random() * MAP_SIZE),
-      r: Math.floor(Math.random() * MAP_SIZE),
+      q: Math.floor(Math.random() * MAP_WIDTH),
+      r: Math.floor(Math.random() * MAP_HEIGHT),
     };
     const key = hexKey(hex);
     if (used.has(key)) continue;
@@ -215,7 +220,7 @@ export function buildBattleState(
     round: 1,
     status: 'active',
     phase: 'player_turn',
-    map: { width: MAP_SIZE, height: MAP_SIZE, obstacles: rollObstacles(spawns) },
+    map: { width: MAP_WIDTH, height: MAP_HEIGHT, obstacles: rollObstacles(spawns) },
     participants: [player, ...mobParticipants],
     turnOrder: ['player', ...mobParticipants.map((m) => m.id)],
     currentActorId: 'player',

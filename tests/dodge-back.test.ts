@@ -173,8 +173,8 @@ describe('hitChance: dodge and hit angle', () => {
 });
 
 describe('applyAction: back shots bypass dodge', () => {
-  it('back hit guarantees the shot even when the target is agile', () => {
-    // Adjacent point-blank hit in the back: 100% chance, roll 0.99 still hits.
+  it('back hit still lands on an agile target at point blank', () => {
+    // Adjacent point-blank torso chance is 95; roll 0.94 still hits.
     const res = act(
       makeState([
         playerFixture(),
@@ -185,7 +185,7 @@ describe('applyAction: back shots bypass dodge', () => {
         }),
       ]),
       { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
-      [0.99, 0.5, 0.99, 0.99, 0.99],
+      [0.94, 0.5, 0.99, 0.99, 0.99],
     );
 
     expect(res.ok).toBe(true);

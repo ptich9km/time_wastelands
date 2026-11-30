@@ -298,12 +298,12 @@ describe('stage 7 API', () => {
     ).toBe(true);
   });
 
-  it('buildBattleState без battleMap → дефолт 10×10, 3–4 препятствия, 5 мобов ок', async () => {
+  it('buildBattleState без battleMap → дефолт 16×8, 3–4 препятствия, 5 мобов ок', async () => {
     const character = (await (await fetch(`${baseUrl}/api/character`)).json()).character;
     const rats = Array(5).fill(gameData.mobs.mobs.find((m) => m.id === 'pipe_rat')!);
     const state = buildBattleState(app.db, gameData.world, character, rats, 'ru');
-    expect(state.map.width).toBe(10);
-    expect(state.map.height).toBe(10);
+    expect(state.map.width).toBe(16);
+    expect(state.map.height).toBe(8);
     expect(state.map.obstacles.length).toBeGreaterThanOrEqual(3);
     expect(state.map.obstacles.length).toBeLessThanOrEqual(4);
     expect(state.participants).toHaveLength(6);

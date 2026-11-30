@@ -44,11 +44,14 @@ function hit(overrides: Partial<Parameters<typeof hitChance>[0]> = {}) {
 }
 
 describe('hitChance', () => {
-  it('pointBlank, оба stand, не cover → 100', () => {
-    expect(hit().chance).toBe(100);
+  it('pointBlank, оба stand, не cover → торс 95, зоны получают свой штраф', () => {
+    expect(hit().chance).toBe(95);
+    expect(hit({ zone: 'head' }).chance).toBe(60);
+    expect(hit({ zone: 'arms' }).chance).toBe(90);
+    expect(hit({ zone: 'legs' }).chance).toBe(80);
   });
 
-  it('pointBlank, target в cover → не 100 (работает формула)', () => {
+  it('pointBlank, target в cover → работает обычная формула', () => {
     const r = hit({ coverTarget: true });
     expect(r.chance).not.toBe(100);
     expect(r.coverMod).toBeCloseTo(0.7);
@@ -70,17 +73,17 @@ describe('hitChance', () => {
   });
 
   it('чистый пример спеки: per=10 agi=20 голова, distance 1 → 30', () => {
-    // distance 1, но coverTarget=true чтобы не сработал pointBlank-auto-100
+    // distance 1, но coverTarget=true чтобы не сработал pointBlank base
     const r = hit({ perAttacker: 10, agiTarget: 20, zone: 'head', coverTarget: true, weapon: { range: 1, spread: 100, sniper: false } });
     // pointBlank + coverTarget → формула: 100 × 0.5 × 0.6 × 1.0 × 1 × 0.7 = 21
     expect(r.chance).toBeCloseTo(21);
   });
 
-  it('per=20, agi=10 (ratio 2.0 ≥ 1), голова → zoneMod 1.0 → clamp 95', () => {
+  it('per=20, agi=10 (ratio 2.0), голова → zoneMod 0.6 сохраняется', () => {
     const r = hit({ perAttacker: 20, agiTarget: 10, zone: 'head', coverTarget: true, distanceHexes: 2, weapon: { range: 5, spread: 100, sniper: false } });
-    expect(r.zoneMod).toBe(1.0);
-    // 100 × 2 × 1 × 1 × 1 × 0.7 = 140 → clamp 95
-    expect(r.chance).toBe(95);
+    expect(r.zoneMod).toBe(0.6);
+    // 100 × 2 × 0.6 × 1 × 1 × 0.7 = 84
+    expect(r.chance).toBe(84);
   });
 
   it('distance 5 при range 5, spread 20 → distanceMod 0.2', () => {

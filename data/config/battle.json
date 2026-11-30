@@ -3,7 +3,6 @@
     "clampMin": 5,
     "clampMax": 95,
     "zoneMods": { "torso": 1.0, "arms": 0.9, "legs": 0.8, "head": 0.6 },
-    "zoneModsIfPerAboveAgi": 1.0,
     "positionMods": {
       "stand": { "enemyPenalty": 0, "selfPenalty": 0, "dodge": 0 },
       "crouch": { "enemyPenalty": 0, "selfPenalty": 0, "dodge": 0 },

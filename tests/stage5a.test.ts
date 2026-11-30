@@ -210,8 +210,8 @@ describe('battle API', () => {
     const body = await res.json();
     expect(body.battleId).toBeTruthy();
     const state = BattleStateSchema.parse(body.state);
-    expect(state.map.width).toBe(10);
-    expect(state.map.height).toBe(10);
+    expect(state.map.width).toBe(16);
+    expect(state.map.height).toBe(8);
     expect(state.map.obstacles.length).toBeGreaterThanOrEqual(3);
     expect(state.map.obstacles.length).toBeLessThanOrEqual(4);
     expect(state.participants).toHaveLength(2);

@@ -263,7 +263,7 @@ describe('stage 9 API', () => {
   it('успешный выстрел (труба, вплотную) → uses += 1', async () => {
     const battleId = await startBattle();
     setupShot(battleId, 1);
-    vi.spyOn(Math, 'random').mockReturnValue(0.999); // point-blank: всё равно попадание
+    vi.spyOn(Math, 'random').mockReturnValue(0.5); // point-blank torso: 95%, deterministic hit
     const res = await post(`/api/battle/${battleId}/action`, {
       action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
     });
@@ -294,7 +294,7 @@ describe('stage 9 API', () => {
     for (let i = 0; i < 10; i++) {
       const battleId = await startBattle();
       setupShot(battleId, 1);
-      vi.spyOn(Math, 'random').mockReturnValue(0.999);
+      vi.spyOn(Math, 'random').mockReturnValue(0.5);
       const res = await post(`/api/battle/${battleId}/action`, {
         action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
       });

@@ -841,7 +841,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }, 30_000);
   }
 
-  async function doAction(action) {
+  async function doAction(action, options = {}) {
     clearError();
     if (!ui.state || ui.state.status !== 'active') return false;
     // The enemy turn is resolved on the server before the update is broadcast;
@@ -853,7 +853,24 @@ export async function renderBattleMap(container, battleId, options = {}) {
     if (result.ok) {
       // handleServerMessage already applied the broadcast state and effects.
       if (result.state && result.state !== ui.state) applyState(result.state);
+      const keptTarget = options.keepTarget
+        ? ui.state?.participants.find(
+            (p) => p.id === options.keepTarget && p.kind === 'mob' && p.hp > 0,
+          )
+        : null;
+      const player = ui.state ? playerOf(ui.state) : null;
+      if (keptTarget && player && ui.state.status === 'active' && player.ap >= 8) {
+        // Stay in attack mode so the next zone click is another strike.
+        ui.mode = 'shoot';
+        ui.selected = keptTarget.hex;
+        ui.pendingTarget = keptTarget.id;
+        zonesEl.hidden = false;
+        itemsEl.hidden = true;
+        redraw();
+        return true;
+      }
       clearMode();
+      redraw();
       return true;
     }
     showError(result.error ?? 'invalid_action');
@@ -888,9 +905,52 @@ export async function renderBattleMap(container, battleId, options = {}) {
     redraw();
   }
 
+  function findMobAt(hex) {
+    return ui.state?.participants.find(
+      (p) => p.kind === 'mob' && p.hp > 0 && p.hex.q === hex.q && p.hex.r === hex.r,
+    );
+  }
+
+  async function beginAttackAt(hex) {
+    if (!ui.state || ui.busy) return;
+    const target = findMobAt(hex);
+    if (!target) return;
+    const player = playerOf(ui.state);
+    if (!player?.equipment?.weaponId) {
+      showError('no_weapon');
+      redraw();
+      return;
+    }
+    if (player.ap < 8) {
+      showError('not_enough_ap');
+      redraw();
+      return;
+    }
+    ui.busy = true;
+    try {
+      if (ui.mode !== 'shoot') {
+        await enterMode('shoot');
+        if (ui.mode !== 'shoot') return;
+      }
+      ui.selected = hex;
+      ui.pendingTarget = target.id;
+      zonesEl.hidden = false;
+      itemsEl.hidden = true;
+      redraw();
+    } finally {
+      ui.busy = false;
+    }
+  }
+
   function handleHexClick(hex) {
     if (!ui.state || ui.busy) return;
     ui.selected = hex;
+
+    // Clicking a live mob directly starts an attack without the toolbar button.
+    if (ui.mode === 'idle' && findMobAt(hex)) {
+      void beginAttackAt(hex);
+      return;
+    }
 
     if (ui.mode === 'move') {
       const player = playerOf(ui.state);
@@ -924,9 +984,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
 
     if (ui.mode === 'shoot') {
-      const target = ui.state.participants.find(
-        (p) => p.kind === 'mob' && p.hp > 0 && p.hex.q === hex.q && p.hex.r === hex.r,
-      );
+      const target = findMobAt(hex);
       if (target) {
         ui.pendingTarget = target.id;
         zonesEl.hidden = false;
@@ -1090,10 +1148,20 @@ export async function renderBattleMap(container, battleId, options = {}) {
       redraw();
       return;
     }
-    if (!ui.pendingTarget) return;
+    if (!ui.pendingTarget || ui.busy) return;
     const targetId = ui.pendingTarget;
     zonesEl.hidden = true;
-    doAction({ type: 'shoot', targetId, zone });
+    ui.busy = true;
+    doAction({ type: 'shoot', targetId, zone }, { keepTarget: targetId })
+      .then((ok) => {
+        if (!ok) {
+          zonesEl.hidden = false;
+          redraw();
+        }
+      })
+      .finally(() => {
+        ui.busy = false;
+      });
   });
 
   async function loadWeaponBurst() {

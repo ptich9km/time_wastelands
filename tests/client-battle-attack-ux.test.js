@@ -1,0 +1,176 @@
+// @vitest-environment jsdom
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  hex: null,
+  sent: [],
+  responses: [],
+  initialState: null,
+  socket: null,
+}));
+
+vi.mock('../client/js/i18n.js', () => ({
+  t: (key) => key,
+  getLang: () => 'ru',
+}));
+
+vi.mock('../client/js/audio.js', () => ({
+  audio: {
+    isMuted: () => true,
+    toggleMuted: vi.fn(),
+    playCrit: vi.fn(),
+    playHit: vi.fn(),
+    playMiss: vi.fn(),
+    playDeath: vi.fn(),
+    playHeal: vi.fn(),
+    playStance: vi.fn(),
+    playReload: vi.fn(),
+  },
+}));
+
+vi.mock('../client/js/api.js', () => ({
+  getBattle: vi.fn(async () => ({ status: 200, data: null })),
+  getBattleHighlight: vi.fn(async () => ({ status: 200, data: { los: ['1,0'] } })),
+  getCharacter: vi.fn(async () => ({ status: 200, data: null })),
+  getInventory: vi.fn(async () => ({
+    status: 200,
+    data: { items: [{ item: { id: 'rusty_pipe', type: 'weapon', burst: 1 } }] },
+  })),
+  getWorld: vi.fn(async () => ({ status: 200, data: null })),
+  postBattleAbandon: vi.fn(async () => ({ status: 200, data: null })),
+}));
+
+vi.mock('../client/js/battle/hex-render.js', () => ({
+  hexRender: (_container, params) => {
+    mocks.hex = params;
+    return {
+      update: vi.fn(),
+      destroy: vi.fn(),
+      animateHex: vi.fn(),
+      floatingLabel: vi.fn(),
+      animateStance: vi.fn(),
+      animateDeath: vi.fn(),
+    };
+  },
+}));
+
+vi.mock('../client/js/screens/battle-result.js', () => ({
+  showBattleResult: vi.fn(() => ({ destroy: vi.fn() })),
+}));
+
+class FakeWebSocket {
+  static OPEN = 1;
+  static CONNECTING = 0;
+
+  constructor(url) {
+    this.url = url;
+    this.readyState = FakeWebSocket.OPEN;
+    mocks.socket = this;
+    setTimeout(() => {
+      this.onopen?.();
+      if (mocks.initialState) {
+        this.onmessage({ data: JSON.stringify({ type: 'state', state: mocks.initialState }) });
+      }
+    }, 0);
+  }
+
+  send(raw) {
+    const message = JSON.parse(raw);
+    if (message.type === 'ping') return;
+    mocks.sent.push(message.action);
+    const state = mocks.responses.shift();
+    if (state) this.onmessage({ data: JSON.stringify({ type: 'update', state }) });
+  }
+
+  close() {
+    this.readyState = 3;
+  }
+}
+
+function makeState(ap, mobHp) {
+  return {
+    status: 'active',
+    round: 1,
+    currentActorId: 'player',
+    map: { width: 3, height: 3, obstacles: [] },
+    log: [],
+    participants: [
+      {
+        id: 'player',
+        kind: 'player',
+        characterName: 'Hero',
+        hp: 50,
+        hpMax: 50,
+        ap,
+        apMax: 21,
+        position: 'stand',
+        hex: { q: 0, r: 0 },
+        facing: 'e',
+        effects: [],
+        equipment: { weaponId: 'rusty_pipe', armor: {} },
+      },
+      {
+        id: 'mob_1',
+        kind: 'mob',
+        mobNameKey: 'mob.pipe_rat.name',
+        hp: mobHp,
+        hpMax: 20,
+        ap: 0,
+        apMax: 0,
+        position: 'stand',
+        hex: { q: 1, r: 0 },
+        facing: 'w',
+        effects: [],
+        equipment: { weaponId: null, armor: {} },
+      },
+    ],
+  };
+}
+
+beforeEach(() => {
+  mocks.hex = null;
+  mocks.sent.length = 0;
+  mocks.responses.length = 0;
+  mocks.initialState = null;
+  mocks.socket = null;
+  vi.stubGlobal('WebSocket', FakeWebSocket);
+  document.body.replaceChildren();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  document.body.replaceChildren();
+});
+
+describe('battle attack UX', () => {
+  it('opens the zone picker on a mob click and repeats attacks while AP remains', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    mocks.initialState = makeState(21, 20);
+    mocks.responses.push(makeState(13, 10), makeState(5, 1));
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const zones = container.querySelector('.battle-zones');
+    const torso = container.querySelector('.battle-zone-btn[data-zone="torso"]');
+    expect(zones.hidden).toBe(false);
+
+    torso.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toHaveLength(1);
+    expect(mocks.sent[0]).toMatchObject({ type: 'shoot', targetId: 'mob_1', zone: 'torso' });
+    expect(zones.hidden).toBe(false);
+
+    torso.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toHaveLength(2);
+    expect(zones.hidden).toBe(true);
+  });
+});

@@ -240,13 +240,13 @@ describe('applyAction: burst fire', () => {
     expect(player(res.newState).weaponCharges).toBe(0);
   });
 
-  it('accuracy penalty applies: a roll between 95 and 100 only hits the first shot', () => {
-    // Point blank: base chance 100. Shot 1 hits at roll 96, shot 2 has 95%
-    // (96 misses), shots 3–5 are at 90/85/80 and also miss.
+  it('accuracy penalty applies: a roll between 90 and 95 only hits the first shot', () => {
+    // Point blank: torso chance is 95. Shot 1 hits at roll 94, shot 2 has 90%
+    // (94 misses), shots 3–5 are at 85/80/75 and also miss.
     const res = act(
       makeState([playerFixture(), mobFixture()]),
       { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
-      0.96,
+      0.94,
     );
     expect(res.ok).toBe(true);
     if (!res.ok) return;

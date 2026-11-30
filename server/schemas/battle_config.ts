@@ -18,7 +18,6 @@ export const HitConfigSchema = z.object({
     legs: z.number(),
     head: z.number(),
   }),
-  zoneModsIfPerAboveAgi: z.number(),
   positionMods: z.object({
     stand: PositionModsSchema,
     crouch: PositionModsSchema,

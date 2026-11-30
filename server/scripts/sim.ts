@@ -1,5 +1,5 @@
 ﻿// Stage 10a / 10a-fix: balance simulation built on the real battle engine. Every fight
-// runs a full turn cycle (move/shoot/endTurn + runEnemyTurn) on a 10x10 map,
+// runs a full turn cycle (move/shoot/endTurn + runEnemyTurn) on the 16x8 map,
 // using the same configs as the live server. Warnings never fail the script.
 
 import path from 'node:path';
