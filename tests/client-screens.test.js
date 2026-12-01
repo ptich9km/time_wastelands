@@ -119,6 +119,14 @@ describe('character screen', () => {
     expect(root.textContent).toContain(t('ui.character.money', { money: 50 }));
     expect(root.textContent).toContain(t('ui.character.perk_points', { n: 2 }));
     expect(root.querySelector('.hp-bar-fill').style.width).toBe('62%');
+    expect(root.querySelector('.char-top .char-vitals')).toBeTruthy();
+    expect(root.querySelector('.char-top .char-stats')).toBeTruthy();
+    const controls = root.querySelector('.char-controls');
+    const equipment = root.querySelector('.char-equipment');
+    expect(controls).toBeTruthy();
+    expect(
+      controls.compareDocumentPosition(equipment) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     const buttons = [...root.querySelectorAll('button')];
     buttons.find((b) => b.textContent === t('ui.inventory.title')).click();

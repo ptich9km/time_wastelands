@@ -44,9 +44,17 @@ export function renderCharacter(root, character, options = {}) {
   const el = document.createElement('div');
   el.className = 'char-sheet';
   el.innerHTML = `
-    <div class="char-head">
-      <span class="char-portrait-placeholder"></span>
-      <div>
+    <div class="char-top">
+      <div class="panel char-identity char-vitals">
+        <span class="char-portrait-placeholder"></span>
+        <div class="hp-bar"><div class="hp-bar-fill" style="width:${hpPct}%"></div>
+          <span class="bar-label">${t('ui.character.hp', { cur: character.hp_current, max: character.hp_max })}</span>
+        </div>
+        <div class="ap-bar"><div class="ap-bar-fill" style="width:100%"></div>
+          <span class="bar-label">${t('ui.character.ap', { cur: character.ap_max, max: character.ap_max })}</span>
+        </div>
+      </div>
+      <div class="panel char-summary">
         <h2 class="char-name">${character.name}</h2>
         <p>${t('ui.character.level', { level: character.level })}</p>
         <p>${t('ui.character.gender', {
@@ -64,28 +72,19 @@ export function renderCharacter(root, character, options = {}) {
           : ''}
         <p class="char-quests-counter" hidden></p>
       </div>
-    </div>
-    <div class="panel">
-      <div class="hp-bar"><div class="hp-bar-fill" style="width:${hpPct}%"></div>
-        <span class="bar-label">${t('ui.character.hp', { cur: character.hp_current, max: character.hp_max })}</span>
+      <div class="panel char-stats">
+        ${statRow('str', character.str)}
+        ${statRow('agi', character.agi)}
+        ${statRow('int', character.int)}
+        ${statRow('end', character.end)}
+        ${statRow('per', character.per)}
+        ${statRow('intel', character.intel)}
       </div>
-      <div class="ap-bar"><div class="ap-bar-fill" style="width:100%"></div>
-        <span class="bar-label">${t('ui.character.ap', { cur: character.ap_max, max: character.ap_max })}</span>
-      </div>
     </div>
-    <div class="panel char-stats">
-      ${statRow('str', character.str)}
-      ${statRow('agi', character.agi)}
-      ${statRow('int', character.int)}
-      ${statRow('end', character.end)}
-      ${statRow('per', character.per)}
-      ${statRow('intel', character.intel)}
-    </div>
-    ${skillsPanel(character.skills)}
   `;
   if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onArena || options.onOpenCharacters) {
     const nav = document.createElement('div');
-    nav.className = 'screen-buttons';
+    nav.className = 'screen-buttons char-controls';
     // v0.5: the one-time Arena trial after wake_up.
     if (options.onArena) {
       const battleBtn = document.createElement('button');
@@ -160,6 +159,7 @@ export function renderCharacter(root, character, options = {}) {
   const equipPanel = document.createElement('div');
   equipPanel.className = 'panel char-equipment';
   el.append(equipPanel);
+  el.insertAdjacentHTML('beforeend', skillsPanel(character.skills));
   (async () => {
     const { status, data } = await getInventory();
     if (status !== 200) return;

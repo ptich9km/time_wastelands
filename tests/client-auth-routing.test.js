@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-// The account entry point must always open character selection.
+// A stored session with a selected character resumes the game; selection is
+// opened only when no character is active.
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -101,12 +102,34 @@ describe('account entry routing', () => {
     vi.resetModules();
   });
 
-  it('opens character selection on reload even with exactly one character', async () => {
+  it('resumes the selected character on reload', async () => {
     mocks.getAuthMe.mockResolvedValue({
       status: 200,
       data: {
         account: { id: 1, login: 'player1' },
         characters: [{ id: 1, name: 'First' }],
+        activeCharacterId: 1,
+      },
+    });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    expect(mocks.getCharacter).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacter).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacterSelect).not.toHaveBeenCalled();
+  });
+
+  it('opens character selection when the session has no selected character', async () => {
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [
+          { id: 1, name: 'First' },
+          { id: 2, name: 'Second' },
+        ],
+        activeCharacterId: null,
       },
     });
 
@@ -118,22 +141,23 @@ describe('account entry routing', () => {
     expect(mocks.getCharacter).not.toHaveBeenCalled();
   });
 
-  it('opens character selection after login with exactly one character', async () => {
+  it('resumes a single character immediately after login', async () => {
     mocks.getAuthMe.mockResolvedValue({ status: 401, data: {} });
 
     await import('../client/js/main.js');
     await flush();
 
     const options = mocks.renderAuth.mock.calls[0][1];
-    options.onAuthenticated({
+    await options.onAuthenticated({
       account: { id: 1, login: 'player1' },
       characters: [{ id: 1, name: 'First' }],
+      activeCharacterId: 1,
     });
     await flush();
 
-    expect(mocks.renderCharacterSelect).toHaveBeenCalledTimes(1);
-    expect(mocks.renderCharacter).not.toHaveBeenCalled();
-    expect(mocks.getCharacter).not.toHaveBeenCalled();
+    expect(mocks.getCharacter).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacter).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCharacterSelect).not.toHaveBeenCalled();
   });
 
   it('loads a character only when Play is pressed on the selection screen', async () => {

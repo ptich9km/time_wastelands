@@ -126,10 +126,17 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   removeQuestTracker();
   if (screen === 'auth') {
     renderAuth(root, {
-      onAuthenticated: (data) => {
+      onAuthenticated: async (data) => {
         account = data?.account ?? null;
         characters = data?.characters ?? [];
         character = null;
+        if (data?.activeCharacterId) {
+          await loadCharacter().catch(() => null);
+          if (character) {
+            go('character');
+            return;
+          }
+        }
         go('select');
       },
     });
@@ -348,16 +355,18 @@ async function init() {
     if (me.status === 200) {
       account = me.data?.account ?? null;
       characters = me.data?.characters ?? [];
+      const activeCharacterId = me.data?.activeCharacterId ?? null;
       // Deep link: ?battle=<id> restores the battle map after a page reload.
-      // Without it the account always opens on character selection.
       const battleParam = new URLSearchParams(window.location.search).get('battle');
-      if (battleParam && characters.length > 0) {
-        await loadCharacter();
+      if (activeCharacterId) {
+        await loadCharacter().catch(() => null);
         if (character) {
-          go('battle-map', battleParam);
+          if (battleParam) go('battle-map', battleParam);
+          else go('character');
           return;
         }
       }
+      // No selected character (or several characters and none chosen yet).
       go('select');
     } else {
       go('auth');

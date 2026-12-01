@@ -171,11 +171,102 @@ body {
 }
 
 .char-sheet {
-  margin-top: 32px;
+  margin-top: 24px;
 }
 
 .char-sheet .panel {
   margin-top: 16px;
+}
+
+/* v0.5-fix: compact character dashboard. Portrait + vitals, identity and
+   stats sit side by side; controls follow immediately. */
+.char-top {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1.05fr) minmax(240px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.char-top .panel {
+  margin-top: 0;
+}
+
+.char-identity {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.char-identity .char-portrait,
+.char-identity .char-portrait-placeholder {
+  width: 120px;
+  height: 140px;
+  align-self: center;
+}
+
+.char-vitals {
+  padding: 8px 10px;
+}
+
+.char-vitals .hp-bar,
+.char-vitals .ap-bar {
+  margin: 4px 0;
+}
+
+.char-summary {
+  padding: 12px 14px;
+}
+
+.char-summary .char-name {
+  margin-top: 0;
+}
+
+.char-summary p {
+  margin: 4px 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+}
+
+.char-controls {
+  margin-top: 16px;
+}
+
+.char-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 16px;
+  padding: 10px 14px;
+}
+
+.char-stats .stat-row {
+  padding: 4px 0;
+}
+
+@media (max-width: 900px) {
+  .char-top {
+    grid-template-columns: 150px minmax(0, 1fr);
+  }
+
+  .char-stats {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .char-top {
+    grid-template-columns: 1fr;
+  }
+
+  .char-identity {
+    align-items: center;
+  }
+
+  .char-stats {
+    grid-column: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .char-head {
@@ -204,12 +295,6 @@ body {
   margin: 4px 0;
   font-family: 'JetBrains Mono', monospace;
   font-size: 13px;
-}
-
-.char-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px 24px;
 }
 
 .stat-row {
