@@ -1,5 +1,5 @@
 {
-  "version": "2.1",
+  "version": "2.4",
   "items": [
     {
       "id": "rusty_pipe",
@@ -670,7 +670,8 @@
       "rarity": "common",
       "durability": 1,
       "tags": [
-        "junk"
+        "junk",
+        "resource"
       ]
     },
     {
@@ -1263,7 +1264,7 @@
       "descriptionKey": "item.nagant_1895.desc",
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/nagant_1895.png",
-      "price": 500,
+      "price": 50,
       "weight": 0.8,
       "level": 1,
       "damage": {
@@ -2723,19 +2724,19 @@
       "descriptionKey": "item.m1911a1.desc",
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/m1911a1.png",
-      "price": 800,
+      "price": 50,
       "weight": 1.1,
       "level": 1,
       "damage": {
-        "min": 8,
-        "max": 13
+        "min": 7,
+        "max": 12
       },
       "range": 3,
       "spread": 70,
       "sniper": false,
       "apCost": 8,
       "reloadAp": 4,
-      "pen": 18,
+      "pen": 14,
       "charges": 7,
       "ammoType": "light",
       "burst": 1,
@@ -2761,7 +2762,7 @@
       "descriptionKey": "item.luger_p08.desc",
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/luger_p08.png",
-      "price": 1000,
+      "price": 50,
       "weight": 0.9,
       "level": 1,
       "damage": {
@@ -2773,7 +2774,7 @@
       "sniper": false,
       "apCost": 8,
       "reloadAp": 4,
-      "pen": 14,
+      "pen": 16,
       "charges": 8,
       "ammoType": "light",
       "burst": 1,
@@ -2799,7 +2800,7 @@
       "descriptionKey": "item.type54.desc",
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/type54.png",
-      "price": 400,
+      "price": 50,
       "weight": 0.9,
       "level": 1,
       "damage": {
@@ -2825,6 +2826,4200 @@
         "firearm",
         "pistol",
         "faction:china"
+      ]
+    },
+    {
+      "id": "m9",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.m9.name",
+      "descriptionKey": "item.m9.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m9.png",
+      "price": 500,
+      "weight": 0.9,
+      "level": 2,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 71,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 5,
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m17",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.m17.name",
+      "descriptionKey": "item.m17.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m17.png",
+      "price": 600,
+      "weight": 0.7,
+      "level": 3,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 17,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 7,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m45a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.m45a1.name",
+      "descriptionKey": "item.m45a1.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m45a1.png",
+      "price": 1000,
+      "weight": 0.6,
+      "level": 4,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 7,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 9,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "sw_model10",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.sw_model10.name",
+      "descriptionKey": "item.sw_model10.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/sw_model10.png",
+      "price": 500,
+      "weight": 1.0,
+      "level": 5,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 8,
+      "charges": 6,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 11,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "colt_python",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.colt_python.name",
+      "descriptionKey": "item.colt_python.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/colt_python.png",
+      "price": 1800,
+      "weight": 0.8,
+      "level": 6,
+      "damage": {
+        "min": 9,
+        "max": 14
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 6,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 13,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "desert_eagle",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.desert_eagle.name",
+      "descriptionKey": "item.desert_eagle.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/desert_eagle.png",
+      "price": 2200,
+      "weight": 0.9,
+      "level": 7,
+      "damage": {
+        "min": 14,
+        "max": 23
+      },
+      "range": 4,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 22,
+      "charges": 7,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 15,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "mk23",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.mk23.name",
+      "descriptionKey": "item.mk23.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mk23.png",
+      "price": 2000,
+      "weight": 0.8,
+      "level": 8,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 4,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 12,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 15,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "thompson",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.thompson.name",
+      "descriptionKey": "item.thompson.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/thompson.png",
+      "price": 1800,
+      "weight": 3.0,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 4,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 20,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m3_grease",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m3_grease.name",
+      "descriptionKey": "item.m3_grease.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m3_grease.png",
+      "price": 900,
+      "weight": 3.2,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 4,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 2,
+      "factionRep": 23,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "mac10",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.mac10.name",
+      "descriptionKey": "item.mac10.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mac10.png",
+      "price": 1000,
+      "weight": 2.8,
+      "level": 4,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 4,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 32,
+      "ammoType": "light",
+      "burst": 4,
+      "factionRep": 26,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "ro635",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.ro635.name",
+      "descriptionKey": "item.ro635.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/ro635.png",
+      "price": 1600,
+      "weight": 3.4,
+      "level": 5,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 5,
+      "spread": 66,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 16,
+      "charges": 32,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 29,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "vector",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.vector.name",
+      "descriptionKey": "item.vector.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/vector.png",
+      "price": 1800,
+      "weight": 2.2,
+      "level": 6,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 4,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 4,
+      "factionRep": 32,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m1_garand",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m1_garand.name",
+      "descriptionKey": "item.m1_garand.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m1_garand.png",
+      "price": 1400,
+      "weight": 4.3,
+      "level": 4,
+      "damage": {
+        "min": 17,
+        "max": 29
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 38,
+      "charges": 8,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 30,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m1_carbine",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m1_carbine.name",
+      "descriptionKey": "item.m1_carbine.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m1_carbine.png",
+      "price": 1000,
+      "weight": 4.0,
+      "level": 3,
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "range": 6,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 18,
+      "charges": 15,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 32,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m14",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m14.name",
+      "descriptionKey": "item.m14.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m14.png",
+      "price": 1600,
+      "weight": 3.6,
+      "level": 4,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 34,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m16a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m16a1.name",
+      "descriptionKey": "item.m16a1.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m16a1.png",
+      "price": 1200,
+      "weight": 3.5,
+      "level": 5,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 36,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m16a4",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m16a4.name",
+      "descriptionKey": "item.m16a4.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m16a4.png",
+      "price": 1400,
+      "weight": 3.8,
+      "level": 5,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 38,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m4a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m4a1.name",
+      "descriptionKey": "item.m4a1.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m4a1.png",
+      "price": 1500,
+      "weight": 3.8,
+      "level": 6,
+      "damage": {
+        "min": 10,
+        "max": 17
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 40,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "mk18",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.mk18.name",
+      "descriptionKey": "item.mk18.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mk18.png",
+      "price": 1700,
+      "weight": 4.1,
+      "level": 6,
+      "damage": {
+        "min": 10,
+        "max": 17
+      },
+      "range": 6,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 42,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "mk12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.mk12.name",
+      "descriptionKey": "item.mk12.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mk12.png",
+      "price": 2500,
+      "weight": 4.0,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 34,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 44,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "acr",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.acr.name",
+      "descriptionKey": "item.acr.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/acr.png",
+      "price": 2500,
+      "weight": 4.2,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 46,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m14_ebr",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m14_ebr.name",
+      "descriptionKey": "item.m14_ebr.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m14_ebr.png",
+      "price": 3000,
+      "weight": 4.0,
+      "level": 8,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 8,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 48,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m1903a4",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.m1903a4.name",
+      "descriptionKey": "item.m1903a4.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/m1903a4.png",
+      "price": 1500,
+      "weight": 4.5,
+      "level": 5,
+      "damage": {
+        "min": 17,
+        "max": 29
+      },
+      "range": 9,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 38,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 50,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m21",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.m21.name",
+      "descriptionKey": "item.m21.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/m21.png",
+      "price": 2800,
+      "weight": 4.6,
+      "level": 6,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 64,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 55,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m24",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.m24.name",
+      "descriptionKey": "item.m24.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/m24.png",
+      "price": 3000,
+      "weight": 4.7,
+      "level": 6,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 60,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m110",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.m110.name",
+      "descriptionKey": "item.m110.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/m110.png",
+      "price": 4000,
+      "weight": 4.8,
+      "level": 7,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 66,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 65,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m82a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.m82a1.name",
+      "descriptionKey": "item.m82a1.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/m82a1.png",
+      "price": 10000,
+      "weight": 12.0,
+      "level": 8,
+      "damage": {
+        "min": 34,
+        "max": 56
+      },
+      "range": 12,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 68,
+      "charges": 10,
+      "ammoType": "heavy",
+      "burst": 1,
+      "factionRep": 70,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "bar",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.bar.name",
+      "descriptionKey": "item.bar.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/bar.png",
+      "price": 3000,
+      "weight": 6.0,
+      "level": 4,
+      "damage": {
+        "min": 16,
+        "max": 26
+      },
+      "range": 8,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 38,
+      "charges": 20,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 55,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m60",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m60.name",
+      "descriptionKey": "item.m60.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/m60.png",
+      "price": 4000,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 15,
+        "max": 25
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 35,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 61,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m249",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m249.name",
+      "descriptionKey": "item.m249.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/m249.png",
+      "price": 4500,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 12,
+        "max": 19
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 32,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 67,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m240",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m240.name",
+      "descriptionKey": "item.m240.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/m240.png",
+      "price": 8000,
+      "weight": 11.0,
+      "level": 6,
+      "damage": {
+        "min": 15,
+        "max": 25
+      },
+      "range": 10,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 35,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 73,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "m2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m2.name",
+      "descriptionKey": "item.m2.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/m2.png",
+      "price": 12000,
+      "weight": 11.5,
+      "level": 8,
+      "damage": {
+        "min": 26,
+        "max": 43
+      },
+      "range": 10,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 68,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 2,
+      "factionRep": 79,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "model1897",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.model1897.name",
+      "descriptionKey": "item.model1897.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/model1897.png",
+      "price": 500,
+      "weight": 3.4,
+      "level": 1,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 48,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 5,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "remington870",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.remington870.name",
+      "descriptionKey": "item.remington870.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/remington870.png",
+      "price": 700,
+      "weight": 4.0,
+      "level": 3,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 50,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 6,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 10,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "mossberg590",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.mossberg590.name",
+      "descriptionKey": "item.mossberg590.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mossberg590.png",
+      "price": 800,
+      "weight": 4.4,
+      "level": 4,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 3,
+      "spread": 52,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 8,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 15,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "p38",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.p38.name",
+      "descriptionKey": "item.p38.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/p38.png",
+      "price": 500,
+      "weight": 0.95,
+      "level": 2,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 71,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 5,
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "ppk",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.ppk.name",
+      "descriptionKey": "item.ppk.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/ppk.png",
+      "price": 600,
+      "weight": 0.73,
+      "level": 3,
+      "damage": {
+        "min": 5,
+        "max": 8
+      },
+      "range": 2,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 6,
+      "charges": 7,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 7,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "hi_power",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.hi_power.name",
+      "descriptionKey": "item.hi_power.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/hi_power.png",
+      "price": 900,
+      "weight": 0.63,
+      "level": 4,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 13,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 9,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "cz75",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.cz75.name",
+      "descriptionKey": "item.cz75.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/cz75.png",
+      "price": 700,
+      "weight": 1.05,
+      "level": 5,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 11,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "glock17",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.glock17.name",
+      "descriptionKey": "item.glock17.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/glock17.png",
+      "price": 600,
+      "weight": 0.84,
+      "level": 6,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 17,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 13,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "m92fs",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.m92fs.name",
+      "descriptionKey": "item.m92fs.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m92fs.png",
+      "price": 700,
+      "weight": 0.95,
+      "level": 7,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 4,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 15,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "p226",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.p226.name",
+      "descriptionKey": "item.p226.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/p226.png",
+      "price": 900,
+      "weight": 0.84,
+      "level": 8,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 4,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 15,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "mp40",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.mp40.name",
+      "descriptionKey": "item.mp40.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mp40.png",
+      "price": 1200,
+      "weight": 3.15,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 16,
+      "charges": 32,
+      "ammoType": "light",
+      "burst": 2,
+      "factionRep": 20,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "sten",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.sten.name",
+      "descriptionKey": "item.sten.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/sten.png",
+      "price": 800,
+      "weight": 3.36,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 16,
+      "charges": 32,
+      "ammoType": "light",
+      "burst": 2,
+      "factionRep": 23,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "mp5",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.mp5.name",
+      "descriptionKey": "item.mp5.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/mp5.png",
+      "price": 1800,
+      "weight": 2.94,
+      "level": 4,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 16,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 26,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "scorpion_evo",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.scorpion_evo.name",
+      "descriptionKey": "item.scorpion_evo.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/scorpion_evo.png",
+      "price": 1500,
+      "weight": 3.57,
+      "level": 5,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 5,
+      "spread": 66,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 16,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 4,
+      "factionRep": 29,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "p90",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.p90.name",
+      "descriptionKey": "item.p90.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/p90.png",
+      "price": 2000,
+      "weight": 2.31,
+      "level": 6,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 5,
+      "spread": 68,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 20,
+      "charges": 50,
+      "ammoType": "light",
+      "burst": 4,
+      "factionRep": 32,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "kar98k",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.kar98k.name",
+      "descriptionKey": "item.kar98k.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/kar98k.png",
+      "price": 800,
+      "weight": 4.51,
+      "level": 4,
+      "damage": {
+        "min": 18,
+        "max": 29
+      },
+      "range": 9,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 36,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 30,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "lee_enfield",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.lee_enfield.name",
+      "descriptionKey": "item.lee_enfield.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/lee_enfield.png",
+      "price": 700,
+      "weight": 4.2,
+      "level": 3,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 32,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "stg44",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.stg44.name",
+      "descriptionKey": "item.stg44.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/stg44.png",
+      "price": 2500,
+      "weight": 3.78,
+      "level": 4,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 6,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 24,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 34,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "fn_fal",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.fn_fal.name",
+      "descriptionKey": "item.fn_fal.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/fn_fal.png",
+      "price": 2000,
+      "weight": 3.68,
+      "level": 5,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 8,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 36,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "g3",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.g3.name",
+      "descriptionKey": "item.g3.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/g3.png",
+      "price": 1800,
+      "weight": 3.99,
+      "level": 5,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 8,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 38,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "famas",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.famas.name",
+      "descriptionKey": "item.famas.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/famas.png",
+      "price": 2000,
+      "weight": 3.99,
+      "level": 6,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 25,
+      "ammoType": "medium",
+      "burst": 4,
+      "factionRep": 40,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "aug",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.aug.name",
+      "descriptionKey": "item.aug.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/aug.png",
+      "price": 1800,
+      "weight": 4.3,
+      "level": 6,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 42,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "sg550",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.sg550.name",
+      "descriptionKey": "item.sg550.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/sg550.png",
+      "price": 3000,
+      "weight": 4.2,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 34,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 44,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "hk416",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.hk416.name",
+      "descriptionKey": "item.hk416.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/hk416.png",
+      "price": 2500,
+      "weight": 4.41,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 34,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 46,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "bren2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.bren2.name",
+      "descriptionKey": "item.bren2.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/bren2.png",
+      "price": 2800,
+      "weight": 4.2,
+      "level": 8,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 34,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 48,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "lee_enfield_t",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.lee_enfield_t.name",
+      "descriptionKey": "item.lee_enfield_t.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/lee_enfield_t.png",
+      "price": 1500,
+      "weight": 4.73,
+      "level": 5,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 32,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 50,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "fr_f2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.fr_f2.name",
+      "descriptionKey": "item.fr_f2.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/fr_f2.png",
+      "price": 2500,
+      "weight": 4.83,
+      "level": 6,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 64,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 55,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "psg1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.psg1.name",
+      "descriptionKey": "item.psg1.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/psg1.png",
+      "price": 6000,
+      "weight": 4.94,
+      "level": 6,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 60,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "trg42",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.trg42.name",
+      "descriptionKey": "item.trg42.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/trg42.png",
+      "price": 6000,
+      "weight": 5.04,
+      "level": 7,
+      "damage": {
+        "min": 21,
+        "max": 36
+      },
+      "range": 12,
+      "spread": 66,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 50,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "factionRep": 65,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "awm",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.awm.name",
+      "descriptionKey": "item.awm.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/awm.png",
+      "price": 7000,
+      "weight": 12.6,
+      "level": 8,
+      "damage": {
+        "min": 21,
+        "max": 36
+      },
+      "range": 12,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 50,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "factionRep": 70,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "mg42",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.mg42.name",
+      "descriptionKey": "item.mg42.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/mg42.png",
+      "price": 5000,
+      "weight": 6.3,
+      "level": 4,
+      "damage": {
+        "min": 16,
+        "max": 27
+      },
+      "range": 9,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 36,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 55,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "mg3",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.mg3.name",
+      "descriptionKey": "item.mg3.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/mg3.png",
+      "price": 5000,
+      "weight": 9.45,
+      "level": 5,
+      "damage": {
+        "min": 15,
+        "max": 25
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 35,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 61,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "fn_mag",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.fn_mag.name",
+      "descriptionKey": "item.fn_mag.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/fn_mag.png",
+      "price": 6000,
+      "weight": 9.45,
+      "level": 5,
+      "damage": {
+        "min": 15,
+        "max": 25
+      },
+      "range": 10,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 35,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 67,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "minimi",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.minimi.name",
+      "descriptionKey": "item.minimi.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/minimi.png",
+      "price": 5000,
+      "weight": 11.55,
+      "level": 6,
+      "damage": {
+        "min": 12,
+        "max": 19
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 32,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 73,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "ameli",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.ameli.name",
+      "descriptionKey": "item.ameli.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/ameli.png",
+      "price": 4500,
+      "weight": 12.08,
+      "level": 8,
+      "damage": {
+        "min": 12,
+        "max": 19
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 32,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 79,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "auto5",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.auto5.name",
+      "descriptionKey": "item.auto5.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/auto5.png",
+      "price": 600,
+      "weight": 3.57,
+      "level": 1,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 48,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 5,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "spas12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.spas12.name",
+      "descriptionKey": "item.spas12.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/spas12.png",
+      "price": 1800,
+      "weight": 4.2,
+      "level": 3,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 50,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 6,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 10,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "m4_benelli",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.m4_benelli.name",
+      "descriptionKey": "item.m4_benelli.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/m4_benelli.png",
+      "price": 2000,
+      "weight": 4.62,
+      "level": 4,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 3,
+      "spread": 52,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 8,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 15,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "type59",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.type59.name",
+      "descriptionKey": "item.type59.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type59.png",
+      "price": 300,
+      "weight": 0.85,
+      "level": 2,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 2,
+      "spread": 71,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 10,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 5,
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type64_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.type64_pistol.name",
+      "descriptionKey": "item.type64_pistol.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type64_pistol.png",
+      "price": 300,
+      "weight": 0.66,
+      "level": 3,
+      "damage": {
+        "min": 4,
+        "max": 7
+      },
+      "range": 2,
+      "spread": 72,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 6,
+      "charges": 7,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 7,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type77",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.type77.name",
+      "descriptionKey": "item.type77.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type77.png",
+      "price": 400,
+      "weight": 0.57,
+      "level": 4,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 8,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 9,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qsz92",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.qsz92.name",
+      "descriptionKey": "item.qsz92.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/qsz92.png",
+      "price": 500,
+      "weight": 0.95,
+      "level": 5,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 15,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 11,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qsz92g",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.qsz92g.name",
+      "descriptionKey": "item.qsz92g.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/qsz92g.png",
+      "price": 550,
+      "weight": 0.76,
+      "level": 6,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 13,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type80",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.type80.name",
+      "descriptionKey": "item.type80.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type80.png",
+      "price": 450,
+      "weight": 0.85,
+      "level": 7,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 14,
+      "charges": 10,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 15,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "np22",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.np22.name",
+      "descriptionKey": "item.np22.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/np22.png",
+      "price": 500,
+      "weight": 0.76,
+      "level": 8,
+      "damage": {
+        "min": 7,
+        "max": 12
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 15,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 15,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "pistol",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type64_smg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type64_smg.name",
+      "descriptionKey": "item.type64_smg.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type64_smg.png",
+      "price": 700,
+      "weight": 2.85,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 20,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type79_smg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type79_smg.name",
+      "descriptionKey": "item.type79_smg.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type79_smg.png",
+      "price": 700,
+      "weight": 3.04,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 20,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 23,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type85_smg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type85_smg.name",
+      "descriptionKey": "item.type85_smg.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type85_smg.png",
+      "price": 800,
+      "weight": 2.66,
+      "level": 4,
+      "damage": {
+        "min": 6,
+        "max": 11
+      },
+      "range": 4,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 14,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 26,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type05",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type05.name",
+      "descriptionKey": "item.type05.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type05.png",
+      "price": 1200,
+      "weight": 3.23,
+      "level": 5,
+      "damage": {
+        "min": 5,
+        "max": 9
+      },
+      "range": 4,
+      "spread": 66,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 15,
+      "charges": 50,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 29,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "csls2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.csls2.name",
+      "descriptionKey": "item.csls2.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/csls2.png",
+      "price": 1400,
+      "weight": 2.09,
+      "level": 6,
+      "damage": {
+        "min": 5,
+        "max": 9
+      },
+      "range": 5,
+      "spread": 68,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 15,
+      "charges": 30,
+      "ammoType": "light",
+      "burst": 3,
+      "factionRep": 32,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 85,
+      "tags": [
+        "firearm",
+        "smg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type56",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type56.name",
+      "descriptionKey": "item.type56.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type56.png",
+      "price": 600,
+      "weight": 4.08,
+      "level": 4,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 7,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 30,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type56_1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type56_1.name",
+      "descriptionKey": "item.type56_1.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type56_1.png",
+      "price": 700,
+      "weight": 3.8,
+      "level": 3,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 6,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 32,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type56_2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type56_2.name",
+      "descriptionKey": "item.type56_2.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type56_2.png",
+      "price": 800,
+      "weight": 3.42,
+      "level": 4,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 6,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 34,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type63",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type63.name",
+      "descriptionKey": "item.type63.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type63.png",
+      "price": 900,
+      "weight": 3.32,
+      "level": 5,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 7,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 25,
+      "charges": 20,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 36,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type81",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type81.name",
+      "descriptionKey": "item.type81.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type81.png",
+      "price": 1000,
+      "weight": 3.61,
+      "level": 5,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 7,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 26,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 38,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qbz95",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.qbz95.name",
+      "descriptionKey": "item.qbz95.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/qbz95.png",
+      "price": 1200,
+      "weight": 3.61,
+      "level": 6,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 40,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qbz95_1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.qbz95_1.name",
+      "descriptionKey": "item.qbz95_1.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/qbz95_1.png",
+      "price": 1300,
+      "weight": 3.89,
+      "level": 6,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 42,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qbz03",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.qbz03.name",
+      "descriptionKey": "item.qbz03.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/qbz03.png",
+      "price": 1500,
+      "weight": 3.8,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 34,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 44,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qbz191",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.qbz191.name",
+      "descriptionKey": "item.qbz191.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/qbz191.png",
+      "price": 1800,
+      "weight": 3.99,
+      "level": 7,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 62,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 34,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 3,
+      "factionRep": 46,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type97",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type97.name",
+      "descriptionKey": "item.type97.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type97.png",
+      "price": 1200,
+      "weight": 3.8,
+      "level": 8,
+      "damage": {
+        "min": 11,
+        "max": 18
+      },
+      "range": 8,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 48,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "rifle",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type79_sniper",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.type79_sniper.name",
+      "descriptionKey": "item.type79_sniper.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/type79_sniper.png",
+      "price": 1500,
+      "weight": 4.27,
+      "level": 5,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 40,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 50,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type85_sniper",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.type85_sniper.name",
+      "descriptionKey": "item.type85_sniper.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/type85_sniper.png",
+      "price": 1800,
+      "weight": 4.37,
+      "level": 6,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 9,
+      "spread": 64,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 40,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 55,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qbu88",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.qbu88.name",
+      "descriptionKey": "item.qbu88.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/qbu88.png",
+      "price": 2000,
+      "weight": 4.46,
+      "level": 6,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 9,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 32,
+      "charges": 10,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 60,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qbu10",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.qbu10.name",
+      "descriptionKey": "item.qbu10.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/qbu10.png",
+      "price": 8000,
+      "weight": 4.56,
+      "level": 7,
+      "damage": {
+        "min": 34,
+        "max": 56
+      },
+      "range": 12,
+      "spread": 66,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 68,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "factionRep": 65,
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "cslr4",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.cslr4.name",
+      "descriptionKey": "item.cslr4.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/cslr4.png",
+      "price": 6000,
+      "weight": 11.4,
+      "level": 8,
+      "damage": {
+        "min": 17,
+        "max": 28
+      },
+      "range": 10,
+      "spread": 66,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 6,
+      "pen": 35,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 1,
+      "factionRep": 70,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "sniper",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type53",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type53.name",
+      "descriptionKey": "item.type53.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/type53.png",
+      "price": 2500,
+      "weight": 5.7,
+      "level": 4,
+      "damage": {
+        "min": 15,
+        "max": 26
+      },
+      "range": 9,
+      "spread": 58,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 50,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 55,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type56_lmg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type56_lmg.name",
+      "descriptionKey": "item.type56_lmg.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/type56_lmg.png",
+      "price": 3000,
+      "weight": 8.55,
+      "level": 5,
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "range": 8,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 25,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 61,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type67",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type67.name",
+      "descriptionKey": "item.type67.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/type67.png",
+      "price": 4000,
+      "weight": 8.55,
+      "level": 5,
+      "damage": {
+        "min": 15,
+        "max": 26
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 67,
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type80_mg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type80_mg.name",
+      "descriptionKey": "item.type80_mg.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/type80_mg.png",
+      "price": 4500,
+      "weight": 10.45,
+      "level": 6,
+      "damage": {
+        "min": 15,
+        "max": 26
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 73,
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "qjy88",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.qjy88.name",
+      "descriptionKey": "item.qjy88.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/qjy88.png",
+      "price": 5000,
+      "weight": 10.92,
+      "level": 8,
+      "damage": {
+        "min": 12,
+        "max": 20
+      },
+      "range": 9,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 32,
+      "charges": 200,
+      "ammoType": "heavy",
+      "burst": 3,
+      "factionRep": 79,
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "mg",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "norinco982",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.norinco982.name",
+      "descriptionKey": "item.norinco982.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/norinco982.png",
+      "price": 400,
+      "weight": 3.23,
+      "level": 1,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 48,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 5,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 5,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "hp9",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.hp9.name",
+      "descriptionKey": "item.hp9.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/hp9.png",
+      "price": 500,
+      "weight": 3.8,
+      "level": 3,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 2,
+      "spread": 50,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 6,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 10,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "type97_2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.type97_2.name",
+      "descriptionKey": "item.type97_2.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/type97_2.png",
+      "price": 700,
+      "weight": 4.18,
+      "level": 4,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 3,
+      "spread": 52,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 15,
+      "charges": 8,
+      "ammoType": "medium",
+      "burst": 2,
+      "factionRep": 15,
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 80,
+      "tags": [
+        "firearm",
+        "shotgun",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "polymer",
+      "type": "misc",
+      "nameKey": "item.polymer.name",
+      "descriptionKey": "item.polymer.desc",
+      "icon": "🧬",
+      "iconImage": "/assets/icons/loot/polymer.png",
+      "price": 12,
+      "weight": 0.4,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource"
+      ]
+    },
+    {
+      "id": "wood",
+      "type": "misc",
+      "nameKey": "item.wood.name",
+      "descriptionKey": "item.wood.desc",
+      "icon": "🪵",
+      "iconImage": "/assets/icons/loot/wood.png",
+      "price": 6,
+      "weight": 0.6,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource"
+      ]
+    },
+    {
+      "id": "sulfur",
+      "type": "misc",
+      "nameKey": "item.sulfur.name",
+      "descriptionKey": "item.sulfur.desc",
+      "icon": "🟡",
+      "iconImage": "/assets/icons/loot/sulfur.png",
+      "price": 15,
+      "weight": 0.2,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource"
+      ]
+    },
+    {
+      "id": "bone_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.bone_pistol.name",
+      "descriptionKey": "item.bone_pistol.desc",
+      "icon": "🦴",
+      "iconImage": "/assets/icons/equipment/bone_pistol.png",
+      "price": 120,
+      "weight": 1.2,
+      "level": 1,
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "range": 3,
+      "spread": 68,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 5,
+      "pen": 12,
+      "charges": 1,
+      "ammoType": "light",
+      "burst": 1,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 45,
+      "tags": [
+        "firearm",
+        "pistol",
+        "prehistoric",
+        "one_shot",
+        "improvised"
+      ]
+    },
+    {
+      "id": "pipe_carbine",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.pipe_carbine.name",
+      "descriptionKey": "item.pipe_carbine.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/pipe_carbine.png",
+      "price": 180,
+      "weight": 2.8,
+      "level": 1,
+      "damage": {
+        "min": 13,
+        "max": 22
+      },
+      "range": 5,
+      "spread": 64,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 6,
+      "pen": 20,
+      "charges": 1,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 55,
+      "tags": [
+        "firearm",
+        "rifle",
+        "prehistoric",
+        "one_shot",
+        "improvised"
+      ]
+    },
+    {
+      "id": "scrap_hand_cannon",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.scrap_hand_cannon.name",
+      "descriptionKey": "item.scrap_hand_cannon.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/scrap_hand_cannon.png",
+      "price": 240,
+      "weight": 4.0,
+      "level": 1,
+      "damage": {
+        "min": 20,
+        "max": 34
+      },
+      "range": 4,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 28,
+      "charges": 1,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 60,
+      "tags": [
+        "firearm",
+        "machine_gun",
+        "prehistoric",
+        "one_shot",
+        "improvised"
+      ]
+    },
+    {
+      "id": "bone_sniper",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.bone_sniper.name",
+      "descriptionKey": "item.bone_sniper.desc",
+      "icon": "🎯",
+      "iconImage": "/assets/icons/equipment/bone_sniper.png",
+      "price": 300,
+      "weight": 3.4,
+      "level": 1,
+      "damage": {
+        "min": 22,
+        "max": 38
+      },
+      "range": 8,
+      "spread": 66,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 8,
+      "pen": 32,
+      "charges": 1,
+      "ammoType": "medium",
+      "burst": 1,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 50,
+      "tags": [
+        "firearm",
+        "sniper",
+        "prehistoric",
+        "one_shot",
+        "improvised"
       ]
     }
   ]

@@ -52,7 +52,8 @@ export function beggar(db: Database.Database, now: number = Date.now()): BeggarR
     character.hp_current < character.hp_max * BEGGAR_HP_PCT;
   if (!eligible) return { ok: false, error: 'not_eligible' };
 
-  const lastBeggedAt = getMeta(db, 'last_beggar_at');
+  const beggarKey = `last_beggar_at:${character.id}`;
+  const lastBeggedAt = getMeta(db, beggarKey);
   if (lastBeggedAt) {
     const elapsed = now - Date.parse(lastBeggedAt);
     if (Number.isFinite(elapsed) && elapsed < BEGGAR_COOLDOWN_MS) {
@@ -61,11 +62,11 @@ export function beggar(db: Database.Database, now: number = Date.now()): BeggarR
   }
 
   const updated = updateCharacter(db, {
-    id: 1,
+    id: character.id,
     money: character.money + BEGGAR_MONEY_GAIN,
     hp_current: Math.min(character.hp_max, character.hp_current + BEGGAR_HP_GAIN),
   });
-  setMeta(db, 'last_beggar_at', new Date(now).toISOString());
+  setMeta(db, beggarKey, new Date(now).toISOString());
   return {
     ok: true,
     character: updated,

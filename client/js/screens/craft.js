@@ -20,6 +20,13 @@ const ITEM_ICONS = {
   chemicals: '🧪',
   medkit: '🩹',
   scrap_metal: '⚙️',
+  polymer: '🧬',
+  wood: '🪵',
+  sulfur: '🟡',
+  bone_pistol: '🦴',
+  pipe_carbine: '🔫',
+  scrap_hand_cannon: '💥',
+  bone_sniper: '🎯',
   ammo_light: '🔸',
   electronics: '🔌',
   energy_cell: '🔋',
@@ -70,7 +77,7 @@ export function renderCraft(root, options = {}) {
   head.className = 'location-head';
   const title = document.createElement('h2');
   title.className = 'location-title';
-  title.textContent = t('ui.craft.title');
+  title.textContent = t(options.titleKey ?? 'ui.craft.title');
 
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';

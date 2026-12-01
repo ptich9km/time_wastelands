@@ -38,6 +38,8 @@ export const LocationSchema = z.object({
   art: ArtSchema,
   shopId: IdSchema.optional(),
   npcIds: z.array(IdSchema).default([]),
+  // v0.5: a non-city trade post (caravan_stop) can still host a workshop.
+  crafting: z.boolean().default(false),
 });
 
 export const WorldFileSchema = z.object({

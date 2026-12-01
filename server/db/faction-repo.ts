@@ -58,3 +58,15 @@ export function setContract(
      DO UPDATE SET progress = excluded.progress, completed = excluded.completed`,
   ).run(activeCharacterId(db), factionId, progress, completed);
 }
+
+export function getMembership(db: Database.Database): string | null {
+  const row = db
+    .prepare('SELECT faction_id FROM characters WHERE id = ?')
+    .get(activeCharacterId(db)) as { faction_id: string | null } | undefined;
+  return row?.faction_id ?? null;
+}
+
+export function setMembership(db: Database.Database, factionId: string | null): void {
+  db.prepare('UPDATE characters SET faction_id = ? WHERE id = ?')
+    .run(factionId, activeCharacterId(db));
+}

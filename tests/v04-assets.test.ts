@@ -58,6 +58,24 @@ describe('v0.4 sprite assets', () => {
     }
   });
 
+  it('every world location has a wide battle background', () => {
+    for (const location of data.world.locations) {
+      const file = clientFile(`/assets/battle-bg/${location.id}.png`);
+      expect(fs.existsSync(file), `missing battle background for ${location.id}`).toBe(true);
+      const size = pngSize(file);
+      expect(size.width, location.id).toBe(2048);
+      expect([816, 820], location.id).toContain(size.height);
+    }
+  });
+
+  it('the interactive city views exist separately from battle terrain', () => {
+    for (const id of ['zarya', 'ash_road']) {
+      const file = clientFile(`/assets/location-bg/${id}.png`);
+      expect(fs.existsSync(file), `missing location view for ${id}`).toBe(true);
+      expect(pngSize(file), id).toEqual({ width: 2048, height: 816 });
+    }
+  });
+
   it('every item iconImage is a real 32x32 PNG named after the item', () => {
     for (const item of data.items.items) {
       if (!item.iconImage) continue;

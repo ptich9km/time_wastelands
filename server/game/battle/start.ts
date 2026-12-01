@@ -239,6 +239,7 @@ export function buildBattleState(
     armorHits: { head: 0, torso: 0, arms: 0, legs: 0 },
     effects: [],
     characterName: character.name,
+    level: character.level,
     gender: character.gender === 'female' ? 'female' : 'male',
   };
 

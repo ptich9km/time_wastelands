@@ -21,6 +21,7 @@ import { renderInventory } from './screens/inventory.js';
 import { renderShop } from './screens/shop.js';
 import { renderCraft } from './screens/craft.js';
 import { renderPerks } from './screens/perks.js';
+import { renderFaction } from './screens/faction.js';
 import { renderLobby, disposeLobbyScreen } from './screens/lobby.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
@@ -37,11 +38,13 @@ let account = null;
 let characters = [];
 // v0.3: a tab without the single-tab lock must not render or call game APIs.
 let tabLocked = true;
-// Current screen: 'auth' | 'select' | 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'quests' | 'craft' | 'lobby' | 'battle-map'.
+// Current screen: 'auth' | 'select' | 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'faction' | 'quests' | 'craft' | 'lobby' | 'battle-map'.
 let screen = 'auth';
 let currentLocationId = null;
 let currentBattleId = null;
 let currentShopId = null;
+// v0.5: the same craft screen can be opened as the Zarya workshop.
+let craftTitleKey = 'ui.craft.title';
 // v0.2-C2b: payload for the dungeon end screen (completed rewards or failed exit).
 let currentDungeonResult = null;
 // v0.2-C2b-fix: dungeon of the battle in progress, kept for the failed screen.
@@ -70,9 +73,9 @@ function go(next, param = null) {
   renderCurrent();
 }
 
-// Dev-only test battle (removed in stage 6): starts a fight with pipe_rat,
-// or rejoins the already active battle on 409.
-async function startTestBattle() {
+// v0.5 Arena: the old test battle is now the in-world first-fight trial.
+// Starts a fight with pipe_rat, or rejoins the already active battle on 409.
+async function startArenaBattle() {
   const { status, data } = await startBattle(['pipe_rat']);
   if (status === 201) {
     go('battle-map', data.battleId);
@@ -85,10 +88,17 @@ async function startTestBattle() {
       return;
     }
   }
-  root.querySelector('.battle-test-error')?.remove();
+  root.querySelector('.battle-arena-error')?.remove();
   const err = document.createElement('p');
-  err.className = 'battle-test-error';
-  err.textContent = t('ui.battle.error.start');
+  err.className = 'battle-arena-error';
+  const arenaErrors = {
+    no_weapon: 'ui.battle.error.no_weapon',
+    arena_unavailable: 'ui.battle.error.arena_unavailable',
+    arena_cooldown: 'ui.battle.error.arena_cooldown',
+    not_in_arena: 'ui.battle.error.not_in_arena',
+    invalid_arena_mob: 'ui.battle.error.start',
+  };
+  err.textContent = t(arenaErrors[data?.error] ?? 'ui.battle.error.start');
   root.append(err);
 }
 
@@ -177,7 +187,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onTraveled: (result) => handleTravelResult(result),
       onShop: (shopId) => go('shop', shopId),
       // v0.2-C6a: workbench entry (the craft screen itself is C6b).
-      onCraft: () => go('craft'),
+      onCraft: () => { craftTitleKey = 'ui.craft.title'; go('craft'); },
+      onWorkshop: currentLocationId === 'zarya'
+        ? () => { craftTitleKey = 'ui.craft.workshop_title'; go('craft'); }
+        : undefined,
       // v0.2-C2b: the dungeon screen refetches the run; entering needs no
       // character reload because location and stats do not change.
       onDungeon: () => go('dungeon'),
@@ -199,10 +212,16 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onInventory: () => go('inventory'),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { character = updated; },
+      titleKey: craftTitleKey,
     });
   } else if (screen === 'inventory') {
     renderInventory(root, {
       onCharacter: () => go('character'),
+    });
+  } else if (screen === 'faction') {
+    renderFaction(root, {
+      onBack: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
     });
   } else if (screen === 'perks') {
     // B1b: taking a perk changes perk_points and effective hp_max/ap_max, so
@@ -282,9 +301,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenInventory: () => go('inventory'),
       onOpenPerks: () => go('perks'),
       onOpenQuests: () => go('quests'),
+      onOpenFaction: () => go('faction'),
       onOpenLobby: () => go('lobby'),
       onOpenCharacters: () => go('select'),
-      onTestBattle: () => startTestBattle(),
+      onArena: () => startArenaBattle(),
     });
   }
 }

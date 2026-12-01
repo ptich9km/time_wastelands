@@ -24,6 +24,8 @@ import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
 import { availableDungeons, loadDungeons } from '../dungeon-catalog.js';
 import { npcPortrait } from '../icons.js';
+import { locationBackgroundUrl } from '../battle/backgrounds.js';
+import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
 import { questErrorText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
@@ -310,6 +312,7 @@ export function renderLocation(root, locationId, options) {
 
   const body = document.createElement('div');
   body.append(head);
+  let sceneEl = null;
 
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
@@ -447,11 +450,19 @@ export function renderLocation(root, locationId, options) {
       }
 
       // v0.2-C6a: the workbench lives in every city; the screen itself is C6b.
-      const craftBtn = makeButton(t('ui.craft.button.open'), busy, () =>
-        options.onCraft?.(),
-      );
-      craftBtn.classList.add('craft-open-btn');
-      actionsEl.append(craftBtn);
+      // v0.5: Zarya's workshop is the same screen with its own title, so the
+      // city gets one button, not a duplicate workbench entry.
+      if (options.onWorkshop) {
+        actionsEl.append(
+          makeButton(t('ui.craft.button.workshop'), busy, () => options.onWorkshop?.()),
+        );
+      } else {
+        const craftBtn = makeButton(t('ui.craft.button.open'), busy, () =>
+          options.onCraft?.(),
+        );
+        craftBtn.classList.add('craft-open-btn');
+        actionsEl.append(craftBtn);
+      }
 
       // v0.2-B2b: the one-time profession choice is offered only in a city.
       if (character.profession === null) {
@@ -509,6 +520,65 @@ export function renderLocation(root, locationId, options) {
     }
   }
 
+  // v0.5-fix: the generated city view is one image; the regions reserved in
+  // the prompt become real buttons with a hover/focus highlight.
+  function buildLocationScene(loc, backgroundUrl) {
+    const spots = hotspotsForLocation(loc.id);
+    if (!backgroundUrl || spots.length === 0) return null;
+    const scene = document.createElement('div');
+    scene.className = 'location-scene';
+    const image = document.createElement('img');
+    image.className = 'location-scene-img';
+    image.src = backgroundUrl;
+    image.alt = t(loc.nameKey);
+    image.draggable = false;
+    scene.append(image);
+    for (const spot of spots) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `location-hotspot location-hotspot-${spot.kind}`;
+      btn.style.left = `${spot.x * 100}%`;
+      btn.style.top = `${spot.y * 100}%`;
+      btn.style.width = `${spot.w * 100}%`;
+      btn.style.height = `${spot.h * 100}%`;
+      btn.disabled = !loc.isCurrent;
+      const label = document.createElement('span');
+      label.className = 'location-hotspot-label';
+      label.textContent = t(spot.labelKey);
+      btn.append(label);
+      btn.title = t(spot.labelKey);
+      btn.setAttribute('aria-label', t(spot.labelKey));
+      btn.addEventListener('click', () => {
+        if (busy || !currentLoc?.isCurrent) return;
+        errorEl.textContent = '';
+        messageEl.textContent = '';
+        if (spot.kind === 'npc') {
+          openNpcDialog(spot.target, errorEl, {
+            onQuests: () => options.onQuests?.(),
+            onCharacter: (updated) => {
+              character = updated;
+              options.onCharacterUpdated?.(updated);
+              renderActions();
+            },
+          });
+        } else if (spot.kind === 'shop') {
+          options.onShop?.(spot.target);
+        } else if (spot.kind === 'craft') {
+          (options.onWorkshop ?? options.onCraft)?.();
+        } else if (spot.kind === 'rest') {
+          runAction(rest, () => {
+            messageEl.textContent = t('ui.location.rest_done');
+          });
+        } else if (spot.kind === 'dungeon') {
+          const dungeon = dungeonCatalog.find((entry) => entry.id === spot.target);
+          if (dungeon) enterDungeonFlow(dungeon);
+        }
+      });
+      scene.append(btn);
+    }
+    return scene;
+  }
+
   async function runAction(request, onSuccess) {
     if (busy) return;
     busy = true;
@@ -552,6 +622,9 @@ export function renderLocation(root, locationId, options) {
     const canTravelFrom = loc.isCurrent && currentId === loc.id;
 
     currentLoc = loc;
+    const locationBg = locationBackgroundUrl(loc.id);
+    if (locationBg) wrap.style.setProperty('--location-bg', `url(${locationBg})`);
+    sceneEl = buildLocationScene(loc, locationBg);
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     // v0.2-C2b-fix: GET /current also reports finished runs (the result screen
@@ -738,6 +811,7 @@ export function renderLocation(root, locationId, options) {
       connList.append(btn);
     }
 
+    if (sceneEl) body.append(sceneEl);
     body.append(meta);
     if (loc.type !== 'city') body.append(respawnEl);
     body.append(desc, ambient, actionsEl, messageEl);

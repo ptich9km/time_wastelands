@@ -14,6 +14,7 @@ const KNOWN_ERRORS = [
   'level',
   'previous',
   'already_completed',
+  'faction',
 ];
 
 // The API groups completed and turned_in together; the log keeps them apart.
@@ -50,6 +51,7 @@ export function rewardsText(rewards) {
   const parts = [];
   if (rewards.xp) parts.push(t('ui.quest.reward.xp', { xp: rewards.xp }));
   if (rewards.money) parts.push(t('ui.quest.reward.money', { money: rewards.money }));
+  if (rewards.reputation) parts.push(t('ui.quest.reward.reputation', { rep: rewards.reputation }));
   if (Array.isArray(rewards.items) && rewards.items.length > 0) {
     parts.push(
       t('ui.quest.reward.items', {

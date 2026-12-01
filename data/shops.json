@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.3",
   "shops": [
     {
       "id": "zarya_shop",
@@ -8,20 +8,16 @@
       "multiplier": 1.0,
       "stock": [
         {
-          "itemId": "rusty_pipe",
-          "baseQty": 3
-        },
-        {
           "itemId": "hunting_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "leather_jacket",
           "baseQty": 2
         },
         {
           "itemId": "medkit",
           "baseQty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "baseQty": 4
         },
         {
           "itemId": "combat_stim",
@@ -74,6 +70,126 @@
         {
           "itemId": "type54",
           "baseQty": 1
+        },
+        {
+          "itemId": "psm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aps_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "gsh18",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pya",
+          "baseQty": 1
+        },
+        {
+          "itemId": "lebedev_pl15",
+          "baseQty": 1
+        },
+        {
+          "itemId": "bizon",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pp2000",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sr2m",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak47",
+          "baseQty": 1
+        },
+        {
+          "itemId": "akm",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak74",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aks74u",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sks",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svt40",
+          "baseQty": 1
+        },
+        {
+          "itemId": "an94",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aek971",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "a545",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mosin",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svd",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svds",
+          "baseQty": 1
+        },
+        {
+          "itemId": "vss",
+          "baseQty": 1
+        },
+        {
+          "itemId": "osv96",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpk",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pkm",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pecheneg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "kord",
+          "baseQty": 1
+        },
+        {
+          "itemId": "nsv",
+          "baseQty": 1
+        },
+        {
+          "itemId": "saiga12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "vepr12",
+          "baseQty": 1
         }
       ]
     },
@@ -83,10 +199,6 @@
       "locationId": "pepel",
       "multiplier": 0.9,
       "stock": [
-        {
-          "itemId": "rusty_pipe",
-          "baseQty": 2
-        },
         {
           "itemId": "fire_axe",
           "baseQty": 1
@@ -106,6 +218,10 @@
         {
           "itemId": "medkit",
           "baseQty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "baseQty": 4
         },
         {
           "itemId": "spore_antidote",
@@ -154,6 +270,146 @@
         {
           "itemId": "type54",
           "baseQty": 1
+        },
+        {
+          "itemId": "m9",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m17",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m45a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sw_model10",
+          "baseQty": 1
+        },
+        {
+          "itemId": "colt_python",
+          "baseQty": 1
+        },
+        {
+          "itemId": "desert_eagle",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mk23",
+          "baseQty": 1
+        },
+        {
+          "itemId": "thompson",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m3_grease",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mac10",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ro635",
+          "baseQty": 1
+        },
+        {
+          "itemId": "vector",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1_garand",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1_carbine",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m14",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m16a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m16a4",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m4a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mk18",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mk12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "acr",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m14_ebr",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1903a4",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m21",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m24",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m110",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m82a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "bar",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m60",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m249",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m240",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "model1897",
+          "baseQty": 1
+        },
+        {
+          "itemId": "remington870",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mossberg590",
+          "baseQty": 1
         }
       ]
     },
@@ -165,6 +421,10 @@
       "stock": [
         {
           "itemId": "medkit",
+          "baseQty": 4
+        },
+        {
+          "itemId": "chemicals",
           "baseQty": 4
         },
         {
@@ -242,6 +502,146 @@
         {
           "itemId": "type54",
           "baseQty": 1
+        },
+        {
+          "itemId": "p38",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ppk",
+          "baseQty": 1
+        },
+        {
+          "itemId": "hi_power",
+          "baseQty": 1
+        },
+        {
+          "itemId": "cz75",
+          "baseQty": 1
+        },
+        {
+          "itemId": "glock17",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m92fs",
+          "baseQty": 1
+        },
+        {
+          "itemId": "p226",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mp40",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sten",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mp5",
+          "baseQty": 1
+        },
+        {
+          "itemId": "scorpion_evo",
+          "baseQty": 1
+        },
+        {
+          "itemId": "p90",
+          "baseQty": 1
+        },
+        {
+          "itemId": "kar98k",
+          "baseQty": 1
+        },
+        {
+          "itemId": "lee_enfield",
+          "baseQty": 1
+        },
+        {
+          "itemId": "stg44",
+          "baseQty": 1
+        },
+        {
+          "itemId": "fn_fal",
+          "baseQty": 1
+        },
+        {
+          "itemId": "g3",
+          "baseQty": 1
+        },
+        {
+          "itemId": "famas",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aug",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sg550",
+          "baseQty": 1
+        },
+        {
+          "itemId": "hk416",
+          "baseQty": 1
+        },
+        {
+          "itemId": "bren2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "lee_enfield_t",
+          "baseQty": 1
+        },
+        {
+          "itemId": "fr_f2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "psg1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "trg42",
+          "baseQty": 1
+        },
+        {
+          "itemId": "awm",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mg42",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mg3",
+          "baseQty": 1
+        },
+        {
+          "itemId": "fn_mag",
+          "baseQty": 1
+        },
+        {
+          "itemId": "minimi",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ameli",
+          "baseQty": 1
+        },
+        {
+          "itemId": "auto5",
+          "baseQty": 1
+        },
+        {
+          "itemId": "spas12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m4_benelli",
+          "baseQty": 1
         }
       ]
     },
@@ -254,6 +654,10 @@
         {
           "itemId": "medkit",
           "baseQty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "baseQty": 4
         },
         {
           "itemId": "ammo_light",
@@ -301,6 +705,146 @@
         },
         {
           "itemId": "type54",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type59",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type64_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type77",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qsz92",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qsz92g",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type80",
+          "baseQty": 1
+        },
+        {
+          "itemId": "np22",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type64_smg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type79_smg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type85_smg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type05",
+          "baseQty": 1
+        },
+        {
+          "itemId": "csls2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type56",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type56_1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type56_2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type63",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type81",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qbz95",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qbz95_1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qbz03",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qbz191",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type97",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type79_sniper",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type85_sniper",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qbu88",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qbu10",
+          "baseQty": 1
+        },
+        {
+          "itemId": "cslr4",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type53",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type56_lmg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type67",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type80_mg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "qjy88",
+          "baseQty": 1
+        },
+        {
+          "itemId": "norinco982",
+          "baseQty": 1
+        },
+        {
+          "itemId": "hp9",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type97_2",
           "baseQty": 1
         }
       ]

@@ -55,7 +55,7 @@ const talkQuest: Quest = {
       descriptionKey: 'quest.rat_plague.obj',
     },
   ],
-  rewards: { xp: 0, money: 0, items: [] },
+  rewards: { xp: 0, money: 0, reputation: 0, items: [] },
 };
 const TALK_QUESTS = [...QUESTS, talkQuest];
 const TALK_DATA = {
@@ -196,8 +196,17 @@ describe('quests: updateProgress / hooks', () => {
   });
 
   it('fetch: 3 medkit через addItem → completed', () => {
+    db.prepare("DELETE FROM inventory WHERE item_id = 'medkit'").run();
     startQuest(db, getCharacter(db)!, 'medkit_for_vera', QUESTS);
     addItem(db, 'medkit', 3, null, QUESTS);
+    expect(getQuestProgress(db, 'medkit_for_vera')).toEqual({ 0: 3 });
+    expect(getCharacterQuests(db)[0].status).toBe('completed');
+  });
+
+  it('fetch: items owned before start count toward the objective', () => {
+    db.prepare("DELETE FROM inventory WHERE item_id = 'medkit'").run();
+    addItem(db, 'medkit', 3);
+    startQuest(db, getCharacter(db)!, 'medkit_for_vera', QUESTS);
     expect(getQuestProgress(db, 'medkit_for_vera')).toEqual({ 0: 3 });
     expect(getCharacterQuests(db)[0].status).toBe('completed');
   });
@@ -220,12 +229,13 @@ describe('quests: updateProgress / hooks', () => {
   it('updateProgress мимо цели не меняет квест', () => {
     const character = getCharacter(db)!;
     startQuest(db, character, 'rat_plague', QUESTS);
-    updateProgress(db, character, QUESTS[0], 0, 0);
+    updateProgress(db, character, QUESTS.find((q) => q.id === 'rat_plague')!, 0, 0);
     expect(getCharacterQuests(db)[0].progress).toEqual({ 0: 0 });
     expect(getCharacterQuests(db)[0].status).toBe('active');
   });
 
   it('fetch hook: addItem medkit ×3 → прогресс +3', () => {
+    db.prepare("DELETE FROM inventory WHERE item_id = 'medkit'").run();
     startQuest(db, getCharacter(db)!, 'medkit_for_vera', QUESTS);
     onItemAdded(db, 'medkit', 3, QUESTS);
     expect(getQuestProgress(db, 'medkit_for_vera')[0]).toBe(3);

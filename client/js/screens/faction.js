@@ -1,0 +1,131 @@
+// v0.5: join one of the four factions or stay neutral. Membership gates the
+// faction quest chains and is shown next to the reputation counters.
+
+import { getFactionState, joinFaction, leaveFaction } from '../api.js';
+import { t } from '../i18n.js';
+
+export function renderFaction(root, options = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'faction-screen';
+
+  const head = document.createElement('div');
+  head.className = 'location-head';
+  const title = document.createElement('h2');
+  title.className = 'location-title';
+  title.textContent = t('ui.faction.title');
+  const back = document.createElement('button');
+  back.className = 'btn btn-secondary';
+  back.textContent = t('ui.inventory.button.close');
+  back.addEventListener('click', () => options.onBack?.());
+  head.append(title, back);
+
+  const subtitle = document.createElement('p');
+  subtitle.className = 'location-desc';
+  subtitle.textContent = t('ui.faction.subtitle');
+
+  const message = document.createElement('p');
+  message.className = 'location-action-message';
+  const error = document.createElement('p');
+  error.className = 'inline-error';
+
+  const neutral = document.createElement('section');
+  neutral.className = 'faction-neutral panel';
+  const neutralTitle = document.createElement('h3');
+  neutralTitle.textContent = t('ui.faction.neutral');
+  const neutralDesc = document.createElement('p');
+  neutralDesc.textContent = t('ui.faction.neutral_desc');
+  neutral.append(neutralTitle, neutralDesc);
+
+  const grid = document.createElement('div');
+  grid.className = 'faction-grid';
+
+  wrap.append(head, subtitle, message, error, neutral, grid);
+  root.replaceChildren(wrap);
+
+  let state = null;
+
+  function render() {
+    if (!state) return;
+    grid.replaceChildren();
+    neutral.replaceChildren(neutralTitle, neutralDesc);
+    const member = state.membership;
+    neutral.classList.toggle('active', !member);
+    if (member) {
+      const leave = document.createElement('button');
+      leave.className = 'btn btn-secondary';
+      leave.textContent = t('ui.faction.leave');
+      leave.addEventListener('click', async () => {
+        error.textContent = '';
+        const res = await leaveFaction();
+        if (res.status === 200) {
+          state = res.data;
+          options.onCharacterUpdated?.(res.data.character);
+          render();
+        } else {
+          error.textContent = t('ui.error.data');
+        }
+      });
+      neutral.append(leave);
+    }
+
+    for (const faction of state.available) {
+      const stats = state.factions.find((entry) => entry.id === faction.id);
+      const card = document.createElement('section');
+      card.className = 'faction-card panel';
+      if (member === faction.id) card.classList.add('active');
+      card.dataset.faction = faction.id;
+
+      const icon = document.createElement('div');
+      icon.className = 'faction-card-icon';
+      icon.textContent = faction.icon;
+      const name = document.createElement('h3');
+      name.textContent = t(faction.nameKey);
+      const ally = document.createElement('p');
+      const allyFaction = state.available.find((entry) => entry.id === faction.allyId);
+      ally.textContent = `${t('ui.faction.ally')}: ${allyFaction ? t(allyFaction.nameKey) : faction.allyId}`;
+      const rep = document.createElement('p');
+      rep.textContent = t('ui.faction.reputation', { rep: stats?.reputation ?? 0 });
+      const contract = document.createElement('p');
+      contract.textContent = t('ui.faction.contract', {
+        progress: stats?.contract?.progress ?? 0,
+        count: stats?.contract?.count ?? 0,
+        reward: stats?.contract?.repReward ?? 0,
+      });
+      card.append(icon, name, ally, rep, contract);
+
+      if (member === faction.id) {
+        const badge = document.createElement('p');
+        badge.className = 'faction-card-member';
+        badge.textContent = `${t('ui.faction.member')}: ${t(faction.nameKey)}`;
+        card.append(badge);
+      } else if (!member) {
+        const join = document.createElement('button');
+        join.className = 'btn';
+        join.textContent = t('ui.faction.join');
+        join.addEventListener('click', async () => {
+          error.textContent = '';
+          const res = await joinFaction(faction.id);
+          if (res.status === 200) {
+            state = { ...state, membership: res.data.membership, factions: res.data.factions };
+            options.onCharacterUpdated?.(res.data.character);
+            render();
+          } else {
+            error.textContent = t(`ui.faction.error.${res.data?.error ?? 'unknown_faction'}`);
+          }
+        });
+        card.append(join);
+      }
+      grid.append(card);
+    }
+  }
+
+  (async () => {
+    const { status, data } = await getFactionState();
+    if (status !== 200) {
+      error.textContent = t('ui.error.data');
+      return;
+    }
+    state = data;
+    render();
+  })();
+}

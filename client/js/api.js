@@ -23,7 +23,7 @@ export async function createCharacter(name) {
   const res = await fetch('/api/character', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, newGame: true }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
@@ -451,3 +451,26 @@ export async function getLobbies() {
   return { status: res.status, data };
 }
 
+
+// v0.5: faction membership and faction quest givers.
+export async function getFactionState() {
+  const res = await fetch('/api/faction');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function joinFaction(factionId) {
+  const res = await fetch('/api/faction/join', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ factionId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function leaveFaction() {
+  const res = await fetch('/api/faction/leave', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}

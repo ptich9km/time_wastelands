@@ -1,0 +1,63 @@
+// v0.5: every mob can drop the four common resources; amount scales with
+// mob level and danger.
+
+import { describe, it, expect } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import { loadGameData } from '../server/schemas/loader';
+import { mobDanger, RESOURCE_IDS, rollResourceDrops } from '../server/game/battle/resources';
+
+const gameData = loadGameData(path.resolve(__dirname, '..', 'data'));
+const mob = (id: string) => gameData.mobs.mobs.find((entry) => entry.id === id)!;
+
+describe('v0.5 resource drops', () => {
+  it('ships all four resources as misc items', () => {
+    for (const id of RESOURCE_IDS) {
+      const item = gameData.items.items.find((entry) => entry.id === id);
+      expect(item?.type, id).toBe('misc');
+      expect(item?.tags, id).toContain('resource');
+      expect(item?.iconImage, id).toBe(`/assets/icons/loot/${id}.png`);
+      expect(
+        fs.existsSync(path.resolve(__dirname, '..', 'client', item!.iconImage!.slice(1))),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it('ships the four prehistoric weapons with runtime icons', () => {
+    for (const id of ['bone_pistol', 'pipe_carbine', 'scrap_hand_cannon', 'bone_sniper']) {
+      const item = gameData.items.items.find((entry) => entry.id === id);
+      expect(item?.type, id).toBe('weapon');
+      expect(item?.iconImage, id).toBe(`/assets/icons/equipment/${id}.png`);
+      expect(
+        fs.existsSync(path.resolve(__dirname, '..', 'client', item!.iconImage!.slice(1))),
+        id,
+      ).toBe(true);
+    }
+  });
+
+  it('rates bosses and elites as more dangerous than a pipe rat', () => {
+    expect(mobDanger(mob('spore_titan'))).toBeGreaterThan(mobDanger(mob('pipe_rat')));
+    expect(mobDanger(mob('pipe_rat'), { isElite: true })).toBeGreaterThan(
+      mobDanger(mob('pipe_rat')),
+    );
+  });
+
+  it('always yields one random resource when every independent roll fails', () => {
+    const drops = rollResourceDrops(mob('pipe_rat'), () => 0.999);
+    expect(drops).toHaveLength(1);
+    expect(RESOURCE_IDS).toContain(drops[0].itemId);
+    expect(drops[0].qty).toBe(1);
+  });
+
+  it('rolls independently and scales quantity upward with danger', () => {
+    const alwaysDrop = () => 0;
+    const low = rollResourceDrops(mob('pipe_rat'), alwaysDrop);
+    const high = rollResourceDrops(mob('spore_titan'), alwaysDrop);
+    expect(low.map((entry) => entry.itemId).sort()).toEqual([...RESOURCE_IDS].sort());
+    expect(high.map((entry) => entry.itemId).sort()).toEqual([...RESOURCE_IDS].sort());
+    expect(high.reduce((sum, entry) => sum + entry.qty, 0)).toBeGreaterThan(
+      low.reduce((sum, entry) => sum + entry.qty, 0),
+    );
+  });
+});

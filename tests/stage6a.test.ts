@@ -260,7 +260,11 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
     expect(first.rewards.xp).toBe(22);
     expect(first.rewards.levelUp).toBe(true);
     expect(first.rewards.newLevel).toBe(2);
-    expect(first.rewards.loot).toEqual([{ itemId: 'rat_pelt', qty: 1 }]);
+    // rng 0.5 fails all four independent resource rolls; the pity roll adds wood.
+    expect(first.rewards.loot).toEqual([
+      { itemId: 'rat_pelt', qty: 1 },
+      { itemId: 'wood', qty: 1 },
+    ]);
     const after = getCharacter(app.db)!;
     expect(after.xp).toBe(12); // 590 + 22 - 600
     expect(after.level).toBe(2);

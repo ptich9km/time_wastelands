@@ -88,7 +88,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(403).send(notVisitedResponse());
     }
     const state = getWorldState(app.db, loc.id);
-    ensureLocationActors(app.db, world, character);
+    ensureLocationActors(app.db, world, character, app.gameData.items.items);
     const actors = getLocationActors(app.db, loc.id).map((actor) => {
       const faction = getFaction(actor.factionId);
       const weapon = app.gameData.items.items.find((item) => item.id === actor.weaponId);
@@ -200,7 +200,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     openNeighbors(app.db, targetId, world);
     onExplore(app.db, targetId, app.gameData.quests.quests);
 
-    ensureLocationActors(app.db, world, character);
+    ensureLocationActors(app.db, world, character, app.gameData.items.items);
     const ambush = rollActorAmbush(app.db, targetId);
     if (ambush && !getActiveBattleForCharacter(app.db)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
@@ -208,7 +208,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         app.db,
         world,
         { ...character, location_id: targetId },
-        [actorToMob(ambush)],
+        [actorToMob(ambush, app.gameData.items.items)],
         lang,
         app.gameData.items.items,
         [],

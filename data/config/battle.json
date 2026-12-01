@@ -98,6 +98,7 @@
     "reloadHeavy": 7,
     "reloadSniper": 6,
     "useItem": 8,
+    "switchWeapon": 4,
     "flee": 0
   },
   "ai": {

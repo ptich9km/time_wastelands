@@ -37,6 +37,8 @@ export const START_STATS = {
   intel: 0, // intellect
 } as const;
 
+// Legacy/test default. Production new characters use `newGame: true`, which
+// starts with empty pockets; the arena quest only checks the first fight.
 export const START_MONEY = 50;
 
 export const NAME_RE = /^[\p{L}0-9 \-]{2,20}$/u;
@@ -207,6 +209,8 @@ export function createCharacter(
     stats?: unknown;
     portrait?: unknown;
     customPortrait?: unknown;
+    // v0.5: production new-game start — naked, no money, no starter kit.
+    newGame?: boolean;
   },
 ): Character {
   if (!isValidName(input.name)) {
@@ -259,7 +263,7 @@ export function createCharacter(
         hp_current: base.hp_current,
         hp_max: base.hp_max,
         ap_max: base.ap_max,
-        money: START_MONEY,
+        money: input.newGame ? 0 : START_MONEY,
         location_id: input.startLocationId,
         gender,
         portrait,
@@ -269,8 +273,15 @@ export function createCharacter(
     // The new row is not "the oldest character" on a multi-character account:
     // bind it for the starter kit and skill inserts.
     return runWithCharacter(character.id, () => {
-      if (input.items) {
+      if (input.items && !input.newGame) {
         grantStarterKit(db, input.items);
+      }
+      // New-game characters must not be "repaired" by the legacy backfill on
+      // the next server start; mark the one-time kit as handled.
+      if (input.newGame) {
+        db.prepare(
+          "INSERT OR REPLACE INTO meta (key, value) VALUES ('starter_kit_granted', '1')",
+        ).run();
       }
       // v0.2-B3: 7 skill rows (5 weapon skills + armor + medicine), all 0/0.
       initSkills(db);

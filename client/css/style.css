@@ -276,6 +276,7 @@ body {
 
 .screen-buttons {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: 16px;
 }
@@ -344,6 +345,106 @@ body {
 /* Stage 3: location screen */
 .location-screen {
   margin-top: 24px;
+  position: relative;
+  isolation: isolate;
+}
+
+.location-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--location-bg, none);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.2;
+  pointer-events: none;
+  border-radius: var(--radius);
+}
+
+.location-screen > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* v0.5-fix: generated city scene with reserved clickable landmarks */
+.location-scene {
+  position: relative;
+  aspect-ratio: 2048 / 816;
+  margin: 0 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.location-scene-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+.location-hotspot {
+  position: absolute;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.location-hotspot:hover,
+.location-hotspot:focus-visible {
+  background: rgba(255, 190, 90, 0.16);
+  border-color: rgba(255, 190, 90, 0.9);
+  box-shadow: 0 0 18px rgba(255, 190, 90, 0.45), inset 0 0 12px rgba(255, 190, 90, 0.18);
+  outline: none;
+}
+
+.location-hotspot:active {
+  background: rgba(255, 190, 90, 0.25);
+}
+
+.location-hotspot:disabled {
+  cursor: default;
+}
+
+.location-hotspot:disabled:hover {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.location-hotspot-label {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(15, 12, 10, 0.88);
+  color: var(--text);
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 140ms ease;
+}
+
+.location-hotspot:hover .location-hotspot-label,
+.location-hotspot:focus-visible .location-hotspot-label {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .location-hotspot,
+  .location-hotspot-label {
+    transition: none;
+  }
 }
 
 .location-screen .location-head {
@@ -661,6 +762,17 @@ body {
   align-items: start;
 }
 
+.battle-main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.battle-main .battle-actions {
+  margin-top: 0;
+}
+
 .battle-map-wrap {
   padding: 12px;
 }
@@ -682,8 +794,17 @@ body {
 }
 
 .terrain-bg,
-.terrain-grain {
+.terrain-grain,
+.battle-bg {
   pointer-events: none;
+}
+
+.battle-bg {
+  opacity: 0.62;
+}
+
+.battle-map-svg.has-bg .hex {
+  fill-opacity: 0.48;
 }
 
 .hex.obstacle-wall { fill: #241f1b; }
@@ -765,7 +886,16 @@ body {
 
 .battle-participant-name {
   flex: 1;
+  min-width: 0;
   font-size: 13px;
+}
+
+.battle-participant-level {
+  margin-left: 8px;
+  color: var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  white-space: nowrap;
 }
 
 .battle-hp-bar {
@@ -788,7 +918,7 @@ body {
 .battle-log-system { color: var(--accent); }
 .battle-log-death { color: var(--danger); }
 
-.battle-test-error {
+.battle-arena-error {
   margin-top: 10px;
   color: var(--danger);
   font-size: 13px;
@@ -2855,8 +2985,15 @@ body {
 
 .select-card-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: auto;
+}
+
+.select-card-actions .btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  white-space: normal;
 }
 
 .select-empty {
@@ -3072,4 +3209,64 @@ body {
   display: flex;
   gap: 8px;
   margin-top: 16px;
+}
+
+/* v0.5: faction membership screen. */
+.faction-screen {
+  margin-top: 24px;
+}
+
+.faction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.faction-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-left: 3px solid var(--border);
+}
+
+.faction-card.active,
+.faction-neutral.active {
+  border-left-color: var(--accent);
+  box-shadow: inset 0 0 0 1px rgba(201, 162, 39, 0.35);
+}
+
+.faction-card-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.faction-card h3 {
+  margin: 0;
+  color: var(--accent);
+}
+
+.faction-card p {
+  margin: 0;
+  font-size: 13px;
+}
+
+.faction-card-member {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.faction-neutral {
+  border-left: 3px solid var(--border);
+}
+
+/* v0.5: new-game backstory line on the creation screen. */
+.char-create-intro {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border-left: 3px solid var(--accent);
+  background: rgba(201, 162, 39, 0.06);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
 }

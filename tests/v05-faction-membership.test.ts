@@ -1,0 +1,133 @@
+// v0.5: faction membership, faction quest gating and the four full arsenals.
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
+import Fastify, { type FastifyInstance } from 'fastify';
+import type Database from 'better-sqlite3';
+import { openDb } from '../server/db';
+import { createCharacter, getCharacter } from '../server/game/entities/character';
+import { loadGameData, type GameData } from '../server/schemas/loader';
+import { loadI18n, setI18n } from '../server/i18n';
+import { factionRoutes } from '../server/api/faction';
+import { questRoutes } from '../server/api/quest';
+import {
+  claimQuest,
+  getAvailableQuests,
+  startQuest,
+} from '../server/game/entities/quest';
+
+const ROOT = path.resolve(__dirname, '..');
+const gameData = loadGameData(path.join(ROOT, 'data'));
+setI18n(loadI18n(path.join(ROOT, 'data')));
+let db: Database.Database;
+let app: FastifyInstance;
+
+beforeEach(async () => {
+  db = openDb(':memory:');
+  createCharacter(db, {
+    name: 'Партизан',
+    startLocationId: gameData.world.startLocationId,
+    items: gameData.items.items,
+  });
+  app = Fastify();
+  app.decorate('db', db);
+  app.decorate('gameData', gameData as GameData);
+  await app.register(factionRoutes);
+  await app.register(questRoutes);
+});
+
+afterEach(async () => {
+  await app.close();
+  db.close();
+});
+
+describe('v0.5 faction membership', () => {
+  it('ships 36 weapons and an icon for each of the four factions', () => {
+    for (const faction of ['soviet', 'usa', 'europe', 'china']) {
+      const weapons = gameData.items.items.filter(
+        (item) => item.type === 'weapon' && item.tags.includes(`faction:${faction}`),
+      );
+      expect(weapons, faction).toHaveLength(36);
+      expect(
+        weapons.filter((weapon) => weapon.type === 'weapon' && weapon.factionRep === 0),
+        faction,
+      ).toHaveLength(1);
+      for (const weapon of weapons) {
+        expect(weapon.iconImage, weapon.id).toBe(`/assets/icons/equipment/${weapon.id}.png`);
+        expect(fs.existsSync(path.join(ROOT, 'client', weapon.iconImage!.slice(1))), weapon.id)
+          .toBe(true);
+      }
+    }
+  });
+
+  it('starts neutral, joins one faction and refuses a second one', async () => {
+    const before = await app.inject({ method: 'GET', url: '/api/faction' });
+    expect(before.statusCode).toBe(200);
+    expect(before.json().membership).toBeNull();
+
+    const join = await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    expect(join.statusCode).toBe(200);
+    expect(join.json().membership).toBe('soviet');
+    expect(getCharacter(db)!.faction_id).toBe('soviet');
+
+    const again = await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'usa' },
+    });
+    expect(again.statusCode).toBe(400);
+    expect(again.json().error).toBe('already_member');
+  });
+
+  it('gates faction quests by membership and leaves back to neutral', async () => {
+    const quests = gameData.quests.quests;
+    const character = getCharacter(db)!;
+    const locked = getAvailableQuests(db, character, quests)
+      .find((entry) => entry.quest.id === 'soviet_oath')!;
+    expect(locked.canStart).toBe(false);
+    expect(locked.reason).toBe('faction');
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    const unlocked = getAvailableQuests(db, getCharacter(db)!, quests)
+      .find((entry) => entry.quest.id === 'soviet_oath')!;
+    expect(unlocked.canStart).toBe(true);
+
+    const leave = await app.inject({ method: 'POST', url: '/api/faction/leave' });
+    expect(leave.statusCode).toBe(200);
+    expect(leave.json().membership).toBeNull();
+    expect(getCharacter(db)!.faction_id).toBeNull();
+  });
+
+  it('refuses to start or claim a faction quest outside its faction', async () => {
+    const quests = gameData.quests.quests;
+    expect(startQuest(db, getCharacter(db)!, 'soviet_oath', quests)).toEqual({
+      ok: false,
+      error: 'faction',
+    });
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    expect(startQuest(db, getCharacter(db)!, 'soviet_oath', quests).ok).toBe(true);
+    db.prepare(
+      "UPDATE character_quests SET status = 'completed' WHERE quest_id = 'soviet_oath'",
+    ).run();
+
+    await app.inject({ method: 'POST', url: '/api/faction/leave' });
+    expect(claimQuest(db, getCharacter(db)!, 'soviet_oath', quests)).toEqual({
+      ok: false,
+      error: 'faction',
+    });
+  });
+});

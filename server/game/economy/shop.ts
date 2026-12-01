@@ -102,7 +102,7 @@ export function buyItem(
 
   const total = price * qty;
   const apply = db.transaction(() => {
-    updateCharacter(db, { id: 1, money: character.money - total });
+    updateCharacter(db, { id: character.id, money: character.money - total });
     addItem(
       db,
       itemId,
@@ -166,7 +166,7 @@ export function sellItem(
 
   const apply = db.transaction(() => {
     removeItem(db, inventoryId, 1);
-    updateCharacter(db, { id: 1, money: character.money + price });
+    updateCharacter(db, { id: character.id, money: character.money + price });
   });
   apply();
 

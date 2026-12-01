@@ -6,9 +6,11 @@ import type Database from 'better-sqlite3';
 import type { Character } from './character';
 import { getCharacter } from './character';
 import { updateCharacter } from '../../db/character-repo';
-import { addItem } from '../../db/inventory-repo';
+import { addItem, getInventory } from '../../db/inventory-repo';
 import { activeCharacterId } from '../../db/context';
+import { addReputation } from '../../db/faction-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
+import type { Item } from '../../schemas/items';
 import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
 import type { Quest, QuestObjectiveType, QuestRewards } from '../../schemas/quests';
@@ -29,7 +31,8 @@ export type QuestUnavailableReason =
   | 'level'
   | 'previous'
   | 'already_taken'
-  | 'already_completed';
+  | 'already_completed'
+  | 'faction';
 
 export interface AvailableQuest {
   quest: Quest;
@@ -39,7 +42,7 @@ export interface AvailableQuest {
   reason?: QuestUnavailableReason;
 }
 
-export type StartQuestError = 'not_found' | 'already_taken' | 'requirements';
+export type StartQuestError = 'not_found' | 'already_taken' | 'requirements' | 'faction';
 export type StartQuestResult = { ok: true } | { ok: false; error: StartQuestError };
 
 export interface QuestClaimDeps {
@@ -47,6 +50,8 @@ export interface QuestClaimDeps {
   xpConfig?: XpConfig;
   perkBonuses?: { maxHpFlat?: number; apFlat?: number };
   professionBonuses?: { maxHpFlat?: number; apFlat?: number };
+  // v0.5: item definitions let claimQuest grant weapons/armor as unique rows.
+  items?: Item[];
 }
 
 export interface QuestClaimRewards extends QuestRewards {
@@ -54,13 +59,12 @@ export interface QuestClaimRewards extends QuestRewards {
   newLevel?: number;
 }
 
-export type ClaimQuestError = 'not_found' | 'not_completed';
+export type ClaimQuestError = 'not_found' | 'not_completed' | 'faction';
 export type ClaimQuestResult =
   | { ok: true; rewards: QuestClaimRewards }
   | { ok: false; error: ClaimQuestError };
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
-
 interface QuestRow {
   quest_id: string;
   status: QuestStatus;
@@ -105,6 +109,13 @@ export function getCharacterQuests(db: Database.Database): CharacterQuest[] {
     completedAt: row.completed_at,
     turnedInAt: row.turned_in_at,
   }));
+}
+
+export function getCharacterQuestStatus(
+  db: Database.Database,
+  questId: string,
+): QuestStatus | null {
+  return getCharacterQuest(db, questId)?.status ?? null;
 }
 
 function getCharacterQuest(db: Database.Database, questId: string): CharacterQuest | null {
@@ -169,6 +180,9 @@ export function getAvailableQuests(
         reason: row.status === 'active' ? 'already_taken' : 'already_completed',
       };
     }
+    if (quest.factionId && character.faction_id !== quest.factionId) {
+      return { quest, status: 'available', progress: {}, canStart: false, reason: 'faction' };
+    }
     if (!meetsPreviousQuests(quest, (questId) => rows.get(questId)?.status)) {
       return { quest, status: 'available', progress: {}, canStart: false, reason: 'previous' };
     }
@@ -188,15 +202,41 @@ export function startQuest(
   const quest = getQuest(questId, quests);
   if (!quest) return { ok: false, error: 'not_found' };
   if (getCharacterQuest(db, questId)) return { ok: false, error: 'already_taken' };
+  // v0.5: faction quests are startable only by a member of that faction.
+  // The UI already hides them, but the REST route must enforce it too.
+  if (quest.factionId && character.faction_id !== quest.factionId) {
+    return { ok: false, error: 'faction' };
+  }
   if (!meetsPreviousQuests(quest, (id) => getCharacterQuest(db, id)?.status)) {
     return { ok: false, error: 'requirements' };
   }
   if (!meetsRequirements(character, quest)) return { ok: false, error: 'requirements' };
 
+  // v0.5: fetch objectives count what the character already carries. Starting
+  // a quest after gathering its items must not reset progress to zero.
+  const inventory = getInventory(db);
+  const progress: Record<number, number> = {};
+  for (const [index, objective] of quest.objectives.entries()) {
+    if (objective.type !== 'fetch') continue;
+    const have = inventory
+      .filter((row) => row.itemId === objective.targetId)
+      .reduce((sum, row) => sum + row.qty, 0);
+    progress[index] = Math.min(objective.count, have);
+  }
+  const completed = quest.objectives.every(
+    (objective, index) => (progress[index] ?? 0) >= objective.count,
+  );
   db.prepare(
-    `INSERT INTO character_quests (character_id, quest_id, status, progress_json)
-     VALUES (?, ?, 'active', '{}')`,
-  ).run(activeCharacterId(db), questId);
+    `INSERT INTO character_quests
+       (character_id, quest_id, status, progress_json, completed_at)
+     VALUES (?, ?, ?, ?, ?)`,
+  ).run(
+    activeCharacterId(db),
+    questId,
+    completed ? 'completed' : 'active',
+    JSON.stringify(progress),
+    completed ? new Date().toISOString() : null,
+  );
   return { ok: true };
 }
 
@@ -294,10 +334,15 @@ export function claimQuest(
 
     const current = getCharacter(db);
     if (!current) return { ok: false, error: 'not_completed' };
+    // Leaving a faction before turning in must not pay its quest reward.
+    if (quest.factionId && current.faction_id !== quest.factionId) {
+      return { ok: false, error: 'faction' };
+    }
 
     const rewards: QuestClaimRewards = {
       xp: quest.rewards.xp,
       money: quest.rewards.money,
+      reputation: quest.rewards.reputation,
       items: quest.rewards.items.map((item) => ({ ...item })),
       levelUp: false,
     };
@@ -358,8 +403,20 @@ export function claimQuest(
 
     // Reward items are granted without quest hooks: claiming must not feed
     // progress back into another quest.
+    if (rewards.reputation && quest.factionId) {
+      addReputation(db, quest.factionId, rewards.reputation);
+    }
+    const itemById = new Map((deps.items ?? []).map((item) => [item.id, item]));
     for (const reward of rewards.items) {
-      addItem(db, reward.itemId, reward.qty);
+      const item = itemById.get(reward.itemId);
+      addItem(
+        db,
+        reward.itemId,
+        reward.qty,
+        null,
+        [],
+        item?.type === 'weapon' || item?.type === 'armor',
+      );
     }
 
     db.prepare(

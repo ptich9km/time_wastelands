@@ -14,18 +14,23 @@
 Файлы: `client/assets/battle-bg/<locationId>.png`, `client/assets/battle-bg/dungeon_<dungeonId>.png`.
 Исходники генераций остаются в `import/`.
 
+Города и `ash_road` также имеют отдельный вид для экрана локации:
+`client/assets/location-bg/<locationId>.png`. Это те же финальные кадры, но
+интерактивный слой не используется в бою. Hot-spots лежат в
+`client/js/location-hotspots.js`; подсветка и клики — в `location.js`.
+
 ## Прогресс
 
-Сгенерировано 10 из 28. Промты ниже готовы к копипасту, но не нарисованные ещё помечены `—`.
+Сгенерировано 10 финальных из 28. В `import/30novgeneration/` лежат 12 файлов: два из них (`zarya_background`, `ash_road_background`) — пробные и в рантайм не идут. Промты ниже готовы к копипасту, но не нарисованные ещё помечены `—`.
 
 | # | id | статус | исходник в `import/` |
 |---|---|---|---|
-| 1 | `zarya` | нарисован | имя файла не называлось |
-| 2 | `pepel` | нарисован | имя файла не называлось |
-| 3 | `rusty_key` | нарисован | имя файла не называлось |
-| 4 | `caravan_stop` | нарисован | имя файла не называлось |
-| 5 | `ash_road` | нарисован | имя файла не называлось |
-| 6 | `old_crossing` | нарисован | имя файла не называлось |
+| 1 | `zarya` | нарисован | `trade_town_background_v0.3.0.png` (финал; `zarya_background_v0.3.0.png` — пробный) |
+| 2 | `pepel` | нарисован | `mining_town_background_v0.3.0.png` |
+| 3 | `rusty_key` | нарисован | `factory_hub_background_v0.3.0.png` |
+| 4 | `caravan_stop` | нарисован | `caravan_stop_background_v0.3.0.png` |
+| 5 | `ash_road` | нарисован | `ash_road_clear_background_v0.3.0.png` (финал; `ash_road_background_v0.3.0.png` — пробный) |
+| 6 | `old_crossing` | нарисован | `crossroad_background_v0.3.0.png` |
 | 7 | `south_road` | нарисован | `southern_highway_background_v0.3.0.png` |
 | 8 | `pine_guard` | нарисован | `forest_outpost_background_v0.3.0.png` |
 | 9 | `pine_forest` | нарисован | `old_pine_forest_background_v0.3.0.png` |

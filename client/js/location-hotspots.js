@@ -1,0 +1,32 @@
+// v0.5-fix: clickable zones over the generated city views. Coordinates are
+// fractions of the 2048x816 frame. Only landmarks explicitly reserved in the
+// generation prompt are listed; all other services stay in the action panel.
+
+export const LOCATION_HOTSPOTS = {
+  zarya: [
+    { kind: 'npc', target: 'koval', x: 0.02, y: 0.26, w: 0.18, h: 0.42, labelKey: 'npc.koval.name' },
+    { kind: 'npc', target: 'vera', x: 0.29, y: 0.20, w: 0.20, h: 0.38, labelKey: 'npc.vera.name' },
+    { kind: 'shop', target: 'zarya_shop', x: 0.53, y: 0.27, w: 0.22, h: 0.36, labelKey: 'ui.location.button.shop' },
+    { kind: 'craft', target: null, x: 0.78, y: 0.28, w: 0.20, h: 0.40, labelKey: 'ui.craft.button.workshop' },
+    { kind: 'rest', target: null, x: 0.00, y: 0.68, w: 0.18, h: 0.24, labelKey: 'ui.location.button.rest' },
+  ],
+  pepel: [
+    { kind: 'npc', target: 'molchun', x: 0.02, y: 0.34, w: 0.20, h: 0.40, labelKey: 'npc.molchun.name' },
+    { kind: 'shop', target: 'pepel_shop', x: 0.61, y: 0.34, w: 0.20, h: 0.34, labelKey: 'ui.location.button.shop' },
+    { kind: 'craft', target: null, x: 0.82, y: 0.44, w: 0.17, h: 0.34, labelKey: 'ui.craft.button.open' },
+    { kind: 'rest', target: null, x: 0.22, y: 0.34, w: 0.17, h: 0.24, labelKey: 'ui.location.button.rest' },
+  ],
+  rusty_key: [
+    { kind: 'rest', target: null, x: 0.01, y: 0.28, w: 0.14, h: 0.30, labelKey: 'ui.location.button.rest' },
+    { kind: 'shop', target: 'rusty_key_shop', x: 0.49, y: 0.20, w: 0.26, h: 0.35, labelKey: 'ui.location.button.shop' },
+    { kind: 'craft', target: null, x: 0.77, y: 0.25, w: 0.19, h: 0.40, labelKey: 'ui.craft.button.open' },
+  ],
+  caravan_stop: [
+    { kind: 'shop', target: 'caravan_shop', x: 0.47, y: 0.12, w: 0.33, h: 0.50, labelKey: 'ui.location.button.shop' },
+    { kind: 'rest', target: null, x: 0.03, y: 0.55, w: 0.16, h: 0.22, labelKey: 'ui.location.button.rest' },
+  ],
+};
+
+export function hotspotsForLocation(locationId) {
+  return LOCATION_HOTSPOTS[locationId] ?? [];
+}

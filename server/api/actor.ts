@@ -6,7 +6,6 @@ import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActor, actorToMob } from '../game/entities/location-actor';
-import { recordFactionAttack } from '../game/entities/faction';
 import type { Lang } from '../i18n';
 
 export async function actorRoutes(app: FastifyInstance): Promise<void> {
@@ -36,20 +35,19 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
         app.db,
         app.gameData.world,
         character,
-        [actorToMob(actor)],
+        [actorToMob(actor, app.gameData.items.items)],
         lang,
         app.gameData.items.items,
         [],
         app.gameData.battleConfig,
         getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
       );
+      // Reputation is settled by service.ts after a victory, not on start.
+      battle.context.factionVictimId = actor.factionId;
       createBattle(app.db, battle);
-      const attack = recordFactionAttack(app.db, actor.factionId);
       return reply.status(201).send({
         battleId: battle.id,
         factionId: actor.factionId,
-        reputation: attack.reputation,
-        completedContracts: attack.completedContracts,
       });
     },
   );

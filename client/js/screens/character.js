@@ -83,15 +83,15 @@ export function renderCharacter(root, character, options = {}) {
     </div>
     ${skillsPanel(character.skills)}
   `;
-  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenLobby || options.onTestBattle || options.onOpenCharacters) {
+  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onArena || options.onOpenCharacters) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons';
-    // Dev-only button (stage 5c); removed in stage 6.
-    if (options.onTestBattle) {
+    // v0.5: the one-time Arena trial after wake_up.
+    if (options.onArena) {
       const battleBtn = document.createElement('button');
       battleBtn.className = 'btn btn-danger';
       battleBtn.textContent = t('ui.battle.test.start');
-      battleBtn.addEventListener('click', () => options.onTestBattle());
+      battleBtn.addEventListener('click', () => options.onArena());
       nav.append(battleBtn);
     }
     if (options.onOpenInventory) {
@@ -100,6 +100,13 @@ export function renderCharacter(root, character, options = {}) {
       invBtn.textContent = t('ui.inventory.title');
       invBtn.addEventListener('click', () => options.onOpenInventory());
       nav.append(invBtn);
+    }
+    if (options.onOpenFaction) {
+      const factionBtn = document.createElement('button');
+      factionBtn.className = 'btn btn-secondary';
+      factionBtn.textContent = t('ui.location.button.faction');
+      factionBtn.addEventListener('click', () => options.onOpenFaction());
+      nav.append(factionBtn);
     }
     if (options.onOpenPerks) {
       const perksBtn = document.createElement('button');

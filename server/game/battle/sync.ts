@@ -24,6 +24,7 @@ import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { incrementSkill } from '../entities/skills';
 import { onKill } from '../entities/quest';
+import { recordFactionAttack } from '../entities/faction';
 import {
   completeDungeon,
   exitDungeon,
@@ -32,6 +33,7 @@ import {
 } from '../entities/dungeon';
 import type { Dungeon } from '../../schemas/dungeons';
 import type { BattleState, BattleLogEntry } from './state';
+import { rollResourceDrops } from './resources';
 
 // Re-exported for callers that only need the type.
 export interface LootReward {
@@ -155,6 +157,14 @@ function collectLoot(
           add(entry.itemId, rollLootQty(entry, rng));
         }
       }
+    }
+    // v0.5: common resources are rolled for every defeated mob independently
+    // of its hand-authored loot table; quantity scales with level and danger.
+    for (const drop of rollResourceDrops(mob, rng, {
+      isElite: participant.isElite === true,
+      isGolden,
+    })) {
+      add(drop.itemId, drop.qty);
     }
   }
   // v0.2-B2a: the scavenger profession increases the amount of loot, rounded
@@ -280,6 +290,12 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       rewards.levelUp = levelable.level > current.level;
       if (rewards.levelUp) rewards.newLevel = levelable.level;
 
+      // v0.5: only a won fight against a faction patrol/actor costs reputation.
+      // Starting and abandoning a fight no longer farms the contract counter.
+      if (state.context.factionVictimId) {
+        recordFactionAttack(db, state.context.factionVictimId);
+      }
+
       rewards.loot = collectLoot(
         state,
         mobs,
@@ -339,7 +355,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       }
 
       character = updateCharacter(db, {
-        id: 1,
+        id: current.id,
         xp: newXp,
         level: levelable.level,
         str: levelable.str,
@@ -362,7 +378,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       const moneyLost = current.money - Math.floor(current.money * 0.9);
       rewards.moneyLost = moneyLost;
       character = updateCharacter(db, {
-        id: 1,
+        id: current.id,
         hp_current: 1,
         money: Math.floor(current.money * 0.9),
         location_id: world.startLocationId,
@@ -374,7 +390,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         exitDungeon(db, activeRun, 'failed');
       }
     } else {
-      character = updateCharacter(db, { id: 1, hp_current: player?.hp ?? 0 });
+      character = updateCharacter(db, { id: current.id, hp_current: player?.hp ?? 0 });
     }
 
     // v0.2-B3: armor is learned by taking hits — exactly one use per battle

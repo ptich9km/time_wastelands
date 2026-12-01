@@ -204,7 +204,10 @@ describe('v0.4 auth and character list', () => {
     // The session selects the character created last (second one).
     const ids = inventory.json().items.map((row: { itemId: string }) => row.itemId);
     expect(ids).toContain('rare_crystal');
-    expect(getInventory(db).length).toBeGreaterThan(0);
+    const secondRows = db
+      .prepare('SELECT COUNT(*) AS c FROM inventory WHERE character_id = ?')
+      .get(secondId) as { c: number };
+    expect(secondRows.c).toBeGreaterThan(0);
 
     const select = await app.inject({
       method: 'POST',

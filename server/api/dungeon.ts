@@ -115,7 +115,7 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
         mobIds: room.mobIds,
         lang,
         maxMobs: 5,
-        dungeonRun: { id: run.id, room: run.currentRoom },
+        dungeonRun: { id: run.id, room: run.currentRoom, dungeonId: run.dungeonId },
       });
       if (!started.ok) {
         return reply.status(400).send({ error: started.error as StartBattleError });

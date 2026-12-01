@@ -66,6 +66,7 @@ export async function charactersRoutes(app: FastifyInstance): Promise<void> {
         stats: body.stats,
         portrait: body.portrait,
         customPortrait: body.customPortrait,
+        newGame: true,
       });
       if (req.sessionToken) setSessionCharacter(app.db, req.sessionToken, character.id);
       return reply.status(201).send({

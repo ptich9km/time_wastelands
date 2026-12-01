@@ -131,6 +131,8 @@ export const ParticipantSchema = z.object({
   weaponHits: z.number().int().min(0).optional(),
   armorHits: ArmorHitsSchema.optional(),
   mobLevel: z.number().int().min(1).optional(),
+  // v0.5-fix: the player's level is shown beside the token; mobs use mobLevel.
+  level: z.number().int().min(1).optional(),
   mobNameKey: z.string().optional(),
   characterName: z.string().optional(),
   // v0.5: the player token uses the male or female animation atlas. Mobs leave
@@ -187,6 +189,9 @@ export const BattleContextSchema = z.object({
   // fight back to its run without a second table.
   dungeonRunId: z.number().int().min(1).optional(),
   dungeonRoom: z.number().int().min(0).optional(),
+  dungeonId: z.string().optional(),
+  // v0.5: faction rep is settled only after a won patrol/actor fight.
+  factionVictimId: z.string().optional(),
 });
 export type BattleContext = z.infer<typeof BattleContextSchema>;
 

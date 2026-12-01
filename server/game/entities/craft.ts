@@ -15,6 +15,7 @@ import {
 import type { Recipe, RecipeOutput } from '../../schemas/recipes';
 import type { WorldFile } from '../../schemas/world';
 import type { Item } from '../../schemas/items';
+import type { Quest } from '../../schemas/quests';
 import type { Character } from './character';
 import { activeCharacterId } from '../../db/context';
 
@@ -110,9 +111,12 @@ function countItem(inventory: InventoryRow[], itemId: string): number {
  * before the first v0.3 craft call.
  */
 export function ensureStarterRecipes(db: Database.Database, recipes: Recipe[]): void {
+  // v0.5: the marker is per character. A global marker made new characters on
+  // an existing account miss the starter recipes entirely.
+  const markerKey = `${STARTER_META_KEY}:${activeCharacterId(db)}`;
   const marker = db
     .prepare('SELECT value FROM meta WHERE key = ?')
-    .get(STARTER_META_KEY) as { value: string } | undefined;
+    .get(markerKey) as { value: string } | undefined;
   if (marker) return;
 
   db.transaction(() => {
@@ -120,7 +124,7 @@ export function ensureStarterRecipes(db: Database.Database, recipes: Recipe[]): 
       if (recipe.starter) insertKnownRecipe(db, recipe.id);
     }
     db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(
-      STARTER_META_KEY,
+      markerKey,
       new Date().toISOString(),
     );
   })();
@@ -139,7 +143,7 @@ export function canCraft(
 ): CanCraftResult {
   if (world) {
     const location = world.locations.find((loc) => loc.id === character.location_id);
-    if (!location || location.type !== 'city') {
+    if (!location || (location.type !== 'city' && !location.crafting)) {
       return { ok: false, error: 'not_in_city' };
     }
   }
@@ -247,7 +251,7 @@ export function craft(
   character: Character,
   recipeId: string,
   recipes: Recipe[],
-  options: { world?: WorldFile; now?: number; items?: Item[] } = {},
+  options: { world?: WorldFile; now?: number; items?: Item[]; quests?: Quest[] } = {},
 ): CraftResult {
   const recipe = getRecipe(recipeId, recipes);
   if (!recipe) return { ok: false, error: 'not_found' };
@@ -278,7 +282,7 @@ export function craft(
       recipe.output.itemId,
       recipe.output.qty,
       null,
-      [],
+      options.quests ?? [],
       output?.type === 'weapon' || output?.type === 'armor',
     );
     return null;
@@ -307,6 +311,7 @@ export function claimCraft(
   recipes: Recipe[],
   now: number = Date.now(),
   items: Item[] = [],
+  quests: Quest[] = [],
 ): ClaimResult {
   const row = getActiveCraftJob(db);
   if (!row) return { ok: false, error: 'no_job' };
@@ -328,7 +333,7 @@ export function claimCraft(
       row.output.itemId,
       row.output.qty,
       null,
-      [],
+      quests,
       output?.type === 'weapon' || output?.type === 'armor',
     );
     markCraftJobClaimed(db, row.id, new Date(now).toISOString());
@@ -366,7 +371,7 @@ export function learnRecipe(
   }
 
   const apply = db.transaction(() => {
-    updateCharacter(db, { id: 1, money: character.money - price });
+    updateCharacter(db, { id: character.id, money: character.money - price });
     insertKnownRecipe(db, recipe.id);
   });
   apply();

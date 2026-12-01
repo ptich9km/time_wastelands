@@ -47,6 +47,10 @@ export function renderCharacterCreate(root, options = {}) {
     header.append(back);
   }
 
+  const intro = document.createElement('p');
+  intro.className = 'char-create-intro';
+  intro.textContent = t('ui.character.create.intro');
+
   const nameLabel = document.createElement('label');
   nameLabel.className = 'char-create-label';
   nameLabel.textContent = t('ui.character.create.name');
@@ -113,7 +117,7 @@ export function renderCharacterCreate(root, options = {}) {
   reset.textContent = t('ui.character.create.reset');
   actions.append(submit, reset);
 
-  wrap.append(header, nameLabel, genderBlock, portraitBlock, statsPanel, actions, errorEl);
+  wrap.append(header, intro, nameLabel, genderBlock, portraitBlock, statsPanel, actions, errorEl);
   root.replaceChildren(wrap);
 
   const showError = (text) => {

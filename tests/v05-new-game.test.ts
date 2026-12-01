@@ -1,0 +1,151 @@
+// v0.5: a new character starts naked in the wastes and earns the first gear
+// through the Koval chain / Arena trial; the Arena itself pays no tags.
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import path from 'node:path';
+import Fastify from 'fastify';
+import type Database from 'better-sqlite3';
+import { openDb } from '../server/db';
+import { createCharacter, getCharacter } from '../server/game/entities/character';
+import { equipItem, getInventory } from '../server/db/inventory-repo';
+import { loadGameData, type GameData } from '../server/schemas/loader';
+import { loadI18n, setI18n } from '../server/i18n';
+import { claimQuest, getAvailableQuests, onKill, onTalk, startQuest } from '../server/game/entities/quest';
+import { craft, ensureStarterRecipes } from '../server/game/entities/craft';
+import { addItem } from '../server/db/inventory-repo';
+import { registerAccount } from '../server/auth/accounts';
+import { battleRoutes } from '../server/api/battle';
+
+const DATA_DIR = path.resolve(__dirname, '..', 'data');
+const gameData = loadGameData(DATA_DIR);
+setI18n(loadI18n(DATA_DIR));
+
+let db: Database.Database;
+
+beforeEach(() => {
+  db = openDb(':memory:');
+  createCharacter(db, {
+    name: 'Найдёныш',
+    startLocationId: gameData.world.startLocationId,
+    items: gameData.items.items,
+    newGame: true,
+  });
+});
+
+afterEach(() => {
+  db.close();
+});
+
+function count(itemId: string): number {
+  return getInventory(db)
+    .filter((row) => row.itemId === itemId)
+    .reduce((sum, row) => sum + row.qty, 0);
+}
+
+describe('v0.5 new-game chain', () => {
+  it('starts with no inventory and no money', () => {
+    expect(getInventory(db)).toEqual([]);
+    expect(getCharacter(db)!.money).toBe(0);
+  });
+
+  it('wake_up gives the jacket and pipe, arena_trial gives no tags', () => {
+    expect(startQuest(db, getCharacter(db)!, 'wake_up', gameData.quests.quests).ok).toBe(true);
+    onTalk(db, 'koval', gameData.quests.quests);
+    const wake = claimQuest(db, getCharacter(db)!, 'wake_up', gameData.quests.quests);
+    expect(wake.ok).toBe(true);
+    expect(count('leather_jacket')).toBe(1);
+    expect(count('rusty_pipe')).toBe(1);
+    expect(getCharacter(db)!.money).toBe(0);
+
+    expect(startQuest(db, getCharacter(db)!, 'arena_trial', gameData.quests.quests).ok).toBe(true);
+    onKill(db, 'pipe_rat', 1, gameData.quests.quests);
+    const arena = claimQuest(db, getCharacter(db)!, 'arena_trial', gameData.quests.quests);
+    expect(arena.ok).toBe(true);
+    expect(getCharacter(db)!.money).toBe(0);
+    expect(count('army_tag')).toBe(0);
+  });
+
+  it('the four faction starter pistols cost 50 tags', () => {
+    for (const id of ['nagant_1895', 'm1911a1', 'luger_p08', 'type54']) {
+      const item = gameData.items.items.find((entry) => entry.id === id);
+      expect(item?.type, id).toBe('weapon');
+      if (item?.type === 'weapon') {
+        expect(item.price, id).toBe(50);
+        expect(item.factionRep, id).toBe(0);
+      }
+    }
+  });
+});
+
+describe('v0.5 prehistoric workshop chain', () => {
+  it('crafts one of four starter-known weapons and completes the workshop quest', () => {
+    const quests = gameData.quests.quests;
+    const character = getCharacter(db)!;
+    startQuest(db, character, 'wake_up', quests);
+    onTalk(db, 'koval', quests);
+    claimQuest(db, character, 'wake_up', quests);
+    startQuest(db, getCharacter(db)!, 'arena_trial', quests);
+    onKill(db, 'pipe_rat', 1, quests);
+    claimQuest(db, getCharacter(db)!, 'arena_trial', quests);
+
+    for (const [itemId, qty] of [
+      ['scrap_metal', 2],
+      ['polymer', 1],
+      ['wood', 1],
+      ['sulfur', 1],
+    ] as const) {
+      addItem(db, itemId, qty);
+    }
+
+    expect(startQuest(db, getCharacter(db)!, 'workshop_bone_pistol', quests).ok).toBe(true);
+    ensureStarterRecipes(db, gameData.recipes.recipes);
+    const crafted = craft(db, getCharacter(db)!, 'craft_bone_pistol', gameData.recipes.recipes, {
+      world: gameData.world,
+      items: gameData.items.items,
+      quests,
+    });
+    expect(crafted.ok).toBe(true);
+    expect(count('bone_pistol')).toBe(1);
+    const quest = getAvailableQuests(db, getCharacter(db)!, quests)
+      .find((entry) => entry.quest.id === 'workshop_bone_pistol')!;
+    expect(quest.status).toBe('completed');
+  });
+});
+
+describe('v0.5 Arena server rules', () => {
+  it('requires an active trial, Zarya and an equipped weapon', async () => {
+    expect(registerAccount(db, 'tester', 'secret1').ok).toBe(true);
+    const app = Fastify();
+    app.decorate('db', db);
+    app.decorate('gameData', gameData as GameData);
+    await app.register(battleRoutes);
+
+    const start = (mobIds: string[]) =>
+      app.inject({ method: 'POST', url: '/api/battle/start', payload: { mobIds } });
+
+    // No active arena_trial quest yet.
+    expect((await start(['pipe_rat'])).json().error).toBe('arena_unavailable');
+
+    const quests = gameData.quests.quests;
+    startQuest(db, getCharacter(db)!, 'wake_up', quests);
+    onTalk(db, 'koval', quests);
+    claimQuest(db, getCharacter(db)!, 'wake_up', quests, { items: gameData.items.items });
+    startQuest(db, getCharacter(db)!, 'arena_trial', quests);
+
+    // The pipe is in the backpack, not equipped.
+    expect((await start(['pipe_rat'])).json().error).toBe('no_weapon');
+
+    const pipe = getInventory(db).find((row) => row.itemId === 'rusty_pipe')!;
+    equipItem(db, getCharacter(db)!, pipe.id, gameData);
+
+    expect((await start(['ash_dog'])).json().error).toBe('invalid_arena_mob');
+
+    db.prepare("UPDATE characters SET location_id = 'ash_road' WHERE id = ?").run(getCharacter(db)!.id);
+    expect((await start(['pipe_rat'])).json().error).toBe('not_in_arena');
+    db.prepare("UPDATE characters SET location_id = 'zarya' WHERE id = ?").run(getCharacter(db)!.id);
+
+    expect((await start(['pipe_rat'])).statusCode).toBe(201);
+    expect((await start(['pipe_rat'])).statusCode).toBe(409);
+    await app.close();
+  });
+});

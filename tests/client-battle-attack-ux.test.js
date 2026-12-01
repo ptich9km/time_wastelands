@@ -100,6 +100,7 @@ function makeState(ap, mobHp) {
         id: 'player',
         kind: 'player',
         characterName: 'Hero',
+        level: 3,
         hp: 50,
         hpMax: 50,
         ap,
@@ -114,6 +115,7 @@ function makeState(ap, mobHp) {
         id: 'mob_1',
         kind: 'mob',
         mobNameKey: 'mob.pipe_rat.name',
+        mobLevel: 2,
         hp: mobHp,
         hpMax: 20,
         ap: 0,
@@ -154,6 +156,13 @@ describe('battle attack UX', () => {
 
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const main = container.querySelector('.battle-layout > .battle-main');
+    expect(main).toBeTruthy();
+    expect(main.querySelector('.battle-map-wrap')).toBeTruthy();
+    expect(main.querySelector('.battle-actions')).toBeTruthy();
+    expect(main.nextElementSibling).toBe(container.querySelector('.battle-side'));
+    expect(container.querySelectorAll('.battle-participant-level:not([hidden])')).toHaveLength(2);
 
     mocks.hex.onHexClick({ q: 1, r: 0 });
     await new Promise((resolve) => setTimeout(resolve, 0));

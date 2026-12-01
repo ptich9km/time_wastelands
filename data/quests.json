@@ -1,12 +1,70 @@
 {
-  "version": "1.1",
+  "version": "1.4",
   "quests": [
+    {
+      "id": "wake_up",
+      "nameKey": "quest.wake_up.name",
+      "descriptionKey": "quest.wake_up.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1
+      },
+      "objectives": [
+        {
+          "type": "talk",
+          "targetId": "koval",
+          "count": 1,
+          "descriptionKey": "quest.wake_up.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 10,
+        "money": 0,
+        "items": [
+          {
+            "itemId": "leather_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "rusty_pipe",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "arena_trial",
+      "nameKey": "quest.arena_trial.name",
+      "descriptionKey": "quest.arena_trial.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "wake_up"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "pipe_rat",
+          "count": 1,
+          "descriptionKey": "quest.arena_trial.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 20,
+        "money": 0,
+        "items": []
+      }
+    },
     {
       "id": "rat_plague",
       "nameKey": "quest.rat_plague.name",
       "descriptionKey": "quest.rat_plague.desc",
       "giverNpcId": "koval",
-      "requirements": { "level": 1 },
+      "requirements": {
+        "level": 1
+      },
       "objectives": [
         {
           "type": "kill",
@@ -18,7 +76,12 @@
       "rewards": {
         "xp": 50,
         "money": 20,
-        "items": [{ "itemId": "medkit", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ]
       }
     },
     {
@@ -26,7 +89,9 @@
       "nameKey": "quest.medkit_for_vera.name",
       "descriptionKey": "quest.medkit_for_vera.desc",
       "giverNpcId": "vera",
-      "requirements": { "level": 1 },
+      "requirements": {
+        "level": 1
+      },
       "objectives": [
         {
           "type": "fetch",
@@ -35,14 +100,19 @@
           "descriptionKey": "quest.medkit_for_vera.obj"
         }
       ],
-      "rewards": { "xp": 30, "money": 15 }
+      "rewards": {
+        "xp": 30,
+        "money": 15
+      }
     },
     {
       "id": "mine_scout",
       "nameKey": "quest.mine_scout.name",
       "descriptionKey": "quest.mine_scout.desc",
       "giverNpcId": "molchun",
-      "requirements": { "level": 2 },
+      "requirements": {
+        "level": 2
+      },
       "objectives": [
         {
           "type": "explore",
@@ -54,7 +124,12 @@
       "rewards": {
         "xp": 40,
         "money": 25,
-        "items": [{ "itemId": "ammo_light", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ]
       }
     },
     {
@@ -62,7 +137,9 @@
       "nameKey": "quest.metal_for_forge.name",
       "descriptionKey": "quest.metal_for_forge.desc",
       "giverNpcId": "koval",
-      "requirements": { "level": 1 },
+      "requirements": {
+        "level": 1
+      },
       "objectives": [
         {
           "type": "fetch",
@@ -71,14 +148,19 @@
           "descriptionKey": "quest.metal_for_forge.obj"
         }
       ],
-      "rewards": { "xp": 25, "money": 15 }
+      "rewards": {
+        "xp": 25,
+        "money": 15
+      }
     },
     {
       "id": "rat_hunt",
       "nameKey": "quest.rat_hunt.name",
       "descriptionKey": "quest.rat_hunt.desc",
       "giverNpcId": "koval",
-      "requirements": { "level": 2 },
+      "requirements": {
+        "level": 2
+      },
       "objectives": [
         {
           "type": "kill",
@@ -87,14 +169,19 @@
           "descriptionKey": "quest.rat_hunt.obj"
         }
       ],
-      "rewards": { "xp": 50, "money": 25 }
+      "rewards": {
+        "xp": 50,
+        "money": 25
+      }
     },
     {
       "id": "bandit_trail",
       "nameKey": "quest.bandit_trail.name",
       "descriptionKey": "quest.bandit_trail.desc",
       "giverNpcId": "koval",
-      "requirements": { "level": 3 },
+      "requirements": {
+        "level": 3
+      },
       "objectives": [
         {
           "type": "kill",
@@ -103,14 +190,19 @@
           "descriptionKey": "quest.bandit_trail.obj"
         }
       ],
-      "rewards": { "xp": 80, "money": 40 }
+      "rewards": {
+        "xp": 80,
+        "money": 40
+      }
     },
     {
       "id": "miner_charm",
       "nameKey": "quest.miner_charm.name",
       "descriptionKey": "quest.miner_charm.desc",
       "giverNpcId": "molchun",
-      "requirements": { "level": 3 },
+      "requirements": {
+        "level": 3
+      },
       "objectives": [
         {
           "type": "explore",
@@ -119,14 +211,22 @@
           "descriptionKey": "quest.miner_charm.obj"
         }
       ],
-      "rewards": { "xp": 60, "money": 30 }
+      "rewards": {
+        "xp": 60,
+        "money": 30
+      }
     },
     {
       "id": "rat_elder_hunt",
       "nameKey": "quest.rat_elder_hunt.name",
       "descriptionKey": "quest.rat_elder_hunt.desc",
       "giverNpcId": "molchun",
-      "requirements": { "level": 4, "previousQuests": ["miner_charm"] },
+      "requirements": {
+        "level": 4,
+        "previousQuests": [
+          "miner_charm"
+        ]
+      },
       "objectives": [
         {
           "type": "kill",
@@ -138,7 +238,12 @@
       "rewards": {
         "xp": 100,
         "money": 50,
-        "items": [{ "itemId": "medkit", "qty": 2 }]
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ]
       }
     },
     {
@@ -146,7 +251,9 @@
       "nameKey": "quest.medkit_supply.name",
       "descriptionKey": "quest.medkit_supply.desc",
       "giverNpcId": "vera",
-      "requirements": { "level": 2 },
+      "requirements": {
+        "level": 2
+      },
       "objectives": [
         {
           "type": "fetch",
@@ -155,14 +262,19 @@
           "descriptionKey": "quest.medkit_supply.obj"
         }
       ],
-      "rewards": { "xp": 35, "money": 20 }
+      "rewards": {
+        "xp": 35,
+        "money": 20
+      }
     },
     {
       "id": "double_trouble",
       "nameKey": "quest.double_trouble.name",
       "descriptionKey": "quest.double_trouble.desc",
       "giverNpcId": "koval",
-      "requirements": { "level": 5 },
+      "requirements": {
+        "level": 5
+      },
       "objectives": [
         {
           "type": "kill",
@@ -180,7 +292,12 @@
       "rewards": {
         "xp": 120,
         "money": 60,
-        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 1
+          }
+        ]
       }
     },
     {
@@ -188,7 +305,9 @@
       "nameKey": "quest.strange_spores.name",
       "descriptionKey": "quest.strange_spores.desc",
       "giverNpcId": "vera",
-      "requirements": { "level": 2 },
+      "requirements": {
+        "level": 2
+      },
       "objectives": [
         {
           "type": "fetch",
@@ -197,14 +316,22 @@
           "descriptionKey": "quest.strange_spores.obj"
         }
       ],
-      "rewards": { "xp": 40, "money": 20 }
+      "rewards": {
+        "xp": 40,
+        "money": 20
+      }
     },
     {
       "id": "institute_9_scout",
       "nameKey": "quest.institute_9_scout.name",
       "descriptionKey": "quest.institute_9_scout.desc",
       "giverNpcId": "vera",
-      "requirements": { "level": 4, "previousQuests": ["strange_spores"] },
+      "requirements": {
+        "level": 4,
+        "previousQuests": [
+          "strange_spores"
+        ]
+      },
       "objectives": [
         {
           "type": "explore",
@@ -216,7 +343,12 @@
       "rewards": {
         "xp": 80,
         "money": 40,
-        "items": [{ "itemId": "military_flashlight", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "military_flashlight",
+            "qty": 1
+          }
+        ]
       }
     },
     {
@@ -224,7 +356,12 @@
       "nameKey": "quest.spore_priest_hunt.name",
       "descriptionKey": "quest.spore_priest_hunt.desc",
       "giverNpcId": "vera",
-      "requirements": { "level": 6, "previousQuests": ["institute_9_scout"] },
+      "requirements": {
+        "level": 6,
+        "previousQuests": [
+          "institute_9_scout"
+        ]
+      },
       "objectives": [
         {
           "type": "kill",
@@ -236,7 +373,12 @@
       "rewards": {
         "xp": 150,
         "money": 80,
-        "items": [{ "itemId": "stimpack", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          }
+        ]
       }
     },
     {
@@ -244,7 +386,12 @@
       "nameKey": "quest.truth_of_silent_hour.name",
       "descriptionKey": "quest.truth_of_silent_hour.desc",
       "giverNpcId": "vera",
-      "requirements": { "level": 8, "previousQuests": ["spore_priest_hunt"] },
+      "requirements": {
+        "level": 8,
+        "previousQuests": [
+          "spore_priest_hunt"
+        ]
+      },
       "objectives": [
         {
           "type": "talk",
@@ -253,7 +400,486 @@
           "descriptionKey": "quest.truth_of_silent_hour.obj"
         }
       ],
-      "rewards": { "xp": 200, "money": 100 }
+      "rewards": {
+        "xp": 200,
+        "money": 100
+      }
+    },
+    {
+      "id": "soviet_oath",
+      "nameKey": "quest.soviet_oath.name",
+      "descriptionKey": "quest.soviet_oath.desc",
+      "giverNpcId": "soviet_quartermaster",
+      "factionId": "soviet",
+      "requirements": {
+        "level": 1,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "bandit_scout",
+          "count": 3,
+          "descriptionKey": "quest.soviet_oath.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "money": 40,
+        "items": [
+          {
+            "itemId": "tt_pistol",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "soviet_iron",
+      "nameKey": "quest.soviet_iron.name",
+      "descriptionKey": "quest.soviet_iron.desc",
+      "giverNpcId": "soviet_quartermaster",
+      "factionId": "soviet",
+      "requirements": {
+        "level": 2,
+        "previousQuests": [
+          "soviet_oath"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "scrap_metal",
+          "count": 5,
+          "descriptionKey": "quest.soviet_iron.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 120,
+        "money": 80,
+        "items": [
+          {
+            "itemId": "pps43",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "soviet_banner",
+      "nameKey": "quest.soviet_banner.name",
+      "descriptionKey": "quest.soviet_banner.desc",
+      "giverNpcId": "soviet_quartermaster",
+      "factionId": "soviet",
+      "requirements": {
+        "level": 4,
+        "previousQuests": [
+          "soviet_iron"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "bandit_brute",
+          "count": 1,
+          "descriptionKey": "quest.soviet_banner.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 220,
+        "money": 150,
+        "items": [
+          {
+            "itemId": "ppsh41",
+            "qty": 1
+          }
+        ],
+        "reputation": 25
+      }
+    },
+    {
+      "id": "usa_patrol_duty",
+      "nameKey": "quest.usa_patrol_duty.name",
+      "descriptionKey": "quest.usa_patrol_duty.desc",
+      "giverNpcId": "usa_quartermaster",
+      "factionId": "usa",
+      "requirements": {
+        "level": 1,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "ash_dog",
+          "count": 3,
+          "descriptionKey": "quest.usa_patrol_duty.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "money": 40,
+        "items": [
+          {
+            "itemId": "m9",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "usa_supply",
+      "nameKey": "quest.usa_supply.name",
+      "descriptionKey": "quest.usa_supply.desc",
+      "giverNpcId": "usa_quartermaster",
+      "factionId": "usa",
+      "requirements": {
+        "level": 2,
+        "previousQuests": [
+          "usa_patrol_duty"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "ammo_medium",
+          "count": 2,
+          "descriptionKey": "quest.usa_supply.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 120,
+        "money": 80,
+        "items": [
+          {
+            "itemId": "m1911a1",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "usa_dominance",
+      "nameKey": "quest.usa_dominance.name",
+      "descriptionKey": "quest.usa_dominance.desc",
+      "giverNpcId": "usa_quartermaster",
+      "factionId": "usa",
+      "requirements": {
+        "level": 4,
+        "previousQuests": [
+          "usa_supply"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "marauder",
+          "count": 1,
+          "descriptionKey": "quest.usa_dominance.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 240,
+        "money": 180,
+        "items": [
+          {
+            "itemId": "m4a1",
+            "qty": 1
+          }
+        ],
+        "reputation": 25
+      }
+    },
+    {
+      "id": "europe_medicine",
+      "nameKey": "quest.europe_medicine.name",
+      "descriptionKey": "quest.europe_medicine.desc",
+      "giverNpcId": "europe_quartermaster",
+      "factionId": "europe",
+      "requirements": {
+        "level": 1,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "medkit",
+          "count": 3,
+          "descriptionKey": "quest.europe_medicine.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "money": 40,
+        "items": [
+          {
+            "itemId": "p38",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "europe_hunt",
+      "nameKey": "quest.europe_hunt.name",
+      "descriptionKey": "quest.europe_hunt.desc",
+      "giverNpcId": "europe_quartermaster",
+      "factionId": "europe",
+      "requirements": {
+        "level": 2,
+        "previousQuests": [
+          "europe_medicine"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "spore_hound",
+          "count": 2,
+          "descriptionKey": "quest.europe_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 140,
+        "money": 90,
+        "items": [
+          {
+            "itemId": "mp40",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "europe_lab",
+      "nameKey": "quest.europe_lab.name",
+      "descriptionKey": "quest.europe_lab.desc",
+      "giverNpcId": "europe_quartermaster",
+      "factionId": "europe",
+      "requirements": {
+        "level": 4,
+        "previousQuests": [
+          "europe_hunt"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "institute_9",
+          "count": 1,
+          "descriptionKey": "quest.europe_lab.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 260,
+        "money": 200,
+        "items": [
+          {
+            "itemId": "hk416",
+            "qty": 1
+          }
+        ],
+        "reputation": 25
+      }
+    },
+    {
+      "id": "china_steel",
+      "nameKey": "quest.china_steel.name",
+      "descriptionKey": "quest.china_steel.desc",
+      "giverNpcId": "china_quartermaster",
+      "factionId": "china",
+      "requirements": {
+        "level": 1,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "scrap_metal",
+          "count": 5,
+          "descriptionKey": "quest.china_steel.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 80,
+        "money": 40,
+        "items": [
+          {
+            "itemId": "type59",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "china_hunt",
+      "nameKey": "quest.china_hunt.name",
+      "descriptionKey": "quest.china_hunt.desc",
+      "giverNpcId": "china_quartermaster",
+      "factionId": "china",
+      "requirements": {
+        "level": 2,
+        "previousQuests": [
+          "china_steel"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "rot_walker",
+          "count": 3,
+          "descriptionKey": "quest.china_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 140,
+        "money": 90,
+        "items": [
+          {
+            "itemId": "type56",
+            "qty": 1
+          }
+        ],
+        "reputation": 10
+      }
+    },
+    {
+      "id": "china_dragon",
+      "nameKey": "quest.china_dragon.name",
+      "descriptionKey": "quest.china_dragon.desc",
+      "giverNpcId": "china_quartermaster",
+      "factionId": "china",
+      "requirements": {
+        "level": 5,
+        "previousQuests": [
+          "china_hunt"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "spore_priest",
+          "count": 1,
+          "descriptionKey": "quest.china_dragon.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 300,
+        "money": 220,
+        "items": [
+          {
+            "itemId": "qbz95",
+            "qty": 1
+          }
+        ],
+        "reputation": 25
+      }
+    },
+    {
+      "id": "workshop_bone_pistol",
+      "nameKey": "quest.workshop_bone_pistol.name",
+      "descriptionKey": "quest.workshop_bone_pistol.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "arena_trial"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "bone_pistol",
+          "count": 1,
+          "descriptionKey": "quest.workshop_bone_pistol.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 30,
+        "money": 0,
+        "items": []
+      }
+    },
+    {
+      "id": "workshop_pipe_carbine",
+      "nameKey": "quest.workshop_pipe_carbine.name",
+      "descriptionKey": "quest.workshop_pipe_carbine.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "arena_trial"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "pipe_carbine",
+          "count": 1,
+          "descriptionKey": "quest.workshop_pipe_carbine.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 30,
+        "money": 0,
+        "items": []
+      }
+    },
+    {
+      "id": "workshop_scrap_hand_cannon",
+      "nameKey": "quest.workshop_scrap_hand_cannon.name",
+      "descriptionKey": "quest.workshop_scrap_hand_cannon.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "arena_trial"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "scrap_hand_cannon",
+          "count": 1,
+          "descriptionKey": "quest.workshop_scrap_hand_cannon.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 30,
+        "money": 0,
+        "items": []
+      }
+    },
+    {
+      "id": "workshop_bone_sniper",
+      "nameKey": "quest.workshop_bone_sniper.name",
+      "descriptionKey": "quest.workshop_bone_sniper.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "arena_trial"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "bone_sniper",
+          "count": 1,
+          "descriptionKey": "quest.workshop_bone_sniper.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 30,
+        "money": 0,
+        "items": []
+      }
     }
   ]
 }

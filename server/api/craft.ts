@@ -84,6 +84,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     const result = craft(app.db, character, recipeId, app.gameData.recipes.recipes, {
       world: app.gameData.world,
       items: app.gameData.items.items,
+      quests: app.gameData.quests.quests,
     });
     if (!result.ok) {
       return reply.status(400).send({
@@ -109,6 +110,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.recipes.recipes,
       Date.now(),
       app.gameData.items.items,
+      app.gameData.quests.quests,
     );
     if (!result.ok) {
       return reply.status(400).send({

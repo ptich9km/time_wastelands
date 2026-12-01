@@ -168,6 +168,7 @@ describe('data/world.json (C3 content)', () => {
 
   it('caravan_stop и hunter_camp — лагеря; у стоянки есть магазин', () => {
     expect(loc('caravan_stop').type).toBe('camp');
+    expect(loc('caravan_stop').crafting).toBe(true);
     expect(loc('hunter_camp').type).toBe('camp');
     expect(loc('caravan_stop').cover).toBe(true);
     expect(loc('hunter_camp').cover).toBe(true);

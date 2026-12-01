@@ -16,6 +16,11 @@ export const ActionSchema = z.discriminatedUnion('type', [
     itemId: z.string().min(1),
     inventoryId: z.number().int().positive(),
   }),
+  z.object({
+    type: z.literal('switchWeapon'),
+    itemId: z.string().min(1),
+    inventoryId: z.number().int().positive(),
+  }),
   z.object({ type: z.literal('flee') }),
   z.object({ type: z.literal('endTurn') }),
   z.object({ type: z.literal('aim') }),
@@ -42,6 +47,7 @@ export type ActionError =
   | 'cannot_flee'
   | 'invalid_stance'
   | 'not_equipped'
+  | 'already_equipped'
   | 'unknown_item'
   | 'requirements_not_met'
   | 'cover_not_available'

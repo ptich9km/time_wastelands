@@ -5,6 +5,7 @@
 import type Database from 'better-sqlite3';
 import type { WorldFile } from '../../schemas/world';
 import type { Mob } from '../../schemas/mobs';
+import type { Item } from '../../schemas/items';
 import type { Character } from './character';
 import { activeCharacterId } from '../../db/context';
 import { FACTIONS, getFaction, type FactionDef } from './faction';
@@ -13,6 +14,15 @@ export const ACTOR_NAME_KEYS = Array.from(
   { length: 20 },
   (_, index) => `actor.name.${index + 1}`,
 );
+
+export interface ActorEquipment {
+  weaponId: string | null;
+  armor: {
+    head: string | null;
+    torso: string | null;
+    legs: string | null;
+  };
+}
 
 export interface LocationActor {
   id: number;
@@ -24,6 +34,7 @@ export interface LocationActor {
   hp: number;
   hpMax: number;
   weaponId: string | null;
+  equipment: ActorEquipment;
   status: 'alive' | 'dead';
 }
 
@@ -37,10 +48,31 @@ interface ActorRow {
   hp: number;
   hp_max: number;
   weapon_id: string | null;
+  equipment_json: string | null;
   status: 'alive' | 'dead';
 }
 
+function parseEquipment(raw: string | null, weaponId: string | null): ActorEquipment {
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw) as Partial<ActorEquipment>;
+      return {
+        weaponId: parsed.weaponId ?? weaponId,
+        armor: {
+          head: parsed.armor?.head ?? null,
+          torso: parsed.armor?.torso ?? null,
+          legs: parsed.armor?.legs ?? null,
+        },
+      };
+    } catch {
+      // Fall through to the legacy weapon-only shape.
+    }
+  }
+  return { weaponId, armor: { head: null, torso: null, legs: null } };
+}
+
 function toActor(row: ActorRow): LocationActor {
+  const equipment = parseEquipment(row.equipment_json, row.weapon_id);
   return {
     id: row.id,
     characterId: row.character_id,
@@ -50,7 +82,8 @@ function toActor(row: ActorRow): LocationActor {
     level: row.level,
     hp: row.hp,
     hpMax: row.hp_max,
-    weaponId: row.weapon_id,
+    weaponId: equipment.weaponId,
+    equipment,
     status: row.status,
   };
 }
@@ -90,22 +123,94 @@ function pickFaction(rng: () => number, index: number): FactionDef {
   return FACTIONS[(start + index) % FACTIONS.length];
 }
 
+function pickActorEquipment(
+  rng: () => number,
+  factionId: string,
+  level: number,
+  items: Item[],
+): ActorEquipment {
+  const factionTag = `faction:${factionId}`;
+  // v0.5-fix: a level-1 scavenger cannot carry a 12k-tag rifle. The price cap
+  // keeps the guaranteed loot roughly proportional to the actor's level.
+  const priceCap = 200 + level * 200;
+  const weapons = items.filter(
+    (item) =>
+      item.type === 'weapon' &&
+      item.tags.includes(factionTag) &&
+      item.level <= level &&
+      item.price <= priceCap,
+  );
+  const fallback = items.find(
+    (item) =>
+      item.type === 'weapon' &&
+      item.tags.includes(factionTag) &&
+      item.factionRep === 0,
+  );
+  const weapon = weapons.length > 0
+    ? weapons[Math.floor(rng() * weapons.length)]
+    : fallback;
+  const armor = { head: null, torso: null, legs: null } as ActorEquipment['armor'];
+  for (const slot of ['head', 'torso', 'legs'] as const) {
+    const candidates = items.filter(
+      (item) =>
+        item.type === 'armor' &&
+        item.slot === slot &&
+        item.level <= level &&
+        item.price <= priceCap,
+    );
+    if (candidates.length > 0 && rng() < 0.45) {
+      armor[slot] = candidates[Math.floor(rng() * candidates.length)].id;
+    }
+  }
+  return { weaponId: weapon?.id ?? null, armor };
+}
+
 /** Creates the actor cast for this character once; later calls are no-ops. */
 export function ensureLocationActors(
   db: Database.Database,
   world: WorldFile,
   character: Character,
+  items: Item[] = [],
 ): void {
   const characterId = activeCharacterId(db);
   const existing = db
     .prepare('SELECT COUNT(*) AS count FROM location_actors WHERE character_id = ?')
     .get(characterId) as { count: number };
-  if (existing.count > 0) return;
+  if (existing.count > 0) {
+    // Old saves predate the random gear columns: fill them once, without
+    // changing the seeded cast.
+    if (items.length > 0) {
+      const rows = db
+        .prepare(
+          `SELECT id, name_key, faction_id, level FROM location_actors
+           WHERE character_id = ? AND equipment_json IS NULL`,
+        )
+        .all(characterId) as Array<{
+          id: number;
+          name_key: string;
+          faction_id: string;
+          level: number;
+        }>;
+      const update = db.prepare(
+        'UPDATE location_actors SET weapon_id = ?, equipment_json = ? WHERE id = ?',
+      );
+      const run = db.transaction(() => {
+        for (const row of rows) {
+          const rng = seededRandom(hashString(`actor:${row.id}:${row.name_key}`));
+          const equipment = pickActorEquipment(rng, row.faction_id, row.level, items);
+          update.run(equipment.weaponId, JSON.stringify(equipment), row.id);
+        }
+      });
+      run();
+    }
+    return;
+  }
 
   const insert = db.prepare(
     `INSERT INTO location_actors
-       (character_id, location_id, name_key, faction_id, level, hp, hp_max, weapon_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       (character_id, location_id, name_key, faction_id, level, hp, hp_max,
+        weapon_id, equipment_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
 
   const seed = hashString(`actors:${characterId}:${character.name}`);
@@ -119,6 +224,7 @@ export function ensureLocationActors(
         const level = minLevel + Math.floor(rng() * Math.max(1, maxLevel - minLevel + 1));
         const hpMax = 40 + level * 12;
         const nameKey = ACTOR_NAME_KEYS[Math.floor(rng() * ACTOR_NAME_KEYS.length)];
+        const equipment = pickActorEquipment(rng, faction.id, level, items);
         insert.run(
           characterId,
           location.id,
@@ -127,7 +233,8 @@ export function ensureLocationActors(
           level,
           hpMax,
           hpMax,
-          faction.defaultWeaponId,
+          equipment.weaponId ?? faction.defaultWeaponId,
+          JSON.stringify(equipment),
         );
       }
     }
@@ -163,15 +270,49 @@ export function getAllActorRows(db: Database.Database): LocationActor[] {
   return rows.map(toActor);
 }
 
-export function actorToMob(actor: LocationActor): Mob {
+export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
   const faction = getFaction(actor.factionId);
   const level = Math.max(1, actor.level);
+  const weapon = actor.equipment.weaponId
+    ? items.find(
+        (item) => item.type === 'weapon' && item.id === actor.equipment.weaponId,
+      )
+    : undefined;
+  const weaponDamage = weapon && weapon.type === 'weapon'
+    ? weapon.damage
+    : { min: 6 + level * 2, max: 10 + level * 3 };
+  const weaponRange = weapon && weapon.type === 'weapon' ? weapon.range : 6;
+  const weaponPen = weapon && weapon.type === 'weapon'
+    ? weapon.pen
+    : Math.min(60, 10 + level * 2);
+  const ammoId =
+    weapon && weapon.type === 'weapon' && weapon.ammoType
+      ? `ammo_${weapon.ammoType}`
+      : 'ammo_light';
+  // The battle engine has no mob armor model, so visible actor armor is folded
+  // into effective HP instead of staying cosmetic.
+  let armorRating = 0;
+  for (const slot of ['head', 'torso', 'legs'] as const) {
+    const armorId = actor.equipment.armor[slot];
+    const armor = armorId
+      ? items.find((item) => item.type === 'armor' && item.id === armorId)
+      : undefined;
+    if (armor && armor.type === 'armor') armorRating += armor.armor[slot] ?? 0;
+  }
+  const lootEntries = [
+    { itemId: 'army_tag', weight: 1, qty: [1, 2] as [number, number] },
+    ...(weapon ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }] : []),
+    ...(['head', 'torso', 'legs'] as const)
+      .map((slot) => actor.equipment.armor[slot])
+      .filter((id): id is string => Boolean(id))
+      .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] })),
+  ];
   return {
     id: `actor_${actor.id}`,
     nameKey: actor.nameKey,
     descriptionKey: faction?.nameKey,
     level,
-    hp: actor.hp,
+    hp: actor.hp + Math.round(armorRating * 1.5),
     stats: {
       str: 5 + Math.floor(level / 2),
       agi: 4 + Math.floor(level / 2),
@@ -181,18 +322,21 @@ export function actorToMob(actor: LocationActor): Mob {
       intel: 2 + Math.floor(level / 3),
     },
     attack: {
-      min: 6 + level * 2,
-      max: 10 + level * 3,
-      pen: Math.min(60, 10 + level * 2),
-      range: 6,
+      min: weaponDamage.min,
+      max: weaponDamage.max,
+      pen: weaponPen,
+      range: weaponRange,
     },
     ai: 'aggressive',
     moveAp: 4,
     attackAp: 10,
     xp: 0,
     loot: {
-      guaranteed: [{ itemId: 'army_tag', weight: 1, qty: [1, 2] }],
-      rare: [{ itemId: 'ammo_light', weight: 35, qty: [1, 1] }],
+      guaranteed: lootEntries,
+      rare: [
+        { itemId: ammoId, weight: 35, qty: [1, 2] },
+        { itemId: 'medkit', weight: 15, qty: [1, 1] },
+      ],
     },
     spawnLevelRange: [1, 50],
     tags: ['human', 'faction_npc', 'stub', `faction:${actor.factionId}`],
@@ -200,8 +344,8 @@ export function actorToMob(actor: LocationActor): Mob {
 }
 
 /** Every actor mob, dead included: sync needs the definitions after a fight. */
-export function getActorMobs(db: Database.Database): Mob[] {
-  return getAllActorRows(db).map(actorToMob);
+export function getActorMobs(db: Database.Database, items: Item[] = []): Mob[] {
+  return getAllActorRows(db).map((actor) => actorToMob(actor, items));
 }
 
 export function markActorsDeadForBattle(

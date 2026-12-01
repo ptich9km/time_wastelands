@@ -28,7 +28,8 @@ export const RecipeSchema = z.object({
   nameKey: I18nKey,
   descriptionKey: I18nKey,
   requirements: RecipeRequirementsSchema.default({ level: 1 }),
-  inputs: z.array(RecipeInputSchema).min(1).max(3),
+  // v0.5: prehistoric recipes use all four resource types.
+  inputs: z.array(RecipeInputSchema).min(1).max(4),
   output: RecipeOutputSchema,
   // v0.3: seconds of real-time work at the workbench. 0 = instant.
   craftTime: z.number().int().min(0).default(0),

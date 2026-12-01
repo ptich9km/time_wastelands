@@ -37,6 +37,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       stats?: unknown;
       portrait?: unknown;
       customPortrait?: unknown;
+      newGame?: unknown;
     };
     const accountId = req.account?.id ?? null;
     // Legacy mode keeps the single-slot rule the stage-2 tests pin.
@@ -54,6 +55,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         stats: body.stats,
         portrait: body.portrait,
         customPortrait: body.customPortrait,
+        // Legacy route: keep the old API contract for existing callers and
+        // tests; the web client opts into the naked start explicitly.
+        newGame: body.newGame === true,
       });
       return reply.status(201).send({ character });
     } catch (err) {

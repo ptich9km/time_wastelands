@@ -51,7 +51,7 @@ function svgSprite(sources, className, x, y, size) {
   return image;
 }
 
-function drawTerrain(svg, bounds, palette, seed) {
+function drawTerrain(svg, bounds, palette, seed, hasBackground) {
   const defs = svgEl('defs');
   const pattern = svgEl('pattern', {
     id: 'terrain-grain',
@@ -84,16 +84,18 @@ function drawTerrain(svg, bounds, palette, seed) {
   }
   defs.append(pattern);
   svg.append(defs);
-  svg.append(
-    svgEl('rect', {
-      x: bounds.left,
-      y: bounds.top,
-      width: bounds.width,
-      height: bounds.height,
-      fill: palette.base,
-      class: 'terrain-bg',
-    }),
-  );
+  if (!hasBackground) {
+    svg.append(
+      svgEl('rect', {
+        x: bounds.left,
+        y: bounds.top,
+        width: bounds.width,
+        height: bounds.height,
+        fill: palette.base,
+        class: 'terrain-bg',
+      }),
+    );
+  }
   svg.append(
     svgEl('rect', {
       x: bounds.left,
@@ -104,6 +106,24 @@ function drawTerrain(svg, bounds, palette, seed) {
       class: 'terrain-grain',
     }),
   );
+}
+
+function drawBackground(svg, bounds, url) {
+  const image = svgEl('image', {
+    x: bounds.left,
+    y: bounds.top,
+    width: bounds.width,
+    height: bounds.height,
+    preserveAspectRatio: 'xMidYMid slice',
+    href: url,
+    class: 'battle-bg',
+  });
+  image.addEventListener('error', () => {
+    image.remove();
+    svg.classList.remove('has-bg');
+  });
+  svg.append(image);
+  svg.classList.add('has-bg');
 }
 
 export function hexRender(container, params) {
@@ -239,7 +259,12 @@ export function hexRender(container, params) {
 
     const palette = terrainPalette(current.location);
     const seed = current.seed ?? current.battleId ?? 'battlefield';
-    drawTerrain(svg, bounds, palette, seed);
+    if (current.backgroundUrl) {
+      drawBackground(svg, bounds, current.backgroundUrl);
+    } else {
+      svg.classList.remove('has-bg');
+    }
+    drawTerrain(svg, bounds, palette, seed, Boolean(current.backgroundUrl));
 
     const obstacleByKey = new Map(map.obstacles.map((o) => [hexKey(o.hex), o]));
     const selectedKey = highlight.selected ? hexKey(highlight.selected) : null;

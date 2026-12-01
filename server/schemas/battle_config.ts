@@ -150,6 +150,7 @@ export const ApCostsSchema = z.object({
   reloadHeavy: z.number().int().min(0),
   reloadSniper: z.number().int().min(0),
   useItem: z.number().int().min(0),
+  switchWeapon: z.number().int().min(0),
   flee: z.number().int().min(0),
 });
 

@@ -42,6 +42,7 @@ export type QuestRewardItem = z.infer<typeof QuestRewardItemSchema>;
 export const QuestRewardsSchema = z.object({
   xp: z.number().int().min(0),
   money: z.number().int().min(0),
+  reputation: z.number().int().min(0).default(0),
   items: z.array(QuestRewardItemSchema).default([]),
 });
 export type QuestRewards = z.infer<typeof QuestRewardsSchema>;
@@ -51,6 +52,8 @@ export const QuestSchema = z.object({
   nameKey: I18nKey,
   descriptionKey: I18nKey,
   giverNpcId: IdSchema,
+  // v0.5: faction-only quest chain. Absent = neutral/general quest.
+  factionId: IdSchema.optional(),
   requirements: QuestRequirementsSchema,
   objectives: z.array(QuestObjectiveSchema).min(1).max(3),
   rewards: QuestRewardsSchema,

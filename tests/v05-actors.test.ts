@@ -55,6 +55,36 @@ describe('v0.5 location actors', () => {
     )).toEqual(snapshot);
   });
 
+  it('seeds random faction gear and drops the real weapon and armor', () => {
+    db.prepare('DELETE FROM location_actors').run();
+    ensureLocationActors(db, gameData.world, {
+      id: 1,
+      name: 'Странник',
+      level: 1,
+      location_id: gameData.world.startLocationId,
+    } as never, gameData.items.items);
+    const actor = getLocationActors(db, 'zarya')[0];
+    expect(actor.equipment.weaponId).toBeTruthy();
+    const mob = actorToMob(actor, gameData.items.items);
+    expect(mob.loot.guaranteed.some((entry) => entry.itemId === actor.equipment.weaponId)).toBe(true);
+    for (const armorId of Object.values(actor.equipment.armor)) {
+      if (armorId) {
+        expect(mob.loot.guaranteed.some((entry) => entry.itemId === armorId)).toBe(true);
+      }
+    }
+  });
+
+  it('caps actor gear by level and folds armor into effective HP', () => {
+    for (const actor of getLocationActors(db, 'zarya')) {
+      if (actor.equipment.weaponId) {
+        const weapon = gameData.items.items.find((item) => item.id === actor.equipment.weaponId)!;
+        expect(weapon.price, actor.equipment.weaponId).toBeLessThanOrEqual(200 + actor.level * 200);
+      }
+      const mob = actorToMob(actor, gameData.items.items);
+      expect(mob.hp).toBeGreaterThanOrEqual(actor.hp);
+    }
+  });
+
   it('maps an actor to a battle mob with its own name', () => {
     const actor = getLocationActors(db, 'zarya')[0];
     const mob = actorToMob(actor);
@@ -87,8 +117,10 @@ describe('v0.5 location actors', () => {
     expect(body.battleId).toEqual(expect.any(String));
     const battle = getActiveBattleForCharacter(db)!;
     expect(battle.participants.some((p) => p.refId === `actor_${target.id}`)).toBe(true);
+    expect(battle.context.factionVictimId).toBe(target.factionId);
+    // Starting a fight must not cost reputation; victory settles it.
     expect(getFactionStates(db).find((f) => f.id === target.factionId)!.reputation)
-      .toBe(-15);
+      .toBe(0);
 
     await app.close();
   });

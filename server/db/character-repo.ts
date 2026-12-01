@@ -20,6 +20,7 @@ export interface CharacterRow {
   ap_max: number;
   money: number;
   location_id: string;
+  faction_id: string | null;
   gender: string;
   portrait: string;
   has_custom_portrait: number;
@@ -32,7 +33,7 @@ export interface CharacterRow {
 
 const SELECT_SQL = `
   SELECT id, account_id, name, level, xp, str, agi, int, "end", per, intel,
-         hp_current, hp_max, ap_max, money, location_id, gender, portrait,
+         hp_current, hp_max, ap_max, money, location_id, faction_id, gender, portrait,
          EXISTS (SELECT 1 FROM character_portraits cp WHERE cp.character_id = characters.id)
            AS has_custom_portrait,
          perk_points, profession, last_rest_at, created_at, updated_at
@@ -61,6 +62,7 @@ export interface CharacterSummary {
   hp_max: number;
   money: number;
   location_id: string;
+  faction_id: string | null;
   gender: string;
   portrait: string;
   has_custom_portrait: number;
@@ -68,7 +70,7 @@ export interface CharacterSummary {
 }
 
 const SUMMARY_SQL = `
-  SELECT id, name, level, hp_current, hp_max, money, location_id, gender, portrait,
+  SELECT id, name, level, hp_current, hp_max, money, location_id, faction_id, gender, portrait,
          EXISTS (SELECT 1 FROM character_portraits cp WHERE cp.character_id = characters.id)
            AS has_custom_portrait,
          created_at
@@ -106,6 +108,7 @@ export interface InsertCharacterInput {
   ap_max: number;
   money: number;
   location_id: string;
+  faction_id?: string | null;
   gender: string;
   portrait: string;
 }

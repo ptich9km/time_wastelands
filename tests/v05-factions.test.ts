@@ -125,7 +125,7 @@ describe('v0.5 factions', () => {
     await app.close();
   });
 
-  it('starts a patrol battle on attack and settles reputation', async () => {
+  it('starts a patrol battle on attack and defers reputation to victory', async () => {
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData as GameData);
@@ -140,8 +140,10 @@ describe('v0.5 factions', () => {
     const body = res.json();
     expect(body.battleId).toEqual(expect.any(String));
     expect(getActiveBattleForCharacter(db)?.id).toBe(body.battleId);
-    expect(state('usa').contract.progress).toBe(1);
+    // Reputation and contracts are settled by sync only after a won fight.
+    expect(state('usa').contract.progress).toBe(0);
     const battle = getActiveBattleForCharacter(db)!;
+    expect(battle.context.factionVictimId).toBe('soviet');
     expect(battle.participants.some((p) => p.refId === 'soviet_patrol')).toBe(true);
     expect(getPatrolMob('soviet_patrol')).not.toBeNull();
 

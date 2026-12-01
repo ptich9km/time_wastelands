@@ -35,11 +35,13 @@ import type { ApCosts, BattleConfig } from '../../schemas/battle_config';
 import { spawnConfigGolden } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob } from '../../schemas/mobs';
+import type { InventoryRow } from '../../db/inventory-repo';
 import {
   armorConditionValue,
   effectiveWeapon,
   isCriticalCondition,
   weaponAccuracyBonus,
+  type ItemCondition,
 } from '../items/condition';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
@@ -84,6 +86,50 @@ function findWeapon(items: Item[], weaponId: string | null): WeaponItem | null {
   if (!weaponId) return null;
   const item = items.find((i) => i.id === weaponId);
   return item && item.type === 'weapon' ? item : null;
+}
+
+function conditionForRow(row: InventoryRow, item: Item): ItemCondition | undefined {
+  if (item.type !== 'weapon' && item.type !== 'armor') return undefined;
+  const base = item.durability;
+  const max = row.durabilityMax ?? base;
+  return {
+    current: row.durability ?? max,
+    max,
+    base,
+    accuracy: row.upgradeAccuracy,
+    magazine: row.upgradeMagazine,
+    range: row.upgradeRange,
+  };
+}
+
+// A switch loads the new gun from the loose ammo pool. The magazine already
+// loaded in the old gun is intentionally not duplicated into the pool.
+function loadoutForWeapon(
+  row: InventoryRow,
+  weapon: WeaponItem,
+  inventory: InventoryRow[],
+  items: Item[],
+) {
+  const condition = conditionForRow(row, weapon);
+  if (weapon.charges === undefined || !weapon.ammoType) {
+    return { condition, weaponCharges: undefined, ammoReserve: undefined, ammoTotal: undefined };
+  }
+  let ammoTotal = 0;
+  for (const ammoRow of inventory) {
+    if (ammoRow.equippedSlot !== null) continue;
+    const ammo = items.find((item) => item.id === ammoRow.itemId);
+    if (ammo?.type === 'ammo' && ammo.ammoType === weapon.ammoType) {
+      ammoTotal += ammoRow.qty * ammo.charges;
+    }
+  }
+  const capacity = weapon.charges + (condition?.magazine ?? 0);
+  const weaponCharges = Math.min(capacity, ammoTotal);
+  return {
+    condition,
+    weaponCharges,
+    ammoReserve: ammoTotal - weaponCharges,
+    ammoTotal,
+  };
 }
 
 // v0.2-A2: facing follows the move direction; it never affects LOS or cost.
@@ -210,6 +256,8 @@ export function applyAction(params: {
   config: BattleConfig;
   items: Item[];
   mobs: Mob[];
+  // v0.5-fix: switching weapons needs the character's real inventory rows.
+  inventory?: InventoryRow[];
   rng: () => number;
   lang: Lang;
   // Stage 9: accuracy bonus from the player's weapon skill (0..10).
@@ -618,6 +666,38 @@ export function applyAction(params: {
       } else {
         push('heal', t('battle.log.heal', lang, { item: itemName, hp: 0 }));
       }
+      break;
+    }
+
+    case 'switchWeapon': {
+      const weapon = findWeapon(items, action.itemId);
+      if (!weapon) return { ok: false, error: 'unknown_item' };
+      const row = params.inventory?.find((entry) => entry.id === action.inventoryId);
+      if (!row || row.itemId !== weapon.id) return { ok: false, error: 'unknown_item' };
+      if (player.equipment.weaponInventoryId === row.id) {
+        return { ok: false, error: 'already_equipped' };
+      }
+      if (weapon.handsRequired === 2 && hasEffect(player.effects, 'arm_broken')) {
+        return { ok: false, error: 'arm_broken_two_handed' };
+      }
+      const cost = config.apCosts.switchWeapon;
+      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+      const loadout = loadoutForWeapon(
+        row,
+        weapon,
+        params.inventory ?? [],
+        items,
+      );
+      player.ap -= cost;
+      player.equipment.weaponId = weapon.id;
+      player.equipment.weaponInventoryId = row.id;
+      player.weaponCondition = loadout.condition;
+      player.weaponCharges = loadout.weaponCharges;
+      player.ammoReserve = loadout.ammoReserve;
+      player.ammoTotal = loadout.ammoTotal;
+      player.weaponShots = 0;
+      player.weaponHits = 0;
+      push('info', t('battle.log.weapon_switch', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
     }
 

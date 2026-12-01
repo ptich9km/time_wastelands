@@ -90,6 +90,9 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('gender')) {
     db.exec("ALTER TABLE characters ADD COLUMN gender TEXT NOT NULL DEFAULT 'male'");
   }
+  if (!characterColumns.has('faction_id')) {
+    db.exec('ALTER TABLE characters ADD COLUMN faction_id TEXT NULL');
+  }
   if (!characterColumns.has('portrait')) {
     db.exec("ALTER TABLE characters ADD COLUMN portrait TEXT NOT NULL DEFAULT 'male_wanderer'");
     // Old female characters must not inherit the male default portrait.
@@ -102,6 +105,25 @@ export function openDb(dbFile: string): Database.Database {
     db
       .prepare("SELECT 1 AS found FROM sqlite_master WHERE type = 'table' AND name = ?")
       .get(name) !== undefined;
+  // v0.5: the workshop quests were briefly named kitchen_* and forge_*.
+  // Rename old rows once, guarded by a marker so a future legitimate quest id
+  // cannot be deleted by the cleanup pass.
+  if (tableExists('character_quests')) {
+    const workshopMarker = db
+      .prepare("SELECT value FROM meta WHERE key = 'quest_ids_workshop_v1'")
+      .get() as { value: string } | undefined;
+    if (!workshopMarker) {
+      db.exec(
+        "UPDATE OR IGNORE character_quests SET quest_id = REPLACE(quest_id, 'kitchen_', 'workshop_') WHERE quest_id LIKE 'kitchen_%'",
+      );
+      db.exec(
+        "UPDATE OR IGNORE character_quests SET quest_id = REPLACE(quest_id, 'forge_', 'workshop_') WHERE quest_id LIKE 'forge_%'",
+      );
+      db.exec("DELETE FROM character_quests WHERE quest_id LIKE 'kitchen_%' OR quest_id LIKE 'forge_%'");
+      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('quest_ids_workshop_v1', '1')").run();
+    }
+  }
+
   if (tableExists('weapon_skills')) {
     db.transaction(() => {
       const count = (db.prepare('SELECT COUNT(*) AS c FROM skills').get() as { c: number }).c;
@@ -135,6 +157,15 @@ export function openDb(dbFile: string): Database.Database {
   }
   if (!inventoryColumns.has('upgrade_range')) {
     db.exec('ALTER TABLE inventory ADD COLUMN upgrade_range INTEGER NOT NULL DEFAULT 0');
+  }
+
+  const actorColumns = new Set(
+    (db.prepare("PRAGMA table_info('location_actors')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (!actorColumns.has('equipment_json')) {
+    db.exec('ALTER TABLE location_actors ADD COLUMN equipment_json TEXT NULL');
   }
 
   const columns = new Set(

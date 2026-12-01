@@ -4,8 +4,9 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
 import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
-import { addItem } from '../server/db/inventory-repo';
+import { addItem, getInventory } from '../server/db/inventory-repo';
 import { buildBattleState } from '../server/game/battle/start';
+import { applyAction } from '../server/game/battle/engine';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
@@ -47,5 +48,39 @@ describe('v0.5 honest ammo', () => {
     expect(player.ammoTotal).toBe(20);
     expect(player.weaponCharges).toBe(8);
     expect(player.ammoReserve).toBe(12);
+  });
+
+  it('switches to a backpack weapon and loads it from its own ammo type', () => {
+    addItem(db, 'ammo_medium', 2);
+    const shotgunRow = addItem(db, 'toz34', 1, null, [], true);
+    const character = getCharacter(db)!;
+    const state = buildBattleState(
+      db,
+      gameData.world,
+      character,
+      [gameData.mobs.mobs[0]],
+      'ru',
+      gameData.items.items,
+      [],
+      gameData.battleConfig,
+    );
+    const result = applyAction({
+      state,
+      action: { type: 'switchWeapon', itemId: 'toz34', inventoryId: shotgunRow.id },
+      config: gameData.battleConfig,
+      items: gameData.items.items,
+      mobs: gameData.mobs.mobs,
+      inventory: getInventory(db),
+      rng: () => 0.5,
+      lang: 'ru',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const player = result.newState.participants.find((p) => p.kind === 'player')!;
+    expect(player.equipment.weaponId).toBe('toz34');
+    expect(player.equipment.weaponInventoryId).toBe(shotgunRow.id);
+    expect(player.ap).toBe(21 - gameData.battleConfig.apCosts.switchWeapon);
+    expect(player.weaponCharges).toBe(2);
+    expect(player.ammoReserve).toBeGreaterThan(0);
   });
 });

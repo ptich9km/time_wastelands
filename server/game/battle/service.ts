@@ -8,7 +8,7 @@ import type { BattleLogEntry, BattleState } from './state';
 import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { applyAction, runEnemyTurn } from './engine';
-import { getInventory, removeItem } from '../../db/inventory-repo';
+import { getEquipped, getInventory, removeItem } from '../../db/inventory-repo';
 import { getBattle, getActiveBattleForCharacter, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
@@ -50,7 +50,8 @@ export type StartBattleError =
   | 'unknown_mob'
   | 'battle_already_active'
   | 'too_hard'
-  | 'unknown_location';
+  | 'unknown_location'
+  | 'no_weapon';
 
 export interface StartBattleParams {
   db: Database.Database;
@@ -64,7 +65,9 @@ export interface StartBattleParams {
   // Dungeon rooms allow up to 5 mobs; the manual start endpoint keeps 3.
   maxMobs?: number;
   // v0.2-C2a: links the battle to a run/room without a separate table.
-  dungeonRun?: { id: number; room: number };
+  dungeonRun?: { id: number; room: number; dungeonId?: string };
+  // v0.5: the Arena is a real fight, so an equipped weapon is mandatory.
+  requireWeapon?: boolean;
 }
 
 export type StartBattleResult =
@@ -91,6 +94,9 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   if (getActiveBattleForCharacter(db)) {
     return { ok: false, error: 'battle_already_active' };
   }
+  if (params.requireWeapon && !getEquipped(db).some((entry) => entry.slot === 'weapon')) {
+    return { ok: false, error: 'no_weapon' };
+  }
   const totalLevel = mobs.reduce((sum, m) => sum + m!.level, 0);
   if (totalLevel > character.level + 5) {
     return { ok: false, error: 'too_hard' };
@@ -114,6 +120,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
     state.context.dungeonRoom = params.dungeonRun.room;
+    state.context.dungeonId = params.dungeonRun.dungeonId;
   }
   createBattle(db, state);
   return { ok: true, state };
@@ -153,7 +160,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
 
   const engineMobs = mobsForEngine(
     state,
-    [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db)],
+    [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
   // Stage 9: the player's weapon skill adds 0..10 accuracy (engine stays pure).
@@ -185,6 +192,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     config: gameData.battleConfig,
     items: gameData.items.items,
     mobs: engineMobs,
+    inventory: getInventory(db),
     rng,
     lang,
     weaponSkillBonus,
@@ -226,7 +234,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       db,
       state: finalState,
       items: gameData.items.items,
-      mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db)],
+      mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
       config: gameData.battleConfig,
       levelTable: gameData.levelTable,
       world: gameData.world,
@@ -300,7 +308,7 @@ export function abandonBattle(params: AbandonBattleParams): {
     db,
     state: base,
     items: gameData.items.items,
-    mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db)],
+    mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
     config: gameData.battleConfig,
     levelTable: gameData.levelTable,
     world: gameData.world,

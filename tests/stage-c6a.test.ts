@@ -195,6 +195,15 @@ describe('canCraft', () => {
     }
   });
 
+  it('caravan_stop is a camp with a workshop (crafting flag)', () => {
+    updateCharacter(db, { id: 1, location_id: 'caravan_stop' });
+    addItem(db, 'bandage', 2);
+    addItem(db, 'chemicals', 1);
+    expect(
+      canCraft(db, getCharacter(db)!, medkit(), getInventory(db), gameData.world),
+    ).toEqual({ ok: true });
+  });
+
   it('в городе → проверяются level/ingredients, а не location', () => {
     const character = getCharacter(db)!;
     expect(canCraft(db, character, medkit(), getInventory(db), gameData.world)).toEqual({

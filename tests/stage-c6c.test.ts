@@ -66,10 +66,10 @@ function findItemCycle(recipes: Recipe[]): string[] | null {
 }
 
 describe('C6c: recipes content', () => {
-  it('loads 19-24 recipes and keeps the 4 original ones', () => {
+  it('loads 26 recipes and keeps the 4 original ones', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
-    expect(RECIPES.length).toBeLessThanOrEqual(24);
-    expect(NEW_RECIPES).toHaveLength(18);
+    expect(RECIPES.length).toBeLessThanOrEqual(26);
+    expect(NEW_RECIPES).toHaveLength(22);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);
     }
@@ -94,8 +94,8 @@ describe('C6c: recipes content', () => {
     }
   });
 
-  it('new recipes have levels from 2 to 8', () => {
-    for (const recipe of NEW_RECIPES) {
+  it('non-starter new recipes have levels from 2 to 8', () => {
+    for (const recipe of NEW_RECIPES.filter((entry) => !entry.starter)) {
       expect(recipe.requirements.level, recipe.id).toBeGreaterThanOrEqual(2);
       expect(recipe.requirements.level, recipe.id).toBeLessThanOrEqual(8);
     }

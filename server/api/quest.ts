@@ -120,6 +120,7 @@ export async function questRoutes(app: FastifyInstance): Promise<void> {
           app.db,
           app.gameData.professions.professions,
         ),
+        items: app.gameData.items.items,
       },
     );
     if (!result.ok) {

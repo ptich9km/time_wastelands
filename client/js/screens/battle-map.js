@@ -12,6 +12,7 @@ import {
   postBattleAbandon,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
+import { battleBackgroundUrl } from '../battle/backgrounds.js';
 import { mirrorsFacing } from '../battle/player-sprites.js';
 import { ARMOR_ANGLE_MULT, buildPath, getArmorAngle, hexToPixel } from '../battle/hex.js';
 import { showBattleResult } from './battle-result.js';
@@ -73,7 +74,9 @@ function renderParticipants(listEl, participants) {
       pose.className = 'battle-participant-pose';
       const text = document.createElement('span');
       text.className = 'battle-participant-text';
-      name.append(pose, text);
+      const level = document.createElement('span');
+      level.className = 'battle-participant-level';
+      name.append(pose, text, level);
 
       const bar = document.createElement('div');
       bar.className = 'hp-bar battle-hp-bar';
@@ -97,6 +100,10 @@ function renderParticipants(listEl, participants) {
     row.querySelector('.battle-participant-text').textContent = p.isGolden
       ? `✦ ${participantName(p)}`
       : participantName(p);
+    const level = p.level ?? p.mobLevel;
+    const levelEl = row.querySelector('.battle-participant-level');
+    levelEl.textContent = level ? t('ui.battle.level_short', { level }) : '';
+    levelEl.hidden = !level;
 
     const bar = row.querySelector('.battle-hp-bar');
     bar.className = `hp-bar battle-hp-bar ${hpClass(p.hp, p.hpMax)}`;
@@ -265,6 +272,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ['stance', 'stance'],
     ['reload', 'reload'],
     ['item', 'item'],
+    ['weapon', 'weapon'],
     ['flee', 'flee'],
     ['end_turn', 'end_turn'],
   ];
@@ -341,6 +349,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
     </div>
   `;
   container.replaceChildren(el);
+
+  // v0.5-fix: keep the action panel under the map, not below the growing
+  // participant/log column. The side column can scroll without moving it.
+  const layoutEl = /** @type {HTMLElement} */ (el.querySelector('.battle-layout'));
+  const actionsPanel = /** @type {HTMLElement} */ (el.querySelector('.battle-actions'));
+  const battleMain = document.createElement('div');
+  battleMain.className = 'battle-main';
+  battleMain.append(
+    /** @type {HTMLElement} */ (el.querySelector('.battle-map-wrap')),
+    actionsPanel,
+  );
+  layoutEl.prepend(battleMain);
 
   const roundEl = /** @type {HTMLElement} */ (el.querySelector('.battle-round'));
   const turnEl = /** @type {HTMLElement} */ (el.querySelector('.battle-turn'));
@@ -583,6 +603,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
         hasMagazine &&
         (player.ammoReserve === undefined || player.ammoReserve > 0),
       item: active && player.ap >= 8,
+      weapon: active && player.ap >= 4,
       flee: active && player.position === 'run',
       end_turn: active,
     };
@@ -608,6 +629,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
     const location = worldLocations.find(
       (entry) => entry.id === state.context?.locationId,
     );
+    const backgroundUrl = battleBackgroundUrl(
+      state.context?.locationId,
+      state.context?.dungeonId,
+    ) ?? undefined;
     if (ui.mapView) {
       ui.mapView.update({
         map: state.map,
@@ -615,6 +640,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
         highlight,
         currentActorId: state.currentActorId,
         location,
+        backgroundUrl,
         seed: state.id,
       });
     } else {
@@ -624,6 +650,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
         highlight,
         currentActorId: state.currentActorId,
         location,
+        backgroundUrl,
         seed: state.id,
         onHexClick: handleHexClick,
         onHexHover: () => {
@@ -1107,6 +1134,51 @@ export async function renderBattleMap(container, battleId, options = {}) {
     zonesEl.hidden = true;
   }
 
+  async function openWeapons() {
+    clearError();
+    const player = playerOf(ui.state);
+    if (!player) return;
+    const { status, data } = await getInventory();
+    if (status !== 200 || !data) {
+      showError('unknown_item');
+      return;
+    }
+    const weapons = data.items.filter(
+      (row) =>
+        row.item?.type === 'weapon' &&
+        row.inventoryId !== player.equipment.weaponInventoryId,
+    );
+    itemsEl.replaceChildren();
+    const title = document.createElement('p');
+    title.className = 'battle-side-title';
+    title.textContent = t('ui.battle.weapons.title');
+    itemsEl.append(title);
+    if (weapons.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = t('ui.battle.weapons.empty');
+      itemsEl.append(empty);
+    }
+    for (const row of weapons) {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-secondary battle-item-btn';
+      btn.textContent = t(row.item.nameKey);
+      btn.addEventListener('click', () => {
+        itemsEl.hidden = true;
+        doAction({ type: 'switchWeapon', itemId: row.itemId, inventoryId: row.inventoryId });
+      });
+      itemsEl.append(btn);
+    }
+    const close = document.createElement('button');
+    close.className = 'btn battle-item-close';
+    close.textContent = t('ui.battle.button.close');
+    close.addEventListener('click', () => {
+      itemsEl.hidden = true;
+    });
+    itemsEl.append(close);
+    itemsEl.hidden = false;
+    zonesEl.hidden = true;
+  }
+
   function leaveBattle(locationId) {
     disconnect();
     clearMode();
@@ -1184,6 +1256,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
         break;
       case 'item':
         openItems();
+        break;
+      case 'weapon':
+        openWeapons();
         break;
       case 'flee':
         doAction({ type: 'flee' });

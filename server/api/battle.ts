@@ -12,7 +12,16 @@ import {
   startBattle,
 } from '../game/battle/service';
 import { closeBattleRoom } from '../ws/battle';
+import { countAccounts } from '../auth/accounts';
+import { getCharacterQuestStatus } from '../game/entities/quest';
 import type { Lang } from '../i18n';
+
+// v0.5: the Arena is the only manual battle start. It is a one-time trial,
+// not a farm: the quest must be active, the player must stand in Zarya and
+// carry an equipped weapon. Legacy (no-account) mode keeps the old dev route.
+const ARENA_MOB_ID = 'pipe_rat';
+const ARENA_LOCATION_ID = 'zarya';
+const ARENA_COOLDOWN_MS = 30_000;
 
 function resolveLang(query: unknown, body?: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -37,19 +46,59 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       if (mobIds.length < 1 || mobIds.length > 3) {
         return reply.status(400).send({ error: 'invalid_mob_ids' });
       }
+      const isElite = Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [];
+      const isGolden = Array.isArray(body.isGolden) ? body.isGolden.map(Boolean) : [];
+
+      // v0.5: account saves get the real Arena rules. The zero-account legacy
+      // mode stays permissive so the pre-v0.4 test/dev fixtures keep working.
+      const accountMode = countAccounts(app.db) > 0;
+      if (accountMode) {
+        if (
+          mobIds.length !== 1 ||
+          mobIds[0] !== ARENA_MOB_ID ||
+          isElite.some(Boolean) ||
+          isGolden.some(Boolean)
+        ) {
+          return reply.status(400).send({ error: 'invalid_arena_mob' });
+        }
+        if (character.location_id !== ARENA_LOCATION_ID) {
+          return reply.status(400).send({ error: 'not_in_arena' });
+        }
+        if (getCharacterQuestStatus(app.db, 'arena_trial') !== 'active') {
+          return reply.status(400).send({ error: 'arena_unavailable' });
+        }
+        if (getActiveBattleForCharacter(app.db)) {
+          return reply.status(409).send({ error: 'battle_already_active' });
+        }
+        const cooldownKey = `arena_last_start_at:${character.id}`;
+        const lastStart = app.db
+          .prepare('SELECT value FROM meta WHERE key = ?')
+          .get(cooldownKey) as { value: string } | undefined;
+        const elapsed = lastStart ? Date.now() - Date.parse(lastStart.value) : Infinity;
+        if (Number.isFinite(elapsed) && elapsed < ARENA_COOLDOWN_MS) {
+          return reply.status(400).send({ error: 'arena_cooldown' });
+        }
+      }
+
       const result = startBattle({
         db: app.db,
         gameData: app.gameData,
         character,
         mobIds,
         lang: resolveLang(req.query),
-        isElite: Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [],
+        isElite,
         // v0.4: dev endpoint parity with the elite flags.
-        isGolden: Array.isArray(body.isGolden) ? body.isGolden.map(Boolean) : [],
+        isGolden,
+        requireWeapon: accountMode,
       });
       if (!result.ok) {
         const status = result.error === 'battle_already_active' ? 409 : 400;
         return reply.status(status).send({ error: result.error });
+      }
+      if (accountMode) {
+        app.db
+          .prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)')
+          .run(`arena_last_start_at:${character.id}`, new Date().toISOString());
       }
       return reply.status(201).send({ battleId: result.state.id, state: result.state });
     },

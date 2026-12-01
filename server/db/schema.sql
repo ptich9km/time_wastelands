@@ -45,6 +45,8 @@ CREATE TABLE IF NOT EXISTS characters (
   ap_max INTEGER NOT NULL,
   money INTEGER NOT NULL DEFAULT 50,
   location_id TEXT NOT NULL,
+  -- v0.5: chosen faction id; NULL = neutral.
+  faction_id TEXT NULL,
   -- v0.4: chosen at creation; cosmetic only (no mechanics read it).
   gender TEXT NOT NULL DEFAULT 'male' CHECK (gender IN ('male', 'female')),
   -- v0.4 portraits: cosmetic sprite id from the 8-panel atlas in import/.
@@ -209,6 +211,7 @@ CREATE TABLE IF NOT EXISTS location_actors (
   hp INTEGER NOT NULL,
   hp_max INTEGER NOT NULL,
   weapon_id TEXT NULL,
+  equipment_json TEXT NULL,
   status TEXT NOT NULL DEFAULT 'alive' CHECK (status IN ('alive', 'dead')),
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
