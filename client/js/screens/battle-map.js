@@ -13,7 +13,7 @@ import {
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
-import { mirrorsFacing } from '../battle/player-sprites.js';
+import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
 import { ARMOR_ANGLE_MULT, buildPath, getArmorAngle, hexToPixel } from '../battle/hex.js';
 import { showBattleResult } from './battle-result.js';
 
@@ -24,6 +24,7 @@ const ACTION_TIMEOUT_MS = 10_000;
 // full-screen result overlay covers the map.
 const RESULT_DELAY_MS = 900;
 const LOG_LIMIT = 20;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
 const STANCE_CYCLE = ['stand', 'crouch', 'cover', 'run'];
 const ZONES = ['head', 'torso', 'arms', 'legs'];
@@ -954,8 +955,11 @@ export async function renderBattleMap(container, battleId, options = {}) {
         redraw();
         return true;
       }
+      // The WS broadcast already redrew the state. Only redraw again when
+      // clearing a mode changes the highlights/zones the player sees.
+      const hadMode = ui.mode !== 'idle' || !zonesEl.hidden;
       clearMode();
-      redraw();
+      if (hadMode || !result.state) redraw();
       return true;
     }
     showError(result.error ?? 'invalid_action');
@@ -1027,44 +1031,71 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
   }
 
+  async function moveToHex(hex) {
+    if (!ui.state || ui.busy) return;
+    const player = playerOf(ui.state);
+    if (!player) return;
+    const key = `${hex.q},${hex.r}`;
+    if (`${player.hex.q},${player.hex.r}` === key) {
+      redraw();
+      return;
+    }
+
+    ui.busy = true;
+    clearError();
+    try {
+      // Idle clicks do not preload the move highlight, so ask the server for
+      // the current reachable set before building the BFS path.
+      let reachable = ui.reachable;
+      if (!reachable) {
+        const { status, data } = await getBattleHighlight(battleId, 'move');
+        if (status !== 200 || !data) {
+          showError('battle_finished');
+          return;
+        }
+        reachable = new Set(data.reachable ?? []);
+      }
+      if (!reachable.has(key)) {
+        showError('not_reachable');
+        return;
+      }
+      // The server moves one adjacent hex per action: walk the BFS path.
+      const path = buildPath(player.hex, hex, reachable);
+      if (!path || path.length === 0) {
+        showError('not_reachable');
+        return;
+      }
+      clearMode();
+      for (const step of path) {
+        const ok = await doAction({ type: 'move', to: step });
+        if (!ok) break;
+        // Let the token tween and walk clip finish before the next step.
+        await sleep(PLAYER_MOVE_MS);
+      }
+      ui.mapView?.resetPlayerClip();
+    } finally {
+      ui.busy = false;
+      redraw();
+    }
+  }
+
   function handleHexClick(hex) {
     if (!ui.state || ui.busy) return;
     ui.selected = hex;
 
     // Clicking a live mob directly starts an attack without the toolbar button.
-    if (ui.mode === 'idle' && findMobAt(hex)) {
-      void beginAttackAt(hex);
+    if (ui.mode === 'idle') {
+      if (findMobAt(hex)) {
+        void beginAttackAt(hex);
+        return;
+      }
+      // An empty hex is a move order: no separate "move mode" click needed.
+      void moveToHex(hex);
       return;
     }
 
     if (ui.mode === 'move') {
-      const player = playerOf(ui.state);
-      const key = `${hex.q},${hex.r}`;
-      if (!ui.reachable?.has(key)) {
-        showError('not_adjacent');
-        redraw();
-        return;
-      }
-      // The server moves one adjacent hex per action: walk the BFS path.
-      const path = player ? buildPath(player.hex, hex, ui.reachable) : null;
-      if (!path || path.length === 0) {
-        showError('not_adjacent');
-        redraw();
-        return;
-      }
-      ui.busy = true;
-      clearMode();
-      (async () => {
-        try {
-          for (const step of path) {
-            const ok = await doAction({ type: 'move', to: step });
-            if (!ok) break;
-          }
-        } finally {
-          ui.busy = false;
-          redraw();
-        }
-      })();
+      void moveToHex(hex);
       return;
     }
 

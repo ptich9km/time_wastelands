@@ -440,6 +440,17 @@ export function renderLocation(root, locationId, options) {
       }
       actionsEl.append(healBtn);
 
+      // v0.5: the Arena belongs to Zarya, not to the character sheet. It is a
+      // repeatable training fight: the trial quest is only the first reward.
+      if (currentLoc.id === 'zarya' && options.onArena) {
+        const arenaBtn = makeButton(t('ui.location.button.arena'), busy, () =>
+          options.onArena?.(),
+        );
+        arenaBtn.classList.remove('btn-secondary');
+        arenaBtn.classList.add('btn-danger', 'arena-open-btn');
+        actionsEl.append(arenaBtn);
+      }
+
       // Stage 8: shop entry point.
       if (currentLoc.shopId) {
         actionsEl.append(

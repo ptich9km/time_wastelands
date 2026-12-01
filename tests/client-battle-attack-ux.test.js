@@ -51,6 +51,8 @@ vi.mock('../client/js/battle/hex-render.js', () => ({
       floatingLabel: vi.fn(),
       animateStance: vi.fn(),
       animateDeath: vi.fn(),
+      playPlayerClip: vi.fn(),
+      resetPlayerClip: vi.fn(),
     };
   },
 }));
@@ -146,6 +148,34 @@ afterEach(() => {
 });
 
 describe('battle attack UX', () => {
+  it('moves to an empty hex on a direct click without entering move mode', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const initial = makeState(21, 20);
+    initial.participants[0].hex = { q: 0, r: 0 };
+    initial.participants[1].hex = { q: 2, r: 0 };
+    const moved = JSON.parse(JSON.stringify(initial));
+    moved.participants[0].hex = { q: 1, r: 0 };
+    mocks.initialState = initial;
+    mocks.responses.push(moved);
+    api.getBattleHighlight.mockResolvedValueOnce({
+      status: 200,
+      data: { reachable: ['1,0'] },
+    });
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    expect(api.getBattleHighlight).toHaveBeenCalledWith('battle-1', 'move');
+    expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 1, r: 0 } });
+  });
+
   it('opens the zone picker on a mob click and repeats attacks while AP remains', async () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');

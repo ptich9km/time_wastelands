@@ -18,6 +18,10 @@ const CLIPS = {
 /** @type {PlayerClipName[]} */
 export const PLAYER_CLIP_NAMES = /** @type {PlayerClipName[]} */ (Object.keys(CLIPS));
 
+// One token step takes this long; battle-map waits the same time before the
+// next server move so a multi-hex path reads as walking, not teleporting.
+export const PLAYER_MOVE_MS = 300;
+
 /**
  * Uniform accessor for one animation clip.
  * @param {string} name

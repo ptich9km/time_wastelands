@@ -44,7 +44,14 @@ vi.mock('../client/js/api.js', () => ({
   startBattle: mocks.startBattle,
   getAuthMe: mocks.getAuthMe,
 }));
-vi.mock('../client/js/audio.js', () => ({ armAudioOnGesture: mocks.armAudioOnGesture }));
+vi.mock('../client/js/audio.js', () => ({
+  armAudioOnGesture: mocks.armAudioOnGesture,
+  audio: { volume: 0.5, muted: true, onChange: null },
+}));
+vi.mock('../client/js/music.js', () => ({
+  armMusicOnGesture: vi.fn(),
+  music: { enabled: true, setEnabled: vi.fn() },
+}));
 vi.mock('../client/js/i18n.js', () => ({
   initLang: mocks.initLang,
   setLang: mocks.setLang,

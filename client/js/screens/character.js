@@ -82,17 +82,9 @@ export function renderCharacter(root, character, options = {}) {
       </div>
     </div>
   `;
-  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onArena || options.onOpenCharacters) {
+  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onOpenCharacters) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons char-controls';
-    // v0.5: the one-time Arena trial after wake_up.
-    if (options.onArena) {
-      const battleBtn = document.createElement('button');
-      battleBtn.className = 'btn btn-danger';
-      battleBtn.textContent = t('ui.battle.test.start');
-      battleBtn.addEventListener('click', () => options.onArena());
-      nav.append(battleBtn);
-    }
     if (options.onOpenInventory) {
       const invBtn = document.createElement('button');
       invBtn.className = 'btn btn-secondary';

@@ -13,12 +13,12 @@ import {
 } from '../game/battle/service';
 import { closeBattleRoom } from '../ws/battle';
 import { countAccounts } from '../auth/accounts';
-import { getCharacterQuestStatus } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
-// v0.5: the Arena is the only manual battle start. It is a one-time trial,
-// not a farm: the quest must be active, the player must stand in Zarya and
-// carry an equipped weapon. Legacy (no-account) mode keeps the old dev route.
+// v0.5: the Arena is the only manual battle start. It is a repeatable training
+// fight in Zarya: the `arena_trial` quest is the first-time reward, not a gate.
+// The player still needs an equipped weapon and the 30 s cooldown applies.
+// Legacy (no-account) mode keeps the old dev route.
 const ARENA_MOB_ID = 'pipe_rat';
 const ARENA_LOCATION_ID = 'zarya';
 const ARENA_COOLDOWN_MS = 30_000;
@@ -63,9 +63,6 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         }
         if (character.location_id !== ARENA_LOCATION_ID) {
           return reply.status(400).send({ error: 'not_in_arena' });
-        }
-        if (getCharacterQuestStatus(app.db, 'arena_trial') !== 'active') {
-          return reply.status(400).send({ error: 'arena_unavailable' });
         }
         if (getActiveBattleForCharacter(app.db)) {
           return reply.status(409).send({ error: 'battle_already_active' });

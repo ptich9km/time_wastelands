@@ -113,7 +113,7 @@ describe('v0.5 prehistoric workshop chain', () => {
 });
 
 describe('v0.5 Arena server rules', () => {
-  it('requires an active trial, Zarya and an equipped weapon', async () => {
+  it('is repeatable in Zarya with an equipped weapon, no active trial required', async () => {
     expect(registerAccount(db, 'tester', 'secret1').ok).toBe(true);
     const app = Fastify();
     app.decorate('db', db);
@@ -123,14 +123,12 @@ describe('v0.5 Arena server rules', () => {
     const start = (mobIds: string[]) =>
       app.inject({ method: 'POST', url: '/api/battle/start', payload: { mobIds } });
 
-    // No active arena_trial quest yet.
-    expect((await start(['pipe_rat'])).json().error).toBe('arena_unavailable');
-
     const quests = gameData.quests.quests;
     startQuest(db, getCharacter(db)!, 'wake_up', quests);
     onTalk(db, 'koval', quests);
     claimQuest(db, getCharacter(db)!, 'wake_up', quests, { items: gameData.items.items });
-    startQuest(db, getCharacter(db)!, 'arena_trial', quests);
+    // arena_trial stays available but is deliberately not started: the Arena
+    // must not be gated by the one-time reward quest.
 
     // The pipe is in the backpack, not equipped.
     expect((await start(['pipe_rat'])).json().error).toBe('no_weapon');
@@ -144,8 +142,22 @@ describe('v0.5 Arena server rules', () => {
     expect((await start(['pipe_rat'])).json().error).toBe('not_in_arena');
     db.prepare("UPDATE characters SET location_id = 'zarya' WHERE id = ?").run(getCharacter(db)!.id);
 
-    expect((await start(['pipe_rat'])).statusCode).toBe(201);
+    const first = await start(['pipe_rat']);
+    expect(first.statusCode).toBe(201);
     expect((await start(['pipe_rat'])).statusCode).toBe(409);
+
+    // Close the first fight and clear the cooldown to prove a second Arena run.
+    await app.inject({
+      method: 'POST',
+      url: `/api/battle/${first.json().battleId}/abandon`,
+    });
+    db.prepare('UPDATE meta SET value = ? WHERE key = ?').run(
+      new Date(0).toISOString(),
+      `arena_last_start_at:${getCharacter(db)!.id}`,
+    );
+    const second = await start(['pipe_rat']);
+    expect(second.statusCode).toBe(201);
+    expect(second.json().battleId).not.toBe(first.json().battleId);
     await app.close();
   });
 });

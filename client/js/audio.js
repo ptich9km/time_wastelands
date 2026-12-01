@@ -28,6 +28,8 @@ export class AudioSynth {
     this.enabled = false;
     this.volume = readVolume();
     this.muted = readMuted();
+    // Optional listener used by the music player to share the same mute/volume.
+    this.onChange = null;
   }
 
   init() {
@@ -47,6 +49,7 @@ export class AudioSynth {
     this.master.connect(this.ctx.destination);
     this.enabled = true;
     if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.onChange?.();
   }
 
   setVolume(v) {
@@ -81,6 +84,7 @@ export class AudioSynth {
 
   applyGain() {
     if (this.master) this.master.gain.value = this.muted ? 0 : this.volume;
+    this.onChange?.();
   }
 
   ready() {

@@ -70,6 +70,17 @@ body {
   font-weight: 600;
 }
 
+.music-btn {
+  min-width: 42px;
+  padding: 6px 10px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.music-btn.off {
+  opacity: 0.55;
+}
+
 .panel {
   margin-top: 32px;
   padding: 24px;

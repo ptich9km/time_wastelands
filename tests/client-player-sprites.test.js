@@ -4,7 +4,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import {
   PLAYER_CLIP_NAMES,
   basePlayerClip,
@@ -14,6 +14,7 @@ import {
   playerSpriteDir,
 } from '../client/js/battle/player-sprites.js';
 import { hexRender } from '../client/js/battle/hex-render.js';
+import { hexToPixel } from '../client/js/battle/hex.js';
 
 function mountPlayer(position = 'stand', gender = 'male') {
   const root = document.createElement('div');
@@ -97,6 +98,133 @@ describe('player battle sprites', () => {
     const sprite = root.querySelector('.participant.player .player-sprite');
     expect(sprite.getAttribute('href')).toBe('/assets/player/player_shoot_1.png');
     expect(sprite.getAttribute('transform')).toBe('scale(-1,1)');
+    view.destroy();
+    root.remove();
+  });
+});
+
+function mountMob(overrides = {}) {
+  const root = document.createElement('div');
+  document.body.append(root);
+  const view = hexRender(root, {
+    map: { width: 4, height: 3, obstacles: [] },
+    participants: [
+      {
+        id: 'mob_1',
+        kind: 'mob',
+        refId: 'rust_digger',
+        hp: 40,
+        hpMax: 40,
+        ap: 12,
+        apMax: 12,
+        hex: { q: 2, r: 1 },
+        facing: 3,
+        position: 'stand',
+        mobLevel: 2,
+        mobNameKey: 'mob.rust_digger.name',
+        ...overrides,
+      },
+    ],
+    seed: 'battle-test',
+  });
+  return { root, view };
+}
+
+describe('armor tier sprite atlases', () => {
+  const TIERS = [
+    'player_male_light',
+    'player_male_medium',
+    'player_male_heavy',
+    'player_female_light',
+    'player_female_medium',
+    'player_female_heavy',
+  ];
+
+  it('ships 36 128x128 frames for every armor tier', () => {
+    for (const directory of TIERS) {
+      for (const name of PLAYER_CLIP_NAMES) {
+        const clip = playerClip(name);
+        for (let frame = 0; frame < clip.frames; frame += 1) {
+          const url = playerFrameUrl(name, frame, directory);
+          const file = path.resolve(url.replace(/^\//, 'client/'));
+          expect(fs.existsSync(file), url).toBe(true);
+          const png = fs.readFileSync(file);
+          expect(png.subarray(1, 4).toString()).toBe('PNG');
+          expect(png.readUInt32BE(16)).toBe(128);
+          expect(png.readUInt32BE(20)).toBe(128);
+        }
+      }
+    }
+  });
+});
+
+describe('player movement animation', () => {
+  it('starts the token at the old hex instead of snapping to the new one', () => {
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+
+    const root = document.createElement('div');
+    document.body.append(root);
+    const player = {
+      id: 'player',
+      kind: 'player',
+      hp: 50,
+      hpMax: 50,
+      ap: 15,
+      apMax: 15,
+      hex: { q: 1, r: 1 },
+      facing: 0,
+      position: 'stand',
+      gender: 'male',
+    };
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [player],
+      seed: 'move-test',
+    });
+    const before = hexToPixel({ q: 1, r: 1 }, 28);
+    expect(root.querySelector('.participant.player').getAttribute('transform'))
+      .toBe(`translate(${before.x},${before.y})`);
+
+    view.update({ participants: [{ ...player, hex: { q: 2, r: 1 } }] });
+    expect(raf).toHaveBeenCalled();
+    // The new group is still visually at the old centre until the tween runs.
+    expect(root.querySelector('.participant.player').getAttribute('transform'))
+      .toBe(`translate(${before.x},${before.y})`);
+
+    view.destroy();
+    root.remove();
+    vi.unstubAllGlobals();
+  });
+});
+
+describe('human NPC battle sprites', () => {
+  it('draws the player idle frame for a human mob instead of a letter', () => {
+    const { root, view } = mountMob({ isHuman: true });
+    const sprite = root.querySelector('.participant.mob .player-sprite');
+    expect(sprite).toBeTruthy();
+    expect(sprite.getAttribute('href')).toBe('/assets/player/player_idle_1.png');
+    expect(sprite.getAttribute('transform')).toBe('scale(-1,1)');
+    expect(root.querySelector('.participant-label')).toBeNull();
+    expect(root.querySelector('.mob-icon')).toBeNull();
+    view.destroy();
+    root.remove();
+  });
+
+  it('uses the female atlas when a human mob carries a female gender', () => {
+    const { root, view } = mountMob({ isHuman: true, gender: 'female', facing: 0 });
+    const sprite = root.querySelector('.participant.mob .player-sprite');
+    expect(sprite.getAttribute('href')).toBe('/assets/player_female/player_idle_1.png');
+    expect(sprite.getAttribute('transform')).toBeNull();
+    view.destroy();
+    root.remove();
+  });
+
+  it('keeps the letter token for non-human mobs', () => {
+    const { root, view } = mountMob({ isHuman: undefined, refId: 'pipe_rat' });
+    expect(root.querySelector('.participant-label')).toBeTruthy();
+    expect(root.querySelector('.player-sprite')).toBeNull();
     view.destroy();
     root.remove();
   });

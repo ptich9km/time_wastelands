@@ -27,6 +27,9 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getLocation: vi.fn(),
     getNpc: vi.fn(),
     trainRecipe: vi.fn(),
+    getWorld: vi.fn(),
+    getDungeonCurrent: vi.fn(),
+    getDungeons: vi.fn(),
   };
 });
 
@@ -36,7 +39,8 @@ import { renderCharacter } from '../client/js/screens/character.js';
 import { renderPerks } from '../client/js/screens/perks.js';
 import { renderShop } from '../client/js/screens/shop.js';
 import { renderCraft } from '../client/js/screens/craft.js';
-import { renderNpcTraining } from '../client/js/screens/location.js';
+import { renderLocation, renderNpcTraining } from '../client/js/screens/location.js';
+import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
 import { showTravelEncounter } from '../client/js/screens/travel-encounter.js';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -56,6 +60,7 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   api.getDictionary.mockResolvedValue(RU);
+  resetDungeonCatalog();
   document.body.innerHTML = '<section id="root"></section>';
   root = document.getElementById('root');
 });
@@ -683,6 +688,50 @@ describe('trainer dialog block', () => {
       t('ui.trainer.learned', { name: t('recipe.craft_ammo_light.name') }),
     );
     expect(container.querySelector('.npc-training-btn')).toBeNull();
+  });
+});
+
+describe('location arena entry', () => {
+  const ZARYA = {
+    id: 'zarya',
+    nameKey: 'location.zarya.name',
+    type: 'city',
+    dangerLevel: 1,
+    descriptionKey: 'location.zarya.desc',
+    ambientKeys: [],
+    npcIds: [],
+    actors: [],
+    connections: [],
+    isCurrent: true,
+    shopId: 'zarya_shop',
+  };
+
+  function mockLocationPage() {
+    api.getLocation.mockResolvedValue({ status: 200, data: ZARYA });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'zarya' } });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+  }
+
+  it('shows the repeatable Arena in Zarya without an active trial quest', async () => {
+    mockLocationPage();
+    const onArena = vi.fn();
+
+    renderLocation(root, 'zarya', {
+      onMap: vi.fn(),
+      onCharacter: vi.fn(),
+      onArena,
+    });
+    await settle();
+
+    const arenaBtn = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent === t('ui.location.button.arena'),
+    );
+    expect(arenaBtn).toBeTruthy();
+    arenaBtn.click();
+    expect(onArena).toHaveBeenCalledTimes(1);
   });
 });
 

@@ -265,7 +265,8 @@ body:has(.battle-screen) .battle-map-svg {
 
 /* v0.4: golden mobs — a warm glow ring around the token, no animation so the
    battle redraws stay cheap. The sprite already carries the gold palette. */
-.battle-map-svg .participant.golden .mob-icon {
+.battle-map-svg .participant.golden .mob-icon,
+.battle-map-svg .participant.golden .player-sprite {
   filter: drop-shadow(0 0 3px rgba(255, 209, 102, 0.9));
 }
 .battle-map-svg .participant.golden .hp-fill {

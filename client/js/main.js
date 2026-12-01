@@ -9,6 +9,7 @@ import {
   getAuthMe,
 } from './api.js';
 import { armAudioOnGesture } from './audio.js';
+import { armMusicOnGesture, music } from './music.js';
 import { initLang, setLang, t } from './i18n.js';
 import { acquireTabLock } from './tab-lock.js';
 import { renderAuth } from './screens/auth.js';
@@ -93,7 +94,6 @@ async function startArenaBattle() {
   err.className = 'battle-arena-error';
   const arenaErrors = {
     no_weapon: 'ui.battle.error.no_weapon',
-    arena_unavailable: 'ui.battle.error.arena_unavailable',
     arena_cooldown: 'ui.battle.error.arena_cooldown',
     not_in_arena: 'ui.battle.error.not_in_arena',
     invalid_arena_mob: 'ui.battle.error.start',
@@ -202,6 +202,9 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       // character reload because location and stats do not change.
       onDungeon: () => go('dungeon'),
       onBattle: (battleId) => go('battle-map', battleId),
+      // v0.5: the Arena is a repeatable Zarya location action, not a
+      // character-screen entry and not gated by the one-time trial quest.
+      onArena: () => startArenaBattle(),
       // v0.2-B2b: taking a profession changes HP/AP, so the cached character is
       // updated from the POST reply.
       onCharacterUpdated: (updated) => { character = updated; },
@@ -311,7 +314,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenFaction: () => go('faction'),
       onOpenLobby: () => go('lobby'),
       onOpenCharacters: () => go('select'),
-      onArena: () => startArenaBattle(),
     });
   }
 }
@@ -328,18 +330,38 @@ async function loadCharacter() {
   return character;
 }
 
+function renderMusicButton() {
+  const btn = document.getElementById('music-toggle');
+  if (!btn) return;
+  const on = music.enabled;
+  btn.textContent = on ? '🎵' : '🔇';
+  btn.classList.toggle('off', !on);
+  btn.setAttribute('aria-pressed', String(on));
+  const label = t(on ? 'ui.music.turn_off' : 'ui.music.turn_on');
+  btn.title = label;
+  btn.setAttribute('aria-label', label);
+}
+
 async function init() {
   for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
     document.querySelectorAll('.lang-btn')
   )) {
+    if (btn.id === 'music-toggle') continue;
     btn.addEventListener('click', async () => {
       await setLang(btn.dataset.lang ?? 'ru');
       renderCurrent(); // language switch re-renders the current screen
+      renderMusicButton();
     });
   }
 
   armAudioOnGesture();
+  armMusicOnGesture();
   await setLang(initLang());
+  document.getElementById('music-toggle')?.addEventListener('click', () => {
+    music.setEnabled(!music.enabled);
+    renderMusicButton();
+  });
+  renderMusicButton();
 
   // v0.3: hold the game lock for the whole tab lifetime. A second tab waits
   // on the lock overlay and boots automatically when this tab closes.

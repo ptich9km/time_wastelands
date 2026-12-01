@@ -17,6 +17,22 @@ export interface ResourceRollOptions {
   isGolden?: boolean;
 }
 
+export type ResourceStreaks = Record<ResourceId, number>;
+
+// After this many won fights without a given resource, the next victory forces
+// one unit of it. Four Arena fights with zero wood is exactly the dry streak
+// this prevents while keeping individual fights random.
+export const RESOURCE_DRY_LIMIT = 3;
+
+export function emptyResourceStreaks(): ResourceStreaks {
+  return {
+    scrap_metal: 0,
+    polymer: 0,
+    wood: 0,
+    sulfur: 0,
+  };
+}
+
 /** Rough danger rating used only for resource quantity/chance. */
 export function mobDanger(mob: Mob, options: ResourceRollOptions = {}): number {
   let danger = 0;
@@ -88,4 +104,30 @@ export function rollResourceDrops(
     drops.push({ itemId: pickWeightedResource(mob, rng), qty: 1 });
   }
   return drops;
+}
+
+/**
+ * Updates the per-resource dry streak from one victory's loot and returns the
+ * forced drops. A resource present in the loot resets to zero; every absent
+ * resource advances by one and at RESOURCE_DRY_LIMIT yields exactly one unit.
+ * The caller persists the mutated streak map.
+ */
+export function applyResourcePity<T extends { itemId: string; qty: number }>(
+  loot: readonly T[],
+  streaks: ResourceStreaks,
+): ResourceDrop[] {
+  const present = new Set(loot.map((entry) => entry.itemId));
+  const forced: ResourceDrop[] = [];
+  for (const itemId of RESOURCE_IDS) {
+    if (present.has(itemId)) {
+      streaks[itemId] = 0;
+      continue;
+    }
+    streaks[itemId] += 1;
+    if (streaks[itemId] >= RESOURCE_DRY_LIMIT) {
+      forced.push({ itemId, qty: 1 });
+      streaks[itemId] = 0;
+    }
+  }
+  return forced;
 }

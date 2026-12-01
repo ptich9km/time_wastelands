@@ -5,7 +5,14 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadGameData } from '../server/schemas/loader';
-import { mobDanger, RESOURCE_IDS, rollResourceDrops } from '../server/game/battle/resources';
+import {
+  RESOURCE_DRY_LIMIT,
+  RESOURCE_IDS,
+  applyResourcePity,
+  emptyResourceStreaks,
+  mobDanger,
+  rollResourceDrops,
+} from '../server/game/battle/resources';
 
 const gameData = loadGameData(path.resolve(__dirname, '..', 'data'));
 const mob = (id: string) => gameData.mobs.mobs.find((entry) => entry.id === id)!;
@@ -48,6 +55,24 @@ describe('v0.5 resource drops', () => {
     expect(drops).toHaveLength(1);
     expect(RESOURCE_IDS).toContain(drops[0].itemId);
     expect(drops[0].qty).toBe(1);
+  });
+
+  it('forces a missing resource after the dry-streak limit', () => {
+    const streaks = emptyResourceStreaks();
+    const scrapOnly = [{ itemId: 'scrap_metal', qty: 2 }];
+
+    for (let fight = 1; fight < RESOURCE_DRY_LIMIT; fight += 1) {
+      expect(applyResourcePity(scrapOnly, streaks)).toEqual([]);
+    }
+    const forced = applyResourcePity(scrapOnly, streaks);
+    expect(forced).toContainEqual({ itemId: 'wood', qty: 1 });
+    expect(streaks.wood).toBe(0);
+
+    // A wood drop resets the streak instead of forcing a second unit.
+    streaks.wood = RESOURCE_DRY_LIMIT - 1;
+    const reset = applyResourcePity([{ itemId: 'wood', qty: 1 }], streaks);
+    expect(reset).toEqual([]);
+    expect(streaks.wood).toBe(0);
   });
 
   it('rolls independently and scales quantity upward with danger', () => {

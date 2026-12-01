@@ -250,6 +250,19 @@ def _runs(active: np.ndarray) -> list[tuple[int, int]]:
     return runs
 
 
+def merge_runs(runs: list[tuple[int, int]], max_gap: int = 12) -> list[tuple[int, int]]:
+    """Join runs separated by a tiny gap (detached muzzle flash, thin prop)."""
+    if not runs:
+        return []
+    merged = [list(runs[0])]
+    for start, end in runs[1:]:
+        if start - merged[-1][1] - 1 <= max_gap:
+            merged[-1][1] = end
+        else:
+            merged.append([start, end])
+    return [(start, end) for start, end in merged]
+
+
 def preflight(path: Path, expect: int = 4, min_gap: int = MIN_GAP,
               feet_tol: int = FEET_TOL, edge_min: int = EDGE_MIN,
               min_ratio: float = MIN_RATIO, min_figure_h: int = 0) -> dict:
@@ -500,6 +513,65 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
     return meta
 
 
+def cut_rows(path: Path, out: Path, names: list[str], rows: int,
+             canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
+             figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
+             tol: float = 45.0, max_gap: int = 12) -> dict:
+    """Cut a multi-row atlas by projected row/column gaps, not fixed cells.
+
+    Fixed-grid cells fail when the generated figures are not aligned to the
+    nominal grid: a neighbour's arm enters the cell and becomes part of the
+    bounding box, so the real figure is squeezed. This cutter splits the sheet
+    into horizontal bands first, then splits every band on empty columns. It is
+    the right command for 6x6 player atlases; ``cut-grid`` stays for older
+    atlases whose cells are genuinely aligned.
+    """
+    if rows <= 0 or len(names) % rows != 0:
+        raise ValueError(f"names must be divisible by rows, got {len(names)} and {rows}")
+    cols = len(names) // rows
+    rgb = np.array(Image.open(path).convert("RGB"))
+    ref = corner_median(rgb)
+    clean, alpha = sheet_alpha(rgb, ref, tol)
+    fg = alpha > 0.5
+
+    row_runs = [r for r in merge_runs(_runs(fg.any(axis=1)), max_gap)
+                if r[1] - r[0] + 1 >= 20]
+    if len(row_runs) != rows:
+        raise ValueError(f"expected {rows} rows, found {len(row_runs)} in {path}")
+
+    out.mkdir(parents=True, exist_ok=True)
+    written = []
+    for row_index, (y0, y1) in enumerate(row_runs):
+        band = fg[y0:y1 + 1]
+        col_runs = [r for r in merge_runs(_runs(band.any(axis=0)), max_gap)
+                    if r[1] - r[0] + 1 >= 8]
+        if len(col_runs) != cols:
+            raise ValueError(
+                f"row {row_index + 1}: expected {cols} columns, found {len(col_runs)}"
+            )
+        for col_index, (x0, x1) in enumerate(col_runs):
+            sub = band[:, x0:x1 + 1]
+            ys = np.where(sub.any(axis=1))[0]
+            yy0 = y0 + int(ys.min())
+            yy1 = y0 + int(ys.max())
+            frame, stats = fit_frame(
+                clean[yy0:yy1 + 1, x0:x1 + 1],
+                alpha[yy0:yy1 + 1, x0:x1 + 1],
+                canvas, figure_h, feet_y,
+            )
+            name = names[row_index * cols + col_index]
+            file = f"{name}.png"
+            frame.save(out / file)
+            written.append({"name": name, "row": row_index + 1,
+                            "column": col_index + 1,
+                            "source_box": [x0, yy0, x1, yy1], **stats})
+            print(f"{name}: {stats['width']}x{stats['height']} -> {out / file}")
+    print(f"wrote {len(written)} frames to {out}")
+    return {"source": str(path), "rows": rows, "columns": cols,
+            "canvas": list(canvas), "figure_height": figure_h,
+            "feet_y": feet_y, "frames": written}
+
+
 def expand_inputs(paths: list[Path]) -> list[Path]:
     """Expand shell-style wildcards for native-callers that do not glob."""
     out: list[Path] = []
@@ -539,6 +611,20 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--min-figure-h", type=int, default=8)
     p.add_argument("--tol", type=float, default=45.0)
     p.add_argument("--align", choices=("bottom", "center"), default="bottom")
+
+    p = sub.add_parser("cut-rows", help="cut a multi-row atlas by projected gaps")
+    p.add_argument("image", type=Path)
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--rows", type=int, required=True)
+    p.add_argument("--names", required=True,
+                   help="comma-separated file names, row-major")
+    p.add_argument("--canvas-w", type=int, default=CANVAS_W)
+    p.add_argument("--canvas-h", type=int, default=CANVAS_H)
+    p.add_argument("--figure-h", type=int, default=FIGURE_H)
+    p.add_argument("--feet-y", type=int, default=FEET_Y)
+    p.add_argument("--tol", type=float, default=45.0)
+    p.add_argument("--gap", type=int, default=12,
+                   help="merge gaps up to this many pixels inside one figure")
 
     p = sub.add_parser("cut-grid", help="cut a fixed multi-row grid cell by cell")
     p.add_argument("image", type=Path)
@@ -584,6 +670,12 @@ def main(argv: list[str] | None = None) -> int:
         cut_sheet(args.image, args.out, args.prefix, args.panels,
                   (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
                   args.min_figure_h, args.tol, align=args.align)
+        return 0
+    if args.command == "cut-rows":
+        names = [n.strip() for n in args.names.split(",") if n.strip()]
+        cut_rows(args.image, args.out, names, args.rows,
+                 (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
+                 args.tol, args.gap)
         return 0
     if args.command == "cut-grid":
         names = [n.strip() for n in args.names.split(",") if n.strip()]

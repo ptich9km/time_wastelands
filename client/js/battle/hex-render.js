@@ -3,6 +3,7 @@
 import { hexToPixel, hexCorners, hexKey } from './hex.js';
 import { colorForHex, makePatternMarks, terrainPalette } from './terrain.js';
 import {
+  PLAYER_MOVE_MS,
   basePlayerClip,
   mirrorsFacing,
   playerClip,
@@ -158,6 +159,12 @@ export function hexRender(container, params) {
   };
   let animTimer = null;
   let animLast = 0;
+  // v0.5: the player token tweens from the previous hex to the new one. Without
+  // this the server state redraw makes every move look like a teleport.
+  /** @type {{q: number, r: number} | null} */
+  let lastPlayerHex = null;
+  /** @type {number | null} */
+  let playerMoveRaf = null;
 
   function playerImage() {
     return /** @type {SVGImageElement | null} */ (
@@ -171,6 +178,41 @@ export function hexRender(container, params) {
     image.setAttribute('href', playerFrameUrl(playerAnim.clip, playerAnim.frame, playerAnim.dir));
     if (playerAnim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
     else image.removeAttribute('transform');
+  }
+
+  function stopPlayerMove() {
+    if (playerMoveRaf !== null) {
+      cancelAnimationFrame(playerMoveRaf);
+      playerMoveRaf = null;
+    }
+  }
+
+  function animateTokenMove(group, from, to, duration) {
+    stopPlayerMove();
+    if (typeof requestAnimationFrame !== 'function') return;
+    group.setAttribute('transform', `translate(${from.x},${from.y})`);
+    const start = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / duration);
+      const x = from.x + (to.x - from.x) * p;
+      const y = from.y + (to.y - from.y) * p;
+      group.setAttribute('transform', `translate(${x},${y})`);
+      if (p < 1) {
+        playerMoveRaf = requestAnimationFrame(step);
+      } else {
+        playerMoveRaf = null;
+      }
+    };
+    playerMoveRaf = requestAnimationFrame(step);
+  }
+
+  function resetPlayerClip() {
+    playerAnim.oneShot = false;
+    playerAnim.clip = playerAnim.base;
+    playerAnim.frame = 0;
+    playerAnim.accum = 0;
+    playerAnim.facing = playerAnim.stanceFacing;
+    applyPlayerFrame();
   }
 
   function animTick() {
@@ -229,6 +271,7 @@ export function hexRender(container, params) {
     const { map, participants, highlight = {}, hexSize = 28 } = current;
     const { onHexClick, onHexHover } = current;
     currentHexSize = hexSize;
+    stopPlayerMove();
 
     // Lay out all hexes and compute the bounding box.
     const hexes = [];
@@ -403,6 +446,31 @@ export function hexRender(container, params) {
         if (playerAnim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
         ensureAnimTimer();
+
+        const movedFrom = lastPlayerHex &&
+          (lastPlayerHex.q !== p.hex.q || lastPlayerHex.r !== p.hex.r)
+          ? lastPlayerHex
+          : null;
+        lastPlayerHex = { q: p.hex.q, r: p.hex.r };
+        if (movedFrom) {
+          animateTokenMove(g, hexToPixel(movedFrom, hexSize), center, PLAYER_MOVE_MS);
+        }
+      } else if (p.isHuman) {
+        // v0.5: human NPCs use the same idle frame as the player instead of a
+        // bare letter token. The frame is static: only the player gets the
+        // one-shot action clips, and this keeps each redraw cheap.
+        const size = hexSize * 1.15;
+        const image = svgEl('image', {
+          class: 'player-sprite npc-sprite',
+          x: -size / 2,
+          y: -size / 2,
+          width: size,
+          height: size,
+          preserveAspectRatio: 'xMidYMid meet',
+        });
+        image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender)));
+        if (mirrorsFacing(p.facing)) image.setAttribute('transform', 'scale(-1,1)');
+        g.append(image);
       } else {
         const label = svgEl('text', { y: 6, 'text-anchor': 'middle', class: 'participant-label' });
         label.textContent = (t(p.mobNameKey ?? '') || '?').charAt(0).toUpperCase();
@@ -434,7 +502,7 @@ export function hexRender(container, params) {
         g.append(arrow);
       }
 
-      if (p.kind === 'mob' && p.refId) {
+      if (p.kind === 'mob' && p.refId && !p.isHuman) {
         const files = p.isGolden
           ? [`${p.refId}_golden.png`, `${p.refId}_elite.png`, `${p.refId}.png`]
           : p.isElite
@@ -513,6 +581,7 @@ export function hexRender(container, params) {
       restart(group?.querySelector('.position-icon'), 'anim-stance-pulse');
     },
     playPlayerClip,
+    resetPlayerClip,
     floatingLabel(hex, text, className) {
       if (!bounds) return;
       const center = hexToPixel(hex, currentHexSize);
@@ -529,6 +598,7 @@ export function hexRender(container, params) {
         clearInterval(animTimer);
         animTimer = null;
       }
+      stopPlayerMove();
       svg.removeEventListener('click', onClick);
       svg.removeEventListener('mouseover', onOver);
       svg.removeEventListener('mouseout', onOut);

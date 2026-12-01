@@ -33,7 +33,13 @@ import {
 } from '../entities/dungeon';
 import type { Dungeon } from '../../schemas/dungeons';
 import type { BattleState, BattleLogEntry } from './state';
-import { rollResourceDrops } from './resources';
+import {
+  RESOURCE_IDS,
+  applyResourcePity,
+  emptyResourceStreaks,
+  rollResourceDrops,
+  type ResourceStreaks,
+} from './resources';
 
 // Re-exported for callers that only need the type.
 export interface LootReward {
@@ -118,6 +124,30 @@ function applyWear(
 function rollLootQty(entry: { qty?: [number, number] }, rng: () => number): number {
   const [min, max] = entry.qty ?? [1, 1];
   return min + Math.floor(rng() * (max - min + 1));
+}
+
+function loadResourceStreaks(db: Database.Database, characterId: number): ResourceStreaks {
+  const streaks = emptyResourceStreaks();
+  const stmt = db.prepare('SELECT value FROM meta WHERE key = ?');
+  for (const itemId of RESOURCE_IDS) {
+    const row = stmt.get(`resource_dry:${characterId}:${itemId}`) as
+      | { value: string }
+      | undefined;
+    const value = row ? Number(row.value) : 0;
+    streaks[itemId] = Number.isFinite(value) ? Math.max(0, value) : 0;
+  }
+  return streaks;
+}
+
+function saveResourceStreaks(
+  db: Database.Database,
+  characterId: number,
+  streaks: ResourceStreaks,
+): void {
+  const stmt = db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)');
+  for (const itemId of RESOURCE_IDS) {
+    stmt.run(`resource_dry:${characterId}:${itemId}`, String(streaks[itemId]));
+  }
 }
 
 function collectLoot(
@@ -303,6 +333,11 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         professionBonuses.lootBonusMult,
         spawnConfigGolden(config.spawn),
       );
+      // Anti-dry-streak: a resource missing for three victories is forced once.
+      const streaks = loadResourceStreaks(db, current.id);
+      const forced = applyResourcePity(rewards.loot, streaks);
+      if (forced.length > 0) rewards.loot.push(...forced);
+      saveResourceStreaks(db, current.id, streaks);
       // Stage 10b: the lore line is logged only when a tag actually dropped.
       if (rewards.loot.some((reward) => reward.itemId === 'army_tag')) {
         const carrier = state.participants

@@ -273,6 +273,7 @@ export function buildBattleState(
       effects: [],
       mobLevel: effective.level,
       mobNameKey: effective.nameKey,
+      ...(effective.tags.includes('human') ? { isHuman: true } : {}),
       ...(elite ? { isElite: true } : {}),
       ...(golden ? { isGolden: true } : {}),
     };
