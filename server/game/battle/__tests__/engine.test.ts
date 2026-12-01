@@ -5,6 +5,7 @@ import {
   aimBonusFor,
   battleHighlight,
   battleVictoryXp,
+  runEnemyTurn,
   shootChance,
 } from '../engine';
 import type { BattleState, Participant } from '../state';
@@ -109,6 +110,33 @@ function act(s: BattleState, action: Action, rngValues: number[] = [0]) {
   const rng = () => (i < rngValues.length ? rngValues[i++] : 0.99);
   return applyAction({ state: s, action, config, items, mobs, rng, lang: 'ru' });
 }
+
+describe('runEnemyTurn: movement trail', () => {
+  it('records the start hex and each step, then increments moveSeq', () => {
+    const s = state((st) => {
+      st.phase = 'enemy_turn';
+      st.currentActorId = 'mob_1';
+      mob(st).hex = { q: 6, r: 3 };
+      mob(st).ap = 12;
+      mob(st).apMax = 12;
+    });
+
+    const result = runEnemyTurn({
+      state: s,
+      config,
+      items,
+      mobs,
+      rng: () => 0.99,
+      lang: 'ru',
+    });
+    const moved = mob(result.newState);
+
+    expect(moved.moveSeq).toBe(1);
+    expect(moved.movePath?.[0]).toEqual({ q: 6, r: 3 });
+    expect(moved.movePath?.at(-1)).toEqual(moved.hex);
+    expect(moved.movePath!.length).toBeGreaterThan(1);
+  });
+});
 
 // --- move ---
 

@@ -68,7 +68,7 @@ describe('v0.5 firearms content', () => {
   });
 
   it('keeps every firearm inside the engine contract', () => {
-    const apCost = { light: 8, medium: 10, heavy: 15, sniper: 18, melee: 8 };
+    const apCost = { light: 8, medium: 10, heavy: 15, sniper: 18, melee: 8, flare: 6, energy: 9 };
     for (const id of FIREARMS) {
       const firearm = weapon(id);
       expect(firearm.damage.min, id).toBeGreaterThan(0);

@@ -93,13 +93,26 @@
     "shootHeavy": 15,
     "shootSniper": 18,
     "shootMelee": 8,
+    "shootFlare": 6,
+    "shootEnergy": 9,
     "reloadLight": 5,
     "reloadMedium": 5,
     "reloadHeavy": 7,
     "reloadSniper": 6,
+    "reloadFlare": 4,
+    "reloadEnergy": 6,
     "useItem": 8,
     "switchWeapon": 4,
     "flee": 0
+  },
+  "specialWeapons": {
+    "throwAccuracy": 80,
+    "throwScatterChance": 25,
+    "energyOverheatShots": 3,
+    "energyForcedReloadShots": 5,
+    "energyOverheatPenalty": 10,
+    "flashHitPenalty": 20,
+    "burnDamagePerRound": 3
   },
   "ai": {
     "aggressive": {

@@ -164,9 +164,11 @@ export async function postBattleAction(id, action, lang) {
   return { status: res.status, data };
 }
 
-export async function getBattleHighlight(id, action) {
+export async function getBattleHighlight(id, action, itemId = null) {
+  const query = new URLSearchParams({ action });
+  if (itemId) query.set('itemId', itemId);
   const res = await fetch(
-    `/api/battle/${encodeURIComponent(id)}/highlight?action=${encodeURIComponent(action)}`,
+    `/api/battle/${encodeURIComponent(id)}/highlight?${query.toString()}`,
   );
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

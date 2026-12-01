@@ -74,7 +74,7 @@ export type Equipment = z.infer<typeof EquipmentSchema>;
 
 export const EffectSchema = z.object({
   id: z.string(),
-  kind: z.enum(['poison', 'bleed', 'stun', 'buff', 'debuff']),
+  kind: z.enum(['poison', 'bleed', 'stun', 'buff', 'debuff', 'burn', 'smoke', 'flash']),
   ttlRounds: z.number().int().min(0),
   payload: z.record(z.string(), z.unknown()).optional(), // v0.2
 });
@@ -145,6 +145,13 @@ export const ParticipantSchema = z.object({
   isElite: z.boolean().optional(),
   // v0.4: golden mobs are a rare loot variant; never combined with isElite.
   isGolden: z.boolean().optional(),
+  // v0.5: consecutive energy shots without a reload, used for overheat.
+  energyShots: z.number().int().min(0).optional(),
+  // v0.5: the last enemy-turn route (start hex first) so the client can draw
+  // the trail an NPC took. `moveSeq` increments once per moving turn and lets
+  // the client consume the trail exactly once.
+  movePath: z.array(HexCoordSchema).max(16).optional(),
+  moveSeq: z.number().int().min(0).optional(),
 });
 export type Participant = z.infer<typeof ParticipantSchema>;
 

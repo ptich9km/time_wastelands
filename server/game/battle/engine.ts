@@ -59,6 +59,7 @@ function clamp(v: number, min: number, max: number): number {
 }
 
 type WeaponItem = Extract<Item, { type: 'weapon' }>;
+type ThrowableItem = Extract<Item, { type: 'throwable' }>;
 
 const SHOOT_COST_KEY: Record<WeaponItem['weaponCategory'], keyof ApCosts> = {
   light: 'shootLight',
@@ -66,6 +67,8 @@ const SHOOT_COST_KEY: Record<WeaponItem['weaponCategory'], keyof ApCosts> = {
   heavy: 'shootHeavy',
   sniper: 'shootSniper',
   melee: 'shootMelee',
+  flare: 'shootFlare',
+  energy: 'shootEnergy',
 };
 
 function reloadCostKey(category: WeaponItem['weaponCategory']): keyof ApCosts {
@@ -76,6 +79,10 @@ function reloadCostKey(category: WeaponItem['weaponCategory']): keyof ApCosts {
       return 'reloadHeavy';
     case 'sniper':
       return 'reloadSniper';
+    case 'flare':
+      return 'reloadFlare';
+    case 'energy':
+      return 'reloadEnergy';
     case 'light':
     case 'melee':
       return 'reloadLight';
@@ -204,7 +211,7 @@ export function shootChance(params: {
     },
     positionAttacker: player.position,
     positionTarget: target.position,
-    coverTarget: target.position === 'cover',
+    coverTarget: target.position === 'cover' || target.effects.some((e) => e.kind === 'smoke'),
     config: config.hit,
     perConfig: config.per,
     sniperConfig: config.distance.sniper,
@@ -224,6 +231,158 @@ function hasAdjacentCover(state: BattleState, hex: HexCoord): boolean {
   return state.map.obstacles.some(
     (o) => (o.blocksLos || o.blocksMove) && hexDistance(o.hex, hex) === 1,
   );
+}
+
+/** Human-readable token name for the battle log. */
+function participantLabel(participant: Participant, lang: Lang): string {
+  if (participant.kind === 'player') return participant.characterName ?? 'player';
+  return t(participant.mobNameKey ?? '', lang);
+}
+
+type SpecialEffectSpec = {
+  kind: 'smoke' | 'flash' | 'burn';
+  durationRounds: number;
+  radius?: number;
+  damagePerRound?: number;
+};
+
+function applySpecialEffect(
+  target: Participant,
+  effect: SpecialEffectSpec,
+  sourceId: string,
+  config: BattleConfig,
+): void {
+  const payload: Record<string, number> = {};
+  if (effect.kind === 'burn') {
+    payload.damagePerRound = effect.damagePerRound ?? config.specialWeapons.burnDamagePerRound;
+  } else if (effect.kind === 'flash') {
+    payload.hitPenalty = config.specialWeapons.flashHitPenalty;
+  }
+  // Re-using the same grenade refreshes the effect instead of stacking it.
+  target.effects = target.effects.filter((entry) => entry.id !== sourceId);
+  target.effects.push({
+    id: sourceId,
+    kind: effect.kind,
+    ttlRounds: effect.durationRounds,
+    payload,
+  });
+}
+
+/**
+ * Applies one explosion hit to a participant. The caller has already checked
+ * the radius; this helper handles LOS, armor, penetration and armour wear.
+ * Returns the final damage for logging/tests.
+ */
+function applyExplosionDamage(params: {
+  state: BattleState;
+  target: Participant;
+  center: HexCoord;
+  baseDamage: number;
+  damageMult: number;
+  item: ThrowableItem;
+  items: Item[];
+  config: BattleConfig;
+  rng: () => number;
+  lang: Lang;
+  push: (type: BattleLogType, text: string, actor?: string) => void;
+  playerBonuses?: PerkBonuses;
+  ignoreLos?: boolean;
+}): number {
+  const { target, center, baseDamage, damageMult } = params;
+  if (target.hp <= 0 || baseDamage <= 0) return 0;
+  const distance = hexDistance(center, target.hex);
+  if (distance > 1) return 0;
+  if (
+    !params.ignoreLos &&
+    distance > 0 &&
+    !hasLineOfSight({
+      from: center,
+      to: target.hex,
+      obstacles: params.state.map.obstacles,
+      mapWidth: params.state.map.width,
+      mapHeight: params.state.map.height,
+    })
+  ) {
+    return 0;
+  }
+
+  const damage = Math.floor(baseDamage * damageMult);
+  if (damage <= 0) return 0;
+
+  const angle = getArmorAngle({
+    attackerHex: center,
+    targetHex: target.hex,
+    targetFacing: target.facing,
+  });
+  const armorId = target.equipment.armor.torso;
+  const armorItem = armorId
+    ? params.items.find((entry) => entry.type === 'armor' && entry.id === armorId)
+    : undefined;
+  const armorValue =
+    armorItem && armorItem.type === 'armor'
+      ? armorConditionValue(
+          armorItem,
+          'torso',
+          target.armorCondition?.torso,
+          params.config.itemCondition,
+        )
+      : 0;
+  const absorb = armorAbsorb({
+    armorValue,
+    weaponLevel: params.item.level,
+    angle,
+    config: params.config.armor,
+    armorBonusFlat:
+      target.kind === 'player' ? (params.playerBonuses?.armorBonusFlat ?? 0) : 0,
+    armorSkillBonus: 0,
+  });
+  const penetrated = rollPenetration({ pen: params.item.pen, rng: params.rng });
+  const finalDamage = damageWithPenetration({
+    baseDamage: damage,
+    absorb,
+    penetrated,
+    config: params.config.penetration,
+    damageConfig: params.config.damage,
+  });
+  const zoneResult = applyZoneDamage(target, 'torso', finalDamage, {
+    breakChance: 0,
+    rng: params.rng,
+  });
+  Object.assign(target, zoneResult.newParticipant);
+  if (armorId && target.armorCondition?.torso) {
+    target.armorHits = {
+      head: target.armorHits?.head ?? 0,
+      torso: (target.armorHits?.torso ?? 0) + 1,
+      arms: target.armorHits?.arms ?? 0,
+      legs: target.armorHits?.legs ?? 0,
+    };
+  }
+
+  const label = participantLabel(target, params.lang);
+  params.push(
+    'hit',
+    t('battle.log.explosion_hit', params.lang, { target: label, dmg: finalDamage }),
+  );
+  if (target.hp === 0) {
+    params.push('death', t('battle.log.explosion_death', params.lang, { target: label }));
+  }
+  return finalDamage;
+}
+
+function randomScatterHex(
+  state: BattleState,
+  target: HexCoord,
+  rng: () => number,
+): HexCoord {
+  const neighbors = hexNeighbors(target).filter(
+    (hex) =>
+      hex.q >= 0 &&
+      hex.r >= 0 &&
+      hex.q < state.map.width &&
+      hex.r < state.map.height,
+  );
+  if (neighbors.length === 0) return target;
+  return neighbors[Math.floor(rng() * neighbors.length)];
 }
 
 // Stage 5e: endTurn only hands control to the mobs; the round bookkeeping
@@ -312,6 +471,181 @@ export function applyAction(params: {
       player.hex = { ...action.to };
       if (facing !== null) player.facing = facing;
       push('info', t('battle.log.move', lang, { q: action.to.q, r: action.to.r }));
+      break;
+    }
+
+    case 'throw': {
+      const item = items.find((entry) => entry.id === action.itemId);
+      if (!item || item.type !== 'throwable') return { ok: false, error: 'not_throwable' };
+      const row = params.inventory?.find((entry) => entry.id === action.inventoryId);
+      if (!row || row.itemId !== item.id || row.qty < 1) {
+        return { ok: false, error: 'unknown_item' };
+      }
+      const to = action.to;
+      if (
+        to.q < 0 || to.r < 0 ||
+        to.q >= next.map.width || to.r >= next.map.height
+      ) {
+        return { ok: false, error: 'out_of_bounds' };
+      }
+      const distance = hexDistance(player.hex, to);
+      if (distance > item.range) return { ok: false, error: 'out_of_range' };
+      if (player.ap < item.apCost) return { ok: false, error: 'not_enough_ap' };
+
+      const effectKind = item.effect?.kind;
+      const requiresLos = effectKind !== 'smoke' && effectKind !== 'flash';
+      if (
+        requiresLos &&
+        !hasLineOfSight({
+          from: player.hex,
+          to,
+          obstacles: next.map.obstacles,
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        })
+      ) {
+        return { ok: false, error: 'no_line_of_sight' };
+      }
+
+      player.ap -= item.apCost;
+      const hit = rng() * 100 < config.specialWeapons.throwAccuracy;
+      const center =
+        !hit && rng() * 100 < config.specialWeapons.throwScatterChance
+          ? randomScatterHex(next, to, rng)
+          : to;
+      push(
+        'info',
+        t(hit ? 'battle.log.throw' : 'battle.log.throw_scatter', lang, {
+          item: t(item.nameKey, lang),
+          q: center.q,
+          r: center.r,
+        }),
+      );
+
+      const baseDamage = rollDamage({ weaponDamage: item.damage, ammoBonus: 0, rng });
+      if (baseDamage > 0) {
+        const blast = item.blast;
+        for (const target of next.participants) {
+          if (target.hp <= 0) continue;
+          const targetDistance = hexDistance(center, target.hex);
+          if (targetDistance > 1) continue;
+          applyExplosionDamage({
+            state: next,
+            target,
+            center,
+            baseDamage,
+            damageMult: targetDistance === 0 ? 1 : blast.neighborDamageMult,
+            item,
+            items,
+            config,
+            rng,
+            lang,
+            push,
+            playerBonuses: params.playerBonuses,
+          });
+        }
+
+        // Shrapnel: up to two extra hits on random neighbours, 35% each.
+        const neighbours = next.participants.filter(
+          (target) => target.hp > 0 && hexDistance(center, target.hex) === 1,
+        );
+        for (let i = 0; i < blast.shrapnelMax; i += 1) {
+          if (rng() >= blast.shrapnelChance || neighbours.length === 0) continue;
+          const target = neighbours[Math.floor(rng() * neighbours.length)];
+          applyExplosionDamage({
+            state: next,
+            target,
+            center,
+            baseDamage,
+            damageMult: blast.shrapnelDamageMult,
+            item,
+            items,
+            config,
+            rng,
+            lang,
+            push,
+            playerBonuses: params.playerBonuses,
+            ignoreLos: true,
+          });
+        }
+      }
+
+      if (item.effect) {
+        const radius = item.effect.radius ?? 0;
+        for (const target of next.participants) {
+          if (target.hp <= 0) continue;
+          if (hexDistance(center, target.hex) > radius) continue;
+          applySpecialEffect(
+            target,
+            {
+              kind: item.effect.kind,
+              durationRounds: item.effect.durationRounds,
+              damagePerRound: item.effect.damagePerRound,
+            },
+            item.id,
+            config,
+          );
+        }
+      }
+      break;
+    }
+
+    case 'fireFlare': {
+      if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
+      const baseWeapon = findWeapon(items, player.equipment.weaponId);
+      if (!baseWeapon || baseWeapon.weaponCategory !== 'flare') {
+        return { ok: false, error: 'no_flare' };
+      }
+      const to = action.to;
+      if (
+        to.q < 0 || to.r < 0 ||
+        to.q >= next.map.width || to.r >= next.map.height
+      ) {
+        return { ok: false, error: 'out_of_bounds' };
+      }
+      const distance = hexDistance(player.hex, to);
+      if (distance > effectiveWeaponRange(player, baseWeapon.range)) {
+        return { ok: false, error: 'out_of_range' };
+      }
+      if (
+        !hasLineOfSight({
+          from: player.hex,
+          to,
+          obstacles: next.map.obstacles,
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        })
+      ) {
+        return { ok: false, error: 'no_line_of_sight' };
+      }
+      const charges = player.weaponCharges ?? baseWeapon.charges ?? 0;
+      if (charges <= 0) return { ok: false, error: 'no_ammo' };
+      const cost = config.apCosts.shootFlare;
+      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+
+      player.ap -= cost;
+      player.weaponCharges = charges - 1;
+      player.energyShots = 0;
+      const effectKind = baseWeapon.flareEffect ?? 'flash';
+      const radius = baseWeapon.flareRadius ?? 1;
+      for (const target of next.participants) {
+        if (target.hp <= 0) continue;
+        if (hexDistance(to, target.hex) > radius) continue;
+        applySpecialEffect(
+          target,
+          { kind: effectKind, durationRounds: baseWeapon.flareDuration ?? 1 },
+          `flare_${baseWeapon.id}`,
+          config,
+        );
+      }
+      push(
+        'info',
+        t('battle.log.flare', lang, {
+          weapon: t(baseWeapon.nameKey, lang),
+          q: to.q,
+          r: to.r,
+        }),
+      );
       break;
     }
 
@@ -537,6 +871,30 @@ export function applyAction(params: {
           t('battle.log.burst_end', lang, { hits, total: shotsFired }),
         );
       }
+      if (weapon.weaponCategory === 'energy' && shotsFired > 0) {
+        const special = config.specialWeapons;
+        const nextShots = (player.energyShots ?? 0) + shotsFired;
+        player.energyShots = nextShots;
+        if (
+          nextShots >= special.energyOverheatShots &&
+          nextShots < special.energyForcedReloadShots
+        ) {
+          player.effects = player.effects.filter((entry) => entry.id !== 'energy_overheat');
+          player.effects.push({
+            id: 'energy_overheat',
+            kind: 'debuff',
+            ttlRounds: 1,
+            payload: { hitPenalty: special.energyOverheatPenalty },
+          });
+          push('info', t('battle.log.energy_overheat', lang, {
+            penalty: special.energyOverheatPenalty,
+          }));
+        }
+        if (nextShots >= special.energyForcedReloadShots) {
+          player.weaponCharges = 0;
+          push('info', t('battle.log.energy_forced_reload', lang));
+        }
+      }
       break;
     }
 
@@ -597,6 +955,7 @@ export function applyAction(params: {
       if (player.ammoReserve === undefined) {
         player.ap -= cost;
         player.weaponCharges = weapon.charges;
+        player.energyShots = 0;
         push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
         break;
       }
@@ -606,6 +965,7 @@ export function applyAction(params: {
       player.ap -= cost;
       player.weaponCharges = current + loaded;
       player.ammoReserve = reserve - loaded;
+      player.energyShots = 0;
       push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
     }
@@ -697,6 +1057,7 @@ export function applyAction(params: {
       player.ammoTotal = loadout.ammoTotal;
       player.weaponShots = 0;
       player.weaponHits = 0;
+      player.energyShots = 0;
       push('info', t('battle.log.weapon_switch', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
     }
@@ -767,6 +1128,30 @@ export function runEnemyTurn(params: {
 
   const player = next.participants.find((p) => p.kind === 'player');
 
+  // v0.5 spec-12: burn ticks at the start of the enemy turn, before mobs act.
+  for (const participant of next.participants) {
+    if (participant.hp <= 0) continue;
+    const tick = effectNumber(participant.effects, 'damagePerRound');
+    if (tick <= 0) continue;
+    const result = applyZoneDamage(participant, 'torso', tick);
+    Object.assign(participant, result.newParticipant);
+    push(
+      'info',
+      t('battle.log.burn_tick', lang, {
+        target: participantLabel(participant, lang),
+        dmg: tick,
+      }),
+      participant.kind === 'player' ? PLAYER_ID : participant.id,
+    );
+  }
+  checkBattleEnd(next, push, lang);
+
+  // v0.5: reset the previous turn's trail. A mob that does not move this turn
+  // leaves an empty path, so a stale route cannot be replayed by the client.
+  for (const participant of next.participants) {
+    if (participant.kind === 'mob') participant.movePath = [];
+  }
+
   for (const actorId of next.turnOrder) {
     if (actorId === PLAYER_ID) continue;
     if (next.status !== 'active') break;
@@ -777,6 +1162,7 @@ export function runEnemyTurn(params: {
     const moveCost = movementCost(mob, mobMoveAp(def));
     const attackCost = mobAttackAp(def);
     const mobLabel = t(mob.mobNameKey ?? '', lang);
+    const movePath: HexCoord[] = [{ ...mob.hex }];
 
     // Fresh AP pool for the mob's turn (one move + one attack).
     mob.ap = mob.apMax;
@@ -810,6 +1196,7 @@ export function runEnemyTurn(params: {
         const facing = facingToward(mob.hex, decision.to);
         mob.ap -= moveCost;
         mob.hex = { ...decision.to };
+        movePath.push({ ...decision.to });
         if (facing !== null) mob.facing = facing;
         push(
           'info',
@@ -850,7 +1237,7 @@ export function runEnemyTurn(params: {
           },
           positionAttacker: mob.position,
           positionTarget: player.position,
-          coverTarget: player.position === 'cover',
+          coverTarget: player.position === 'cover' || player.effects.some((e) => e.kind === 'smoke'),
           config: config.hit,
           perConfig: config.per,
           sniperConfig: config.distance.sniper,
@@ -968,6 +1355,10 @@ export function runEnemyTurn(params: {
       }
       break;
     }
+    if (movePath.length > 1) {
+      mob.movePath = movePath;
+      mob.moveSeq = (mob.moveSeq ?? 0) + 1;
+    }
   }
 
   // New round bookkeeping.
@@ -1030,9 +1421,10 @@ export function battleVictoryXp(params: {
 /** Highlight sets for the client: reachable hexes (move) or LOS hexes (shoot). */
 export function battleHighlight(params: {
   state: BattleState;
-  action: 'move' | 'shoot';
+  action: 'move' | 'shoot' | 'throw' | 'flare';
   config: BattleConfig;
   items: Item[];
+  itemId?: string;
 }): { reachable?: string[]; los?: string[] } {
   const { state, action, config, items } = params;
   const player = state.participants.find((p) => p.kind === 'player');
@@ -1058,33 +1450,46 @@ export function battleHighlight(params: {
     return { reachable: [...reachable] };
   }
 
-  const weapon = findWeapon(items, player.equipment.weaponId);
-  if (!weapon) return { los: [] };
+  let range: number;
+  let melee = false;
+  let ignoreLos = false;
+  if (action === 'throw') {
+    const item = params.itemId ? items.find((entry) => entry.id === params.itemId) : undefined;
+    if (!item || item.type !== 'throwable') return { los: [] };
+    range = item.range;
+    ignoreLos = item.effect?.kind === 'smoke' || item.effect?.kind === 'flash';
+  } else {
+    const weapon = findWeapon(items, player.equipment.weaponId);
+    if (!weapon) return { los: [] };
+    if (action === 'flare' && weapon.weaponCategory !== 'flare') return { los: [] };
+    range = effectiveWeaponRange(player, weapon.range);
+    melee = weapon.range === 1;
+  }
+
   const los: string[] = [];
-  const range = effectiveWeaponRange(player, weapon.range);
   for (let r = 0; r < state.map.height; r++) {
     for (let q = 0; q < state.map.width; q++) {
       const to = { q, r };
       if (hexDistance(player.hex, to) > range) continue;
-      const pathOk =
-        weapon.range === 1
-          ? hasMeleePath({
-              from: player.hex,
-              to,
-              obstacles: state.map.obstacles,
-              mapWidth: state.map.width,
-              mapHeight: state.map.height,
-            })
-          : true;
+      const pathOk = melee
+        ? hasMeleePath({
+            from: player.hex,
+            to,
+            obstacles: state.map.obstacles,
+            mapWidth: state.map.width,
+            mapHeight: state.map.height,
+          })
+        : true;
       if (
         pathOk &&
-        hasLineOfSight({
-          from: player.hex,
-          to,
-          obstacles: state.map.obstacles,
-          mapWidth: state.map.width,
-          mapHeight: state.map.height,
-        })
+        (ignoreLos ||
+          hasLineOfSight({
+            from: player.hex,
+            to,
+            obstacles: state.map.obstacles,
+            mapWidth: state.map.width,
+            mapHeight: state.map.height,
+          }))
       ) {
         los.push(hexKey(to));
       }

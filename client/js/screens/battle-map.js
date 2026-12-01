@@ -32,6 +32,13 @@ const EFFECT_KEYS = {
   arm_broken: 'battle.effect.arm_broken',
   leg_broken: 'battle.effect.leg_broken',
   concussion: 'battle.effect.concussion',
+  energy_overheat: 'battle.effect.overheat',
+};
+
+const EFFECT_KIND_KEYS = {
+  burn: 'battle.effect.burn',
+  smoke: 'battle.effect.smoke',
+  flash: 'battle.effect.flash',
 };
 
 function participantName(p) {
@@ -117,7 +124,7 @@ function renderParticipants(listEl, participants) {
     const seen = new Set();
     const badges = [];
     for (const effect of p.effects ?? []) {
-      const key = EFFECT_KEYS[effect.id];
+      const key = EFFECT_KEYS[effect.id] ?? EFFECT_KIND_KEYS[effect.kind];
       if (!key || seen.has(effect.id)) continue;
       seen.add(effect.id);
       const badge = document.createElement('span');
@@ -269,6 +276,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
   const buttons = [
     ['move', 'move'],
     ['shoot', 'shoot'],
+    ['throw', 'throw'],
+    ['flare', 'flare'],
     ['aim', 'aim'],
     ['stance', 'stance'],
     ['reload', 'reload'],
@@ -397,6 +406,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     reachable: null,
     los: null,
     pendingTarget: null,
+    throwItem: null,
     busy: false,
     rewards: null,
     logView: { lastLength: 0, dirty: false },
@@ -490,6 +500,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ui.reachable = null;
     ui.los = null;
     ui.pendingTarget = null;
+    ui.throwItem = null;
     zonesEl.hidden = true;
     itemsEl.hidden = true;
   }
@@ -558,7 +569,11 @@ export async function renderBattleMap(container, battleId, options = {}) {
         ? t('ui.battle.mode.move')
         : ui.mode === 'shoot'
           ? t('ui.battle.mode.shoot')
-          : '';
+          : ui.mode === 'throw'
+            ? t('ui.battle.mode.throw')
+            : ui.mode === 'flare'
+              ? t('ui.battle.mode.flare')
+              : '';
 
     const pendingTarget =
       ui.pendingTarget && state.participants.find((p) => p.id === ui.pendingTarget && p.hp > 0);
@@ -594,9 +609,24 @@ export async function renderBattleMap(container, battleId, options = {}) {
     // Button availability (server still validates everything).
     const hasWeapon = player && player.equipment.weaponId !== null;
     const hasMagazine = hasWeapon && player.weaponCharges !== undefined;
+    const weaponInfo = player?.equipment?.weaponId
+      ? weaponBurst.get(player.equipment.weaponId)
+      : null;
+    const shootAp = { light: 8, medium: 10, heavy: 15, sniper: 18, melee: 8, flare: 6, energy: 9 };
     const availability = {
       move: active && player.ap > 0,
-      shoot: active && hasWeapon && (!hasMagazine || player.weaponCharges > 0) && player.ap >= 8,
+      shoot:
+        active &&
+        hasWeapon &&
+        (!hasMagazine || player.weaponCharges > 0) &&
+        player.ap >= (weaponInfo ? (shootAp[weaponInfo.category] ?? 8) : 8),
+      throw: active && player.ap >= 8,
+      flare:
+        active &&
+        hasWeapon &&
+        weaponInfo?.category === 'flare' &&
+        (!hasMagazine || player.weaponCharges > 0) &&
+        player.ap >= 6,
       aim: active && player.ap >= 5,
       stance: active,
       reload:
@@ -967,14 +997,14 @@ export async function renderBattleMap(container, battleId, options = {}) {
     return false;
   }
 
-  async function enterMode(mode) {
+  async function enterMode(mode, itemId = null) {
     clearError();
-    if (ui.mode === mode) {
+    if (ui.mode === mode && mode !== 'throw') {
       clearMode();
       redraw();
       return;
     }
-    const { status, data } = await getBattleHighlight(battleId, mode);
+    const { status, data } = await getBattleHighlight(battleId, mode, itemId);
     if (status !== 200 || !data) {
       showError('battle_finished');
       return;
@@ -1099,6 +1129,24 @@ export async function renderBattleMap(container, battleId, options = {}) {
       return;
     }
 
+    if (ui.mode === 'throw' && ui.throwItem) {
+      const item = ui.throwItem;
+      clearMode();
+      void doAction({
+        type: 'throw',
+        itemId: item.itemId,
+        inventoryId: item.inventoryId,
+        to: hex,
+      });
+      return;
+    }
+
+    if (ui.mode === 'flare') {
+      clearMode();
+      void doAction({ type: 'fireFlare', to: hex });
+      return;
+    }
+
     if (ui.mode === 'shoot') {
       const target = findMobAt(hex);
       if (target) {
@@ -1115,6 +1163,50 @@ export async function renderBattleMap(container, battleId, options = {}) {
   function nextStance(current) {
     const idx = STANCE_CYCLE.indexOf(current);
     return STANCE_CYCLE[(idx + 1) % STANCE_CYCLE.length];
+  }
+
+  async function openThrowables() {
+    clearError();
+    const player = playerOf(ui.state);
+    if (!player) return;
+    const { status, data } = await getInventory();
+    if (status !== 200 || !data) {
+      showError('unknown_item');
+      return;
+    }
+    const throwables = data.items.filter(
+      (row) => row.item?.type === 'throwable' && row.qty > 0,
+    );
+    itemsEl.replaceChildren();
+    const title = document.createElement('p');
+    title.className = 'battle-side-title';
+    title.textContent = t('ui.battle.items.throw_title');
+    itemsEl.append(title);
+    if (throwables.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = t('ui.battle.items.throw_empty');
+      itemsEl.append(empty);
+    }
+    for (const row of throwables) {
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-secondary battle-item-btn';
+      btn.textContent = `${t(row.item.nameKey)} ×${row.qty}`;
+      btn.addEventListener('click', () => {
+        itemsEl.hidden = true;
+        ui.throwItem = { itemId: row.itemId, inventoryId: row.inventoryId };
+        void enterMode('throw', row.itemId);
+      });
+      itemsEl.append(btn);
+    }
+    const close = document.createElement('button');
+    close.className = 'btn battle-item-close';
+    close.textContent = t('ui.battle.button.close');
+    close.addEventListener('click', () => {
+      itemsEl.hidden = true;
+    });
+    itemsEl.append(close);
+    itemsEl.hidden = false;
+    zonesEl.hidden = true;
   }
 
   async function openItems() {
@@ -1275,6 +1367,12 @@ export async function renderBattleMap(container, battleId, options = {}) {
         break;
       case 'shoot':
         enterMode('shoot');
+        break;
+      case 'throw':
+        openThrowables();
+        break;
+      case 'flare':
+        enterMode('flare');
         break;
       case 'aim':
         doAction({ type: 'aim' });

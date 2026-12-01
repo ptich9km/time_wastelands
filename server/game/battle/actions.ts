@@ -8,6 +8,13 @@ export type Zone = z.infer<typeof ZoneSchema>;
 
 export const ActionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('move'), to: HexCoordSchema }),
+  z.object({
+    type: z.literal('throw'),
+    itemId: z.string().min(1),
+    inventoryId: z.number().int().positive(),
+    to: HexCoordSchema,
+  }),
+  z.object({ type: z.literal('fireFlare'), to: HexCoordSchema }),
   z.object({ type: z.literal('shoot'), targetId: z.string().min(1), zone: ZoneSchema }),
   z.object({ type: z.literal('setStance'), stance: PositionSchema }),
   z.object({ type: z.literal('reload') }),
@@ -40,6 +47,8 @@ export type ActionError =
   | 'arm_broken_two_handed'
   | 'no_weapon'
   | 'no_ammo'
+  | 'not_throwable'
+  | 'no_flare'
   | 'occupied'
   | 'out_of_bounds'
   | 'blocked'

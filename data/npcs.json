@@ -92,6 +92,14 @@
           "price": 45
         },
         {
+          "recipeId": "craft_ammo_energy",
+          "price": 180
+        },
+        {
+          "recipeId": "craft_ammo_flare",
+          "price": 35
+        },
+        {
           "recipeId": "craft_ammo_ap",
           "price": 120
         },

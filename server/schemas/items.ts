@@ -5,11 +5,15 @@ import {
 } from './common';
 
 // v2.0: five weapon categories in MVP (no thrown/energy/bio).
-export const WeaponCategorySchema = z.enum(['light', 'medium', 'heavy', 'sniper', 'melee']);
-// v0.2-C5: "energy" added for plasma weapons.
-export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy']);
+// v0.5: flare guns and energy weapons are now real categories; thrown items
+// use their own `throwable` item type below.
+export const WeaponCategorySchema = z.enum([
+  'light', 'medium', 'heavy', 'sniper', 'melee', 'flare', 'energy',
+]);
+// v0.2-C5: "energy" added for plasma weapons. v0.5: flare cartridges.
+export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy', 'flare']);
 export const ArmorSlotSchema = z.enum(['head', 'torso', 'jacket', 'legs', 'boots']);
-export const EffectKindSchema = z.enum(['poison', 'bleed', 'stun']);
+export const EffectKindSchema = z.enum(['poison', 'bleed', 'stun', 'burn', 'smoke', 'flash']);
 
 const BaseItem = z.object({
   id: IdSchema,
@@ -58,8 +62,16 @@ export const WeaponItemSchema = BaseItem.extend({
   // v0.5: reputation needed with the item's `faction:<id>` tag to buy it.
   // 0 is the faction's default starter weapon; the rest unlock through contracts.
   factionRep: z.number().int().min(0).default(0),
+  // v0.5 spec-12: flare guns apply a battlefield effect around the target hex.
+  flareEffect: z.enum(['smoke', 'flash', 'burn']).optional(),
+  flareRadius: z.number().int().min(0).max(3).default(1),
+  flareDuration: z.number().int().min(1).max(5).default(1),
 })
   .refine(w => !w.charges || !!w.ammoType, 'Если есть charges, нужен ammoType')
+  .refine(
+    w => !w.flareEffect || w.weaponCategory === 'flare',
+    'flareEffect допустим только для weaponCategory "flare"',
+  )
   .superRefine(checkSniperConsistency);
 
 export const ArmorItemSchema = BaseItem.extend({
@@ -102,12 +114,46 @@ export const AmmoItemSchema = BaseItem.extend({
   damageBonus: z.number().int().min(0).default(0), // added to weapon damage
 });
 
+export const BlastSchema = z.object({
+  neighborDamageMult: z.number().min(0).max(1).default(0.5),
+  shrapnelChance: z.number().min(0).max(1).default(0.35),
+  shrapnelDamageMult: z.number().min(0).max(1).default(0.25),
+  shrapnelMax: z.number().int().min(0).max(2).default(2),
+});
+
+// v0.5 spec-12: grenades, knives and improvised bombs do not occupy the weapon
+// slot. They are consumed from the inventory by the `throw` action.
+export const ThrowableItemSchema = BaseItem.extend({
+  type: z.literal('throwable'),
+  slot: z.literal('thrown'),
+  weaponCategory: z.literal('thrown'),
+  level: z.number().int().min(1).default(1),
+  damage: RangeSchema,
+  range: z.number().int().min(1).max(4),
+  apCost: z.number().int().min(1).default(8),
+  pen: z.number().int().min(0).max(100).default(0),
+  blast: BlastSchema.default({
+    neighborDamageMult: 0.5,
+    shrapnelChance: 0.35,
+    shrapnelDamageMult: 0.25,
+    shrapnelMax: 2,
+  }),
+  effect: z.object({
+    kind: z.enum(['smoke', 'flash', 'burn']),
+    durationRounds: z.number().int().min(1).max(5).default(1),
+    // 0 = only the landing hex, 1 = centre plus neighbours (smoke/flash).
+    radius: z.number().int().min(0).max(1).default(0),
+    damagePerRound: z.number().int().min(0).optional(),
+  }).optional(),
+});
+
 export const MiscItemSchema = BaseItem.extend({
   type: z.literal('misc'),
 });
 
 export const ItemSchema = z.discriminatedUnion('type', [
-  WeaponItemSchema, ArmorItemSchema, ConsumableItemSchema, AmmoItemSchema, MiscItemSchema,
+  WeaponItemSchema, ArmorItemSchema, ConsumableItemSchema, AmmoItemSchema,
+  ThrowableItemSchema, MiscItemSchema,
 ]);
 
 export const ItemsFileSchema = z.object({

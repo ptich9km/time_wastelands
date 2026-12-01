@@ -148,18 +148,21 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
 
   app.get<{
     Params: { id: string };
-    Querystring: { action?: string };
+    Querystring: { action?: string; itemId?: string };
   }>('/api/battle/:id/highlight', async (req, reply) => {
     const state = getBattle(app.db, req.params.id);
     if (!state) {
       return reply.status(404).send({ error: 'battle_not_found' });
     }
-    const action = req.query.action === 'shoot' ? 'shoot' : 'move';
+    const raw = req.query.action;
+    const action =
+      raw === 'shoot' || raw === 'throw' || raw === 'flare' ? raw : 'move';
     const result = battleHighlight({
       state,
       action,
       config: app.gameData.battleConfig,
       items: app.gameData.items.items,
+      itemId: req.query.itemId,
     });
     return result;
   });

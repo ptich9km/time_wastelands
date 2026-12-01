@@ -306,5 +306,34 @@ body:has(.battle-screen) .battle-map-svg {
   white-space: nowrap;
 }
 .battle-effect-concussion { border-color: #c9a227; color: #c9a227; }
+.battle-effect-burn { border-color: #a83232; color: #ff9b6b; }
+.battle-effect-smoke { border-color: #6f7a82; color: #c8d0d6; }
+.battle-effect-flash { border-color: #e6d36b; color: #ffe98a; }
+.battle-effect-overheat { border-color: #5a8ba8; color: #8fd0ff; }
 .battle-effect-arm_broken,
 .battle-effect-leg_broken { border-color: #a83232; color: #d98a8a; }
+
+/* v0.5: enemy-turn trail. Humanoid NPCs walk the route; monsters appear at the
+   destination and the trail shows where they came from. */
+.battle-map-svg .npc-path-group {
+  pointer-events: none;
+  animation: npc-path-fade 1.6s ease-out forwards;
+}
+.battle-map-svg .npc-path {
+  fill: none;
+  stroke: rgba(255, 200, 110, 0.88);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 5 6;
+  filter: drop-shadow(0 0 2px rgba(255, 180, 70, 0.45));
+}
+.battle-map-svg .npc-path-dot {
+  fill: rgba(255, 214, 140, 0.92);
+}
+@keyframes npc-path-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  70% { opacity: 0.9; }
+  100% { opacity: 0; }
+}

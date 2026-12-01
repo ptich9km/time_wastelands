@@ -269,7 +269,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   }
 
   updateBattleState(db, finalState);
-  if (action.type === 'useItem') removeItem(db, action.inventoryId, 1);
+  if (action.type === 'useItem' || action.type === 'throw') {
+    removeItem(db, action.inventoryId, 1);
+  }
   return { ok: true, state: finalState, logEntries, rewards };
 }
 

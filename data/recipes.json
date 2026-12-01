@@ -612,6 +612,60 @@
       "craftTime": 40
     },
     {
+      "id": "craft_ammo_energy",
+      "nameKey": "recipe.craft_ammo_energy.name",
+      "descriptionKey": "recipe.craft_ammo_energy.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ammo_energy",
+        "qty": 2
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ammo_flare",
+      "nameKey": "recipe.craft_ammo_flare.name",
+      "descriptionKey": "recipe.craft_ammo_flare.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "sulfur",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ammo_flare",
+        "qty": 2
+      },
+      "craftTime": 25
+    },
+    {
       "id": "craft_ammo_ap",
       "nameKey": "recipe.craft_ammo_ap.name",
       "descriptionKey": "recipe.craft_ammo_ap.desc",

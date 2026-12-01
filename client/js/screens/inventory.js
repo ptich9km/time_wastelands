@@ -43,6 +43,12 @@ function detailStatLines(item) {
     lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
     lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
   }
+  if (item.type === 'throwable') {
+    lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
+    lines.push(t('ui.inventory.detail.range', { r: item.range }));
+    lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
+    lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+  }
   if (item.type === 'armor') {
     lines.push(
       t('ui.inventory.detail.armor', {

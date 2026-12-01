@@ -5,7 +5,9 @@
 import type Database from 'better-sqlite3';
 import { activeCharacterId } from '../../db/context';
 
-export const WEAPON_CATEGORIES = ['light', 'medium', 'heavy', 'sniper', 'melee'] as const;
+export const WEAPON_CATEGORIES = [
+  'light', 'medium', 'heavy', 'sniper', 'melee', 'flare', 'energy',
+] as const;
 export type WeaponCategory = (typeof WEAPON_CATEGORIES)[number];
 
 export const SKILL_TYPES = [
@@ -27,8 +29,12 @@ export interface SkillRow {
 
 const MAX_VALUE = 100;
 
-// Maps a weapon category to its skill type: light → weapon_light.
+// Maps a weapon category to its skill type. Flare guns train the light-weapon
+// skill and energy weapons the heavy-weapon skill; the DB keeps its original
+// seven skill rows so old saves do not need a migration.
 export function getWeaponSkillType(weaponCategory: WeaponCategory): SkillType {
+  if (weaponCategory === 'flare') return 'weapon_light';
+  if (weaponCategory === 'energy') return 'weapon_heavy';
   return `weapon_${weaponCategory}` as SkillType;
 }
 

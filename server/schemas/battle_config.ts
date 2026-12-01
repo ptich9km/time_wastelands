@@ -145,10 +145,14 @@ export const ApCostsSchema = z.object({
   shootHeavy: z.number().int().min(0),
   shootSniper: z.number().int().min(0),
   shootMelee: z.number().int().min(0),
+  shootFlare: z.number().int().min(0),
+  shootEnergy: z.number().int().min(0),
   reloadLight: z.number().int().min(0),
   reloadMedium: z.number().int().min(0),
   reloadHeavy: z.number().int().min(0),
   reloadSniper: z.number().int().min(0),
+  reloadFlare: z.number().int().min(0),
+  reloadEnergy: z.number().int().min(0),
   useItem: z.number().int().min(0),
   switchWeapon: z.number().int().min(0),
   flee: z.number().int().min(0),
@@ -208,6 +212,17 @@ export const SpawnConfigSchema = z.object({
   .refine((c) => c.soloMin <= c.soloMax, 'spawn.soloMin <= soloMax')
   .refine((c) => c.respawnMinMinutes <= c.respawnMaxMinutes, 'spawn.respawnMinMinutes <= max');
 
+// v0.5 spec-12: thrown accuracy, explosion shrapnel and energy heat.
+export const SpecialWeaponsConfigSchema = z.object({
+  throwAccuracy: z.number().min(0).max(100),
+  throwScatterChance: z.number().min(0).max(100),
+  energyOverheatShots: z.number().int().min(1),
+  energyForcedReloadShots: z.number().int().min(1),
+  energyOverheatPenalty: z.number().int().min(0),
+  flashHitPenalty: z.number().int().min(0),
+  burnDamagePerRound: z.number().int().min(0),
+});
+
 export const BattleConfigSchema = z.object({
   hit: HitConfigSchema,
   per: PerConfigSchema,
@@ -223,6 +238,7 @@ export const BattleConfigSchema = z.object({
   apCosts: ApCostsSchema,
   ai: AiConfigSchema,
   spawn: SpawnConfigSchema,
+  specialWeapons: SpecialWeaponsConfigSchema,
 });
 
 export type HitConfig = z.infer<typeof HitConfigSchema>;

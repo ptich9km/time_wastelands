@@ -129,8 +129,8 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 201 предмет', () => {
-    expect(ITEMS.length).toBe(201);
+  it('валиден и содержит 208 предметов', () => {
+    expect(ITEMS.length).toBe(208);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 
@@ -154,7 +154,7 @@ describe('data/items.json (C5 content)', () => {
   });
 
   it('все 6 новых оружий имеют валидную weaponCategory', () => {
-    const valid = ['light', 'medium', 'heavy', 'sniper', 'melee'];
+    const valid = ['light', 'medium', 'heavy', 'sniper', 'melee', 'energy', 'flare'];
     for (const id of NEW_WEAPONS) {
       const w = weapon(id);
       expect(valid, id).toContain(w.weaponCategory);
@@ -167,7 +167,7 @@ describe('data/items.json (C5 content)', () => {
       'medium',
       'medium',
       'sniper',
-      'light',
+      'energy',
       'heavy',
       'melee',
     ]);

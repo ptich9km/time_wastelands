@@ -57,7 +57,7 @@ describe('v0.5 non-Soviet weapon balance', () => {
   });
 
   it('keeps every faction firearm inside the engine contract', () => {
-    const apCost = { light: 8, medium: 10, heavy: 15, sniper: 18, melee: 8 };
+    const apCost = { light: 8, medium: 10, heavy: 15, sniper: 18, melee: 8, flare: 6, energy: 9 };
     for (const faction of ['soviet', 'usa', 'europe', 'china']) {
       const weapons = gameData.items.items.filter(
         (item) => item.type === 'weapon' && item.tags.includes(`faction:${faction}`),

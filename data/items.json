@@ -872,7 +872,7 @@
       "id": "plasma_pistol",
       "type": "weapon",
       "slot": "weapon",
-      "weaponCategory": "light",
+      "weaponCategory": "energy",
       "handsRequired": 1,
       "nameKey": "item.plasma_pistol.name",
       "descriptionKey": "item.plasma_pistol.desc",
@@ -1166,6 +1166,25 @@
       "durability": 1,
       "tags": [
         "energy"
+      ]
+    },
+    {
+      "id": "ammo_flare",
+      "type": "ammo",
+      "nameKey": "item.ammo_flare.name",
+      "descriptionKey": "item.ammo_flare.desc",
+      "icon": "🧨",
+      "iconImage": "/assets/icons/loot/ammo_flare.png",
+      "price": 15,
+      "weight": 0.04,
+      "ammoType": "flare",
+      "charges": 1,
+      "damageBonus": 0,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "flare"
       ]
     },
     {
@@ -7020,6 +7039,205 @@
         "prehistoric",
         "one_shot",
         "improvised"
+      ]
+    },
+    {
+      "id": "flare_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "flare",
+      "handsRequired": 1,
+      "nameKey": "item.flare_pistol.name",
+      "descriptionKey": "item.flare_pistol.desc",
+      "icon": "🔫",
+      "price": 300,
+      "weight": 1.2,
+      "level": 3,
+      "damage": {
+        "min": 6,
+        "max": 10
+      },
+      "range": 5,
+      "spread": 75,
+      "apCost": 6,
+      "reloadAp": 4,
+      "pen": 10,
+      "charges": 1,
+      "ammoType": "flare",
+      "burst": 1,
+      "flareEffect": "flash",
+      "flareRadius": 1,
+      "flareDuration": 1,
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 60,
+      "tags": [
+        "flare",
+        "signal"
+      ]
+    },
+    {
+      "id": "grenade_f1",
+      "type": "throwable",
+      "slot": "thrown",
+      "weaponCategory": "thrown",
+      "nameKey": "item.grenade_f1.name",
+      "descriptionKey": "item.grenade_f1.desc",
+      "icon": "💣",
+      "price": 120,
+      "weight": 0.6,
+      "level": 2,
+      "damage": {
+        "min": 20,
+        "max": 30
+      },
+      "range": 3,
+      "apCost": 8,
+      "pen": 25,
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "thrown",
+        "explosive"
+      ]
+    },
+    {
+      "id": "smoke_grenade",
+      "type": "throwable",
+      "slot": "thrown",
+      "weaponCategory": "thrown",
+      "nameKey": "item.smoke_grenade.name",
+      "descriptionKey": "item.smoke_grenade.desc",
+      "icon": "🌫️",
+      "price": 80,
+      "weight": 0.5,
+      "level": 1,
+      "damage": {
+        "min": 0,
+        "max": 0
+      },
+      "range": 3,
+      "apCost": 8,
+      "pen": 0,
+      "effect": {
+        "kind": "smoke",
+        "durationRounds": 2,
+        "radius": 1
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 100,
+      "tags": [
+        "thrown",
+        "smoke"
+      ]
+    },
+    {
+      "id": "flashbang",
+      "type": "throwable",
+      "slot": "thrown",
+      "weaponCategory": "thrown",
+      "nameKey": "item.flashbang.name",
+      "descriptionKey": "item.flashbang.desc",
+      "icon": "✨",
+      "price": 70,
+      "weight": 0.35,
+      "level": 1,
+      "damage": {
+        "min": 0,
+        "max": 0
+      },
+      "range": 3,
+      "apCost": 8,
+      "pen": 0,
+      "effect": {
+        "kind": "flash",
+        "durationRounds": 1,
+        "radius": 1
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 100,
+      "tags": [
+        "thrown",
+        "flash"
+      ]
+    },
+    {
+      "id": "molotov",
+      "type": "throwable",
+      "slot": "thrown",
+      "weaponCategory": "thrown",
+      "nameKey": "item.molotov.name",
+      "descriptionKey": "item.molotov.desc",
+      "icon": "🔥",
+      "price": 90,
+      "weight": 0.7,
+      "level": 2,
+      "damage": {
+        "min": 10,
+        "max": 18
+      },
+      "range": 2,
+      "apCost": 8,
+      "pen": 10,
+      "effect": {
+        "kind": "burn",
+        "durationRounds": 2,
+        "radius": 0,
+        "damagePerRound": 3
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "thrown",
+        "fire"
+      ]
+    },
+    {
+      "id": "throwing_knife",
+      "type": "throwable",
+      "slot": "thrown",
+      "weaponCategory": "thrown",
+      "nameKey": "item.throwing_knife.name",
+      "descriptionKey": "item.throwing_knife.desc",
+      "icon": "🗡️",
+      "price": 55,
+      "weight": 0.3,
+      "level": 1,
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
+      "range": 3,
+      "apCost": 8,
+      "pen": 10,
+      "blast": {
+        "neighborDamageMult": 0,
+        "shrapnelChance": 0,
+        "shrapnelDamageMult": 0,
+        "shrapnelMax": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 100,
+      "tags": [
+        "thrown",
+        "blade"
       ]
     }
   ]

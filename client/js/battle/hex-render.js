@@ -165,6 +165,13 @@ export function hexRender(container, params) {
   let lastPlayerHex = null;
   /** @type {number | null} */
   let playerMoveRaf = null;
+  // v0.5: enemy-turn routes. Humanoid NPCs walk along the route; monsters are
+  // placed at the destination immediately, but both leave a visible trail.
+  /** @type {Map<string, number>} */
+  const mobMoveRafs = new Map();
+  /** @type {Map<string, number>} */
+  const lastMobSeq = new Map();
+  let mobSeqReady = false;
 
   function playerImage() {
     return /** @type {SVGImageElement | null} */ (
@@ -185,6 +192,93 @@ export function hexRender(container, params) {
       cancelAnimationFrame(playerMoveRaf);
       playerMoveRaf = null;
     }
+  }
+
+  function stopMobMoves() {
+    for (const raf of mobMoveRafs.values()) cancelAnimationFrame(raf);
+    mobMoveRafs.clear();
+  }
+
+  /**
+   * Moves a humanoid NPC token along the server-recorded route, cycling the
+   * existing walk clip. Monsters never call this: they appear at the final hex
+   * and only the trail shows where they came from.
+   * @param {SVGGElement} group
+   * @param {Array<{q: number, r: number}>} path
+   * @param {SVGImageElement | null} image
+   * @param {number} facingSign
+   * @param {string} directory
+   * @param {number} hexSize
+   * @param {number} stepMs
+   */
+  function animateNpcPath(group, path, image, facingSign, directory, hexSize, stepMs) {
+    if (path.length < 2 || typeof requestAnimationFrame !== 'function') return;
+    const points = path.map((hex) => hexToPixel(hex, hexSize));
+    const id = group.dataset.participant;
+    const clip = playerClip('walk');
+    const frameMs = 1000 / clip.fps;
+    const totalMs = (points.length - 1) * stepMs;
+    const start = performance.now();
+    group.setAttribute('transform', `translate(${points[0].x},${points[0].y})`);
+
+    const step = (now) => {
+      const elapsed = now - start;
+      const segment = Math.min(points.length - 2, Math.floor(elapsed / stepMs));
+      const local = Math.min(1, (elapsed - segment * stepMs) / stepMs);
+      const from = points[segment];
+      const to = points[segment + 1];
+      const x = from.x + (to.x - from.x) * local;
+      const y = from.y + (to.y - from.y) * local;
+      group.setAttribute('transform', `translate(${x},${y})`);
+      if (image) {
+        const sign = to.x < from.x ? -1 : 1;
+        image.setAttribute('href', playerFrameUrl('walk', Math.floor(elapsed / frameMs), directory));
+        if (sign < 0) image.setAttribute('transform', 'scale(-1,1)');
+        else image.removeAttribute('transform');
+      }
+      if (elapsed < totalMs) {
+        mobMoveRafs.set(id, requestAnimationFrame(step));
+      } else {
+        mobMoveRafs.delete(id);
+        const last = points[points.length - 1];
+        group.setAttribute('transform', `translate(${last.x},${last.y})`);
+        if (image) {
+          image.setAttribute('href', playerFrameUrl('idle', 0, directory));
+          if (facingSign < 0) image.setAttribute('transform', 'scale(-1,1)');
+          else image.removeAttribute('transform');
+        }
+      }
+    };
+    mobMoveRafs.set(id, requestAnimationFrame(step));
+  }
+
+  /**
+   * @param {Array<{q: number, r: number}>} path
+   * @param {number} hexSize
+   * @param {number} durationMs
+   */
+  function drawNpcPath(path, hexSize, durationMs) {
+    if (path.length < 2) return;
+    const points = path.map((hex) => hexToPixel(hex, hexSize));
+    const group = svgEl('g', { class: 'npc-path-group' });
+    group.style.animationDuration = `${durationMs}ms`;
+    group.append(
+      svgEl('polyline', {
+        points: points.map((point) => `${point.x.toFixed(2)},${point.y.toFixed(2)}`).join(' '),
+        class: 'npc-path',
+      }),
+    );
+    for (let i = 1; i < points.length - 1; i += 1) {
+      group.append(
+        svgEl('circle', {
+          cx: points[i].x,
+          cy: points[i].y,
+          r: 2.2,
+          class: 'npc-path-dot',
+        }),
+      );
+    }
+    svg.append(group);
   }
 
   function animateTokenMove(group, from, to, duration) {
@@ -272,6 +366,7 @@ export function hexRender(container, params) {
     const { onHexClick, onHexHover } = current;
     currentHexSize = hexSize;
     stopPlayerMove();
+    stopMobMoves();
 
     // Lay out all hexes and compute the bounding box.
     const hexes = [];
@@ -353,6 +448,26 @@ export function hexRender(container, params) {
       if (actor) polyByKey.get(hexKey(actor.hex))?.classList.add('turn-glow');
     }
 
+    // v0.5: a fresh enemy-turn route is consumed once via moveSeq. The first
+    // draw after a reconnect seeds the counters without replaying old moves.
+    /** @type {Map<string, Array<{q: number, r: number}>>} */
+    const freshMoves = new Map();
+    for (const p of participants) {
+      if (p.kind !== 'mob') continue;
+      const seq = p.moveSeq ?? 0;
+      const previous = lastMobSeq.get(p.id) ?? 0;
+      if (
+        mobSeqReady &&
+        seq > previous &&
+        Array.isArray(p.movePath) &&
+        p.movePath.length > 1
+      ) {
+        freshMoves.set(p.id, p.movePath);
+      }
+      lastMobSeq.set(p.id, seq);
+    }
+    mobSeqReady = true;
+
     // Obstacle sprites sit above the hex fill but below the tokens. The
     // polygon keeps its own styling, so it remains a valid fallback.
     for (const [key, obstacle] of obstacleByKey) {
@@ -365,18 +480,33 @@ export function hexRender(container, params) {
       );
     }
 
+    // v0.5: the NPC trail sits under the tokens. It fades on its own; any
+    // subsequent battle redraw rebuilds the SVG and clears it.
+    for (const path of freshMoves.values()) {
+      drawNpcPath(
+        path,
+        hexSize,
+        Math.max(1400, (path.length - 1) * PLAYER_MOVE_MS + 700),
+      );
+    }
+
     // Participant layer.
     for (const p of participants) {
       if (p.hp <= 0) continue;
       const center = hexToPixel(p.hex, hexSize);
+      const movePath = freshMoves.get(p.id) ?? null;
+      const startCenter = movePath && p.isHuman ? hexToPixel(movePath[0], hexSize) : center;
       const g = svgEl('g', {
         class: `participant ${p.kind}${
           p.kind === 'mob' ? ` mob-${p.refId}${p.isGolden ? ' golden' : ''}` : ''
         }`,
-        transform: `translate(${center.x},${center.y})`,
+        transform: `translate(${startCenter.x},${startCenter.y})`,
         'data-participant': p.id,
         'data-hex': hexKey(p.hex),
       });
+      /** @type {SVGImageElement | null} */
+      let npcImage = null;
+      let npcFacingSign = 1;
 
       // HP bar (20×2) above the token.
       const barW = 20;
@@ -456,9 +586,8 @@ export function hexRender(container, params) {
           animateTokenMove(g, hexToPixel(movedFrom, hexSize), center, PLAYER_MOVE_MS);
         }
       } else if (p.isHuman) {
-        // v0.5: human NPCs use the same idle frame as the player instead of a
-        // bare letter token. The frame is static: only the player gets the
-        // one-shot action clips, and this keeps each redraw cheap.
+        // v0.5: human NPCs use the player sprite. They stand on the idle frame
+        // and switch to the walk clip only while following a fresh move path.
         const size = hexSize * 1.15;
         const image = svgEl('image', {
           class: 'player-sprite npc-sprite',
@@ -469,8 +598,10 @@ export function hexRender(container, params) {
           preserveAspectRatio: 'xMidYMid meet',
         });
         image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender)));
-        if (mirrorsFacing(p.facing)) image.setAttribute('transform', 'scale(-1,1)');
+        npcFacingSign = mirrorsFacing(p.facing) ? -1 : 1;
+        if (npcFacingSign < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
+        npcImage = image;
       } else {
         const label = svgEl('text', { y: 6, 'text-anchor': 'middle', class: 'participant-label' });
         label.textContent = (t(p.mobNameKey ?? '') || '?').charAt(0).toUpperCase();
@@ -521,6 +652,18 @@ export function hexRender(container, params) {
       }
 
       svg.append(g);
+
+      if (p.isHuman && movePath) {
+        animateNpcPath(
+          g,
+          movePath,
+          npcImage,
+          npcFacingSign,
+          playerSpriteDir(p.gender),
+          hexSize,
+          PLAYER_MOVE_MS,
+        );
+      }
     }
   }
 
@@ -599,6 +742,7 @@ export function hexRender(container, params) {
         animTimer = null;
       }
       stopPlayerMove();
+      stopMobMoves();
       svg.removeEventListener('click', onClick);
       svg.removeEventListener('mouseover', onOver);
       svg.removeEventListener('mouseout', onOut);

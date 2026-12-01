@@ -176,6 +176,55 @@ describe('battle attack UX', () => {
     expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 1, r: 0 } });
   });
 
+  it('opens the throw menu and sends a throw action for the selected item', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    api.getInventory.mockResolvedValueOnce({
+      status: 200,
+      data: {
+        items: [
+          {
+            inventoryId: 9,
+            itemId: 'grenade_f1',
+            qty: 2,
+            item: { id: 'grenade_f1', type: 'throwable', nameKey: 'item.grenade_f1.name' },
+          },
+        ],
+      },
+    });
+
+    const throwBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'throw',
+    );
+    expect(throwBtn).toBeTruthy();
+    expect(throwBtn.disabled).toBe(false);
+    throwBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const itemBtn = container.querySelector('.battle-item-btn');
+    expect(itemBtn?.textContent).toContain('item.grenade_f1.name');
+    itemBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(api.getBattleHighlight).toHaveBeenLastCalledWith('battle-1', 'throw', 'grenade_f1');
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toContainEqual({
+      type: 'throw',
+      itemId: 'grenade_f1',
+      inventoryId: 9,
+      to: { q: 1, r: 0 },
+    });
+  });
+
   it('opens the zone picker on a mob click and repeats attacks while AP remains', async () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');

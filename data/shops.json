@@ -16,6 +16,34 @@
           "baseQty": 5
         },
         {
+          "itemId": "grenade_f1",
+          "baseQty": 3
+        },
+        {
+          "itemId": "smoke_grenade",
+          "baseQty": 3
+        },
+        {
+          "itemId": "flashbang",
+          "baseQty": 2
+        },
+        {
+          "itemId": "molotov",
+          "baseQty": 2
+        },
+        {
+          "itemId": "throwing_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "flare_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ammo_flare",
+          "baseQty": 5
+        },
+        {
           "itemId": "chemicals",
           "baseQty": 4
         },

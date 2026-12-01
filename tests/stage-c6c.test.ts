@@ -66,12 +66,30 @@ function findItemCycle(recipes: Recipe[]): string[] | null {
 }
 
 describe('C6c: recipes content', () => {
-  it('loads 26 recipes and keeps the 4 original ones', () => {
+  it('loads 28 recipes and keeps the 4 original ones', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
-    expect(RECIPES.length).toBeLessThanOrEqual(26);
-    expect(NEW_RECIPES).toHaveLength(22);
+    expect(RECIPES.length).toBeLessThanOrEqual(28);
+    expect(NEW_RECIPES).toHaveLength(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);
+    }
+  });
+
+  it('has a recipe for every ammo type', () => {
+    const ammoTypes = new Set(
+      gameData.items.items
+        .filter((item) => item.type === 'ammo')
+        .map((item) => item.ammoType),
+    );
+    const craftedTypes = new Set(
+      RECIPES.map((recipe) =>
+        gameData.items.items.find((item) => item.id === recipe.output.itemId),
+      )
+        .filter((item) => item?.type === 'ammo')
+        .map((item) => item.ammoType),
+    );
+    for (const type of ammoTypes) {
+      expect(craftedTypes.has(type), type).toBe(true);
     }
   });
 

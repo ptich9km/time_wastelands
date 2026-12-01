@@ -243,7 +243,7 @@ describe('stage 8 API', () => {
     expect(res.status).toBe(200);
     const { shop } = await res.json();
     expect(shop.id).toBe('zarya_shop');
-    expect(shop.items).toHaveLength(46);
+    expect(shop.items).toHaveLength(53);
     const medkit = shop.items.find((i: { itemId: string }) => i.itemId === 'medkit');
     expect(medkit.price).toBe(30);
     expect(medkit.stock).toBe(5);

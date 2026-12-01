@@ -199,6 +199,90 @@ describe('player movement animation', () => {
   });
 });
 
+describe('NPC movement trail', () => {
+  const baseMob = {
+    id: 'mob_1',
+    kind: 'mob',
+    refId: 'pipe_rat',
+    hp: 20,
+    hpMax: 20,
+    ap: 12,
+    apMax: 12,
+    hex: { q: 2, r: 1 },
+    facing: 3,
+    position: 'stand',
+    mobLevel: 1,
+    mobNameKey: 'mob.pipe_rat.name',
+  };
+  const path = [{ q: 2, r: 1 }, { q: 1, r: 1 }];
+
+  function mountNpc(overrides = {}) {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [{ ...baseMob, moveSeq: 1, movePath: path, ...overrides }],
+      seed: 'npc-path-test',
+    });
+    return { root, view };
+  }
+
+  it('shows the trail and snaps a monster to the destination', () => {
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+
+    const { root, view } = mountNpc();
+    view.update({
+      participants: [
+        { ...baseMob, hex: { q: 1, r: 1 }, moveSeq: 2, movePath: path },
+      ],
+    });
+
+    expect(root.querySelector('.npc-path')).toBeTruthy();
+    const final = hexToPixel({ q: 1, r: 1 }, 28);
+    expect(root.querySelector('.participant.mob').getAttribute('transform'))
+      .toBe(`translate(${final.x},${final.y})`);
+    expect(raf).not.toHaveBeenCalled();
+
+    view.destroy();
+    root.remove();
+    vi.unstubAllGlobals();
+  });
+
+  it('walks a humanoid along the trail with the player walk clip', () => {
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+
+    const { root, view } = mountNpc({ isHuman: true, gender: 'female' });
+    view.update({
+      participants: [
+        {
+          ...baseMob,
+          isHuman: true,
+          gender: 'female',
+          hex: { q: 1, r: 1 },
+          moveSeq: 2,
+          movePath: path,
+        },
+      ],
+    });
+
+    const group = root.querySelector('.participant.mob');
+    const start = hexToPixel({ q: 2, r: 1 }, 28);
+    expect(group.getAttribute('transform')).toBe(`translate(${start.x},${start.y})`);
+    expect(root.querySelector('.npc-path')).toBeTruthy();
+    expect(raf).toHaveBeenCalled();
+    expect(group.querySelector('.npc-sprite').getAttribute('href'))
+      .toBe('/assets/player_female/player_idle_1.png');
+
+    view.destroy();
+    root.remove();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('human NPC battle sprites', () => {
   it('draws the player idle frame for a human mob instead of a letter', () => {
     const { root, view } = mountMob({ isHuman: true });
