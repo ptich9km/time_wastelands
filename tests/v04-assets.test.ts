@@ -87,6 +87,15 @@ describe('v0.4 sprite assets', () => {
     }
   });
 
+  it('every NPC has a 128x128 portrait', () => {
+    for (const npc of data.npcs.npcs) {
+      const url = npc.portrait ?? `/assets/npcs/${npc.id}.png`;
+      const file = clientFile(url);
+      expect(fs.existsSync(file), `missing portrait for ${npc.id}`).toBe(true);
+      expect(pngSize(file), npc.id).toEqual({ width: 128, height: 128 });
+    }
+  });
+
   it('the crafted v0.3/v0.4 recipe outputs all have icons', () => {
     const crafted = new Set(data.recipes.recipes.map((recipe) => recipe.output.itemId));
     for (const id of crafted) {

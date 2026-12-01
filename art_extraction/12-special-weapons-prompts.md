@@ -82,3 +82,44 @@ LAYOUT: ONE 2048x2048 PNG. Strict 6 columns x 6 rows. Cell size 341x341 px. Pane
 3. `atlas_energy_weapons.png` — 36 иконок.
 
 После нарезки: `client/assets/icons/equipment/`, 32×32, `iconImage` в `data/items.json`.
+
+## 7. Нарезка и живые id
+
+В игре сейчас только шесть предметов из этих листов. Остальные панели — задел,
+их не надо класть в рантайм: режем нужные ячейки, лист остаётся в `import/`
+как запас.
+
+### Лист 1 — метательное (5×5)
+
+Живые панели: 1 `grenade_f1`, 7 `molotov`, 8 `smoke_grenade`, 9 `flashbang`,
+10 `throwing_knife`. Панели 2–6 получают имена-заготовки, иначе `cut-grid`
+не дойдёт до седьмой.
+
+```bash
+py -3 art_extraction\tools\sprite_tools.py cut-grid import\atlas_throwing_weapons.png \
+  --out import\throwables_reserve --cols 5 --rows 5 \
+  --names grenade_f1,grenade_rgd5,grenade_rgo,grenade_rgn,grenade_m67,grenade_stick,molotov,smoke_grenade,flashbang,throwing_knife \
+  --canvas-w 32 --canvas-h 32 --figure-h 28 --align center
+```
+
+В рантайм копируются пять файлов в `client/assets/icons/equipment/`.
+
+### Лист 2 — ракетницы (4×3)
+
+Живые панели: 1 `flare_pistol` (в `icons/equipment/`), 7 «signal cartridge» —
+это готовый `ammo_flare` (в `icons/loot/`, перекрывает старую иконку). Панели
+2–6 — заготовки.
+
+```bash
+py -3 art_extraction\tools\sprite_tools.py cut-grid import\atlas_flare_guns.png \
+  --out import\flare_reserve --cols 4 --rows 3 \
+  --names flare_pistol,signal_pistol,naval_flare_launcher,compact_flare_gun,survival_flare_gun,double_flare_pistol,ammo_flare \
+  --canvas-w 32 --canvas-h 32 --figure-h 28 --align center
+```
+
+### Лист 3 — энергетика (6×6) — пока не нужен
+
+Живой энергетический предмет один, `plasma_pistol`, и у него уже есть иконка
+(панель 4 листа крафта). Генерировать 36 панелей под один предмет — трата.
+Лист имеет смысл только после появления энергоарсенала; тогда режем панель 1
+именем `plasma_pistol` и перекрываем текущую иконку.
