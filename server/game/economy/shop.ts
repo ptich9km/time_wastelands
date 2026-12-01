@@ -20,6 +20,7 @@ import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { factionIdOfTags } from '../entities/faction';
 import { getReputation } from '../../db/faction-repo';
+import { ammoRoundCount } from '../items/ammo';
 
 function applyMult(price: number, mult: number): number {
   return Math.max(1, Math.round(price * mult));
@@ -145,12 +146,20 @@ export function sellItem(
   if (!character) return { ok: false, error: 'no_character' };
 
   const row = db
-    .prepare('SELECT id, item_id, qty, equipped_slot FROM inventory WHERE id = ? AND character_id = ?')
-    .get(inventoryId, activeCharacterId(db)) as { id: number; item_id: string; qty: number; equipped_slot: string | null } | undefined;
+    .prepare('SELECT id, item_id, qty, equipped_slot, rounds FROM inventory WHERE id = ? AND character_id = ?')
+    .get(inventoryId, activeCharacterId(db)) as { id: number; item_id: string; qty: number; equipped_slot: string | null; rounds: number } | undefined;
   if (!row) return { ok: false, error: 'not_found' };
   if (row.equipped_slot !== null) return { ok: false, error: 'not_sellable' };
   const item = getItemById(gameData, row.item_id);
   if (!item) return { ok: false, error: 'not_found' };
+  // Loose rounds of an opened ammo pack cannot be sold as a whole pack.
+  if (
+    item.type === 'ammo' &&
+    item.charges &&
+    ammoRoundCount({ qty: row.qty, rounds: row.rounds }, item.charges) < item.charges
+  ) {
+    return { ok: false, error: 'not_sellable' };
+  }
 
   const states = restockIfNeeded(db, shop);
   const isTrend = states.find((s) => s.itemId === item.id)?.trend === 1;

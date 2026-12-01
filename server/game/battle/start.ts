@@ -14,6 +14,7 @@ import { loadGameData } from '../../schemas/loader';
 import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLogEntry } from './state';
 import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
+import { ammoRoundCount } from '../items/ammo';
 import { t, type Lang } from '../../i18n';
 
 // v0.4: the old 10x10 field was square and, inside the 960px page shell, the
@@ -152,7 +153,7 @@ function playerEquipment(
       if (row.equippedSlot !== null) continue;
       const ammo = itemById.get(row.itemId);
       if (ammo?.type === 'ammo' && ammo.ammoType === weapon.ammoType) {
-        ammoTotal += row.qty * ammo.charges;
+        ammoTotal += ammoRoundCount(row, ammo.charges);
       }
     }
     const capacity = weapon.charges + (weaponCondition?.magazine ?? 0);

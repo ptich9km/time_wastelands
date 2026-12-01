@@ -126,23 +126,27 @@ describe('C6c: recipes content', () => {
     }
     // v0.3: basic recipes stay instant, advanced ones use real-time jobs.
     expect(getRecipe('craft_medkit', RECIPES)?.craftTime).toBe(0);
-    expect(getRecipe('craft_ammo_light', RECIPES)?.craftTime).toBeGreaterThan(0);
+    // v0.5-fix: ammo is instant so a novice immediately sees the rounds in the
+    // backpack instead of an easy-to-miss finished job.
+    expect(getRecipe('craft_ammo_light', RECIPES)?.craftTime).toBe(0);
+    expect(getRecipe('craft_large_medkit', RECIPES)?.craftTime).toBeGreaterThan(0);
   });
 
   it('has no cyclic recipes at the item level', () => {
     expect(findItemCycle(RECIPES)).toBeNull();
   });
 
-  it('keeps the original four recipe definitions unchanged', () => {
+  it('keeps the original recipe definitions (ammo became starter food for novice guns)', () => {
     expect(getRecipe('craft_medkit', RECIPES)).toMatchObject({
       requirements: { level: 1 },
       inputs: [{ itemId: 'bandage', qty: 2 }, { itemId: 'chemicals', qty: 1 }],
       output: { itemId: 'medkit', qty: 1 },
     });
     expect(getRecipe('craft_ammo_light', RECIPES)).toMatchObject({
-      requirements: { level: 2 },
-      inputs: [{ itemId: 'scrap_metal', qty: 2 }, { itemId: 'chemicals', qty: 1 }],
+      requirements: { level: 1 },
+      inputs: [{ itemId: 'scrap_metal', qty: 2 }, { itemId: 'sulfur', qty: 1 }],
       output: { itemId: 'ammo_light', qty: 2 },
+      starter: true,
     });
     expect(getRecipe('craft_energy_cell', RECIPES)).toMatchObject({
       requirements: { level: 3 },

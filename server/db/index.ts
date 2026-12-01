@@ -158,6 +158,9 @@ export function openDb(dbFile: string): Database.Database {
   if (!inventoryColumns.has('upgrade_range')) {
     db.exec('ALTER TABLE inventory ADD COLUMN upgrade_range INTEGER NOT NULL DEFAULT 0');
   }
+  if (!inventoryColumns.has('rounds')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN rounds INTEGER NOT NULL DEFAULT 0');
+  }
 
   const actorColumns = new Set(
     (db.prepare("PRAGMA table_info('location_actors')").all() as { name: string }[]).map(

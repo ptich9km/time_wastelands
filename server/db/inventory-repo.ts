@@ -20,6 +20,8 @@ export interface InventoryRow {
   upgradeAccuracy: number;
   upgradeMagazine: number;
   upgradeRange: number;
+  // v0.5-fix: rounds left in the last ammo pack; 0 means a full pack.
+  rounds: number;
 }
 
 export interface EquippedEntry {
@@ -47,11 +49,12 @@ interface Row {
   upgrade_accuracy: number;
   upgrade_magazine: number;
   upgrade_range: number;
+  rounds: number;
 }
 
 const SELECT_SQL =
   `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range
+          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
    FROM inventory WHERE character_id = ? ORDER BY id`;
 
 function toRow(r: Row): InventoryRow {
@@ -65,6 +68,7 @@ function toRow(r: Row): InventoryRow {
     upgradeAccuracy: r.upgrade_accuracy,
     upgradeMagazine: r.upgrade_magazine,
     upgradeRange: r.upgrade_range,
+    rounds: r.rounds ?? 0,
   };
 }
 
@@ -107,7 +111,7 @@ export function addItem(
         db
           .prepare(
             `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                    upgrade_accuracy, upgrade_magazine, upgrade_range
+                    upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
              FROM inventory WHERE id = ?`,
           )
           .get(existing.id) as Row,
@@ -125,7 +129,7 @@ export function addItem(
     db
       .prepare(
         `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                upgrade_accuracy, upgrade_magazine, upgrade_range
+                upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
          FROM inventory WHERE id = ?`,
       )
       .get(res.lastInsertRowid) as Row,
@@ -146,6 +150,29 @@ export function removeItem(db: Database.Database, inventoryId: number, qty: numb
   } else {
     db.prepare('UPDATE inventory SET qty = ? WHERE id = ?').run(left, inventoryId);
   }
+}
+
+// v0.5-fix: rewrites an ammo row after rounds were spent. `qty` counts packs,
+// `rounds` is the last partially spent pack (0 = full).
+export function setItemRounds(
+  db: Database.Database,
+  inventoryId: number,
+  qty: number,
+  rounds: number,
+): void {
+  if (qty <= 0) {
+    db.prepare('DELETE FROM inventory WHERE id = ? AND character_id = ?').run(
+      inventoryId,
+      activeCharacterId(db),
+    );
+    return;
+  }
+  db.prepare('UPDATE inventory SET qty = ?, rounds = ? WHERE id = ? AND character_id = ?').run(
+    qty,
+    rounds,
+    inventoryId,
+    activeCharacterId(db),
+  );
 }
 
 // Requirement check for weapon/armor against the character's stats.
@@ -180,7 +207,7 @@ export function equipItem(
   const row = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range
+              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
        FROM inventory WHERE id = ? AND character_id = ?`,
     )
     .get(inventoryId, activeCharacterId(db)) as Row | undefined;
@@ -222,7 +249,7 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
   const rows = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range
+              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
        FROM inventory
        WHERE character_id = ? AND equipped_slot IS NOT NULL`,
     )

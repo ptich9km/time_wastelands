@@ -16,7 +16,11 @@ import type { Quest } from '../../schemas/quests';
 import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
-import { getInventory, addItem, removeItem, setItemCondition } from '../../db/inventory-repo';
+import {
+  addItem,
+  setItemCondition,
+} from '../../db/inventory-repo';
+import { settleAmmoAfterBattle } from './ammo-settlement';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
@@ -439,38 +443,8 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
     if (state.status !== 'defeat') {
       const weaponId = player?.equipment.weaponId;
       const weapon = weaponId ? items.find((i) => i.id === weaponId) : undefined;
-      if (weapon?.type === 'weapon' && weapon.charges !== undefined && weapon.ammoType) {
-        const honest =
-          player?.ammoReserve !== undefined && player?.ammoTotal !== undefined;
-        const spent = honest
-          ? Math.max(
-              0,
-              player.ammoTotal! -
-                ((player.weaponCharges ?? 0) + player.ammoReserve!),
-            )
-          // Legacy/manual fixtures do not carry an ammo pool.
-          : Math.max(0, weapon.charges - (player?.weaponCharges ?? weapon.charges));
-        if (spent > 0) {
-          const ammoRows = getInventory(db).filter((row) => {
-            if (row.equippedSlot !== null) return false;
-            const item = items.find((i) => i.id === row.itemId);
-            return item?.type === 'ammo' && item.ammoType === weapon.ammoType;
-          });
-          let left = spent;
-          for (const row of ammoRows) {
-            if (left <= 0) break;
-            const ammo = items.find((i) => i.id === row.itemId);
-            const roundsPerPack = ammo?.type === 'ammo' ? Math.max(1, ammo.charges) : 1;
-            // Legacy fixtures counted the inventory qty as rounds; honest
-            // battles count packs and remove the partial pack as a whole.
-            const packs = honest ? Math.ceil(left / roundsPerPack) : left;
-            const taken = Math.min(packs, row.qty);
-            removeItem(db, row.id, taken);
-            left -= honest ? taken * roundsPerPack : taken;
-          }
-          if (left > 0) log(t('battle.log.ammo_empty', lang, {}));
-        }
-      }
+      const settlement = settleAmmoAfterBattle(db, player, weapon, items);
+      if (settlement.drained) log(t('battle.log.ammo_empty', lang, {}));
     }
 
     applyWear(db, player, items, config, rng);

@@ -13,6 +13,17 @@ const RARITY_COLORS = {
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
 
+// v0.5-fix: ammo rows store packs in `qty` and the rounds left in the opened
+// pack in `rounds` (0 = the last pack is full). Both the grid and the detail
+// panel speak in rounds so a partly used pack is never invisible.
+function ammoRounds(entry) {
+  const item = entry?.item;
+  if (!item || item.type !== 'ammo') return null;
+  const perPack = Math.max(1, item.charges ?? 1);
+  const rounds = entry.rounds ?? 0;
+  return rounds > 0 ? Math.max(0, (entry.qty - 1) * perPack + rounds) : entry.qty * perPack;
+}
+
 function requirementLines(item) {
   const req = item.requirements ?? {};
   const keys = ['level', 'str', 'agi', 'int', 'end', 'per', 'intel'];
@@ -37,11 +48,24 @@ function missingText(missing) {
 
 function detailStatLines(item) {
   const lines = [];
+  if (item.type === 'ammo') {
+    // v0.5-fix: ammo rows carry packs in qty and the opened pack in rounds.
+    lines.push(t('ui.inventory.detail.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
+    lines.push(t('ui.inventory.detail.pack', { n: item.charges }));
+  }
   if (item.type === 'weapon') {
     lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
     lines.push(t('ui.inventory.detail.range', { r: item.range }));
     lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
     lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+    if (item.ammoType) {
+      lines.push(
+        t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }),
+      );
+    }
+    if (item.charges !== undefined) {
+      lines.push(t('ui.inventory.detail.magazine', { n: item.charges }));
+    }
   }
   if (item.type === 'throwable') {
     lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
@@ -150,6 +174,13 @@ export function renderInventory(root, options) {
       const p = document.createElement('p');
       p.className = 'inv-detail-stat';
       p.textContent = line;
+      detailEl.append(p);
+    }
+    const rounds = ammoRounds(entry);
+    if (rounds !== null) {
+      const p = document.createElement('p');
+      p.className = 'inv-detail-stat';
+      p.textContent = t('ui.inventory.detail.ammo_rounds', { n: rounds });
       detailEl.append(p);
     }
     for (const line of conditionLines(entry)) {
@@ -310,7 +341,13 @@ export function renderInventory(root, options) {
       name.textContent = t(entry.item?.nameKey ?? entry.itemId);
       name.style.color = RARITY_COLORS[entry.item?.rarity] ?? RARITY_COLORS.common;
       card.append(icon, name);
-      if (entry.qty > 1) {
+      const rounds = ammoRounds(entry);
+      if (rounds !== null) {
+        const qty = document.createElement('span');
+        qty.className = 'inv-item-qty';
+        qty.textContent = t('ui.inventory.ammo_count', { n: rounds });
+        card.append(qty);
+      } else if (entry.qty > 1) {
         const qty = document.createElement('span');
         qty.className = 'inv-item-qty';
         qty.textContent = `×${entry.qty}`;

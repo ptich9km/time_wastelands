@@ -356,6 +356,8 @@ describe('shop screen', () => {
           requirements: {},
           icon: '🔫',
           tags: ['firearm', 'rifle', 'faction:soviet'],
+          ammoType: 'medium',
+          charges: 30,
         },
         {
           itemId: 'm4a1',
@@ -392,6 +394,10 @@ describe('shop screen', () => {
     const soviet = root.querySelector('.shop-department[data-faction="soviet"]');
     expect(soviet.querySelectorAll('.shop-row')).toHaveLength(2); // header + AK
     expect(soviet.textContent).toContain(t('item.ak47.name'));
+    // v0.5-fix: the buy row names the ammo before the player spends tags.
+    expect(soviet.querySelector('.shop-ammo').textContent).toBe(
+      t('ui.shop.ammo', { ammo: t('item.ammo_medium.name'), n: 30 }),
+    );
     expect(root.querySelector('.shop-department[data-faction="europe"] .shop-department-empty'))
       .not.toBeNull();
   });
@@ -475,6 +481,7 @@ describe('shop screen', () => {
 
     const tabs = root.querySelectorAll('.shop-tab');
     tabs[1].click();
+    expect(root.querySelector('.shop-hint').textContent).toBe(t('ui.shop.hint.sell'));
     expect(root.textContent).toContain(`${t('item.rat_pelt.name')} ×2`);
     expect(root.querySelector('.shop-price').textContent).toBe('7');
 
@@ -495,6 +502,8 @@ describe('shop screen', () => {
       t('ui.shop.sold', { price: 7 }),
     );
     expect(root.querySelector('.location-meta').textContent).toContain('107');
+    // v0.5-fix: the balance update is visible as a floating +price chip.
+    expect(root.querySelector('.shop-money-delta').textContent).toBe('+7');
   });
 
   it('shows a shop error and no rows when GET /api/shop fails', async () => {

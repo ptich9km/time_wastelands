@@ -25,6 +25,7 @@ import {
   upgradeCost,
   type ItemCondition,
 } from '../game/items/condition';
+import { ammoRoundCount } from '../game/items/ammo';
 
 const MAX_SLOTS = 20;
 
@@ -50,6 +51,7 @@ function buildState(app: FastifyInstance) {
       inventoryId: row.id,
       itemId: row.itemId,
       qty: row.qty,
+      rounds: row.rounds,
       equippedSlot: row.equippedSlot,
       condition: conditionOf(row, item ?? undefined),
       item,
@@ -68,7 +70,15 @@ function buildState(app: FastifyInstance) {
   );
   const itemById = new Map(app.gameData.items.items.map((i: Item) => [i.id, i]));
   const usedWeight = rows.reduce(
-    (sum, r) => sum + (itemById.get(r.itemId)?.weight ?? 0) * r.qty,
+    (sum, r) => {
+      const item = itemById.get(r.itemId);
+      if (!item) return sum;
+      // Ammo weight is per pack; a partially spent pack weighs proportionally.
+      if (item.type === 'ammo' && item.charges) {
+        return sum + (item.weight * ammoRoundCount(r, item.charges)) / item.charges;
+      }
+      return sum + item.weight * r.qty;
+    },
     0,
   );
   return {

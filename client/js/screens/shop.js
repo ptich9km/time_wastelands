@@ -4,6 +4,7 @@
 import { getShop, getCharacter, getInventory, buyItem, sellItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { audio } from '../audio.js';
 
 const RARITY_COLORS = {
   common: '#d4c9b8',
@@ -51,6 +52,15 @@ function sellPrice(basePrice, isTrend) {
   return Math.floor(basePrice * (isTrend ? 0.7 : 0.5));
 }
 
+// v0.5-fix: ammo rows keep packs in qty and the opened pack in rounds.
+function ammoRounds(row) {
+  const item = row?.item;
+  if (!item || item.type !== 'ammo') return null;
+  const perPack = Math.max(1, item.charges ?? 1);
+  const rounds = row.rounds ?? 0;
+  return rounds > 0 ? Math.max(0, (row.qty - 1) * perPack + rounds) : row.qty * perPack;
+}
+
 // options: { onBack() }
 export function renderShop(root, shopId, options) {
   const wrap = document.createElement('div');
@@ -87,19 +97,34 @@ export function renderShop(root, shopId, options) {
   sellTab.textContent = t('ui.shop.tab.sell');
   tabs.append(buyTab, sellTab);
 
+  const hintEl = document.createElement('p');
+  hintEl.className = 'shop-hint';
+
   const messageEl = document.createElement('p');
   messageEl.className = 'location-action-message';
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
 
   const content = document.createElement('div');
-  wrap.append(head, moneyEl, tabs, messageEl, errorEl, content);
+  wrap.append(head, moneyEl, tabs, hintEl, messageEl, errorEl, content);
   root.replaceChildren(wrap);
 
   let shop = null;
   let character = null;
   let inventory = [];
   let activeTab = 'buy';
+
+  // Balance updates always show the delta, so a trade never feels like the
+  // number silently changed somewhere off-screen.
+  function updateMoney(value, delta = 0) {
+    moneyEl.textContent = `🪖 ${t('ui.character.money', { money: value })}`;
+    if (!delta) return;
+    const chip = document.createElement('span');
+    chip.className = `shop-money-delta ${delta > 0 ? 'plus' : 'minus'}`;
+    chip.textContent = `${delta > 0 ? '+' : ''}${delta}`;
+    moneyEl.append(' ', chip);
+    window.setTimeout(() => chip.remove(), 1600);
+  }
 
   function describeError(data) {
     const code = data?.error;
@@ -127,12 +152,15 @@ export function renderShop(root, shopId, options) {
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     title.textContent = t(shop.nameKey);
-    moneyEl.textContent = `🪖 ${t('ui.character.money', { money: character?.money ?? 0 })}`;
+    updateMoney(character?.money ?? 0);
     renderContent();
   }
 
   function renderContent() {
     content.replaceChildren();
+    hintEl.textContent = t(
+      activeTab === 'buy' ? 'ui.shop.hint.buy' : 'ui.shop.hint.sell',
+    );
     if (!shop || !character) return;
     if (activeTab === 'buy') renderBuyTab();
     else renderSellTab();
@@ -235,7 +263,7 @@ export function renderShop(root, shopId, options) {
       <span>${t('ui.shop.column.price')}</span>
       <span>${t('ui.shop.column.stock')}</span>
       <span>${t('ui.shop.column.requirements')}</span>
-      <span></span>
+      <span>${t('ui.shop.column.action')}</span>
     `;
     table.append(header);
 
@@ -257,6 +285,21 @@ export function renderShop(root, shopId, options) {
         badge.className = 'shop-trend';
         badge.textContent = t('ui.shop.trend');
         name.append(' ', badge);
+      }
+      if (entry.ammoType) {
+        const ammo = document.createElement('span');
+        ammo.className = 'shop-ammo';
+        ammo.textContent = t('ui.shop.ammo', {
+          ammo: t(`item.ammo_${entry.ammoType}.name`),
+          n: entry.charges ?? 0,
+        });
+        name.append(ammo);
+      }
+      if (entry.packSize) {
+        const pack = document.createElement('span');
+        pack.className = 'shop-ammo';
+        pack.textContent = t('ui.shop.pack', { n: entry.packSize });
+        name.append(pack);
       }
 
       const price = document.createElement('span');
@@ -280,6 +323,7 @@ export function renderShop(root, shopId, options) {
       const buyBtn = document.createElement('button');
       buyBtn.className = 'btn btn-secondary';
       buyBtn.textContent = t('ui.shop.button.buy');
+      buyBtn.title = `${t(entry.nameKey)} — ${entry.price}`;
       buyBtn.disabled = !buyable;
       if (!buyable) {
         buyBtn.title = !unlocked
@@ -296,9 +340,17 @@ export function renderShop(root, shopId, options) {
         const res = await buyItem(shopId, entry.itemId);
         if (res.status === 200) {
           character = res.data.character;
-          inventory = res.data.inventory ?? inventory;
           shop = res.data.shop;
-          moneyEl.textContent = `🪖 ${t('ui.character.money', { money: character.money })}`;
+          // Shop replies carry raw rows (no item definitions), so the sell
+          // tab needs the inventory endpoint again or it goes blank.
+          const invRes = await getInventory();
+          if (invRes.status === 200) inventory = invRes.data.items ?? [];
+          audio.playBuy();
+          updateMoney(character.money, -entry.price);
+          messageEl.textContent = t('ui.shop.bought', {
+            item: t(entry.nameKey),
+            price: entry.price,
+          });
           renderContent();
         } else {
           errorEl.textContent = describeError(res.data);
@@ -313,7 +365,12 @@ export function renderShop(root, shopId, options) {
 
   function renderSellTab() {
     const trendIds = new Set(shop.items.filter((i) => i.trend).map((i) => i.itemId));
-    const sellable = inventory.filter((row) => !row.equippedSlot);
+    // Partial ammo packs cannot be sold: only a whole magazine is a unit.
+    const sellable = inventory.filter((row) => {
+      if (row.equippedSlot) return false;
+      const rounds = ammoRounds(row);
+      return rounds === null || rounds >= (row.item?.charges ?? 1);
+    });
 
     if (sellable.length === 0) {
       const empty = document.createElement('p');
@@ -325,6 +382,15 @@ export function renderShop(root, shopId, options) {
 
     const table = document.createElement('div');
     table.className = 'shop-table';
+    const header = document.createElement('div');
+    header.className = 'shop-row shop-row-head shop-row-sell';
+    header.innerHTML = `
+      <span></span>
+      <span>${t('ui.shop.column.item')}</span>
+      <span>${t('ui.shop.column.income')}</span>
+      <span>${t('ui.shop.column.action')}</span>
+    `;
+    table.append(header);
     for (const row of sellable) {
       const item = row.item;
       if (!item) continue;
@@ -332,14 +398,18 @@ export function renderShop(root, shopId, options) {
       const price = sellPrice(item.price, isTrend);
 
       const rowEl = document.createElement('div');
-      rowEl.className = 'shop-row';
+      rowEl.className = 'shop-row shop-row-sell';
 
       const icon = itemIcon(item, '❓', 'shop-icon item-icon');
 
       const name = document.createElement('span');
       name.className = 'shop-name';
       name.style.color = RARITY_COLORS[item.rarity] ?? RARITY_COLORS.common;
-      name.textContent = `${t(item.nameKey)} ×${row.qty}`;
+      const rounds = ammoRounds(row);
+      name.textContent =
+        rounds === null
+          ? `${t(item.nameKey)} ×${row.qty}`
+          : `${t(item.nameKey)} ×${rounds}`;
       if (isTrend) {
         const badge = document.createElement('span');
         badge.className = 'shop-trend';
@@ -354,15 +424,21 @@ export function renderShop(root, shopId, options) {
       const sellBtn = document.createElement('button');
       sellBtn.className = 'btn btn-secondary';
       sellBtn.textContent = t('ui.shop.button.sell');
+      sellBtn.title =
+        rounds === null
+          ? `${t(item.nameKey)} — +${price}`
+          : `${t(item.nameKey)} — +${price} (${t('ui.shop.per_pack')})`;
       sellBtn.addEventListener('click', async () => {
         messageEl.textContent = '';
         errorEl.textContent = '';
         const res = await sellItem(shopId, row.inventoryId);
         if (res.status === 200) {
           character = res.data.character;
-          inventory = res.data.inventory ?? inventory;
           shop = res.data.shop;
-          moneyEl.textContent = `🪖 ${t('ui.character.money', { money: character.money })}`;
+          const invRes = await getInventory();
+          if (invRes.status === 200) inventory = invRes.data.items ?? [];
+          audio.playSale();
+          updateMoney(character.money, res.data.price);
           messageEl.textContent = t('ui.shop.sold', { price: res.data.price });
           renderContent();
         } else {
@@ -370,7 +446,7 @@ export function renderShop(root, shopId, options) {
         }
       });
 
-      rowEl.append(icon, name, priceEl, document.createElement('span'), document.createElement('span'), sellBtn);
+      rowEl.append(icon, name, priceEl, sellBtn);
       table.append(rowEl);
     }
     content.append(table);

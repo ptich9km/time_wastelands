@@ -1284,7 +1284,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
     for (const row of weapons) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary battle-item-btn';
-      btn.textContent = t(row.item.nameKey);
+      const ammoType = row.item.ammoType;
+      btn.textContent = ammoType
+        ? `${t(row.item.nameKey)} · ${t(`item.ammo_${ammoType}.name`)}`
+        : t(row.item.nameKey);
       btn.addEventListener('click', () => {
         itemsEl.hidden = true;
         doAction({ type: 'switchWeapon', itemId: row.itemId, inventoryId: row.inventoryId });

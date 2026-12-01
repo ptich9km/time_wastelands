@@ -172,6 +172,23 @@ export class AudioSynth {
   playStance() {
     this.tone({ wave: 'square', from: 600, duration: 0.05, gain: 0.12 });
   }
+
+  // Cash register: mechanical clunk, bell ding and a short coin jingle.
+  playSale() {
+    this.tone({ wave: 'square', from: 220, to: 90, duration: 0.06, gain: 0.12 });
+    this.noise({ duration: 0.05, freq: 2400, filterType: 'highpass', gain: 0.07 });
+    this.tone({ from: 1568, duration: 0.16, delay: 0.04, gain: 0.14 });
+    this.tone({ from: 2093, duration: 0.22, delay: 0.08, gain: 0.1 });
+    this.tone({ from: 3136, duration: 0.12, delay: 0.1, gain: 0.05 });
+  }
+
+  // Purchase: two coin clinks and a soft low thud when the tags leave.
+  playBuy() {
+    this.tone({ from: 2100, duration: 0.07, gain: 0.1 });
+    this.tone({ from: 2600, duration: 0.07, delay: 0.06, gain: 0.08 });
+    this.noise({ duration: 0.05, freq: 3200, filterType: 'highpass', gain: 0.05 });
+    this.tone({ wave: 'sine', from: 130, duration: 0.12, delay: 0.03, gain: 0.08 });
+  }
 }
 
 export const audio = new AudioSynth();

@@ -45,6 +45,7 @@ import {
 } from '../items/condition';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
+import { ammoRoundCount } from '../items/ammo';
 import { t, type Lang } from '../../i18n';
 
 const PLAYER_ID = 'player';
@@ -126,7 +127,7 @@ function loadoutForWeapon(
     if (ammoRow.equippedSlot !== null) continue;
     const ammo = items.find((item) => item.id === ammoRow.itemId);
     if (ammo?.type === 'ammo' && ammo.ammoType === weapon.ammoType) {
-      ammoTotal += ammoRow.qty * ammo.charges;
+      ammoTotal += ammoRoundCount(ammoRow, ammo.charges);
     }
   }
   const capacity = weapon.charges + (condition?.magazine ?? 0);

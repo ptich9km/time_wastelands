@@ -107,18 +107,15 @@ function countItem(inventory: InventoryRow[], itemId: string): number {
 
 /**
  * Starter recipes are known from the first workbench visit. The marker in
- * `meta` makes this idempotent even if a character already learned one recipe
- * before the first v0.3 craft call.
+ * `meta` records the seed, but it is not an early return: when a later version
+ * adds a starter recipe (v0.5-fix added the three basic ammo recipes), existing
+ * characters with the marker must receive it too. Every call re-applies the
+ * starter set with INSERT OR IGNORE, which is idempotent and cheap.
  */
 export function ensureStarterRecipes(db: Database.Database, recipes: Recipe[]): void {
   // v0.5: the marker is per character. A global marker made new characters on
   // an existing account miss the starter recipes entirely.
   const markerKey = `${STARTER_META_KEY}:${activeCharacterId(db)}`;
-  const marker = db
-    .prepare('SELECT value FROM meta WHERE key = ?')
-    .get(markerKey) as { value: string } | undefined;
-  if (marker) return;
-
   db.transaction(() => {
     for (const recipe of recipes) {
       if (recipe.starter) insertKnownRecipe(db, recipe.id);

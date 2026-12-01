@@ -158,7 +158,7 @@
       "nameKey": "recipe.craft_ammo_light.name",
       "descriptionKey": "recipe.craft_ammo_light.desc",
       "requirements": {
-        "level": 2
+        "level": 1
       },
       "inputs": [
         {
@@ -166,7 +166,7 @@
           "qty": 2
         },
         {
-          "itemId": "chemicals",
+          "itemId": "sulfur",
           "qty": 1
         }
       ],
@@ -174,7 +174,8 @@
         "itemId": "ammo_light",
         "qty": 2
       },
-      "craftTime": 20
+      "craftTime": 0,
+      "starter": true
     },
     {
       "id": "craft_energy_cell",
@@ -570,7 +571,7 @@
       "nameKey": "recipe.craft_ammo_medium.name",
       "descriptionKey": "recipe.craft_ammo_medium.desc",
       "requirements": {
-        "level": 3
+        "level": 1
       },
       "inputs": [
         {
@@ -578,7 +579,7 @@
           "qty": 2
         },
         {
-          "itemId": "chemicals",
+          "itemId": "sulfur",
           "qty": 1
         }
       ],
@@ -586,14 +587,15 @@
         "itemId": "ammo_medium",
         "qty": 2
       },
-      "craftTime": 30
+      "craftTime": 0,
+      "starter": true
     },
     {
       "id": "craft_ammo_heavy",
       "nameKey": "recipe.craft_ammo_heavy.name",
       "descriptionKey": "recipe.craft_ammo_heavy.desc",
       "requirements": {
-        "level": 4
+        "level": 1
       },
       "inputs": [
         {
@@ -601,7 +603,7 @@
           "qty": 3
         },
         {
-          "itemId": "chemicals",
+          "itemId": "sulfur",
           "qty": 2
         }
       ],
@@ -609,7 +611,8 @@
         "itemId": "ammo_heavy",
         "qty": 1
       },
-      "craftTime": 40
+      "craftTime": 0,
+      "starter": true
     },
     {
       "id": "craft_ammo_energy",
@@ -636,7 +639,7 @@
         "itemId": "ammo_energy",
         "qty": 2
       },
-      "craftTime": 60
+      "craftTime": 0
     },
     {
       "id": "craft_ammo_flare",
@@ -663,7 +666,7 @@
         "itemId": "ammo_flare",
         "qty": 2
       },
-      "craftTime": 25
+      "craftTime": 0
     },
     {
       "id": "craft_ammo_ap",
@@ -686,7 +689,7 @@
         "itemId": "ammo_ap",
         "qty": 1
       },
-      "craftTime": 60
+      "craftTime": 0
     },
     {
       "id": "craft_electronics",

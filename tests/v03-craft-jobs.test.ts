@@ -25,7 +25,8 @@ import { loadI18n, setI18n } from '../server/i18n';
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData: GameData = loadGameData(DATA_DIR);
 const RECIPES = gameData.recipes.recipes;
-const AMOUNT_MS = 20_000;
+const AMOUNT_MS = 30_000;
+const JOB_RECIPE = 'craft_spore_antidote';
 
 setI18n(loadI18n(DATA_DIR));
 
@@ -62,17 +63,31 @@ describe('recipes_known: starter set', () => {
     const first = getKnownRecipeIds(db);
     expect(first.has('craft_medkit')).toBe(true);
     expect(first.has('craft_leather_jacket')).toBe(true);
-    expect(first.has('craft_ammo_light')).toBe(false);
+    // v0.5-fix: basic ammo is starter so a novice can feed the crafted gun.
+    expect(first.has('craft_ammo_light')).toBe(true);
+    expect(first.has('craft_ammo_flare')).toBe(false);
 
     ensureStarterRecipes(db, RECIPES);
     expect(getKnownRecipeIds(db)).toEqual(first);
   });
 
+  it('grants a starter recipe added after the character already seeded', () => {
+    const withoutBasicAmmo = RECIPES.filter(
+      (recipe) => !['craft_ammo_light', 'craft_ammo_medium', 'craft_ammo_heavy'].includes(recipe.id),
+    );
+    ensureStarterRecipes(db, withoutBasicAmmo);
+    expect(getKnownRecipeIds(db).has('craft_ammo_light')).toBe(false);
+
+    ensureStarterRecipes(db, RECIPES);
+    expect(getKnownRecipeIds(db).has('craft_ammo_light')).toBe(true);
+  });
+
   it('canCraft rejects an unknown recipe before ingredients', () => {
     ensureStarterRecipes(db, RECIPES);
     const character = getCharacter(db)!;
-    // Ammo is level 2 and the character is level 2, but not learned yet.
-    expect(canCraft(db, character, ammo(), getInventory(db), gameData.world)).toEqual({
+    // Flare ammo is level 2 and the character is level 2, but not learned yet.
+    const flare = getRecipe('craft_ammo_flare', RECIPES)!;
+    expect(canCraft(db, character, flare, getInventory(db), gameData.world)).toEqual({
       ok: false,
       error: 'not_known',
     });
@@ -128,13 +143,13 @@ describe('real-time craft jobs', () => {
 
   it('consumes inputs, creates one job and gives the output only on claim', () => {
     ensureStarterRecipes(db, RECIPES);
-    insertKnownRecipe(db, 'craft_ammo_light');
-    addItem(db, 'scrap_metal', 2);
+    insertKnownRecipe(db, JOB_RECIPE);
+    addItem(db, 'spore_sample', 2);
     addItem(db, 'chemicals', 1);
-    const before = countItem(db, 'ammo_light');
+    const before = countItem(db, 'spore_antidote');
     const now = 1_000_000;
 
-    const started = craft(db, getCharacter(db)!, 'craft_ammo_light', RECIPES, {
+    const started = craft(db, getCharacter(db)!, JOB_RECIPE, RECIPES, {
       world: gameData.world,
       now,
     });
@@ -142,13 +157,13 @@ describe('real-time craft jobs', () => {
     if (!started.ok) return;
     expect(started.mode).toBe('job');
     if (started.mode !== 'job') return;
-    expect(started.job.recipeId).toBe('craft_ammo_light');
+    expect(started.job.recipeId).toBe(JOB_RECIPE);
     expect(started.job.remainingMs).toBe(AMOUNT_MS);
     expect(started.job.ready).toBe(false);
 
-    expect(countItem(db, 'scrap_metal')).toBe(0);
+    expect(countItem(db, 'spore_sample')).toBe(0);
     expect(countItem(db, 'chemicals')).toBe(0);
-    expect(countItem(db, 'ammo_light')).toBe(before);
+    expect(countItem(db, 'spore_antidote')).toBe(before);
     expect(getActiveCraftJob(db)?.id).toBe(started.job.id);
 
     const early = claimCraft(db, RECIPES, now + AMOUNT_MS - 1);
@@ -157,33 +172,33 @@ describe('real-time craft jobs', () => {
     const claimed = claimCraft(db, RECIPES, now + AMOUNT_MS);
     expect(claimed.ok).toBe(true);
     if (claimed.ok) {
-      expect(claimed.output).toEqual({ itemId: 'ammo_light', qty: 2 });
+      expect(claimed.output).toEqual({ itemId: 'spore_antidote', qty: 1 });
       expect(claimed.jobId).toBe(started.job.id);
     }
-    expect(countItem(db, 'ammo_light')).toBe(before + 2);
+    expect(countItem(db, 'spore_antidote')).toBe(before + 1);
     expect(getActiveCraftJob(db)).toBeNull();
   });
 
   it('blocks a second job until the first is claimed', () => {
     ensureStarterRecipes(db, RECIPES);
-    insertKnownRecipe(db, 'craft_ammo_light');
-    addItem(db, 'scrap_metal', 4);
+    insertKnownRecipe(db, JOB_RECIPE);
+    addItem(db, 'spore_sample', 4);
     addItem(db, 'chemicals', 2);
 
     expect(
-      craft(db, getCharacter(db)!, 'craft_ammo_light', RECIPES, {
+      craft(db, getCharacter(db)!, JOB_RECIPE, RECIPES, {
         world: gameData.world,
         now: 1_000_000,
       }).ok,
     ).toBe(true);
 
-    const second = craft(db, getCharacter(db)!, 'craft_ammo_light', RECIPES, {
+    const second = craft(db, getCharacter(db)!, JOB_RECIPE, RECIPES, {
       world: gameData.world,
       now: 1_000_001,
     });
     expect(second).toEqual({ ok: false, error: 'job_in_progress' });
     // Inputs for the rejected second job are untouched.
-    expect(countItem(db, 'scrap_metal')).toBe(2);
+    expect(countItem(db, 'spore_sample')).toBe(2);
     expect(countItem(db, 'chemicals')).toBe(1);
   });
 });
@@ -207,8 +222,8 @@ describe('craft and trainer REST API', () => {
   });
 
   it('GET /api/craft lists only learned recipes and the active job', async () => {
-    insertKnownRecipe(db, 'craft_ammo_light');
-    addItem(db, 'scrap_metal', 2);
+    insertKnownRecipe(db, JOB_RECIPE);
+    addItem(db, 'spore_sample', 2);
     addItem(db, 'chemicals', 1);
 
     const before = await app.inject({ method: 'GET', url: '/api/craft' });
@@ -216,21 +231,21 @@ describe('craft and trainer REST API', () => {
     const beforeBody = before.json();
     const ids = beforeBody.recipes.map((r: { recipeId: string }) => r.recipeId);
     expect(ids).toContain('craft_medkit');
-    expect(ids).toContain('craft_ammo_light');
+    expect(ids).toContain(JOB_RECIPE);
     expect(ids).not.toContain('craft_assault_rifle');
     expect(beforeBody.activeJob).toBeNull();
 
     const started = await app.inject({
       method: 'POST',
       url: '/api/craft',
-      payload: { recipeId: 'craft_ammo_light' },
+      payload: { recipeId: JOB_RECIPE },
     });
     expect(started.statusCode).toBe(200);
     expect(started.json().mode).toBe('job');
 
     const after = await app.inject({ method: 'GET', url: '/api/craft' });
     const afterBody = after.json();
-    expect(afterBody.activeJob.recipeId).toBe('craft_ammo_light');
+    expect(afterBody.activeJob.recipeId).toBe(JOB_RECIPE);
     expect(afterBody.activeJob.ready).toBe(false);
     expect(
       afterBody.recipes.find((r: { recipeId: string }) => r.recipeId === 'craft_medkit').error,
@@ -238,13 +253,13 @@ describe('craft and trainer REST API', () => {
   });
 
   it('POST /api/craft/claim rejects early and succeeds once finished', async () => {
-    insertKnownRecipe(db, 'craft_ammo_light');
-    addItem(db, 'scrap_metal', 2);
+    insertKnownRecipe(db, JOB_RECIPE);
+    addItem(db, 'spore_sample', 2);
     addItem(db, 'chemicals', 1);
     const started = await app.inject({
       method: 'POST',
       url: '/api/craft',
-      payload: { recipeId: 'craft_ammo_light' },
+      payload: { recipeId: JOB_RECIPE },
     });
     expect(started.statusCode).toBe(200);
 
@@ -259,8 +274,8 @@ describe('craft and trainer REST API', () => {
 
     const claimed = await app.inject({ method: 'POST', url: '/api/craft/claim' });
     expect(claimed.statusCode).toBe(200);
-    expect(claimed.json().output).toEqual({ itemId: 'ammo_light', qty: 2 });
-    expect(countItem(db, 'ammo_light')).toBeGreaterThanOrEqual(2);
+    expect(claimed.json().output).toEqual({ itemId: 'spore_antidote', qty: 1 });
+    expect(countItem(db, 'spore_antidote')).toBeGreaterThanOrEqual(1);
   });
 
   it('GET /api/npc/koval lists training and POST trains a recipe', async () => {

@@ -51,6 +51,12 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
         stock: state?.stock ?? 0,
         trend: state?.trend === 1,
         requirements: item.requirements,
+        // v0.5-fix: buyers must see what a gun eats before spending tags.
+        ...(item.type === 'weapon'
+          ? { ammoType: item.ammoType ?? null, charges: item.charges ?? null }
+          : {}),
+        // Ammo is priced per pack; show how many rounds one purchase gives.
+        ...(item.type === 'ammo' ? { packSize: item.charges ?? null } : {}),
       };
     }),
   };

@@ -339,7 +339,12 @@ describe('craft REST API', () => {
       ],
       output: { itemId: 'medkit', qty: 1 },
     });
-    expect(byId.get('craft_ammo_light')).toMatchObject({ canCraft: false, error: 'level' });
+    // v0.5-fix: light/medium/heavy ammo are starter, level-1 recipes so a
+    // novice can load the gun they just crafted; ingredients are drop resources.
+    expect(byId.get('craft_ammo_light')).toMatchObject({
+      canCraft: false,
+      error: 'missing_ingredients',
+    });
     expect(byId.get('craft_energy_cell')).toMatchObject({ canCraft: false, error: 'level' });
     expect(byId.get('craft_leather_jacket')).toMatchObject({
       canCraft: false,

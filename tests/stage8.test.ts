@@ -250,6 +250,9 @@ describe('stage 8 API', () => {
     expect(medkit.tags).not.toContain('faction:soviet');
     const ppsh = shop.items.find((i: { itemId: string }) => i.itemId === 'ppsh41');
     expect(ppsh.tags).toContain('faction:soviet');
+    // v0.5-fix: weapons carry their ammo type and magazine size to the shop UI.
+    expect(ppsh).toMatchObject({ ammoType: 'light', charges: 71 });
+    expect(medkit.ammoType).toBeUndefined();
     expect(shop.items.filter((i: { trend: boolean }) => i.trend)).toHaveLength(1);
   });
 
