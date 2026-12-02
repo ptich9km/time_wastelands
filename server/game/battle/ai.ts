@@ -41,13 +41,17 @@ function chooseMobAbility(params: {
   hasLos: boolean;
   hpPct: number;
   healTarget: Participant | null;
+  allyCount: number;
 }): MobAbility | null {
-  const { mob, def, distance, hasLos, hpPct, healTarget } = params;
+  const { mob, def, distance, hasLos, hpPct, healTarget, allyCount } = params;
   for (const ability of def.abilities ?? []) {
     if (hpPct > ability.belowHpPct) continue;
     if (ability.kind === 'heal_allies') {
       if (!healTarget) continue;
       if (hexDistance(mob.hex, healTarget.hex) > ability.range) continue;
+    } else if (ability.kind === 'rally_allies') {
+      // A lone leader has nobody to command.
+      if (allyCount < 2) continue;
     } else if (distance > ability.range) {
       continue;
     }
@@ -272,9 +276,24 @@ export function decideMobAction(params: {
         p.hp / p.hpMax < best.hp / best.hpMax ? p : best,
       )
     : null;
-  const ability = chooseMobAbility({ mob, def, distance, hasLos, hpPct, healTarget });
+  const allyCount = state.participants.filter(
+    (p) => p.kind === 'mob' && p.hp > 0,
+  ).length;
+  const ability = chooseMobAbility({
+    mob,
+    def,
+    distance,
+    hasLos,
+    hpPct,
+    healTarget,
+    allyCount,
+  });
   if (ability) {
-    const target = ability.kind === 'heal_allies' && healTarget ? healTarget : player;
+    const target = ability.kind === 'heal_allies' && healTarget
+      ? healTarget
+      : ability.kind === 'rally_allies'
+        ? mob
+        : player;
     return {
       type: 'telegraph',
       abilityId: ability.id,

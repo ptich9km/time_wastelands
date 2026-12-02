@@ -34,6 +34,7 @@ const EFFECT_KEYS = {
   leg_broken: 'battle.effect.leg_broken',
   concussion: 'battle.effect.concussion',
   energy_overheat: 'battle.effect.overheat',
+  mob_ability_warcry: 'battle.effect.warcry',
 };
 
 const SHOOT_AP_KEY = {

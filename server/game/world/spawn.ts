@@ -58,7 +58,15 @@ function mixedGroupCandidates(params: {
       continue;
     }
     seen.add(entry.mobId);
-    result.push({ mobId: candidate.id, weight: entry.weight });
+    // Prefer a different combat role: a melee pack should be reinforced by a
+    // shooter, not by another copy of the same brute. The weights stay
+    // deterministic for tests because they only scale the existing entry.
+    const roleBonus = candidate.attack.range !== primary.attack.range ? 2 : 1;
+    const profileBonus = candidate.ai !== primary.ai ? 1.5 : 1;
+    result.push({
+      mobId: candidate.id,
+      weight: entry.weight * roleBonus * profileBonus,
+    });
   }
   return result;
 }

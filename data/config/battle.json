@@ -151,6 +151,13 @@
       "preferZone": "torso",
       "fleeAtHpPct": 0,
       "coverAware": false
+    },
+    "support": {
+      "approach": true,
+      "stopAtRange": "weapon",
+      "preferZone": "torso",
+      "fleeAtHpPct": 15,
+      "coverAware": true
     }
   },
   "spawn": {

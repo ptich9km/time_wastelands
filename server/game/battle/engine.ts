@@ -1521,6 +1521,36 @@ export function runEnemyTurn(params: {
       return;
     }
 
+    if (ability.kind === 'rally_allies') {
+      const allies = next.participants.filter(
+        (p) =>
+          p.kind === 'mob' &&
+          p.hp > 0 &&
+          hexDistance(p.hex, pending.targetHex) <= pending.radius,
+      );
+      const effectId = `mob_ability_${ability.id}`;
+      for (const ally of allies) {
+        ally.effects = ally.effects.filter((entry) => entry.id !== effectId);
+        ally.effects.push({
+          id: effectId,
+          kind: 'buff',
+          ttlRounds: ability.buffTtl,
+          payload: { apBonus: ability.apBonus },
+        });
+      }
+      push(
+        'info',
+        t('battle.log.mob_ability_rally', lang, {
+          mob: mobLabel,
+          ability: t(ability.nameKey, lang),
+          bonus: ability.apBonus,
+        }),
+        mob.id,
+        { abilityId: ability.id, allies: allies.map((a) => a.id) },
+      );
+      return;
+    }
+
     const caught = target.kind === 'player' &&
       hexDistance(target.hex, pending.targetHex) <= pending.radius;
     if (!caught) {
@@ -1676,7 +1706,7 @@ export function runEnemyTurn(params: {
     }
 
     // Fresh AP pool for the mob's turn (one move + one attack).
-    mob.ap = mob.apMax;
+    mob.ap = mob.apMax + effectNumber(mob.effects, 'apBonus');
 
     // Hard cap of 5 decisions per mob: protects against decision loops.
     for (
@@ -1867,6 +1897,7 @@ export function runEnemyTurn(params: {
         const ability = (def?.abilities ?? []).find((entry) => entry.id === decision.abilityId);
         if (!ability || mob.ap < ability.apCost) break;
         mob.ap -= ability.apCost;
+        const harmless = ability.kind === 'heal_allies' || ability.kind === 'rally_allies';
         mob.pendingAbility = {
           id: ability.id,
           nameKey: ability.nameKey,
@@ -1874,7 +1905,7 @@ export function runEnemyTurn(params: {
           targetId: decision.targetId,
           radius: ability.radius,
           resolveRound: next.round + 1,
-          harmless: ability.kind === 'heal_allies',
+          harmless,
         };
         mob.abilityCooldowns = {
           ...(mob.abilityCooldowns ?? {}),
@@ -1888,7 +1919,7 @@ export function runEnemyTurn(params: {
         }
         push(
           'info',
-          t('battle.log.mob_telegraph', lang, {
+          t(harmless ? 'battle.log.mob_support' : 'battle.log.mob_telegraph', lang, {
             mob: mobLabel,
             ability: t(ability.nameKey, lang),
           }),
@@ -1897,6 +1928,7 @@ export function runEnemyTurn(params: {
             abilityId: ability.id,
             targetHex: { ...decision.targetHex },
             radius: ability.radius,
+            harmless,
           },
         );
         break;

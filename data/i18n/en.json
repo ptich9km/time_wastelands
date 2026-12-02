@@ -1727,5 +1727,10 @@
   "quest.workshop_bone_sniper.desc": "Build a Bone Sniper. One round, plenty of hope.",
   "quest.workshop_bone_sniper.obj": "Craft a Bone Sniper",
   "ui.craft.workshop_title": "Workshop",
-  "ui.craft.button.workshop": "Workshop"
+  "ui.craft.button.workshop": "Workshop",
+  "ability.mob.warcry.name": "War Cry",
+  "ability.mob.warcry.desc": "Grants nearby allies +{bonus} AP for their next turn.",
+  "battle.log.mob_ability_rally": "{mob} uses {ability}: nearby allies gain +{bonus} AP.",
+  "battle.effect.warcry": "War cry",
+  "battle.log.mob_support": "{mob} prepares: {ability}."
 }

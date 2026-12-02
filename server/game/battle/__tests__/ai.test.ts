@@ -278,6 +278,39 @@ describe('decideMobAction: role abilities', () => {
     });
   });
 
+  it('marauder с союзником использует боевой клич', () => {
+    const leader = mobFixture('marauder', { q: 5, r: 3 });
+    const ally = mobFixture('bandit_scout', { q: 5, r: 4 }, { id: 'mob_2' });
+    const state = makeState([playerFixture(), leader, ally]);
+    expect(decide(leader, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'warcry',
+      targetId: 'mob_1',
+      targetHex: { q: 5, r: 3 },
+    });
+  });
+
+  it('одинокий marauder не тратит ход на клич', () => {
+    const mob = mobFixture('marauder', { q: 4, r: 3 });
+    const state = makeState([playerFixture(), mob]);
+    expect(decide(mob, state)).toMatchObject({ type: 'shoot', targetId: 'player' });
+  });
+
+  it('spore_shaman лечит раненого союзника', () => {
+    const healer = mobFixture('spore_shaman', { q: 5, r: 3 });
+    const wounded = mobFixture('bandit_scout', { q: 5, r: 4 }, {
+      id: 'mob_2',
+      hp: 10,
+      hpMax: 30,
+    });
+    const state = makeState([playerFixture(), healer, wounded]);
+    expect(decide(healer, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'spore_mend',
+      targetId: 'mob_2',
+    });
+  });
+
   it('bandit_shooter готовит aimed_shot вместо обычного выстрела', () => {
     const mob = mobFixture('bandit_shooter', { q: 4, r: 3 });
     const state = makeState([playerFixture(), mob]);

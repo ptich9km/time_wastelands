@@ -9,6 +9,7 @@ export const AIProfileSchema = z.enum([
   'brute',
   'skirmisher',
   'pack',
+  'support',
 ]);
 
 // Mob stats: every stat is at least 1 — a mob cannot be without
@@ -54,6 +55,7 @@ export const MobAbilityKindSchema = z.enum([
   'aimed_shot',
   'spore_cloud',
   'heal_allies',
+  'rally_allies',
 ]);
 
 export const MobAbilitySchema = z.object({
@@ -73,6 +75,9 @@ export const MobAbilitySchema = z.object({
   phase: z.number().int().min(0).max(9).default(0),
   // Healing amount for heal_allies; ignored by damaging abilities.
   heal: z.number().int().min(0).default(0),
+  // AP granted by rally_allies and its buff duration.
+  apBonus: z.number().int().min(0).default(0),
+  buffTtl: z.number().int().min(1).default(2),
   effect: z.object({
     kind: z.enum(['stun', 'bleed', 'poison']),
     ttlRounds: z.number().int().min(1),

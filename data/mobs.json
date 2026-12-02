@@ -442,6 +442,22 @@
       "stats": { "str": 7, "agi": 6, "int": 3, "end": 5, "per": 7, "intel": 2 },
       "attack": { "min": 6, "max": 12, "pen": 20, "range": 3 },
       "ai": "aggressive",
+      "abilities": [
+        {
+          "id": "warcry",
+          "nameKey": "ability.mob.warcry.name",
+          "descriptionKey": "ability.mob.warcry.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 4,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "apBonus": 2,
+          "buffTtl": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -480,6 +496,22 @@
       "stats": { "str": 12, "agi": 8, "int": 5, "end": 8, "per": 10, "intel": 3 },
       "attack": { "min": 15, "max": 25, "pen": 30, "range": 3 },
       "ai": "skirmisher",
+      "abilities": [
+        {
+          "id": "warcry",
+          "nameKey": "ability.mob.warcry.name",
+          "descriptionKey": "ability.mob.warcry.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 3,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "apBonus": 3,
+          "buffTtl": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -499,8 +531,21 @@
       "hp": 55,
       "stats": { "str": 5, "agi": 4, "int": 6, "end": 5, "per": 7, "intel": 8 },
       "attack": { "min": 7, "max": 13, "pen": 10, "range": 3 },
-      "ai": "coward",
+      "ai": "support",
       "abilities": [
+        {
+          "id": "spore_mend",
+          "nameKey": "ability.mob.spore_mend.name",
+          "descriptionKey": "ability.mob.spore_mend.desc",
+          "kind": "heal_allies",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 4,
+          "radius": 2,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "heal": 10
+        },
         {
           "id": "spore_cloud",
           "nameKey": "ability.mob.spore_cloud.name",

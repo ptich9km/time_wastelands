@@ -444,6 +444,7 @@ body:has(.battle-screen) .battle-map-svg {
 .battle-effect-flash,
 .battle-effect-blind { border-color: #e6d36b; color: #ffe98a; }
 .battle-effect-overheat { border-color: #5a8ba8; color: #8fd0ff; }
+.battle-effect-buff { border-color: #b08a2e; color: #ffe08a; }
 .battle-effect-arm_broken,
 .battle-effect-leg_broken { border-color: #a83232; color: #d98a8a; }
 .battle-effect-badge[data-ttl]::after {

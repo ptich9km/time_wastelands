@@ -1727,5 +1727,10 @@
   "quest.workshop_bone_sniper.desc": "Собери костяную снайперскую винтовку. Один патрон, много надежды.",
   "quest.workshop_bone_sniper.obj": "Собрать костяную винтовку",
   "ui.craft.workshop_title": "Мастерская",
-  "ui.craft.button.workshop": "Мастерская"
+  "ui.craft.button.workshop": "Мастерская",
+  "ability.mob.warcry.name": "Боевой клич",
+  "ability.mob.warcry.desc": "Даёт союзникам в области +{bonus} AP на следующий ход.",
+  "battle.log.mob_ability_rally": "{mob} применяет {ability}: союзники получают +{bonus} AP.",
+  "battle.effect.warcry": "Клич",
+  "battle.log.mob_support": "{mob} готовит: {ability}."
 }

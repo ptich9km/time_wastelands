@@ -253,6 +253,35 @@ describe('runEnemyTurn: telegraphed abilities', () => {
     expect(resolved.logEntries.some((entry) => entry.type === 'heal')).toBe(true);
   });
 
+  it('resolves a war cry as an AP buff for nearby allies', () => {
+    const leader = mobFixture('mob_1', 'marauder', { q: 5, r: 3 });
+    const ally = mobFixture('mob_2', 'bandit_scout', { q: 5, r: 4 }, { ap: 0 });
+    const state = makeState([playerFixture(), leader, ally]);
+    const queued = run(state, [0]);
+    expect(mobOf(queued.newState).pendingAbility).toMatchObject({
+      id: 'warcry',
+      targetHex: { q: 5, r: 3 },
+      harmless: true,
+    });
+    const supportLog = queued.logEntries.find((entry) => entry.text.includes('готовит'));
+    expect(supportLog?.text).toContain('Боевой клич');
+    expect(supportLog?.text).not.toContain('Уйдите');
+
+    const nextTurn = {
+      ...queued.newState,
+      phase: 'enemy_turn' as const,
+      participants: queued.newState.participants.map((p) =>
+        p.id === 'mob_2' ? { ...p, hex: { q: 5, r: 4 } } : p,
+      ),
+    };
+    const resolved = run(nextTurn, [0]);
+    const buffed = resolved.newState.participants.find((p) => p.id === 'mob_2')!;
+    const buff = buffed.effects.find((effect) => effect.id === 'mob_ability_warcry');
+    expect(buff).toBeDefined();
+    expect(buff!.payload).toMatchObject({ apBonus: 2 });
+    expect(resolved.logEntries.some((entry) => entry.text.includes('AP'))).toBe(true);
+  });
+
   it('lets the player leave the marked slam area', () => {
     const mob = mobFixture('mob_1', 'rust_hulk', { q: 3, r: 3 }, { hp: 40, hpMax: 90 });
     const state = makeState([playerFixture(), mob]);
