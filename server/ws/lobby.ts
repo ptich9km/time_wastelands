@@ -9,6 +9,9 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
+import { getCharacter } from '../game/entities/character';
+import { pickGmEvent } from '../game/gm/director';
+import type { GmEvent } from '../schemas/gm-events';
 
 export type LobbyMode = 'pvp' | 'coop';
 export type LobbyStatus = 'waiting' | 'starting' | 'in_game';
@@ -18,6 +21,37 @@ export interface LobbyPlayer {
   ip: string;
   ready: boolean;
   joinedAt: string;
+  characterId: number | null;
+}
+
+export interface GmEventState {
+  id: string;
+  nameKey: string;
+  descriptionKey: string;
+  tone: GmEvent['tone'];
+  pickedAt: string;
+}
+
+export interface LobbySessionPlayer {
+  playerId: string;
+  name: string;
+  characterId: number | null;
+  isHost: boolean;
+}
+
+/**
+ * v0.6-LANb: a started LAN party. It deliberately contains no battle state yet;
+ * the session is the shared identity that battles and GM directives attach to.
+ */
+export interface LobbySession {
+  id: string;
+  lobbyId: string;
+  hostPlayerId: string;
+  mode: LobbyMode;
+  players: LobbySessionPlayer[];
+  startedAt: string;
+  event: GmEventState | null;
+  history: GmEventState[];
 }
 
 export interface Lobby {
@@ -28,6 +62,7 @@ export interface Lobby {
   createdAt: string;
   maxPlayers: number;
   mode: LobbyMode;
+  session: LobbySession | null;
 }
 
 export interface LobbyViewPlayer {
@@ -35,6 +70,7 @@ export interface LobbyViewPlayer {
   name: string;
   ready: boolean;
   isHost: boolean;
+  characterId: number | null;
 }
 
 export interface LobbyView {
@@ -45,6 +81,7 @@ export interface LobbyView {
   maxPlayers: number;
   mode: LobbyMode;
   createdAt: string;
+  session: LobbySession | null;
 }
 
 export type LobbyError =
@@ -59,12 +96,15 @@ export type LobbyMessage =
   | { type: 'lobby:join'; lobbyId: string; name: string }
   | { type: 'lobby:leave' }
   | { type: 'lobby:ready'; ready: boolean }
+  | { type: 'lobby:start' }
   | { type: 'lobby:list' }
   | { type: 'ping' };
 
 export type LobbyEvent =
   | { type: 'lobby:created'; lobby: LobbyView }
   | { type: 'lobby:joined'; lobby: LobbyView; playerId: string }
+  | { type: 'lobby:started'; lobby: LobbyView; session: LobbySession }
+  | { type: 'lobby:event'; lobbyId: string; event: GmEventState; session: LobbySession }
   | { type: 'lobby:update'; lobby: LobbyView }
   | { type: 'lobby:left' }
   | { type: 'lobby:list'; lobbies: LobbyView[] }
@@ -72,8 +112,10 @@ export type LobbyEvent =
   | { type: 'pong' };
 
 /** Minimum and maximum players a lobby may hold. */
-export const LOBBY_MIN_PLAYERS = 2;
-export const LOBBY_MAX_PLAYERS = 4;
+export const LOBBY_MIN_PLAYERS = 1;
+export const LOBBY_MAX_PLAYERS = 5;
+/** How often the AI game master pushes the next directive. */
+export const GM_EVENT_INTERVAL_MS = 120_000;
 
 /** A client that sends nothing for this long is dropped with close code 4001. */
 export const LOBBY_PING_TIMEOUT_MS = 60_000;
@@ -92,6 +134,7 @@ export class LobbyStore {
         name: player.name,
         ready: player.ready,
         isHost: playerId === lobby.hostPlayerId,
+        characterId: player.characterId,
       }));
     return {
       id: lobby.id,
@@ -101,6 +144,7 @@ export class LobbyStore {
       maxPlayers: lobby.maxPlayers,
       mode: lobby.mode,
       createdAt: lobby.createdAt,
+      session: lobby.session,
     };
   }
 
@@ -133,6 +177,7 @@ export function ensureLobbyStore(app: FastifyInstance): LobbyStore {
 interface LobbyClient {
   ws: WebSocket;
   playerId: string;
+  characterId: number | null;
   ip: string;
   joinedAt: string;
   lobbyId?: string;
@@ -142,6 +187,9 @@ interface LobbyClient {
 export interface LobbyWsOptions {
   /** Overridable for tests; production uses LOBBY_PING_TIMEOUT_MS. */
   pingTimeoutMs?: number;
+  /** 0 disables the director timer in tests. */
+  gmEventIntervalMs?: number;
+  rng?: () => number;
 }
 
 function send(ws: WebSocket, event: LobbyEvent): void {
@@ -167,7 +215,82 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
   const clients = new Map<string, LobbyClient>();
   const pingTimeoutMs = opts.pingTimeoutMs ?? LOBBY_PING_TIMEOUT_MS;
   const checkIntervalMs = Math.max(10, Math.min(pingTimeoutMs, 10_000));
+  const gmEventIntervalMs = opts.gmEventIntervalMs ?? GM_EVENT_INTERVAL_MS;
+  const rng = opts.rng ?? Math.random;
+  const gmTimers = new Map<string, ReturnType<typeof setInterval>>();
   const wss = new WebSocketServer({ noServer: true });
+
+  const eventState = (event: GmEvent): GmEventState => ({
+    id: event.id,
+    nameKey: event.nameKey,
+    descriptionKey: event.descriptionKey,
+    tone: event.tone,
+    pickedAt: new Date().toISOString(),
+  });
+
+  const pickEventFor = (session: LobbySession): GmEventState | null => {
+    const gmData = app.gameData?.gmEvents;
+    if (!gmData) return null;
+    const host = session.players.find((p) => p.playerId === session.hostPlayerId)
+      ?? session.players[0];
+    if (!host) return null;
+    const character = app.db && host.characterId
+      ? getCharacter(app.db, host.characterId)
+      : null;
+    const location = character
+      ? app.gameData.world.locations.find((entry) => entry.id === character.location_id)
+      : null;
+    const event = pickGmEvent(
+      gmData,
+      {
+        partySize: session.players.length,
+        locationType: location?.type ?? 'waste',
+        dangerLevel: location?.dangerLevel ?? 50,
+        recentEventIds: session.history.map((entry) => entry.id),
+      },
+      rng,
+    );
+    return event ? eventState(event) : null;
+  };
+
+  const broadcastEvent = (lobby: Lobby, session: LobbySession): void => {
+    if (!session.event) return;
+    const event: LobbyEvent = {
+      type: 'lobby:event',
+      lobbyId: lobby.id,
+      event: session.event,
+      session,
+    };
+    for (const playerId of lobby.players.keys()) {
+      const client = clients.get(playerId);
+      if (client) send(client.ws, event);
+    }
+  };
+
+  const stopGmTimer = (lobbyId: string): void => {
+    const timer = gmTimers.get(lobbyId);
+    if (timer) clearInterval(timer);
+    gmTimers.delete(lobbyId);
+  };
+
+  const startGmTimer = (lobby: Lobby): void => {
+    if (gmEventIntervalMs <= 0 || gmTimers.has(lobby.id)) return;
+    const timer = setInterval(() => {
+      const current = store.lobbies.get(lobby.id);
+      const session = current?.session;
+      if (!current || !session) {
+        stopGmTimer(lobby.id);
+        return;
+      }
+      const next = pickEventFor(session);
+      if (!next) return;
+      session.event = next;
+      session.history = [next, ...session.history].slice(0, 12);
+      broadcastEvent(current, session);
+    }, gmEventIntervalMs);
+    timer.unref?.();
+    gmTimers.set(lobby.id, timer);
+  };
 
   const error = (client: LobbyClient, code: LobbyError): void => {
     send(client.ws, { type: 'lobby:error', error: code });
@@ -192,6 +315,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
     if (notify) send(client.ws, { type: 'lobby:left' });
 
     if (lobby.players.size === 0) {
+      stopGmTimer(lobbyId);
       store.lobbies.delete(lobbyId);
       return;
     }
@@ -202,16 +326,29 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
       )[0];
       if (next) lobby.hostPlayerId = next[0];
     }
+    if (lobby.session) {
+      lobby.session.hostPlayerId = lobby.hostPlayerId;
+      lobby.session.players = [...lobby.players.entries()]
+        .sort((a, b) => a[1].joinedAt.localeCompare(b[1].joinedAt))
+        .map(([playerId, player]) => ({
+          playerId,
+          name: player.name,
+          characterId: player.characterId,
+          isHost: playerId === lobby.hostPlayerId,
+        }));
+    }
     broadcastUpdate(lobby);
   };
 
   const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
     const url = new URL(req.url ?? '', 'http://localhost');
     if (url.pathname !== '/ws/lobby' && url.pathname !== '/ws/lobby/') return;
-    if (!resolveUpgrade(app.db, req)) {
+    const identity = resolveUpgrade(app.db, req);
+    if (!identity) {
       rejectUpgrade(socket);
       return;
     }
+    (req as IncomingMessage & { characterId?: number | null }).characterId = identity.characterId;
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   };
   app.server.on('upgrade', onUpgrade);
@@ -226,6 +363,8 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
     const client: LobbyClient = {
       ws,
       playerId: randomUUID(),
+      characterId:
+        (req as IncomingMessage & { characterId?: number | null }).characterId ?? null,
       ip,
       joinedAt: new Date().toISOString(),
       lastPingAt: Date.now(),
@@ -294,6 +433,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
                   ip: client.ip,
                   ready: false,
                   joinedAt: client.joinedAt,
+                  characterId: client.characterId,
                 },
               ],
             ]),
@@ -301,6 +441,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             createdAt: new Date().toISOString(),
             maxPlayers: maxPlayers as number,
             mode: incoming.mode,
+            session: null,
           };
           store.lobbies.set(lobby.id, lobby);
           client.lobbyId = lobby.id;
@@ -342,6 +483,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             ip: client.ip,
             ready: false,
             joinedAt: client.joinedAt,
+            characterId: client.characterId,
           });
           client.lobbyId = lobby.id;
           send(ws, {
@@ -359,7 +501,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             error(client, 'invalid');
             return;
           }
-          if (typeof incoming.ready !== 'boolean') {
+          if (lobby.status !== 'waiting' || typeof incoming.ready !== 'boolean') {
             error(client, 'invalid');
             return;
           }
@@ -370,6 +512,67 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
           }
           player.ready = incoming.ready;
           broadcastUpdate(lobby);
+          return;
+        }
+
+        case 'lobby:start': {
+          const lobby = client.lobbyId ? store.lobbies.get(client.lobbyId) : undefined;
+          if (!lobby) {
+            error(client, 'invalid');
+            return;
+          }
+          if (lobby.hostPlayerId !== client.playerId) {
+            error(client, 'not_host');
+            return;
+          }
+          if (lobby.status !== 'waiting' || lobby.mode !== 'coop') {
+            error(client, 'invalid');
+            return;
+          }
+          if (
+            lobby.players.size < LOBBY_MIN_PLAYERS ||
+            lobby.players.size > lobby.maxPlayers ||
+            [...lobby.players.values()].some((player) => !player.ready)
+          ) {
+            error(client, 'invalid');
+            return;
+          }
+
+          const session: LobbySession = {
+            id: randomUUID(),
+            lobbyId: lobby.id,
+            hostPlayerId: lobby.hostPlayerId,
+            mode: lobby.mode,
+            players: [...lobby.players.entries()]
+              .sort((a, b) => a[1].joinedAt.localeCompare(b[1].joinedAt))
+              .map(([playerId, player]) => ({
+                playerId,
+                name: player.name,
+                characterId: player.characterId,
+                isHost: playerId === lobby.hostPlayerId,
+              })),
+            startedAt: new Date().toISOString(),
+            event: null,
+            history: [],
+          };
+          const firstEvent = pickEventFor(session);
+          if (firstEvent) {
+            session.event = firstEvent;
+            session.history = [firstEvent];
+          }
+          lobby.status = 'in_game';
+          lobby.session = session;
+
+          const started: LobbyEvent = {
+            type: 'lobby:started',
+            lobby: store.toView(lobby),
+            session,
+          };
+          for (const playerId of lobby.players.keys()) {
+            const playerClient = clients.get(playerId);
+            if (playerClient) send(playerClient.ws, started);
+          }
+          startGmTimer(lobby);
           return;
         }
 
@@ -409,6 +612,8 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
 
   app.addHook('onClose', async () => {
     app.server.off('upgrade', onUpgrade);
+    for (const timer of gmTimers.values()) clearInterval(timer);
+    gmTimers.clear();
     for (const client of clients.values()) {
       client.ws.terminate();
     }

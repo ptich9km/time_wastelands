@@ -1,0 +1,97 @@
+{
+  "version": "1.0",
+  "events": [
+    {
+      "id": "quiet_wind",
+      "nameKey": "gm.event.quiet_wind.name",
+      "descriptionKey": "gm.event.quiet_wind.desc",
+      "weight": 25,
+      "tone": "calm",
+      "cooldown": 2
+    },
+    {
+      "id": "radio_signal",
+      "nameKey": "gm.event.radio_signal.name",
+      "descriptionKey": "gm.event.radio_signal.desc",
+      "weight": 12,
+      "tone": "mystery",
+      "cooldown": 3
+    },
+    {
+      "id": "supply_drop",
+      "nameKey": "gm.event.supply_drop.name",
+      "descriptionKey": "gm.event.supply_drop.desc",
+      "weight": 10,
+      "tone": "loot",
+      "locationTypes": ["waste", "ruins", "road", "camp", "mine"],
+      "minDanger": 20,
+      "cooldown": 4
+    },
+    {
+      "id": "ash_storm",
+      "nameKey": "gm.event.ash_storm.name",
+      "descriptionKey": "gm.event.ash_storm.desc",
+      "weight": 12,
+      "tone": "danger",
+      "locationTypes": ["waste", "road", "mine"],
+      "minDanger": 20,
+      "cooldown": 3
+    },
+    {
+      "id": "spore_bloom",
+      "nameKey": "gm.event.spore_bloom.name",
+      "descriptionKey": "gm.event.spore_bloom.desc",
+      "weight": 10,
+      "tone": "danger",
+      "locationTypes": ["ruins", "mine"],
+      "minDanger": 30,
+      "cooldown": 4
+    },
+    {
+      "id": "refugee_column",
+      "nameKey": "gm.event.refugee_column.name",
+      "descriptionKey": "gm.event.refugee_column.desc",
+      "weight": 10,
+      "tone": "calm",
+      "locationTypes": ["city", "road", "camp"],
+      "cooldown": 3
+    },
+    {
+      "id": "old_convoy",
+      "nameKey": "gm.event.old_convoy.name",
+      "descriptionKey": "gm.event.old_convoy.desc",
+      "weight": 8,
+      "tone": "loot",
+      "locationTypes": ["waste", "road"],
+      "minDanger": 15,
+      "cooldown": 4
+    },
+    {
+      "id": "night_raid",
+      "nameKey": "gm.event.night_raid.name",
+      "descriptionKey": "gm.event.night_raid.desc",
+      "weight": 8,
+      "tone": "danger",
+      "minPartySize": 3,
+      "minDanger": 30,
+      "cooldown": 4
+    },
+    {
+      "id": "faction_patrol",
+      "nameKey": "gm.event.faction_patrol.name",
+      "descriptionKey": "gm.event.faction_patrol.desc",
+      "weight": 8,
+      "tone": "mystery",
+      "minDanger": 25,
+      "cooldown": 3
+    },
+    {
+      "id": "dead_air",
+      "nameKey": "gm.event.dead_air.name",
+      "descriptionKey": "gm.event.dead_air.desc",
+      "weight": 10,
+      "tone": "calm",
+      "cooldown": 2
+    }
+  ]
+}

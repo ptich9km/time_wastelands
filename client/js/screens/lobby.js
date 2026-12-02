@@ -168,11 +168,11 @@ function buildCreateForm() {
 
   const maxSelect = document.createElement('select');
   maxSelect.className = 'lobby-input lobby-max-select';
-  for (const value of [2, 3, 4]) {
+  for (const value of [1, 2, 3, 4, 5]) {
     const option = document.createElement('option');
     option.value = String(value);
     option.textContent = String(value);
-    if (value === 4) option.selected = true;
+    if (value === 5) option.selected = true;
     maxSelect.append(option);
   }
 
@@ -200,7 +200,7 @@ function buildCreateForm() {
     event.preventDefault();
     const name = validName(nameInput.value);
     const maxPlayers = Number(maxSelect.value);
-    if (!name || ![2, 3, 4].includes(maxPlayers)) {
+    if (!name || ![1, 2, 3, 4, 5].includes(maxPlayers)) {
       state.error = t('ui.lobby.error.invalid');
       paint();
       return;
@@ -421,20 +421,92 @@ function renderRoom(parent, online) {
     }
   });
 
-  actions.append(readyBtn, leaveBtn);
+  if (!lobby.session) actions.append(readyBtn);
+  actions.append(leaveBtn);
 
-  // LANb starts the session; the button is deliberately inert for now.
-  if (me?.isHost && lobby.players.length > 0 && lobby.players.every((player) => player.ready)) {
+  if (
+    me?.isHost &&
+    lobby.status === 'waiting' &&
+    lobby.mode === 'coop' &&
+    lobby.players.length > 0 &&
+    lobby.players.every((player) => player.ready)
+  ) {
     const startBtn = document.createElement('button');
     startBtn.type = 'button';
-    startBtn.className = 'btn btn-secondary lobby-start-btn';
+    startBtn.className = 'btn lobby-start-btn';
     startBtn.textContent = t('ui.lobby.button.start');
-    startBtn.disabled = true;
+    startBtn.disabled = !online;
+    startBtn.addEventListener('click', () => {
+      if (!sendMessage({ type: 'lobby:start' })) {
+        state.error = t('ui.lobby.error.connection_lost');
+        paint();
+      }
+    });
     actions.append(startBtn);
   }
 
+  if (lobby.session) actions.querySelector('.lobby-start-btn')?.remove();
+
+  if (lobby.session) room.append(renderSession(lobby.session));
   room.append(info, players, actions);
   parent.append(room);
+}
+
+function renderSession(session) {
+  const box = document.createElement('div');
+  box.className = 'panel lobby-session';
+
+  const title = document.createElement('h3');
+  title.className = 'lobby-session-title';
+  title.textContent = t('ui.lobby.session.title');
+
+  const id = document.createElement('p');
+  id.className = 'lobby-session-id';
+  id.textContent = `${t('ui.lobby.session.id')}: ${session.id}`;
+
+  const started = document.createElement('p');
+  started.className = 'lobby-session-started';
+  started.textContent = t('ui.lobby.session.started');
+
+  const eventTitle = document.createElement('p');
+  eventTitle.className = 'lobby-session-event-label';
+  eventTitle.textContent = t('ui.lobby.session.event');
+
+  const event = session.event;
+  const eventBox = document.createElement('div');
+  eventBox.className = `lobby-session-event ${event ? `tone-${event.tone}` : 'empty'}`;
+  if (event) {
+    const name = document.createElement('strong');
+    name.textContent = t(event.nameKey);
+    const desc = document.createElement('span');
+    desc.textContent = t(event.descriptionKey);
+    eventBox.append(name, desc);
+  } else {
+    eventBox.textContent = t('ui.lobby.session.event_none');
+  }
+
+  const roster = document.createElement('p');
+  roster.className = 'lobby-session-roster';
+  roster.textContent = `${t('ui.lobby.session.players')}: ${session.players
+    .map((player) => `${player.name}${player.isHost ? ' 👑' : ''}`)
+    .join(' · ')}`;
+
+  box.append(title, id, started, eventTitle, eventBox, roster);
+
+  if (session.history.length > 1) {
+    const historyTitle = document.createElement('p');
+    historyTitle.className = 'lobby-session-event-label';
+    historyTitle.textContent = t('ui.lobby.session.history');
+    const history = document.createElement('p');
+    history.className = 'lobby-session-history';
+    history.textContent = session.history
+      .slice(1, 4)
+      .map((entry) => t(entry.nameKey))
+      .join(' · ');
+    box.append(historyTitle, history);
+  }
+
+  return box;
 }
 
 function paint() {
@@ -500,6 +572,15 @@ function handleEvent(event) {
       // Only the room we belong to; other rooms are not broadcast to us.
       if (!event.lobby || !state.lobby || event.lobby.id !== state.lobby.id) return;
       state.lobby = event.lobby;
+      break;
+    case 'lobby:started':
+      if (!event.lobby) return;
+      state.lobby = event.lobby;
+      state.error = '';
+      break;
+    case 'lobby:event':
+      if (!state.lobby || event.lobbyId !== state.lobby.id) return;
+      state.lobby = { ...state.lobby, session: event.session };
       break;
     case 'lobby:left':
       resetLobby();

@@ -13,6 +13,7 @@ import { NpcsFileSchema, type NpcsFile } from './npcs';
 import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
+import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
 import {
   createQuestsFileSchema,
@@ -51,6 +52,8 @@ export type GameData = {
   quests: QuestsFile;
   dungeons: DungeonsFile;
   recipes: RecipesFile;
+  // v0.6-LANb: optional so test fixtures that cast a partial object stay valid.
+  gmEvents?: GmEventsFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -71,6 +74,7 @@ export function loadGameData(dataDir: string): GameData {
   const abilities = AbilitiesFileSchema.parse(
     readJson(path.join(dataDir, 'abilities.json')),
   );
+  const gmEvents = GmEventsFileSchema.parse(readJson(path.join(dataDir, 'gm-events.json')));
   const quests = createQuestsFileSchema({
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -103,6 +107,7 @@ export function loadGameData(dataDir: string): GameData {
     quests,
     dungeons,
     recipes,
+    gmEvents,
   });
   return {
     world,
@@ -120,6 +125,7 @@ export function loadGameData(dataDir: string): GameData {
     quests,
     dungeons,
     recipes,
+    gmEvents,
   };
 }
 
@@ -222,6 +228,10 @@ export function crossValidate(data: GameData): void {
   for (const recipe of data.recipes.recipes) {
     requiredKeys.add(recipe.nameKey);
     requiredKeys.add(recipe.descriptionKey);
+  }
+  for (const event of data.gmEvents?.events ?? []) {
+    requiredKeys.add(event.nameKey);
+    requiredKeys.add(event.descriptionKey);
   }
 
   for (const lang of i18nLangs) {

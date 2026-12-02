@@ -330,20 +330,73 @@ describe('v0.3-LANa1a: LAN lobby server', () => {
     });
   });
 
-  it('lobby:create validates maxPlayers within 2..4', async () => {
+  it('lobby:create validates maxPlayers within 1..5', async () => {
     const host = await connect();
-    host.send({ type: 'lobby:create', name: 'Хост', maxPlayers: 1, mode: 'pvp' });
+    host.send({ type: 'lobby:create', name: 'Хост', maxPlayers: 0, mode: 'pvp' });
     expect(await host.next((m) => m.type === 'lobby:error')).toMatchObject({ error: 'invalid' });
 
-    host.send({ type: 'lobby:create', name: 'Хост', maxPlayers: 5, mode: 'pvp' });
+    host.send({ type: 'lobby:create', name: 'Хост', maxPlayers: 6, mode: 'pvp' });
     const second = await host.next(
       (m) => m.type === 'lobby:error' && host.messages.filter((x) => x.type === 'lobby:error').length > 1,
     );
     expect(second).toMatchObject({ error: 'invalid' });
 
-    host.send({ type: 'lobby:create', name: 'Хост', maxPlayers: 4, mode: 'pvp' });
+    host.send({ type: 'lobby:create', name: 'Хост', maxPlayers: 5, mode: 'pvp' });
     const created = asCreated(await host.next((m) => m.type === 'lobby:created'));
-    expect(created.lobby.maxPlayers).toBe(4);
+    expect(created.lobby.maxPlayers).toBe(5);
+  });
+
+  it('lobby:start opens a 5-player session and picks a GM directive', async () => {
+    const host = await connect();
+    const lobby = await createHost(host, { name: 'Хост', maxPlayers: 5, mode: 'coop' });
+    const guests = [];
+    for (let i = 1; i <= 4; i += 1) {
+      const guest = await connect();
+      guest.send({ type: 'lobby:join', lobbyId: lobby.id, name: `Гость ${i}` });
+      await guest.next((m) => m.type === 'lobby:joined');
+      guests.push(guest);
+    }
+    await host.next((m) => m.type === 'lobby:update' && m.lobby.players.length === 5);
+
+    for (const client of [host, ...guests]) {
+      client.send({ type: 'lobby:ready', ready: true });
+    }
+    const readyUpdate = asUpdate(
+      await host.next((m) =>
+        m.type === 'lobby:update' &&
+        m.lobby.players.length === 5 &&
+        m.lobby.players.every((player) => player.ready),
+      ),
+    );
+    expect(readyUpdate.lobby.players).toHaveLength(5);
+
+    host.send({ type: 'lobby:start' });
+    const started = await host.next((m) => m.type === 'lobby:started');
+    expect(started.type).toBe('lobby:started');
+    if (started.type !== 'lobby:started') return;
+    expect(started.lobby.status).toBe('in_game');
+    expect(started.lobby.session?.id).toBe(started.session.id);
+    expect(started.session.players).toHaveLength(5);
+
+    for (const guest of guests) {
+      const guestStarted = await guest.next((m) => m.type === 'lobby:started');
+      expect(guestStarted.type).toBe('lobby:started');
+    }
+  });
+
+  it('lobby:start is host-only and requires every player to be ready', async () => {
+    const host = await connect();
+    const lobby = await createHost(host, { maxPlayers: 2, mode: 'coop' });
+    const guest = await connect();
+    guest.send({ type: 'lobby:join', lobbyId: lobby.id, name: 'Гость' });
+    await guest.next((m) => m.type === 'lobby:joined');
+
+    host.send({ type: 'lobby:start' });
+    expect(await host.next((m) => m.type === 'lobby:error')).toMatchObject({ error: 'invalid' });
+
+    host.send({ type: 'lobby:ready', ready: true });
+    guest.send({ type: 'lobby:start' });
+    expect(await guest.next((m) => m.type === 'lobby:error')).toMatchObject({ error: 'not_host' });
   });
 
   it('rejects malformed names, modes and unknown message types', async () => {

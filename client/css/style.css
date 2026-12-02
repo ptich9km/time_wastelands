@@ -3253,6 +3253,60 @@ body {
   margin-top: 16px;
 }
 
+.lobby-session {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.lobby-session-title {
+  margin: 0 0 4px;
+  font-size: 18px;
+  color: var(--accent);
+}
+
+.lobby-session-id,
+.lobby-session-started,
+.lobby-session-roster,
+.lobby-session-history {
+  margin: 0 0 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #a89b8a;
+}
+
+.lobby-session-event-label {
+  margin: 12px 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #8a7f70;
+}
+
+.lobby-session-event {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-left: 3px solid #8a7f70;
+  border-radius: var(--radius);
+  background: rgba(20, 18, 15, 0.45);
+}
+
+.lobby-session-event strong {
+  color: var(--accent);
+}
+
+.lobby-session-event span {
+  color: var(--text);
+}
+
+.lobby-session-event.tone-danger { border-left-color: #a83232; }
+.lobby-session-event.tone-loot { border-left-color: #b08a2e; }
+.lobby-session-event.tone-mystery { border-left-color: #5a8ba8; }
+.lobby-session-event.tone-calm { border-left-color: #5f9e62; }
+
 .lobby-room-info {
   margin-top: 0;
 }
