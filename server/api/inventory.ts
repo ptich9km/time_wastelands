@@ -20,6 +20,7 @@ import {
 } from '../db/inventory-repo';
 import type { Item } from '../schemas/items';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getSkillFlatBonus, incrementSkill } from '../game/entities/skills';
 import {
   repairCost,
@@ -348,12 +349,15 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (character.hp_current === character.hp_max) {
       return reply.status(400).send({ error: 'full_hp' });
     }
-    // v0.2-B4: medicine adds flat HP to every medkit (+2 HP per skill level).
-    const medicineBonus = getSkillFlatBonus(
+    // v0.2-B4 / v0.5-fix: medicine adds flat HP scaled by the share of the
+    // level cap (20 HP at a full cap).
+    const medicineConfig = app.gameData.battleConfig.skills.medicine;
+    const medicineBonus = getSkillFlatBonus(app.db, 'medicine', medicineConfig);
+    // v0.5-fix: Swift Learner speeds medicine training as well.
+    const skillGrowthMult = getCharacterPerkBonuses(
       app.db,
-      'medicine',
-      app.gameData.battleConfig.skills.medicine.bonusPerLevel,
-    );
+      app.gameData.perks.perks,
+    ).skillGrowthMult;
     // v0.3: the medic's heal_mult scales the whole heal (item + skill bonus).
     const healMult = getCharacterProfessionBonuses(
       app.db,
@@ -370,11 +374,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       });
       removeItem(app.db, inventoryId, 1);
       // v0.2-B4: a spent medkit counts as one medicine use.
-      incrementSkill(
-        app.db,
-        'medicine',
-        app.gameData.battleConfig.skills.medicine.growUses,
-      );
+      incrementSkill(app.db, 'medicine', medicineConfig, skillGrowthMult);
       return updated;
     });
     const updated = apply();

@@ -14,6 +14,7 @@ import {
 } from '../db/world-repo';
 import { canTravel } from '../game/world/travel';
 import { getActiveRun } from '../game/entities/dungeon';
+import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { rollEncounter } from '../game/world/spawn';
 import { getWorldEvent } from '../game/world/events';
@@ -259,6 +260,12 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       // Stage 8: shop and NPC entry points on the location screen.
       shopId: loc.shopId ?? null,
       npcIds: loc.npcIds,
+      // v0.6: enlistment office — the client shows the mission entry button and
+      // the active operation (if it belongs to this office).
+      missionOffice: (app.gameData.missions?.missions ?? []).some(
+        (mission) => mission.officeLocationId === loc.id,
+      ),
+      activeMissionRun: getActiveMissionRun(app.db),
       actors,
       player,
       activeBattle,
@@ -278,6 +285,11 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     if (getActiveRun(app.db)) {
       return reply.status(400).send({ error: 'active_dungeon_run' });
     }
+    // v0.6: an accepted mission keeps the squad at the enlistment office until
+    // the operation ends, so travel is blocked just like an active dungeon.
+    if (getActiveMissionRun(app.db)) {
+      return reply.status(400).send({ error: 'active_mission_run' });
+    }
     const check = canTravel(world, character, targetId);
     if (!check.ok) {
       return reply.status(400).send({ error: check.error });
@@ -290,6 +302,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.professions.professions,
     );
     const targetEvent = getWorldEvent(app.gameData.worldEvents, target);
+    const perkBonuses = getCharacterPerkBonuses(app.db, app.gameData.perks.perks);
     const roll = rollEncounter({
       location: target,
       worldState: getWorldState(app.db, targetId),
@@ -298,6 +311,8 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       rng: Math.random,
       encounterReduction: professionBonuses.encounterReduction,
       dangerMod: targetEvent?.event.dangerMod ?? 0,
+      goldenBonus: perkBonuses.goldenChanceBonus,
+      packSizeMult: perkBonuses.encounterSizeMult,
     });
     if (roll.encounter) {
       if (getActiveBattleForParticipant(app.db, character.id)) {

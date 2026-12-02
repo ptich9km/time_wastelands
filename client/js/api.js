@@ -445,7 +445,40 @@ export async function getDungeonBattle() {
   return { status: res.status, data };
 }
 
-// v0.2-C6a: workbench — recipe list with availability and the craft action.
+// v0.6: enlistment-office operations.
+export async function getMissions() {
+  const res = await fetch('/api/missions');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function missionAccept(missionId) {
+  const res = await fetch('/api/missions/accept', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ missionId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function missionNext(lang) {
+  const res = await fetch('/api/missions/next', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function missionExit() {
+  const res = await fetch('/api/missions/exit', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.2-C6a: workbench - recipe list with availability and the craft action.
 export async function getCraft() {
   const res = await fetch('/api/craft');
   const data = await res.json().catch(() => null);

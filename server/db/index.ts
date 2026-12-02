@@ -52,6 +52,30 @@ function rebuildLegacySinglePlayerTables(db: Database.Database): void {
   run();
 }
 
+/**
+ * v0.5-fix: the new growth curve needs up to `1 + value / curveDivisor` uses
+ * (26 at the 100-point cap), so the old `CHECK (uses <= 9)` blocks progress on
+ * databases created before the TZ-style model. Rebuild the table once without
+ * that check; `value` keeps its 0..100 bound (the level-10 cap).
+ */
+function rebuildSkillsUsesCheck(db: Database.Database): void {
+  const row = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'skills'")
+    .get() as { sql: string } | undefined;
+  if (!row?.sql || !/uses\s*<=\s*9/.test(row.sql)) return;
+  const sql = row.sql
+    .replace(/,\s*CHECK \(uses >= 0 AND uses <= 9\)/g, '')
+    .replace(/\s*CHECK \(uses >= 0 AND uses <= 9\)/g, '')
+    .replace(/CREATE TABLE (?:IF NOT EXISTS )?["']?[\w]+["']?/, 'CREATE TABLE "skills__v5fix"');
+  const run = db.transaction(() => {
+    db.exec(sql);
+    db.exec('INSERT INTO "skills__v5fix" SELECT * FROM "skills"');
+    db.exec('DROP TABLE "skills"');
+    db.exec('ALTER TABLE "skills__v5fix" RENAME TO "skills"');
+  });
+  run();
+}
+
 export function openDb(dbFile: string): Database.Database {
   const db = new Database(dbFile);
   db.pragma('journal_mode = WAL');
@@ -67,6 +91,8 @@ export function openDb(dbFile: string): Database.Database {
   // tables from their own DDL with the constraint stripped, then re-apply the
   // schema so the indexes dropped with the old tables come back.
   rebuildLegacySinglePlayerTables(db);
+  // v0.5-fix: the skill curve outgrew the old `uses <= 9` check.
+  rebuildSkillsUsesCheck(db);
   db.exec(schema);
 
   // Existing databases predate later stages: CREATE TABLE IF NOT EXISTS does

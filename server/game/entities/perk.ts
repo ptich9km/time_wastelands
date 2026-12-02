@@ -4,7 +4,7 @@
 import type Database from 'better-sqlite3';
 import { getCharacter as getCharacterRow, type CharacterRow } from '../../db/character-repo';
 import { activeCharacterId } from '../../db/context';
-import type { Perk, PerkEffectType } from '../../schemas/perks';
+import type { Perk, PerkEffect } from '../../schemas/perks';
 import type { ProfessionBonuses } from './profession';
 import { recalcDerivedStats } from './character';
 
@@ -37,6 +37,25 @@ export interface PerkBonuses {
   buyPriceMult: number;
   xpBonusMult: number;
   initiativeBonusFlat: number;
+  // v0.5-fix: Swift Learner multiplies skill training speed (1 = normal).
+  skillGrowthMult: number;
+  // v0.6 Reborn perk port. Weapon maps are keyed by weapon category.
+  weaponDamageMin: Record<string, number>;
+  weaponDamageMax: Record<string, number>;
+  weaponHit: Record<string, number>;
+  weaponRange: Record<string, number>;
+  goldenChanceBonus: number;
+  monsterDamageMult: number;
+  mineResourceMult: number;
+  poisonResistMin: number;
+  poisonResistMax: number;
+  poisonImmune: boolean;
+  deathKeepRatio: number;
+  psiHealMult: number;
+  psiDamageMult: number;
+  meleeMaxDamage: boolean;
+  encounterSizeMult: number;
+  resourceQtyMult: number;
 }
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
@@ -164,6 +183,23 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     buyPriceMult: 1,
     xpBonusMult: 1,
     initiativeBonusFlat: 0,
+    skillGrowthMult: 1,
+    weaponDamageMin: {},
+    weaponDamageMax: {},
+    weaponHit: {},
+    weaponRange: {},
+    goldenChanceBonus: 0,
+    monsterDamageMult: 1,
+    mineResourceMult: 1,
+    poisonResistMin: 0,
+    poisonResistMax: 0,
+    poisonImmune: false,
+    deathKeepRatio: 0,
+    psiHealMult: 1,
+    psiDamageMult: 1,
+    meleeMaxDamage: false,
+    encounterSizeMult: 1,
+    resourceQtyMult: 1,
   };
 
   const byId = new Map(perks.map((perk) => [perk.id, perk]));
@@ -171,14 +207,80 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     const perk = byId.get(id);
     if (!perk) continue;
     for (const effect of perk.effects) {
-      addEffect(bonuses, effect.type, effect.value);
+      addEffect(bonuses, effect);
     }
   }
   return bonuses;
 }
 
-function addEffect(bonuses: PerkBonuses, type: PerkEffectType, value: number): void {
+function addWeaponEffect(
+  bonuses: PerkBonuses,
+  effect: PerkEffect,
+): void {
+  const category = effect.category ?? 'light';
+  switch (effect.type) {
+    case 'weapon_damage_bonus': {
+      const max = effect.valueMax ?? effect.value;
+      bonuses.weaponDamageMin[category] = (bonuses.weaponDamageMin[category] ?? 0) + effect.value;
+      bonuses.weaponDamageMax[category] = (bonuses.weaponDamageMax[category] ?? 0) + max;
+      break;
+    }
+    case 'weapon_hit_bonus':
+      bonuses.weaponHit[category] = (bonuses.weaponHit[category] ?? 0) + effect.value;
+      break;
+    case 'weapon_range_bonus':
+      bonuses.weaponRange[category] = (bonuses.weaponRange[category] ?? 0) + effect.value;
+      break;
+    default:
+      break;
+  }
+}
+
+function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
+  const { type, value } = effect;
   switch (type) {
+    // v0.6 weapon-scoped effects need `category` and `valueMax`.
+    case 'weapon_damage_bonus':
+    case 'weapon_hit_bonus':
+    case 'weapon_range_bonus':
+      addWeaponEffect(bonuses, effect);
+      return;
+    case 'golden_chance_bonus':
+      bonuses.goldenChanceBonus += value;
+      break;
+    case 'monster_damage_mult':
+      bonuses.monsterDamageMult *= value;
+      break;
+    case 'mine_resource_mult':
+      bonuses.mineResourceMult *= value;
+      break;
+    case 'poison_resist_flat':
+      bonuses.poisonResistMin += value;
+      bonuses.poisonResistMax += effect.valueMax ?? value;
+      break;
+    case 'poison_immune':
+      bonuses.poisonImmune = true;
+      break;
+    case 'death_keep_ratio':
+      bonuses.deathKeepRatio = Math.max(bonuses.deathKeepRatio, value);
+      break;
+    // Ranked percentage effects use the highest rank instead of multiplying:
+    // Reborn ranks replace the previous value, they do not stack.
+    case 'psi_heal_mult':
+      bonuses.psiHealMult = Math.max(bonuses.psiHealMult, value);
+      break;
+    case 'psi_damage_mult':
+      bonuses.psiDamageMult = Math.max(bonuses.psiDamageMult, value);
+      break;
+    case 'melee_max_damage':
+      bonuses.meleeMaxDamage = true;
+      break;
+    case 'encounter_size_mult':
+      bonuses.encounterSizeMult *= value;
+      break;
+    case 'resource_qty_mult':
+      bonuses.resourceQtyMult *= value;
+      break;
     case 'max_hp_flat':
       bonuses.maxHpFlat += value;
       break;
@@ -211,6 +313,10 @@ function addEffect(bonuses: PerkBonuses, type: PerkEffectType, value: number): v
       break;
     case 'xp_bonus_mult':
       bonuses.xpBonusMult *= value;
+      break;
+    case 'skill_growth_mult':
+      // Ranked: Swift Learner III (+25%) replaces I/II, it does not multiply.
+      bonuses.skillGrowthMult = Math.max(bonuses.skillGrowthMult, value);
       break;
   }
 }

@@ -1,0 +1,294 @@
+// v0.6: enlistment-office missions — application, run progression, completion
+// and failure. No combat logic lives here: the API starts a normal battle for
+// the current room and battle sync advances (or fails) the run.
+//
+// A run is tied to the character, not to the office: the fee is paid once on
+// acceptance, the kit is granted immediately, and leaving an operation is only
+// possible between battles. Perk points are paid once per mission forever;
+// money, items and reputation are paid on every completion.
+
+import type Database from 'better-sqlite3';
+import type { Character } from './character';
+import { getCharacter } from './character';
+import { updateCharacter } from '../../db/character-repo';
+import { activeCharacterId } from '../../db/context';
+import {
+  addItem,
+  consumeItem,
+  countItem,
+  getEquipped,
+} from '../../db/inventory-repo';
+import { addReputation } from '../../db/faction-repo';
+import type { Mission, MissionReward } from '../../schemas/missions';
+import { getActiveRun } from './dungeon';
+import { getActiveBattleForParticipant } from '../../db/battle-repo';
+
+export type MissionRunStatus = 'active' | 'completed' | 'failed';
+
+export interface MissionRun {
+  id: number;
+  missionId: string;
+  currentRoom: number;
+  status: MissionRunStatus;
+  startedAt: string;
+  finishedAt: string | null;
+}
+
+export type MissionError =
+  | 'not_found'
+  | 'level'
+  | 'not_in_location'
+  | 'active_battle'
+  | 'already_in_mission'
+  | 'active_dungeon_run'
+  | 'no_fee'
+  | 'no_weapon'
+  | 'no_active_run'
+  | 'not_active'
+  | 'no_character';
+
+interface RunRow {
+  id: number;
+  mission_id: string;
+  current_room: number;
+  status: MissionRunStatus;
+  started_at: string;
+  finished_at: string | null;
+}
+
+function rowToRun(row: RunRow): MissionRun {
+  return {
+    id: row.id,
+    missionId: row.mission_id,
+    currentRoom: row.current_room,
+    status: row.status,
+    startedAt: row.started_at,
+    finishedAt: row.finished_at,
+  };
+}
+
+const RUN_COLUMNS =
+  'id, mission_id, current_room, status, started_at, finished_at';
+
+export function getMission(missionId: string, missions: Mission[]): Mission | null {
+  return missions.find((mission) => mission.id === missionId) ?? null;
+}
+
+export function getMissionRunById(
+  db: Database.Database,
+  id: number,
+): MissionRun | null {
+  const row = db
+    .prepare(`SELECT ${RUN_COLUMNS} FROM mission_runs WHERE id = ?`)
+    .get(id) as RunRow | undefined;
+  return row ? rowToRun(row) : null;
+}
+
+export function getActiveMissionRun(db: Database.Database): MissionRun | null {
+  const row = db
+    .prepare(
+      `SELECT ${RUN_COLUMNS} FROM mission_runs
+       WHERE character_id = ? AND status = 'active'
+       ORDER BY id DESC LIMIT 1`,
+    )
+    .get(activeCharacterId(db)) as RunRow | undefined;
+  return row ? rowToRun(row) : null;
+}
+
+/** Newest run of any status, for the result state of the mission screen. */
+export function getLatestMissionRun(db: Database.Database): MissionRun | null {
+  const row = db
+    .prepare(
+      `SELECT ${RUN_COLUMNS} FROM mission_runs
+       WHERE character_id = ? ORDER BY id DESC LIMIT 1`,
+    )
+    .get(activeCharacterId(db)) as RunRow | undefined;
+  return row ? rowToRun(row) : null;
+}
+
+export function getMissionCompletions(db: Database.Database): Map<string, number> {
+  const rows = db
+    .prepare(
+      'SELECT mission_id, completions FROM character_missions WHERE character_id = ?',
+    )
+    .all(activeCharacterId(db)) as { mission_id: string; completions: number }[];
+  return new Map(rows.map((row) => [row.mission_id, row.completions]));
+}
+
+export function hasCompletedMission(
+  db: Database.Database,
+  missionId: string,
+): boolean {
+  const row = db
+    .prepare(
+      'SELECT 1 AS done FROM character_missions WHERE character_id = ? AND mission_id = ?',
+    )
+    .get(activeCharacterId(db), missionId) as { done: number } | undefined;
+  return row !== undefined;
+}
+
+export type AcceptCheck = { ok: true } | { ok: false; error: MissionError };
+
+export function canAcceptMission(
+  db: Database.Database,
+  character: Character,
+  mission: Mission,
+): AcceptCheck {
+  if (character.location_id !== mission.officeLocationId) {
+    return { ok: false, error: 'not_in_location' };
+  }
+  if (character.level < mission.minLevel || character.level > mission.maxLevel) {
+    return { ok: false, error: 'level' };
+  }
+  if (getActiveMissionRun(db)) {
+    return { ok: false, error: 'already_in_mission' };
+  }
+  if (getActiveRun(db)) {
+    return { ok: false, error: 'active_dungeon_run' };
+  }
+  if (getActiveBattleForParticipant(db, character.id)) {
+    return { ok: false, error: 'active_battle' };
+  }
+  if (countItem(db, 'army_tag') < mission.fee) {
+    return { ok: false, error: 'no_fee' };
+  }
+  // A mission is a real fight: an armed character only, like the Arena.
+  if (!getEquipped(db).some((entry) => entry.slot === 'weapon')) {
+    return { ok: false, error: 'no_weapon' };
+  }
+  return { ok: true };
+}
+
+export type AcceptMissionResult =
+  | { ok: true; run: MissionRun }
+  | { ok: false; error: MissionError };
+
+/**
+ * Pays the fee, issues the kit and opens the run in one transaction, so a
+ * failed insert cannot consume tags without creating a contract.
+ */
+export function acceptMission(
+  db: Database.Database,
+  character: Character,
+  mission: Mission,
+): AcceptMissionResult {
+  return db.transaction((): AcceptMissionResult => {
+    const check = canAcceptMission(db, character, mission);
+    if (!check.ok) return check;
+    if (mission.fee > 0) consumeItem(db, 'army_tag', mission.fee);
+    for (const entry of mission.kit) {
+      addItem(db, entry.itemId, entry.qty);
+    }
+    const info = db
+      .prepare(
+        `INSERT INTO mission_runs (character_id, mission_id, current_room, status)
+         VALUES (?, ?, 0, 'active')`,
+      )
+      .run(activeCharacterId(db), mission.id);
+    const run = getMissionRunById(db, Number(info.lastInsertRowid));
+    if (!run) return { ok: false, error: 'not_found' };
+    return { ok: true, run };
+  })();
+}
+
+export interface MissionCompletion {
+  first: boolean;
+  money: number;
+  reputation: number;
+  perkPoints: number;
+  items: MissionReward['items'];
+}
+
+export type CompleteMissionResult =
+  | { ok: true; run: MissionRun; rewards: MissionCompletion }
+  | { ok: false; error: MissionError };
+
+function markRun(
+  db: Database.Database,
+  runId: number,
+  status: 'completed' | 'failed',
+): MissionRun | null {
+  db.prepare(
+    `UPDATE mission_runs SET status = ?, finished_at = ?
+     WHERE id = ? AND status = 'active'`,
+  ).run(status, new Date().toISOString(), runId);
+  return getMissionRunById(db, runId);
+}
+
+/**
+ * Pays the mission out once. Money, reputation, items and completions repeat;
+ * perk points are paid only on the first completion of the mission.
+ */
+export function completeMission(
+  db: Database.Database,
+  mission: Mission,
+  run: MissionRun,
+): CompleteMissionResult {
+  return db.transaction((): CompleteMissionResult => {
+    const fresh = getMissionRunById(db, run.id);
+    if (!fresh || fresh.status !== 'active') return { ok: false, error: 'not_active' };
+    const character = getCharacter(db);
+    if (!character) return { ok: false, error: 'no_character' };
+
+    const first = !hasCompletedMission(db, mission.id);
+    const perkPoints = first ? mission.rewards.perkPoints : 0;
+
+    if (mission.rewards.money > 0 || perkPoints > 0) {
+      updateCharacter(db, {
+        id: character.id,
+        money: character.money + mission.rewards.money,
+        perk_points: character.perk_points + perkPoints,
+      });
+    }
+    if (mission.rewards.reputation > 0) {
+      addReputation(db, mission.factionId, mission.rewards.reputation);
+    }
+    for (const entry of mission.rewards.items) {
+      addItem(db, entry.itemId, entry.qty);
+    }
+
+    const now = new Date().toISOString();
+    if (first) {
+      db.prepare(
+        `INSERT INTO character_missions
+           (character_id, mission_id, completions, first_completed_at, last_completed_at)
+         VALUES (?, ?, 1, ?, ?)`,
+      ).run(activeCharacterId(db), mission.id, now, now);
+    } else {
+      db.prepare(
+        `UPDATE character_missions
+         SET completions = completions + 1, last_completed_at = ?
+         WHERE character_id = ? AND mission_id = ?`,
+      ).run(now, activeCharacterId(db), mission.id);
+    }
+
+    const updated = markRun(db, fresh.id, 'completed');
+    if (!updated) return { ok: false, error: 'not_active' };
+    return {
+      ok: true,
+      run: updated,
+      rewards: {
+        first,
+        money: mission.rewards.money,
+        reputation: mission.rewards.reputation,
+        perkPoints,
+        items: mission.rewards.items,
+      },
+    };
+  })();
+}
+
+/** Closes an active run as failed (defeat, flight or explicit exit). */
+export function failMissionRun(
+  db: Database.Database,
+  runId: number,
+): MissionRun | null {
+  return markRun(db, runId, 'failed');
+}
+
+/** Fails the character's current mission run, if any. */
+export function failActiveMissionRun(db: Database.Database): MissionRun | null {
+  const run = getActiveMissionRun(db);
+  if (!run) return null;
+  return failMissionRun(db, run.id);
+}

@@ -14,7 +14,14 @@ import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, 
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
 import { spawnConfigGolden } from '../../schemas/battle_config';
-import { getSkill, getSkillBonus, getSkillFlatBonus, getWeaponSkillType, incrementSkill } from '../entities/skills';
+import {
+  getSkill,
+  getSkillFlatBonus,
+  getWeaponSkillType,
+  incrementSkill,
+  skillBonus,
+  skillDamageMultiplier,
+} from '../entities/skills';
 import type { WeaponCategory } from '../entities/skills';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
@@ -67,6 +74,9 @@ export interface StartBattleParams {
   maxMobs?: number;
   // v0.2-C2a: links the battle to a run/room without a separate table.
   dungeonRun?: { id: number; room: number; dungeonId?: string };
+  // v0.6: enlistment-office operation. The battle is fought at `locationId`
+  // while the character stays in the office city, and skills do not grow.
+  mission?: { id: string; runId: number; room: number; locationId: string };
   // v0.5: the Arena is a real fight, so an equipped weapon is mandatory.
   requireWeapon?: boolean;
 }
@@ -99,10 +109,12 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     return { ok: false, error: 'no_weapon' };
   }
   const totalLevel = mobs.reduce((sum, m) => sum + m!.level, 0);
-  if (totalLevel > character.level + 5) {
+  // Mission rooms are balanced by their mission band, not by the travel rule.
+  if (!params.mission && totalLevel > character.level + 5) {
     return { ok: false, error: 'too_hard' };
   }
-  if (!gameData.world.locations.some((l) => l.id === character.location_id)) {
+  const battleLocation = params.mission?.locationId ?? character.location_id;
+  if (!gameData.world.locations.some((l) => l.id === battleLocation)) {
     return { ok: false, error: 'unknown_location' };
   }
 
@@ -117,11 +129,17 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     gameData.battleConfig,
     getCharacterPerkBonuses(db, gameData.perks.perks).initiativeBonusFlat,
     isGolden,
+    params.mission?.locationId,
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
     state.context.dungeonRoom = params.dungeonRun.room;
     state.context.dungeonId = params.dungeonRun.dungeonId;
+  }
+  if (params.mission) {
+    state.context.missionRunId = params.mission.runId;
+    state.context.missionRoom = params.mission.room;
+    state.context.missionId = params.mission.id;
   }
   createBattle(db, state);
   return { ok: true, state };
@@ -176,21 +194,30 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
-  // Stage 9: the player's weapon skill adds 0..10 accuracy (engine stays pure).
+  // Stage 9 / v0.5-fix: the weapon skill adds accuracy and damage. Both scale
+  // with the share of the level cap (TZ/Reborn model), so the engine stays pure
+  // and only receives resolved numbers.
   const playerWeaponId = actor.equipment.weaponId;
   const playerWeapon = playerWeaponId
     ? (gameData.items.items.find((i) => i.id === playerWeaponId && i.type === 'weapon') as
         | WeaponItem
         | undefined)
     : undefined;
-  const weaponSkillBonus = playerWeapon
-    ? getSkillBonus(getSkill(db, getWeaponSkillType(playerWeapon.weaponCategory)))
+  const weaponSkillConfig = gameData.battleConfig.skills.weapon;
+  const weaponSkillValue = playerWeapon
+    ? getSkill(db, getWeaponSkillType(playerWeapon.weaponCategory))
     : 0;
+  const weaponSkillBonus = playerWeapon
+    ? skillBonus(weaponSkillValue, character.level, weaponSkillConfig)
+    : 0;
+  const weaponSkillDamageMult = playerWeapon
+    ? skillDamageMultiplier(weaponSkillValue, character.level, weaponSkillConfig)
+    : 1;
   // v0.2-B3: the armor skill adds flat armor against incoming mob shots.
   const armorSkillBonus = getSkillFlatBonus(
     db,
     'armor',
-    gameData.battleConfig.skills.armor.bonusPerLevel,
+    gameData.battleConfig.skills.armor,
   );
   // v0.2-B1a: player perks feed accuracy, crits and damage. Mobs never get them.
   const playerBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
@@ -210,6 +237,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     rng,
     lang,
     weaponSkillBonus,
+    weaponSkillDamageMult,
     playerBonuses,
     professionBonuses,
     armorSkillBonus,
@@ -217,12 +245,14 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   });
   if (!result.ok) return result;
 
-  // Stage 9: a successful player shot grows the weapon skill (+1 per 10 hits).
-  if (result.weaponCategoryHit) {
+  // Stage 9 / v0.5-fix: a successful player shot grows the weapon skill.
+  // v0.6: missions are operations, not training — TZ missions never raise skills.
+  if (result.weaponCategoryHit && state.context.missionId === undefined) {
     incrementSkill(
       db,
       getWeaponSkillType(result.weaponCategoryHit as WeaponCategory),
-      gameData.battleConfig.skills.weapon.growUses,
+      gameData.battleConfig.skills.weapon,
+      playerBonuses.skillGrowthMult,
     );
   }
 
@@ -265,6 +295,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       professions: gameData.professions.professions,
       quests: gameData.quests.quests,
       dungeons: gameData.dungeons.dungeons,
+      missions: gameData.missions?.missions ?? [],
       contracts: gameData.contracts?.contracts ?? [],
     });
     rewards = sync.rewards;
@@ -281,7 +312,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     // Stage 7: the battle location respawns its mobs after the fight.
     // v0.2-C2b-fix: only a real dungeon battle skips the respawn timer; an
     // overworld encounter at a dungeon entrance is a normal fight.
-    if (!isDungeonBattle(finalState)) {
+    if (!isDungeonBattle(finalState) && finalState.context.missionRunId === undefined) {
       const spawnCfg = gameData.battleConfig.spawn;
       markRespawn(
         db,
@@ -344,9 +375,10 @@ export function abandonBattle(params: AbandonBattleParams): {
     professions: gameData.professions.professions,
     quests: gameData.quests.quests,
     dungeons: gameData.dungeons.dungeons,
+    missions: gameData.missions?.missions ?? [],
   });
   const state = { ...base, log: [...base.log, ...sync.logEntries] };
-  if (!isDungeonBattle(state)) {
+  if (!isDungeonBattle(state) && state.context.missionRunId === undefined) {
     const spawnCfg = gameData.battleConfig.spawn;
     markRespawn(
       db,

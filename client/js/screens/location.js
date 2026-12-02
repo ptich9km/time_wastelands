@@ -55,6 +55,7 @@ function describeError(data) {
   if (code === 'full_hp') return t('ui.location.rest.full_hp');
   // v0.2-C2b-fix: travel/rest/heal are blocked while a dungeon run is active.
   if (code === 'active_dungeon_run') return t('ui.dungeon.error.active_dungeon_run');
+  if (code === 'active_mission_run') return t('ui.location.error.active_mission_run');
   if (code === 'not_in_city' || code === 'not_enough_money' || code === 'no_medkit') {
     return t(`ui.location.error.${code}`);
   }
@@ -458,6 +459,14 @@ export function renderLocation(root, locationId, options) {
           makeButton(t('ui.location.button.shop'), busy, () =>
             options.onShop(currentLoc.shopId),
           ),
+        );
+      }
+
+      // v0.6: enlistment office (missions). The button appears only in cities
+      // that actually host an office, and always when an operation is running.
+      if (options.onMissions && (currentLoc.missionOffice || currentLoc.activeMissionRun)) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.()),
         );
       }
 

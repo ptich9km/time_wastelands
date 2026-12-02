@@ -19,6 +19,8 @@ import { t } from '../../i18n';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
 import {
   addItem,
+  consumeItem,
+  countItem,
   setItemCondition,
 } from '../../db/inventory-repo';
 import { settleAmmoAfterBattle } from './ammo-settlement';
@@ -26,7 +28,7 @@ import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { contextCharacterId, runWithCharacter } from '../../db/context';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
-import { getCharacterPerkBonuses } from '../entities/perk';
+import { getCharacterPerkBonuses, type PerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { incrementSkill } from '../entities/skills';
 import { onKill } from '../entities/quest';
@@ -39,6 +41,13 @@ import {
   getDungeon,
 } from '../entities/dungeon';
 import type { Dungeon } from '../../schemas/dungeons';
+import type { Mission } from '../../schemas/missions';
+import {
+  completeMission,
+  failMissionRun,
+  getMission,
+  getMissionRunById,
+} from '../entities/mission';
 import type { BattleState, BattleLogEntry, Participant } from './state';
 import {
   RESOURCE_IDS,
@@ -95,6 +104,8 @@ export interface SyncAfterBattleParams {
   quests?: Quest[];
   // v0.2-C2b-fix: dungeon catalog for the room auto-advance after a win.
   dungeons?: Dungeon[];
+  // v0.6: mission catalog for the operation room advance / completion.
+  missions?: Mission[];
   // v0.6-LAN3: repeatable contract definitions for kill progress.
   contracts?: Contract[];
 }
@@ -144,6 +155,40 @@ function rollLootQty(entry: { qty?: [number, number] }, rng: () => number): numb
   return min + Math.floor(rng() * (max - min + 1));
 }
 
+/**
+ * v0.6: Skillfull digger only boosts resource rolls in mine locations.
+ */
+function resourceDropMultiplier(
+  world: WorldFile,
+  locationId: string,
+  bonuses: PerkBonuses,
+): number {
+  const type = world.locations.find((location) => location.id === locationId)?.type;
+  return type === 'mine' ? bonuses.mineResourceMult : 1;
+}
+
+/**
+ * v0.6: death costs 25% of every common resource stack. Thrifty person keeps
+ * `keepRatio` of that loss (0.25 → lose 18.75%, 0.4 → lose 15%).
+ */
+function loseResourcesOnDeath(
+  db: Database.Database,
+  keepRatio: number,
+): LootReward[] {
+  const lost: LootReward[] = [];
+  for (const itemId of RESOURCE_IDS) {
+    const total = countItem(db, itemId);
+    if (total <= 0) continue;
+    const baseLoss = Math.floor(total * 0.25);
+    const kept = Math.floor(baseLoss * Math.max(0, Math.min(1, keepRatio)));
+    const qty = baseLoss - kept;
+    if (qty <= 0) continue;
+    consumeItem(db, itemId, qty);
+    lost.push({ itemId, qty });
+  }
+  return lost;
+}
+
 function loadResourceStreaks(db: Database.Database, characterId: number): ResourceStreaks {
   const streaks = emptyResourceStreaks();
   const stmt = db.prepare('SELECT value FROM meta WHERE key = ?');
@@ -174,6 +219,10 @@ function collectLoot(
   rng: () => number,
   lootBonusMult = 1,
   golden: SpawnGoldenConfig = DEFAULT_SPAWN_GOLDEN,
+  // v0.6: Skillfull digger multiplier, only above 1 in mine locations.
+  resourceDropMult = 1,
+  // v0.6: "Give me more" raises the units per resource drop.
+  resourceQtyMult = 1,
 ): LootReward[] {
   const totals = new Map<string, number>();
   for (const participant of state.participants) {
@@ -211,8 +260,9 @@ function collectLoot(
     for (const drop of rollResourceDrops(mob, rng, {
       isElite: participant.isElite === true,
       isGolden,
+      dropMultiplier: resourceDropMult,
     })) {
-      add(drop.itemId, drop.qty);
+      add(drop.itemId, Math.max(1, Math.round(drop.qty * resourceQtyMult)));
     }
   }
   // v0.2-B2a: the scavenger profession increases the amount of loot, rounded
@@ -254,6 +304,57 @@ function advanceDungeonAfterVictory(
     `UPDATE dungeon_runs SET current_room = current_room + 1
      WHERE id = ? AND status = 'active'`,
   ).run(run.id);
+}
+
+/**
+ * v0.6: a won mission room either advances the operation or pays it out on the
+ * last room. Rewards are granted here (inside the battle transaction) so a
+ * repeated sync cannot pay twice.
+ */
+function advanceMissionAfterVictory(
+  db: Database.Database,
+  state: BattleState,
+  missions: Mission[],
+  lang: Lang,
+  log: (text: string) => void,
+  rewards: BattleRewards,
+): void {
+  const runId = state.context.missionRunId;
+  if (runId === undefined) return;
+  const run = getMissionRunById(db, runId);
+  if (!run || run.status !== 'active') return;
+  const mission = getMission(run.missionId, missions);
+  if (!mission) return;
+
+  const lastRoom = run.currentRoom >= mission.rooms.length - 1;
+  if (!lastRoom) {
+    db.prepare(
+      `UPDATE mission_runs SET current_room = current_room + 1
+       WHERE id = ? AND status = 'active'`,
+    ).run(run.id);
+    log(
+      t('battle.log.mission_room_cleared', lang, {
+        room: run.currentRoom + 1,
+        total: mission.rooms.length,
+      }),
+    );
+    return;
+  }
+
+  const done = completeMission(db, mission, run);
+  if (!done.ok) return;
+  log(
+    t('battle.log.mission_complete', lang, {
+      name: t(mission.nameKey, lang),
+      money: done.rewards.money,
+    }),
+  );
+  if (done.rewards.perkPoints > 0) {
+    log(t('battle.log.mission_perk', lang, { points: done.rewards.perkPoints }));
+  }
+  for (const entry of done.rewards.items) {
+    rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });
+  }
 }
 
 /**
@@ -344,6 +445,8 @@ function syncJoinedParticipant(
       rng,
       professionBonuses.lootBonusMult,
       spawnConfigGolden(config.spawn),
+      resourceDropMultiplier(world, state.context.locationId, perkBonuses),
+      perkBonuses.resourceQtyMult,
     );
     const streaks = loadResourceStreaks(db, character.id);
     const forced = applyResourcePity(rewards.loot, streaks);
@@ -389,8 +492,8 @@ function syncJoinedParticipant(
       perk_points: levelable.perkPoints,
       psi_current: participant.psi ?? character.psi_current,
     });
-    if (participant.hp < character.hp_current) {
-      incrementSkill(db, 'armor', config.skills.armor.growUses);
+    if (participant.hp < character.hp_current && state.context.missionId === undefined) {
+      incrementSkill(db, 'armor', config.skills.armor, perkBonuses.skillGrowthMult);
     }
   } else if (state.status === 'defeat' && !isEnemy) {
     const moneyLost = character.money - Math.floor(character.money * 0.9);
@@ -402,6 +505,8 @@ function syncJoinedParticipant(
       location_id: world.startLocationId,
       psi_current: participant.psi ?? character.psi_current,
     });
+    // v0.6: death costs a share of the common resources.
+    loseResourcesOnDeath(db, getCharacterPerkBonuses(db, perks).deathKeepRatio);
   } else {
     // A joined enemy only loses when the player side won; when the player side
     // was defeated, that enemy was on the winning team and keeps their HP.
@@ -456,6 +561,9 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
 
     let character = current;
     const rewards = emptyRewards();
+    // v0.5-fix: Swift Learner also speeds armor training, so the bonus is
+    // resolved once for the whole outcome pipeline.
+    const perkBonuses = getCharacterPerkBonuses(db, params.perks ?? []);
 
     // v0.5-fix: settle ammo before any loot is added. The starting-row
     // snapshot cannot distinguish merged loot of the same caliber, and defeat
@@ -469,8 +577,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
 
     if (state.status === 'victory') {
       // v0.2-B1a-fix: the same bonuses drive XP and the persisted HP/AP on
-      // level up, so they are computed once.
-      const perkBonuses = getCharacterPerkBonuses(db, params.perks ?? []);
+      // level up, so they are computed once (see perkBonuses above).
       const professionBonuses = getCharacterProfessionBonuses(
         db,
         params.professions ?? [],
@@ -532,6 +639,8 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         rng,
         professionBonuses.lootBonusMult,
         spawnConfigGolden(config.spawn),
+        resourceDropMultiplier(world, state.context.locationId, perkBonuses),
+        perkBonuses.resourceQtyMult,
       );
       // Anti-dry-streak: a resource missing for three victories is forced once.
       const streaks = loadResourceStreaks(db, current.id);
@@ -624,14 +733,31 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       // advances (or completes on the boss room) inside the same transaction,
       // so the client no longer has to hint the cleared room.
       advanceDungeonAfterVictory(db, state, params.dungeons ?? [], rewards);
+      // The run belongs to the host, so the payout must run in the host's
+      // character context even when a joined ally delivered the last hit.
+      runWithCharacter(current.id, () => {
+        advanceMissionAfterVictory(
+          db,
+          state,
+          params.missions ?? [],
+          lang,
+          log,
+          rewards,
+        );
+      });
     } else if (state.status === 'defeat') {
       const moneyLost = current.money - Math.floor(current.money * 0.9);
       rewards.moneyLost = moneyLost;
+      // v0.6: a failed operation sends the squad back to its own enlistment
+      // office, not to the world start city.
+      const missionOffice = state.context.missionId
+        ? getMission(state.context.missionId, params.missions ?? [])?.officeLocationId
+        : undefined;
       character = updateCharacter(db, {
         id: current.id,
         hp_current: 1,
         money: Math.floor(current.money * 0.9),
-        location_id: world.startLocationId,
+        location_id: missionOffice ?? world.startLocationId,
         psi_current: player?.psi ?? current.psi_current,
       });
       // v0.2-C2a: a defeat ends the dungeon run — the player is already in the
@@ -640,18 +766,40 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       if (activeRun) {
         exitDungeon(db, activeRun, 'failed');
       }
+      if (state.context.missionRunId !== undefined) {
+        failMissionRun(db, state.context.missionRunId);
+      }
+      // v0.6: death costs a share of the common resources; Thrifty person
+      // keeps part of the loss.
+      const lostResources = loseResourcesOnDeath(db, perkBonuses.deathKeepRatio);
+      if (lostResources.length > 0) {
+        log(
+          t('battle.log.death_resources_lost', lang, {
+            items: lostResources.map((entry) => `${entry.itemId} ×${entry.qty}`).join(', '),
+          }),
+        );
+      }
     } else {
       character = updateCharacter(db, {
         id: current.id,
         hp_current: player?.hp ?? 0,
         psi_current: player?.psi ?? current.psi_current,
       });
+      // v0.6: fleeing a mission room aborts the operation.
+      if (state.context.missionRunId !== undefined) {
+        failMissionRun(db, state.context.missionRunId);
+      }
     }
 
     // v0.2-B3: armor is learned by taking hits — exactly one use per battle
     // in which the player lost HP, regardless of the number of hits.
-    if (player && player.hp < current.hp_current) {
-      incrementSkill(db, 'armor', config.skills.armor.growUses);
+    if (
+      player &&
+      player.hp < current.hp_current &&
+      // v0.6: missions never train skills.
+      state.context.missionId === undefined
+    ) {
+      incrementSkill(db, 'armor', config.skills.armor, perkBonuses.skillGrowthMult);
     }
 
     applyWear(db, player, items, config, rng);

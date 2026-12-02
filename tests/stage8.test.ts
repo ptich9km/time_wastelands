@@ -29,6 +29,9 @@ setI18n(loadI18n(DATA_DIR));
 
 const ZARYA_SHOP = gameData.shops.shops.find((s) => s.id === 'zarya_shop')!;
 const PEPEL_SHOP = gameData.shops.shops.find((s) => s.id === 'pepel_shop')!;
+// v0.6: shop prices include the rotating world-event modifier, which is seeded
+// by the wall clock. Economy tests pin base prices, so they disable rotation.
+const shopData: GameData = { ...gameData, worldEvents: undefined };
 
 function makeDb(): Database.Database {
   const db = openDb(':memory:');
@@ -116,7 +119,7 @@ describe('buyItem / sellItem', () => {
     const db = makeDb();
     freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
     const qtyBefore = getInventory(db).find((r) => r.itemId === 'medkit')?.qty ?? 0;
-    const result = buyItem(db, gameData, ZARYA_SHOP.id, 'medkit');
+    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.character.money).toBe(50 - 30);
@@ -130,7 +133,7 @@ describe('buyItem / sellItem', () => {
   it('buy: stock 0 → out_of_stock', () => {
     const db = makeDb();
     freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 0 });
-    const result = buyItem(db, gameData, ZARYA_SHOP.id, 'medkit');
+    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
     expect(result).toEqual({ ok: false, error: 'out_of_stock' });
     db.close();
   });
@@ -139,7 +142,7 @@ describe('buyItem / sellItem', () => {
     const db = makeDb();
     updateCharacter(db, { id: 1, money: 10 });
     freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
-    const result = buyItem(db, gameData, ZARYA_SHOP.id, 'medkit');
+    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
     expect(result).toEqual({ ok: false, error: 'not_enough_money' });
     db.close();
   });
@@ -148,15 +151,15 @@ describe('buyItem / sellItem', () => {
     const db = makeDb(); // str 3 < fire_axe str 7
     updateCharacter(db, { id: 1, money: 1000 }); // money is checked first
     freshState(db, PEPEL_SHOP.id, 'fire_axe', { stock: 1 });
-    const result = buyItem(db, gameData, PEPEL_SHOP.id, 'fire_axe');
+    const result = buyItem(db, shopData, PEPEL_SHOP.id, 'fire_axe');
     expect(result).toEqual({ ok: false, error: 'requirements_not_met' });
     db.close();
   });
 
   it('buy: неизвестный товар → not_found', () => {
     const db = makeDb();
-    expect(buyItem(db, gameData, ZARYA_SHOP.id, 'fire_axe')).toEqual({ ok: false, error: 'not_found' });
-    expect(buyItem(db, gameData, 'no_such_shop', 'medkit')).toEqual({ ok: false, error: 'not_found' });
+    expect(buyItem(db, shopData, ZARYA_SHOP.id, 'fire_axe')).toEqual({ ok: false, error: 'not_found' });
+    expect(buyItem(db, shopData, 'no_such_shop', 'medkit')).toEqual({ ok: false, error: 'not_found' });
     db.close();
   });
 
@@ -164,7 +167,7 @@ describe('buyItem / sellItem', () => {
     const db = makeDb();
     freshState(db, ZARYA_SHOP.id, 'rat_pelt', { stock: 0 });
     const row = addItem(db, 'rat_pelt', 1);
-    const result = sellItem(db, gameData, ZARYA_SHOP.id, row.id);
+    const result = sellItem(db, shopData, ZARYA_SHOP.id, row.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.price).toBe(7); // 50% от 15
@@ -179,7 +182,7 @@ describe('buyItem / sellItem', () => {
       freshState(db, ZARYA_SHOP.id, entry.itemId, { stock: entry.baseQty, trend: entry.itemId === 'medkit' ? 1 : 0 });
     }
     const row = addItem(db, 'medkit', 1);
-    const result = sellItem(db, gameData, ZARYA_SHOP.id, row.id);
+    const result = sellItem(db, shopData, ZARYA_SHOP.id, row.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.price).toBe(21);
@@ -191,7 +194,7 @@ describe('buyItem / sellItem', () => {
     freshState(db, ZARYA_SHOP.id, 'ammo_light', { stock: 0 });
     const row = addItem(db, 'ammo_light', 1);
     setItemRounds(db, row.id, 1, 3);
-    const result = sellItem(db, gameData, ZARYA_SHOP.id, row.id);
+    const result = sellItem(db, shopData, ZARYA_SHOP.id, row.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.price).toBe(2); // 7 * 3 / 10
@@ -206,7 +209,7 @@ describe('buyItem / sellItem', () => {
     // The starter kit already has an equipped weapon.
     const equipped = getInventory(db).find((r) => r.equippedSlot !== null)!;
     expect(equipped).toBeDefined();
-    const result = sellItem(db, gameData, ZARYA_SHOP.id, equipped.id);
+    const result = sellItem(db, shopData, ZARYA_SHOP.id, equipped.id);
     expect(result).toEqual({ ok: false, error: 'not_sellable' });
     db.close();
   });
@@ -214,7 +217,7 @@ describe('buyItem / sellItem', () => {
   it('sell: нет такой строки → not_found', () => {
     const db = makeDb();
     freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
-    expect(sellItem(db, gameData, ZARYA_SHOP.id, 9999)).toEqual({ ok: false, error: 'not_found' });
+    expect(sellItem(db, shopData, ZARYA_SHOP.id, 9999)).toEqual({ ok: false, error: 'not_found' });
     db.close();
   });
 });
@@ -226,7 +229,7 @@ describe('stage 8 API', () => {
   beforeEach(async () => {
     app = Fastify();
     app.decorate('db', openDb(':memory:'));
-    app.decorate('gameData', gameData as GameData);
+    app.decorate('gameData', shopData);
     await app.register(characterRoutes);
     await app.register(worldRoutes);
     await app.register(shopRoutes);
@@ -436,8 +439,8 @@ describe('инфляция персистентна между «перезап�
     const db = makeDb();
     updateCharacter(db, { id: 1, money: 1000 });
     freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
-    buyItem(db, gameData, ZARYA_SHOP.id, 'medkit');
-    buyItem(db, gameData, ZARYA_SHOP.id, 'medkit');
+    buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
+    buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
     const state = getShopState(db, ZARYA_SHOP.id).find((s) => s.itemId === 'medkit')!;
     expect(state.inflation).toBe(1);
     // Цена учитывает инфляцию: 30 × (1 + 1/100) ≈ 30.3 → round 30.

@@ -12,6 +12,7 @@ const POINTS = 12;
 const MIN = { str: 1, agi: 1, int: 1, end: 1, per: 0, intel: 0 };
 const MAX_STAT = 8;
 const DEFAULT_STATS = { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0 };
+const ACCURACY_REF_AGI = 5;
 const NAME_RE = /^[\p{L}0-9 \-]{2,20}$/u;
 
 const KNOWN_ERRORS = new Set([
@@ -236,6 +237,13 @@ export function renderCharacterCreate(root, options = {}) {
     preview.textContent = [
       t('ui.character.create.hp_preview', { hp: 50 + 5 * stats.end }),
       t('ui.character.create.ap_preview', { ap: 15 + 2 * stats.end }),
+      // Preview only, mirrors the server formula in battle/formulas.ts:
+      // chance = 100 × max(PER, 1) / AGI, clamped 5..95. Reference agility 5 is
+      // a typical level 1-2 opponent, so the number stays comparable.
+      t('ui.character.create.accuracy_preview', {
+        chance: Math.min(95, Math.max(5, Math.round((100 * Math.max(stats.per, 1)) / ACCURACY_REF_AGI))),
+        agi: ACCURACY_REF_AGI,
+      }),
     ].join('  ·  ');
   }
 

@@ -13,6 +13,7 @@ import type { Action } from '../actions';
 import { initialZoneHp, xpToNextLevel } from '../formulas';
 import { loadGameData } from '../../../schemas/loader';
 import { loadI18n, setI18n } from '../../../i18n';
+import { getPerkBonuses } from '../../entities/perk';
 
 const ROOT = path.resolve(__dirname, '..', '..', '..', '..');
 const gameData = loadGameData(path.join(ROOT, 'data'));
@@ -227,6 +228,29 @@ describe('applyAction: move', () => {
 // --- shoot ---
 
 describe('applyAction: shoot', () => {
+  it('Billy Kid: перк добавляет урон лёгкому оружию (v0.6)', () => {
+    const bonuses = getPerkBonuses(['billy_kid_1'], gameData.perks.perks);
+    const shoot = (playerBonuses?: ReturnType<typeof getPerkBonuses>) => {
+      const seq = [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+      let i = 0;
+      return applyAction({
+        state: state(),
+        action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
+        config,
+        items,
+        mobs,
+        rng: () => seq[i++] ?? 0.5,
+        lang: 'ru',
+        playerBonuses,
+      });
+    };
+    const base = shoot();
+    const boosted = shoot(bonuses);
+    expect(base.ok && boosted.ok).toBe(true);
+    if (!base.ok || !boosted.ok) return;
+    expect(mob(boosted.newState).hp).toBeLessThan(mob(base.newState).hp);
+  });
+
   it('успех: HP цели уменьшился, патрон −1, лог попадания', () => {
     const res = act(state(), { type: 'shoot', targetId: 'mob_1', zone: 'torso' }, [0, 0.5, 0.99, 0.99]);
     expect(res.ok).toBe(true);

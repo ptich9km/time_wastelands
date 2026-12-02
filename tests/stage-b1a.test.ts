@@ -199,6 +199,58 @@ describe('perks: getPerkBonuses', () => {
     expect(bonuses.hitBonusFlat).toBe(5);
   });
 
+  it('swift_learner ranks take the highest value, not the product', () => {
+    // Ranks replace each other in Reborn: I+II = +10%, III = +25%.
+    const two = getPerkBonuses(['swift_learner', 'swift_learner_2'], PERKS);
+    expect(two.skillGrowthMult).toBeCloseTo(1.1, 10);
+    const three = getPerkBonuses(
+      ['swift_learner', 'swift_learner_2', 'swift_learner_3'],
+      PERKS,
+    );
+    expect(three.skillGrowthMult).toBeCloseTo(1.25, 10);
+    expect(getPerkBonuses([], PERKS).skillGrowthMult).toBe(1);
+  });
+
+  it('rank chains add up to the listed total (Billy Kid III = +4–6)', () => {
+    const bonuses = getPerkBonuses(
+      ['billy_kid_1', 'billy_kid_2', 'billy_kid_3'],
+      PERKS,
+    );
+    expect(bonuses.weaponDamageMin.light).toBe(4);
+    expect(bonuses.weaponDamageMax.light).toBe(6);
+    expect(bonuses.weaponHit.light ?? 0).toBe(0);
+  });
+
+  it('Reborn-порт агрегирует урон/точность/дальность по категориям', () => {
+    const bonuses = getPerkBonuses(
+      ['billy_kid_2', 'aimed_shot_1', 'eagle_eye_1', 'rifleman'],
+      PERKS,
+    );
+    // Rank II alone is the increment; the chain test below pins the total.
+    expect(bonuses.weaponDamageMin.light).toBe(1);
+    expect(bonuses.weaponDamageMax.light).toBe(2);
+    expect(bonuses.weaponDamageMin.medium).toBe(3);
+    expect(bonuses.weaponDamageMax.medium).toBe(8);
+    expect(bonuses.weaponHit.light).toBe(5);
+    expect(bonuses.weaponRange.light).toBe(1);
+    // Defaults stay neutral.
+    expect(bonuses.weaponHit.heavy ?? 0).toBe(0);
+    expect(bonuses.monsterDamageMult).toBe(1);
+  });
+
+  it('Reborn-порт: золото/яд/пси/смерть', () => {
+    const bonuses = getPerkBonuses(
+      ['here_you_are', 'snake_eater', 'poison_addict', 'psi_attack', 'thrifty_person_2'],
+      PERKS,
+    );
+    expect(bonuses.goldenChanceBonus).toBeCloseTo(0.1, 10);
+    expect(bonuses.poisonResistMin).toBe(2);
+    expect(bonuses.poisonResistMax).toBe(5);
+    expect(bonuses.poisonImmune).toBe(true);
+    expect(bonuses.psiDamageMult).toBeCloseTo(1.05, 10);
+    expect(bonuses.deathKeepRatio).toBe(0.4);
+  });
+
   it('несколько damage_mult перемножаются: 1.1 × 1.2 = 1.32', () => {
     const custom: Perk[] = [
       { ...PERKS[0], id: 'dmg_a', effects: [{ type: 'damage_mult', value: 1.1 }] },

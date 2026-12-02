@@ -17,6 +17,7 @@ import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
 import { ContractsFileSchema, type ContractsFile } from './contracts';
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
+import { createMissionsFileSchema, type MissionsFile } from './missions';
 import {
   createQuestsFileSchema,
   targetsForType,
@@ -59,6 +60,8 @@ export type GameData = {
   // v0.6-LAN3: world/economy layer.
   contracts?: ContractsFile;
   worldEvents?: WorldEventsFile;
+  // v0.6: enlistment-office missions; optional for partial test fixtures.
+  missions?: MissionsFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -95,6 +98,14 @@ export function loadGameData(dataDir: string): GameData {
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
   }).parse(readJson(path.join(dataDir, 'dungeons.json')));
+  const missions = createMissionsFileSchema({
+    locationIds: new Set(world.locations.map((location) => location.id)),
+    cityIds: new Set(
+      world.locations.filter((location) => location.type === 'city').map((l) => l.id),
+    ),
+    mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
+    itemIds: new Set(items.items.map((item) => item.id)),
+  }).parse(readJson(path.join(dataDir, 'missions.json')));
   const recipes = createRecipesFileSchema({
     itemIds: new Set(items.items.map((item) => item.id)),
     professionIds: new Set(professions.professions.map((profession) => profession.id)),
@@ -119,6 +130,7 @@ export function loadGameData(dataDir: string): GameData {
     gmEvents,
     contracts,
     worldEvents,
+    missions,
   });
   return {
     world,
@@ -139,6 +151,7 @@ export function loadGameData(dataDir: string): GameData {
     gmEvents,
     contracts,
     worldEvents,
+    missions,
   };
 }
 
@@ -235,6 +248,13 @@ export function crossValidate(data: GameData): void {
     requiredKeys.add(dungeon.nameKey);
     requiredKeys.add(dungeon.descriptionKey);
     for (const room of dungeon.rooms) {
+      requiredKeys.add(room.nameKey);
+    }
+  }
+  for (const mission of data.missions?.missions ?? []) {
+    requiredKeys.add(mission.nameKey);
+    requiredKeys.add(mission.descriptionKey);
+    for (const room of mission.rooms) {
       requiredKeys.add(room.nameKey);
     }
   }
@@ -375,6 +395,32 @@ export function crossValidate(data: GameData): void {
         if (!itemIds.has(loot.itemId)) {
           errors.push(`dungeons.${dungeon.id}: неизвестный itemId ${loot.itemId}`);
         }
+      }
+    }
+  }
+
+  // 8b. v0.6: mission offices are cities, the battlefield/mobs/items exist and
+  // the reward faction is one of the four known factions.
+  const factionIds = new Set(['soviet', 'usa', 'europe', 'china']);
+  for (const mission of data.missions?.missions ?? []) {
+    const office = locById.get(mission.officeLocationId);
+    if (!office || office.type !== 'city') {
+      errors.push(`missions.${mission.id}: officeLocationId ${mission.officeLocationId} не город`);
+    }
+    if (!locById.has(mission.battleLocationId)) {
+      errors.push(`missions.${mission.id}: неизвестная battleLocationId ${mission.battleLocationId}`);
+    }
+    if (!factionIds.has(mission.factionId)) {
+      errors.push(`missions.${mission.id}: неизвестная factionId ${mission.factionId}`);
+    }
+    for (const room of mission.rooms) {
+      for (const mobId of room.mobIds) {
+        if (!mobIds.has(mobId)) errors.push(`missions.${mission.id}: неизвестный mobId ${mobId}`);
+      }
+    }
+    for (const entry of [...mission.kit, ...mission.rewards.items]) {
+      if (!itemIds.has(entry.itemId)) {
+        errors.push(`missions.${mission.id}: неизвестный itemId ${entry.itemId}`);
       }
     }
   }

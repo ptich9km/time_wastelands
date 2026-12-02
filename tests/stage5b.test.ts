@@ -119,6 +119,18 @@ describe('hitChance', () => {
     const r = hit({ perAttacker: 1, agiTarget: 50, zone: 'head', coverTarget: true, distanceHexes: 5, weapon: RNG_GUN });
     expect(r.chance).toBe(5);
   });
+
+  it('per=0 не обнуляет шанс: базовое отношение PER/AGI не ниже 0.2 (v0.5-fix)', () => {
+    // In cover so the point-blank shortcut does not apply:
+    // 100 × max(0/5, 0.2) × 1.0 × 1.0 × 1.0 × 0.7 → 14, not the 5% floor.
+    expect(hit({ perAttacker: 0, agiTarget: 5, coverTarget: true }).chance).toBeCloseTo(14);
+    // Even against a much more agile target the multiplier stays at 0.2; only
+    // the other modifiers (zone/range/cover) can push it down to clampMin.
+    expect(
+      hit({ perAttacker: 0, agiTarget: 50, zone: 'head', coverTarget: true, distanceHexes: 5, weapon: RNG_GUN })
+        .chance,
+    ).toBe(5);
+  });
 });
 
 describe('rollDamage / rollCrit / applyCrit', () => {

@@ -132,15 +132,17 @@ describe('hitChance: dodge and hit angle', () => {
       100 * (1 / 1) * back.zoneMod * back.distanceMod * back.positionMod * back.coverMod;
     expect(back.chance).toBeCloseTo(expectedBack, 5);
     expect(back.chance).toBeGreaterThan(front.chance);
-    // 1 PER vs 10 AGI front = 8%, same shot in the back = 80%.
-    expect(front.chance).toBeCloseTo(8, 5);
+    // 1 PER vs 10 AGI front: the ratio 0.1 is floored to 0.2 (v0.5-fix) → 16%,
+    // the same shot in the back ignores dodge → 80%.
+    expect(front.chance).toBeCloseTo(16, 5);
     expect(back.chance).toBeCloseTo(80, 5);
   });
 
   it('angle front keeps normal dodge', () => {
     const res = hitChance(hitParams({ angle: 'front' }));
     expect(res.dodgeTarget).toBe(10);
-    expect(res.chance).toBeCloseTo(100 * (1 / 10) * res.zoneMod * res.distanceMod, 5);
+    // v0.5-fix: PER/AGI = 0.1 is floored to the 0.2 minimum ratio.
+    expect(res.chance).toBeCloseTo(100 * 0.2 * res.zoneMod * res.distanceMod, 5);
   });
 
   it('angle side keeps normal dodge (only back disables it)', () => {

@@ -306,10 +306,14 @@ export function buildBattleState(
   initiativeBonusFlat = 0,
   // v0.4: golden flags; appended last so existing positional callers stay valid.
   isGolden: boolean[] = [],
+  // v0.6: missions are fought on the operation's battlefield while the
+  // character keeps standing in the enlistment city.
+  locationIdOverride?: string,
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
-  const location = world.locations.find((l) => l.id === character.location_id);
+  const battleLocationId = locationIdOverride ?? character.location_id;
+  const location = world.locations.find((l) => l.id === battleLocationId);
   const player = buildPlayerParticipant(db, character, items, {
     id: 'player',
     side: 'player',
@@ -405,7 +409,7 @@ export function buildBattleState(
     currentActorId: 'player',
     log,
     context: {
-      locationId: character.location_id,
+      locationId: battleLocationId,
       isAmbush: false,
       cover: location?.cover ?? false,
       timeOfDay: 'day',

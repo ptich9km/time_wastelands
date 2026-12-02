@@ -157,6 +157,73 @@ describe('character screen', () => {
     expect(counter.textContent).toContain('2');
   });
 
+  it('renders skill training as a cap bar with points and effect (v0.5-fix)', async () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+
+    renderCharacter(
+      root,
+      {
+        ...CHARACTER,
+        skills: [
+          {
+            skillType: 'weapon_medium',
+            value: 5,
+            uses: 1,
+            cap: 10,
+            percent: 50,
+            need: 2,
+            maxed: false,
+            bonus: 5,
+            damageBonus: 0.05,
+          },
+          {
+            skillType: 'armor',
+            value: 20,
+            uses: 3,
+            cap: 40,
+            percent: 50,
+            need: 6,
+            maxed: false,
+            bonus: 10,
+          },
+          {
+            skillType: 'medicine',
+            value: 10,
+            uses: 0,
+            cap: 10,
+            percent: 100,
+            need: 0,
+            maxed: true,
+            bonus: 2,
+          },
+        ],
+      },
+      {},
+    );
+
+    const rows = root.querySelectorAll('.char-skills .skill-row');
+    expect(rows).toHaveLength(3);
+    expect(root.querySelector('.char-skills .skill-hint').textContent).toBe(
+      t('ui.skills.cap_hint'),
+    );
+
+    const medium = rows[0];
+    expect(medium.textContent).toContain(
+      t('ui.skill.points', { value: 5, cap: 10, percent: 50 }),
+    );
+    expect(medium.textContent).toContain(
+      t('ui.skill.uses.weapon', { uses: 1, need: 2 }),
+    );
+    expect(medium.textContent).toContain(t('ui.skill.bonus.weapon', { bonus: 5 }));
+    expect(medium.textContent).toContain(t('ui.skill.bonus.damage', { damage: 5 }));
+    expect(medium.querySelector('.skill-fill').style.width).toBe('50%');
+
+    expect(rows[1].textContent).toContain(t('ui.skill.bonus.armor', { bonus: 10 }));
+    expect(rows[2].textContent).toContain(t('ui.skill.max'));
+    expect(rows[2].querySelector('.skill-fill').style.width).toBe('100%');
+  });
+
   it('shows the joined faction and its reputation under the profession', async () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });

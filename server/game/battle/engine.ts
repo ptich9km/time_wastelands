@@ -61,6 +61,12 @@ import {
 const PLAYER_ID = 'player';
 const AIM_BONUS = 15;
 
+// v0.6: inclusive integer roll for perk ranges ("1-2 damage").
+function randomBetween(min: number, max: number, rng: () => number): number {
+  if (max <= min) return min;
+  return min + Math.floor(rng() * (max - min + 1));
+}
+
 function nowIso(): string {
   return new Date().toISOString();
 }
@@ -556,6 +562,8 @@ export function applyAction(params: {
   lang: Lang;
   // Stage 9: accuracy bonus from the player's weapon skill (0..10).
   weaponSkillBonus?: number;
+  // v0.5-fix: damage multiplier from the same skill (1.0..1 + maxDamageBonus).
+  weaponSkillDamageMult?: number;
   // v0.2-B1a: aggregated perk bonuses of the player (never of a mob).
   playerBonuses?: PerkBonuses;
   // v0.2-B2a: aggregated profession bonuses of the player (never of a mob).
@@ -825,6 +833,10 @@ export function applyAction(params: {
         ammoBonus: 0,
         rng,
       });
+      const skilledFlareDamage =
+        params.weaponSkillDamageMult && params.weaponSkillDamageMult !== 1
+          ? Math.round(flareDamage * params.weaponSkillDamageMult)
+          : flareDamage;
       if (flareDamage > 0) {
         for (const target of next.participants) {
           if (target.hp <= 0) continue;
@@ -833,7 +845,7 @@ export function applyAction(params: {
             state: next,
             target,
             center: to,
-            baseDamage: flareDamage,
+            baseDamage: skilledFlareDamage,
             damageMult: 1,
             item: { level: baseWeapon.level, pen: baseWeapon.pen },
             items,
@@ -914,7 +926,9 @@ export function applyAction(params: {
         });
         if (!meleePath) return { ok: false, error: 'melee_blocked' };
       }
-      if (distance > effectiveWeaponRange(player, weapon.range)) {
+      // v0.6: Eagle eye-style perks extend the weapon's range.
+      const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
+      if (distance > effectiveWeaponRange(player, weapon.range + perkRange)) {
         return { ok: false, error: 'out_of_range' };
       }
       const los = hasLineOfSight({
@@ -951,7 +965,9 @@ export function applyAction(params: {
       const baseChance = shootChance({
         player,
         target,
-        weapon,
+        // The adjusted range keeps the distance curve consistent with the
+        // perk-extended out_of_range check above.
+        weapon: perkRange > 0 ? { ...weapon, range: weapon.range + perkRange } : weapon,
         zone: action.zone,
         distanceHexes: distance,
         config,
@@ -959,7 +975,11 @@ export function applyAction(params: {
           (params.weaponSkillBonus ?? 0) +
           weaponAccuracyBonus(player.weaponCondition, config.itemCondition),
         angle,
-        attackerBonuses: { hitBonusFlat: params.playerBonuses?.hitBonusFlat },
+        attackerBonuses: {
+          hitBonusFlat:
+            (params.playerBonuses?.hitBonusFlat ?? 0) +
+            (params.playerBonuses?.weaponHit?.[weapon.weaponCategory] ?? 0),
+        },
         professionBonuses: params.professionBonuses,
         smokeCover: inArea(next, target.hex, 'smoke'),
       });
@@ -1019,6 +1039,20 @@ export function applyAction(params: {
           ammoBonus: player.ammoBonus ?? 0,
           rng,
         });
+        // v0.6: Billy Kid / Coupe de Grace / Rifleman flat perk damage.
+        const perkDamageMin = params.playerBonuses?.weaponDamageMin?.[weapon.weaponCategory] ?? 0;
+        const perkDamageMax = params.playerBonuses?.weaponDamageMax?.[weapon.weaponCategory] ?? 0;
+        if (perkDamageMax > 0) {
+          damage += randomBetween(perkDamageMin, perkDamageMax, rng);
+        }
+        // v0.6: Steel aura — a melee hit always rolls the weapon's maximum.
+        if (params.playerBonuses?.meleeMaxDamage && weapon.weaponCategory === 'melee') {
+          damage = Math.max(damage, weapon.damage.max + (player.ammoBonus ?? 0) + perkDamageMax);
+        }
+        // v0.5-fix: skill damage share, before crits and armor.
+        if (params.weaponSkillDamageMult && params.weaponSkillDamageMult !== 1) {
+          damage = Math.round(damage * params.weaponSkillDamageMult);
+        }
         const crit = rollCrit({
           intel: player.stats.intel,
           config: config.damage,
@@ -1034,6 +1068,10 @@ export function applyAction(params: {
             (params.playerBonuses?.damageMult ?? 1) *
             (params.professionBonuses?.damageMult ?? 1),
         );
+        // v0.6: High agressive only boosts damage against mobs.
+        if (target.kind === 'mob') {
+          damage = Math.round(damage * (params.playerBonuses?.monsterDamageMult ?? 1));
+        }
 
         const armorId = target.equipment.armor[action.zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
@@ -1208,11 +1246,13 @@ export function applyAction(params: {
       const abilityName = t(ability.nameKey, lang);
 
       if (ability.damage) {
-        const damage = rollDamage({
+        let damage = rollDamage({
           weaponDamage: ability.damage,
           ammoBonus: 0,
           rng,
         });
+        // v0.6: Psi-attack multiplies outgoing psi damage.
+        damage = Math.round(damage * (params.playerBonuses?.psiDamageMult ?? 1));
         const zoneResult = applyZoneDamage(target, 'torso', damage);
         Object.assign(target, zoneResult.newParticipant);
         push(
@@ -1228,9 +1268,11 @@ export function applyAction(params: {
       }
 
       if (ability.heal && target.id === actorId) {
-        const desired = Math.round(
+        let desired = Math.round(
           ability.heal.min + rng() * Math.max(0, ability.heal.max - ability.heal.min),
         );
+        // v0.6: Psi-healer multiplies incoming psi healing.
+        desired = Math.round(desired * (params.playerBonuses?.psiHealMult ?? 1));
         const healed = Math.min(desired, Math.max(0, player.hpMax - player.hp));
         player.hp += healed;
         push(
@@ -1676,21 +1718,40 @@ export function runEnemyTurn(params: {
   // participant and follow them.
   for (const participant of next.participants) {
     if (participant.hp <= 0) continue;
+    const friendly = participant.kind === 'player' && sideOf(participant) === 'player';
+    // v0.6: Poison addict removes poison entirely instead of reducing ticks.
+    if (friendly && params.playerBonuses?.poisonImmune) {
+      participant.effects = participant.effects.filter((effect) => effect.kind !== 'poison');
+    }
     const ticks = influenceTicks(participant.effects, burnDamageAt(next, participant.hex));
     for (const tick of ticks) {
       if (participant.hp <= 0) break;
-      const result = applyZoneDamage(participant, 'torso', tick.damage);
+      // v0.6: Snake eater reduces poison damage per tick by 2-5.
+      let tickDamage = tick.damage;
+      if (tick.kind === 'poison' && friendly) {
+        tickDamage = Math.max(
+          0,
+          tickDamage -
+            randomBetween(
+              params.playerBonuses?.poisonResistMin ?? 0,
+              params.playerBonuses?.poisonResistMax ?? 0,
+              rng,
+            ),
+        );
+        if (tickDamage <= 0) continue;
+      }
+      const result = applyZoneDamage(participant, 'torso', tickDamage);
       Object.assign(participant, result.newParticipant);
       push(
         'info',
         t(influenceLogKey(tick.kind), lang, {
           target: participantLabel(participant, lang),
-          dmg: tick.damage,
+          dmg: tickDamage,
         }),
         participant.id,
         {
           targetId: participant.id,
-          damage: tick.damage,
+          damage: tickDamage,
           influence: tick.kind,
           ...(tick.kind === 'burn' ? { burn: true } : {}),
         },

@@ -31,9 +31,9 @@ describe('data/perks.json: structure', () => {
     }
   });
 
-  it('20–30 перков, 3 ветки, tier 1–4', () => {
+  it('не меньше 20 перков, 3 ветки, tier 1–4', () => {
+    // v0.6: the Reborn port added ~25 more perks, so the old 20–30 cap is gone.
     expect(PERKS.length).toBeGreaterThanOrEqual(20);
-    expect(PERKS.length).toBeLessThanOrEqual(30);
 
     const branches = new Set(PERKS.map((p) => p.branch));
     expect([...branches].sort()).toEqual([...BRANCHES].sort());
@@ -49,11 +49,13 @@ describe('data/perks.json: structure', () => {
 });
 
 describe('data/perks.json: chains', () => {
-  it('у каждого перка tier 2+ есть previousPerks', () => {
-    for (const perk of PERKS) {
-      if (perk.tier >= 2) {
-        expect(perk.requirements.previousPerks.length, perk.id).toBeGreaterThan(0);
-      }
+  it('цепочки рангов ссылаются на перк предыдущего tier', () => {
+    // v0.6: standalone level-gated perks (e.g. snake_eater) may sit on tier 2+
+    // without prerequisites; only explicit chains must climb the tiers.
+    const chained = PERKS.filter((perk) => perk.requirements.previousPerks.length > 0);
+    expect(chained.length).toBeGreaterThan(0);
+    for (const perk of chained) {
+      expect(perk.tier).toBeGreaterThan(1);
     }
   });
 
@@ -68,11 +70,14 @@ describe('data/perks.json: chains', () => {
     }
   });
 
-  it('в каждой ветке ровно один ultimate tier 4 уровня 10+', () => {
+  it('в каждой ветке есть ultimate tier 4 уровня 10+', () => {
+    // v0.6: rank III perks (Aimed Shot/Psi) also sit on tier 4; the branch
+    // ultimate is the level-10 one.
     for (const branch of BRANCHES) {
-      const ultimates = PERKS.filter((p) => p.branch === branch && p.tier === 4);
+      const ultimates = PERKS.filter(
+        (p) => p.branch === branch && p.tier === 4 && p.requirements.level >= 10,
+      );
       expect(ultimates, branch).toHaveLength(1);
-      expect(ultimates[0].requirements.level).toBeGreaterThanOrEqual(10);
       expect(ultimates[0].requirements.previousPerks.length).toBeGreaterThan(0);
     }
   });

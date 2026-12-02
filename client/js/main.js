@@ -31,6 +31,7 @@ import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
+import { renderMissions } from './screens/missions.js';
 import { renderDungeonResult } from './screens/dungeon-result.js';
 import { showTravelEncounter } from './screens/travel-encounter.js';
 
@@ -60,7 +61,7 @@ let currentDungeonId = null;
 const RESUME_KEY = 'tw_resume_screen';
 const RESUMABLE_SCREENS = new Set([
   'character', 'map', 'location', 'inventory', 'shop', 'craft',
-  'perks', 'faction', 'quests', 'dungeon', 'bank', 'contracts',
+  'perks', 'faction', 'quests', 'dungeon', 'bank', 'contracts', 'missions',
 ]);
 
 function rememberScreen(next, param) {
@@ -284,6 +285,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       // v0.2-C2b: the dungeon screen refetches the run; entering needs no
       // character reload because location and stats do not change.
       onDungeon: () => go('dungeon'),
+      onMissions: () => go('missions'),
       onBattle: (battleId) => go('battle-map', battleId),
       // v0.5: the Arena is a repeatable Zarya location action, not a
       // character-screen entry and not gated by the one-time trial quest.
@@ -356,6 +358,11 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       },
     });
     renderQuestTracker({ onOpen: () => go('quests') });
+  } else if (screen === 'missions') {
+    renderMissions(root, {
+      onBack: (locationId) => go('location', locationId ?? character?.location_id),
+      onBattle: (battleId) => go('battle-map', battleId),
+    });
   } else if (screen === 'dungeon-result' && currentDungeonResult) {
     renderDungeonResult(root, {
       ...currentDungeonResult,
@@ -395,6 +402,16 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
         currentDungeonId = null;
         currentDungeonResult = { status: 'failed', dungeonId };
         go('dungeon-result');
+      },
+      // v0.6: a won mission room returns to the missions screen, which reads
+      // the advanced (or completed) run from GET /api/missions.
+      onMissionReturn: async () => {
+        await loadCharacter().catch(() => null);
+        go('missions');
+      },
+      onMissionFailed: async () => {
+        await loadCharacter().catch(() => null);
+        go('missions');
       },
     });
   } else {

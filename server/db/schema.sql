@@ -185,13 +185,16 @@ CREATE TABLE IF NOT EXISTS character_contracts (
 CREATE INDEX IF NOT EXISTS idx_character_contracts_status
   ON character_contracts(character_id, status);
 
--- v0.2-B3: unified skills table. `value` grows by 1 per `growUses` uses
--- (uses counter 0..9); replaces the stage 9 weapon_skills table.
+-- v0.2-B3: unified skills table. `value` is an absolute point pool capped by
+-- the character level (`level × pointsPerLevel`, at most 100); `uses` is the
+-- progress towards the next point and grows with the value (up to 26 at the
+-- cap), so it is intentionally unbounded above. Replaces the stage 9
+-- weapon_skills table.
 CREATE TABLE IF NOT EXISTS skills (
   character_id INTEGER NOT NULL,
   skill_type TEXT NOT NULL CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine')),
   value INTEGER NOT NULL DEFAULT 0 CHECK (value >= 0 AND value <= 100),
-  uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0 AND uses <= 9),
+  uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0),
   PRIMARY KEY (character_id, skill_type),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
@@ -271,6 +274,29 @@ CREATE TABLE IF NOT EXISTS dungeon_runs (
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_dungeon_runs_character_status ON dungeon_runs(character_id, status);
+
+-- v0.6: enlistment-office operations. A run walks through its mission rooms;
+-- character_missions remembers first completion (the one-time perk point).
+CREATE TABLE IF NOT EXISTS mission_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  mission_id TEXT NOT NULL,
+  current_room INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'failed')) DEFAULT 'active',
+  started_at TEXT NOT NULL DEFAULT (datetime('now')),
+  finished_at TEXT,
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_mission_runs_character_status ON mission_runs(character_id, status);
+
+CREATE TABLE IF NOT EXISTS character_missions (
+  character_id INTEGER NOT NULL,
+  mission_id TEXT NOT NULL,
+  completions INTEGER NOT NULL DEFAULT 0,
+  first_completed_at TEXT,
+  last_completed_at TEXT,
+  PRIMARY KEY (character_id, mission_id)
+);
 
 CREATE TABLE IF NOT EXISTS battle_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT,

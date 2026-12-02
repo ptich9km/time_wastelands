@@ -32,6 +32,13 @@ function clamp(v: number, min: number, max: number): number {
   return Math.min(Math.max(v, min), max);
 }
 
+// v0.5-fix: the accuracy ratio (PER / AGI) used to be a pure multiplier, so a
+// character created with PER 0 had a 0% chance at every distance and only the
+// clampMin floor (5%) kept shots possible at all. The ratio now never drops
+// below this share, so dumping perception hurts but does not lock the character
+// out of shooting.
+const MIN_ACCURACY_RATIO = 0.2;
+
 // --- Hit ---
 
 export interface HitChanceParams {
@@ -127,7 +134,7 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
   // penalty entirely; it only improves the normal accuracy ratio.
   const baseRatio = pointBlankComfort
     ? 1
-    : params.perAttacker / Math.max(dodgeTarget, 1);
+    : Math.max(params.perAttacker / Math.max(dodgeTarget, 1), MIN_ACCURACY_RATIO);
   const zoneMod = config.zoneMods[params.zone];
   const effectiveDistanceMod = pointBlankComfort ? 1 : distanceMod;
 

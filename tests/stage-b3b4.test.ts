@@ -17,11 +17,12 @@ import {
   SKILL_TYPES,
   getAllSkills,
   getSkill,
-  getSkillBonus,
+  skillBonus,
   getSkillFlatBonus,
   getSkillUses,
   getWeaponSkillType,
   incrementSkill,
+  skillUsesForNext,
 } from '../server/game/entities/skills';
 import { armorAbsorb } from '../server/game/battle/formulas';
 import { buildBattleState } from '../server/game/battle/start';
@@ -126,6 +127,37 @@ describe('skills migration (weapon_skills → skills)', () => {
     db.close();
   });
 
+  it('перестраивает старую таблицу skills со CHECK (uses <= 9) (v0.5-fix)', () => {
+    const file = path.join(
+      os.tmpdir(),
+      `tw-skills-uses-${Date.now()}-${Math.random().toString(16).slice(2)}.db`,
+    );
+    files.push(file);
+    const raw = new Database(file);
+    raw.exec(`
+      CREATE TABLE skills (
+        character_id INTEGER NOT NULL,
+        skill_type TEXT NOT NULL CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine')),
+        value INTEGER NOT NULL DEFAULT 0 CHECK (value >= 0 AND value <= 100),
+        uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0 AND uses <= 9),
+        PRIMARY KEY (character_id, skill_type)
+      );
+      INSERT INTO skills VALUES (1, 'weapon_light', 4, 3), (1, 'armor', 2, 9);
+    `);
+    raw.close();
+
+    const db = openDb(file);
+    db.prepare(
+      'INSERT INTO characters (id, name, hp_current, hp_max, ap_max, location_id) VALUES (1, ?, 65, 65, 21, ?)',
+    ).run('Странник', gameData.world.startLocationId);
+    expect(getSkill(db, 'weapon_light')).toBe(4);
+    expect(getSkillUses(db, 'armor')).toBe(9);
+    // At value 40 the curve needs 11 uses; the old check rejected anything > 9.
+    db.prepare("UPDATE skills SET uses = 11 WHERE skill_type = 'weapon_light'").run();
+    expect(getSkillUses(db, 'weapon_light')).toBe(11);
+    db.close();
+  });
+
   it('идемпотентна: повторный openDb не ломает и не дублирует данные', () => {
     const file = makeLegacyFile();
     openDb(file).close();
@@ -155,24 +187,32 @@ describe('skills entity (v0.2-B3/B4)', () => {
     expect(SKILL_TYPES).toHaveLength(7);
   });
 
-  it('incrementSkill: 10 использований → value +1, uses 0', () => {
-    for (let i = 0; i < 9; i++) {
-      expect(incrementSkill(db, 'armor', 10)).toEqual({ value: 0, uses: i + 1 });
-    }
-    expect(incrementSkill(db, 'armor', 10)).toEqual({ value: 1, uses: 0 });
+  it('incrementSkill: первое очко — сразу, дальше нужен прогресс', () => {
+    // v0.5-fix: cost curve starts at 1 use and grows with the value.
+    expect(incrementSkill(db, 'armor', config.skills.armor))
+      .toMatchObject({ value: 1, uses: 0 });
     expect(getSkill(db, 'armor')).toBe(1);
+    // 1..3 still cost one use each, 4 costs two: four more uses reach 4 with 1/2.
+    for (let i = 0; i < 4; i++) incrementSkill(db, 'armor', config.skills.armor);
+    expect(getSkill(db, 'armor')).toBe(4);
+    expect(skillUsesForNext(4, config.skills.armor)).toBe(2);
   });
 
-  it('incrementSkill: value 100, uses 0, +1 → value 100, uses 1', () => {
-    setSkill(db, 'medicine', 100, 0);
-    expect(incrementSkill(db, 'medicine', 10)).toEqual({ value: 100, uses: 1 });
+  it('incrementSkill: на капе уровня рост останавливается', () => {
+    setSkill(db, 'medicine', 10, 3); // level 1 cap = 10
+    expect(incrementSkill(db, 'medicine', config.skills.medicine))
+      .toEqual({ value: 10, uses: 3, need: 0, maxed: true });
+    expect(getSkillUses(db, 'medicine')).toBe(3);
   });
 
-  it('getSkillBonus: 0 → 0, 10 → 1, 55 → 5, 100 → 10', () => {
-    expect(getSkillBonus(0)).toBe(0);
-    expect(getSkillBonus(10)).toBe(1);
-    expect(getSkillBonus(55)).toBe(5);
-    expect(getSkillBonus(100)).toBe(10);
+  it('skillBonus: 0 → 0, половина капа → 5, кап → 10', () => {
+    const cfg = config.skills.weapon;
+    expect(skillBonus(0, 1, cfg)).toBe(0);
+    expect(skillBonus(5, 1, cfg)).toBe(5);
+    expect(skillBonus(10, 1, cfg)).toBe(10);
+    // Same 55 points are worth 55% of the level-10 cap → +6 accuracy.
+    expect(skillBonus(55, 10, cfg)).toBe(6);
+    expect(skillBonus(100, 10, cfg)).toBe(10);
   });
 
   it('getWeaponSkillType: категории → weapon_*', () => {
@@ -180,10 +220,15 @@ describe('skills entity (v0.2-B3/B4)', () => {
     expect(getWeaponSkillType('melee')).toBe('weapon_melee');
   });
 
-  it('конфиг: armor +5/10, medicine +2/10, weapon +10%, рост за 10', () => {
-    expect(config.skills.armor).toEqual({ bonusPerLevel: 5, growUses: 10 });
-    expect(config.skills.medicine).toEqual({ bonusPerLevel: 2, growUses: 10 });
-    expect(config.skills.weapon).toEqual({ bonusPerLevel: 10, growUses: 10 });
+  it('конфиг: уровень ×10 очков, кривая 1 + value/4, оружие +10/+10%', () => {
+    expect(config.skills.weapon).toMatchObject({
+      pointsPerLevel: 10,
+      curveDivisor: 4,
+      maxBonus: 10,
+      maxDamageBonus: 0.1,
+    });
+    expect(config.skills.armor.bonusPerPoint).toBe(0.5);
+    expect(config.skills.medicine.bonusPerPoint).toBe(0.2);
   });
 });
 
@@ -214,12 +259,12 @@ describe('armor skill (v0.2-B3)', () => {
 
   it('armor skill 10 → +5 брони через getSkillFlatBonus', () => {
     setSkill(db, 'armor', 10);
-    expect(getSkillFlatBonus(db, 'armor', config.skills.armor.bonusPerLevel)).toBe(5);
+    expect(getSkillFlatBonus(db, 'armor', config.skills.armor)).toBe(5);
   });
 
   it('runEnemyTurn: высокий навык брони уменьшает урон мобов', () => {
-    setSkill(db, 'armor', 100); // 50 flat armor
-    const bonus = getSkillFlatBonus(db, 'armor', config.skills.armor.bonusPerLevel);
+    setSkill(db, 'armor', 100); // +50 flat armor
+    const bonus = getSkillFlatBonus(db, 'armor', config.skills.armor);
     expect(bonus).toBe(50);
 
     const prepare = (): BattleState => {
@@ -284,7 +329,7 @@ describe('armor skill (v0.2-B3)', () => {
         lang: 'ru',
       });
     }
-    expect(getSkill(db, 'armor')).toBe(1);
+    expect(getSkill(db, 'armor')).toBe(7);
     expect(getSkillUses(db, 'armor')).toBe(0);
   });
 
@@ -378,13 +423,13 @@ describe('medicine skill (v0.2-B4)', () => {
     expect(data.healed).toBe(20);
   });
 
-  it('аптечка растит medicine: 10 использований → +1', async () => {
+  it('аптечка растит medicine: 10 использований → 7 очков (кривая)', async () => {
     for (let i = 0; i < 10; i++) {
       updateCharacter(app.db, { id: 1, hp_current: 1 });
       const { status } = await useMedkit();
       expect(status).toBe(200);
     }
-    expect(getSkill(app.db, 'medicine')).toBe(1);
+    expect(getSkill(app.db, 'medicine')).toBe(7);
     expect(getSkillUses(app.db, 'medicine')).toBe(0);
   });
 

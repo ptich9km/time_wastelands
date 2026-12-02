@@ -63,9 +63,25 @@ export const ArmorConfigSchema = z.object({
 }).refine((c) => c.diminishingAfter <= c.maxAbsorb, 'armor.diminishingAfter <= maxAbsorb');
 
 // v0.2-B3/B4: skill growth and per-level bonuses (data/config/battle.json → skills).
+// v0.5-fix: TZ/Reborn-style scale. A skill is an absolute point pool whose cap
+// is `level × pointsPerLevel` (level 1 → 10, level 10 → 100).
+//  - Weapon skills are relative to the cap, exactly like TZ: a level-1 character
+//    with 10/10 shoots as well as a level-10 one with 100/100, so levelling up
+//    raises the cap and the skill must be retrained. `maxBonus` and
+//    `maxDamageBonus` describe the effect at a full cap.
+//  - Armor and medicine are our own extensions, so they keep the original
+//    absolute curve: `bonusPerPoint` per skill point.
 export const SkillConfigSchema = z.object({
-  bonusPerLevel: z.number().min(0),
-  growUses: z.number().int().min(1),
+  pointsPerLevel: z.number().int().min(1),
+  // Uses needed for the next point: 1 + floor(value / curveDivisor). Small at
+  // the start, huge near the cap.
+  curveDivisor: z.number().min(1),
+  // Weapon only: accuracy points at a full cap.
+  maxBonus: z.number().min(0).default(0),
+  // Weapon only: extra share of max damage at a full cap (0.1 = +10%).
+  maxDamageBonus: z.number().min(0).default(0),
+  // Armor/medicine only: flat effect per skill point (0.5 armor, 0.2 HP).
+  bonusPerPoint: z.number().min(0).default(0),
 });
 
 export const SkillsConfigSchema = z.object({

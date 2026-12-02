@@ -1,0 +1,144 @@
+// v0.6: enlistment-office missions — list, apply, next room and abort.
+// The client never resolves a mission: the server starts a normal battle for
+// the current room and advances the run inside battle sync.
+
+import type { FastifyInstance } from 'fastify';
+import { getCharacter } from '../game/entities/character';
+import { getActiveBattleForParticipant } from '../db/battle-repo';
+import {
+  acceptMission,
+  canAcceptMission,
+  failMissionRun,
+  getActiveMissionRun,
+  getLatestMissionRun,
+  getMission,
+  getMissionCompletions,
+} from '../game/entities/mission';
+import { startBattle, type StartBattleError } from '../game/battle/service';
+import type { Lang } from '../i18n';
+import type { Mission } from '../schemas/missions';
+
+function resolveLang(body: unknown, query: unknown): Lang {
+  const fromBody = (body as { lang?: unknown } | undefined)?.lang;
+  const fromQuery = (query as { lang?: unknown } | undefined)?.lang;
+  return (fromBody ?? fromQuery) === 'en' ? 'en' : 'ru';
+}
+
+/** Display shape: no mobs, no internal ids beyond what the screen needs. */
+function serializeMission(
+  app: FastifyInstance,
+  mission: Mission,
+  completions: Map<string, number>,
+  character: NonNullable<ReturnType<typeof getCharacter>>,
+) {
+  const check = canAcceptMission(app.db, character, mission);
+  return {
+    id: mission.id,
+    nameKey: mission.nameKey,
+    descriptionKey: mission.descriptionKey,
+    officeLocationId: mission.officeLocationId,
+    battleLocationId: mission.battleLocationId,
+    factionId: mission.factionId,
+    minLevel: mission.minLevel,
+    maxLevel: mission.maxLevel,
+    fee: mission.fee,
+    roomsCount: mission.rooms.length,
+    roomNameKeys: mission.rooms.map((room) => room.nameKey),
+    kit: mission.kit,
+    rewards: mission.rewards,
+    completions: completions.get(mission.id) ?? 0,
+    canAccept: check.ok,
+    ...(check.ok ? {} : { reason: check.error }),
+  };
+}
+
+export async function missionRoutes(app: FastifyInstance): Promise<void> {
+  const missions = app.gameData.missions?.missions ?? [];
+
+  app.get('/api/missions', async (_req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const completions = getMissionCompletions(app.db);
+    return {
+      officeLocationId: missions.find(
+        (mission) => mission.officeLocationId === character.location_id,
+      )?.officeLocationId ?? null,
+      missions: missions.map((mission) =>
+        serializeMission(app, mission, completions, character),
+      ),
+      run: getActiveMissionRun(app.db),
+      latestRun: getLatestMissionRun(app.db),
+    };
+  });
+
+  app.post<{ Body: unknown }>('/api/missions/accept', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const body = (req.body ?? {}) as { missionId?: unknown };
+    const missionId = typeof body.missionId === 'string' ? body.missionId : '';
+    const mission = getMission(missionId, missions);
+    if (!mission) return reply.status(404).send({ error: 'not_found' });
+
+    const result = acceptMission(app.db, character, mission);
+    if (!result.ok) {
+      const status = result.error === 'not_found' ? 404 : 400;
+      return reply.status(status).send({ error: result.error });
+    }
+    const completions = getMissionCompletions(app.db);
+    return {
+      run: result.run,
+      mission: serializeMission(app, mission, completions, getCharacter(app.db)!),
+    };
+  });
+
+  app.post<{ Body: unknown; Querystring: { lang?: string } }>(
+    '/api/missions/next',
+    async (req, reply) => {
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const run = getActiveMissionRun(app.db);
+      if (!run) return reply.status(400).send({ error: 'no_active_run' });
+      if (getActiveBattleForParticipant(app.db, character.id)) {
+        return reply.status(400).send({ error: 'active_battle' });
+      }
+      const mission = getMission(run.missionId, missions);
+      if (!mission) return reply.status(400).send({ error: 'not_found' });
+      const room = mission.rooms[run.currentRoom];
+      if (!room) return reply.status(400).send({ error: 'not_found' });
+
+      const lang = resolveLang(req.body, req.query);
+      const started = startBattle({
+        db: app.db,
+        gameData: app.gameData,
+        character,
+        mobIds: room.mobIds,
+        lang,
+        maxMobs: 5,
+        requireWeapon: true,
+        mission: {
+          id: mission.id,
+          runId: run.id,
+          room: run.currentRoom,
+          locationId: mission.battleLocationId,
+        },
+      });
+      if (!started.ok) {
+        return reply.status(400).send({ error: started.error as StartBattleError });
+      }
+      return { run, room: { nameKey: room.nameKey }, battle: started.state };
+    },
+  );
+
+  app.post('/api/missions/exit', async (_req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const run = getActiveMissionRun(app.db);
+    if (!run) return reply.status(400).send({ error: 'no_active_run' });
+    // Leaving the battlefield itself is not allowed; only between rooms.
+    if (getActiveBattleForParticipant(app.db, character.id)) {
+      return reply.status(400).send({ error: 'active_battle' });
+    }
+    failMissionRun(app.db, run.id);
+    return { character: getCharacter(app.db) };
+  });
+}

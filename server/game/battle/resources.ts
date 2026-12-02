@@ -15,6 +15,8 @@ export interface ResourceDrop {
 export interface ResourceRollOptions {
   isElite?: boolean;
   isGolden?: boolean;
+  // v0.6: Skillfull digger raises the chance in mines (1.05 = +5%).
+  dropMultiplier?: number;
 }
 
 export type ResourceStreaks = Record<ResourceId, number>;
@@ -93,8 +95,9 @@ export function rollResourceDrops(
   const minQty = 1 + Math.floor((mob.level + danger) / 5);
   const maxQty = Math.min(8, minQty + 1 + Math.floor(danger / 4));
   const drops: ResourceDrop[] = [];
+  const dropMult = Math.max(0, options.dropMultiplier ?? 1);
   for (const itemId of RESOURCE_IDS) {
-    const chance = Math.min(0.85, baseChance + biasFor(itemId, mob));
+    const chance = Math.min(0.85, (baseChance + biasFor(itemId, mob)) * dropMult);
     if (rng() >= chance) continue;
     const qty = minQty + Math.floor(rng() * (maxQty - minQty + 1));
     drops.push({ itemId, qty: Math.max(1, qty) });

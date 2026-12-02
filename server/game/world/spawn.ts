@@ -99,6 +99,10 @@ export function rollEncounter(params: {
   encounterReduction?: number;
   // v0.6-LAN3: location event danger modifier.
   dangerMod?: number;
+  // v0.6: "Here you are" perk adds to the golden-mob roll chance.
+  goldenBonus?: number;
+  // v0.6: "Give me more" / "Come Here" scale the pack size.
+  packSizeMult?: number;
 }): EncounterRoll {
   const { location, worldState, config, mobs, rng } = params;
   const now = params.now ?? Date.now();
@@ -135,7 +139,11 @@ export function rollEncounter(params: {
   const range = mob.tags.includes('pack') || mob.ai === 'pack'
     ? packSizeForLevel(config, mob.level)
     : { min: config.soloMin, max: config.soloMax };
-  const count = randInt(range.min, range.max, rng);
+  // v0.6: the pack-size perks raise the roll; 12 is the spawn-hex limit.
+  const count = Math.min(
+    12,
+    Math.max(1, Math.round(randInt(range.min, range.max, rng) * (params.packSizeMult ?? 1))),
+  );
   const mobIds = Array<string>(count).fill(mob.id);
 
   // v0.5 battle depth: a mixed group replaces one or two members with a
@@ -166,11 +174,12 @@ export function rollEncounter(params: {
   // That keeps the render chain (_golden → _elite → base) and the loot rules
   // unambiguous.
   const goldenCfg = spawnConfigGolden(config);
+  const goldenChance = Math.min(1, goldenCfg.chance + (params.goldenBonus ?? 0));
   const isGolden: boolean[] = [];
   const isElite: boolean[] = [];
   for (let i = 0; i < count; i += 1) {
     const memberMob = mobs.find((m) => m.id === mobIds[i]) ?? mob;
-    if (goldenCfg.chance > 0 && rng() < goldenCfg.chance) {
+    if (goldenChance > 0 && rng() < goldenChance) {
       isGolden.push(true);
       isElite.push(false);
       continue;

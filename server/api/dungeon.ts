@@ -12,6 +12,7 @@ import {
   getDungeon,
   getLatestRun,
 } from '../game/entities/dungeon';
+import { getActiveMissionRun } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import type { Lang } from '../i18n';
 
@@ -72,6 +73,10 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
       }
       const body = (req.body ?? {}) as { dungeonId?: unknown };
       const dungeonId = typeof body.dungeonId === 'string' ? body.dungeonId : '';
+      // v0.6: a mission run is also instanced; finish or abort it first.
+      if (getActiveMissionRun(app.db)) {
+        return reply.status(400).send({ error: 'active_mission_run' });
+      }
       const result = enterDungeon(app.db, character, dungeonId, dungeons);
       if (!result.ok) {
         const status = result.error === 'not_found' ? 404 : 400;

@@ -12,7 +12,9 @@ import {
   getSkill,
   getAllSkills,
   incrementSkill,
-  getSkillBonus,
+  skillBonus,
+  skillCap,
+  skillUsesForNext,
 } from '../server/game/entities/skills';
 import { applyLevelUp, hitChance } from '../server/game/battle/formulas';
 import { getBattle, updateBattleState } from '../server/db/battle-repo';
@@ -137,33 +139,53 @@ describe('weapon skills', () => {
     empty.close();
   });
 
-  it('1 успешная атака → uses 1, value 0', () => {
-    expect(incrementSkill(db, 'weapon_light', 10)).toEqual({ value: 0, uses: 1 });
-    const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
-    expect(row.uses).toBe(1);
-    expect(row.value).toBe(0);
-  });
-
-  it('10 успешных атак → value 1, uses 0', () => {
-    for (let i = 0; i < 10; i++) incrementSkill(db, 'weapon_light', 10);
+  it('1 успешная атака → первое очко сразу (value 1, uses 0)', () => {
+    // v0.5-fix: the first point costs one use, like early WoW weapon skill.
+    expect(incrementSkill(db, 'weapon_light', gameData.battleConfig.skills.weapon))
+      .toMatchObject({ value: 1, uses: 0 });
     const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
     expect(row.value).toBe(1);
     expect(row.uses).toBe(0);
   });
 
-  it('value 100 → +1 использование: value остаётся 100 (clamp), uses 1', () => {
-    db.prepare("UPDATE skills SET value = 100 WHERE skill_type = 'weapon_light'").run();
-    expect(incrementSkill(db, 'weapon_light', 10)).toEqual({ value: 100, uses: 1 });
+  it('10 успешных атак → value 7: кривая дорожает по ходу', () => {
+    for (let i = 0; i < 10; i++) {
+      incrementSkill(db, 'weapon_light', gameData.battleConfig.skills.weapon);
+    }
     const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
-    expect(row.value).toBe(100);
-    expect(row.uses).toBe(1);
+    // Costs 1,1,1,1,2,2,2,2,3,3: ten hits buy seven points.
+    expect(row.value).toBe(7);
+    expect(row.uses).toBe(0);
   });
 
-  it('getSkillBonus: 0 → 0, 10 → 1, 55 → 5, 100 → 10', () => {
-    expect(getSkillBonus(0)).toBe(0);
-    expect(getSkillBonus(10)).toBe(1);
-    expect(getSkillBonus(55)).toBe(5);
-    expect(getSkillBonus(100)).toBe(10);
+  it('на капе уровня навык не растёт (value 10, maxed)', () => {
+    db.prepare("UPDATE skills SET value = 10 WHERE skill_type = 'weapon_light'").run();
+    expect(incrementSkill(db, 'weapon_light', gameData.battleConfig.skills.weapon))
+      .toEqual({ value: 10, uses: 0, need: 0, maxed: true });
+  });
+
+  it('Swift Learner: множитель роста сокращает цену очка', () => {
+    const cfg = gameData.battleConfig.skills.weapon;
+    db.prepare("UPDATE skills SET value = 8 WHERE skill_type = 'weapon_light'").run();
+    // At value 8 the base cost is 3 uses; Swift Learner I+II (×1.56) needs 2.
+    expect(skillUsesForNext(8, cfg)).toBe(3);
+    for (let i = 0; i < 2; i++) {
+      incrementSkill(db, 'weapon_light', cfg, 1.56);
+    }
+    expect(getSkill(db, 'weapon_light')).toBe(9);
+  });
+
+  it('skillBonus: доля капа, а не абсолютное значение', () => {
+    const cfg = gameData.battleConfig.skills.weapon;
+    expect(skillCap(1, cfg)).toBe(10);
+    expect(skillCap(10, cfg)).toBe(100);
+    expect(skillBonus(0, 1, cfg)).toBe(0);
+    expect(skillBonus(5, 1, cfg)).toBe(5); // 50% of a level-1 cap → +5 accuracy
+    expect(skillBonus(10, 1, cfg)).toBe(10); // full cap → +10
+    expect(skillBonus(10, 10, cfg)).toBe(1); // same 10 points at level 10 → 10%
+    expect(skillBonus(100, 10, cfg)).toBe(10);
+    expect(skillUsesForNext(0, cfg)).toBe(1);
+    expect(skillUsesForNext(100, cfg)).toBe(26);
   });
 });
 
@@ -261,7 +283,7 @@ describe('stage 9 API', () => {
     }
   });
 
-  it('успешный выстрел (труба, вплотную) → uses += 1', async () => {
+  it('успешный выстрел (труба, вплотную) → первое очко навыка', async () => {
     const battleId = await startBattle();
     setupShot(battleId, 1);
     vi.spyOn(Math, 'random').mockReturnValue(0.5); // point-blank torso: 95%, deterministic hit
@@ -269,8 +291,10 @@ describe('stage 9 API', () => {
       action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
     });
     expect(res.status).toBe(200);
+    // v0.5-fix: the first point costs one use, so a single hit already levels it.
     const row = getAllSkills(app.db).find((r) => r.skillType === 'weapon_melee')!;
-    expect(row.uses).toBe(1);
+    expect(row.value).toBe(1);
+    expect(row.uses).toBe(0);
   });
 
   it('промах (пистолет на дистанции, RNG 0.999) → uses не меняется', async () => {
@@ -292,7 +316,7 @@ describe('stage 9 API', () => {
     expect(skills.every((r) => r.uses === 0)).toBe(true);
   });
 
-  it('10 попаданий подряд → value = 1', async () => {
+  it('10 попаданий подряд → value 7 (кривая дорожает)', async () => {
     for (let i = 0; i < 10; i++) {
       const battleId = await startBattle();
       setupShot(battleId, 1);
@@ -306,7 +330,7 @@ describe('stage 9 API', () => {
       vi.restoreAllMocks();
     }
     const row = getAllSkills(app.db).find((r) => r.skillType === 'weapon_melee')!;
-    expect(row.value).toBe(1);
+    expect(row.value).toBe(7);
     expect(row.uses).toBe(0);
   });
 });

@@ -3,8 +3,9 @@
 import type { FastifyInstance } from 'fastify';
 import { createCharacter, getCharacter } from '../game/entities/character';
 import { listCharacters, updateCharacter } from '../db/character-repo';
-import { getAllSkills } from '../game/entities/skills';
+import { getSkillsView, getAllSkills } from '../game/entities/skills';
 import { getActiveRun } from '../game/entities/dungeon';
+import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { psiMaxFor } from '../game/entities/psi';
 
@@ -28,11 +29,16 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(404).send({ error: 'no_character' });
     }
     // v0.2-B3: all 7 skills ride along with the character payload.
+    // v0.5-fix: with the battle config loaded each row also carries its
+    // resolved level and effect; partial fixtures get the raw rows.
+    const battle = app.gameData.battleConfig;
     return {
       character: {
         ...character,
         psi_max: psiMaxFor(character),
-        skills: getAllSkills(app.db),
+        skills: battle
+          ? getSkillsView(app.db, character.level, battle.skills)
+          : getAllSkills(app.db),
       },
     };
   });
@@ -101,6 +107,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (getActiveRun(app.db)) {
       return reply.status(400).send({ error: 'active_dungeon_run' });
     }
+    if (getActiveMissionRun(app.db)) {
+      return reply.status(400).send({ error: 'active_mission_run' });
+    }
     if (!isCity(app, character.location_id)) {
       return reply.status(400).send({ error: 'not_in_city' });
     }
@@ -133,6 +142,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     }
     if (getActiveRun(app.db)) {
       return reply.status(400).send({ error: 'active_dungeon_run' });
+    }
+    if (getActiveMissionRun(app.db)) {
+      return reply.status(400).send({ error: 'active_mission_run' });
     }
     if (!isCity(app, character.location_id)) {
       return reply.status(400).send({ error: 'not_in_city' });

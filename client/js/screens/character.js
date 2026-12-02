@@ -23,26 +23,65 @@ function statRow(key, value) {
     </div>`;
 }
 
+// v0.5-fix: TZ/Reborn skill model. A skill is a point pool whose cap is
+// `level × 10`, so the bar shows the share of the current cap (it drops after a
+// level-up until the skill is retrained), the head shows the raw points and the
+// footer shows the cost of the next point plus the effect it buys.
+function skillKind(skillType) {
+  return skillType.startsWith('weapon_') ? 'weapon' : skillType;
+}
+
+function skillUsesText(skill) {
+  if (skill.maxed) return t('ui.skill.max');
+  return t(`ui.skill.uses.${skillKind(skill.skillType)}`, {
+    uses: skill.uses,
+    need: skill.need,
+  });
+}
+
+function skillBonusText(skill) {
+  const bonus = Number.isFinite(skill.bonus) ? skill.bonus : 0;
+  const texts = [t(`ui.skill.bonus.${skillKind(skill.skillType)}`, { bonus })];
+  if (Number.isFinite(skill.damageBonus)) {
+    texts.push(t('ui.skill.bonus.damage', { damage: Math.round(skill.damageBonus * 100) }));
+  }
+  return texts.join(' · ');
+}
+
 // v0.2-B3/B4: all 7 skills (5 weapons + armor + medicine), display only.
 function skillsPanel(skills) {
   if (!Array.isArray(skills) || skills.length === 0) return '';
   const rows = skills
-    .map(
-      (s) => `
-      <div class="stat-row">
-        <span class="stat-name">${t(`ui.skill.${s.skillType}`)}</span>
-        <span class="stat-value">${t('ui.skill.value', { value: s.value })}</span>
-        <span class="stat-value muted">${
-          s.value >= 100
-            ? t('ui.skill.max')
-            : t('ui.skill.progress', { uses: s.uses })
-        }</span>
-      </div>`,
-    )
+    .map((s) => {
+      const uses = Number.isFinite(s.uses) ? s.uses : 0;
+      const cap = Number.isFinite(s.cap) ? s.cap : 100;
+      const percent = Number.isFinite(s.percent)
+        ? Math.max(0, Math.min(100, s.percent))
+        : 0;
+      return `
+      <div class="skill-row" data-skill="${s.skillType}">
+        <div class="skill-head">
+          <span class="skill-name">${t(`ui.skill.${s.skillType}`)}</span>
+          <span class="skill-level">${t('ui.skill.points', {
+            value: s.value,
+            cap: s.cap,
+            percent,
+          })}</span>
+        </div>
+        <div class="skill-track" role="progressbar" aria-valuemin="0" aria-valuemax="${cap}" aria-valuenow="${s.value}">
+          <span class="skill-fill" style="width: ${percent}%"></span>
+        </div>
+        <div class="skill-meta">
+          <span class="skill-uses">${skillUsesText({ ...s, uses })}</span>
+          <span class="skill-bonus">${skillBonusText(s)}</span>
+        </div>
+      </div>`;
+    })
     .join('');
   return `
     <div class="panel char-skills">
       <p class="equip-title">${t('ui.skills.title')}</p>
+      <p class="skill-hint">${t('ui.skills.cap_hint')}</p>
       ${rows}
     </div>`;
 }

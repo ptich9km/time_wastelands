@@ -1025,6 +1025,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
 
     const dungeonBattle = state.context?.dungeonRunId !== undefined;
+    const missionBattle = state.context?.missionRunId !== undefined;
     resultHandle = showBattleResult(el, {
       result: state.status,
       rewards: rewards ?? ui.rewards ?? {},
@@ -1033,10 +1034,23 @@ export async function renderBattleMap(container, battleId, options = {}) {
       hpMax,
       // v0.2-C2b: a dungeon room returns to the dungeon screen (the run decides
       // what happens next), every other battle keeps the location flow.
-      returnKey: dungeonBattle
-        ? 'ui.dungeon.return'
-        : 'ui.battle.result.button_return',
+      // v0.6: mission rooms return to the enlistment-office screen.
+      returnKey: missionBattle
+        ? 'ui.mission.return'
+        : dungeonBattle
+          ? 'ui.dungeon.return'
+          : 'ui.battle.result.button_return',
       onReturn: () => {
+        if (missionBattle) {
+          if (state.status === 'defeat') {
+            disconnect();
+            clearMode();
+            options.onMissionFailed?.();
+          } else {
+            leaveToMission();
+          }
+          return;
+        }
         if (!dungeonBattle) {
           leaveBattle(returnLocationId);
         } else if (state.status === 'defeat') {
@@ -1690,6 +1704,14 @@ export async function renderBattleMap(container, battleId, options = {}) {
     disconnect();
     clearMode();
     options.onDungeonReturn?.(info);
+  }
+
+  // v0.6: mission rooms use the same transport teardown; the missions screen
+  // re-reads the run itself.
+  function leaveToMission() {
+    disconnect();
+    clearMode();
+    options.onMissionReturn?.();
   }
 
   skipBtn.addEventListener('click', async () => {

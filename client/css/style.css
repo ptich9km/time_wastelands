@@ -259,6 +259,79 @@ body {
   padding: 4px 0;
 }
 
+/* v0.5-fix: skill training progress. The old "0%  5/10" pair mixed the skill
+   level with the hit counter; show a bar, a level and the effect instead. */
+.char-skills {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 18px;
+  padding: 10px 14px;
+}
+
+.char-skills .equip-title {
+  grid-column: 1 / -1;
+  margin: 0 0 2px;
+}
+
+.skill-hint {
+  grid-column: 1 / -1;
+  margin: 0 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  opacity: 0.6;
+}
+
+.skill-row {
+  padding: 4px 0 6px;
+  border-bottom: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.skill-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.skill-level {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.skill-track {
+  height: 6px;
+  margin: 4px 0 3px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.skill-fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.skill-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  opacity: 0.75;
+}
+
+.skill-bonus {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+@media (max-width: 760px) {
+  .char-skills {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 900px) {
   .char-top {
     grid-template-columns: 150px minmax(0, 1fr);
@@ -2540,6 +2613,61 @@ body {
   font-family: 'JetBrains Mono', monospace;
   font-size: 13px;
   color: #7a7068;
+}
+
+/* v0.6: enlistment-office mission cards reuse the dungeon layout. */
+.mission-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mission-card {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mission-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mission-card-title {
+  font-size: 16px;
+  color: var(--accent);
+}
+
+.mission-desc {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.mission-meta,
+.mission-rewards,
+.mission-kit {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.mission-warning {
+  margin: 10px 0 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: #d08a4a;
+}
+
+.mission-status {
+  margin: 0 0 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--accent);
 }
 
 /* Exit confirmation modal. */

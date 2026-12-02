@@ -259,6 +259,10 @@ export const BattleContextSchema = z.object({
   dungeonRunId: z.number().int().min(1).optional(),
   dungeonRoom: z.number().int().min(0).optional(),
   dungeonId: z.string().optional(),
+  // v0.6: enlistment-office operation. `missionId` also disables skill growth.
+  missionRunId: z.number().int().min(1).optional(),
+  missionRoom: z.number().int().min(0).optional(),
+  missionId: z.string().optional(),
   // v0.5: faction rep is settled only after a won patrol/actor fight.
   factionVictimId: z.string().optional(),
   // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit

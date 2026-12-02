@@ -1,0 +1,107 @@
+{
+  "version": "1.0",
+  "missions": [
+    {
+      "id": "clear_warehouse",
+      "nameKey": "mission.clear_warehouse.name",
+      "descriptionKey": "mission.clear_warehouse.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 1,
+      "maxLevel": 2,
+      "fee": 0,
+      "kit": [
+        { "itemId": "medkit", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.clear_warehouse.room.1", "mobIds": ["pipe_rat", "pipe_rat"] },
+        { "nameKey": "mission.clear_warehouse.room.2", "mobIds": ["pipe_rat", "ash_dog"] },
+        { "nameKey": "mission.clear_warehouse.room.3", "mobIds": ["ash_dog", "ash_dog"] }
+      ],
+      "rewards": {
+        "money": 25,
+        "reputation": 5,
+        "perkPoints": 1,
+        "items": [{ "itemId": "medkit", "qty": 1 }]
+      }
+    },
+    {
+      "id": "clear_ash_road",
+      "nameKey": "mission.clear_ash_road.name",
+      "descriptionKey": "mission.clear_ash_road.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 2,
+      "maxLevel": 4,
+      "fee": 10,
+      "kit": [
+        { "itemId": "medkit", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.clear_ash_road.room.1", "mobIds": ["bandit_scout"] },
+        { "nameKey": "mission.clear_ash_road.room.2", "mobIds": ["bandit_scout", "bandit_scout"] },
+        { "nameKey": "mission.clear_ash_road.room.3", "mobIds": ["bandit_brute"] }
+      ],
+      "rewards": {
+        "money": 50,
+        "reputation": 10,
+        "perkPoints": 1,
+        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+      }
+    },
+    {
+      "id": "rescue_hostages",
+      "nameKey": "mission.rescue_hostages.name",
+      "descriptionKey": "mission.rescue_hostages.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_fields",
+      "factionId": "soviet",
+      "minLevel": 5,
+      "maxLevel": 7,
+      "fee": 30,
+      "kit": [
+        { "itemId": "medkit", "qty": 2 },
+        { "itemId": "ammo_medium", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.rescue_hostages.room.1", "mobIds": ["marauder", "bandit_scout"] },
+        { "nameKey": "mission.rescue_hostages.room.2", "mobIds": ["bandit_shooter", "bandit_brute"] },
+        { "nameKey": "mission.rescue_hostages.room.3", "mobIds": ["marauder", "bandit_brute"] }
+      ],
+      "rewards": {
+        "money": 120,
+        "reputation": 15,
+        "perkPoints": 1,
+        "items": [{ "itemId": "medkit", "qty": 2 }]
+      }
+    },
+    {
+      "id": "purge_lab",
+      "nameKey": "mission.purge_lab.name",
+      "descriptionKey": "mission.purge_lab.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 8,
+      "maxLevel": 10,
+      "fee": 60,
+      "kit": [
+        { "itemId": "stimpack", "qty": 1 },
+        { "itemId": "ammo_heavy", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.purge_lab.room.1", "mobIds": ["rot_walker", "spore_shooter"] },
+        { "nameKey": "mission.purge_lab.room.2", "mobIds": ["spore_hound", "spore_shooter"] },
+        { "nameKey": "mission.purge_lab.room.3", "mobIds": ["spore_priest", "rot_walker"] }
+      ],
+      "rewards": {
+        "money": 250,
+        "reputation": 20,
+        "perkPoints": 1,
+        "items": [{ "itemId": "stimpack", "qty": 2 }]
+      }
+    }
+  ]
+}
