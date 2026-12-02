@@ -1,0 +1,93 @@
+{
+  "version": "1.0",
+  "abilities": [
+    {
+      "id": "pyrokinesis",
+      "nameKey": "ability.pyrokinesis.name",
+      "descriptionKey": "ability.pyrokinesis.desc",
+      "icon": "🔥",
+      "targeting": "participant",
+      "costAp": 8,
+      "costPsi": 10,
+      "range": 6,
+      "cooldownRounds": 2,
+      "damage": { "min": 8, "max": 14 },
+      "effect": {
+        "kind": "burn",
+        "durationRounds": 1,
+        "damagePerRound": 3
+      }
+    },
+    {
+      "id": "cure",
+      "nameKey": "ability.cure.name",
+      "descriptionKey": "ability.cure.desc",
+      "icon": "✚",
+      "targeting": "self",
+      "costAp": 8,
+      "costPsi": 10,
+      "range": 0,
+      "cooldownRounds": 1,
+      "heal": { "min": 20, "max": 30 }
+    },
+    {
+      "id": "antidote",
+      "nameKey": "ability.antidote.name",
+      "descriptionKey": "ability.antidote.desc",
+      "icon": "🧪",
+      "targeting": "self",
+      "costAp": 6,
+      "costPsi": 8,
+      "range": 0,
+      "cooldownRounds": 1,
+      "cure": ["poison", "bleed", "stun", "blind"]
+    },
+    {
+      "id": "blinding_ray",
+      "nameKey": "ability.blinding_ray.name",
+      "descriptionKey": "ability.blinding_ray.desc",
+      "icon": "✦",
+      "targeting": "participant",
+      "costAp": 6,
+      "costPsi": 8,
+      "range": 6,
+      "cooldownRounds": 2,
+      "effect": {
+        "kind": "blind",
+        "durationRounds": 1,
+        "hitPenalty": 20
+      }
+    },
+    {
+      "id": "psi_shield",
+      "nameKey": "ability.psi_shield.name",
+      "descriptionKey": "ability.psi_shield.desc",
+      "icon": "🛡",
+      "targeting": "self",
+      "costAp": 6,
+      "costPsi": 12,
+      "range": 0,
+      "cooldownRounds": 3,
+      "effect": {
+        "kind": "shield",
+        "durationRounds": 2,
+        "damageReduction": 25
+      }
+    },
+    {
+      "id": "psi_stun",
+      "nameKey": "ability.psi_stun.name",
+      "descriptionKey": "ability.psi_stun.desc",
+      "icon": "✹",
+      "targeting": "participant",
+      "costAp": 10,
+      "costPsi": 14,
+      "range": 4,
+      "cooldownRounds": 3,
+      "effect": {
+        "kind": "stun",
+        "durationRounds": 1
+      }
+    }
+  ]
+}

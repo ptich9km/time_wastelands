@@ -7,6 +7,7 @@ import {
   getDungeonCurrent,
   startBattle,
   getAuthMe,
+  authLogout,
 } from './api.js';
 import { armAudioOnGesture } from './audio.js';
 import { armMusicOnGesture, music } from './music.js';
@@ -18,7 +19,7 @@ import { renderCharacterCreate } from './screens/character-create.js';
 import { renderCharacter } from './screens/character.js';
 import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
-import { renderInventory } from './screens/inventory.js';
+
 import { renderShop } from './screens/shop.js';
 import { renderCraft } from './screens/craft.js';
 import { renderPerks } from './screens/perks.js';
@@ -174,8 +175,31 @@ function handleTravelResult(result) {
   go('location', result.toLocationId);
 }
 
+function refreshTopbar() {
+  const chars = document.getElementById('characters-toggle');
+  const exit = document.getElementById('logout-toggle');
+  if (chars) chars.hidden = !account;
+  if (exit) exit.hidden = !account;
+}
+
+async function logoutToAuth() {
+  const exit = /** @type {HTMLButtonElement | null} */ (document.getElementById('logout-toggle'));
+  if (exit) exit.disabled = true;
+  try {
+    await authLogout().catch(() => null);
+  } finally {
+    account = null;
+    characters = [];
+    character = null;
+    clearRememberedScreen();
+    go('auth');
+    if (exit) exit.disabled = false;
+  }
+}
+
 function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
+  refreshTopbar();
   // The tracker is a body-level widget; every screen change rebuilds it.
   removeQuestTracker();
   if (screen === 'auth') {
@@ -274,14 +298,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     // is refreshed from the POST reply; the other two routes are shortcuts.
     renderCraft(root, {
       onBack: () => go('location', character.location_id),
-      onInventory: () => go('inventory'),
+      onInventory: () => go('character'),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { character = updated; },
       titleKey: craftTitleKey,
-    });
-  } else if (screen === 'inventory') {
-    renderInventory(root, {
-      onCharacter: () => go('character'),
     });
   } else if (screen === 'faction') {
     renderFaction(root, {
@@ -308,7 +328,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderDungeon(root, {
       onLocation: (id) => go('location', id ?? character?.location_id),
       onCharacter: () => go('character'),
-      onInventory: () => go('inventory'),
+      onInventory: () => go('character'),
       onBattle: (battleId, dungeonId) => {
         currentDungeonId = dungeonId ?? null;
         go('battle-map', battleId);
@@ -363,12 +383,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else {
     renderCharacter(root, character, {
       onOpenMap: () => go('map'),
-      onOpenInventory: () => go('inventory'),
       onOpenPerks: () => go('perks'),
       onOpenQuests: () => go('quests'),
       onOpenFaction: () => go('faction'),
       onOpenLobby: () => go('lobby'),
-      onOpenCharacters: () => go('select'),
     });
   }
 }
@@ -399,15 +417,20 @@ function renderMusicButton() {
 
 async function init() {
   for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
-    document.querySelectorAll('.lang-btn')
+    document.querySelectorAll('.lang-btn[data-lang]')
   )) {
-    if (btn.id === 'music-toggle') continue;
     btn.addEventListener('click', async () => {
       await setLang(btn.dataset.lang ?? 'ru');
       renderCurrent(); // language switch re-renders the current screen
       renderMusicButton();
     });
   }
+  document.getElementById('characters-toggle')?.addEventListener('click', () => {
+    if (account) go('select');
+  });
+  document.getElementById('logout-toggle')?.addEventListener('click', () => {
+    if (account) void logoutToAuth();
+  });
 
   armAudioOnGesture();
   armMusicOnGesture();

@@ -8,6 +8,7 @@ import type { Perk } from '../../schemas/perks';
 import type { Profession, ProfessionEffectType } from '../../schemas/professions';
 import { recalcDerivedStats } from './character';
 import { getCharacterPerkBonuses } from './perk';
+import { psiMaxFor } from './psi';
 
 export interface ProfessionBonuses {
   travelSpeedMult: number;
@@ -23,6 +24,7 @@ export interface ProfessionBonuses {
   damageMult: number;
   lootBonusMult: number;
   carryCapacityMult: number;
+  psiMaxFlat: number;
 }
 
 export type ChooseProfessionError = 'already_chosen' | 'not_found';
@@ -61,6 +63,7 @@ export function getProfessionBonuses(
     damageMult: 1,
     lootBonusMult: 1,
     carryCapacityMult: 1,
+    psiMaxFlat: 0,
   };
 
   const profession = getProfession(professionId, professions);
@@ -105,6 +108,14 @@ export function chooseProfession(
     db.prepare(
       `UPDATE characters SET profession = ?, updated_at = datetime('now') WHERE id = ?`,
     ).run(professionId, activeCharacterId(db));
+    // v0.5-fix: choosing the psionik path immediately fills the new psi pool.
+    const freshPsi = getCharacterRow(db);
+    if (freshPsi) {
+      db.prepare('UPDATE characters SET psi_current = ? WHERE id = ?').run(
+        psiMaxFor(freshPsi),
+        activeCharacterId(db),
+      );
+    }
 
     // Flat HP/AP effects live in the characters row, exactly like perk flats:
     // the UI and the battle then read the same effective maximum.
@@ -172,6 +183,9 @@ function addEffect(
       break;
     case 'carry_capacity_mult':
       bonuses.carryCapacityMult *= value;
+      break;
+    case 'psi_max_flat':
+      bonuses.psiMaxFlat += value;
       break;
   }
 }

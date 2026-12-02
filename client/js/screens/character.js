@@ -1,10 +1,17 @@
 // Character screen (stage 2): stats, HP/AP, money, location. Display only.
 
 import { t } from '../i18n.js';
-import { getInventory, getQuests, getActiveBattle, getFactionState } from '../api.js';
+import {
+  getInventory,
+  getQuests,
+  getActiveBattle,
+  getFactionState,
+  unequipItem,
+} from '../api.js';
 import { characterPortrait, itemIcon } from '../icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText } from '../item-stats.js';
+import { renderInventoryPanel } from './inventory.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
 
@@ -73,6 +80,12 @@ export function renderCharacter(root, character, options = {}) {
           ? `<p>${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
           : `<p class="muted">${t('ui.profession.none')}</p>`}
         <p class="char-faction muted">${t('ui.character.faction_none')}</p>
+        ${character.profession === 'psionik' && character.psi_max > 0
+          ? `<p>${t('ui.character.psi', {
+              cur: character.psi_current ?? 0,
+              max: character.psi_max,
+            })}</p>`
+          : ''}
         ${character.perk_points > 0
           ? `<p>${t('ui.character.perk_points', { n: character.perk_points })}
                <span class="muted">— ${t('ui.character.perk_points_note')}</span></p>`
@@ -89,16 +102,9 @@ export function renderCharacter(root, character, options = {}) {
       </div>
     </div>
   `;
-  if (options.onOpenMap || options.onOpenInventory || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onOpenCharacters) {
+  if (options.onOpenMap || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons char-controls';
-    if (options.onOpenInventory) {
-      const invBtn = document.createElement('button');
-      invBtn.className = 'btn btn-secondary';
-      invBtn.textContent = t('ui.inventory.title');
-      invBtn.addEventListener('click', () => options.onOpenInventory());
-      nav.append(invBtn);
-    }
     if (options.onOpenFaction) {
       const factionBtn = document.createElement('button');
       factionBtn.className = 'btn btn-secondary';
@@ -143,25 +149,31 @@ export function renderCharacter(root, character, options = {}) {
       mapBtn.addEventListener('click', () => options.onOpenMap());
       nav.append(mapBtn);
     }
-    // v0.4: back to the character list (and logout) without losing this save.
-    if (options.onOpenCharacters) {
-      const charsBtn = document.createElement('button');
-      charsBtn.className = 'btn btn-secondary';
-      charsBtn.textContent = t('ui.character.button.characters');
-      charsBtn.addEventListener('click', () => options.onOpenCharacters());
-      nav.append(charsBtn);
-    }
     el.append(nav);
   }
 
   // Equipment block (loaded async — inventory may not exist yet).
   const equipPanel = document.createElement('div');
   equipPanel.className = 'panel char-equipment';
-  el.append(equipPanel);
+  const inventoryPanel = document.createElement('div');
+  inventoryPanel.className = 'panel char-inventory';
+  const inventoryTitle = document.createElement('p');
+  inventoryTitle.className = 'equip-title';
+  inventoryTitle.textContent = t('ui.inventory.title');
+  const inventoryBody = document.createElement('div');
+  inventoryBody.className = 'char-inventory-body';
+  inventoryPanel.append(inventoryTitle, inventoryBody);
+  el.append(equipPanel, inventoryPanel);
   el.insertAdjacentHTML('beforeend', skillsPanel(character.skills));
-  (async () => {
-    const { status, data } = await getInventory();
-    if (status !== 200) return;
+
+  async function unequipFromDoll(entry) {
+    const res = await unequipItem(entry.inventoryId);
+    if (res.status !== 200 || !res.data) return;
+    renderDoll({ items: res.data.inventory, equipped: res.data.equipped });
+    await inventoryController?.refresh();
+  }
+
+  function renderDoll(data) {
     equipPanel.replaceChildren();
     const title = document.createElement('p');
     title.className = 'equip-title';
@@ -254,6 +266,10 @@ export function renderCharacter(root, character, options = {}) {
         }
         tip.push(t('ui.inventory.detail.price', { price: entry.item.price }));
         cell.title = tip.filter(Boolean).join('\n');
+        cell.classList.add('clickable');
+        cell.addEventListener('click', () => {
+          void unequipFromDoll(entry);
+        });
       } else {
         cell.classList.add('empty');
         const empty = document.createElement('span');
@@ -265,7 +281,18 @@ export function renderCharacter(root, character, options = {}) {
     }
 
     equipPanel.append(doll);
+  }
+
+  (async () => {
+    const { status, data } = await getInventory();
+    if (status !== 200) return;
+    renderDoll(data);
   })();
+  const inventoryController = renderInventoryPanel(inventoryBody, {
+    onChanged: (next) => {
+      renderDoll({ items: next.items, equipped: next.equipped });
+    },
+  });
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
   root.replaceChildren(el);
 

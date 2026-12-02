@@ -70,6 +70,11 @@ body {
   font-weight: 600;
 }
 
+.topbar-action {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
 .music-btn {
   min-width: 42px;
   padding: 6px 10px;
@@ -906,11 +911,42 @@ body {
   gap: 4px;
 }
 
+.char-doll-slot.clickable {
+  cursor: pointer;
+}
+
+.char-doll-slot.clickable:hover {
+  border-color: var(--accent);
+}
+
 .equip-slot-stats {
   color: #c9c0b2;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   line-height: 1.3;
+}
+
+/* v0.5-fix: inventory lives on the character sheet; the header/equipment strip
+   is gone, and the item grid + detail scroll inside one panel. */
+.char-inventory {
+  margin-top: 16px;
+}
+
+.char-inventory .equip-title {
+  margin: 0 0 8px;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.char-inventory-body {
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.char-inventory .inventory-layout {
+  margin-top: 0;
+  grid-template-columns: minmax(0, 1fr) 340px;
 }
 
 @media (max-width: 900px) {
@@ -921,6 +957,10 @@ body {
       "weapon head"
       "jacket torso"
       "legs boots";
+  }
+
+  .char-inventory .inventory-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

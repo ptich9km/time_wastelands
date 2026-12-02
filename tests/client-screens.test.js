@@ -31,6 +31,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getDungeonCurrent: vi.fn(),
     getDungeons: vi.fn(),
     getFactionState: vi.fn(),
+    unequipItem: vi.fn(),
   };
 });
 
@@ -122,9 +123,8 @@ describe('character screen', () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [{}, {}] } });
     const onOpenMap = vi.fn();
-    const onOpenInventory = vi.fn();
 
-    renderCharacter(root, CHARACTER, { onOpenMap, onOpenInventory });
+    renderCharacter(root, CHARACTER, { onOpenMap });
     expect(root.textContent).toContain('Test Runner');
     expect(root.textContent).toContain(t('ui.character.level', { level: 2 }));
     expect(root.textContent).toContain(t('ui.character.money', { money: 50 }));
@@ -140,10 +140,9 @@ describe('character screen', () => {
     ).toBeTruthy();
 
     const buttons = [...root.querySelectorAll('button')];
-    buttons.find((b) => b.textContent === t('ui.inventory.title')).click();
     buttons.find((b) => b.textContent === t('ui.location.button.map')).click();
-    expect(onOpenInventory).toHaveBeenCalledTimes(1);
     expect(onOpenMap).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('.char-inventory .inventory-embedded')).toBeTruthy();
 
     await settle();
     expect(root.querySelector('.char-equipment').textContent).toContain(
@@ -356,6 +355,15 @@ describe('inventory filters', () => {
       },
     };
   }
+
+  it('hides equipped items from the inventory grid', async () => {
+    const response = inventoryFilterResponse();
+    response.data.items[0].equippedSlot = 'weapon';
+    api.getInventory.mockResolvedValue(response);
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(3);
+  });
 
   it('defaults to all and filters armor, weapons, ammo and items', async () => {
     api.getInventory.mockResolvedValue(inventoryFilterResponse());

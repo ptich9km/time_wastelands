@@ -112,8 +112,8 @@ function makeLocation(over: Partial<Location> = {}): Location {
 }
 
 describe('data/professions.json + ProfessionSchema', () => {
-  it('загружает ровно 6 профессий, i18n-ключи есть в обоих языках', () => {
-    expect(PROFESSIONS).toHaveLength(6);
+  it('загружает ровно 7 профессий, i18n-ключи есть в обоих языках', () => {
+    expect(PROFESSIONS).toHaveLength(7);
     for (const profession of PROFESSIONS) {
       expect(gameData.i18n.ru[profession.nameKey]).toBeTruthy();
       expect(gameData.i18n.en[profession.nameKey]).toBeTruthy();
@@ -307,11 +307,11 @@ describe('professions REST API', () => {
     db.close();
   });
 
-  it('GET /api/profession → 6 профессий, current null', async () => {
+  it('GET /api/profession → 7 профессий, current null', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/profession' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.available).toHaveLength(6);
+    expect(body.available).toHaveLength(7);
     expect(body.current).toBeNull();
   });
 

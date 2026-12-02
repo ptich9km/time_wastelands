@@ -4,6 +4,7 @@
 import { t, getLang } from '../i18n.js';
 import { audio } from '../audio.js';
 import {
+  getAbilities,
   getBattle,
   getBattleHighlight,
   getCharacter,
@@ -68,8 +69,12 @@ function shootApOf(state, category) {
 
 const EFFECT_KIND_KEYS = {
   burn: 'battle.effect.burn',
+  poison: 'battle.effect.poison',
+  bleed: 'battle.effect.bleed',
+  stun: 'battle.effect.stun',
   smoke: 'battle.effect.smoke',
   flash: 'battle.effect.flash',
+  blind: 'battle.effect.blind',
 };
 
 function participantName(p) {
@@ -389,6 +394,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ['reload', 'reload'],
     ['item', 'item'],
     ['weapon', 'weapon'],
+    ['ability', 'ability'],
     ['flee', 'flee'],
     ['end_turn', 'end_turn'],
   ];
@@ -426,6 +432,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
         <span class="battle-ap"></span>
         <span class="battle-position"></span>
         <span class="battle-weapon"></span>
+        <span class="battle-psi"></span>
       </div>
       <div class="battle-buttons">
         ${buttons
@@ -487,6 +494,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
   const apEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ap'));
   const positionEl = /** @type {HTMLElement} */ (el.querySelector('.battle-position'));
   const weaponEl = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon'));
+  const psiEl = /** @type {HTMLElement} */ (el.querySelector('.battle-psi'));
   const hintEl = /** @type {HTMLElement} */ (el.querySelector('.battle-hint'));
   const errorEl = /** @type {HTMLElement} */ (el.querySelector('.battle-error'));
   const zonesEl = /** @type {HTMLElement} */ (el.querySelector('.battle-zones'));
@@ -514,11 +522,13 @@ export async function renderBattleMap(container, battleId, options = {}) {
     pendingTarget: null,
     throwItem: null,
     throwTarget: null,
+    abilityId: null,
     busy: false,
     rewards: null,
     logView: { lastLength: 0, dirty: false },
   };
   let worldLocations = [];
+  let abilityData = { abilities: [], available: false, cooldowns: {} };
   let socket = null;
   let keepalive = null;
   let reconnectTimer = null;
@@ -609,6 +619,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ui.pendingTarget = null;
     ui.throwItem = null;
     ui.throwTarget = null;
+    ui.abilityId = null;
     ui.mapView?.setAreaPreview?.(null);
     zonesEl.hidden = true;
     itemsEl.hidden = true;
@@ -680,6 +691,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
         parts.push(t('ui.battle.weapon_condition', { pct }));
       }
       weaponEl.textContent = parts.join(' • ');
+      psiEl.textContent = abilityData.available && (player.psiMax ?? 0) > 0
+        ? t('ui.battle.psi', { cur: player.psi ?? 0, max: player.psiMax })
+        : '';
     }
 
     hintEl.textContent =
@@ -691,7 +705,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
             ? t('ui.battle.mode.throw')
             : ui.mode === 'flare'
               ? t('ui.battle.mode.flare')
-              : '';
+              : ui.mode === 'ability'
+                ? t('ui.battle.mode.ability')
+                : '';
 
     const pendingTarget =
       ui.pendingTarget && state.participants.find((p) => p.id === ui.pendingTarget && p.hp > 0);
@@ -755,6 +771,15 @@ export async function renderBattleMap(container, battleId, options = {}) {
         (player.ammoReserve === undefined || player.ammoReserve > 0),
       item: active && player.ap >= apCostOf(state, 'useItem', 8),
       weapon: active && player.ap >= apCostOf(state, 'switchWeapon', 4),
+      ability:
+        active &&
+        abilityData.available &&
+        abilityData.abilities.some(
+          (ability) =>
+            player.ap >= ability.costAp &&
+            (player.psi ?? 0) >= ability.costPsi &&
+            (player.abilityCooldowns?.[ability.id] ?? 0) === 0,
+        ),
       flee: active && player.position === 'run',
       end_turn: active,
     };
@@ -1305,6 +1330,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
       return;
     }
 
+    if (ui.mode === 'ability' && ui.abilityId) {
+      const target = findMobAt(hex);
+      if (!target) {
+        showError('invalid_ability_target');
+        return;
+      }
+      const abilityId = ui.abilityId;
+      clearMode();
+      void doAction({ type: 'useAbility', abilityId, targetId: target.id });
+      return;
+    }
+
     if (ui.mode === 'shoot') {
       const target = findMobAt(hex);
       if (target) {
@@ -1450,6 +1487,60 @@ export async function renderBattleMap(container, battleId, options = {}) {
       btn.addEventListener('click', () => {
         itemsEl.hidden = true;
         doAction({ type: 'useItem', itemId: row.itemId, inventoryId: row.inventoryId });
+      });
+      itemsEl.append(btn);
+    }
+    const close = document.createElement('button');
+    close.className = 'btn battle-item-close';
+    close.textContent = t('ui.battle.button.close');
+    close.addEventListener('click', () => {
+      itemsEl.hidden = true;
+    });
+    itemsEl.append(close);
+    itemsEl.hidden = false;
+    zonesEl.hidden = true;
+  }
+
+  function openAbilities() {
+    clearError();
+    const player = playerOf(ui.state);
+    if (!player) return;
+    itemsEl.replaceChildren();
+    const title = document.createElement('p');
+    title.className = 'battle-side-title';
+    title.textContent = t('ui.battle.abilities.title');
+    itemsEl.append(title);
+    if (!abilityData.available || abilityData.abilities.length === 0) {
+      const empty = document.createElement('p');
+      empty.textContent = t('ui.battle.abilities.empty');
+      itemsEl.append(empty);
+    }
+    for (const ability of abilityData.abilities) {
+      const cooldown = player.abilityCooldowns?.[ability.id] ?? 0;
+      const btn = document.createElement('button');
+      btn.className = 'btn btn-secondary battle-item-btn battle-ability-btn';
+      btn.textContent = `${ability.icon} ${t(ability.nameKey)} · ${t('ui.battle.abilities.cost', {
+        ap: ability.costAp,
+        psi: ability.costPsi,
+      })}`;
+      if (cooldown > 0) {
+        btn.textContent += ` · ${t('ui.battle.abilities.cooldown', { n: cooldown })}`;
+      }
+      btn.title = t(ability.descriptionKey);
+      btn.disabled =
+        cooldown > 0 ||
+        player.ap < ability.costAp ||
+        (player.psi ?? 0) < ability.costPsi;
+      btn.addEventListener('click', () => {
+        if (ability.targeting === 'self') {
+          itemsEl.hidden = true;
+          void doAction({ type: 'useAbility', abilityId: ability.id });
+          return;
+        }
+        ui.abilityId = ability.id;
+        ui.mode = 'ability';
+        itemsEl.hidden = true;
+        redraw();
       });
       itemsEl.append(btn);
     }
@@ -1612,6 +1703,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
       case 'weapon':
         openWeapons();
         break;
+      case 'ability':
+        openAbilities();
+        break;
       case 'flee':
         doAction({ type: 'flee' });
         break;
@@ -1663,9 +1757,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
     redraw();
   }
 
+  async function loadAbilities() {
+    const { status, data } = await getAbilities().catch(() => ({ status: 0, data: null }));
+    if (status !== 200 || !data) return;
+    abilityData = data;
+    redraw();
+  }
+
   const worldRes = await getWorld().catch(() => ({ status: 0, data: null }));
   worldLocations = worldRes.data?.locations ?? [];
   renderMute();
   loadWeaponBurst();
+  loadAbilities();
   connect();
 }

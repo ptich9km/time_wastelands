@@ -164,6 +164,12 @@ export async function postBattleAction(id, action, lang) {
   return { status: res.status, data };
 }
 
+export async function getAbilities() {
+  const res = await fetch('/api/abilities');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getBattleHighlight(id, action, itemId = null) {
   const query = new URLSearchParams({ action });
   if (itemId) query.set('itemId', itemId);

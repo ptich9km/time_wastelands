@@ -57,6 +57,14 @@
         { "type": "loot_bonus_mult", "value": 1.15 },
         { "type": "carry_capacity_mult", "value": 1.2 }
       ]
+    },
+    {
+      "id": "psionik",
+      "nameKey": "profession.psionik.name",
+      "descriptionKey": "profession.psionik.desc",
+      "effects": [
+        { "type": "carry_capacity_mult", "value": 0.8 }
+      ]
     }
   ]
 }

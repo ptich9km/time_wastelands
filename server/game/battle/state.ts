@@ -75,7 +75,9 @@ export type Equipment = z.infer<typeof EquipmentSchema>;
 
 export const EffectSchema = z.object({
   id: z.string(),
-  kind: z.enum(['poison', 'bleed', 'stun', 'buff', 'debuff', 'burn', 'smoke', 'flash']),
+  kind: z.enum([
+    'poison', 'bleed', 'stun', 'buff', 'debuff', 'burn', 'smoke', 'flash', 'blind',
+  ]),
   ttlRounds: z.number().int().min(0),
   payload: z.record(z.string(), z.unknown()).optional(), // v0.2
 });
@@ -159,6 +161,10 @@ export const ParticipantSchema = z.object({
   isElite: z.boolean().optional(),
   // v0.4: golden mobs are a rare loot variant; never combined with isElite.
   isGolden: z.boolean().optional(),
+  // v0.5-fix: psi pool and per-ability cooldowns for active abilities.
+  psi: z.number().int().min(0).optional(),
+  psiMax: z.number().int().min(0).optional(),
+  abilityCooldowns: z.record(z.string(), z.number().int().min(0)).optional(),
   // v0.5: consecutive energy shots without a reload, used for overheat.
   energyShots: z.number().int().min(0).optional(),
   // v0.5-fix: the best loose ammo loaded into the magazine adds damage/pen.

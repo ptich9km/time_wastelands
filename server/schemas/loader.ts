@@ -12,6 +12,7 @@ import { ShopsFileSchema, type ShopsFile } from './shops';
 import { NpcsFileSchema, type NpcsFile } from './npcs';
 import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
+import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
 import {
   createQuestsFileSchema,
@@ -46,6 +47,7 @@ export type GameData = {
   npcs: NpcsFile;
   perks: PerksFile;
   professions: ProfessionsFile;
+  abilities: AbilitiesFile;
   quests: QuestsFile;
   dungeons: DungeonsFile;
   recipes: RecipesFile;
@@ -65,6 +67,9 @@ export function loadGameData(dataDir: string): GameData {
   const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
   const professions = ProfessionsFileSchema.parse(
     readJson(path.join(dataDir, 'professions.json')),
+  );
+  const abilities = AbilitiesFileSchema.parse(
+    readJson(path.join(dataDir, 'abilities.json')),
   );
   const quests = createQuestsFileSchema({
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
@@ -94,6 +99,7 @@ export function loadGameData(dataDir: string): GameData {
     npcs,
     perks,
     professions,
+    abilities,
     quests,
     dungeons,
     recipes,
@@ -110,6 +116,7 @@ export function loadGameData(dataDir: string): GameData {
     npcs,
     perks,
     professions,
+    abilities,
     quests,
     dungeons,
     recipes,
@@ -193,6 +200,10 @@ export function crossValidate(data: GameData): void {
   for (const profession of data.professions.professions) {
     requiredKeys.add(profession.nameKey);
     requiredKeys.add(profession.descriptionKey);
+  }
+  for (const ability of data.abilities.abilities) {
+    requiredKeys.add(ability.nameKey);
+    requiredKeys.add(ability.descriptionKey);
   }
   for (const quest of data.quests.quests) {
     requiredKeys.add(quest.nameKey);

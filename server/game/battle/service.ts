@@ -9,6 +9,7 @@ import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { applyAction, runEnemyTurn } from './engine';
 import { getEquipped, getInventory, removeItem } from '../../db/inventory-repo';
+import { getCharacter } from '../entities/character';
 import { getBattle, getActiveBattleForCharacter, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
@@ -186,12 +187,14 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     db,
     gameData.professions.professions,
   );
+  const character = getCharacter(db);
   const result = applyAction({
     state,
     action,
     config: gameData.battleConfig,
     items: gameData.items.items,
     mobs: engineMobs,
+    abilities: character?.profession === 'psionik' ? gameData.abilities.abilities : [],
     inventory: getInventory(db),
     rng,
     lang,

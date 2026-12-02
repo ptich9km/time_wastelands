@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import type { Character } from '../entities/character';
+import { psiMaxFor } from '../entities/psi';
 import { getEquipped, getInventory, type EquippedEntry } from '../../db/inventory-repo';
 import type { Mob } from '../../schemas/mobs';
 import type { WorldFile } from '../../schemas/world';
@@ -278,6 +279,9 @@ export function buildBattleState(
     weaponShots: 0,
     weaponHits: 0,
     armorHits: { head: 0, torso: 0, arms: 0, legs: 0 },
+    psi: Math.min(character.psi_current, psiMaxFor(character)),
+    psiMax: psiMaxFor(character),
+    abilityCooldowns: {},
     effects: [],
     characterName: character.name,
     level: character.level,
@@ -310,7 +314,15 @@ export function buildBattleState(
       position: 'stand',
       // Mobs spawn to the east and look west, toward the player.
       facing: 3,
-      equipment: { weaponId: null, armor: { head: null, torso: null, arms: null, legs: null } },
+      equipment: {
+        weaponId: effective.equipment?.weaponId ?? null,
+        armor: effective.equipment?.armor ?? {
+          head: null,
+          torso: null,
+          arms: null,
+          legs: null,
+        },
+      },
       effects: [],
       mobLevel: effective.level,
       mobNameKey: effective.nameKey,

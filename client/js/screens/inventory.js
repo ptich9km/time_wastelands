@@ -101,25 +101,11 @@ function conditionLines(entry) {
   return lines;
 }
 
-// options: { onCharacter() }
-export function renderInventory(root, options) {
-  const wrap = document.createElement('div');
-  wrap.className = 'inventory-screen';
-
-  const head = document.createElement('div');
-  head.className = 'inventory-head';
-  const title = document.createElement('h2');
-  title.className = 'inventory-title';
-  title.textContent = t('ui.inventory.title');
-  const buttons = document.createElement('div');
-  buttons.className = 'screen-buttons';
-  const charBtn = document.createElement('button');
-  charBtn.className = 'btn btn-secondary';
-  charBtn.textContent = t('ui.inventory.button.character');
-  charBtn.addEventListener('click', () => options.onCharacter());
-  buttons.append(charBtn);
-  head.append(title, buttons);
-
+// options: { onCharacter(), onChanged(state) }
+// The same panel is used both by the legacy standalone route and inside the
+// character sheet. `embedded` hides the duplicate equipment strip because the
+// character sheet already renders the paper doll.
+function mountInventory(host, options, embedded) {
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
 
@@ -133,14 +119,17 @@ export function renderInventory(root, options) {
   filtersEl.className = 'inventory-filters';
   const grid = document.createElement('div');
   grid.className = 'inv-grid';
-  left.append(slotsEl, filtersEl, grid);
+  if (!embedded) left.append(slotsEl);
+  left.append(filtersEl, grid);
 
   const detailEl = document.createElement('div');
   detailEl.className = 'inv-detail';
   layout.append(left, detailEl);
 
-  wrap.append(head, errorEl, layout);
-  root.replaceChildren(wrap);
+  const wrap = document.createElement('div');
+  wrap.className = embedded ? 'inventory-embedded' : '';
+  wrap.append(errorEl, layout);
+  host.replaceChildren(wrap);
 
   let state = null;
   let activeFilter = 'all';
@@ -203,6 +192,7 @@ export function renderInventory(root, options) {
           equipped: res.data.equipped ?? state.equipped,
           character: res.data.character ?? state.character,
         };
+        options.onChanged?.(state);
         renderAll();
         const updated = itemByInventoryId(entry.inventoryId);
         if (updated) renderDetail(updated);
@@ -266,6 +256,7 @@ export function renderInventory(root, options) {
           equipped: res.data.equipped,
           items: res.data.inventory,
         };
+        options.onChanged?.(state);
         renderAll();
       } else {
         const code = res.data?.error ?? 'not_found';
@@ -348,7 +339,7 @@ export function renderInventory(root, options) {
     }
 
     const visibleItems = state.items.filter((entry) =>
-      matchesItemFilter(entry.item, activeFilter),
+      !entry.equippedSlot && matchesItemFilter(entry.item, activeFilter),
     );
     if (visibleItems.length === 0) {
       const empty = document.createElement('p');
@@ -383,16 +374,18 @@ export function renderInventory(root, options) {
       grid.append(card);
     }
 
-    const capacity = document.createElement('p');
-    capacity.className = 'inv-capacity';
-    capacity.textContent = t('ui.inventory.capacity', {
-      used: state.capacity.usedSlots,
-      max: state.capacity.maxSlots,
-    });
-    grid.append(capacity);
+    if (state.capacity) {
+      const capacity = document.createElement('p');
+      capacity.className = 'inv-capacity';
+      capacity.textContent = t('ui.inventory.capacity', {
+        used: state.capacity.usedSlots,
+        max: state.capacity.maxSlots,
+      });
+      grid.append(capacity);
+    }
   }
 
-  (async () => {
+  async function refresh() {
     const { status, data } = await getInventory();
     if (status !== 200) {
       errorEl.textContent = t('ui.error.data');
@@ -400,5 +393,38 @@ export function renderInventory(root, options) {
     }
     state = data;
     renderAll();
-  })();
+  }
+
+  refresh();
+  return { refresh };
+}
+
+/** Inventory block for the character sheet; equipment stays on the paper doll. */
+export function renderInventoryPanel(host, options = {}) {
+  return mountInventory(host, options, true);
+}
+
+/** Legacy standalone route kept for direct links and the existing screen tests. */
+export function renderInventory(root, options) {
+  const wrap = document.createElement('div');
+  wrap.className = 'inventory-screen';
+
+  const head = document.createElement('div');
+  head.className = 'inventory-head';
+  const title = document.createElement('h2');
+  title.className = 'inventory-title';
+  title.textContent = t('ui.inventory.title');
+  const buttons = document.createElement('div');
+  buttons.className = 'screen-buttons';
+  const charBtn = document.createElement('button');
+  charBtn.className = 'btn btn-secondary';
+  charBtn.textContent = t('ui.inventory.button.character');
+  charBtn.addEventListener('click', () => options.onCharacter());
+  buttons.append(charBtn);
+  head.append(title, buttons);
+
+  const host = document.createElement('div');
+  wrap.append(head, host);
+  root.replaceChildren(wrap);
+  return mountInventory(host, options, false);
 }

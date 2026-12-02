@@ -31,6 +31,7 @@ vi.mock('../client/js/audio.js', () => ({
 
 vi.mock('../client/js/api.js', () => ({
   getBattle: vi.fn(async () => ({ status: 200, data: null })),
+  getAbilities: vi.fn(async () => ({ status: 200, data: { abilities: [], available: false, cooldowns: {} } })),
   getBattleHighlight: vi.fn(async () => ({ status: 200, data: { los: ['1,0'] } })),
   getCharacter: vi.fn(async () => ({ status: 200, data: null })),
   getInventory: vi.fn(async () => ({
@@ -174,6 +175,62 @@ describe('battle attack UX', () => {
 
     expect(api.getBattleHighlight).toHaveBeenCalledWith('battle-1', 'move');
     expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 1, r: 0 } });
+  });
+
+  it('opens the psi panel and sends an ability action to the clicked mob', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    api.getAbilities.mockResolvedValueOnce({
+      status: 200,
+      data: {
+        available: true,
+        psi: 40,
+        psiMax: 60,
+        cooldowns: {},
+        abilities: [
+          {
+            id: 'pyrokinesis',
+            nameKey: 'ability.pyrokinesis.name',
+            descriptionKey: 'ability.pyrokinesis.desc',
+            icon: '🔥',
+            targeting: 'participant',
+            costAp: 8,
+            costPsi: 10,
+            range: 6,
+            cooldownRounds: 2,
+          },
+        ],
+      },
+    });
+    const initial = makeState(21, 20);
+    initial.participants[0].psi = 40;
+    initial.participants[0].psiMax = 60;
+    initial.participants[0].abilityCooldowns = {};
+    mocks.initialState = initial;
+    mocks.responses.push(makeState(13, 20));
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const abilityBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'ability',
+    );
+    expect(abilityBtn.disabled).toBe(false);
+    abilityBtn.click();
+    const ability = container.querySelector('.battle-ability-btn');
+    expect(ability.textContent).toContain('ability.pyrokinesis.name');
+    ability.click();
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toContainEqual({
+      type: 'useAbility',
+      abilityId: 'pyrokinesis',
+      targetId: 'mob_1',
+    });
   });
 
   it('opens the throw menu and sends a throw action for the selected item', async () => {

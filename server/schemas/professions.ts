@@ -19,6 +19,7 @@ export const ProfessionEffectTypeSchema = z.enum([
   'damage_mult',
   'loot_bonus_mult',
   'carry_capacity_mult',
+  'psi_max_flat',
 ]);
 export type ProfessionEffectType = z.infer<typeof ProfessionEffectTypeSchema>;
 

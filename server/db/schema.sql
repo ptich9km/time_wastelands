@@ -58,6 +58,8 @@ CREATE TABLE IF NOT EXISTS characters (
   perk_points INTEGER NOT NULL DEFAULT 0,
   -- v0.2-B2a: chosen profession; NULL = not chosen yet.
   profession TEXT NULL,
+  -- v0.5-fix: psi energy persists between battles and is spent by abilities.
+  psi_current INTEGER NOT NULL DEFAULT 0,
   -- Stage 06b-fix: last out-of-battle rest timestamp (ISO string).
   last_rest_at TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

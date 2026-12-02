@@ -44,10 +44,18 @@ import {
   weaponAccuracyBonus,
   type ItemCondition,
 } from '../items/condition';
+import type { Ability } from '../../schemas/abilities';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
 import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
 import { t, type Lang } from '../../i18n';
+import {
+  defaultInfluencePayload,
+  influenceLogKey,
+  influenceTicks,
+  isStunned,
+  type InfluenceKind,
+} from './influences';
 
 const PLAYER_ID = 'player';
 const AIM_BONUS = 15;
@@ -257,11 +265,12 @@ function participantLabel(participant: Participant, lang: Lang): string {
 }
 
 type SpecialEffectSpec = {
-  kind: 'smoke' | 'flash' | 'burn';
+  kind: InfluenceKind | 'smoke' | 'flash';
   durationRounds: number;
   radius?: number;
   damagePerRound?: number;
   stunRounds?: number;
+  hitPenalty?: number;
 };
 
 function applySpecialEffect(
@@ -270,12 +279,22 @@ function applySpecialEffect(
   sourceId: string,
   config: BattleConfig,
 ): void {
-  const payload: Record<string, number> = {};
-  if (effect.kind === 'burn') {
-    payload.damagePerRound = effect.damagePerRound ?? config.specialWeapons.burnDamagePerRound;
-  } else if (effect.kind === 'flash') {
-    payload.hitPenalty = config.specialWeapons.flashHitPenalty;
+  let payload: Record<string, number> = {};
+  if (effect.kind === 'burn' || effect.kind === 'poison' || effect.kind === 'bleed') {
+    payload = defaultInfluencePayload(
+      effect.kind,
+      effect.damagePerRound ?? (effect.kind === 'burn'
+        ? config.specialWeapons.burnDamagePerRound
+        : undefined),
+    );
+  } else if (effect.kind === 'flash' || effect.kind === 'blind') {
+    payload = {
+      ...defaultInfluencePayload('blind'),
+      hitPenalty: config.specialWeapons.flashHitPenalty,
+    };
     if ((effect.stunRounds ?? 0) > 0) payload.stunRounds = effect.stunRounds ?? 1;
+  } else if (effect.kind === 'stun') {
+    payload = { stunRounds: effect.stunRounds ?? 1 };
   }
   // Re-using the same grenade refreshes the effect instead of stacking it.
   target.effects = target.effects.filter((entry) => entry.id !== sourceId);
@@ -506,6 +525,8 @@ export function applyAction(params: {
   config: BattleConfig;
   items: Item[];
   mobs: Mob[];
+  // v0.5-fix: active abilities available to this character.
+  abilities?: Ability[];
   // v0.5-fix: switching weapons needs the character's real inventory rows.
   inventory?: InventoryRow[];
   rng: () => number;
@@ -1020,6 +1041,9 @@ export function applyAction(params: {
           rng,
         });
         Object.assign(target, zoneResult.newParticipant);
+        if (weapon.weaponCategory === 'melee' && target.hp > 0) {
+          applySpecialEffect(target, { kind: 'bleed', durationRounds: 2 }, 'weapon_bleed', config);
+        }
 
         push(
           crit ? 'crit' : 'hit',
@@ -1124,6 +1148,127 @@ export function applyAction(params: {
           stance: t(`ui.battle.position.${action.stance}`, lang),
         }),
       );
+      break;
+    }
+
+    case 'useAbility': {
+      const ability = params.abilities?.find((entry) => entry.id === action.abilityId);
+      if (!ability) return { ok: false, error: 'unknown_ability' };
+      if ((player.psiMax ?? 0) <= 0) return { ok: false, error: 'ability_unavailable' };
+      const cooldown = player.abilityCooldowns?.[ability.id] ?? 0;
+      if (cooldown > 0) return { ok: false, error: 'ability_cooldown' };
+      if (player.ap < ability.costAp) return { ok: false, error: 'not_enough_ap' };
+      if ((player.psi ?? 0) < ability.costPsi) return { ok: false, error: 'not_enough_psi' };
+
+      let target: Participant = player;
+      if (ability.targeting === 'participant') {
+        target = next.participants.find(
+          (entry) => entry.id === action.targetId && entry.hp > 0,
+        ) ?? player;
+        if (target.id === PLAYER_ID && action.targetId !== PLAYER_ID) {
+          return { ok: false, error: 'invalid_ability_target' };
+        }
+        if (hexDistance(player.hex, target.hex) > ability.range) {
+          return { ok: false, error: 'out_of_range' };
+        }
+      }
+
+      player.ap -= ability.costAp;
+      player.psi = (player.psi ?? 0) - ability.costPsi;
+      player.abilityCooldowns = {
+        ...(player.abilityCooldowns ?? {}),
+        [ability.id]: ability.cooldownRounds,
+      };
+      const abilityName = t(ability.nameKey, lang);
+
+      if (ability.damage) {
+        const damage = rollDamage({
+          weaponDamage: ability.damage,
+          ammoBonus: 0,
+          rng,
+        });
+        const zoneResult = applyZoneDamage(target, 'torso', damage);
+        Object.assign(target, zoneResult.newParticipant);
+        push(
+          'hit',
+          t('battle.log.ability_damage', lang, {
+            ability: abilityName,
+            target: participantLabel(target, lang),
+            dmg: damage,
+          }),
+          PLAYER_ID,
+          { targetId: target.id, damage },
+        );
+      }
+
+      if (ability.heal && target.id === PLAYER_ID) {
+        const desired = Math.round(
+          ability.heal.min + rng() * Math.max(0, ability.heal.max - ability.heal.min),
+        );
+        const healed = Math.min(desired, Math.max(0, player.hpMax - player.hp));
+        player.hp += healed;
+        push(
+          'heal',
+          t('battle.log.ability_heal', lang, { ability: abilityName, hp: healed }),
+          PLAYER_ID,
+        );
+      }
+
+      if (ability.cure.length > 0) {
+        player.effects = player.effects.filter(
+          (effect) => !ability.cure.some((kind) => kind === effect.kind),
+        );
+        push('info', t('battle.log.ability_cure', lang, { ability: abilityName }), PLAYER_ID);
+      }
+
+      if (ability.effect) {
+        if (ability.effect.kind === 'shield') {
+          player.effects = player.effects.filter((effect) => effect.id !== `ability_${ability.id}`);
+          player.effects.push({
+            id: `ability_${ability.id}`,
+            kind: 'buff',
+            ttlRounds: ability.effect.durationRounds,
+            payload: { damageReduction: ability.effect.damageReduction ?? 0 },
+          });
+          push(
+            'info',
+            t('battle.log.ability_shield', lang, {
+              ability: abilityName,
+              rounds: ability.effect.durationRounds,
+            }),
+            PLAYER_ID,
+          );
+        } else {
+          applySpecialEffect(
+            target,
+            {
+              kind: ability.effect.kind,
+              durationRounds: ability.effect.durationRounds,
+              damagePerRound: ability.effect.damagePerRound,
+              hitPenalty: ability.effect.hitPenalty,
+            },
+            `ability_${ability.id}`,
+            config,
+          );
+          const key = ability.effect.kind === 'stun'
+            ? 'battle.log.ability_stun'
+            : ability.effect.kind === 'blind'
+              ? 'battle.log.ability_blind'
+              : 'battle.log.ability_use';
+          push(
+            'info',
+            t(key, lang, {
+              ability: abilityName,
+              target: participantLabel(target, lang),
+            }),
+            PLAYER_ID,
+          );
+        }
+      }
+
+      if (!ability.damage && !ability.heal && ability.cure.length === 0 && !ability.effect) {
+        return { ok: false, error: 'invalid_action' };
+      }
       break;
     }
 
@@ -1338,27 +1483,31 @@ export function runEnemyTurn(params: {
 
   const player = next.participants.find((p) => p.kind === 'player');
 
-  // v0.5 spec-12: burn ticks at the start of the enemy turn, before mobs act.
-  // Fire is a hex area; the legacy per-participant effect is still honoured so
-  // old saved battles keep burning.
+  // v0.5-fix: poison, bleed and fire tick at the start of the enemy turn,
+  // before mobs act. Burn still honours the hex area; poison/bleed stay on the
+  // participant and follow them.
   for (const participant of next.participants) {
     if (participant.hp <= 0) continue;
-    const tick = Math.max(
-      effectNumber(participant.effects, 'damagePerRound'),
-      burnDamageAt(next, participant.hex),
-    );
-    if (tick <= 0) continue;
-    const result = applyZoneDamage(participant, 'torso', tick);
-    Object.assign(participant, result.newParticipant);
-    push(
-      'info',
-      t('battle.log.burn_tick', lang, {
-        target: participantLabel(participant, lang),
-        dmg: tick,
-      }),
-      participant.kind === 'player' ? PLAYER_ID : participant.id,
-      { targetId: participant.id, damage: tick, burn: true },
-    );
+    const ticks = influenceTicks(participant.effects, burnDamageAt(next, participant.hex));
+    for (const tick of ticks) {
+      if (participant.hp <= 0) break;
+      const result = applyZoneDamage(participant, 'torso', tick.damage);
+      Object.assign(participant, result.newParticipant);
+      push(
+        'info',
+        t(influenceLogKey(tick.kind), lang, {
+          target: participantLabel(participant, lang),
+          dmg: tick.damage,
+        }),
+        participant.kind === 'player' ? PLAYER_ID : participant.id,
+        {
+          targetId: participant.id,
+          damage: tick.damage,
+          influence: tick.kind,
+          ...(tick.kind === 'burn' ? { burn: true } : {}),
+        },
+      );
+    }
   }
   checkBattleEnd(next, push, lang);
 
@@ -1380,9 +1529,9 @@ export function runEnemyTurn(params: {
     const mobLabel = t(mob.mobNameKey ?? '', lang);
     const movePath: HexCoord[] = [{ ...mob.hex }];
 
-    // spec-12: a flare flash stuns for one enemy turn. The effect is consumed
-    // here and expires during the normal end-of-round tick.
-    if (effectNumber(mob.effects, 'stunRounds') > 0) {
+    // spec-12: a flare flash or an explicit stun effect skips the turn. The
+    // effect is consumed here and expires during the normal end-of-round tick.
+    if (isStunned(mob.effects)) {
       push('info', t('battle.log.mob_stunned', lang, { mob: mobLabel }), mob.id);
       continue;
     }
@@ -1521,13 +1670,15 @@ export function runEnemyTurn(params: {
           armorSkillBonus: params.armorSkillBonus ?? 0,
         });
         const penetrated = rollPenetration({ pen: def.attack.pen, rng });
-        const finalDamage = damageWithPenetration({
+        const rawDamage = damageWithPenetration({
           baseDamage: damage,
           absorb,
           penetrated,
           config: config.penetration,
           damageConfig: config.damage,
         });
+        const reduction = clamp(effectNumber(player.effects, 'damageReduction') / 100, 0, 0.9);
+        const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
         const zoneResult = applyZoneDamage(player, decision.zone, finalDamage, {
           breakChance: LIMB_BREAK_CHANCE,
           rng,
@@ -1555,6 +1706,12 @@ export function runEnemyTurn(params: {
             t('battle.log.zone_broke', lang, { target: targetName, zone: zoneName }),
             mob.id,
           );
+        }
+
+        if (def.tags.includes('spore') && player.hp > 0) {
+          // The end-of-round tick consumes one round immediately, so three
+          // rounds here means two actual poison ticks.
+          applySpecialEffect(player, { kind: 'poison', durationRounds: 3 }, 'spore_poison', config);
         }
 
         if (player.hp === 0) {
@@ -1603,6 +1760,14 @@ export function runEnemyTurn(params: {
   next.areas = (next.areas ?? [])
     .map((area) => ({ ...area, ttlRounds: area.ttlRounds - 1 }))
     .filter((area) => area.ttlRounds > 0);
+  for (const participant of next.participants) {
+    if (!participant.abilityCooldowns) continue;
+    participant.abilityCooldowns = Object.fromEntries(
+      Object.entries(participant.abilityCooldowns)
+        .map(([id, rounds]) => [id, Math.max(0, Number(rounds) - 1)])
+        .filter(([, rounds]) => Number(rounds) > 0),
+    );
+  }
   next.phase = next.status === 'active' ? 'player_turn' : 'finished';
   next.currentActorId = PLAYER_ID;
   push('system', t('battle.log.round_start', lang, { n: next.round }), 'system');

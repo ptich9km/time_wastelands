@@ -35,6 +35,12 @@ export const ActionSchema = z.discriminatedUnion('type', [
     itemId: z.string().min(1),
     inventoryId: z.number().int().positive(),
   }),
+  z.object({
+    type: z.literal('useAbility'),
+    abilityId: z.string().min(1),
+    targetId: z.string().min(1).optional(),
+    to: HexCoordSchema.optional(),
+  }),
   z.object({ type: z.literal('flee') }),
   z.object({ type: z.literal('endTurn') }),
   z.object({ type: z.literal('aim') }),
@@ -69,6 +75,11 @@ export type ActionError =
   | 'requirements_not_met'
   | 'cover_not_available'
   | 'run_not_available'
+  | 'unknown_ability'
+  | 'ability_unavailable'
+  | 'not_enough_psi'
+  | 'ability_cooldown'
+  | 'invalid_ability_target'
   | 'invalid_action';
 
 export type ActionResult =

@@ -427,6 +427,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         hp_max: levelable.hpMax,
         ap_max: levelable.apMax,
         perk_points: levelable.perkPoints,
+        psi_current: player?.psi ?? current.psi_current,
       });
 
       // v0.2-C2b-fix: room progression is part of the battle outcome. The run
@@ -441,6 +442,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         hp_current: 1,
         money: Math.floor(current.money * 0.9),
         location_id: world.startLocationId,
+        psi_current: player?.psi ?? current.psi_current,
       });
       // v0.2-C2a: a defeat ends the dungeon run — the player is already in the
       // starting city, so the run cannot be resumed.
@@ -449,7 +451,11 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         exitDungeon(db, activeRun, 'failed');
       }
     } else {
-      character = updateCharacter(db, { id: current.id, hp_current: player?.hp ?? 0 });
+      character = updateCharacter(db, {
+        id: current.id,
+        hp_current: player?.hp ?? 0,
+        psi_current: player?.psi ?? current.psi_current,
+      });
     }
 
     // v0.2-B3: armor is learned by taking hits — exactly one use per battle

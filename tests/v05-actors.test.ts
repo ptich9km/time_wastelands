@@ -74,14 +74,21 @@ describe('v0.5 location actors', () => {
     }
   });
 
-  it('caps actor gear by level and folds armor into effective HP', () => {
+  it('caps actor gear and passes real armor into the mob', () => {
     for (const actor of getLocationActors(db, 'zarya')) {
       if (actor.equipment.weaponId) {
         const weapon = gameData.items.items.find((item) => item.id === actor.equipment.weaponId)!;
         expect(weapon.price, actor.equipment.weaponId).toBeLessThanOrEqual(200 + actor.level * 200);
       }
       const mob = actorToMob(actor, gameData.items.items);
-      expect(mob.hp).toBeGreaterThanOrEqual(actor.hp);
+      // Armour no longer inflates HP: the engine gets the actual pieces.
+      expect(mob.hp).toBe(actor.hp);
+      expect(mob.equipment?.armor).toEqual({
+        head: actor.equipment.armor.head,
+        torso: actor.equipment.armor.torso,
+        arms: null,
+        legs: actor.equipment.armor.legs,
+      });
     }
   });
 

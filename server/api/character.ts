@@ -6,6 +6,7 @@ import { listCharacters, updateCharacter } from '../db/character-repo';
 import { getAllSkills } from '../game/entities/skills';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { psiMaxFor } from '../game/entities/psi';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -27,7 +28,13 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(404).send({ error: 'no_character' });
     }
     // v0.2-B3: all 7 skills ride along with the character payload.
-    return { character: { ...character, skills: getAllSkills(app.db) } };
+    return {
+      character: {
+        ...character,
+        psi_max: psiMaxFor(character),
+        skills: getAllSkills(app.db),
+      },
+    };
   });
 
   app.post<{ Body: unknown }>('/api/character', async (req, reply) => {

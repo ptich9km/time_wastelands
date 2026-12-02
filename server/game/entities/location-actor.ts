@@ -289,16 +289,6 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     weapon && weapon.type === 'weapon' && weapon.ammoType
       ? `ammo_${weapon.ammoType}`
       : 'ammo_light';
-  // The battle engine has no mob armor model, so visible actor armor is folded
-  // into effective HP instead of staying cosmetic.
-  let armorRating = 0;
-  for (const slot of ['head', 'torso', 'legs'] as const) {
-    const armorId = actor.equipment.armor[slot];
-    const armor = armorId
-      ? items.find((item) => item.type === 'armor' && item.id === armorId)
-      : undefined;
-    if (armor && armor.type === 'armor') armorRating += armor.armor[slot] ?? 0;
-  }
   const lootEntries = [
     { itemId: 'army_tag', weight: 1, qty: [1, 2] as [number, number] },
     ...(weapon ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }] : []),
@@ -312,7 +302,18 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     nameKey: actor.nameKey,
     descriptionKey: faction?.nameKey,
     level,
-    hp: actor.hp + Math.round(armorRating * 1.5),
+    hp: actor.hp,
+    // v0.5-fix: armour is no longer folded into HP; the engine sees the real
+    // pieces and applies zone absorption/penetration.
+    equipment: {
+      weaponId: actor.equipment.weaponId,
+      armor: {
+        head: actor.equipment.armor.head,
+        torso: actor.equipment.armor.torso,
+        arms: null,
+        legs: actor.equipment.armor.legs,
+      },
+    },
     stats: {
       str: 5 + Math.floor(level / 2),
       agi: 4 + Math.floor(level / 2),

@@ -29,6 +29,7 @@ const EFFECTS = {
   damage_mult: { key: 'damage', kind: 'mult' },
   loot_bonus_mult: { key: 'loot', kind: 'mult' },
   carry_capacity_mult: { key: 'carry', kind: 'mult' },
+  psi_max_flat: { key: 'psi', kind: 'plus' },
 };
 
 function effectText(effect) {

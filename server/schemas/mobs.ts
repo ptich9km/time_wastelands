@@ -28,6 +28,18 @@ export const MobLootSchema = z.object({
   rare: z.array(LootEntrySchema).default([]),
 });
 
+// v0.5-fix: generated human actors carry real armour into battle. Ordinary
+// mobs leave it unset.
+export const MobEquipmentSchema = z.object({
+  weaponId: z.string().nullable().optional(),
+  armor: z.object({
+    head: z.string().nullable(),
+    torso: z.string().nullable(),
+    arms: z.string().nullable(),
+    legs: z.string().nullable(),
+  }),
+});
+
 export const EliteConfigSchema = z.object({
   hpMult: z.number().positive().default(1.5),
   dmgMult: z.number().positive().default(1.3),
@@ -44,6 +56,8 @@ export const MobSchema = z.object({
   hp: z.number().int().min(1),
   stats: MobStatsSchema,
   attack: MobAttackSchema,
+  // v0.5-fix: real armour for human actors; regular mobs omit this.
+  equipment: MobEquipmentSchema.optional(),
   ai: AIProfileSchema,
   moveAp: z.number().int().min(1).default(4),
   attackAp: z.number().int().min(1).default(8),
