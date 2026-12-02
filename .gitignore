@@ -1,6 +1,7 @@
 import/
 node_modules/
 .tools/
+.playwright-mcp/
 game.db
 game.db-shm
 game.db-wal

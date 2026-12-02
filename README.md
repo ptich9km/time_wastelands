@@ -106,6 +106,9 @@ Deep-link боя: `?battle=<id>` переживает перезагрузку �
 | `npm run typecheck:client` | Проверка клиентского JS через JSDoc + `checkJs` |
 | `npm run build` | Обе проверки типов, без сборки JS |
 | `npm run sim` | Симуляция боёв на реальном движке (по умолчанию 1000; `SIM_BATTLES=10000 npm run sim` для длинного прогона) |
+| `./scripts/start-mcp-test.sh` | Изолированная игра на `:3100` для Playwright MCP; `--reset` пересоздаёт `.tools/mcp-test.db` |
+
+Тестирование через браузер, test-only API, ограничения headless Chrome и типовые сценарии описаны в [`docs/testing-mcp.md`](docs/testing-mcp.md).
 
 `npm run build` — две проверки типов (`tsc` для сервера/тестов и `tsc -p client/tsconfig.json` для клиента): сборки JS нет, клиент отдаётся как статические ES-модули. Клиент проверяется через JSDoc + `checkJs`; `strict` пока выключен, чтобы не смешивать типизацию с большим JSDoc-бэклогом.
 

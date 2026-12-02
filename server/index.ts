@@ -23,6 +23,7 @@ import { authRoutes, installCharacterContext } from './api/auth';
 import { charactersRoutes } from './api/characters';
 import { battleWebsocketPlugin } from './ws/battle';
 import { lobbyWebsocketPlugin } from './ws/lobby';
+import { testingRoutes } from './api/testing';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
 import { seedTestCharacters } from './scripts/seed-test-character';
@@ -113,6 +114,13 @@ await app.register(craftRoutes);
 await app.register(lobbyRoutes);
 await app.register(lobbyWebsocketPlugin);
 await app.register(battleWebsocketPlugin);
+
+// Test-only control routes. They are absent unless explicitly enabled, so a
+// normal launch never exposes teleport/arbitrary-battle helpers.
+if (process.env.MCP_TEST_API === '1') {
+  await app.register(testingRoutes);
+  app.log.warn('MCP test API enabled: /api/testing/*');
+}
 
 await app.register(fastifyStatic, {
   root: path.resolve('client'),

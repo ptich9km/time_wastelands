@@ -14,12 +14,16 @@ npx tsc --noEmit          # server + tests only
 npm run typecheck:client  # client JS via JSDoc + checkJs
 npm run build             # both typechecks
 npm test                  # vitest run, all suites
+./scripts/start-mcp-test.sh           # isolated AI/browser test server, needs MCP
+./scripts/start-mcp-test.sh --reset   # same, but recreate .tools/mcp-test.db
 npx vitest run tests/stage6a.test.ts
 npx vitest run server/game/battle/__tests__/engine.test.ts
 npx vitest run tests/client-screens.test.js tests/client-hex-parity.test.js
 find client/js -name '*.js' -exec node --check {} \;
 ```
 - Tests are self-contained: Fastify listens on port 0 and DBs are in-memory; no running server or seeded DB needed.
+- Browser testing uses the project-local `opencode.json` Playwright MCP (pinned `0.0.86`, headless, port 3100 allowed). `scripts/start-mcp-test.sh` keeps runs off the main `game.db`; the test save is `.tools/mcp-test.db`, login `tester` / `tester123`. Generated snapshots/screenshots land in `.playwright-mcp/` and are gitignored. Full procedure: `docs/testing-mcp.md`.
+- Test-only routes live in `server/api/testing.ts` and are registered only when `MCP_TEST_API=1`: `GET /api/testing/status`, `POST /api/testing/teleport`, `POST /api/testing/cooldowns/clear`, `POST /api/testing/battle`. They bypass Arena/travel restrictions, so never enable the flag on a public server. `tests/mcp-test-api.test.ts` pins them.
 - Node version matters: `better-sqlite3` in `node_modules` is built for Node 22 (`NODE_MODULE_VERSION` 127). Running tests/dev under the system Node 26 (147) fails with a module ABI error, not a code error. Verified working invocation: `npm exec --yes --package=node@22 -- node node_modules/vitest/vitest.mjs run` (same `--package=node@22 -- node ...` trick works for `typescript/bin/tsc` and `tsx`).
 - `npm run sim` runs 10k battle simulations; its balance warnings are informational, not test failures.
 - Human launchers: `start-game.cmd` (Windows, wrapper for `scripts/start-game.ps1`) and `start-game.sh` / `start-game.desktop` (Linux). They find or download Node 22 into `.tools/node` (gitignored), install deps / rebuild `better-sqlite3` when the ABI does not match, start `tsx watch server/index.ts`, open the configured port (`PORT`, default 3000), and print Russian messages. Windows switches: `-NoBrowser` / `-NoWatch`; Linux switches: `--no-browser` / `--no-watch`. Do not replace them with `npm run dev` in docs — `npm run dev` still requires Node 22 in `PATH`.
