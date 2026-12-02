@@ -12,6 +12,7 @@ import {
   getWorld,
   postBattleAbandon,
   postBattleLeave,
+  postBattleSkip,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
@@ -161,6 +162,12 @@ function renderParticipants(listEl, participants) {
     const effectsEl = row.querySelector('.battle-participant-effects');
     const seen = new Set();
     const badges = [];
+    if (p.kind === 'player' && p.disconnectedAt) {
+      const offline = document.createElement('span');
+      offline.className = 'battle-effect-badge battle-effect-offline';
+      offline.textContent = t('ui.battle.participant.offline');
+      badges.push(offline);
+    }
     if (p.pendingAbility) {
       const intent = document.createElement('span');
       intent.className = 'battle-intent-badge';
@@ -419,6 +426,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
         <span class="battle-ws-label">${t('ui.battle.ws.offline')}</span>
       </span>
       <button class="battle-mute-btn" type="button">🔊</button>
+      <button class="btn btn-secondary battle-skip-btn" hidden>${t('ui.battle.button.skip')}</button>
       <button class="btn btn-secondary battle-abandon-btn">${t('ui.battle.button.abandon')}</button>
     </div>
     <div class="battle-layout">
@@ -515,6 +523,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
   const buttonsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-buttons'));
   const logButton = /** @type {HTMLElement} */ (el.querySelector('.battle-log-new'));
   const abandonBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-btn'));
+  const skipBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-skip-btn'));
   const modalEl = /** @type {HTMLElement} */ (el.querySelector('.battle-modal'));
   const abandonYes = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-yes'));
   const abandonNo = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-no'));
@@ -689,8 +698,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
           : state.status === 'fled'
             ? 'battle.log.flee_success'
             : null;
-    bannerEl.hidden = bannerKey === null;
-    if (bannerKey) bannerEl.textContent = t(bannerKey);
+    if (bannerKey) {
+      bannerEl.hidden = false;
+      bannerEl.textContent = t(bannerKey);
+    } else if (state.context?.gmEvent) {
+      // v0.6-LAN: the AI game master can direct the active shared battle.
+      bannerEl.hidden = false;
+      bannerEl.textContent = `${t(state.context.gmEvent.nameKey)} — ${t(
+        state.context.gmEvent.descriptionKey,
+      )}`;
+    } else {
+      bannerEl.hidden = true;
+    }
 
     if (player) {
       apEl.textContent = t('ui.battle.ap', { cur: player.ap, max: player.apMax });
@@ -876,6 +895,14 @@ export async function renderBattleMap(container, battleId, options = {}) {
     const mine = playerOf(ui.state);
     abandonBtn.textContent = t(
       mine && mine.id !== 'player' ? 'ui.battle.button.leave' : 'ui.battle.button.abandon',
+    );
+    const current = state.participants.find((p) => p.id === state.currentActorId);
+    skipBtn.hidden = !(
+      state.status === 'active' &&
+      mine?.id === 'player' &&
+      current?.kind === 'player' &&
+      current.id !== 'player' &&
+      Boolean(current.disconnectedAt)
     );
   }
 
@@ -1074,9 +1101,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
     if (message.rewards) ui.rewards = message.rewards;
     handleStateMessage(message.state, message.type === 'update');
     resolvePending({ ok: true, state: message.state });
-    if (message.state.status !== 'active') {
-      showFullResult(message.state, ui.rewards, RESULT_DELAY_MS);
-    }
+    // A finished update is followed by an `end` message carrying this
+    // character's own rewards; let that handler open the result overlay.
   }
 
   function scheduleReconnect() {
@@ -1665,6 +1691,25 @@ export async function renderBattleMap(container, battleId, options = {}) {
     clearMode();
     options.onDungeonReturn?.(info);
   }
+
+  skipBtn.addEventListener('click', async () => {
+    if (!ui.state || ui.busy) return;
+    const actor = ui.state.participants.find((p) => p.id === ui.state.currentActorId);
+    if (!actor) return;
+    ui.busy = true;
+    clearError();
+    const { status, data } = await postBattleSkip(battleId, actor.id, getLang());
+    ui.busy = false;
+    if (status === 200 && data?.state) {
+      if (data.rewards) ui.rewards = data.rewards;
+      handleStateMessage(data.state, true);
+      if (data.state.status !== 'active') {
+        showFullResult(data.state, data.rewards ?? ui.rewards, RESULT_DELAY_MS);
+      }
+      return;
+    }
+    showError(data?.error ?? 'skip_too_early');
+  });
 
   abandonBtn.addEventListener('click', () => {
     if (!ui.state) return;

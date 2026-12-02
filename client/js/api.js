@@ -191,6 +191,16 @@ export async function getBattleHighlight(id, action, itemId = null) {
 }
 
 // Stage 5d-fix: leave the battle without resolving it (no HP/XP/loot).
+export async function postBattleSkip(id, participantId, lang) {
+  const res = await fetch(`/api/battle/${id}/skip?lang=${encodeURIComponent(lang)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ participantId, lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function postBattleLeave(id, lang) {
   const res = await fetch(`/api/battle/${id}/leave?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',

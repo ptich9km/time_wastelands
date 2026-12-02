@@ -25,7 +25,7 @@ import {
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
-import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation } from '../db/battle-repo';
+import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
@@ -127,40 +127,41 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
           isPlayer: true,
         }
       : null;
-    const locationBattle = getActiveBattleInLocation(app.db, loc.id);
     const myBattle = getActiveBattleForParticipant(app.db, character.id);
-    const myParticipant = locationBattle?.participants.find(
-      (participant) =>
-        participant.kind === 'player' && participant.refId === String(character.id),
-    );
-    const activeBattle = locationBattle
-      ? {
-          id: locationBattle.id,
-          hostName:
-            locationBattle.participants.find(
-              (participant) =>
-                participant.kind === 'player' &&
-                participant.id === 'player',
-            )?.characterName ?? '',
-          participants: locationBattle.participants
-            .filter((participant) => participant.kind === 'player')
-            .map((participant) => ({
-              id: participant.id,
-              characterId: Number(participant.refId),
-              name: participant.characterName ?? participant.id,
-              side: participant.side ?? 'player',
-              hp: participant.hp,
-              hpMax: participant.hpMax,
-            })),
-          joined: Boolean(myParticipant),
-          mySide: myParticipant?.side ?? null,
-          canJoin:
-            !myParticipant &&
-            !myBattle &&
-            character.location_id === loc.id &&
-            locationBattle.status === 'active',
-        }
-      : null;
+    const activeBattles = listActiveBattlesInLocation(app.db, loc.id).map((battle) => {
+      const myParticipant = battle.participants.find(
+        (participant) =>
+          participant.kind === 'player' && participant.refId === String(character.id),
+      );
+      return {
+        id: battle.id,
+        hostName:
+          battle.participants.find(
+            (participant) =>
+              participant.kind === 'player' && participant.id === 'player',
+          )?.characterName ?? '',
+        participants: battle.participants
+          .filter((participant) => participant.kind === 'player')
+          .map((participant) => ({
+            id: participant.id,
+            characterId: Number(participant.refId),
+            name: participant.characterName ?? participant.id,
+            side: participant.side ?? 'player',
+            hp: participant.hp,
+            hpMax: participant.hpMax,
+            disconnectedAt: participant.disconnectedAt ?? null,
+          })),
+        joined: Boolean(myParticipant),
+        mySide: myParticipant?.side ?? null,
+        canJoin:
+          !myParticipant &&
+          !myBattle &&
+          character.location_id === loc.id &&
+          battle.status === 'active',
+      };
+    });
+    // Kept for older clients/tests that only know the singular field.
+    const activeBattle = activeBattles[0] ?? null;
     return {
       id: loc.id,
       type: loc.type,
@@ -189,6 +190,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       actors,
       player,
       activeBattle,
+      activeBattles,
     };
   });
 

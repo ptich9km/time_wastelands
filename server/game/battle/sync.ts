@@ -22,7 +22,7 @@ import {
 } from '../../db/inventory-repo';
 import { settleAmmoAfterBattle } from './ammo-settlement';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
-import { runWithCharacter } from '../../db/context';
+import { contextCharacterId, runWithCharacter } from '../../db/context';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
 import { getCharacterPerkBonuses } from '../entities/perk';
@@ -37,7 +37,7 @@ import {
   getDungeon,
 } from '../entities/dungeon';
 import type { Dungeon } from '../../schemas/dungeons';
-import type { BattleState, BattleLogEntry } from './state';
+import type { BattleState, BattleLogEntry, Participant } from './state';
 import {
   RESOURCE_IDS,
   applyResourcePity,
@@ -62,8 +62,17 @@ export interface BattleRewards {
 
 export interface SyncAfterBattleResult {
   character: Character;
+  /** Rewards for the character that initiated the sync (host in old calls). */
   rewards: BattleRewards;
+  /** v0.6-LAN: one reward block per player participant, keyed by character id. */
+  rewardsByCharacterId: Record<string, BattleRewards>;
   logEntries: BattleLogEntry[];
+}
+
+/** Persisted reward envelope; old saves stored a single BattleRewards object. */
+export interface StoredBattleRewards {
+  hostCharacterId: number;
+  byCharacterId: Record<string, BattleRewards>;
 }
 
 export interface SyncAfterBattleParams {
@@ -247,6 +256,161 @@ function advanceDungeonAfterVictory(
  * Applies the battle outcome exactly once. A stored sync marker short-circuits
  * repeated calls from REST/WS or from a reconnected client.
  */
+
+/**
+ * v0.6-LAN: a joined character receives their own XP roll, level-up and loot
+ * roll. This deliberately mirrors the host pipeline without touching the
+ * host's exact reward order, which the single-player tests pin.
+ */
+function syncJoinedParticipant(
+  db: Database.Database,
+  state: BattleState,
+  participant: Participant,
+  items: Item[],
+  mobs: Mob[],
+  config: BattleConfig,
+  levelTable: LevelTable,
+  world: WorldFile,
+  rng: () => number,
+  perks: Perk[],
+  professions: Profession[],
+  quests: Quest[],
+): BattleRewards {
+  const character = getCharacter(db, Number(participant.refId));
+  if (!character) return emptyRewards();
+  const rewards = emptyRewards();
+  const isEnemy = participant.side === 'enemy';
+
+  // Ammo is settled before loot so a dropped pack of the same caliber is not
+  // mistaken for the starting rows.
+  const weaponId = participant.equipment.weaponId;
+  const weapon = weaponId ? items.find((item) => item.id === weaponId) : undefined;
+  settleAmmoAfterBattle(db, participant, weapon, items);
+
+  if (state.status === 'victory' && !isEnemy) {
+    const perkBonuses = getCharacterPerkBonuses(db, perks);
+    const professionBonuses = getCharacterProfessionBonuses(db, professions);
+    const xp = battleVictoryXp({
+      state,
+      mobs,
+      playerLevel: character.level,
+      config,
+      xpBonusMult: perkBonuses.xpBonusMult,
+    });
+    rewards.xp = xp;
+
+    let newXp = character.xp + xp;
+    let levelable = {
+      str: character.str,
+      agi: character.agi,
+      int: character.int,
+      end: character.end,
+      per: character.per,
+      intel: character.intel,
+      hp: participant.hp,
+      hpMax: character.hp_max,
+      apMax: character.ap_max,
+      level: character.level,
+      perkPoints: character.perk_points,
+    };
+    const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
+    while (
+      levelable.level < maxLevel &&
+      newXp >= xpToNextLevel({ level: levelable.level, config: config.xp })
+    ) {
+      const need = xpToNextLevel({ level: levelable.level, config: config.xp });
+      const up = applyLevelUp({
+        character: levelable,
+        newLevel: levelable.level + 1,
+        levelTable,
+        perkBonuses,
+        professionBonuses,
+      });
+      if (!up.leveled) break;
+      levelable = up.character;
+      newXp -= need;
+    }
+    rewards.levelUp = levelable.level > character.level;
+    if (rewards.levelUp) rewards.newLevel = levelable.level;
+
+    rewards.loot = collectLoot(
+      state,
+      mobs,
+      rng,
+      professionBonuses.lootBonusMult,
+      spawnConfigGolden(config.spawn),
+    );
+    const streaks = loadResourceStreaks(db, character.id);
+    const forced = applyResourcePity(rewards.loot, streaks);
+    if (forced.length > 0) rewards.loot.push(...forced);
+    saveResourceStreaks(db, character.id, streaks);
+    for (const reward of rewards.loot) {
+      const rewardItem = items.find((item) => item.id === reward.itemId);
+      addItem(
+        db,
+        reward.itemId,
+        reward.qty,
+        null,
+        quests,
+        rewardItem?.type === 'weapon' || rewardItem?.type === 'armor',
+      );
+    }
+
+    if (state.context.factionVictimId) {
+      recordFactionAttack(db, state.context.factionVictimId);
+    }
+
+    const killed = new Map<string, number>();
+    for (const enemy of state.participants) {
+      if (enemy.kind !== 'mob' || enemy.hp > 0 || !enemy.refId) continue;
+      killed.set(enemy.refId, (killed.get(enemy.refId) ?? 0) + 1);
+    }
+    for (const [mobId, count] of killed) onKill(db, mobId, count, quests);
+
+    updateCharacter(db, {
+      id: character.id,
+      xp: newXp,
+      level: levelable.level,
+      str: levelable.str,
+      agi: levelable.agi,
+      int: levelable.int,
+      end: levelable.end,
+      per: levelable.per,
+      intel: levelable.intel,
+      hp_current: levelable.hp,
+      hp_max: levelable.hpMax,
+      ap_max: levelable.apMax,
+      perk_points: levelable.perkPoints,
+      psi_current: participant.psi ?? character.psi_current,
+    });
+    if (participant.hp < character.hp_current) {
+      incrementSkill(db, 'armor', config.skills.armor.growUses);
+    }
+  } else if (state.status === 'defeat' && !isEnemy) {
+    const moneyLost = character.money - Math.floor(character.money * 0.9);
+    rewards.moneyLost = moneyLost;
+    updateCharacter(db, {
+      id: character.id,
+      hp_current: 1,
+      money: Math.floor(character.money * 0.9),
+      location_id: world.startLocationId,
+      psi_current: participant.psi ?? character.psi_current,
+    });
+  } else {
+    // A joined enemy only loses when the player side won; when the player side
+    // was defeated, that enemy was on the winning team and keeps their HP.
+    const lost = state.status === 'victory' && isEnemy;
+    updateCharacter(db, {
+      id: character.id,
+      hp_current: lost ? 1 : Math.max(1, participant.hp),
+      psi_current: participant.psi ?? character.psi_current,
+    });
+  }
+
+  applyWear(db, participant, items, config, rng);
+  return rewards;
+}
+
 export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleResult {
   const { db, state, items, mobs, config, levelTable, world, lang } = params;
   const rng = params.rng ?? Math.random;
@@ -258,10 +422,22 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
 
     const saved = getSyncStatus(db, state.id);
     if (saved?.syncedAt) {
-      return { character: current, rewards: saved.rewards ?? emptyRewards(), logEntries: [] };
+      const byCharacterId = saved.rewardsByCharacterId ?? {};
+      const viewerId = contextCharacterId() ?? current.id;
+      return {
+        character: current,
+        rewards: byCharacterId[String(viewerId)] ?? saved.rewards ?? emptyRewards(),
+        rewardsByCharacterId: byCharacterId,
+        logEntries: [],
+      };
     }
     if (state.status === 'active') {
-      return { character: current, rewards: emptyRewards(), logEntries: [] };
+      return {
+        character: current,
+        rewards: emptyRewards(),
+        rewardsByCharacterId: {},
+        logEntries: [],
+      };
     }
 
     const player = state.participants.find(
@@ -470,37 +646,44 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
 
     applyWear(db, player, items, config, rng);
 
-    // v0.6-LAN: joined characters keep their HP/ammo even though the full
-    // reward pipeline still belongs to the battle host. Loot/XP for joiners is
-    // a later slice; this prevents a co-op fight from leaving stale rows.
+    const rewardsByCharacterId: Record<string, BattleRewards> = {
+      [String(current.id)]: rewards,
+    };
+
+    // v0.6-LAN: every joined player now goes through the same outcome pipeline
+    // as the host (their own XP roll, level-up, loot roll and quest credit).
     for (const participant of state.participants) {
-      if (participant.kind !== 'player' || participant.id === 'player') continue;
+      if (participant.kind !== 'player' || participant.refId === String(current.id)) continue;
       const characterId = Number(participant.refId);
       if (!Number.isInteger(characterId) || characterId <= 0) continue;
-      const row = getCharacter(db, characterId);
-      if (!row) continue;
       runWithCharacter(characterId, () => {
-        const weaponId = participant.equipment.weaponId;
-        const weapon = weaponId ? items.find((item) => item.id === weaponId) : undefined;
-        settleAmmoAfterBattle(db, participant, weapon, items);
-        const lost =
-          (participant.side !== 'enemy' && state.status === 'defeat') ||
-          (participant.side === 'enemy' && state.status === 'victory');
-        updateCharacter(db, {
-          id: characterId,
-          hp_current: lost ? 1 : Math.max(1, participant.hp),
-          psi_current: participant.psi ?? row.psi_current,
-          ...(lost && participant.side !== 'enemy'
-            ? {
-                money: Math.floor(row.money * 0.9),
-                location_id: world.startLocationId,
-              }
-            : {}),
-        });
+        rewardsByCharacterId[String(characterId)] = syncJoinedParticipant(
+          db,
+          state,
+          participant,
+          items,
+          mobs,
+          config,
+          levelTable,
+          world,
+          rng,
+          params.perks ?? [],
+          params.professions ?? [],
+          params.quests ?? [],
+        );
       });
     }
 
-    markSynced(db, state.id, rewards);
-    return { character, rewards, logEntries: entries };
+    markSynced(db, state.id, {
+      hostCharacterId: current.id,
+      byCharacterId: rewardsByCharacterId,
+    });
+    const viewerId = contextCharacterId() ?? current.id;
+    return {
+      character,
+      rewards: rewardsByCharacterId[String(viewerId)] ?? rewards,
+      rewardsByCharacterId,
+      logEntries: entries,
+    };
   })();
 }

@@ -23,7 +23,13 @@
       "descriptionKey": "gm.event.supply_drop.desc",
       "weight": 10,
       "tone": "loot",
-      "locationTypes": ["waste", "ruins", "road", "camp", "mine"],
+      "locationTypes": [
+        "waste",
+        "ruins",
+        "road",
+        "camp",
+        "mine"
+      ],
       "minDanger": 20,
       "cooldown": 4
     },
@@ -33,7 +39,11 @@
       "descriptionKey": "gm.event.ash_storm.desc",
       "weight": 12,
       "tone": "danger",
-      "locationTypes": ["waste", "road", "mine"],
+      "locationTypes": [
+        "waste",
+        "road",
+        "mine"
+      ],
       "minDanger": 20,
       "cooldown": 3
     },
@@ -43,7 +53,10 @@
       "descriptionKey": "gm.event.spore_bloom.desc",
       "weight": 10,
       "tone": "danger",
-      "locationTypes": ["ruins", "mine"],
+      "locationTypes": [
+        "ruins",
+        "mine"
+      ],
       "minDanger": 30,
       "cooldown": 4
     },
@@ -53,7 +66,11 @@
       "descriptionKey": "gm.event.refugee_column.desc",
       "weight": 10,
       "tone": "calm",
-      "locationTypes": ["city", "road", "camp"],
+      "locationTypes": [
+        "city",
+        "road",
+        "camp"
+      ],
       "cooldown": 3
     },
     {
@@ -62,7 +79,10 @@
       "descriptionKey": "gm.event.old_convoy.desc",
       "weight": 8,
       "tone": "loot",
-      "locationTypes": ["waste", "road"],
+      "locationTypes": [
+        "waste",
+        "road"
+      ],
       "minDanger": 15,
       "cooldown": 4
     },
@@ -92,6 +112,45 @@
       "weight": 10,
       "tone": "calm",
       "cooldown": 2
+    },
+    {
+      "id": "battle_lull",
+      "nameKey": "gm.event.battle_lull.name",
+      "descriptionKey": "gm.event.battle_lull.desc",
+      "weight": 14,
+      "tone": "calm",
+      "cooldown": 2,
+      "battleContext": "in_battle"
+    },
+    {
+      "id": "battle_reinforcements",
+      "nameKey": "gm.event.battle_reinforcements.name",
+      "descriptionKey": "gm.event.battle_reinforcements.desc",
+      "weight": 10,
+      "tone": "danger",
+      "cooldown": 3,
+      "battleContext": "in_battle",
+      "battleMode": "coop",
+      "minBattleRound": 2
+    },
+    {
+      "id": "duel_pressure",
+      "nameKey": "gm.event.duel_pressure.name",
+      "descriptionKey": "gm.event.duel_pressure.desc",
+      "weight": 12,
+      "tone": "danger",
+      "cooldown": 2,
+      "battleContext": "in_battle",
+      "battleMode": "pvp"
+    },
+    {
+      "id": "after_battle_breath",
+      "nameKey": "gm.event.after_battle_breath.name",
+      "descriptionKey": "gm.event.after_battle_breath.desc",
+      "weight": 8,
+      "tone": "calm",
+      "cooldown": 2,
+      "battleContext": "out_of_battle"
     }
   ]
 }

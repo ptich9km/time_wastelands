@@ -707,69 +707,75 @@ export function renderLocation(root, locationId, options) {
     // v0.5-fix: the character is the first row, followed by the generated
     // stub players. Only the stub rows are attackable.
     const players = loc.player ? [loc.player, ...actors] : actors;
-    // v0.6-LAN: another player's active battle in this location. A character
-    // with no active fight can join as an ally or as an enemy.
+    // v0.6-LAN: every active battle in this location is listed separately, so
+    // a location with several fights no longer hides all but the first one.
+    const battleEntries = loc.activeBattles ?? (loc.activeBattle ? [loc.activeBattle] : []);
     let battleTitle = null;
-    let battlePanel = null;
-    if (loc.activeBattle) {
+    let battleSection = null;
+    if (battleEntries.length > 0) {
       battleTitle = document.createElement('h3');
       battleTitle.className = 'location-connections-title';
       battleTitle.textContent = t('ui.location.battle.title');
-      battlePanel = document.createElement('div');
-      battlePanel.className = 'panel location-battle';
-      const hostLine = document.createElement('p');
-      hostLine.className = 'location-battle-host';
-      hostLine.textContent = t('ui.location.battle.host', {
-        name: loc.activeBattle.hostName || '—',
-      });
-      const roster = document.createElement('div');
-      roster.className = 'location-battle-roster';
-      for (const participant of loc.activeBattle.participants) {
-        const row = document.createElement('span');
-        row.className = `location-battle-player side-${participant.side}`;
-        row.textContent = `${participant.name} · ${t(
-          `ui.location.battle.side.${participant.side}`,
-        )} · ${participant.hp}/${participant.hpMax}`;
-        roster.append(row);
-      }
-      battlePanel.append(hostLine, roster);
-      if (loc.activeBattle.joined) {
-        const joinBtn = document.createElement('button');
-        joinBtn.className = 'btn';
-        joinBtn.textContent = t('ui.location.battle.open');
-        joinBtn.addEventListener('click', () => options.onBattle?.(loc.activeBattle.id));
-        battlePanel.append(joinBtn);
-      } else if (loc.activeBattle.canJoin) {
-        const actions = document.createElement('div');
-        actions.className = 'screen-buttons location-battle-actions';
-        const ally = document.createElement('button');
-        ally.className = 'btn';
-        ally.textContent = t('ui.location.battle.ally');
-        const enemy = document.createElement('button');
-        enemy.className = 'btn btn-danger';
-        enemy.textContent = t('ui.location.battle.enemy');
-        const join = async (side) => {
-          ally.disabled = true;
-          enemy.disabled = true;
-          errorEl.textContent = '';
-          const res = await joinBattle(loc.activeBattle.id, side, getLang());
-          if (res.status === 200 && res.data?.state?.id) {
-            options.onBattle?.(res.data.state.id);
-            return;
-          }
-          ally.disabled = false;
-          enemy.disabled = false;
-          errorEl.textContent = t('ui.location.battle.error');
-        };
-        ally.addEventListener('click', () => void join('ally'));
-        enemy.addEventListener('click', () => void join('enemy'));
-        actions.append(ally, enemy);
-        battlePanel.append(actions);
-      } else {
-        const note = document.createElement('p');
-        note.className = 'location-meta';
-        note.textContent = t('ui.location.battle.cannot_join');
-        battlePanel.append(note);
+      battleSection = document.createElement('div');
+      battleSection.className = 'location-battles';
+      for (const battle of battleEntries) {
+        const panel = document.createElement('div');
+        panel.className = 'panel location-battle';
+        const hostLine = document.createElement('p');
+        hostLine.className = 'location-battle-host';
+        hostLine.textContent = t('ui.location.battle.host', {
+          name: battle.hostName || '—',
+        });
+        const roster = document.createElement('div');
+        roster.className = 'location-battle-roster';
+        for (const participant of battle.participants) {
+          const row = document.createElement('span');
+          row.className = `location-battle-player side-${participant.side}`;
+          row.textContent = `${participant.name} · ${t(
+            `ui.location.battle.side.${participant.side}`,
+          )} · ${participant.hp}/${participant.hpMax}${participant.disconnectedAt ? ` · ${t('ui.battle.participant.offline')}` : ''}`;
+          roster.append(row);
+        }
+        panel.append(hostLine, roster);
+        if (battle.joined) {
+          const joinBtn = document.createElement('button');
+          joinBtn.className = 'btn';
+          joinBtn.textContent = t('ui.location.battle.open');
+          joinBtn.addEventListener('click', () => options.onBattle?.(battle.id));
+          panel.append(joinBtn);
+        } else if (battle.canJoin) {
+          const actions = document.createElement('div');
+          actions.className = 'screen-buttons location-battle-actions';
+          const ally = document.createElement('button');
+          ally.className = 'btn';
+          ally.textContent = t('ui.location.battle.ally');
+          const enemy = document.createElement('button');
+          enemy.className = 'btn btn-danger';
+          enemy.textContent = t('ui.location.battle.enemy');
+          const join = async (side) => {
+            ally.disabled = true;
+            enemy.disabled = true;
+            errorEl.textContent = '';
+            const res = await joinBattle(battle.id, side, getLang());
+            if (res.status === 200 && res.data?.state?.id) {
+              options.onBattle?.(res.data.state.id);
+              return;
+            }
+            ally.disabled = false;
+            enemy.disabled = false;
+            errorEl.textContent = t('ui.location.battle.error');
+          };
+          ally.addEventListener('click', () => void join('ally'));
+          enemy.addEventListener('click', () => void join('enemy'));
+          actions.append(ally, enemy);
+          panel.append(actions);
+        } else {
+          const note = document.createElement('p');
+          note.className = 'location-meta';
+          note.textContent = t('ui.location.battle.cannot_join');
+          panel.append(note);
+        }
+        battleSection.append(panel);
       }
     }
 
@@ -910,7 +916,7 @@ export function renderLocation(root, locationId, options) {
     if (loc.type !== 'city') body.append(respawnEl);
     body.append(desc, ambient, actionsEl, messageEl);
     if (npcList.children.length > 0) body.append(npcList);
-    if (battleTitle && battlePanel) body.append(battleTitle, battlePanel);
+    if (battleTitle && battleSection) body.append(battleTitle, battleSection);
     body.append(actorTitle, actorList);
     body.append(connTitle, connList);
     renderActions();

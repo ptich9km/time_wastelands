@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { WebSocket, WebSocketServer } from 'ws';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
-import { getBattle } from '../db/battle-repo';
+import { getBattle, updateBattleState } from '../db/battle-repo';
 import { ActionSchema, type Action } from '../game/battle/actions';
 import type { BattleRewards } from '../game/battle/sync';
 import { processBattleAction } from '../game/battle/service';
@@ -21,6 +21,7 @@ type OutgoingMessage =
   | { type: 'pong' };
 
 const rooms = new Map<string, Set<WebSocket>>();
+const socketCharacters = new WeakMap<WebSocket, number | null>();
 
 function send(ws: WebSocket, message: OutgoingMessage): void {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
@@ -36,11 +37,29 @@ export function broadcastToRoom(
 export function closeBattleRoom(
   battleId: string,
   state: unknown,
-  rewards?: BattleRewards,
+  rewards?: BattleRewards | Record<string, BattleRewards>,
 ): void {
-  broadcastToRoom(battleId, { type: 'end', state, rewards });
-  for (const client of rooms.get(battleId) ?? []) client.close(1000);
+  const perCharacter =
+    rewards && !('xp' in rewards) ? (rewards as Record<string, BattleRewards>) : null;
+  for (const client of rooms.get(battleId) ?? []) {
+    const characterId = socketCharacters.get(client);
+    send(client, {
+      type: 'end',
+      state,
+      rewards: perCharacter
+        ? perCharacter[String(characterId)]
+        : (rewards as BattleRewards | undefined),
+    });
+    client.close(1000);
+  }
   rooms.delete(battleId);
+}
+
+function hasCharacterSocket(battleId: string, characterId: number): boolean {
+  for (const client of rooms.get(battleId) ?? []) {
+    if (socketCharacters.get(client) === characterId) return true;
+  }
+  return false;
 }
 
 function resolveLang(query: URLSearchParams, body?: unknown): Lang {
@@ -89,10 +108,28 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
       return;
     }
 
+    socketCharacters.set(ws, characterId);
     const clients = rooms.get(battleId) ?? new Set<WebSocket>();
     clients.add(ws);
     rooms.set(battleId, clients);
+    const me = characterId
+      ? state.participants.find(
+          (participant) =>
+            participant.kind === 'player' &&
+            participant.refId === String(characterId),
+        )
+      : undefined;
+    let presenceChanged = false;
+    if (me?.disconnectedAt) {
+      me.disconnectedAt = undefined;
+      state.updatedAt = new Date().toISOString();
+      updateBattleState(app.db, state);
+      presenceChanged = true;
+    }
     send(ws, { type: 'state', state });
+    if (presenceChanged) {
+      broadcastToRoom(battleId, { type: 'update', state, logEntries: [] });
+    }
 
     const keepalive = setInterval(() => {
       if (ws.readyState === WebSocket.OPEN) ws.ping();
@@ -161,10 +198,9 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
         type: 'update',
         state: outcome.state,
         logEntries: outcome.logEntries,
-        rewards: outcome.rewards,
       });
       if (outcome.state.status !== 'active') {
-        closeBattleRoom(battleId, outcome.state, outcome.rewards);
+        closeBattleRoom(battleId, outcome.state, outcome.rewardsByCharacterId);
       }
       });
     });
@@ -173,6 +209,27 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
       clearInterval(keepalive);
       const clients = rooms.get(battleId);
       clients?.delete(ws);
+      if (
+        characterId !== null &&
+        !hasCharacterSocket(battleId, characterId)
+      ) {
+        const current = getBattle(app.db, battleId);
+        const participant = current?.participants.find(
+          (entry) =>
+            entry.kind === 'player' &&
+            entry.refId === String(characterId),
+        );
+        if (current?.status === 'active' && participant && !participant.disconnectedAt) {
+          participant.disconnectedAt = new Date().toISOString();
+          current.updatedAt = participant.disconnectedAt;
+          updateBattleState(app.db, current);
+          broadcastToRoom(battleId, {
+            type: 'update',
+            state: current,
+            logEntries: [],
+          });
+        }
+      }
       if (clients && clients.size === 0) rooms.delete(battleId);
     });
     ws.on('error', () => {

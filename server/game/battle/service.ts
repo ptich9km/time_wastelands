@@ -133,6 +133,7 @@ export type ProcessActionResult =
       state: BattleState;
       logEntries: BattleLogEntry[];
       rewards?: BattleRewards;
+      rewardsByCharacterId?: Record<string, BattleRewards>;
     }
   | { ok: false; error: ActionError; message?: string };
 
@@ -248,6 +249,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   }
 
   let rewards: BattleRewards | undefined;
+  let rewardsByCharacterId: Record<string, BattleRewards> | undefined;
   if (finalState.status !== 'active') {
     const sync = syncAfterBattle({
       db,
@@ -265,6 +267,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       dungeons: gameData.dungeons.dungeons,
     });
     rewards = sync.rewards;
+    rewardsByCharacterId = sync.rewardsByCharacterId;
     finalState = { ...finalState, log: [...finalState.log, ...sync.logEntries] };
     logEntries.push(...sync.logEntries);
     markActorsDeadForBattle(
@@ -291,7 +294,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   if (action.type === 'useItem' || action.type === 'throw') {
     removeItem(db, action.inventoryId, 1);
   }
-  return { ok: true, state: finalState, logEntries, rewards };
+  return { ok: true, state: finalState, logEntries, rewards, rewardsByCharacterId };
 }
 
 export interface AbandonBattleParams {
@@ -305,6 +308,7 @@ export interface AbandonBattleParams {
 export function abandonBattle(params: AbandonBattleParams): {
   state: BattleState;
   rewards: BattleRewards;
+  rewardsByCharacterId: Record<string, BattleRewards>;
 } {
   const { db, gameData, lang } = params;
   const now = new Date().toISOString();
@@ -350,11 +354,22 @@ export function abandonBattle(params: AbandonBattleParams): {
     );
   }
   updateBattleState(db, state);
-  return { state, rewards: sync.rewards };
+  return { state, rewards: sync.rewards, rewardsByCharacterId: sync.rewardsByCharacterId };
 }
 
-export function getBattleRewards(db: Database.Database, id: string): BattleRewards {
+export function getBattleRewards(
+  db: Database.Database,
+  id: string,
+  characterId?: number,
+): BattleRewards {
   const status = getSyncStatus(db, id);
+  if (characterId !== undefined) {
+    return status?.rewardsByCharacterId[String(characterId)] ?? status?.rewards ?? {
+      xp: 0,
+      loot: [],
+      levelUp: false,
+    };
+  }
   return status?.rewards ?? { xp: 0, loot: [], levelUp: false };
 }
 

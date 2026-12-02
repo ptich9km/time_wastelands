@@ -76,14 +76,24 @@ Shared battles therefore require a real refactor, not a UI toggle:
 player participants, sequential player turns, team-based victory, PvP shooting,
 and HP/ammo settlement for joined characters.
 
+Landed in the second slice:
+
+- Per-character rewards: joined allies get their own XP, level-up and loot;
+  `rewards_json` stores the full per-character map and WS `end` is personalized.
+- Reconnect/timeout: `disconnectedAt` is maintained from battle sockets; the
+  host can skip an offline actor after 30 seconds.
+- A location now returns and renders `activeBattles[]`, so several fights can
+  coexist and each has its own join buttons.
+- The GM director receives `inBattle`/`battleMode`/`battleRound`, selects
+  battle-specific events, and writes the chosen event into the battle banner.
+
 Still open:
 
-- Host full rewards are implemented; joined characters do **not** receive XP or
-  loot yet. This is the next sync refactor.
-- Reconnect rules: a disconnected player's character stays in the battle and
-  can be skipped by the host after a timeout.
-- A location currently surfaces one active battle; multiple simultaneous
-  battles in the same location are not disambiguated in the UI yet.
+- Joined enemies do not receive PvE rewards (by design); PvP rating/economy is
+  future work.
+- Auto-skip after the timeout is host-triggered, not a server timer.
+- Lobby events still only reach clients viewing the lobby; the battle banner
+  carries the current event, but there is no battle-side event history.
 
 ### Phase 4 — AI world behaviour
 

@@ -180,6 +180,9 @@ export const ParticipantSchema = z.object({
   side: z.enum(['player', 'enemy']).optional(),
   // v0.6-LAN: sequential player turns mark each participant as done.
   turnDone: z.boolean().optional(),
+  // v0.6-LAN: set when the participant's last battle socket closes; cleared by
+  // a reconnect. The host may skip this actor after a short timeout.
+  disconnectedAt: z.string().optional(),
   // v0.5-fix: psi pool and per-ability cooldowns for active abilities.
   psi: z.number().int().min(0).optional(),
   psiMax: z.number().int().min(0).optional(),
@@ -262,6 +265,16 @@ export const BattleContextSchema = z.object({
   // both; single-player code treats the first player as the host.
   hostCharacterId: z.number().int().positive().optional(),
   mode: z.enum(['solo', 'coop', 'pvp']).optional(),
+  // v0.6-LAN: latest AI game-master directive that applies to this battle.
+  gmEvent: z
+    .object({
+      id: z.string(),
+      nameKey: z.string(),
+      descriptionKey: z.string(),
+      tone: z.string(),
+      pickedAt: z.string(),
+    })
+    .optional(),
 });
 export type BattleContext = z.infer<typeof BattleContextSchema>;
 

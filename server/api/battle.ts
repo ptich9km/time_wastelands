@@ -16,6 +16,7 @@ import { countAccounts } from '../auth/accounts';
 import type { Lang } from '../i18n';
 import { t } from '../i18n';
 import { buildPlayerParticipant } from '../game/battle/start';
+import { runWithCharacter } from '../db/context';
 
 // v0.5: the Arena is the only manual battle start. It is a repeatable training
 // fight in Zarya: the `arena_trial` quest is the first-time reward, not a gate.
@@ -24,6 +25,9 @@ import { buildPlayerParticipant } from '../game/battle/start';
 const ARENA_MOB_ID = 'pipe_rat';
 const ARENA_LOCATION_ID = 'zarya';
 const ARENA_COOLDOWN_MS = 30_000;
+// A disconnected player keeps their turn for this long before the host may
+// skip it. The client only offers the button; the server enforces the timeout.
+const DISCONNECTED_SKIP_MS = 30_000;
 
 function resolveLang(query: unknown, body?: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -120,7 +124,11 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(404).send({ error: 'battle_not_found' });
     }
     if (state.status !== 'active') {
-      return { state, rewards: getBattleRewards(app.db, state.id) };
+      const character = getCharacter(app.db);
+      return {
+        state,
+        rewards: getBattleRewards(app.db, state.id, character?.id),
+      };
     }
     return { state };
   });
@@ -149,13 +157,13 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const lang = resolveLang(req.query);
-    const { state: newState, rewards } = abandonBattle({
+    const { state: newState, rewards, rewardsByCharacterId } = abandonBattle({
       db: app.db,
       gameData: app.gameData,
       state,
       lang,
     });
-    closeBattleRoom(state.id, newState, rewards);
+    closeBattleRoom(state.id, newState, rewardsByCharacterId);
     return { state: newState, rewards };
   });
 
@@ -212,6 +220,9 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       side: side === 'ally' ? 'player' : 'enemy',
       hex,
     });
+    // Until the battle socket opens the new participant is treated as offline;
+    // a reconnect clears this timestamp in the battle WS handler.
+    participant.disconnectedAt = new Date().toISOString();
     const firstMob = state.turnOrder.findIndex((id) => {
       const entry = state.participants.find((p) => p.id === id);
       return entry?.kind === 'mob';
@@ -279,6 +290,80 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     updateBattleState(app.db, state);
     broadcastToRoom(state.id, { type: 'update', state, logEntries: [logEntry] });
     return { ok: true, state };
+  });
+
+  app.post<{
+    Params: { id: string };
+    Body: unknown;
+    Querystring: { lang?: string };
+  }>('/api/battle/:id/skip', async (req, reply) => {
+    const state = getBattle(app.db, req.params.id);
+    if (!state) return reply.status(404).send({ error: 'battle_not_found' });
+    if (state.status !== 'active') return reply.status(409).send({ error: 'battle_finished' });
+    const host = getCharacter(app.db);
+    if (!host) return reply.status(404).send({ error: 'no_character' });
+    const hostParticipant = state.participants.find(
+      (entry) => entry.kind === 'player' && entry.refId === String(host.id),
+    );
+    if (!hostParticipant || hostParticipant.id !== 'player') {
+      return reply.status(403).send({ error: 'not_host' });
+    }
+    const body = (req.body ?? {}) as { participantId?: unknown; actorId?: unknown };
+    const requested =
+      typeof body.participantId === 'string'
+        ? body.participantId
+        : typeof body.actorId === 'string'
+          ? body.actorId
+          : '';
+    if (!requested) return reply.status(400).send({ error: 'invalid_target' });
+    const target = state.participants.find(
+      (entry) => entry.kind === 'player' && entry.id === requested,
+    );
+    if (!target || target.id === hostParticipant.id) {
+      return reply.status(400).send({ error: 'invalid_target' });
+    }
+    if (state.currentActorId !== target.id) {
+      return reply.status(400).send({ error: 'not_current_actor' });
+    }
+    if (!target.disconnectedAt) {
+      return reply.status(400).send({ error: 'not_disconnected' });
+    }
+    const elapsed = Date.now() - Date.parse(target.disconnectedAt);
+    if (!Number.isFinite(elapsed) || elapsed < DISCONNECTED_SKIP_MS) {
+      return reply.status(400).send({ error: 'skip_too_early' });
+    }
+    const characterId = Number(target.refId);
+    if (!Number.isInteger(characterId) || characterId <= 0) {
+      return reply.status(400).send({ error: 'invalid_target' });
+    }
+
+    const lang = resolveLang(req.query);
+    const outcome = runWithCharacter(characterId, () =>
+      processBattleAction({
+        db: app.db,
+        gameData: app.gameData,
+        state,
+        action: { type: 'endTurn' },
+        lang,
+      }),
+    );
+    if (!outcome.ok) {
+      return reply.status(400).send({ error: outcome.error });
+    }
+    broadcastToRoom(state.id, {
+      type: 'update',
+      state: outcome.state,
+      logEntries: outcome.logEntries,
+    });
+    if (outcome.state.status !== 'active') {
+      closeBattleRoom(state.id, outcome.state, outcome.rewardsByCharacterId);
+    }
+    return {
+      ok: true,
+      state: outcome.state,
+      logEntries: outcome.logEntries,
+      rewards: outcome.rewardsByCharacterId?.[String(host.id)],
+    };
   });
 
   app.get<{

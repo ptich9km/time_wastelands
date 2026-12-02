@@ -9,7 +9,7 @@ import {
   type BattleStatus,
 } from '../game/battle/state';
 import { initialZoneHp } from '../game/battle/formulas';
-import type { BattleRewards } from '../game/battle/sync';
+import type { BattleRewards, StoredBattleRewards } from '../game/battle/sync';
 import { activeCharacterId } from './context';
 
 function stateToJson(state: BattleState): string {
@@ -139,11 +139,18 @@ export function listActiveBattles(db: Database.Database): BattleState[] {
   return rows.map((row) => rowToState(db, row));
 }
 
+export function listActiveBattlesInLocation(
+  db: Database.Database,
+  locationId: string,
+): BattleState[] {
+  return listActiveBattles(db).filter((state) => state.context.locationId === locationId);
+}
+
 export function getActiveBattleInLocation(
   db: Database.Database,
   locationId: string,
 ): BattleState | null {
-  return listActiveBattles(db).find((state) => state.context.locationId === locationId) ?? null;
+  return listActiveBattlesInLocation(db, locationId)[0] ?? null;
 }
 
 /** True when the character is the host or a joined participant of an active fight. */
@@ -182,7 +189,9 @@ export function markFinished(
 
 export interface BattleSyncStatus {
   syncedAt: string | null;
+  /** Host rewards for old callers; per-character map is authoritative. */
   rewards: BattleRewards | null;
+  rewardsByCharacterId: Record<string, BattleRewards>;
 }
 
 interface SyncRow {
@@ -196,20 +205,37 @@ export function getSyncStatus(db: Database.Database, id: string): BattleSyncStat
     .get(id) as SyncRow | undefined;
   if (!row) return null;
   let rewards: BattleRewards | null = null;
+  let rewardsByCharacterId: Record<string, BattleRewards> = {};
   if (row.rewards_json) {
     try {
-      rewards = JSON.parse(row.rewards_json) as BattleRewards;
+      const parsed = JSON.parse(row.rewards_json) as
+        | BattleRewards
+        | StoredBattleRewards;
+      if (
+        parsed &&
+        typeof parsed === 'object' &&
+        'byCharacterId' in parsed &&
+        parsed.byCharacterId
+      ) {
+        rewardsByCharacterId = parsed.byCharacterId;
+        rewards =
+          rewardsByCharacterId[String(parsed.hostCharacterId)] ??
+          Object.values(rewardsByCharacterId)[0] ??
+          null;
+      } else {
+        rewards = parsed as BattleRewards;
+      }
     } catch {
       rewards = null;
     }
   }
-  return { syncedAt: row.synced_at, rewards };
+  return { syncedAt: row.synced_at, rewards, rewardsByCharacterId };
 }
 
 export function markSynced(
   db: Database.Database,
   id: string,
-  rewards: BattleRewards,
+  rewards: StoredBattleRewards,
 ): void {
   db.prepare(
     `UPDATE battle_sessions SET synced_at = ?, rewards_json = ? WHERE id = ?`,

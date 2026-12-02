@@ -12,12 +12,30 @@ export interface GmContext {
   dangerLevel: number;
   // Newest first. `event.cooldown` is how many recent picks must not repeat it.
   recentEventIds: string[];
+  // v0.6-LAN: active shared battle context. Optional so older callers/tests
+  // that only know the party/location still work.
+  inBattle?: boolean;
+  battleMode?: 'solo' | 'coop' | 'pvp';
+  battleRound?: number;
+  battlePlayers?: number;
+}
+
+function battleEligible(event: GmEvent, ctx: GmContext): boolean {
+  const inBattle = ctx.inBattle === true;
+  if (event.battleContext === 'in_battle' && !inBattle) return false;
+  if (event.battleContext === 'out_of_battle' && inBattle) return false;
+  if (event.battleMode !== 'any' && ctx.battleMode !== event.battleMode) return false;
+  if (event.minBattleRound > 1) {
+    if (!inBattle || (ctx.battleRound ?? 1) < event.minBattleRound) return false;
+  }
+  return true;
 }
 
 function eligible(event: GmEvent, ctx: GmContext, useFilters: boolean): boolean {
   if (ctx.partySize < event.minPartySize || ctx.partySize > event.maxPartySize) {
     return false;
   }
+  if (!battleEligible(event, ctx)) return false;
   if (!useFilters) return true;
   if (event.locationTypes.length > 0 && !event.locationTypes.includes(ctx.locationType)) {
     return false;
@@ -56,5 +74,5 @@ export function pickGmEvent(
   const partyOnly = data.events.filter((event) => eligible(event, ctx, false));
   if (partyOnly.length > 0) return weightedPick(partyOnly, rng);
 
-  return data.events[0];
+  return data.events.find((event) => battleEligible(event, ctx)) ?? null;
 }

@@ -10,6 +10,8 @@ import type { Duplex } from 'node:stream';
 import { randomUUID } from 'node:crypto';
 import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
 import { getCharacter } from '../game/entities/character';
+import { getActiveBattleForParticipant, updateBattleState } from '../db/battle-repo';
+import { broadcastToRoom } from './battle';
 import { pickGmEvent } from '../game/gm/director';
 import type { GmEvent } from '../schemas/gm-events';
 
@@ -30,6 +32,9 @@ export interface GmEventState {
   descriptionKey: string;
   tone: GmEvent['tone'];
   pickedAt: string;
+  // v0.6-LAN: set when the directive was selected for an active shared battle.
+  battleId?: string;
+  battleMode?: 'solo' | 'coop' | 'pvp';
 }
 
 export interface LobbySessionPlayer {
@@ -228,18 +233,31 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
     pickedAt: new Date().toISOString(),
   });
 
-  const pickEventFor = (session: LobbySession): GmEventState | null => {
+  const pickEventFor = (
+    session: LobbySession,
+  ): { event: GmEventState; battle: ReturnType<typeof getActiveBattleForParticipant> } | null => {
     const gmData = app.gameData?.gmEvents;
     if (!gmData) return null;
     const host = session.players.find((p) => p.playerId === session.hostPlayerId)
       ?? session.players[0];
     if (!host) return null;
-    const character = app.db && host.characterId
-      ? getCharacter(app.db, host.characterId)
-      : null;
-    const location = character
-      ? app.gameData.world.locations.find((entry) => entry.id === character.location_id)
-      : null;
+    let battle: ReturnType<typeof getActiveBattleForParticipant> = null;
+    if (app.db) {
+      for (const player of session.players) {
+        if (!player.characterId) continue;
+        battle = getActiveBattleForParticipant(app.db, player.characterId);
+        if (battle) break;
+      }
+    }
+    const character =
+      app.db && !battle && host.characterId
+        ? getCharacter(app.db, host.characterId)
+        : null;
+    const location = app.gameData.world.locations.find(
+      (entry) =>
+        entry.id ===
+        (battle?.context.locationId ?? character?.location_id ?? ''),
+    );
     const event = pickGmEvent(
       gmData,
       {
@@ -247,10 +265,42 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
         locationType: location?.type ?? 'waste',
         dangerLevel: location?.dangerLevel ?? 50,
         recentEventIds: session.history.map((entry) => entry.id),
+        inBattle: Boolean(battle),
+        battleMode: battle?.context.mode,
+        battleRound: battle?.round,
+        battlePlayers: battle?.participants.filter((p) => p.kind === 'player').length,
       },
       rng,
     );
-    return event ? eventState(event) : null;
+    if (!event) return null;
+    const state = eventState(event);
+    if (battle) {
+      state.battleId = battle.id;
+      state.battleMode = battle.context.mode;
+    }
+    return { event: state, battle };
+  };
+
+  /** Pushes the directive into the active battle banner and its WS room. */
+  const attachGmToBattle = (
+    payload: { event: GmEventState; battle: ReturnType<typeof getActiveBattleForParticipant> },
+  ): void => {
+    const battle = payload.battle;
+    if (!battle || battle.status !== 'active') return;
+    battle.context.gmEvent = {
+      id: payload.event.id,
+      nameKey: payload.event.nameKey,
+      descriptionKey: payload.event.descriptionKey,
+      tone: payload.event.tone,
+      pickedAt: payload.event.pickedAt,
+    };
+    battle.updatedAt = payload.event.pickedAt;
+    updateBattleState(app.db, battle);
+    broadcastToRoom(battle.id, {
+      type: 'update',
+      state: battle,
+      logEntries: [],
+    });
   };
 
   const broadcastEvent = (lobby: Lobby, session: LobbySession): void => {
@@ -284,8 +334,9 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
       }
       const next = pickEventFor(session);
       if (!next) return;
-      session.event = next;
-      session.history = [next, ...session.history].slice(0, 12);
+      session.event = next.event;
+      session.history = [next.event, ...session.history].slice(0, 12);
+      attachGmToBattle(next);
       broadcastEvent(current, session);
     }, gmEventIntervalMs);
     timer.unref?.();
@@ -557,8 +608,9 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
           };
           const firstEvent = pickEventFor(session);
           if (firstEvent) {
-            session.event = firstEvent;
-            session.history = [firstEvent];
+            session.event = firstEvent.event;
+            session.history = [firstEvent.event];
+            attachGmToBattle(firstEvent);
           }
           lobby.status = 'in_game';
           lobby.session = session;

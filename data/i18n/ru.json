@@ -1773,5 +1773,19 @@
   "ui.location.battle.side.player": "союзник",
   "ui.location.battle.side.enemy": "противник",
   "battle.log.leave": "{name} покидает бой.",
-  "ui.battle.button.leave": "Покинуть бой"
+  "ui.battle.button.leave": "Покинуть бой",
+  "ui.battle.button.skip": "Пропустить ход",
+  "ui.battle.participant.offline": "офлайн",
+  "battle.error.skip_too_early": "Игрок отключился слишком недавно.",
+  "battle.error.not_disconnected": "Игрок ещё на связи.",
+  "battle.error.not_current_actor": "Сейчас не ход этого игрока.",
+  "battle.error.not_host": "Только хост может пропускать ход.",
+  "gm.event.battle_lull.name": "Затишье в перестрелке",
+  "gm.event.battle_lull.desc": "На пару секунд огонь стихает, и слышно только дыхание.",
+  "gm.event.battle_reinforcements.name": "Подкрепление противника",
+  "gm.event.battle_reinforcements.desc": "Где-то позади врага хрустит гравий: к нему идут ещё.",
+  "gm.event.duel_pressure.name": "Давление дуэли",
+  "gm.event.duel_pressure.desc": "Противник больше не прячется — он хочет закончить это сейчас.",
+  "gm.event.after_battle_breath.name": "Передышка после боя",
+  "gm.event.after_battle_breath.desc": "Пыль оседает. Можно перевязать раны, пока никто не смотрит."
 }

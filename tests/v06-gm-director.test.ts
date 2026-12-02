@@ -76,6 +76,70 @@ describe('v0.6-LANb: AI game master event list', () => {
     expect(event?.id).not.toBe('ash_storm');
   });
 
+  it('selects battle-aware events only for an active fight', () => {
+    const only = (id: string) => ({
+      version: 'test',
+      events: events.events.filter((entry) => entry.id === id),
+    });
+    const inBattle = pickGmEvent(
+      only('battle_lull'),
+      {
+        partySize: 2,
+        locationType: 'waste',
+        dangerLevel: 40,
+        recentEventIds: [],
+        inBattle: true,
+        battleMode: 'coop',
+        battleRound: 2,
+      },
+      first,
+    );
+    expect(inBattle?.id).toBe('battle_lull');
+    expect(
+      pickGmEvent(
+        only('battle_lull'),
+        {
+          partySize: 2,
+          locationType: 'waste',
+          dangerLevel: 40,
+          recentEventIds: [],
+          inBattle: false,
+        },
+        first,
+      ),
+    ).toBeNull();
+
+    const pvp = pickGmEvent(
+      only('duel_pressure'),
+      {
+        partySize: 2,
+        locationType: 'waste',
+        dangerLevel: 40,
+        recentEventIds: [],
+        inBattle: true,
+        battleMode: 'pvp',
+        battleRound: 3,
+      },
+      first,
+    );
+    expect(pvp?.id).toBe('duel_pressure');
+    expect(
+      pickGmEvent(
+        only('duel_pressure'),
+        {
+          partySize: 2,
+          locationType: 'waste',
+          dangerLevel: 40,
+          recentEventIds: [],
+          inBattle: true,
+          battleMode: 'coop',
+          battleRound: 3,
+        },
+        first,
+      ),
+    ).toBeNull();
+  });
+
   it('falls back to a party-compatible event when the location filter rejects everything', () => {
     const event = pickGmEvent(
       events,

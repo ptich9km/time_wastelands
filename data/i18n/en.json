@@ -1773,5 +1773,19 @@
   "ui.location.battle.side.player": "ally",
   "ui.location.battle.side.enemy": "enemy",
   "battle.log.leave": "{name} leaves the battle.",
-  "ui.battle.button.leave": "Leave battle"
+  "ui.battle.button.leave": "Leave battle",
+  "ui.battle.button.skip": "Skip turn",
+  "ui.battle.participant.offline": "offline",
+  "battle.error.skip_too_early": "The player disconnected too recently.",
+  "battle.error.not_disconnected": "The player is still online.",
+  "battle.error.not_current_actor": "It is not this player's turn.",
+  "battle.error.not_host": "Only the host can skip a turn.",
+  "gm.event.battle_lull.name": "A lull in the firefight",
+  "gm.event.battle_lull.desc": "The shooting stops for a couple of seconds; only breathing remains.",
+  "gm.event.battle_reinforcements.name": "Enemy reinforcements",
+  "gm.event.battle_reinforcements.desc": "Gravel crunches behind the enemy line: more are coming.",
+  "gm.event.duel_pressure.name": "Duel pressure",
+  "gm.event.duel_pressure.desc": "The opponent stops hiding — they want to finish this now.",
+  "gm.event.after_battle_breath.name": "Breath after battle",
+  "gm.event.after_battle_breath.desc": "The dust settles. There is a moment to bandage wounds before anyone looks."
 }

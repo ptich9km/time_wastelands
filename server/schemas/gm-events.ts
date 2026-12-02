@@ -22,6 +22,11 @@ export const GmEventSchema = z.object({
   maxPartySize: z.number().int().min(1).max(5).default(5),
   // The director avoids repeating an event for this many picks.
   cooldown: z.number().int().min(0).default(2),
+  // v0.6-LAN: battle-aware selection. Events may require an active shared
+  // battle, target a specific mode, or wait for a minimum round.
+  battleContext: z.enum(['any', 'in_battle', 'out_of_battle']).default('any'),
+  battleMode: z.enum(['any', 'solo', 'coop', 'pvp']).default('any'),
+  minBattleRound: z.number().int().min(1).default(1),
 }).refine((event) => event.minDanger <= event.maxDanger, 'minDanger <= maxDanger')
   .refine((event) => event.minPartySize <= event.maxPartySize, 'minPartySize <= maxPartySize');
 
