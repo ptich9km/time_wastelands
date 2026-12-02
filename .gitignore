@@ -4,6 +4,9 @@ node_modules/
 game.db
 game.db-shm
 game.db-wal
+game.db.test
+game.db.test-shm
+game.db.test-wal
 __pycache__/
 *.pyc
 art_extraction/tools/_selftest*

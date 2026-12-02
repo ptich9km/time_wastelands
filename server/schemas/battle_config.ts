@@ -213,15 +213,27 @@ export const SpawnConfigSchema = z.object({
   .refine((c) => c.respawnMinMinutes <= c.respawnMaxMinutes, 'spawn.respawnMinMinutes <= max');
 
 // v0.5 spec-12: thrown accuracy, explosion shrapnel and energy heat.
-export const SpecialWeaponsConfigSchema = z.object({
-  throwAccuracy: z.number().min(0).max(100),
-  throwScatterChance: z.number().min(0).max(100),
-  energyOverheatShots: z.number().int().min(1),
-  energyForcedReloadShots: z.number().int().min(1),
-  energyOverheatPenalty: z.number().int().min(0),
-  flashHitPenalty: z.number().int().min(0),
-  burnDamagePerRound: z.number().int().min(0),
-});
+export const SpecialWeaponsConfigSchema = z
+  .object({
+    throwAccuracy: z.number().min(0).max(100),
+    throwScatterChance: z.number().min(0).max(100),
+    energyOverheatShots: z.number().int().min(1),
+    energyForcedReloadShots: z.number().int().min(1),
+    energyOverheatPenalty: z.number().int().min(0),
+    flashHitPenalty: z.number().int().min(0),
+    burnDamagePerRound: z.number().int().min(0),
+  })
+  .superRefine((cfg, ctx) => {
+    // A forced reload at or before the overheat threshold would make the
+    // overheat penalty unreachable.
+    if (cfg.energyForcedReloadShots <= cfg.energyOverheatShots) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['energyForcedReloadShots'],
+        message: 'energyForcedReloadShots must be greater than energyOverheatShots',
+      });
+    }
+  });
 
 export const BattleConfigSchema = z.object({
   hit: HitConfigSchema,

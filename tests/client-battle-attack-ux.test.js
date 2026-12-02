@@ -215,7 +215,14 @@ describe('battle attack UX', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
 
     expect(api.getBattleHighlight).toHaveBeenLastCalledWith('battle-1', 'throw', 'grenade_f1');
+    // The first click only previews the blast; the confirm button throws.
     mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(container.textContent).toContain('ui.battle.items.throw_confirm');
+    const confirm = [...container.querySelectorAll('.battle-item-btn')].find(
+      (btn) => btn.textContent === 'ui.battle.items.throw_confirm',
+    );
+    confirm.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.sent).toContainEqual({
       type: 'throw',

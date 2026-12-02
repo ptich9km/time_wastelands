@@ -105,6 +105,7 @@ describe('account entry routing', () => {
   beforeEach(() => {
     document.body.innerHTML = '<div id="screen-root"></div>';
     window.history.replaceState(null, '', 'http://localhost:3000/');
+    sessionStorage.clear();
     resetMocks();
     vi.resetModules();
   });
@@ -125,6 +126,34 @@ describe('account entry routing', () => {
     expect(mocks.getCharacter).toHaveBeenCalledTimes(1);
     expect(mocks.renderCharacter).toHaveBeenCalledTimes(1);
     expect(mocks.renderCharacterSelect).not.toHaveBeenCalled();
+  });
+
+  it('resumes the last stable screen after a reload', async () => {
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [{ id: 1, name: 'First' }],
+        activeCharacterId: 1,
+      },
+    });
+    sessionStorage.setItem(
+      'tw_resume_screen',
+      JSON.stringify({
+        screen: 'craft',
+        param: null,
+        craftTitleKey: 'ui.craft.workshop_title',
+      }),
+    );
+
+    await import('../client/js/main.js');
+    await flush();
+
+    expect(mocks.renderCraft).toHaveBeenCalledTimes(1);
+    expect(mocks.renderCraft.mock.calls[0][1].titleKey).toBe(
+      'ui.craft.workshop_title',
+    );
+    expect(mocks.renderCharacter).not.toHaveBeenCalled();
   });
 
   it('opens character selection when the session has no selected character', async () => {

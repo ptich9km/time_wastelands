@@ -282,6 +282,9 @@ describe('data/shops.json (C5 stock)', () => {
       'stalker_cloak',
       'combat_shotgun',
       'large_medkit',
+      'ammo_energy',
+      'plasma_pistol',
+      'rare_crystal',
     ]) {
       expect(stock.has(id), id).toBe(true);
     }

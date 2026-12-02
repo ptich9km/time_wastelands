@@ -198,6 +198,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     weaponSkillBonus,
     playerBonuses,
     professionBonuses,
+    armorSkillBonus,
   });
   if (!result.ok) return result;
 

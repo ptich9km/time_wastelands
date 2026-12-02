@@ -14,7 +14,7 @@ import { loadGameData } from '../../schemas/loader';
 import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLogEntry } from './state';
 import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
-import { ammoRoundCount } from '../items/ammo';
+import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
 import { t, type Lang } from '../../i18n';
 
 // v0.4: the old 10x10 field was square and, inside the 960px page shell, the
@@ -90,6 +90,10 @@ interface PlayerEquipmentState {
   ammoTotal: number;
   weaponCharges?: number;
   ammoReserve?: number;
+  ammoBonus: number;
+  ammoPenBonus: number;
+  ammoPools: Record<string, number>;
+  ammoStart: Array<{ inventoryId: number; itemId: string; rounds: number }>;
 }
 
 function rowCondition(
@@ -121,21 +125,33 @@ function playerEquipment(
   const weapon = weaponRow ? itemById.get(weaponRow.itemId) : undefined;
   const weaponCondition = weaponRow ? rowCondition(weaponRow, weapon) : undefined;
 
+  const armorEntries = equipped.filter((entry) => entry.slot !== 'weapon');
+  const armorBest = new Map<string, { entry: EquippedEntry; item: Item; value: number }>();
+  for (const entry of armorEntries) {
+    const item = itemById.get(entry.itemId);
+    if (!item || item.type !== 'armor') continue;
+    for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
+      const value = item.armor[zone];
+      const current = armorBest.get(zone);
+      if (value > (current?.value ?? -1)) {
+        armorBest.set(zone, { entry, item, value });
+      }
+    }
+  }
   const armorRows = {
-    head: bySlot.get('head'),
-    // jacket is torso-layer armor until the "arms"/layering model of v0.2
-    torso: bySlot.get('torso') ?? bySlot.get('jacket'),
-    arms: undefined,
-    legs: bySlot.get('legs') ?? bySlot.get('boots'),
-  } as const;
+    head: armorBest.get('head')?.entry,
+    torso: armorBest.get('torso')?.entry,
+    arms: armorBest.get('arms')?.entry,
+    legs: armorBest.get('legs')?.entry,
+  };
   const armorCondition: NonNullable<PlayerEquipmentState['armorCondition']> = {};
   const armorInventoryIds = {
     head: armorRows.head?.inventoryId ?? null,
     torso: armorRows.torso?.inventoryId ?? null,
-    arms: null,
+    arms: armorRows.arms?.inventoryId ?? null,
     legs: armorRows.legs?.inventoryId ?? null,
   };
-  for (const zone of ['head', 'torso', 'legs'] as const) {
+  for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
     const row = armorRows[zone];
     if (!row) continue;
     const item = itemById.get(row.itemId);
@@ -148,14 +164,30 @@ function playerEquipment(
   let ammoTotal = 0;
   let weaponCharges: number | undefined;
   let ammoReserve: number | undefined;
+  let ammoBonus = 0;
+  let ammoPenBonus = 0;
+  const ammoPools: Record<string, number> = {};
+  const ammoStart: Array<{ inventoryId: number; itemId: string; rounds: number }> = [];
+  const inventoryRows = getInventory(db);
+  for (const row of inventoryRows) {
+    const ammo = itemById.get(row.itemId);
+    if (!ammo || ammo.type !== 'ammo') continue;
+    const rounds = ammoRoundCount(row, ammo.charges);
+    if (rounds <= 0) continue;
+    ammoPools[ammo.ammoType] = (ammoPools[ammo.ammoType] ?? 0) + rounds;
+    ammoStart.push({ inventoryId: row.id, itemId: row.itemId, rounds });
+  }
   if (weapon?.type === 'weapon' && weapon.charges !== undefined && weapon.ammoType) {
-    for (const row of getInventory(db)) {
+    for (const row of inventoryRows) {
       if (row.equippedSlot !== null) continue;
       const ammo = itemById.get(row.itemId);
       if (ammo?.type === 'ammo' && ammo.ammoType === weapon.ammoType) {
         ammoTotal += ammoRoundCount(row, ammo.charges);
       }
     }
+    const bonuses = bestAmmoBonuses(inventoryRows, items, weapon.ammoType);
+    ammoBonus = bonuses.damageBonus;
+    ammoPenBonus = bonuses.penBonus;
     const capacity = weapon.charges + (weaponCondition?.magazine ?? 0);
     weaponCharges = Math.min(capacity, ammoTotal);
     ammoReserve = ammoTotal - weaponCharges;
@@ -178,6 +210,10 @@ function playerEquipment(
     ammoTotal,
     weaponCharges,
     ammoReserve,
+    ammoBonus,
+    ammoPenBonus,
+    ammoPools,
+    ammoStart,
   };
 }
 
@@ -233,6 +269,10 @@ export function buildBattleState(
     weaponCharges,
     ammoReserve: equippedState.ammoReserve,
     ammoTotal: equippedState.ammoTotal,
+    ammoBonus: equippedState.ammoBonus,
+    ammoPenBonus: equippedState.ammoPenBonus,
+    ammoPools: equippedState.ammoPools,
+    ammoStart: equippedState.ammoStart,
     weaponCondition: equippedState.weaponCondition,
     armorCondition: equippedState.armorCondition,
     weaponShots: 0,
@@ -329,6 +369,7 @@ export function buildBattleState(
       cover: location?.cover ?? false,
       timeOfDay: 'day',
     },
+    apCosts: effectiveConfig.apCosts,
     healLimit: {
       current: healMax,
       max: healMax,

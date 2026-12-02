@@ -24,6 +24,7 @@ import { canMoveTo, hasLineOfSight, hasMeleePath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
 import { hexDistance, hexEquals, hexKey, hexNeighbors, type HexCoord } from './hex';
 import type {
+  AreaEffect,
   BattleLogEntry,
   BattleLogType,
   BattleState,
@@ -45,7 +46,7 @@ import {
 } from '../items/condition';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
-import { ammoRoundCount } from '../items/ammo';
+import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
 import { t, type Lang } from '../../i18n';
 
 const PLAYER_ID = 'player';
@@ -117,10 +118,18 @@ function loadoutForWeapon(
   weapon: WeaponItem,
   inventory: InventoryRow[],
   items: Item[],
+  ammoPools?: Record<string, number>,
 ) {
   const condition = conditionForRow(row, weapon);
   if (weapon.charges === undefined || !weapon.ammoType) {
-    return { condition, weaponCharges: undefined, ammoReserve: undefined, ammoTotal: undefined };
+    return {
+      condition,
+      weaponCharges: undefined,
+      ammoReserve: undefined,
+      ammoTotal: undefined,
+      ammoBonus: 0,
+      ammoPenBonus: 0,
+    };
   }
   let ammoTotal = 0;
   for (const ammoRow of inventory) {
@@ -130,6 +139,8 @@ function loadoutForWeapon(
       ammoTotal += ammoRoundCount(ammoRow, ammo.charges);
     }
   }
+  if (ammoPools) ammoTotal = ammoPools[weapon.ammoType] ?? 0;
+  const bonuses = bestAmmoBonuses(inventory, items, weapon.ammoType);
   const capacity = weapon.charges + (condition?.magazine ?? 0);
   const weaponCharges = Math.min(capacity, ammoTotal);
   return {
@@ -137,6 +148,8 @@ function loadoutForWeapon(
     weaponCharges,
     ammoReserve: ammoTotal - weaponCharges,
     ammoTotal,
+    ammoBonus: bonuses.damageBonus,
+    ammoPenBonus: bonuses.penBonus,
   };
 }
 
@@ -198,6 +211,8 @@ export function shootChance(params: {
   targetBonuses?: { dodgeBonusFlat?: number };
   // v0.2-B2a: profession accuracy bonus (player only).
   professionBonuses?: { hitBonusFlat?: number };
+  // v0.5-fix: target stands in a smoke area (not an effect on the participant).
+  smokeCover?: boolean;
 }): number {
   const { player, target, weapon, zone, distanceHexes, config } = params;
   const base = hitChance({
@@ -212,7 +227,10 @@ export function shootChance(params: {
     },
     positionAttacker: player.position,
     positionTarget: target.position,
-    coverTarget: target.position === 'cover' || target.effects.some((e) => e.kind === 'smoke'),
+    coverTarget:
+      target.position === 'cover' ||
+      params.smokeCover === true ||
+      target.effects.some((e) => e.kind === 'smoke'),
     config: config.hit,
     perConfig: config.per,
     sniperConfig: config.distance.sniper,
@@ -269,6 +287,55 @@ function applySpecialEffect(
   });
 }
 
+/** True when the hex is inside a smoke/burn area of the given kind. */
+function inArea(
+  state: BattleState,
+  hex: HexCoord,
+  kind: AreaEffect['kind'],
+): boolean {
+  return (state.areas ?? []).some(
+    (area) =>
+      area.kind === kind &&
+      area.ttlRounds > 0 &&
+      hexDistance(area.center, hex) <= area.radius,
+  );
+}
+
+/** Damage of the strongest fire area covering the hex (areas never stack). */
+function burnDamageAt(state: BattleState, hex: HexCoord): number {
+  let damage = 0;
+  for (const area of state.areas ?? []) {
+    if (area.kind !== 'burn' || area.ttlRounds <= 0) continue;
+    if (hexDistance(area.center, hex) > area.radius) continue;
+    damage = Math.max(damage, area.damagePerRound ?? 0);
+  }
+  return damage;
+}
+
+/** Adds or refreshes a smoke/fire area. The same grenade refreshes its TTL. */
+function applyAreaEffect(
+  state: BattleState,
+  effect: SpecialEffectSpec,
+  center: HexCoord,
+  sourceId: string,
+  config: BattleConfig,
+): void {
+  if (effect.kind !== 'smoke' && effect.kind !== 'burn') return;
+  const area: AreaEffect = {
+    id: sourceId,
+    kind: effect.kind,
+    center: { ...center },
+    radius: effect.radius ?? 0,
+    ttlRounds: effect.durationRounds,
+    damagePerRound:
+      effect.kind === 'burn'
+        ? effect.damagePerRound ?? config.specialWeapons.burnDamagePerRound
+        : undefined,
+  };
+  state.areas = (state.areas ?? []).filter((entry) => entry.id !== sourceId);
+  state.areas.push(area);
+}
+
 /**
  * Applies one explosion hit to a participant. The caller has already checked
  * the radius; this helper handles LOS, armor, penetration and armour wear.
@@ -285,8 +352,15 @@ function applyExplosionDamage(params: {
   config: BattleConfig;
   rng: () => number;
   lang: Lang;
-  push: (type: BattleLogType, text: string, actor?: string) => void;
+  push: (
+    type: BattleLogType,
+    text: string,
+    actor?: string,
+    meta?: Record<string, unknown>,
+  ) => void;
   playerBonuses?: PerkBonuses;
+  professionBonuses?: Partial<ProfessionBonuses>;
+  armorSkillBonus?: number;
   ignoreLos?: boolean;
 }): number {
   const { target, center, baseDamage, damageMult } = params;
@@ -334,8 +408,11 @@ function applyExplosionDamage(params: {
     angle,
     config: params.config.armor,
     armorBonusFlat:
-      target.kind === 'player' ? (params.playerBonuses?.armorBonusFlat ?? 0) : 0,
-    armorSkillBonus: 0,
+      target.kind === 'player'
+        ? (params.playerBonuses?.armorBonusFlat ?? 0) +
+          (params.professionBonuses?.armorBonusFlat ?? 0)
+        : 0,
+    armorSkillBonus: target.kind === 'player' ? (params.armorSkillBonus ?? 0) : 0,
   });
   const penetrated = rollPenetration({ pen: params.item.pen, rng: params.rng });
   const finalDamage = damageWithPenetration({
@@ -363,9 +440,16 @@ function applyExplosionDamage(params: {
   params.push(
     'hit',
     t('battle.log.explosion_hit', params.lang, { target: label, dmg: finalDamage }),
+    PLAYER_ID,
+    { targetId: target.id, center: { ...center }, damage: finalDamage },
   );
   if (target.hp === 0) {
-    params.push('death', t('battle.log.explosion_death', params.lang, { target: label }));
+    params.push(
+      'death',
+      t('battle.log.explosion_death', params.lang, { target: label }),
+      PLAYER_ID,
+      { targetId: target.id, center: { ...center } },
+    );
   }
   return finalDamage;
 }
@@ -426,6 +510,8 @@ export function applyAction(params: {
   playerBonuses?: PerkBonuses;
   // v0.2-B2a: aggregated profession bonuses of the player (never of a mob).
   professionBonuses?: Partial<ProfessionBonuses>;
+  // v0.2-B3: the player's armor skill also protects against explosions.
+  armorSkillBonus?: number;
 }): ActionResult {
   const { state, action, config, items, rng, lang } = params;
 
@@ -440,8 +526,13 @@ export function applyAction(params: {
   const entries: BattleLogEntry[] = [];
   // Stage 9: set on a successful player shot, consumed by the service layer.
   let weaponCategoryHit: string | undefined;
-  const push = (type: BattleLogType, text: string, actor = PLAYER_ID): void => {
-    const entry: BattleLogEntry = { round: next.round, actor, type, text, createdAt: nowIso() };
+  const push = (
+    type: BattleLogType,
+    text: string,
+    actor = PLAYER_ID,
+    meta?: Record<string, unknown>,
+  ): void => {
+    const entry: BattleLogEntry = { round: next.round, actor, type, text, meta, createdAt: nowIso() };
     entries.push(entry);
     next.log.push(entry);
   };
@@ -543,6 +634,8 @@ export function applyAction(params: {
             lang,
             push,
             playerBonuses: params.playerBonuses,
+            professionBonuses: params.professionBonuses,
+            armorSkillBonus: params.armorSkillBonus,
           });
         }
 
@@ -566,26 +659,31 @@ export function applyAction(params: {
             lang,
             push,
             playerBonuses: params.playerBonuses,
+            professionBonuses: params.professionBonuses,
+            armorSkillBonus: params.armorSkillBonus,
             ignoreLos: true,
           });
         }
       }
 
       if (item.effect) {
-        const radius = item.effect.radius ?? 0;
-        for (const target of next.participants) {
-          if (target.hp <= 0) continue;
-          if (hexDistance(center, target.hex) > radius) continue;
-          applySpecialEffect(
-            target,
-            {
-              kind: item.effect.kind,
-              durationRounds: item.effect.durationRounds,
-              damagePerRound: item.effect.damagePerRound,
-            },
-            item.id,
-            config,
-          );
+        const spec: SpecialEffectSpec = {
+          kind: item.effect.kind,
+          durationRounds: item.effect.durationRounds,
+          radius: item.effect.radius,
+          damagePerRound: item.effect.damagePerRound,
+        };
+        // Smoke and fire belong to the battlefield, not to the bodies that
+        // happened to stand in the blast. Anyone entering later is affected.
+        if (item.effect.kind === 'smoke' || item.effect.kind === 'burn') {
+          applyAreaEffect(next, spec, center, item.id, config);
+        } else {
+          const radius = item.effect.radius ?? 0;
+          for (const target of next.participants) {
+            if (target.hp <= 0) continue;
+            if (hexDistance(center, target.hex) > radius) continue;
+            applySpecialEffect(target, spec, item.id, config);
+          }
         }
       }
       break;
@@ -597,7 +695,22 @@ export function applyAction(params: {
       if (!baseWeapon || baseWeapon.weaponCategory !== 'flare') {
         return { ok: false, error: 'no_flare' };
       }
-      const to = action.to;
+      if (action.ammoId) {
+        const ammo = items.find((entry) => entry.id === action.ammoId);
+        if (
+          !ammo ||
+          ammo.type !== 'ammo' ||
+          ammo.ammoType !== baseWeapon.ammoType
+        ) {
+          return { ok: false, error: 'unknown_item' };
+        }
+      }
+      const target = action.targetId
+        ? next.participants.find((entry) => entry.id === action.targetId && entry.hp > 0)
+        : undefined;
+      if (action.targetId && !target) return { ok: false, error: 'invalid_target' };
+      const to = target?.hex ?? action.to;
+      if (!to) return { ok: false, error: 'invalid_target' };
       if (
         to.q < 0 || to.r < 0 ||
         to.q >= next.map.width || to.r >= next.map.height
@@ -627,6 +740,21 @@ export function applyAction(params: {
       player.ap -= cost;
       player.weaponCharges = charges - 1;
       player.energyShots = 0;
+      if (player.weaponCondition) {
+        player.weaponShots = (player.weaponShots ?? 0) + 1;
+      }
+      // A flare is a successful attack with the flare category: it wears the
+      // launcher and trains the mapped light-weapon skill.
+      weaponCategoryHit = baseWeapon.weaponCategory;
+      if (player.ammoPools) {
+        const ammoType = baseWeapon.ammoType;
+        if (ammoType) {
+          player.ammoPools[ammoType] = Math.max(
+            0,
+            (player.ammoPools[ammoType] ?? 0) - 1,
+          );
+        }
+      }
       const effectKind = baseWeapon.flareEffect ?? 'flash';
       const radius = baseWeapon.flareRadius ?? 1;
       for (const target of next.participants) {
@@ -658,6 +786,12 @@ export function applyAction(params: {
       const baseWeapon = findWeapon(items, player.equipment.weaponId);
       if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
       if (!baseWeapon) return { ok: false, error: 'unknown_item' };
+      // A flare gun is fired through `fireFlare`, never through the normal
+      // bullet path; otherwise it silently becomes a weak pistol that skips
+      // its smoke/flash payload.
+      if (baseWeapon.weaponCategory === 'flare') {
+        return { ok: false, error: 'flare_action_required' };
+      }
       const weapon = effectiveWeapon(baseWeapon, player.weaponCondition, config.itemCondition);
       if (weapon.handsRequired === 2 && hasEffect(player.effects, 'arm_broken')) {
         return { ok: false, error: 'arm_broken_two_handed' };
@@ -727,6 +861,7 @@ export function applyAction(params: {
         angle,
         attackerBonuses: { hitBonusFlat: params.playerBonuses?.hitBonusFlat },
         professionBonuses: params.professionBonuses,
+        smokeCover: inArea(next, target.hex, 'smoke'),
       });
 
       // v0.2-A4: burst fire. One AP cost covers the whole burst; charges are
@@ -779,7 +914,11 @@ export function applyAction(params: {
           player.weaponHits = (player.weaponHits ?? 0) + 1;
         }
         weaponCategoryHit = weapon.weaponCategory;
-        let damage = rollDamage({ weaponDamage: weapon.damage, ammoBonus: 0, rng });
+        let damage = rollDamage({
+          weaponDamage: weapon.damage,
+          ammoBonus: player.ammoBonus ?? 0,
+          rng,
+        });
         const crit = rollCrit({
           intel: player.stats.intel,
           config: config.damage,
@@ -811,7 +950,10 @@ export function applyAction(params: {
           // v0.2-B3: mobs have no armor skill either.
           armorSkillBonus: 0,
         });
-        const penetrated = rollPenetration({ pen: weapon.pen, rng });
+        const penetrated = rollPenetration({
+          pen: Math.min(100, weapon.pen + (player.ammoPenBonus ?? 0)),
+          rng,
+        });
         const finalDamage = damageWithPenetration({
           baseDamage: damage,
           absorb,
@@ -870,6 +1012,12 @@ export function applyAction(params: {
         push(
           'info',
           t('battle.log.burst_end', lang, { hits, total: shotsFired }),
+        );
+      }
+      if (weapon.ammoType && player.ammoPools) {
+        player.ammoPools[weapon.ammoType] = Math.max(
+          0,
+          (player.ammoPools[weapon.ammoType] ?? 0) - shotsFired,
         );
       }
       if (weapon.weaponCategory === 'energy' && shotsFired > 0) {
@@ -1048,6 +1196,7 @@ export function applyAction(params: {
         weapon,
         params.inventory ?? [],
         items,
+        player.ammoPools,
       );
       player.ap -= cost;
       player.equipment.weaponId = weapon.id;
@@ -1056,6 +1205,8 @@ export function applyAction(params: {
       player.weaponCharges = loadout.weaponCharges;
       player.ammoReserve = loadout.ammoReserve;
       player.ammoTotal = loadout.ammoTotal;
+      player.ammoBonus = loadout.ammoBonus;
+      player.ammoPenBonus = loadout.ammoPenBonus;
       player.weaponShots = 0;
       player.weaponHits = 0;
       player.energyShots = 0;
@@ -1121,8 +1272,13 @@ export function runEnemyTurn(params: {
 
   const next = structuredClone(state);
   const entries: BattleLogEntry[] = [];
-  const push = (type: BattleLogType, text: string, actor = 'system'): void => {
-    const entry: BattleLogEntry = { round: next.round, actor, type, text, createdAt: nowIso() };
+  const push = (
+    type: BattleLogType,
+    text: string,
+    actor = 'system',
+    meta?: Record<string, unknown>,
+  ): void => {
+    const entry: BattleLogEntry = { round: next.round, actor, type, text, meta, createdAt: nowIso() };
     entries.push(entry);
     next.log.push(entry);
   };
@@ -1130,9 +1286,14 @@ export function runEnemyTurn(params: {
   const player = next.participants.find((p) => p.kind === 'player');
 
   // v0.5 spec-12: burn ticks at the start of the enemy turn, before mobs act.
+  // Fire is a hex area; the legacy per-participant effect is still honoured so
+  // old saved battles keep burning.
   for (const participant of next.participants) {
     if (participant.hp <= 0) continue;
-    const tick = effectNumber(participant.effects, 'damagePerRound');
+    const tick = Math.max(
+      effectNumber(participant.effects, 'damagePerRound'),
+      burnDamageAt(next, participant.hex),
+    );
     if (tick <= 0) continue;
     const result = applyZoneDamage(participant, 'torso', tick);
     Object.assign(participant, result.newParticipant);
@@ -1143,6 +1304,7 @@ export function runEnemyTurn(params: {
         dmg: tick,
       }),
       participant.kind === 'player' ? PLAYER_ID : participant.id,
+      { targetId: participant.id, damage: tick, burn: true },
     );
   }
   checkBattleEnd(next, push, lang);
@@ -1238,7 +1400,10 @@ export function runEnemyTurn(params: {
           },
           positionAttacker: mob.position,
           positionTarget: player.position,
-          coverTarget: player.position === 'cover' || player.effects.some((e) => e.kind === 'smoke'),
+          coverTarget:
+            player.position === 'cover' ||
+            inArea(next, player.hex, 'smoke') ||
+            player.effects.some((e) => e.kind === 'smoke'),
           config: config.hit,
           perConfig: config.per,
           sniperConfig: config.distance.sniper,
@@ -1375,6 +1540,9 @@ export function runEnemyTurn(params: {
       .map((e) => (e.ttlRounds >= 999 ? e : { ...e, ttlRounds: e.ttlRounds - 1 }))
       .filter((e) => e.ttlRounds > 0);
   }
+  next.areas = (next.areas ?? [])
+    .map((area) => ({ ...area, ttlRounds: area.ttlRounds - 1 }))
+    .filter((area) => area.ttlRounds > 0);
   next.phase = next.status === 'active' ? 'player_turn' : 'finished';
   next.currentActorId = PLAYER_ID;
   push('system', t('battle.log.round_start', lang, { n: next.round }), 'system');

@@ -3,6 +3,8 @@
 import { t } from '../i18n.js';
 import { getInventory, getQuests, getActiveBattle } from '../api.js';
 import { characterPortrait, itemIcon } from '../icons.js';
+import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
+import { armorTotals, itemStatsText } from '../item-stats.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
 
@@ -23,7 +25,11 @@ function skillsPanel(skills) {
       <div class="stat-row">
         <span class="stat-name">${t(`ui.skill.${s.skillType}`)}</span>
         <span class="stat-value">${t('ui.skill.value', { value: s.value })}</span>
-        <span class="stat-value muted">${t('ui.skill.progress', { uses: s.uses })}</span>
+        <span class="stat-value muted">${
+          s.value >= 100
+            ? t('ui.skill.max')
+            : t('ui.skill.progress', { uses: s.uses })
+        }</span>
       </div>`,
     )
     .join('');
@@ -160,27 +166,104 @@ export function renderCharacter(root, character, options = {}) {
     title.className = 'equip-title';
     title.textContent = t('ui.inventory.slot.title');
     equipPanel.append(title);
+
+    const equippedItems = [];
+    const entriesBySlot = new Map();
     for (const slot of SLOT_ORDER) {
-      const row = document.createElement('div');
-      row.className = 'stat-row';
-      const name = document.createElement('span');
-      name.className = 'stat-name';
-      name.textContent = t(`ui.inventory.slot.${slot}`);
-      const value = document.createElement('span');
-      value.className = 'stat-value';
       const eq = data.equipped[slot];
       const entry = eq ? data.items.find((i) => i.inventoryId === eq.inventoryId) : null;
       if (entry) {
-        const icon = itemIcon(entry.item, '❓', 'item-icon');
-        const label = document.createElement('span');
-        label.textContent = t(entry.item.nameKey);
-        value.replaceChildren(icon, document.createTextNode(' '), label);
-      } else {
-        value.textContent = t('ui.inventory.slot.empty');
+        entriesBySlot.set(slot, entry);
+        equippedItems.push(entry.item);
       }
-      row.append(name, value);
-      equipPanel.append(row);
     }
+
+    const doll = document.createElement('div');
+    doll.className = 'char-doll';
+
+    const figure = document.createElement('div');
+    figure.className = 'char-doll-figure-wrap';
+    const img = document.createElement('img');
+    img.className = 'char-doll-figure';
+    img.src = playerFrameUrl('idle', 0, playerSpriteDir(character.gender));
+    img.alt = t('ui.character.doll.alt');
+    figure.append(img);
+
+    const totals = armorTotals(equippedItems);
+    const totalsEl = document.createElement('div');
+    totalsEl.className = 'char-doll-totals';
+    const totalsTitle = document.createElement('p');
+    totalsTitle.className = 'char-doll-totals-title';
+    totalsTitle.textContent = t('ui.character.doll.title');
+    totalsEl.append(totalsTitle);
+    for (const zone of ['head', 'torso', 'arms', 'legs']) {
+      const row = document.createElement('div');
+      row.className = 'char-doll-total-row';
+      const label = document.createElement('span');
+      label.textContent = t(`ui.battle.zone.${zone}`);
+      const value = document.createElement('span');
+      value.className = 'char-doll-total-value';
+      value.textContent = String(totals[zone]);
+      row.append(label, value);
+      totalsEl.append(row);
+    }
+    const hint = document.createElement('p');
+    hint.className = 'char-doll-hint';
+    hint.textContent = t('ui.character.doll.hint');
+    totalsEl.append(hint);
+    figure.append(totalsEl);
+
+    doll.append(figure);
+
+    for (const slot of SLOT_ORDER) {
+      const entry = entriesBySlot.get(slot);
+      const cell = document.createElement('div');
+      cell.className = 'equip-slot char-doll-slot';
+      cell.style.gridArea = slot;
+
+      const label = document.createElement('span');
+      label.className = 'equip-slot-label';
+      label.textContent = t(`ui.inventory.slot.${slot}`);
+      cell.append(label);
+
+      if (entry) {
+        const icon = itemIcon(entry.item, '❓', 'equip-slot-icon item-icon');
+        const name = document.createElement('span');
+        name.className = 'equip-slot-name';
+        name.textContent = t(entry.item.nameKey);
+        cell.append(icon, name);
+
+        const stats = itemStatsText(entry.item);
+        if (stats) {
+          const statsEl = document.createElement('span');
+          statsEl.className = 'equip-slot-stats';
+          statsEl.textContent = stats;
+          cell.append(statsEl);
+        }
+
+        const tip = [t(entry.item.nameKey)];
+        if (entry.item.descriptionKey) tip.push(t(entry.item.descriptionKey));
+        if (stats) tip.push(stats);
+        if (entry.condition) {
+          tip.push(t('ui.inventory.detail.durability', {
+            cur: entry.condition.current,
+            max: entry.condition.max,
+            base: entry.condition.base,
+          }));
+        }
+        tip.push(t('ui.inventory.detail.price', { price: entry.item.price }));
+        cell.title = tip.filter(Boolean).join('\n');
+      } else {
+        cell.classList.add('empty');
+        const empty = document.createElement('span');
+        empty.className = 'equip-slot-empty';
+        empty.textContent = t('ui.inventory.slot.empty');
+        cell.append(empty);
+      }
+      doll.append(cell);
+    }
+
+    equipPanel.append(doll);
   })();
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
   root.replaceChildren(el);

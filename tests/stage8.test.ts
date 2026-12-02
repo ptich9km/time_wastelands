@@ -17,7 +17,7 @@ import {
 import { buyItem, sellItem } from '../server/game/economy/shop';
 import { beggar, getNpcDialog } from '../server/game/economy/npc';
 import { updateCharacter } from '../server/db/character-repo';
-import { addItem, getInventory } from '../server/db/inventory-repo';
+import { addItem, getInventory, setItemRounds } from '../server/db/inventory-repo';
 import { createCharacter } from '../server/game/entities/character';
 import { loadGameData, crossValidate, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -186,6 +186,20 @@ describe('buyItem / sellItem', () => {
     db.close();
   });
 
+  it('sell: частичная упаковка патронов продаётся пропорционально', () => {
+    const db = makeDb();
+    freshState(db, ZARYA_SHOP.id, 'ammo_light', { stock: 0 });
+    const row = addItem(db, 'ammo_light', 1);
+    setItemRounds(db, row.id, 1, 3);
+    const result = sellItem(db, gameData, ZARYA_SHOP.id, row.id);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.price).toBe(2); // 7 * 3 / 10
+    expect(result.character.money).toBe(50 + 2);
+    expect(result.inventory.find((r) => r.itemId === 'ammo_light')).toBeUndefined();
+    db.close();
+  });
+
   it('sell: экипированное → not_sellable', () => {
     const db = makeDb();
     freshState(db, ZARYA_SHOP.id, 'rusty_pipe', { stock: 3 });
@@ -247,8 +261,10 @@ describe('stage 8 API', () => {
     const medkit = shop.items.find((i: { itemId: string }) => i.itemId === 'medkit');
     expect(medkit.price).toBe(30);
     expect(medkit.stock).toBe(5);
+    expect(medkit.type).toBe('consumable');
     expect(medkit.tags).not.toContain('faction:soviet');
     const ppsh = shop.items.find((i: { itemId: string }) => i.itemId === 'ppsh41');
+    expect(ppsh.type).toBe('weapon');
     expect(ppsh.tags).toContain('faction:soviet');
     // v0.5-fix: weapons carry their ammo type and magazine size to the shop UI.
     expect(ppsh).toMatchObject({ ammoType: 'light', charges: 71 });

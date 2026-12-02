@@ -14,7 +14,14 @@ export const ActionSchema = z.discriminatedUnion('type', [
     inventoryId: z.number().int().positive(),
     to: HexCoordSchema,
   }),
-  z.object({ type: z.literal('fireFlare'), to: HexCoordSchema }),
+  z.object({
+    type: z.literal('fireFlare'),
+    // The UI targets a hex (the flare lights an area); the spec form targets a
+    // participant id. Both are accepted, but at least one must be present.
+    to: HexCoordSchema.optional(),
+    targetId: z.string().min(1).optional(),
+    ammoId: z.string().min(1).optional(),
+  }),
   z.object({ type: z.literal('shoot'), targetId: z.string().min(1), zone: ZoneSchema }),
   z.object({ type: z.literal('setStance'), stance: PositionSchema }),
   z.object({ type: z.literal('reload') }),
@@ -49,6 +56,7 @@ export type ActionError =
   | 'no_ammo'
   | 'not_throwable'
   | 'no_flare'
+  | 'flare_action_required'
   | 'occupied'
   | 'out_of_bounds'
   | 'blocked'

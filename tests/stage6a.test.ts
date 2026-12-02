@@ -13,6 +13,7 @@ import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { getCharacter, updateCharacter } from '../server/db/character-repo';
 import { addItem, getInventory } from '../server/db/inventory-repo';
+import { ammoRoundCount } from '../server/game/items/ammo';
 import { getBattle, updateBattleState } from '../server/db/battle-repo';
 import { syncAfterBattle } from '../server/game/battle/sync';
 import type { BattleState } from '../server/game/battle/state';
@@ -343,6 +344,7 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
     const player = state.participants.find((p) => p.kind === 'player')!;
     player.equipment.weaponId = 'sawnoff';
     player.weaponCharges = 0;
+    player.ammoPools = { ...player.ammoPools, medium: 3 };
     const mob = state.participants.find((p) => p.kind === 'mob')!;
     mob.hp = 0;
     const victory = { ...state, status: 'victory' as const, phase: 'finished' as const };
@@ -356,7 +358,8 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
       world: gameData.world,
       lang: 'ru',
     });
-    expect(getInventory(app.db).find((r) => r.itemId === 'ammo_medium')!.qty).toBe(3);
+    const row = getInventory(app.db).find((r) => r.itemId === 'ammo_medium')!;
+    expect(ammoRoundCount(row, 8)).toBe(3);
   });
 
   it('REST abandon возвращает rewards и GET /api/battle/:id их сохраняет', async () => {

@@ -112,6 +112,8 @@ export const AmmoItemSchema = BaseItem.extend({
   ammoType: AmmoTypeSchema,
   charges: z.number().int().min(1),
   damageBonus: z.number().int().min(0).default(0), // added to weapon damage
+  // v0.5-fix: AP/energy rounds also improve the penetration roll.
+  penBonus: z.number().int().min(0).default(0),
 });
 
 export const BlastSchema = z.object({

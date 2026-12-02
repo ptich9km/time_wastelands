@@ -460,6 +460,22 @@
           "baseQty": 4
         },
         {
+          "itemId": "ammo_energy",
+          "baseQty": 4
+        },
+        {
+          "itemId": "energy_cell",
+          "baseQty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "baseQty": 1
+        },
+        {
+          "itemId": "plasma_pistol",
+          "baseQty": 1
+        },
+        {
           "itemId": "combat_helmet",
           "baseQty": 2
         },

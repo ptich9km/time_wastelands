@@ -271,6 +271,16 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
     let character = current;
     const rewards = emptyRewards();
 
+    // v0.5-fix: settle ammo before any loot is added. The starting-row
+    // snapshot cannot distinguish merged loot of the same caliber, and defeat
+    // must consume ammo too.
+    {
+      const weaponId = player?.equipment.weaponId;
+      const weapon = weaponId ? items.find((i) => i.id === weaponId) : undefined;
+      const settlement = settleAmmoAfterBattle(db, player, weapon, items);
+      if (settlement.drained) log(t('battle.log.ammo_empty', lang, {}));
+    }
+
     if (state.status === 'victory') {
       // v0.2-B1a-fix: the same bonuses drive XP and the persisted HP/AP on
       // level up, so they are computed once.
@@ -363,6 +373,16 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         if (!goldenMob) continue;
         log(t('battle.log.loot_golden', lang, { mob: t(goldenMob.nameKey, lang) }));
       }
+      // v0.5-fix: settle ammo before adding loot. The starting-row snapshot
+      // cannot distinguish merged loot of the same caliber, so the write-back
+      // must happen while the inventory still holds only the starting rows.
+      {
+        const weaponId = player?.equipment.weaponId;
+        const weapon = weaponId ? items.find((i) => i.id === weaponId) : undefined;
+        const settlement = settleAmmoAfterBattle(db, player, weapon, items);
+        if (settlement.drained) log(t('battle.log.ammo_empty', lang, {}));
+      }
+
       if (rewards.loot.length > 0) {
         const names = rewards.loot
           .map((reward) => `${reward.itemId} ×${reward.qty}`)
@@ -436,15 +456,6 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
     // in which the player lost HP, regardless of the number of hits.
     if (player && player.hp < current.hp_current) {
       incrementSkill(db, 'armor', config.skills.armor.growUses);
-    }
-
-    // Ammo is consumed for shots fired in active fights; medkits were already
-    // deducted by the REST action handler. Defeat has no ammo bookkeeping.
-    if (state.status !== 'defeat') {
-      const weaponId = player?.equipment.weaponId;
-      const weapon = weaponId ? items.find((i) => i.id === weaponId) : undefined;
-      const settlement = settleAmmoAfterBattle(db, player, weapon, items);
-      if (settlement.drained) log(t('battle.log.ammo_empty', lang, {}));
     }
 
     applyWear(db, player, items, config, rng);

@@ -35,6 +35,37 @@ const EFFECT_KEYS = {
   energy_overheat: 'battle.effect.overheat',
 };
 
+const SHOOT_AP_KEY = {
+  light: 'shootLight',
+  medium: 'shootMedium',
+  heavy: 'shootHeavy',
+  sniper: 'shootSniper',
+  melee: 'shootMelee',
+  flare: 'shootFlare',
+  energy: 'shootEnergy',
+};
+const SHOOT_AP_FALLBACK = {
+  light: 8,
+  medium: 10,
+  heavy: 15,
+  sniper: 18,
+  melee: 8,
+  flare: 6,
+  energy: 9,
+};
+
+// The server puts the resolved apCosts into the battle state. The fallbacks
+// keep a client connected to an old saved battle or a fixture working.
+function apCostOf(state, key, fallback) {
+  const value = state?.apCosts?.[key];
+  return Number.isFinite(value) ? value : fallback;
+}
+
+function shootApOf(state, category) {
+  const key = SHOOT_AP_KEY[category];
+  return apCostOf(state, key, SHOOT_AP_FALLBACK[category] ?? 8);
+}
+
 const EFFECT_KIND_KEYS = {
   burn: 'battle.effect.burn',
   smoke: 'battle.effect.smoke',
@@ -128,8 +159,19 @@ function renderParticipants(listEl, participants) {
       if (!key || seen.has(effect.id)) continue;
       seen.add(effect.id);
       const badge = document.createElement('span');
-      badge.className = `battle-effect-badge battle-effect-${effect.id}`;
+      // The kind class drives the colour; the id class keeps special badges
+      // such as energy_overheat styled. Previously only the id was emitted, so
+      // smoke_grenade/molotov fell through to the grey default.
+      badge.className =
+        `battle-effect-badge battle-effect-${effect.kind} battle-effect-${effect.id}`;
+      const ttl = effect.ttlRounds > 0 && effect.ttlRounds < 999
+        ? effect.ttlRounds
+        : null;
       badge.textContent = t(key);
+      if (ttl !== null) {
+        badge.title = t('ui.battle.effect.ttl', { n: ttl });
+        badge.dataset.ttl = String(ttl);
+      }
       badges.push(badge);
     }
     effectsEl.replaceChildren(...badges);
@@ -145,6 +187,41 @@ function parseDamage(entries) {
     if (match) return Number(match[1]);
   }
   return null;
+}
+
+// An explosion can damage several participants in one log batch. Matching the
+// target name prevents every victim from showing the last victim's number.
+function damageForParticipant(participant, entries) {
+  const byId = entries.filter(
+    (entry) =>
+      (entry.type === 'hit' || entry.type === 'crit') &&
+      entry.meta?.targetId === participant.id,
+  );
+  if (byId.length > 0) return parseDamage(byId);
+  const name = participantName(participant);
+  const own = entries.filter(
+    (entry) =>
+      (entry.type === 'hit' || entry.type === 'crit') &&
+      name.length > 0 &&
+      entry.text?.includes(name),
+  );
+  if (own.length > 0) return parseDamage(own);
+  if (participant.kind === 'player') {
+    return parseDamage(
+      entries.filter(
+        (entry) =>
+          (entry.type === 'hit' || entry.type === 'crit') &&
+          entry.actor !== 'player' &&
+          entry.actor !== 'system',
+      ),
+    );
+  }
+  return null;
+}
+
+function isExplosionEntry(entry) {
+  const prefix = t('battle.log.explosion_hit').split('{')[0].trim();
+  return prefix.length > 0 && (entry.text ?? '').startsWith(prefix);
 }
 
 function targetOfEntry(entry, participants) {
@@ -185,7 +262,18 @@ function detectEffects(previous, next) {
           (e.actor === p.id ||
             (p.kind === 'player' ? e.actor !== 'player' : e.text?.includes(participantName(p)))),
       );
-      effects.hits.push({ participant: p, crit, damage: parseDamage(combatEntries) });
+      const explosion = fresh.some(
+        (entry) =>
+          (entry.type === 'hit' || entry.type === 'crit') &&
+          isExplosionEntry(entry) &&
+          (entry.text ?? '').includes(participantName(p)),
+      );
+      effects.hits.push({
+        participant: p,
+        crit,
+        explosion,
+        damage: damageForParticipant(p, combatEntries),
+      });
     }
     if (old.hp > 0 && p.hp <= 0) effects.deaths.push(p);
     if (p.hp > old.hp) effects.heals.push(p);
@@ -407,6 +495,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     los: null,
     pendingTarget: null,
     throwItem: null,
+    throwTarget: null,
     busy: false,
     rewards: null,
     logView: { lastLength: 0, dirty: false },
@@ -501,6 +590,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ui.los = null;
     ui.pendingTarget = null;
     ui.throwItem = null;
+    ui.throwTarget = null;
+    ui.mapView?.setAreaPreview?.(null);
     zonesEl.hidden = true;
     itemsEl.hidden = true;
   }
@@ -612,29 +703,31 @@ export async function renderBattleMap(container, battleId, options = {}) {
     const weaponInfo = player?.equipment?.weaponId
       ? weaponBurst.get(player.equipment.weaponId)
       : null;
-    const shootAp = { light: 8, medium: 10, heavy: 15, sniper: 18, melee: 8, flare: 6, energy: 9 };
     const availability = {
       move: active && player.ap > 0,
       shoot:
         active &&
         hasWeapon &&
+        weaponInfo?.category !== 'flare' &&
         (!hasMagazine || player.weaponCharges > 0) &&
-        player.ap >= (weaponInfo ? (shootAp[weaponInfo.category] ?? 8) : 8),
-      throw: active && player.ap >= 8,
+        player.ap >= (weaponInfo ? shootApOf(state, weaponInfo.category) : 8),
+      // Throw AP is item-specific (throwable.apCost), so the toolbar only
+      // checks that any AP remains; the server validates the exact cost.
+      throw: active && player.ap > 0,
       flare:
         active &&
         hasWeapon &&
         weaponInfo?.category === 'flare' &&
         (!hasMagazine || player.weaponCharges > 0) &&
-        player.ap >= 6,
-      aim: active && player.ap >= 5,
+        player.ap >= apCostOf(state, 'shootFlare', 6),
+      aim: active && player.ap >= apCostOf(state, 'aim', 5),
       stance: active,
       reload:
         active &&
         hasMagazine &&
         (player.ammoReserve === undefined || player.ammoReserve > 0),
-      item: active && player.ap >= 8,
-      weapon: active && player.ap >= 4,
+      item: active && player.ap >= apCostOf(state, 'useItem', 8),
+      weapon: active && player.ap >= apCostOf(state, 'switchWeapon', 4),
       flee: active && player.position === 'run',
       end_turn: active,
     };
@@ -668,6 +761,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
       ui.mapView.update({
         map: state.map,
         participants: state.participants,
+        areas: state.areas ?? [],
         highlight,
         currentActorId: state.currentActorId,
         location,
@@ -678,6 +772,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
       ui.mapView = hexRender(mapWrap, {
         map: state.map,
         participants: state.participants,
+        areas: state.areas ?? [],
         highlight,
         currentActorId: state.currentActorId,
         location,
@@ -730,7 +825,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
     for (const hit of effects.hits) {
-      ui.mapView?.animateHex(hit.participant.hex, hit.crit ? 'anim-crit' : 'anim-hit');
+      ui.mapView?.animateHex(
+        hit.participant.hex,
+        hit.explosion ? 'anim-explosion' : hit.crit ? 'anim-crit' : 'anim-hit',
+      );
       if (hit.damage !== null) {
         ui.mapView?.floatingLabel(hit.participant.hex, String(hit.damage), 'damage-number');
       }
@@ -975,7 +1073,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
           )
         : null;
       const player = ui.state ? playerOf(ui.state) : null;
-      if (keptTarget && player && ui.state.status === 'active' && player.ap >= 8) {
+      if (
+        keptTarget &&
+        player &&
+        ui.state.status === 'active' &&
+        player.ap >=
+          shootApOf(
+            ui.state,
+            weaponBurst.get(player.equipment?.weaponId)?.category,
+          )
+      ) {
         // Stay in attack mode so the next zone click is another strike.
         ui.mode = 'shoot';
         ui.selected = keptTarget.hex;
@@ -1012,6 +1119,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ui.mode = mode;
     ui.pendingTarget = null;
     ui.selected = null;
+    if (mode === 'throw') {
+      ui.throwTarget = null;
+      ui.mapView?.setAreaPreview?.(null);
+    }
     zonesEl.hidden = true;
     itemsEl.hidden = true;
     if (mode === 'move') {
@@ -1040,7 +1151,13 @@ export async function renderBattleMap(container, battleId, options = {}) {
       redraw();
       return;
     }
-    if (player.ap < 8) {
+    const category = weaponBurst.get(player.equipment.weaponId)?.category;
+    if (category === 'flare') {
+      showError('flare_action_required');
+      redraw();
+      return;
+    }
+    if (player.ap < shootApOf(ui.state, category)) {
       showError('not_enough_ap');
       redraw();
       return;
@@ -1130,14 +1247,19 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
 
     if (ui.mode === 'throw' && ui.throwItem) {
-      const item = ui.throwItem;
-      clearMode();
-      void doAction({
-        type: 'throw',
-        itemId: item.itemId,
-        inventoryId: item.inventoryId,
-        to: hex,
-      });
+      // First click aims and shows the blast radius; the same hex (or the
+      // confirm button) throws. This makes friendly fire a deliberate choice.
+      if (
+        ui.throwTarget &&
+        ui.throwTarget.q === hex.q &&
+        ui.throwTarget.r === hex.r
+      ) {
+        confirmThrow();
+        return;
+      }
+      ui.throwTarget = { q: hex.q, r: hex.r };
+      ui.mapView?.setAreaPreview?.(hex, ui.throwItem.radius ?? 1);
+      showThrowConfirm(hex);
       return;
     }
 
@@ -1163,6 +1285,49 @@ export async function renderBattleMap(container, battleId, options = {}) {
   function nextStance(current) {
     const idx = STANCE_CYCLE.indexOf(current);
     return STANCE_CYCLE[(idx + 1) % STANCE_CYCLE.length];
+  }
+
+  function confirmThrow() {
+    const item = ui.throwItem;
+    const target = ui.throwTarget;
+    if (!item || !target) return;
+    clearMode();
+    void doAction({
+      type: 'throw',
+      itemId: item.itemId,
+      inventoryId: item.inventoryId,
+      to: target,
+    });
+  }
+
+  function showThrowConfirm(hex) {
+    const item = ui.throwItem;
+    if (!item) return;
+    itemsEl.replaceChildren();
+    const title = document.createElement('p');
+    title.className = 'battle-side-title';
+    title.textContent = t('ui.battle.items.throw_confirm_title', {
+      item: t(item.nameKey ?? item.itemId),
+    });
+    const coords = document.createElement('p');
+    coords.className = 'location-meta';
+    coords.textContent = t('ui.battle.items.throw_confirm_hex', {
+      q: hex.q,
+      r: hex.r,
+    });
+    const confirm = document.createElement('button');
+    confirm.className = 'btn btn-secondary battle-item-btn';
+    confirm.textContent = t('ui.battle.items.throw_confirm');
+    confirm.addEventListener('click', confirmThrow);
+    const cancel = document.createElement('button');
+    cancel.className = 'btn battle-item-close';
+    cancel.textContent = t('ui.battle.button.close');
+    cancel.addEventListener('click', () => {
+      clearMode();
+      redraw();
+    });
+    itemsEl.append(title, coords, confirm, cancel);
+    itemsEl.hidden = false;
   }
 
   async function openThrowables() {
@@ -1193,7 +1358,13 @@ export async function renderBattleMap(container, battleId, options = {}) {
       btn.textContent = `${t(row.item.nameKey)} ×${row.qty}`;
       btn.addEventListener('click', () => {
         itemsEl.hidden = true;
-        ui.throwItem = { itemId: row.itemId, inventoryId: row.inventoryId };
+        ui.throwItem = {
+          itemId: row.itemId,
+          inventoryId: row.inventoryId,
+          nameKey: row.item.nameKey,
+          radius: row.item.effect?.radius ?? 1,
+        };
+        ui.throwTarget = null;
         void enterMode('throw', row.itemId);
       });
       itemsEl.append(btn);

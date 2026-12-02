@@ -16,8 +16,8 @@ set -u
 set -o pipefail
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
-URL='http://localhost:3000'
-PORT=3000
+PORT="${PORT:-3000}"
+URL="http://localhost:$PORT"
 NO_BROWSER=0
 NO_WATCH=0
 BROWSER_PID=''

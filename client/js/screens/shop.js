@@ -4,7 +4,9 @@
 import { getShop, getCharacter, getInventory, buyItem, sellItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { itemStatsText } from '../item-stats.js';
 import { audio } from '../audio.js';
+import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
 const RARITY_COLORS = {
   common: '#d4c9b8',
@@ -97,6 +99,9 @@ export function renderShop(root, shopId, options) {
   sellTab.textContent = t('ui.shop.tab.sell');
   tabs.append(buyTab, sellTab);
 
+  const filterEl = document.createElement('div');
+  filterEl.className = 'shop-filters';
+
   const hintEl = document.createElement('p');
   hintEl.className = 'shop-hint';
 
@@ -106,13 +111,14 @@ export function renderShop(root, shopId, options) {
   errorEl.className = 'inline-error';
 
   const content = document.createElement('div');
-  wrap.append(head, moneyEl, tabs, hintEl, messageEl, errorEl, content);
+  wrap.append(head, moneyEl, tabs, filterEl, hintEl, messageEl, errorEl, content);
   root.replaceChildren(wrap);
 
   let shop = null;
   let character = null;
   let inventory = [];
   let activeTab = 'buy';
+  let activeFilter = 'all';
 
   // Balance updates always show the delta, so a trade never feels like the
   // number silently changed somewhere off-screen.
@@ -156,8 +162,37 @@ export function renderShop(root, shopId, options) {
     renderContent();
   }
 
+  function sellableRows() {
+    return inventory.filter((row) => {
+      if (row.equippedSlot) return false;
+      const rounds = ammoRounds(row);
+      return rounds === null || rounds > 0;
+    });
+  }
+
+  function availableCategories() {
+    const source = activeTab === 'buy'
+      ? (shop?.items ?? []).map((entry) => entry)
+      : sellableRows().map((row) => row.item);
+    return new Set(source.map((item) => itemCategory(item)));
+  }
+
   function renderContent() {
     content.replaceChildren();
+    if (shop && character) {
+      const available = availableCategories();
+      if (activeFilter !== 'all' && !available.has(activeFilter)) {
+        activeFilter = 'all';
+      }
+      filterEl.replaceChildren(
+        renderItemFilterBar(activeFilter, (next) => {
+          activeFilter = next;
+          renderContent();
+        }, available),
+      );
+    } else {
+      filterEl.replaceChildren();
+    }
     hintEl.textContent = t(
       activeTab === 'buy' ? 'ui.shop.hint.buy' : 'ui.shop.hint.sell',
     );
@@ -167,15 +202,30 @@ export function renderShop(root, shopId, options) {
   }
 
   function renderBuyTab() {
-    const supply = shop.items.filter((entry) => itemFaction(entry) === null);
+    const visible = shop.items.filter((entry) =>
+      matchesItemFilter(entry, activeFilter),
+    );
+    if (visible.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.filter.empty');
+      content.append(empty);
+      return;
+    }
+
+    const supply = visible.filter((entry) => itemFaction(entry) === null);
 
     if (supply.length > 0) {
       content.append(renderDepartment({ id: 'supply', nameKey: 'ui.shop.supply' }, supply));
     }
 
     for (const department of DEPARTMENTS) {
-      const items = shop.items.filter((entry) => itemFaction(entry) === department.id);
-      content.append(renderDepartment(department, items));
+      const items = visible.filter((entry) => itemFaction(entry) === department.id);
+      // With a category filter active, hide departments that have no matches;
+      // in the default "all" view the empty counters remain visible.
+      if (activeFilter === 'all' || items.length > 0) {
+        content.append(renderDepartment(department, items));
+      }
     }
   }
 
@@ -301,6 +351,13 @@ export function renderShop(root, shopId, options) {
         pack.textContent = t('ui.shop.pack', { n: entry.packSize });
         name.append(pack);
       }
+      const stats = itemStatsText(entry);
+      if (stats) {
+        const line = document.createElement('span');
+        line.className = 'shop-item-stats';
+        line.textContent = stats;
+        name.append(line);
+      }
 
       const price = document.createElement('span');
       price.className = 'shop-price';
@@ -365,17 +422,18 @@ export function renderShop(root, shopId, options) {
 
   function renderSellTab() {
     const trendIds = new Set(shop.items.filter((i) => i.trend).map((i) => i.itemId));
-    // Partial ammo packs cannot be sold: only a whole magazine is a unit.
-    const sellable = inventory.filter((row) => {
-      if (row.equippedSlot) return false;
-      const rounds = ammoRounds(row);
-      return rounds === null || rounds >= (row.item?.charges ?? 1);
-    });
+    // Partial ammo packs are sold at a proportional price by the server.
+    const sellableAll = sellableRows();
+    const sellable = sellableAll.filter((row) =>
+      matchesItemFilter(row.item, activeFilter),
+    );
 
     if (sellable.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'location-meta';
-      empty.textContent = t('ui.inventory.empty');
+      empty.textContent = t(
+        sellableAll.length > 0 ? 'ui.filter.empty' : 'ui.inventory.empty',
+      );
       content.append(empty);
       return;
     }
@@ -395,7 +453,13 @@ export function renderShop(root, shopId, options) {
       const item = row.item;
       if (!item) continue;
       const isTrend = trendIds.has(item.id);
-      const price = sellPrice(item.price, isTrend);
+      const packPrice = sellPrice(item.price, isTrend);
+      const rounds = ammoRounds(row);
+      const partialPack =
+        rounds !== null && rounds < Math.max(1, item.charges ?? 1);
+      const price = partialPack
+        ? Math.max(1, Math.floor((packPrice * rounds) / Math.max(1, item.charges ?? 1)))
+        : packPrice;
 
       const rowEl = document.createElement('div');
       rowEl.className = 'shop-row shop-row-sell';
@@ -405,7 +469,6 @@ export function renderShop(root, shopId, options) {
       const name = document.createElement('span');
       name.className = 'shop-name';
       name.style.color = RARITY_COLORS[item.rarity] ?? RARITY_COLORS.common;
-      const rounds = ammoRounds(row);
       name.textContent =
         rounds === null
           ? `${t(item.nameKey)} ×${row.qty}`
@@ -415,6 +478,13 @@ export function renderShop(root, shopId, options) {
         badge.className = 'shop-trend';
         badge.textContent = t('ui.shop.trend');
         name.append(' ', badge);
+      }
+      const stats = itemStatsText(item);
+      if (stats) {
+        const line = document.createElement('span');
+        line.className = 'shop-item-stats';
+        line.textContent = stats;
+        name.append(line);
       }
 
       const priceEl = document.createElement('span');
@@ -427,7 +497,9 @@ export function renderShop(root, shopId, options) {
       sellBtn.title =
         rounds === null
           ? `${t(item.nameKey)} — +${price}`
-          : `${t(item.nameKey)} — +${price} (${t('ui.shop.per_pack')})`;
+          : `${t(item.nameKey)} — +${price} (${
+              partialPack ? t('ui.shop.per_round') : t('ui.shop.per_pack')
+            })`;
       sellBtn.addEventListener('click', async () => {
         messageEl.textContent = '';
         errorEl.textContent = '';

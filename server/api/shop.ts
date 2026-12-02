@@ -37,6 +37,7 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
       return {
         itemId: item.id,
         nameKey: item.nameKey,
+        type: item.type,
         icon: item.icon,
         ...(item.iconImage ? { iconImage: item.iconImage } : {}),
         rarity: item.rarity,
@@ -53,7 +54,26 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
         requirements: item.requirements,
         // v0.5-fix: buyers must see what a gun eats before spending tags.
         ...(item.type === 'weapon'
-          ? { ammoType: item.ammoType ?? null, charges: item.charges ?? null }
+          ? {
+              ammoType: item.ammoType ?? null,
+              charges: item.charges ?? null,
+              damage: item.damage,
+              burst: item.burst,
+              apCost: item.apCost,
+              range: item.range,
+              weaponCategory: item.weaponCategory,
+            }
+          : {}),
+        ...(item.type === 'throwable'
+          ? {
+              damage: item.damage,
+              apCost: item.apCost,
+              range: item.range,
+              weaponCategory: item.weaponCategory,
+            }
+          : {}),
+        ...(item.type === 'armor'
+          ? { armor: item.armor, armorLevel: item.level, slot: item.slot }
           : {}),
         // Ammo is priced per pack; show how many rounds one purchase gives.
         ...(item.type === 'ammo' ? { packSize: item.charges ?? null } : {}),

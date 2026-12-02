@@ -1,6 +1,6 @@
 // Stage 6b: SVG hex map renderer with highlight and animation hooks.
 
-import { hexToPixel, hexCorners, hexKey } from './hex.js';
+import { hexToPixel, hexCorners, hexKey, hexDistance } from './hex.js';
 import { colorForHex, makePatternMarks, terrainPalette } from './terrain.js';
 import {
   PLAYER_MOVE_MS,
@@ -129,6 +129,10 @@ function drawBackground(svg, bounds, url) {
 
 export function hexRender(container, params) {
   let current = params;
+  // Throw preview: centre + blast radius. Kept here so a redraw triggered by a
+  // WS update does not lose the player's pending target.
+  /** @type {{q: number, r: number, radius: number} | null} */
+  let previewArea = null;
   const view = document.createElement('div');
   view.className = 'battle-map-view';
   const svg = svgEl('svg', { class: 'battle-map-svg', role: 'img' });
@@ -362,7 +366,7 @@ export function hexRender(container, params) {
   }
 
   function draw() {
-    const { map, participants, highlight = {}, hexSize = 28 } = current;
+    const { map, participants, areas = [], highlight = {}, hexSize = 28 } = current;
     const { onHexClick, onHexHover } = current;
     currentHexSize = hexSize;
     stopPlayerMove();
@@ -417,6 +421,17 @@ export function hexRender(container, params) {
       if (highlight.los?.has(key)) classes.push('los');
       if (key === selectedKey) classes.push('selected');
       if (key === hoverKey) classes.push('hover');
+      if (
+        previewArea &&
+        hexDistance(previewArea, hex) <= previewArea.radius
+      ) {
+        classes.push('throw-preview');
+      }
+      for (const area of areas) {
+        if (hexDistance(area.center, hex) <= area.radius) {
+          classes.push(`area-${area.kind}`);
+        }
+      }
       const poly = svgEl('polygon', {
         points: corners.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`).join(' '),
         class: classes.join(' '),
@@ -716,6 +731,16 @@ export function hexRender(container, params) {
     },
     animateHex(hex, className) {
       restart(polyByKey.get(hexKey(hex)), className);
+    },
+    /**
+     * Highlights the blast area for a pending throw. Pass null to clear.
+     * @param {{q: number, r: number} | null} center
+     * @param {number} [radius]
+     */
+    setAreaPreview(center, radius = 1) {
+      if (!center && !previewArea) return;
+      previewArea = center ? { ...center, radius } : null;
+      draw();
     },
     animateStance(participantId) {
       const group = [...svg.querySelectorAll('[data-participant]')].find(

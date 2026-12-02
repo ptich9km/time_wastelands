@@ -3,6 +3,8 @@
 import { getInventory, equipItem, unequipItem, repairItem, upgradeItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { armorCoverageText } from '../item-stats.js';
+import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
 const RARITY_COLORS = {
   common: '#d4c9b8',
@@ -55,6 +57,9 @@ function detailStatLines(item) {
   }
   if (item.type === 'weapon') {
     lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
+    if ((item.burst ?? 1) > 1) {
+      lines.push(t('ui.item.burst_line', { n: item.burst }));
+    }
     lines.push(t('ui.inventory.detail.range', { r: item.range }));
     lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
     lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
@@ -74,16 +79,11 @@ function detailStatLines(item) {
     lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
   }
   if (item.type === 'armor') {
-    lines.push(
-      t('ui.inventory.detail.armor', {
-        head: item.armor.head,
-        torso: item.armor.torso,
-        arms: item.armor.arms,
-        legs: item.armor.legs,
-      }),
-    );
+    lines.push(t('ui.inventory.detail.armor_level', { level: item.level }));
+    lines.push(armorCoverageText(item.armor));
   }
   lines.push(t('ui.inventory.detail.weight', { w: item.weight }));
+  lines.push(t('ui.inventory.detail.price', { price: item.price }));
   return lines;
 }
 
@@ -129,9 +129,11 @@ export function renderInventory(root, options) {
   const left = document.createElement('div');
   const slotsEl = document.createElement('div');
   slotsEl.className = 'equip-slots';
+  const filtersEl = document.createElement('div');
+  filtersEl.className = 'inventory-filters';
   const grid = document.createElement('div');
   grid.className = 'inv-grid';
-  left.append(slotsEl, grid);
+  left.append(slotsEl, filtersEl, grid);
 
   const detailEl = document.createElement('div');
   detailEl.className = 'inv-detail';
@@ -141,6 +143,7 @@ export function renderInventory(root, options) {
   root.replaceChildren(wrap);
 
   let state = null;
+  let activeFilter = 'all';
 
   function itemByInventoryId(id) {
     return state?.items.find((i) => i.inventoryId === id) ?? null;
@@ -323,6 +326,18 @@ export function renderInventory(root, options) {
     }
 
     // Items grid.
+    const available = new Set(
+      state.items.map((entry) => itemCategory(entry.item)),
+    );
+    if (activeFilter !== 'all' && !available.has(activeFilter)) {
+      activeFilter = 'all';
+    }
+    filtersEl.replaceChildren(
+      renderItemFilterBar(activeFilter, (next) => {
+        activeFilter = next;
+        renderAll();
+      }, available),
+    );
     grid.replaceChildren();
     if (state.items.length === 0) {
       const empty = document.createElement('p');
@@ -331,7 +346,18 @@ export function renderInventory(root, options) {
       grid.append(empty);
       return;
     }
-    for (const entry of state.items) {
+
+    const visibleItems = state.items.filter((entry) =>
+      matchesItemFilter(entry.item, activeFilter),
+    );
+    if (visibleItems.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'inv-empty';
+      empty.textContent = t('ui.filter.empty');
+      grid.append(empty);
+    }
+
+    for (const entry of visibleItems) {
       const card = document.createElement('div');
       card.className = 'inv-item';
       if (entry.equippedSlot) card.classList.add('equipped');

@@ -284,6 +284,19 @@ describe('конфиг и таблица уровней', () => {
     ).toThrow();
   });
 
+  it('energyForcedReloadShots должен быть больше energyOverheatShots', () => {
+    expect(() =>
+      BattleConfigSchema.parse({
+        ...cfg,
+        specialWeapons: {
+          ...cfg.specialWeapons,
+          energyOverheatShots: 5,
+          energyForcedReloadShots: 5,
+        },
+      }),
+    ).toThrow(/energyForcedReloadShots/);
+  });
+
   it('level_table покрывает уровни 1..10 без дыр', () => {
     expect(levelTable.levels.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
   });

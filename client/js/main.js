@@ -51,6 +51,59 @@ let currentDungeonResult = null;
 // v0.2-C2b-fix: dungeon of the battle in progress, kept for the failed screen.
 let currentDungeonId = null;
 
+// v0.5-fix: reloading on a normal screen used to dump the player on the
+// character sheet even though a craft job kept running. Remember the last
+// stable screen per tab and resume it after authentication.
+const RESUME_KEY = 'tw_resume_screen';
+const RESUMABLE_SCREENS = new Set([
+  'character', 'map', 'location', 'inventory', 'shop', 'craft',
+  'perks', 'faction', 'quests', 'dungeon',
+]);
+
+function rememberScreen(next, param) {
+  if (!RESUMABLE_SCREENS.has(next)) return;
+  try {
+    sessionStorage.setItem(
+      RESUME_KEY,
+      JSON.stringify({ screen: next, param, craftTitleKey }),
+    );
+  } catch {
+    // Private mode / disabled storage: keep the default character screen.
+  }
+}
+
+function clearRememberedScreen() {
+  try {
+    sessionStorage.removeItem(RESUME_KEY);
+  } catch {
+    // Nothing to clear.
+  }
+}
+
+function resumeScreen() {
+  let saved = null;
+  try {
+    const raw = sessionStorage.getItem(RESUME_KEY);
+    if (!raw) return false;
+    saved = JSON.parse(raw);
+  } catch {
+    return false;
+  }
+  if (!saved || !RESUMABLE_SCREENS.has(saved.screen)) return false;
+  if ((saved.screen === 'location' || saved.screen === 'shop') && !saved.param) {
+    return false;
+  }
+  if (saved.screen === 'craft' && saved.craftTitleKey) {
+    craftTitleKey = saved.craftTitleKey;
+  }
+  go(saved.screen, saved.param ?? null);
+  return true;
+}
+
+function openDefaultScreen() {
+  if (!resumeScreen()) go('character');
+}
+
 function syncUrl() {
   const url = new URL(window.location.href);
   if (screen === 'battle-map' && currentBattleId) {
@@ -70,6 +123,7 @@ function go(next, param = null) {
   currentBattleId = next === 'battle-map' ? param : null;
   currentShopId = next === 'shop' ? param : null;
   if (next !== 'dungeon-result') currentDungeonResult = null;
+  rememberScreen(next, param);
   syncUrl();
   renderCurrent();
 }
@@ -133,7 +187,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
         if (data?.activeCharacterId) {
           await loadCharacter().catch(() => null);
           if (character) {
-            go('character');
+            openDefaultScreen();
             return;
           }
         }
@@ -158,6 +212,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
         account = null;
         characters = [];
         character = null;
+        clearRememberedScreen();
         go('auth');
       },
     });
@@ -384,7 +439,7 @@ async function init() {
         await loadCharacter().catch(() => null);
         if (character) {
           if (battleParam) go('battle-map', battleParam);
-          else go('character');
+          else openDefaultScreen();
           return;
         }
       }

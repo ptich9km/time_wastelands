@@ -197,6 +197,7 @@ describe('C6c: recipes content', () => {
     const ap = getRecipe('craft_ammo_ap', RECIPES)!;
     expect(ap.inputs).toEqual([
       { itemId: 'ammo_medium', qty: 2 },
+      { itemId: 'sulfur', qty: 2 },
       { itemId: 'scrap_metal', qty: 1 },
     ]);
     expect(ap.output).toEqual({ itemId: 'ammo_ap', qty: 1 });

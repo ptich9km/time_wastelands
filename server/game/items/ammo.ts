@@ -24,6 +24,34 @@ export interface AmmoStackSplit {
 }
 
 /**
+ * Picks the best loose ammo stack of a caliber for the magazine. AP/energy
+ * rounds carry `damageBonus`/`penBonus`; the magazine must use those numbers
+ * for every shot, otherwise the special ammo is a placebo.
+ */
+export function bestAmmoBonuses(
+  rows: Array<{ itemId: string; equippedSlot?: string | null }>,
+  items: Array<{
+    id: string;
+    type: string;
+    ammoType?: string;
+    damageBonus?: number;
+    penBonus?: number;
+  }>,
+  ammoType: string,
+): { damageBonus: number; penBonus: number } {
+  let damageBonus = 0;
+  let penBonus = 0;
+  for (const row of rows) {
+    if (row.equippedSlot) continue;
+    const item = items.find((entry) => entry.id === row.itemId);
+    if (!item || item.type !== 'ammo' || item.ammoType !== ammoType) continue;
+    damageBonus = Math.max(damageBonus, item.damageBonus ?? 0);
+    penBonus = Math.max(penBonus, item.penBonus ?? 0);
+  }
+  return { damageBonus, penBonus };
+}
+
+/**
  * Converts a round count back into an inventory stack. A non-empty stack
  * always keeps at least one pack (`inventory.qty >= 1`), and a full last pack
  * is stored as `rounds: 0` so default rows stay canonical.

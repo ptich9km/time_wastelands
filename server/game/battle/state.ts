@@ -2,6 +2,7 @@
 // Formulas, actions, hex map rendering, UI — steps 5b–5e and 6.
 
 import { z } from 'zod';
+import { ApCostsSchema } from '../../schemas/battle_config';
 
 export const HexCoordSchema = z.object({
   q: z.number().int().min(-50).max(50),
@@ -80,6 +81,19 @@ export const EffectSchema = z.object({
 });
 export type Effect = z.infer<typeof EffectSchema>;
 
+// v0.5-fix: smoke and fire are battlefield areas, not participant buffs. A
+// cloud stays where it landed, so a mob that walks out of it stops being
+// covered and a mob that walks in becomes covered.
+export const AreaEffectSchema = z.object({
+  id: z.string(),
+  kind: z.enum(['smoke', 'burn']),
+  center: HexCoordSchema,
+  radius: z.number().int().min(0).max(3),
+  ttlRounds: z.number().int().min(0),
+  damagePerRound: z.number().int().min(0).optional(),
+});
+export type AreaEffect = z.infer<typeof AreaEffectSchema>;
+
 // v0.2-A1: separate limb HP. Torso is the character's life; other zones
 // disable the participant without killing them.
 export const ZoneSchema = z.enum(['head', 'torso', 'arms', 'legs']);
@@ -147,6 +161,17 @@ export const ParticipantSchema = z.object({
   isGolden: z.boolean().optional(),
   // v0.5: consecutive energy shots without a reload, used for overheat.
   energyShots: z.number().int().min(0).optional(),
+  // v0.5-fix: the best loose ammo loaded into the magazine adds damage/pen.
+  ammoBonus: z.number().int().min(0).optional(),
+  ammoPenBonus: z.number().int().min(0).optional(),
+  // v0.5-fix: live ammo pools by caliber and the starting rows used to settle
+  // consumption without touching loot picked up during the battle.
+  ammoPools: z.record(z.string(), z.number().int().min(0)).optional(),
+  ammoStart: z.array(z.object({
+    inventoryId: z.number().int().positive(),
+    itemId: z.string().min(1),
+    rounds: z.number().int().min(0),
+  })).optional(),
   // v0.5: the last enemy-turn route (start hex first) so the client can draw
   // the trail an NPC took. `moveSeq` increments once per moving turn and lets
   // the client consume the trail exactly once.
@@ -186,6 +211,9 @@ export const BattleLogEntrySchema = z.object({
   actor: z.string(), // "player" | "mob_1" | "system"
   type: BattleLogTypeSchema,
   text: z.string().min(1),
+  // Structured context for effects that cannot be recovered from translated
+  // text (e.g. which participant an explosion hit).
+  meta: z.record(z.string(), z.unknown()).optional(),
   createdAt: z.string(),
 });
 export type BattleLogEntry = z.infer<typeof BattleLogEntrySchema>;
@@ -222,10 +250,15 @@ export const BattleStateSchema = z.object({
   phase: z.enum(['player_turn', 'enemy_turn', 'finished']),
   map: BattleMapSchema,
   participants: z.array(ParticipantSchema).min(2),
+  // Smoke/fire clouds anchored to hexes; absent in pre-v0.5-fix saves.
+  areas: z.array(AreaEffectSchema).optional(),
   turnOrder: z.array(z.string()),
   currentActorId: z.string(),
   log: z.array(BattleLogEntrySchema), // append-only; stored in a separate table
   context: BattleContextSchema,
+  // Resolved AP costs for the client toolbar; old saved states omit it and the
+  // client falls back to its previous defaults.
+  apCosts: ApCostsSchema.optional(),
   healLimit: HealLimitSchema,
   result: z.enum(['victory', 'defeat', 'fled']).optional(),
   createdAt: z.string(),

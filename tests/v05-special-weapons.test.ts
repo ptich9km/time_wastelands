@@ -98,6 +98,7 @@ function act(
   action: Action,
   rngValues: number[] = [0],
   inventory: Array<{ id: number; itemId: string; qty: number }> = [],
+  extra: Partial<Parameters<typeof applyAction>[0]> = {},
 ) {
   let index = 0;
   const rng = () => (index < rngValues.length ? rngValues[index++] : 0.99);
@@ -110,6 +111,7 @@ function act(
     inventory: inventory as never,
     rng,
     lang: 'ru',
+    ...extra,
   });
 }
 
@@ -158,6 +160,29 @@ describe('v0.5 spec-12 special weapons', () => {
     expect(result.newState.participants.find((entry) => entry.id === 'player')!.hp).toBe(45);
   });
 
+  it('applies the player armor skill to explosion friendly fire', () => {
+    const armored = player({
+      hp: 100,
+      hpMax: 100,
+      zoneHp: initialZoneHp(100),
+      equipment: {
+        weaponId: 'rusty_pipe',
+        armor: { head: null, torso: 'leather_jacket', arms: null, legs: null },
+      },
+    });
+    const state = makeState([armored, mob('mob_1', 'rust_hulk', { q: 8, r: 3 })]);
+    const throwAtSelf = { type: 'throw' as const, itemId: 'grenade_f1', inventoryId: 1, to: { q: 1, r: 3 } };
+    const inventory = [{ id: 1, itemId: 'grenade_f1', qty: 1 }];
+    const noSkill = act(state, throwAtSelf, [0, 0], inventory);
+    const withSkill = act(state, throwAtSelf, [0, 0], inventory, { armorSkillBonus: 20 });
+    expect(noSkill.ok).toBe(true);
+    expect(withSkill.ok).toBe(true);
+    if (!noSkill.ok || !withSkill.ok) return;
+    const plainHp = noSkill.newState.participants.find((entry) => entry.id === 'player')!.hp;
+    const skilledHp = withSkill.newState.participants.find((entry) => entry.id === 'player')!.hp;
+    expect(skilledHp).toBeGreaterThan(plainHp);
+  });
+
   it('requires line of sight for a normal grenade', () => {
     const state = makeState(
       [player(), mob('mob_1', 'rust_hulk', { q: 3, r: 3 })],
@@ -182,8 +207,16 @@ describe('v0.5 spec-12 special weapons', () => {
     );
     expect(smoke.ok).toBe(true);
     if (!smoke.ok) return;
+    expect(smoke.newState.areas).toEqual([
+      expect.objectContaining({
+        id: 'smoke_grenade',
+        kind: 'smoke',
+        center: { q: 2, r: 3 },
+        radius: 1,
+      }),
+    ]);
     expect(smoke.newState.participants.find((entry) => entry.id === 'mob_1')!.effects).toEqual(
-      expect.arrayContaining([expect.objectContaining({ kind: 'smoke' })]),
+      [],
     );
     const flash = act(
       state,
@@ -198,18 +231,74 @@ describe('v0.5 spec-12 special weapons', () => {
     );
   });
 
-  it('fires a flare and spends its single chamber', () => {
+  it('fires a flare, spends its chamber, wears the launcher and trains the skill', () => {
     const state = makeState([
-      player({ equipment: { weaponId: 'flare_pistol', armor: { head: null, torso: null, arms: null, legs: null } }, weaponCharges: 1 }),
+      player({
+        equipment: { weaponId: 'flare_pistol', armor: { head: null, torso: null, arms: null, legs: null } },
+        weaponCharges: 1,
+        weaponCondition: { current: 60, max: 60, base: 60, accuracy: 0, magazine: 0, range: 0 },
+      }),
       mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
     ]);
     const result = act(state, { type: 'fireFlare', to: { q: 2, r: 3 } }, [0]);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.newState.participants.find((entry) => entry.id === 'player')!.weaponCharges).toBe(0);
+    const shooter = result.newState.participants.find((entry) => entry.id === 'player')!;
+    expect(shooter.weaponCharges).toBe(0);
+    expect(shooter.weaponShots).toBe(1);
+    expect(result.weaponCategoryHit).toBe('flare');
     expect(result.newState.participants.find((entry) => entry.id === 'mob_1')!.effects).toEqual(
       expect.arrayContaining([expect.objectContaining({ kind: 'flash' })]),
     );
+  });
+
+  it('rejects the normal shoot path for a flare gun and accepts targetId', () => {
+    const state = makeState([
+      player({ equipment: { weaponId: 'flare_pistol', armor: { head: null, torso: null, arms: null, legs: null } }, weaponCharges: 1 }),
+      mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
+    ]);
+    expect(act(state, { type: 'shoot', targetId: 'mob_1', zone: 'torso' }, [0])).toMatchObject({
+      ok: false,
+      error: 'flare_action_required',
+    });
+    const result = act(state, { type: 'fireFlare', targetId: 'mob_1' }, [0]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.newState.participants.find((entry) => entry.id === 'player')!.weaponCharges).toBe(0);
+  });
+
+  it('keeps fire on the hex and ticks anyone standing in it', () => {
+    const state = makeState([player(), mob('mob_1', 'rust_hulk', { q: 3, r: 3 })]);
+    const thrown = act(
+      state,
+      { type: 'throw', itemId: 'molotov', inventoryId: 1, to: { q: 3, r: 3 } },
+      [0, 0],
+      [{ id: 1, itemId: 'molotov', qty: 1 }],
+    );
+    expect(thrown.ok).toBe(true);
+    if (!thrown.ok) return;
+    expect(thrown.newState.areas).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'molotov',
+          kind: 'burn',
+          center: { q: 3, r: 3 },
+          radius: 0,
+          damagePerRound: 3,
+        }),
+      ]),
+    );
+    const enemyTurn = runEnemyTurn({
+      state: { ...thrown.newState, phase: 'enemy_turn' },
+      config,
+      items,
+      mobs,
+      rng: () => 0.99,
+      lang: 'ru',
+    });
+    const burned = enemyTurn.newState.participants.find((entry) => entry.id === 'mob_1')!;
+    expect(burned.hp).toBeLessThan(thrown.newState.participants.find((entry) => entry.id === 'mob_1')!.hp);
+    expect(enemyTurn.newState.areas?.[0]?.ttlRounds).toBe(1);
   });
 
   it('ticks burn at the start of the enemy turn', () => {

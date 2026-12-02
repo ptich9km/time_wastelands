@@ -681,6 +681,10 @@
           "qty": 2
         },
         {
+          "itemId": "sulfur",
+          "qty": 2
+        },
+        {
           "itemId": "scrap_metal",
           "qty": 1
         }

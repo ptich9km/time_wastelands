@@ -38,6 +38,7 @@ import { setLang, t } from '../client/js/i18n.js';
 import { renderCharacter } from '../client/js/screens/character.js';
 import { renderPerks } from '../client/js/screens/perks.js';
 import { renderShop } from '../client/js/screens/shop.js';
+import { renderInventory } from '../client/js/screens/inventory.js';
 import { renderCraft } from '../client/js/screens/craft.js';
 import { renderLocation, renderNpcTraining } from '../client/js/screens/location.js';
 import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
@@ -143,6 +144,9 @@ describe('character screen', () => {
     expect(root.querySelector('.char-equipment').textContent).toContain(
       t('item.rusty_pipe.name'),
     );
+    // Six fixed slots: weapon, head, torso, jacket, legs, boots. The old
+    // equipment rows could visually spill outside the panel.
+    expect(root.querySelectorAll('.char-equipment .equip-slot')).toHaveLength(6);
     const counter = root.querySelector('.char-quests-counter');
     expect(counter.hidden).toBe(false);
     expect(counter.textContent).toContain('2');
@@ -156,6 +160,203 @@ describe('character screen', () => {
     await settle();
     expect(root.querySelector('.char-equipment').children).toHaveLength(0);
     expect(root.querySelector('.char-quests-counter').hidden).toBe(true);
+  });
+
+  it('renders the paper doll with per-zone armor totals and hover details', async () => {
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        equipped: {
+          weapon: { inventoryId: 7 },
+          head: { inventoryId: 8 },
+          torso: { inventoryId: 9 },
+          jacket: null,
+          legs: null,
+          boots: null,
+        },
+        items: [
+          {
+            inventoryId: 7,
+            item: { id: 'rusty_pipe', nameKey: 'item.rusty_pipe.name', icon: '🔧' },
+          },
+          {
+            inventoryId: 8,
+            equippedSlot: 'head',
+            condition: { current: 80, max: 80, base: 80, accuracy: 0, magazine: 0, range: 0 },
+            item: {
+              id: 'welder_mask',
+              type: 'armor',
+              level: 2,
+              nameKey: 'item.welder_mask.name',
+              descriptionKey: 'item.welder_mask.desc',
+              icon: '🥽',
+              price: 120,
+              armor: { head: 4, torso: 0, arms: 0, legs: 0 },
+            },
+          },
+          {
+            inventoryId: 9,
+            equippedSlot: 'torso',
+            condition: { current: 110, max: 110, base: 110, accuracy: 0, magazine: 0, range: 0 },
+            item: {
+              id: 'army_vest',
+              type: 'armor',
+              level: 3,
+              nameKey: 'item.army_vest.name',
+              descriptionKey: 'item.army_vest.desc',
+              icon: '🦺',
+              price: 280,
+              armor: { head: 0, torso: 7, arms: 2, legs: 0 },
+            },
+          },
+        ],
+      },
+    });
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+
+    renderCharacter(root, CHARACTER, { onOpenMap: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.char-doll .char-doll-slot')).toHaveLength(6);
+    const figure = root.querySelector('.char-doll-figure');
+    expect(figure.getAttribute('src')).toContain('/assets/player/');
+    const totals = [...root.querySelectorAll('.char-doll-total-row')]
+      .map((row) => row.textContent);
+    expect(totals).toEqual([
+      `${t('ui.battle.zone.head')}4`,
+      `${t('ui.battle.zone.torso')}7`,
+      `${t('ui.battle.zone.arms')}2`,
+      `${t('ui.battle.zone.legs')}0`,
+    ]);
+    const helmet = [...root.querySelectorAll('.char-doll-slot')].find(
+      (slot) => slot.textContent.includes(t('item.welder_mask.name')),
+    );
+    expect(helmet.getAttribute('title')).toContain(
+      t('ui.item.armor_coverage', { head: 4, torso: 0, arms: 0, legs: 0 }),
+    );
+    expect(helmet.getAttribute('title')).toContain(
+      t('ui.inventory.detail.price', { price: 120 }),
+    );
+  });
+});
+
+describe('inventory filters', () => {
+  function inventoryFilterResponse() {
+    return {
+      status: 200,
+      data: {
+        equipped: {
+          weapon: null,
+          head: null,
+          torso: null,
+          jacket: null,
+          legs: null,
+          boots: null,
+        },
+        items: [
+          {
+            inventoryId: 1,
+            qty: 1,
+            equippedSlot: null,
+            item: {
+              id: 'army_vest',
+              type: 'armor',
+              level: 3,
+              nameKey: 'item.army_vest.name',
+              descriptionKey: 'item.army_vest.desc',
+              rarity: 'uncommon',
+              icon: '🦺',
+              price: 280,
+              armor: { head: 0, torso: 7, arms: 2, legs: 0 },
+            },
+          },
+          {
+            inventoryId: 2,
+            qty: 1,
+            equippedSlot: null,
+            item: {
+              id: 'ak47',
+              type: 'weapon',
+              nameKey: 'item.ak47.name',
+              rarity: 'rare',
+              icon: '🔫',
+            },
+          },
+          {
+            inventoryId: 3,
+            qty: 1,
+            rounds: 0,
+            equippedSlot: null,
+            item: {
+              id: 'ammo_medium',
+              type: 'ammo',
+              charges: 30,
+              nameKey: 'item.ammo_medium.name',
+              rarity: 'common',
+              icon: '📦',
+            },
+          },
+          {
+            inventoryId: 4,
+            qty: 3,
+            equippedSlot: null,
+            item: {
+              id: 'medkit',
+              type: 'consumable',
+              nameKey: 'item.medkit.name',
+              rarity: 'common',
+              icon: '💊',
+            },
+          },
+        ],
+        capacity: { usedSlots: 4, maxSlots: 40 },
+        workshop: { available: true },
+      },
+    };
+  }
+
+  it('defaults to all and filters armor, weapons, ammo and items', async () => {
+    api.getInventory.mockResolvedValue(inventoryFilterResponse());
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(4);
+    const active = root.querySelector('.item-filter-btn.active');
+    expect(active.textContent).toBe(t('ui.filter.all'));
+
+    const click = (label) => {
+      const btn = [...root.querySelectorAll('.item-filter-btn')].find(
+        (node) => node.textContent === label,
+      );
+      btn.click();
+    };
+
+    click(t('ui.filter.armor'));
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.army_vest.name'));
+    root.querySelector('.inv-item').click();
+    const detail = root.querySelector('.inv-detail').textContent;
+    expect(detail).toContain(t('ui.inventory.detail.armor_level', { level: 3 }));
+    expect(detail).toContain(t('ui.item.armor_coverage', {
+      head: 0, torso: 7, arms: 2, legs: 0,
+    }));
+    expect(detail).toContain(t('ui.inventory.detail.price', { price: 280 }));
+    expect(detail).not.toContain('0/7/2/0');
+
+    click(t('ui.filter.weapon'));
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.ak47.name'));
+
+    click(t('ui.filter.ammo'));
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.ammo_medium.name'));
+
+    click(t('ui.filter.items'));
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.medkit.name'));
+
+    click(t('ui.filter.all'));
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(4);
   });
 });
 
@@ -275,6 +476,7 @@ const SHOP = {
     {
       itemId: 'medkit',
       nameKey: 'item.medkit.name',
+      type: 'consumable',
       price: 30,
       stock: 5,
       trend: false,
@@ -292,6 +494,7 @@ const SELL_ROW = {
   item: {
     id: 'rat_pelt',
     nameKey: 'item.rat_pelt.name',
+    type: 'misc',
     price: 15,
     rarity: 'common',
     icon: '🐀',
@@ -349,6 +552,7 @@ describe('shop screen', () => {
         {
           itemId: 'ak47',
           nameKey: 'item.ak47.name',
+          type: 'weapon',
           price: 1100,
           stock: 1,
           trend: false,
@@ -362,6 +566,7 @@ describe('shop screen', () => {
         {
           itemId: 'm4a1',
           nameKey: 'item.m4a1.name',
+          type: 'weapon',
           price: 1400,
           stock: 1,
           trend: false,
@@ -400,6 +605,131 @@ describe('shop screen', () => {
     );
     expect(root.querySelector('.shop-department[data-faction="europe"] .shop-department-empty'))
       .not.toBeNull();
+  });
+
+  it('filters the buy and sell tabs by item category', async () => {
+    const taggedShop = {
+      ...SHOP,
+      items: [
+        SHOP.items[0],
+        {
+          itemId: 'ak47',
+          nameKey: 'item.ak47.name',
+          type: 'weapon',
+          price: 1100,
+          stock: 1,
+          trend: false,
+          rarity: 'rare',
+          requirements: {},
+          icon: '🔫',
+          tags: ['faction:soviet'],
+          damage: { min: 11, max: 18 },
+          burst: 2,
+          apCost: 10,
+          range: 6,
+        },
+      ],
+    };
+    api.getShop.mockResolvedValue(shopResponse(taggedShop));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 5000 } },
+    });
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        items: [
+          SELL_ROW,
+          {
+            inventoryId: 12,
+            qty: 1,
+            equippedSlot: null,
+            item: {
+              id: 'ak47',
+              nameKey: 'item.ak47.name',
+              type: 'weapon',
+              price: 1100,
+              rarity: 'rare',
+              icon: '🔫',
+            },
+          },
+        ],
+      },
+    });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    const filterButton = (label) =>
+      [...root.querySelectorAll('.item-filter-btn')].find(
+        (node) => node.textContent === label,
+      );
+
+    // Zarya does not stock armor, so the category is disabled instead of
+    // letting the player open an empty counter.
+    expect(filterButton(t('ui.filter.armor')).disabled).toBe(true);
+    expect(filterButton(t('ui.filter.weapon')).disabled).toBe(false);
+
+    const clickFilter = (label) => {
+      filterButton(label).click();
+    };
+
+    clickFilter(t('ui.filter.weapon'));
+    expect(root.textContent).toContain(t('item.ak47.name'));
+    expect(root.textContent).not.toContain(t('item.medkit.name'));
+    expect(root.querySelectorAll('.shop-department')).toHaveLength(1);
+    const expectedStats = [
+      t('ui.item.damage', { min: 11, max: 18 }),
+      t('ui.item.burst', { n: 2 }),
+      t('ui.item.ap', { n: 10 }),
+      t('ui.item.range', { n: 6 }),
+    ].join(' · ');
+    expect(root.querySelector('.shop-item-stats').textContent).toBe(expectedStats);
+
+    clickFilter(t('ui.filter.items'));
+    expect(root.textContent).toContain(t('item.medkit.name'));
+    expect(root.textContent).not.toContain(t('item.ak47.name'));
+
+    root.querySelectorAll('.shop-tab')[1].click();
+    clickFilter(t('ui.filter.weapon'));
+    expect(root.textContent).toContain(`${t('item.ak47.name')} ×1`);
+    expect(root.textContent).not.toContain(`${t('item.rat_pelt.name')} ×2`);
+  });
+
+  it('shows armor coverage for armor rows', async () => {
+    api.getShop.mockResolvedValue(shopResponse({
+      ...SHOP,
+      items: [
+        {
+          itemId: 'welder_mask',
+          nameKey: 'item.welder_mask.name',
+          type: 'armor',
+          price: 120,
+          stock: 2,
+          trend: false,
+          rarity: 'common',
+          requirements: { level: 1 },
+          icon: '🥽',
+          armor: { head: 4, torso: 0, arms: 0, legs: 0 },
+          armorLevel: 2,
+        },
+      ],
+    }));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 1000 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    const stats = root.querySelector('.shop-item-stats').textContent;
+    expect(stats).toBe(
+      `${t('ui.item.level', { level: 2 })} · ${t('ui.item.armor_coverage', {
+        head: 4, torso: 0, arms: 0, legs: 0,
+      })}`,
+    );
   });
 
   it('locks weapons behind reputation and shows the contract', async () => {

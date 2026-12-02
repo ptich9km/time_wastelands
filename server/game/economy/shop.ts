@@ -152,14 +152,20 @@ export function sellItem(
   if (row.equipped_slot !== null) return { ok: false, error: 'not_sellable' };
   const item = getItemById(gameData, row.item_id);
   if (!item) return { ok: false, error: 'not_found' };
-  // Loose rounds of an opened ammo pack cannot be sold as a whole pack.
-  if (
-    item.type === 'ammo' &&
-    item.charges &&
-    ammoRoundCount({ qty: row.qty, rounds: row.rounds }, item.charges) < item.charges
-  ) {
+  // A partially spent pack is sellable at a proportional price instead of
+  // being silently stuck in the backpack forever.
+  const roundsHeld =
+    item.type === 'ammo' && item.charges
+      ? ammoRoundCount({ qty: row.qty, rounds: row.rounds }, item.charges)
+      : null;
+  if (roundsHeld !== null && roundsHeld <= 0) {
     return { ok: false, error: 'not_sellable' };
   }
+  const partialPack =
+    roundsHeld !== null &&
+    item.type === 'ammo' &&
+    item.charges !== undefined &&
+    roundsHeld < item.charges;
 
   const states = restockIfNeeded(db, shop);
   const isTrend = states.find((s) => s.itemId === item.id)?.trend === 1;
@@ -168,13 +174,19 @@ export function sellItem(
     db,
     gameData.professions.professions,
   );
-  const price = applyMult(
+  const packPrice = applyMult(
     applyMult(getSellPrice(item.price, isTrend), perkBonuses.sellPriceMult),
     professionBonuses.sellPriceMult,
   );
+  const price =
+    partialPack && roundsHeld !== null && item.type === 'ammo' && item.charges
+      ? Math.max(1, Math.floor((packPrice * roundsHeld) / item.charges))
+      : packPrice;
 
   const apply = db.transaction(() => {
-    removeItem(db, inventoryId, 1);
+    // A whole pack is one unit; a partial pack is the only row left, so sell
+    // the row itself to avoid leaving orphaned loose rounds behind.
+    removeItem(db, inventoryId, partialPack ? row.qty : 1);
     updateCharacter(db, { id: character.id, money: character.money + price });
   });
   apply();

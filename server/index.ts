@@ -25,6 +25,7 @@ import { battleWebsocketPlugin } from './ws/battle';
 import { lobbyWebsocketPlugin } from './ws/lobby';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
+import { seedTestCharacters } from './scripts/seed-test-character';
 
 const VERSION = '0.1.0';
 const PORT = Number(process.env.PORT ?? 3000);
@@ -66,6 +67,14 @@ if (removed > 0) {
 }
 if (backfillStarterKit(db, data.items.items)) {
   app.log.info('Инвентарь: выдан стартовый набор (backfill)');
+}
+if (process.env.SEED_TEST_CHARACTERS === '1') {
+  const seeded = seedTestCharacters(db, data);
+  const created = seeded.characters.filter((character) => character.created);
+  app.log.info(
+    `Тестовые персонажи: ${seeded.characters.map((c) => c.name).join(', ')} ` +
+      `(${seeded.login} / ${seeded.password}); создано: ${created.length}`,
+  );
 }
 
 app.get('/health', async () => ({

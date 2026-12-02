@@ -92,7 +92,23 @@ body:has(.battle-screen) .battle-map-svg {
 .battle-map-svg .anim-hit { animation: hit-shake 0.2s ease-in-out; }
 .battle-map-svg .anim-miss { animation: miss-float 0.6s ease-out; }
 .battle-map-svg .anim-crit { animation: crit-flash 0.3s ease-out; }
+.battle-map-svg .anim-explosion { animation: explosion-pop 0.35s ease-out; }
 .battle-map-svg .anim-death { animation: death-fade 0.6s ease-out forwards; }
+
+/* v0.5-fix: smoke/fire are hex areas; a throw preview shows the blast radius. */
+.battle-map-svg .hex.area-smoke { fill: #78828a; fill-opacity: 0.72; }
+.battle-map-svg .hex.area-burn { fill: #b4471f; fill-opacity: 0.68; }
+.battle-map-svg .hex.throw-preview {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-dasharray: 6 4;
+}
+
+@keyframes explosion-pop {
+  0% { transform: scale(0.85); filter: brightness(1.8); }
+  55% { transform: scale(1.08); filter: brightness(1.25); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
 .battle-map-svg .turn-glow { animation: turn-glow 0.8s infinite alternate; }
 .battle-map-svg .position-icon.anim-stance-pulse { animation: stance-pulse 0.4s ease-out; }
 
@@ -312,6 +328,11 @@ body:has(.battle-screen) .battle-map-svg {
 .battle-effect-overheat { border-color: #5a8ba8; color: #8fd0ff; }
 .battle-effect-arm_broken,
 .battle-effect-leg_broken { border-color: #a83232; color: #d98a8a; }
+.battle-effect-badge[data-ttl]::after {
+  content: ' ' attr(data-ttl);
+  opacity: 0.75;
+  font-size: 0.8em;
+}
 
 /* v0.5: enemy-turn trail. Humanoid NPCs walk the route; monsters appear at the
    destination and the trail shows where they came from. */
