@@ -269,6 +269,21 @@
           "heal": 16
         },
         {
+          "id": "spore_burst",
+          "nameKey": "ability.mob.spore_burst.name",
+          "descriptionKey": "ability.mob.spore_burst.desc",
+          "kind": "spore_cloud",
+          "apCost": 10,
+          "range": 5,
+          "cooldown": 4,
+          "damageMult": 1.1,
+          "radius": 2,
+          "telegraph": true,
+          "belowHpPct": 50,
+          "phase": 2,
+          "effect": { "kind": "poison", "ttlRounds": 3 }
+        },
+        {
           "id": "spore_cloud",
           "nameKey": "ability.mob.spore_cloud.name",
           "descriptionKey": "ability.mob.spore_cloud.desc",
@@ -321,6 +336,7 @@
           "radius": 1,
           "telegraph": true,
           "belowHpPct": 50,
+          "phase": 2,
           "effect": { "kind": "bleed", "ttlRounds": 2 }
         }
       ],

@@ -27,6 +27,42 @@ function pickWeighted<T extends { weight: number }>(entries: T[], rng: () => num
   return entries[entries.length - 1];
 }
 
+function groupKey(mob: Mob): string | null {
+  if (mob.tags.includes('bandit')) return 'bandit';
+  if (mob.tags.includes('spore')) return 'spore';
+  if (mob.tags.includes('animal')) return 'animal';
+  if (mob.tags.includes('human')) return 'human';
+  return null;
+}
+
+function mixedGroupCandidates(params: {
+  primary: Mob;
+  location: Location;
+  mobs: Mob[];
+  minLevel: number;
+}): Array<{ mobId: string; weight: number }> {
+  const { primary, location, mobs, minLevel } = params;
+  if (primary.level < minLevel) return [];
+  const primaryGroup = groupKey(primary);
+  if (!primaryGroup) return [];
+  const [locMin, locMax] = location.levelRange;
+  const seen = new Set<string>();
+  const result: Array<{ mobId: string; weight: number }> = [];
+  for (const entry of location.spawnTable) {
+    if (entry.mobId === primary.id || seen.has(entry.mobId)) continue;
+    const candidate = mobs.find((m) => m.id === entry.mobId);
+    if (!candidate) continue;
+    if (groupKey(candidate) !== primaryGroup) continue;
+    if (Math.abs(candidate.level - primary.level) > 2) continue;
+    if (candidate.spawnLevelRange[1] < locMin || candidate.spawnLevelRange[0] > locMax) {
+      continue;
+    }
+    seen.add(entry.mobId);
+    result.push({ mobId: candidate.id, weight: entry.weight });
+  }
+  return result;
+}
+
 export type EncounterRoll =
   | { encounter: false }
   | { encounter: true; mobIds: string[]; isElite: boolean[]; isGolden: boolean[] };
@@ -86,6 +122,32 @@ export function rollEncounter(params: {
     ? packSizeForLevel(config, mob.level)
     : { min: config.soloMin, max: config.soloMax };
   const count = randInt(range.min, range.max, rng);
+  const mobIds = Array<string>(count).fill(mob.id);
+
+  // v0.5 battle depth: a mixed group replaces one or two members with a
+  // compatible role from the same location table. Early locations stay pure
+  // so level-1 roads cannot accidentally roll a shooter plus a brute.
+  if (
+    count >= 2 &&
+    config.mixedGroupChance > 0 &&
+    mob.level >= config.mixedGroupMinLevel &&
+    rng() < config.mixedGroupChance
+  ) {
+    const candidates = mixedGroupCandidates({
+      primary: mob,
+      location,
+      mobs,
+      minLevel: config.mixedGroupMinLevel,
+    });
+    if (candidates.length > 0) {
+      const secondary = pickWeighted(candidates, rng);
+      const replaceCount = count >= 4 ? 2 : 1;
+      for (let i = 0; i < replaceCount && i + 1 < count; i += 1) {
+        mobIds[i + 1] = secondary.mobId;
+      }
+    }
+  }
+
   // v0.4: golden is rolled first and wins over elite, so a mob is never both.
   // That keeps the render chain (_golden → _elite → base) and the loot rules
   // unambiguous.
@@ -93,15 +155,16 @@ export function rollEncounter(params: {
   const isGolden: boolean[] = [];
   const isElite: boolean[] = [];
   for (let i = 0; i < count; i += 1) {
+    const memberMob = mobs.find((m) => m.id === mobIds[i]) ?? mob;
     if (goldenCfg.chance > 0 && rng() < goldenCfg.chance) {
       isGolden.push(true);
       isElite.push(false);
       continue;
     }
     isGolden.push(false);
-    isElite.push(mob.elite !== undefined && rng() < config.eliteChance);
+    isElite.push(memberMob.elite !== undefined && rng() < config.eliteChance);
   }
-  return { encounter: true, mobIds: Array(count).fill(mob.id), isElite, isGolden };
+  return { encounter: true, mobIds, isElite, isGolden };
 }
 
 export function applyElite(mob: Mob, isElite: boolean): Mob {

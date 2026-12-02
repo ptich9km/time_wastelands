@@ -219,6 +219,8 @@ describe('runEnemyTurn: telegraphed abilities', () => {
       radius: 1,
     });
     expect(queued.logEntries.some((e) => e.text.includes('готовит'))).toBe(true);
+    expect(queued.logEntries.some((e) => e.text.includes('вторую фазу'))).toBe(true);
+    expect(mobOf(queued.newState).bossPhase).toBe(2);
     expect(queued.newState.phase).toBe('player_turn');
 
     const nextTurn = { ...queued.newState, phase: 'enemy_turn' as const };

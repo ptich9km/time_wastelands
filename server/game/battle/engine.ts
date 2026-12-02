@@ -1880,6 +1880,12 @@ export function runEnemyTurn(params: {
           ...(mob.abilityCooldowns ?? {}),
           [ability.id]: ability.cooldown,
         };
+        if (ability.phase > (mob.bossPhase ?? 0)) {
+          mob.bossPhase = ability.phase;
+          push('system', t('battle.log.boss_phase', lang, { mob: mobLabel }), mob.id, {
+            phase: ability.phase,
+          });
+        }
         push(
           'info',
           t('battle.log.mob_telegraph', lang, {

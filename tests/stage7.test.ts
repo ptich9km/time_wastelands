@@ -125,6 +125,48 @@ describe('rollEncounter', () => {
     if (low.encounter) expect(new Set(low.mobIds)).toEqual(new Set(['pipe_rat']));
   });
 
+  it('mixed group replaces a pack member with a compatible role', () => {
+    const roll = rollEncounter({
+      location: makeLocation({
+        levelRange: [3, 5],
+        spawnTable: [
+          { mobId: 'bandit_scout', weight: 1, min: 0, max: 1 },
+          { mobId: 'marauder', weight: 1, min: 0, max: 1 },
+        ],
+      }),
+      worldState: null,
+      config: { ...SPAWN, mixedGroupChance: 1, mixedGroupMinLevel: 1 },
+      mobs: gameData.mobs.mobs,
+      rng: seqRng([0, 0, 0.999, 0, 0]),
+    });
+    expect(roll.encounter).toBe(true);
+    if (roll.encounter) {
+      expect(roll.mobIds[0]).toBe('bandit_scout');
+      expect(roll.mobIds).toContain('marauder');
+      expect(roll.mobIds).toHaveLength(3);
+    }
+  });
+
+  it('mixed groups stay off for level-1 mobs', () => {
+    const roll = rollEncounter({
+      location: makeLocation({
+        levelRange: [1, 3],
+        spawnTable: [
+          { mobId: 'pipe_rat', weight: 1, min: 0, max: 1 },
+          { mobId: 'ash_dog', weight: 1, min: 0, max: 1 },
+        ],
+      }),
+      worldState: null,
+      config: { ...SPAWN, mixedGroupChance: 1, mixedGroupMinLevel: 4 },
+      mobs: gameData.mobs.mobs,
+      rng: seqRng([0, 0, 0.999, 0, 0]),
+    });
+    expect(roll.encounter).toBe(true);
+    if (roll.encounter) {
+      expect(new Set(roll.mobIds)).toEqual(new Set(['pipe_rat']));
+    }
+  });
+
   it('одиночный моб (без pack) → 1–3', () => {
     const roll = rollEncounter({
       location: makeLocation({

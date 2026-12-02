@@ -69,6 +69,8 @@ export const MobAbilitySchema = z.object({
   telegraph: z.boolean().default(true),
   // The ability is only considered below this HP percentage.
   belowHpPct: z.number().min(0).max(100).default(100),
+  // Boss phase that unlocks this action; 0 means it is always available.
+  phase: z.number().int().min(0).max(9).default(0),
   // Healing amount for heal_allies; ignored by damaging abilities.
   heal: z.number().int().min(0).default(0),
   effect: z.object({

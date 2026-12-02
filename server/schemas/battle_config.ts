@@ -203,6 +203,9 @@ export const SpawnConfigSchema = z.object({
   packSizeByLevel: z.array(PackSizeBandSchema).min(1),
   soloMin: z.number().int().min(1),
   soloMax: z.number().int().min(1),
+  // v0.5 battle depth: mixed role groups are optional for old configs.
+  mixedGroupChance: z.number().min(0).max(1).default(0),
+  mixedGroupMinLevel: z.number().int().min(1).default(4),
   eliteChance: z.number().min(0).max(1),
   // Optional so hand-built configs in tests stay valid; spawnConfigGolden()
   // supplies the runtime fallback.

@@ -166,6 +166,8 @@
     ],
     "soloMin": 1,
     "soloMax": 3,
+    "mixedGroupChance": 0.45,
+    "mixedGroupMinLevel": 4,
     "eliteChance": 0.10,
     "golden": {
       "chance": 0.02,

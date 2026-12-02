@@ -180,6 +180,8 @@ export const ParticipantSchema = z.object({
   psiMax: z.number().int().min(0).optional(),
   abilityCooldowns: z.record(z.string(), z.number().int().min(0)).optional(),
   pendingAbility: PendingAbilitySchema.optional(),
+  // Highest boss phase already announced; used once per transition.
+  bossPhase: z.number().int().min(0).max(9).optional(),
   // v0.5: consecutive energy shots without a reload, used for overheat.
   energyShots: z.number().int().min(0).optional(),
   // v0.5-fix: the best loose ammo loaded into the magazine adds damage/pen.

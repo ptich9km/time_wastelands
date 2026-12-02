@@ -264,6 +264,20 @@ describe('decideMobAction: role abilities', () => {
     });
   });
 
+  it('spore_priest ниже 50% HP выбирает вторую фазу spore_burst', () => {
+    const healer = mobFixture('spore_priest', { q: 3, r: 3 }, {
+      hp: 20,
+      hpMax: 60,
+      abilityCooldowns: { spore_mend: 3 },
+    });
+    const state = makeState([playerFixture(), healer]);
+    expect(decide(healer, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'spore_burst',
+      targetId: 'player',
+    });
+  });
+
   it('bandit_shooter готовит aimed_shot вместо обычного выстрела', () => {
     const mob = mobFixture('bandit_shooter', { q: 4, r: 3 });
     const state = makeState([playerFixture(), mob]);
