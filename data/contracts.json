@@ -1,0 +1,177 @@
+{
+  "version": "1.0",
+  "contracts": [
+    {
+      "id": "zarya_rats",
+      "nameKey": "contract.zarya_rats.name",
+      "descriptionKey": "contract.zarya_rats.desc",
+      "kind": "kill",
+      "locationId": "zarya",
+      "targetId": "pipe_rat",
+      "qty": 4,
+      "minLevel": 1,
+      "factionId": "soviet",
+      "cooldownMinutes": 20,
+      "rewards": {
+        "money": 55,
+        "xp": 25,
+        "reputation": { "factionId": "soviet", "amount": 6 },
+        "items": [{ "itemId": "bandage", "qty": 2 }]
+      }
+    },
+    {
+      "id": "zarya_caravan_pepel",
+      "nameKey": "contract.zarya_caravan_pepel.name",
+      "descriptionKey": "contract.zarya_caravan_pepel.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "destinationId": "pepel",
+      "targetId": "scrap_metal",
+      "qty": 4,
+      "minLevel": 1,
+      "factionId": "soviet",
+      "cooldownMinutes": 30,
+      "cargo": { "itemId": "scrap_metal", "qty": 4 },
+      "rewards": {
+        "money": 120,
+        "xp": 45,
+        "reputation": { "factionId": "soviet", "amount": 8 },
+        "items": [{ "itemId": "ammo_light", "qty": 1 }]
+      }
+    },
+    {
+      "id": "zarya_caravan_rusty",
+      "nameKey": "contract.zarya_caravan_rusty.name",
+      "descriptionKey": "contract.zarya_caravan_rusty.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "destinationId": "rusty_key",
+      "targetId": "polymer",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "soviet",
+      "cooldownMinutes": 35,
+      "cargo": { "itemId": "polymer", "qty": 3 },
+      "rewards": {
+        "money": 160,
+        "xp": 60,
+        "reputation": { "factionId": "soviet", "amount": 10 },
+        "items": [{ "itemId": "medkit", "qty": 1 }]
+      }
+    },
+    {
+      "id": "pepel_bandits",
+      "nameKey": "contract.pepel_bandits.name",
+      "descriptionKey": "contract.pepel_bandits.desc",
+      "kind": "kill",
+      "locationId": "pepel",
+      "targetId": "bandit_scout",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "usa",
+      "cooldownMinutes": 25,
+      "rewards": {
+        "money": 90,
+        "xp": 45,
+        "reputation": { "factionId": "usa", "amount": 7 },
+        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+      }
+    },
+    {
+      "id": "pepel_caravan_zarya",
+      "nameKey": "contract.pepel_caravan_zarya.name",
+      "descriptionKey": "contract.pepel_caravan_zarya.desc",
+      "kind": "deliver",
+      "locationId": "pepel",
+      "destinationId": "zarya",
+      "targetId": "wood",
+      "qty": 5,
+      "minLevel": 1,
+      "factionId": "usa",
+      "cooldownMinutes": 30,
+      "cargo": { "itemId": "wood", "qty": 5 },
+      "rewards": {
+        "money": 140,
+        "xp": 50,
+        "reputation": { "factionId": "usa", "amount": 8 },
+        "items": [{ "itemId": "bandage", "qty": 3 }]
+      }
+    },
+    {
+      "id": "rusty_walkers",
+      "nameKey": "contract.rusty_walkers.name",
+      "descriptionKey": "contract.rusty_walkers.desc",
+      "kind": "kill",
+      "locationId": "rusty_key",
+      "targetId": "rot_walker",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "europe",
+      "cooldownMinutes": 25,
+      "rewards": {
+        "money": 110,
+        "xp": 55,
+        "reputation": { "factionId": "europe", "amount": 7 },
+        "items": [{ "itemId": "chemicals", "qty": 1 }]
+      }
+    },
+    {
+      "id": "rusty_caravan_dragon",
+      "nameKey": "contract.rusty_caravan_dragon.name",
+      "descriptionKey": "contract.rusty_caravan_dragon.desc",
+      "kind": "deliver",
+      "locationId": "rusty_key",
+      "destinationId": "caravan_stop",
+      "targetId": "sulfur",
+      "qty": 2,
+      "minLevel": 2,
+      "factionId": "europe",
+      "cooldownMinutes": 40,
+      "cargo": { "itemId": "sulfur", "qty": 2 },
+      "rewards": {
+        "money": 180,
+        "xp": 70,
+        "reputation": { "factionId": "europe", "amount": 10 },
+        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+      }
+    },
+    {
+      "id": "caravan_stop_brutes",
+      "nameKey": "contract.caravan_stop_brutes.name",
+      "descriptionKey": "contract.caravan_stop_brutes.desc",
+      "kind": "kill",
+      "locationId": "caravan_stop",
+      "targetId": "bandit_brute",
+      "qty": 1,
+      "minLevel": 4,
+      "factionId": "china",
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 210,
+        "xp": 90,
+        "reputation": { "factionId": "china", "amount": 9 },
+        "items": [{ "itemId": "medkit", "qty": 2 }]
+      }
+    },
+    {
+      "id": "caravan_stop_caravan_zarya",
+      "nameKey": "contract.caravan_stop_caravan_zarya.name",
+      "descriptionKey": "contract.caravan_stop_caravan_zarya.desc",
+      "kind": "deliver",
+      "locationId": "caravan_stop",
+      "destinationId": "zarya",
+      "targetId": "sulfur",
+      "qty": 2,
+      "minLevel": 2,
+      "factionId": "china",
+      "cooldownMinutes": 40,
+      "cargo": { "itemId": "sulfur", "qty": 2 },
+      "rewards": {
+        "money": 170,
+        "xp": 65,
+        "reputation": { "factionId": "china", "amount": 9 },
+        "items": [{ "itemId": "combat_stim", "qty": 1 }]
+      }
+    }
+  ]
+}

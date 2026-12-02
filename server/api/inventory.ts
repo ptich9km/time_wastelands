@@ -9,6 +9,8 @@ import {
   equipItem,
   unequipItem,
   removeItem,
+  countItem,
+  consumeItem,
   getEquipped,
   setItemCondition,
   setItemUpgrade,
@@ -147,7 +149,18 @@ function buildState(app: FastifyInstance) {
     equipped,
     // v0.5: repair and upgrades are city services; the screen hides the
     // buttons outside a city but the server re-checks on every write.
-    workshop: { available: city, locationId: character.location_id },
+    workshop: {
+      available: city,
+      locationId: character.location_id,
+      repairResources: app.gameData.battleConfig.itemCondition.repairResources.map((cost) => ({
+        ...cost,
+        item: getItemById(app.gameData, cost.itemId) ?? null,
+      })),
+      upgradeResources: app.gameData.battleConfig.itemCondition.upgradeResources.map((cost) => ({
+        ...cost,
+        item: getItemById(app.gameData, cost.itemId) ?? null,
+      })),
+    },
     character,
     capacity: {
       usedWeight: Math.round(usedWeight * 100) / 100,
@@ -173,6 +186,19 @@ function cityDiscount(app: FastifyInstance): number {
     app.db,
     app.gameData.professions.professions,
   ).repairDiscount;
+}
+
+function missingResources(
+  app: FastifyInstance,
+  costs: Array<{ itemId: string; qty: number }>,
+): Record<string, { need: number; have: number }> {
+  const missing: Record<string, { need: number; have: number }> = {};
+  for (const cost of costs) {
+    if (cost.qty <= 0) continue;
+    const have = countItem(app.db, cost.itemId);
+    if (have < cost.qty) missing[cost.itemId] = { need: cost.qty, have };
+  }
+  return missing;
 }
 
 export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
@@ -239,9 +265,15 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const price = repairCost(item, condition, app.gameData.battleConfig.itemCondition, cityDiscount(app));
     if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
+    const resourceCosts = app.gameData.battleConfig.itemCondition.repairResources;
+    const missing = missingResources(app, resourceCosts);
+    if (Object.keys(missing).length > 0) {
+      return reply.status(400).send({ error: 'missing_resources', missing });
+    }
     const nextMax = repairedMaxDurability(item, condition, app.gameData.battleConfig.itemCondition);
     const apply = app.db.transaction(() => {
       updateCharacter(app.db, { id: character.id, money: character.money - price });
+      for (const cost of resourceCosts) consumeItem(app.db, cost.itemId, cost.qty);
       setItemCondition(app.db, inventoryId, nextMax, nextMax);
     });
     apply();
@@ -275,8 +307,14 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (currentLevel >= maxLevel) return reply.status(400).send({ error: 'max_level' });
     const price = upgradeCost(item, currentLevel);
     if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
+    const resourceCosts = app.gameData.battleConfig.itemCondition.upgradeResources;
+    const missing = missingResources(app, resourceCosts);
+    if (Object.keys(missing).length > 0) {
+      return reply.status(400).send({ error: 'missing_resources', missing });
+    }
     const apply = app.db.transaction(() => {
       updateCharacter(app.db, { id: character.id, money: character.money - price });
+      for (const cost of resourceCosts) consumeItem(app.db, cost.itemId, cost.qty);
       setItemUpgrade(app.db, inventoryId, stat, currentLevel + 1);
     });
     apply();

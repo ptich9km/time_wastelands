@@ -265,6 +265,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       professions: gameData.professions.professions,
       quests: gameData.quests.quests,
       dungeons: gameData.dungeons.dungeons,
+      contracts: gameData.contracts?.contracts ?? [],
     });
     rewards = sync.rewards;
     rewardsByCharacterId = sync.rewardsByCharacterId;

@@ -175,6 +175,36 @@ export function setItemRounds(
   );
 }
 
+// v0.6-LAN3: total stack count of an item, and a stack-consuming helper used by
+// contracts and city services. Equipped rows are skipped for stack goods; the
+// caller decides whether an equipped item is legal.
+export function countItem(db: Database.Database, itemId: string): number {
+  const row = db
+    .prepare(
+      'SELECT COALESCE(SUM(qty), 0) AS total FROM inventory WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL',
+    )
+    .get(activeCharacterId(db), itemId) as { total: number };
+  return row.total;
+}
+
+export function consumeItem(db: Database.Database, itemId: string, qty: number): number {
+  if (qty <= 0) return 0;
+  const rows = db
+    .prepare(
+      `SELECT id, qty FROM inventory
+       WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL ORDER BY id`,
+    )
+    .all(activeCharacterId(db), itemId) as Array<{ id: number; qty: number }>;
+  let left = qty;
+  for (const row of rows) {
+    if (left <= 0) break;
+    const take = Math.min(left, row.qty);
+    removeItem(db, row.id, take);
+    left -= take;
+  }
+  return qty - left;
+}
+
 // Requirement check for weapon/armor against the character's stats.
 export function canEquip(character: Character, item: Item): EquipCheck {
   if (item.type !== 'weapon' && item.type !== 'armor') {

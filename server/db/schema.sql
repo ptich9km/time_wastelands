@@ -150,6 +150,41 @@ CREATE TABLE IF NOT EXISTS shop_state (
 );
 CREATE INDEX IF NOT EXISTS idx_shop_state_shop ON shop_state(shop_id);
 
+
+-- v0.6-LAN3: city bank storage. Rows mirror inventory item instances, but have
+-- no equipment slot: banking is item storage, not a second loadout.
+CREATE TABLE IF NOT EXISTS bank_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  qty INTEGER NOT NULL DEFAULT 1 CHECK (qty >= 1),
+  durability INTEGER NULL,
+  durability_max INTEGER NULL,
+  upgrade_accuracy INTEGER NOT NULL DEFAULT 0,
+  upgrade_magazine INTEGER NOT NULL DEFAULT 0,
+  upgrade_range INTEGER NOT NULL DEFAULT 0,
+  rounds INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_bank_items_character ON bank_items(character_id);
+
+-- v0.6-LAN3: repeatable contract board. One active contract per character is
+-- enforced in the economy layer; completed rows keep their cooldown.
+CREATE TABLE IF NOT EXISTS character_contracts (
+  character_id INTEGER NOT NULL,
+  contract_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('active', 'completed')) DEFAULT 'active',
+  progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),
+  accepted_at TEXT NOT NULL DEFAULT (datetime('now')),
+  cooldown_until TEXT NULL,
+  completed_at TEXT NULL,
+  PRIMARY KEY (character_id, contract_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_character_contracts_status
+  ON character_contracts(character_id, status);
+
 -- v0.2-B3: unified skills table. `value` grows by 1 per `growUses` uses
 -- (uses counter 0..9); replaces the stage 9 weapon_skills table.
 CREATE TABLE IF NOT EXISTS skills (

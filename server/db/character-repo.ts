@@ -170,6 +170,8 @@ const CHILD_TABLES = [
   'dungeon_runs',
   'recipes_known',
   'craft_jobs',
+  'bank_items',
+  'character_contracts',
 ] as const;
 
 /** Deletes the character and every row scoped to it, in one transaction. */

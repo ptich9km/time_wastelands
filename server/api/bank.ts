@@ -1,0 +1,72 @@
+// v0.6-LAN3: city bank storage API.
+
+import type { FastifyInstance } from 'fastify';
+import { getCharacter } from '../game/entities/character';
+import { getItemById, type InventoryRow } from '../db/inventory-repo';
+import { depositInventoryItem, getBank, withdrawBankItem } from '../db/bank-repo';
+import type { Item } from '../schemas/items';
+
+function isCity(app: FastifyInstance): boolean {
+  const character = getCharacter(app.db);
+  if (!character) return false;
+  const location = app.gameData.world.locations.find(
+    (entry) => entry.id === character.location_id,
+  );
+  return location?.type === 'city';
+}
+
+function conditionOf(row: { durability: number | null; durabilityMax: number | null }, item: Item | undefined) {
+  if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
+  const max = row.durabilityMax ?? item.durability;
+  return { current: row.durability ?? max, max, base: item.durability };
+}
+
+function serializedBank(app: FastifyInstance) {
+  return getBank(app.db).map((row) => {
+    const item = getItemById(app.gameData, row.itemId) ?? null;
+    return {
+      bankId: row.id,
+      itemId: row.itemId,
+      qty: row.qty,
+      rounds: row.rounds,
+      durability: row.durability,
+      durabilityMax: row.durabilityMax,
+      upgradeAccuracy: row.upgradeAccuracy,
+      upgradeMagazine: row.upgradeMagazine,
+      upgradeRange: row.upgradeRange,
+      condition: conditionOf(row, item ?? undefined),
+      item,
+    };
+  });
+}
+
+export async function bankRoutes(app: FastifyInstance): Promise<void> {
+  app.get('/api/bank', async (_req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (!isCity(app)) return reply.status(400).send({ error: 'not_in_city' });
+    return { bank: serializedBank(app), character };
+  });
+
+  app.post<{ Body: unknown }>('/api/bank/deposit', async (req, reply) => {
+    if (!isCity(app)) return reply.status(400).send({ error: 'not_in_city' });
+    const body = (req.body ?? {}) as { inventoryId?: unknown };
+    if (typeof body.inventoryId !== 'number') {
+      return reply.status(400).send({ error: 'not_found' });
+    }
+    const result = depositInventoryItem(app.db, body.inventoryId);
+    if (!result.ok) return reply.status(400).send({ error: result.error });
+    return { bank: serializedBank(app), character: getCharacter(app.db) };
+  });
+
+  app.post<{ Body: unknown }>('/api/bank/withdraw', async (req, reply) => {
+    if (!isCity(app)) return reply.status(400).send({ error: 'not_in_city' });
+    const body = (req.body ?? {}) as { bankId?: unknown };
+    if (typeof body.bankId !== 'number') {
+      return reply.status(400).send({ error: 'not_found' });
+    }
+    const result = withdrawBankItem(app.db, body.bankId);
+    if (!result.ok) return reply.status(400).send({ error: result.error });
+    return { bank: serializedBank(app), character: getCharacter(app.db) };
+  });
+}

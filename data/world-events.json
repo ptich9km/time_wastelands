@@ -1,0 +1,78 @@
+{
+  "version": "1.0",
+  "windowMinutes": 30,
+  "events": [
+    {
+      "id": "calm_day",
+      "nameKey": "world.event.calm_day.name",
+      "descriptionKey": "world.event.calm_day.desc",
+      "weight": 24,
+      "tone": "calm",
+      "shopPriceMult": 1,
+      "dangerMod": 0
+    },
+    {
+      "id": "trade_fair",
+      "nameKey": "world.event.trade_fair.name",
+      "descriptionKey": "world.event.trade_fair.desc",
+      "weight": 14,
+      "tone": "loot",
+      "locationTypes": ["city", "camp"],
+      "shopPriceMult": 0.88,
+      "dangerMod": -5
+    },
+    {
+      "id": "road_tax",
+      "nameKey": "world.event.road_tax.name",
+      "descriptionKey": "world.event.road_tax.desc",
+      "weight": 12,
+      "tone": "danger",
+      "locationTypes": ["city", "road", "camp"],
+      "shopPriceMult": 1.12,
+      "dangerMod": 5
+    },
+    {
+      "id": "ash_front",
+      "nameKey": "world.event.ash_front.name",
+      "descriptionKey": "world.event.ash_front.desc",
+      "weight": 16,
+      "tone": "danger",
+      "locationTypes": ["waste", "road", "mine", "ruins"],
+      "minDanger": 15,
+      "shopPriceMult": 1.08,
+      "dangerMod": 12
+    },
+    {
+      "id": "salvage_wave",
+      "nameKey": "world.event.salvage_wave.name",
+      "descriptionKey": "world.event.salvage_wave.desc",
+      "weight": 14,
+      "tone": "loot",
+      "locationTypes": ["waste", "ruins", "mine"],
+      "minDanger": 10,
+      "shopPriceMult": 0.95,
+      "dangerMod": 3
+    },
+    {
+      "id": "patrol_sweep",
+      "nameKey": "world.event.patrol_sweep.name",
+      "descriptionKey": "world.event.patrol_sweep.desc",
+      "weight": 10,
+      "tone": "mystery",
+      "locationTypes": ["city", "road"],
+      "shopPriceMult": 1,
+      "dangerMod": -8
+    },
+    {
+      "id": "spore_fog",
+      "nameKey": "world.event.spore_fog.name",
+      "descriptionKey": "world.event.spore_fog.desc",
+      "weight": 10,
+      "tone": "danger",
+      "locationTypes": ["ruins", "mine", "waste"],
+      "minDanger": 25,
+      "shopPriceMult": 1.05,
+      "dangerMod": 10
+    }
+  ]
+}

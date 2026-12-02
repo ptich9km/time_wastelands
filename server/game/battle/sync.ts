@@ -13,6 +13,7 @@ import type { LevelTable } from '../../schemas/level_table';
 import type { Perk } from '../../schemas/perks';
 import type { Profession } from '../../schemas/professions';
 import type { Quest } from '../../schemas/quests';
+import type { Contract } from '../../schemas/contracts';
 import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
@@ -29,6 +30,7 @@ import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { incrementSkill } from '../entities/skills';
 import { onKill } from '../entities/quest';
+import { onContractKill } from '../economy/contracts';
 import { recordFactionAttack } from '../entities/faction';
 import {
   completeDungeon,
@@ -93,6 +95,8 @@ export interface SyncAfterBattleParams {
   quests?: Quest[];
   // v0.2-C2b-fix: dungeon catalog for the room auto-advance after a win.
   dungeons?: Dungeon[];
+  // v0.6-LAN3: repeatable contract definitions for kill progress.
+  contracts?: Contract[];
 }
 
 function emptyRewards(): BattleRewards {
@@ -275,6 +279,7 @@ function syncJoinedParticipant(
   perks: Perk[],
   professions: Profession[],
   quests: Quest[],
+  contracts: Contract[],
 ): BattleRewards {
   const character = getCharacter(db, Number(participant.refId));
   if (!character) return emptyRewards();
@@ -366,6 +371,7 @@ function syncJoinedParticipant(
       killed.set(enemy.refId, (killed.get(enemy.refId) ?? 0) + 1);
     }
     for (const [mobId, count] of killed) onKill(db, mobId, count, quests);
+    for (const [mobId, count] of killed) onContractKill(db, mobId, count, contracts);
 
     updateCharacter(db, {
       id: character.id,
@@ -582,14 +588,18 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       }
 
       // v0.2-C1a: one kill objective tick per defeated mob (5 rats → +5).
-      if (params.quests && params.quests.length > 0) {
+      // v0.6-LAN3: the same counter advances the active repeatable contract.
+      {
         const killed = new Map<string, number>();
         for (const participant of state.participants) {
           if (participant.kind !== 'mob' || participant.hp > 0 || !participant.refId) continue;
           killed.set(participant.refId, (killed.get(participant.refId) ?? 0) + 1);
         }
+        if (params.quests && params.quests.length > 0) {
+          for (const [mobId, count] of killed) onKill(db, mobId, count, params.quests);
+        }
         for (const [mobId, count] of killed) {
-          onKill(db, mobId, count, params.quests);
+          onContractKill(db, mobId, count, params.contracts ?? []);
         }
       }
 
@@ -670,6 +680,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
           params.perks ?? [],
           params.professions ?? [],
           params.quests ?? [],
+          params.contracts ?? [],
         );
       });
     }

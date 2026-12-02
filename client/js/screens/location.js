@@ -461,6 +461,20 @@ export function renderLocation(root, locationId, options) {
         );
       }
 
+      // v0.6-LAN3: city bank and repeatable contract board.
+      if (options.onBank) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.()),
+        );
+      }
+      if (options.onContracts) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.contracts'), busy, () =>
+            options.onContracts?.(),
+          ),
+        );
+      }
+
       // v0.2-C6a: the workbench lives in every city; the screen itself is C6b.
       // v0.5: Zarya's workshop is the same screen with its own title, so the
       // city gets one button, not a duplicate workbench entry.
@@ -676,6 +690,36 @@ export function renderLocation(root, locationId, options) {
       const line = document.createElement('p');
       line.textContent = t(key);
       ambient.append(line);
+    }
+
+    // v0.6-LAN3: deterministic world event + faction control.
+    const worldInfo = document.createElement('div');
+    worldInfo.className = 'location-world-info';
+    if (loc.event) {
+      const event = document.createElement('div');
+      event.className = `location-event tone-${loc.event.tone}`;
+      const name = document.createElement('strong');
+      name.textContent = t(loc.event.nameKey);
+      const desc = document.createElement('span');
+      desc.textContent = t(loc.event.descriptionKey);
+      const until = document.createElement('span');
+      until.className = 'location-event-until';
+      until.textContent = t('ui.location.event.until', {
+        when: new Date(loc.event.windowEnd).toLocaleTimeString([], {
+          hour: '2-digit',
+          minute: '2-digit',
+        }),
+      });
+      event.append(name, desc, until);
+      worldInfo.append(event);
+    }
+    if (loc.controllingFaction) {
+      const control = document.createElement('p');
+      control.className = 'location-faction-control';
+      control.textContent = t('ui.location.faction_control', {
+        faction: t(`faction.${loc.controllingFaction}.name`),
+      });
+      worldInfo.append(control);
     }
 
     // Stage 8: named NPCs of the location; a click opens the dialog modal.
@@ -914,7 +958,7 @@ export function renderLocation(root, locationId, options) {
     if (sceneEl) body.append(sceneEl);
     body.append(meta);
     if (loc.type !== 'city') body.append(respawnEl);
-    body.append(desc, ambient, actionsEl, messageEl);
+    body.append(desc, ambient, worldInfo, actionsEl, messageEl);
     if (npcList.children.length > 0) body.append(npcList);
     if (battleTitle && battleSection) body.append(battleTitle, battleSection);
     body.append(actorTitle, actorList);

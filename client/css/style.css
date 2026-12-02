@@ -3858,3 +3858,234 @@ body {
   font-size: 13px;
   line-height: 1.5;
 }
+
+/* v0.6-LAN3: city bank and contract board. */
+.bank-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.bank-panel {
+  min-height: 220px;
+  padding: 14px;
+}
+
+.bank-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.bank-row-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.bank-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bank-meta {
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.contract-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.contract-card {
+  padding: 14px 16px;
+}
+
+.contract-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.contract-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.contract-status.status-active { color: #d8b45a; }
+.contract-status.status-cooldown { color: #8a8178; }
+
+.contract-progress-bar {
+  height: 5px;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+  overflow: hidden;
+  margin: 6px 0 8px;
+}
+
+.contract-progress-bar > div {
+  height: 100%;
+  background: linear-gradient(90deg, #7a6332, #d8b45a);
+}
+
+.contract-route,
+.contract-progress,
+.contract-reward {
+  margin: 4px 0;
+  font-size: 13px;
+}
+
+.contract-route { color: var(--accent); }
+.contract-reward { color: var(--muted); }
+
+.location-world-info {
+  margin: 10px 0 12px;
+}
+
+.location-event {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px 10px;
+  border-left: 3px solid var(--accent);
+  background: rgba(216, 180, 90, 0.08);
+  margin-bottom: 6px;
+}
+
+.location-event.tone-danger { border-left-color: #a83232; background: rgba(168, 50, 50, 0.1); }
+.location-event.tone-loot { border-left-color: #c9a227; }
+.location-event.tone-mystery { border-left-color: #7a5fa8; }
+
+.location-event-until {
+  margin-left: auto;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.location-faction-control {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+@media (max-width: 760px) {
+  .bank-columns { grid-template-columns: 1fr; }
+}
+
+/* v0.6-LAN3: informative world-map markers. */
+.map-grid-wrap {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.map-grid {
+  grid-template-columns: repeat(20, 42px);
+  grid-auto-rows: 42px;
+}
+
+.map-hex {
+  width: 42px;
+  height: 42px;
+  font-size: 18px;
+  overflow: visible;
+}
+
+.map-hex.visible[data-faction='soviet'] {
+  background-image: radial-gradient(circle at 50% 45%, rgba(168, 50, 50, 0.28), transparent 72%);
+  border-color: rgba(168, 50, 50, 0.45);
+}
+.map-hex.visible[data-faction='usa'] {
+  background-image: radial-gradient(circle at 50% 45%, rgba(70, 105, 168, 0.28), transparent 72%);
+  border-color: rgba(70, 105, 168, 0.45);
+}
+.map-hex.visible[data-faction='europe'] {
+  background-image: radial-gradient(circle at 50% 45%, rgba(64, 140, 120, 0.28), transparent 72%);
+  border-color: rgba(64, 140, 120, 0.45);
+}
+.map-hex.visible[data-faction='china'] {
+  background-image: radial-gradient(circle at 50% 45%, rgba(201, 162, 39, 0.26), transparent 72%);
+  border-color: rgba(201, 162, 39, 0.45);
+}
+
+.map-marker {
+  position: absolute;
+  z-index: 2;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 2px #000;
+}
+
+.map-marker-event { top: 1px; left: 2px; }
+.map-marker-battle { top: 1px; right: 2px; color: #e09070; }
+
+.map-services {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  font-size: 9px;
+  line-height: 1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.55));
+}
+
+.map-service { opacity: 0.95; }
+.map-service-more { font-size: 8px; color: var(--muted); }
+
+.map-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+
+.map-legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.map-legend-title {
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  text-transform: uppercase;
+  font-size: 10px;
+  margin-right: 2px;
+}
+
+.map-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--muted);
+}
+
+.map-legend-icon { font-size: 13px; }
+.map-legend-icon.faction-soviet { color: #a83232; }
+.map-legend-icon.faction-usa { color: #4669a8; }
+.map-legend-icon.faction-europe { color: #408c78; }
+.map-legend-icon.faction-china { color: #c9a227; }
+.map-legend-icon.faction-neutral { color: #8a8178; }

@@ -14,6 +14,8 @@ import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
 import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
+import { ContractsFileSchema, type ContractsFile } from './contracts';
+import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
 import {
   createQuestsFileSchema,
@@ -54,6 +56,9 @@ export type GameData = {
   recipes: RecipesFile;
   // v0.6-LANb: optional so test fixtures that cast a partial object stay valid.
   gmEvents?: GmEventsFile;
+  // v0.6-LAN3: world/economy layer.
+  contracts?: ContractsFile;
+  worldEvents?: WorldEventsFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -75,6 +80,10 @@ export function loadGameData(dataDir: string): GameData {
     readJson(path.join(dataDir, 'abilities.json')),
   );
   const gmEvents = GmEventsFileSchema.parse(readJson(path.join(dataDir, 'gm-events.json')));
+  const contracts = ContractsFileSchema.parse(readJson(path.join(dataDir, 'contracts.json')));
+  const worldEvents = WorldEventsFileSchema.parse(
+    readJson(path.join(dataDir, 'world-events.json')),
+  );
   const quests = createQuestsFileSchema({
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -108,6 +117,8 @@ export function loadGameData(dataDir: string): GameData {
     dungeons,
     recipes,
     gmEvents,
+    contracts,
+    worldEvents,
   });
   return {
     world,
@@ -126,6 +137,8 @@ export function loadGameData(dataDir: string): GameData {
     dungeons,
     recipes,
     gmEvents,
+    contracts,
+    worldEvents,
   };
 }
 
@@ -230,6 +243,14 @@ export function crossValidate(data: GameData): void {
     requiredKeys.add(recipe.descriptionKey);
   }
   for (const event of data.gmEvents?.events ?? []) {
+    requiredKeys.add(event.nameKey);
+    requiredKeys.add(event.descriptionKey);
+  }
+  for (const contract of data.contracts?.contracts ?? []) {
+    requiredKeys.add(contract.nameKey);
+    requiredKeys.add(contract.descriptionKey);
+  }
+  for (const event of data.worldEvents?.events ?? []) {
     requiredKeys.add(event.nameKey);
     requiredKeys.add(event.descriptionKey);
   }
@@ -392,6 +413,30 @@ export function crossValidate(data: GameData): void {
       if (location && location.type !== 'city') {
         errors.push(`npcs.${npc.id}: тренер должен находиться в городе`);
       }
+    }
+  }
+
+  // 11. v0.6-LAN3: contracts and world events reference existing data.
+  for (const contract of data.contracts?.contracts ?? []) {
+    if (!locById.has(contract.locationId)) {
+      errors.push(`contracts.${contract.id}: unknown locationId ${contract.locationId}`);
+    }
+    if (contract.destinationId && !locById.has(contract.destinationId)) {
+      errors.push(`contracts.${contract.id}: unknown destinationId ${contract.destinationId}`);
+    }
+    if (contract.kind === 'kill' && !mobIds.has(contract.targetId)) {
+      errors.push(`contracts.${contract.id}: unknown mob targetId ${contract.targetId}`);
+    }
+    if (contract.kind === 'deliver' && !itemIds.has(contract.targetId)) {
+      errors.push(`contracts.${contract.id}: unknown item targetId ${contract.targetId}`);
+    }
+    for (const item of contract.rewards.items) {
+      if (!itemIds.has(item.itemId)) {
+        errors.push(`contracts.${contract.id}.rewards: unknown itemId ${item.itemId}`);
+      }
+    }
+    if (contract.cargo && !itemIds.has(contract.cargo.itemId)) {
+      errors.push(`contracts.${contract.id}.cargo: unknown itemId ${contract.cargo.itemId}`);
     }
   }
 

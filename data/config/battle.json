@@ -71,6 +71,13 @@
     "repairMaxLoss": 0.1,
     "repairFloorRatio": 0.1,
     "repairCostFactor": 0.35,
+    "repairResources": [
+      { "itemId": "scrap_metal", "qty": 1 }
+    ],
+    "upgradeResources": [
+      { "itemId": "scrap_metal", "qty": 1 },
+      { "itemId": "polymer", "qty": 1 }
+    ],
     "upgrades": {
       "maxLevel": 3,
       "accuracyPerLevel": 2,

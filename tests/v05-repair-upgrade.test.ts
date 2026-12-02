@@ -33,6 +33,8 @@ describe('v0.5 repair and upgrade API', () => {
       items: gameData.items.items,
     });
     updateCharacter(app.db, { id: 1, money: 5000 });
+    addItem(app.db, 'scrap_metal', 20);
+    addItem(app.db, 'polymer', 20);
   });
 
   afterEach(async () => {

@@ -1,0 +1,143 @@
+// v0.6-LAN3: city bank storage screen.
+
+import { getBank, getInventory, depositBankItem, withdrawBankItem } from '../api.js';
+import { t } from '../i18n.js';
+import { itemIcon } from '../icons.js';
+
+function itemLabel(entry) {
+  const item = entry.item;
+  if (!item) return entry.itemId;
+  return t(item.nameKey);
+}
+
+function conditionText(entry) {
+  const c = entry.condition;
+  if (!c) return '';
+  return ` · ${c.current}/${c.max}`;
+}
+
+export async function renderBank(root, options = {}) {
+  const wrap = document.createElement('div');
+  wrap.className = 'screen bank-screen';
+  const head = document.createElement('div');
+  head.className = 'location-head';
+  const title = document.createElement('h2');
+  title.className = 'location-title';
+  title.textContent = t('ui.bank.title');
+  const buttons = document.createElement('div');
+  buttons.className = 'screen-buttons';
+  const back = document.createElement('button');
+  back.className = 'btn btn-secondary';
+  back.textContent = t('ui.bank.button.back');
+  back.addEventListener('click', () => options.onBack?.());
+  const char = document.createElement('button');
+  char.className = 'btn btn-secondary';
+  char.textContent = t('ui.bank.button.character');
+  char.addEventListener('click', () => options.onCharacter?.());
+  buttons.append(back, char);
+  head.append(title, buttons);
+
+  const errorEl = document.createElement('p');
+  errorEl.className = 'inline-error';
+  const columns = document.createElement('div');
+  columns.className = 'bank-columns';
+  const inventoryCol = document.createElement('div');
+  inventoryCol.className = 'panel bank-panel';
+  const bankCol = document.createElement('div');
+  bankCol.className = 'panel bank-panel';
+  columns.append(inventoryCol, bankCol);
+  wrap.append(head, errorEl, columns);
+  root.replaceChildren(wrap);
+
+  let bank = [];
+  let inventory = [];
+
+  async function load() {
+    const [bankRes, invRes] = await Promise.all([getBank(), getInventory()]);
+    if (bankRes.status !== 200) {
+      errorEl.textContent = t(`ui.bank.error.${bankRes.data?.error ?? 'not_in_city'}`);
+      return;
+    }
+    if (invRes.status === 200) inventory = invRes.data.items ?? [];
+    bank = bankRes.data.bank ?? [];
+    if (bankRes.data.character) options.onCharacterUpdated?.(bankRes.data.character);
+    render();
+  }
+
+  async function act(action) {
+    errorEl.textContent = '';
+    const res = await action();
+    if (res.status !== 200) {
+      errorEl.textContent = t(`ui.bank.error.${res.data?.error ?? 'not_found'}`);
+      return;
+    }
+    if (res.data.character) options.onCharacterUpdated?.(res.data.character);
+    await load();
+  }
+
+  function row(entry, side) {
+    const el = document.createElement('div');
+    el.className = 'bank-row';
+    const icon = document.createElement('span');
+    icon.className = 'bank-icon';
+    icon.append(itemIcon(entry.item, entry.itemId));
+    const name = document.createElement('span');
+    name.className = 'bank-name';
+    name.textContent = itemLabel(entry);
+    const meta = document.createElement('span');
+    meta.className = 'bank-meta';
+    const perPack = Math.max(1, entry.item?.charges ?? 1);
+    const rounds = entry.item?.type === 'ammo'
+      ? ` · ${entry.rounds > 0 ? (entry.qty - 1) * perPack + entry.rounds : entry.qty * perPack}`
+      : '';
+    meta.textContent = `×${entry.qty}${rounds}${conditionText(entry)}`;
+    const btn = document.createElement('button');
+    btn.className = 'btn';
+    if (side === 'inventory') {
+      btn.textContent = t('ui.bank.button.deposit');
+      btn.disabled = entry.equippedSlot !== null;
+      btn.addEventListener('click', () => void act(() => depositBankItem(entry.inventoryId)));
+    } else {
+      btn.textContent = t('ui.bank.button.withdraw');
+      btn.addEventListener('click', () => void act(() => withdrawBankItem(entry.bankId)));
+    }
+    const main = document.createElement('div');
+    main.className = 'bank-row-main';
+    main.append(icon, name, meta);
+    el.append(main, btn);
+    return el;
+  }
+
+  function render() {
+    inventoryCol.replaceChildren();
+    const invTitle = document.createElement('h3');
+    invTitle.className = 'panel-title';
+    invTitle.textContent = t('ui.bank.inventory');
+    inventoryCol.append(invTitle);
+    for (const entry of inventory) {
+      if (entry.equippedSlot) continue;
+      inventoryCol.append(row(entry, 'inventory'));
+    }
+    if (inventoryCol.childElementCount === 1) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.bank.empty');
+      inventoryCol.append(empty);
+    }
+
+    bankCol.replaceChildren();
+    const bankTitle = document.createElement('h3');
+    bankTitle.className = 'panel-title';
+    bankTitle.textContent = t('ui.bank.storage');
+    bankCol.append(bankTitle);
+    for (const entry of bank) bankCol.append(row(entry, 'bank'));
+    if (bankCol.childElementCount === 1) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.bank.empty');
+      bankCol.append(empty);
+    }
+  }
+
+  await load();
+}

@@ -109,6 +109,11 @@ export const BurstConfigSchema = z.object({
 });
 
 // v0.5: per-instance weapon/armor wear, repair and upgrade tuning.
+export const ResourceCostSchema = z.object({
+  itemId: z.string().min(1),
+  qty: z.number().int().min(0).default(1),
+});
+
 export const ItemConditionConfigSchema = z.object({
   shotWearChance: z.number().min(0).max(1),
   meleeWearPerHit: z.number().int().min(0),
@@ -121,6 +126,10 @@ export const ItemConditionConfigSchema = z.object({
   repairMaxLoss: z.number().min(0).max(1),
   repairFloorRatio: z.number().min(0).max(1),
   repairCostFactor: z.number().min(0),
+  // v0.6-LAN3: city services also consume gathered resources, giving scrap,
+  // polymer and similar materials a permanent sink.
+  repairResources: z.array(ResourceCostSchema).default([]),
+  upgradeResources: z.array(ResourceCostSchema).default([]),
   upgrades: z.object({
     maxLevel: z.number().int().min(1),
     accuracyPerLevel: z.number().min(0),

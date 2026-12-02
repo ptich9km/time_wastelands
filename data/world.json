@@ -69,7 +69,8 @@
             "color": "#0f0c0a"
           }
         ]
-      }
+      },
+      "controllingFaction": "soviet"
     },
     {
       "id": "ash_road",
@@ -208,7 +209,8 @@
             "color": "#0f0c0a"
           }
         ]
-      }
+      },
+      "controllingFaction": "soviet"
     },
     {
       "id": "pepel",
@@ -273,7 +275,8 @@
             "color": "#0f0c0a"
           }
         ]
-      }
+      },
+      "controllingFaction": "usa"
     },
     {
       "id": "pine_guard",
@@ -345,7 +348,8 @@
             "color": "#0f0c0a"
           }
         ]
-      }
+      },
+      "controllingFaction": "europe"
     },
     {
       "id": "pine_forest",
@@ -923,7 +927,8 @@
       },
       "npcIds": [
         "europe_quartermaster"
-      ]
+      ],
+      "controllingFaction": "europe"
     },
     {
       "id": "ash_fields",
@@ -1511,7 +1516,8 @@
             "color": "#0f0c0a"
           }
         ]
-      }
+      },
+      "controllingFaction": "usa"
     },
     {
       "id": "hunter_camp",
@@ -1660,7 +1666,8 @@
       "npcIds": [
         "china_quartermaster"
       ],
-      "crafting": true
+      "crafting": true,
+      "controllingFaction": "china"
     }
   ]
 }

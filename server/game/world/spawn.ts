@@ -97,6 +97,8 @@ export function rollEncounter(params: {
   now?: number;
   // v0.2-B2a: flat subtraction from the encounter chance (player profession).
   encounterReduction?: number;
+  // v0.6-LAN3: location event danger modifier.
+  dangerMod?: number;
 }): EncounterRoll {
   const { location, worldState, config, mobs, rng } = params;
   const now = params.now ?? Date.now();
@@ -105,11 +107,15 @@ export function rollEncounter(params: {
   if (worldState?.respawnAt && now < parseDbTime(worldState.respawnAt)) {
     return { encounter: false };
   }
+  const effectiveDanger = Math.min(
+    100,
+    Math.max(0, location.dangerLevel + (params.dangerMod ?? 0)),
+  );
   const chance = Math.min(
     1,
     Math.max(
       0,
-      (location.dangerLevel / 100) * config.encounterChanceMultiplier -
+      (effectiveDanger / 100) * config.encounterChanceMultiplier -
         (params.encounterReduction ?? 0),
     ),
   );

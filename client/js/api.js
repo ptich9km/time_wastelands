@@ -510,3 +510,60 @@ export async function leaveFaction() {
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
+
+// v0.6-LAN3: bank storage.
+export async function getBank() {
+  const res = await fetch('/api/bank');
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+export async function depositBankItem(inventoryId) {
+  const res = await fetch('/api/bank/deposit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+export async function withdrawBankItem(bankId) {
+  const res = await fetch('/api/bank/withdraw', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ bankId }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+// v0.6-LAN3: contract board.
+export async function getContracts() {
+  const res = await fetch('/api/contracts');
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+export async function acceptContract(contractId) {
+  const res = await fetch('/api/contracts/accept', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contractId }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+export async function claimContract(contractId) {
+  const res = await fetch('/api/contracts/claim', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contractId }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+export async function abandonContract(contractId) {
+  const res = await fetch('/api/contracts/abandon', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ contractId }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}

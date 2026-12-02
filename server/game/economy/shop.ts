@@ -20,6 +20,7 @@ import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { factionIdOfTags } from '../entities/faction';
 import { getReputation } from '../../db/faction-repo';
+import { getWorldEvent } from '../world/events';
 import { ammoRoundCount } from '../items/ammo';
 
 function applyMult(price: number, mult: number): number {
@@ -89,12 +90,25 @@ export function buyItem(
     db,
     gameData.professions.professions,
   );
+  const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
+  const worldEvent = getWorldEvent(gameData.worldEvents, location);
+  // Faction control is a reputation discount/markup: +100 rep = 15% cheaper,
+  // -100 rep = 15% more expensive.
+  const factionMult = location?.controllingFaction
+    ? Math.min(
+        1.15,
+        Math.max(0.85, 1 - getReputation(db, location.controllingFaction) * 0.0015),
+      )
+    : 1;
   const price = applyMult(
     applyMult(
-      getPrice(item.price, shop.multiplier, state.inflation),
-      perkBonuses.buyPriceMult,
+      applyMult(
+        getPrice(item.price, shop.multiplier, state.inflation),
+        perkBonuses.buyPriceMult,
+      ),
+      professionBonuses.buyPriceMult,
     ),
-    professionBonuses.buyPriceMult,
+    (worldEvent?.event.shopPriceMult ?? 1) * factionMult,
   );
 
   const check = canBuy(character, item, { ...state, stock: state.stock }, price * qty);

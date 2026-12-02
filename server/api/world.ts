@@ -16,6 +16,7 @@ import { canTravel } from '../game/world/travel';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { rollEncounter } from '../game/world/spawn';
+import { getWorldEvent } from '../game/world/events';
 import { getFaction, rollRoadEncounter } from '../game/entities/faction';
 import {
   actorToMob,
@@ -25,22 +26,75 @@ import {
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
-import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation, listActiveBattlesInLocation } from '../db/battle-repo';
+import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
 // Public location shape for the map screen — no description/ambients/art/spawn data.
-function toMapLocation(loc: Location, visible: Set<string>, visited: Set<string>) {
+function toMapLocation(
+  app: FastifyInstance,
+  loc: Location,
+  visible: Set<string>,
+  visited: Set<string>,
+  battleByLocation: Map<string, ReturnType<typeof listActiveBattles>[number]>,
+) {
+  const faction = loc.controllingFaction ? getFaction(loc.controllingFaction) : null;
+  const activeEvent = getWorldEvent(app.gameData.worldEvents, loc);
+  const battle = battleByLocation.get(loc.id);
+  const contracts = app.gameData.contracts?.contracts ?? [];
+  const hasDungeon = app.gameData.dungeons.dungeons.some(
+    (dungeon) => dungeon.locationId === loc.id,
+  );
+  const hasWorkshop = loc.type === 'city' || loc.crafting;
   return {
     id: loc.id,
     type: loc.type,
     nameKey: loc.nameKey,
     coords: loc.coords,
     dangerLevel: loc.dangerLevel,
+    effectiveDangerLevel: Math.min(
+      100,
+      Math.max(0, loc.dangerLevel + (activeEvent?.event.dangerMod ?? 0)),
+    ),
     levelRange: loc.levelRange,
     connections: loc.connections.map((c) => ({ to: c.to, type: c.type })),
     isVisible: visible.has(loc.id),
     isVisited: visited.has(loc.id),
+    controllingFaction: loc.controllingFaction ?? null,
+    faction: faction
+      ? { id: faction.id, nameKey: faction.nameKey, icon: faction.icon }
+      : null,
+    event: activeEvent
+      ? {
+          ...activeEvent.event,
+          windowStart: new Date(activeEvent.windowStart).toISOString(),
+          windowEnd: new Date(activeEvent.windowEnd).toISOString(),
+        }
+      : null,
+    activeBattle: battle
+      ? {
+          id: battle.id,
+          hostName:
+            battle.participants.find(
+              (participant) =>
+                participant.kind === 'player' && participant.id === 'player',
+            )?.characterName ?? '',
+          players: battle.participants.filter(
+            (participant) => participant.kind === 'player',
+          ).length,
+          mode: battle.context.mode ?? 'solo',
+        }
+      : null,
+    services: {
+      shop: Boolean(loc.shopId),
+      bank: loc.type === 'city',
+      contracts: contracts.some((contract) => contract.locationId === loc.id),
+      workshop: hasWorkshop,
+      arena: loc.id === 'zarya',
+      dungeon: hasDungeon,
+      npcCount: loc.npcIds.length,
+      crafting: loc.crafting,
+    },
   };
 }
 
@@ -68,8 +122,13 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     }
     const visible = getVisibleLocations(app.db, world, character.location_id);
     const visited = getVisitedLocations(app.db);
+    const battleByLocation = new Map(
+      listActiveBattles(app.db).map((battle) => [battle.context.locationId, battle]),
+    );
     return {
-      locations: world.locations.map((l) => toMapLocation(l, visible, visited)),
+      locations: world.locations.map((l) =>
+        toMapLocation(app, l, visible, visited, battleByLocation),
+      ),
       visible: [...visible],
       current: character.location_id,
     };
@@ -162,6 +221,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     });
     // Kept for older clients/tests that only know the singular field.
     const activeBattle = activeBattles[0] ?? null;
+    const activeEvent = getWorldEvent(app.gameData.worldEvents, loc);
     return {
       id: loc.id,
       type: loc.type,
@@ -170,6 +230,18 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       ambientKeys: pickAmbients(loc),
       coords: loc.coords,
       dangerLevel: loc.dangerLevel,
+      effectiveDangerLevel: Math.min(
+        100,
+        Math.max(0, loc.dangerLevel + (activeEvent?.event.dangerMod ?? 0)),
+      ),
+      controllingFaction: loc.controllingFaction ?? null,
+      event: activeEvent
+        ? {
+            ...activeEvent.event,
+            windowStart: new Date(activeEvent.windowStart).toISOString(),
+            windowEnd: new Date(activeEvent.windowEnd).toISOString(),
+          }
+        : null,
       levelRange: loc.levelRange,
       connections: loc.connections.map((c) => {
         const target = world.locations.find((l) => l.id === c.to);
@@ -217,6 +289,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.professions.professions,
     );
+    const targetEvent = getWorldEvent(app.gameData.worldEvents, target);
     const roll = rollEncounter({
       location: target,
       worldState: getWorldState(app.db, targetId),
@@ -224,6 +297,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       mobs: app.gameData.mobs.mobs,
       rng: Math.random,
       encounterReduction: professionBonuses.encounterReduction,
+      dangerMod: targetEvent?.event.dangerMod ?? 0,
     });
     if (roll.encounter) {
       if (getActiveBattleForParticipant(app.db, character.id)) {

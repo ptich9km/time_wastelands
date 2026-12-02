@@ -216,6 +216,16 @@ function mountInventory(host, options, embedded) {
     const serviceRow = document.createElement('div');
     serviceRow.className = 'screen-buttons';
     if (state.workshop?.available && entry.condition) {
+      const costs = (state.workshop.repairResources ?? [])
+        .filter((cost) => cost.qty > 0)
+        .map((cost) => `${t(cost.item?.nameKey ?? cost.itemId)} ×${cost.qty}`)
+        .join(', ');
+      if (costs) {
+        const note = document.createElement('p');
+        note.className = 'inv-detail-note';
+        note.textContent = t('ui.inventory.service.repair_resources', { resources: costs });
+        serviceRow.append(note);
+      }
       if (entry.condition.current < entry.condition.max) {
         const repairBtn = document.createElement('button');
         repairBtn.className = 'btn';

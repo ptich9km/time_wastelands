@@ -21,6 +21,8 @@ import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
 
 import { renderShop } from './screens/shop.js';
+import { renderBank } from './screens/bank.js';
+import { renderContracts } from './screens/contracts.js';
 import { renderCraft } from './screens/craft.js';
 import { renderPerks } from './screens/perks.js';
 import { renderFaction } from './screens/faction.js';
@@ -58,7 +60,7 @@ let currentDungeonId = null;
 const RESUME_KEY = 'tw_resume_screen';
 const RESUMABLE_SCREENS = new Set([
   'character', 'map', 'location', 'inventory', 'shop', 'craft',
-  'perks', 'faction', 'quests', 'dungeon',
+  'perks', 'faction', 'quests', 'dungeon', 'bank', 'contracts',
 ]);
 
 function rememberScreen(next, param) {
@@ -272,6 +274,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onQuests: () => go('quests'),
       onTraveled: (result) => handleTravelResult(result),
       onShop: (shopId) => go('shop', shopId),
+      onBank: () => go('bank'),
+      onContracts: () => go('contracts'),
       // v0.2-C6a: workbench entry (the craft screen itself is C6b).
       onCraft: () => { craftTitleKey = 'ui.craft.title'; go('craft'); },
       onWorkshop: currentLocationId === 'zarya'
@@ -292,6 +296,18 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
       onBack: () => go('location', character.location_id),
+    });
+  } else if (screen === 'bank') {
+    renderBank(root, {
+      onBack: () => go('location', character.location_id),
+      onCharacter: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
+    });
+  } else if (screen === 'contracts') {
+    renderContracts(root, {
+      onBack: () => go('location', character.location_id),
+      onCharacter: () => go('character'),
+      onCharacterUpdated: (updated) => { character = updated; },
     });
   } else if (screen === 'craft') {
     // v0.2-C6b: crafting changes money and inventory, so the cached character

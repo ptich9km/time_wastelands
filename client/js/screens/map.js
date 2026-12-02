@@ -16,6 +16,18 @@ export const TYPE_ICONS = {
 // Base travel animation duration by connection type (matches the server).
 export const TRAVEL_TIME_MS = { road: 900, plain: 1500 };
 
+// v0.6-LAN3: map markers. Keep the icons small and text short; the tooltip
+// carries the full event/faction/battle details.
+const EVENT_ICONS = { danger: '⚠', loot: '💰', calm: '☀', mystery: '❓' };
+const SERVICE_DEFS = [
+  ['shop', '🛒', 'ui.map.service.shop'],
+  ['bank', '🏦', 'ui.map.service.bank'],
+  ['contracts', '📜', 'ui.map.service.contracts'],
+  ['workshop', '🛠', 'ui.map.service.workshop'],
+  ['arena', '🎯', 'ui.map.service.arena'],
+  ['dungeon', '💀', 'ui.map.service.dungeon'],
+];
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -79,7 +91,11 @@ export function renderMap(root, options) {
   const locBtn = document.createElement('button');
   locBtn.className = 'btn btn-secondary';
   locBtn.textContent = t('ui.map.button.location');
-  buttons.append(locBtn, charBtn);
+  const refreshBtn = document.createElement('button');
+  refreshBtn.className = 'btn btn-secondary';
+  refreshBtn.textContent = t('ui.map.button.refresh');
+  refreshBtn.addEventListener('click', () => renderMap(root, options));
+  buttons.append(refreshBtn, locBtn, charBtn);
   head.append(title, buttons);
 
   const errorEl = document.createElement('p');
@@ -88,11 +104,62 @@ export function renderMap(root, options) {
   const progressEl = document.createElement('div');
   progressEl.className = 'travel-progress';
 
+  const gridWrap = document.createElement('div');
+  gridWrap.className = 'map-grid-wrap';
   const grid = document.createElement('div');
   grid.className = 'map-grid';
+  gridWrap.append(grid);
+  const legend = document.createElement('div');
+  legend.className = 'map-legend';
 
-  wrap.append(head, errorEl, progressEl, grid);
+  wrap.append(head, errorEl, progressEl, gridWrap, legend);
   root.replaceChildren(wrap);
+
+  function legendGroup(titleKey, entries) {
+    const group = document.createElement('div');
+    group.className = 'map-legend-group';
+    const title = document.createElement('span');
+    title.className = 'map-legend-title';
+    title.textContent = t(titleKey);
+    group.append(title);
+    for (const entry of entries) {
+      const item = document.createElement('span');
+      item.className = 'map-legend-item';
+      const icon = document.createElement('span');
+      icon.className = `map-legend-icon ${entry.className ?? ''}`;
+      icon.textContent = entry.icon;
+      const label = document.createElement('span');
+      label.textContent = entry.label;
+      item.append(icon, label);
+      group.append(item);
+    }
+    return group;
+  }
+
+  legend.append(
+    legendGroup('ui.map.legend.factions', [
+      { icon: '☭', label: t('faction.soviet.name'), className: 'faction-soviet' },
+      { icon: '🦅', label: t('faction.usa.name'), className: 'faction-usa' },
+      { icon: '⚕', label: t('faction.europe.name'), className: 'faction-europe' },
+      { icon: '🐉', label: t('faction.china.name'), className: 'faction-china' },
+      { icon: '•', label: t('ui.map.legend.neutral'), className: 'faction-neutral' },
+    ]),
+    legendGroup('ui.map.legend.events', [
+      { icon: EVENT_ICONS.danger, label: t('ui.map.legend.event.danger') },
+      { icon: EVENT_ICONS.loot, label: t('ui.map.legend.event.loot') },
+      { icon: EVENT_ICONS.calm, label: t('ui.map.legend.event.calm') },
+      { icon: EVENT_ICONS.mystery, label: t('ui.map.legend.event.mystery') },
+      { icon: '⚔', label: t('ui.map.legend.battle') },
+    ]),
+    legendGroup('ui.map.legend.places', [
+      { icon: '🛒', label: t('ui.map.service.shop') },
+      { icon: '🏦', label: t('ui.map.service.bank') },
+      { icon: '📜', label: t('ui.map.service.contracts') },
+      { icon: '🛠', label: t('ui.map.service.workshop') },
+      { icon: '🎯', label: t('ui.map.service.arena') },
+      { icon: '💀', label: t('ui.map.service.dungeon') },
+    ]),
+  );
 
   (async () => {
     const { status, data } = await getWorld();
@@ -152,20 +219,93 @@ export function renderMap(root, options) {
           cell.classList.add('fog');
         } else {
           cell.classList.add('visible');
+          cell.dataset.faction = loc.controllingFaction ?? 'neutral';
           cell.textContent = TYPE_ICONS[loc.type] ?? '❓';
-          cell.title = t('ui.map.tooltip', {
-            name: t(loc.nameKey),
-            level: `${loc.levelRange[0]}–${loc.levelRange[1]}`,
-            danger: loc.dangerLevel,
-          });
           const dungeonHere = dungeonByLocation.get(loc.id);
-          if (dungeonHere) {
+          const lines = [
+            t('ui.map.tooltip', {
+              name: t(loc.nameKey),
+              level: `${loc.levelRange[0]}–${loc.levelRange[1]}`,
+              danger: loc.effectiveDangerLevel ?? loc.dangerLevel,
+            }),
+          ];
+          if (loc.faction) {
+            lines.push(
+              t('ui.map.tooltip.faction', { faction: t(loc.faction.nameKey) }),
+            );
+          }
+          if (loc.event) {
+            lines.push(
+              t('ui.map.tooltip.event', {
+                event: t(loc.event.nameKey),
+                desc: t(loc.event.descriptionKey),
+              }),
+            );
             const badge = document.createElement('span');
-            badge.className = 'map-hex-dungeon';
-            badge.textContent = loc.type === 'mine' ? '⛏️' : '💀';
-            badge.title = t(dungeonHere.nameKey);
+            badge.className = `map-marker map-marker-event tone-${loc.event.tone}`;
+            badge.textContent = EVENT_ICONS[loc.event.tone] ?? '?';
+            badge.title = `${t(loc.event.nameKey)} — ${t(loc.event.descriptionKey)}`;
             cell.append(badge);
           }
+          if (loc.activeBattle) {
+            const battle = loc.activeBattle;
+            lines.push(
+              t('ui.map.tooltip.battle', {
+                host: battle.hostName || '—',
+                n: battle.players,
+              }),
+            );
+            const badge = document.createElement('span');
+            badge.className = 'map-marker map-marker-battle';
+            badge.textContent = '⚔';
+            badge.title = t('ui.map.tooltip.battle', {
+              host: battle.hostName || '—',
+              n: battle.players,
+            });
+            cell.append(badge);
+          }
+
+          const services = loc.services ?? {};
+          const serviceItems = SERVICE_DEFS.filter(([key]) => services[key]);
+          if (services.npcCount > 0) {
+            serviceItems.push(['npcs', '👥', 'ui.map.service.npcs']);
+          }
+          if (serviceItems.length > 0) {
+            const row = document.createElement('span');
+            row.className = 'map-services';
+            for (const [key, icon, labelKey] of serviceItems.slice(0, 5)) {
+              const service = document.createElement('span');
+              service.className = `map-service map-service-${key}`;
+              service.textContent = icon;
+              service.title =
+                key === 'dungeon' && dungeonHere
+                  ? t(dungeonHere.nameKey)
+                  : key === 'npcs'
+                    ? t('ui.map.service.npcs_count', { n: services.npcCount })
+                    : t(labelKey);
+              row.append(service);
+            }
+            if (serviceItems.length > 5) {
+              const more = document.createElement('span');
+              more.className = 'map-service map-service-more';
+              more.textContent = `+${serviceItems.length - 5}`;
+              row.append(more);
+            }
+            cell.append(row);
+            lines.push(
+              t('ui.map.tooltip.services', {
+                services: serviceItems
+                  .map(([key, , labelKey]) =>
+                    key === 'npcs'
+                      ? t('ui.map.service.npcs_count', { n: services.npcCount })
+                      : t(labelKey),
+                  )
+                  .join(', '),
+              }),
+            );
+          }
+          cell.title = lines.join('\n');
+          cell.setAttribute('aria-label', lines.join('. '));
           cell.addEventListener('click', () => onCellClick(loc));
           if (loc.id === data.current) {
             cell.classList.add('current');
