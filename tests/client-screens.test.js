@@ -24,6 +24,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getCraft: vi.fn(),
     craftItem: vi.fn(),
     claimCraft: vi.fn(),
+    upgradeItem: vi.fn(),
     getLocation: vi.fn(),
     getNpc: vi.fn(),
     trainRecipe: vi.fn(),
@@ -952,6 +953,36 @@ function mockCraftLoad(craftData) {
   api.getLocation.mockResolvedValue({ status: 200, data: { type: 'city' } });
 }
 
+function upgradeInventory() {
+  return {
+    status: 200,
+    data: {
+      items: [
+        {
+          inventoryId: 7,
+          itemId: 'ak74',
+          qty: 1,
+          equippedSlot: 'weapon',
+          condition: { current: 100, max: 100, base: 100, accuracy: 0, magazine: 0, range: 0 },
+          upgradeOptions: [
+            { stat: 'accuracy', level: 0, maxLevel: 3, price: 150, perLevel: 2, unit: 'percent' },
+            { stat: 'magazine', level: 0, maxLevel: 3, price: 150, perLevel: 1, unit: 'flat' },
+            { stat: 'range', level: 0, maxLevel: 2, price: 150, perLevel: 1, unit: 'flat' },
+          ],
+          item: {
+            id: 'ak74',
+            nameKey: 'item.ak74.name',
+            type: 'weapon',
+            weaponCategory: 'rifle',
+            price: 1000,
+            icon: '🔫',
+          },
+        },
+      ],
+    },
+  };
+}
+
 describe('craft screen with real-time jobs', () => {
   it('starts a timed job and shows the countdown panel', async () => {
     mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
@@ -985,6 +1016,54 @@ describe('craft screen with real-time jobs', () => {
     );
     expect(root.querySelector('.location-action-message').textContent).toBe(
       t('ui.craft.job.started', { name: t('recipe.craft_ammo_light.name') }),
+    );
+  });
+
+  it('shows weapon upgrades in the workshop tab with prices and effects', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    api.getInventory.mockResolvedValue(upgradeInventory());
+    api.upgradeItem.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, money: 850, level: 2 },
+        inventory: upgradeInventory().data.items,
+        price: 150,
+        stat: 'accuracy',
+        level: 1,
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    const upgradeTab = [...root.querySelectorAll('.craft-tab')].find(
+      (btn) => btn.textContent === t('ui.craft.tab.upgrades'),
+    );
+    expect(upgradeTab).toBeTruthy();
+    upgradeTab.click();
+    await settle();
+
+    expect(root.querySelectorAll('.upgrade-row')).toHaveLength(3);
+    expect(root.textContent).toContain(
+      t('ui.craft.upgrade.summary', {
+        level: 0,
+        max: 3,
+        current: '+0%',
+        next: '+2%',
+      }),
+    );
+    expect(root.textContent).toContain(t('ui.craft.upgrade.cost', { price: 150 }));
+
+    const accuracyRow = root.querySelector('.upgrade-row');
+    accuracyRow.querySelector('.upgrade-btn').click();
+    await settle();
+
+    expect(api.upgradeItem).toHaveBeenCalledWith(7, 'accuracy');
+    expect(root.querySelector('.location-action-message').textContent).toBe(
+      t('ui.craft.upgrade.done', {
+        name: t('item.ak74.name'),
+        stat: t('ui.inventory.upgrade.accuracy'),
+        value: '+2%',
+      }),
     );
   });
 

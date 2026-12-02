@@ -10,6 +10,7 @@ import {
   repairCost,
   repairedMaxDurability,
   upgradeCost,
+  weaponAccuracyBonus,
   type ItemCondition,
 } from '../server/game/items/condition';
 
@@ -50,6 +51,7 @@ describe('v0.5 item condition', () => {
     expect(effective.charges).toBe((ak.charges ?? 0) + 2);
     expect(effective.range).toBe(ak.range + 2);
     expect(upgraded.accuracy).toBe(3);
+    expect(weaponAccuracyBonus(upgraded, cfg)).toBe(3 * cfg.upgrades.accuracyPerLevel);
   });
 
   it('ten repairs leave the permanent maximum at the critical floor', () => {

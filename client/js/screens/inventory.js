@@ -1,6 +1,6 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem, repairItem, upgradeItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { armorCoverageText } from '../item-stats.js';
@@ -93,8 +93,12 @@ function conditionLines(entry) {
   const lines = [
     t('ui.inventory.detail.durability', { cur: c.current, max: c.max, base: c.base }),
   ];
+  const accuracyPerLevel =
+    entry.upgradeOptions?.find((option) => option.stat === 'accuracy')?.perLevel ?? 2;
   const upgrades = [];
-  if (c.accuracy > 0) upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * 2}%`);
+  if (c.accuracy > 0) {
+    upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * accuracyPerLevel}%`);
+  }
   if (c.magazine > 0) upgrades.push(`${t('ui.inventory.upgrade.magazine')} +${c.magazine}`);
   if (c.range > 0) upgrades.push(`${t('ui.inventory.upgrade.range')} +${c.range}`);
   if (upgrades.length > 0) lines.push(`${t('ui.inventory.detail.upgrades')}: ${upgrades.join(', ')}`);
@@ -140,6 +144,7 @@ function mountInventory(host, options, embedded) {
 
   function renderDetail(entry) {
     detailEl.replaceChildren();
+    detailEl.scrollTop = 0;
     if (!entry) return;
     const { item } = entry;
     const h = document.createElement('h3');
@@ -181,6 +186,12 @@ function mountInventory(host, options, embedded) {
       p.textContent = line;
       detailEl.append(p);
     }
+    if (item.type === 'weapon') {
+      const note = document.createElement('p');
+      note.className = 'inv-detail-note';
+      note.textContent = t('ui.inventory.detail.upgrades_workshop');
+      detailEl.append(note);
+    }
 
     async function applyItemAction(action) {
       errorEl.textContent = '';
@@ -212,24 +223,6 @@ function mountInventory(host, options, embedded) {
         repairBtn.disabled = state.character.money < 10;
         repairBtn.addEventListener('click', () => applyItemAction(() => repairItem(entry.inventoryId)));
         serviceRow.append(repairBtn);
-      }
-      if (item.type === 'weapon') {
-        const upgrades = [
-          ['accuracy', 'ui.inventory.upgrade.accuracy'],
-          ['magazine', 'ui.inventory.upgrade.magazine'],
-          ['range', 'ui.inventory.upgrade.range'],
-        ];
-        for (const [stat, key] of upgrades) {
-          if (stat !== 'accuracy' && item.weaponCategory === 'melee') continue;
-          const level = stat === 'accuracy' ? entry.condition.accuracy : stat === 'magazine' ? entry.condition.magazine : entry.condition.range;
-          const maxLevel = stat === 'range' ? 2 : 3;
-          if (level >= maxLevel) continue;
-          const btn = document.createElement('button');
-          btn.className = 'btn btn-secondary';
-          btn.textContent = t('ui.inventory.button.upgrade', { name: t(key) });
-          btn.addEventListener('click', () => applyItemAction(() => upgradeItem(entry.inventoryId, stat)));
-          serviceRow.append(btn);
-        }
       }
     }
     if (serviceRow.childElementCount > 0) detailEl.append(serviceRow);

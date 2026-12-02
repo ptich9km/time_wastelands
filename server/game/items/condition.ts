@@ -65,8 +65,8 @@ export function weaponAccuracyBonus(
   condition: ItemCondition | undefined,
   config: ItemConditionConfig,
 ): number {
-  if (!condition || isCriticalCondition(condition, config)) return condition?.accuracy ?? 0;
-  return condition.accuracy;
+  if (!condition) return 0;
+  return condition.accuracy * config.upgrades.accuracyPerLevel;
 }
 
 export function armorConditionValue(

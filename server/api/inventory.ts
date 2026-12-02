@@ -43,8 +43,66 @@ function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition |
   };
 }
 
+interface UpgradeOption {
+  stat: 'accuracy' | 'magazine' | 'range';
+  level: number;
+  maxLevel: number;
+  price: number;
+  perLevel: number;
+  unit: 'percent' | 'flat';
+}
+
+interface UpgradeConfig {
+  maxLevel: number;
+  accuracyPerLevel: number;
+  magazinePerLevel: number;
+  rangeMaxLevel: number;
+  rangePerLevel: number;
+}
+
+function upgradeOptionsFor(
+  row: InventoryRow,
+  item: Item | undefined,
+  cfg: UpgradeConfig,
+): UpgradeOption[] {
+  if (!item || item.type !== 'weapon') return [];
+  const options: UpgradeOption[] = [
+    {
+      stat: 'accuracy',
+      level: row.upgradeAccuracy,
+      maxLevel: cfg.maxLevel,
+      price: upgradeCost(item, row.upgradeAccuracy),
+      perLevel: cfg.accuracyPerLevel,
+      unit: 'percent',
+    },
+  ];
+  // Melee weapons only take accuracy upgrades, matching the POST validator.
+  if (item.weaponCategory !== 'melee') {
+    options.push(
+      {
+        stat: 'magazine',
+        level: row.upgradeMagazine,
+        maxLevel: cfg.maxLevel,
+        price: upgradeCost(item, row.upgradeMagazine),
+        perLevel: cfg.magazinePerLevel,
+        unit: 'flat',
+      },
+      {
+        stat: 'range',
+        level: row.upgradeRange,
+        maxLevel: cfg.rangeMaxLevel,
+        price: upgradeCost(item, row.upgradeRange),
+        perLevel: cfg.rangePerLevel,
+        unit: 'flat',
+      },
+    );
+  }
+  return options;
+}
+
 function buildState(app: FastifyInstance) {
   const rows = getInventory(app.db);
+  const upgradeCfg = app.gameData.battleConfig.itemCondition.upgrades;
   const items = rows.map((row) => {
     const item = getItemById(app.gameData, row.itemId) ?? null;
     return {
@@ -54,6 +112,9 @@ function buildState(app: FastifyInstance) {
       rounds: row.rounds,
       equippedSlot: row.equippedSlot,
       condition: conditionOf(row, item ?? undefined),
+      ...(item?.type === 'weapon'
+        ? { upgradeOptions: upgradeOptionsFor(row, item, upgradeCfg) }
+        : {}),
       item,
     };
   });

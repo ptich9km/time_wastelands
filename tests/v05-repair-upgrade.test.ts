@@ -66,6 +66,37 @@ describe('v0.5 repair and upgrade API', () => {
     expect(data.character.money).toBeLessThan(before);
   });
 
+  it('exposes upgrade prices, levels and effects with the inventory', async () => {
+    app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
+    const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
+    const res = await fetch(`${baseUrl}/api/inventory`);
+    expect(res.status).toBe(200);
+    const data = (await res.json()) as {
+      items: Array<{
+        inventoryId: number;
+        upgradeOptions: Array<{
+          stat: string;
+          level: number;
+          maxLevel: number;
+          price: number;
+          perLevel: number;
+          unit: string;
+        }>;
+      }>;
+    };
+    const weapon = data.items.find((i) => i.inventoryId === row.id)!;
+    expect(weapon.upgradeOptions).toHaveLength(3);
+    expect(weapon.upgradeOptions[0]).toMatchObject({
+      stat: 'accuracy',
+      level: 0,
+      maxLevel: 3,
+      perLevel: 2,
+      unit: 'percent',
+    });
+    expect(weapon.upgradeOptions[0].price).toBeGreaterThan(0);
+    expect(weapon.upgradeOptions.find((o) => o.stat === 'range')?.maxLevel).toBe(2);
+  });
+
   it('upgrades accuracy and magazine on a firearm', async () => {
     app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
     const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
