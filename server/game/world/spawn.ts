@@ -80,10 +80,10 @@ export function rollEncounter(params: {
   const [mobMin, mobMax] = mob.spawnLevelRange;
   if (mobMax < locMin || mobMin > locMax) return { encounter: false };
 
-  // A location's level is its upper bound (levelRange[1]).
-  const level = location.levelRange[1];
-  const range = mob.tags.includes('pack')
-    ? packSizeForLevel(config, level)
+  // Pack size follows the actual mob, not the location's upper level bound:
+  // a level-1 rat on a level-3 road must not spawn as a 5–8 pack.
+  const range = mob.tags.includes('pack') || mob.ai === 'pack'
+    ? packSizeForLevel(config, mob.level)
     : { min: config.soloMin, max: config.soloMax };
   const count = randInt(range.min, range.max, rng);
   // v0.4: golden is rolled first and wins over elite, so a mob is never both.

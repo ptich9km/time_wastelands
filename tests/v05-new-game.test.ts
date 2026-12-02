@@ -48,13 +48,14 @@ describe('v0.5 new-game chain', () => {
     expect(getCharacter(db)!.money).toBe(0);
   });
 
-  it('wake_up gives the jacket and pipe, arena_trial gives no tags', () => {
+  it('wake_up gives the jacket, pipe and bandages, arena_trial gives no tags', () => {
     expect(startQuest(db, getCharacter(db)!, 'wake_up', gameData.quests.quests).ok).toBe(true);
     onTalk(db, 'koval', gameData.quests.quests);
     const wake = claimQuest(db, getCharacter(db)!, 'wake_up', gameData.quests.quests);
     expect(wake.ok).toBe(true);
     expect(count('leather_jacket')).toBe(1);
     expect(count('rusty_pipe')).toBe(1);
+    expect(count('bandage')).toBe(3);
     expect(getCharacter(db)!.money).toBe(0);
 
     expect(startQuest(db, getCharacter(db)!, 'arena_trial', gameData.quests.quests).ok).toBe(true);

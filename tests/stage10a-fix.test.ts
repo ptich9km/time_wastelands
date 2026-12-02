@@ -43,9 +43,12 @@ function seqRng(values: number[]): () => number {
   return () => values[i++] ?? 0;
 }
 
-function packRoll(level: number, countRoll: number) {
+function packRoll(mobId: string, countRoll: number) {
   return rollEncounter({
-    location: makeLocation({ levelRange: [1, level] }),
+    location: makeLocation({
+      levelRange: [1, 20],
+      spawnTable: [{ mobId, weight: 1, min: 0, max: 1 }],
+    }),
     worldState: null,
     config: SPAWN,
     mobs: gameData.mobs.mobs,
@@ -61,7 +64,7 @@ describe('pipe_rat: урон 10a-fix', () => {
   it('остальные поля моба не изменены', () => {
     expect(rat.level).toBe(1);
     expect(rat.hp).toBe(22);
-    expect(rat.ai).toBe('aggressive');
+    expect(rat.ai).toBe('pack');
     expect(rat.moveAp).toBe(4);
     expect(rat.attackAp).toBe(8);
     expect(rat.spawnLevelRange).toEqual([1, 3]);
@@ -73,10 +76,11 @@ describe('pipe_rat: урон 10a-fix', () => {
 describe('battle.json: spawn.packSizeByLevel', () => {
   it('набор диапазонов соответствует спецификации', () => {
     expect(SPAWN.packSizeByLevel).toEqual([
-      { maxLevel: 2, min: 3, max: 5 },
-      { maxLevel: 5, min: 5, max: 8 },
-      { maxLevel: 8, min: 8, max: 12 },
-      { maxLevel: 99, min: 10, max: 16 },
+      { maxLevel: 2, min: 1, max: 2 },
+      { maxLevel: 4, min: 2, max: 3 },
+      { maxLevel: 6, min: 3, max: 5 },
+      { maxLevel: 8, min: 4, max: 6 },
+      { maxLevel: 99, min: 5, max: 8 },
     ]);
   });
 
@@ -93,40 +97,40 @@ describe('battle.json: spawn.packSizeByLevel', () => {
         { maxLevel: 2, min: 5, max: 8 },
       ],
     }).success).toBe(false);
-    expect(SpawnConfigSchema.parse(SPAWN).packSizeByLevel).toHaveLength(4);
+    expect(SpawnConfigSchema.parse(SPAWN).packSizeByLevel).toHaveLength(5);
   });
 });
 
-describe('packSizeForLevel: выбор диапазона по upper bound локации', () => {
+describe('packSizeForLevel: выбор диапазона по уровню моба', () => {
   it.each([
-    [1, 3, 5],
-    [2, 3, 5],
-    [3, 5, 8],
-    [5, 5, 8],
-    [6, 8, 12],
-    [8, 8, 12],
-    [9, 10, 16],
-    [99, 10, 16],
-    [100, 10, 16],
+    [1, 1, 2],
+    [2, 1, 2],
+    [3, 2, 3],
+    [4, 2, 3],
+    [5, 3, 5],
+    [6, 3, 5],
+    [8, 4, 6],
+    [9, 5, 8],
+    [99, 5, 8],
+    [100, 5, 8],
   ])('уровень %i → %i–%i', (level, min, max) => {
     expect(packSizeForLevel(SPAWN, level)).toEqual({ min, max });
   });
 });
 
-describe('rollEncounter: масштабирование стаи', () => {
+describe('rollEncounter: стая масштабируется по уровню моба', () => {
   it.each([
-    [2, 3, 5],
-    [5, 5, 8],
-    [8, 8, 12],
-    [20, 10, 16],
-  ])('levelRange[1] = %i → %i–%i крыс', (level, min, max) => {
-    const low = packRoll(level, 0);
-    const high = packRoll(level, 0.999);
+    ['pipe_rat', 1, 1, 2],
+    ['spore_hound', 4, 2, 3],
+    ['spore_wolf', 5, 3, 5],
+  ])('%s (%i ур.) → %i–%i', (mobId, _level, min, max) => {
+    const low = packRoll(mobId, 0);
+    const high = packRoll(mobId, 0.999);
     expect(low.encounter && low.mobIds.length).toBe(min);
     expect(high.encounter && high.mobIds.length).toBe(max);
     if (low.encounter) {
       expect(low.isElite).toHaveLength(low.mobIds.length);
-      expect(new Set(low.mobIds)).toEqual(new Set(['pipe_rat']));
+      expect(new Set(low.mobIds)).toEqual(new Set([mobId]));
     }
   });
 

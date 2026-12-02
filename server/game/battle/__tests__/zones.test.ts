@@ -416,7 +416,7 @@ describe('engine zone integration', () => {
     const mob = mobFixture({ hex: { q: 2, r: 3 } });
     const state = makeState([player, mob], 'enemy_turn');
     const cfg = structuredClone(config);
-    cfg.ai.aggressive.preferZone = 'arms';
+    cfg.ai.pack.preferZone = 'arms';
     const res = runEnemyTurn({
       state,
       config: cfg,

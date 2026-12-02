@@ -305,6 +305,8 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     hp: actor.hp,
     // v0.5-fix: armour is no longer folded into HP; the engine sees the real
     // pieces and applies zone absorption/penetration.
+    ai: 'skirmisher',
+    abilities: [],
     equipment: {
       weaponId: actor.equipment.weaponId,
       armor: {
@@ -328,7 +330,6 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
       pen: weaponPen,
       range: weaponRange,
     },
-    ai: 'aggressive',
     moveAp: 4,
     attackAp: 10,
     xp: 0,

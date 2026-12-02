@@ -133,9 +133,10 @@ describe('data/mobs.json (C4 content)', () => {
     }
   });
 
-  it('ai только aggressive|coward', () => {
+  it('ai использует известный профиль', () => {
+    const profiles = ['aggressive', 'coward', 'brute', 'skirmisher', 'pack'];
     for (const id of NEW_MOBS) {
-      expect(['aggressive', 'coward'], id).toContain(mob(id).ai);
+      expect(profiles, id).toContain(mob(id).ai);
     }
   });
 

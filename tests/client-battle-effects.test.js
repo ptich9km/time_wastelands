@@ -90,4 +90,44 @@ describe('procedural battle effect layer', () => {
 
     view.destroy();
   });
+
+  it('marks the hexes of a telegraphed enemy slam', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const view = hexRender(container, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+        participant({
+          id: 'mob_1',
+          refId: 'rust_hulk',
+          hp: 40,
+          hpMax: 90,
+          hex: { q: 2, r: 1 },
+          pendingAbility: {
+            id: 'slam',
+            nameKey: 'ability.mob.slam.name',
+            targetHex: { q: 0, r: 1 },
+            radius: 1,
+            resolveRound: 2,
+          },
+        }),
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'telegraph-test',
+      location: { id: 'zarya', type: 'waste' },
+    });
+
+    expect(container.querySelectorAll('.hex.ability-danger').length).toBeGreaterThan(0);
+    view.destroy();
+  });
 });

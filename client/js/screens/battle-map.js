@@ -159,6 +159,13 @@ function renderParticipants(listEl, participants) {
     const effectsEl = row.querySelector('.battle-participant-effects');
     const seen = new Set();
     const badges = [];
+    if (p.pendingAbility) {
+      const intent = document.createElement('span');
+      intent.className = 'battle-intent-badge';
+      intent.textContent = `⚠ ${t(p.pendingAbility.nameKey)}`;
+      intent.title = t('ui.battle.intent', { ability: t(p.pendingAbility.nameKey) });
+      badges.push(intent);
+    }
     for (const effect of p.effects ?? []) {
       const key = EFFECT_KEYS[effect.id] ?? EFFECT_KIND_KEYS[effect.kind];
       if (!key || seen.has(effect.id)) continue;

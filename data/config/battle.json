@@ -129,6 +129,28 @@
       "fleeAtHpPct": 30,
       "coverAware": true,
       "fleeApThreshold": 4
+    },
+    "brute": {
+      "approach": true,
+      "stopAtRange": "weapon",
+      "preferZone": "torso",
+      "fleeAtHpPct": 0,
+      "coverAware": false
+    },
+    "skirmisher": {
+      "approach": true,
+      "stopAtRange": "weapon",
+      "preferZone": "head",
+      "fleeAtHpPct": 20,
+      "coverAware": true,
+      "fleeApThreshold": 4
+    },
+    "pack": {
+      "approach": true,
+      "stopAtRange": "weapon",
+      "preferZone": "torso",
+      "fleeAtHpPct": 0,
+      "coverAware": false
     }
   },
   "spawn": {
@@ -136,10 +158,11 @@
     "packMin": 3,
     "packMax": 5,
     "packSizeByLevel": [
-      { "maxLevel": 2, "min": 3, "max": 5 },
-      { "maxLevel": 5, "min": 5, "max": 8 },
-      { "maxLevel": 8, "min": 8, "max": 12 },
-      { "maxLevel": 99, "min": 10, "max": 16 }
+      { "maxLevel": 2, "min": 1, "max": 2 },
+      { "maxLevel": 4, "min": 2, "max": 3 },
+      { "maxLevel": 6, "min": 3, "max": 5 },
+      { "maxLevel": 8, "min": 4, "max": 6 },
+      { "maxLevel": 99, "min": 5, "max": 8 }
     ],
     "soloMin": 1,
     "soloMax": 3,

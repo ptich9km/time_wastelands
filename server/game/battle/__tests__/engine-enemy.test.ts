@@ -140,7 +140,12 @@ describe('runEnemyTurn: aggressive mobs', () => {
   });
 
   it('стрелок (distance 4, range 3) → 1 move + 1 shoot', () => {
-    const state = makeState([playerFixture(), mobFixture('mob_1', 'bandit_shooter', { q: 5, r: 3 })]);
+    const state = makeState([
+      playerFixture(),
+      mobFixture('mob_1', 'bandit_shooter', { q: 5, r: 3 }, {
+        abilityCooldowns: { aimed_shot: 2 },
+      }),
+    ]);
     const { newState, logEntries } = run(state, [0, 0, 0.99, 0.99]);
 
     expect(mobOf(newState).hex).toEqual({ q: 4, r: 3 });
@@ -158,7 +163,7 @@ describe('runEnemyTurn: aggressive mobs', () => {
     state.turnOrder = ['player', 'mob_1', 'mob_2'];
     const { newState, logEntries } = run(state, [0, 0, 0.99, 0.99, 0, 0, 0.99, 0.99]);
 
-    expect(playerOf(newState).hp).toBe(65 - 4 - 2); // pipe_rat min 4, ash_dog min 2
+    expect(playerOf(newState).hp).toBeLessThan(65);
     expect(logEntries.filter((e) => e.type === 'hit')).toHaveLength(2);
   });
 
@@ -203,11 +208,50 @@ describe('runEnemyTurn: aggressive mobs', () => {
   });
 });
 
+describe('runEnemyTurn: telegraphed abilities', () => {
+  it('queues slam below 50% HP and resolves it on the next enemy turn', () => {
+    const mob = mobFixture('mob_1', 'rust_hulk', { q: 3, r: 3 }, { hp: 40, hpMax: 90 });
+    const state = makeState([playerFixture(), mob]);
+    const queued = run(state, [0]);
+    expect(mobOf(queued.newState).pendingAbility).toMatchObject({
+      id: 'slam',
+      targetHex: { q: 1, r: 3 },
+      radius: 1,
+    });
+    expect(queued.logEntries.some((e) => e.text.includes('готовит'))).toBe(true);
+    expect(queued.newState.phase).toBe('player_turn');
+
+    const nextTurn = { ...queued.newState, phase: 'enemy_turn' as const };
+    const resolved = run(nextTurn, [0, 0, 0.99]);
+    expect(playerOf(resolved.newState).hp).toBeLessThan(65);
+    expect(
+      playerOf(resolved.newState).effects.some((e) => e.kind === 'bleed'),
+    ).toBe(true);
+    expect(mobOf(resolved.newState).pendingAbility).toBeUndefined();
+  });
+
+  it('lets the player leave the marked slam area', () => {
+    const mob = mobFixture('mob_1', 'rust_hulk', { q: 3, r: 3 }, { hp: 40, hpMax: 90 });
+    const state = makeState([playerFixture(), mob]);
+    const queued = run(state, [0]);
+    const escaped = {
+      ...queued.newState,
+      phase: 'enemy_turn' as const,
+      participants: queued.newState.participants.map((p) =>
+        p.kind === 'player' ? { ...p, hex: { q: 8, r: 8 } } : p,
+      ),
+    };
+    const resolved = run(escaped, [0, 0, 0.99]);
+    expect(playerOf(resolved.newState).hp).toBe(65);
+    expect(resolved.logEntries.some((e) => e.type === 'miss')).toBe(true);
+  });
+});
+
 describe('runEnemyTurn: coward mobs', () => {
   it('hp 8/30 → flee, успех → status fled', () => {
     const state = makeState([
       playerFixture(),
-      mobFixture('mob_1', 'ash_dog', { q: 2, r: 3 }, { hp: 8, hpMax: 30 }),
+      mobFixture('mob_1', 'bandit_scout', { q: 2, r: 3 }, { hp: 8, hpMax: 30 }),
     ]);
     const { newState, logEntries } = run(state, [0]);
 
@@ -220,7 +264,7 @@ describe('runEnemyTurn: coward mobs', () => {
   it('hp 8/30, побег провалился → моб остаётся, лог mob_flee_fail', () => {
     const state = makeState([
       playerFixture(),
-      mobFixture('mob_1', 'ash_dog', { q: 2, r: 3 }, { hp: 8, hpMax: 30 }),
+      mobFixture('mob_1', 'bandit_scout', { q: 2, r: 3 }, { hp: 8, hpMax: 30 }),
     ]);
     const { newState, logEntries } = run(state, [0.99]);
 

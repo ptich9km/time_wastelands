@@ -171,6 +171,9 @@ export const AiProfileConfigSchema = z.object({
 export const AiConfigSchema = z.object({
   aggressive: AiProfileConfigSchema,
   coward: AiProfileConfigSchema,
+  brute: AiProfileConfigSchema,
+  skirmisher: AiProfileConfigSchema,
+  pack: AiProfileConfigSchema,
 });
 
 // Stage 10a-fix: pack size scales with the location's upper level bound.

@@ -115,6 +115,18 @@ export const ZoneHpMapSchema = z.object({
 });
 export type ZoneHpMap = z.infer<typeof ZoneHpMapSchema>;
 
+// v0.5 battle depth: a telegraphed mob action. The target hex is fixed when
+// the action is queued, so moving out of the marked area avoids the hit.
+export const PendingAbilitySchema = z.object({
+  id: z.string(),
+  nameKey: z.string(),
+  targetHex: HexCoordSchema,
+  targetId: z.string().optional(),
+  radius: z.number().int().min(0).default(0),
+  resolveRound: z.number().int().min(0),
+});
+export type PendingAbility = z.infer<typeof PendingAbilitySchema>;
+
 export const ParticipantSchema = z.object({
   id: z.string(), // unique within the battle: "player" | "mob_1" | "mob_2"
   kind: ParticipantKindSchema,
@@ -165,6 +177,7 @@ export const ParticipantSchema = z.object({
   psi: z.number().int().min(0).optional(),
   psiMax: z.number().int().min(0).optional(),
   abilityCooldowns: z.record(z.string(), z.number().int().min(0)).optional(),
+  pendingAbility: PendingAbilitySchema.optional(),
   // v0.5: consecutive energy shots without a reload, used for overheat.
   energyShots: z.number().int().min(0).optional(),
   // v0.5-fix: the best loose ammo loaded into the magazine adds damage/pen.

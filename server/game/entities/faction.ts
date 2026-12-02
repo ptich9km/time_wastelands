@@ -116,6 +116,7 @@ function patrolMob(
     stats: { str: 6, agi: 5, int: 4, end: 5, per: 6, intel: 3 },
     attack: { min: 9, max: 15, pen, range: 6 },
     ai: 'aggressive',
+    abilities: [],
     moveAp: 4,
     attackAp: 10,
     xp: 0,

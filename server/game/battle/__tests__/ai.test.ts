@@ -130,13 +130,13 @@ describe('decideMobAction: aggressive', () => {
   });
 
   it('стрелок: distance 3, range 3, есть LOS → shoot', () => {
-    const mob = mobFixture('bandit_shooter', { q: 4, r: 3 });
+    const mob = mobFixture('bandit_shooter', { q: 4, r: 3 }, { abilityCooldowns: { aimed_shot: 2 } });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state)).toMatchObject({ type: 'shoot', targetId: 'player' });
   });
 
   it('стрелок: distance 2, range 3, нет LOS (стена) → move на LOS-гекс', () => {
-    const mob = mobFixture('bandit_shooter', { q: 3, r: 3 });
+    const mob = mobFixture('bandit_shooter', { q: 3, r: 3 }, { abilityCooldowns: { aimed_shot: 2 } });
     const state = makeState([playerFixture(), mob], [wall(2, 3)]);
     const decision = decide(mob, state);
     expect(decision.type).toBe('move');
@@ -148,14 +148,14 @@ describe('decideMobAction: aggressive', () => {
   });
 
   it('стрелок: distance 4, range 3 → move', () => {
-    const mob = mobFixture('bandit_shooter', { q: 5, r: 3 });
+    const mob = mobFixture('bandit_shooter', { q: 5, r: 3 }, { abilityCooldowns: { aimed_shot: 2 } });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state).type).toBe('move');
   });
 
   it('стрелок: distance 1, range 3, AP хватает → отходит на дистанцию', () => {
     const player = playerFixture();
-    const mob = mobFixture('bandit_shooter', { q: 2, r: 3 });
+    const mob = mobFixture('bandit_shooter', { q: 2, r: 3 }, { abilityCooldowns: { aimed_shot: 2 } });
     const state = makeState([player, mob]);
     const decision = decide(mob, state);
     expect(decision.type).toBe('move');
@@ -166,14 +166,14 @@ describe('decideMobAction: aggressive', () => {
   });
 
   it('стрелок: distance 1, AP не хватает на шаг+выстрел → стреляет в упор', () => {
-    const mob = mobFixture('bandit_shooter', { q: 2, r: 3 }, { ap: 11 });
+    const mob = mobFixture('bandit_shooter', { q: 2, r: 3 }, { ap: 11, abilityCooldowns: { aimed_shot: 2 } });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state)).toMatchObject({ type: 'shoot', targetId: 'player' });
   });
 
   it('стрелок: distance 2, range 3 → отходит до дистанции 3', () => {
     const player = playerFixture();
-    const mob = mobFixture('bandit_shooter', { q: 3, r: 3 });
+    const mob = mobFixture('bandit_shooter', { q: 3, r: 3 }, { abilityCooldowns: { aimed_shot: 2 } });
     const state = makeState([player, mob]);
     const decision = decide(mob, state);
     expect(decision.type).toBe('move');
@@ -185,19 +185,19 @@ describe('decideMobAction: aggressive', () => {
 
 describe('decideMobAction: coward', () => {
   it('hp 8/30 (< 30%) и ap 12 → flee', () => {
-    const mob = mobFixture('ash_dog', { q: 5, r: 3 }, { hp: 8, hpMax: 30 });
+    const mob = mobFixture('bandit_scout', { q: 5, r: 3 }, { hp: 8, hpMax: 30 });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state)).toEqual({ type: 'flee' });
   });
 
   it('hp 8/30, ap 3 (< fleeApThreshold и < moveCost) → wait', () => {
-    const mob = mobFixture('ash_dog', { q: 5, r: 3 }, { hp: 8, hpMax: 30, ap: 3 });
+    const mob = mobFixture('bandit_scout', { q: 5, r: 3 }, { hp: 8, hpMax: 30, ap: 3 });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state)).toEqual({ type: 'wait' });
   });
 
   it('hp 8/30, ap 6, fleeApThreshold 9 → move к укрытию', () => {
-    const mob = mobFixture('ash_dog', { q: 3, r: 3 }, { hp: 8, hpMax: 30, ap: 6 });
+    const mob = mobFixture('bandit_scout', { q: 3, r: 3 }, { hp: 8, hpMax: 30, ap: 6 });
     const state = makeState([playerFixture(), mob], [wall(4, 4)]);
     const cfg = {
       ...config,
@@ -214,9 +214,48 @@ describe('decideMobAction: coward', () => {
   });
 
   it('hp 20/30 (не в бегстве) → shoot/move как aggressive', () => {
-    const mob = mobFixture('ash_dog', { q: 2, r: 3 }, { hp: 20, hpMax: 30 });
+    const mob = mobFixture('bandit_scout', { q: 2, r: 3 }, { hp: 20, hpMax: 30 });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state)).toMatchObject({ type: 'shoot', targetId: 'player' });
+  });
+});
+
+describe('decideMobAction: role abilities', () => {
+  it('rust_hulk ниже 50% HP в радиусе 2 → готовит slam', () => {
+    const mob = mobFixture('rust_hulk', { q: 3, r: 3 }, { hp: 40, hpMax: 90 });
+    const state = makeState([playerFixture(), mob]);
+    expect(decide(mob, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'slam',
+      targetId: 'player',
+      targetHex: { q: 1, r: 3 },
+    });
+  });
+
+  it('rust_hulk выше 50% HP → обычная атака, без slam', () => {
+    const mob = mobFixture('rust_hulk', { q: 3, r: 3 }, { hp: 80, hpMax: 90 });
+    const state = makeState([playerFixture(), mob]);
+    expect(decide(mob, state)).toMatchObject({ type: 'move' });
+  });
+
+  it('bandit_shooter готовит aimed_shot вместо обычного выстрела', () => {
+    const mob = mobFixture('bandit_shooter', { q: 4, r: 3 });
+    const state = makeState([playerFixture(), mob]);
+    expect(decide(mob, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'aimed_shot',
+      targetId: 'player',
+    });
+  });
+
+  it('slam на cooldown → обычное поведение', () => {
+    const mob = mobFixture('rust_hulk', { q: 3, r: 3 }, {
+      hp: 40,
+      hpMax: 90,
+      abilityCooldowns: { slam: 2 },
+    });
+    const state = makeState([playerFixture(), mob]);
+    expect(decide(mob, state)).toMatchObject({ type: 'move' });
   });
 });
 

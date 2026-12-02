@@ -8,11 +8,12 @@ import type { Zone } from './actions';
 import { effectMinMultiplier, effectMultiplier } from './formulas';
 import type { BattleConfig } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
-import type { Mob } from '../../schemas/mobs';
+import type { Mob, MobAbility } from '../../schemas/mobs';
 
 export type MobDecision =
   | { type: 'move'; to: HexCoord }
   | { type: 'shoot'; targetId: string; zone: Zone }
+  | { type: 'telegraph'; abilityId: string; targetId: string; targetHex: HexCoord }
   | { type: 'flee' }
   | { type: 'wait' };
 
@@ -31,6 +32,25 @@ export function mobAttackAp(def: Mob | null): number {
 
 function mobDefOf(mob: Participant, mobs: Mob[]): Mob | null {
   return mobs.find((m) => m.id === mob.refId) ?? null;
+}
+
+function chooseMobAbility(params: {
+  mob: Participant;
+  def: Mob;
+  distance: number;
+  hasLos: boolean;
+  hpPct: number;
+}): MobAbility | null {
+  const { mob, def, distance, hasLos, hpPct } = params;
+  for (const ability of def.abilities ?? []) {
+    if (hpPct > ability.belowHpPct) continue;
+    if (distance > ability.range) continue;
+    if (ability.kind === 'aimed_shot' && !hasLos) continue;
+    if (mob.ap < ability.apCost) continue;
+    if ((mob.abilityCooldowns?.[ability.id] ?? 0) > 0) continue;
+    return ability;
+  }
+  return null;
 }
 
 function adjacentCoverHexes(params: {
@@ -236,7 +256,19 @@ export function decideMobAction(params: {
     return step ? { type: 'move', to: step } : { type: 'wait' };
   }
 
-  // 2. Ranged mobs try to keep the player out of melee range: step away and
+  // 2. A ready role ability takes priority over a normal attack. The engine
+  // queues it as a telegraphed action and resolves it on the next turn.
+  const ability = chooseMobAbility({ mob, def, distance, hasLos, hpPct });
+  if (ability) {
+    return {
+      type: 'telegraph',
+      abilityId: ability.id,
+      targetId: player.id,
+      targetHex: { ...player.hex },
+    };
+  }
+
+  // 3. Ranged mobs try to keep the player out of melee range: step away and
   // still shoot, but only when the AP pool covers both actions. Without this
   // a marauder stands in melee and fires point-blank forever.
   if (
@@ -290,6 +322,21 @@ export function decideMobAction(params: {
     mapHeight,
   });
   if (reachable.size === 0) return { type: 'wait' };
+  if (def.ai === 'pack' && !isRanged) {
+    const flank = findPackFlankStep({
+      from: mob.hex,
+      targetHex: player.hex,
+      reachable,
+      obstacles,
+      occupiedHexes,
+      allies: state.participants
+        .filter((p) => p.kind === 'mob' && p.hp > 0 && p.id !== mob.id)
+        .map((p) => p.hex),
+      mapWidth,
+      mapHeight,
+    });
+    if (flank) return { type: 'move', to: flank };
+  }
   const goal = findBestMoveHex({
     from: mob.hex,
     targetHex: player.hex,
@@ -311,6 +358,52 @@ export function decideMobAction(params: {
     mapHeight,
   });
   return step ? { type: 'move', to: step } : { type: 'wait' };
+}
+
+/**
+ * Pack movement: prefer a free hex adjacent to the target that is as far as
+ * possible from the other pack members, so animals surround instead of queueing.
+ * Returns the first step toward that hex; null means normal approach is better.
+ */
+function findPackFlankStep(params: {
+  from: HexCoord;
+  targetHex: HexCoord;
+  reachable: Set<string>;
+  obstacles: Obstacle[];
+  occupiedHexes: HexCoord[];
+  allies: HexCoord[];
+  mapWidth: number;
+  mapHeight: number;
+}): HexCoord | null {
+  const { from, targetHex, reachable, obstacles, occupiedHexes, allies, mapWidth, mapHeight } = params;
+  const occupied = new Set(occupiedHexes.map(hexKey));
+  let best: HexCoord | null = null;
+  let bestScore = Number.NEGATIVE_INFINITY;
+  let bestKey = '';
+  for (const key of [...reachable].sort()) {
+    const [q, r] = key.split(',').map(Number);
+    const hex = { q, r };
+    if (hexDistance(hex, targetHex) !== 1 || occupied.has(key)) continue;
+    const allyDistance = allies.length > 0
+      ? Math.min(...allies.map((ally) => hexDistance(hex, ally)))
+      : 6;
+    // Farther from allies wins; among equal spreads, prefer the nearer step.
+    const score = allyDistance * 10 - hexDistance(from, hex);
+    if (score > bestScore || (score === bestScore && key < bestKey)) {
+      best = hex;
+      bestScore = score;
+      bestKey = key;
+    }
+  }
+  if (!best) return null;
+  return firstStepToward({
+    from,
+    goal: best,
+    obstacles,
+    occupiedHexes,
+    mapWidth,
+    mapHeight,
+  });
 }
 
 // Nearest reachable hex that has an adjacent obstacle (cover).

@@ -1483,6 +1483,103 @@ export function runEnemyTurn(params: {
 
   const player = next.participants.find((p) => p.kind === 'player');
 
+  function resolvePendingMobAbility(
+    mob: Participant,
+    def: Mob,
+    target: Participant | undefined,
+    mobLabel: string,
+  ): void {
+    const pending = mob.pendingAbility;
+    if (!pending || !target || target.hp <= 0) return;
+    const ability = (def.abilities ?? []).find((entry) => entry.id === pending.id);
+    if (!ability) return;
+
+    const caught = target.kind === 'player' &&
+      hexDistance(target.hex, pending.targetHex) <= pending.radius;
+    if (!caught) {
+      push(
+        'miss',
+        t('battle.log.mob_ability_miss', lang, {
+          mob: mobLabel,
+          ability: t(ability.nameKey, lang),
+        }),
+        mob.id,
+      );
+      return;
+    }
+
+    const damage = rollDamage({
+      weaponDamage: {
+        min: Math.max(0, Math.round(def.attack.min * ability.damageMult)),
+        max: Math.max(0, Math.round(def.attack.max * ability.damageMult)),
+      },
+      ammoBonus: 0,
+      rng,
+    });
+    const armorId = target.equipment.armor.torso;
+    const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
+    const armorValue = armorItem && armorItem.type === 'armor'
+      ? armorConditionValue(
+          armorItem,
+          'torso',
+          target.armorCondition?.torso,
+          config.itemCondition,
+        )
+      : 0;
+    const absorb = armorAbsorb({
+      armorValue,
+      weaponLevel: mob.mobLevel ?? def.level,
+      angle: 'front',
+      config: config.armor,
+      armorBonusFlat: params.playerBonuses?.armorBonusFlat ?? 0,
+      professionBonuses: params.professionBonuses,
+      armorSkillBonus: params.armorSkillBonus ?? 0,
+    });
+    const penetrated = rollPenetration({ pen: def.attack.pen, rng });
+    const rawDamage = damageWithPenetration({
+      baseDamage: damage,
+      absorb,
+      penetrated,
+      config: config.penetration,
+      damageConfig: config.damage,
+    });
+    const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
+    const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
+    const zoneResult = applyZoneDamage(target, 'torso', finalDamage, {
+      breakChance: LIMB_BREAK_CHANCE,
+      rng,
+    });
+    Object.assign(target, zoneResult.newParticipant);
+    push(
+      'hit',
+      t('battle.log.mob_ability_hit', lang, {
+        mob: mobLabel,
+        ability: t(ability.nameKey, lang),
+        dmg: finalDamage,
+      }),
+      mob.id,
+      { targetId: target.id, damage: finalDamage, abilityId: ability.id },
+    );
+    if (ability.effect) {
+      applySpecialEffect(
+        target,
+        {
+          kind: ability.effect.kind,
+          durationRounds: ability.effect.ttlRounds,
+          stunRounds: ability.effect.kind === 'stun' ? ability.effect.ttlRounds : undefined,
+        },
+        `mob_ability_${ability.id}`,
+        config,
+      );
+    }
+    if (target.hp === 0) {
+      next.status = 'defeat';
+      next.result = 'defeat';
+      next.phase = 'finished';
+      push('death', t('battle.log.player_died', lang), 'system');
+    }
+  }
+
   // v0.5-fix: poison, bleed and fire tick at the start of the enemy turn,
   // before mobs act. Burn still honours the hex area; poison/bleed stay on the
   // participant and follow them.
@@ -1532,7 +1629,22 @@ export function runEnemyTurn(params: {
     // spec-12: a flare flash or an explicit stun effect skips the turn. The
     // effect is consumed here and expires during the normal end-of-round tick.
     if (isStunned(mob.effects)) {
+      if (mob.pendingAbility) {
+        mob.pendingAbility = undefined;
+        push('info', t('battle.log.mob_ability_interrupted', lang, { mob: mobLabel }), mob.id);
+      }
       push('info', t('battle.log.mob_stunned', lang, { mob: mobLabel }), mob.id);
+      continue;
+    }
+
+    // A telegraphed action resolves on the following enemy turn. The mob does
+    // not take a normal action on the turn it is resolving.
+    if (mob.pendingAbility) {
+      if (mob.pendingAbility.resolveRound <= next.round) {
+        resolvePendingMobAbility(mob, def!, player, mobLabel);
+        mob.pendingAbility = undefined;
+        if (next.status !== 'active') break;
+      }
       continue;
     }
 
@@ -1722,6 +1834,38 @@ export function runEnemyTurn(params: {
           break;
         }
         continue;
+      }
+
+      if (decision.type === 'telegraph') {
+        const ability = (def?.abilities ?? []).find((entry) => entry.id === decision.abilityId);
+        if (!ability || mob.ap < ability.apCost) break;
+        mob.ap -= ability.apCost;
+        mob.pendingAbility = {
+          id: ability.id,
+          nameKey: ability.nameKey,
+          targetHex: { ...decision.targetHex },
+          targetId: decision.targetId,
+          radius: ability.radius,
+          resolveRound: next.round + 1,
+        };
+        mob.abilityCooldowns = {
+          ...(mob.abilityCooldowns ?? {}),
+          [ability.id]: ability.cooldown,
+        };
+        push(
+          'info',
+          t('battle.log.mob_telegraph', lang, {
+            mob: mobLabel,
+            ability: t(ability.nameKey, lang),
+          }),
+          mob.id,
+          {
+            abilityId: ability.id,
+            targetHex: { ...decision.targetHex },
+            radius: ability.radius,
+          },
+        );
+        break;
       }
 
       // Flee: same formula as the player, using the mob's agility.

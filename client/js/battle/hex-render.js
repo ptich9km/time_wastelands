@@ -565,6 +565,15 @@ export function hexRender(container, params) {
           classes.push(`area-${area.kind}`);
         }
       }
+      for (const p of participants) {
+        if (
+          p.hp > 0 &&
+          p.pendingAbility &&
+          hexDistance(p.pendingAbility.targetHex, hex) <= p.pendingAbility.radius
+        ) {
+          classes.push('ability-danger');
+        }
+      }
       const poly = svgEl('polygon', {
         points: corners.map((c) => `${c.x.toFixed(2)},${c.y.toFixed(2)}`).join(' '),
         class: classes.join(' '),

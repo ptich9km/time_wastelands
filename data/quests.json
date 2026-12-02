@@ -28,6 +28,10 @@
           {
             "itemId": "rusty_pipe",
             "qty": 1
+          },
+          {
+            "itemId": "bandage",
+            "qty": 3
           }
         ]
       }

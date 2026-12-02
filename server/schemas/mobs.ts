@@ -1,8 +1,15 @@
 import { z } from 'zod';
 import { IdSchema, I18nKey, LootEntrySchema } from './common';
 
-// v2.0 MVP: only these two AI profiles (tactical/berserk are postponed to v0.2).
-export const AIProfileSchema = z.enum(['aggressive', 'coward']);
+// v0.5 battle depth: reusable role profiles. Aggressive/coward remain for the
+// old data; new mobs should use one of the role names.
+export const AIProfileSchema = z.enum([
+  'aggressive',
+  'coward',
+  'brute',
+  'skirmisher',
+  'pack',
+]);
 
 // Mob stats: every stat is at least 1 — a mob cannot be without
 // marksmanship (per) or intellect (intel).
@@ -40,6 +47,29 @@ export const MobEquipmentSchema = z.object({
   }),
 });
 
+// v0.5 battle depth: telegraphed mob actions. The engine resolves the queued
+// action on the following enemy turn; the player can move out or interrupt it.
+export const MobAbilityKindSchema = z.enum(['slam', 'aimed_shot']);
+
+export const MobAbilitySchema = z.object({
+  id: IdSchema,
+  nameKey: I18nKey,
+  descriptionKey: I18nKey.optional(),
+  kind: MobAbilityKindSchema,
+  apCost: z.number().int().min(1),
+  range: z.number().int().min(1),
+  cooldown: z.number().int().min(0).default(0),
+  damageMult: z.number().positive().default(1),
+  radius: z.number().int().min(0).max(3).default(0),
+  telegraph: z.boolean().default(true),
+  // The ability is only considered below this HP percentage.
+  belowHpPct: z.number().min(0).max(100).default(100),
+  effect: z.object({
+    kind: z.enum(['stun', 'bleed', 'poison']),
+    ttlRounds: z.number().int().min(1),
+  }).optional(),
+});
+
 export const EliteConfigSchema = z.object({
   hpMult: z.number().positive().default(1.5),
   dmgMult: z.number().positive().default(1.3),
@@ -59,6 +89,7 @@ export const MobSchema = z.object({
   // v0.5-fix: real armour for human actors; regular mobs omit this.
   equipment: MobEquipmentSchema.optional(),
   ai: AIProfileSchema,
+  abilities: z.array(MobAbilitySchema).default([]),
   moveAp: z.number().int().min(1).default(4),
   attackAp: z.number().int().min(1).default(8),
   // Kept for compatibility; in v2.0 XP is computed from mob HP.
@@ -86,4 +117,5 @@ export const MobsFileSchema = z.object({
 });
 
 export type Mob = z.infer<typeof MobSchema>;
+export type MobAbility = z.infer<typeof MobAbilitySchema>;
 export type MobsFile = z.infer<typeof MobsFileSchema>;
