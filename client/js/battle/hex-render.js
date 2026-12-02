@@ -571,7 +571,7 @@ export function hexRender(container, params) {
           p.pendingAbility &&
           hexDistance(p.pendingAbility.targetHex, hex) <= p.pendingAbility.radius
         ) {
-          classes.push('ability-danger');
+          classes.push(p.pendingAbility.harmless ? 'ability-support' : 'ability-danger');
         }
       }
       const poly = svgEl('polygon', {

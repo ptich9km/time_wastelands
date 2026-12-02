@@ -112,6 +112,14 @@ body:has(.battle-screen) .battle-map-svg {
 .battle-map-svg .hex.ability-danger {
   animation: ability-danger 0.9s ease-in-out infinite;
 }
+
+@keyframes ability-support {
+  0%, 100% { fill: #2f5a36; fill-opacity: 0.3; stroke: #5f9e62; stroke-width: 2; }
+  50% { fill: #4d8a53; fill-opacity: 0.5; stroke: #9be08f; stroke-width: 3; }
+}
+.battle-map-svg .hex.ability-support {
+  animation: ability-support 1.1s ease-in-out infinite;
+}
 .battle-map-svg .hex.anim-burn-tick { animation: burn-tick 0.55s ease-out; }
 .battle-map-svg .hex.anim-flare { animation: flare-burst 0.35s ease-out; }
 
@@ -458,6 +466,12 @@ body:has(.battle-screen) .battle-map-svg {
   line-height: 1.4;
   white-space: nowrap;
   animation: intent-pulse 1.1s ease-in-out infinite;
+}
+
+.battle-intent-badge.support {
+  border-color: #5f9e62;
+  color: #b7e6a8;
+  background: rgba(47, 90, 54, 0.55);
 }
 
 /* v0.5: enemy-turn trail. Humanoid NPCs walk the route; monsters appear at the

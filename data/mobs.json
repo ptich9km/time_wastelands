@@ -253,6 +253,36 @@
       "stats": { "str": 6, "agi": 4, "int": 8, "end": 6, "per": 8, "intel": 3 },
       "attack": { "min": 7, "max": 13, "pen": 15, "range": 1 },
       "ai": "aggressive",
+      "abilities": [
+        {
+          "id": "spore_mend",
+          "nameKey": "ability.mob.spore_mend.name",
+          "descriptionKey": "ability.mob.spore_mend.desc",
+          "kind": "heal_allies",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 4,
+          "damageMult": 1,
+          "radius": 2,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "heal": 16
+        },
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 0.8,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "effect": { "kind": "poison", "ttlRounds": 3 }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -454,6 +484,22 @@
       "stats": { "str": 5, "agi": 4, "int": 6, "end": 5, "per": 7, "intel": 8 },
       "attack": { "min": 7, "max": 13, "pen": 10, "range": 3 },
       "ai": "coward",
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 0.7,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "effect": { "kind": "poison", "ttlRounds": 2 }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,

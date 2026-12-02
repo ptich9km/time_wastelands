@@ -130,4 +130,46 @@ describe('procedural battle effect layer', () => {
     expect(container.querySelectorAll('.hex.ability-danger').length).toBeGreaterThan(0);
     view.destroy();
   });
+
+  it('uses a green support area for a telegraphed heal', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const view = hexRender(container, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+        participant({
+          id: 'mob_1',
+          refId: 'spore_priest',
+          hp: 60,
+          hpMax: 60,
+          hex: { q: 2, r: 1 },
+          pendingAbility: {
+            id: 'spore_mend',
+            nameKey: 'ability.mob.spore_mend.name',
+            targetHex: { q: 2, r: 1 },
+            radius: 2,
+            resolveRound: 2,
+            harmless: true,
+          },
+        }),
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'support-telegraph-test',
+      location: { id: 'zarya', type: 'waste' },
+    });
+
+    expect(container.querySelectorAll('.hex.ability-support').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.hex.ability-danger')).toHaveLength(0);
+    view.destroy();
+  });
 });

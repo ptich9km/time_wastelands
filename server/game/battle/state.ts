@@ -124,6 +124,8 @@ export const PendingAbilitySchema = z.object({
   targetId: z.string().optional(),
   radius: z.number().int().min(0).default(0),
   resolveRound: z.number().int().min(0),
+  // Support actions are telegraphed too, but their area is not dangerous.
+  harmless: z.boolean().default(false),
 });
 export type PendingAbility = z.infer<typeof PendingAbilitySchema>;
 

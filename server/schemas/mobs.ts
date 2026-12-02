@@ -49,7 +49,12 @@ export const MobEquipmentSchema = z.object({
 
 // v0.5 battle depth: telegraphed mob actions. The engine resolves the queued
 // action on the following enemy turn; the player can move out or interrupt it.
-export const MobAbilityKindSchema = z.enum(['slam', 'aimed_shot']);
+export const MobAbilityKindSchema = z.enum([
+  'slam',
+  'aimed_shot',
+  'spore_cloud',
+  'heal_allies',
+]);
 
 export const MobAbilitySchema = z.object({
   id: IdSchema,
@@ -64,6 +69,8 @@ export const MobAbilitySchema = z.object({
   telegraph: z.boolean().default(true),
   // The ability is only considered below this HP percentage.
   belowHpPct: z.number().min(0).max(100).default(100),
+  // Healing amount for heal_allies; ignored by damaging abilities.
+  heal: z.number().int().min(0).default(0),
   effect: z.object({
     kind: z.enum(['stun', 'bleed', 'poison']),
     ttlRounds: z.number().int().min(1),

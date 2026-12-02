@@ -230,6 +230,27 @@ describe('runEnemyTurn: telegraphed abilities', () => {
     expect(mobOf(resolved.newState).pendingAbility).toBeUndefined();
   });
 
+  it('resolves a support heal on the wounded ally', () => {
+    const healer = mobFixture('mob_1', 'spore_priest', { q: 5, r: 3 });
+    const wounded = mobFixture('mob_2', 'bandit_scout', { q: 5, r: 4 }, {
+      hp: 10,
+      hpMax: 30,
+    });
+    const state = makeState([playerFixture(), healer, wounded]);
+    const queued = run(state, [0]);
+    expect(mobOf(queued.newState).pendingAbility).toMatchObject({
+      id: 'spore_mend',
+      targetHex: { q: 5, r: 4 },
+      harmless: true,
+    });
+
+    const nextTurn = { ...queued.newState, phase: 'enemy_turn' as const };
+    const resolved = run(nextTurn, [0]);
+    const healed = resolved.newState.participants.find((p) => p.id === 'mob_2')!;
+    expect(healed.hp).toBe(26);
+    expect(resolved.logEntries.some((entry) => entry.type === 'heal')).toBe(true);
+  });
+
   it('lets the player leave the marked slam area', () => {
     const mob = mobFixture('mob_1', 'rust_hulk', { q: 3, r: 3 }, { hp: 40, hpMax: 90 });
     const state = makeState([playerFixture(), mob]);

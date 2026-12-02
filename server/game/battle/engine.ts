@@ -1494,6 +1494,33 @@ export function runEnemyTurn(params: {
     const ability = (def.abilities ?? []).find((entry) => entry.id === pending.id);
     if (!ability) return;
 
+    if (ability.kind === 'heal_allies') {
+      const allies = next.participants.filter(
+        (p) =>
+          p.id === pending.targetId &&
+          p.kind === 'mob' &&
+          p.hp > 0 &&
+          p.hp < p.hpMax,
+      );
+      for (const ally of allies) {
+        const healed = Math.min(ability.heal, ally.hpMax - ally.hp);
+        if (healed <= 0) continue;
+        ally.hp += healed;
+        push(
+          'heal',
+          t('battle.log.mob_ability_heal', lang, {
+            mob: mobLabel,
+            ability: t(ability.nameKey, lang),
+            target: participantLabel(ally, lang),
+            heal: healed,
+          }),
+          mob.id,
+          { targetId: ally.id, healing: healed, abilityId: ability.id },
+        );
+      }
+      return;
+    }
+
     const caught = target.kind === 'player' &&
       hexDistance(target.hex, pending.targetHex) <= pending.radius;
     if (!caught) {
@@ -1847,6 +1874,7 @@ export function runEnemyTurn(params: {
           targetId: decision.targetId,
           radius: ability.radius,
           resolveRound: next.round + 1,
+          harmless: ability.kind === 'heal_allies',
         };
         mob.abilityCooldowns = {
           ...(mob.abilityCooldowns ?? {}),

@@ -162,7 +162,8 @@ function renderParticipants(listEl, participants) {
     if (p.pendingAbility) {
       const intent = document.createElement('span');
       intent.className = 'battle-intent-badge';
-      intent.textContent = `⚠ ${t(p.pendingAbility.nameKey)}`;
+      intent.classList.toggle('support', Boolean(p.pendingAbility.harmless));
+      intent.textContent = `${p.pendingAbility.harmless ? '✚' : '⚠'} ${t(p.pendingAbility.nameKey)}`;
       intent.title = t('ui.battle.intent', { ability: t(p.pendingAbility.nameKey) });
       badges.push(intent);
     }

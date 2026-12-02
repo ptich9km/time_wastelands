@@ -238,6 +238,32 @@ describe('decideMobAction: role abilities', () => {
     expect(decide(mob, state)).toMatchObject({ type: 'move' });
   });
 
+  it('spore_priest лечит раненого союзника, если он рядом', () => {
+    const healer = mobFixture('spore_priest', { q: 5, r: 3 });
+    const wounded = mobFixture('bandit_scout', { q: 5, r: 4 }, {
+      id: 'mob_2',
+      hp: 10,
+      hpMax: 30,
+    });
+    const state = makeState([playerFixture(), healer, wounded]);
+    expect(decide(healer, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'spore_mend',
+      targetId: 'mob_2',
+      targetHex: { q: 5, r: 4 },
+    });
+  });
+
+  it('spore_priest без раненых ставит споровое облако', () => {
+    const healer = mobFixture('spore_priest', { q: 3, r: 3 });
+    const state = makeState([playerFixture(), healer]);
+    expect(decide(healer, state)).toMatchObject({
+      type: 'telegraph',
+      abilityId: 'spore_cloud',
+      targetId: 'player',
+    });
+  });
+
   it('bandit_shooter готовит aimed_shot вместо обычного выстрела', () => {
     const mob = mobFixture('bandit_shooter', { q: 4, r: 3 });
     const state = makeState([playerFixture(), mob]);

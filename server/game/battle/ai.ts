@@ -40,11 +40,17 @@ function chooseMobAbility(params: {
   distance: number;
   hasLos: boolean;
   hpPct: number;
+  healTarget: Participant | null;
 }): MobAbility | null {
-  const { mob, def, distance, hasLos, hpPct } = params;
+  const { mob, def, distance, hasLos, hpPct, healTarget } = params;
   for (const ability of def.abilities ?? []) {
     if (hpPct > ability.belowHpPct) continue;
-    if (distance > ability.range) continue;
+    if (ability.kind === 'heal_allies') {
+      if (!healTarget) continue;
+      if (hexDistance(mob.hex, healTarget.hex) > ability.range) continue;
+    } else if (distance > ability.range) {
+      continue;
+    }
     if (ability.kind === 'aimed_shot' && !hasLos) continue;
     if (mob.ap < ability.apCost) continue;
     if ((mob.abilityCooldowns?.[ability.id] ?? 0) > 0) continue;
@@ -258,13 +264,22 @@ export function decideMobAction(params: {
 
   // 2. A ready role ability takes priority over a normal attack. The engine
   // queues it as a telegraphed action and resolves it on the next turn.
-  const ability = chooseMobAbility({ mob, def, distance, hasLos, hpPct });
+  const wounded = state.participants.filter(
+    (p) => p.kind === 'mob' && p.hp > 0 && p.hp < p.hpMax,
+  );
+  const healTarget = wounded.length > 0
+    ? wounded.reduce((best, p) =>
+        p.hp / p.hpMax < best.hp / best.hpMax ? p : best,
+      )
+    : null;
+  const ability = chooseMobAbility({ mob, def, distance, hasLos, hpPct, healTarget });
   if (ability) {
+    const target = ability.kind === 'heal_allies' && healTarget ? healTarget : player;
     return {
       type: 'telegraph',
       abilityId: ability.id,
-      targetId: player.id,
-      targetHex: { ...player.hex },
+      targetId: target.id,
+      targetHex: { ...target.hex },
     };
   }
 
