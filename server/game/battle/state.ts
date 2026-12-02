@@ -175,6 +175,11 @@ export const ParticipantSchema = z.object({
   isElite: z.boolean().optional(),
   // v0.4: golden mobs are a rare loot variant; never combined with isElite.
   isGolden: z.boolean().optional(),
+  // v0.6-LAN: which side a participant fights for. Mobs default to 'enemy';
+  // joined player characters may be allies or enemies.
+  side: z.enum(['player', 'enemy']).optional(),
+  // v0.6-LAN: sequential player turns mark each participant as done.
+  turnDone: z.boolean().optional(),
   // v0.5-fix: psi pool and per-ability cooldowns for active abilities.
   psi: z.number().int().min(0).optional(),
   psiMax: z.number().int().min(0).optional(),
@@ -253,6 +258,10 @@ export const BattleContextSchema = z.object({
   dungeonId: z.string().optional(),
   // v0.5: faction rep is settled only after a won patrol/actor fight.
   factionVictimId: z.string().optional(),
+  // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit
+  // both; single-player code treats the first player as the host.
+  hostCharacterId: z.number().int().positive().optional(),
+  mode: z.enum(['solo', 'coop', 'pvp']).optional(),
 });
 export type BattleContext = z.infer<typeof BattleContextSchema>;
 
@@ -288,3 +297,9 @@ export const BattleStateSchema = z.object({
   updatedAt: z.string(),
 });
 export type BattleState = z.infer<typeof BattleStateSchema>;
+
+
+/** Player-controlled side for a participant; mobs are enemies by default. */
+export function sideOf(participant: Participant): 'player' | 'enemy' {
+  return participant.side ?? (participant.kind === 'player' ? 'player' : 'enemy');
+}

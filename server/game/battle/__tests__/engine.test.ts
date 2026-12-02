@@ -50,6 +50,19 @@ function playerFixture(): Participant {
   };
 }
 
+function allyFixture(over: Partial<Participant> = {}): Participant {
+  return {
+    ...playerFixture(),
+    id: 'player_2',
+    refId: '2',
+    hex: { q: 2, r: 3 },
+    side: 'player',
+    turnDone: false,
+    characterName: 'Ally',
+    ...over,
+  };
+}
+
 function mobFixture(): Participant {
   const mob = mobs.find((m) => m.id === 'pipe_rat')!;
   return {
@@ -757,5 +770,99 @@ describe('xpToNextLevel', () => {
     expect(xpToNextLevel({ level: 2, config: config.xp })).toBeGreaterThan(
       xpToNextLevel({ level: 1, config: config.xp }),
     );
+  });
+});
+
+
+describe('v0.6-LAN: shared battle turns', () => {
+  it('passes the turn to the next living player before the mobs act', () => {
+    const s = makeState();
+    s.participants.push(allyFixture());
+    s.turnOrder = ['player', 'player_2', 'mob_1'];
+    const result = applyAction({
+      state: s,
+      action: { type: 'endTurn' },
+      config,
+      items,
+      mobs,
+      rng: () => 0.5,
+      lang: 'ru',
+      actorId: 'player',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.newState.phase).toBe('player_turn');
+    expect(result.newState.currentActorId).toBe('player_2');
+    expect(result.newState.participants.find((p) => p.id === 'player')?.turnDone).toBe(true);
+  });
+
+  it('lets a joined ally shoot a mob on their own turn', () => {
+    const s = makeState();
+    const ally = allyFixture({ hex: { q: 2, r: 3 } });
+    s.participants.push(ally);
+    s.turnOrder = ['player', 'player_2', 'mob_1'];
+    s.currentActorId = 'player_2';
+    const result = applyAction({
+      state: s,
+      action: { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
+      config,
+      items,
+      mobs,
+      rng: () => 0,
+      lang: 'ru',
+      actorId: 'player_2',
+    });
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const target = result.newState.participants.find((p) => p.id === 'mob_1')!;
+    expect(target.hp).toBeLessThan(target.hpMax);
+  });
+
+  it('allows shooting an enemy player but not an ally', () => {
+    const s = makeState();
+    const enemy = allyFixture({
+      id: 'player_2',
+      refId: '2',
+      side: 'enemy',
+      hex: { q: 2, r: 3 },
+      characterName: 'Enemy',
+    });
+    const ally = allyFixture({
+      id: 'player_3',
+      refId: '3',
+      side: 'player',
+      hex: { q: 0, r: 3 },
+      characterName: 'Ally',
+    });
+    s.participants.push(enemy, ally);
+    s.turnOrder = ['player', 'player_2', 'player_3', 'mob_1'];
+
+    const hit = applyAction({
+      state: s,
+      action: { type: 'shoot', targetId: 'player_2', zone: 'torso' },
+      config,
+      items,
+      mobs,
+      rng: () => 0,
+      lang: 'ru',
+      actorId: 'player',
+    });
+    expect(hit.ok).toBe(true);
+    if (hit.ok) {
+      const target = hit.newState.participants.find((p) => p.id === 'player_2')!;
+      expect(target.hp).toBeLessThan(target.hpMax);
+    }
+
+    const friendly = applyAction({
+      state: s,
+      action: { type: 'shoot', targetId: 'player_3', zone: 'torso' },
+      config,
+      items,
+      mobs,
+      rng: () => 0,
+      lang: 'ru',
+      actorId: 'player',
+    });
+    expect(friendly).toMatchObject({ ok: false, error: 'invalid_target' });
   });
 });

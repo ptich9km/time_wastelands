@@ -10,7 +10,7 @@ import { t } from '../../i18n';
 import { applyAction, runEnemyTurn } from './engine';
 import { getEquipped, getInventory, removeItem } from '../../db/inventory-repo';
 import { getCharacter } from '../entities/character';
-import { getBattle, getActiveBattleForCharacter, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
+import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
 import { spawnConfigGolden } from '../../schemas/battle_config';
@@ -92,7 +92,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   if (mobs.some((m) => m === undefined)) {
     return { ok: false, error: 'unknown_mob' };
   }
-  if (getActiveBattleForCharacter(db)) {
+  if (getActiveBattleForParticipant(db, character.id)) {
     return { ok: false, error: 'battle_already_active' };
   }
   if (params.requireWeapon && !getEquipped(db).some((entry) => entry.slot === 'weapon')) {
@@ -149,7 +149,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   const { db, gameData, state, action, lang } = params;
   const rng = params.rng ?? Math.random;
   if (state.status !== 'active') return { ok: false, error: 'battle_finished' };
-  if (state.phase === 'enemy_turn' || state.currentActorId !== 'player') {
+  if (state.phase === 'enemy_turn') {
     return { ok: false, error: 'not_your_turn' };
   }
   if (action.type === 'useItem') {
@@ -159,13 +159,24 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     }
   }
 
+  const character = getCharacter(db);
+  if (!character) return { ok: false, error: 'invalid_target' };
+  const actor = state.participants.find(
+    (participant) =>
+      participant.kind === 'player' &&
+      participant.refId === String(character.id),
+  );
+  if (!actor) return { ok: false, error: 'not_your_turn' };
+  const actorId = actor.id;
+  if (state.currentActorId !== actorId) return { ok: false, error: 'not_your_turn' };
+
   const engineMobs = mobsForEngine(
     state,
     [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
   // Stage 9: the player's weapon skill adds 0..10 accuracy (engine stays pure).
-  const playerWeaponId = state.participants.find((p) => p.kind === 'player')?.equipment.weaponId;
+  const playerWeaponId = actor.equipment.weaponId;
   const playerWeapon = playerWeaponId
     ? (gameData.items.items.find((i) => i.id === playerWeaponId && i.type === 'weapon') as
         | WeaponItem
@@ -187,7 +198,6 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     db,
     gameData.professions.professions,
   );
-  const character = getCharacter(db);
   const result = applyAction({
     state,
     action,
@@ -202,6 +212,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     playerBonuses,
     professionBonuses,
     armorSkillBonus,
+    actorId,
   });
   if (!result.ok) return result;
 
@@ -216,7 +227,11 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
 
   let finalState = result.newState;
   const logEntries = [...result.logEntries];
-  if (action.type === 'endTurn' && finalState.status === 'active') {
+  if (
+    action.type === 'endTurn' &&
+    finalState.status === 'active' &&
+    finalState.phase === 'enemy_turn'
+  ) {
     const enemyTurn = runEnemyTurn({
       state: finalState,
       config: gameData.battleConfig,

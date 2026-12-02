@@ -3,7 +3,7 @@
 
 import { hexDistance, hexKey, hexNeighbors, type HexCoord } from './hex';
 import { hasLineOfSight, reachableHexes } from './los';
-import type { BattleState, Obstacle, Participant } from './state';
+import { sideOf, type BattleState, type Obstacle, type Participant } from './state';
 import type { Zone } from './actions';
 import { effectMinMultiplier, effectMultiplier } from './formulas';
 import type { BattleConfig } from '../../schemas/battle_config';
@@ -215,7 +215,9 @@ export function decideMobAction(params: {
     .filter((p) => p.hp > 0 && p.id !== mob.id)
     .map((p) => p.hex);
 
-  const enemies = state.participants.filter((p) => p.kind === 'player' && p.hp > 0);
+  const enemies = state.participants.filter(
+    (p) => p.kind === 'player' && p.hp > 0 && sideOf(p) === 'player',
+  );
   if (enemies.length === 0) return { type: 'wait' };
   const player = enemies.reduce((nearest, p) =>
     hexDistance(mob.hex, p.hex) < hexDistance(mob.hex, nearest.hex) ? p : nearest,

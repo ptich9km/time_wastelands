@@ -4,16 +4,18 @@ import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { battleHighlight } from '../game/battle/engine';
 import { ActionSchema, type Action } from '../game/battle/actions';
-import { getBattle, getActiveBattleForCharacter } from '../db/battle-repo';
+import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, updateBattleState } from '../db/battle-repo';
 import {
   abandonBattle,
   getBattleRewards,
   processBattleAction,
   startBattle,
 } from '../game/battle/service';
-import { closeBattleRoom } from '../ws/battle';
+import { closeBattleRoom, broadcastToRoom } from '../ws/battle';
 import { countAccounts } from '../auth/accounts';
 import type { Lang } from '../i18n';
+import { t } from '../i18n';
+import { buildPlayerParticipant } from '../game/battle/start';
 
 // v0.5: the Arena is the only manual battle start. It is a repeatable training
 // fight in Zarya: the `arena_trial` quest is the first-time reward, not a gate.
@@ -64,7 +66,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         if (character.location_id !== ARENA_LOCATION_ID) {
           return reply.status(400).send({ error: 'not_in_arena' });
         }
-        if (getActiveBattleForCharacter(app.db)) {
+        if (getActiveBattleForParticipant(app.db, character.id)) {
           return reply.status(409).send({ error: 'battle_already_active' });
         }
         const cooldownKey = `arena_last_start_at:${character.id}`;
@@ -102,7 +104,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
   );
 
   app.get<{ Params: { id: string } }>('/api/battle/active', async (_req, reply) => {
-    const state = getActiveBattleForCharacter(app.db);
+    const character = getCharacter(app.db);
+    const state = character
+      ? getActiveBattleForParticipant(app.db, character.id)
+      : getActiveBattleForCharacter(app.db);
     if (!state) {
       return reply.status(404).send({ error: 'no_active_battle' });
     }
@@ -134,6 +139,14 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (state.status !== 'active') {
       return reply.status(400).send({ error: 'battle_finished' });
     }
+    const character = getCharacter(app.db);
+    if (
+      character &&
+      state.context.hostCharacterId !== undefined &&
+      character.id !== state.context.hostCharacterId
+    ) {
+      return reply.status(403).send({ error: 'not_host' });
+    }
 
     const lang = resolveLang(req.query);
     const { state: newState, rewards } = abandonBattle({
@@ -144,6 +157,128 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     });
     closeBattleRoom(state.id, newState, rewards);
     return { state: newState, rewards };
+  });
+
+  app.post<{
+    Params: { id: string };
+    Body: unknown;
+    Querystring: { lang?: string };
+  }>('/api/battle/:id/join', async (req, reply) => {
+    const state = getBattle(app.db, req.params.id);
+    if (!state) return reply.status(404).send({ error: 'battle_not_found' });
+    if (state.status !== 'active') return reply.status(409).send({ error: 'battle_finished' });
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (character.location_id !== state.context.locationId) {
+      return reply.status(400).send({ error: 'not_in_location' });
+    }
+    const existing = state.participants.find(
+      (participant) =>
+        participant.kind === 'player' && participant.refId === String(character.id),
+    );
+    if (existing) return reply.status(409).send({ error: 'already_in_battle' });
+    if (getActiveBattleForParticipant(app.db, character.id)) {
+      return reply.status(409).send({ error: 'battle_already_active' });
+    }
+    const body = (req.body ?? {}) as { side?: unknown; lang?: unknown };
+    const side = body.side === 'enemy' ? 'enemy' : body.side === 'ally' ? 'ally' : null;
+    if (!side) return reply.status(400).send({ error: 'invalid_side' });
+
+    const occupied = new Set(
+      state.participants
+        .filter((participant) => participant.hp > 0)
+        .map((participant) => `${participant.hex.q},${participant.hex.r}`),
+    );
+    const preferred = side === 'ally'
+      ? [{ q: 3, r: 4 }, { q: 3, r: 3 }, { q: 3, r: 5 }, { q: 2, r: 4 }, { q: 4, r: 5 }]
+      : [{ q: 11, r: 4 }, { q: 12, r: 4 }, { q: 11, r: 3 }, { q: 12, r: 3 }, { q: 10, r: 2 }];
+    const blocked = new Set(
+      state.map.obstacles
+        .filter((obstacle) => obstacle.blocksMove)
+        .map((obstacle) => `${obstacle.hex.q},${obstacle.hex.r}`),
+    );
+    let hex = preferred.find((entry) => !occupied.has(`${entry.q},${entry.r}`) && !blocked.has(`${entry.q},${entry.r}`));
+    if (!hex) {
+      for (let q = 0; q < state.map.width && !hex; q += 1) {
+        for (let r = 0; r < state.map.height && !hex; r += 1) {
+          if (!occupied.has(`${q},${r}`) && !blocked.has(`${q},${r}`)) hex = { q, r };
+        }
+      }
+    }
+    if (!hex) return reply.status(409).send({ error: 'battle_full' });
+
+    const participant = buildPlayerParticipant(app.db, character, app.gameData.items.items, {
+      id: `player_${character.id}`,
+      side: side === 'ally' ? 'player' : 'enemy',
+      hex,
+    });
+    const firstMob = state.turnOrder.findIndex((id) => {
+      const entry = state.participants.find((p) => p.id === id);
+      return entry?.kind === 'mob';
+    });
+    state.participants.push(participant);
+    state.turnOrder.splice(firstMob < 0 ? state.turnOrder.length : firstMob, 0, participant.id);
+    state.context.mode = side === 'enemy' ? 'pvp' : 'coop';
+    const lang = resolveLang(req.query, body);
+    const now = new Date().toISOString();
+    const logEntry = {
+      round: state.round,
+      actor: 'system' as const,
+      type: 'info' as const,
+      text: t(
+        side === 'ally' ? 'battle.log.join_ally' : 'battle.log.join_enemy',
+        lang,
+        { name: character.name },
+      ),
+      createdAt: now,
+    };
+    state.log.push(logEntry);
+    state.updatedAt = now;
+    updateBattleState(app.db, state);
+    broadcastToRoom(state.id, { type: 'update', state, logEntries: [logEntry] });
+    return { ok: true, state };
+  });
+
+  app.post<{
+    Params: { id: string };
+    Querystring: { lang?: string };
+  }>('/api/battle/:id/leave', async (req, reply) => {
+    const state = getBattle(app.db, req.params.id);
+    if (!state) return reply.status(404).send({ error: 'battle_not_found' });
+    if (state.status !== 'active') return reply.status(409).send({ error: 'battle_finished' });
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const participant = state.participants.find(
+      (entry) => entry.kind === 'player' && entry.refId === String(character.id),
+    );
+    if (!participant) return reply.status(404).send({ error: 'not_in_battle' });
+    if (participant.id === 'player') {
+      return reply.status(400).send({ error: 'host_must_abandon' });
+    }
+
+    state.participants = state.participants.filter((entry) => entry.id !== participant.id);
+    state.turnOrder = state.turnOrder.filter((id) => id !== participant.id);
+    if (state.currentActorId === participant.id) {
+      const next = state.participants.find(
+        (entry) => entry.kind === 'player' && entry.hp > 0,
+      );
+      state.currentActorId = next?.id ?? 'player';
+      state.phase = 'player_turn';
+    }
+    const lang = resolveLang(req.query);
+    const now = new Date().toISOString();
+    const logEntry = {
+      round: state.round,
+      actor: 'system' as const,
+      type: 'info' as const,
+      text: t('battle.log.leave', lang, { name: character.name }),
+      createdAt: now,
+    };
+    state.log.push(logEntry);
+    state.updatedAt = now;
+    updateBattleState(app.db, state);
+    broadcastToRoom(state.id, { type: 'update', state, logEntries: [logEntry] });
+    return { ok: true, state };
   });
 
   app.get<{
@@ -157,12 +292,20 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     const raw = req.query.action;
     const action =
       raw === 'shoot' || raw === 'throw' || raw === 'flare' ? raw : 'move';
+    const character = getCharacter(app.db);
+    const actor = character
+      ? state.participants.find(
+          (participant) =>
+            participant.kind === 'player' && participant.refId === String(character.id),
+        )
+      : undefined;
     const result = battleHighlight({
       state,
       action,
       config: app.gameData.battleConfig,
       items: app.gameData.items.items,
       itemId: req.query.itemId,
+      actorId: actor?.id,
     });
     return result;
   });

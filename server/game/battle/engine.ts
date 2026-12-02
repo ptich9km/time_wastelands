@@ -31,6 +31,7 @@ import type {
   Effect,
   Participant,
 } from './state';
+import { sideOf } from './state';
 import type { Action, ActionResult, ActionError, Zone } from './actions';
 import type { ApCosts, BattleConfig } from '../../schemas/battle_config';
 import { spawnConfigGolden } from '../../schemas/battle_config';
@@ -497,21 +498,43 @@ function randomScatterHex(
 
 // Stage 5e: endTurn only hands control to the mobs; the round bookkeeping
 // (AP, heal limit, effect ticks) moved to runEnemyTurn.
+function playerOrder(state: BattleState): Participant[] {
+  return state.turnOrder
+    .map((id) => state.participants.find((p) => p.id === id))
+    .filter((p): p is Participant => Boolean(p && p.kind === 'player'));
+}
+
+function nextLivingPlayer(state: BattleState, afterId: string): string | null {
+  const order = playerOrder(state);
+  const start = order.findIndex((p) => p.id === afterId);
+  for (let step = 1; step <= order.length; step += 1) {
+    const player = order[(start + step) % order.length];
+    if (player.hp > 0 && !player.turnDone) return player.id;
+  }
+  return null;
+}
+
+function firstLivingPlayer(state: BattleState): string | null {
+  return playerOrder(state).find((p) => p.hp > 0)?.id ?? null;
+}
+
 function checkBattleEnd(
   state: BattleState,
   push: (type: BattleLogType, text: string, actor?: string) => void,
   lang: Lang,
 ): void {
   if (state.status !== 'active') return;
-  const player = state.participants.find((p) => p.kind === 'player');
-  if (!player || player.hp <= 0) {
+  const living = state.participants.filter((p) => p.hp > 0);
+  const playerAlive = living.some((p) => sideOf(p) === 'player');
+  const enemyAlive = living.some((p) => sideOf(p) === 'enemy');
+  if (!playerAlive) {
     state.status = 'defeat';
     state.result = 'defeat';
     state.phase = 'finished';
     push('system', t('battle.log.defeat', lang), 'system');
     return;
   }
-  if (aliveMobs(state).length === 0) {
+  if (!enemyAlive) {
     state.status = 'victory';
     state.result = 'victory';
     state.phase = 'finished';
@@ -539,16 +562,19 @@ export function applyAction(params: {
   professionBonuses?: Partial<ProfessionBonuses>;
   // v0.2-B3: the player's armor skill also protects against explosions.
   armorSkillBonus?: number;
+  // v0.6-LAN: which player participant is acting. Defaults to the legacy host.
+  actorId?: string;
 }): ActionResult {
   const { state, action, config, items, rng, lang } = params;
+  const actorId = params.actorId ?? PLAYER_ID;
 
   if (state.status !== 'active') return { ok: false, error: 'battle_finished' };
   if (state.phase === 'enemy_turn') return { ok: false, error: 'not_your_turn' };
-  if (state.currentActorId !== PLAYER_ID) return { ok: false, error: 'not_your_turn' };
+  if (state.currentActorId !== actorId) return { ok: false, error: 'not_your_turn' };
 
   const next = structuredClone(state);
-  const player = next.participants.find((p) => p.kind === 'player');
-  if (!player) return { ok: false, error: 'invalid_target' };
+  const player = next.participants.find((p) => p.id === actorId);
+  if (!player || player.kind !== 'player') return { ok: false, error: 'invalid_target' };
 
   const entries: BattleLogEntry[] = [];
   // Stage 9: set on a successful player shot, consumed by the service layer.
@@ -556,7 +582,7 @@ export function applyAction(params: {
   const push = (
     type: BattleLogType,
     text: string,
-    actor = PLAYER_ID,
+    actor = actorId,
     meta?: Record<string, unknown>,
   ): void => {
     const entry: BattleLogEntry = { round: next.round, actor, type, text, meta, createdAt: nowIso() };
@@ -854,7 +880,7 @@ export function applyAction(params: {
 
     case 'shoot': {
       const target = next.participants.find((p) => p.id === action.targetId);
-      if (!target || target.kind !== 'mob' || target.hp <= 0) {
+      if (!target || target.hp <= 0 || sideOf(target) === sideOf(player)) {
         return { ok: false, error: 'invalid_target' };
       }
       const baseWeapon = findWeapon(items, player.equipment.weaponId);
@@ -949,7 +975,7 @@ export function applyAction(params: {
       // Aim is consumed by the shot it applies to.
       player.effects = player.effects.filter((e) => e.id !== 'aim');
 
-      const targetName = t(target.mobNameKey ?? '', lang);
+      const targetName = participantLabel(target, lang);
       const zoneName = t(`ui.battle.zone.${action.zone}`, lang);
       const weaponName = t(weapon.nameKey, lang);
 
@@ -1165,7 +1191,7 @@ export function applyAction(params: {
         target = next.participants.find(
           (entry) => entry.id === action.targetId && entry.hp > 0,
         ) ?? player;
-        if (target.id === PLAYER_ID && action.targetId !== PLAYER_ID) {
+        if (target.id === actorId && action.targetId !== actorId) {
           return { ok: false, error: 'invalid_ability_target' };
         }
         if (hexDistance(player.hex, target.hex) > ability.range) {
@@ -1196,12 +1222,12 @@ export function applyAction(params: {
             target: participantLabel(target, lang),
             dmg: damage,
           }),
-          PLAYER_ID,
+          actorId,
           { targetId: target.id, damage },
         );
       }
 
-      if (ability.heal && target.id === PLAYER_ID) {
+      if (ability.heal && target.id === actorId) {
         const desired = Math.round(
           ability.heal.min + rng() * Math.max(0, ability.heal.max - ability.heal.min),
         );
@@ -1210,7 +1236,7 @@ export function applyAction(params: {
         push(
           'heal',
           t('battle.log.ability_heal', lang, { ability: abilityName, hp: healed }),
-          PLAYER_ID,
+          actorId,
         );
       }
 
@@ -1218,7 +1244,7 @@ export function applyAction(params: {
         player.effects = player.effects.filter(
           (effect) => !ability.cure.some((kind) => kind === effect.kind),
         );
-        push('info', t('battle.log.ability_cure', lang, { ability: abilityName }), PLAYER_ID);
+        push('info', t('battle.log.ability_cure', lang, { ability: abilityName }), actorId);
       }
 
       if (ability.effect) {
@@ -1236,7 +1262,7 @@ export function applyAction(params: {
               ability: abilityName,
               rounds: ability.effect.durationRounds,
             }),
-            PLAYER_ID,
+            actorId,
           );
         } else {
           applySpecialEffect(
@@ -1261,7 +1287,7 @@ export function applyAction(params: {
               ability: abilityName,
               target: participantLabel(target, lang),
             }),
-            PLAYER_ID,
+            actorId,
           );
         }
       }
@@ -1429,9 +1455,16 @@ export function applyAction(params: {
     }
 
     case 'endTurn': {
-      // Stage 5e contract: hand control to the mobs. Round/AP/heal bookkeeping
-      // happens in runEnemyTurn, which the API calls right after this action.
-      next.phase = 'enemy_turn';
+      // v0.6-LAN: players act sequentially. Only when every living player has
+      // ended the round do the mobs get control.
+      player.turnDone = true;
+      const nextPlayer = nextLivingPlayer(next, actorId);
+      if (nextPlayer) {
+        next.currentActorId = nextPlayer;
+        next.phase = 'player_turn';
+      } else {
+        next.phase = 'enemy_turn';
+      }
       break;
     }
   }
@@ -1481,7 +1514,10 @@ export function runEnemyTurn(params: {
     next.log.push(entry);
   };
 
-  const player = next.participants.find((p) => p.kind === 'player');
+  const defaultPlayerTarget = (): Participant | undefined =>
+    next.participants.find(
+      (p) => p.kind === 'player' && sideOf(p) === 'player' && p.hp > 0,
+    );
 
   function resolvePendingMobAbility(
     mob: Participant,
@@ -1551,7 +1587,7 @@ export function runEnemyTurn(params: {
       return;
     }
 
-    const caught = target.kind === 'player' &&
+    const caught = sideOf(target) === 'player' &&
       hexDistance(target.hex, pending.targetHex) <= pending.radius;
     if (!caught) {
       push(
@@ -1630,10 +1666,8 @@ export function runEnemyTurn(params: {
       );
     }
     if (target.hp === 0) {
-      next.status = 'defeat';
-      next.result = 'defeat';
-      next.phase = 'finished';
       push('death', t('battle.log.player_died', lang), 'system');
+      checkBattleEnd(next, push, lang);
     }
   }
 
@@ -1653,7 +1687,7 @@ export function runEnemyTurn(params: {
           target: participantLabel(participant, lang),
           dmg: tick.damage,
         }),
-        participant.kind === 'player' ? PLAYER_ID : participant.id,
+        participant.id,
         {
           targetId: participant.id,
           damage: tick.damage,
@@ -1698,7 +1732,12 @@ export function runEnemyTurn(params: {
     // not take a normal action on the turn it is resolving.
     if (mob.pendingAbility) {
       if (mob.pendingAbility.resolveRound <= next.round) {
-        resolvePendingMobAbility(mob, def!, player, mobLabel);
+        const pendingTarget = mob.pendingAbility.targetId
+          ? next.participants.find(
+              (p) => p.id === mob.pendingAbility!.targetId && p.hp > 0,
+            )
+          : defaultPlayerTarget();
+        resolvePendingMobAbility(mob, def!, pendingTarget, mobLabel);
         mob.pendingAbility = undefined;
         if (next.status !== 'active') break;
       }
@@ -1752,22 +1791,25 @@ export function runEnemyTurn(params: {
       }
 
       if (decision.type === 'shoot') {
-        if (!player || player.hp <= 0) break;
+        const target = next.participants.find(
+          (p) => p.id === decision.targetId && sideOf(p) === 'player' && p.hp > 0,
+        );
+        if (!target) break;
         if (mob.ap < attackCost) break;
         if (!def) break;
         mob.ap -= attackCost;
 
-        const distance = hexDistance(mob.hex, player.hex);
+        const distance = hexDistance(mob.hex, target.hex);
         // v0.2-A3: mobs also bypass dodge on a back hit; the same angle is
         // used for armor below.
         const angle = getArmorAngle({
           attackerHex: mob.hex,
-          targetHex: player.hex,
-          targetFacing: player.facing,
+          targetHex: target.hex,
+          targetFacing: target.facing,
         });
         const chance = hitChance({
           perAttacker: mob.stats.per,
-          agiTarget: player.stats.agi,
+          agiTarget: target.stats.agi,
           zone: decision.zone,
           distanceHexes: distance,
           // Mob attacks have no spread modifier: 100 keeps the distance mod at 1.
@@ -1777,16 +1819,16 @@ export function runEnemyTurn(params: {
             sniper: false,
           },
           positionAttacker: mob.position,
-          positionTarget: player.position,
+          positionTarget: target.position,
           coverTarget:
-            player.position === 'cover' ||
-            inArea(next, player.hex, 'smoke') ||
-            player.effects.some((e) => e.kind === 'smoke'),
+            target.position === 'cover' ||
+            inArea(next, target.hex, 'smoke') ||
+            target.effects.some((e) => e.kind === 'smoke'),
           config: config.hit,
           perConfig: config.per,
           sniperConfig: config.distance.sniper,
           attackerHitPenalty: effectNumber(mob.effects, 'hitPenalty'),
-          targetDodgePenalty: effectNumber(player.effects, 'dodgePenalty'),
+          targetDodgePenalty: effectNumber(target.effects, 'dodgePenalty'),
           angle,
           targetBonuses: { dodgeBonusFlat: params.playerBonuses?.dodgeBonusFlat },
         });
@@ -1805,25 +1847,25 @@ export function runEnemyTurn(params: {
         if (crit) damage = applyCrit(damage, config.damage);
         damage = meleeDamage(mob, def.attack.range, damage);
 
-        const armorId = player.equipment.armor[decision.zone];
+        const armorId = target.equipment.armor[decision.zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
         const armorValue =
           armorItem && armorItem.type === 'armor'
             ? armorConditionValue(
                 armorItem,
                 decision.zone,
-                player.armorCondition?.[decision.zone],
+                target.armorCondition?.[decision.zone],
                 config.itemCondition,
               )
             : 0;
-        if (armorValue > 0 && player.armorCondition?.[decision.zone]) {
-          player.armorHits = {
+        if (armorValue > 0 && target.armorCondition?.[decision.zone]) {
+          target.armorHits = {
             head: 0,
             torso: 0,
             arms: 0,
             legs: 0,
-            ...player.armorHits,
-            [decision.zone]: (player.armorHits?.[decision.zone] ?? 0) + 1,
+            ...target.armorHits,
+            [decision.zone]: (target.armorHits?.[decision.zone] ?? 0) + 1,
           };
         }
         const absorb = armorAbsorb({
@@ -1831,7 +1873,7 @@ export function runEnemyTurn(params: {
           weaponLevel: mob.mobLevel ?? def.level,
           angle,
           config: config.armor,
-          // v0.2-B1c-fix: mobs shoot the player, so the player's flat armor
+          // v0.2-B1c-fix: mobs shoot the target, so the target's flat armor
           // perks apply here. Mobs have no perks of their own.
           armorBonusFlat: params.playerBonuses?.armorBonusFlat ?? 0,
           professionBonuses: params.professionBonuses,
@@ -1846,13 +1888,13 @@ export function runEnemyTurn(params: {
           config: config.penetration,
           damageConfig: config.damage,
         });
-        const reduction = clamp(effectNumber(player.effects, 'damageReduction') / 100, 0, 0.9);
+        const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
         const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
-        const zoneResult = applyZoneDamage(player, decision.zone, finalDamage, {
+        const zoneResult = applyZoneDamage(target, decision.zone, finalDamage, {
           breakChance: LIMB_BREAK_CHANCE,
           rng,
         });
-        Object.assign(player, zoneResult.newParticipant);
+        Object.assign(target, zoneResult.newParticipant);
         push(
           crit ? 'crit' : 'hit',
           t(crit ? 'battle.log.mob_shoot_crit' : 'battle.log.mob_shoot_hit', lang, {
@@ -1861,7 +1903,7 @@ export function runEnemyTurn(params: {
           }),
           mob.id,
         );
-        const targetName = player.characterName ?? player.id;
+        const targetName = target.characterName ?? target.id;
         const zoneName = t(`ui.battle.zone_hp.${decision.zone}`, lang);
         if (zoneResult.instantBreak) {
           push(
@@ -1877,18 +1919,16 @@ export function runEnemyTurn(params: {
           );
         }
 
-        if (def.tags.includes('spore') && player.hp > 0) {
+        if (def.tags.includes('spore') && target.hp > 0) {
           // The end-of-round tick consumes one round immediately, so three
           // rounds here means two actual poison ticks.
-          applySpecialEffect(player, { kind: 'poison', durationRounds: 3 }, 'spore_poison', config);
+          applySpecialEffect(target, { kind: 'poison', durationRounds: 3 }, 'spore_poison', config);
         }
 
-        if (player.hp === 0) {
-          next.status = 'defeat';
-          next.result = 'defeat';
-          next.phase = 'finished';
+        if (target.hp === 0) {
           push('death', t('battle.log.player_died', lang), 'system');
-          break;
+          checkBattleEnd(next, push, lang);
+          if (next.status !== 'active') break;
         }
         continue;
       }
@@ -1935,8 +1975,9 @@ export function runEnemyTurn(params: {
       }
 
       // Flee: same formula as the player, using the mob's agility.
-      const chance = player
-        ? clamp(40 + (mob.stats.agi - player.stats.agi) * 2, 10, 90)
+      const fleeTarget = defaultPlayerTarget();
+      const chance = fleeTarget
+        ? clamp(40 + (mob.stats.agi - fleeTarget.stats.agi) * 2, 10, 90)
         : 0;
       if (rng() * 100 < chance) {
         next.status = 'fled';
@@ -1953,6 +1994,8 @@ export function runEnemyTurn(params: {
       mob.moveSeq = (mob.moveSeq ?? 0) + 1;
     }
   }
+
+  checkBattleEnd(next, push, lang);
 
   // New round bookkeeping.
   next.round += 1;
@@ -1978,8 +2021,11 @@ export function runEnemyTurn(params: {
         .filter(([, rounds]) => Number(rounds) > 0),
     );
   }
+  for (const participant of next.participants) {
+    if (participant.kind === 'player') participant.turnDone = false;
+  }
   next.phase = next.status === 'active' ? 'player_turn' : 'finished';
-  next.currentActorId = PLAYER_ID;
+  next.currentActorId = firstLivingPlayer(next) ?? PLAYER_ID;
   push('system', t('battle.log.round_start', lang, { n: next.round }), 'system');
   next.updatedAt = nowIso();
 
@@ -2029,9 +2075,12 @@ export function battleHighlight(params: {
   config: BattleConfig;
   items: Item[];
   itemId?: string;
+  actorId?: string;
 }): { reachable?: string[]; los?: string[] } {
   const { state, action, config, items } = params;
-  const player = state.participants.find((p) => p.kind === 'player');
+  const player = params.actorId
+    ? state.participants.find((p) => p.id === params.actorId)
+    : state.participants.find((p) => p.kind === 'player');
   if (!player || state.status !== 'active') return {};
 
   if (action === 'move') {

@@ -4,7 +4,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { getActiveBattleForCharacter, getBattle } from '../db/battle-repo';
+import { getActiveBattleForParticipant, getBattle } from '../db/battle-repo';
 import {
   enterDungeon,
   exitDungeon,
@@ -96,7 +96,7 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
         const error = latest?.status === 'completed' ? 'already_completed' : 'no_active_run';
         return reply.status(400).send({ error });
       }
-      if (getActiveBattleForCharacter(app.db)) {
+      if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(400).send({ error: 'active_battle' });
       }
       const dungeon = getDungeon(run.dungeonId, dungeons);
@@ -140,11 +140,13 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
 
   // Small read helper for the C2b UI: the active run's current battle, if any.
   app.get('/api/dungeon/battle', async (_req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
     const run = getActiveRun(app.db);
     if (!run) {
       return reply.status(404).send({ error: 'no_active_run' });
     }
-    const state = getActiveBattleForCharacter(app.db);
+    const state = getActiveBattleForParticipant(app.db, character.id);
     if (!state) {
       return reply.status(404).send({ error: 'no_active_battle' });
     }

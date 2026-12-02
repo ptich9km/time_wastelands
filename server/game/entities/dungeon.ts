@@ -5,7 +5,7 @@
 import type Database from 'better-sqlite3';
 import type { Character } from './character';
 import type { Dungeon, DungeonLootEntry, DungeonRoom } from '../../schemas/dungeons';
-import { getActiveBattleForCharacter } from '../../db/battle-repo';
+import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import { addItem } from '../../db/inventory-repo';
 import { activeCharacterId } from '../../db/context';
 import type { BattleState } from '../battle/state';
@@ -111,7 +111,7 @@ export function canEnter(
   if (getActiveRun(db)) {
     return { ok: false, error: 'already_in_dungeon' };
   }
-  if (getActiveBattleForCharacter(db)) {
+  if (getActiveBattleForParticipant(db, character.id)) {
     return { ok: false, error: 'active_battle' };
   }
   return { ok: true };

@@ -218,36 +218,37 @@ function playerEquipment(
   };
 }
 
-export function buildBattleState(
+export interface PlayerParticipantOptions {
+  id: string;
+  side: 'player' | 'enemy';
+  hex: HexCoord;
+  initiativeBonusFlat?: number;
+}
+
+/**
+ * v0.6-LAN: shared battles reuse the exact same character-to-participant
+ * conversion for the host and every joined player. The caller must run inside
+ * the target character's request context because equipment/inventory repos are
+ * context-scoped.
+ */
+export function buildPlayerParticipant(
   db: Database.Database,
-  world: WorldFile,
   character: Character,
-  mobs: Mob[],
-  lang: Lang,
-  items: Item[] = [],
-  isElite: boolean[] = [],
-  battleConfig?: BattleConfig,
-  // v0.2-B1c-fix: initiative_bonus_flat is simplified to bonus starting AP.
-  // The engine still runs player-then-mobs; see README Backlog.
-  initiativeBonusFlat = 0,
-  // v0.4: golden flags; appended last so existing positional callers stay valid.
-  isGolden: boolean[] = [],
-): BattleState {
-  const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
-  const now = new Date().toISOString();
-  const location = world.locations.find((l) => l.id === character.location_id);
+  items: Item[],
+  options: PlayerParticipantOptions,
+): Participant {
   const equippedState = playerEquipment(db, items);
   const equipment = equippedState.equipment;
   // v0.2-B1a-fix: characters.hp_max/ap_max already include perk bonuses, so
   // the battle takes them as-is and must not apply maxHpFlat/apFlat again.
   const hpMax = character.hp_max;
   const hpCurrent = character.hp_current;
-  const apMax = character.ap_max + initiativeBonusFlat;
+  const apMax = character.ap_max + (options.initiativeBonusFlat ?? 0);
   // v0.5: the magazine starts loaded from the real ammo pool, not for free.
   const weaponCharges = equippedState.weaponCharges;
 
-  const player: Participant = {
-    id: 'player',
+  return {
+    id: options.id,
     kind: 'player',
     refId: String(character.id),
     stats: {
@@ -263,7 +264,7 @@ export function buildBattleState(
     zoneHp: initialZoneHp(hpMax, hpCurrent),
     ap: apMax,
     apMax,
-    hex: PLAYER_SPAWN,
+    hex: { ...options.hex },
     position: 'stand',
     facing: 0,
     equipment,
@@ -286,7 +287,35 @@ export function buildBattleState(
     characterName: character.name,
     level: character.level,
     gender: character.gender === 'female' ? 'female' : 'male',
+    side: options.side,
+    turnDone: false,
   };
+}
+
+export function buildBattleState(
+  db: Database.Database,
+  world: WorldFile,
+  character: Character,
+  mobs: Mob[],
+  lang: Lang,
+  items: Item[] = [],
+  isElite: boolean[] = [],
+  battleConfig?: BattleConfig,
+  // v0.2-B1c-fix: initiative_bonus_flat is simplified to bonus starting AP.
+  // The engine still runs player-then-mobs; see README Backlog.
+  initiativeBonusFlat = 0,
+  // v0.4: golden flags; appended last so existing positional callers stay valid.
+  isGolden: boolean[] = [],
+): BattleState {
+  const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
+  const now = new Date().toISOString();
+  const location = world.locations.find((l) => l.id === character.location_id);
+  const player = buildPlayerParticipant(db, character, items, {
+    id: 'player',
+    side: 'player',
+    hex: PLAYER_SPAWN,
+    initiativeBonusFlat,
+  });
 
   // v0.4: golden wins over elite if both flags somehow arrive from a caller.
   // The config is resolved once: loadGameData() reads every data file.
@@ -380,6 +409,8 @@ export function buildBattleState(
       isAmbush: false,
       cover: location?.cover ?? false,
       timeOfDay: 'day',
+      hostCharacterId: character.id,
+      mode: 'solo',
     },
     apCosts: effectiveConfig.apCosts,
     healLimit: {

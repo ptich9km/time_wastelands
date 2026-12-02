@@ -601,6 +601,38 @@ body {
   font-size: 14px;
 }
 
+.location-battle {
+  margin: 8px 0 16px;
+  padding: 14px 16px;
+}
+
+.location-battle-host {
+  margin: 0 0 8px;
+  color: var(--accent);
+}
+
+.location-battle-roster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.location-battle-player {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.location-battle-player.side-player { border-color: #5f9e62; }
+.location-battle-player.side-enemy { border-color: #a83232; }
+
+.location-battle-actions {
+  margin-top: 8px;
+}
+
 .location-connections-title {
   margin: 20px 0 8px;
   font-size: 15px;

@@ -6,7 +6,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { countAccounts } from '../auth/accounts';
-import { getActiveBattleForCharacter } from '../db/battle-repo';
+import { getActiveBattleForCharacter, getActiveBattleForParticipant } from '../db/battle-repo';
 import { updateCharacter } from '../db/character-repo';
 import { getInventory } from '../db/inventory-repo';
 import { markVisited, openNeighbors } from '../db/world-repo';
@@ -55,7 +55,9 @@ function statusPayload(app: FastifyInstance) {
   const character = getCharacter(app.db);
   if (!character) return null;
   const now = Date.now();
-  const active = getActiveBattleForCharacter(app.db);
+  const active = character
+    ? getActiveBattleForParticipant(app.db, character.id)
+    : getActiveBattleForCharacter(app.db);
   return {
     mode: 'mcp-test',
     dbFile: process.env.GAME_DB ?? 'game.db',
@@ -104,7 +106,7 @@ export async function testingRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: unknown }>('/api/testing/teleport', async (req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
-    if (getActiveBattleForCharacter(app.db)) {
+    if (getActiveBattleForParticipant(app.db, character.id)) {
       return reply.status(409).send({ error: 'battle_already_active' });
     }
     if (getActiveRun(app.db)) {

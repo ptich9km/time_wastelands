@@ -154,6 +154,16 @@ export async function startBattle(mobIds) {
 }
 
 // Stage 5d: battle actions and highlight sets.
+export async function joinBattle(id, side, lang) {
+  const res = await fetch(`/api/battle/${id}/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ side, lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function postBattleAction(id, action, lang) {
   const res = await fetch(`/api/battle/${encodeURIComponent(id)}/action?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',
@@ -181,6 +191,14 @@ export async function getBattleHighlight(id, action, itemId = null) {
 }
 
 // Stage 5d-fix: leave the battle without resolving it (no HP/XP/loot).
+export async function postBattleLeave(id, lang) {
+  const res = await fetch(`/api/battle/${id}/leave?lang=${encodeURIComponent(lang)}`, {
+    method: 'POST',
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function postBattleAbandon(id, lang) {
   const res = await fetch(`/api/battle/${encodeURIComponent(id)}/abandon?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',

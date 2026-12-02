@@ -25,7 +25,7 @@ import {
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { buildBattleState } from '../game/battle/start';
-import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
+import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
@@ -127,6 +127,40 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
           isPlayer: true,
         }
       : null;
+    const locationBattle = getActiveBattleInLocation(app.db, loc.id);
+    const myBattle = getActiveBattleForParticipant(app.db, character.id);
+    const myParticipant = locationBattle?.participants.find(
+      (participant) =>
+        participant.kind === 'player' && participant.refId === String(character.id),
+    );
+    const activeBattle = locationBattle
+      ? {
+          id: locationBattle.id,
+          hostName:
+            locationBattle.participants.find(
+              (participant) =>
+                participant.kind === 'player' &&
+                participant.id === 'player',
+            )?.characterName ?? '',
+          participants: locationBattle.participants
+            .filter((participant) => participant.kind === 'player')
+            .map((participant) => ({
+              id: participant.id,
+              characterId: Number(participant.refId),
+              name: participant.characterName ?? participant.id,
+              side: participant.side ?? 'player',
+              hp: participant.hp,
+              hpMax: participant.hpMax,
+            })),
+          joined: Boolean(myParticipant),
+          mySide: myParticipant?.side ?? null,
+          canJoin:
+            !myParticipant &&
+            !myBattle &&
+            character.location_id === loc.id &&
+            locationBattle.status === 'active',
+        }
+      : null;
     return {
       id: loc.id,
       type: loc.type,
@@ -154,6 +188,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       npcIds: loc.npcIds,
       actors,
       player,
+      activeBattle,
     };
   });
 
@@ -189,7 +224,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       encounterReduction: professionBonuses.encounterReduction,
     });
     if (roll.encounter) {
-      if (getActiveBattleForCharacter(app.db)) {
+      if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });
       }
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
@@ -226,7 +261,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
 
     ensureLocationActors(app.db, world, character, app.gameData.items.items);
     const ambush = rollActorAmbush(app.db, targetId);
-    if (ambush && !getActiveBattleForCharacter(app.db)) {
+    if (ambush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const battle = buildBattleState(
         app.db,

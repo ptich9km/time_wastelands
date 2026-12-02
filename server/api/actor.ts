@@ -3,7 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { buildBattleState } from '../game/battle/start';
-import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
+import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActor, actorToMob } from '../game/entities/location-actor';
 import type { Lang } from '../i18n';
@@ -25,7 +25,7 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
       if (actor.locationId !== character.location_id) {
         return reply.status(400).send({ error: 'not_in_location' });
       }
-      if (getActiveBattleForCharacter(app.db)) {
+      if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });
       }
 

@@ -354,6 +354,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     });
   } else if (screen === 'battle-map' && currentBattleId) {
     renderBattleMap(root, currentBattleId, {
+      characterId: character?.id,
       // Stage 6a: sync changes HP/XP/level/money/location, so the cached
       // character must be reloaded before showing any other screen.
       onAbandoned: async (locationId) => {

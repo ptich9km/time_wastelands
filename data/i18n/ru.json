@@ -1759,5 +1759,19 @@
   "ui.lobby.session.event": "Событие ИИ-мастера",
   "ui.lobby.session.history": "Ранее",
   "ui.lobby.session.started": "Сессия запущена",
-  "ui.lobby.session.event_none": "Мастер готовит событие…"
+  "ui.lobby.session.event_none": "Мастер готовит событие…",
+  "battle.log.join_ally": "{name} вступает в бой на вашей стороне.",
+  "battle.log.join_enemy": "{name} вступает в бой против вас.",
+  "ui.battle.turn.player_other": "Ход: {name}",
+  "ui.location.battle.title": "Идёт бой",
+  "ui.location.battle.host": "Начал: {name}",
+  "ui.location.battle.ally": "Вступить за",
+  "ui.location.battle.enemy": "Вступить против",
+  "ui.location.battle.open": "Открыть бой",
+  "ui.location.battle.cannot_join": "Вы не можете вступить в этот бой.",
+  "ui.location.battle.error": "Не удалось вступить в бой.",
+  "ui.location.battle.side.player": "союзник",
+  "ui.location.battle.side.enemy": "противник",
+  "battle.log.leave": "{name} покидает бой.",
+  "ui.battle.button.leave": "Покинуть бой"
 }

@@ -22,6 +22,7 @@ import {
 } from '../../db/inventory-repo';
 import { settleAmmoAfterBattle } from './ammo-settlement';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
+import { runWithCharacter } from '../../db/context';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
 import { getCharacterPerkBonuses } from '../entities/perk';
@@ -251,7 +252,8 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
   const rng = params.rng ?? Math.random;
 
   return db.transaction(() => {
-    const current = getCharacter(db);
+    const hostId = state.context.hostCharacterId;
+    const current = hostId ? getCharacter(db, hostId) : getCharacter(db);
     if (!current) throw new Error('syncAfterBattle: character_not_found');
 
     const saved = getSyncStatus(db, state.id);
@@ -262,7 +264,9 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       return { character: current, rewards: emptyRewards(), logEntries: [] };
     }
 
-    const player = state.participants.find((p) => p.kind === 'player');
+    const player = state.participants.find(
+      (p) => p.kind === 'player' && p.id === 'player',
+    ) ?? state.participants.find((p) => p.kind === 'player' && p.side !== 'enemy');
     const now = new Date().toISOString();
     const entries: BattleLogEntry[] = [];
     const log = (text: string) =>
@@ -465,6 +469,36 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
     }
 
     applyWear(db, player, items, config, rng);
+
+    // v0.6-LAN: joined characters keep their HP/ammo even though the full
+    // reward pipeline still belongs to the battle host. Loot/XP for joiners is
+    // a later slice; this prevents a co-op fight from leaving stale rows.
+    for (const participant of state.participants) {
+      if (participant.kind !== 'player' || participant.id === 'player') continue;
+      const characterId = Number(participant.refId);
+      if (!Number.isInteger(characterId) || characterId <= 0) continue;
+      const row = getCharacter(db, characterId);
+      if (!row) continue;
+      runWithCharacter(characterId, () => {
+        const weaponId = participant.equipment.weaponId;
+        const weapon = weaponId ? items.find((item) => item.id === weaponId) : undefined;
+        settleAmmoAfterBattle(db, participant, weapon, items);
+        const lost =
+          (participant.side !== 'enemy' && state.status === 'defeat') ||
+          (participant.side === 'enemy' && state.status === 'victory');
+        updateCharacter(db, {
+          id: characterId,
+          hp_current: lost ? 1 : Math.max(1, participant.hp),
+          psi_current: participant.psi ?? row.psi_current,
+          ...(lost && participant.side !== 'enemy'
+            ? {
+                money: Math.floor(row.money * 0.9),
+                location_id: world.startLocationId,
+              }
+            : {}),
+        });
+      });
+    }
 
     markSynced(db, state.id, rewards);
     return { character, rewards, logEntries: entries };

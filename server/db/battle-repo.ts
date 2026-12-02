@@ -131,6 +131,34 @@ export function getActiveBattleForCharacter(db: Database.Database): BattleState 
   return row ? rowToState(db, row) : null;
 }
 
+/** v0.6-LAN: every active battle, used for location presence and join checks. */
+export function listActiveBattles(db: Database.Database): BattleState[] {
+  const rows = db
+    .prepare("SELECT id, state_json FROM battle_sessions WHERE status = 'active'")
+    .all() as SessionRow[];
+  return rows.map((row) => rowToState(db, row));
+}
+
+export function getActiveBattleInLocation(
+  db: Database.Database,
+  locationId: string,
+): BattleState | null {
+  return listActiveBattles(db).find((state) => state.context.locationId === locationId) ?? null;
+}
+
+/** True when the character is the host or a joined participant of an active fight. */
+export function getActiveBattleForParticipant(
+  db: Database.Database,
+  characterId: number,
+): BattleState | null {
+  const refId = String(characterId);
+  return listActiveBattles(db).find((state) =>
+    state.participants.some(
+      (participant) => participant.kind === 'player' && participant.refId === refId,
+    ),
+  ) ?? null;
+}
+
 export function markFinished(
   db: Database.Database,
   id: string,

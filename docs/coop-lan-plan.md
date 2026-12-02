@@ -72,12 +72,18 @@ Shared battles therefore require a real refactor, not a UI toggle:
 
 ### Phase 3 — shared battles
 
-- Refactor the engine as described above.
-- One battle room per session, one participant per character.
-- Sequential player turns; the server owns the active actor id.
-- Per-character post-battle sync and loot.
+**First slice landed:** location battle presence, join as ally/enemy, real
+player participants, sequential player turns, team-based victory, PvP shooting,
+and HP/ammo settlement for joined characters.
+
+Still open:
+
+- Host full rewards are implemented; joined characters do **not** receive XP or
+  loot yet. This is the next sync refactor.
 - Reconnect rules: a disconnected player's character stays in the battle and
   can be skipped by the host after a timeout.
+- A location currently surfaces one active battle; multiple simultaneous
+  battles in the same location are not disambiguated in the UI yet.
 
 ### Phase 4 — AI world behaviour
 

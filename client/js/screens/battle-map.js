@@ -11,6 +11,7 @@ import {
   getInventory,
   getWorld,
   postBattleAbandon,
+  postBattleLeave,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
@@ -604,7 +605,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
   }
 
   function playerOf(state) {
-    return state.participants.find((p) => p.kind === 'player');
+    const mine = options.characterId
+      ? state.participants.find(
+          (p) => p.kind === 'player' && p.refId === String(options.characterId),
+        )
+      : null;
+    return mine ?? state.participants.find((p) => p.kind === 'player');
+  }
+
+  function sideOfParticipant(participant) {
+    return participant.side ?? (participant.kind === 'player' ? 'player' : 'enemy');
   }
 
   function flashHeal(participantId) {
@@ -649,15 +659,25 @@ export async function renderBattleMap(container, battleId, options = {}) {
     const state = ui.state;
     if (!state) return;
     const player = playerOf(state);
-    const active = state.status === 'active' && state.currentActorId === 'player';
+    const active =
+      state.status === 'active' &&
+      Boolean(player) &&
+      state.currentActorId === player.id;
 
     roundEl.textContent = t('ui.battle.round', { n: state.round });
     if (state.status === 'active') {
       const actor = state.participants.find((p) => p.id === state.currentActorId);
-      turnEl.textContent =
-        state.currentActorId === 'player'
-          ? t('ui.battle.turn.player', { round: state.round })
-          : t('ui.battle.turn.mob', { mob: actor ? participantName(actor) : '' });
+      if (actor?.id === player?.id) {
+        turnEl.textContent = t('ui.battle.turn.player', { round: state.round });
+      } else if (actor?.kind === 'player') {
+        turnEl.textContent = t('ui.battle.turn.player_other', {
+          name: participantName(actor),
+        });
+      } else {
+        turnEl.textContent = t('ui.battle.turn.mob', {
+          mob: actor ? participantName(actor) : '',
+        });
+      }
     } else {
       turnEl.textContent = '';
     }
@@ -853,7 +873,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
     // location: the abandon endpoint only applies to active battles. Use an
     // existing i18n key so the button works on a server started before the fix.
     abandonBtn.hidden = false;
-    abandonBtn.textContent = t('ui.battle.button.abandon');
+    const mine = playerOf(ui.state);
+    abandonBtn.textContent = t(
+      mine && mine.id !== 'player' ? 'ui.battle.button.leave' : 'ui.battle.button.abandon',
+    );
   }
 
   function applyState(state) {
@@ -1205,9 +1228,12 @@ export async function renderBattleMap(container, battleId, options = {}) {
   }
 
   function findMobAt(hex) {
-    return ui.state?.participants.find(
-      (p) => p.kind === 'mob' && p.hp > 0 && p.hex.q === hex.q && p.hex.r === hex.r,
-    );
+    const me = ui.state ? playerOf(ui.state) : null;
+    return ui.state?.participants.find((p) => {
+      if (p.hp <= 0 || p.hex.q !== hex.q || p.hex.r !== hex.r) return false;
+      if (p.kind === 'mob') return true;
+      return Boolean(me && p.kind === 'player' && sideOfParticipant(p) !== sideOfParticipant(me));
+    });
   }
 
   async function beginAttackAt(hex) {
@@ -1657,6 +1683,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
     if (ui.busy) return;
     ui.busy = true;
     clearError();
+    const mine = playerOf(ui.state);
+    if (mine && mine.id !== 'player') {
+      const { status, data } = await postBattleLeave(battleId, getLang());
+      ui.busy = false;
+      if (status === 200 && data?.state) {
+        leaveBattle(data.state.context?.locationId ?? ui.state?.context?.locationId);
+        return;
+      }
+      showError(data?.error ?? 'battle_finished');
+      return;
+    }
     const { status, data } = await postBattleAbandon(battleId, getLang());
     ui.busy = false;
     if (status === 200 && data?.state) {

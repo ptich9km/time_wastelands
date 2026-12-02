@@ -5,7 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { REPUTATION_MAX, getMembership, setMembership } from '../db/faction-repo';
 import { buildBattleState } from '../game/battle/start';
-import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
+import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import {
   FACTIONS,
@@ -71,7 +71,7 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
 
       const character = getCharacter(app.db);
       if (!character) return reply.status(404).send({ error: 'no_character' });
-      if (getActiveBattleForCharacter(app.db)) {
+      if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });
       }
 

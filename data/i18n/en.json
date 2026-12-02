@@ -1759,5 +1759,19 @@
   "ui.lobby.session.event": "AI game master event",
   "ui.lobby.session.history": "Earlier",
   "ui.lobby.session.started": "Session started",
-  "ui.lobby.session.event_none": "The game master is preparing an event…"
+  "ui.lobby.session.event_none": "The game master is preparing an event…",
+  "battle.log.join_ally": "{name} joins the fight on your side.",
+  "battle.log.join_enemy": "{name} joins the fight against you.",
+  "ui.battle.turn.player_other": "Turn: {name}",
+  "ui.location.battle.title": "Battle in progress",
+  "ui.location.battle.host": "Started by: {name}",
+  "ui.location.battle.ally": "Join as ally",
+  "ui.location.battle.enemy": "Join against",
+  "ui.location.battle.open": "Open battle",
+  "ui.location.battle.cannot_join": "You cannot join this battle.",
+  "ui.location.battle.error": "Could not join the battle.",
+  "ui.location.battle.side.player": "ally",
+  "ui.location.battle.side.enemy": "enemy",
+  "battle.log.leave": "{name} leaves the battle.",
+  "ui.battle.button.leave": "Leave battle"
 }
