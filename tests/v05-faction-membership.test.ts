@@ -65,6 +65,7 @@ describe('v0.5 faction membership', () => {
     const before = await app.inject({ method: 'GET', url: '/api/faction' });
     expect(before.statusCode).toBe(200);
     expect(before.json().membership).toBeNull();
+    expect(before.json().reputationMax).toBe(100);
 
     const join = await app.inject({
       method: 'POST',

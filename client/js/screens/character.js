@@ -1,7 +1,7 @@
 // Character screen (stage 2): stats, HP/AP, money, location. Display only.
 
 import { t } from '../i18n.js';
-import { getInventory, getQuests, getActiveBattle } from '../api.js';
+import { getInventory, getQuests, getActiveBattle, getFactionState } from '../api.js';
 import { characterPortrait, itemIcon } from '../icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText } from '../item-stats.js';
@@ -72,6 +72,7 @@ export function renderCharacter(root, character, options = {}) {
         ${character.profession
           ? `<p>${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
           : `<p class="muted">${t('ui.profession.none')}</p>`}
+        <p class="char-faction muted">${t('ui.character.faction_none')}</p>
         ${character.perk_points > 0
           ? `<p>${t('ui.character.perk_points', { n: character.perk_points })}
                <span class="muted">— ${t('ui.character.perk_points_note')}</span></p>`
@@ -267,6 +268,31 @@ export function renderCharacter(root, character, options = {}) {
   })();
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
   root.replaceChildren(el);
+
+  // v0.5-fix: membership and standing with the faction, right below the
+  // profession line. The payload also carries the reputation cap.
+  (async () => {
+    const factionEl = /** @type {HTMLElement | null} */ (el.querySelector('.char-faction'));
+    if (!factionEl) return;
+    const { status, data } = await getFactionState().catch(() => ({ status: 0, data: null }));
+    if (status !== 200 || !data) return;
+    const membership = data.membership ?? character.faction_id ?? null;
+    const faction = membership
+      ? (data.factions ?? []).find((entry) => entry.id === membership)
+      : null;
+    if (!faction) {
+      factionEl.textContent = t('ui.character.faction_none');
+      return;
+    }
+    const max = data.reputationMax ?? 100;
+    factionEl.classList.remove('muted');
+    factionEl.textContent = t('ui.character.faction_reputation', {
+      faction: `${faction.icon} ${t(faction.nameKey)}`,
+      rep: faction.reputation,
+      max,
+    });
+    factionEl.title = t('ui.faction.member_desc');
+  })();
 
   // v0.2-C1b: active quest counter next to the other character stats.
   (async () => {

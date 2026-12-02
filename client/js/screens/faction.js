@@ -49,7 +49,19 @@ export function renderFaction(root, options = {}) {
     grid.replaceChildren();
     neutral.replaceChildren(neutralTitle, neutralDesc);
     const member = state.membership;
-    neutral.classList.toggle('active', !member);
+    const memberFaction = member
+      ? state.available.find((faction) => faction.id === member)
+      : null;
+    if (member) {
+      neutralTitle.textContent = `${t('ui.faction.member')}: ${
+        memberFaction ? t(memberFaction.nameKey) : member
+      }`;
+      neutralDesc.textContent = t('ui.faction.member_desc');
+    } else {
+      neutralTitle.textContent = t('ui.faction.neutral');
+      neutralDesc.textContent = t('ui.faction.neutral_desc');
+    }
+    neutral.classList.toggle('active', Boolean(member));
     if (member) {
       const leave = document.createElement('button');
       leave.className = 'btn btn-secondary';
@@ -58,7 +70,11 @@ export function renderFaction(root, options = {}) {
         error.textContent = '';
         const res = await leaveFaction();
         if (res.status === 200) {
-          state = res.data;
+          state = {
+            ...state,
+            membership: res.data.membership,
+            factions: res.data.factions,
+          };
           options.onCharacterUpdated?.(res.data.character);
           render();
         } else {

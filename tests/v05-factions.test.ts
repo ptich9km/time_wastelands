@@ -64,6 +64,13 @@ describe('v0.5 factions', () => {
     expect(soviets.contract.count).toBe(3);
   });
 
+  it('caps reputation at 100 and floors it at -100', () => {
+    addReputation(db, 'soviet', 250);
+    expect(state('soviet').reputation).toBe(100);
+    addReputation(db, 'soviet', -500);
+    expect(state('soviet').reputation).toBe(-100);
+  });
+
   it('loses reputation with the victim and advances the enemy contract', () => {
     recordFactionAttack(db, 'usa');
     expect(state('usa').reputation).toBe(-15);

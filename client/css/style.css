@@ -1244,6 +1244,14 @@ body {
   margin: 0 0 4px;
 }
 
+.battle-weapon-current {
+  width: 100%;
+  margin: 0 0 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12.5px;
+  color: var(--accent);
+}
+
 .battle-log-hit { color: var(--text); }
 .battle-log-miss { color: #7a7068; }
 .battle-log-crit { color: var(--accent); }
@@ -1412,6 +1420,15 @@ body {
   font-size: 16px;
 }
 .actor-name { font-weight: 600; }
+.actor-self {
+  border-left: 3px solid var(--accent);
+  background: rgba(201, 162, 39, 0.08);
+}
+.actor-you {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 600;
+}
 .actor-meta {
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;

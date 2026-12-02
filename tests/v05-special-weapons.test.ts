@@ -240,6 +240,7 @@ describe('v0.5 spec-12 special weapons', () => {
       }),
       mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
     ]);
+    const targetBefore = state.participants.find((entry) => entry.id === 'mob_1')!;
     const result = act(state, { type: 'fireFlare', to: { q: 2, r: 3 } }, [0]);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -247,9 +248,40 @@ describe('v0.5 spec-12 special weapons', () => {
     expect(shooter.weaponCharges).toBe(0);
     expect(shooter.weaponShots).toBe(1);
     expect(result.weaponCategoryHit).toBe('flare');
-    expect(result.newState.participants.find((entry) => entry.id === 'mob_1')!.effects).toEqual(
-      expect.arrayContaining([expect.objectContaining({ kind: 'flash' })]),
+    const target = result.newState.participants.find((entry) => entry.id === 'mob_1')!;
+    expect(target.hp).toBeLessThan(targetBefore.hp);
+    expect(target.effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          kind: 'flash',
+          payload: expect.objectContaining({ hitPenalty: 20, stunRounds: 1 }),
+        }),
+      ]),
     );
+  });
+
+  it('stuns a mob for its next turn with the flare flash', () => {
+    const state = makeState([
+      player({
+        equipment: { weaponId: 'flare_pistol', armor: { head: null, torso: null, arms: null, legs: null } },
+        weaponCharges: 1,
+      }),
+      mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
+    ]);
+    const fired = act(state, { type: 'fireFlare', to: { q: 2, r: 3 } }, [0]);
+    expect(fired.ok).toBe(true);
+    if (!fired.ok) return;
+
+    const enemyTurn = runEnemyTurn({
+      state: { ...fired.newState, phase: 'enemy_turn' },
+      config,
+      items,
+      mobs,
+      rng: () => 0.99,
+      lang: 'ru',
+    });
+    expect(enemyTurn.logEntries.some((entry) => entry.text.includes('пропускает ход'))).toBe(true);
+    expect(enemyTurn.newState.participants.find((entry) => entry.id === 'player')!.hp).toBe(65);
   });
 
   it('rejects the normal shoot path for a flare gun and accepts targetId', () => {
@@ -299,6 +331,64 @@ describe('v0.5 spec-12 special weapons', () => {
     const burned = enemyTurn.newState.participants.find((entry) => entry.id === 'mob_1')!;
     expect(burned.hp).toBeLessThan(thrown.newState.participants.find((entry) => entry.id === 'mob_1')!.hp);
     expect(enemyTurn.newState.areas?.[0]?.ttlRounds).toBe(1);
+  });
+
+  it('keeps a directly hit target burning after it leaves the fire hex', () => {
+    const state = makeState([player(), mob('mob_1', 'rust_hulk', { q: 3, r: 3 })]);
+    const thrown = act(
+      state,
+      { type: 'throw', itemId: 'molotov', inventoryId: 1, to: { q: 3, r: 3 } },
+      [0, 0],
+      [{ id: 1, itemId: 'molotov', qty: 1 }],
+    );
+    expect(thrown.ok).toBe(true);
+    if (!thrown.ok) return;
+
+    const hit = thrown.newState.participants.find((entry) => entry.id === 'mob_1')!;
+    expect(hit.effects).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: 'molotov',
+          kind: 'burn',
+          payload: expect.objectContaining({ damagePerRound: 3 }),
+        }),
+      ]),
+    );
+
+    // The fire area stays behind; the burning mob walks out of it and must
+    // still take the next tick.
+    const moved = structuredClone(thrown.newState);
+    moved.phase = 'enemy_turn';
+    const runner = moved.participants.find((entry) => entry.id === 'mob_1')!;
+    const hpBefore = runner.hp;
+    runner.hex = { q: 7, r: 3 };
+
+    const firstTurn = runEnemyTurn({
+      state: moved,
+      config,
+      items,
+      mobs,
+      rng: () => 0.99,
+      lang: 'ru',
+    });
+    const burned = firstTurn.newState.participants.find((entry) => entry.id === 'mob_1')!;
+    expect(burned.hp).toBe(hpBefore - 3);
+    expect(firstTurn.logEntries.some((entry) => entry.text.includes('от огня'))).toBe(true);
+
+    const secondTurn = runEnemyTurn({
+      state: { ...firstTurn.newState, phase: 'enemy_turn' },
+      config,
+      items,
+      mobs,
+      rng: () => 0.99,
+      lang: 'ru',
+    });
+    expect(secondTurn.newState.participants.find((entry) => entry.id === 'mob_1')!.hp)
+      .toBe(burned.hp - 3);
+    expect(
+      secondTurn.newState.participants.find((entry) => entry.id === 'mob_1')!.effects
+        .some((effect) => effect.kind === 'burn'),
+    ).toBe(false);
   });
 
   it('ticks burn at the start of the enemy turn', () => {

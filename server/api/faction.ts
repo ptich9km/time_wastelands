@@ -3,7 +3,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { getMembership, setMembership } from '../db/faction-repo';
+import { REPUTATION_MAX, getMembership, setMembership } from '../db/faction-repo';
 import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForCharacter } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
@@ -23,6 +23,7 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
     return {
       membership: getMembership(app.db),
       factions: getFactionStates(app.db),
+      reputationMax: REPUTATION_MAX,
       available: FACTIONS.map((faction) => ({
         id: faction.id,
         nameKey: faction.nameKey,
@@ -41,14 +42,24 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
     if (!getFaction(factionId)) return reply.status(400).send({ error: 'unknown_faction' });
     if (getMembership(app.db)) return reply.status(400).send({ error: 'already_member' });
     setMembership(app.db, factionId);
-    return { character: getCharacter(app.db), factions: getFactionStates(app.db), membership: factionId };
+    return {
+      character: getCharacter(app.db),
+      factions: getFactionStates(app.db),
+      membership: factionId,
+      reputationMax: REPUTATION_MAX,
+    };
   });
 
   app.post('/api/faction/leave', async (_req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
     setMembership(app.db, null);
-    return { character: getCharacter(app.db), factions: getFactionStates(app.db), membership: null };
+    return {
+      character: getCharacter(app.db),
+      factions: getFactionStates(app.db),
+      membership: null,
+      reputationMax: REPUTATION_MAX,
+    };
   });
   app.post<{ Body: unknown; Querystring: { lang?: string } }>(
     '/api/faction/attack',

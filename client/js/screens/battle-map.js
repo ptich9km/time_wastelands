@@ -224,6 +224,11 @@ function isExplosionEntry(entry) {
   return prefix.length > 0 && (entry.text ?? '').startsWith(prefix);
 }
 
+function isFlareEntry(entry) {
+  const prefix = t('battle.log.flare_hit').split('{')[0].trim();
+  return prefix.length > 0 && (entry.text ?? '').startsWith(prefix);
+}
+
 function targetOfEntry(entry, participants) {
   const text = entry?.text ?? '';
   const named = participants.find(
@@ -268,11 +273,24 @@ function detectEffects(previous, next) {
           isExplosionEntry(entry) &&
           (entry.text ?? '').includes(participantName(p)),
       );
+      const flare = fresh.some(
+        (entry) =>
+          (entry.type === 'hit' || entry.type === 'crit') &&
+          isFlareEntry(entry) &&
+          (entry.text ?? '').includes(participantName(p)),
+      );
+      const burnEntry = fresh.find(
+        (entry) => entry.meta?.burn === true && entry.meta?.targetId === p.id,
+      );
       effects.hits.push({
         participant: p,
         crit,
         explosion,
-        damage: damageForParticipant(p, combatEntries),
+        flare,
+        burn: Boolean(burnEntry),
+        damage:
+          damageForParticipant(p, combatEntries) ??
+          (typeof burnEntry?.meta?.damage === 'number' ? burnEntry.meta.damage : null),
       });
     }
     if (old.hp > 0 && p.hp <= 0) effects.deaths.push(p);
@@ -638,21 +656,30 @@ export async function renderBattleMap(container, battleId, options = {}) {
       apEl.textContent = t('ui.battle.ap', { cur: player.ap, max: player.apMax });
       positionEl.textContent = t(`ui.battle.position.${player.position}`);
       const hasWeapon = player.equipment.weaponId !== null;
-      weaponEl.textContent =
-        hasWeapon && player.weaponCharges !== undefined
-          ? player.ammoReserve !== undefined
+      const held = player.equipment.weaponId
+        ? weaponBurst.get(player.equipment.weaponId)
+        : null;
+      const parts = [];
+      if (hasWeapon) {
+        parts.push(held?.nameKey ? t(held.nameKey) : player.equipment.weaponId);
+      }
+      if (hasWeapon && player.weaponCharges !== undefined) {
+        parts.push(
+          player.ammoReserve !== undefined
             ? t('ui.battle.weapon_charges_reserve', {
                 n: player.weaponCharges,
                 reserve: player.ammoReserve,
               })
-            : t('ui.battle.weapon_charges', { n: player.weaponCharges })
-          : '';
+            : t('ui.battle.weapon_charges', { n: player.weaponCharges }),
+        );
+      }
       if (hasWeapon && player.weaponCondition) {
         const pct = Math.round(
           (player.weaponCondition.current / Math.max(1, player.weaponCondition.base)) * 100,
         );
-        weaponEl.textContent += ` • ${t('ui.battle.weapon_condition', { pct })}`;
+        parts.push(t('ui.battle.weapon_condition', { pct }));
       }
+      weaponEl.textContent = parts.join(' • ');
     }
 
     hintEl.textContent =
@@ -740,6 +767,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
       btn.classList.toggle('active', btn.dataset.action === ui.mode);
       if (btn.dataset.action === 'shoot' && playerArmBroken) {
         btn.title = t('battle.error.arm_broken');
+      } else if (btn.dataset.action === 'flare') {
+        btn.title = t('ui.battle.button.flare_hint');
       } else {
         btn.removeAttribute('title');
       }
@@ -825,10 +854,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
     for (const hit of effects.hits) {
-      ui.mapView?.animateHex(
-        hit.participant.hex,
-        hit.explosion ? 'anim-explosion' : hit.crit ? 'anim-crit' : 'anim-hit',
-      );
+      const hitClass = hit.burn
+        ? 'anim-burn-tick'
+        : hit.flare
+          ? 'anim-flare'
+          : hit.explosion
+            ? 'anim-explosion'
+            : hit.crit
+              ? 'anim-crit'
+              : 'anim-hit';
+      ui.mapView?.animateHex(hit.participant.hex, hitClass);
       if (hit.damage !== null) {
         ui.mapView?.floatingLabel(hit.participant.hex, String(hit.damage), 'damage-number');
       }
@@ -1153,8 +1188,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
     const category = weaponBurst.get(player.equipment.weaponId)?.category;
     if (category === 'flare') {
-      showError('flare_action_required');
-      redraw();
+      // A flare gun has no normal shot action. Clicking a target with it in
+      // hand fires the flare at that hex instead of showing a dead-end error.
+      void doAction({ type: 'fireFlare', to: hex });
       return;
     }
     if (player.ap < shootApOf(ui.state, category)) {
@@ -1447,6 +1483,19 @@ export async function renderBattleMap(container, battleId, options = {}) {
     title.className = 'battle-side-title';
     title.textContent = t('ui.battle.weapons.title');
     itemsEl.append(title);
+    const currentInfo = player.equipment.weaponId
+      ? weaponBurst.get(player.equipment.weaponId)
+      : null;
+    const current = document.createElement('p');
+    current.className = 'battle-weapon-current';
+    current.textContent = player.equipment.weaponId
+      ? t('ui.battle.weapons.current', {
+          weapon: currentInfo?.nameKey
+            ? t(currentInfo.nameKey)
+            : player.equipment.weaponId,
+        })
+      : t('ui.battle.weapons.current_none');
+    itemsEl.append(current);
     if (weapons.length === 0) {
       const empty = document.createElement('p');
       empty.textContent = t('ui.battle.weapons.empty');
@@ -1608,6 +1657,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
       weaponBurst.set(row.item.id, {
         burst: row.item.burst ?? 1,
         category: row.item.weaponCategory,
+        nameKey: row.item.nameKey,
       });
     }
     redraw();

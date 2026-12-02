@@ -703,30 +703,41 @@ export function renderLocation(root, locationId, options) {
     // v0.5: generated stub players of this location. The faction icon sits next
     // to the name; the attack button opens an inline confirmation.
     const actors = loc.actors ?? [];
+    // v0.5-fix: the character is the first row, followed by the generated
+    // stub players. Only the stub rows are attackable.
+    const players = loc.player ? [loc.player, ...actors] : actors;
     const actorTitle = document.createElement('h3');
     actorTitle.className = 'location-connections-title';
     actorTitle.textContent = t('ui.location.players.title');
     const actorList = document.createElement('div');
     actorList.className = 'actor-list';
-    if (actors.length === 0) {
+    if (players.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'location-meta';
       empty.textContent = t('ui.location.players.empty');
       actorList.append(empty);
     }
-    for (const actor of actors) {
+    for (const actor of players) {
       const row = document.createElement('div');
-      row.className = 'actor-row';
+      row.className = `actor-row${actor.isPlayer ? ' actor-self' : ''}`;
 
       const badge = document.createElement('span');
       badge.className = 'actor-faction';
-      badge.dataset.faction = actor.factionId;
+      badge.dataset.faction = actor.factionId ?? 'neutral';
       badge.textContent = actor.icon;
       badge.title = t(actor.factionNameKey);
 
       const name = document.createElement('span');
       name.className = 'actor-name';
-      name.textContent = t(actor.nameKey);
+      name.textContent = actor.isPlayer
+        ? (actor.name ?? t(actor.nameKey))
+        : t(actor.nameKey);
+      if (actor.isPlayer) {
+        const you = document.createElement('span');
+        you.className = 'actor-you';
+        you.textContent = t('ui.location.players.you');
+        name.append(' ', you);
+      }
 
       const meta = document.createElement('span');
       meta.className = 'actor-meta';
@@ -735,50 +746,55 @@ export function renderLocation(root, locationId, options) {
         weapon: actor.weaponNameKey ? t(actor.weaponNameKey) : '—',
       });
 
-      const attackBtn = document.createElement('button');
-      attackBtn.className = 'btn btn-secondary actor-attack';
-      attackBtn.textContent = t('ui.location.players.attack');
+      row.append(badge, name, meta);
 
-      const confirm = document.createElement('div');
-      confirm.className = 'actor-confirm hidden';
-      const question = document.createElement('span');
-      question.className = 'actor-question';
-      question.textContent = t('ui.location.players.confirm', {
-        name: t(actor.nameKey),
-        faction: t(actor.factionNameKey),
-        level: actor.level,
-      });
-      const cancel = document.createElement('button');
-      cancel.className = 'btn btn-secondary';
-      cancel.textContent = t('ui.location.players.cancel');
-      const go = document.createElement('button');
-      go.className = 'btn btn-danger';
-      go.textContent = t('ui.location.players.attack');
-      confirm.append(question, cancel, go);
+      if (!actor.isPlayer) {
+        const attackBtn = document.createElement('button');
+        attackBtn.className = 'btn btn-secondary actor-attack';
+        attackBtn.textContent = t('ui.location.players.attack');
 
-      attackBtn.addEventListener('click', () => {
-        confirm.classList.remove('hidden');
-        attackBtn.classList.add('hidden');
-      });
-      cancel.addEventListener('click', () => {
-        confirm.classList.add('hidden');
-        attackBtn.classList.remove('hidden');
-      });
-      go.addEventListener('click', async () => {
-        go.disabled = true;
-        cancel.disabled = true;
-        errorEl.textContent = '';
-        const res = await attackLocationActor(actor.id, getLang());
-        if (res.status === 201 && res.data?.battleId) {
-          options.onBattle?.(res.data.battleId);
-          return;
-        }
-        go.disabled = false;
-        cancel.disabled = false;
-        errorEl.textContent = t('ui.location.players.error');
-      });
+        const confirm = document.createElement('div');
+        confirm.className = 'actor-confirm hidden';
+        const question = document.createElement('span');
+        question.className = 'actor-question';
+        question.textContent = t('ui.location.players.confirm', {
+          name: t(actor.nameKey),
+          faction: t(actor.factionNameKey),
+          level: actor.level,
+        });
+        const cancel = document.createElement('button');
+        cancel.className = 'btn btn-secondary';
+        cancel.textContent = t('ui.location.players.cancel');
+        const go = document.createElement('button');
+        go.className = 'btn btn-danger';
+        go.textContent = t('ui.location.players.attack');
+        confirm.append(question, cancel, go);
 
-      row.append(badge, name, meta, attackBtn, confirm);
+        attackBtn.addEventListener('click', () => {
+          confirm.classList.remove('hidden');
+          attackBtn.classList.add('hidden');
+        });
+        cancel.addEventListener('click', () => {
+          confirm.classList.add('hidden');
+          attackBtn.classList.remove('hidden');
+        });
+        go.addEventListener('click', async () => {
+          go.disabled = true;
+          cancel.disabled = true;
+          errorEl.textContent = '';
+          const res = await attackLocationActor(actor.id, getLang());
+          if (res.status === 201 && res.data?.battleId) {
+            options.onBattle?.(res.data.battleId);
+            return;
+          }
+          go.disabled = false;
+          cancel.disabled = false;
+          errorEl.textContent = t('ui.location.players.error');
+        });
+
+        row.append(attackBtn, confirm);
+      }
+
       actorList.append(row);
     }
 

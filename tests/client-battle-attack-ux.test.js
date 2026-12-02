@@ -232,6 +232,68 @@ describe('battle attack UX', () => {
     });
   });
 
+  it('shows the equipped weapon and fires a flare from a direct mob click', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const inventory = {
+      status: 200,
+      data: {
+        items: [
+          {
+            inventoryId: 440,
+            itemId: 'flare_pistol',
+            qty: 1,
+            item: {
+              id: 'flare_pistol',
+              type: 'weapon',
+              burst: 1,
+              weaponCategory: 'flare',
+              nameKey: 'item.flare_pistol.name',
+            },
+          },
+        ],
+      },
+    };
+    api.getInventory.mockResolvedValueOnce(inventory).mockResolvedValueOnce(inventory);
+
+    const initial = makeState(21, 20);
+    initial.participants[0].equipment.weaponId = 'flare_pistol';
+    initial.participants[0].weaponCharges = 1;
+    initial.participants[0].ammoReserve = 59;
+    mocks.initialState = initial;
+    mocks.responses.push(makeState(15, 20));
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector('.battle-weapon').textContent).toContain(
+      'item.flare_pistol.name',
+    );
+    const flareBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'flare',
+    );
+    expect(flareBtn.title).toBe('ui.battle.button.flare_hint');
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toContainEqual({
+      type: 'fireFlare',
+      to: { q: 1, r: 0 },
+    });
+
+    const weaponBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'weapon',
+    );
+    weaponBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(container.querySelector('.battle-weapon-current')?.textContent).toBe(
+      'ui.battle.weapons.current',
+    );
+  });
+
   it('opens the zone picker on a mob click and repeats attacks while AP remains', async () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');

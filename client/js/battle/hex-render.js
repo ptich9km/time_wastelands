@@ -127,6 +127,139 @@ function drawBackground(svg, bounds, url) {
   svg.classList.add('has-bg');
 }
 
+// v0.5-fix: status effects are drawn procedurally in SVG. An atlas would need
+// a fixed frame grid for every effect, direction and duration; these shapes
+// scale with the hex and follow the live TTL without any extra assets.
+function flamePath(x, baseY, width, height) {
+  const half = width / 2;
+  const top = baseY - height;
+  return [
+    `M ${(x - half).toFixed(2)} ${baseY.toFixed(2)}`,
+    `C ${(x - half * 0.9).toFixed(2)} ${(baseY - height * 0.4).toFixed(2)},`,
+    `${(x + half * 0.2).toFixed(2)} ${(baseY - height * 0.55).toFixed(2)},`,
+    `${x.toFixed(2)} ${top.toFixed(2)}`,
+    `C ${(x + half * 0.9).toFixed(2)} ${(baseY - height * 0.4).toFixed(2)},`,
+    `${(x + half * 0.85).toFixed(2)} ${(baseY - height * 0.2).toFixed(2)},`,
+    `${(x + half).toFixed(2)} ${baseY.toFixed(2)} Z`,
+  ].join(' ');
+}
+
+function appendFireFx(group, size, compact = false) {
+  group.append(
+    svgEl('ellipse', {
+      cx: 0,
+      cy: size * 0.28,
+      rx: size * (compact ? 0.36 : 0.55),
+      ry: size * (compact ? 0.12 : 0.2),
+      class: 'burn-glow',
+    }),
+  );
+  const flames = compact
+    ? [
+        [-0.2, 0.22, 0.3],
+        [0.02, 0.28, 0.42],
+        [0.21, 0.18, 0.26],
+      ]
+    : [
+        [-0.3, 0.2, 0.46],
+        [0.02, 0.26, 0.62],
+        [0.3, 0.18, 0.4],
+      ];
+  flames.forEach(([x, width, height], index) => {
+    group.append(
+      svgEl('path', {
+        d: flamePath(x * size, size * 0.42, width * size, height * size),
+        class: `burn-flame flame-${'abc'[index]}`,
+      }),
+    );
+  });
+  for (let index = 0; index < 3; index += 1) {
+    group.append(
+      svgEl('circle', {
+        cx: (index - 1) * size * 0.22,
+        cy: size * 0.16,
+        r: Math.max(0.7, size * 0.035),
+        class: `burn-ember ember-${'abc'[index]}`,
+      }),
+    );
+  }
+}
+
+function appendSmokeFx(group, size, variant = 0) {
+  const puffs = [
+    [-0.22, -0.08, 0.38],
+    [0.18, -0.2, 0.32],
+    [-0.04, -0.36, 0.28],
+    [0.26, 0.12, 0.24],
+  ];
+  puffs.forEach(([x, y, radius], index) => {
+    const puff = svgEl('circle', {
+      cx: x * size,
+      cy: y * size,
+      r: radius * size,
+      class: `smoke-puff puff-${index}`,
+    });
+    puff.style.animationDelay = `${-((variant + index) * 0.35).toFixed(2)}s`;
+    group.append(puff);
+  });
+}
+
+function drawAreaEffects(svg, hexes, areas, size) {
+  const active = (areas ?? []).filter((area) => area.ttlRounds > 0);
+  if (active.length === 0) return;
+  const layer = svgEl('g', { class: 'area-fx-layer', 'pointer-events': 'none' });
+  for (const area of active) {
+    hexes.forEach(({ hex, center }, index) => {
+      if (hexDistance(area.center, hex) > area.radius) return;
+      const group = svgEl('g', {
+        class: `area-fx area-fx-${area.kind}`,
+        transform: `translate(${center.x.toFixed(2)},${center.y.toFixed(2)})`,
+      });
+      if (area.kind === 'burn') appendFireFx(group, size);
+      else appendSmokeFx(group, size, (hex.q * 3 + hex.r * 5 + index) % 4);
+      layer.append(group);
+    });
+  }
+  svg.append(layer);
+}
+
+function appendTokenEffects(group, participant, size) {
+  const active = (participant.effects ?? []).filter((effect) => effect.ttlRounds > 0);
+  if (active.some((effect) => effect.kind === 'burn')) {
+    const fx = svgEl('g', { class: 'token-fx token-fx-burn' });
+    appendFireFx(fx, size, true);
+    group.append(fx);
+  }
+  if (active.some((effect) => effect.kind === 'flash')) {
+    const fx = svgEl('g', { class: 'token-fx token-fx-flash' });
+    fx.append(
+      svgEl('ellipse', {
+        cx: 0,
+        cy: -size * 0.22,
+        rx: size * 0.46,
+        ry: size * 0.26,
+        class: 'flash-ring',
+      }),
+    );
+    [
+      [-0.28, -0.72],
+      [0.02, -0.88],
+      [0.3, -0.62],
+    ].forEach(([x, y], index) => {
+      const spark = svgEl('text', {
+        x: x * size,
+        y: y * size,
+        'text-anchor': 'middle',
+        'font-size': size * 0.28,
+        class: `flash-spark spark-${'abc'[index]}`,
+      });
+      spark.textContent = '✦';
+      fx.append(spark);
+    });
+    group.append(fx);
+  }
+}
+
 export function hexRender(container, params) {
   let current = params;
   // Throw preview: centre + blast radius. Kept here so a redraw triggered by a
@@ -495,6 +628,10 @@ export function hexRender(container, params) {
       );
     }
 
+    // Burning/foggy hexes get an animated effect layer above the ground but
+    // under the tokens and NPC trails.
+    drawAreaEffects(svg, hexes, areas, hexSize);
+
     // v0.5: the NPC trail sits under the tokens. It fades on its own; any
     // subsequent battle redraw rebuilds the SVG and clears it.
     for (const path of freshMoves.values()) {
@@ -666,6 +803,7 @@ export function hexRender(container, params) {
         );
       }
 
+      appendTokenEffects(g, p, hexSize);
       svg.append(g);
 
       if (p.isHuman && movePath) {

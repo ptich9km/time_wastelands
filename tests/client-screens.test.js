@@ -30,6 +30,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getWorld: vi.fn(),
     getDungeonCurrent: vi.fn(),
     getDungeons: vi.fn(),
+    getFactionState: vi.fn(),
   };
 });
 
@@ -61,6 +62,10 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   api.getDictionary.mockResolvedValue(RU);
+  api.getFactionState.mockResolvedValue({
+    status: 200,
+    data: { membership: null, factions: [], reputationMax: 100 },
+  });
   resetDungeonCatalog();
   document.body.innerHTML = '<section id="root"></section>';
   root = document.getElementById('root');
@@ -150,6 +155,43 @@ describe('character screen', () => {
     const counter = root.querySelector('.char-quests-counter');
     expect(counter.hidden).toBe(false);
     expect(counter.textContent).toContain('2');
+  });
+
+  it('shows the joined faction and its reputation under the profession', async () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    api.getFactionState.mockResolvedValue({
+      status: 200,
+      data: {
+        membership: 'soviet',
+        factions: [
+          {
+            id: 'soviet',
+            nameKey: 'faction.soviet.name',
+            icon: '☭',
+            reputation: 85,
+          },
+        ],
+        reputationMax: 100,
+      },
+    });
+
+    renderCharacter(
+      root,
+      { ...CHARACTER, profession: 'stalker', faction_id: 'soviet' },
+      {},
+    );
+    await settle();
+
+    const line = root.querySelector('.char-faction');
+    expect(line.textContent).toBe(
+      t('ui.character.faction_reputation', {
+        faction: `☭ ${t('faction.soviet.name')}`,
+        rep: 85,
+        max: 100,
+      }),
+    );
+    expect(line.classList.contains('muted')).toBe(false);
   });
 
   it('keeps the equipment panel empty when inventory is unavailable', async () => {
@@ -1071,6 +1113,53 @@ describe('location arena entry', () => {
     expect(arenaBtn).toBeTruthy();
     arenaBtn.click();
     expect(onArena).toHaveBeenCalledTimes(1);
+  });
+
+  it('lists the current character first and without an attack button', async () => {
+    mockLocationPage();
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: {
+        ...ZARYA,
+        player: {
+          id: 1,
+          name: CHARACTER.name,
+          factionId: 'soviet',
+          factionNameKey: 'faction.soviet.name',
+          icon: '☭',
+          level: CHARACTER.level,
+          hp: CHARACTER.hp_current,
+          hpMax: CHARACTER.hp_max,
+          weaponNameKey: 'item.rusty_pipe.name',
+          isPlayer: true,
+        },
+        actors: [
+          {
+            id: 55,
+            nameKey: 'actor.name.1',
+            factionId: 'usa',
+            factionNameKey: 'faction.usa.name',
+            icon: '🦅',
+            level: 3,
+            hp: 80,
+            hpMax: 80,
+            weaponNameKey: 'item.m1911a1.name',
+            isPlayer: false,
+          },
+        ],
+      },
+    });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const rows = [...root.querySelectorAll('.actor-row')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].classList.contains('actor-self')).toBe(true);
+    expect(rows[0].textContent).toContain(CHARACTER.name);
+    expect(rows[0].textContent).toContain(t('ui.location.players.you'));
+    expect(rows[0].querySelector('.actor-attack')).toBeNull();
+    expect(rows[1].querySelector('.actor-attack')).toBeTruthy();
   });
 });
 

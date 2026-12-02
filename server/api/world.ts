@@ -4,6 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type { WorldFile, Location } from '../schemas/world';
 import { getCharacter, type Character } from '../game/entities/character';
 import { updateCharacter } from '../db/character-repo';
+import { getEquipped } from '../db/inventory-repo';
 import {
   getVisibleLocations,
   getVisitedLocations,
@@ -102,8 +103,30 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         hp: actor.hp,
         hpMax: actor.hpMax,
         weaponNameKey: weapon?.nameKey ?? null,
+        isPlayer: false,
       };
     });
+    // v0.5-fix: the current character is part of "Players nearby" as well. The
+    // row is display-only; there is no attack button for yourself.
+    const playerFaction = character.faction_id ? getFaction(character.faction_id) : null;
+    const equippedWeapon = getEquipped(app.db).find((entry) => entry.slot === 'weapon');
+    const playerWeapon = equippedWeapon
+      ? app.gameData.items.items.find((item) => item.id === equippedWeapon.itemId)
+      : undefined;
+    const player = loc.id === character.location_id
+      ? {
+          id: character.id,
+          name: character.name,
+          factionId: character.faction_id,
+          factionNameKey: playerFaction?.nameKey ?? 'ui.faction.neutral',
+          icon: playerFaction?.icon ?? '•',
+          level: character.level,
+          hp: character.hp_current,
+          hpMax: character.hp_max,
+          weaponNameKey: playerWeapon?.nameKey ?? null,
+          isPlayer: true,
+        }
+      : null;
     return {
       id: loc.id,
       type: loc.type,
@@ -130,6 +153,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       shopId: loc.shopId ?? null,
       npcIds: loc.npcIds,
       actors,
+      player,
     };
   });
 

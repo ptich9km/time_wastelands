@@ -3,6 +3,13 @@
 import type Database from 'better-sqlite3';
 import { activeCharacterId } from './context';
 
+export const REPUTATION_MIN = -100;
+export const REPUTATION_MAX = 100;
+
+function clampReputation(value: number): number {
+  return Math.min(REPUTATION_MAX, Math.max(REPUTATION_MIN, value));
+}
+
 export interface ContractRow {
   factionId: string;
   progress: number;
@@ -13,7 +20,7 @@ export function getReputation(db: Database.Database, factionId: string): number 
   const row = db
     .prepare('SELECT value FROM character_reputation WHERE character_id = ? AND faction_id = ?')
     .get(activeCharacterId(db), factionId) as { value: number } | undefined;
-  return row?.value ?? 0;
+  return clampReputation(row?.value ?? 0);
 }
 
 export function getReputationMap(db: Database.Database): Record<string, number> {
@@ -21,18 +28,26 @@ export function getReputationMap(db: Database.Database): Record<string, number> 
     .prepare('SELECT faction_id, value FROM character_reputation WHERE character_id = ?')
     .all(activeCharacterId(db)) as Array<{ faction_id: string; value: number }>;
   const out: Record<string, number> = {};
-  for (const row of rows) out[row.faction_id] = row.value;
+  for (const row of rows) out[row.faction_id] = clampReputation(row.value);
   return out;
 }
 
-export function addReputation(db: Database.Database, factionId: string, delta: number): number {
-  const next = Math.max(-100, getReputation(db, factionId) + delta);
+export function setReputation(
+  db: Database.Database,
+  factionId: string,
+  value: number,
+): number {
+  const next = clampReputation(value);
   db.prepare(
     `INSERT INTO character_reputation (character_id, faction_id, value)
      VALUES (?, ?, ?)
      ON CONFLICT(character_id, faction_id) DO UPDATE SET value = excluded.value`,
   ).run(activeCharacterId(db), factionId, next);
   return next;
+}
+
+export function addReputation(db: Database.Database, factionId: string, delta: number): number {
+  return setReputation(db, factionId, getReputation(db, factionId) + delta);
 }
 
 export function getContract(db: Database.Database, factionId: string): ContractRow {

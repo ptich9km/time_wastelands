@@ -61,8 +61,6 @@ function clamp(v: number, min: number, max: number): number {
 }
 
 type WeaponItem = Extract<Item, { type: 'weapon' }>;
-type ThrowableItem = Extract<Item, { type: 'throwable' }>;
-
 const SHOOT_COST_KEY: Record<WeaponItem['weaponCategory'], keyof ApCosts> = {
   light: 'shootLight',
   medium: 'shootMedium',
@@ -263,6 +261,7 @@ type SpecialEffectSpec = {
   durationRounds: number;
   radius?: number;
   damagePerRound?: number;
+  stunRounds?: number;
 };
 
 function applySpecialEffect(
@@ -276,6 +275,7 @@ function applySpecialEffect(
     payload.damagePerRound = effect.damagePerRound ?? config.specialWeapons.burnDamagePerRound;
   } else if (effect.kind === 'flash') {
     payload.hitPenalty = config.specialWeapons.flashHitPenalty;
+    if ((effect.stunRounds ?? 0) > 0) payload.stunRounds = effect.stunRounds ?? 1;
   }
   // Re-using the same grenade refreshes the effect instead of stacking it.
   target.effects = target.effects.filter((entry) => entry.id !== sourceId);
@@ -347,7 +347,7 @@ function applyExplosionDamage(params: {
   center: HexCoord;
   baseDamage: number;
   damageMult: number;
-  item: ThrowableItem;
+  item: { level: number; pen: number };
   items: Item[];
   config: BattleConfig;
   rng: () => number;
@@ -362,6 +362,9 @@ function applyExplosionDamage(params: {
   professionBonuses?: Partial<ProfessionBonuses>;
   armorSkillBonus?: number;
   ignoreLos?: boolean;
+  // A flare reuses the blast damage math but must not claim it was a grenade.
+  logHitKey?: string;
+  logDeathKey?: string;
 }): number {
   const { target, center, baseDamage, damageMult } = params;
   if (target.hp <= 0 || baseDamage <= 0) return 0;
@@ -439,14 +442,17 @@ function applyExplosionDamage(params: {
   const label = participantLabel(target, params.lang);
   params.push(
     'hit',
-    t('battle.log.explosion_hit', params.lang, { target: label, dmg: finalDamage }),
+    t(params.logHitKey ?? 'battle.log.explosion_hit', params.lang, {
+      target: label,
+      dmg: finalDamage,
+    }),
     PLAYER_ID,
     { targetId: target.id, center: { ...center }, damage: finalDamage },
   );
   if (target.hp === 0) {
     params.push(
       'death',
-      t('battle.log.explosion_death', params.lang, { target: label }),
+      t(params.logDeathKey ?? 'battle.log.explosion_death', params.lang, { target: label }),
       PLAYER_ID,
       { targetId: target.id, center: { ...center } },
     );
@@ -615,13 +621,14 @@ export function applyAction(params: {
       );
 
       const baseDamage = rollDamage({ weaponDamage: item.damage, ammoBonus: 0, rng });
+      const blastVictims = new Set<string>();
       if (baseDamage > 0) {
         const blast = item.blast;
         for (const target of next.participants) {
           if (target.hp <= 0) continue;
           const targetDistance = hexDistance(center, target.hex);
           if (targetDistance > 1) continue;
-          applyExplosionDamage({
+          const dealt = applyExplosionDamage({
             state: next,
             target,
             center,
@@ -637,6 +644,7 @@ export function applyAction(params: {
             professionBonuses: params.professionBonuses,
             armorSkillBonus: params.armorSkillBonus,
           });
+          if (dealt > 0) blastVictims.add(target.id);
         }
 
         // Shrapnel: up to two extra hits on random neighbours, 35% each.
@@ -646,7 +654,7 @@ export function applyAction(params: {
         for (let i = 0; i < blast.shrapnelMax; i += 1) {
           if (rng() >= blast.shrapnelChance || neighbours.length === 0) continue;
           const target = neighbours[Math.floor(rng() * neighbours.length)];
-          applyExplosionDamage({
+          const dealt = applyExplosionDamage({
             state: next,
             target,
             center,
@@ -663,6 +671,7 @@ export function applyAction(params: {
             armorSkillBonus: params.armorSkillBonus,
             ignoreLos: true,
           });
+          if (dealt > 0) blastVictims.add(target.id);
         }
       }
 
@@ -677,6 +686,13 @@ export function applyAction(params: {
         // happened to stand in the blast. Anyone entering later is affected.
         if (item.effect.kind === 'smoke' || item.effect.kind === 'burn') {
           applyAreaEffect(next, spec, center, item.id, config);
+          // A directly hit target keeps burning even after leaving the hex.
+          if (item.effect.kind === 'burn') {
+            for (const target of next.participants) {
+              if (target.hp <= 0 || !blastVictims.has(target.id)) continue;
+              applySpecialEffect(target, spec, item.id, config);
+            }
+          }
         } else {
           const radius = item.effect.radius ?? 0;
           for (const target of next.participants) {
@@ -755,6 +771,37 @@ export function applyAction(params: {
           );
         }
       }
+      // spec-12: the flare is a weak attack, not just a debuff. Only the
+      // participants standing exactly on the target hex take the hit.
+      const flareDamage = rollDamage({
+        weaponDamage: baseWeapon.damage,
+        ammoBonus: 0,
+        rng,
+      });
+      if (flareDamage > 0) {
+        for (const target of next.participants) {
+          if (target.hp <= 0) continue;
+          if (target.hex.q !== to.q || target.hex.r !== to.r) continue;
+          applyExplosionDamage({
+            state: next,
+            target,
+            center: to,
+            baseDamage: flareDamage,
+            damageMult: 1,
+            item: { level: baseWeapon.level, pen: baseWeapon.pen },
+            items,
+            config,
+            rng,
+            lang,
+            push,
+            playerBonuses: params.playerBonuses,
+            professionBonuses: params.professionBonuses,
+            armorSkillBonus: params.armorSkillBonus,
+            logHitKey: 'battle.log.flare_hit',
+            logDeathKey: 'battle.log.flare_death',
+          });
+        }
+      }
       const effectKind = baseWeapon.flareEffect ?? 'flash';
       const radius = baseWeapon.flareRadius ?? 1;
       for (const target of next.participants) {
@@ -762,7 +809,13 @@ export function applyAction(params: {
         if (hexDistance(to, target.hex) > radius) continue;
         applySpecialEffect(
           target,
-          { kind: effectKind, durationRounds: baseWeapon.flareDuration ?? 1 },
+          {
+            kind: effectKind,
+            durationRounds: baseWeapon.flareDuration ?? 1,
+            // The flare flash blinds and stuns for one enemy turn. The
+            // flashbang keeps its accuracy-only effect.
+            stunRounds: effectKind === 'flash' ? 1 : undefined,
+          },
           `flare_${baseWeapon.id}`,
           config,
         );
@@ -1326,6 +1379,13 @@ export function runEnemyTurn(params: {
     const attackCost = mobAttackAp(def);
     const mobLabel = t(mob.mobNameKey ?? '', lang);
     const movePath: HexCoord[] = [{ ...mob.hex }];
+
+    // spec-12: a flare flash stuns for one enemy turn. The effect is consumed
+    // here and expires during the normal end-of-round tick.
+    if (effectNumber(mob.effects, 'stunRounds') > 0) {
+      push('info', t('battle.log.mob_stunned', lang, { mob: mobLabel }), mob.id);
+      continue;
+    }
 
     // Fresh AP pool for the mob's turn (one move + one attack).
     mob.ap = mob.apMax;

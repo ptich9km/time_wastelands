@@ -105,6 +105,14 @@ describe('v0.5 location actors', () => {
     const actors = loc.json().actors;
     expect(actors.length).toBeGreaterThanOrEqual(2);
     expect(actors[0].icon).toBeTruthy();
+    // The current character is a separate, display-only row.
+    expect(loc.json().player).toMatchObject({
+      name: 'Странник',
+      isPlayer: true,
+      factionId: null,
+      factionNameKey: 'ui.faction.neutral',
+      level: 1,
+    });
 
     const target = actors[0];
     const attack = await app.inject({

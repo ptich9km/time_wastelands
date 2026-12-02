@@ -73,6 +73,13 @@ describe('test-world seed', () => {
     expect(second.characters.map((c) => c.characterId)).toEqual(
       first.characters.map((c) => c.characterId),
     );
+    // Reseeding must not accumulate reputation (it used to add 100 each run).
+    const reseeded = db
+      .prepare(
+        'SELECT MIN(value) AS min, MAX(value) AS max FROM character_reputation WHERE character_id = ?',
+      )
+      .get(first.characters[0].characterId) as { min: number; max: number };
+    expect(reseeded).toEqual({ min: 100, max: 100 });
     db.close();
   });
 });

@@ -103,6 +103,103 @@ body:has(.battle-screen) .battle-map-svg {
   stroke-width: 3;
   stroke-dasharray: 6 4;
 }
+.battle-map-svg .hex.anim-burn-tick { animation: burn-tick 0.55s ease-out; }
+.battle-map-svg .hex.anim-flare { animation: flare-burst 0.35s ease-out; }
+
+/* v0.5-fix: procedural status effects. Fire, smoke and flash are painted from
+   battle state instead of fixed sprite frames, so TTL and movement stay in
+   sync with the server. */
+.area-fx-layer,
+.token-fx {
+  pointer-events: none;
+}
+.burn-glow {
+  fill: #ff6a00;
+  opacity: 0.3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: burn-glow 1.8s ease-in-out infinite;
+}
+.burn-flame {
+  fill: #ff8a1f;
+  opacity: 0.92;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: flame-sway 0.55s ease-in-out infinite alternate;
+}
+.burn-flame.flame-b { fill: #ffc04a; animation-delay: -0.18s; }
+.burn-flame.flame-c { animation-delay: -0.34s; }
+.burn-ember {
+  fill: #ffd36b;
+  animation: ember-rise 1.5s linear infinite;
+}
+.burn-ember.ember-b { animation-delay: -0.5s; }
+.burn-ember.ember-c { animation-delay: -0.95s; }
+.smoke-puff {
+  fill: #b6bec2;
+  opacity: 0.24;
+  filter: blur(1.5px);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: smoke-drift 2.8s ease-in-out infinite;
+}
+.token-fx-burn .burn-glow {
+  opacity: 0.45;
+}
+.token-fx-burn .burn-flame {
+  opacity: 0.85;
+}
+.flash-ring {
+  fill: none;
+  stroke: #ffe98a;
+  stroke-width: 2;
+  opacity: 0.7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: flash-pulse 0.9s ease-out infinite;
+}
+.flash-spark {
+  fill: #ffe98a;
+  animation: flash-twinkle 1.1s ease-in-out infinite;
+}
+.flash-spark.spark-b { animation-delay: -0.3s; }
+.flash-spark.spark-c { animation-delay: -0.65s; }
+
+@keyframes burn-glow {
+  0%, 100% { opacity: 0.22; transform: scale(0.9); }
+  50% { opacity: 0.45; transform: scale(1.08); }
+}
+@keyframes flame-sway {
+  from { transform: scaleY(0.9) translateY(1px) rotate(-2deg); opacity: 0.72; }
+  to { transform: scaleY(1.1) translateY(-2px) rotate(2deg); opacity: 1; }
+}
+@keyframes ember-rise {
+  0% { transform: translateY(0); opacity: 0; }
+  20% { opacity: 0.95; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+@keyframes smoke-drift {
+  0%, 100% { transform: translate(0, 0) scale(0.94); opacity: 0.16; }
+  50% { transform: translate(3px, -2px) scale(1.12); opacity: 0.32; }
+}
+@keyframes flash-pulse {
+  0%, 100% { opacity: 0.22; transform: scale(0.85); }
+  50% { opacity: 0.8; transform: scale(1.12); }
+}
+@keyframes flash-twinkle {
+  0%, 100% { opacity: 0.3; transform: translateY(0) scale(0.8); }
+  50% { opacity: 1; transform: translateY(-2px) scale(1.15); }
+}
+@keyframes burn-tick {
+  0% { filter: none; }
+  30% { filter: brightness(1.8) drop-shadow(0 0 7px #ff7a18); }
+  100% { filter: none; }
+}
+@keyframes flare-burst {
+  0% { filter: brightness(1); }
+  25% { filter: brightness(2.2) drop-shadow(0 0 10px #ffe98a); }
+  100% { filter: brightness(1); }
+}
 
 @keyframes explosion-pop {
   0% { transform: scale(0.85); filter: brightness(1.8); }
