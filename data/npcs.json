@@ -20,6 +20,22 @@
       ],
       "training": [
         {
+          "recipeId": "craft_bone_pistol",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_pipe_carbine",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_scrap_hand_cannon",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_bone_sniper",
+          "price": 0
+        },
+        {
           "recipeId": "craft_ammo_light",
           "price": 25
         },
@@ -324,6 +340,24 @@
       "rumorKeys": [
         "npc.molchun.rumor.1",
         "npc.molchun.rumor.2"
+      ],
+      "training": [
+        {
+          "recipeId": "craft_bone_pistol",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_pipe_carbine",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_scrap_hand_cannon",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_bone_sniper",
+          "price": 0
+        }
       ]
     },
     {
@@ -360,7 +394,25 @@
         "npc.europe_quartermaster.line.2",
         "npc.europe_quartermaster.line.3"
       ],
-      "rumorKeys": []
+      "rumorKeys": [],
+      "training": [
+        {
+          "recipeId": "craft_bone_pistol",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_pipe_carbine",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_scrap_hand_cannon",
+          "price": 0
+        },
+        {
+          "recipeId": "craft_bone_sniper",
+          "price": 0
+        }
+      ]
     },
     {
       "id": "china_quartermaster",

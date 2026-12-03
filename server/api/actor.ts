@@ -5,7 +5,7 @@ import { getCharacter } from '../game/entities/character';
 import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
-import { getActor, actorToMob } from '../game/entities/location-actor';
+import { getActor, actorToMob, rollActorHelpers } from '../game/entities/location-actor';
 import { getActiveMissionRun } from '../game/entities/mission';
 import type { Lang } from '../i18n';
 
@@ -35,11 +35,13 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
 
       const body = (req.body ?? {}) as { lang?: unknown };
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      // v0.6: a faction victim can call same-faction mates into the fight.
+      const group = [actor, ...rollActorHelpers(app.db, actor)];
       const battle = buildBattleState(
         app.db,
         app.gameData.world,
         character,
-        [actorToMob(actor, app.gameData.items.items)],
+        group.map((entry) => actorToMob(entry, app.gameData.items.items)),
         lang,
         app.gameData.items.items,
         [],
@@ -52,7 +54,7 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
         app.gameData.armorSets?.sets ?? [],
       );
       // Reputation is settled by service.ts after a victory, not on start.
-      battle.context.factionVictimId = actor.factionId;
+      if (actor.factionId !== 'neutral') battle.context.factionVictimId = actor.factionId;
       createBattle(app.db, battle);
       return reply.status(201).send({
         battleId: battle.id,

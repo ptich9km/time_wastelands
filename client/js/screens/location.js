@@ -192,7 +192,9 @@ export async function renderNpcTraining(
 
     const price = document.createElement('span');
     price.className = 'npc-training-price';
-    price.textContent = t('ui.trainer.price', { price: entry.price });
+    price.textContent = entry.price > 0
+      ? t('ui.trainer.price', { price: entry.price })
+      : t('ui.trainer.free');
 
     row.append(name, price);
 
@@ -789,9 +791,12 @@ export function renderLocation(root, locationId, options) {
     // v0.5: generated stub players of this location. The faction icon sits next
     // to the name; the attack button opens an inline confirmation.
     const actors = loc.actors ?? [];
-    // v0.5-fix: the character is the first row, followed by the generated
-    // stub players. Only the stub rows are attackable.
-    const players = loc.player ? [loc.player, ...actors] : actors;
+    // v0.6: self, then real LAN characters in this location, then generated
+    // stub players. Only the stubs are attackable.
+    const lanPlayers = loc.lanPlayers ?? [];
+    const players = loc.player
+      ? [loc.player, ...lanPlayers, ...actors]
+      : [...lanPlayers, ...actors];
     // v0.6-LAN: every active battle in this location is listed separately, so
     // a location with several fights no longer hides all but the first one.
     const battleEntries = loc.activeBattles ?? (loc.activeBattle ? [loc.activeBattle] : []);
@@ -887,26 +892,32 @@ export function renderLocation(root, locationId, options) {
 
       const name = document.createElement('span');
       name.className = 'actor-name';
-      name.textContent = actor.isPlayer
-        ? (actor.name ?? t(actor.nameKey))
+      name.textContent = actor.isPlayer || actor.isLan
+        ? actor.name
         : t(actor.nameKey);
       if (actor.isPlayer) {
         const you = document.createElement('span');
         you.className = 'actor-you';
         you.textContent = t('ui.location.players.you');
         name.append(' ', you);
+      } else if (actor.isLan) {
+        const lan = document.createElement('span');
+        lan.className = 'actor-lan';
+        lan.textContent = t('ui.location.players.lan');
+        name.append(' ', lan);
       }
 
       const meta = document.createElement('span');
       meta.className = 'actor-meta';
-      meta.textContent = t('ui.location.players.meta', {
-        level: actor.level,
-        weapon: actor.weaponNameKey ? t(actor.weaponNameKey) : '—',
-      });
+      const metaParts = [t('ui.location.players.meta', { level: actor.level })];
+      if (actor.profession) {
+        metaParts.push(t(`profession.${actor.profession}.name`));
+      }
+      meta.textContent = metaParts.join(' · ');
 
       row.append(badge, name, meta);
 
-      if (!actor.isPlayer) {
+      if (!actor.isPlayer && !actor.isLan) {
         const attackBtn = document.createElement('button');
         attackBtn.className = 'btn btn-secondary actor-attack';
         attackBtn.textContent = t('ui.location.players.attack');

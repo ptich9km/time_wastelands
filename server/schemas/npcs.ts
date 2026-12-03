@@ -7,7 +7,8 @@ import { IdSchema, I18nKey } from './common';
 // so the same recipe could be taught in several places later.
 export const NpcTrainingEntrySchema = z.object({
   recipeId: IdSchema,
-  price: z.number().int().min(1),
+  // Free entries are used by city heads for the four level-1 weapon recipes.
+  price: z.number().int().min(0),
 });
 export type NpcTrainingEntry = z.infer<typeof NpcTrainingEntrySchema>;
 

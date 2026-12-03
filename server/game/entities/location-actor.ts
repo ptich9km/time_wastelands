@@ -3,7 +3,7 @@
 // attacked; a random one may ambush the player on arrival.
 
 import type Database from 'better-sqlite3';
-import type { WorldFile } from '../../schemas/world';
+import type { Location, WorldFile } from '../../schemas/world';
 import type { Mob } from '../../schemas/mobs';
 import type { Item } from '../../schemas/items';
 import type { Character } from './character';
@@ -15,11 +15,24 @@ export const ACTOR_NAME_KEYS = Array.from(
   (_, index) => `actor.name.${index + 1}`,
 );
 
+// v0.6: the cast is intentionally large and mixed. Every location gets 1-10
+// people, of which 1-3 are faction members; the rest are neutral locals or
+// corsairs. A dead actor respawns after a random delay with a fresh identity.
+export const ACTOR_COUNT_MIN = 1;
+export const ACTOR_COUNT_MAX = 10;
+export const ACTOR_FACTION_MIN = 1;
+export const ACTOR_FACTION_MAX = 3;
+export const ACTOR_RESPAWN_MIN_MINUTES = 10;
+export const ACTOR_RESPAWN_MAX_MINUTES = 30;
+
+export type ActorArchetype = 'neutral' | 'faction' | 'corsair';
+
 export interface ActorEquipment {
   weaponId: string | null;
   armor: {
     head: string | null;
     torso: string | null;
+    arms: string | null;
     legs: string | null;
   };
 }
@@ -30,12 +43,15 @@ export interface LocationActor {
   locationId: string;
   nameKey: string;
   factionId: string;
+  archetype: ActorArchetype;
+  profession: string | null;
   level: number;
   hp: number;
   hpMax: number;
   weaponId: string | null;
   equipment: ActorEquipment;
   status: 'alive' | 'dead';
+  respawnAt: string | null;
 }
 
 interface ActorRow {
@@ -44,12 +60,15 @@ interface ActorRow {
   location_id: string;
   name_key: string;
   faction_id: string;
+  archetype: string | null;
+  profession: string | null;
   level: number;
   hp: number;
   hp_max: number;
   weapon_id: string | null;
   equipment_json: string | null;
   status: 'alive' | 'dead';
+  respawn_at: string | null;
 }
 
 function parseEquipment(raw: string | null, weaponId: string | null): ActorEquipment {
@@ -61,6 +80,7 @@ function parseEquipment(raw: string | null, weaponId: string | null): ActorEquip
         armor: {
           head: parsed.armor?.head ?? null,
           torso: parsed.armor?.torso ?? null,
+          arms: parsed.armor?.arms ?? null,
           legs: parsed.armor?.legs ?? null,
         },
       };
@@ -68,7 +88,12 @@ function parseEquipment(raw: string | null, weaponId: string | null): ActorEquip
       // Fall through to the legacy weapon-only shape.
     }
   }
-  return { weaponId, armor: { head: null, torso: null, legs: null } };
+  return { weaponId, armor: { head: null, torso: null, arms: null, legs: null } };
+}
+
+function normalizeArchetype(value: string | null, factionId: string): ActorArchetype {
+  if (value === 'faction' || value === 'neutral' || value === 'corsair') return value;
+  return factionId === 'neutral' ? 'neutral' : 'faction';
 }
 
 function toActor(row: ActorRow): LocationActor {
@@ -79,12 +104,15 @@ function toActor(row: ActorRow): LocationActor {
     locationId: row.location_id,
     nameKey: row.name_key,
     factionId: row.faction_id,
+    archetype: normalizeArchetype(row.archetype, row.faction_id),
+    profession: row.profession ?? null,
     level: row.level,
     hp: row.hp,
     hpMax: row.hp_max,
     weaponId: equipment.weaponId,
     equipment,
     status: row.status,
+    respawnAt: row.respawn_at ?? null,
   };
 }
 
@@ -109,12 +137,8 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function countForType(type: string, rng: () => number): number {
-  if (type === 'city') return 2 + Math.floor(rng() * 3);
-  if (type === 'camp') return 1 + Math.floor(rng() * 3);
-  if (type === 'road') return 1 + Math.floor(rng() * 3);
-  if (type === 'dungeon') return 0;
-  return Math.floor(rng() * 3);
+function countForType(_type: string, rng: () => number): number {
+  return ACTOR_COUNT_MIN + Math.floor(rng() * (ACTOR_COUNT_MAX - ACTOR_COUNT_MIN + 1));
 }
 
 function pickFaction(rng: () => number, index: number): FactionDef {
@@ -123,46 +147,180 @@ function pickFaction(rng: () => number, index: number): FactionDef {
   return FACTIONS[(start + index) % FACTIONS.length];
 }
 
+function pickProfession(rng: () => number, archetype: ActorArchetype): string {
+  if (archetype === 'corsair') {
+    return rng() < 0.7 ? 'mercenary' : 'scavenger';
+  }
+  if (archetype === 'faction') {
+    const roll = rng();
+    if (roll < 0.5) return 'mercenary';
+    if (roll < 0.75) return 'stalker';
+    if (roll < 0.9) return 'medic';
+    return 'engineer';
+  }
+  const roll = rng();
+  if (roll < 0.35) return 'scavenger';
+  if (roll < 0.6) return 'trader';
+  if (roll < 0.8) return 'stalker';
+  return 'mercenary';
+}
+
 function pickActorEquipment(
   rng: () => number,
   factionId: string,
   level: number,
   items: Item[],
 ): ActorEquipment {
-  const factionTag = `faction:${factionId}`;
   // v0.5-fix: a level-1 scavenger cannot carry a 12k-tag rifle. The price cap
   // keeps the guaranteed loot roughly proportional to the actor's level.
   const priceCap = 200 + level * 200;
-  const weapons = items.filter(
+  const affordableWeapons = items.filter(
     (item) =>
       item.type === 'weapon' &&
-      item.tags.includes(factionTag) &&
       item.level <= level &&
       item.price <= priceCap,
   );
+  const factionWeapons = factionId === 'neutral'
+    ? []
+    : affordableWeapons.filter((item) => item.tags.includes(`faction:${factionId}`));
+  const weaponPool = factionWeapons.length > 0 ? factionWeapons : affordableWeapons;
   const fallback = items.find(
-    (item) =>
-      item.type === 'weapon' &&
-      item.tags.includes(factionTag) &&
-      item.factionRep === 0,
+    (item) => item.type === 'weapon' && item.price <= priceCap,
   );
-  const weapon = weapons.length > 0
-    ? weapons[Math.floor(rng() * weapons.length)]
+  const weapon = weaponPool.length > 0
+    ? weaponPool[Math.floor(rng() * weaponPool.length)]
     : fallback;
-  const armor = { head: null, torso: null, legs: null } as ActorEquipment['armor'];
-  for (const slot of ['head', 'torso', 'legs'] as const) {
+  const armor = { head: null, torso: null, arms: null, legs: null } as ActorEquipment['armor'];
+  const used = new Set<string>();
+  // v0.6: stubs are people, not mannequins. Torso armour is guaranteed when
+  // anything affordable exists; the other zones are high-chance, level-capped.
+  for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
     const candidates = items.filter(
       (item) =>
         item.type === 'armor' &&
-        item.slot === slot &&
         item.level <= level &&
-        item.price <= priceCap,
+        item.price <= priceCap &&
+        (item.armor?.[zone] ?? 0) > 0 &&
+        !used.has(item.id),
     );
-    if (candidates.length > 0 && rng() < 0.45) {
-      armor[slot] = candidates[Math.floor(rng() * candidates.length)].id;
+    const chance = zone === 'torso' ? 0.95 : zone === 'legs' ? 0.85 : 0.7;
+    if (candidates.length > 0 && rng() < chance) {
+      const chosen = candidates[Math.floor(rng() * candidates.length)];
+      armor[zone] = chosen.id;
+      used.add(chosen.id);
     }
   }
+  if (!armor.torso) {
+    const torso = items.find(
+      (item) =>
+        item.type === 'armor' &&
+        item.level <= level &&
+        item.price <= priceCap &&
+        (item.armor?.torso ?? 0) > 0 &&
+        !used.has(item.id),
+    );
+    if (torso) armor.torso = torso.id;
+  }
   return { weaponId: weapon?.id ?? null, armor };
+}
+
+function makeActorData(
+  rng: () => number,
+  location: Location,
+  items: Item[],
+  archetype: ActorArchetype,
+  factionId: string,
+): {
+  nameKey: string;
+  factionId: string;
+  archetype: ActorArchetype;
+  profession: string;
+  level: number;
+  hp: number;
+  hpMax: number;
+  weaponId: string | null;
+  equipment: ActorEquipment;
+} {
+  const [minLevel, maxLevel] = location.levelRange;
+  const level = minLevel + Math.floor(rng() * Math.max(1, maxLevel - minLevel + 1));
+  const hpMax = 40 + level * 12;
+  const nameKey = ACTOR_NAME_KEYS[Math.floor(rng() * ACTOR_NAME_KEYS.length)];
+  const equipment = pickActorEquipment(rng, factionId, level, items);
+  const faction = factionId === 'neutral' ? null : getFaction(factionId);
+  return {
+    nameKey,
+    factionId,
+    archetype,
+    profession: pickProfession(rng, archetype),
+    level,
+    hp: hpMax,
+    hpMax,
+    weaponId: equipment.weaponId ?? faction?.defaultWeaponId ?? null,
+    equipment,
+  };
+}
+
+/** Revives actors whose random respawn timer has elapsed with a fresh identity. */
+export function refreshLocationActors(
+  db: Database.Database,
+  world: WorldFile,
+  items: Item[] = [],
+  random: () => number = Math.random,
+): void {
+  const characterId = activeCharacterId(db);
+  const due = db
+    .prepare(
+      `SELECT * FROM location_actors
+       WHERE character_id = ? AND status = 'dead'
+         AND respawn_at IS NOT NULL AND respawn_at <= datetime('now')`,
+    )
+    .all(characterId) as ActorRow[];
+  if (due.length === 0) return;
+  const update = db.prepare(
+    `UPDATE location_actors
+       SET name_key = ?, faction_id = ?, archetype = ?, profession = ?,
+           level = ?, hp = ?, hp_max = ?, weapon_id = ?, equipment_json = ?,
+           status = 'alive', respawn_at = NULL
+     WHERE id = ?`,
+  );
+  const countFaction = db.prepare(
+    `SELECT COUNT(*) AS c FROM location_actors
+     WHERE character_id = ? AND location_id = ? AND status = 'alive'
+       AND faction_id <> 'neutral'`,
+  );
+  const run = db.transaction(() => {
+    for (const row of due) {
+      const location = world.locations.find((entry) => entry.id === row.location_id);
+      if (!location) continue;
+      const factionAlive = (
+        countFaction.get(characterId, row.location_id) as { c: number }
+      ).c;
+      const roll = random();
+      const archetype: ActorArchetype =
+        factionAlive === 0 || (factionAlive < ACTOR_FACTION_MAX && roll < 0.35)
+          ? 'faction'
+          : roll < 0.55
+            ? 'corsair'
+            : 'neutral';
+      const factionId = archetype === 'faction'
+        ? pickFaction(random, 0).id
+        : 'neutral';
+      const actor = makeActorData(random, location, items, archetype, factionId);
+      update.run(
+        actor.nameKey,
+        actor.factionId,
+        actor.archetype,
+        actor.profession,
+        actor.level,
+        actor.hp,
+        actor.hpMax,
+        actor.weaponId,
+        items.length > 0 ? JSON.stringify(actor.equipment) : null,
+        row.id,
+      );
+    }
+  });
+  run();
 }
 
 /** Creates the actor cast for this character once; later calls are no-ops. */
@@ -171,14 +329,31 @@ export function ensureLocationActors(
   world: WorldFile,
   character: Character,
   items: Item[] = [],
+  random: () => number = Math.random,
 ): void {
   const characterId = activeCharacterId(db);
+  refreshLocationActors(db, world, items, random);
   const existing = db
     .prepare('SELECT COUNT(*) AS count FROM location_actors WHERE character_id = ?')
     .get(characterId) as { count: number };
   if (existing.count > 0) {
-    // Old saves predate the random gear columns: fill them once, without
-    // changing the seeded cast.
+    // Old saves predate the random gear/archetype columns and the respawn
+    // timer: fill them once, without changing the seeded cast.
+    db.prepare(
+      `UPDATE location_actors
+         SET archetype = 'faction'
+       WHERE character_id = ? AND faction_id <> 'neutral' AND archetype = 'neutral'`,
+    ).run(characterId);
+    db.prepare(
+      `UPDATE location_actors
+         SET profession = CASE WHEN faction_id = 'neutral' THEN 'scavenger' ELSE 'mercenary' END
+       WHERE character_id = ? AND profession IS NULL`,
+    ).run(characterId);
+    db.prepare(
+      `UPDATE location_actors
+         SET respawn_at = datetime('now', '+15 minutes')
+       WHERE character_id = ? AND status = 'dead' AND respawn_at IS NULL`,
+    ).run(characterId);
     if (items.length > 0) {
       const rows = db
         .prepare(
@@ -203,14 +378,15 @@ export function ensureLocationActors(
       });
       run();
     }
+    refreshLocationActors(db, world, items, random);
     return;
   }
 
   const insert = db.prepare(
     `INSERT INTO location_actors
-       (character_id, location_id, name_key, faction_id, level, hp, hp_max,
-        weapon_id, equipment_json)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       (character_id, location_id, name_key, faction_id, archetype, profession,
+        level, hp, hp_max, weapon_id, equipment_json)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
 
   const seed = hashString(`actors:${characterId}:${character.name}`);
@@ -218,23 +394,41 @@ export function ensureLocationActors(
   const run = db.transaction(() => {
     for (const location of world.locations) {
       const count = countForType(location.type, rng);
+      // 1-3 faction members per location, the rest are neutral locals. When
+      // the cast has at least two people, one slot is always left for a local.
+      // A quarter of the neutral pool becomes corsairs (ambush specialists).
+      const factionRoll =
+        ACTOR_FACTION_MIN + Math.floor(rng() * (ACTOR_FACTION_MAX - ACTOR_FACTION_MIN + 1));
+      const factionCount = Math.min(
+        count,
+        Math.max(ACTOR_FACTION_MIN, Math.min(factionRoll, count - 1)),
+      );
       for (let index = 0; index < count; index += 1) {
-        const faction = pickFaction(rng, index);
-        const [minLevel, maxLevel] = location.levelRange;
-        const level = minLevel + Math.floor(rng() * Math.max(1, maxLevel - minLevel + 1));
-        const hpMax = 40 + level * 12;
-        const nameKey = ACTOR_NAME_KEYS[Math.floor(rng() * ACTOR_NAME_KEYS.length)];
-        const equipment = pickActorEquipment(rng, faction.id, level, items);
+        let archetype: ActorArchetype;
+        let factionId: string;
+        if (index < factionCount) {
+          archetype = 'faction';
+          factionId = pickFaction(rng, index).id;
+        } else if (rng() < 0.25) {
+          archetype = 'corsair';
+          factionId = 'neutral';
+        } else {
+          archetype = 'neutral';
+          factionId = 'neutral';
+        }
+        const actor = makeActorData(rng, location, items, archetype, factionId);
         insert.run(
           characterId,
           location.id,
-          nameKey,
-          faction.id,
-          level,
-          hpMax,
-          hpMax,
-          equipment.weaponId ?? faction.defaultWeaponId,
-          JSON.stringify(equipment),
+          actor.nameKey,
+          actor.factionId,
+          actor.archetype,
+          actor.profession,
+          actor.level,
+          actor.hp,
+          actor.hpMax,
+          actor.weaponId,
+          items.length > 0 ? JSON.stringify(actor.equipment) : null,
         );
       }
     }
@@ -289,18 +483,24 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     weapon && weapon.type === 'weapon' && weapon.ammoType
       ? `ammo_${weapon.ammoType}`
       : 'ammo_light';
+  // v0.6: stubs are equipped like people, not walking weapon racks. Ammo and
+  // medkits scale with their level and are part of the guaranteed loot.
+  const ammoQty = 1 + Math.floor(level / 5);
+  const medkitQty = 1 + Math.floor(level / 7);
   const lootEntries = [
     { itemId: 'army_tag', weight: 1, qty: [1, 2] as [number, number] },
     ...(weapon ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }] : []),
-    ...(['head', 'torso', 'legs'] as const)
+    ...(['head', 'torso', 'arms', 'legs'] as const)
       .map((slot) => actor.equipment.armor[slot])
       .filter((id): id is string => Boolean(id))
       .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] })),
+    { itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty] as [number, number] },
+    { itemId: 'medkit', weight: 1, qty: [medkitQty, medkitQty] as [number, number] },
   ];
   return {
     id: `actor_${actor.id}`,
     nameKey: actor.nameKey,
-    descriptionKey: faction?.nameKey,
+    descriptionKey: faction?.nameKey ?? 'ui.faction.neutral',
     level,
     hp: actor.hp,
     // v0.5-fix: armour is no longer folded into HP; the engine sees the real
@@ -312,7 +512,7 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
       armor: {
         head: actor.equipment.armor.head,
         torso: actor.equipment.armor.torso,
-        arms: null,
+        arms: actor.equipment.armor.arms,
         legs: actor.equipment.armor.legs,
       },
     },
@@ -335,13 +535,16 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     xp: 0,
     loot: {
       guaranteed: lootEntries,
-      rare: [
-        { itemId: ammoId, weight: 35, qty: [1, 2] },
-        { itemId: 'medkit', weight: 15, qty: [1, 1] },
-      ],
+      rare: [],
     },
     spawnLevelRange: [1, 50],
-    tags: ['human', 'faction_npc', 'stub', `faction:${actor.factionId}`],
+    tags: [
+      'human',
+      'faction_npc',
+      'stub',
+      ...(faction ? [`faction:${actor.factionId}`] : ['neutral']),
+      `archetype:${actor.archetype}`,
+    ],
   };
 }
 
@@ -354,6 +557,7 @@ export function markActorsDeadForBattle(
   db: Database.Database,
   status: string,
   participantRefs: string[],
+  random: () => number = Math.random,
 ): void {
   if (status !== 'victory') return;
   const ids = participantRefs
@@ -362,19 +566,77 @@ export function markActorsDeadForBattle(
     .filter((id) => Number.isInteger(id) && id > 0);
   if (ids.length === 0) return;
   const update = db.prepare(
-    "UPDATE location_actors SET status = 'dead' WHERE character_id = ? AND id = ?",
+    `UPDATE location_actors
+       SET status = 'dead', respawn_at = datetime('now', ?)
+     WHERE character_id = ? AND id = ?`,
   );
-  for (const id of ids) update.run(activeCharacterId(db), id);
+  const span = ACTOR_RESPAWN_MAX_MINUTES - ACTOR_RESPAWN_MIN_MINUTES + 1;
+  for (const id of ids) {
+    const minutes = ACTOR_RESPAWN_MIN_MINUTES + Math.floor(random() * span);
+    update.run(`+${minutes} minutes`, activeCharacterId(db), id);
+  }
+}
+
+/**
+ * v0.6 smart behaviour: attacking a faction member may pull 1-2 same-faction
+ * actors from the same location into the fight. Neutrals never call for help.
+ */
+export function rollActorHelpers(
+  db: Database.Database,
+  actor: LocationActor,
+  rng: () => number = Math.random,
+): LocationActor[] {
+  if (actor.factionId === 'neutral') return [];
+  const mates = getLocationActors(db, actor.locationId)
+    .filter((entry) => entry.id !== actor.id && entry.factionId === actor.factionId);
+  if (mates.length === 0) return [];
+  const helpers: LocationActor[] = [];
+  if (rng() < 0.55) {
+    const helper = mates[Math.floor(rng() * mates.length)];
+    if (helper) helpers.push(helper);
+  }
+  if (helpers.length === 1 && mates.length > 1 && rng() < 0.25) {
+    const remaining = mates.filter((entry) => entry.id !== helpers[0].id);
+    const helper = remaining[Math.floor(rng() * remaining.length)];
+    if (helper) helpers.push(helper);
+  }
+  return helpers;
+}
+
+/** Resource-rich locations where corsairs like to set ambushes. */
+export function isFarmLocation(location: Pick<Location, 'type' | 'dangerLevel'>): boolean {
+  return (
+    location.dangerLevel >= 30 ||
+    location.type === 'mine' ||
+    location.type === 'ruins'
+  );
 }
 
 export function rollActorAmbush(
   db: Database.Database,
-  locationId: string,
+  location: Pick<Location, 'id' | 'type' | 'dangerLevel'>,
   rng: () => number = Math.random,
-  chance = 0.12,
 ): LocationActor | null {
-  if (rng() >= chance) return null;
-  const actors = getLocationActors(db, locationId);
+  const actors = getLocationActors(db, location.id);
   if (actors.length === 0) return null;
-  return actors[Math.floor(rng() * actors.length)] ?? null;
+  const farm = isFarmLocation(location);
+  const weighted: LocationActor[] = [];
+  for (const actor of actors) {
+    const weight =
+      actor.archetype === 'corsair'
+        ? farm ? 8 : 1
+        : actor.archetype === 'neutral'
+          ? farm ? 4 : 2
+          : 1;
+    for (let i = 0; i < weight; i += 1) weighted.push(actor);
+  }
+  const picked = weighted[Math.floor(rng() * weighted.length)] ?? actors[0];
+  const chance =
+    picked.archetype === 'corsair'
+      ? farm ? 0.45 : 0.1
+      : picked.archetype === 'neutral'
+        ? location.type === 'city' ? 0.03 : farm ? 0.2 : 0.1
+        : 0.03;
+  if (rng() >= chance) return null;
+  return picked;
 }

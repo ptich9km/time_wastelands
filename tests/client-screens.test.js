@@ -1272,6 +1272,96 @@ function upgradeInventory() {
 }
 
 describe('craft screen with real-time jobs', () => {
+  it('explains the output item level, type and combat stats', async () => {
+    const recipe = {
+      ...CRAFT_AMMO,
+      recipeId: 'craft_bone_pistol',
+      requirements: { level: 1 },
+      output: { itemId: 'bone_pistol', qty: 1 },
+    };
+    mockCraftLoad({
+      recipes: [recipe],
+      activeJob: null,
+      items: [
+        {
+          id: 'bone_pistol',
+          type: 'weapon',
+          weaponCategory: 'light',
+          handsRequired: 1,
+          level: 1,
+          damage: { min: 9, max: 15 },
+          burst: 1,
+          range: 3,
+          pen: 12,
+          apCost: 8,
+          ammoType: 'light',
+          charges: 1,
+          descriptionKey: 'item.bone_pistol.desc',
+        },
+      ],
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.craft-output-type').textContent).toBe(
+      t('ui.weapon_category.light'),
+    );
+    expect(root.textContent).toContain(t('ui.craft.weapon_level', { level: 1 }));
+    expect(root.textContent).toContain(t('ui.item.damage', { min: 9, max: 15 }));
+    expect(root.textContent).toContain(t('ui.item.range', { n: 3 }));
+    expect(root.textContent).toContain(t('ui.inventory.detail.pen', { pen: 12 }));
+    expect(root.textContent).toContain(t('ui.craft.hands.one'));
+  });
+
+  it('filters recipes by the output item category', async () => {
+    const weaponRecipe = {
+      ...CRAFT_AMMO,
+      recipeId: 'craft_bone_pistol',
+      requirements: { level: 1 },
+      output: { itemId: 'bone_pistol', qty: 1 },
+    };
+    const armorRecipe = {
+      ...CRAFT_AMMO,
+      recipeId: 'craft_scarecrow_hood',
+      requirements: { level: 1 },
+      output: { itemId: 'scarecrow_hood', qty: 1 },
+    };
+    mockCraftLoad({
+      recipes: [weaponRecipe, armorRecipe],
+      activeJob: null,
+      items: [
+        {
+          id: 'bone_pistol',
+          type: 'weapon',
+          weaponCategory: 'light',
+          level: 1,
+          damage: { min: 9, max: 15 },
+        },
+        {
+          id: 'scarecrow_hood',
+          type: 'armor',
+          slot: 'head',
+          level: 1,
+          armor: { head: 5, torso: 0, arms: 0, legs: 0 },
+          setId: 'scarecrow',
+        },
+      ],
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.craft-card')).toHaveLength(2);
+    const weaponFilter = [...root.querySelectorAll('.item-filter-btn')].find(
+      (btn) => btn.textContent === t('ui.filter.weapon'),
+    );
+    weaponFilter.click();
+    await settle();
+
+    expect(root.querySelectorAll('.craft-card')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.bone_pistol.name'));
+    expect(root.textContent).not.toContain(t('item.scarecrow_hood.name'));
+  });
+
   it('starts a timed job and shows the countdown panel', async () => {
     mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
     const job = jobFixture();
@@ -1577,9 +1667,24 @@ describe('location arena entry', () => {
           level: CHARACTER.level,
           hp: CHARACTER.hp_current,
           hpMax: CHARACTER.hp_max,
-          weaponNameKey: 'item.rusty_pipe.name',
+          profession: 'medic',
           isPlayer: true,
         },
+        lanPlayers: [
+          {
+            id: 2,
+            name: 'Лан-друг',
+            factionId: 'soviet',
+            factionNameKey: 'faction.soviet.name',
+            icon: '☭',
+            level: 4,
+            hp: 90,
+            hpMax: 90,
+            profession: 'engineer',
+            isLan: true,
+            isPlayer: false,
+          },
+        ],
         actors: [
           {
             id: 55,
@@ -1590,7 +1695,7 @@ describe('location arena entry', () => {
             level: 3,
             hp: 80,
             hpMax: 80,
-            weaponNameKey: 'item.m1911a1.name',
+            profession: 'mercenary',
             isPlayer: false,
           },
         ],
@@ -1601,12 +1706,21 @@ describe('location arena entry', () => {
     await settle();
 
     const rows = [...root.querySelectorAll('.actor-row')];
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(rows[0].classList.contains('actor-self')).toBe(true);
     expect(rows[0].textContent).toContain(CHARACTER.name);
     expect(rows[0].textContent).toContain(t('ui.location.players.you'));
+    expect(rows[0].textContent).toContain(t('profession.medic.name'));
     expect(rows[0].querySelector('.actor-attack')).toBeNull();
-    expect(rows[1].querySelector('.actor-attack')).toBeTruthy();
+    // LAN players are real characters: no attack button, but they are marked.
+    expect(rows[1].textContent).toContain('Лан-друг');
+    expect(rows[1].textContent).toContain(t('ui.location.players.lan'));
+    expect(rows[1].textContent).toContain(t('profession.engineer.name'));
+    expect(rows[1].querySelector('.actor-attack')).toBeNull();
+    // Stub NPC: profession is shown, weapon is not, attack is available.
+    expect(rows[2].textContent).toContain(t('profession.mercenary.name'));
+    expect(rows[2].textContent).not.toContain(t('item.m1911a1.name'));
+    expect(rows[2].querySelector('.actor-attack')).toBeTruthy();
   });
 });
 

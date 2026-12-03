@@ -214,6 +214,15 @@ export function openDb(dbFile: string): Database.Database {
   if (!actorColumns.has('equipment_json')) {
     db.exec('ALTER TABLE location_actors ADD COLUMN equipment_json TEXT NULL');
   }
+  if (!actorColumns.has('archetype')) {
+    db.exec("ALTER TABLE location_actors ADD COLUMN archetype TEXT NOT NULL DEFAULT 'neutral'");
+  }
+  if (!actorColumns.has('profession')) {
+    db.exec('ALTER TABLE location_actors ADD COLUMN profession TEXT NULL');
+  }
+  if (!actorColumns.has('respawn_at')) {
+    db.exec('ALTER TABLE location_actors ADD COLUMN respawn_at TEXT NULL');
+  }
 
   const dungeonRunColumns = new Set(
     (db.prepare("PRAGMA table_info('dungeon_runs')").all() as { name: string }[]).map(

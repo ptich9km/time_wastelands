@@ -113,7 +113,17 @@ describe('C6c: recipes content', () => {
   });
 
   it('non-starter new recipes have levels from 2 to 8', () => {
-    for (const recipe of NEW_RECIPES.filter((entry) => !entry.starter)) {
+    // v0.6: the four level-1 prehistoric weapons are no longer starter
+    // recipes; city heads teach them for free.
+    const trainerLevelOne = new Set([
+      'craft_bone_pistol',
+      'craft_pipe_carbine',
+      'craft_scrap_hand_cannon',
+      'craft_bone_sniper',
+    ]);
+    for (const recipe of NEW_RECIPES.filter(
+      (entry) => !entry.starter && !trainerLevelOne.has(entry.id),
+    )) {
       expect(recipe.requirements.level, recipe.id).toBeGreaterThanOrEqual(2);
       expect(recipe.requirements.level, recipe.id).toBeLessThanOrEqual(8);
     }

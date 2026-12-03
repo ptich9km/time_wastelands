@@ -30,8 +30,7 @@
         "itemId": "bone_sniper",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scrap_hand_cannon",
@@ -62,8 +61,7 @@
         "itemId": "scrap_hand_cannon",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_pipe_carbine",
@@ -94,8 +92,7 @@
         "itemId": "pipe_carbine",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_bone_pistol",
@@ -126,8 +123,7 @@
         "itemId": "bone_pistol",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_medkit",

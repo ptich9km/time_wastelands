@@ -13,6 +13,8 @@ import {
 } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { armorCoverageText } from '../item-stats.js';
+import { itemCategory, matchesItemFilter, renderItemFilterBar } from './item-filters.js';
 
 // Emoji fallbacks for the items used by recipes. Names always come from the
 // `item.<id>.name` i18n keys, so no user-facing text is hardcoded here.
@@ -181,10 +183,11 @@ export function renderCraft(root, options = {}) {
   let jobTimer = null;
   let notice = '';
   let activeTab = 'craft';
+  let activeFilter = 'all';
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
   const results = new Map();
-  // v0.4: item definitions (id -> { icon, iconImage }) shipped with GET /api/craft,
-  // so ingredient and output slots can use real sprites, not emoji only.
+  // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
+  // slots use real sprites and the output panel can show level, damage and armour.
   const itemDefs = new Map();
 
   function countItem(itemId) {
@@ -195,6 +198,99 @@ export function renderCraft(root, options = {}) {
 
   function itemDef(itemId) {
     return itemDefs.get(itemId) ?? { icon: ITEM_ICONS[itemId] ?? '❓' };
+  }
+
+  function outputItem(recipe) {
+    return itemDef(recipe.output.itemId);
+  }
+
+  function outputCategory(recipe) {
+    return itemCategory(outputItem(recipe));
+  }
+
+  function availableFilters() {
+    const available = new Set();
+    for (const recipe of recipes) available.add(outputCategory(recipe));
+    return available;
+  }
+
+  const CATEGORY_ORDER = { weapon: 0, armor: 1, ammo: 2, items: 3 };
+
+  function sortedRecipes() {
+    return recipes
+      .filter((recipe) => matchesItemFilter(outputItem(recipe), activeFilter))
+      .sort((a, b) => {
+        const categoryA = CATEGORY_ORDER[outputCategory(a)] ?? 9;
+        const categoryB = CATEGORY_ORDER[outputCategory(b)] ?? 9;
+        if (categoryA !== categoryB) return categoryA - categoryB;
+        const levelA = outputItem(a).level ?? 0;
+        const levelB = outputItem(b).level ?? 0;
+        if (levelA !== levelB) return levelA - levelB;
+        return itemName(a.output.itemId).localeCompare(itemName(b.output.itemId));
+      });
+  }
+
+  function outputTypeText(item) {
+    if (item?.type === 'weapon') {
+      const key = `ui.weapon_category.${item.weaponCategory}`;
+      const label = t(key);
+      return label === key ? t('ui.filter.weapon') : label;
+    }
+    if (item?.type === 'armor') {
+      const slot = item.slot ? ` · ${t(`ui.inventory.slot.${item.slot}`)}` : '';
+      return `${t('ui.filter.armor')}${slot}`;
+    }
+    if (item?.type === 'ammo') return t('ui.craft.type.ammo');
+    if (item?.type === 'throwable') return t('ui.craft.type.throwable');
+    if (item?.type === 'consumable') return t('ui.craft.type.consumable');
+    if (item?.type === 'misc') return t('ui.craft.type.misc');
+    return t('ui.filter.items');
+  }
+
+  function outputLevelKey(item) {
+    if (item?.type === 'weapon') return 'ui.craft.weapon_level';
+    if (item?.type === 'armor') return 'ui.craft.armor_level';
+    return 'ui.craft.item_level';
+  }
+
+  function outputStatTexts(item) {
+    const stats = [];
+    if (item?.type === 'weapon' || item?.type === 'throwable') {
+      if (item.damage) {
+        stats.push(t('ui.item.damage', { min: item.damage.min, max: item.damage.max }));
+      }
+      if ((item.burst ?? 1) > 1) stats.push(t('ui.item.burst', { n: item.burst }));
+      if (item.range) stats.push(t('ui.item.range', { n: item.range }));
+      if (item.pen !== undefined) {
+        stats.push(t('ui.inventory.detail.pen', { pen: item.pen }));
+      }
+      if (item.apCost) stats.push(t('ui.item.ap', { n: item.apCost }));
+      if (item.ammoType) {
+        stats.push(
+          t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }),
+        );
+      }
+      if (item.charges !== undefined) {
+        stats.push(t('ui.craft.charges', { n: item.charges }));
+      }
+    }
+    if (item?.type === 'armor' && item.armor) {
+      stats.push(armorCoverageText(item.armor));
+      if (item.setId) {
+        stats.push(t('ui.craft.set', { name: t(`armor_set.${item.setId}.name`) }));
+      }
+    }
+    if (item?.type === 'ammo') {
+      if (item.ammoType) {
+        stats.push(t('ui.craft.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
+      }
+      if (item.charges !== undefined) {
+        stats.push(t('ui.craft.pack', { n: item.charges }));
+      }
+      if (item.damageBonus) stats.push(t('ui.craft.damage_bonus', { n: item.damageBonus }));
+      if (item.penBonus) stats.push(t('ui.craft.pen_bonus', { n: item.penBonus }));
+    }
+    return stats;
   }
 
   function rememberItemDefs(craftData) {
@@ -257,7 +353,31 @@ export function renderCraft(root, options = {}) {
       return;
     }
 
-    for (const recipe of recipes) {
+    const available = availableFilters();
+    if (activeFilter !== 'all' && !available.has(activeFilter)) activeFilter = 'all';
+    list.append(
+      renderItemFilterBar(activeFilter, (filter) => {
+        activeFilter = filter;
+        render();
+      }, available),
+    );
+    if (!available.has('weapon')) {
+      const hint = document.createElement('p');
+      hint.className = 'location-meta craft-weapon-hint';
+      hint.textContent = t('ui.craft.weapon_hint');
+      list.append(hint);
+    }
+
+    const shown = sortedRecipes();
+    if (shown.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.filter.empty');
+      list.append(empty);
+      return;
+    }
+
+    for (const recipe of shown) {
       list.append(buildCard(recipe));
     }
   }
@@ -471,6 +591,66 @@ export function renderCraft(root, options = {}) {
     render();
   }
 
+  function buildOutputPanel(recipe) {
+    const item = outputItem(recipe);
+    const panel = document.createElement('div');
+    panel.className = 'craft-output';
+
+    const head = document.createElement('div');
+    head.className = 'craft-output-head';
+    const icon = itemIcon(item, '❓', 'craft-output-icon item-icon');
+    const title = document.createElement('div');
+    title.className = 'craft-output-title';
+    const name = document.createElement('span');
+    name.className = 'craft-output-name';
+    name.textContent = `${itemName(recipe.output.itemId)} ×${recipe.output.qty}`;
+    const meta = document.createElement('div');
+    meta.className = 'craft-output-meta';
+    const type = document.createElement('span');
+    type.className = 'craft-output-type';
+    type.textContent = outputTypeText(item);
+    meta.append(type);
+    if (item?.level !== undefined) {
+      const level = document.createElement('span');
+      level.className = 'craft-output-level';
+      level.textContent = t(outputLevelKey(item), { level: item.level });
+      meta.append(level);
+    }
+    if (item?.type === 'weapon' && item.handsRequired) {
+      const hands = document.createElement('span');
+      hands.className = 'craft-output-hands';
+      hands.textContent = t(
+        item.handsRequired > 1 ? 'ui.craft.hands.two' : 'ui.craft.hands.one',
+      );
+      meta.append(hands);
+    }
+    title.append(name, meta);
+    head.append(icon, title);
+    panel.append(head);
+
+    const stats = outputStatTexts(item);
+    if (stats.length > 0) {
+      const statList = document.createElement('div');
+      statList.className = 'craft-output-stats';
+      for (const text of stats) {
+        const stat = document.createElement('span');
+        stat.className = 'craft-output-stat';
+        stat.textContent = text;
+        statList.append(stat);
+      }
+      panel.append(statList);
+    }
+
+    const descKey = item?.descriptionKey ?? recipe.descriptionKey;
+    if (descKey) {
+      const desc = document.createElement('p');
+      desc.className = 'craft-output-desc';
+      desc.textContent = t(descKey);
+      panel.append(desc);
+    }
+    return panel;
+  }
+
   function buildCard(recipe) {
     const card = document.createElement('div');
     card.className = `craft-card${recipe.canCraft ? '' : ' disabled'}`;
@@ -552,17 +732,7 @@ export function renderCraft(root, options = {}) {
     const outputLabel = document.createElement('p');
     outputLabel.className = 'craft-section-label';
     outputLabel.textContent = t('ui.craft.output');
-    const output = document.createElement('div');
-    output.className = 'craft-output';
-    const outputIcon = itemIcon(
-      itemDef(recipe.output.itemId),
-      '❓',
-      'craft-output-icon item-icon',
-    );
-    const outputName = document.createElement('span');
-    outputName.className = 'craft-output-name';
-    outputName.textContent = `${itemName(recipe.output.itemId)} ×${recipe.output.qty}`;
-    output.append(outputIcon, outputName);
+    const output = buildOutputPanel(recipe);
 
     const actions = document.createElement('div');
     actions.className = 'craft-actions';

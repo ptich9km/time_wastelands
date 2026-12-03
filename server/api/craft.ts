@@ -38,14 +38,9 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       for (const input of recipe.inputs) usedItemIds.add(input.itemId);
       usedItemIds.add(recipe.output.itemId);
     }
-    const itemDefs = app.gameData.items.items
-      .filter((item) => usedItemIds.has(item.id))
-      .map((item) => ({
-        id: item.id,
-        nameKey: item.nameKey,
-        icon: item.icon,
-        iconImage: item.iconImage,
-      }));
+    // v0.6: the workbench needs the full output definition to explain what the
+    // recipe actually produces (item level, damage, armour coverage, set, ...).
+    const itemDefs = app.gameData.items.items.filter((item) => usedItemIds.has(item.id));
 
     return {
       recipes: visible

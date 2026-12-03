@@ -1597,10 +1597,20 @@ body {
   border-left: 3px solid var(--accent);
   background: rgba(201, 162, 39, 0.08);
 }
-.actor-you {
+.actor-you,
+.actor-lan {
   color: var(--accent);
   font-size: 12px;
   font-weight: 600;
+}
+
+.actor-lan {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0 5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  opacity: 0.85;
 }
 .actor-meta {
   font-family: 'JetBrains Mono', monospace;
@@ -3036,23 +3046,64 @@ body {
 
 .craft-output {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 10px;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 10px;
   background: #211c18;
   border: 1px dashed var(--border);
   border-radius: var(--radius);
 }
 
+.craft-output-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .craft-output-icon {
-  width: 28px;
-  height: 28px;
-  font-size: 20px;
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+}
+
+.craft-output-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .craft-output-name {
   font-weight: 600;
   color: var(--accent);
+}
+
+.craft-output-meta,
+.craft-output-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.craft-output-meta {
+  opacity: 0.85;
+}
+
+.craft-output-level {
+  color: #c9a227;
+}
+
+.craft-output-stat {
+  color: #d8ccb8;
+}
+
+.craft-output-desc {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.75;
 }
 
 .craft-actions {

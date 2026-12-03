@@ -285,7 +285,7 @@ describe('craft and trainer REST API', () => {
     const list = await app.inject({ method: 'GET', url: '/api/npc/koval?lang=ru' });
     expect(list.statusCode).toBe(200);
     const training = list.json().npc.training;
-    expect(training).toHaveLength(67);
+    expect(training).toHaveLength(71);
     const ammoEntry = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light',
     );

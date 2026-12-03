@@ -4,7 +4,7 @@ import type { FastifyInstance } from 'fastify';
 import type { WorldFile, Location } from '../schemas/world';
 import { getCharacter, type Character } from '../game/entities/character';
 import { updateCharacter } from '../db/character-repo';
-import { getEquipped } from '../db/inventory-repo';
+import { listPresentCharacters } from '../db/presence-repo';
 import {
   getVisibleLocations,
   getVisitedLocations,
@@ -24,6 +24,7 @@ import {
   ensureLocationActors,
   getLocationActors,
   rollActorAmbush,
+  rollActorHelpers,
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { listCaravansAt } from '../game/economy/caravans';
@@ -163,27 +164,25 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     ensureLocationActors(app.db, world, character, app.gameData.items.items);
     const actors = getLocationActors(app.db, loc.id).map((actor) => {
       const faction = getFaction(actor.factionId);
-      const weapon = app.gameData.items.items.find((item) => item.id === actor.weaponId);
       return {
         id: actor.id,
         nameKey: actor.nameKey,
         factionId: actor.factionId,
-        factionNameKey: faction?.nameKey ?? actor.factionId,
-        icon: faction?.icon ?? '?',
+        factionNameKey: faction?.nameKey ?? 'ui.faction.neutral',
+        icon: faction?.icon ?? '•',
+        archetype: actor.archetype,
+        profession: actor.profession,
         level: actor.level,
         hp: actor.hp,
         hpMax: actor.hpMax,
-        weaponNameKey: weapon?.nameKey ?? null,
         isPlayer: false,
+        isLan: false,
       };
     });
     // v0.5-fix: the current character is part of "Players nearby" as well. The
-    // row is display-only; there is no attack button for yourself.
+    // row is display-only; there is no attack button for yourself. v0.6: real
+    // LAN characters in this location are merged into the same list.
     const playerFaction = character.faction_id ? getFaction(character.faction_id) : null;
-    const equippedWeapon = getEquipped(app.db).find((entry) => entry.slot === 'weapon');
-    const playerWeapon = equippedWeapon
-      ? app.gameData.items.items.find((item) => item.id === equippedWeapon.itemId)
-      : undefined;
     const player = loc.id === character.location_id
       ? {
           id: character.id,
@@ -191,13 +190,30 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
           factionId: character.faction_id,
           factionNameKey: playerFaction?.nameKey ?? 'ui.faction.neutral',
           icon: playerFaction?.icon ?? '•',
+          profession: character.profession,
           level: character.level,
           hp: character.hp_current,
           hpMax: character.hp_max,
-          weaponNameKey: playerWeapon?.nameKey ?? null,
           isPlayer: true,
+          isLan: false,
         }
       : null;
+    const lanPlayers = listPresentCharacters(app.db, loc.id, character.id).map((entry) => {
+      const faction = entry.faction_id ? getFaction(entry.faction_id) : null;
+      return {
+        id: entry.id,
+        name: entry.name,
+        factionId: entry.faction_id,
+        factionNameKey: faction?.nameKey ?? 'ui.faction.neutral',
+        icon: faction?.icon ?? '•',
+        profession: entry.profession,
+        level: entry.level,
+        hp: entry.hp_current,
+        hpMax: entry.hp_max,
+        isPlayer: false,
+        isLan: true,
+      };
+    });
     const myBattle = getActiveBattleForParticipant(app.db, character.id);
     const activeBattles = listActiveBattlesInLocation(app.db, loc.id).map((battle) => {
       const myParticipant = battle.participants.find(
@@ -286,6 +302,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       })),
       actors,
       player,
+      lanPlayers,
       activeBattle,
       activeBattles,
     };
@@ -373,14 +390,15 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     onExplore(app.db, targetId, app.gameData.quests.quests);
 
     ensureLocationActors(app.db, world, character, app.gameData.items.items);
-    const ambush = rollActorAmbush(app.db, targetId);
+    const ambush = rollActorAmbush(app.db, target);
     if (ambush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const group = [ambush, ...rollActorHelpers(app.db, ambush)];
       const battle = buildBattleState(
         app.db,
         world,
         { ...character, location_id: targetId },
-        [actorToMob(ambush, app.gameData.items.items)],
+        group.map((entry) => actorToMob(entry, app.gameData.items.items)),
         lang,
         app.gameData.items.items,
         [],

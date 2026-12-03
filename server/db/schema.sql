@@ -284,12 +284,15 @@ CREATE TABLE IF NOT EXISTS location_actors (
   location_id TEXT NOT NULL,
   name_key TEXT NOT NULL,
   faction_id TEXT NOT NULL,
+  archetype TEXT NOT NULL DEFAULT 'neutral',
+  profession TEXT NULL,
   level INTEGER NOT NULL,
   hp INTEGER NOT NULL,
   hp_max INTEGER NOT NULL,
   weapon_id TEXT NULL,
   equipment_json TEXT NULL,
   status TEXT NOT NULL DEFAULT 'alive' CHECK (status IN ('alive', 'dead')),
+  respawn_at TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );

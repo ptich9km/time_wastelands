@@ -12,8 +12,14 @@ import {
   actorToMob,
   ensureLocationActors,
   getLocationActors,
+  isFarmLocation,
   markActorsDeadForBattle,
+  refreshLocationActors,
+  rollActorAmbush,
+  rollActorHelpers,
 } from '../server/game/entities/location-actor';
+import { listPresentCharacters } from '../server/db/presence-repo';
+import { registerAccount } from '../server/auth/accounts';
 import { getFactionStates } from '../server/game/entities/faction';
 import { getActiveBattleForCharacter } from '../server/db/battle-repo';
 import { worldRoutes } from '../server/api/world';
@@ -37,7 +43,7 @@ beforeEach(() => {
     name: 'Странник',
     level: 1,
     location_id: gameData.world.startLocationId,
-  } as never);
+  } as never, gameData.items.items);
 });
 
 afterEach(() => db.close());
@@ -86,7 +92,7 @@ describe('v0.5 location actors', () => {
       expect(mob.equipment?.armor).toEqual({
         head: actor.equipment.armor.head,
         torso: actor.equipment.armor.torso,
-        arms: null,
+        arms: actor.equipment.armor.arms,
         legs: actor.equipment.armor.legs,
       });
     }
@@ -107,11 +113,30 @@ describe('v0.5 location actors', () => {
     await app.register(worldRoutes);
     await app.register(actorRoutes);
 
+    const account = registerAccount(db, 'locfriend', 'secret1');
+    expect(account.ok).toBe(true);
+    if (!account.ok) return;
+    const friend = createCharacter(db, {
+      name: 'Лан-друг',
+      startLocationId: 'zarya',
+      accountId: account.account.id,
+    });
+    db.prepare(
+      `INSERT INTO sessions (token, account_id, character_id, last_seen_at)
+       VALUES (?, ?, ?, datetime('now'))`,
+    ).run('loc-token', account.account.id, friend.id);
+
     const loc = await app.inject({ method: 'GET', url: '/api/location/zarya' });
     expect(loc.statusCode).toBe(200);
+    expect(loc.json().lanPlayers).toContainEqual(
+      expect.objectContaining({ id: friend.id, name: 'Лан-друг', isLan: true }),
+    );
     const actors = loc.json().actors;
-    expect(actors.length).toBeGreaterThanOrEqual(2);
+    expect(actors.length).toBeGreaterThanOrEqual(1);
     expect(actors[0].icon).toBeTruthy();
+    expect(actors[0].profession).toBeTruthy();
+    expect(actors[0].weaponNameKey).toBeUndefined();
+    expect(loc.json().player.weaponNameKey).toBeUndefined();
     // The current character is a separate, display-only row.
     expect(loc.json().player).toMatchObject({
       name: 'Странник',
@@ -121,7 +146,9 @@ describe('v0.5 location actors', () => {
       level: 1,
     });
 
-    const target = actors[0];
+    const target = actors.find(
+      (entry: { factionId: string }) => entry.factionId !== 'neutral',
+    ) ?? actors[0];
     const attack = await app.inject({
       method: 'POST',
       url: `/api/actors/${target.id}/attack`,
@@ -132,12 +159,107 @@ describe('v0.5 location actors', () => {
     expect(body.battleId).toEqual(expect.any(String));
     const battle = getActiveBattleForCharacter(db)!;
     expect(battle.participants.some((p) => p.refId === `actor_${target.id}`)).toBe(true);
-    expect(battle.context.factionVictimId).toBe(target.factionId);
-    // Starting a fight must not cost reputation; victory settles it.
-    expect(getFactionStates(db).find((f) => f.id === target.factionId)!.reputation)
-      .toBe(0);
+    if (target.factionId !== 'neutral') {
+      expect(battle.context.factionVictimId).toBe(target.factionId);
+      // Starting a fight must not cost reputation; victory settles it.
+      expect(getFactionStates(db).find((f) => f.id === target.factionId)!.reputation)
+        .toBe(0);
+    } else {
+      expect(battle.context.factionVictimId).toBeUndefined();
+    }
 
     await app.close();
+  });
+
+  it('seeds 1-10 people per location with 1-3 faction members', () => {
+    for (const location of gameData.world.locations) {
+      const actors = getLocationActors(db, location.id);
+      expect(actors.length, location.id).toBeGreaterThanOrEqual(1);
+      expect(actors.length, location.id).toBeLessThanOrEqual(10);
+      const factionCount = actors.filter((actor) => actor.factionId !== 'neutral').length;
+      expect(factionCount, location.id).toBeGreaterThanOrEqual(1);
+      expect(factionCount, location.id).toBeLessThanOrEqual(3);
+      for (const actor of actors) {
+        expect(actor.profession, `${location.id}:${actor.id}`).toBeTruthy();
+        expect(['neutral', 'faction', 'corsair']).toContain(actor.archetype);
+      }
+    }
+  });
+
+  it('gives stubs level-scaled clothes, ammo and medkits', () => {
+    const actor = getLocationActors(db, 'zarya').find(
+      (entry) => entry.equipment.weaponId && entry.equipment.armor.torso,
+    );
+    expect(actor).toBeTruthy();
+    const mob = actorToMob(actor!, gameData.items.items);
+    expect(mob.equipment?.armor?.torso).toBe(actor!.equipment.armor.torso);
+    expect(mob.equipment?.armor?.arms).toBe(actor!.equipment.armor.arms);
+    const ammo = mob.loot.guaranteed.find((entry) => entry.itemId.startsWith('ammo_'));
+    const medkit = mob.loot.guaranteed.find((entry) => entry.itemId === 'medkit');
+    expect(ammo?.qty?.[0]).toBe(1 + Math.floor(actor!.level / 5));
+    expect(medkit?.qty?.[0]).toBe(1 + Math.floor(actor!.level / 7));
+  });
+
+  it('respawns a dead actor after its random timer', () => {
+    const actor = getLocationActors(db, 'zarya')[0];
+    markActorsDeadForBattle(db, 'victory', [`actor_${actor.id}`], () => 0);
+    const dead = db
+      .prepare('SELECT status, respawn_at FROM location_actors WHERE id = ?')
+      .get(actor.id) as { status: string; respawn_at: string | null };
+    expect(dead.status).toBe('dead');
+    expect(dead.respawn_at).toBeTruthy();
+    db.prepare("UPDATE location_actors SET respawn_at = datetime('now', '-1 minute') WHERE id = ?")
+      .run(actor.id);
+    refreshLocationActors(db, gameData.world, gameData.items.items, () => 0.5);
+    const revived = getLocationActors(db, 'zarya').find((entry) => entry.id === actor.id);
+    expect(revived).toBeTruthy();
+    expect(revived?.respawnAt).toBeNull();
+  });
+
+  it('lets same-faction mates join the fight but never neutral ones', () => {
+    const zarya = getLocationActors(db, 'zarya');
+    const target = zarya.find(
+      (actor) =>
+        actor.factionId !== 'neutral' &&
+        zarya.some((other) => other.id !== actor.id && other.factionId === actor.factionId),
+    );
+    expect(target).toBeTruthy();
+    const helpers = rollActorHelpers(db, target!, () => 0);
+    expect(helpers.length).toBe(1);
+    expect(helpers[0].factionId).toBe(target!.factionId);
+
+    const neutral = zarya.find((actor) => actor.factionId === 'neutral');
+    expect(neutral).toBeTruthy();
+    expect(rollActorHelpers(db, neutral!, () => 0)).toEqual([]);
+  });
+
+  it('prefers corsair ambushes in farm locations', () => {
+    expect(isFarmLocation({ type: 'city', dangerLevel: 0 })).toBe(false);
+    expect(isFarmLocation({ type: 'waste', dangerLevel: 30 })).toBe(true);
+    const farm = gameData.world.locations.find((location) => location.id === 'ash_fields')!;
+    let calls = 0;
+    const sequence = [0.1, 0.1];
+    const ambush = rollActorAmbush(db, farm, () => sequence[calls++] ?? 0.1);
+    expect(ambush?.archetype).toBe('corsair');
+  });
+
+  it('lists recently active LAN characters in the same location', () => {
+    const account = registerAccount(db, 'lanfriend', 'secret1');
+    expect(account.ok).toBe(true);
+    if (!account.ok) return;
+    const friend = createCharacter(db, {
+      name: 'Лан-друг',
+      startLocationId: 'zarya',
+      accountId: account.account.id,
+    });
+    db.prepare(
+      `INSERT INTO sessions (token, account_id, character_id, last_seen_at)
+       VALUES (?, ?, ?, datetime('now'))`,
+    ).run('lan-token', account.account.id, friend.id);
+    const present = listPresentCharacters(db, 'zarya', 1);
+    expect(present).toContainEqual(
+      expect.objectContaining({ id: friend.id, name: 'Лан-друг' }),
+    );
   });
 
   it('marks actor dead after a won battle', () => {
