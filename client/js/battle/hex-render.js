@@ -10,6 +10,12 @@ import {
   playerFrameUrl,
   playerSpriteDir,
 } from './player-sprites.js';
+import {
+  bossArt,
+  bossClip as bossClipDef,
+  bossClipPriority,
+  bossFrameUrl,
+} from './boss-sprites.js';
 import { t } from '../i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -309,6 +315,156 @@ export function hexRender(container, params) {
   /** @type {Map<string, number>} */
   const lastMobSeq = new Map();
   let mobSeqReady = false;
+
+  // v0.7: one animation controller per visible boss participant. The map lives
+  // for the whole hexRender instance, so a WS update that rebuilds the SVG does
+  // not restart the current clip (spec 6.6).
+  /**
+   * @typedef {Object} BossController
+   * @property {string} participantId
+   * @property {string} mobId
+   * @property {string} clip
+   * @property {number} frame
+   * @property {number} accum
+   * @property {number} lastTick
+   * @property {boolean} oneShot
+   * @property {number} facing
+   * @property {number} walkUntil
+   * @property {ReturnType<typeof setInterval> | null} timer
+   */
+  /** @type {Map<string, BossController>} */
+  const bossControllers = new Map();
+
+  /**
+   * Live boss image for a participant, if the current SVG has one.
+   * @param {string} participantId
+   */
+  function bossImageFor(participantId) {
+    return /** @type {SVGImageElement | null} */ (
+      svg.querySelector(`.participant[data-participant="${participantId}"] .boss-sprite`)
+    );
+  }
+
+  /** @param {BossController} controller */
+  function writeBossFrame(controller) {
+    const image = bossImageFor(controller.participantId);
+    if (!image) return;
+    const url = bossFrameUrl(controller.mobId, controller.clip, controller.frame);
+    if (url) image.setAttribute('href', url);
+    if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+    else image.removeAttribute('transform');
+  }
+
+  /**
+   * @param {BossController} controller
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
+  function startBossClip(controller, clip, options = {}) {
+    const def = bossClipDef(controller.mobId, clip);
+    if (!def) return;
+    controller.clip = clip;
+    controller.frame = 0;
+    controller.accum = 0;
+    controller.oneShot = !def.loop;
+    controller.lastTick = Date.now();
+    controller.walkUntil = clip === 'walk'
+      ? controller.lastTick + (options.durationMs ?? (def.frames * 1000) / def.fps)
+      : 0;
+    writeBossFrame(controller);
+  }
+
+  /** @param {BossController} controller */
+  function tickBoss(controller) {
+    const now = Date.now();
+    const elapsed = controller.lastTick ? now - controller.lastTick : ANIM_TICK_MS;
+    controller.lastTick = now;
+    if (controller.clip === 'walk' && controller.walkUntil && now >= controller.walkUntil) {
+      startBossClip(controller, 'idle');
+      return;
+    }
+    const def = bossClipDef(controller.mobId, controller.clip);
+    if (!def) return;
+    controller.accum += elapsed;
+    const step = 1000 / def.fps;
+    if (controller.accum < step) return;
+    controller.accum = Math.min(controller.accum - step, step);
+    controller.frame += 1;
+    if (controller.frame >= def.frames) {
+      if (controller.oneShot && controller.clip === 'death') {
+        // Death holds its last frame and stops ticking for this boss.
+        controller.frame = def.frames - 1;
+        if (controller.timer !== null) {
+          clearInterval(controller.timer);
+          controller.timer = null;
+        }
+        writeBossFrame(controller);
+        return;
+      }
+      if (controller.oneShot) {
+        startBossClip(controller, 'idle');
+        return;
+      }
+      controller.frame = 0;
+    }
+    writeBossFrame(controller);
+  }
+
+  /**
+   * @param {{ id: string, refId: string }} participant
+   * @returns {BossController | null}
+   */
+  function ensureBossController(participant) {
+    const mobId = participant.refId;
+    if (!bossArt(mobId)) return null;
+    const existing = bossControllers.get(participant.id);
+    if (existing && existing.mobId === mobId) return existing;
+    if (existing && existing.timer !== null) clearInterval(existing.timer);
+    /** @type {BossController} */
+    const controller = {
+      participantId: participant.id,
+      mobId,
+      clip: 'idle',
+      frame: 0,
+      accum: 0,
+      lastTick: Date.now(),
+      oneShot: false,
+      facing: 1,
+      walkUntil: 0,
+      timer: null,
+    };
+    controller.timer = setInterval(() => tickBoss(controller), ANIM_TICK_MS);
+    bossControllers.set(participant.id, controller);
+    return controller;
+  }
+
+  /**
+   * Public trigger used by the battle screen for log-derived clips. Walk is
+   * also called from draw() when a fresh movePath arrives.
+   * @param {string} participantId
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
+  function triggerBossClip(participantId, clip, options = {}) {
+    const controller = bossControllers.get(participantId);
+    if (!controller) return;
+    if (controller.clip === 'death') return;
+    if (clip === 'death' || bossClipPriority(clip) >= bossClipPriority(controller.clip)) {
+      startBossClip(controller, clip, options);
+    }
+  }
+
+  /**
+   * Drops controllers for participants that left the battlefield.
+   * @param {Set<string>} activeIds
+   */
+  function pruneBossControllers(activeIds) {
+    for (const [id, controller] of bossControllers) {
+      if (activeIds.has(id)) continue;
+      if (controller.timer !== null) clearInterval(controller.timer);
+      bossControllers.delete(id);
+    }
+  }
 
   function playerImage() {
     return /** @type {SVGImageElement | null} */ (
@@ -678,15 +834,23 @@ export function hexRender(container, params) {
       );
     }
 
-    // Participant layer.
+    // Participant layer. Dead bosses stay on the map to hold their death frame
+    // (spec 6.5); every other dead participant is removed as before.
+    const activeParticipantIds = new Set(participants.map((p) => p.id));
     for (const p of participants) {
-      if (p.hp <= 0) continue;
+      const boss = p.kind === 'mob' ? bossArt(p.refId) : null;
+      if (p.hp <= 0 && !boss) continue;
       const center = hexToPixel(p.hex, hexSize);
       const movePath = freshMoves.get(p.id) ?? null;
-      const startCenter = movePath && p.isHuman ? hexToPixel(movePath[0], hexSize) : center;
+      const startCenter = movePath && p.isHuman && !boss
+        ? hexToPixel(movePath[0], hexSize)
+        : center;
+      const bossFlags = boss && p.isGolden ? ' boss-golden' : boss && p.isElite ? ' boss-elite' : '';
       const g = svgEl('g', {
         class: `participant ${p.kind}${
-          p.kind === 'mob' ? ` mob-${p.refId}${p.isGolden ? ' golden' : ''}` : ''
+          p.kind === 'mob'
+            ? ` mob-${p.refId}${p.isGolden ? ' golden' : ''}${p.isElite ? ' elite' : ''}${bossFlags}`
+            : ''
         }`,
         transform: `translate(${startCenter.x},${startCenter.y})`,
         'data-participant': p.id,
@@ -773,6 +937,48 @@ export function hexRender(container, params) {
         if (movedFrom) {
           animateTokenMove(g, hexToPixel(movedFrom, hexSize), center, PLAYER_MOVE_MS);
         }
+      } else if (boss) {
+        // v0.7: boss check runs before the isHuman branch — bandit_leader has
+        // the human tag and must not be drawn with the player atlas.
+        const controller = ensureBossController(p);
+        if (controller) {
+          controller.facing = mirrorsFacing(p.facing) ? -1 : 1;
+          if (p.hp <= 0 && controller.clip !== 'death') startBossClip(controller, 'death');
+          const size = hexSize * boss.scale;
+          const image = svgEl('image', {
+            class: 'boss-sprite',
+            x: -size / 2,
+            y: -size / 2,
+            width: size,
+            height: size,
+            preserveAspectRatio: 'xMidYMid meet',
+          });
+          const frameUrl = bossFrameUrl(controller.mobId, controller.clip, controller.frame);
+          if (frameUrl) image.setAttribute('href', frameUrl);
+          if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+          g.append(image);
+          // Static icon fallback: a missing atlas hides the image and shows the
+          // ordinary mob sprite, so a bad asset never breaks the battle map.
+          const files = p.isGolden
+            ? [`${p.refId}_golden.png`, `${p.refId}_elite.png`, `${p.refId}.png`]
+            : p.isElite
+              ? [`${p.refId}_elite.png`, `${p.refId}.png`]
+              : [`${p.refId}.png`];
+          const fallbackSize = hexSize * 1.1;
+          const fallback = svgSprite(
+            files.map((file) => `/assets/mobs/${file}`),
+            'mob-icon boss-fallback',
+            -fallbackSize / 2,
+            -fallbackSize / 2,
+            fallbackSize,
+          );
+          fallback.style.display = 'none';
+          image.addEventListener('error', () => {
+            image.style.display = 'none';
+            fallback.style.display = '';
+          });
+          g.append(fallback);
+        }
       } else if (p.isHuman) {
         // v0.5: human NPCs use the player sprite. They stand on the idle frame
         // and switch to the walk clip only while following a fresh move path.
@@ -821,7 +1027,7 @@ export function hexRender(container, params) {
         g.append(arrow);
       }
 
-      if (p.kind === 'mob' && p.refId && !p.isHuman) {
+      if (p.kind === 'mob' && p.refId && !p.isHuman && !boss) {
         const files = p.isGolden
           ? [`${p.refId}_golden.png`, `${p.refId}_elite.png`, `${p.refId}.png`]
           : p.isElite
@@ -853,7 +1059,15 @@ export function hexRender(container, params) {
           PLAYER_MOVE_MS,
         );
       }
+      // A fresh server route starts the walk loop; it falls back to idle after
+      // the path duration even if no further state update arrives.
+      if (boss && movePath) {
+        triggerBossClip(p.id, 'walk', {
+          durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
+        });
+      }
     }
+    pruneBossControllers(activeParticipantIds);
   }
 
   function hexFromEvent(e) {
@@ -924,6 +1138,14 @@ export function hexRender(container, params) {
     },
     playPlayerClip,
     resetPlayerClip,
+    /**
+     * Plays a boss clip from a fresh battle log trigger.
+     * @param {string} participantId
+     * @param {string} clip
+     */
+    playBossClip(participantId, clip) {
+      triggerBossClip(participantId, clip);
+    },
     floatingLabel(hex, text, className) {
       if (!bounds) return;
       const center = hexToPixel(hex, currentHexSize);
@@ -940,6 +1162,10 @@ export function hexRender(container, params) {
         clearInterval(animTimer);
         animTimer = null;
       }
+      for (const controller of bossControllers.values()) {
+        if (controller.timer !== null) clearInterval(controller.timer);
+      }
+      bossControllers.clear();
       stopPlayerMove();
       stopMobMoves();
       svg.removeEventListener('click', onClick);

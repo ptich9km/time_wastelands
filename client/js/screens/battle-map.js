@@ -17,6 +17,7 @@ import {
 import { hexRender } from '../battle/hex-render.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
 import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
+import { bossArt, bossClipFromEntry, bossClipPriority } from '../battle/boss-sprites.js';
 import {
   ARMOR_ANGLE_MULT,
   buildPath,
@@ -269,7 +270,7 @@ function targetOfEntry(entry, participants) {
 
 // Compare the last rendered state with the broadcast one. Only fresh log
 // entries and HP/position deltas produce effects, so reconnects stay silent.
-function detectEffects(previous, next) {
+export function detectEffects(previous, next) {
   const effects = {
     hits: [],
     misses: [],
@@ -279,6 +280,9 @@ function detectEffects(previous, next) {
     moves: [],
     playerAttack: null,
     reload: false,
+    // v0.7: one champion clip per boss participant, already resolved by
+    // priority (death > phase > special > attack).
+    bossClips: [],
   };
   if (!previous) return effects;
   const fresh = next.log.slice(previous.log.length);
@@ -344,6 +348,25 @@ function detectEffects(previous, next) {
     if (entry.type !== 'hit' && entry.type !== 'crit' && entry.type !== 'miss') continue;
     const target = targetOfEntry(entry, next.participants);
     if (target && target.kind === 'mob') effects.playerAttack = target;
+  }
+  // v0.7: boss clips are derived from the same fresh log entries. Walk is
+  // triggered by hex-render from movePath/moveSeq, so it is not listed here.
+  for (const p of next.participants) {
+    if (!bossArt(p.refId)) continue;
+    const old = before.get(p.id);
+    const candidates = [];
+    if (old && (p.bossPhase ?? 0) > (old.bossPhase ?? 0)) candidates.push('phase');
+    for (const entry of fresh) {
+      if (entry.actor !== p.id) continue;
+      const clip = bossClipFromEntry(entry);
+      if (clip) candidates.push(clip);
+    }
+    let chosen = null;
+    for (const clip of candidates) {
+      if (!chosen || bossClipPriority(clip) > bossClipPriority(chosen)) chosen = clip;
+    }
+    if (old && old.hp > 0 && p.hp <= 0) chosen = 'death';
+    if (chosen) effects.bossClips.push({ id: p.id, clip: chosen });
   }
   const oldPlayer = before.get('player') ?? previous.participants.find((p) => p.kind === 'player');
   const player = next.participants.find((p) => p.kind === 'player');
@@ -939,6 +962,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
   }
 
   function playEffects(effects) {
+    for (const trigger of effects.bossClips) {
+      ui.mapView?.playBossClip(trigger.id, trigger.clip);
+    }
     for (const moved of effects.moves) {
       ui.mapView?.playPlayerClip('walk', mirrorsFacing(moved.facing) ? -1 : 1);
     }
