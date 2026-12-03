@@ -1,0 +1,374 @@
+SPEC-15: профессии, мастера, контракты и репутация — первый этап
+Статус: draft v0.1
+Связанные системы: professions.json, npcs.json, contracts.json, faction-repo,
+contracts entity, battle start/support, UI локации и контрактов.
+
+1. ЦЕЛЬ ЭТАПА
+1.1. Дать каждой из 7 существующих профессий понятный игровой цикл:
+     мастер -> ранг -> контракты -> награда -> новая цель.
+1.2. Добавить повторяемые профессиональные контракты, а не одноразовые квесты.
+1.3. Добавить ремонт репутации, чтобы корсар/агрессивная игра не приводила
+     к вечному KOS у всех фракций.
+1.4. Добавить шанс поддержки от фракции с высоким стендингом.
+1.5. Не добавлять новые профессии в этом этапе. Корсар и майнер — это
+     подветки/работы, а не восьмая и девятая профессия.
+
+2. ГРАНИЦЫ ЭТАПА
+2.1. Входит:
+     - 7 мастеров профессий (4 существующих NPC + 3 новых);
+     - таблица рангов профессии;
+     - 14 профессиональных контрактов;
+     - генерация 4 ремонтных работ на репутацию;
+     - эффект поддержки от фракции;
+     - UI ранга и контрактов.
+2.2. Не входит:
+     - полноценный дружественный NPC-токен в бою;
+     - свой магазин торговца;
+     - шахтные жилы и майнерская профессия;
+     - корсарский чёрный рынок;
+     - эскорт, оборона объекта, триаж и волны;
+     - новые профессии и их бонусы.
+2.3. Поддержка на этом этапе — боевой эффект, а не отдельный союзник.
+     Полноценный ally-токен — следующий этап.
+
+3. ПРОФЕССИИ И МАСТЕРА
+3.1. Соответствие профессий и NPC:
+
+| Профессия | NPC | ID | Город/локация | Статус |
+|---|---|---|---|---|
+| trader | Торговый посредник | broker | zarya | новый |
+| medic | Вера | vera | zarya | существующий |
+| mercenary | Капитан наёмников | merc_captain | pepel | новый |
+| engineer | Коваль | koval | zarya | существующий |
+| scavenger | Молчун | molchun | pepel | существующий |
+| stalker | Мастер троп | trail_master | rusty_key | новый |
+| psionik | Отшельник-псионик | psionik_hermit | old_hospital | существующий |
+
+3.2. `data/npcs.json`:
+     - добавить необязательное поле `professionId`;
+     - заполнить его для 7 NPC выше;
+     - трём новым NPC добавить nameKey, role, portrait, dialogueKeys,
+       rumorKeys, professionId;
+     - временные портреты: `/assets/portraits/male_trader.png`,
+       `/assets/portraits/male_bandit.png`, `/assets/portraits/male_wanderer.png`.
+       Позже заменить на отдельные bust-портреты.
+3.3. Мастер виден всем, но контракты и ранг показывает только носителю
+     своей профессии. Чужая профессия получает нейтральную реплику.
+3.4. `GET /api/npc/:id` дополнительно отдаёт:
+     - professionId;
+     - isProfessionMaster;
+     - professionRank (если профессия совпала);
+     - professionPoints;
+     - nextRankPoints.
+3.5. Диалог мастера показывает:
+     - название профессии;
+     - текущий ранг и титул;
+     - прогресс до следующего ранга;
+     - список доступных контрактов (ссылка на доску контрактов).
+3.6. Тренировка рецептов у Коваля остаётся отдельным блоком и не смешивается
+     с профессиейными контрактами.
+
+4. ТАБЛИЦА profession_rank
+4.1. Новый файл данных: `data/profession-ranks.json`, общая лестница для
+     всех профессий.
+4.2. Схема:
+
+| rank | points | titleKey | contractMoneyMult |
+|---|---:|---|---:|
+| 1 | 0 | profession.rank.1 | 1.00 |
+| 2 | 2 | profession.rank.2 | 1.05 |
+| 3 | 5 | profession.rank.3 | 1.10 |
+| 4 | 9 | profession.rank.4 | 1.15 |
+| 5 | 14 | profession.rank.5 | 1.20 |
+
+4.3. `points` — накопленные очки профессии. Один профессиональный контракт даёт
+     1 очко, если в контракте не указано иное.
+4.4. Ранг = максимальный rank, у которого points <= накопленные очки.
+4.5. Деньги за профессиональный контракт умножаются на contractMoneyMult ранга.
+     Округление: Math.round.
+4.6. Ранг 2 открывает контракты с minProfessionRank = 2.
+4.7. Смена профессии не удаляет старый прогресс. В `character_profession_rank`
+     хранится отдельная строка на каждую профессию; применяется только
+     текущая.
+4.8. Новая таблица БД:
+
+CREATE TABLE IF NOT EXISTS character_profession_rank (
+  character_id INTEGER NOT NULL,
+  profession_id TEXT NOT NULL,
+  points INTEGER NOT NULL DEFAULT 0,
+  rank INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (character_id, profession_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+4.9. `deleteCharacter` должен удалять `character_profession_rank`
+     вместе с остальными дочерними таблицами.
+4.10. Репозиторий: `server/db/profession-rank-repo.ts`.
+      Функции:
+      - getProfessionProgress(db, characterId, professionId);
+      - addProfessionPoints(db, characterId, professionId, points);
+      - listProfessionProgress(db, characterId);
+      - deleteProfessionProgress(db, characterId).
+
+5. КОНТРАКТЫ: 14 ШТУК
+5.1. Расширить `ContractSchema`:
+     - professionId?: IdSchema;
+     - minProfessionRank?: int >= 1, default 1;
+     - professionPoints?: int >= 0, default 1;
+     - repairFactionId?: IdSchema (для генерируемых ремонтных работ).
+5.2. `getContractBoard`:
+     - скрывает контракты чужих профессий;
+     - показывает контракты своей профессии, если ранг достаточен;
+     - если ранг мал, возвращает причину `profession_rank`;
+     - если профессия не выбрана, профессиональные контракты скрыты.
+5.3. `acceptContract` дополнительно проверяет:
+     - professionId совпадает с character.profession;
+     - rank >= minProfessionRank;
+     - ошибки `profession`, `profession_rank`.
+5.4. `claimContract`:
+     - начисляет professionPoints;
+     - применяет contractMoneyMult;
+     - возвращает rankUp/newRank в rewards;
+     - для repairFactionId считает репутацию по формуле из раздела 6.
+5.5. Доска контрактов показывает:
+     - профессию;
+     - требуемый ранг;
+     - ранг игрока;
+     - очки до следующего ранга.
+
+5.6. Таблица контрактов:
+
+| ID | Профессия | Ранг | Тип | Город | Цель | Кол-во | Мин. ур. | CD мин | Награда |
+|---|---|---:|---|---|---|---:|---:|---:|---|
+| trader_master_medkit_run | trader | 1 | deliver zarya->pepel | zarya | medkit | 3 | 1 | 30 | 120 money, 50 xp, ammo_light x1 |
+| trader_master_ammo_run | trader | 2 | deliver zarya->rusty_key | zarya | ammo_medium | 4 | 2 | 35 | 190 money, 70 xp, medkit x1 |
+| medic_master_bandage_run | medic | 1 | deliver zarya->zarya | zarya | bandage | 5 | 1 | 25 | 80 money, 40 xp, medkit x1 |
+| medic_master_antidote_run | medic | 2 | deliver zarya->old_hospital | zarya | spore_antidote | 2 | 2 | 40 | 160 money, 75 xp, chemicals x2 |
+| merc_master_bandit_hunt | mercenary | 1 | kill | pepel | bandit_brute | 2 | 2 | 30 | 170 money, 75 xp, ammo_medium x2 |
+| merc_master_marauder_hunt | mercenary | 2 | kill | pepel | marauder | 3 | 3 | 40 | 260 money, 110 xp, medkit x2 |
+| engineer_master_scrap_run | engineer | 1 | deliver zarya->rusty_key | zarya | scrap_metal | 8 | 1 | 30 | 110 money, 50 xp, electronics x1 |
+| engineer_master_electronics_run | engineer | 2 | deliver zarya->pepel | zarya | electronics | 3 | 3 | 40 | 210 money, 85 xp, polymer x3 |
+| scavenger_master_polymer_run | scavenger | 1 | deliver pepel->rusty_key | pepel | polymer | 5 | 1 | 30 | 120 money, 55 xp, scrap_metal x3 |
+| scavenger_master_sample_run | scavenger | 2 | deliver pepel->zarya | pepel | spore_sample | 3 | 3 | 45 | 180 money, 80 xp, medkit x2 |
+| stalker_master_scout_hunt | stalker | 1 | kill | rusty_key | bandit_scout | 3 | 1 | 30 | 140 money, 65 xp, ammo_light x2 |
+| stalker_master_hound_hunt | stalker | 2 | kill | rusty_key | spore_hound | 2 | 3 | 40 | 230 money, 95 xp, bandage x3 |
+| psi_master_cultist_hunt | psionik | 1 | kill | old_hospital | cultist | 3 | 3 | 35 | 180 money, 80 xp, stimpack x1 |
+| psi_master_energy_run | psionik | 2 | deliver old_hospital->waste_edge | old_hospital | energy_cell | 1 | 4 | 45 | 220 money, 100 xp, stimpack x2 |
+
+5.7. Все 14 контрактов повторяемые, cooldown как в таблице.
+5.8. Для deliver-контрактов без `cargo` игрок должен принести предмет
+     сам; claim списывает targetId.
+5.9. Для kill-контрактов locationId — город мастера, цель убивается
+     в любом месте; onContractKill уже это поддерживает.
+5.10. Тест `v06-craft-arbitrage`-класса: награда за deliver не должна
+      превышать рыночную стоимость предмета настолько, чтобы покупать
+      предмет в магазине и сдавать контракт с бесконечной прибылью.
+      Для дорогих предметов цена награды поднята, но проверка обязательна.
+
+6. РЕМОНТ РЕПУТАЦИИ
+6.1. Ремонтные работы генерируются в коде, а не лежат 4 записями в
+     contracts.json. Итого на доске: 14 профессиональных + до 4 ремонтных.
+6.2. Ремонтная работа для фракции:
+     - id: repair_<factionId>;
+     - kind: deliver;
+     - locationId = destinationId = город фракции;
+     - targetId: medkit, qty 2;
+     - minLevel: 2;
+     - cooldownMinutes: 60;
+     - repairFactionId: factionId;
+     - rewards: 0 money, 20 xp, без предметов.
+6.3. Города фракций:
+     - soviet -> zarya;
+     - usa -> pepel;
+     - europe -> rusty_key;
+     - china -> caravan_stop.
+6.4. Ремонтная работа видна только при reputation < 0.
+6.5. Формула:
+
+deficit = max(0, -reputation)
+amount = min(20, 8 + floor(deficit / 10))
+newReputation = min(0, reputation + amount)
+
+6.6. Примеры:
+     - rep -15 -> +9, итог -6;
+     - rep -39 -> +11, итог -28;
+     - rep -100 -> +18, итог -82.
+6.7. Ремонт никогда не поднимает репутацию выше 0. Дальше — обычные
+     контракты и квесты фракции.
+6.8. Ремонт списывает 2 medkit через существующий deliver-механизм.
+6.9. Атака на фракцию по-прежнему даёт только жертве -15. Союзные
+     фракции в этом этапе не каскадируются, чтобы не получить KOS у всех.
+6.10. Новая функция в faction-repo: repairReputation(db, factionId, amount)
+      с clamp к 0.
+
+7. ПОДДЕРЖКА ОТ ФРАКЦИИ
+7.1. На этом этапе поддержка — эффект, а не отдельный юнит.
+7.2. Триггер: только открытый мир:
+     - encounter после travel;
+     - нападение location actor;
+     - засада.
+     Не срабатывает в арене, данже, миссии и при нападении игрока на
+     фракционный патруль.
+7.3. Кандидат:
+     - если у игрока есть faction_id — эта фракция;
+     - иначе фракция с максимальной репутацией, но только если rep >= 25.
+7.4. Нужен живой actor этой фракции в текущей локации.
+7.5. Шанс:
+
+chance = clamp(0.10 + reputation / 100 * 0.50, 0, 0.60)
+
+     при rep < 0 шанс = 0.
+     Примеры: rep 25 -> 22.5%; rep 50 -> 35%; rep 100 -> 60%.
+7.6. При успехе на игрока вешается эффект:
+     - id: faction_support_<factionId>;
+     - kind: buff;
+     - ttlRounds: 3;
+     - payload: { apBonus: 1 };
+     - в лог добавляется battle.log.faction_support с именем фракции.
+7.7. Эффект использует существующую систему эффектов; новых полей
+     BattleState не требуется.
+7.8. UI показывает существующий бейдж эффекта. Отдельный союзник-токен,
+     его смерть и потеря репутации — следующий этап.
+7.9. Если позже делать полноценного ally-токена, использовать ту же
+     формулу и того же actor; не менять данные контрактов.
+
+8. ФАЙЛЫ И СХЕМЫ
+8.1. Данные:
+     - data/profession-ranks.json — новый;
+     - data/npcs.json — professionId, 3 новых NPC;
+     - data/contracts.json — 14 контрактов;
+     - data/i18n/ru.json, en.json — ключи мастеров, рангов, контрактов,
+       причин, поддержки.
+8.2. Схемы:
+     - server/schemas/profession-ranks.ts — новый;
+     - server/schemas/npcs.ts — professionId;
+     - server/schemas/contracts.ts — professionId, minProfessionRank,
+       professionPoints, repairFactionId;
+     - server/schemas/loader.ts — загрузка professionRanks, кросс-валидация
+       professionId, NPC, контрактов, рангов;
+     - GameData.professionRanks?: ProfessionRanksFile.
+8.3. БД:
+     - server/db/schema.sql — character_profession_rank;
+     - server/db/profession-rank-repo.ts — новый;
+     - server/db/character-repo.ts — удаление новой таблицы при deleteCharacter;
+     - server/db/faction-repo.ts — repairReputation.
+8.4. Игровая логика:
+     - server/game/entities/profession-rank.ts — новый: rankForPoints,
+       getProfessionProgress, addProfessionPoints, maybe view;
+     - server/game/economy/contracts.ts — profession/rank gates, points,
+       money multiplier, repair jobs/formula;
+     - server/game/entities/faction.ts — FACTION_CITY, repair helper;
+     - server/game/battle/start.ts или world.ts — применение support effect
+       в open-world точках;
+     - server/game/battle/state.ts — только если понадобится новый effect id;
+       желательно переиспользовать buff.
+8.5. API:
+     - server/api/npc.ts — professionId, rank view;
+     - server/api/contracts.ts — profession/rank поля, repair jobs, rankUp;
+     - server/api/profession.ts — rank/points/nextRank в GET /api/profession;
+     - server/api/character.ts — при необходимости rank view.
+8.6. Клиент:
+     - client/js/screens/location.js — блок мастера/ранга в NPC-диалоге;
+     - client/js/screens/contracts.js — профессия, ранг, причина
+       profession_rank, rankUp;
+     - client/js/screens/character.js — ранг текущей профессии;
+     - client/js/screens/battle-map.js — существующий бейдж effect;
+     - client/js/main.js — только если нужен новый переход/обновление.
+8.7. Тесты:
+     - tests/v06-profession-contracts.test.ts;
+     - tests/client-screens.test.js — мастер и доска контрактов;
+     - tests/v05-actors.test.ts — support chance/effect не ломает actor-помощь;
+     - tests/v06-world-economy.test.ts — удаление character_profession_rank.
+
+9. API-КОНТРАКТЫ
+9.1. GET /api/npc/:id:
+     professionId: string|null
+     isProfessionMaster: boolean
+     professionRank: number|null
+     professionPoints: number|null
+     nextRankPoints: number|null
+9.2. GET /api/contracts:
+     contractId, ..., professionId, minProfessionRank, professionPoints,
+     rank, rankTitleKey, canAccept/canClaim по рангу.
+9.3. POST /api/contracts/claim:
+     rewards: { money, xp, levelUp, reputation?, items,
+                professionPoints, professionRank, rankUp }.
+9.4. GET /api/profession:
+     current profession + rank { rank, points, nextRankPoints, titleKey,
+     contractMoneyMult }.
+9.5. Ошибки:
+     - profession — контракт другой профессии;
+     - profession_rank — ранг мал;
+     - not_repairable — репутация >= 0 у repair-работы.
+
+10. UI-ТЕКСТЫ
+10.1. Новые ключи:
+      - ui.profession.master_title;
+      - ui.profession.rank;
+      - ui.profession.rank_progress;
+      - ui.profession.next_rank;
+      - ui.contracts.profession;
+      - ui.contracts.rank_required;
+      - ui.contracts.rank_locked;
+      - ui.contracts.repair_available;
+      - ui.contracts.rank_up;
+      - battle.log.faction_support;
+      - профессиональные названия контрактов и NPC.
+10.2. Все строки — в RU и EN одновременно.
+
+11. ТЕСТЫ И ПРИЁМКА
+11.1. validate-data:
+      - 7 professionId у NPC;
+      - 14 контрактов с существующими professionId, targetId, locationId,
+        destinationId;
+      - minProfessionRank 1..5;
+      - ранги монотонны по points;
+      - все i18n-ключи есть в обоих словарях.
+11.2. Entity:
+      - rankForPoints на границах 0/1/2/4/5/8/9/13/14;
+      - contract accept отклоняет чужую профессию и низкий ранг;
+      - claim начисляет points и применяет moneyMult;
+      - repair formula на -15/-39/-100 и clamp к 0;
+      - repair недоступен при rep >= 0.
+11.3. API:
+      - NPC отдаёт rank view;
+      - contracts доска фильтрует чужие профессии;
+      - claim возвращает rankUp;
+      - repair job исчезает при rep >= 0.
+11.4. Client:
+      - мастер показывает ранг;
+      - locked contract показывает причину;
+      - rankUp отображается;
+      - weapon в списке игроков не появляется.
+11.5. Полный прогон:
+      npm run typecheck:client
+      npx tsc --noEmit
+      npm test
+      npm run validate-data
+      npm run validate-i18n
+
+12. ПОРЯДОК РАБОТ
+12.1. Данные и схемы: profession-ranks, NPC, contracts, i18n.
+12.2. БД и репозиторий рангов.
+12.3. Entity контрактов, рангов, repair.
+12.4. API NPC/contracts/profession.
+12.5. Support effect.
+12.6. UI.
+12.7. Тесты и баланс.
+
+13. РИСКИ
+13.1. 14 контрактов на одной доске перегрузят UI: скрывать чужие
+      профессии и сортировать по статусу/рангу.
+13.2. Один активный контракт на всех — профессиональные контракты будут
+      конкурировать с фракционными. На этом этапе оставить один слот,
+      позже добавить второй.
+13.3. Deliver-контракты могут стать арбитражем: обязательный тест
+      стоимость-награда.
+13.4. Поддержка эффектом может быть слишком сильной: +1 AP на 3 раунда
+      только при высоком rep; при 0 rep шанс 10%, при отрицательном — 0.
+13.5. Мастера в Зарье перегрузят город: broker/koval/vera + советский
+      квартирмейстер. Это допустимо на первом этапе; позже разнести
+      по городам.
+13.6. Коваль уже имеет 71 тренировку: блок мастера должен быть отдельной
+      секцией, не продолжением списка рецептов.
