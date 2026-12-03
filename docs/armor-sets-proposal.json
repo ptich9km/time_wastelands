@@ -1,0 +1,7573 @@
+{
+  "version": "0.1-proposal",
+  "quality": {
+    "common": {
+      "armorMult": 1,
+      "bonusAdd": 0
+    },
+    "blue": {
+      "armorMult": 1.15,
+      "bonusAdd": 1
+    },
+    "yellow": {
+      "armorMult": 1.3,
+      "bonusAdd": 2
+    },
+    "purple": {
+      "armorMult": 1.5,
+      "bonusAdd": 3
+    }
+  },
+  "sets": [
+    {
+      "id": "scarecrow",
+      "nameKey": "armor_set.scarecrow.name",
+      "name": "Пугало",
+      "level": 1,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "scarecrow_hood",
+        "scarecrow_shirt",
+        "scarecrow_coat",
+        "scarecrow_trousers",
+        "scarecrow_boots"
+      ]
+    },
+    {
+      "id": "drifter",
+      "nameKey": "armor_set.drifter.name",
+      "name": "Бродяга",
+      "level": 1,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "armor",
+        "value": 2
+      },
+      "items": [
+        "drifter_cap",
+        "drifter_vest",
+        "drifter_coat",
+        "drifter_trousers",
+        "drifter_boots"
+      ]
+    },
+    {
+      "id": "scrapper",
+      "nameKey": "armor_set.scrapper.name",
+      "name": "Мусорщик",
+      "level": 1,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "end",
+        "value": 1
+      },
+      "items": [
+        "scrapper_helmet",
+        "scrapper_vest",
+        "scrapper_coat",
+        "scrapper_trousers",
+        "scrapper_boots"
+      ]
+    },
+    {
+      "id": "fox",
+      "nameKey": "armor_set.fox.name",
+      "name": "Лис",
+      "level": 2,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "fox_hood",
+        "fox_vest",
+        "fox_cloak",
+        "fox_trousers",
+        "fox_boots"
+      ]
+    },
+    {
+      "id": "nomad",
+      "nameKey": "armor_set.nomad.name",
+      "name": "Кочевник",
+      "level": 2,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "poison_resist",
+        "value": 2
+      },
+      "items": [
+        "nomad_mask",
+        "nomad_vest",
+        "nomad_coat",
+        "nomad_trousers",
+        "nomad_boots"
+      ]
+    },
+    {
+      "id": "bear",
+      "nameKey": "armor_set.bear.name",
+      "name": "Медведь",
+      "level": 2,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "bear_hood",
+        "bear_vest",
+        "bear_coat",
+        "bear_trousers",
+        "bear_boots"
+      ]
+    },
+    {
+      "id": "shade",
+      "nameKey": "armor_set.shade.name",
+      "name": "Тень",
+      "level": 3,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "shade_hood",
+        "shade_vest",
+        "shade_cloak",
+        "shade_trousers",
+        "shade_boots"
+      ]
+    },
+    {
+      "id": "caravaner",
+      "nameKey": "armor_set.caravaner.name",
+      "name": "Караванщик",
+      "level": 3,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "int",
+        "value": 1
+      },
+      "items": [
+        "caravaner_cap",
+        "caravaner_vest",
+        "caravaner_coat",
+        "caravaner_trousers",
+        "caravaner_boots"
+      ]
+    },
+    {
+      "id": "smith",
+      "nameKey": "armor_set.smith.name",
+      "name": "Кузнец",
+      "level": 3,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "end",
+        "value": 1
+      },
+      "items": [
+        "smith_mask",
+        "smith_apron",
+        "smith_coat",
+        "smith_trousers",
+        "smith_boots"
+      ]
+    },
+    {
+      "id": "scout",
+      "nameKey": "armor_set.scout.name",
+      "name": "Разведчик",
+      "level": 4,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "scout_hood",
+        "scout_vest",
+        "scout_jacket",
+        "scout_trousers",
+        "scout_boots"
+      ]
+    },
+    {
+      "id": "soldier",
+      "nameKey": "armor_set.soldier.name",
+      "name": "Солдат",
+      "level": 4,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "armor",
+        "value": 2
+      },
+      "items": [
+        "soldier_helmet",
+        "soldier_vest",
+        "soldier_coat",
+        "soldier_trousers",
+        "soldier_boots"
+      ]
+    },
+    {
+      "id": "assault",
+      "nameKey": "armor_set.assault.name",
+      "name": "Штурмовик",
+      "level": 4,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "assault_helmet",
+        "assault_vest",
+        "assault_coat",
+        "assault_trousers",
+        "assault_boots"
+      ]
+    },
+    {
+      "id": "ghillie",
+      "nameKey": "armor_set.ghillie.name",
+      "name": "Тихоход",
+      "level": 5,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "ghillie_hood",
+        "ghillie_vest",
+        "ghillie_cloak",
+        "ghillie_trousers",
+        "ghillie_boots"
+      ]
+    },
+    {
+      "id": "operator",
+      "nameKey": "armor_set.operator.name",
+      "name": "Оператор",
+      "level": 5,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "intel",
+        "value": 1
+      },
+      "items": [
+        "operator_helmet",
+        "operator_vest",
+        "operator_jacket",
+        "operator_trousers",
+        "operator_boots"
+      ]
+    },
+    {
+      "id": "ironclad",
+      "nameKey": "armor_set.ironclad.name",
+      "name": "Броненосец",
+      "level": 5,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "armor",
+        "value": 2
+      },
+      "items": [
+        "ironclad_helmet",
+        "ironclad_vest",
+        "ironclad_coat",
+        "ironclad_trousers",
+        "ironclad_boots"
+      ]
+    },
+    {
+      "id": "pathfinder",
+      "nameKey": "armor_set.pathfinder.name",
+      "name": "Следопыт",
+      "level": 6,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "pathfinder_hood",
+        "pathfinder_vest",
+        "pathfinder_cloak",
+        "pathfinder_trousers",
+        "pathfinder_boots"
+      ]
+    },
+    {
+      "id": "raider",
+      "nameKey": "armor_set.raider.name",
+      "name": "Рейдер",
+      "level": 6,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "raider_helmet",
+        "raider_vest",
+        "raider_coat",
+        "raider_trousers",
+        "raider_boots"
+      ]
+    },
+    {
+      "id": "titan",
+      "nameKey": "armor_set.titan.name",
+      "name": "Титан",
+      "level": 6,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "titan_helmet",
+        "titan_vest",
+        "titan_cuirass",
+        "titan_trousers",
+        "titan_boots"
+      ]
+    },
+    {
+      "id": "ghost",
+      "nameKey": "armor_set.ghost.name",
+      "name": "Призрак",
+      "level": 7,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "ghost_hood",
+        "ghost_vest",
+        "ghost_cloak",
+        "ghost_trousers",
+        "ghost_boots"
+      ]
+    },
+    {
+      "id": "centurion",
+      "nameKey": "armor_set.centurion.name",
+      "name": "Центурион",
+      "level": 7,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "int",
+        "value": 1
+      },
+      "items": [
+        "centurion_helmet",
+        "centurion_vest",
+        "centurion_coat",
+        "centurion_trousers",
+        "centurion_boots"
+      ]
+    },
+    {
+      "id": "fortress",
+      "nameKey": "armor_set.fortress.name",
+      "name": "Крепость",
+      "level": 7,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "end",
+        "value": 1
+      },
+      "items": [
+        "fortress_helmet",
+        "fortress_vest",
+        "fortress_coat",
+        "fortress_trousers",
+        "fortress_boots"
+      ]
+    },
+    {
+      "id": "phantom",
+      "nameKey": "armor_set.phantom.name",
+      "name": "Фантом",
+      "level": 8,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "phantom_hood",
+        "phantom_vest",
+        "phantom_cloak",
+        "phantom_trousers",
+        "phantom_boots"
+      ]
+    },
+    {
+      "id": "prototype",
+      "nameKey": "armor_set.prototype.name",
+      "name": "Прототип",
+      "level": 8,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "poison_resist",
+        "value": 2
+      },
+      "items": [
+        "prototype_helmet",
+        "prototype_vest",
+        "prototype_coat",
+        "prototype_trousers",
+        "prototype_boots"
+      ]
+    },
+    {
+      "id": "colossus",
+      "nameKey": "armor_set.colossus.name",
+      "name": "Колосс",
+      "level": 8,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "colossus_helmet",
+        "colossus_vest",
+        "colossus_armor",
+        "colossus_trousers",
+        "colossus_boots"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "scarecrow_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.scarecrow_hood.name",
+      "descriptionKey": "item.scarecrow_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/scarecrow_hood.png",
+      "price": 40,
+      "weight": 1.5,
+      "level": 1,
+      "armor": {
+        "head": 5,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_shirt",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.scarecrow_shirt.name",
+      "descriptionKey": "item.scarecrow_shirt.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/scarecrow_shirt.png",
+      "price": 60,
+      "weight": 2.6,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 10,
+        "arms": 3,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.scarecrow_coat.name",
+      "descriptionKey": "item.scarecrow_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/scarecrow_coat.png",
+      "price": 60,
+      "weight": 2.8,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 8,
+        "arms": 4,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.scarecrow_trousers.name",
+      "descriptionKey": "item.scarecrow_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/scarecrow_trousers.png",
+      "price": 40,
+      "weight": 2,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.scarecrow_boots.name",
+      "descriptionKey": "item.scarecrow_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/scarecrow_boots.png",
+      "price": 30,
+      "weight": 1.3,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 1
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 78,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "drifter_cap",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.drifter_cap.name",
+      "descriptionKey": "item.drifter_cap.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/drifter_cap.png",
+      "price": 50,
+      "weight": 1.5,
+      "level": 1,
+      "armor": {
+        "head": 8,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.drifter_vest.name",
+      "descriptionKey": "item.drifter_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/drifter_vest.png",
+      "price": 70,
+      "weight": 2.6,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 14,
+        "arms": 4,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.drifter_coat.name",
+      "descriptionKey": "item.drifter_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/drifter_coat.png",
+      "price": 80,
+      "weight": 2.8,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 11,
+        "arms": 6,
+        "legs": 6
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.drifter_trousers.name",
+      "descriptionKey": "item.drifter_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/drifter_trousers.png",
+      "price": 60,
+      "weight": 2,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.drifter_boots.name",
+      "descriptionKey": "item.drifter_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/drifter_boots.png",
+      "price": 40,
+      "weight": 1.3,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 2
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 78,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "scrapper_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.scrapper_helmet.name",
+      "descriptionKey": "item.scrapper_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/scrapper_helmet.png",
+      "price": 60,
+      "weight": 1.5,
+      "level": 1,
+      "armor": {
+        "head": 10,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.scrapper_vest.name",
+      "descriptionKey": "item.scrapper_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/scrapper_vest.png",
+      "price": 90,
+      "weight": 2.6,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 19,
+        "arms": 6,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.scrapper_coat.name",
+      "descriptionKey": "item.scrapper_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/scrapper_coat.png",
+      "price": 100,
+      "weight": 2.8,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 15,
+        "arms": 8,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.scrapper_trousers.name",
+      "descriptionKey": "item.scrapper_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/scrapper_trousers.png",
+      "price": 70,
+      "weight": 2,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.scrapper_boots.name",
+      "descriptionKey": "item.scrapper_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/scrapper_boots.png",
+      "price": 50,
+      "weight": 1.3,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 3
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 78,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "fox_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.fox_hood.name",
+      "descriptionKey": "item.fox_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/fox_hood.png",
+      "price": 90,
+      "weight": 2,
+      "level": 2,
+      "armor": {
+        "head": 11,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.fox_vest.name",
+      "descriptionKey": "item.fox_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/fox_vest.png",
+      "price": 130,
+      "weight": 3.2,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 20,
+        "arms": 6,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.fox_cloak.name",
+      "descriptionKey": "item.fox_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/fox_cloak.png",
+      "price": 140,
+      "weight": 3.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 16,
+        "arms": 8,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.fox_trousers.name",
+      "descriptionKey": "item.fox_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/fox_trousers.png",
+      "price": 100,
+      "weight": 2.5,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.fox_boots.name",
+      "descriptionKey": "item.fox_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/fox_boots.png",
+      "price": 80,
+      "weight": 1.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 3
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 86,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "nomad_mask",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.nomad_mask.name",
+      "descriptionKey": "item.nomad_mask.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/nomad_mask.png",
+      "price": 110,
+      "weight": 2,
+      "level": 2,
+      "armor": {
+        "head": 15,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.nomad_vest.name",
+      "descriptionKey": "item.nomad_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/nomad_vest.png",
+      "price": 160,
+      "weight": 3.2,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 28,
+        "arms": 8,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.nomad_coat.name",
+      "descriptionKey": "item.nomad_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/nomad_coat.png",
+      "price": 180,
+      "weight": 3.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 22,
+        "arms": 11,
+        "legs": 11
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.nomad_trousers.name",
+      "descriptionKey": "item.nomad_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/nomad_trousers.png",
+      "price": 130,
+      "weight": 2.5,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.nomad_boots.name",
+      "descriptionKey": "item.nomad_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/nomad_boots.png",
+      "price": 100,
+      "weight": 1.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 86,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "bear_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.bear_hood.name",
+      "descriptionKey": "item.bear_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/bear_hood.png",
+      "price": 140,
+      "weight": 2,
+      "level": 2,
+      "armor": {
+        "head": 21,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.bear_vest.name",
+      "descriptionKey": "item.bear_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/bear_vest.png",
+      "price": 200,
+      "weight": 3.2,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 38,
+        "arms": 11,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.bear_coat.name",
+      "descriptionKey": "item.bear_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/bear_coat.png",
+      "price": 220,
+      "weight": 3.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 30,
+        "arms": 15,
+        "legs": 15
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.bear_trousers.name",
+      "descriptionKey": "item.bear_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/bear_trousers.png",
+      "price": 160,
+      "weight": 2.5,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.bear_boots.name",
+      "descriptionKey": "item.bear_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/bear_boots.png",
+      "price": 120,
+      "weight": 1.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 86,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "shade_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.shade_hood.name",
+      "descriptionKey": "item.shade_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/shade_hood.png",
+      "price": 180,
+      "weight": 2.5,
+      "level": 3,
+      "armor": {
+        "head": 16,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.shade_vest.name",
+      "descriptionKey": "item.shade_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/shade_vest.png",
+      "price": 260,
+      "weight": 3.8,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 29,
+        "arms": 9,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.shade_cloak.name",
+      "descriptionKey": "item.shade_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/shade_cloak.png",
+      "price": 280,
+      "weight": 4.4,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 24,
+        "arms": 12,
+        "legs": 12
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.shade_trousers.name",
+      "descriptionKey": "item.shade_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/shade_trousers.png",
+      "price": 200,
+      "weight": 3,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.shade_boots.name",
+      "descriptionKey": "item.shade_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/shade_boots.png",
+      "price": 150,
+      "weight": 1.9,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 94,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "caravaner_cap",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.caravaner_cap.name",
+      "descriptionKey": "item.caravaner_cap.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/caravaner_cap.png",
+      "price": 220,
+      "weight": 2.5,
+      "level": 3,
+      "armor": {
+        "head": 23,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.caravaner_vest.name",
+      "descriptionKey": "item.caravaner_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/caravaner_vest.png",
+      "price": 320,
+      "weight": 3.8,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 42,
+        "arms": 13,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.caravaner_coat.name",
+      "descriptionKey": "item.caravaner_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/caravaner_coat.png",
+      "price": 350,
+      "weight": 4.4,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 34,
+        "arms": 17,
+        "legs": 17
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.caravaner_trousers.name",
+      "descriptionKey": "item.caravaner_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/caravaner_trousers.png",
+      "price": 260,
+      "weight": 3,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.caravaner_boots.name",
+      "descriptionKey": "item.caravaner_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/caravaner_boots.png",
+      "price": 190,
+      "weight": 1.9,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 94,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "smith_mask",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.smith_mask.name",
+      "descriptionKey": "item.smith_mask.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/smith_mask.png",
+      "price": 280,
+      "weight": 2.5,
+      "level": 3,
+      "armor": {
+        "head": 31,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_apron",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.smith_apron.name",
+      "descriptionKey": "item.smith_apron.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/smith_apron.png",
+      "price": 400,
+      "weight": 3.8,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 57,
+        "arms": 17,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.smith_coat.name",
+      "descriptionKey": "item.smith_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/smith_coat.png",
+      "price": 440,
+      "weight": 4.4,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 23,
+        "legs": 23
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.smith_trousers.name",
+      "descriptionKey": "item.smith_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/smith_trousers.png",
+      "price": 320,
+      "weight": 3,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.smith_boots.name",
+      "descriptionKey": "item.smith_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/smith_boots.png",
+      "price": 240,
+      "weight": 1.9,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 94,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "scout_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.scout_hood.name",
+      "descriptionKey": "item.scout_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/scout_hood.png",
+      "price": 360,
+      "weight": 3,
+      "level": 4,
+      "armor": {
+        "head": 22,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.scout_vest.name",
+      "descriptionKey": "item.scout_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/scout_vest.png",
+      "price": 520,
+      "weight": 4.4,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 39,
+        "arms": 12,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.scout_jacket.name",
+      "descriptionKey": "item.scout_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/scout_jacket.png",
+      "price": 570,
+      "weight": 5.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 31,
+        "arms": 16,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.scout_trousers.name",
+      "descriptionKey": "item.scout_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/scout_trousers.png",
+      "price": 420,
+      "weight": 3.5,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.scout_boots.name",
+      "descriptionKey": "item.scout_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/scout_boots.png",
+      "price": 310,
+      "weight": 2.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 102,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "soldier_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.soldier_helmet.name",
+      "descriptionKey": "item.soldier_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/soldier_helmet.png",
+      "price": 450,
+      "weight": 3,
+      "level": 4,
+      "armor": {
+        "head": 31,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.soldier_vest.name",
+      "descriptionKey": "item.soldier_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/soldier_vest.png",
+      "price": 650,
+      "weight": 4.4,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 17,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.soldier_coat.name",
+      "descriptionKey": "item.soldier_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/soldier_coat.png",
+      "price": 720,
+      "weight": 5.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 22,
+        "legs": 22
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.soldier_trousers.name",
+      "descriptionKey": "item.soldier_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/soldier_trousers.png",
+      "price": 520,
+      "weight": 3.5,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.soldier_boots.name",
+      "descriptionKey": "item.soldier_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/soldier_boots.png",
+      "price": 390,
+      "weight": 2.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 102,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "assault_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.assault_helmet.name",
+      "descriptionKey": "item.assault_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/assault_helmet.png",
+      "price": 570,
+      "weight": 3,
+      "level": 4,
+      "armor": {
+        "head": 42,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.assault_vest.name",
+      "descriptionKey": "item.assault_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/assault_vest.png",
+      "price": 810,
+      "weight": 4.4,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 76,
+        "arms": 23,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.assault_coat.name",
+      "descriptionKey": "item.assault_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/assault_coat.png",
+      "price": 890,
+      "weight": 5.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 60,
+        "arms": 30,
+        "legs": 30
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.assault_trousers.name",
+      "descriptionKey": "item.assault_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/assault_trousers.png",
+      "price": 650,
+      "weight": 3.5,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 32
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.assault_boots.name",
+      "descriptionKey": "item.assault_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/assault_boots.png",
+      "price": 490,
+      "weight": 2.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 11
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 102,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "ghillie_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.ghillie_hood.name",
+      "descriptionKey": "item.ghillie_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/ghillie_hood.png",
+      "price": 730,
+      "weight": 3.5,
+      "level": 5,
+      "armor": {
+        "head": 27,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.ghillie_vest.name",
+      "descriptionKey": "item.ghillie_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/ghillie_vest.png",
+      "price": 1040,
+      "weight": 5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 49,
+        "arms": 15,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.ghillie_cloak.name",
+      "descriptionKey": "item.ghillie_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/ghillie_cloak.png",
+      "price": 1140,
+      "weight": 6,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 39,
+        "arms": 20,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.ghillie_trousers.name",
+      "descriptionKey": "item.ghillie_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/ghillie_trousers.png",
+      "price": 830,
+      "weight": 4,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 21
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.ghillie_boots.name",
+      "descriptionKey": "item.ghillie_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/ghillie_boots.png",
+      "price": 620,
+      "weight": 2.5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 7
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "operator_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.operator_helmet.name",
+      "descriptionKey": "item.operator_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/operator_helmet.png",
+      "price": 910,
+      "weight": 3.5,
+      "level": 5,
+      "armor": {
+        "head": 39,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.operator_vest.name",
+      "descriptionKey": "item.operator_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/operator_vest.png",
+      "price": 1300,
+      "weight": 5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 70,
+        "arms": 21,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.operator_jacket.name",
+      "descriptionKey": "item.operator_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/operator_jacket.png",
+      "price": 1430,
+      "weight": 6,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 28,
+        "legs": 28
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.operator_trousers.name",
+      "descriptionKey": "item.operator_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/operator_trousers.png",
+      "price": 1040,
+      "weight": 4,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 29
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.operator_boots.name",
+      "descriptionKey": "item.operator_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/operator_boots.png",
+      "price": 780,
+      "weight": 2.5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 10
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "ironclad_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.ironclad_helmet.name",
+      "descriptionKey": "item.ironclad_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/ironclad_helmet.png",
+      "price": 1140,
+      "weight": 3.5,
+      "level": 5,
+      "armor": {
+        "head": 52,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.ironclad_vest.name",
+      "descriptionKey": "item.ironclad_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/ironclad_vest.png",
+      "price": 1630,
+      "weight": 5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 95,
+        "arms": 29,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.ironclad_coat.name",
+      "descriptionKey": "item.ironclad_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/ironclad_coat.png",
+      "price": 1790,
+      "weight": 6,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 76,
+        "arms": 38,
+        "legs": 38
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.ironclad_trousers.name",
+      "descriptionKey": "item.ironclad_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/ironclad_trousers.png",
+      "price": 1300,
+      "weight": 4,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 40
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.ironclad_boots.name",
+      "descriptionKey": "item.ironclad_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/ironclad_boots.png",
+      "price": 980,
+      "weight": 2.5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 13
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "pathfinder_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.pathfinder_hood.name",
+      "descriptionKey": "item.pathfinder_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/pathfinder_hood.png",
+      "price": 1570,
+      "weight": 4,
+      "level": 6,
+      "armor": {
+        "head": 35,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.pathfinder_vest.name",
+      "descriptionKey": "item.pathfinder_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/pathfinder_vest.png",
+      "price": 2240,
+      "weight": 5.6,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 63,
+        "arms": 19,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.pathfinder_cloak.name",
+      "descriptionKey": "item.pathfinder_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/pathfinder_cloak.png",
+      "price": 2460,
+      "weight": 6.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 50,
+        "arms": 25,
+        "legs": 25
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.pathfinder_trousers.name",
+      "descriptionKey": "item.pathfinder_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/pathfinder_trousers.png",
+      "price": 1790,
+      "weight": 4.5,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 26
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.pathfinder_boots.name",
+      "descriptionKey": "item.pathfinder_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/pathfinder_boots.png",
+      "price": 1340,
+      "weight": 2.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 9
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 118,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "raider_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.raider_helmet.name",
+      "descriptionKey": "item.raider_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/raider_helmet.png",
+      "price": 1960,
+      "weight": 4,
+      "level": 6,
+      "armor": {
+        "head": 50,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.raider_vest.name",
+      "descriptionKey": "item.raider_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/raider_vest.png",
+      "price": 2800,
+      "weight": 5.6,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 90,
+        "arms": 27,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.raider_coat.name",
+      "descriptionKey": "item.raider_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/raider_coat.png",
+      "price": 3080,
+      "weight": 6.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 72,
+        "arms": 36,
+        "legs": 36
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.raider_trousers.name",
+      "descriptionKey": "item.raider_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/raider_trousers.png",
+      "price": 2240,
+      "weight": 4.5,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 38
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.raider_boots.name",
+      "descriptionKey": "item.raider_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/raider_boots.png",
+      "price": 1680,
+      "weight": 2.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 13
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 118,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "titan_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.titan_helmet.name",
+      "descriptionKey": "item.titan_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/titan_helmet.png",
+      "price": 2450,
+      "weight": 4,
+      "level": 6,
+      "armor": {
+        "head": 67,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.titan_vest.name",
+      "descriptionKey": "item.titan_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/titan_vest.png",
+      "price": 3500,
+      "weight": 5.6,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 122,
+        "arms": 37,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_cuirass",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.titan_cuirass.name",
+      "descriptionKey": "item.titan_cuirass.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/titan_cuirass.png",
+      "price": 3850,
+      "weight": 6.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 97,
+        "arms": 49,
+        "legs": 49
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.titan_trousers.name",
+      "descriptionKey": "item.titan_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/titan_trousers.png",
+      "price": 2800,
+      "weight": 4.5,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 51
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.titan_boots.name",
+      "descriptionKey": "item.titan_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/titan_boots.png",
+      "price": 2100,
+      "weight": 2.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 17
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 118,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "ghost_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.ghost_hood.name",
+      "descriptionKey": "item.ghost_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/ghost_hood.png",
+      "price": 2240,
+      "weight": 4.5,
+      "level": 7,
+      "armor": {
+        "head": 44,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.ghost_vest.name",
+      "descriptionKey": "item.ghost_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/ghost_vest.png",
+      "price": 3200,
+      "weight": 6.2,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 81,
+        "arms": 24,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.ghost_cloak.name",
+      "descriptionKey": "item.ghost_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/ghost_cloak.png",
+      "price": 3520,
+      "weight": 7.6,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 64,
+        "arms": 32,
+        "legs": 32
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.ghost_trousers.name",
+      "descriptionKey": "item.ghost_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/ghost_trousers.png",
+      "price": 2560,
+      "weight": 5,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 34
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.ghost_boots.name",
+      "descriptionKey": "item.ghost_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/ghost_boots.png",
+      "price": 1920,
+      "weight": 3.1,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 11
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 126,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "centurion_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.centurion_helmet.name",
+      "descriptionKey": "item.centurion_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/centurion_helmet.png",
+      "price": 2800,
+      "weight": 4.5,
+      "level": 7,
+      "armor": {
+        "head": 63,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.centurion_vest.name",
+      "descriptionKey": "item.centurion_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/centurion_vest.png",
+      "price": 4000,
+      "weight": 6.2,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 115,
+        "arms": 35,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.centurion_coat.name",
+      "descriptionKey": "item.centurion_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/centurion_coat.png",
+      "price": 4400,
+      "weight": 7.6,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 92,
+        "arms": 46,
+        "legs": 46
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.centurion_trousers.name",
+      "descriptionKey": "item.centurion_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/centurion_trousers.png",
+      "price": 3200,
+      "weight": 5,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 48
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.centurion_boots.name",
+      "descriptionKey": "item.centurion_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/centurion_boots.png",
+      "price": 2400,
+      "weight": 3.1,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 126,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "fortress_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.fortress_helmet.name",
+      "descriptionKey": "item.fortress_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/fortress_helmet.png",
+      "price": 3500,
+      "weight": 4.5,
+      "level": 7,
+      "armor": {
+        "head": 85,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.fortress_vest.name",
+      "descriptionKey": "item.fortress_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/fortress_vest.png",
+      "price": 5000,
+      "weight": 6.2,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 155,
+        "arms": 47,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.fortress_coat.name",
+      "descriptionKey": "item.fortress_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/fortress_coat.png",
+      "price": 5500,
+      "weight": 7.6,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 124,
+        "arms": 62,
+        "legs": 62
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.fortress_trousers.name",
+      "descriptionKey": "item.fortress_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/fortress_trousers.png",
+      "price": 4000,
+      "weight": 5,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 65
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.fortress_boots.name",
+      "descriptionKey": "item.fortress_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/fortress_boots.png",
+      "price": 3000,
+      "weight": 3.1,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 22
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 126,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "phantom_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.phantom_hood.name",
+      "descriptionKey": "item.phantom_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/phantom_hood.png",
+      "price": 3360,
+      "weight": 5,
+      "level": 8,
+      "armor": {
+        "head": 54,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.phantom_vest.name",
+      "descriptionKey": "item.phantom_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/phantom_vest.png",
+      "price": 4800,
+      "weight": 6.8,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 98,
+        "arms": 29,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.phantom_cloak.name",
+      "descriptionKey": "item.phantom_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/phantom_cloak.png",
+      "price": 5280,
+      "weight": 8.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 78,
+        "arms": 39,
+        "legs": 39
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.phantom_trousers.name",
+      "descriptionKey": "item.phantom_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/phantom_trousers.png",
+      "price": 3840,
+      "weight": 5.5,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 41
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.phantom_boots.name",
+      "descriptionKey": "item.phantom_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/phantom_boots.png",
+      "price": 2880,
+      "weight": 3.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 14
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 134,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "prototype_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.prototype_helmet.name",
+      "descriptionKey": "item.prototype_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/prototype_helmet.png",
+      "price": 4200,
+      "weight": 5,
+      "level": 8,
+      "armor": {
+        "head": 77,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.prototype_vest.name",
+      "descriptionKey": "item.prototype_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/prototype_vest.png",
+      "price": 6000,
+      "weight": 6.8,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 140,
+        "arms": 42,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.prototype_coat.name",
+      "descriptionKey": "item.prototype_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/prototype_coat.png",
+      "price": 6600,
+      "weight": 8.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 112,
+        "arms": 56,
+        "legs": 56
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.prototype_trousers.name",
+      "descriptionKey": "item.prototype_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/prototype_trousers.png",
+      "price": 4800,
+      "weight": 5.5,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 59
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.prototype_boots.name",
+      "descriptionKey": "item.prototype_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/prototype_boots.png",
+      "price": 3600,
+      "weight": 3.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 134,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "colossus_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.colossus_helmet.name",
+      "descriptionKey": "item.colossus_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/colossus_helmet.png",
+      "price": 5250,
+      "weight": 5,
+      "level": 8,
+      "armor": {
+        "head": 104,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.colossus_vest.name",
+      "descriptionKey": "item.colossus_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/colossus_vest.png",
+      "price": 7500,
+      "weight": 6.8,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 189,
+        "arms": 57,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_armor",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.colossus_armor.name",
+      "descriptionKey": "item.colossus_armor.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/colossus_armor.png",
+      "price": 8250,
+      "weight": 8.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 151,
+        "arms": 76,
+        "legs": 76
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.colossus_trousers.name",
+      "descriptionKey": "item.colossus_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/colossus_trousers.png",
+      "price": 6000,
+      "weight": 5.5,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 79
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.colossus_boots.name",
+      "descriptionKey": "item.colossus_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/colossus_boots.png",
+      "price": 4500,
+      "weight": 3.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 26
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 134,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    }
+  ],
+  "recipes": [
+    {
+      "id": "craft_scarecrow_hood",
+      "nameKey": "recipe.craft_scarecrow_hood.name",
+      "descriptionKey": "recipe.craft_scarecrow_hood.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_hood",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_shirt",
+      "nameKey": "recipe.craft_scarecrow_shirt.name",
+      "descriptionKey": "recipe.craft_scarecrow_shirt.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_shirt",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_coat",
+      "nameKey": "recipe.craft_scarecrow_coat.name",
+      "descriptionKey": "recipe.craft_scarecrow_coat.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_coat",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_trousers",
+      "nameKey": "recipe.craft_scarecrow_trousers.name",
+      "descriptionKey": "recipe.craft_scarecrow_trousers.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_trousers",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_boots",
+      "nameKey": "recipe.craft_scarecrow_boots.name",
+      "descriptionKey": "recipe.craft_scarecrow_boots.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 1
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_boots",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_cap",
+      "nameKey": "recipe.craft_drifter_cap.name",
+      "descriptionKey": "recipe.craft_drifter_cap.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_cap",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_vest",
+      "nameKey": "recipe.craft_drifter_vest.name",
+      "descriptionKey": "recipe.craft_drifter_vest.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_vest",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_coat",
+      "nameKey": "recipe.craft_drifter_coat.name",
+      "descriptionKey": "recipe.craft_drifter_coat.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "drifter_coat",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_trousers",
+      "nameKey": "recipe.craft_drifter_trousers.name",
+      "descriptionKey": "recipe.craft_drifter_trousers.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_trousers",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_boots",
+      "nameKey": "recipe.craft_drifter_boots.name",
+      "descriptionKey": "recipe.craft_drifter_boots.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_boots",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_helmet",
+      "nameKey": "recipe.craft_scrapper_helmet.name",
+      "descriptionKey": "recipe.craft_scrapper_helmet.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_helmet",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_vest",
+      "nameKey": "recipe.craft_scrapper_vest.name",
+      "descriptionKey": "recipe.craft_scrapper_vest.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_vest",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_coat",
+      "nameKey": "recipe.craft_scrapper_coat.name",
+      "descriptionKey": "recipe.craft_scrapper_coat.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_coat",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_trousers",
+      "nameKey": "recipe.craft_scrapper_trousers.name",
+      "descriptionKey": "recipe.craft_scrapper_trousers.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_trousers",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_boots",
+      "nameKey": "recipe.craft_scrapper_boots.name",
+      "descriptionKey": "recipe.craft_scrapper_boots.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_boots",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_fox_hood",
+      "nameKey": "recipe.craft_fox_hood.name",
+      "descriptionKey": "recipe.craft_fox_hood.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_hood",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_fox_vest",
+      "nameKey": "recipe.craft_fox_vest.name",
+      "descriptionKey": "recipe.craft_fox_vest.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_vest",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_fox_cloak",
+      "nameKey": "recipe.craft_fox_cloak.name",
+      "descriptionKey": "recipe.craft_fox_cloak.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_cloak",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_fox_trousers",
+      "nameKey": "recipe.craft_fox_trousers.name",
+      "descriptionKey": "recipe.craft_fox_trousers.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_trousers",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_fox_boots",
+      "nameKey": "recipe.craft_fox_boots.name",
+      "descriptionKey": "recipe.craft_fox_boots.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_boots",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_nomad_mask",
+      "nameKey": "recipe.craft_nomad_mask.name",
+      "descriptionKey": "recipe.craft_nomad_mask.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_mask",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_nomad_vest",
+      "nameKey": "recipe.craft_nomad_vest.name",
+      "descriptionKey": "recipe.craft_nomad_vest.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_vest",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_nomad_coat",
+      "nameKey": "recipe.craft_nomad_coat.name",
+      "descriptionKey": "recipe.craft_nomad_coat.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "nomad_coat",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_nomad_trousers",
+      "nameKey": "recipe.craft_nomad_trousers.name",
+      "descriptionKey": "recipe.craft_nomad_trousers.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_trousers",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_nomad_boots",
+      "nameKey": "recipe.craft_nomad_boots.name",
+      "descriptionKey": "recipe.craft_nomad_boots.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_boots",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_bear_hood",
+      "nameKey": "recipe.craft_bear_hood.name",
+      "descriptionKey": "recipe.craft_bear_hood.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bear_hood",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_bear_vest",
+      "nameKey": "recipe.craft_bear_vest.name",
+      "descriptionKey": "recipe.craft_bear_vest.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bear_vest",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_bear_coat",
+      "nameKey": "recipe.craft_bear_coat.name",
+      "descriptionKey": "recipe.craft_bear_coat.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bear_coat",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_bear_trousers",
+      "nameKey": "recipe.craft_bear_trousers.name",
+      "descriptionKey": "recipe.craft_bear_trousers.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bear_trousers",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_bear_boots",
+      "nameKey": "recipe.craft_bear_boots.name",
+      "descriptionKey": "recipe.craft_bear_boots.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bear_boots",
+        "qty": 1
+      },
+      "craftTime": 30,
+      "starter": false
+    },
+    {
+      "id": "craft_shade_hood",
+      "nameKey": "recipe.craft_shade_hood.name",
+      "descriptionKey": "recipe.craft_shade_hood.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_hood",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_shade_vest",
+      "nameKey": "recipe.craft_shade_vest.name",
+      "descriptionKey": "recipe.craft_shade_vest.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_vest",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_shade_cloak",
+      "nameKey": "recipe.craft_shade_cloak.name",
+      "descriptionKey": "recipe.craft_shade_cloak.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_cloak",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_shade_trousers",
+      "nameKey": "recipe.craft_shade_trousers.name",
+      "descriptionKey": "recipe.craft_shade_trousers.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_trousers",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_shade_boots",
+      "nameKey": "recipe.craft_shade_boots.name",
+      "descriptionKey": "recipe.craft_shade_boots.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_boots",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_caravaner_cap",
+      "nameKey": "recipe.craft_caravaner_cap.name",
+      "descriptionKey": "recipe.craft_caravaner_cap.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_cap",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_caravaner_vest",
+      "nameKey": "recipe.craft_caravaner_vest.name",
+      "descriptionKey": "recipe.craft_caravaner_vest.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_vest",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_caravaner_coat",
+      "nameKey": "recipe.craft_caravaner_coat.name",
+      "descriptionKey": "recipe.craft_caravaner_coat.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_coat",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_caravaner_trousers",
+      "nameKey": "recipe.craft_caravaner_trousers.name",
+      "descriptionKey": "recipe.craft_caravaner_trousers.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_trousers",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_caravaner_boots",
+      "nameKey": "recipe.craft_caravaner_boots.name",
+      "descriptionKey": "recipe.craft_caravaner_boots.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_boots",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_smith_mask",
+      "nameKey": "recipe.craft_smith_mask.name",
+      "descriptionKey": "recipe.craft_smith_mask.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smith_mask",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_smith_apron",
+      "nameKey": "recipe.craft_smith_apron.name",
+      "descriptionKey": "recipe.craft_smith_apron.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "smith_apron",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_smith_coat",
+      "nameKey": "recipe.craft_smith_coat.name",
+      "descriptionKey": "recipe.craft_smith_coat.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "smith_coat",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_smith_trousers",
+      "nameKey": "recipe.craft_smith_trousers.name",
+      "descriptionKey": "recipe.craft_smith_trousers.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smith_trousers",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_smith_boots",
+      "nameKey": "recipe.craft_smith_boots.name",
+      "descriptionKey": "recipe.craft_smith_boots.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smith_boots",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_scout_hood",
+      "nameKey": "recipe.craft_scout_hood.name",
+      "descriptionKey": "recipe.craft_scout_hood.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_hood",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_scout_vest",
+      "nameKey": "recipe.craft_scout_vest.name",
+      "descriptionKey": "recipe.craft_scout_vest.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_vest",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_scout_jacket",
+      "nameKey": "recipe.craft_scout_jacket.name",
+      "descriptionKey": "recipe.craft_scout_jacket.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_jacket",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_scout_trousers",
+      "nameKey": "recipe.craft_scout_trousers.name",
+      "descriptionKey": "recipe.craft_scout_trousers.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_trousers",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_scout_boots",
+      "nameKey": "recipe.craft_scout_boots.name",
+      "descriptionKey": "recipe.craft_scout_boots.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_boots",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_soldier_helmet",
+      "nameKey": "recipe.craft_soldier_helmet.name",
+      "descriptionKey": "recipe.craft_soldier_helmet.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_helmet",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_soldier_vest",
+      "nameKey": "recipe.craft_soldier_vest.name",
+      "descriptionKey": "recipe.craft_soldier_vest.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_vest",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_soldier_coat",
+      "nameKey": "recipe.craft_soldier_coat.name",
+      "descriptionKey": "recipe.craft_soldier_coat.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "soldier_coat",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_soldier_trousers",
+      "nameKey": "recipe.craft_soldier_trousers.name",
+      "descriptionKey": "recipe.craft_soldier_trousers.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_trousers",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_soldier_boots",
+      "nameKey": "recipe.craft_soldier_boots.name",
+      "descriptionKey": "recipe.craft_soldier_boots.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_boots",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_assault_helmet",
+      "nameKey": "recipe.craft_assault_helmet.name",
+      "descriptionKey": "recipe.craft_assault_helmet.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "assault_helmet",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_assault_vest",
+      "nameKey": "recipe.craft_assault_vest.name",
+      "descriptionKey": "recipe.craft_assault_vest.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "assault_vest",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_assault_coat",
+      "nameKey": "recipe.craft_assault_coat.name",
+      "descriptionKey": "recipe.craft_assault_coat.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "assault_coat",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_assault_trousers",
+      "nameKey": "recipe.craft_assault_trousers.name",
+      "descriptionKey": "recipe.craft_assault_trousers.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "assault_trousers",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_assault_boots",
+      "nameKey": "recipe.craft_assault_boots.name",
+      "descriptionKey": "recipe.craft_assault_boots.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "assault_boots",
+        "qty": 1
+      },
+      "craftTime": 90,
+      "starter": false
+    },
+    {
+      "id": "craft_ghillie_hood",
+      "nameKey": "recipe.craft_ghillie_hood.name",
+      "descriptionKey": "recipe.craft_ghillie_hood.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_hood",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ghillie_vest",
+      "nameKey": "recipe.craft_ghillie_vest.name",
+      "descriptionKey": "recipe.craft_ghillie_vest.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_vest",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ghillie_cloak",
+      "nameKey": "recipe.craft_ghillie_cloak.name",
+      "descriptionKey": "recipe.craft_ghillie_cloak.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_cloak",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ghillie_trousers",
+      "nameKey": "recipe.craft_ghillie_trousers.name",
+      "descriptionKey": "recipe.craft_ghillie_trousers.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_trousers",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ghillie_boots",
+      "nameKey": "recipe.craft_ghillie_boots.name",
+      "descriptionKey": "recipe.craft_ghillie_boots.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_boots",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_operator_helmet",
+      "nameKey": "recipe.craft_operator_helmet.name",
+      "descriptionKey": "recipe.craft_operator_helmet.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_helmet",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_operator_vest",
+      "nameKey": "recipe.craft_operator_vest.name",
+      "descriptionKey": "recipe.craft_operator_vest.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_vest",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_operator_jacket",
+      "nameKey": "recipe.craft_operator_jacket.name",
+      "descriptionKey": "recipe.craft_operator_jacket.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "operator_jacket",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_operator_trousers",
+      "nameKey": "recipe.craft_operator_trousers.name",
+      "descriptionKey": "recipe.craft_operator_trousers.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_trousers",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_operator_boots",
+      "nameKey": "recipe.craft_operator_boots.name",
+      "descriptionKey": "recipe.craft_operator_boots.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_boots",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ironclad_helmet",
+      "nameKey": "recipe.craft_ironclad_helmet.name",
+      "descriptionKey": "recipe.craft_ironclad_helmet.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_helmet",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ironclad_vest",
+      "nameKey": "recipe.craft_ironclad_vest.name",
+      "descriptionKey": "recipe.craft_ironclad_vest.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_vest",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ironclad_coat",
+      "nameKey": "recipe.craft_ironclad_coat.name",
+      "descriptionKey": "recipe.craft_ironclad_coat.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 5
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_coat",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ironclad_trousers",
+      "nameKey": "recipe.craft_ironclad_trousers.name",
+      "descriptionKey": "recipe.craft_ironclad_trousers.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_trousers",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_ironclad_boots",
+      "nameKey": "recipe.craft_ironclad_boots.name",
+      "descriptionKey": "recipe.craft_ironclad_boots.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_boots",
+        "qty": 1
+      },
+      "craftTime": 120,
+      "starter": false
+    },
+    {
+      "id": "craft_pathfinder_hood",
+      "nameKey": "recipe.craft_pathfinder_hood.name",
+      "descriptionKey": "recipe.craft_pathfinder_hood.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_hood",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_pathfinder_vest",
+      "nameKey": "recipe.craft_pathfinder_vest.name",
+      "descriptionKey": "recipe.craft_pathfinder_vest.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_vest",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_pathfinder_cloak",
+      "nameKey": "recipe.craft_pathfinder_cloak.name",
+      "descriptionKey": "recipe.craft_pathfinder_cloak.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_cloak",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_pathfinder_trousers",
+      "nameKey": "recipe.craft_pathfinder_trousers.name",
+      "descriptionKey": "recipe.craft_pathfinder_trousers.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_trousers",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_pathfinder_boots",
+      "nameKey": "recipe.craft_pathfinder_boots.name",
+      "descriptionKey": "recipe.craft_pathfinder_boots.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_boots",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_raider_helmet",
+      "nameKey": "recipe.craft_raider_helmet.name",
+      "descriptionKey": "recipe.craft_raider_helmet.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "raider_helmet",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_raider_vest",
+      "nameKey": "recipe.craft_raider_vest.name",
+      "descriptionKey": "recipe.craft_raider_vest.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "raider_vest",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_raider_coat",
+      "nameKey": "recipe.craft_raider_coat.name",
+      "descriptionKey": "recipe.craft_raider_coat.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "raider_coat",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_raider_trousers",
+      "nameKey": "recipe.craft_raider_trousers.name",
+      "descriptionKey": "recipe.craft_raider_trousers.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "raider_trousers",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_raider_boots",
+      "nameKey": "recipe.craft_raider_boots.name",
+      "descriptionKey": "recipe.craft_raider_boots.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "raider_boots",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_titan_helmet",
+      "nameKey": "recipe.craft_titan_helmet.name",
+      "descriptionKey": "recipe.craft_titan_helmet.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "titan_helmet",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_titan_vest",
+      "nameKey": "recipe.craft_titan_vest.name",
+      "descriptionKey": "recipe.craft_titan_vest.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "titan_vest",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_titan_cuirass",
+      "nameKey": "recipe.craft_titan_cuirass.name",
+      "descriptionKey": "recipe.craft_titan_cuirass.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 5
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        }
+      ],
+      "output": {
+        "itemId": "titan_cuirass",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_titan_trousers",
+      "nameKey": "recipe.craft_titan_trousers.name",
+      "descriptionKey": "recipe.craft_titan_trousers.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "titan_trousers",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_titan_boots",
+      "nameKey": "recipe.craft_titan_boots.name",
+      "descriptionKey": "recipe.craft_titan_boots.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "titan_boots",
+        "qty": 1
+      },
+      "craftTime": 150,
+      "starter": false
+    },
+    {
+      "id": "craft_ghost_hood",
+      "nameKey": "recipe.craft_ghost_hood.name",
+      "descriptionKey": "recipe.craft_ghost_hood.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_hood",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_ghost_vest",
+      "nameKey": "recipe.craft_ghost_vest.name",
+      "descriptionKey": "recipe.craft_ghost_vest.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_vest",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_ghost_cloak",
+      "nameKey": "recipe.craft_ghost_cloak.name",
+      "descriptionKey": "recipe.craft_ghost_cloak.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_cloak",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_ghost_trousers",
+      "nameKey": "recipe.craft_ghost_trousers.name",
+      "descriptionKey": "recipe.craft_ghost_trousers.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_trousers",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_ghost_boots",
+      "nameKey": "recipe.craft_ghost_boots.name",
+      "descriptionKey": "recipe.craft_ghost_boots.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_boots",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_centurion_helmet",
+      "nameKey": "recipe.craft_centurion_helmet.name",
+      "descriptionKey": "recipe.craft_centurion_helmet.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_helmet",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_centurion_vest",
+      "nameKey": "recipe.craft_centurion_vest.name",
+      "descriptionKey": "recipe.craft_centurion_vest.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_vest",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_centurion_coat",
+      "nameKey": "recipe.craft_centurion_coat.name",
+      "descriptionKey": "recipe.craft_centurion_coat.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "centurion_coat",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_centurion_trousers",
+      "nameKey": "recipe.craft_centurion_trousers.name",
+      "descriptionKey": "recipe.craft_centurion_trousers.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_trousers",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_centurion_boots",
+      "nameKey": "recipe.craft_centurion_boots.name",
+      "descriptionKey": "recipe.craft_centurion_boots.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_boots",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_fortress_helmet",
+      "nameKey": "recipe.craft_fortress_helmet.name",
+      "descriptionKey": "recipe.craft_fortress_helmet.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fortress_helmet",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_fortress_vest",
+      "nameKey": "recipe.craft_fortress_vest.name",
+      "descriptionKey": "recipe.craft_fortress_vest.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 12
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fortress_vest",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_fortress_coat",
+      "nameKey": "recipe.craft_fortress_coat.name",
+      "descriptionKey": "recipe.craft_fortress_coat.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 13
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fortress_coat",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_fortress_trousers",
+      "nameKey": "recipe.craft_fortress_trousers.name",
+      "descriptionKey": "recipe.craft_fortress_trousers.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fortress_trousers",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_fortress_boots",
+      "nameKey": "recipe.craft_fortress_boots.name",
+      "descriptionKey": "recipe.craft_fortress_boots.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fortress_boots",
+        "qty": 1
+      },
+      "craftTime": 180,
+      "starter": false
+    },
+    {
+      "id": "craft_phantom_hood",
+      "nameKey": "recipe.craft_phantom_hood.name",
+      "descriptionKey": "recipe.craft_phantom_hood.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_hood",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_phantom_vest",
+      "nameKey": "recipe.craft_phantom_vest.name",
+      "descriptionKey": "recipe.craft_phantom_vest.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_vest",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_phantom_cloak",
+      "nameKey": "recipe.craft_phantom_cloak.name",
+      "descriptionKey": "recipe.craft_phantom_cloak.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_cloak",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_phantom_trousers",
+      "nameKey": "recipe.craft_phantom_trousers.name",
+      "descriptionKey": "recipe.craft_phantom_trousers.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_trousers",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_phantom_boots",
+      "nameKey": "recipe.craft_phantom_boots.name",
+      "descriptionKey": "recipe.craft_phantom_boots.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_boots",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_prototype_helmet",
+      "nameKey": "recipe.craft_prototype_helmet.name",
+      "descriptionKey": "recipe.craft_prototype_helmet.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_helmet",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_prototype_vest",
+      "nameKey": "recipe.craft_prototype_vest.name",
+      "descriptionKey": "recipe.craft_prototype_vest.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 11
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_vest",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_prototype_coat",
+      "nameKey": "recipe.craft_prototype_coat.name",
+      "descriptionKey": "recipe.craft_prototype_coat.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 13
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "prototype_coat",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_prototype_trousers",
+      "nameKey": "recipe.craft_prototype_trousers.name",
+      "descriptionKey": "recipe.craft_prototype_trousers.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_trousers",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_prototype_boots",
+      "nameKey": "recipe.craft_prototype_boots.name",
+      "descriptionKey": "recipe.craft_prototype_boots.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_boots",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_colossus_helmet",
+      "nameKey": "recipe.craft_colossus_helmet.name",
+      "descriptionKey": "recipe.craft_colossus_helmet.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "colossus_helmet",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_colossus_vest",
+      "nameKey": "recipe.craft_colossus_vest.name",
+      "descriptionKey": "recipe.craft_colossus_vest.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 14
+        },
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "colossus_vest",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_colossus_armor",
+      "nameKey": "recipe.craft_colossus_armor.name",
+      "descriptionKey": "recipe.craft_colossus_armor.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 16
+        },
+        {
+          "itemId": "electronics",
+          "qty": 9
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "colossus_armor",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_colossus_trousers",
+      "nameKey": "recipe.craft_colossus_trousers.name",
+      "descriptionKey": "recipe.craft_colossus_trousers.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 11
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "colossus_trousers",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    },
+    {
+      "id": "craft_colossus_boots",
+      "nameKey": "recipe.craft_colossus_boots.name",
+      "descriptionKey": "recipe.craft_colossus_boots.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "colossus_boots",
+        "qty": 1
+      },
+      "craftTime": 240,
+      "starter": false
+    }
+  ]
+}

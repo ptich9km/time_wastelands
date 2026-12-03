@@ -106,6 +106,186 @@
         {
           "recipeId": "craft_electronics",
           "price": 55
+        },
+        {
+          "recipeId": "craft_fox_hood",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_fox_vest",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_fox_cloak",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_fox_trousers",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_fox_boots",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_nomad_mask",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_nomad_vest",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_nomad_coat",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_nomad_trousers",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_nomad_boots",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_bear_hood",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_bear_vest",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_bear_coat",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_bear_trousers",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_bear_boots",
+          "price": 120
+        },
+        {
+          "recipeId": "craft_shade_hood",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_shade_vest",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_shade_cloak",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_shade_trousers",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_shade_boots",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_caravaner_cap",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_caravaner_vest",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_caravaner_coat",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_caravaner_trousers",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_caravaner_boots",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_smith_mask",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_smith_apron",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_smith_coat",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_smith_trousers",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_smith_boots",
+          "price": 280
+        },
+        {
+          "recipeId": "craft_scout_hood",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_scout_vest",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_scout_jacket",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_scout_trousers",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_scout_boots",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_soldier_helmet",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_soldier_vest",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_soldier_coat",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_soldier_trousers",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_soldier_boots",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_assault_helmet",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_assault_vest",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_assault_coat",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_assault_trousers",
+          "price": 550
+        },
+        {
+          "recipeId": "craft_assault_boots",
+          "price": 550
         }
       ]
     },

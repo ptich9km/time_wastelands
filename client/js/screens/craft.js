@@ -513,6 +513,12 @@ export function renderCraft(root, options = {}) {
       });
       requirements.append(time);
     }
+    if (recipe.oneShot) {
+      const oneShot = document.createElement('span');
+      oneShot.className = 'craft-requirement craft-one-shot';
+      oneShot.textContent = t('ui.craft.one_shot');
+      requirements.append(oneShot);
+    }
 
     const inputsLabel = document.createElement('p');
     inputsLabel.className = 'craft-section-label';

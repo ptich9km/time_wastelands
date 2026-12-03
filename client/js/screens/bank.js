@@ -4,6 +4,13 @@ import { getBank, getInventory, depositBankItem, withdrawBankItem } from '../api
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 
+const QUALITY_COLORS = {
+  common: '#d4c9b8',
+  blue: '#4a9eff',
+  yellow: '#e0c341',
+  purple: '#b56cff',
+};
+
 function itemLabel(entry) {
   const item = entry.item;
   if (!item) return entry.itemId;
@@ -84,6 +91,7 @@ export async function renderBank(root, options = {}) {
     const name = document.createElement('span');
     name.className = 'bank-name';
     name.textContent = itemLabel(entry);
+    name.style.color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
     const meta = document.createElement('span');
     meta.className = 'bank-meta';
     const perPack = Math.max(1, entry.item?.charges ?? 1);

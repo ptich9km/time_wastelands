@@ -15,6 +15,8 @@ import { activeCharacterId } from '../../db/context';
 import { addItem, getEquipped } from '../../db/inventory-repo';
 import { addReputation } from '../../db/faction-repo';
 import type { Mission, MissionReward } from '../../schemas/missions';
+import type { Item } from '../../schemas/items';
+import { rollMilitaryQuality } from '../items/quality';
 import { getActiveRun } from './dungeon';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 
@@ -230,6 +232,8 @@ export function completeMission(
   db: Database.Database,
   mission: Mission,
   run: MissionRun,
+  militaryRank = 0,
+  items: Item[] = [],
 ): CompleteMissionResult {
   return db.transaction((): CompleteMissionResult => {
     const fresh = getMissionRunById(db, run.id);
@@ -251,7 +255,17 @@ export function completeMission(
       addReputation(db, mission.factionId, mission.rewards.reputation);
     }
     for (const entry of mission.rewards.items) {
-      addItem(db, entry.itemId, entry.qty);
+      const item = items.find((candidate) => candidate.id === entry.itemId);
+      const unique = item?.type === 'weapon' || item?.type === 'armor';
+      addItem(
+        db,
+        entry.itemId,
+        entry.qty,
+        null,
+        [],
+        unique,
+        item?.type === 'armor' ? rollMilitaryQuality(militaryRank) : 'common',
+      );
     }
 
     const now = new Date().toISOString();

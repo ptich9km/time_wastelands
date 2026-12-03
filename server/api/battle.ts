@@ -224,11 +224,17 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     }
     if (!hex) return reply.status(409).send({ error: 'battle_full' });
 
-    const participant = buildPlayerParticipant(app.db, character, app.gameData.items.items, {
-      id: `player_${character.id}`,
-      side: side === 'ally' ? 'player' : 'enemy',
-      hex,
-    });
+    const participant = buildPlayerParticipant(
+      app.db,
+      character,
+      app.gameData.items.items,
+      {
+        id: `player_${character.id}`,
+        side: side === 'ally' ? 'player' : 'enemy',
+        hex,
+      },
+      app.gameData.armorSets?.sets ?? [],
+    );
     // Until the battle socket opens the new participant is treated as offline;
     // a reconnect clears this timestamp in the battle WS handler.
     participant.disconnectedAt = new Date().toISOString();

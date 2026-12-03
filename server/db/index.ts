@@ -193,6 +193,18 @@ export function openDb(dbFile: string): Database.Database {
   if (!inventoryColumns.has('rounds')) {
     db.exec('ALTER TABLE inventory ADD COLUMN rounds INTEGER NOT NULL DEFAULT 0');
   }
+  if (!inventoryColumns.has('quality')) {
+    db.exec("ALTER TABLE inventory ADD COLUMN quality TEXT NOT NULL DEFAULT 'common'");
+  }
+
+  const bankColumns = new Set(
+    (db.prepare("PRAGMA table_info('bank_items')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (bankColumns.size > 0 && !bankColumns.has('quality')) {
+    db.exec("ALTER TABLE bank_items ADD COLUMN quality TEXT NOT NULL DEFAULT 'common'");
+  }
 
   const actorColumns = new Set(
     (db.prepare("PRAGMA table_info('location_actors')").all() as { name: string }[]).map(

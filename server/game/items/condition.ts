@@ -5,6 +5,7 @@
 
 import type { ItemConditionConfig } from '../../schemas/battle_config';
 import type { ArmorItem, Item, WeaponItem } from '../../schemas/items';
+import { qualityArmor, type ItemQuality } from './quality';
 
 export interface ItemCondition {
   current: number;
@@ -74,11 +75,15 @@ export function armorConditionValue(
   zone: ArmorSlot,
   condition: ItemCondition | undefined,
   config: ItemConditionConfig,
+  quality?: ItemQuality,
 ): number {
   const base = item.armor[zone] ?? 0;
-  if (!condition || base <= 0) return base;
+  const scaled = quality && quality !== 'common'
+    ? qualityArmor(item.armor, quality)[zone]
+    : base;
+  if (!condition || scaled <= 0) return scaled;
   const mult = isCriticalCondition(condition, config) ? config.criticalDamageMult : 1;
-  return Math.max(0, Math.round(base * mult));
+  return Math.max(0, Math.round(scaled * mult));
 }
 
 export function repairCost(

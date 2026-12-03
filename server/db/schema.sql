@@ -112,6 +112,8 @@ CREATE TABLE IF NOT EXISTS inventory (
   -- v0.5-fix: rounds left in the last, partially spent ammo pack. 0 means the
   -- last pack is full; ammo rows never lose the unused part of a purchase.
   rounds INTEGER NOT NULL DEFAULT 0,
+  -- v0.6: instance quality for boss/golden/military armor.
+  quality TEXT NOT NULL DEFAULT 'common',
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_inventory_character ON inventory(character_id);
@@ -195,6 +197,7 @@ CREATE TABLE IF NOT EXISTS bank_items (
   upgrade_magazine INTEGER NOT NULL DEFAULT 0,
   upgrade_range INTEGER NOT NULL DEFAULT 0,
   rounds INTEGER NOT NULL DEFAULT 0,
+  quality TEXT NOT NULL DEFAULT 'common',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );

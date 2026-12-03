@@ -349,6 +349,10 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         app.gameData.battleConfig,
         getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
         roll.isGolden,
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets?.sets ?? [],
       );
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
@@ -382,6 +386,11 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         [],
         app.gameData.battleConfig,
         getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets?.sets ?? [],
       );
       createBattle(app.db, battle);
       return {

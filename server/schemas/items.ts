@@ -79,6 +79,8 @@ export const ArmorItemSchema = BaseItem.extend({
   slot: ArmorSlotSchema,
   level: z.number().int().min(1),                 // armor level for the absorption formula
   armor: ZoneArmorSchema,
+  // v0.6 armor sets: optional so the legacy 11 armor items stay valid.
+  setId: IdSchema.optional(),
 });
 
 // v0.3: timed positive effects. Only AP is consumed by the engine for now;
@@ -153,9 +155,17 @@ export const MiscItemSchema = BaseItem.extend({
   type: z.literal('misc'),
 });
 
+// v0.6: one-use recipe scroll. L5-L8 armor recipes drop from bosses, golden
+// NPCs and enlistment-office rewards; using the scroll starts one craft and
+// consumes it, while L2-L4 stay trainer-taught permanent recipes.
+export const RecipeItemSchema = BaseItem.extend({
+  type: z.literal('recipe'),
+  recipeId: IdSchema,
+});
+
 export const ItemSchema = z.discriminatedUnion('type', [
   WeaponItemSchema, ArmorItemSchema, ConsumableItemSchema, AmmoItemSchema,
-  ThrowableItemSchema, MiscItemSchema,
+  ThrowableItemSchema, MiscItemSchema, RecipeItemSchema,
 ]);
 
 export const ItemsFileSchema = z.object({

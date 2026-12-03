@@ -156,6 +156,20 @@ export const ParticipantSchema = z.object({
   ammoTotal: z.number().int().min(0).optional(),
   weaponCondition: ItemConditionSchema.optional(),
   armorCondition: ArmorConditionSchema.optional(),
+  // v0.6: per-zone instance quality for player armor; mobs leave it unset.
+  // v0.6: flat armor from a completed set, applied to every hit zone.
+  setArmorFlat: z.number().int().min(0).optional(),
+  setPoisonResist: z.number().int().min(0).optional(),
+  // v0.6: equipped armor weight, used by the light/medium/heavy player atlases.
+  armorClass: z.enum(['light', 'medium', 'heavy']).optional(),
+  armorQuality: z
+    .object({
+      head: z.enum(['common', 'blue', 'yellow', 'purple']).optional(),
+      torso: z.enum(['common', 'blue', 'yellow', 'purple']).optional(),
+      arms: z.enum(['common', 'blue', 'yellow', 'purple']).optional(),
+      legs: z.enum(['common', 'blue', 'yellow', 'purple']).optional(),
+    })
+    .optional(),
   // Wear counters are accumulated by the engine and applied to inventory rows
   // in sync.ts; this keeps the engine free of DB access.
   weaponShots: z.number().int().min(0).optional(),

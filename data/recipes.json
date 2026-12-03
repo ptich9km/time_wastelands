@@ -717,6 +717,3441 @@
         "qty": 1
       },
       "craftTime": 30
+    },
+    {
+      "id": "craft_scarecrow_hood",
+      "nameKey": "recipe.craft_scarecrow_hood.name",
+      "descriptionKey": "recipe.craft_scarecrow_hood.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_hood",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_shirt",
+      "nameKey": "recipe.craft_scarecrow_shirt.name",
+      "descriptionKey": "recipe.craft_scarecrow_shirt.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_shirt",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_coat",
+      "nameKey": "recipe.craft_scarecrow_coat.name",
+      "descriptionKey": "recipe.craft_scarecrow_coat.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_coat",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_trousers",
+      "nameKey": "recipe.craft_scarecrow_trousers.name",
+      "descriptionKey": "recipe.craft_scarecrow_trousers.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_trousers",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scarecrow_boots",
+      "nameKey": "recipe.craft_scarecrow_boots.name",
+      "descriptionKey": "recipe.craft_scarecrow_boots.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 1
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scarecrow_boots",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_cap",
+      "nameKey": "recipe.craft_drifter_cap.name",
+      "descriptionKey": "recipe.craft_drifter_cap.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_cap",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_vest",
+      "nameKey": "recipe.craft_drifter_vest.name",
+      "descriptionKey": "recipe.craft_drifter_vest.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_vest",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_coat",
+      "nameKey": "recipe.craft_drifter_coat.name",
+      "descriptionKey": "recipe.craft_drifter_coat.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "drifter_coat",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_trousers",
+      "nameKey": "recipe.craft_drifter_trousers.name",
+      "descriptionKey": "recipe.craft_drifter_trousers.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_trousers",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_drifter_boots",
+      "nameKey": "recipe.craft_drifter_boots.name",
+      "descriptionKey": "recipe.craft_drifter_boots.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "drifter_boots",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_helmet",
+      "nameKey": "recipe.craft_scrapper_helmet.name",
+      "descriptionKey": "recipe.craft_scrapper_helmet.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_helmet",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_vest",
+      "nameKey": "recipe.craft_scrapper_vest.name",
+      "descriptionKey": "recipe.craft_scrapper_vest.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_vest",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_coat",
+      "nameKey": "recipe.craft_scrapper_coat.name",
+      "descriptionKey": "recipe.craft_scrapper_coat.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_coat",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_trousers",
+      "nameKey": "recipe.craft_scrapper_trousers.name",
+      "descriptionKey": "recipe.craft_scrapper_trousers.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_trousers",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_scrapper_boots",
+      "nameKey": "recipe.craft_scrapper_boots.name",
+      "descriptionKey": "recipe.craft_scrapper_boots.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "wood",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scrapper_boots",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_fox_hood",
+      "nameKey": "recipe.craft_fox_hood.name",
+      "descriptionKey": "recipe.craft_fox_hood.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_hood",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_fox_vest",
+      "nameKey": "recipe.craft_fox_vest.name",
+      "descriptionKey": "recipe.craft_fox_vest.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_vest",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_fox_cloak",
+      "nameKey": "recipe.craft_fox_cloak.name",
+      "descriptionKey": "recipe.craft_fox_cloak.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_cloak",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_fox_trousers",
+      "nameKey": "recipe.craft_fox_trousers.name",
+      "descriptionKey": "recipe.craft_fox_trousers.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_trousers",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_fox_boots",
+      "nameKey": "recipe.craft_fox_boots.name",
+      "descriptionKey": "recipe.craft_fox_boots.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fox_boots",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_nomad_mask",
+      "nameKey": "recipe.craft_nomad_mask.name",
+      "descriptionKey": "recipe.craft_nomad_mask.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_mask",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_nomad_vest",
+      "nameKey": "recipe.craft_nomad_vest.name",
+      "descriptionKey": "recipe.craft_nomad_vest.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_vest",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_nomad_coat",
+      "nameKey": "recipe.craft_nomad_coat.name",
+      "descriptionKey": "recipe.craft_nomad_coat.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "nomad_coat",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_nomad_trousers",
+      "nameKey": "recipe.craft_nomad_trousers.name",
+      "descriptionKey": "recipe.craft_nomad_trousers.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_trousers",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_nomad_boots",
+      "nameKey": "recipe.craft_nomad_boots.name",
+      "descriptionKey": "recipe.craft_nomad_boots.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "nomad_boots",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_bear_hood",
+      "nameKey": "recipe.craft_bear_hood.name",
+      "descriptionKey": "recipe.craft_bear_hood.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bear_hood",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_bear_vest",
+      "nameKey": "recipe.craft_bear_vest.name",
+      "descriptionKey": "recipe.craft_bear_vest.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bear_vest",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_bear_coat",
+      "nameKey": "recipe.craft_bear_coat.name",
+      "descriptionKey": "recipe.craft_bear_coat.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bear_coat",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_bear_trousers",
+      "nameKey": "recipe.craft_bear_trousers.name",
+      "descriptionKey": "recipe.craft_bear_trousers.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bear_trousers",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_bear_boots",
+      "nameKey": "recipe.craft_bear_boots.name",
+      "descriptionKey": "recipe.craft_bear_boots.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bear_boots",
+        "qty": 1
+      },
+      "craftTime": 30
+    },
+    {
+      "id": "craft_shade_hood",
+      "nameKey": "recipe.craft_shade_hood.name",
+      "descriptionKey": "recipe.craft_shade_hood.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_hood",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_shade_vest",
+      "nameKey": "recipe.craft_shade_vest.name",
+      "descriptionKey": "recipe.craft_shade_vest.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_vest",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_shade_cloak",
+      "nameKey": "recipe.craft_shade_cloak.name",
+      "descriptionKey": "recipe.craft_shade_cloak.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_cloak",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_shade_trousers",
+      "nameKey": "recipe.craft_shade_trousers.name",
+      "descriptionKey": "recipe.craft_shade_trousers.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_trousers",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_shade_boots",
+      "nameKey": "recipe.craft_shade_boots.name",
+      "descriptionKey": "recipe.craft_shade_boots.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "shade_boots",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_caravaner_cap",
+      "nameKey": "recipe.craft_caravaner_cap.name",
+      "descriptionKey": "recipe.craft_caravaner_cap.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_cap",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_caravaner_vest",
+      "nameKey": "recipe.craft_caravaner_vest.name",
+      "descriptionKey": "recipe.craft_caravaner_vest.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_vest",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_caravaner_coat",
+      "nameKey": "recipe.craft_caravaner_coat.name",
+      "descriptionKey": "recipe.craft_caravaner_coat.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_coat",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_caravaner_trousers",
+      "nameKey": "recipe.craft_caravaner_trousers.name",
+      "descriptionKey": "recipe.craft_caravaner_trousers.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_trousers",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_caravaner_boots",
+      "nameKey": "recipe.craft_caravaner_boots.name",
+      "descriptionKey": "recipe.craft_caravaner_boots.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "caravaner_boots",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_smith_mask",
+      "nameKey": "recipe.craft_smith_mask.name",
+      "descriptionKey": "recipe.craft_smith_mask.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smith_mask",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_smith_apron",
+      "nameKey": "recipe.craft_smith_apron.name",
+      "descriptionKey": "recipe.craft_smith_apron.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "smith_apron",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_smith_coat",
+      "nameKey": "recipe.craft_smith_coat.name",
+      "descriptionKey": "recipe.craft_smith_coat.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "smith_coat",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_smith_trousers",
+      "nameKey": "recipe.craft_smith_trousers.name",
+      "descriptionKey": "recipe.craft_smith_trousers.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smith_trousers",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_smith_boots",
+      "nameKey": "recipe.craft_smith_boots.name",
+      "descriptionKey": "recipe.craft_smith_boots.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smith_boots",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_scout_hood",
+      "nameKey": "recipe.craft_scout_hood.name",
+      "descriptionKey": "recipe.craft_scout_hood.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_hood",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_scout_vest",
+      "nameKey": "recipe.craft_scout_vest.name",
+      "descriptionKey": "recipe.craft_scout_vest.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_vest",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_scout_jacket",
+      "nameKey": "recipe.craft_scout_jacket.name",
+      "descriptionKey": "recipe.craft_scout_jacket.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_jacket",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_scout_trousers",
+      "nameKey": "recipe.craft_scout_trousers.name",
+      "descriptionKey": "recipe.craft_scout_trousers.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_trousers",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_scout_boots",
+      "nameKey": "recipe.craft_scout_boots.name",
+      "descriptionKey": "recipe.craft_scout_boots.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "scout_boots",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_soldier_helmet",
+      "nameKey": "recipe.craft_soldier_helmet.name",
+      "descriptionKey": "recipe.craft_soldier_helmet.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_helmet",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_soldier_vest",
+      "nameKey": "recipe.craft_soldier_vest.name",
+      "descriptionKey": "recipe.craft_soldier_vest.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_vest",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_soldier_coat",
+      "nameKey": "recipe.craft_soldier_coat.name",
+      "descriptionKey": "recipe.craft_soldier_coat.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "soldier_coat",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_soldier_trousers",
+      "nameKey": "recipe.craft_soldier_trousers.name",
+      "descriptionKey": "recipe.craft_soldier_trousers.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_trousers",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_soldier_boots",
+      "nameKey": "recipe.craft_soldier_boots.name",
+      "descriptionKey": "recipe.craft_soldier_boots.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "soldier_boots",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_assault_helmet",
+      "nameKey": "recipe.craft_assault_helmet.name",
+      "descriptionKey": "recipe.craft_assault_helmet.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "assault_helmet",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_assault_vest",
+      "nameKey": "recipe.craft_assault_vest.name",
+      "descriptionKey": "recipe.craft_assault_vest.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "assault_vest",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_assault_coat",
+      "nameKey": "recipe.craft_assault_coat.name",
+      "descriptionKey": "recipe.craft_assault_coat.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "assault_coat",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_assault_trousers",
+      "nameKey": "recipe.craft_assault_trousers.name",
+      "descriptionKey": "recipe.craft_assault_trousers.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "assault_trousers",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_assault_boots",
+      "nameKey": "recipe.craft_assault_boots.name",
+      "descriptionKey": "recipe.craft_assault_boots.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "assault_boots",
+        "qty": 1
+      },
+      "craftTime": 90
+    },
+    {
+      "id": "craft_ghillie_hood",
+      "nameKey": "recipe.craft_ghillie_hood.name",
+      "descriptionKey": "recipe.craft_ghillie_hood.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_hood",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ghillie_vest",
+      "nameKey": "recipe.craft_ghillie_vest.name",
+      "descriptionKey": "recipe.craft_ghillie_vest.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_vest",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ghillie_cloak",
+      "nameKey": "recipe.craft_ghillie_cloak.name",
+      "descriptionKey": "recipe.craft_ghillie_cloak.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_cloak",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ghillie_trousers",
+      "nameKey": "recipe.craft_ghillie_trousers.name",
+      "descriptionKey": "recipe.craft_ghillie_trousers.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_trousers",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ghillie_boots",
+      "nameKey": "recipe.craft_ghillie_boots.name",
+      "descriptionKey": "recipe.craft_ghillie_boots.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghillie_boots",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_operator_helmet",
+      "nameKey": "recipe.craft_operator_helmet.name",
+      "descriptionKey": "recipe.craft_operator_helmet.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_helmet",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_operator_vest",
+      "nameKey": "recipe.craft_operator_vest.name",
+      "descriptionKey": "recipe.craft_operator_vest.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_vest",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_operator_jacket",
+      "nameKey": "recipe.craft_operator_jacket.name",
+      "descriptionKey": "recipe.craft_operator_jacket.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "operator_jacket",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_operator_trousers",
+      "nameKey": "recipe.craft_operator_trousers.name",
+      "descriptionKey": "recipe.craft_operator_trousers.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_trousers",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_operator_boots",
+      "nameKey": "recipe.craft_operator_boots.name",
+      "descriptionKey": "recipe.craft_operator_boots.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "operator_boots",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ironclad_helmet",
+      "nameKey": "recipe.craft_ironclad_helmet.name",
+      "descriptionKey": "recipe.craft_ironclad_helmet.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_helmet",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ironclad_vest",
+      "nameKey": "recipe.craft_ironclad_vest.name",
+      "descriptionKey": "recipe.craft_ironclad_vest.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_vest",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ironclad_coat",
+      "nameKey": "recipe.craft_ironclad_coat.name",
+      "descriptionKey": "recipe.craft_ironclad_coat.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 5
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_coat",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ironclad_trousers",
+      "nameKey": "recipe.craft_ironclad_trousers.name",
+      "descriptionKey": "recipe.craft_ironclad_trousers.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_trousers",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_ironclad_boots",
+      "nameKey": "recipe.craft_ironclad_boots.name",
+      "descriptionKey": "recipe.craft_ironclad_boots.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ironclad_boots",
+        "qty": 1
+      },
+      "craftTime": 120
+    },
+    {
+      "id": "craft_pathfinder_hood",
+      "nameKey": "recipe.craft_pathfinder_hood.name",
+      "descriptionKey": "recipe.craft_pathfinder_hood.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_hood",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_pathfinder_vest",
+      "nameKey": "recipe.craft_pathfinder_vest.name",
+      "descriptionKey": "recipe.craft_pathfinder_vest.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_vest",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_pathfinder_cloak",
+      "nameKey": "recipe.craft_pathfinder_cloak.name",
+      "descriptionKey": "recipe.craft_pathfinder_cloak.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_cloak",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_pathfinder_trousers",
+      "nameKey": "recipe.craft_pathfinder_trousers.name",
+      "descriptionKey": "recipe.craft_pathfinder_trousers.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_trousers",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_pathfinder_boots",
+      "nameKey": "recipe.craft_pathfinder_boots.name",
+      "descriptionKey": "recipe.craft_pathfinder_boots.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pathfinder_boots",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_raider_helmet",
+      "nameKey": "recipe.craft_raider_helmet.name",
+      "descriptionKey": "recipe.craft_raider_helmet.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "raider_helmet",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_raider_vest",
+      "nameKey": "recipe.craft_raider_vest.name",
+      "descriptionKey": "recipe.craft_raider_vest.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "raider_vest",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_raider_coat",
+      "nameKey": "recipe.craft_raider_coat.name",
+      "descriptionKey": "recipe.craft_raider_coat.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "raider_coat",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_raider_trousers",
+      "nameKey": "recipe.craft_raider_trousers.name",
+      "descriptionKey": "recipe.craft_raider_trousers.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "raider_trousers",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_raider_boots",
+      "nameKey": "recipe.craft_raider_boots.name",
+      "descriptionKey": "recipe.craft_raider_boots.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "raider_boots",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_titan_helmet",
+      "nameKey": "recipe.craft_titan_helmet.name",
+      "descriptionKey": "recipe.craft_titan_helmet.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "titan_helmet",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_titan_vest",
+      "nameKey": "recipe.craft_titan_vest.name",
+      "descriptionKey": "recipe.craft_titan_vest.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "titan_vest",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_titan_cuirass",
+      "nameKey": "recipe.craft_titan_cuirass.name",
+      "descriptionKey": "recipe.craft_titan_cuirass.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 5
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        }
+      ],
+      "output": {
+        "itemId": "titan_cuirass",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_titan_trousers",
+      "nameKey": "recipe.craft_titan_trousers.name",
+      "descriptionKey": "recipe.craft_titan_trousers.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "titan_trousers",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_titan_boots",
+      "nameKey": "recipe.craft_titan_boots.name",
+      "descriptionKey": "recipe.craft_titan_boots.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "titan_boots",
+        "qty": 1
+      },
+      "craftTime": 150
+    },
+    {
+      "id": "craft_ghost_hood",
+      "nameKey": "recipe.craft_ghost_hood.name",
+      "descriptionKey": "recipe.craft_ghost_hood.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_hood",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_ghost_vest",
+      "nameKey": "recipe.craft_ghost_vest.name",
+      "descriptionKey": "recipe.craft_ghost_vest.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_vest",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_ghost_cloak",
+      "nameKey": "recipe.craft_ghost_cloak.name",
+      "descriptionKey": "recipe.craft_ghost_cloak.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_cloak",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_ghost_trousers",
+      "nameKey": "recipe.craft_ghost_trousers.name",
+      "descriptionKey": "recipe.craft_ghost_trousers.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_trousers",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_ghost_boots",
+      "nameKey": "recipe.craft_ghost_boots.name",
+      "descriptionKey": "recipe.craft_ghost_boots.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 5
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ghost_boots",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_centurion_helmet",
+      "nameKey": "recipe.craft_centurion_helmet.name",
+      "descriptionKey": "recipe.craft_centurion_helmet.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_helmet",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_centurion_vest",
+      "nameKey": "recipe.craft_centurion_vest.name",
+      "descriptionKey": "recipe.craft_centurion_vest.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_vest",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_centurion_coat",
+      "nameKey": "recipe.craft_centurion_coat.name",
+      "descriptionKey": "recipe.craft_centurion_coat.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "centurion_coat",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_centurion_trousers",
+      "nameKey": "recipe.craft_centurion_trousers.name",
+      "descriptionKey": "recipe.craft_centurion_trousers.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_trousers",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_centurion_boots",
+      "nameKey": "recipe.craft_centurion_boots.name",
+      "descriptionKey": "recipe.craft_centurion_boots.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "centurion_boots",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_fortress_helmet",
+      "nameKey": "recipe.craft_fortress_helmet.name",
+      "descriptionKey": "recipe.craft_fortress_helmet.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fortress_helmet",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_fortress_vest",
+      "nameKey": "recipe.craft_fortress_vest.name",
+      "descriptionKey": "recipe.craft_fortress_vest.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 12
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fortress_vest",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_fortress_coat",
+      "nameKey": "recipe.craft_fortress_coat.name",
+      "descriptionKey": "recipe.craft_fortress_coat.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 13
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fortress_coat",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_fortress_trousers",
+      "nameKey": "recipe.craft_fortress_trousers.name",
+      "descriptionKey": "recipe.craft_fortress_trousers.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fortress_trousers",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_fortress_boots",
+      "nameKey": "recipe.craft_fortress_boots.name",
+      "descriptionKey": "recipe.craft_fortress_boots.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "fortress_boots",
+        "qty": 1
+      },
+      "craftTime": 180
+    },
+    {
+      "id": "craft_phantom_hood",
+      "nameKey": "recipe.craft_phantom_hood.name",
+      "descriptionKey": "recipe.craft_phantom_hood.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_hood",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_phantom_vest",
+      "nameKey": "recipe.craft_phantom_vest.name",
+      "descriptionKey": "recipe.craft_phantom_vest.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_vest",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_phantom_cloak",
+      "nameKey": "recipe.craft_phantom_cloak.name",
+      "descriptionKey": "recipe.craft_phantom_cloak.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_cloak",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_phantom_trousers",
+      "nameKey": "recipe.craft_phantom_trousers.name",
+      "descriptionKey": "recipe.craft_phantom_trousers.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_trousers",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_phantom_boots",
+      "nameKey": "recipe.craft_phantom_boots.name",
+      "descriptionKey": "recipe.craft_phantom_boots.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "phantom_boots",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_prototype_helmet",
+      "nameKey": "recipe.craft_prototype_helmet.name",
+      "descriptionKey": "recipe.craft_prototype_helmet.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_helmet",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_prototype_vest",
+      "nameKey": "recipe.craft_prototype_vest.name",
+      "descriptionKey": "recipe.craft_prototype_vest.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 11
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_vest",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_prototype_coat",
+      "nameKey": "recipe.craft_prototype_coat.name",
+      "descriptionKey": "recipe.craft_prototype_coat.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 13
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "prototype_coat",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_prototype_trousers",
+      "nameKey": "recipe.craft_prototype_trousers.name",
+      "descriptionKey": "recipe.craft_prototype_trousers.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_trousers",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_prototype_boots",
+      "nameKey": "recipe.craft_prototype_boots.name",
+      "descriptionKey": "recipe.craft_prototype_boots.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "prototype_boots",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_colossus_helmet",
+      "nameKey": "recipe.craft_colossus_helmet.name",
+      "descriptionKey": "recipe.craft_colossus_helmet.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "colossus_helmet",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_colossus_vest",
+      "nameKey": "recipe.craft_colossus_vest.name",
+      "descriptionKey": "recipe.craft_colossus_vest.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 14
+        },
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "colossus_vest",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_colossus_armor",
+      "nameKey": "recipe.craft_colossus_armor.name",
+      "descriptionKey": "recipe.craft_colossus_armor.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 16
+        },
+        {
+          "itemId": "electronics",
+          "qty": 9
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 3
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "colossus_armor",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_colossus_trousers",
+      "nameKey": "recipe.craft_colossus_trousers.name",
+      "descriptionKey": "recipe.craft_colossus_trousers.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 11
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "colossus_trousers",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_colossus_boots",
+      "nameKey": "recipe.craft_colossus_boots.name",
+      "descriptionKey": "recipe.craft_colossus_boots.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 9
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "colossus_boots",
+        "qty": 1
+      },
+      "craftTime": 240
     }
   ]
 }

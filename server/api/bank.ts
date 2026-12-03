@@ -5,6 +5,7 @@ import { getCharacter } from '../game/entities/character';
 import { getItemById, type InventoryRow } from '../db/inventory-repo';
 import { depositInventoryItem, getBank, withdrawBankItem } from '../db/bank-repo';
 import type { Item } from '../schemas/items';
+import { normalizeQuality, qualityArmor } from '../game/items/quality';
 
 function isCity(app: FastifyInstance): boolean {
   const character = getCharacter(app.db);
@@ -24,10 +25,16 @@ function conditionOf(row: { durability: number | null; durabilityMax: number | n
 function serializedBank(app: FastifyInstance) {
   return getBank(app.db).map((row) => {
     const item = getItemById(app.gameData, row.itemId) ?? null;
+    const quality = normalizeQuality(row.quality);
+    const shownItem =
+      item?.type === 'armor' && quality !== 'common'
+        ? { ...item, armor: qualityArmor(item.armor, quality) }
+        : item;
     return {
       bankId: row.id,
       itemId: row.itemId,
       qty: row.qty,
+      quality,
       rounds: row.rounds,
       durability: row.durability,
       durabilityMax: row.durabilityMax,
@@ -35,7 +42,7 @@ function serializedBank(app: FastifyInstance) {
       upgradeMagazine: row.upgradeMagazine,
       upgradeRange: row.upgradeRange,
       condition: conditionOf(row, item ?? undefined),
-      item,
+      item: shownItem,
     };
   });
 }

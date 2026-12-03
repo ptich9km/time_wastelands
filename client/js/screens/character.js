@@ -150,6 +150,12 @@ export function renderCharacter(root, character, options = {}) {
         ${statRow('end', character.end)}
         ${statRow('per', character.per)}
         ${statRow('intel', character.intel)}
+        ${(character.setBonuses?.active ?? []).map((entry) => {
+          const label = entry.type === 'stat'
+            ? t(`ui.stat.${entry.stat ?? 'str'}`)
+            : t(`ui.set.bonus.${entry.type}`);
+          return `<p class="char-set-bonus" data-set="${entry.id}">${t(entry.nameKey)}: +${entry.value} ${label}</p>`;
+        }).join('')}
       </div>
     </div>
   `;
@@ -249,7 +255,7 @@ export function renderCharacter(root, character, options = {}) {
     figure.className = 'char-doll-figure-wrap';
     const img = document.createElement('img');
     img.className = 'char-doll-figure';
-    img.src = playerFrameUrl('idle', 0, playerSpriteDir(character.gender));
+    img.src = playerFrameUrl('idle', 0, playerSpriteDir(character.gender, character.armorClass));
     img.alt = t('ui.character.doll.alt');
     figure.append(img);
 

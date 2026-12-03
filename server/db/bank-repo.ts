@@ -3,6 +3,7 @@
 
 import type Database from 'better-sqlite3';
 import { activeCharacterId } from './context';
+import { normalizeQuality, type ItemQuality } from '../game/items/quality';
 
 export interface BankRow {
   id: number;
@@ -14,6 +15,7 @@ export interface BankRow {
   upgradeMagazine: number;
   upgradeRange: number;
   rounds: number;
+  quality: ItemQuality;
 }
 
 interface DbRow {
@@ -26,6 +28,7 @@ interface DbRow {
   upgrade_magazine: number;
   upgrade_range: number;
   rounds: number;
+  quality?: string | null;
 }
 
 function toRow(row: DbRow): BankRow {
@@ -39,17 +42,18 @@ function toRow(row: DbRow): BankRow {
     upgradeMagazine: row.upgrade_magazine,
     upgradeRange: row.upgrade_range,
     rounds: row.rounds ?? 0,
+    quality: normalizeQuality(row.quality),
   };
 }
 
 const SELECT_BANK =
   `SELECT id, item_id, qty, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
    FROM bank_items WHERE character_id = ? ORDER BY id`;
 
 const SELECT_INVENTORY =
   `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
    FROM inventory WHERE id = ? AND character_id = ?`;
 
 export function getBank(db: Database.Database): BankRow[] {
@@ -75,8 +79,8 @@ export function depositInventoryItem(
       .prepare(
         `INSERT INTO bank_items
          (character_id, item_id, qty, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         characterId,
@@ -88,6 +92,7 @@ export function depositInventoryItem(
         row.upgrade_magazine,
         row.upgrade_range,
         row.rounds,
+        normalizeQuality(row.quality),
       );
     bankId = Number(res.lastInsertRowid);
     db.prepare('DELETE FROM inventory WHERE id = ? AND character_id = ?').run(
@@ -106,7 +111,7 @@ export function withdrawBankItem(
   const row = db
     .prepare(
       `SELECT id, item_id, qty, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
        FROM bank_items WHERE id = ? AND character_id = ?`,
     )
     .get(bankId, characterId) as DbRow | undefined;
@@ -117,8 +122,8 @@ export function withdrawBankItem(
       .prepare(
         `INSERT INTO inventory
          (character_id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds)
-         VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?)`,
+          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality)
+         VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         characterId,
@@ -130,6 +135,7 @@ export function withdrawBankItem(
         row.upgrade_magazine,
         row.upgrade_range,
         row.rounds,
+        normalizeQuality(row.quality),
       );
     inventoryId = Number(res.lastInsertRowid);
     db.prepare('DELETE FROM bank_items WHERE id = ? AND character_id = ?').run(

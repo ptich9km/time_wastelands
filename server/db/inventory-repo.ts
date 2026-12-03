@@ -6,6 +6,7 @@ import type { Character } from '../game/entities/character';
 import type { Quest } from '../schemas/quests';
 import { onItemAdded } from '../game/entities/quest';
 import { activeCharacterId } from './context';
+import { normalizeQuality, type ItemQuality } from '../game/items/quality';
 
 export const EQUIP_SLOTS = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
@@ -22,6 +23,8 @@ export interface InventoryRow {
   upgradeRange: number;
   // v0.5-fix: rounds left in the last ammo pack; 0 means a full pack.
   rounds: number;
+  // v0.6: common | blue | yellow | purple, instance-only.
+  quality: ItemQuality;
 }
 
 export interface EquippedEntry {
@@ -33,6 +36,7 @@ export interface EquippedEntry {
   upgradeAccuracy: number;
   upgradeMagazine: number;
   upgradeRange: number;
+  quality: ItemQuality;
 }
 
 export type EquipCheck =
@@ -50,11 +54,12 @@ interface Row {
   upgrade_magazine: number;
   upgrade_range: number;
   rounds: number;
+  quality?: string | null;
 }
 
 const SELECT_SQL =
   `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
    FROM inventory WHERE character_id = ? ORDER BY id`;
 
 function toRow(r: Row): InventoryRow {
@@ -69,6 +74,7 @@ function toRow(r: Row): InventoryRow {
     upgradeMagazine: r.upgrade_magazine,
     upgradeRange: r.upgrade_range,
     rounds: r.rounds ?? 0,
+    quality: normalizeQuality(r.quality),
   };
 }
 
@@ -96,22 +102,24 @@ export function addItem(
   quests: Quest[] = [],
   // v0.5: weapons/armor carry per-instance condition and must not merge.
   unique = false,
+  // v0.6: instance quality; crafted/shop callers omit it and get common.
+  quality: ItemQuality = 'common',
 ): InventoryRow {
   let row: InventoryRow;
   const characterId = activeCharacterId(db);
   if (equippedSlot === null && !unique) {
     const existing = db
       .prepare(
-        'SELECT id FROM inventory WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL',
+        'SELECT id FROM inventory WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL AND quality = ?',
       )
-      .get(characterId, itemId) as { id: number } | undefined;
+      .get(characterId, itemId, quality) as { id: number } | undefined;
     if (existing) {
       db.prepare('UPDATE inventory SET qty = qty + ? WHERE id = ?').run(qty, existing.id);
       row = toRow(
         db
           .prepare(
             `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                    upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+                    upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
              FROM inventory WHERE id = ?`,
           )
           .get(existing.id) as Row,
@@ -122,14 +130,14 @@ export function addItem(
   }
   const res = db
     .prepare(
-      'INSERT INTO inventory (character_id, item_id, qty, equipped_slot) VALUES (?, ?, ?, ?)',
+      'INSERT INTO inventory (character_id, item_id, qty, equipped_slot, quality) VALUES (?, ?, ?, ?, ?)',
     )
-    .run(characterId, itemId, qty, equippedSlot);
+    .run(characterId, itemId, qty, equippedSlot, quality);
   row = toRow(
     db
       .prepare(
         `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+                upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
          FROM inventory WHERE id = ?`,
       )
       .get(res.lastInsertRowid) as Row,
@@ -237,7 +245,7 @@ export function equipItem(
   const row = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
        FROM inventory WHERE id = ? AND character_id = ?`,
     )
     .get(inventoryId, activeCharacterId(db)) as Row | undefined;
@@ -279,7 +287,7 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
   const rows = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds
+              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
        FROM inventory
        WHERE character_id = ? AND equipped_slot IS NOT NULL`,
     )
@@ -293,6 +301,7 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
     upgradeAccuracy: r.upgrade_accuracy,
     upgradeMagazine: r.upgrade_magazine,
     upgradeRange: r.upgrade_range,
+    quality: normalizeQuality(r.quality),
   }));
 }
 

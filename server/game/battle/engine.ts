@@ -429,6 +429,7 @@ function applyExplosionDamage(params: {
           'torso',
           target.armorCondition?.torso,
           params.config.itemCondition,
+          target.kind === 'player' ? target.armorQuality?.torso : undefined,
         )
       : 0;
   const absorb = armorAbsorb({
@@ -439,7 +440,8 @@ function applyExplosionDamage(params: {
     armorBonusFlat:
       target.kind === 'player'
         ? (params.playerBonuses?.armorBonusFlat ?? 0) +
-          (params.professionBonuses?.armorBonusFlat ?? 0)
+          (params.professionBonuses?.armorBonusFlat ?? 0) +
+          (target.setArmorFlat ?? 0)
         : 0,
     armorSkillBonus: target.kind === 'player' ? (params.armorSkillBonus ?? 0) : 0,
   });
@@ -1713,6 +1715,7 @@ export function runEnemyTurn(params: {
           'torso',
           target.armorCondition?.torso,
           config.itemCondition,
+          target.kind === 'player' ? target.armorQuality?.torso : undefined,
         )
       : 0;
     const absorb = armorAbsorb({
@@ -1720,7 +1723,8 @@ export function runEnemyTurn(params: {
       weaponLevel: mob.mobLevel ?? def.level,
       angle: 'front',
       config: config.armor,
-      armorBonusFlat: params.playerBonuses?.armorBonusFlat ?? 0,
+      armorBonusFlat:
+        (params.playerBonuses?.armorBonusFlat ?? 0) + (target.setArmorFlat ?? 0),
       professionBonuses: params.professionBonuses,
       armorSkillBonus: params.armorSkillBonus ?? 0,
     });
@@ -1787,8 +1791,10 @@ export function runEnemyTurn(params: {
           0,
           tickDamage -
             randomBetween(
-              params.playerBonuses?.poisonResistMin ?? 0,
-              params.playerBonuses?.poisonResistMax ?? 0,
+              (params.playerBonuses?.poisonResistMin ?? 0) +
+                (participant.setPoisonResist ?? 0),
+              (params.playerBonuses?.poisonResistMax ?? 0) +
+                (participant.setPoisonResist ?? 0),
               rng,
             ),
         );
@@ -1971,6 +1977,7 @@ export function runEnemyTurn(params: {
                 decision.zone,
                 target.armorCondition?.[decision.zone],
                 config.itemCondition,
+                target.kind === 'player' ? target.armorQuality?.[decision.zone] : undefined,
               )
             : 0;
         if (armorValue > 0 && target.armorCondition?.[decision.zone]) {
@@ -1990,7 +1997,8 @@ export function runEnemyTurn(params: {
           config: config.armor,
           // v0.2-B1c-fix: mobs shoot the target, so the target's flat armor
           // perks apply here. Mobs have no perks of their own.
-          armorBonusFlat: params.playerBonuses?.armorBonusFlat ?? 0,
+          armorBonusFlat:
+            (params.playerBonuses?.armorBonusFlat ?? 0) + (target.setArmorFlat ?? 0),
           professionBonuses: params.professionBonuses,
           // v0.2-B3: armor skill (already scaled by skills.armor.bonusPerLevel).
           armorSkillBonus: params.armorSkillBonus ?? 0,

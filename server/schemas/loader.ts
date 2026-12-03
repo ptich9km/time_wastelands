@@ -3,6 +3,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { WorldFileSchema, type WorldFile } from './world';
 import { ItemsFileSchema, type ItemsFile } from './items';
+import { ArmorSetsFileSchema, type ArmorSetsFile } from './armor-sets';
 import { MobsFileSchema, type MobsFile } from './mobs';
 import { BattlePhrasesFileSchema, type BattlePhrasesFile } from './battle_phrases';
 import { I18nFileSchema, type I18nFile } from './i18n';
@@ -44,6 +45,8 @@ function formatZodError(err: z.ZodError): string {
 export type GameData = {
   world: WorldFile;
   items: ItemsFile;
+  // v0.6 armor sets; optional so partial test fixtures stay valid.
+  armorSets?: ArmorSetsFile;
   mobs: MobsFile;
   phrases: BattlePhrasesFile;
   i18n: { ru: I18nFile; en: I18nFile };
@@ -73,6 +76,7 @@ export type GameData = {
 export function loadGameData(dataDir: string): GameData {
   const world = WorldFileSchema.parse(readJson(path.join(dataDir, 'world.json')));
   const items = ItemsFileSchema.parse(readJson(path.join(dataDir, 'items.json')));
+  const armorSets = ArmorSetsFileSchema.parse(readJson(path.join(dataDir, 'armor-sets.json')));
   const mobs = MobsFileSchema.parse(readJson(path.join(dataDir, 'mobs.json')));
   const phrases = BattlePhrasesFileSchema.parse(readJson(path.join(dataDir, 'battle_phrases.json')));
   const ru = I18nFileSchema.parse(readJson(path.join(dataDir, 'i18n', 'ru.json')));
@@ -126,6 +130,7 @@ export function loadGameData(dataDir: string): GameData {
   crossValidate({
     world,
     items,
+    armorSets,
     mobs,
     phrases,
     i18n: { ru, en },
@@ -149,6 +154,7 @@ export function loadGameData(dataDir: string): GameData {
   return {
     world,
     items,
+    armorSets,
     mobs,
     phrases,
     i18n: { ru, en },
@@ -196,6 +202,43 @@ export function crossValidate(data: GameData): void {
     }
   }
 
+  // 2a. v0.6 armor sets: five armor pieces, one per slot, and the reverse link
+  // from every set item back to its set.
+  const itemById = new Map(data.items.items.map((item) => [item.id, item]));
+  const setIds = new Set((data.armorSets?.sets ?? []).map((set) => set.id));
+  for (const set of data.armorSets?.sets ?? []) {
+    const slots = new Set<string>();
+    for (const itemId of set.items) {
+      const item = itemById.get(itemId);
+      if (!item) {
+        errors.push(`armorSets.${set.id}: неизвестный itemId ${itemId}`);
+        continue;
+      }
+      if (item.type !== 'armor') {
+        errors.push(`armorSets.${set.id}: ${itemId} не armor`);
+        continue;
+      }
+      if (item.setId !== set.id) {
+        errors.push(`armorSets.${set.id}: у ${itemId} setId=${item.setId ?? '(none)'}`);
+      }
+      if (item.level !== set.level) {
+        errors.push(`armorSets.${set.id}: ${itemId} level ${item.level} != ${set.level}`);
+      }
+      if (slots.has(item.slot)) {
+        errors.push(`armorSets.${set.id}: два предмета в слоте ${item.slot}`);
+      }
+      slots.add(item.slot);
+    }
+    if (slots.size !== 5) {
+      errors.push(`armorSets.${set.id}: нужно 5 слотов, найдено ${slots.size}`);
+    }
+  }
+  for (const item of data.items.items) {
+    if (item.type === 'armor' && item.setId && !setIds.has(item.setId)) {
+      errors.push(`items.${item.id}: неизвестный setId ${item.setId}`);
+    }
+  }
+
   // 2b. Для каждого weapon.ammoType есть ammo-предмет этого типа
   const ammoTypes = new Set(
     data.items.items.flatMap(i => (i.type === 'ammo' ? [i.ammoType] : [])),
@@ -228,6 +271,9 @@ export function crossValidate(data: GameData): void {
   for (const item of data.items.items) {
     requiredKeys.add(item.nameKey);
     requiredKeys.add(item.descriptionKey);
+  }
+  for (const set of data.armorSets?.sets ?? []) {
+    requiredKeys.add(set.nameKey);
   }
   for (const mob of data.mobs.mobs) {
     requiredKeys.add(mob.nameKey);
@@ -499,6 +545,11 @@ export function crossValidate(data: GameData): void {
 
   // 10. v0.3: trainer NPCs sell existing recipes and stand in a city.
   const recipeIds = new Set(data.recipes.recipes.map((recipe) => recipe.id));
+  for (const item of data.items.items) {
+    if (item.type === 'recipe' && !recipeIds.has(item.recipeId)) {
+      errors.push(`items.${item.id}: неизвестный recipeId ${item.recipeId}`);
+    }
+  }
   for (const npc of data.npcs.npcs) {
     for (const entry of npc.training) {
       if (!recipeIds.has(entry.recipeId)) {

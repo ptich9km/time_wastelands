@@ -32,9 +32,17 @@ export function playerClip(name) {
 
 /**
  * Runtime sprite directory. Both atlases are cut with the same frame names.
+ * v0.6: the three armor tiers use the six existing player_*_<tier> sheets.
  * @param {string | undefined | null} gender
+ * @param {string | undefined | null} [armorClass]
  */
-export function playerSpriteDir(gender) {
+export function playerSpriteDir(gender, armorClass) {
+  const tier = armorClass === 'light' || armorClass === 'medium' || armorClass === 'heavy'
+    ? armorClass
+    : null;
+  if (tier) {
+    return `player_${gender === 'female' ? 'female' : 'male'}_${tier}`;
+  }
   return gender === 'female' ? 'player_female' : 'player';
 }
 

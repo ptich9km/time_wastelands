@@ -59,6 +59,22 @@ describe('player battle sprites', () => {
     }
   });
 
+  it('ships the six armor-tier atlases used by the v0.6 sets', () => {
+    for (const gender of ['male', 'female']) {
+      for (const tier of ['light', 'medium', 'heavy']) {
+        const directory = playerSpriteDir(gender, tier);
+        for (const name of PLAYER_CLIP_NAMES) {
+          const clip = playerClip(name);
+          for (let frame = 0; frame < clip.frames; frame += 1) {
+            const url = playerFrameUrl(name, frame, directory);
+            const file = path.resolve(url.replace(/^\//, 'client/'));
+            expect(fs.existsSync(file), url).toBe(true);
+          }
+        }
+      }
+    }
+  });
+
   it('maps clip indices, gender and stance to frames', () => {
     expect(playerFrameUrl('idle', 0)).toBe('/assets/player/player_idle_1.png');
     expect(playerFrameUrl('shootCrouch', 5)).toBe('/assets/player/player_shoot_crouch_6.png');
@@ -68,6 +84,8 @@ describe('player battle sprites', () => {
     );
     expect(playerSpriteDir('male')).toBe('player');
     expect(playerSpriteDir('female')).toBe('player_female');
+    expect(playerSpriteDir('male', 'light')).toBe('player_male_light');
+    expect(playerSpriteDir('female', 'heavy')).toBe('player_female_heavy');
     expect(basePlayerClip('stand')).toBe('idle');
     expect(basePlayerClip('crouch')).toBe('crouch');
     expect(mirrorsFacing(0)).toBe(false);

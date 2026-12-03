@@ -33,6 +33,7 @@ export const ZoneArmorSchema = z.object({
   arms: z.number().int().min(0),
   legs: z.number().int().min(0),
 });
+export type ZoneArmor = z.infer<typeof ZoneArmorSchema>;
 
 export const RangeSchema = z.object({
   min: z.number().int().min(0),

@@ -738,7 +738,7 @@ export function hexRender(container, params) {
         // The stance loop follows the server position; one-shot action clips
         // finish on their own and fall back to it.
         playerAnim.base = basePlayerClip(p.position);
-        playerAnim.dir = playerSpriteDir(p.gender);
+        playerAnim.dir = playerSpriteDir(p.gender, p.armorClass);
         playerAnim.stanceFacing = mirrorsFacing(p.facing) ? -1 : 1;
         if (!playerAnim.oneShot) {
           if (playerAnim.clip !== playerAnim.base) {
@@ -785,7 +785,7 @@ export function hexRender(container, params) {
           height: size,
           preserveAspectRatio: 'xMidYMid meet',
         });
-        image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender)));
+        image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass)));
         npcFacingSign = mirrorsFacing(p.facing) ? -1 : 1;
         if (npcFacingSign < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
@@ -848,7 +848,7 @@ export function hexRender(container, params) {
           movePath,
           npcImage,
           npcFacingSign,
-          playerSpriteDir(p.gender),
+          playerSpriteDir(p.gender, p.armorClass),
           hexSize,
           PLAYER_MOVE_MS,
         );

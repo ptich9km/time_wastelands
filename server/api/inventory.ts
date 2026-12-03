@@ -29,6 +29,8 @@ import {
   type ItemCondition,
 } from '../game/items/condition';
 import { ammoRoundCount } from '../game/items/ammo';
+import { normalizeQuality, qualityArmor } from '../game/items/quality';
+import { getArmorSetBonuses } from '../game/entities/armor-set';
 
 const MAX_SLOTS = 20;
 
@@ -108,22 +110,30 @@ function buildState(app: FastifyInstance) {
   const upgradeCfg = app.gameData.battleConfig.itemCondition.upgrades;
   const items = rows.map((row) => {
     const item = getItemById(app.gameData, row.itemId) ?? null;
+    const quality = normalizeQuality(row.quality);
+    // The inventory shows the effective instance armor, while the shared item
+    // definition stays common for shops and craft output.
+    const shownItem =
+      item?.type === 'armor' && quality !== 'common'
+        ? { ...item, armor: qualityArmor(item.armor, quality) }
+        : item;
     return {
       inventoryId: row.id,
       itemId: row.itemId,
       qty: row.qty,
       rounds: row.rounds,
+      quality,
       equippedSlot: row.equippedSlot,
       condition: conditionOf(row, item ?? undefined),
       ...(item?.type === 'weapon'
         ? { upgradeOptions: upgradeOptionsFor(row, item, upgradeCfg) }
         : {}),
-      item,
+      item: shownItem,
     };
   });
-  const equipped: Partial<Record<EquipSlot, { inventoryId: number; itemId: string }>> = {};
+  const equipped: Partial<Record<EquipSlot, { inventoryId: number; itemId: string; quality: string }>> = {};
   for (const e of getEquipped(app.db)) {
-    equipped[e.slot] = { inventoryId: e.inventoryId, itemId: e.itemId };
+    equipped[e.slot] = { inventoryId: e.inventoryId, itemId: e.itemId, quality: e.quality };
   }
   const character = getCharacter(app.db)!;
   const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
@@ -148,6 +158,10 @@ function buildState(app: FastifyInstance) {
   return {
     items,
     equipped,
+    setBonuses: getArmorSetBonuses(
+      app.db,
+      app.gameData.armorSets?.sets ?? [],
+    ),
     // v0.5: repair and upgrades are city services; the screen hides the
     // buttons outside a city but the server re-checks on every write.
     workshop: {

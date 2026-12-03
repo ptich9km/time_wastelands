@@ -56,6 +56,8 @@ import {
 } from '../entities/mission';
 import { syncMilitaryRanks } from '../entities/military';
 import type { BattleState, BattleLogEntry, Participant } from './state';
+import type { ArmorSet } from '../../schemas/armor-sets';
+import { rollQuality, type ItemQuality } from '../items/quality';
 import {
   RESOURCE_IDS,
   applyResourcePity,
@@ -68,6 +70,7 @@ import {
 export interface LootReward {
   itemId: string;
   qty: number;
+  quality?: ItemQuality;
 }
 
 export interface BattleRewards {
@@ -117,6 +120,8 @@ export interface SyncAfterBattleParams {
   militaryRanks?: MilitaryRank[];
   // v0.6-LAN3: repeatable contract definitions for kill progress.
   contracts?: Contract[];
+  // v0.6: armor-set catalog for boss/golden quality drops.
+  armorSets?: ArmorSet[];
 }
 
 function emptyRewards(): BattleRewards {
@@ -303,6 +308,76 @@ function collectLoot(
 }
 
 /**
+ * v0.6: boss and golden NPCs can drop one new armor-set piece. Quality is
+ * instance-only: the same item id can be blue, yellow or purple. A boss is a
+ * mob tagged `boss_candidate`; golden wins if both flags are present.
+ */
+function rollArmorSetDrops(
+  state: BattleState,
+  mobs: Mob[],
+  sets: ArmorSet[],
+  rng: () => number,
+): LootReward[] {
+  if (sets.length === 0) return [];
+  const drops: LootReward[] = [];
+  for (const participant of state.participants) {
+    if (participant.kind !== 'mob' || participant.hp > 0) continue;
+    const mob = mobs.find((entry) => entry.id === participant.refId);
+    if (!mob) continue;
+    const isGolden = participant.isGolden === true;
+    const isBoss = mob.tags.includes('boss_candidate');
+    if (!isGolden && !isBoss) continue;
+    const minLevel = Math.max(1, mob.level - 1);
+    const maxLevel = Math.min(8, mob.level + 1);
+    const pool = sets.filter((set) => set.level >= minLevel && set.level <= maxLevel);
+    if (pool.length === 0) continue;
+    const set = pool[Math.floor(rng() * pool.length)] ?? pool[0];
+    const itemId = set.items[Math.floor(rng() * set.items.length)] ?? set.items[0];
+    drops.push({
+      itemId,
+      qty: 1,
+      quality: rollQuality(isGolden ? 'golden' : 'boss', rng),
+    });
+  }
+  return drops;
+}
+
+/**
+ * v0.6: one-use recipe scrolls (L5-L8) drop from bosses and golden NPCs.
+ * They are stackable items; crafting consumes one scroll.
+ */
+function rollRecipeDrops(
+  state: BattleState,
+  mobs: Mob[],
+  items: Item[],
+  rng: () => number,
+): LootReward[] {
+  const scrolls = items.filter(
+    (item) => item.type === 'recipe' && (item.requirements.level ?? 1) >= 5,
+  );
+  if (scrolls.length === 0) return [];
+  const drops: LootReward[] = [];
+  for (const participant of state.participants) {
+    if (participant.kind !== 'mob' || participant.hp > 0) continue;
+    const mob = mobs.find((entry) => entry.id === participant.refId);
+    if (!mob) continue;
+    const isGolden = participant.isGolden === true;
+    const isBoss = mob.tags.includes('boss_candidate');
+    if (!isGolden && !isBoss) continue;
+    const chance = isGolden ? 0.2 : 0.3;
+    if (rng() >= chance) continue;
+    const targetLevel = Math.min(8, Math.max(5, mob.level));
+    const pool = scrolls.filter(
+      (item) => Math.abs((item.requirements.level ?? 5) - targetLevel) <= 1,
+    );
+    const candidates = pool.length > 0 ? pool : scrolls;
+    const entry = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0];
+    drops.push({ itemId: entry.id, qty: 1 });
+  }
+  return drops;
+}
+
+/**
  * v0.2-C2b-fix: applies the dungeon outcome of a won room inside the sync
  * transaction — advance to the next room, or complete the run on the boss room
  * and add its guaranteed loot to the battle rewards. The run is matched by id,
@@ -378,6 +453,8 @@ function advanceMissionAfterVictory(
   lang: Lang,
   log: (text: string) => void,
   rewards: BattleRewards,
+  militaryRanks: MilitaryRank[],
+  items: Item[],
 ): void {
   const runId = state.context.missionRunId;
   if (runId === undefined) return;
@@ -401,7 +478,8 @@ function advanceMissionAfterVictory(
     return;
   }
 
-  const done = completeMission(db, mission, run);
+  const rank = syncMilitaryRanks(db, militaryRanks).rank?.rank ?? 0;
+  const done = completeMission(db, mission, run, rank, items);
   if (!done.ok) return;
   log(
     t('battle.log.mission_complete', lang, {
@@ -441,6 +519,7 @@ function syncJoinedParticipant(
   professions: Profession[],
   quests: Quest[],
   contracts: Contract[],
+  armorSets: ArmorSet[],
 ): BattleRewards {
   const character = getCharacter(db, Number(participant.refId));
   if (!character) return emptyRewards();
@@ -508,6 +587,10 @@ function syncJoinedParticipant(
       resourceDropMultiplier(world, state.context.locationId, perkBonuses),
       perkBonuses.resourceQtyMult,
     );
+    rewards.loot.push(
+      ...rollArmorSetDrops(state, mobs, armorSets, rng),
+      ...rollRecipeDrops(state, mobs, items, rng),
+    );
     const streaks = loadResourceStreaks(db, character.id);
     const forced = applyResourcePity(rewards.loot, streaks);
     if (forced.length > 0) rewards.loot.push(...forced);
@@ -521,6 +604,7 @@ function syncJoinedParticipant(
         null,
         quests,
         rewardItem?.type === 'weapon' || rewardItem?.type === 'armor',
+        reward.quality ?? 'common',
       );
     }
 
@@ -705,6 +789,10 @@ function syncAfterBattleInternal(
         resourceDropMultiplier(world, state.context.locationId, perkBonuses),
         perkBonuses.resourceQtyMult,
       );
+      rewards.loot.push(
+        ...rollArmorSetDrops(state, mobs, params.armorSets ?? [], rng),
+        ...rollRecipeDrops(state, mobs, items, rng),
+      );
       // Anti-dry-streak: a resource missing for three victories is forced once.
       const streaks = loadResourceStreaks(db, current.id);
       const forced = applyResourcePity(rewards.loot, streaks);
@@ -755,6 +843,7 @@ function syncAfterBattleInternal(
             null,
             params.quests ?? [],
             rewardItem?.type === 'weapon' || rewardItem?.type === 'armor',
+            reward.quality ?? 'common',
           );
         }
       }
@@ -812,6 +901,8 @@ function syncAfterBattleInternal(
           lang,
           log,
           rewards,
+          params.militaryRanks ?? [],
+          items,
         );
         syncMilitaryRanks(db, params.militaryRanks ?? []);
         if (state.context.caravanId !== undefined) {
@@ -920,6 +1011,7 @@ function syncAfterBattleInternal(
           params.professions ?? [],
           params.quests ?? [],
           params.contracts ?? [],
+          params.armorSets ?? [],
         );
       });
     }

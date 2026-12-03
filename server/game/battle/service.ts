@@ -155,6 +155,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     battleLocation,
     params.mine,
     params.caravan?.id,
+    gameData.armorSets?.sets ?? [],
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
@@ -342,6 +343,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       missions: gameData.missions?.missions ?? [],
       militaryRanks: gameData.militaryRanks?.ranks ?? [],
       contracts: gameData.contracts?.contracts ?? [],
+      armorSets: gameData.armorSets?.sets ?? [],
     };
     const sync = syncAfterBattle(syncParams);
     rewardsByCharacterId = sync.rewardsByCharacterId;
@@ -423,6 +425,7 @@ export function abandonBattle(params: AbandonBattleParams): {
     dungeons: gameData.dungeons.dungeons,
     missions: gameData.missions?.missions ?? [],
     militaryRanks: gameData.militaryRanks?.ranks ?? [],
+    armorSets: gameData.armorSets?.sets ?? [],
   };
   const sync = syncAfterBattle(syncParams);
   const state = { ...base, log: [...base.log, ...sync.logEntries] };

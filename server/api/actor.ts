@@ -45,6 +45,11 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
         [],
         app.gameData.battleConfig,
         getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets?.sets ?? [],
       );
       // Reputation is settled by service.ts after a victory, not on start.
       battle.context.factionVictimId = actor.factionId;

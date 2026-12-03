@@ -1,7 +1,7 @@
 // Stage 2: character REST API. Only `name` is accepted from the client — stats are fixed server-side.
 
 import type { FastifyInstance } from 'fastify';
-import { createCharacter, getCharacter } from '../game/entities/character';
+import { calcApMax, calcHpMax, createCharacter, getCharacter } from '../game/entities/character';
 import { listCharacters, updateCharacter } from '../db/character-repo';
 import { getSkillsView, getAllSkills } from '../game/entities/skills';
 import { getActiveRun } from '../game/entities/dungeon';
@@ -9,6 +9,8 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { psiMaxFor } from '../game/entities/psi';
 import { syncMilitaryRanks } from '../game/entities/military';
+import { getArmorSetBonuses, resolveArmorClass } from '../game/entities/armor-set';
+import { getEquipped } from '../db/inventory-repo';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -37,10 +39,35 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     // v0.5-fix: with the battle config loaded each row also carries its
     // resolved level and effect; partial fixtures get the raw rows.
     const battle = app.gameData.battleConfig;
+    const setBonuses = getArmorSetBonuses(
+      app.db,
+      app.gameData.armorSets?.sets ?? [],
+    );
+    const stats = {
+      str: character.str + (setBonuses.stats.str ?? 0),
+      agi: character.agi + (setBonuses.stats.agi ?? 0),
+      int: character.int + (setBonuses.stats.int ?? 0),
+      end: character.end + (setBonuses.stats.end ?? 0),
+      per: character.per + (setBonuses.stats.per ?? 0),
+      intel: character.intel + (setBonuses.stats.intel ?? 0),
+    };
+    const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
+    const apDelta = calcApMax(stats.end) - calcApMax(character.end);
     return {
       character: {
         ...character,
+        ...stats,
+        hp_max: character.hp_max + hpDelta,
+        hp_current: Math.min(character.hp_current + Math.max(0, hpDelta), character.hp_max + hpDelta),
+        ap_max: character.ap_max + apDelta,
         psi_max: psiMaxFor(character),
+        setBonuses,
+        armorClass:
+          resolveArmorClass(
+            getEquipped(app.db),
+            app.gameData.items?.items ?? [],
+            setBonuses,
+          ) ?? undefined,
         military,
         skills: battle
           ? getSkillsView(app.db, character.level, battle.skills)

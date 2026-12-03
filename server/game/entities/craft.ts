@@ -98,6 +98,32 @@ export function getAllRecipes(recipes: Recipe[]): Recipe[] {
   return recipes;
 }
 
+/** One-use recipe scrolls currently in the backpack, keyed by recipe id. */
+export function getHeldRecipeIds(inventory: InventoryRow[], items: Item[]): Set<string> {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const held = new Set<string>();
+  for (const row of inventory) {
+    const item = byId.get(row.itemId);
+    if (item?.type === 'recipe' && row.qty > 0) held.add(item.recipeId);
+  }
+  return held;
+}
+
+function findRecipeScroll(
+  inventory: InventoryRow[],
+  items: Item[],
+  recipeId: string,
+): string | null {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  for (const row of inventory) {
+    const item = byId.get(row.itemId);
+    if (item?.type === 'recipe' && item.recipeId === recipeId && row.qty > 0) {
+      return item.id;
+    }
+  }
+  return null;
+}
+
 /** Total quantity of an item across every inventory row. */
 function countItem(inventory: InventoryRow[], itemId: string): number {
   return inventory
@@ -137,6 +163,7 @@ export function canCraft(
   recipe: Recipe,
   inventory: InventoryRow[],
   world?: WorldFile,
+  items: Item[] = [],
 ): CanCraftResult {
   if (world) {
     const location = world.locations.find((loc) => loc.id === character.location_id);
@@ -154,7 +181,8 @@ export function canCraft(
     return { ok: false, error: 'profession' };
   }
 
-  if (!getKnownRecipeIds(db).has(recipe.id)) {
+  const known = getKnownRecipeIds(db).has(recipe.id);
+  if (!known && !findRecipeScroll(inventory, items, recipe.id)) {
     return { ok: false, error: 'not_known' };
   }
 
@@ -254,7 +282,19 @@ export function craft(
   if (!recipe) return { ok: false, error: 'not_found' };
   ensureStarterRecipes(db, recipes);
 
-  const check = canCraft(db, character, recipe, getInventory(db), options.world);
+  const inventoryBefore = getInventory(db);
+  const known = getKnownRecipeIds(db).has(recipe.id);
+  const scrollItemId = known
+    ? null
+    : findRecipeScroll(inventoryBefore, options.items ?? [], recipe.id);
+  const check = canCraft(
+    db,
+    character,
+    recipe,
+    inventoryBefore,
+    options.world,
+    options.items ?? [],
+  );
   if (!check.ok) {
     return { ok: false, error: check.error, ...(check.missing ? { missing: check.missing } : {}) };
   }
@@ -262,6 +302,9 @@ export function craft(
   const now = options.now ?? Date.now();
 
   const jobRow = db.transaction((): CraftJobRow | null => {
+    // A one-use scroll is spent before the ingredients, so a failed ingredient
+    // check can never burn it (the check above already passed).
+    if (scrollItemId) consumeItem(db, scrollItemId, 1);
     for (const input of recipe.inputs) {
       consumeItem(db, input.itemId, input.qty);
     }

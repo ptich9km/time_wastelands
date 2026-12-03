@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
-import type { Character } from '../entities/character';
+import { calcApMax, calcHpMax, type Character } from '../entities/character';
 import { psiMaxFor } from '../entities/psi';
 import { getEquipped, getInventory, type EquippedEntry } from '../../db/inventory-repo';
 import type { Mob } from '../../schemas/mobs';
@@ -18,6 +18,9 @@ import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLog
 import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
 import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
+import { qualityArmor, type ItemQuality } from '../items/quality';
+import { getArmorSetBonuses, resolveArmorClass, type ArmorSetBonuses } from '../entities/armor-set';
+import type { ArmorSet } from '../../schemas/armor-sets';
 import { t, type Lang } from '../../i18n';
 
 // v0.4: the old 10x10 field was square and, inside the 960px page shell, the
@@ -97,6 +100,7 @@ interface PlayerEquipmentState {
   ammoPenBonus: number;
   ammoPools: Record<string, number>;
   ammoStart: Array<{ inventoryId: number; itemId: string; rounds: number }>;
+  armorQuality: Partial<Record<'head' | 'torso' | 'arms' | 'legs', ItemQuality>>;
 }
 
 function rowCondition(
@@ -133,8 +137,9 @@ function playerEquipment(
   for (const entry of armorEntries) {
     const item = itemById.get(entry.itemId);
     if (!item || item.type !== 'armor') continue;
+    const armor = qualityArmor(item.armor, entry.quality);
     for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
-      const value = item.armor[zone];
+      const value = armor[zone];
       const current = armorBest.get(zone);
       if (value > (current?.value ?? -1)) {
         armorBest.set(zone, { entry, item, value });
@@ -154,12 +159,14 @@ function playerEquipment(
     arms: armorRows.arms?.inventoryId ?? null,
     legs: armorRows.legs?.inventoryId ?? null,
   };
+  const armorQuality: NonNullable<PlayerEquipmentState['armorQuality']> = {};
   for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
     const row = armorRows[zone];
     if (!row) continue;
     const item = itemById.get(row.itemId);
     const condition = rowCondition(row, item);
     if (condition) armorCondition[zone] = condition;
+    armorQuality[zone] = row.quality;
   }
 
   // v0.5: honest ammo. The starting pool is every loose round of the weapon's
@@ -217,6 +224,7 @@ function playerEquipment(
     ammoPenBonus,
     ammoPools,
     ammoStart,
+    armorQuality,
   };
 }
 
@@ -238,14 +246,26 @@ export function buildPlayerParticipant(
   character: Character,
   items: Item[],
   options: PlayerParticipantOptions,
+  armorSets: ArmorSet[] = [],
 ): Participant {
   const equippedState = playerEquipment(db, items);
   const equipment = equippedState.equipment;
-  // v0.2-B1a-fix: characters.hp_max/ap_max already include perk bonuses, so
-  // the battle takes them as-is and must not apply maxHpFlat/apFlat again.
-  const hpMax = character.hp_max;
-  const hpCurrent = character.hp_current;
-  const apMax = character.ap_max + (options.initiativeBonusFlat ?? 0);
+  // v0.6: a completed set adds small stat bonuses. END is special because it
+  // raises HP/AP: apply the delta on top of the persisted perk/profession max.
+  const setBonuses: ArmorSetBonuses = getArmorSetBonuses(db, armorSets);
+  const stats = {
+    str: character.str + (setBonuses.stats.str ?? 0),
+    agi: character.agi + (setBonuses.stats.agi ?? 0),
+    int: character.int + (setBonuses.stats.int ?? 0),
+    end: character.end + (setBonuses.stats.end ?? 0),
+    per: character.per + (setBonuses.stats.per ?? 0),
+    intel: character.intel + (setBonuses.stats.intel ?? 0),
+  };
+  const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
+  const apDelta = calcApMax(stats.end) - calcApMax(character.end);
+  const hpMax = character.hp_max + hpDelta;
+  const hpCurrent = Math.min(character.hp_current + Math.max(0, hpDelta), hpMax);
+  const apMax = character.ap_max + apDelta + (options.initiativeBonusFlat ?? 0);
   // v0.5: the magazine starts loaded from the real ammo pool, not for free.
   const weaponCharges = equippedState.weaponCharges;
 
@@ -253,19 +273,16 @@ export function buildPlayerParticipant(
     id: options.id,
     kind: 'player',
     refId: String(character.id),
-    stats: {
-      str: character.str,
-      agi: character.agi,
-      int: character.int,
-      end: character.end,
-      per: character.per,
-      intel: character.intel,
-    },
+    stats,
     hp: hpCurrent,
     hpMax,
     zoneHp: initialZoneHp(hpMax, hpCurrent),
     ap: apMax,
     apMax,
+    setArmorFlat: setBonuses.armorFlat || undefined,
+    setPoisonResist: setBonuses.poisonResist || undefined,
+    armorQuality: equippedState.armorQuality,
+    armorClass: resolveArmorClass(getEquipped(db), items, setBonuses) ?? undefined,
     hex: { ...options.hex },
     position: 'stand',
     facing: 0,
@@ -316,6 +333,8 @@ export function buildBattleState(
   // v0.6 economy: caravan interception. The battle is fought at the caravan's
   // road location while the character stays in the destination city.
   caravanId?: number,
+  // v0.6: armor set catalog; appended last so existing positional callers stay valid.
+  armorSets: ArmorSet[] = [],
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
@@ -326,7 +345,7 @@ export function buildBattleState(
     side: 'player',
     hex: PLAYER_SPAWN,
     initiativeBonusFlat,
-  });
+  }, armorSets);
 
   // v0.4: golden wins over elite if both flags somehow arrive from a caller.
   // The config is resolved once: loadGameData() reads every data file.

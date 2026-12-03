@@ -306,6 +306,14 @@ find client/js -name '*.js' -exec node --check {} \;
 - `canAcceptMission`/`acceptMission` take an optional `militaryRank`; pass the state from `syncMilitaryRanks`. Existing rank-0 missions stay open so the first operation needs no prior rank.
 - v0.6 reward calibration: `clear_ash_road` pays 280 (not 50), `purge_lab` 1000, `zarya_command` 950; every mission also returns 2–3 medkits and 2–3 ammo packs. The old +10 net for a three-room operation could not cover ammo/repair costs. First completion still pays one perk point; repeats pay money/reputation/supplies.
 
+## v0.6 armor sets and instance quality
+- `data/armor-sets.json` + `server/schemas/armor-sets.ts` define 24 sets: 8 levels × light/medium/heavy, exactly five armor pieces each. Armor items carry optional `setId`; loader cross-validates every set item exists, is armor, has the matching `setId`/level and covers five distinct slots.
+- `server/game/entities/armor-set.ts` computes the bonus only when all five pieces are equipped. A mixed-quality set uses its **lowest** quality. Bonuses are +1–2 to one stat, +2 armor or +2 poison resistance; quality adds +1/+2/+3 with caps +4 (stat) / +6 (flat).
+- `Participant.setArmorFlat` / `setPoisonResist` carry the set's flat armor and poison resistance for host and joined players; `buildPlayerParticipant` also adds stat bonuses (including END-derived HP/AP). `GET /api/character` returns effective stats plus `setBonuses`; `armorClass` (light/medium/heavy) selects the existing player armor animation atlases.
+- Quality is an **instance** property: `inventory.quality` and `bank_items.quality` (explicit `openDb()` migrations), never a separate item id. `common` ×1.00, `blue` ×1.15, `yellow` ×1.30, `purple` ×1.50 armor; crafted/shop gear is common. Boss/golden drops roll quality in `sync.ts`; mission armor rewards use `rollMilitaryQuality(rank)` in `completeMission`.
+- The 120 new set items and recipes are in `data/items.json` / `data/recipes.json`; icons are `client/assets/icons/equipment/<id>.png`. L1 recipes are `starter: true`; L2–L4 are sold by Koval; L5–L8 are one-use `type: "recipe"` scroll items (`recipeId`) dropped by bosses/golden NPCs and paid by enlistment-office missions. `canCraft` accepts a held scroll, `craft()` consumes it before ingredients, and `GET /api/craft` lists held one-shot recipes with `oneShot: true`. Existing 11 armor items stay as uniques and are not overwritten.
+- Tests: `tests/v06-armor-sets.test.ts` (data integrity, quality scaling, full/mixed/incomplete sets, battle hand-off), plus the existing craft-arbitrage and i18n/data validators.
+
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.
 - `import/` holds original-game assets and is ignored; do not add or commit it.

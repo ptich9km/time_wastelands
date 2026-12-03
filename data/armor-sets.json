@@ -1,0 +1,432 @@
+{
+  "version": "1.0",
+  "sets": [
+    {
+      "id": "scarecrow",
+      "nameKey": "armor_set.scarecrow.name",
+      "level": 1,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "scarecrow_hood",
+        "scarecrow_shirt",
+        "scarecrow_coat",
+        "scarecrow_trousers",
+        "scarecrow_boots"
+      ]
+    },
+    {
+      "id": "drifter",
+      "nameKey": "armor_set.drifter.name",
+      "level": 1,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "armor",
+        "value": 2
+      },
+      "items": [
+        "drifter_cap",
+        "drifter_vest",
+        "drifter_coat",
+        "drifter_trousers",
+        "drifter_boots"
+      ]
+    },
+    {
+      "id": "scrapper",
+      "nameKey": "armor_set.scrapper.name",
+      "level": 1,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "end",
+        "value": 1
+      },
+      "items": [
+        "scrapper_helmet",
+        "scrapper_vest",
+        "scrapper_coat",
+        "scrapper_trousers",
+        "scrapper_boots"
+      ]
+    },
+    {
+      "id": "fox",
+      "nameKey": "armor_set.fox.name",
+      "level": 2,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "fox_hood",
+        "fox_vest",
+        "fox_cloak",
+        "fox_trousers",
+        "fox_boots"
+      ]
+    },
+    {
+      "id": "nomad",
+      "nameKey": "armor_set.nomad.name",
+      "level": 2,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "poison_resist",
+        "value": 2
+      },
+      "items": [
+        "nomad_mask",
+        "nomad_vest",
+        "nomad_coat",
+        "nomad_trousers",
+        "nomad_boots"
+      ]
+    },
+    {
+      "id": "bear",
+      "nameKey": "armor_set.bear.name",
+      "level": 2,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "bear_hood",
+        "bear_vest",
+        "bear_coat",
+        "bear_trousers",
+        "bear_boots"
+      ]
+    },
+    {
+      "id": "shade",
+      "nameKey": "armor_set.shade.name",
+      "level": 3,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "shade_hood",
+        "shade_vest",
+        "shade_cloak",
+        "shade_trousers",
+        "shade_boots"
+      ]
+    },
+    {
+      "id": "caravaner",
+      "nameKey": "armor_set.caravaner.name",
+      "level": 3,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "int",
+        "value": 1
+      },
+      "items": [
+        "caravaner_cap",
+        "caravaner_vest",
+        "caravaner_coat",
+        "caravaner_trousers",
+        "caravaner_boots"
+      ]
+    },
+    {
+      "id": "smith",
+      "nameKey": "armor_set.smith.name",
+      "level": 3,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "end",
+        "value": 1
+      },
+      "items": [
+        "smith_mask",
+        "smith_apron",
+        "smith_coat",
+        "smith_trousers",
+        "smith_boots"
+      ]
+    },
+    {
+      "id": "scout",
+      "nameKey": "armor_set.scout.name",
+      "level": 4,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "scout_hood",
+        "scout_vest",
+        "scout_jacket",
+        "scout_trousers",
+        "scout_boots"
+      ]
+    },
+    {
+      "id": "soldier",
+      "nameKey": "armor_set.soldier.name",
+      "level": 4,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "armor",
+        "value": 2
+      },
+      "items": [
+        "soldier_helmet",
+        "soldier_vest",
+        "soldier_coat",
+        "soldier_trousers",
+        "soldier_boots"
+      ]
+    },
+    {
+      "id": "assault",
+      "nameKey": "armor_set.assault.name",
+      "level": 4,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "assault_helmet",
+        "assault_vest",
+        "assault_coat",
+        "assault_trousers",
+        "assault_boots"
+      ]
+    },
+    {
+      "id": "ghillie",
+      "nameKey": "armor_set.ghillie.name",
+      "level": 5,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "ghillie_hood",
+        "ghillie_vest",
+        "ghillie_cloak",
+        "ghillie_trousers",
+        "ghillie_boots"
+      ]
+    },
+    {
+      "id": "operator",
+      "nameKey": "armor_set.operator.name",
+      "level": 5,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "intel",
+        "value": 1
+      },
+      "items": [
+        "operator_helmet",
+        "operator_vest",
+        "operator_jacket",
+        "operator_trousers",
+        "operator_boots"
+      ]
+    },
+    {
+      "id": "ironclad",
+      "nameKey": "armor_set.ironclad.name",
+      "level": 5,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "armor",
+        "value": 2
+      },
+      "items": [
+        "ironclad_helmet",
+        "ironclad_vest",
+        "ironclad_coat",
+        "ironclad_trousers",
+        "ironclad_boots"
+      ]
+    },
+    {
+      "id": "pathfinder",
+      "nameKey": "armor_set.pathfinder.name",
+      "level": 6,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "pathfinder_hood",
+        "pathfinder_vest",
+        "pathfinder_cloak",
+        "pathfinder_trousers",
+        "pathfinder_boots"
+      ]
+    },
+    {
+      "id": "raider",
+      "nameKey": "armor_set.raider.name",
+      "level": 6,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "raider_helmet",
+        "raider_vest",
+        "raider_coat",
+        "raider_trousers",
+        "raider_boots"
+      ]
+    },
+    {
+      "id": "titan",
+      "nameKey": "armor_set.titan.name",
+      "level": 6,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "titan_helmet",
+        "titan_vest",
+        "titan_cuirass",
+        "titan_trousers",
+        "titan_boots"
+      ]
+    },
+    {
+      "id": "ghost",
+      "nameKey": "armor_set.ghost.name",
+      "level": 7,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "agi",
+        "value": 1
+      },
+      "items": [
+        "ghost_hood",
+        "ghost_vest",
+        "ghost_cloak",
+        "ghost_trousers",
+        "ghost_boots"
+      ]
+    },
+    {
+      "id": "centurion",
+      "nameKey": "armor_set.centurion.name",
+      "level": 7,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "stat",
+        "stat": "int",
+        "value": 1
+      },
+      "items": [
+        "centurion_helmet",
+        "centurion_vest",
+        "centurion_coat",
+        "centurion_trousers",
+        "centurion_boots"
+      ]
+    },
+    {
+      "id": "fortress",
+      "nameKey": "armor_set.fortress.name",
+      "level": 7,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "end",
+        "value": 1
+      },
+      "items": [
+        "fortress_helmet",
+        "fortress_vest",
+        "fortress_coat",
+        "fortress_trousers",
+        "fortress_boots"
+      ]
+    },
+    {
+      "id": "phantom",
+      "nameKey": "armor_set.phantom.name",
+      "level": 8,
+      "weightClass": "light",
+      "bonus": {
+        "type": "stat",
+        "stat": "per",
+        "value": 1
+      },
+      "items": [
+        "phantom_hood",
+        "phantom_vest",
+        "phantom_cloak",
+        "phantom_trousers",
+        "phantom_boots"
+      ]
+    },
+    {
+      "id": "prototype",
+      "nameKey": "armor_set.prototype.name",
+      "level": 8,
+      "weightClass": "medium",
+      "bonus": {
+        "type": "poison_resist",
+        "value": 2
+      },
+      "items": [
+        "prototype_helmet",
+        "prototype_vest",
+        "prototype_coat",
+        "prototype_trousers",
+        "prototype_boots"
+      ]
+    },
+    {
+      "id": "colossus",
+      "nameKey": "armor_set.colossus.name",
+      "level": 8,
+      "weightClass": "heavy",
+      "bonus": {
+        "type": "stat",
+        "stat": "str",
+        "value": 1
+      },
+      "items": [
+        "colossus_helmet",
+        "colossus_vest",
+        "colossus_armor",
+        "colossus_trousers",
+        "colossus_boots"
+      ]
+    }
+  ]
+}

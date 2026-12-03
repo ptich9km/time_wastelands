@@ -13,6 +13,14 @@ const RARITY_COLORS = {
   epic: '#a83232',
 };
 
+// v0.6: instance quality wins over the base rarity colour.
+const QUALITY_COLORS = {
+  common: '#d4c9b8',
+  blue: '#4a9eff',
+  yellow: '#e0c341',
+  purple: '#b56cff',
+};
+
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
 
 // v0.5-fix: ammo rows store packs in `qty` and the rounds left in the opened
@@ -149,7 +157,24 @@ function mountInventory(host, options, embedded) {
     const { item } = entry;
     const h = document.createElement('h3');
     h.textContent = t(item.nameKey);
-    h.style.color = RARITY_COLORS[item.rarity] ?? RARITY_COLORS.common;
+    h.style.color =
+      QUALITY_COLORS[entry.quality] ??
+      RARITY_COLORS[item.rarity] ??
+      RARITY_COLORS.common;
+
+    if (entry.quality && entry.quality !== 'common') {
+      const quality = document.createElement('p');
+      quality.className = 'inv-detail-note';
+      quality.style.color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+      quality.textContent = t(`ui.quality.${entry.quality}`);
+      detailEl.append(quality);
+    }
+    if (item.setId) {
+      const set = document.createElement('p');
+      set.className = 'inv-detail-note';
+      set.textContent = `${t('ui.set.piece')}: ${t(`armor_set.${item.setId}.name`)}`;
+      detailEl.append(set);
+    }
 
     const desc = document.createElement('p');
     desc.textContent = t(item.descriptionKey);
@@ -359,7 +384,10 @@ function mountInventory(host, options, embedded) {
       const name = document.createElement('span');
       name.className = 'inv-item-name';
       name.textContent = t(entry.item?.nameKey ?? entry.itemId);
-      name.style.color = RARITY_COLORS[entry.item?.rarity] ?? RARITY_COLORS.common;
+      name.style.color =
+        QUALITY_COLORS[entry.quality] ??
+        RARITY_COLORS[entry.item?.rarity] ??
+        RARITY_COLORS.common;
       card.append(icon, name);
       const rounds = ammoRounds(entry);
       if (rounds !== null) {

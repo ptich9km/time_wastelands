@@ -1446,7 +1446,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/aps_pistol.png",
       "price": 1300,
-      "weight": 1.0,
+      "weight": 1,
       "level": 4,
       "damage": {
         "min": 6,
@@ -1647,7 +1647,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/pps43.png",
       "price": 1500,
-      "weight": 3.0,
+      "weight": 3,
       "level": 3,
       "damage": {
         "min": 7,
@@ -1727,7 +1727,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/pp2000.png",
       "price": 1800,
-      "weight": 2.0,
+      "weight": 2,
       "level": 5,
       "damage": {
         "min": 6,
@@ -1848,7 +1848,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/akm.png",
       "price": 1200,
-      "weight": 4.0,
+      "weight": 4,
       "level": 5,
       "damage": {
         "min": 11,
@@ -1929,7 +1929,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/aks74u.png",
       "price": 2000,
-      "weight": 3.0,
+      "weight": 3,
       "level": 4,
       "damage": {
         "min": 8,
@@ -1970,7 +1970,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/sks.png",
       "price": 600,
-      "weight": 4.0,
+      "weight": 4,
       "level": 3,
       "damage": {
         "min": 11,
@@ -2173,7 +2173,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/a545.png",
       "price": 5000,
-      "weight": 4.0,
+      "weight": 4,
       "level": 8,
       "damage": {
         "min": 9,
@@ -2382,7 +2382,7 @@
       "icon": "🔭",
       "iconImage": "/assets/icons/equipment/osv96.png",
       "price": 10000,
-      "weight": 12.0,
+      "weight": 12,
       "level": 8,
       "damage": {
         "min": 34,
@@ -2425,7 +2425,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/rpk.png",
       "price": 2500,
-      "weight": 6.0,
+      "weight": 6,
       "level": 4,
       "damage": {
         "min": 12,
@@ -2465,7 +2465,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/pkm.png",
       "price": 8000,
-      "weight": 9.0,
+      "weight": 9,
       "level": 5,
       "damage": {
         "min": 15,
@@ -2545,7 +2545,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/kord.png",
       "price": 12000,
-      "weight": 11.0,
+      "weight": 11,
       "level": 7,
       "damage": {
         "min": 26,
@@ -2666,7 +2666,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/saiga12.png",
       "price": 1000,
-      "weight": 4.0,
+      "weight": 4,
       "level": 4,
       "damage": {
         "min": 13,
@@ -2974,7 +2974,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/sw_model10.png",
       "price": 500,
-      "weight": 1.0,
+      "weight": 1,
       "level": 5,
       "damage": {
         "min": 6,
@@ -3126,7 +3126,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/thompson.png",
       "price": 1800,
-      "weight": 3.0,
+      "weight": 3,
       "level": 3,
       "damage": {
         "min": 6,
@@ -3354,7 +3354,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/m1_carbine.png",
       "price": 1000,
-      "weight": 4.0,
+      "weight": 4,
       "level": 3,
       "damage": {
         "min": 9,
@@ -3582,7 +3582,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/mk12.png",
       "price": 2500,
-      "weight": 4.0,
+      "weight": 4,
       "level": 7,
       "damage": {
         "min": 11,
@@ -3658,7 +3658,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/m14_ebr.png",
       "price": 3000,
-      "weight": 4.0,
+      "weight": 4,
       "level": 8,
       "damage": {
         "min": 17,
@@ -3848,7 +3848,7 @@
       "icon": "🔭",
       "iconImage": "/assets/icons/equipment/m82a1.png",
       "price": 10000,
-      "weight": 12.0,
+      "weight": 12,
       "level": 8,
       "damage": {
         "min": 34,
@@ -3886,7 +3886,7 @@
       "icon": "💥",
       "iconImage": "/assets/icons/equipment/bar.png",
       "price": 3000,
-      "weight": 6.0,
+      "weight": 6,
       "level": 4,
       "damage": {
         "min": 16,
@@ -3924,7 +3924,7 @@
       "icon": "💥",
       "iconImage": "/assets/icons/equipment/m60.png",
       "price": 4000,
-      "weight": 9.0,
+      "weight": 9,
       "level": 5,
       "damage": {
         "min": 15,
@@ -3962,7 +3962,7 @@
       "icon": "💥",
       "iconImage": "/assets/icons/equipment/m249.png",
       "price": 4500,
-      "weight": 9.0,
+      "weight": 9,
       "level": 5,
       "damage": {
         "min": 12,
@@ -4000,7 +4000,7 @@
       "icon": "💥",
       "iconImage": "/assets/icons/equipment/m240.png",
       "price": 8000,
-      "weight": 11.0,
+      "weight": 11,
       "level": 6,
       "damage": {
         "min": 15,
@@ -4114,7 +4114,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/remington870.png",
       "price": 700,
-      "weight": 4.0,
+      "weight": 4,
       "level": 3,
       "damage": {
         "min": 13,
@@ -6976,7 +6976,7 @@
       "icon": "💥",
       "iconImage": "/assets/icons/equipment/scrap_hand_cannon.png",
       "price": 240,
-      "weight": 4.0,
+      "weight": 4,
       "level": 1,
       "damage": {
         "min": 20,
@@ -7246,6 +7246,4701 @@
       "tags": [
         "thrown",
         "blade"
+      ]
+    },
+    {
+      "id": "scarecrow_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.scarecrow_hood.name",
+      "descriptionKey": "item.scarecrow_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/scarecrow_hood.png",
+      "price": 40,
+      "weight": 1.5,
+      "level": 1,
+      "armor": {
+        "head": 5,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_shirt",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.scarecrow_shirt.name",
+      "descriptionKey": "item.scarecrow_shirt.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/scarecrow_shirt.png",
+      "price": 60,
+      "weight": 2.6,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 10,
+        "arms": 3,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.scarecrow_coat.name",
+      "descriptionKey": "item.scarecrow_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/scarecrow_coat.png",
+      "price": 60,
+      "weight": 2.8,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 8,
+        "arms": 4,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.scarecrow_trousers.name",
+      "descriptionKey": "item.scarecrow_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/scarecrow_trousers.png",
+      "price": 40,
+      "weight": 2,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "scarecrow_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.scarecrow_boots.name",
+      "descriptionKey": "item.scarecrow_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/scarecrow_boots.png",
+      "price": 30,
+      "weight": 1.3,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 1
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 78,
+      "tags": [
+        "set",
+        "scarecrow",
+        "light"
+      ],
+      "setId": "scarecrow"
+    },
+    {
+      "id": "drifter_cap",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.drifter_cap.name",
+      "descriptionKey": "item.drifter_cap.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/drifter_cap.png",
+      "price": 50,
+      "weight": 1.5,
+      "level": 1,
+      "armor": {
+        "head": 8,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.drifter_vest.name",
+      "descriptionKey": "item.drifter_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/drifter_vest.png",
+      "price": 70,
+      "weight": 2.6,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 14,
+        "arms": 4,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.drifter_coat.name",
+      "descriptionKey": "item.drifter_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/drifter_coat.png",
+      "price": 80,
+      "weight": 2.8,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 11,
+        "arms": 6,
+        "legs": 6
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.drifter_trousers.name",
+      "descriptionKey": "item.drifter_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/drifter_trousers.png",
+      "price": 60,
+      "weight": 2,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "drifter_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.drifter_boots.name",
+      "descriptionKey": "item.drifter_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/drifter_boots.png",
+      "price": 40,
+      "weight": 1.3,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 2
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 78,
+      "tags": [
+        "set",
+        "drifter",
+        "medium"
+      ],
+      "setId": "drifter"
+    },
+    {
+      "id": "scrapper_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.scrapper_helmet.name",
+      "descriptionKey": "item.scrapper_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/scrapper_helmet.png",
+      "price": 60,
+      "weight": 1.5,
+      "level": 1,
+      "armor": {
+        "head": 10,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.scrapper_vest.name",
+      "descriptionKey": "item.scrapper_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/scrapper_vest.png",
+      "price": 90,
+      "weight": 2.6,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 19,
+        "arms": 6,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.scrapper_coat.name",
+      "descriptionKey": "item.scrapper_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/scrapper_coat.png",
+      "price": 100,
+      "weight": 2.8,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 15,
+        "arms": 8,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.scrapper_trousers.name",
+      "descriptionKey": "item.scrapper_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/scrapper_trousers.png",
+      "price": 70,
+      "weight": 2,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 92,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "scrapper_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.scrapper_boots.name",
+      "descriptionKey": "item.scrapper_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/scrapper_boots.png",
+      "price": 50,
+      "weight": 1.3,
+      "level": 1,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 3
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 78,
+      "tags": [
+        "set",
+        "scrapper",
+        "heavy"
+      ],
+      "setId": "scrapper"
+    },
+    {
+      "id": "fox_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.fox_hood.name",
+      "descriptionKey": "item.fox_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/fox_hood.png",
+      "price": 90,
+      "weight": 2,
+      "level": 2,
+      "armor": {
+        "head": 11,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.fox_vest.name",
+      "descriptionKey": "item.fox_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/fox_vest.png",
+      "price": 130,
+      "weight": 3.2,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 20,
+        "arms": 6,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.fox_cloak.name",
+      "descriptionKey": "item.fox_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/fox_cloak.png",
+      "price": 140,
+      "weight": 3.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 16,
+        "arms": 8,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.fox_trousers.name",
+      "descriptionKey": "item.fox_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/fox_trousers.png",
+      "price": 100,
+      "weight": 2.5,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "fox_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.fox_boots.name",
+      "descriptionKey": "item.fox_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/fox_boots.png",
+      "price": 80,
+      "weight": 1.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 3
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 86,
+      "tags": [
+        "set",
+        "fox",
+        "light"
+      ],
+      "setId": "fox"
+    },
+    {
+      "id": "nomad_mask",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.nomad_mask.name",
+      "descriptionKey": "item.nomad_mask.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/nomad_mask.png",
+      "price": 110,
+      "weight": 2,
+      "level": 2,
+      "armor": {
+        "head": 15,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.nomad_vest.name",
+      "descriptionKey": "item.nomad_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/nomad_vest.png",
+      "price": 160,
+      "weight": 3.2,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 28,
+        "arms": 8,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.nomad_coat.name",
+      "descriptionKey": "item.nomad_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/nomad_coat.png",
+      "price": 180,
+      "weight": 3.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 22,
+        "arms": 11,
+        "legs": 11
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.nomad_trousers.name",
+      "descriptionKey": "item.nomad_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/nomad_trousers.png",
+      "price": 130,
+      "weight": 2.5,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "nomad_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.nomad_boots.name",
+      "descriptionKey": "item.nomad_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/nomad_boots.png",
+      "price": 100,
+      "weight": 1.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 86,
+      "tags": [
+        "set",
+        "nomad",
+        "medium"
+      ],
+      "setId": "nomad"
+    },
+    {
+      "id": "bear_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.bear_hood.name",
+      "descriptionKey": "item.bear_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/bear_hood.png",
+      "price": 140,
+      "weight": 2,
+      "level": 2,
+      "armor": {
+        "head": 21,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.bear_vest.name",
+      "descriptionKey": "item.bear_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/bear_vest.png",
+      "price": 200,
+      "weight": 3.2,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 38,
+        "arms": 11,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.bear_coat.name",
+      "descriptionKey": "item.bear_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/bear_coat.png",
+      "price": 220,
+      "weight": 3.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 30,
+        "arms": 15,
+        "legs": 15
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.bear_trousers.name",
+      "descriptionKey": "item.bear_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/bear_trousers.png",
+      "price": 160,
+      "weight": 2.5,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 104,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "bear_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.bear_boots.name",
+      "descriptionKey": "item.bear_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/bear_boots.png",
+      "price": 120,
+      "weight": 1.6,
+      "level": 2,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "common",
+      "durability": 86,
+      "tags": [
+        "set",
+        "bear",
+        "heavy"
+      ],
+      "setId": "bear"
+    },
+    {
+      "id": "shade_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.shade_hood.name",
+      "descriptionKey": "item.shade_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/shade_hood.png",
+      "price": 180,
+      "weight": 2.5,
+      "level": 3,
+      "armor": {
+        "head": 16,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.shade_vest.name",
+      "descriptionKey": "item.shade_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/shade_vest.png",
+      "price": 260,
+      "weight": 3.8,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 29,
+        "arms": 9,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.shade_cloak.name",
+      "descriptionKey": "item.shade_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/shade_cloak.png",
+      "price": 280,
+      "weight": 4.4,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 24,
+        "arms": 12,
+        "legs": 12
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.shade_trousers.name",
+      "descriptionKey": "item.shade_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/shade_trousers.png",
+      "price": 200,
+      "weight": 3,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "shade_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.shade_boots.name",
+      "descriptionKey": "item.shade_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/shade_boots.png",
+      "price": 150,
+      "weight": 1.9,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "requirements": {
+        "level": 3,
+        "agi": 3
+      },
+      "rarity": "uncommon",
+      "durability": 94,
+      "tags": [
+        "set",
+        "shade",
+        "light"
+      ],
+      "setId": "shade"
+    },
+    {
+      "id": "caravaner_cap",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.caravaner_cap.name",
+      "descriptionKey": "item.caravaner_cap.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/caravaner_cap.png",
+      "price": 220,
+      "weight": 2.5,
+      "level": 3,
+      "armor": {
+        "head": 23,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.caravaner_vest.name",
+      "descriptionKey": "item.caravaner_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/caravaner_vest.png",
+      "price": 320,
+      "weight": 3.8,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 42,
+        "arms": 13,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.caravaner_coat.name",
+      "descriptionKey": "item.caravaner_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/caravaner_coat.png",
+      "price": 350,
+      "weight": 4.4,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 34,
+        "arms": 17,
+        "legs": 17
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.caravaner_trousers.name",
+      "descriptionKey": "item.caravaner_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/caravaner_trousers.png",
+      "price": 260,
+      "weight": 3,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "caravaner_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.caravaner_boots.name",
+      "descriptionKey": "item.caravaner_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/caravaner_boots.png",
+      "price": 190,
+      "weight": 1.9,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "requirements": {
+        "level": 3
+      },
+      "rarity": "uncommon",
+      "durability": 94,
+      "tags": [
+        "set",
+        "caravaner",
+        "medium"
+      ],
+      "setId": "caravaner"
+    },
+    {
+      "id": "smith_mask",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.smith_mask.name",
+      "descriptionKey": "item.smith_mask.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/smith_mask.png",
+      "price": 280,
+      "weight": 2.5,
+      "level": 3,
+      "armor": {
+        "head": 31,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_apron",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.smith_apron.name",
+      "descriptionKey": "item.smith_apron.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/smith_apron.png",
+      "price": 400,
+      "weight": 3.8,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 57,
+        "arms": 17,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.smith_coat.name",
+      "descriptionKey": "item.smith_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/smith_coat.png",
+      "price": 440,
+      "weight": 4.4,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 23,
+        "legs": 23
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.smith_trousers.name",
+      "descriptionKey": "item.smith_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/smith_trousers.png",
+      "price": 320,
+      "weight": 3,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 116,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "smith_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.smith_boots.name",
+      "descriptionKey": "item.smith_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/smith_boots.png",
+      "price": 240,
+      "weight": 1.9,
+      "level": 3,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 3,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 94,
+      "tags": [
+        "set",
+        "smith",
+        "heavy"
+      ],
+      "setId": "smith"
+    },
+    {
+      "id": "scout_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.scout_hood.name",
+      "descriptionKey": "item.scout_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/scout_hood.png",
+      "price": 360,
+      "weight": 3,
+      "level": 4,
+      "armor": {
+        "head": 22,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.scout_vest.name",
+      "descriptionKey": "item.scout_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/scout_vest.png",
+      "price": 520,
+      "weight": 4.4,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 39,
+        "arms": 12,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.scout_jacket.name",
+      "descriptionKey": "item.scout_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/scout_jacket.png",
+      "price": 570,
+      "weight": 5.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 31,
+        "arms": 16,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.scout_trousers.name",
+      "descriptionKey": "item.scout_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/scout_trousers.png",
+      "price": 420,
+      "weight": 3.5,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "scout_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.scout_boots.name",
+      "descriptionKey": "item.scout_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/scout_boots.png",
+      "price": 310,
+      "weight": 2.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "requirements": {
+        "level": 4,
+        "agi": 4
+      },
+      "rarity": "uncommon",
+      "durability": 102,
+      "tags": [
+        "set",
+        "scout",
+        "light"
+      ],
+      "setId": "scout"
+    },
+    {
+      "id": "soldier_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.soldier_helmet.name",
+      "descriptionKey": "item.soldier_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/soldier_helmet.png",
+      "price": 450,
+      "weight": 3,
+      "level": 4,
+      "armor": {
+        "head": 31,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.soldier_vest.name",
+      "descriptionKey": "item.soldier_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/soldier_vest.png",
+      "price": 650,
+      "weight": 4.4,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 17,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.soldier_coat.name",
+      "descriptionKey": "item.soldier_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/soldier_coat.png",
+      "price": 720,
+      "weight": 5.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 22,
+        "legs": 22
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.soldier_trousers.name",
+      "descriptionKey": "item.soldier_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/soldier_trousers.png",
+      "price": 520,
+      "weight": 3.5,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "soldier_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.soldier_boots.name",
+      "descriptionKey": "item.soldier_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/soldier_boots.png",
+      "price": 390,
+      "weight": 2.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "requirements": {
+        "level": 4
+      },
+      "rarity": "uncommon",
+      "durability": 102,
+      "tags": [
+        "set",
+        "soldier",
+        "medium"
+      ],
+      "setId": "soldier"
+    },
+    {
+      "id": "assault_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.assault_helmet.name",
+      "descriptionKey": "item.assault_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/assault_helmet.png",
+      "price": 570,
+      "weight": 3,
+      "level": 4,
+      "armor": {
+        "head": 42,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.assault_vest.name",
+      "descriptionKey": "item.assault_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/assault_vest.png",
+      "price": 810,
+      "weight": 4.4,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 76,
+        "arms": 23,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.assault_coat.name",
+      "descriptionKey": "item.assault_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/assault_coat.png",
+      "price": 890,
+      "weight": 5.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 60,
+        "arms": 30,
+        "legs": 30
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.assault_trousers.name",
+      "descriptionKey": "item.assault_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/assault_trousers.png",
+      "price": 650,
+      "weight": 3.5,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 32
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 128,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "assault_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.assault_boots.name",
+      "descriptionKey": "item.assault_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/assault_boots.png",
+      "price": 490,
+      "weight": 2.2,
+      "level": 4,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 11
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "uncommon",
+      "durability": 102,
+      "tags": [
+        "set",
+        "assault",
+        "heavy"
+      ],
+      "setId": "assault"
+    },
+    {
+      "id": "ghillie_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.ghillie_hood.name",
+      "descriptionKey": "item.ghillie_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/ghillie_hood.png",
+      "price": 730,
+      "weight": 3.5,
+      "level": 5,
+      "armor": {
+        "head": 27,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.ghillie_vest.name",
+      "descriptionKey": "item.ghillie_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/ghillie_vest.png",
+      "price": 1040,
+      "weight": 5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 49,
+        "arms": 15,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.ghillie_cloak.name",
+      "descriptionKey": "item.ghillie_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/ghillie_cloak.png",
+      "price": 1140,
+      "weight": 6,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 39,
+        "arms": 20,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.ghillie_trousers.name",
+      "descriptionKey": "item.ghillie_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/ghillie_trousers.png",
+      "price": 830,
+      "weight": 4,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 21
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "ghillie_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.ghillie_boots.name",
+      "descriptionKey": "item.ghillie_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/ghillie_boots.png",
+      "price": 620,
+      "weight": 2.5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 7
+      },
+      "requirements": {
+        "level": 5,
+        "agi": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "set",
+        "ghillie",
+        "light"
+      ],
+      "setId": "ghillie"
+    },
+    {
+      "id": "operator_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.operator_helmet.name",
+      "descriptionKey": "item.operator_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/operator_helmet.png",
+      "price": 910,
+      "weight": 3.5,
+      "level": 5,
+      "armor": {
+        "head": 39,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.operator_vest.name",
+      "descriptionKey": "item.operator_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/operator_vest.png",
+      "price": 1300,
+      "weight": 5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 70,
+        "arms": 21,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.operator_jacket.name",
+      "descriptionKey": "item.operator_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/operator_jacket.png",
+      "price": 1430,
+      "weight": 6,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 28,
+        "legs": 28
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.operator_trousers.name",
+      "descriptionKey": "item.operator_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/operator_trousers.png",
+      "price": 1040,
+      "weight": 4,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 29
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "operator_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.operator_boots.name",
+      "descriptionKey": "item.operator_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/operator_boots.png",
+      "price": 780,
+      "weight": 2.5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 10
+      },
+      "requirements": {
+        "level": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "set",
+        "operator",
+        "medium"
+      ],
+      "setId": "operator"
+    },
+    {
+      "id": "ironclad_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.ironclad_helmet.name",
+      "descriptionKey": "item.ironclad_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/ironclad_helmet.png",
+      "price": 1140,
+      "weight": 3.5,
+      "level": 5,
+      "armor": {
+        "head": 52,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.ironclad_vest.name",
+      "descriptionKey": "item.ironclad_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/ironclad_vest.png",
+      "price": 1630,
+      "weight": 5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 95,
+        "arms": 29,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.ironclad_coat.name",
+      "descriptionKey": "item.ironclad_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/ironclad_coat.png",
+      "price": 1790,
+      "weight": 6,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 76,
+        "arms": 38,
+        "legs": 38
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.ironclad_trousers.name",
+      "descriptionKey": "item.ironclad_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/ironclad_trousers.png",
+      "price": 1300,
+      "weight": 4,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 40
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 140,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "ironclad_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.ironclad_boots.name",
+      "descriptionKey": "item.ironclad_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/ironclad_boots.png",
+      "price": 980,
+      "weight": 2.5,
+      "level": 5,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 13
+      },
+      "requirements": {
+        "level": 5,
+        "str": 5
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "set",
+        "ironclad",
+        "heavy"
+      ],
+      "setId": "ironclad"
+    },
+    {
+      "id": "pathfinder_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.pathfinder_hood.name",
+      "descriptionKey": "item.pathfinder_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/pathfinder_hood.png",
+      "price": 1570,
+      "weight": 4,
+      "level": 6,
+      "armor": {
+        "head": 35,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.pathfinder_vest.name",
+      "descriptionKey": "item.pathfinder_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/pathfinder_vest.png",
+      "price": 2240,
+      "weight": 5.6,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 63,
+        "arms": 19,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.pathfinder_cloak.name",
+      "descriptionKey": "item.pathfinder_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/pathfinder_cloak.png",
+      "price": 2460,
+      "weight": 6.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 50,
+        "arms": 25,
+        "legs": 25
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.pathfinder_trousers.name",
+      "descriptionKey": "item.pathfinder_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/pathfinder_trousers.png",
+      "price": 1790,
+      "weight": 4.5,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 26
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "pathfinder_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.pathfinder_boots.name",
+      "descriptionKey": "item.pathfinder_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/pathfinder_boots.png",
+      "price": 1340,
+      "weight": 2.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 9
+      },
+      "requirements": {
+        "level": 6,
+        "agi": 6
+      },
+      "rarity": "rare",
+      "durability": 118,
+      "tags": [
+        "set",
+        "pathfinder",
+        "light"
+      ],
+      "setId": "pathfinder"
+    },
+    {
+      "id": "raider_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.raider_helmet.name",
+      "descriptionKey": "item.raider_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/raider_helmet.png",
+      "price": 1960,
+      "weight": 4,
+      "level": 6,
+      "armor": {
+        "head": 50,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.raider_vest.name",
+      "descriptionKey": "item.raider_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/raider_vest.png",
+      "price": 2800,
+      "weight": 5.6,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 90,
+        "arms": 27,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.raider_coat.name",
+      "descriptionKey": "item.raider_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/raider_coat.png",
+      "price": 3080,
+      "weight": 6.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 72,
+        "arms": 36,
+        "legs": 36
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.raider_trousers.name",
+      "descriptionKey": "item.raider_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/raider_trousers.png",
+      "price": 2240,
+      "weight": 4.5,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 38
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "raider_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.raider_boots.name",
+      "descriptionKey": "item.raider_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/raider_boots.png",
+      "price": 1680,
+      "weight": 2.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 13
+      },
+      "requirements": {
+        "level": 6
+      },
+      "rarity": "rare",
+      "durability": 118,
+      "tags": [
+        "set",
+        "raider",
+        "medium"
+      ],
+      "setId": "raider"
+    },
+    {
+      "id": "titan_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.titan_helmet.name",
+      "descriptionKey": "item.titan_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/titan_helmet.png",
+      "price": 2450,
+      "weight": 4,
+      "level": 6,
+      "armor": {
+        "head": 67,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.titan_vest.name",
+      "descriptionKey": "item.titan_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/titan_vest.png",
+      "price": 3500,
+      "weight": 5.6,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 122,
+        "arms": 37,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_cuirass",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.titan_cuirass.name",
+      "descriptionKey": "item.titan_cuirass.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/titan_cuirass.png",
+      "price": 3850,
+      "weight": 6.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 97,
+        "arms": 49,
+        "legs": 49
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.titan_trousers.name",
+      "descriptionKey": "item.titan_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/titan_trousers.png",
+      "price": 2800,
+      "weight": 4.5,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 51
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 152,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "titan_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.titan_boots.name",
+      "descriptionKey": "item.titan_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/titan_boots.png",
+      "price": 2100,
+      "weight": 2.8,
+      "level": 6,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 17
+      },
+      "requirements": {
+        "level": 6,
+        "str": 6,
+        "end": 6
+      },
+      "rarity": "rare",
+      "durability": 118,
+      "tags": [
+        "set",
+        "titan",
+        "heavy"
+      ],
+      "setId": "titan"
+    },
+    {
+      "id": "ghost_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.ghost_hood.name",
+      "descriptionKey": "item.ghost_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/ghost_hood.png",
+      "price": 2240,
+      "weight": 4.5,
+      "level": 7,
+      "armor": {
+        "head": 44,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.ghost_vest.name",
+      "descriptionKey": "item.ghost_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/ghost_vest.png",
+      "price": 3200,
+      "weight": 6.2,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 81,
+        "arms": 24,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.ghost_cloak.name",
+      "descriptionKey": "item.ghost_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/ghost_cloak.png",
+      "price": 3520,
+      "weight": 7.6,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 64,
+        "arms": 32,
+        "legs": 32
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.ghost_trousers.name",
+      "descriptionKey": "item.ghost_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/ghost_trousers.png",
+      "price": 2560,
+      "weight": 5,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 34
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "ghost_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.ghost_boots.name",
+      "descriptionKey": "item.ghost_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/ghost_boots.png",
+      "price": 1920,
+      "weight": 3.1,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 11
+      },
+      "requirements": {
+        "level": 7,
+        "agi": 7
+      },
+      "rarity": "epic",
+      "durability": 126,
+      "tags": [
+        "set",
+        "ghost",
+        "light"
+      ],
+      "setId": "ghost"
+    },
+    {
+      "id": "centurion_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.centurion_helmet.name",
+      "descriptionKey": "item.centurion_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/centurion_helmet.png",
+      "price": 2800,
+      "weight": 4.5,
+      "level": 7,
+      "armor": {
+        "head": 63,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.centurion_vest.name",
+      "descriptionKey": "item.centurion_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/centurion_vest.png",
+      "price": 4000,
+      "weight": 6.2,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 115,
+        "arms": 35,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.centurion_coat.name",
+      "descriptionKey": "item.centurion_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/centurion_coat.png",
+      "price": 4400,
+      "weight": 7.6,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 92,
+        "arms": 46,
+        "legs": 46
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.centurion_trousers.name",
+      "descriptionKey": "item.centurion_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/centurion_trousers.png",
+      "price": 3200,
+      "weight": 5,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 48
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "centurion_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.centurion_boots.name",
+      "descriptionKey": "item.centurion_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/centurion_boots.png",
+      "price": 2400,
+      "weight": 3.1,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 7
+      },
+      "rarity": "epic",
+      "durability": 126,
+      "tags": [
+        "set",
+        "centurion",
+        "medium"
+      ],
+      "setId": "centurion"
+    },
+    {
+      "id": "fortress_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.fortress_helmet.name",
+      "descriptionKey": "item.fortress_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/fortress_helmet.png",
+      "price": 3500,
+      "weight": 4.5,
+      "level": 7,
+      "armor": {
+        "head": 85,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.fortress_vest.name",
+      "descriptionKey": "item.fortress_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/fortress_vest.png",
+      "price": 5000,
+      "weight": 6.2,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 155,
+        "arms": 47,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.fortress_coat.name",
+      "descriptionKey": "item.fortress_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/fortress_coat.png",
+      "price": 5500,
+      "weight": 7.6,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 124,
+        "arms": 62,
+        "legs": 62
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.fortress_trousers.name",
+      "descriptionKey": "item.fortress_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/fortress_trousers.png",
+      "price": 4000,
+      "weight": 5,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 65
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 164,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "fortress_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.fortress_boots.name",
+      "descriptionKey": "item.fortress_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/fortress_boots.png",
+      "price": 3000,
+      "weight": 3.1,
+      "level": 7,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 22
+      },
+      "requirements": {
+        "level": 7,
+        "str": 7,
+        "end": 7
+      },
+      "rarity": "epic",
+      "durability": 126,
+      "tags": [
+        "set",
+        "fortress",
+        "heavy"
+      ],
+      "setId": "fortress"
+    },
+    {
+      "id": "phantom_hood",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.phantom_hood.name",
+      "descriptionKey": "item.phantom_hood.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/phantom_hood.png",
+      "price": 3360,
+      "weight": 5,
+      "level": 8,
+      "armor": {
+        "head": 54,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.phantom_vest.name",
+      "descriptionKey": "item.phantom_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/phantom_vest.png",
+      "price": 4800,
+      "weight": 6.8,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 98,
+        "arms": 29,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_cloak",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.phantom_cloak.name",
+      "descriptionKey": "item.phantom_cloak.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/phantom_cloak.png",
+      "price": 5280,
+      "weight": 8.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 78,
+        "arms": 39,
+        "legs": 39
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.phantom_trousers.name",
+      "descriptionKey": "item.phantom_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/phantom_trousers.png",
+      "price": 3840,
+      "weight": 5.5,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 41
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "phantom_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.phantom_boots.name",
+      "descriptionKey": "item.phantom_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/phantom_boots.png",
+      "price": 2880,
+      "weight": 3.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 14
+      },
+      "requirements": {
+        "level": 8,
+        "agi": 8
+      },
+      "rarity": "epic",
+      "durability": 134,
+      "tags": [
+        "set",
+        "phantom",
+        "light"
+      ],
+      "setId": "phantom"
+    },
+    {
+      "id": "prototype_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.prototype_helmet.name",
+      "descriptionKey": "item.prototype_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/prototype_helmet.png",
+      "price": 4200,
+      "weight": 5,
+      "level": 8,
+      "armor": {
+        "head": 77,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.prototype_vest.name",
+      "descriptionKey": "item.prototype_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/prototype_vest.png",
+      "price": 6000,
+      "weight": 6.8,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 140,
+        "arms": 42,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_coat",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.prototype_coat.name",
+      "descriptionKey": "item.prototype_coat.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/prototype_coat.png",
+      "price": 6600,
+      "weight": 8.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 112,
+        "arms": 56,
+        "legs": 56
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.prototype_trousers.name",
+      "descriptionKey": "item.prototype_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/prototype_trousers.png",
+      "price": 4800,
+      "weight": 5.5,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 59
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "prototype_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.prototype_boots.name",
+      "descriptionKey": "item.prototype_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/prototype_boots.png",
+      "price": 3600,
+      "weight": 3.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 8
+      },
+      "rarity": "epic",
+      "durability": 134,
+      "tags": [
+        "set",
+        "prototype",
+        "medium"
+      ],
+      "setId": "prototype"
+    },
+    {
+      "id": "colossus_helmet",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.colossus_helmet.name",
+      "descriptionKey": "item.colossus_helmet.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/colossus_helmet.png",
+      "price": 5250,
+      "weight": 5,
+      "level": 8,
+      "armor": {
+        "head": 104,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_vest",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.colossus_vest.name",
+      "descriptionKey": "item.colossus_vest.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/colossus_vest.png",
+      "price": 7500,
+      "weight": 6.8,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 189,
+        "arms": 57,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_armor",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.colossus_armor.name",
+      "descriptionKey": "item.colossus_armor.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/colossus_armor.png",
+      "price": 8250,
+      "weight": 8.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 151,
+        "arms": 76,
+        "legs": 76
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_trousers",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.colossus_trousers.name",
+      "descriptionKey": "item.colossus_trousers.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/colossus_trousers.png",
+      "price": 6000,
+      "weight": 5.5,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 79
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 176,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "colossus_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.colossus_boots.name",
+      "descriptionKey": "item.colossus_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/colossus_boots.png",
+      "price": 4500,
+      "weight": 3.4,
+      "level": 8,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 26
+      },
+      "requirements": {
+        "level": 8,
+        "str": 8,
+        "end": 8
+      },
+      "rarity": "epic",
+      "durability": 134,
+      "tags": [
+        "set",
+        "colossus",
+        "heavy"
+      ],
+      "setId": "colossus"
+    },
+    {
+      "id": "recipe_ghillie_hood",
+      "type": "recipe",
+      "recipeId": "craft_ghillie_hood",
+      "nameKey": "item.recipe_ghillie_hood.name",
+      "descriptionKey": "item.recipe_ghillie_hood.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghillie_vest",
+      "type": "recipe",
+      "recipeId": "craft_ghillie_vest",
+      "nameKey": "item.recipe_ghillie_vest.name",
+      "descriptionKey": "item.recipe_ghillie_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghillie_cloak",
+      "type": "recipe",
+      "recipeId": "craft_ghillie_cloak",
+      "nameKey": "item.recipe_ghillie_cloak.name",
+      "descriptionKey": "item.recipe_ghillie_cloak.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghillie_trousers",
+      "type": "recipe",
+      "recipeId": "craft_ghillie_trousers",
+      "nameKey": "item.recipe_ghillie_trousers.name",
+      "descriptionKey": "item.recipe_ghillie_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghillie_boots",
+      "type": "recipe",
+      "recipeId": "craft_ghillie_boots",
+      "nameKey": "item.recipe_ghillie_boots.name",
+      "descriptionKey": "item.recipe_ghillie_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_operator_helmet",
+      "type": "recipe",
+      "recipeId": "craft_operator_helmet",
+      "nameKey": "item.recipe_operator_helmet.name",
+      "descriptionKey": "item.recipe_operator_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_operator_vest",
+      "type": "recipe",
+      "recipeId": "craft_operator_vest",
+      "nameKey": "item.recipe_operator_vest.name",
+      "descriptionKey": "item.recipe_operator_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_operator_jacket",
+      "type": "recipe",
+      "recipeId": "craft_operator_jacket",
+      "nameKey": "item.recipe_operator_jacket.name",
+      "descriptionKey": "item.recipe_operator_jacket.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_operator_trousers",
+      "type": "recipe",
+      "recipeId": "craft_operator_trousers",
+      "nameKey": "item.recipe_operator_trousers.name",
+      "descriptionKey": "item.recipe_operator_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_operator_boots",
+      "type": "recipe",
+      "recipeId": "craft_operator_boots",
+      "nameKey": "item.recipe_operator_boots.name",
+      "descriptionKey": "item.recipe_operator_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ironclad_helmet",
+      "type": "recipe",
+      "recipeId": "craft_ironclad_helmet",
+      "nameKey": "item.recipe_ironclad_helmet.name",
+      "descriptionKey": "item.recipe_ironclad_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ironclad_vest",
+      "type": "recipe",
+      "recipeId": "craft_ironclad_vest",
+      "nameKey": "item.recipe_ironclad_vest.name",
+      "descriptionKey": "item.recipe_ironclad_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ironclad_coat",
+      "type": "recipe",
+      "recipeId": "craft_ironclad_coat",
+      "nameKey": "item.recipe_ironclad_coat.name",
+      "descriptionKey": "item.recipe_ironclad_coat.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ironclad_trousers",
+      "type": "recipe",
+      "recipeId": "craft_ironclad_trousers",
+      "nameKey": "item.recipe_ironclad_trousers.name",
+      "descriptionKey": "item.recipe_ironclad_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ironclad_boots",
+      "type": "recipe",
+      "recipeId": "craft_ironclad_boots",
+      "nameKey": "item.recipe_ironclad_boots.name",
+      "descriptionKey": "item.recipe_ironclad_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_pathfinder_hood",
+      "type": "recipe",
+      "recipeId": "craft_pathfinder_hood",
+      "nameKey": "item.recipe_pathfinder_hood.name",
+      "descriptionKey": "item.recipe_pathfinder_hood.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_pathfinder_vest",
+      "type": "recipe",
+      "recipeId": "craft_pathfinder_vest",
+      "nameKey": "item.recipe_pathfinder_vest.name",
+      "descriptionKey": "item.recipe_pathfinder_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_pathfinder_cloak",
+      "type": "recipe",
+      "recipeId": "craft_pathfinder_cloak",
+      "nameKey": "item.recipe_pathfinder_cloak.name",
+      "descriptionKey": "item.recipe_pathfinder_cloak.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_pathfinder_trousers",
+      "type": "recipe",
+      "recipeId": "craft_pathfinder_trousers",
+      "nameKey": "item.recipe_pathfinder_trousers.name",
+      "descriptionKey": "item.recipe_pathfinder_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_pathfinder_boots",
+      "type": "recipe",
+      "recipeId": "craft_pathfinder_boots",
+      "nameKey": "item.recipe_pathfinder_boots.name",
+      "descriptionKey": "item.recipe_pathfinder_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_raider_helmet",
+      "type": "recipe",
+      "recipeId": "craft_raider_helmet",
+      "nameKey": "item.recipe_raider_helmet.name",
+      "descriptionKey": "item.recipe_raider_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_raider_vest",
+      "type": "recipe",
+      "recipeId": "craft_raider_vest",
+      "nameKey": "item.recipe_raider_vest.name",
+      "descriptionKey": "item.recipe_raider_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_raider_coat",
+      "type": "recipe",
+      "recipeId": "craft_raider_coat",
+      "nameKey": "item.recipe_raider_coat.name",
+      "descriptionKey": "item.recipe_raider_coat.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_raider_trousers",
+      "type": "recipe",
+      "recipeId": "craft_raider_trousers",
+      "nameKey": "item.recipe_raider_trousers.name",
+      "descriptionKey": "item.recipe_raider_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_raider_boots",
+      "type": "recipe",
+      "recipeId": "craft_raider_boots",
+      "nameKey": "item.recipe_raider_boots.name",
+      "descriptionKey": "item.recipe_raider_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_titan_helmet",
+      "type": "recipe",
+      "recipeId": "craft_titan_helmet",
+      "nameKey": "item.recipe_titan_helmet.name",
+      "descriptionKey": "item.recipe_titan_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_titan_vest",
+      "type": "recipe",
+      "recipeId": "craft_titan_vest",
+      "nameKey": "item.recipe_titan_vest.name",
+      "descriptionKey": "item.recipe_titan_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_titan_cuirass",
+      "type": "recipe",
+      "recipeId": "craft_titan_cuirass",
+      "nameKey": "item.recipe_titan_cuirass.name",
+      "descriptionKey": "item.recipe_titan_cuirass.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_titan_trousers",
+      "type": "recipe",
+      "recipeId": "craft_titan_trousers",
+      "nameKey": "item.recipe_titan_trousers.name",
+      "descriptionKey": "item.recipe_titan_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_titan_boots",
+      "type": "recipe",
+      "recipeId": "craft_titan_boots",
+      "nameKey": "item.recipe_titan_boots.name",
+      "descriptionKey": "item.recipe_titan_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghost_hood",
+      "type": "recipe",
+      "recipeId": "craft_ghost_hood",
+      "nameKey": "item.recipe_ghost_hood.name",
+      "descriptionKey": "item.recipe_ghost_hood.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghost_vest",
+      "type": "recipe",
+      "recipeId": "craft_ghost_vest",
+      "nameKey": "item.recipe_ghost_vest.name",
+      "descriptionKey": "item.recipe_ghost_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghost_cloak",
+      "type": "recipe",
+      "recipeId": "craft_ghost_cloak",
+      "nameKey": "item.recipe_ghost_cloak.name",
+      "descriptionKey": "item.recipe_ghost_cloak.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghost_trousers",
+      "type": "recipe",
+      "recipeId": "craft_ghost_trousers",
+      "nameKey": "item.recipe_ghost_trousers.name",
+      "descriptionKey": "item.recipe_ghost_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_ghost_boots",
+      "type": "recipe",
+      "recipeId": "craft_ghost_boots",
+      "nameKey": "item.recipe_ghost_boots.name",
+      "descriptionKey": "item.recipe_ghost_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_centurion_helmet",
+      "type": "recipe",
+      "recipeId": "craft_centurion_helmet",
+      "nameKey": "item.recipe_centurion_helmet.name",
+      "descriptionKey": "item.recipe_centurion_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_centurion_vest",
+      "type": "recipe",
+      "recipeId": "craft_centurion_vest",
+      "nameKey": "item.recipe_centurion_vest.name",
+      "descriptionKey": "item.recipe_centurion_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_centurion_coat",
+      "type": "recipe",
+      "recipeId": "craft_centurion_coat",
+      "nameKey": "item.recipe_centurion_coat.name",
+      "descriptionKey": "item.recipe_centurion_coat.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_centurion_trousers",
+      "type": "recipe",
+      "recipeId": "craft_centurion_trousers",
+      "nameKey": "item.recipe_centurion_trousers.name",
+      "descriptionKey": "item.recipe_centurion_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_centurion_boots",
+      "type": "recipe",
+      "recipeId": "craft_centurion_boots",
+      "nameKey": "item.recipe_centurion_boots.name",
+      "descriptionKey": "item.recipe_centurion_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_fortress_helmet",
+      "type": "recipe",
+      "recipeId": "craft_fortress_helmet",
+      "nameKey": "item.recipe_fortress_helmet.name",
+      "descriptionKey": "item.recipe_fortress_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_fortress_vest",
+      "type": "recipe",
+      "recipeId": "craft_fortress_vest",
+      "nameKey": "item.recipe_fortress_vest.name",
+      "descriptionKey": "item.recipe_fortress_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_fortress_coat",
+      "type": "recipe",
+      "recipeId": "craft_fortress_coat",
+      "nameKey": "item.recipe_fortress_coat.name",
+      "descriptionKey": "item.recipe_fortress_coat.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_fortress_trousers",
+      "type": "recipe",
+      "recipeId": "craft_fortress_trousers",
+      "nameKey": "item.recipe_fortress_trousers.name",
+      "descriptionKey": "item.recipe_fortress_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_fortress_boots",
+      "type": "recipe",
+      "recipeId": "craft_fortress_boots",
+      "nameKey": "item.recipe_fortress_boots.name",
+      "descriptionKey": "item.recipe_fortress_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_phantom_hood",
+      "type": "recipe",
+      "recipeId": "craft_phantom_hood",
+      "nameKey": "item.recipe_phantom_hood.name",
+      "descriptionKey": "item.recipe_phantom_hood.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_phantom_vest",
+      "type": "recipe",
+      "recipeId": "craft_phantom_vest",
+      "nameKey": "item.recipe_phantom_vest.name",
+      "descriptionKey": "item.recipe_phantom_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_phantom_cloak",
+      "type": "recipe",
+      "recipeId": "craft_phantom_cloak",
+      "nameKey": "item.recipe_phantom_cloak.name",
+      "descriptionKey": "item.recipe_phantom_cloak.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_phantom_trousers",
+      "type": "recipe",
+      "recipeId": "craft_phantom_trousers",
+      "nameKey": "item.recipe_phantom_trousers.name",
+      "descriptionKey": "item.recipe_phantom_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_phantom_boots",
+      "type": "recipe",
+      "recipeId": "craft_phantom_boots",
+      "nameKey": "item.recipe_phantom_boots.name",
+      "descriptionKey": "item.recipe_phantom_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_prototype_helmet",
+      "type": "recipe",
+      "recipeId": "craft_prototype_helmet",
+      "nameKey": "item.recipe_prototype_helmet.name",
+      "descriptionKey": "item.recipe_prototype_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_prototype_vest",
+      "type": "recipe",
+      "recipeId": "craft_prototype_vest",
+      "nameKey": "item.recipe_prototype_vest.name",
+      "descriptionKey": "item.recipe_prototype_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_prototype_coat",
+      "type": "recipe",
+      "recipeId": "craft_prototype_coat",
+      "nameKey": "item.recipe_prototype_coat.name",
+      "descriptionKey": "item.recipe_prototype_coat.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_prototype_trousers",
+      "type": "recipe",
+      "recipeId": "craft_prototype_trousers",
+      "nameKey": "item.recipe_prototype_trousers.name",
+      "descriptionKey": "item.recipe_prototype_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_prototype_boots",
+      "type": "recipe",
+      "recipeId": "craft_prototype_boots",
+      "nameKey": "item.recipe_prototype_boots.name",
+      "descriptionKey": "item.recipe_prototype_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_colossus_helmet",
+      "type": "recipe",
+      "recipeId": "craft_colossus_helmet",
+      "nameKey": "item.recipe_colossus_helmet.name",
+      "descriptionKey": "item.recipe_colossus_helmet.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_colossus_vest",
+      "type": "recipe",
+      "recipeId": "craft_colossus_vest",
+      "nameKey": "item.recipe_colossus_vest.name",
+      "descriptionKey": "item.recipe_colossus_vest.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_colossus_armor",
+      "type": "recipe",
+      "recipeId": "craft_colossus_armor",
+      "nameKey": "item.recipe_colossus_armor.name",
+      "descriptionKey": "item.recipe_colossus_armor.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_colossus_trousers",
+      "type": "recipe",
+      "recipeId": "craft_colossus_trousers",
+      "nameKey": "item.recipe_colossus_trousers.name",
+      "descriptionKey": "item.recipe_colossus_trousers.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_colossus_boots",
+      "type": "recipe",
+      "recipeId": "craft_colossus_boots",
+      "nameKey": "item.recipe_colossus_boots.name",
+      "descriptionKey": "item.recipe_colossus_boots.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
       ]
     }
   ]
