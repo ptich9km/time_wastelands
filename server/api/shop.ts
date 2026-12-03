@@ -2,11 +2,15 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { getShop, restockIfNeeded, type ShopStateRow } from '../db/shop-repo';
+import { getShop, type ShopStateRow } from '../db/shop-repo';
 import {
   buyItem,
   getShopBuyContext,
   getShopBuyPrice,
+  getShopImportInfo,
+  getShopSellContext,
+  getShopSellPrice,
+  prepareShopStock,
   sellItem,
 } from '../game/economy/shop';
 import { factionIdOfTags, getFactionStates } from '../game/entities/faction';
@@ -21,11 +25,34 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
   // v0.6-fix: the shared context includes perks, profession, world event and
   // faction control, so the catalog cannot drift from buyItem().
   const buyContext = getShopBuyContext(app.db, app.gameData, shop);
+  const sellContext = getShopSellContext(app.db, app.gameData);
+  // Exact quotes for stocked items (stock saturation + trend + perks), and a
+  // shared multiplier for loot the shop does not list. The sell tab must not
+  // keep its own hard-coded 50/70% table.
+  const sellRates = Object.fromEntries(
+    shop.stock.map((entry) => {
+      const item = app.gameData.items.items.find((i) => i.id === entry.itemId)!;
+      return [
+        entry.itemId,
+        getShopSellPrice(shop, item, byItem.get(entry.itemId), sellContext),
+      ];
+    }),
+  );
   return {
     id: shop.id,
     nameKey: shop.nameKey,
     locationId: shop.locationId,
     factions: factionStates,
+    importEvent: getShopImportInfo(app.db, app.gameData, shop),
+    military: {
+      rank: buyContext.militaryRank,
+      nameKey: buyContext.militaryNameKey,
+      discountPercent: Math.round((1 - buyContext.rankMult) * 100),
+    },
+    sell: {
+      baseMultiplier: sellContext.baseMultiplier,
+      rates: sellRates,
+    },
     items: shop.stock.map((entry) => {
       const item = app.gameData.items.items.find((i) => i.id === entry.itemId)!;
       const state = byItem.get(entry.itemId);
@@ -48,6 +75,7 @@ function serializeShop(app: FastifyInstance, shop: Shop, states: ShopStateRow[])
         unlocked,
         price: getShopBuyPrice(shop, item, state, buyContext),
         stock: state?.stock ?? 0,
+        inflation: Math.round((state?.inflation ?? 0) * 10) / 10,
         trend: state?.trend === 1,
         requirements: item.requirements,
         // v0.5-fix: buyers must see what a gun eats before spending tags.
@@ -101,7 +129,7 @@ export async function shopRoutes(app: FastifyInstance): Promise<void> {
     if ('status' in resolved) {
       return reply.status(resolved.status).send({ error: resolved.error });
     }
-    const states = restockIfNeeded(app.db, resolved.shop);
+    const states = prepareShopStock(app.db, app.gameData, resolved.shop);
     return { shop: serializeShop(app, resolved.shop, states) };
   });
 
@@ -121,7 +149,7 @@ export async function shopRoutes(app: FastifyInstance): Promise<void> {
         const status = result.error === 'not_found' ? 404 : 400;
         return reply.status(status).send({ error: result.error });
       }
-      const states = restockIfNeeded(app.db, resolved.shop);
+      const states = prepareShopStock(app.db, app.gameData, resolved.shop);
       return {
         character: result.character,
         inventory: result.inventory,
@@ -148,7 +176,7 @@ export async function shopRoutes(app: FastifyInstance): Promise<void> {
         const status = result.error === 'not_found' ? 404 : 400;
         return reply.status(status).send({ error: result.error });
       }
-      const states = restockIfNeeded(app.db, resolved.shop);
+      const states = prepareShopStock(app.db, app.gameData, resolved.shop);
       return {
         character: result.character,
         inventory: result.inventory,

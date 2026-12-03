@@ -20,9 +20,11 @@ import {
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { factionIdOfTags } from '../entities/faction';
+import { getMilitaryState } from '../entities/military';
 import { getReputation } from '../../db/faction-repo';
 import { getWorldEvent } from '../world/events';
 import { ammoRoundCount } from '../items/ammo';
+import { getActiveActivityByTemplate } from '../../db/activity-repo';
 
 function applyMult(price: number, mult: number): number {
   return Math.max(1, Math.round(price * mult));
@@ -32,6 +34,139 @@ export interface ShopBuyContext {
   perkBuyMult: number;
   professionBuyMult: number;
   eventFactionMult: number;
+  militaryRank: number;
+  militaryNameKey: string | null;
+  rankMult: number;
+}
+
+export interface ShopSellContext {
+  perkSellMult: number;
+  professionSellMult: number;
+  /** Rate for an item the shop does not stock (no saturation adjustment). */
+  baseMultiplier: number;
+}
+
+export interface ShopImportInfo {
+  activityId: number;
+  titleKey: string;
+  descriptionKey: string;
+  locationNameKey: string;
+  discountPercent: number;
+  stockBonus: number;
+  expiresAt: string;
+}
+
+interface ActiveImport {
+  activityId: number;
+  titleKey: string;
+  descriptionKey: string;
+  locationNameKey: string;
+  discountPercent: number;
+  stockBonus: number;
+  expiresAt: string;
+  restockedAt: string;
+}
+
+/**
+ * The import event is materialized as a regular server activity. The shop
+ * reads its template for the discount and stock bonus, so the world panel and
+ * the shop cannot disagree about whether a delivery is active.
+ */
+function findActiveImport(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+  now = Date.now(),
+): ActiveImport | null {
+  const activity = getActiveActivityByTemplate(
+    db,
+    'server_import',
+    shop.locationId,
+    new Date(now).toISOString(),
+  );
+  if (!activity) return null;
+  const template = gameData.activities?.templates.find(
+    (entry) => entry.id === activity.templateId,
+  );
+  if (!template?.shopImport) return null;
+  const states = getShopState(db, shop.id);
+  const location = gameData.world.locations.find(
+    (entry) => entry.id === activity.locationId,
+  );
+  return {
+    activityId: activity.id,
+    titleKey: activity.titleKey,
+    descriptionKey: activity.descriptionKey,
+    locationNameKey: location?.nameKey ?? shop.nameKey,
+    discountPercent: template.shopImport.discountPercent,
+    stockBonus: template.shopImport.stockBonus,
+    expiresAt: activity.expiresAt,
+    restockedAt: states[0]?.restockedAt ?? '',
+  };
+}
+
+export function getShopImportInfo(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+  now = Date.now(),
+): ShopImportInfo | null {
+  const active = findActiveImport(db, gameData, shop, now);
+  if (!active) return null;
+  return {
+    activityId: active.activityId,
+    titleKey: active.titleKey,
+    descriptionKey: active.descriptionKey,
+    locationNameKey: active.locationNameKey,
+    discountPercent: active.discountPercent,
+    stockBonus: active.stockBonus,
+    expiresAt: active.expiresAt,
+  };
+}
+
+/** Restocks first, then applies the delivery bonus once per restock window. */
+export function prepareShopStock(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+  now = Date.now(),
+): ShopStateRow[] {
+  restockIfNeeded(db, shop, now);
+  return ensureImportStock(db, gameData, shop, now);
+}
+
+export function ensureImportStock(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+  now = Date.now(),
+): ShopStateRow[] {
+  const states = getShopState(db, shop.id);
+  const active = findActiveImport(db, gameData, shop, now);
+  if (!active) return states;
+  const key = `shop_import:${active.activityId}:${active.restockedAt}`;
+  const applied = db
+    .prepare('SELECT value FROM meta WHERE key = ?')
+    .get(key) as { value: string } | undefined;
+  if (applied) return states;
+
+  const apply = db.transaction(() => {
+    for (const entry of shop.stock) {
+      const state = states.find((row) => row.itemId === entry.itemId);
+      if (!state) continue;
+      upsertShopState(db, shop.id, entry.itemId, {
+        stock: state.stock + active.stockBonus,
+        inflation: state.inflation,
+        trend: state.trend,
+        restockedAt: state.restockedAt,
+      });
+    }
+    db.prepare(
+      'INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)',
+    ).run(key, String(active.activityId));
+  });
+  apply();
+  return getShopState(db, shop.id);
 }
 
 /**
@@ -51,6 +186,10 @@ export function getShopBuyContext(
   );
   const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
   const worldEvent = getWorldEvent(gameData.worldEvents, location);
+  const activeImport = findActiveImport(db, gameData, shop);
+  const importMult = activeImport
+    ? 1 - activeImport.discountPercent / 100
+    : 1;
   // Faction control is a reputation discount/markup: +100 rep = 15% cheaper,
   // -100 rep = 15% more expensive.
   const factionMult = location?.controllingFaction
@@ -59,10 +198,23 @@ export function getShopBuyContext(
         Math.max(0.85, 1 - getReputation(db, location.controllingFaction) * 0.0015),
       )
     : 1;
+  // v0.6 enlistment office: rank is an economic reward as well as a perk gate.
+  // 2% per rank, capped at 10% (captain). It is folded into the shared
+  // event/faction multiplier so the catalog and the charge stay identical.
+  const militaryState = getMilitaryState(
+    db,
+    gameData.militaryRanks?.ranks ?? [],
+  );
+  const militaryRank = militaryState.rank?.rank ?? 0;
+  const rankMult = 1 - Math.min(0.1, militaryRank * 0.02);
   return {
     perkBuyMult: perkBonuses.buyPriceMult,
     professionBuyMult: professionBonuses.buyPriceMult,
-    eventFactionMult: (worldEvent?.event.shopPriceMult ?? 1) * factionMult,
+    eventFactionMult:
+      (worldEvent?.event.shopPriceMult ?? 1) * factionMult * importMult * rankMult,
+    militaryRank,
+    militaryNameKey: militaryState.rank?.nameKey ?? null,
+    rankMult,
   };
 }
 
@@ -83,6 +235,42 @@ export function getShopBuyPrice(
     ),
     context.eventFactionMult,
   );
+}
+
+/**
+ * Shared sell-side context. The client uses `baseMultiplier` for loot the shop
+ * does not stock; stocked items are quoted exactly by `getShopSellPrice`.
+ */
+export function getShopSellContext(
+  db: Database.Database,
+  gameData: GameData,
+): ShopSellContext {
+  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
+  const professionBonuses = getCharacterProfessionBonuses(
+    db,
+    gameData.professions.professions,
+  );
+  return {
+    perkSellMult: perkBonuses.sellPriceMult,
+    professionSellMult: professionBonuses.sellPriceMult,
+    baseMultiplier: 0.5 * perkBonuses.sellPriceMult * professionBonuses.sellPriceMult,
+  };
+}
+
+export function getShopSellPrice(
+  shop: Shop,
+  item: Item,
+  state: ShopStateRow | undefined,
+  context: ShopSellContext,
+): number {
+  const entry = shop.stock.find((row) => row.itemId === item.id);
+  const base = getSellPrice(
+    item.price,
+    state?.trend === 1,
+    state?.stock ?? 0,
+    entry?.baseQty ?? 0,
+  );
+  return applyMult(applyMult(base, context.perkSellMult), context.professionSellMult);
 }
 
 export type BuyError =
@@ -136,7 +324,7 @@ export function buyItem(
   const character = getCharacter(db);
   if (!character) return { ok: false, error: 'no_character' };
 
-  const states = restockIfNeeded(db, shop);
+  const states = prepareShopStock(db, gameData, shop);
   const state = states.find((s) => s.itemId === itemId)!;
   const factionId = factionIdOfTags(item.tags);
   const requiredRep = item.type === 'weapon' ? item.factionRep : 0;
@@ -217,22 +405,19 @@ export function sellItem(
     roundsHeld < item.charges;
 
   const states = restockIfNeeded(db, shop);
-  const isTrend = states.find((s) => s.itemId === item.id)?.trend === 1;
-  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
-  const professionBonuses = getCharacterProfessionBonuses(
-    db,
-    gameData.professions.professions,
-  );
-  const packPrice = applyMult(
-    applyMult(getSellPrice(item.price, isTrend), perkBonuses.sellPriceMult),
-    professionBonuses.sellPriceMult,
+  const state = states.find((entry) => entry.itemId === item.id);
+  const packPrice = getShopSellPrice(
+    shop,
+    item,
+    state,
+    getShopSellContext(db, gameData),
   );
   // Hard no-arbitrage guard: a stacked discount (perks, profession, event,
   // faction control, shop multiplier) must never make buy < sell.
   const buyPrice = getShopBuyPrice(
     shop,
     item,
-    states.find((entry) => entry.itemId === item.id),
+    state,
     getShopBuyContext(db, gameData, shop),
   );
   const safePackPrice = Math.min(packPrice, buyPrice);
@@ -246,6 +431,17 @@ export function sellItem(
     // the row itself to avoid leaving orphaned loose rounds behind.
     removeItem(db, inventoryId, partialPack ? row.qty : 1);
     updateCharacter(db, { id: character.id, money: character.money + price });
+    // v0.6 economy: the shop keeps what it buys. Stock rises and purchase-led
+    // inflation cools, so dumping the same loot repeatedly is less profitable.
+    const shopEntry = shop.stock.find((entry) => entry.itemId === item.id);
+    if (shopEntry && state) {
+      upsertShopState(db, shopId, item.id, {
+        stock: state.stock + 1,
+        inflation: Math.max(0, state.inflation - 0.5),
+        trend: state.trend,
+        restockedAt: state.restockedAt,
+      });
+    }
   });
   apply();
 

@@ -140,6 +140,23 @@ export function listActiveActivities(
   return rows.map(rowToActivity);
 }
 
+export function getActiveActivityByTemplate(
+  db: Database.Database,
+  templateId: string,
+  locationId: string,
+  now: string,
+): WorldActivity | null {
+  const row = db
+    .prepare(
+      `SELECT * FROM world_activities
+       WHERE template_id = ? AND location_id = ? AND status = 'active'
+         AND expires_at > ?
+       ORDER BY id DESC LIMIT 1`,
+    )
+    .get(templateId, locationId, now) as ActivityRow | undefined;
+  return row ? rowToActivity(row) : null;
+}
+
 export function claimActivity(
   db: Database.Database,
   id: number,

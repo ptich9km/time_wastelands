@@ -50,8 +50,10 @@ function requirementsMet(character, requirements) {
   return true;
 }
 
-function sellPrice(basePrice, isTrend) {
-  return Math.floor(basePrice * (isTrend ? 0.7 : 0.5));
+function sellPrice(shop, item) {
+  const exact = shop?.sell?.rates?.[item.id];
+  if (exact !== undefined) return exact;
+  return Math.floor(item.price * (shop?.sell?.baseMultiplier ?? 0.5));
 }
 
 // v0.5-fix: ammo rows keep packs in qty and the opened pack in rounds.
@@ -89,6 +91,10 @@ export function renderShop(root, shopId, options) {
   moneyEl.className = 'location-meta';
   moneyEl.title = t('ui.character.money_tooltip');
 
+  const rankEl = document.createElement('p');
+  rankEl.className = 'shop-rank-discount';
+  rankEl.hidden = true;
+
   const tabs = document.createElement('div');
   tabs.className = 'shop-tabs';
   const buyTab = document.createElement('button');
@@ -102,6 +108,10 @@ export function renderShop(root, shopId, options) {
   const filterEl = document.createElement('div');
   filterEl.className = 'shop-filters';
 
+  const importEl = document.createElement('section');
+  importEl.className = 'shop-import';
+  importEl.hidden = true;
+
   const hintEl = document.createElement('p');
   hintEl.className = 'shop-hint';
 
@@ -111,7 +121,18 @@ export function renderShop(root, shopId, options) {
   errorEl.className = 'inline-error';
 
   const content = document.createElement('div');
-  wrap.append(head, moneyEl, tabs, filterEl, hintEl, messageEl, errorEl, content);
+  wrap.append(
+    head,
+    moneyEl,
+    rankEl,
+    tabs,
+    filterEl,
+    importEl,
+    hintEl,
+    messageEl,
+    errorEl,
+    content,
+  );
   root.replaceChildren(wrap);
 
   let shop = null;
@@ -177,8 +198,47 @@ export function renderShop(root, shopId, options) {
     return new Set(source.map((item) => itemCategory(item)));
   }
 
+  function renderRank() {
+    const military = shop?.military;
+    if (!military?.rank || !military.discountPercent) {
+      rankEl.hidden = true;
+      return;
+    }
+    rankEl.hidden = false;
+    rankEl.textContent = t('ui.shop.rank_discount', {
+      rank: military.nameKey ? t(military.nameKey) : military.rank,
+      percent: military.discountPercent,
+    });
+  }
+
+  function renderImport() {
+    importEl.replaceChildren();
+    const event = shop?.importEvent;
+    if (!event) {
+      importEl.hidden = true;
+      return;
+    }
+    importEl.hidden = false;
+    const title = document.createElement('strong');
+    title.className = 'shop-import-title';
+    title.textContent = `📦 ${t(event.titleKey)}`;
+    const discount = document.createElement('span');
+    discount.className = 'shop-import-discount';
+    discount.textContent = t('ui.shop.import.discount', {
+      percent: event.discountPercent,
+    });
+    const desc = document.createElement('p');
+    desc.className = 'shop-import-desc';
+    desc.textContent = t(event.descriptionKey, {
+      location: t(event.locationNameKey ?? shop.nameKey),
+    });
+    importEl.append(title, discount, desc);
+  }
+
   function renderContent() {
     content.replaceChildren();
+    renderRank();
+    renderImport();
     if (shop && character) {
       const available = availableCategories();
       if (activeFilter !== 'all' && !available.has(activeFilter)) {
@@ -362,6 +422,12 @@ export function renderShop(root, shopId, options) {
       const price = document.createElement('span');
       price.className = 'shop-price';
       price.textContent = entry.price;
+      if (entry.inflation > 0) {
+        const inflation = document.createElement('span');
+        inflation.className = 'shop-inflation';
+        inflation.textContent = t('ui.shop.inflation', { percent: entry.inflation });
+        price.append(' ', inflation);
+      }
 
       const stock = document.createElement('span');
       stock.className = 'shop-stock';
@@ -453,7 +519,7 @@ export function renderShop(root, shopId, options) {
       const item = row.item;
       if (!item) continue;
       const isTrend = trendIds.has(item.id);
-      const packPrice = sellPrice(item.price, isTrend);
+      const packPrice = sellPrice(shop, item);
       const rounds = ammoRounds(row);
       const partialPack =
         rounds !== null && rounds < Math.max(1, item.charges ?? 1);

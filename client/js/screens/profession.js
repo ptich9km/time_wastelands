@@ -1,7 +1,7 @@
-// v0.2-B2b: profession choice modal — one-time pick, six cards, effects list.
-// UI only: the catalog and the choice come from /api/profession[/choose].
+// v0.2-B2b: profession choice/change modal — cards with effect lists.
+// The first choice is free; changing an existing profession costs tags.
 
-import { getProfession, chooseProfession } from '../api.js';
+import { getProfession, chooseProfession, changeProfession } from '../api.js';
 import { t } from '../i18n.js';
 
 const PROFESSION_ICONS = {
@@ -44,9 +44,10 @@ function effectText(effect) {
   return t(`ui.profession.effect.${meta.key}`, { value });
 }
 
-function buildCard(profession, onChoose) {
+function buildCard(profession, onChoose, currentId) {
   const card = document.createElement('div');
-  card.className = 'profession-card';
+  const isCurrent = Boolean(currentId) && profession.professionId === currentId;
+  card.className = `profession-card${isCurrent ? ' current' : ''}`;
 
   const head = document.createElement('div');
   head.className = 'profession-card-head';
@@ -74,21 +75,28 @@ function buildCard(profession, onChoose) {
   }
 
   const chooseBtn = document.createElement('button');
-  chooseBtn.className = 'btn profession-choose-btn';
-  chooseBtn.textContent = t('ui.profession.choose_confirm');
-  chooseBtn.addEventListener('click', () => onChoose(profession.professionId));
+  chooseBtn.className = `btn profession-choose-btn${isCurrent ? ' is-current' : ''}`;
+  chooseBtn.textContent = isCurrent
+    ? t('ui.profession.current_card')
+    : currentId
+      ? t('ui.profession.change_confirm')
+      : t('ui.profession.choose_confirm');
+  chooseBtn.disabled = isCurrent;
+  if (!isCurrent) {
+    chooseBtn.addEventListener('click', () => onChoose(profession.professionId));
+  }
 
   card.append(head, desc, effects, chooseBtn);
   return card;
 }
 
 /**
- * Opens the one-time profession modal over the location screen.
+ * Opens the profession modal over the location screen. A null current value
+ * means the first free choice; otherwise the cards offer a paid change.
  * options: { current: string | null, onChosen(character) }
- * Returns false without opening when a profession is already chosen.
  */
 export function openProfessionModal(options = {}) {
-  if (options.current) return false;
+  let currentId = options.current ?? null;
 
   const overlay = document.createElement('div');
   overlay.className = 'profession-overlay';
@@ -103,10 +111,8 @@ export function openProfessionModal(options = {}) {
   const heading = document.createElement('div');
   const title = document.createElement('h2');
   title.className = 'profession-title';
-  title.textContent = t('ui.profession.title');
   const warning = document.createElement('p');
   warning.className = 'profession-warning';
-  warning.textContent = `⚠ ${t('ui.profession.warning')}`;
   heading.append(title, warning);
 
   const cancelBtn = document.createElement('button');
@@ -144,13 +150,25 @@ export function openProfessionModal(options = {}) {
     for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
       grid.querySelectorAll('.profession-choose-btn')
     )) {
-      btn.disabled = value;
+      btn.disabled = value || btn.classList.contains('is-current');
     }
     cancelBtn.disabled = value;
   }
 
+  const ERROR_CODES = new Set([
+    'already_chosen',
+    'not_found',
+    'not_chosen',
+    'same_profession',
+    'not_enough_money',
+    'not_in_city',
+    'active_battle',
+    'active_dungeon_run',
+    'active_mission_run',
+  ]);
+
   function errorText(code) {
-    if (code === 'already_chosen' || code === 'not_found') {
+    if (code && ERROR_CODES.has(code)) {
       return t(`ui.profession.error.${code}`);
     }
     return t('ui.error.data');
@@ -164,7 +182,9 @@ export function openProfessionModal(options = {}) {
     let status = 0;
     let data = null;
     try {
-      ({ status, data } = await chooseProfession(professionId));
+      ({ status, data } = currentId
+        ? await changeProfession(professionId)
+        : await chooseProfession(professionId));
     } catch (err) {
       console.error(err);
     }
@@ -193,13 +213,15 @@ export function openProfessionModal(options = {}) {
       errorEl.textContent = t('ui.error.data');
       return;
     }
-    // Server-side guard: the catalog may arrive after the character changed.
-    if (data.current) {
-      close();
-      return;
-    }
+    currentId = data.current ?? null;
+    title.textContent = currentId
+      ? t('ui.profession.change_title')
+      : t('ui.profession.title');
+    warning.textContent = `⚠ ${currentId
+      ? t('ui.profession.warning_change', { cost: data.changeCost ?? 0 })
+      : t('ui.profession.warning_choose')}`;
     for (const profession of data.available ?? []) {
-      grid.append(buildCard(profession, choose));
+      grid.append(buildCard(profession, choose, currentId));
     }
   })();
 

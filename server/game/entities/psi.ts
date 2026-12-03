@@ -8,6 +8,7 @@ export const PSIONIK_PSI_PER_LEVEL = 21;
 export interface PsiCharacter {
   level: number;
   profession: string | null;
+  psi_awakened?: number | boolean;
 }
 
 export function psiMaxFor(character: PsiCharacter): number {

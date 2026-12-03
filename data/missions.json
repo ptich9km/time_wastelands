@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "missions": [
     {
       "id": "clear_warehouse",
@@ -99,6 +99,216 @@
         "reputation": 20,
         "perkPoints": 1,
         "items": [{ "itemId": "stimpack", "qty": 2 }]
+      }
+    },
+    {
+      "id": "pepel_highway",
+      "nameKey": "mission.pepel_highway.name",
+      "descriptionKey": "mission.pepel_highway.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "minRank": 1,
+      "fee": 30,
+      "kit": [{ "itemId": "bandage", "qty": 2 }],
+      "rooms": [
+        { "nameKey": "mission.pepel_highway.room.1", "mobIds": ["rust_digger"] },
+        { "nameKey": "mission.pepel_highway.room.2", "mobIds": ["bandit_scout", "bandit_scout"] },
+        { "nameKey": "mission.pepel_highway.room.3", "mobIds": ["bandit_shooter"] }
+      ],
+      "rewards": {
+        "money": 40,
+        "reputation": 5,
+        "perkPoints": 1,
+        "items": [{ "itemId": "bandage", "qty": 2 }]
+      }
+    },
+    {
+      "id": "pepel_convoy",
+      "nameKey": "mission.pepel_convoy.name",
+      "descriptionKey": "mission.pepel_convoy.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 5,
+      "maxLevel": 7,
+      "minRank": 3,
+      "fee": 120,
+      "kit": [
+        { "itemId": "medkit", "qty": 2 },
+        { "itemId": "ammo_medium", "qty": 2 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.pepel_convoy.room.1", "mobIds": ["cultist", "marauder"] },
+        { "nameKey": "mission.pepel_convoy.room.2", "mobIds": ["bandit_shooter", "bandit_brute"] },
+        { "nameKey": "mission.pepel_convoy.room.3", "mobIds": ["bandit_leader", "marauder"] }
+      ],
+      "rewards": {
+        "money": 160,
+        "reputation": 15,
+        "perkPoints": 1,
+        "items": [{ "itemId": "medkit", "qty": 1 }]
+      }
+    },
+    {
+      "id": "caravan_escort",
+      "nameKey": "mission.caravan_escort.name",
+      "descriptionKey": "mission.caravan_escort.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_crossing",
+      "factionId": "china",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "minRank": 1,
+      "fee": 25,
+      "kit": [{ "itemId": "bandage", "qty": 1 }],
+      "rooms": [
+        { "nameKey": "mission.caravan_escort.room.1", "mobIds": ["ash_dog", "ash_dog"] },
+        { "nameKey": "mission.caravan_escort.room.2", "mobIds": ["bandit_scout", "bandit_scout"] },
+        { "nameKey": "mission.caravan_escort.room.3", "mobIds": ["bandit_scout", "ash_dog"] }
+      ],
+      "rewards": {
+        "money": 35,
+        "reputation": 5,
+        "perkPoints": 1,
+        "items": [{ "itemId": "bandage", "qty": 2 }]
+      }
+    },
+    {
+      "id": "caravan_long_road",
+      "nameKey": "mission.caravan_long_road.name",
+      "descriptionKey": "mission.caravan_long_road.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "rotten_hollow",
+      "factionId": "china",
+      "minLevel": 5,
+      "maxLevel": 8,
+      "minRank": 3,
+      "fee": 150,
+      "kit": [
+        { "itemId": "medkit", "qty": 2 },
+        { "itemId": "ammo_medium", "qty": 2 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.caravan_long_road.room.1", "mobIds": ["spore_hound", "plague_hound"] },
+        { "nameKey": "mission.caravan_long_road.room.2", "mobIds": ["cultist", "marauder"] },
+        { "nameKey": "mission.caravan_long_road.room.3", "mobIds": ["bandit_leader", "bandit_brute"] }
+      ],
+      "rewards": {
+        "money": 200,
+        "reputation": 15,
+        "perkPoints": 1,
+        "items": [{ "itemId": "stimpack", "qty": 1 }]
+      }
+    },
+    {
+      "id": "rusty_factory_shift",
+      "nameKey": "mission.rusty_factory_shift.name",
+      "descriptionKey": "mission.rusty_factory_shift.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "rusty_factory",
+      "factionId": "europe",
+      "minLevel": 4,
+      "maxLevel": 6,
+      "minRank": 2,
+      "fee": 70,
+      "kit": [
+        { "itemId": "medkit", "qty": 1 },
+        { "itemId": "ammo_medium", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.rusty_factory_shift.room.1", "mobIds": ["rust_digger", "rust_digger"] },
+        { "nameKey": "mission.rusty_factory_shift.room.2", "mobIds": ["bandit_scout", "marauder"] },
+        { "nameKey": "mission.rusty_factory_shift.room.3", "mobIds": ["bandit_brute", "marauder"] }
+      ],
+      "rewards": {
+        "money": 90,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [{ "itemId": "medkit", "qty": 1 }]
+      }
+    },
+    {
+      "id": "rusty_silo",
+      "nameKey": "mission.rusty_silo.name",
+      "descriptionKey": "mission.rusty_silo.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "rusty_factory",
+      "factionId": "europe",
+      "minLevel": 6,
+      "maxLevel": 8,
+      "minRank": 3,
+      "fee": 140,
+      "kit": [
+        { "itemId": "medkit", "qty": 2 },
+        { "itemId": "ammo_heavy", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.rusty_silo.room.1", "mobIds": ["spore_brute", "spore_shaman"] },
+        { "nameKey": "mission.rusty_silo.room.2", "mobIds": ["spore_hound", "cultist"] },
+        { "nameKey": "mission.rusty_silo.room.3", "mobIds": ["rust_hulk"] }
+      ],
+      "rewards": {
+        "money": 180,
+        "reputation": 15,
+        "perkPoints": 1,
+        "items": [{ "itemId": "stimpack", "qty": 1 }]
+      }
+    },
+    {
+      "id": "zarya_rail",
+      "nameKey": "mission.zarya_rail.name",
+      "descriptionKey": "mission.zarya_rail.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "south_road",
+      "factionId": "soviet",
+      "minLevel": 4,
+      "maxLevel": 6,
+      "minRank": 2,
+      "fee": 80,
+      "kit": [
+        { "itemId": "medkit", "qty": 1 },
+        { "itemId": "ammo_medium", "qty": 1 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.zarya_rail.room.1", "mobIds": ["bandit_scout", "bandit_scout"] },
+        { "nameKey": "mission.zarya_rail.room.2", "mobIds": ["bandit_shooter", "marauder"] },
+        { "nameKey": "mission.zarya_rail.room.3", "mobIds": ["bandit_brute", "marauder"] }
+      ],
+      "rewards": {
+        "money": 100,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+      }
+    },
+    {
+      "id": "zarya_command",
+      "nameKey": "mission.zarya_command.name",
+      "descriptionKey": "mission.zarya_command.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_fields",
+      "factionId": "soviet",
+      "minLevel": 6,
+      "maxLevel": 9,
+      "minRank": 3,
+      "fee": 160,
+      "kit": [
+        { "itemId": "medkit", "qty": 2 },
+        { "itemId": "ammo_medium", "qty": 2 }
+      ],
+      "rooms": [
+        { "nameKey": "mission.zarya_command.room.1", "mobIds": ["marauder", "bandit_shooter"] },
+        { "nameKey": "mission.zarya_command.room.2", "mobIds": ["bandit_brute", "marauder"] },
+        { "nameKey": "mission.zarya_command.room.3", "mobIds": ["bandit_leader", "bandit_brute"] }
+      ],
+      "rewards": {
+        "money": 220,
+        "reputation": 15,
+        "perkPoints": 1,
+        "items": [{ "itemId": "stimpack", "qty": 1 }]
       }
     }
   ]

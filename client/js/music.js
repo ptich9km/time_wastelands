@@ -18,6 +18,35 @@ const MUSIC_GAIN = 0.5;
 const TICK_MS = 250;
 const FADE_STEP_MS = 100;
 const MUSIC_ENABLED_KEY = 'music_enabled';
+export const MUSIC_STATE_KEY = 'music_state_v1';
+
+
+export function readMusicState() {
+  try {
+    const raw = window.localStorage.getItem(MUSIC_STATE_KEY);
+    if (!raw) return null;
+    const value = JSON.parse(raw);
+    if (!value || typeof value !== 'object') return null;
+    const index = Number(value.index);
+    const time = Number(value.time);
+    if (!Number.isInteger(index) || index < 0 || index >= MUSIC_TRACKS.length) return null;
+    if (!Number.isFinite(time) || time < 0) return null;
+    return { index, time, savedAt: Number(value.savedAt) || 0 };
+  } catch {
+    return null;
+  }
+}
+
+export function writeMusicState(index, time) {
+  try {
+    window.localStorage.setItem(
+      MUSIC_STATE_KEY,
+      JSON.stringify({ index, time, savedAt: Date.now() }),
+    );
+  } catch {
+    // Storage can be unavailable in private mode.
+  }
+}
 
 function readMusicEnabled() {
   try {
@@ -39,7 +68,9 @@ class MusicPlayer {
   constructor() {
     /** @type {HTMLAudioElement[]} */
     this.decks = [];
-    this.index = 0;
+    const savedState = readMusicState();
+    this.index = savedState?.index ?? 0;
+    this.pendingTime = savedState?.time ?? 0;
     this.active = 0;
     /** @type {number[]} */
     this.levels = [0, 0];
@@ -50,6 +81,7 @@ class MusicPlayer {
     this.tickTimer = null;
     /** @type {ReturnType<typeof setInterval> | null} */
     this.fadeTimer = null;
+    this.lastPersistAt = 0;
   }
 
   ensureDecks() {
@@ -102,6 +134,7 @@ class MusicPlayer {
       // Storage can be unavailable in private mode.
     }
     if (!this.enabled) {
+      this.persist(true);
       if (this.fadeTimer) clearInterval(this.fadeTimer);
       this.fadeTimer = null;
       this.fading = false;
@@ -111,6 +144,43 @@ class MusicPlayer {
       return;
     }
     this.start().catch(() => {});
+  }
+
+  persist(force = false) {
+    if (!this.started || !this.current()) return;
+    const now = Date.now();
+    if (!force && now - this.lastPersistAt < 1000) return;
+    this.lastPersistAt = now;
+    writeMusicState(this.index, this.current().currentTime || 0);
+  }
+
+  waitForMetadata(deck) {
+    if (deck.readyState >= 1) return Promise.resolve();
+    return new Promise((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        deck.removeEventListener('loadedmetadata', finish);
+        deck.removeEventListener('error', finish);
+        clearTimeout(timer);
+        resolve(undefined);
+      };
+      const timer = setTimeout(finish, 2000);
+      deck.addEventListener('loadedmetadata', finish);
+      deck.addEventListener('error', finish);
+    });
+  }
+
+  async restorePendingTime(deck) {
+    const time = this.pendingTime;
+    this.pendingTime = 0;
+    if (!time) return;
+    await this.waitForMetadata(deck);
+    const duration = Number.isFinite(deck.duration) ? deck.duration : 0;
+    deck.currentTime = duration > 0
+      ? Math.min(time, Math.max(0, duration - 0.5))
+      : time;
   }
 
   async start() {
@@ -126,18 +196,26 @@ class MusicPlayer {
     }
 
     const deck = this.current();
-    if (!deck.src) deck.src = trackUrl(this.index);
-    deck.currentTime = 0;
+    const pendingTime = this.pendingTime;
+    if (!deck.src) {
+      deck.src = trackUrl(this.index);
+      deck.load();
+    }
+    await this.restorePendingTime(deck);
     this.levels = [1, 0];
     this.syncVolume();
     try {
       await deck.play();
     } catch {
+      // Autoplay was blocked. Keep the saved seek target for the first user
+      // gesture instead of starting the track from zero.
+      this.pendingTime = pendingTime;
       this.levels = [0, 0];
       this.syncVolume();
       return false;
     }
     this.started = true;
+    this.persist(true);
     this.prepareNext();
     this.startTicker();
     return true;
@@ -149,6 +227,7 @@ class MusicPlayer {
       if (!this.started || this.fading) return;
       const deck = this.current();
       if (!deck || deck.paused || !Number.isFinite(deck.duration)) return;
+      this.persist();
       if (deck.duration - deck.currentTime <= MUSIC_CROSSFADE_SECONDS) {
         this.crossfadeNext();
       }
@@ -194,6 +273,7 @@ class MusicPlayer {
       this.levels[this.active] = 1;
       this.syncVolume();
       this.fading = false;
+      this.persist(true);
       this.prepareNext();
     }, FADE_STEP_MS);
   }
@@ -217,6 +297,10 @@ export function armMusicOnGesture() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && music.started) {
       music.start().catch(() => {});
+    } else if (document.visibilityState === 'hidden') {
+      music.persist(true);
     }
   });
+  window.addEventListener('pagehide', () => music.persist(true));
+  window.addEventListener('beforeunload', () => music.persist(true));
 }

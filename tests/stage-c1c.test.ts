@@ -85,7 +85,7 @@ function turnIn(db: Database.Database, questId: string) {
 describe('data/quests.json — quantity and chain references', () => {
   it('содержит 32 квеста и сохраняет три исходных', () => {
     expect(QUESTS.length).toBeGreaterThanOrEqual(12);
-    expect(QUESTS.length).toBeLessThanOrEqual(32);
+    expect(QUESTS.length).toBeLessThanOrEqual(40);
     for (const id of EXISTING_IDS) {
       expect(QUESTS_BY_ID.has(id)).toBe(true);
     }

@@ -118,6 +118,23 @@ export function increaseInflation(
 
 // Sell price: 50% of base, 70% for the trend item. Floor, not round —
 // the acceptance example sells rat_pelt (base 15) for 7.
-export function getSellPrice(basePrice: number, isTrend: boolean): number {
-  return Math.floor(basePrice * (isTrend ? 0.7 : 0.5));
+//
+// v0.6 economy: stock saturation adjusts the rate. Dumping goods into a shop
+// that already has a surplus pays less; a shop that is nearly empty pays a
+// little more. The factor is deliberately narrow (0.75–1.15) so it cannot
+// create a buy-low/sell-high loop on its own — `sellItem` still caps at the
+// local buy price.
+export function getSellPrice(
+  basePrice: number,
+  isTrend: boolean,
+  stock = 0,
+  baseQty = 0,
+): number {
+  let mult = isTrend ? 0.7 : 0.5;
+  if (baseQty > 0) {
+    const ratio = Math.max(0, stock) / baseQty;
+    const pressure = Math.max(0.75, Math.min(1.15, 1 + 0.08 * (1 - ratio)));
+    mult *= pressure;
+  }
+  return Math.floor(basePrice * mult);
 }

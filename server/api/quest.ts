@@ -17,6 +17,7 @@ type QuestEntry = {
   nameKey: string;
   descriptionKey: string;
   giverNpcId: string;
+  unlocksPsi: boolean;
   status: AvailableQuest['status'];
   progress: Record<number, number>;
   canStart: boolean;
@@ -48,6 +49,7 @@ function serialize(app: FastifyInstance): QuestEntry[] {
     nameKey: entry.quest.nameKey,
     descriptionKey: entry.quest.descriptionKey,
     giverNpcId: entry.quest.giverNpcId,
+    unlocksPsi: entry.quest.unlocksPsi,
     status: entry.status,
     progress: entry.progress,
     canStart: entry.canStart,

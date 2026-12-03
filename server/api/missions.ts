@@ -15,6 +15,7 @@ import {
   getMissionCompletions,
 } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
+import { syncMilitaryRanks } from '../game/entities/military';
 import type { Lang } from '../i18n';
 import type { Mission } from '../schemas/missions';
 
@@ -30,8 +31,9 @@ function serializeMission(
   mission: Mission,
   completions: Map<string, number>,
   character: NonNullable<ReturnType<typeof getCharacter>>,
+  militaryRank: number,
 ) {
-  const check = canAcceptMission(app.db, character, mission);
+  const check = canAcceptMission(app.db, character, mission, militaryRank);
   return {
     id: mission.id,
     nameKey: mission.nameKey,
@@ -41,6 +43,7 @@ function serializeMission(
     factionId: mission.factionId,
     minLevel: mission.minLevel,
     maxLevel: mission.maxLevel,
+    minRank: mission.minRank,
     fee: mission.fee,
     roomsCount: mission.rooms.length,
     roomNameKeys: mission.rooms.map((room) => room.nameKey),
@@ -59,13 +62,19 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
     const completions = getMissionCompletions(app.db);
+    const military = syncMilitaryRanks(
+      app.db,
+      app.gameData.militaryRanks?.ranks ?? [],
+    );
+    const militaryRank = military.rank?.rank ?? 0;
     return {
       officeLocationId: missions.find(
         (mission) => mission.officeLocationId === character.location_id,
       )?.officeLocationId ?? null,
       missions: missions.map((mission) =>
-        serializeMission(app, mission, completions, character),
+        serializeMission(app, mission, completions, character, militaryRank),
       ),
+      military,
       run: getActiveMissionRun(app.db),
       latestRun: getLatestMissionRun(app.db),
     };
@@ -79,7 +88,12 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
     const mission = getMission(missionId, missions);
     if (!mission) return reply.status(404).send({ error: 'not_found' });
 
-    const result = acceptMission(app.db, character, mission);
+    const military = syncMilitaryRanks(
+      app.db,
+      app.gameData.militaryRanks?.ranks ?? [],
+    );
+    const militaryRank = military.rank?.rank ?? 0;
+    const result = acceptMission(app.db, character, mission, militaryRank);
     if (!result.ok) {
       const status = result.error === 'not_found' ? 404 : 400;
       return reply.status(status).send({ error: result.error });
@@ -87,7 +101,13 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
     const completions = getMissionCompletions(app.db);
     return {
       run: result.run,
-      mission: serializeMission(app, mission, completions, getCharacter(app.db)!),
+      mission: serializeMission(
+        app,
+        mission,
+        completions,
+        getCharacter(app.db)!,
+        militaryRank,
+      ),
     };
   });
 

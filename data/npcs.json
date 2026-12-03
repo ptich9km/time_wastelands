@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "npcs": [
     {
       "id": "koval",
@@ -193,6 +193,21 @@
         "npc.china_quartermaster.line.3"
       ],
       "rumorKeys": []
+    },
+    {
+      "id": "psionik_hermit",
+      "nameKey": "npc.psionik_hermit.name",
+      "locationId": "old_hospital",
+      "role": "psionik",
+      "portrait": "/assets/portraits/male_wanderer.png",
+      "dialogueKeys": [
+        "npc.psionik_hermit.line.1",
+        "npc.psionik_hermit.line.2",
+        "npc.psionik_hermit.line.3"
+      ],
+      "rumorKeys": [
+        "npc.psionik_hermit.rumor.1"
+      ]
     }
   ]
 }

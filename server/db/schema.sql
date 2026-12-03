@@ -60,6 +60,8 @@ CREATE TABLE IF NOT EXISTS characters (
   profession TEXT NULL,
   -- v0.5-fix: psi energy persists between battles and is spent by abilities.
   psi_current INTEGER NOT NULL DEFAULT 0,
+  -- v0.6: psi quest completion unlocks the psi perk tab and abilities.
+  psi_awakened INTEGER NOT NULL DEFAULT 0 CHECK (psi_awakened IN (0, 1)),
   -- Stage 06b-fix: last out-of-battle rest timestamp (ISO string).
   last_rest_at TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

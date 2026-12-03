@@ -499,9 +499,13 @@ export function renderLocation(root, locationId, options) {
         actionsEl.append(craftBtn);
       }
 
-      // v0.2-B2b: the one-time profession choice is offered only in a city.
-      if (character.profession === null) {
-        const professionBtn = makeButton(t('ui.profession.choose'), busy, () => {
+      // v0.2-B2b: profession choice and later changes are city services.
+      const professionBtn = makeButton(
+        character.profession
+          ? t('ui.profession.change')
+          : t('ui.profession.choose'),
+        busy,
+        () => {
           errorEl.textContent = '';
           openProfessionModal({
             current: character.profession,
@@ -511,10 +515,10 @@ export function renderLocation(root, locationId, options) {
               renderActions();
             },
           });
-        });
-        professionBtn.classList.add('profession-open-btn');
-        actionsEl.append(professionBtn);
-      }
+        },
+      );
+      professionBtn.classList.add('profession-open-btn');
+      actionsEl.append(professionBtn);
 
       // Stage 8: begging is offered only when truly desperate.
       const beggarEligible =

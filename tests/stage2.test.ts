@@ -111,8 +111,9 @@ describe('character API', () => {
     const getRes = await get();
     expect(getRes.status).toBe(200);
     // v0.2-B3: GET additionally carries the 7 skills; the rest matches POST.
-    const { skills, psi_max, ...fetched } = (await getRes.json()).character;
+    const { skills, psi_max, military, ...fetched } = (await getRes.json()).character;
     expect(fetched).toEqual(created);
+    expect(military.totalMissions).toBe(0);
     expect(psi_max).toBe(15);
     expect(skills).toHaveLength(7);
   });

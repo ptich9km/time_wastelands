@@ -8,6 +8,7 @@ import { getActiveRun } from '../game/entities/dungeon';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { psiMaxFor } from '../game/entities/psi';
+import { syncMilitaryRanks } from '../game/entities/military';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -24,6 +25,10 @@ function cooldownRemainingSec(lastRestAt: string | null, now: number): number {
 
 export async function characterRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/character', async (_req, reply) => {
+    const military = syncMilitaryRanks(
+      app.db,
+      app.gameData.militaryRanks?.ranks ?? [],
+    );
     const character = getCharacter(app.db);
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
@@ -36,6 +41,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       character: {
         ...character,
         psi_max: psiMaxFor(character),
+        military,
         skills: battle
           ? getSkillsView(app.db, character.level, battle.skills)
           : getAllSkills(app.db),

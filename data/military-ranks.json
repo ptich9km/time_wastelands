@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "ranks": [
+    {
+      "rank": 1,
+      "id": "private",
+      "nameKey": "military.rank.private",
+      "requiredMissions": 1,
+      "perkId": "rank_private"
+    },
+    {
+      "rank": 2,
+      "id": "corporal",
+      "nameKey": "military.rank.corporal",
+      "requiredMissions": 3,
+      "perkId": "rank_corporal"
+    },
+    {
+      "rank": 3,
+      "id": "sergeant",
+      "nameKey": "military.rank.sergeant",
+      "requiredMissions": 6,
+      "perkId": "rank_sergeant"
+    },
+    {
+      "rank": 4,
+      "id": "lieutenant",
+      "nameKey": "military.rank.lieutenant",
+      "requiredMissions": 10,
+      "perkId": "rank_lieutenant"
+    },
+    {
+      "rank": 5,
+      "id": "captain",
+      "nameKey": "military.rank.captain",
+      "requiredMissions": 15,
+      "perkId": "rank_captain"
+    }
+  ]
+}

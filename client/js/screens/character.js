@@ -118,8 +118,20 @@ export function renderCharacter(root, character, options = {}) {
         ${character.profession
           ? `<p>${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
           : `<p class="muted">${t('ui.profession.none')}</p>`}
+        ${character.military?.rank
+          ? `<p class="char-military">${t('ui.character.military_rank', {
+              rank: t(character.military.rank.nameKey),
+              count: character.military.totalMissions,
+            })}${
+              character.military.next
+                ? ` <span class="muted">— ${t('ui.character.military_next', {
+                    count: character.military.next.requiredMissions,
+                  })}</span>`
+                : ''
+            }</p>`
+          : ''}
         <p class="char-faction muted">${t('ui.character.faction_none')}</p>
-        ${character.profession === 'psionik' && character.psi_max > 0
+        ${(character.profession === 'psionik' || character.psi_awakened) && character.psi_max > 0
           ? `<p>${t('ui.character.psi', {
               cur: character.psi_current ?? 0,
               max: character.psi_max,

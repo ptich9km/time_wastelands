@@ -7,7 +7,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
-import { updateCharacter } from '../server/db/character-repo';
+import { getCharacter, updateCharacter } from '../server/db/character-repo';
 import { addItem, countItem, equipItem } from '../server/db/inventory-repo';
 import { getReputation } from '../server/db/faction-repo';
 import { loadGameData } from '../server/schemas/loader';
@@ -21,6 +21,7 @@ import {
   getMission,
   getMissionCompletions,
 } from '../server/game/entities/mission';
+import { syncMilitaryRanks } from '../server/game/entities/military';
 import { startBattle } from '../server/game/battle/service';
 import { syncAfterBattle } from '../server/game/battle/sync';
 import { runWithCharacter } from '../server/db/context';
@@ -78,6 +79,34 @@ describe('missions: rules', () => {
     expect(canAcceptMission(db, away, mission('clear_ash_road'))).toEqual({
       ok: false,
       error: 'not_in_location',
+    });
+  });
+
+  it('rank-gated operations stay locked until the mission ladder catches up', () => {
+    const character = updateCharacter(db, {
+      id: 1,
+      level: 2,
+      location_id: 'pepel',
+      money: 200,
+    })!;
+    const gated = mission('pepel_highway');
+    expect(gated.minRank).toBe(1);
+    expect(canAcceptMission(db, character, gated, 0)).toEqual({
+      ok: false,
+      error: 'rank',
+    });
+    expect(canAcceptMission(db, character, gated, 1)).toEqual({ ok: true });
+
+    // One completed operation promotes the character to private and unlocks it.
+    db.prepare(
+      `INSERT INTO character_missions
+         (character_id, mission_id, completions, first_completed_at, last_completed_at)
+       VALUES (1, 'clear_warehouse', 1, ?, ?)`,
+    ).run(new Date().toISOString(), new Date().toISOString());
+    const military = syncMilitaryRanks(db, gameData.militaryRanks!.ranks);
+    expect(military.rank?.rank).toBe(1);
+    expect(canAcceptMission(db, getCharacter(db)!, gated, military.rank?.rank ?? 0)).toEqual({
+      ok: true,
     });
   });
 
@@ -355,11 +384,14 @@ describe('missions: API', () => {
     expect(res.statusCode).toBe(200);
     const body = res.json() as {
       officeLocationId: string | null;
-      missions: Array<{ id: string; canAccept: boolean; reason?: string }>;
+      missions: Array<{ id: string; canAccept: boolean; reason?: string; minRank: number }>;
+      military: { totalMissions: number; rank: unknown };
       run: unknown;
     };
     expect(body.officeLocationId).toBe('zarya');
-    expect(body.missions).toHaveLength(4);
+    expect(body.missions).toHaveLength(12);
+    expect(body.military.totalMissions).toBe(0);
+    expect(body.missions.find((m) => m.id === 'pepel_highway')!.minRank).toBe(1);
     expect(body.run).toBeNull();
     const clear = body.missions.find((m) => m.id === 'clear_ash_road')!;
     expect(clear.canAccept).toBe(true);

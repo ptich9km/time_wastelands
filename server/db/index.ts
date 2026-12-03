@@ -116,6 +116,9 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('psi_current')) {
     db.exec('ALTER TABLE characters ADD COLUMN psi_current INTEGER NOT NULL DEFAULT 0');
   }
+  if (!characterColumns.has('psi_awakened')) {
+    db.exec('ALTER TABLE characters ADD COLUMN psi_awakened INTEGER NOT NULL DEFAULT 0');
+  }
   if (!characterColumns.has('gender')) {
     db.exec("ALTER TABLE characters ADD COLUMN gender TEXT NOT NULL DEFAULT 'male'");
   }

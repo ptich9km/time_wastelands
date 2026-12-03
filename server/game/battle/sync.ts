@@ -46,12 +46,14 @@ import { clearMineBoss, getMineBoss } from '../../db/mine-boss-repo';
 import { addFeedEvent } from '../../db/feed-repo';
 import type { Dungeon } from '../../schemas/dungeons';
 import type { Mission } from '../../schemas/missions';
+import type { MilitaryRank } from '../../schemas/military-ranks';
 import {
   completeMission,
   failMissionRun,
   getMission,
   getMissionRunById,
 } from '../entities/mission';
+import { syncMilitaryRanks } from '../entities/military';
 import type { BattleState, BattleLogEntry, Participant } from './state';
 import {
   RESOURCE_IDS,
@@ -110,6 +112,8 @@ export interface SyncAfterBattleParams {
   dungeons?: Dungeon[];
   // v0.6: mission catalog for the operation room advance / completion.
   missions?: Mission[];
+  // v0.6: enlistment-office rank ladder for automatic rank perks.
+  militaryRanks?: MilitaryRank[];
   // v0.6-LAN3: repeatable contract definitions for kill progress.
   contracts?: Contract[];
 }
@@ -801,6 +805,7 @@ function syncAfterBattleInternal(
           log,
           rewards,
         );
+        syncMilitaryRanks(db, params.militaryRanks ?? []);
       });
     } else if (state.status === 'defeat') {
       const moneyLost = current.money - Math.floor(current.money * 0.9);

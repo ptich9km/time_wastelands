@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.4",
   "perks": [
     {
       "id": "tough_skin",
@@ -61,6 +61,8 @@
       "descriptionKey": "perk.swift_learner.desc",
       "branch": "social",
       "tier": 1,
+      "chainId": "swift_learner",
+      "rank": 1,
       "requirements": { "level": 3, "previousPerks": [] },
       "effects": [{ "type": "skill_growth_mult", "value": 1.1 }]
     },
@@ -70,6 +72,8 @@
       "descriptionKey": "perk.swift_learner_2.desc",
       "branch": "social",
       "tier": 2,
+      "chainId": "swift_learner",
+      "rank": 2,
       "requirements": { "level": 6, "previousPerks": ["swift_learner"] },
       "effects": [{ "type": "skill_growth_mult", "value": 1.1 }]
     },
@@ -310,6 +314,8 @@
       "descriptionKey": "perk.billy_kid_1.desc",
       "branch": "combat",
       "tier": 1,
+      "chainId": "billy_kid",
+      "rank": 1,
       "requirements": { "level": 2, "previousPerks": [] },
       "effects": [
         { "type": "weapon_damage_bonus", "value": 1, "valueMax": 2, "category": "light" }
@@ -321,6 +327,8 @@
       "descriptionKey": "perk.billy_kid_2.desc",
       "branch": "combat",
       "tier": 2,
+      "chainId": "billy_kid",
+      "rank": 2,
       "requirements": { "level": 4, "previousPerks": ["billy_kid_1"] },
       "effects": [
         { "type": "weapon_damage_bonus", "value": 1, "valueMax": 2, "category": "light" }
@@ -332,9 +340,11 @@
       "descriptionKey": "perk.billy_kid_3.desc",
       "branch": "combat",
       "tier": 3,
+      "chainId": "billy_kid",
+      "rank": 3,
       "requirements": { "level": 6, "previousPerks": ["billy_kid_2"] },
       "effects": [
-        { "type": "weapon_damage_bonus", "value": 2, "valueMax": 2, "category": "light" }
+        { "type": "weapon_damage_bonus", "value": 1, "valueMax": 2, "category": "light" }
       ]
     },
     {
@@ -343,6 +353,8 @@
       "descriptionKey": "perk.coupe_de_grace_1.desc",
       "branch": "combat",
       "tier": 1,
+      "chainId": "coupe_de_grace",
+      "rank": 1,
       "requirements": { "level": 2, "previousPerks": [] },
       "effects": [
         { "type": "weapon_damage_bonus", "value": 1, "valueMax": 2, "category": "melee" }
@@ -354,6 +366,8 @@
       "descriptionKey": "perk.coupe_de_grace_2.desc",
       "branch": "combat",
       "tier": 2,
+      "chainId": "coupe_de_grace",
+      "rank": 2,
       "requirements": { "level": 3, "previousPerks": ["coupe_de_grace_1"] },
       "effects": [
         { "type": "weapon_damage_bonus", "value": 1, "valueMax": 2, "category": "melee" }
@@ -365,6 +379,8 @@
       "descriptionKey": "perk.steel_skin_1.desc",
       "branch": "survival",
       "tier": 1,
+      "chainId": "steel_skin",
+      "rank": 1,
       "requirements": { "level": 2, "previousPerks": [] },
       "effects": [{ "type": "armor_bonus_flat", "value": 2 }]
     },
@@ -374,6 +390,8 @@
       "descriptionKey": "perk.steel_skin_2.desc",
       "branch": "survival",
       "tier": 2,
+      "chainId": "steel_skin",
+      "rank": 2,
       "requirements": { "level": 4, "previousPerks": ["steel_skin_1"] },
       "effects": [{ "type": "armor_bonus_flat", "value": 2 }]
     },
@@ -383,6 +401,8 @@
       "descriptionKey": "perk.steel_skin_3.desc",
       "branch": "survival",
       "tier": 3,
+      "chainId": "steel_skin",
+      "rank": 3,
       "requirements": { "level": 6, "previousPerks": ["steel_skin_2"] },
       "effects": [{ "type": "armor_bonus_flat", "value": 3 }]
     },
@@ -401,6 +421,8 @@
       "descriptionKey": "perk.aimed_shot_1.desc",
       "branch": "combat",
       "tier": 2,
+      "chainId": "aimed_shot",
+      "rank": 1,
       "requirements": { "level": 4, "previousPerks": [] },
       "effects": [
         { "type": "weapon_hit_bonus", "value": 5, "category": "light" }
@@ -412,9 +434,11 @@
       "descriptionKey": "perk.aimed_shot_2.desc",
       "branch": "combat",
       "tier": 3,
+      "chainId": "aimed_shot",
+      "rank": 2,
       "requirements": { "level": 5, "previousPerks": ["aimed_shot_1"] },
       "effects": [
-        { "type": "weapon_hit_bonus", "value": 10, "category": "light" }
+        { "type": "weapon_hit_bonus", "value": 5, "category": "light" }
       ]
     },
     {
@@ -423,6 +447,8 @@
       "descriptionKey": "perk.thrifty_person_1.desc",
       "branch": "survival",
       "tier": 2,
+      "chainId": "thrifty_person",
+      "rank": 1,
       "requirements": { "level": 4, "previousPerks": [] },
       "effects": [{ "type": "death_keep_ratio", "value": 0.25 }]
     },
@@ -432,6 +458,8 @@
       "descriptionKey": "perk.thrifty_person_2.desc",
       "branch": "survival",
       "tier": 3,
+      "chainId": "thrifty_person",
+      "rank": 2,
       "requirements": { "level": 5, "previousPerks": ["thrifty_person_1"] },
       "effects": [{ "type": "death_keep_ratio", "value": 0.4 }]
     },
@@ -442,7 +470,7 @@
       "branch": "combat",
       "tier": 2,
       "requirements": { "level": 5, "previousPerks": [] },
-      "effects": [{ "type": "monster_damage_mult", "value": 1.03 }]
+      "effects": [{ "type": "monster_damage_mult", "value": 1.05 }]
     },
     {
       "id": "here_you_are",
@@ -459,6 +487,8 @@
       "descriptionKey": "perk.eagle_eye_1.desc",
       "branch": "combat",
       "tier": 2,
+      "chainId": "eagle_eye",
+      "rank": 1,
       "requirements": { "level": 5, "previousPerks": [] },
       "effects": [
         { "type": "weapon_range_bonus", "value": 1, "category": "light" }
@@ -470,6 +500,8 @@
       "descriptionKey": "perk.eagle_eye_2.desc",
       "branch": "combat",
       "tier": 3,
+      "chainId": "eagle_eye",
+      "rank": 2,
       "requirements": { "level": 6, "previousPerks": ["eagle_eye_1"] },
       "effects": [
         { "type": "weapon_range_bonus", "value": 1, "category": "light" }
@@ -483,7 +515,7 @@
       "tier": 2,
       "requirements": { "level": 5, "previousPerks": [] },
       "effects": [
-        { "type": "weapon_hit_bonus", "value": 5, "category": "medium" }
+        { "type": "weapon_hit_bonus", "value": 4, "category": "medium" }
       ]
     },
     {
@@ -512,7 +544,7 @@
       "tier": 3,
       "requirements": { "level": 6, "previousPerks": [] },
       "effects": [
-        { "type": "weapon_damage_bonus", "value": 3, "valueMax": 8, "category": "medium" }
+        { "type": "weapon_damage_bonus", "value": 2, "valueMax": 5, "category": "medium" }
       ]
     },
     {
@@ -528,18 +560,22 @@
       "id": "psi_healer",
       "nameKey": "perk.psi_healer.name",
       "descriptionKey": "perk.psi_healer.desc",
-      "branch": "social",
+      "branch": "psi",
       "tier": 3,
-      "requirements": { "level": 6, "previousPerks": [] },
+      "chainId": "psi_healer",
+      "rank": 1,
+      "requirements": { "level": 6, "previousPerks": [] , "psi": true },
       "effects": [{ "type": "psi_heal_mult", "value": 1.05 }]
     },
     {
       "id": "psi_attack",
       "nameKey": "perk.psi_attack.name",
       "descriptionKey": "perk.psi_attack.desc",
-      "branch": "social",
+      "branch": "psi",
       "tier": 3,
-      "requirements": { "level": 6, "previousPerks": [] },
+      "chainId": "psi_attack",
+      "rank": 1,
+      "requirements": { "level": 6, "previousPerks": [] , "psi": true },
       "effects": [{ "type": "psi_damage_mult", "value": 1.05 }]
     },
     {
@@ -561,7 +597,7 @@
       "branch": "survival",
       "tier": 3,
       "requirements": { "level": 7, "previousPerks": [] },
-      "effects": [{ "type": "death_keep_ratio", "value": 0.1 }]
+      "effects": [{ "type": "death_keep_ratio", "value": 0.15 }]
     },
     {
       "id": "come_here",
@@ -578,6 +614,8 @@
       "descriptionKey": "perk.swift_learner_3.desc",
       "branch": "social",
       "tier": 3,
+      "chainId": "swift_learner",
+      "rank": 3,
       "requirements": { "level": 7, "previousPerks": ["swift_learner_2"] },
       "effects": [{ "type": "skill_growth_mult", "value": 1.25 }]
     },
@@ -587,28 +625,164 @@
       "descriptionKey": "perk.aimed_shot_3.desc",
       "branch": "combat",
       "tier": 4,
+      "chainId": "aimed_shot",
+      "rank": 3,
       "requirements": { "level": 7, "previousPerks": ["aimed_shot_2"] },
       "effects": [
-        { "type": "weapon_hit_bonus", "value": 10, "category": "light" }
+        { "type": "weapon_hit_bonus", "value": 5, "category": "light" }
       ]
     },
     {
       "id": "psi_healer_2",
       "nameKey": "perk.psi_healer_2.name",
       "descriptionKey": "perk.psi_healer_2.desc",
-      "branch": "social",
+      "branch": "psi",
       "tier": 4,
-      "requirements": { "level": 7, "previousPerks": ["psi_healer"] },
+      "chainId": "psi_healer",
+      "rank": 2,
+      "requirements": { "level": 7, "previousPerks": ["psi_healer"] , "psi": true },
       "effects": [{ "type": "psi_heal_mult", "value": 1.1 }]
     },
     {
       "id": "psi_attack_2",
       "nameKey": "perk.psi_attack_2.name",
       "descriptionKey": "perk.psi_attack_2.desc",
-      "branch": "social",
+      "branch": "psi",
       "tier": 4,
-      "requirements": { "level": 7, "previousPerks": ["psi_attack"] },
+      "chainId": "psi_attack",
+      "rank": 2,
+      "requirements": { "level": 7, "previousPerks": ["psi_attack"] , "psi": true },
       "effects": [{ "type": "psi_damage_mult", "value": 1.1 }]
+    },
+    {
+      "id": "rank_private",
+      "nameKey": "perk.rank_private.name",
+      "descriptionKey": "perk.rank_private.desc",
+      "branch": "military",
+      "tier": 1,
+      "autoGranted": true,
+      "requirements": { "level": 1, "rank": 1, "previousPerks": [] },
+      "effects": [{ "type": "hit_bonus_flat", "value": 2 }]
+    },
+    {
+      "id": "rank_corporal",
+      "nameKey": "perk.rank_corporal.name",
+      "descriptionKey": "perk.rank_corporal.desc",
+      "branch": "military",
+      "tier": 2,
+      "autoGranted": true,
+      "requirements": { "level": 1, "rank": 2, "previousPerks": [] },
+      "effects": [{ "type": "armor_bonus_flat", "value": 3 }]
+    },
+    {
+      "id": "rank_sergeant",
+      "nameKey": "perk.rank_sergeant.name",
+      "descriptionKey": "perk.rank_sergeant.desc",
+      "branch": "military",
+      "tier": 3,
+      "autoGranted": true,
+      "requirements": { "level": 1, "rank": 3, "previousPerks": [] },
+      "effects": [
+        { "type": "damage_mult", "value": 1.05 },
+        { "type": "hit_bonus_flat", "value": 2 }
+      ]
+    },
+    {
+      "id": "rank_lieutenant",
+      "nameKey": "perk.rank_lieutenant.name",
+      "descriptionKey": "perk.rank_lieutenant.desc",
+      "branch": "military",
+      "tier": 4,
+      "autoGranted": true,
+      "requirements": { "level": 1, "rank": 4, "previousPerks": [] },
+      "effects": [
+        { "type": "damage_mult", "value": 1.08 },
+        { "type": "crit_chance_flat", "value": 2 }
+      ]
+    },
+    {
+      "id": "rank_captain",
+      "nameKey": "perk.rank_captain.name",
+      "descriptionKey": "perk.rank_captain.desc",
+      "branch": "military",
+      "tier": 4,
+      "autoGranted": true,
+      "requirements": { "level": 1, "rank": 5, "previousPerks": [] },
+      "effects": [
+        { "type": "damage_mult", "value": 1.12 },
+        { "type": "hit_bonus_flat", "value": 4 }
+      ]
+    },
+    {
+      "id": "psi_attunement",
+      "nameKey": "perk.psi_attunement.name",
+      "descriptionKey": "perk.psi_attunement.desc",
+      "branch": "psi",
+      "tier": 1,
+      "requirements": { "level": 6, "psi": true, "previousPerks": [] },
+      "effects": [
+        { "type": "psi_damage_mult", "value": 1.05 },
+        { "type": "psi_heal_mult", "value": 1.05 },
+        { "type": "firearm_damage_mult", "value": 0.95 }
+      ]
+    },
+    {
+      "id": "psi_focus",
+      "nameKey": "perk.psi_focus.name",
+      "descriptionKey": "perk.psi_focus.desc",
+      "branch": "psi",
+      "tier": 2,
+      "requirements": { "level": 6, "psi": true, "previousPerks": ["psi_attunement"] },
+      "effects": [
+        { "type": "psi_damage_mult", "value": 1.1 },
+        { "type": "firearm_damage_mult", "value": 0.9 },
+        { "type": "ap_flat", "value": -1 }
+      ]
+    },
+    {
+      "id": "psi_barrier",
+      "nameKey": "perk.psi_barrier.name",
+      "descriptionKey": "perk.psi_barrier.desc",
+      "branch": "psi",
+      "tier": 2,
+      "requirements": { "level": 6, "psi": true, "previousPerks": ["psi_attunement"] },
+      "effects": [
+        { "type": "psi_heal_mult", "value": 1.1 },
+        { "type": "armor_bonus_flat", "value": 3 },
+        { "type": "firearm_damage_mult", "value": 0.9 },
+        { "type": "ap_flat", "value": -1 }
+      ]
+    },
+    {
+      "id": "psi_overload",
+      "nameKey": "perk.psi_overload.name",
+      "descriptionKey": "perk.psi_overload.desc",
+      "branch": "psi",
+      "tier": 3,
+      "requirements": { "level": 7, "psi": true, "previousPerks": ["psi_focus"] },
+      "effects": [
+        { "type": "psi_damage_mult", "value": 1.2 },
+        { "type": "firearm_damage_mult", "value": 0.75 },
+        { "type": "ap_flat", "value": -2 }
+      ]
+    },
+    {
+      "id": "psi_ascension",
+      "nameKey": "perk.psi_ascension.name",
+      "descriptionKey": "perk.psi_ascension.desc",
+      "branch": "psi",
+      "tier": 4,
+      "requirements": {
+        "level": 8,
+        "psi": true,
+        "previousPerks": ["psi_overload", "psi_barrier"]
+      },
+      "effects": [
+        { "type": "psi_damage_mult", "value": 1.3 },
+        { "type": "psi_heal_mult", "value": 1.2 },
+        { "type": "firearm_damage_mult", "value": 0.55 },
+        { "type": "ap_flat", "value": -3 }
+      ]
     }
   ]
 }

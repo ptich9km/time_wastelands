@@ -9,6 +9,7 @@ import { getLang, t } from '../i18n.js';
 const MISSION_ERRORS = new Set([
   'not_found',
   'level',
+  'rank',
   'not_in_location',
   'active_battle',
   'active_mission_run',
@@ -94,10 +95,30 @@ export async function renderMissions(container, options = {}) {
   header.append(heading, nav);
   wrap.append(header);
 
+  const rankEl = el('p', 'mission-rank');
   const errorEl = el('p', 'inline-error');
   const body = el('div', 'mission-list');
-  wrap.append(errorEl, body);
+  wrap.append(rankEl, errorEl, body);
   container.replaceChildren(wrap);
+
+  const military = payload?.military ?? null;
+  if (military?.rank) {
+    rankEl.textContent = t('ui.mission.rank_status', {
+      rank: t(military.rank.nameKey),
+      count: military.totalMissions,
+    });
+    if (military.next) {
+      rankEl.textContent += ` · ${t('ui.mission.rank_next', {
+        count: military.next.requiredMissions,
+      })}`;
+    }
+  } else if (military?.next) {
+    rankEl.textContent = t('ui.mission.rank_next', {
+      count: military.next.requiredMissions,
+    });
+  } else {
+    rankEl.hidden = true;
+  }
 
   const run = payload?.run ?? null;
 
@@ -152,11 +173,14 @@ export async function renderMissions(container, options = {}) {
         el('p', 'mission-desc', t(mission.descriptionKey)),
         el('div', 'mission-meta', [
           t('ui.mission.level', { min: mission.minLevel, max: mission.maxLevel }),
+          mission.minRank > 0
+            ? t('ui.mission.rank', { rank: mission.minRank })
+            : null,
           mission.fee > 0
             ? t('ui.mission.fee', { fee: mission.fee })
             : t('ui.mission.fee_free'),
           t('ui.mission.rooms', { count: mission.roomsCount }),
-        ].join(' · ')),
+        ].filter(Boolean).join(' · ')),
         el('p', 'mission-rewards', rewardLine(mission)),
       );
       if (mission.kit.length > 0) {

@@ -1332,6 +1332,7 @@
           "max": 1
         }
       ],
+      "npcIds": ["psionik_hermit"],
       "cover": true,
       "art": {
         "sky": [
@@ -1667,6 +1668,7 @@
         "china_quartermaster"
       ],
       "crafting": true,
+      "missionOffice": true,
       "controllingFaction": "china"
     }
   ]

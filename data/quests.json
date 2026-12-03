@@ -1,5 +1,5 @@
 {
-  "version": "1.4",
+  "version": "1.5",
   "quests": [
     {
       "id": "wake_up",
@@ -881,6 +881,29 @@
       ],
       "rewards": {
         "xp": 30,
+        "money": 0,
+        "items": []
+      }
+    },
+    {
+      "id": "psi_awakening",
+      "nameKey": "quest.psi_awakening.name",
+      "descriptionKey": "quest.psi_awakening.desc",
+      "giverNpcId": "psionik_hermit",
+      "unlocksPsi": true,
+      "requirements": {
+        "level": 6
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "spore_priest",
+          "count": 1,
+          "descriptionKey": "quest.psi_awakening.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 120,
         "money": 0,
         "items": []
       }

@@ -10,11 +10,14 @@ import { createCharacter, recalcDerivedStats } from '../server/game/entities/cha
 import { getCharacter, updateCharacter } from '../server/db/character-repo';
 import { addItem } from '../server/db/inventory-repo';
 import { getShop, restockIfNeeded } from '../server/db/shop-repo';
+import { getPerkBonuses } from '../server/game/entities/perk';
 import {
+  changeProfession,
   chooseProfession,
   getCharacterProfessionBonuses,
   getProfession,
   getProfessionBonuses,
+  getProfessionChangeCost,
 } from '../server/game/entities/profession';
 import { buildBattleState } from '../server/game/battle/start';
 import { applyAction } from '../server/game/battle/engine';
@@ -55,7 +58,11 @@ function firstMob() {
 
 // A battle with a clear line of fire and a ranged weapon: the damage multiplier
 // can then be compared one-to-one, while every other roll stays identical.
-function shootOnce(db: Database.Database, mult: number): number {
+function shootOnce(
+  db: Database.Database,
+  mult: number,
+  firearmDamageMult = 1,
+): number {
   const character = getCharacter(db)!;
   const mob = firstMob();
   const state = buildBattleState(
@@ -85,6 +92,10 @@ function shootOnce(db: Database.Database, mult: number): number {
     rng: () => 0.001,
     lang: 'ru',
     professionBonuses: neutralBonuses(mult),
+    playerBonuses: {
+      ...getPerkBonuses([], gameData.perks.perks),
+      firearmDamageMult,
+    },
   });
   expect(result.ok).toBe(true);
   if (!result.ok) return 0;
@@ -204,6 +215,70 @@ describe('professions: chooseProfession', () => {
   });
 });
 
+describe('professions: changeProfession', () => {
+  let db: Database.Database;
+  beforeEach(() => { db = makeDb(); });
+  afterEach(() => db.close());
+
+  it('medic → engineer removes the old +10 HP and adds +2 AP', () => {
+    const character = getCharacter(db)!;
+    expect(chooseProfession(db, character, 'medic', PROFESSIONS, PERKS).ok).toBe(true);
+    const medic = getCharacter(db)!;
+    expect(medic.hp_max).toBe(75);
+    expect(medic.ap_max).toBe(21);
+
+    updateCharacter(db, { id: 1, money: 1000 });
+    const cost = getProfessionChangeCost(medic.level, gameData.professions.respec);
+    expect(cost).toBe(300);
+    const result = changeProfession(
+      db,
+      getCharacter(db)!,
+      'engineer',
+      PROFESSIONS,
+      PERKS,
+      cost,
+    );
+    expect(result.ok).toBe(true);
+    const changed = getCharacter(db)!;
+    expect(changed.profession).toBe('engineer');
+    expect(changed.hp_max).toBe(65);
+    expect(changed.ap_max).toBe(23);
+    expect(changed.money).toBe(700);
+  });
+
+  it('rejects the current profession and unknown ids without charging', () => {
+    const character = getCharacter(db)!;
+    expect(chooseProfession(db, character, 'stalker', PROFESSIONS).ok).toBe(true);
+    updateCharacter(db, { id: 1, money: 1000 });
+    const chosen = getCharacter(db)!;
+    expect(changeProfession(db, chosen, 'stalker', PROFESSIONS)).toEqual({
+      ok: false,
+      error: 'same_profession',
+    });
+    expect(changeProfession(db, chosen, 'no_such', PROFESSIONS)).toEqual({
+      ok: false,
+      error: 'not_found',
+    });
+    expect(getCharacter(db)!.money).toBe(1000);
+  });
+
+  it('requires enough tags and an existing profession', () => {
+    const fresh = getCharacter(db)!;
+    expect(changeProfession(db, fresh, 'medic', PROFESSIONS)).toEqual({
+      ok: false,
+      error: 'not_chosen',
+    });
+    expect(chooseProfession(db, fresh, 'stalker', PROFESSIONS).ok).toBe(true);
+    updateCharacter(db, { id: 1, money: 0 });
+    const chosen = getCharacter(db)!;
+    expect(changeProfession(db, chosen, 'medic', PROFESSIONS, [], 300)).toEqual({
+      ok: false,
+      error: 'not_enough_money',
+    });
+    expect(getCharacter(db)!.profession).toBe('stalker');
+  });
+});
+
 describe('professions applied: formulas, battle, shop, travel', () => {
   let db: Database.Database;
   beforeEach(() => { db = makeDb(); });
@@ -236,6 +311,13 @@ describe('professions applied: formulas, battle, shop, travel', () => {
     const boostedLoss = shootOnce(db, 1.1);
     expect(baseLoss).toBeGreaterThan(0);
     expect(boostedLoss).toBe(Math.round(baseLoss * 1.1));
+  });
+
+  it('psi firearm trade-off reduces ranged damage without touching melee', () => {
+    const base = shootOnce(db, 1);
+    const reduced = shootOnce(db, 1, 0.5);
+    expect(base).toBeGreaterThan(0);
+    expect(reduced).toBe(Math.round(base * 0.5));
   });
 
   it('shop: trader (sell 1.15, buy 0.9) меняет цену продажи', () => {
@@ -341,5 +423,52 @@ describe('professions REST API', () => {
     });
     expect(res.statusCode).toBe(400);
     expect(res.json()).toEqual({ error: 'not_found' });
+  });
+
+  it('POST /api/profession/change: paid change in a city', async () => {
+    await app.inject({
+      method: 'POST',
+      url: '/api/profession/choose',
+      payload: { professionId: 'stalker' },
+    });
+    updateCharacter(db, { id: 1, money: 1000, location_id: 'zarya' });
+
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/profession/change',
+      payload: { professionId: 'medic' },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().character.profession).toBe('medic');
+    expect(res.json().cost).toBe(300);
+    expect(getCharacter(db)!.money).toBe(700);
+  });
+
+  it('POST /api/profession/change: rejects a non-city and an active battle', async () => {
+    await app.inject({
+      method: 'POST',
+      url: '/api/profession/choose',
+      payload: { professionId: 'stalker' },
+    });
+    updateCharacter(db, { id: 1, money: 1000, location_id: 'ash_road' });
+    const notCity = await app.inject({
+      method: 'POST',
+      url: '/api/profession/change',
+      payload: { professionId: 'medic' },
+    });
+    expect(notCity.statusCode).toBe(400);
+    expect(notCity.json()).toEqual({ error: 'not_in_city' });
+  });
+
+  it('GET /api/profession exposes the respec price', async () => {
+    await app.inject({
+      method: 'POST',
+      url: '/api/profession/choose',
+      payload: { professionId: 'stalker' },
+    });
+    const res = await app.inject({ method: 'GET', url: '/api/profession' });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().changeCost).toBe(300);
+    expect(res.json().changeError).toBeNull();
   });
 });

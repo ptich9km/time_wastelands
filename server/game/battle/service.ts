@@ -253,7 +253,10 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     config: gameData.battleConfig,
     items: gameData.items.items,
     mobs: engineMobs,
-    abilities: character?.profession === 'psionik' ? gameData.abilities.abilities : [],
+    abilities:
+      character?.profession === 'psionik' || character?.psi_awakened === 1
+        ? gameData.abilities.abilities
+        : [],
     inventory: getInventory(db),
     rng,
     lang,
@@ -325,6 +328,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       quests: gameData.quests.quests,
       dungeons: gameData.dungeons.dungeons,
       missions: gameData.missions?.missions ?? [],
+      militaryRanks: gameData.militaryRanks?.ranks ?? [],
       contracts: gameData.contracts?.contracts ?? [],
     };
     const sync = syncAfterBattle(syncParams);
@@ -406,6 +410,7 @@ export function abandonBattle(params: AbandonBattleParams): {
     quests: gameData.quests.quests,
     dungeons: gameData.dungeons.dungeons,
     missions: gameData.missions?.missions ?? [],
+    militaryRanks: gameData.militaryRanks?.ranks ?? [],
   };
   const sync = syncAfterBattle(syncParams);
   const state = { ...base, log: [...base.log, ...sync.logEntries] };

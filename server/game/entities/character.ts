@@ -164,7 +164,10 @@ export function recalcDerivedStats<T extends DerivedStats>(
   return {
     ...character,
     hp_max: hpMax,
-    ap_max: calcApMax(character.end) + perkBonuses.apFlat + professionBonuses.apFlat,
+    ap_max: Math.max(
+      15,
+      calcApMax(character.end) + perkBonuses.apFlat + professionBonuses.apFlat,
+    ),
     hp_current: Math.min(character.hp_current, hpMax),
   };
 }

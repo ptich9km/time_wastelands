@@ -10,6 +10,7 @@ import { addItem, getInventory } from '../../db/inventory-repo';
 import { activeCharacterId } from '../../db/context';
 import { addReputation } from '../../db/faction-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
+import { psiMaxFor } from './psi';
 import type { Item } from '../../schemas/items';
 import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
@@ -399,6 +400,10 @@ export function claimQuest(
       hp_max: levelable.hpMax,
       ap_max: levelable.apMax,
       perk_points: levelable.perkPoints,
+      psi_awakened: quest.unlocksPsi ? 1 : current.psi_awakened,
+      psi_current: quest.unlocksPsi
+        ? psiMaxFor({ level: levelable.level, profession: current.profession })
+        : current.psi_current,
     });
 
     // Reward items are granted without quest hooks: claiming must not feed

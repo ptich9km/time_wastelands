@@ -54,6 +54,8 @@ export const QuestSchema = z.object({
   giverNpcId: IdSchema,
   // v0.5: faction-only quest chain. Absent = neutral/general quest.
   factionId: IdSchema.optional(),
+  // v0.6: turning this quest in unlocks the psi perk tab and abilities.
+  unlocksPsi: z.boolean().default(false),
   requirements: QuestRequirementsSchema,
   objectives: z.array(QuestObjectiveSchema).min(1).max(3),
   rewards: QuestRewardsSchema,

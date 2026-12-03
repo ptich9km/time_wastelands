@@ -11,7 +11,8 @@ export async function abilityRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/abilities', async (_req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
-    const available = character.profession === 'psionik';
+    const available =
+      character.profession === 'psionik' || character.psi_awakened === 1;
     const battle = getActiveBattleForParticipant(app.db, character.id);
     const player = battle?.participants.find(
       (p) => p.kind === 'player' && p.refId === String(character.id),

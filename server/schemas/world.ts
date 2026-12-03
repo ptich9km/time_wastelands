@@ -40,6 +40,9 @@ export const LocationSchema = z.object({
   npcIds: z.array(IdSchema).default([]),
   // v0.5: a non-city trade post (caravan_stop) can still host a workshop.
   crafting: z.boolean().default(false),
+  // v0.6: a trade post can host an enlistment office without becoming a full
+  // city (and accidentally gaining bank/rest/heal services).
+  missionOffice: z.boolean().default(false),
   // v0.6-LAN3: faction that controls the location. Reputation with it changes
   // shop prices and feeds the world-event context.
   controllingFaction: z.string().optional(),

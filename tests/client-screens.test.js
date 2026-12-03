@@ -35,6 +35,9 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getFeed: vi.fn(),
     getActivities: vi.fn(),
     joinActivity: vi.fn(),
+    getProfession: vi.fn(),
+    chooseProfession: vi.fn(),
+    changeProfession: vi.fn(),
     dungeonMove: vi.fn(),
     dungeonNext: vi.fn(),
     dungeonExit: vi.fn(),
@@ -524,6 +527,21 @@ const PERKS = [
   },
 ];
 
+const REAL_PERKS = JSON.parse(
+  readFileSync(path.join(ROOT, 'data', 'perks.json'), 'utf8'),
+).perks.map((perk) => ({
+  perkId: perk.id,
+  nameKey: perk.nameKey,
+  descriptionKey: perk.descriptionKey,
+  branch: perk.branch,
+  tier: perk.tier,
+  ...(perk.chainId ? { chainId: perk.chainId, rank: perk.rank } : {}),
+  effects: perk.effects,
+  requirements: perk.requirements,
+  isTaken: false,
+  canTake: true,
+}));
+
 function perksResponse(available = PERKS, perkPoints = 1) {
   return {
     status: 200,
@@ -531,14 +549,18 @@ function perksResponse(available = PERKS, perkPoints = 1) {
   };
 }
 
-function perkCardByName(nameKey) {
-  return [...root.querySelectorAll('.perk-card')].find((card) =>
-    card.querySelector('.perk-name')?.textContent === t(nameKey),
+function perkNodeByName(nameKey) {
+  return [...root.querySelectorAll('.perk-node')].find((node) =>
+    node.querySelector('.perk-node-name')?.textContent === t(nameKey),
   );
 }
 
+function clickBranch(branch) {
+  root.querySelector(`.perk-tab[data-branch="${branch}"]`).click();
+}
+
 describe('perks screen', () => {
-  it('groups cards by branch and takes a perk through the API', async () => {
+  it('renders D2 branch tabs and takes a perk from the detail pane', async () => {
     api.getPerks.mockResolvedValue(perksResponse());
     const onCharacterUpdated = vi.fn();
     const updatedCharacter = { ...CHARACTER, perk_points: 0 };
@@ -546,13 +568,18 @@ describe('perks screen', () => {
     renderPerks(root, { onBack: vi.fn(), onCharacterUpdated });
     await settle();
 
-    expect(root.querySelectorAll('.perk-branch')).toHaveLength(3);
-    expect(root.querySelectorAll('.perk-card')).toHaveLength(3);
+    expect(root.querySelectorAll('.perk-tab')).toHaveLength(5);
+    expect(root.querySelectorAll('.perk-node')).toHaveLength(1);
     expect(root.querySelector('.perks-points').textContent).toContain('1');
 
-    const tough = perkCardByName('perk.tough_skin.name');
+    clickBranch('survival');
+    const tough = perkNodeByName('perk.tough_skin.name');
     expect(tough.classList.contains('available')).toBe(true);
-    const takeBtn = tough.querySelector('.perk-take');
+    tough.click();
+    expect(root.querySelector('.perk-detail-title').textContent).toBe(
+      t('perk.tough_skin.name'),
+    );
+    const takeBtn = root.querySelector('.perk-detail .perk-take');
     expect(takeBtn.disabled).toBe(false);
 
     api.takePerk.mockResolvedValue({
@@ -572,9 +599,26 @@ describe('perks screen', () => {
     expect(api.takePerk).toHaveBeenCalledWith('tough_skin');
     expect(onCharacterUpdated).toHaveBeenCalledWith(updatedCharacter);
     expect(root.querySelector('.perks-points').textContent).toContain('0');
-    const taken = perkCardByName('perk.tough_skin.name');
+    const taken = perkNodeByName('perk.tough_skin.name');
     expect(taken.classList.contains('taken')).toBe(true);
-    expect(taken.querySelector('.perk-take').disabled).toBe(true);
+    expect(root.querySelector('.perk-detail .perk-take').disabled).toBe(true);
+  });
+
+  it('uses a hover tooltip instead of an empty detail placeholder', async () => {
+    api.getPerks.mockResolvedValue(perksResponse([PERKS[1]], 1));
+    renderPerks(root, { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.perk-detail').hidden).toBe(true);
+    expect(root.querySelector('.perk-tree-layout').classList.contains('no-detail')).toBe(true);
+    const node = perkNodeByName('perk.quick_hands.name');
+    node.dispatchEvent(new MouseEvent('mouseenter', { bubbles: true }));
+    const tooltip = document.querySelector('.perk-hover-tooltip');
+    expect(tooltip).toBeTruthy();
+    expect(tooltip.textContent).toContain(t('perk.quick_hands.name'));
+    expect(tooltip.textContent).toContain(t('perk.quick_hands.desc'));
+    node.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
+    expect(document.querySelector('.perk-hover-tooltip')).toBeNull();
   });
 
   it('shows the server reason for a rejected take', async () => {
@@ -583,11 +627,147 @@ describe('perks screen', () => {
 
     renderPerks(root, { onBack: vi.fn() });
     await settle();
-    perkCardByName('perk.tough_skin.name').querySelector('.perk-take').click();
+    clickBranch('survival');
+    perkNodeByName('perk.tough_skin.name').click();
+    root.querySelector('.perk-detail .perk-take').click();
     await settle();
 
     expect(root.querySelector('.perks-error').textContent).toBe(
       t('ui.perks.error.not_found'),
+    );
+  });
+
+  it('groups rank chains into one node and advances the active rank', async () => {
+    const chain = [
+      {
+        perkId: 'chain_1',
+        chainId: 'chain',
+        rank: 1,
+        nameKey: 'perk.tough_skin.name',
+        descriptionKey: 'perk.tough_skin.desc',
+        branch: 'combat',
+        tier: 1,
+        canTake: true,
+        isTaken: false,
+        requirements: { level: 2, previousPerks: [] },
+      },
+      {
+        perkId: 'chain_2',
+        chainId: 'chain',
+        rank: 2,
+        nameKey: 'perk.quick_hands.name',
+        descriptionKey: 'perk.quick_hands.desc',
+        branch: 'combat',
+        tier: 2,
+        canTake: false,
+        isTaken: false,
+        reason: 'previous',
+        requirements: { level: 3, previousPerks: ['chain_1'] },
+      },
+    ];
+    api.getPerks.mockResolvedValue(perksResponse(chain, 2));
+    renderPerks(root, { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.perk-node')).toHaveLength(1);
+    const node = root.querySelector('.perk-node');
+    expect(node.querySelector('.perk-node-rank').textContent).toBe('I/2');
+    node.click();
+    expect(root.querySelector('.perk-detail-ranks').textContent).toContain(
+      t('ui.perks.rank', { current: 1, total: 2 }),
+    );
+
+    api.takePerk.mockResolvedValue({
+      status: 200,
+      data: {
+        perks: [
+          { ...chain[0], isTaken: true, canTake: false },
+          { ...chain[1], canTake: true, reason: undefined },
+        ],
+        takenIds: ['chain_1'],
+        perkPoints: 1,
+        character: { ...CHARACTER, perk_points: 1 },
+      },
+    });
+    root.querySelector('.perk-detail .perk-take').click();
+    await settle();
+
+    expect(api.takePerk).toHaveBeenCalledWith('chain_1');
+    const advanced = root.querySelector('.perk-node');
+    expect(advanced.querySelector('.perk-node-rank').textContent).toBe('II/2');
+    expect(root.querySelector('.perk-detail-title').textContent).toBe(
+      t('perk.quick_hands.name'),
+    );
+    expect(root.querySelector('.perk-detail .perk-take').disabled).toBe(false);
+  });
+
+  it('renders the real 60-perk data with links and rank chains', async () => {
+    api.getPerks.mockResolvedValue(perksResponse(REAL_PERKS, 5));
+    renderPerks(root, { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.perk-tab')).toHaveLength(5);
+    expect(root.querySelectorAll('.perk-node').length).toBeGreaterThan(10);
+    expect(root.querySelectorAll('.perk-link').length).toBeGreaterThan(0);
+    expect(root.querySelector('.perks-error').textContent).toBe('');
+
+    clickBranch('social');
+    const swift = perkNodeByName('perk.swift_learner.name');
+    expect(swift).toBeTruthy();
+    expect(swift.querySelector('.perk-node-rank').textContent).toBe('I/3');
+    expect(root.querySelectorAll('.perk-node')).toHaveLength(9);
+
+    clickBranch('military');
+    expect(root.querySelectorAll('.perk-node')).toHaveLength(5);
+    clickBranch('psi');
+    expect(root.querySelectorAll('.perk-node')).toHaveLength(7);
+  });
+
+  it('explains the military rank and locked psi branches', async () => {
+    api.getPerks.mockResolvedValue({
+      status: 200,
+      data: {
+        available: PERKS,
+        takenIds: [],
+        perkPoints: 0,
+        military: {
+          totalMissions: 3,
+          rank: {
+            rank: 2,
+            id: 'corporal',
+            nameKey: 'military.rank.corporal',
+            requiredMissions: 3,
+            perkId: 'rank_corporal',
+          },
+          next: {
+            rank: 3,
+            id: 'sergeant',
+            nameKey: 'military.rank.sergeant',
+            requiredMissions: 6,
+            perkId: 'rank_sergeant',
+          },
+          ranks: [],
+        },
+        psi: {
+          unlocked: false,
+          questId: 'psi_awakening',
+          questNameKey: 'quest.psi_awakening.name',
+          level: 6,
+        },
+      },
+    });
+    renderPerks(root, { onBack: vi.fn() });
+    await settle();
+
+    clickBranch('military');
+    expect(root.querySelector('.perk-gate').textContent).toContain(
+      t('military.rank.corporal'),
+    );
+    expect(root.querySelector('.perk-gate').textContent).toContain('3 / 6');
+
+    clickBranch('psi');
+    expect(root.querySelector('.perk-gate').textContent).toContain(
+      t('quest.psi_awakening.name'),
     );
   });
 
@@ -672,6 +852,35 @@ describe('shop screen', () => {
     expect(api.buyItem).toHaveBeenCalledWith('zarya_shop', 'medkit');
     expect(root.querySelector('.location-meta').textContent).toContain('70');
     expect(root.querySelector('.shop-stock').textContent).toBe('4');
+  });
+
+  it('shows the import event banner and discount', async () => {
+    api.getShop.mockResolvedValue(shopResponse({
+      ...SHOP,
+      importEvent: {
+        activityId: 7,
+        titleKey: 'activity.server_import.title',
+        descriptionKey: 'activity.server_import.desc',
+        discountPercent: 10,
+        stockBonus: 2,
+        expiresAt: '2026-12-03T12:30:00.000Z',
+      },
+    }));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 100 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+
+    const banner = root.querySelector('.shop-import');
+    expect(banner.hidden).toBe(false);
+    expect(banner.textContent).toContain(t('activity.server_import.title'));
+    expect(banner.textContent).toContain(
+      t('ui.shop.import.discount', { percent: 10 }),
+    );
   });
 
   it('splits stock into four faction departments and a general counter', async () => {
@@ -1279,6 +1488,78 @@ describe('location arena entry', () => {
     expect(arenaBtn).toBeTruthy();
     arenaBtn.click();
     expect(onArena).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens the change modal and calls the paid change endpoint', async () => {
+    mockLocationPage();
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, profession: 'stalker', money: 1000 } },
+    });
+    api.getProfession.mockResolvedValue({
+      status: 200,
+      data: {
+        current: 'stalker',
+        changeCost: 300,
+        changeError: null,
+        available: [
+          {
+            professionId: 'stalker',
+            nameKey: 'profession.stalker.name',
+            descriptionKey: 'profession.stalker.desc',
+            effects: [{ type: 'hit_bonus_flat', value: 3 }],
+          },
+          {
+            professionId: 'medic',
+            nameKey: 'profession.medic.name',
+            descriptionKey: 'profession.medic.desc',
+            effects: [{ type: 'max_hp_flat', value: 10 }],
+          },
+        ],
+      },
+    });
+    api.changeProfession.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, profession: 'medic', money: 700 },
+        cost: 300,
+      },
+    });
+    const onCharacterUpdated = vi.fn();
+
+    renderLocation(root, 'zarya', {
+      onMap: vi.fn(),
+      onCharacter: vi.fn(),
+      onCharacterUpdated,
+    });
+    await settle();
+
+    const changeBtn = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent === t('ui.profession.change'),
+    );
+    expect(changeBtn).toBeTruthy();
+    changeBtn.click();
+    await settle();
+
+    expect(document.body.textContent).toContain(t('ui.profession.change_title'));
+    expect(document.body.textContent).toContain(
+      t('ui.profession.warning_change', { cost: 300 }),
+    );
+    const currentBtn = document.querySelector('.profession-card.current .profession-choose-btn');
+    expect(currentBtn.textContent).toBe(t('ui.profession.current_card'));
+    expect(currentBtn.disabled).toBe(true);
+
+    const switchBtn = [...document.querySelectorAll('.profession-choose-btn')].find(
+      (button) => button.textContent === t('ui.profession.change_confirm'),
+    );
+    expect(switchBtn).toBeTruthy();
+    switchBtn.click();
+    await settle();
+
+    expect(api.changeProfession).toHaveBeenCalledWith('medic');
+    expect(onCharacterUpdated).toHaveBeenCalledTimes(1);
+    expect(onCharacterUpdated.mock.calls[0][0].profession).toBe('medic');
+    expect(document.querySelector('.profession-overlay')).toBeNull();
   });
 
   it('lists the current character first and without an attack button', async () => {

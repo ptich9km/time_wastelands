@@ -83,6 +83,13 @@ describe('data/perks.json + PerksFileSchema', () => {
     }
   });
 
+  it('rank chains are explicit and contiguous', () => {
+    const swift = PERKS.filter((perk) => perk.chainId === 'swift_learner');
+    expect(swift.map((perk) => perk.rank)).toEqual([1, 2, 3]);
+    expect(swift[0].id).toBe('swift_learner');
+    expect(swift[2].requirements.previousPerks).toEqual(['swift_learner_2']);
+  });
+
   it('previousPerks на несуществующий перк → ошибка', () => {
     const bad = perkFile([
       {
@@ -211,12 +218,12 @@ describe('perks: getPerkBonuses', () => {
     expect(getPerkBonuses([], PERKS).skillGrowthMult).toBe(1);
   });
 
-  it('rank chains add up to the listed total (Billy Kid III = +4–6)', () => {
+  it('rank chains add up to the listed total (Billy Kid III = +3–6)', () => {
     const bonuses = getPerkBonuses(
       ['billy_kid_1', 'billy_kid_2', 'billy_kid_3'],
       PERKS,
     );
-    expect(bonuses.weaponDamageMin.light).toBe(4);
+    expect(bonuses.weaponDamageMin.light).toBe(3);
     expect(bonuses.weaponDamageMax.light).toBe(6);
     expect(bonuses.weaponHit.light ?? 0).toBe(0);
   });
@@ -229,8 +236,8 @@ describe('perks: getPerkBonuses', () => {
     // Rank II alone is the increment; the chain test below pins the total.
     expect(bonuses.weaponDamageMin.light).toBe(1);
     expect(bonuses.weaponDamageMax.light).toBe(2);
-    expect(bonuses.weaponDamageMin.medium).toBe(3);
-    expect(bonuses.weaponDamageMax.medium).toBe(8);
+    expect(bonuses.weaponDamageMin.medium).toBe(2);
+    expect(bonuses.weaponDamageMax.medium).toBe(5);
     expect(bonuses.weaponHit.light).toBe(5);
     expect(bonuses.weaponRange.light).toBe(1);
     // Defaults stay neutral.
@@ -364,6 +371,11 @@ describe('perks REST API', () => {
     expect(body.perkPoints).toBe(1);
     const toughSkin = body.available.find((p: { perkId: string }) => p.perkId === 'tough_skin');
     expect(toughSkin.canTake).toBe(true);
+    const swift = body.available.find(
+      (p: { perkId: string }) => p.perkId === 'swift_learner_2',
+    );
+    expect(swift.chainId).toBe('swift_learner');
+    expect(swift.rank).toBe(2);
   });
 
   it('POST /api/perks/take → 200, повторный запрос → 400 taken', async () => {

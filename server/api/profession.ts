@@ -2,8 +2,35 @@
 // No selection UI here (that is B2b): the payload is stable for the client.
 
 import type { FastifyInstance } from 'fastify';
-import { getCharacter } from '../game/entities/character';
-import { chooseProfession } from '../game/entities/profession';
+import { getCharacter, type Character } from '../game/entities/character';
+import { getActiveRun } from '../game/entities/dungeon';
+import { getActiveMissionRun } from '../game/entities/mission';
+import {
+  changeProfession,
+  chooseProfession,
+  getProfessionChangeCost,
+} from '../game/entities/profession';
+import { getActiveBattleForParticipant } from '../db/battle-repo';
+
+type ChangeBlockReason =
+  | 'not_in_city'
+  | 'active_battle'
+  | 'active_dungeon_run'
+  | 'active_mission_run';
+
+function changeBlockReason(
+  app: FastifyInstance,
+  character: Character,
+): ChangeBlockReason | null {
+  const location = app.gameData.world.locations.find(
+    (entry) => entry.id === character.location_id,
+  );
+  if (location?.type !== 'city') return 'not_in_city';
+  if (getActiveBattleForParticipant(app.db, character.id)) return 'active_battle';
+  if (getActiveRun(app.db)) return 'active_dungeon_run';
+  if (getActiveMissionRun(app.db)) return 'active_mission_run';
+  return null;
+}
 
 export async function professionRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/profession', async (_req, reply) => {
@@ -12,6 +39,12 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(404).send({ error: 'no_character' });
     }
     const professions = app.gameData.professions.professions;
+    const changeCost = character.profession
+      ? getProfessionChangeCost(
+          character.level,
+          app.gameData.professions.respec,
+        )
+      : 0;
     return {
       available: professions.map((profession) => ({
         professionId: profession.id,
@@ -20,6 +53,10 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
         effects: profession.effects,
       })),
       current: character.profession,
+      changeCost,
+      changeError: character.profession
+        ? changeBlockReason(app, character)
+        : null,
     };
   });
 
@@ -43,5 +80,39 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
     }
 
     return { character: getCharacter(app.db)! };
+  });
+
+  app.post<{ Body: unknown }>('/api/profession/change', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) {
+      return reply.status(404).send({ error: 'no_character' });
+    }
+    const blocked = changeBlockReason(app, character);
+    if (blocked) {
+      return reply.status(400).send({ error: blocked });
+    }
+    const body = (req.body ?? {}) as { professionId?: unknown };
+    const professionId = typeof body.professionId === 'string' ? body.professionId : '';
+    const cost = getProfessionChangeCost(
+      character.level,
+      app.gameData.professions.respec,
+    );
+
+    const result = changeProfession(
+      app.db,
+      character,
+      professionId,
+      app.gameData.professions.professions,
+      app.gameData.perks.perks,
+      cost,
+    );
+    if (!result.ok) {
+      return reply.status(400).send({ error: result.error });
+    }
+
+    return {
+      character: getCharacter(app.db)!,
+      cost,
+    };
   });
 }

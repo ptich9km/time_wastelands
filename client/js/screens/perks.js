@@ -1,20 +1,71 @@
-// v0.2-B1b: perk tree screen — three branches, take buttons, point balance.
-// Data comes from GET /api/perks; taking a perk re-renders from the POST reply.
+// v0.6: Diablo 2-style perk screen. One branch is shown at a time; perk
+// prerequisites are drawn as SVG links, rank chains share one node, and the
+// detail pane owns the description/requirements/take button.
 
 import { getPerks, takePerk } from '../api.js';
 import { t } from '../i18n.js';
 
-const BRANCHES = ['combat', 'survival', 'social'];
-const BRANCH_ICONS = { combat: '⚔️', survival: '🛡️', social: '💬' };
+const BRANCHES = ['combat', 'survival', 'social', 'military', 'psi'];
+const BRANCH_ICONS = {
+  combat: '⚔️',
+  survival: '🛡️',
+  social: '💬',
+  military: '🎖️',
+  psi: '🧠',
+};
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'];
 const KNOWN_ERRORS = ['no_points', 'taken', 'requirements', 'not_found'];
+const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
+
+const NODE_W = 88;
+const NODE_H = 92;
+const COL_GAP = 18;
+const ROW_GAP = 34;
+const ROW_COUNT = 4;
+
+const EFFECT_ICONS = {
+  max_hp_flat: '❤️',
+  ap_flat: '⚡',
+  hit_bonus_flat: '🎯',
+  damage_mult: '💥',
+  crit_chance_flat: '✴️',
+  dodge_bonus_flat: '💨',
+  armor_bonus_flat: '🛡️',
+  sell_price_mult: '💰',
+  buy_price_mult: '💰',
+  xp_bonus_mult: '📈',
+  initiative_bonus_flat: '🏁',
+  skill_growth_mult: '📚',
+  weapon_damage_bonus: '🔫',
+  weapon_hit_bonus: '🎯',
+  weapon_range_bonus: '📏',
+  golden_chance_bonus: '✨',
+  monster_damage_mult: '☠️',
+  mine_resource_mult: '⛏️',
+  poison_resist_flat: '🧪',
+  poison_immune: '🧪',
+  death_keep_ratio: '🎒',
+  psi_heal_mult: '🧠',
+  psi_damage_mult: '🧠',
+  melee_max_damage: '🪓',
+  encounter_size_mult: '👥',
+  resource_qty_mult: '📦',
+  firearm_damage_mult: '💢',
+};
+
+function perkIcon(perk) {
+  return (
+    EFFECT_ICONS[perk.effects?.[0]?.type] ??
+    BRANCH_ICONS[perk.branch] ??
+    '•'
+  );
+}
 
 function statusOf(perk) {
   if (perk.isTaken) return 'taken';
   return perk.canTake ? 'available' : 'locked';
 }
 
-// The server sends the first blocking reason; level needs the required level.
 function reasonText(perk) {
   if (!perk.reason) return '';
   if (perk.reason === 'level') {
@@ -23,10 +74,18 @@ function reasonText(perk) {
   return t(`ui.perk.reason.${perk.reason}`);
 }
 
-function requirementParts(perk, nameById) {
+function requirementParts(perk, nameById, rankNames = new Map()) {
   const req = perk.requirements;
   const parts = [];
   if (!req) return parts;
+  if (req.rank !== undefined) {
+    parts.push(
+      t('ui.perks.req_rank', {
+        rank: rankNames.get(req.rank) ?? req.rank,
+      }),
+    );
+  }
+  if (req.psi) parts.push(t('ui.perks.req_psi'));
   if (req.level !== undefined) parts.push(t('ui.perks.req_level', { level: req.level }));
   for (const key of STAT_KEYS) {
     if (req[key] !== undefined) {
@@ -43,60 +102,259 @@ function requirementParts(perk, nameById) {
   return parts;
 }
 
-function buildCard(perk, nameById, onTake) {
-  const status = statusOf(perk);
-  const reason = reasonText(perk);
-
-  const card = document.createElement('div');
-  card.className = `perk-card ${status}`;
-
-  const head = document.createElement('div');
-  head.className = 'perk-card-head';
-  const icon = document.createElement('span');
-  icon.className = 'perk-branch-icon';
-  icon.textContent = BRANCH_ICONS[perk.branch] ?? '•';
-  const name = document.createElement('span');
-  name.className = 'perk-name';
-  name.textContent = t(perk.nameKey);
-  const tier = document.createElement('span');
-  tier.className = 'perk-tier';
-  tier.textContent = t('ui.perks.tier', { tier: perk.tier });
-  head.append(icon, name, tier);
-
-  const desc = document.createElement('p');
-  desc.className = 'perk-desc';
-  desc.textContent = t(perk.descriptionKey);
-
-  const requirements = document.createElement('div');
-  requirements.className = 'perk-requirements';
-  requirements.textContent = `${t('ui.perks.requirements')} ${requirementParts(perk, nameById).join(' · ')}`;
-
-  const foot = document.createElement('div');
-  foot.className = 'perk-foot';
-  const statusEl = document.createElement('span');
-  statusEl.className = `perk-status ${status}`;
-  statusEl.textContent = t(`ui.perks.status.${status}`);
-
-  const takeBtn = document.createElement('button');
-  takeBtn.className = 'btn perk-take';
-  takeBtn.textContent = t('ui.perks.button.take');
-  takeBtn.disabled = !perk.canTake;
-  if (!perk.canTake) takeBtn.title = reason;
-  takeBtn.addEventListener('click', () => onTake(perk.perkId));
-  foot.append(statusEl, takeBtn);
-
-  card.append(head, desc, requirements);
-
-  if (status === 'locked' && reason) {
-    const reasonEl = document.createElement('p');
-    reasonEl.className = 'perk-reason';
-    reasonEl.textContent = reason;
-    card.append(reasonEl);
-    card.title = reason;
+/**
+ * Collapses explicit chain members into one node. A chain's first rank owns
+ * the tree position; the active member is the first rank not taken yet (or the
+ * last rank once the chain is complete).
+ */
+function buildGroups(perks) {
+  const grouped = new Map();
+  for (const perk of perks) {
+    const id = perk.chainId ?? perk.perkId;
+    const group = grouped.get(id) ?? { id, branch: perk.branch, perks: [] };
+    group.perks.push(perk);
+    grouped.set(id, group);
   }
 
-  card.append(foot);
-  return card;
+  const groups = [];
+  const byId = new Map();
+  for (const group of grouped.values()) {
+    group.perks.sort(
+      (a, b) => (a.rank ?? 1) - (b.rank ?? 1) || a.perkId.localeCompare(b.perkId),
+    );
+    const base = group.perks[0];
+    const taken = group.perks.filter((perk) => perk.isTaken);
+    const next = group.perks.find((perk) => !perk.isTaken);
+    const active = next ?? group.perks[group.perks.length - 1];
+    const status =
+      taken.length === group.perks.length
+        ? 'taken'
+        : active.canTake
+          ? 'available'
+          : taken.length > 0
+            ? 'partial'
+            : 'locked';
+    const result = {
+      id: group.id,
+      branch: group.branch,
+      perks: group.perks,
+      base,
+      active,
+      rank: active.rank ?? 1,
+      rankCount: group.perks.length,
+      status,
+      tier: base.tier,
+    };
+    groups.push(result);
+    byId.set(result.id, result);
+    for (const perk of group.perks) byId.set(perk.perkId, result);
+  }
+  return { groups, byId };
+}
+
+
+function createSvg(groups, layout, byId, width, height) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'perk-tree-lines');
+  svg.setAttribute('width', String(width));
+  svg.setAttribute('height', String(height));
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  svg.setAttribute('aria-hidden', 'true');
+
+  for (let tier = 1; tier <= ROW_COUNT; tier += 1) {
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('class', 'perk-tier-line');
+    const y = (tier - 1) * (NODE_H + ROW_GAP) + NODE_H / 2;
+    line.setAttribute('x1', '0');
+    line.setAttribute('x2', String(width));
+    line.setAttribute('y1', String(y));
+    line.setAttribute('y2', String(y));
+    svg.append(line);
+  }
+
+  for (const group of groups) {
+    const child = layout.positions.get(group.id);
+    if (!child) continue;
+    const previousIds = new Set(
+      group.perks.flatMap((perk) => perk.requirements?.previousPerks ?? []),
+    );
+    for (const previousId of previousIds) {
+      const parentGroup = byId.get(previousId);
+      if (!parentGroup || parentGroup.id === group.id) continue;
+      const parent = layout.positions.get(parentGroup.id);
+      if (!parent) continue;
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      const x1 = parent.x + NODE_W / 2;
+      const y1 = parent.y + NODE_H;
+      const x2 = child.x + NODE_W / 2;
+      const y2 = child.y;
+      const bend = Math.max(18, (y2 - y1) / 2);
+      path.setAttribute(
+        'd',
+        `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${y2 - bend}, ${x2} ${y2}`,
+      );
+      path.setAttribute('class', `perk-link ${group.status}`);
+      path.dataset.from = parentGroup.id;
+      path.dataset.to = group.id;
+      svg.append(path);
+    }
+  }
+  return svg;
+}
+
+function buildNode(group, position, selectedId, onSelect, onHover) {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.className = `perk-node ${group.status}${selectedId === group.id ? ' selected' : ''}`;
+  node.style.left = `${position.x}px`;
+  node.style.top = `${position.y}px`;
+  node.dataset.perkId = group.id;
+  node.setAttribute(
+    'aria-label',
+    `${t(group.active.nameKey)} — ${t(`ui.perks.status.${group.status}`)}`,
+  );
+
+  const icon = document.createElement('span');
+  icon.className = 'perk-node-icon';
+  icon.textContent = perkIcon(group.active);
+  const name = document.createElement('span');
+  name.className = 'perk-node-name';
+  name.textContent = t(group.base.nameKey);
+  node.append(icon, name);
+
+  if (group.rankCount > 1) {
+    const rank = document.createElement('span');
+    rank.className = 'perk-node-rank';
+    rank.textContent = `${ROMAN[group.rank - 1] ?? group.rank}/${group.rankCount}`;
+    node.append(rank);
+  }
+
+  node.addEventListener('click', () => onSelect(group.id));
+  node.addEventListener('mouseenter', () => onHover(group.id, node));
+  node.addEventListener('mouseleave', () => onHover(null, null));
+  node.addEventListener('focus', () => onHover(group.id, node));
+  node.addEventListener('blur', () => onHover(null, null));
+  return node;
+}
+
+function highlightPath(tree, groupsById, groupId) {
+  const treeEl = tree.querySelector('.perk-tree');
+  if (!treeEl) return;
+  for (const path of treeEl.querySelectorAll('.perk-link')) {
+    path.classList.remove('active');
+  }
+  if (!groupId) return;
+  const ancestors = new Set([groupId]);
+  const stack = [groupId];
+  while (stack.length > 0) {
+    const id = stack.pop();
+    const group = groupsById.get(id);
+    if (!group) continue;
+    for (const perk of group.perks) {
+      for (const parentId of perk.requirements?.previousPerks ?? []) {
+        const parent = groupsById.get(parentId) ?? groupsById.get(parentId);
+        if (parent && !ancestors.has(parent.id)) {
+          ancestors.add(parent.id);
+          stack.push(parent.id);
+        }
+      }
+    }
+  }
+  for (const path of treeEl.querySelectorAll('.perk-link')) {
+    if (ancestors.has(path.dataset.from) && ancestors.has(path.dataset.to)) {
+      path.classList.add('active');
+    }
+  }
+}
+
+function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
+  detail.replaceChildren();
+  if (!group) {
+    const empty = document.createElement('p');
+    empty.className = 'perk-detail-empty';
+    empty.textContent = t('ui.perks.detail.select');
+    detail.append(empty);
+    return;
+  }
+  const active = group.active;
+  const head = document.createElement('div');
+  head.className = 'perk-detail-head';
+  const icon = document.createElement('span');
+  icon.className = 'perk-detail-icon';
+  icon.textContent = perkIcon(active);
+  const heading = document.createElement('div');
+  const title = document.createElement('h3');
+  title.className = 'perk-detail-title';
+  title.textContent = t(active.nameKey);
+  const meta = document.createElement('p');
+  meta.className = 'perk-detail-meta';
+  meta.textContent = `${t(`ui.perk.branch.${group.branch}`)} · ${t('ui.perks.tier', {
+    tier: group.base.tier,
+  })}`;
+  heading.append(title, meta);
+  head.append(icon, heading);
+
+  const desc = document.createElement('p');
+  desc.className = 'perk-detail-desc';
+  desc.textContent = t(active.descriptionKey);
+
+  detail.append(head, desc);
+
+  if (group.rankCount > 1) {
+    const ranks = document.createElement('div');
+    ranks.className = 'perk-detail-ranks';
+    const rankTitle = document.createElement('span');
+    rankTitle.className = 'perk-detail-label';
+    rankTitle.textContent = t('ui.perks.rank', {
+      current: group.rank,
+      total: group.rankCount,
+    });
+    ranks.append(rankTitle);
+    const dots = document.createElement('div');
+    dots.className = 'perk-rank-dots';
+    for (const perk of group.perks) {
+      const dot = document.createElement('span');
+      dot.className = `perk-rank-dot${perk.isTaken ? ' taken' : ''}${
+        perk.perkId === active.perkId ? ' active' : ''
+      }`;
+      dot.textContent = ROMAN[(perk.rank ?? 1) - 1] ?? String(perk.rank);
+      dots.append(dot);
+    }
+    ranks.append(dots);
+    detail.append(ranks);
+  }
+
+  const reqTitle = document.createElement('p');
+  reqTitle.className = 'perk-detail-label';
+  reqTitle.textContent = t('ui.perks.requirements');
+  const requirements = document.createElement('p');
+  requirements.className = 'perk-detail-requirements';
+  requirements.textContent = requirementParts(active, nameById, rankNames).join(' · ');
+  detail.append(reqTitle, requirements);
+
+  const status = document.createElement('p');
+  status.className = `perk-detail-status ${group.status}`;
+  status.textContent = t(`ui.perks.status.${group.status}`);
+  detail.append(status);
+
+  if (active.reason && group.status !== 'taken') {
+    const reason = document.createElement('p');
+    reason.className = 'perk-detail-reason';
+    reason.textContent = reasonText(active);
+    detail.append(reason);
+  }
+
+  const takeBtn = document.createElement('button');
+  takeBtn.type = 'button';
+  takeBtn.className = 'btn perk-take';
+  takeBtn.disabled = !active.canTake;
+  takeBtn.textContent =
+    group.status === 'taken'
+      ? t('ui.perks.status.taken')
+      : t('ui.perks.button.take');
+  if (!active.canTake && active.reason) takeBtn.title = reasonText(active);
+  takeBtn.addEventListener('click', () => onTake(active.perkId));
+  detail.append(takeBtn);
 }
 
 // options: { onBack(), onCharacter(), onCharacterUpdated(character) }
@@ -127,48 +385,204 @@ export function renderPerks(root, options = {}) {
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error perks-error';
 
-  const branches = document.createElement('div');
-  branches.className = 'perks-branches';
-
-  wrap.append(header, errorEl, branches);
+  const tabs = document.createElement('div');
+  tabs.className = 'perk-tabs';
+  const layout = document.createElement('div');
+  layout.className = 'perk-tree-layout';
+  const treeFrame = document.createElement('div');
+  treeFrame.className = 'perk-tree-frame';
+  const detail = document.createElement('aside');
+  detail.className = 'perk-detail';
+  layout.append(treeFrame, detail);
+  wrap.append(header, errorEl, tabs, layout);
   root.replaceChildren(wrap);
+  document.querySelector('.perk-hover-tooltip')?.remove();
   points.textContent = t('ui.character.perk_points', { n: 0 });
 
-  // Local view state: kept in sync from GET /api/perks and POST /api/perks/take.
   let state = null;
-
-  function renderBranches() {
-    branches.replaceChildren();
-    if (!state) return;
-    const nameById = new Map(state.available.map((perk) => [perk.perkId, perk.nameKey]));
-
-    for (const branch of BRANCHES) {
-      const perks = state.available
-        .filter((perk) => perk.branch === branch)
-        .sort((a, b) => a.tier - b.tier || a.nameKey.localeCompare(b.nameKey));
-
-      const section = document.createElement('section');
-      section.className = 'perk-branch';
-      const branchTitle = document.createElement('h3');
-      branchTitle.className = 'perk-branch-title';
-      const branchIcon = document.createElement('span');
-      branchIcon.className = 'perk-branch-icon';
-      branchIcon.textContent = BRANCH_ICONS[branch];
-      branchTitle.append(branchIcon, document.createTextNode(t(`ui.perk.branch.${branch}`)));
-
-      const list = document.createElement('div');
-      list.className = 'perk-list';
-      for (const perk of perks) {
-        list.append(buildCard(perk, nameById, take));
-      }
-
-      section.append(branchTitle, list);
-      branches.append(section);
-    }
-  }
+  let activeBranch = 'combat';
+  let selectedId = null;
+  let groups = [];
+  let groupsById = new Map();
+  let nameById = new Map();
+  let rankNames = new Map();
+  let tooltipEl = null;
 
   function renderPoints() {
     points.textContent = t('ui.character.perk_points', { n: state?.perkPoints ?? 0 });
+  }
+
+  function renderTabs() {
+    tabs.replaceChildren();
+    const built = buildGroups(state?.available ?? []);
+    groups = built.groups;
+    groupsById = built.byId;
+    nameById = new Map((state?.available ?? []).map((perk) => [perk.perkId, perk.nameKey]));
+    rankNames = new Map(
+      (state?.military?.ranks ?? []).map((rank) => [rank.rank, t(rank.nameKey)]),
+    );
+
+    for (const branch of BRANCHES) {
+      const branchGroups = groups.filter((group) => group.branch === branch);
+      const available = branchGroups.filter((group) => group.status === 'available').length;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `perk-tab${branch === activeBranch ? ' active' : ''}`;
+      button.dataset.branch = branch;
+      const icon = document.createElement('span');
+      icon.className = 'perk-tab-icon';
+      icon.textContent = BRANCH_ICONS[branch];
+      const name = document.createElement('span');
+      name.textContent = t(`ui.perk.branch.${branch}`);
+      const count = document.createElement('span');
+      count.className = 'perk-tab-count';
+      count.textContent = t('ui.perks.tab_count', {
+        available,
+        total: branchGroups.length,
+      });
+      button.append(icon, name, count);
+      button.addEventListener('click', () => {
+        if (activeBranch === branch) return;
+        activeBranch = branch;
+        selectedId = null;
+        renderTabs();
+        renderTree();
+      });
+      tabs.append(button);
+    }
+  }
+
+  function renderTree() {
+    hideTooltip();
+    treeFrame.replaceChildren();
+    const branchGroups = groups.filter((group) => group.branch === activeBranch);
+    const tree = document.createElement('div');
+    tree.className = 'perk-tree';
+    const placed = layoutBranchWithLookup(branchGroups, groupsById);
+    tree.style.width = `${placed.width}px`;
+    tree.style.height = `${placed.height}px`;
+    tree.append(createSvg(branchGroups, placed, groupsById, placed.width, placed.height));
+
+    for (const group of branchGroups) {
+      const position = placed.positions.get(group.id);
+      if (!position) continue;
+      tree.append(
+        buildNode(
+          group,
+          position,
+          selectedId,
+          select,
+          (hoveredId, node) => {
+            highlightPath(treeFrame, groupsById, hoveredId ?? selectedId);
+            if (hoveredId && node) showTooltip(node, groupsById.get(hoveredId));
+            else hideTooltip();
+          },
+        ),
+      );
+    }
+    const gate = branchGate();
+    if (gate) treeFrame.append(gate);
+    treeFrame.append(tree);
+    const selected = selectedId ? groupsById.get(selectedId) : null;
+    detail.hidden = !selected;
+    layout.classList.toggle('no-detail', !selected);
+    if (selected) renderDetail(detail, selected, nameById, take, rankNames);
+    else detail.replaceChildren();
+    highlightPath(treeFrame, groupsById, selectedId);
+  }
+
+  function hideTooltip() {
+    tooltipEl?.remove();
+    tooltipEl = null;
+  }
+
+  function showTooltip(anchor, group) {
+    hideTooltip();
+    if (!group) return;
+    const active = group.active;
+    const tip = document.createElement('div');
+    tip.className = 'perk-hover-tooltip';
+    tip.setAttribute('role', 'tooltip');
+
+    const title = document.createElement('strong');
+    title.className = 'perk-tooltip-title';
+    title.textContent = t(active.nameKey);
+    const meta = document.createElement('span');
+    meta.className = 'perk-tooltip-meta';
+    meta.textContent = `${t(`ui.perk.branch.${group.branch}`)} · ${t('ui.perks.tier', {
+      tier: group.base.tier,
+    })}`;
+    const desc = document.createElement('p');
+    desc.className = 'perk-tooltip-desc';
+    desc.textContent = t(active.descriptionKey);
+    const req = document.createElement('p');
+    req.className = 'perk-tooltip-requirements';
+    req.textContent = requirementParts(active, nameById, rankNames).join(' · ');
+    const status = document.createElement('span');
+    status.className = `perk-tooltip-status ${group.status}`;
+    status.textContent = t(`ui.perks.status.${group.status}`);
+    tip.append(title, meta, desc, req, status);
+    document.body.append(tip);
+
+    const rect = anchor.getBoundingClientRect();
+    const width = 300;
+    let left = rect.right + 10;
+    if (left + width > window.innerWidth - 8) {
+      left = Math.max(8, rect.left - width - 10);
+    }
+    const top = Math.max(8, Math.min(rect.top, window.innerHeight - 160));
+    tip.style.left = `${left}px`;
+    tip.style.top = `${top}px`;
+    tooltipEl = tip;
+  }
+
+  treeFrame.addEventListener('scroll', hideTooltip, { passive: true });
+
+  function branchGate() {
+    if (activeBranch !== 'military' && activeBranch !== 'psi') return null;
+    const gate = document.createElement('p');
+    gate.className = 'perk-gate';
+    if (activeBranch === 'military') {
+      const military = state?.military;
+      if (military?.rank) {
+        const need = military.next?.requiredMissions;
+        gate.textContent = t('ui.perks.military_hint', {
+          rank: t(military.rank.nameKey),
+          current: military.totalMissions,
+          need: need ?? military.totalMissions,
+        });
+      } else {
+        gate.textContent = t('ui.perks.military_hint_empty');
+      }
+      return gate;
+    }
+    const psi = state?.psi;
+    if (!psi?.unlocked) {
+      gate.textContent = t('ui.perks.psi_locked', {
+        quest: psi?.questNameKey ? t(psi.questNameKey) : t('ui.perks.psi'),
+      });
+    } else {
+      gate.textContent = t('ui.perks.psi_hint');
+    }
+    return gate;
+  }
+
+  function select(groupId) {
+    selectedId = groupId;
+    hideTooltip();
+    detail.hidden = false;
+    layout.classList.remove('no-detail');
+    const tree = treeFrame.querySelector('.perk-tree');
+    if (tree) {
+      for (const node of tree.querySelectorAll('.perk-node')) {
+        node.classList.toggle(
+          'selected',
+          node.getAttribute('data-perk-id') === groupId,
+        );
+      }
+    }
+    renderDetail(detail, groupsById.get(groupId), nameById, take, rankNames);
+    highlightPath(treeFrame, groupsById, groupId);
   }
 
   async function take(perkId) {
@@ -182,7 +596,8 @@ export function renderPerks(root, options = {}) {
       };
       options.onCharacterUpdated?.(res.data.character);
       renderPoints();
-      renderBranches();
+      renderTabs();
+      renderTree();
       return;
     }
     const code = res.data?.error;
@@ -199,6 +614,62 @@ export function renderPerks(root, options = {}) {
     }
     state = data;
     renderPoints();
-    renderBranches();
+    renderTabs();
+    renderTree();
   })();
+}
+
+/**
+ * Parent-aware layout. Kept separate from `layoutBranch` so the first call can
+ * establish dimensions before the group lookup exists; the second is the one
+ * that actually places nodes.
+ */
+function layoutBranchWithLookup(groups, groupsById) {
+  const byTier = new Map();
+  for (const group of groups) {
+    const list = byTier.get(group.tier) ?? [];
+    list.push(group);
+    byTier.set(group.tier, list);
+  }
+  const maxCount = Math.max(1, ...[...byTier.values()].map((list) => list.length));
+  const width = maxCount * NODE_W + (maxCount - 1) * COL_GAP;
+  const height = ROW_COUNT * NODE_H + (ROW_COUNT - 1) * ROW_GAP;
+  const positions = new Map();
+
+  const anchorX = (group) => {
+    const parentXs = group.perks
+      .flatMap((perk) => perk.requirements?.previousPerks ?? [])
+      .map((id) => groupsById.get(id))
+      .filter((parent) => parent !== undefined)
+      .map((parent) => positions.get(parent.id))
+      .filter((position) => position !== undefined)
+      .map((position) => position.x + NODE_W / 2);
+    if (parentXs.length === 0) return null;
+    return parentXs.reduce((sum, value) => sum + value, 0) / parentXs.length;
+  };
+
+  for (let tier = 1; tier <= ROW_COUNT; tier += 1) {
+    const list = [...(byTier.get(tier) ?? [])];
+    if (list.length === 0) continue;
+    if (tier === 1) {
+      list.sort((a, b) => a.base.perkId.localeCompare(b.base.perkId));
+    } else {
+      list.sort((a, b) => {
+        const ax = anchorX(a);
+        const bx = anchorX(b);
+        const av = ax ?? Number.POSITIVE_INFINITY;
+        const bv = bx ?? Number.POSITIVE_INFINITY;
+        return av - bv || a.base.perkId.localeCompare(b.base.perkId);
+      });
+    }
+    const total = list.length * NODE_W + (list.length - 1) * COL_GAP;
+    const start = (width - total) / 2;
+    list.forEach((group, index) => {
+      positions.set(group.id, {
+        x: start + index * (NODE_W + COL_GAP),
+        y: (tier - 1) * (NODE_H + ROW_GAP),
+      });
+    });
+  }
+  return { width, height, positions };
 }

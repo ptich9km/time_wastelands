@@ -5,7 +5,13 @@
 import { z } from 'zod';
 import { IdSchema, I18nKey } from './common';
 
-export const PerkBranchSchema = z.enum(['combat', 'survival', 'social']);
+export const PerkBranchSchema = z.enum([
+  'combat',
+  'survival',
+  'social',
+  'military',
+  'psi',
+]);
 export type PerkBranch = z.infer<typeof PerkBranchSchema>;
 
 // Weapon-category-scoped effects (v0.6 Reborn perk port) reuse the same list
@@ -44,6 +50,8 @@ export const PerkEffectTypeSchema = z.enum([
   'melee_max_damage',      // melee always rolls maximum damage
   'encounter_size_mult',   // more monsters per encounter (1.1 = +10%)
   'resource_qty_mult',     // more units per resource drop
+  // v0.6: psi-path trade-off. Firearms deal less damage; psi abilities scale up.
+  'firearm_damage_mult',   // multiplier for non-melee weapon shots (0.9 = -10%)
 ]);
 export type PerkEffectType = z.infer<typeof PerkEffectTypeSchema>;
 
@@ -83,6 +91,9 @@ export const PerkRequirementsSchema = z.object({
   end: z.number().int().min(1).optional(),
   per: z.number().int().min(1).optional(),
   intel: z.number().int().min(1).optional(),
+  // v0.6: military rank from the enlistment office and psi quest gate.
+  rank: z.number().int().min(1).optional(),
+  psi: z.boolean().optional(),
   previousPerks: z.array(IdSchema),
 });
 
@@ -92,6 +103,12 @@ export const PerkSchema = z.object({
   descriptionKey: I18nKey,
   branch: PerkBranchSchema,
   tier: z.number().int().min(1).max(4),
+  // Optional rank chain rendered as one D2-style node (Swift Learner I-III).
+  // The first rank keeps the node's tree position; later ranks are upgrades.
+  chainId: IdSchema.optional(),
+  rank: z.number().int().min(1).optional(),
+  // Rank perks are granted by the military ladder, never bought with points.
+  autoGranted: z.boolean().default(false),
   requirements: PerkRequirementsSchema,
   effects: z.array(PerkEffectSchema).min(1),
 });
@@ -138,7 +155,20 @@ export const PerksFileSchema = z
       byId.set(perk.id, perk);
     }
 
+    const chains = new Map<string, Perk[]>();
     for (const [i, perk] of data.perks.entries()) {
+      if ((perk.chainId === undefined) !== (perk.rank === undefined)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `perk.${perk.id}: chainId и rank задаются вместе`,
+          path: ['perks', i, 'chainId'],
+        });
+      }
+      if (perk.chainId !== undefined) {
+        const members = chains.get(perk.chainId) ?? [];
+        members.push(perk);
+        chains.set(perk.chainId, members);
+      }
       for (const [j, previousId] of perk.requirements.previousPerks.entries()) {
         const previous = byId.get(previousId);
         if (!previous) {
@@ -154,6 +184,44 @@ export const PerksFileSchema = z
             code: 'custom',
             message: `perk.${perk.id}: tier предыдущего перка ${previousId} (${previous.tier}) должен быть меньше ${perk.tier}`,
             path: ['perks', i, 'requirements', 'previousPerks', j],
+          });
+        }
+      }
+    }
+
+    for (const [chainId, members] of chains) {
+      const ranks = members
+        .map((member) => member.rank!)
+        .sort((a, b) => a - b);
+      const branch = members[0].branch;
+      for (const [i, member] of members.entries()) {
+        if (member.branch !== branch) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `perk chain ${chainId}: все ранги должны быть в одной ветке`,
+            path: ['perks', i, 'branch'],
+          });
+        }
+      }
+      for (const [i, rank] of ranks.entries()) {
+        if (rank !== i + 1) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `perk chain ${chainId}: ранги должны идти с 1 без пропусков`,
+            path: ['perks'],
+          });
+          break;
+        }
+      }
+      const byRank = [...members].sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
+      for (const member of byRank) {
+        if ((member.rank ?? 1) === 1) continue;
+        const previous = byRank.find((entry) => entry.rank === (member.rank ?? 1) - 1);
+        if (previous && !member.requirements.previousPerks.includes(previous.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `perk chain ${chainId}: ранг ${member.rank} должен требовать ${previous.id}`,
+            path: ['perks'],
           });
         }
       }

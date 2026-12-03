@@ -10,10 +10,28 @@ import { recalcDerivedStats } from './character';
 
 export type PerkCharacter = Pick<
   CharacterRow,
-  'level' | 'str' | 'agi' | 'int' | 'end' | 'per' | 'intel' | 'perk_points'
->;
+  | 'level'
+  | 'str'
+  | 'agi'
+  | 'int'
+  | 'end'
+  | 'per'
+  | 'intel'
+  | 'perk_points'
+> & {
+  // v0.6: computed by the enlistment-office/psi systems, not columns.
+  militaryRank?: number;
+  psiUnlocked?: boolean;
+};
 
-export type PerkUnavailableReason = 'level' | 'stats' | 'previous' | 'no_points' | 'taken';
+export type PerkUnavailableReason =
+  | 'level'
+  | 'stats'
+  | 'previous'
+  | 'no_points'
+  | 'taken'
+  | 'rank'
+  | 'psi';
 
 export interface AvailablePerk {
   perk: Perk;
@@ -53,6 +71,7 @@ export interface PerkBonuses {
   deathKeepRatio: number;
   psiHealMult: number;
   psiDamageMult: number;
+  firearmDamageMult: number;
   meleeMaxDamage: boolean;
   encounterSizeMult: number;
   resourceQtyMult: number;
@@ -94,6 +113,16 @@ export function getAvailablePerks(
     if (missingPrevious) {
       return { perk, isTaken: false, canTake: false, reason: 'previous' };
     }
+    if (req.rank !== undefined && (character.militaryRank ?? 0) < req.rank) {
+      return { perk, isTaken: false, canTake: false, reason: 'rank' };
+    }
+    if (req.psi && !character.psiUnlocked) {
+      return { perk, isTaken: false, canTake: false, reason: 'psi' };
+    }
+    if (perk.autoGranted) {
+      // Ranks grant these directly; a manual take would consume a point.
+      return { perk, isTaken: false, canTake: false, reason: 'rank' };
+    }
     if (character.level < req.level) {
       return { perk, isTaken: false, canTake: false, reason: 'level' };
     }
@@ -131,6 +160,7 @@ export function takePerk(
 
   const taken = getCharacterPerks(db, activeCharacterId(db));
   if (taken.includes(perkId)) return { ok: false, error: 'taken' };
+  if (perk.autoGranted) return { ok: false, error: 'requirements' };
 
   // The caller's character row may be stale: the point balance is what the
   // transaction must protect, so read it fresh before validating.
@@ -197,6 +227,7 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     deathKeepRatio: 0,
     psiHealMult: 1,
     psiDamageMult: 1,
+    firearmDamageMult: 1,
     meleeMaxDamage: false,
     encounterSizeMult: 1,
     resourceQtyMult: 1,
@@ -271,6 +302,9 @@ function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
       break;
     case 'psi_damage_mult':
       bonuses.psiDamageMult = Math.max(bonuses.psiDamageMult, value);
+      break;
+    case 'firearm_damage_mult':
+      bonuses.firearmDamageMult *= value;
       break;
     case 'melee_max_damage':
       bonuses.meleeMaxDamage = true;

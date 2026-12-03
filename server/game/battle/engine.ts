@@ -790,7 +790,9 @@ export function applyAction(params: {
         return { ok: false, error: 'out_of_bounds' };
       }
       const distance = hexDistance(player.hex, to);
-      if (distance > effectiveWeaponRange(player, baseWeapon.range)) {
+      const flarePerkRange =
+        params.playerBonuses?.weaponRange?.[baseWeapon.weaponCategory] ?? 0;
+      if (distance > effectiveWeaponRange(player, baseWeapon.range + flarePerkRange)) {
         return { ok: false, error: 'out_of_range' };
       }
       if (
@@ -829,11 +831,28 @@ export function applyAction(params: {
       }
       // spec-12: the flare is a weak attack, not just a debuff. Only the
       // participants standing exactly on the target hex take the hit.
-      const flareDamage = rollDamage({
+      let flareDamage = rollDamage({
         weaponDamage: baseWeapon.damage,
         ammoBonus: 0,
         rng,
       });
+      // v0.6 perk integration: flare guns are firearms, so category damage,
+      // generic damage multipliers and the psi firearm penalty must apply here
+      // too. Otherwise a psyker could bypass the weapon trade-off with a flare
+      // launcher. Monster-only damage is applied per target below.
+      const flarePerkMin =
+        params.playerBonuses?.weaponDamageMin?.[baseWeapon.weaponCategory] ?? 0;
+      const flarePerkMax =
+        params.playerBonuses?.weaponDamageMax?.[baseWeapon.weaponCategory] ?? 0;
+      if (flarePerkMax > 0) {
+        flareDamage += randomBetween(flarePerkMin, flarePerkMax, rng);
+      }
+      flareDamage = Math.round(
+        flareDamage *
+          (params.playerBonuses?.damageMult ?? 1) *
+          (params.professionBonuses?.damageMult ?? 1) *
+          (params.playerBonuses?.firearmDamageMult ?? 1),
+      );
       const skilledFlareDamage =
         params.weaponSkillDamageMult && params.weaponSkillDamageMult !== 1
           ? Math.round(flareDamage * params.weaponSkillDamageMult)
@@ -847,7 +866,10 @@ export function applyAction(params: {
             target,
             center: to,
             baseDamage: skilledFlareDamage,
-            damageMult: 1,
+            damageMult:
+              target.kind === 'mob'
+                ? (params.playerBonuses?.monsterDamageMult ?? 1)
+                : 1,
             item: { level: baseWeapon.level, pen: baseWeapon.pen },
             items,
             config,
@@ -1064,10 +1086,15 @@ export function applyAction(params: {
         damage = meleeDamage(player, weapon.range, damage);
         // v0.2-B1a: perk damage multiplier applies before armor/penetration.
         // v0.2-B2a: the profession damage multiplier stacks on top of it.
+        const firearmMult =
+          weapon.weaponCategory === 'melee'
+            ? 1
+            : (params.playerBonuses?.firearmDamageMult ?? 1);
         damage = Math.round(
           damage *
             (params.playerBonuses?.damageMult ?? 1) *
-            (params.professionBonuses?.damageMult ?? 1),
+            (params.professionBonuses?.damageMult ?? 1) *
+            firearmMult,
         );
         // v0.6: High agressive only boosts damage against mobs.
         if (target.kind === 'mob') {

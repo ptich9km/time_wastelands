@@ -6,6 +6,7 @@ import { applyAction, runEnemyTurn } from '../server/game/battle/engine';
 import type { Action } from '../server/game/battle/actions';
 import type { BattleState, Obstacle, Participant } from '../server/game/battle/state';
 import { initialZoneHp } from '../server/game/battle/formulas';
+import { getPerkBonuses } from '../server/game/entities/perk';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
@@ -258,6 +259,39 @@ describe('v0.5 spec-12 special weapons', () => {
         }),
       ]),
     );
+  });
+
+  it('applies the psi firearm penalty and monster damage to flare hits', () => {
+    const make = () =>
+      makeState([
+        player({
+          equipment: { weaponId: 'flare_pistol', armor: { head: null, torso: null, arms: null, legs: null } },
+          weaponCharges: 1,
+        }),
+        mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
+      ]);
+    const neutral = act(make(), { type: 'fireFlare', to: { q: 2, r: 3 } }, [0], [], {
+      playerBonuses: getPerkBonuses([], gameData.perks.perks),
+    });
+    const psyker = act(make(), { type: 'fireFlare', to: { q: 2, r: 3 } }, [0], [], {
+      playerBonuses: getPerkBonuses(['psi_ascension'], gameData.perks.perks),
+    });
+    expect(neutral.ok && psyker.ok).toBe(true);
+    if (!neutral.ok || !psyker.ok) return;
+    const neutralHp = neutral.newState.participants.find((entry) => entry.id === 'mob_1')!.hp;
+    const psykerHp = psyker.newState.participants.find((entry) => entry.id === 'mob_1')!.hp;
+    expect(psykerHp).toBeGreaterThan(neutralHp);
+
+    const monster = act(make(), { type: 'fireFlare', to: { q: 2, r: 3 } }, [0], [], {
+      playerBonuses: {
+        ...getPerkBonuses([], gameData.perks.perks),
+        monsterDamageMult: 2,
+      },
+    });
+    expect(monster.ok).toBe(true);
+    if (!monster.ok) return;
+    const monsterHp = monster.newState.participants.find((entry) => entry.id === 'mob_1')!.hp;
+    expect(monsterHp).toBeLessThan(neutralHp);
   });
 
   it('stuns a mob for its next turn with the flare flash', () => {

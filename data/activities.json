@@ -63,6 +63,17 @@
       "minDanger": 15
     },
     {
+      "id": "server_import",
+      "kind": "server_event",
+      "scope": "server",
+      "titleKey": "activity.server_import.title",
+      "descriptionKey": "activity.server_import.desc",
+      "weight": 12,
+      "durationMinutes": 30,
+      "locationTypes": ["city"],
+      "shopImport": { "discountPercent": 10, "stockBonus": 2 }
+    },
+    {
       "id": "server_city_ad",
       "kind": "server_event",
       "scope": "server",

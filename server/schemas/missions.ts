@@ -42,6 +42,8 @@ export const MissionSchema = z
     factionId: IdSchema,
     minLevel: z.number().int().min(1),
     maxLevel: z.number().int().min(1),
+    // v0.6 enlistment office: military rank required to apply (0 = none).
+    minRank: z.number().int().min(0).default(0),
     // Entry fee in army tags.
     fee: z.number().int().min(0),
     // Supplies issued on acceptance and consumed by the operation.

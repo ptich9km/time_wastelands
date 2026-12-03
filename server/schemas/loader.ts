@@ -15,6 +15,7 @@ import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
 import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
 import { ActivitiesFileSchema, type ActivitiesFile } from './activities';
+import { MilitaryRanksFileSchema, type MilitaryRanksFile } from './military-ranks';
 import { ContractsFileSchema, type ContractsFile } from './contracts';
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
@@ -65,6 +66,8 @@ export type GameData = {
   missions?: MissionsFile;
   // v0.6: scenario-master activity templates; optional for partial fixtures.
   activities?: ActivitiesFile;
+  // v0.6: enlistment-office rank ladder; optional for partial fixtures.
+  militaryRanks?: MilitaryRanksFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -87,6 +90,9 @@ export function loadGameData(dataDir: string): GameData {
   );
   const gmEvents = GmEventsFileSchema.parse(readJson(path.join(dataDir, 'gm-events.json')));
   const activities = ActivitiesFileSchema.parse(readJson(path.join(dataDir, 'activities.json')));
+  const militaryRanks = MilitaryRanksFileSchema.parse(
+    readJson(path.join(dataDir, 'military-ranks.json')),
+  );
   const contracts = ContractsFileSchema.parse(readJson(path.join(dataDir, 'contracts.json')));
   const worldEvents = WorldEventsFileSchema.parse(
     readJson(path.join(dataDir, 'world-events.json')),
@@ -105,7 +111,9 @@ export function loadGameData(dataDir: string): GameData {
   const missions = createMissionsFileSchema({
     locationIds: new Set(world.locations.map((location) => location.id)),
     cityIds: new Set(
-      world.locations.filter((location) => location.type === 'city').map((l) => l.id),
+      world.locations
+        .filter((location) => location.type === 'city' || location.missionOffice)
+        .map((location) => location.id),
     ),
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -133,6 +141,7 @@ export function loadGameData(dataDir: string): GameData {
     recipes,
     gmEvents,
     activities,
+    militaryRanks,
     contracts,
     worldEvents,
     missions,
@@ -155,6 +164,7 @@ export function loadGameData(dataDir: string): GameData {
     recipes,
     gmEvents,
     activities,
+    militaryRanks,
     contracts,
     worldEvents,
     missions,
@@ -276,6 +286,17 @@ export function crossValidate(data: GameData): void {
   for (const template of data.activities?.templates ?? []) {
     requiredKeys.add(template.titleKey);
     requiredKeys.add(template.descriptionKey);
+  }
+  for (const rank of data.militaryRanks?.ranks ?? []) {
+    requiredKeys.add(rank.nameKey);
+  }
+  for (const rank of data.militaryRanks?.ranks ?? []) {
+    const perk = data.perks.perks.find((entry) => entry.id === rank.perkId);
+    if (!perk) {
+      errors.push(`military.${rank.id}: неизвестный perkId ${rank.perkId}`);
+    } else if (perk.branch !== 'military' || !perk.autoGranted) {
+      errors.push(`military.${rank.id}: ${rank.perkId} должен быть military и autoGranted`);
+    }
   }
   for (const contract of data.contracts?.contracts ?? []) {
     requiredKeys.add(contract.nameKey);
@@ -434,7 +455,7 @@ export function crossValidate(data: GameData): void {
   const factionIds = new Set(['soviet', 'usa', 'europe', 'china']);
   for (const mission of data.missions?.missions ?? []) {
     const office = locById.get(mission.officeLocationId);
-    if (!office || office.type !== 'city') {
+    if (!office || (office.type !== 'city' && !office.missionOffice)) {
       errors.push(`missions.${mission.id}: officeLocationId ${mission.officeLocationId} не город`);
     }
     if (!locById.has(mission.battleLocationId)) {

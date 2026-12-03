@@ -356,6 +356,16 @@ export async function chooseProfession(professionId) {
   return { status: res.status, data };
 }
 
+export async function changeProfession(professionId) {
+  const res = await fetch('/api/profession/change', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ professionId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getNpc(npcId, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}${query}`);

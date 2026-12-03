@@ -32,6 +32,7 @@ export interface MissionRun {
 export type MissionError =
   | 'not_found'
   | 'level'
+  | 'rank'
   | 'not_in_location'
   | 'active_battle'
   | 'already_in_mission'
@@ -128,12 +129,16 @@ export function canAcceptMission(
   db: Database.Database,
   character: Character,
   mission: Mission,
+  militaryRank = 0,
 ): AcceptCheck {
   if (character.location_id !== mission.officeLocationId) {
     return { ok: false, error: 'not_in_location' };
   }
   if (character.level < mission.minLevel || character.level > mission.maxLevel) {
     return { ok: false, error: 'level' };
+  }
+  if (mission.minRank > 0 && militaryRank < mission.minRank) {
+    return { ok: false, error: 'rank' };
   }
   if (getActiveMissionRun(db)) {
     return { ok: false, error: 'already_in_mission' };
@@ -166,13 +171,14 @@ export function acceptMission(
   db: Database.Database,
   character: Character,
   mission: Mission,
+  militaryRank = 0,
 ): AcceptMissionResult {
   return db.transaction((): AcceptMissionResult => {
     // Re-read inside the transaction: a caller may hold a stale Character
     // object after a previous completion (the repeated-mission loop).
     const current = getCharacter(db, character.id);
     if (!current) return { ok: false, error: 'no_character' };
-    const check = canAcceptMission(db, current, mission);
+    const check = canAcceptMission(db, current, mission, militaryRank);
     if (!check.ok) return check;
     if (mission.fee > 0) {
       updateCharacter(db, { id: current.id, money: current.money - mission.fee });

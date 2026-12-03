@@ -18,7 +18,7 @@ const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const RAW = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'perks.json'), 'utf8'));
 const FILE = PerksFileSchema.parse(RAW);
 const PERKS: Perk[] = FILE.perks;
-const BRANCHES = ['combat', 'survival', 'social'] as const;
+const BRANCHES = ['combat', 'survival', 'social', 'military', 'psi'] as const;
 
 describe('data/perks.json: structure', () => {
   it('валиден по PerksFileSchema', () => {
@@ -31,7 +31,7 @@ describe('data/perks.json: structure', () => {
     }
   });
 
-  it('не меньше 20 перков, 3 ветки, tier 1–4', () => {
+  it('не меньше 20 перков, 5 веток, tier 1–4', () => {
     // v0.6: the Reborn port added ~25 more perks, so the old 20–30 cap is gone.
     expect(PERKS.length).toBeGreaterThanOrEqual(20);
 
@@ -70,10 +70,10 @@ describe('data/perks.json: chains', () => {
     }
   });
 
-  it('в каждой ветке есть ultimate tier 4 уровня 10+', () => {
+  it('в каждой основной ветке есть ultimate tier 4 уровня 10+', () => {
     // v0.6: rank III perks (Aimed Shot/Psi) also sit on tier 4; the branch
     // ultimate is the level-10 one.
-    for (const branch of BRANCHES) {
+    for (const branch of BRANCHES.slice(0, 3)) {
       const ultimates = PERKS.filter(
         (p) => p.branch === branch && p.tier === 4 && p.requirements.level >= 10,
       );

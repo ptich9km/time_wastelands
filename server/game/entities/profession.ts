@@ -1,9 +1,8 @@
-﻿// v0.2-B2a: profession core — lookup, aggregated bonuses and the one-time
-// choice. Pure aggregation; only chooseProfession touches the database.
+﻿// v0.2-B2a: profession core — lookup, aggregated bonuses, the first choice and
+// paid changes. Pure aggregation; the write helpers touch the database.
 
 import type Database from 'better-sqlite3';
 import { getCharacter as getCharacterRow, type CharacterRow } from '../../db/character-repo';
-import { activeCharacterId } from '../../db/context';
 import type { Perk } from '../../schemas/perks';
 import type { Profession, ProfessionEffectType } from '../../schemas/professions';
 import { recalcDerivedStats } from './character';
@@ -31,6 +30,31 @@ export type ChooseProfessionError = 'already_chosen' | 'not_found';
 export type ChooseProfessionResult =
   | { ok: true }
   | { ok: false; error: ChooseProfessionError };
+
+export type ChangeProfessionError =
+  | 'not_chosen'
+  | 'not_found'
+  | 'same_profession'
+  | 'not_enough_money';
+export type ChangeProfessionResult =
+  | { ok: true }
+  | { ok: false; error: ChangeProfessionError };
+
+export interface ProfessionRespec {
+  baseCost: number;
+  costPerLevel: number;
+}
+
+/** Respec price grows with level so it stays a real money sink. */
+export function getProfessionChangeCost(
+  level: number,
+  respec: ProfessionRespec,
+): number {
+  return Math.max(
+    0,
+    Math.trunc(respec.baseCost + respec.costPerLevel * Math.max(1, level)),
+  );
+}
 
 /** Looks a profession up by id; a null id (not chosen) yields null. */
 export function getProfession(
@@ -84,6 +108,51 @@ export function getCharacterProfessionBonuses(
 }
 
 /**
+ * Writes the profession and re-derives every stored value it affects. The
+ * recalculation always runs, not only when the new profession has flat HP/AP:
+ * leaving medic must remove the old +10 HP. `charge` is the respec fee; the
+ * first choice passes zero.
+ */
+function applyProfession(
+  db: Database.Database,
+  professionId: string,
+  professions: Profession[],
+  perks: Perk[],
+  charge: number,
+): void {
+  const bonuses = getProfessionBonuses(professionId, professions);
+  const current = getCharacterRow(db);
+  if (!current) return;
+  db.prepare(
+    `UPDATE characters
+     SET profession = ?, money = money - ?, updated_at = datetime('now')
+     WHERE id = ?`,
+  ).run(professionId, charge, current.id);
+
+  const fresh = getCharacterRow(db, current.id);
+  if (!fresh) return;
+  const derived = recalcDerivedStats(
+    fresh,
+    getCharacterPerkBonuses(db, perks),
+    bonuses,
+  );
+  // The psi pool follows the new profession immediately: psionik gets its
+  // larger cap, other paths fall back to the normal one.
+  db.prepare(
+    `UPDATE characters
+     SET hp_max = ?, ap_max = ?, hp_current = ?, psi_current = ?,
+         updated_at = datetime('now')
+     WHERE id = ?`,
+  ).run(
+    derived.hp_max,
+    derived.ap_max,
+    derived.hp_current,
+    psiMaxFor(fresh),
+    fresh.id,
+  );
+}
+
+/**
  * Assigns a profession to a character exactly once. The choice and the
  * derived HP/AP recalculation run in one transaction, and existing perk
  * bonuses are preserved through `recalcDerivedStats`.
@@ -98,45 +167,56 @@ export function chooseProfession(
   if (character.profession !== null) {
     return { ok: false, error: 'already_chosen' };
   }
-  const profession = getProfession(professionId, professions);
-  if (!profession) {
+  if (!getProfession(professionId, professions)) {
     return { ok: false, error: 'not_found' };
   }
-
-  const bonuses = getProfessionBonuses(professionId, professions);
-  const apply = db.transaction(() => {
-    db.prepare(
-      `UPDATE characters SET profession = ?, updated_at = datetime('now') WHERE id = ?`,
-    ).run(professionId, activeCharacterId(db));
-    // v0.5-fix: choosing the psionik path immediately fills the new psi pool.
-    const freshPsi = getCharacterRow(db);
-    if (freshPsi) {
-      db.prepare('UPDATE characters SET psi_current = ? WHERE id = ?').run(
-        psiMaxFor(freshPsi),
-        activeCharacterId(db),
-      );
+  return db.transaction((): ChooseProfessionResult => {
+    const fresh = getCharacterRow(db);
+    if (fresh?.profession !== null) {
+      return { ok: false, error: 'already_chosen' };
     }
+    applyProfession(db, professionId, professions, perks, 0);
+    return { ok: true };
+  })();
+}
 
-    // Flat HP/AP effects live in the characters row, exactly like perk flats:
-    // the UI and the battle then read the same effective maximum.
-    if (bonuses.maxHpFlat !== 0 || bonuses.apFlat !== 0) {
-      const fresh = getCharacterRow(db);
-      if (fresh) {
-        const derived = recalcDerivedStats(
-          fresh,
-          getCharacterPerkBonuses(db, perks),
-          bonuses,
-        );
-        db.prepare(
-          `UPDATE characters
-           SET hp_max = ?, ap_max = ?, hp_current = ?, updated_at = datetime('now')
-           WHERE id = ?`,
-        ).run(derived.hp_max, derived.ap_max, derived.hp_current, activeCharacterId(db));
-      }
+/**
+ * Replaces an already chosen profession. The API layer enforces the city and
+ * no-active-run conditions; this function owns the transactional fee and the
+ * derived-stat recalculation.
+ */
+export function changeProfession(
+  db: Database.Database,
+  character: Pick<CharacterRow, 'profession'>,
+  professionId: string,
+  professions: Profession[],
+  perks: Perk[] = [],
+  cost = 0,
+): ChangeProfessionResult {
+  if (character.profession === null) {
+    return { ok: false, error: 'not_chosen' };
+  }
+  if (character.profession === professionId) {
+    return { ok: false, error: 'same_profession' };
+  }
+  if (!getProfession(professionId, professions)) {
+    return { ok: false, error: 'not_found' };
+  }
+  const fee = Math.max(0, Math.trunc(cost));
+  return db.transaction((): ChangeProfessionResult => {
+    const fresh = getCharacterRow(db);
+    if (!fresh || fresh.profession === null) {
+      return { ok: false, error: 'not_chosen' };
     }
-  });
-  apply();
-  return { ok: true };
+    if (fresh.profession === professionId) {
+      return { ok: false, error: 'same_profession' };
+    }
+    if (fresh.money < fee) {
+      return { ok: false, error: 'not_enough_money' };
+    }
+    applyProfession(db, professionId, professions, perks, fee);
+    return { ok: true };
+  })();
 }
 
 function addEffect(

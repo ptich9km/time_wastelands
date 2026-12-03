@@ -46,6 +46,7 @@ const talkQuest: Quest = {
   nameKey: 'quest.rat_plague.name',
   descriptionKey: 'quest.rat_plague.desc',
   giverNpcId: 'vera',
+  unlocksPsi: false,
   requirements: { level: 1, previousQuests: [] },
   objectives: [
     {

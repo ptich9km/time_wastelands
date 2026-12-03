@@ -9,6 +9,11 @@ import { LocationTypeSchema } from './world';
 export const ActivityKindSchema = z.enum(['solo_battle', 'server_event']);
 export const ActivityScopeSchema = z.enum(['solo', 'server']);
 
+export const ShopImportSchema = z.object({
+  discountPercent: z.number().min(0).max(90).default(10),
+  stockBonus: z.number().int().min(1).max(20).default(2),
+});
+
 export const ActivityTemplateSchema = z
   .object({
     id: IdSchema,
@@ -23,6 +28,9 @@ export const ActivityTemplateSchema = z
     maxDanger: z.number().int().min(0).max(100).default(100),
     mobIds: z.array(IdSchema).max(8).default([]),
     packSize: z.number().int().min(1).max(8).default(1),
+    // v0.6 economy: a server event may restock and discount a city shop once
+    // per restock window. The shop reads these values from the template.
+    shopImport: ShopImportSchema.optional(),
   })
   .superRefine((template, ctx) => {
     if (template.kind === 'solo_battle') {
@@ -61,6 +69,13 @@ export const ActivityTemplateSchema = z
         code: 'custom',
         message: `activity.${template.id}: minDanger > maxDanger`,
         path: ['minDanger'],
+      });
+    }
+    if (template.shopImport && template.kind !== 'server_event') {
+      ctx.addIssue({
+        code: 'custom',
+        message: `activity.${template.id}: shopImport доступен только server_event`,
+        path: ['shopImport'],
       });
     }
   });

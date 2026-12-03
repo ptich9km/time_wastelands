@@ -1,5 +1,6 @@
 {
   "version": "1.0",
+  "respec": { "baseCost": 200, "costPerLevel": 100 },
   "professions": [
     {
       "id": "stalker",

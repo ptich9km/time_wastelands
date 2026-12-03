@@ -1,6 +1,6 @@
 // v0.2-B2a: profession definitions (data/professions.json).
-// A profession is chosen once, after character creation (in a city) and grants
-// a fixed set of bonus effects. Only the player has a profession; mobs never do.
+// The first choice is free; later changes are paid city services. Professions
+// grant fixed bonus effects. Only the player has one; mobs never do.
 
 import { z } from 'zod';
 import { IdSchema, I18nKey } from './common';
@@ -36,9 +36,15 @@ export const ProfessionSchema = z.object({
 });
 export type Profession = z.infer<typeof ProfessionSchema>;
 
+export const ProfessionRespecSchema = z.object({
+  baseCost: z.number().int().min(0).default(200),
+  costPerLevel: z.number().int().min(0).default(100),
+});
+
 export const ProfessionsFileSchema = z
   .object({
     version: z.string(),
+    respec: ProfessionRespecSchema.default({ baseCost: 200, costPerLevel: 100 }),
     professions: z.array(ProfessionSchema).min(1),
   })
   .superRefine((data, ctx) => {
