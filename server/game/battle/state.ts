@@ -283,6 +283,8 @@ export const BattleContextSchema = z.object({
   missionRunId: z.number().int().min(1).optional(),
   missionRoom: z.number().int().min(0).optional(),
   missionId: z.string().optional(),
+  // v0.6 economy: a won caravan battle pays the carried item once.
+  caravanId: z.number().int().min(1).optional(),
   // v0.5: faction rep is settled only after a won patrol/actor fight.
   factionVictimId: z.string().optional(),
   // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit

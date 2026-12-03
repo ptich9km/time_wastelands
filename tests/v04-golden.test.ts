@@ -298,6 +298,11 @@ describe('loot: golden bonuses', () => {
     return result.rewards.loot.map((reward) => reward.itemId);
   }
 
+  it('always pays the level-scaled golden army tags', () => {
+    const golden = lootFor([true]);
+    expect(golden).toContain('army_tag');
+  });
+
   it('rolls the golden-only bonus table', () => {
     const golden = lootFor([true]);
     const plain = lootFor([false]);

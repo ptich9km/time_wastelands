@@ -8,6 +8,8 @@ import { listMineBosses } from '../db/mine-boss-repo';
 import { listFeedEvents } from '../db/feed-repo';
 import { listActiveBattles } from '../db/battle-repo';
 import { getWorldEvent } from '../game/world/events';
+import { ensureShopOffers } from '../game/economy/shop-offers';
+import { listAllCaravans } from '../game/economy/caravans';
 import type { Location } from '../schemas/world';
 
 interface WorldFeedGroup {
@@ -49,6 +51,23 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
       })
       .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
 
+    // v0.6 economy: the scenario master generates high-tier offers lazily from
+    // the world heartbeat as well as from a shop visit.
+    for (const shop of app.gameData.shops.shops) {
+      ensureShopOffers(app.db, app.gameData, shop);
+    }
+    const caravans = listAllCaravans(app.db, app.gameData).map((caravan) => {
+      const location = world.locations.find((entry) => entry.id === caravan.locationId);
+      return {
+        id: caravan.id,
+        itemId: caravan.itemId,
+        nameKey: caravan.nameKey,
+        locationId: caravan.locationId,
+        locationNameKey: location?.nameKey ?? caravan.locationId,
+        expiresAt: caravan.expiresAt,
+      };
+    });
+
     const battles = listActiveBattles(app.db)
       .map((state) => {
         const location: Location | undefined = world.locations.find(
@@ -89,6 +108,7 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
         }))
         .slice(0, 10),
       bosses,
+      caravans,
       battles,
       events: listFeedEvents(app.db, 40),
     };

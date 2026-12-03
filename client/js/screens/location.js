@@ -19,6 +19,7 @@ import {
   enterDungeon,
   trainRecipe,
   attackLocationActor,
+  attackCaravan,
   joinBattle,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
@@ -451,6 +452,33 @@ export function renderLocation(root, locationId, options) {
         arenaBtn.classList.remove('btn-secondary');
         arenaBtn.classList.add('btn-danger', 'arena-open-btn');
         actionsEl.append(arenaBtn);
+      }
+
+      // v0.6 economy: an expired high-tier shop offer is leaving on a caravan.
+      // Intercepting it starts a normal battle; the item is paid on victory.
+      for (const caravan of currentLoc.caravans ?? []) {
+        const caravanBtn = makeButton(
+          t('ui.location.button.caravan', { item: t(caravan.nameKey) }),
+          busy,
+          async () => {
+            if (busy) return;
+            busy = true;
+            errorEl.textContent = '';
+            messageEl.textContent = '';
+            renderActions();
+            const res = await attackCaravan(caravan.id, getLang());
+            busy = false;
+            if (res.status === 200 && res.data?.battleId) {
+              options.onBattle?.(res.data.battleId);
+              return;
+            }
+            errorEl.textContent = t('ui.location.caravan.error');
+            renderActions();
+          },
+        );
+        caravanBtn.classList.remove('btn-secondary');
+        caravanBtn.classList.add('btn-danger', 'caravan-open-btn');
+        actionsEl.append(caravanBtn);
       }
 
       // Stage 8: shop entry point.

@@ -190,6 +190,7 @@
       "dmgMult": 1.1,
       "xpMult": 2.5,
       "rareChanceBonus": 0.5,
+      "guaranteedArmyTags": [1, 3],
       "bonusLoot": [
         { "itemId": "rare_crystal", "weight": 40, "qty": [1, 1] },
         { "itemId": "energy_cell", "weight": 30, "qty": [1, 2] },

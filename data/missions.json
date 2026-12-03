@@ -18,10 +18,10 @@
         { "nameKey": "mission.clear_warehouse.room.3", "mobIds": ["ash_dog", "ash_dog"] }
       ],
       "rewards": {
-        "money": 25,
+        "money": 200,
         "reputation": 5,
         "perkPoints": 1,
-        "items": [{ "itemId": "medkit", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 1 }, { "itemId": "ammo_light", "qty": 2 }]
       }
     },
     {
@@ -43,10 +43,10 @@
         { "nameKey": "mission.clear_ash_road.room.3", "mobIds": ["bandit_brute"] }
       ],
       "rewards": {
-        "money": 50,
+        "money": 280,
         "reputation": 10,
         "perkPoints": 1,
-        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "ammo_medium", "qty": 2 }]
       }
     },
     {
@@ -69,10 +69,10 @@
         { "nameKey": "mission.rescue_hostages.room.3", "mobIds": ["marauder", "bandit_brute"] }
       ],
       "rewards": {
-        "money": 120,
+        "money": 600,
         "reputation": 15,
         "perkPoints": 1,
-        "items": [{ "itemId": "medkit", "qty": 2 }]
+        "items": [{ "itemId": "medkit", "qty": 3 }, { "itemId": "ammo_medium", "qty": 2 }, { "itemId": "stimpack", "qty": 1 }]
       }
     },
     {
@@ -95,10 +95,10 @@
         { "nameKey": "mission.purge_lab.room.3", "mobIds": ["spore_priest", "rot_walker"] }
       ],
       "rewards": {
-        "money": 250,
+        "money": 1000,
         "reputation": 20,
         "perkPoints": 1,
-        "items": [{ "itemId": "stimpack", "qty": 2 }]
+        "items": [{ "itemId": "medkit", "qty": 3 }, { "itemId": "ammo_heavy", "qty": 2 }, { "itemId": "stimpack", "qty": 1 }]
       }
     },
     {
@@ -119,10 +119,10 @@
         { "nameKey": "mission.pepel_highway.room.3", "mobIds": ["bandit_shooter"] }
       ],
       "rewards": {
-        "money": 40,
+        "money": 220,
         "reputation": 5,
         "perkPoints": 1,
-        "items": [{ "itemId": "bandage", "qty": 2 }]
+        "items": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "ammo_light", "qty": 2 }]
       }
     },
     {
@@ -146,10 +146,10 @@
         { "nameKey": "mission.pepel_convoy.room.3", "mobIds": ["bandit_leader", "marauder"] }
       ],
       "rewards": {
-        "money": 160,
+        "money": 700,
         "reputation": 15,
         "perkPoints": 1,
-        "items": [{ "itemId": "medkit", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 3 }, { "itemId": "ammo_medium", "qty": 3 }, { "itemId": "stimpack", "qty": 1 }]
       }
     },
     {
@@ -170,10 +170,10 @@
         { "nameKey": "mission.caravan_escort.room.3", "mobIds": ["bandit_scout", "ash_dog"] }
       ],
       "rewards": {
-        "money": 35,
+        "money": 200,
         "reputation": 5,
         "perkPoints": 1,
-        "items": [{ "itemId": "bandage", "qty": 2 }]
+        "items": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "ammo_light", "qty": 2 }]
       }
     },
     {
@@ -197,10 +197,10 @@
         { "nameKey": "mission.caravan_long_road.room.3", "mobIds": ["bandit_leader", "bandit_brute"] }
       ],
       "rewards": {
-        "money": 200,
+        "money": 800,
         "reputation": 15,
         "perkPoints": 1,
-        "items": [{ "itemId": "stimpack", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 3 }, { "itemId": "ammo_medium", "qty": 3 }, { "itemId": "stimpack", "qty": 1 }]
       }
     },
     {
@@ -224,10 +224,10 @@
         { "nameKey": "mission.rusty_factory_shift.room.3", "mobIds": ["bandit_brute", "marauder"] }
       ],
       "rewards": {
-        "money": 90,
+        "money": 450,
         "reputation": 10,
         "perkPoints": 0,
-        "items": [{ "itemId": "medkit", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "ammo_medium", "qty": 2 }]
       }
     },
     {
@@ -251,10 +251,10 @@
         { "nameKey": "mission.rusty_silo.room.3", "mobIds": ["rust_hulk"] }
       ],
       "rewards": {
-        "money": 180,
+        "money": 900,
         "reputation": 15,
         "perkPoints": 1,
-        "items": [{ "itemId": "stimpack", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 3 }, { "itemId": "ammo_heavy", "qty": 2 }, { "itemId": "stimpack", "qty": 1 }]
       }
     },
     {
@@ -278,10 +278,10 @@
         { "nameKey": "mission.zarya_rail.room.3", "mobIds": ["bandit_brute", "marauder"] }
       ],
       "rewards": {
-        "money": 100,
+        "money": 480,
         "reputation": 10,
         "perkPoints": 0,
-        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 2 }, { "itemId": "ammo_medium", "qty": 2 }]
       }
     },
     {
@@ -305,10 +305,10 @@
         { "nameKey": "mission.zarya_command.room.3", "mobIds": ["bandit_leader", "bandit_brute"] }
       ],
       "rewards": {
-        "money": 220,
+        "money": 950,
         "reputation": 15,
         "perkPoints": 1,
-        "items": [{ "itemId": "stimpack", "qty": 1 }]
+        "items": [{ "itemId": "medkit", "qty": 3 }, { "itemId": "ammo_medium", "qty": 3 }, { "itemId": "stimpack", "qty": 1 }]
       }
     }
   ]

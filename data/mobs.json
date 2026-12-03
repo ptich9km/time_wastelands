@@ -344,7 +344,10 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [3, 5] }],
+        "guaranteed": [
+          { "itemId": "scrap_metal", "weight": 1, "qty": [3, 5] },
+          { "itemId": "army_tag", "weight": 1, "qty": [5, 10] }
+        ],
         "rare": [
           { "itemId": "army_vest", "weight": 1, "qty": [1, 1] },
           { "itemId": "rusty_carbine", "weight": 1, "qty": [1, 1] },

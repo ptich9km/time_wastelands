@@ -26,6 +26,7 @@ import {
   rollActorAmbush,
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
+import { listCaravansAt } from '../game/economy/caravans';
 import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
@@ -276,6 +277,13 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         (mission) => mission.officeLocationId === loc.id,
       ),
       activeMissionRun: getActiveMissionRun(app.db),
+      caravans: listCaravansAt(app.db, app.gameData, loc.id).map((caravan) => ({
+        id: caravan.id,
+        itemId: caravan.itemId,
+        nameKey: caravan.nameKey,
+        expiresAt: caravan.expiresAt,
+        guards: caravan.mobIds.length,
+      })),
       actors,
       player,
       activeBattle,

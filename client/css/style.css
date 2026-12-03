@@ -1728,6 +1728,16 @@ body {
 .shop-row-sell {
   grid-template-columns: 32px 1fr 90px 128px;
 }
+.shop-event-offer {
+  margin-left: 4px;
+  color: #c9a227;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
 .shop-inflation {
   margin-left: 4px;
   color: #c98227;

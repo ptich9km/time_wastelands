@@ -152,6 +152,35 @@ CREATE TABLE IF NOT EXISTS shop_state (
 );
 CREATE INDEX IF NOT EXISTS idx_shop_state_shop ON shop_state(shop_id);
 
+-- v0.6: high-tier stock is event-driven. Level 7-10 weapons/armor are not
+-- part of the permanent catalog; an offer has one unit and a short shelf life.
+CREATE TABLE IF NOT EXISTS shop_offers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_id TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('active', 'sold', 'caravan')) DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shop_offers_active ON shop_offers(status, expires_at);
+
+-- v0.6: when a high-tier offer expires, the item leaves on a caravan. Players
+-- can intercept the caravan at its road location; an unrobbed caravan despawns.
+CREATE TABLE IF NOT EXISTS caravans (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  offer_id INTEGER NOT NULL,
+  shop_id TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  location_id TEXT NOT NULL,
+  mob_ids_json TEXT NOT NULL DEFAULT '[]',
+  status TEXT NOT NULL CHECK (status IN ('active', 'robbed', 'escaped')) DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  robbed_by INTEGER NULL,
+  FOREIGN KEY (offer_id) REFERENCES shop_offers(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_caravans_active ON caravans(status, expires_at, location_id);
+
 
 -- v0.6-LAN3: city bank storage. Rows mirror inventory item instances, but have
 -- no equipment slot: banking is item storage, not a second loadout.

@@ -322,6 +322,17 @@ export async function attackLocationActor(actorId, lang) {
   return { status: res.status, data };
 }
 
+// v0.6 economy: intercept a caravan carrying an unsold high-tier offer.
+export async function attackCaravan(caravanId, lang) {
+  const res = await fetch(`/api/caravans/${encodeURIComponent(caravanId)}/attack`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.2-B1b: perk tree and taking a perk.
 export async function getPerks() {
   const res = await fetch('/api/perks');

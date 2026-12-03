@@ -218,6 +218,70 @@
         {
           "itemId": "vepr12",
           "baseQty": 1
+        },
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 2
+        },
+        {
+          "itemId": "fire_axe",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_jacket",
+          "baseQty": 3
+        },
+        {
+          "itemId": "canvas_pants",
+          "baseQty": 3
+        },
+        {
+          "itemId": "worn_boots",
+          "baseQty": 3
+        },
+        {
+          "itemId": "welder_mask",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m9",
+          "baseQty": 2
+        },
+        {
+          "itemId": "model1897",
+          "baseQty": 2
+        },
+        {
+          "itemId": "p38",
+          "baseQty": 2
+        },
+        {
+          "itemId": "auto5",
+          "baseQty": 2
+        },
+        {
+          "itemId": "type59",
+          "baseQty": 2
+        },
+        {
+          "itemId": "norinco982",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "pipe_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "scrap_hand_cannon",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_sniper",
+          "baseQty": 2
         }
       ]
     },
@@ -438,6 +502,62 @@
         {
           "itemId": "mossberg590",
           "baseQty": 1
+        },
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 2
+        },
+        {
+          "itemId": "hunting_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "leather_jacket",
+          "baseQty": 3
+        },
+        {
+          "itemId": "tt_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "mosin",
+          "baseQty": 2
+        },
+        {
+          "itemId": "toz34",
+          "baseQty": 2
+        },
+        {
+          "itemId": "p38",
+          "baseQty": 2
+        },
+        {
+          "itemId": "auto5",
+          "baseQty": 2
+        },
+        {
+          "itemId": "type59",
+          "baseQty": 2
+        },
+        {
+          "itemId": "norinco982",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "pipe_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "scrap_hand_cannon",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_sniper",
+          "baseQty": 2
         }
       ]
     },
@@ -686,6 +806,78 @@
         {
           "itemId": "m4_benelli",
           "baseQty": 1
+        },
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 2
+        },
+        {
+          "itemId": "hunting_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "fire_axe",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_jacket",
+          "baseQty": 3
+        },
+        {
+          "itemId": "canvas_pants",
+          "baseQty": 3
+        },
+        {
+          "itemId": "worn_boots",
+          "baseQty": 3
+        },
+        {
+          "itemId": "welder_mask",
+          "baseQty": 1
+        },
+        {
+          "itemId": "tt_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "mosin",
+          "baseQty": 2
+        },
+        {
+          "itemId": "toz34",
+          "baseQty": 2
+        },
+        {
+          "itemId": "m9",
+          "baseQty": 2
+        },
+        {
+          "itemId": "model1897",
+          "baseQty": 2
+        },
+        {
+          "itemId": "type59",
+          "baseQty": 2
+        },
+        {
+          "itemId": "norinco982",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "pipe_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "scrap_hand_cannon",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_sniper",
+          "baseQty": 2
         }
       ]
     },
@@ -890,6 +1082,74 @@
         {
           "itemId": "type97_2",
           "baseQty": 1
+        },
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 2
+        },
+        {
+          "itemId": "hunting_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "fire_axe",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_jacket",
+          "baseQty": 3
+        },
+        {
+          "itemId": "canvas_pants",
+          "baseQty": 3
+        },
+        {
+          "itemId": "worn_boots",
+          "baseQty": 3
+        },
+        {
+          "itemId": "welder_mask",
+          "baseQty": 1
+        },
+        {
+          "itemId": "tt_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "toz34",
+          "baseQty": 2
+        },
+        {
+          "itemId": "m9",
+          "baseQty": 2
+        },
+        {
+          "itemId": "model1897",
+          "baseQty": 2
+        },
+        {
+          "itemId": "p38",
+          "baseQty": 2
+        },
+        {
+          "itemId": "auto5",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "pipe_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "scrap_hand_cannon",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_sniper",
+          "baseQty": 2
         }
       ]
     }

@@ -33,6 +33,7 @@ import { getCharacterProfessionBonuses } from '../entities/profession';
 import { incrementSkill } from '../entities/skills';
 import { onKill } from '../entities/quest';
 import { onContractKill } from '../economy/contracts';
+import { claimCaravan } from '../economy/caravans';
 import { recordFactionAttack } from '../entities/faction';
 import {
   completeDungeon,
@@ -270,6 +271,13 @@ function collectLoot(
     }
     // v0.4: golden-only table, rolled independently of the mob's own rares.
     if (isGolden) {
+      // v0.6: golden mobs are also a guaranteed tag event. Without this the
+      // 2.5x XP variant could be economically worse than a normal mob once
+      // weapons/armor stopped selling at 50% of their shop price.
+      add(
+        'army_tag',
+        rollLootQty({ qty: golden.guaranteedArmyTags }, rng),
+      );
       for (const entry of golden.bonusLoot) {
         if (rng() < Math.min(1, entry.weight / 100)) {
           add(entry.itemId, rollLootQty(entry, rng));
@@ -806,6 +814,23 @@ function syncAfterBattleInternal(
           rewards,
         );
         syncMilitaryRanks(db, params.militaryRanks ?? []);
+        if (state.context.caravanId !== undefined) {
+          const itemId = claimCaravan(
+            db,
+            items,
+            state.context.caravanId,
+            current.id,
+          );
+          if (itemId) {
+            rewards.loot.push({ itemId, qty: 1 });
+            const item = items.find((entry) => entry.id === itemId);
+            log(
+              t('battle.log.caravan_robbed', lang, {
+                item: item ? t(item.nameKey, lang) : itemId,
+              }),
+            );
+          }
+        }
       });
     } else if (state.status === 'defeat') {
       const moneyLost = current.money - Math.floor(current.money * 0.9);

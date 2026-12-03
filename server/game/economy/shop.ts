@@ -13,6 +13,7 @@ import {
   getPrice,
   getSellPrice,
   increaseInflation,
+  needsRestock,
   restockIfNeeded,
   upsertShopState,
   type ShopStateRow,
@@ -25,6 +26,13 @@ import { getReputation } from '../../db/faction-repo';
 import { getWorldEvent } from '../world/events';
 import { ammoRoundCount } from '../items/ammo';
 import { getActiveActivityByTemplate } from '../../db/activity-repo';
+import { vendorTypeMultiplier } from './vendor';
+import {
+  getOfferForPurchase,
+  isEventOnlyItem,
+  isVisibleBaseItem,
+} from './shop-offers';
+import { markOffer } from '../../db/shop-offer-repo';
 
 function applyMult(price: number, mult: number): number {
   return Math.max(1, Math.round(price * mult));
@@ -44,6 +52,9 @@ export interface ShopSellContext {
   professionSellMult: number;
   /** Rate for an item the shop does not stock (no saturation adjustment). */
   baseMultiplier: number;
+  /** Weapon/armor share of the base multiplier (16% of `baseMultiplier`). */
+  weaponMultiplier: number;
+  armorMultiplier: number;
 }
 
 export interface ShopImportInfo {
@@ -125,14 +136,115 @@ export function getShopImportInfo(
 }
 
 /** Restocks first, then applies the delivery bonus once per restock window. */
+function hashAssortment(value: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < value.length; i++) {
+    hash ^= value.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/**
+ * A faction shop does not shelve its whole armory at once. Level 1-2 is always
+ * present; level 3-5 gets a rotating ~35% subset (two units for 3-4); level 6
+ * gets two rotating models; level 7+ is event-only stock.
+ *
+ * This runs only when the restock window actually rolls. Running it on every
+ * request would refill items a player just bought.
+ */
+function applyAssortment(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+): void {
+  const states = getShopState(db, shop.id);
+  if (states.length === 0) return;
+  const stamp = states[0].restockedAt;
+  const levelSix: ShopStateRow[] = [];
+  const apply = db.transaction(() => {
+    for (const state of states) {
+      const item = gameData.items.items.find((entry) => entry.id === state.itemId);
+      if (!item || (item.type !== 'weapon' && item.type !== 'armor')) continue;
+      if (item.level <= 2) continue;
+      if (item.level >= 7) {
+        upsertShopState(db, shop.id, item.id, {
+          stock: 0,
+          inflation: state.inflation,
+          trend: state.trend,
+          restockedAt: state.restockedAt,
+        });
+        continue;
+      }
+      if (item.level === 6) {
+        levelSix.push(state);
+        continue;
+      }
+      const selected = hashAssortment(`${shop.id}:${stamp}:${item.id}`) % 100 < 35;
+      upsertShopState(db, shop.id, item.id, {
+        stock: selected ? (item.level <= 4 ? 2 : 1) : 0,
+        inflation: state.inflation,
+        trend: state.trend,
+        restockedAt: state.restockedAt,
+      });
+    }
+    const chosen = [...levelSix]
+      .sort(
+        (a, b) =>
+          hashAssortment(`${shop.id}:${stamp}:${a.itemId}`) -
+          hashAssortment(`${shop.id}:${stamp}:${b.itemId}`),
+      )
+      .slice(0, 2);
+    for (const state of levelSix) {
+      upsertShopState(db, shop.id, state.itemId, {
+        stock: chosen.some((entry) => entry.itemId === state.itemId) ? 1 : 0,
+        inflation: state.inflation,
+        trend: state.trend,
+        restockedAt: state.restockedAt,
+      });
+    }
+  });
+  apply();
+}
+
+/**
+ * The restock trend is rolled over the whole stock table, including event-only
+ * gear that the API hides. Move a hidden trend onto the first visible item so
+ * the shop still shows exactly one discounted row in its level band.
+ */
+function ensureVisibleTrend(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+): void {
+  const states = getShopState(db, shop.id);
+  const visible = states.filter((state) => {
+    const item = gameData.items.items.find((entry) => entry.id === state.itemId);
+    return item ? isVisibleBaseItem(gameData, shop, item) && state.stock > 0 : false;
+  });
+  if (visible.length === 0 || visible.some((state) => state.trend === 1)) return;
+  const chosen = visible[0];
+  const apply = db.transaction(() => {
+    db.prepare('UPDATE shop_state SET trend = 0 WHERE shop_id = ?').run(shop.id);
+    db.prepare(
+      'UPDATE shop_state SET trend = 1 WHERE shop_id = ? AND item_id = ?',
+    ).run(shop.id, chosen.itemId);
+  });
+  apply();
+}
+
 export function prepareShopStock(
   db: Database.Database,
   gameData: GameData,
   shop: Shop,
   now = Date.now(),
 ): ShopStateRow[] {
+  const restocked = needsRestock(db, shop, now);
   restockIfNeeded(db, shop, now);
-  return ensureImportStock(db, gameData, shop, now);
+  if (restocked) applyAssortment(db, gameData, shop);
+  ensureImportStock(db, gameData, shop, now);
+  ensureVisibleTrend(db, gameData, shop);
+  return getShopState(db, shop.id);
 }
 
 export function ensureImportStock(
@@ -153,7 +265,9 @@ export function ensureImportStock(
   const apply = db.transaction(() => {
     for (const entry of shop.stock) {
       const state = states.find((row) => row.itemId === entry.itemId);
-      if (!state) continue;
+      // Unselected (stock 0) and event-only rows are not on the counter; an
+      // import must not quietly refill them.
+      if (!state || state.stock <= 0) continue;
       upsertShopState(db, shop.id, entry.itemId, {
         stock: state.stock + active.stockBonus,
         inflation: state.inflation,
@@ -250,10 +364,14 @@ export function getShopSellContext(
     db,
     gameData.professions.professions,
   );
+  const baseMultiplier =
+    0.5 * perkBonuses.sellPriceMult * professionBonuses.sellPriceMult;
   return {
     perkSellMult: perkBonuses.sellPriceMult,
     professionSellMult: professionBonuses.sellPriceMult,
-    baseMultiplier: 0.5 * perkBonuses.sellPriceMult * professionBonuses.sellPriceMult,
+    baseMultiplier,
+    weaponMultiplier: baseMultiplier * 0.16,
+    armorMultiplier: baseMultiplier * 0.16,
   };
 }
 
@@ -270,7 +388,13 @@ export function getShopSellPrice(
     state?.stock ?? 0,
     entry?.baseQty ?? 0,
   );
-  return applyMult(applyMult(base, context.perkSellMult), context.professionSellMult);
+  // Weapons/armor are not a currency: vendor base is 16% of their price, so
+  // the effective normal sell rate is 8%, not 50%.
+  const vendorBase = Math.floor(base * vendorTypeMultiplier(item));
+  return applyMult(
+    applyMult(vendorBase, context.perkSellMult),
+    context.professionSellMult,
+  );
 }
 
 export type BuyError =
@@ -320,12 +444,33 @@ export function buyItem(
   const shop = getShop(gameData, shopId);
   const entry = shop?.stock.find((s) => s.itemId === itemId);
   const item = getItemById(gameData, itemId);
-  if (!shop || !entry || !item) return { ok: false, error: 'not_found' };
+  if (!shop || !item || !entry) return { ok: false, error: 'not_found' };
   const character = getCharacter(db);
   if (!character) return { ok: false, error: 'no_character' };
 
+  const offer = getOfferForPurchase(db, shopId, itemId);
+  if (
+    (isEventOnlyItem(item) || !isVisibleBaseItem(gameData, shop, item)) &&
+    !offer
+  ) {
+    return { ok: false, error: 'out_of_stock' };
+  }
+  if (offer && qty > 1) return { ok: false, error: 'out_of_stock' };
+
   const states = prepareShopStock(db, gameData, shop);
-  const state = states.find((s) => s.itemId === itemId)!;
+  const state = states.find((s) => s.itemId === itemId);
+  const effectiveState =
+    state ??
+    (offer
+      ? {
+          itemId,
+          stock: 1,
+          inflation: 0,
+          trend: 0,
+          restockedAt: offer.createdAt,
+        }
+      : undefined);
+  if (!effectiveState) return { ok: false, error: 'not_found' };
   const factionId = factionIdOfTags(item.tags);
   const requiredRep = item.type === 'weapon' ? item.factionRep : 0;
   if (factionId && requiredRep > 0 && getReputation(db, factionId) < requiredRep) {
@@ -333,10 +478,11 @@ export function buyItem(
   }
   const priceContext = getShopBuyContext(db, gameData, shop);
   const price = getShopBuyPrice(shop, item, state, priceContext);
+  const stock = offer ? 1 : effectiveState.stock;
 
-  const check = canBuy(character, item, { ...state, stock: state.stock }, price * qty);
+  const check = canBuy(character, item, { ...effectiveState, stock }, price * qty);
   if (!check.ok) return { ok: false, error: check.reason };
-  if (state.stock < qty) return { ok: false, error: 'out_of_stock' };
+  if (stock < qty) return { ok: false, error: 'out_of_stock' };
 
   const total = price * qty;
   const apply = db.transaction(() => {
@@ -349,13 +495,17 @@ export function buyItem(
       gameData.quests.quests,
       item.type === 'weapon' || item.type === 'armor',
     );
-    upsertShopState(db, shopId, itemId, {
-      stock: state.stock - qty,
-      inflation: state.inflation,
-      trend: state.trend,
-      restockedAt: state.restockedAt,
-    });
-    increaseInflation(db, shopId, itemId, 0.5 * qty);
+    if (offer) {
+      markOffer(db, offer.id, 'sold');
+    } else if (state) {
+      upsertShopState(db, shopId, itemId, {
+        stock: state.stock - qty,
+        inflation: state.inflation,
+        trend: state.trend,
+        restockedAt: state.restockedAt,
+      });
+      increaseInflation(db, shopId, itemId, 0.5 * qty);
+    }
   });
   apply();
 

@@ -140,6 +140,21 @@ function paint(body, data) {
   }
   if (bosses.body.childElementCount === 0) bosses.body.append(bosses.empty);
 
+  const caravans = section(t('ui.feed.caravans'), 'ui.feed.empty.caravans');
+  for (const caravan of data.caravans ?? []) {
+    const place = caravan.locationNameKey
+      ? t(caravan.locationNameKey)
+      : caravan.locationId ?? '—';
+    addRow(
+      caravans.body,
+      'tone-loot',
+      `🚚 ${t(caravan.nameKey)}`,
+      place,
+      t('ui.feed.caravan_until', { time: clock(caravan.expiresAt) }),
+    );
+  }
+  if (caravans.body.childElementCount === 0) caravans.body.append(caravans.empty);
+
   const battles = section(t('ui.feed.battles'), 'ui.feed.empty.battles');
   for (const battle of data.battles ?? []) {
     const place = battle.locationNameKey
@@ -174,7 +189,13 @@ function paint(body, data) {
   }
   if (chronicle.body.childElementCount === 0) chronicle.body.append(chronicle.empty);
 
-  body.append(world.block, bosses.block, battles.block, chronicle.block);
+  body.append(
+    world.block,
+    bosses.block,
+    caravans.block,
+    battles.block,
+    chronicle.block,
+  );
 }
 
 export async function renderFeed(container, options = {}) {

@@ -316,11 +316,11 @@ describe('missions: run', () => {
     if (!firstDone.ok) return;
     expect(firstDone.rewards.first).toBe(true);
     expect(firstDone.rewards.perkPoints).toBe(1);
-    expect(firstDone.rewards.money).toBe(50);
-    // 100 → −40 fee → +50 payout = 110.
-    expect(freshMoney(db)).toBe(moneyBefore + 10);
+    expect(firstDone.rewards.money).toBe(280);
+    // 100 → −40 fee → +280 payout = 340.
+    expect(freshMoney(db)).toBe(moneyBefore + 240);
     expect(getReputation(db, m.factionId)).toBe(repBefore + 10);
-    expect(countItem(db, 'ammo_medium')).toBe(ammoBefore + 1);
+    expect(countItem(db, 'ammo_medium')).toBe(ammoBefore + 2);
     expect(getMissionCompletions(db).get(m.id)).toBe(1);
 
     const second = acceptMission(db, character, m);
@@ -330,8 +330,8 @@ describe('missions: run', () => {
     if (!secondDone.ok) return;
     expect(secondDone.rewards.first).toBe(false);
     expect(secondDone.rewards.perkPoints).toBe(0);
-    // Two full cycles: 100 − 2×40 + 2×50 = 120.
-    expect(freshMoney(db)).toBe(moneyBefore + 20);
+    // Two full cycles: 100 − 2×40 + 2×280 = 580.
+    expect(freshMoney(db)).toBe(moneyBefore + 480);
     expect(getMissionCompletions(db).get(m.id)).toBe(2);
   });
 

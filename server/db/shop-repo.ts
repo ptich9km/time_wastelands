@@ -75,6 +75,18 @@ export function getShop(gameData: GameData, shopId: string): Shop | undefined {
 // Restocks when every row is older than RESTOCK_MS (or the shop was never
 // initialized): stock = baseQty, inflation = 0, one random item becomes the
 // trend of the day, restocked_at = now (ISO, timezone-independent).
+export function needsRestock(
+  db: Database.Database,
+  shop: Shop,
+  now: number = Date.now(),
+): boolean {
+  const rows = getShopState(db, shop.id);
+  return !(
+    rows.length > 0 &&
+    rows.every((r) => now - parseDbTime(r.restockedAt) < RESTOCK_MS)
+  );
+}
+
 export function restockIfNeeded(
   db: Database.Database,
   shop: Shop,

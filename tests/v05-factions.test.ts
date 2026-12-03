@@ -8,7 +8,8 @@ import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
 import { getInventory } from '../server/db/inventory-repo';
-import { buyItem } from '../server/game/economy/shop';
+import { buyItem, prepareShopStock } from '../server/game/economy/shop';
+import { getShop, upsertShopState } from '../server/db/shop-repo';
 import { addReputation } from '../server/db/faction-repo';
 import {
   FACTIONS,
@@ -94,6 +95,16 @@ describe('v0.5 factions', () => {
 
   it('blocks buying a locked weapon until the reputation threshold', () => {
     updateCharacter(db, { id: 1, level: 5, str: 6 });
+    const shop = getShop(gameData, 'zarya_shop')!;
+    prepareShopStock(db, gameData, shop);
+    // The rotating assortment may not pick PPSh-41; put the tested model on
+    // the counter without waiting for a restock.
+    upsertShopState(db, shop.id, 'ppsh41', {
+      stock: 1,
+      inflation: 0,
+      trend: 0,
+      restockedAt: new Date().toISOString(),
+    });
     expect(buyItem(db, gameData, 'zarya_shop', 'ppsh41')).toEqual({
       ok: false,
       error: 'reputation_not_met',
@@ -108,6 +119,14 @@ describe('v0.5 factions', () => {
   });
 
   it('serves unlocked flags and faction state from the shop API', async () => {
+    const shop = getShop(gameData, 'zarya_shop')!;
+    prepareShopStock(db, gameData, shop);
+    upsertShopState(db, shop.id, 'ppsh41', {
+      stock: 1,
+      inflation: 0,
+      trend: 0,
+      restockedAt: new Date().toISOString(),
+    });
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData as GameData);

@@ -88,6 +88,9 @@ export interface StartBattleParams {
   // v0.6: enlistment-office operation. The battle is fought at `locationId`
   // while the character stays in the office city, and skills do not grow.
   mission?: { id: string; runId: number; room: number; locationId: string };
+  // v0.6 economy: caravan interception is fought at its road location. Winning
+  // grants the carried item once; the character keeps their city location.
+  caravan?: { id: number; locationId: string; itemId: string };
   // v0.5: the Arena is a real fight, so an equipped weapon is mandatory.
   requireWeapon?: boolean;
 }
@@ -122,10 +125,18 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   const totalLevel = mobs.reduce((sum, m) => sum + m!.level, 0);
   // Mission rooms are balanced by their mission band; mine cells scale with
   // depth and may intentionally be stronger than the character.
-  if (!params.mission && !params.skipLevelCheck && totalLevel > character.level + 5) {
+  if (
+    !params.mission &&
+    !params.caravan &&
+    !params.skipLevelCheck &&
+    totalLevel > character.level + 5
+  ) {
     return { ok: false, error: 'too_hard' };
   }
-  const battleLocation = params.mission?.locationId ?? character.location_id;
+  const battleLocation =
+    params.caravan?.locationId ??
+    params.mission?.locationId ??
+    character.location_id;
   if (!gameData.world.locations.some((l) => l.id === battleLocation)) {
     return { ok: false, error: 'unknown_location' };
   }
@@ -141,8 +152,9 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     gameData.battleConfig,
     getCharacterPerkBonuses(db, gameData.perks.perks).initiativeBonusFlat,
     isGolden,
-    params.mission?.locationId,
+    battleLocation,
     params.mine,
+    params.caravan?.id,
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;

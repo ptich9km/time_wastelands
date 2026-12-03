@@ -219,6 +219,12 @@ export const SpawnGoldenConfigSchema = z.object({
   dmgMult: z.number().positive(),
   xpMult: z.number().positive(),
   rareChanceBonus: z.number().min(0).max(1),
+  // v0.6: a golden mob is a level-scaled money event, not only a rare-loot
+  // roll. The range is rolled independently of the mob's own army_tag entry.
+  guaranteedArmyTags: z
+    .tuple([z.number().int().min(0), z.number().int().min(0)])
+    .refine(([min, max]) => max >= min, 'golden.guaranteedArmyTags: max >= min')
+    .default([1, 3]),
   // Extra independent rolls on top of the mob's own rare table; weight = percent.
   bonusLoot: z.array(LootEntrySchema).default([]),
 });
@@ -312,6 +318,7 @@ export const DEFAULT_SPAWN_GOLDEN: SpawnGoldenConfig = {
   dmgMult: 1.1,
   xpMult: 2.5,
   rareChanceBonus: 0.5,
+  guaranteedArmyTags: [1, 3],
   bonusLoot: [],
 };
 

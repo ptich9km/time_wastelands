@@ -313,6 +313,9 @@ export function buildBattleState(
   locationIdOverride?: string,
   // v0.6: mine depth scaling. The cell can outlevel the player by design.
   mine?: { depth: number; config: DungeonMineConfig },
+  // v0.6 economy: caravan interception. The battle is fought at the caravan's
+  // road location while the character stays in the destination city.
+  caravanId?: number,
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
@@ -421,6 +424,7 @@ export function buildBattleState(
       hostCharacterId: character.id,
       mode: 'solo',
       ...(mine ? { mine } : {}),
+      ...(caravanId !== undefined ? { caravanId } : {}),
     },
     apCosts: effectiveConfig.apCosts,
     healLimit: {

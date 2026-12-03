@@ -1,0 +1,198 @@
+// v0.6 economy: level 7-10 weapons and armor are not permanent shop stock.
+// They appear as one-unit offers on a 4-hour cadence, expire after 2-4 hours,
+// and leave on a caravan that can be intercepted. Level 1-2 gear is always
+// available through the normal restock; level 3-6 stays selective by shop.
+
+import type Database from 'better-sqlite3';
+import type { GameData } from '../../schemas/loader';
+import type { Item } from '../../schemas/items';
+import type { Shop } from '../../schemas/shops';
+import { factionIdOfTags } from '../entities/faction';
+import {
+  getActiveOfferForItem,
+  getActiveOffers,
+  getExpiredCaravans,
+  getExpiredOffers,
+  insertCaravan,
+  insertOffer,
+  listActiveCaravans,
+  markCaravan,
+  markOffer,
+  type CaravanRow,
+  type ShopOfferRow,
+} from '../../db/shop-offer-repo';
+
+export const OFFER_INTERVAL_MS = 4 * 60 * 60 * 1000;
+const OFFER_TTL_MIN_MS = 2 * 60 * 60 * 1000;
+const OFFER_TTL_MAX_MS = 4 * 60 * 60 * 1000;
+const MAX_ACTIVE_OFFERS = 4;
+const CARAVAN_TTL_MS = 2 * 60 * 60 * 1000;
+
+export function isEventOnlyItem(item: Item): boolean {
+  if (item.type !== 'weapon' && item.type !== 'armor') return false;
+  return item.level >= 7;
+}
+
+/**
+ * Level 1-2 is the universal baseline. Level 3-6 is visible only while it fits
+ * the city's level band, so a level-6 rifle is not sold in a level-5 town.
+ */
+export function isVisibleBaseItem(
+  gameData: GameData,
+  shop: Shop,
+  item: Item,
+): boolean {
+  if (isEventOnlyItem(item)) return false;
+  if (item.type !== 'weapon' && item.type !== 'armor') return true;
+  if (item.level <= 2) return true;
+  const location = gameData.world.locations.find(
+    (entry) => entry.id === shop.locationId,
+  );
+  return !location || item.level <= location.levelRange[1];
+}
+
+function metaGet(db: Database.Database, key: string): string | null {
+  const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as
+    | { value: string }
+    | undefined;
+  return row?.value ?? null;
+}
+
+function metaSet(db: Database.Database, key: string, value: string): void {
+  db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(key, value);
+}
+
+function itemById(gameData: GameData, id: string): Item | undefined {
+  return gameData.items.items.find((item) => item.id === id);
+}
+
+function caravanLocation(gameData: GameData, shop: Shop): string {
+  const world = gameData.world;
+  const origin = world.locations.find((location) => location.id === shop.locationId);
+  const connected = (origin?.connections ?? [])
+    .map((entry) => world.locations.find((location) => location.id === entry.to))
+    .filter((location): location is NonNullable<typeof location> => Boolean(location));
+  const preferred = connected.find((location) =>
+    ['road', 'waste', 'ruins', 'camp'].includes(location.type),
+  );
+  return preferred?.id ?? connected[0]?.id ?? shop.locationId;
+}
+
+function caravanGuards(item: Item): string[] {
+  const level = item.type === 'weapon' || item.type === 'armor' ? item.level : 0;
+  if (level >= 9) return ['marauder', 'bandit_brute', 'bandit_shooter'];
+  if (level >= 8) return ['bandit_brute', 'bandit_shooter', 'marauder'];
+  return ['bandit_scout', 'bandit_brute', 'bandit_shooter'];
+}
+
+/** Expired offers leave on a caravan; expired caravans despawn. */
+export function expireShopOffers(
+  db: Database.Database,
+  gameData: GameData,
+  now = new Date(),
+): void {
+  const apply = db.transaction(() => {
+    for (const caravan of getExpiredCaravans(db, now)) {
+      markCaravan(db, caravan.id, 'escaped');
+    }
+    for (const offer of getExpiredOffers(db, now)) {
+      const item = itemById(gameData, offer.itemId);
+      if (!item) {
+        markOffer(db, offer.id, 'caravan');
+        continue;
+      }
+      const shop = gameData.shops.shops.find((entry) => entry.id === offer.shopId);
+      if (!shop) {
+        markOffer(db, offer.id, 'caravan');
+        continue;
+      }
+      insertCaravan(db, {
+        offerId: offer.id,
+        shopId: shop.id,
+        itemId: item.id,
+        locationId: caravanLocation(gameData, shop),
+        mobIds: caravanGuards(item),
+        createdAt: now,
+        expiresAt: new Date(now.getTime() + CARAVAN_TTL_MS),
+      });
+      markOffer(db, offer.id, 'caravan');
+    }
+  });
+  apply();
+}
+
+/**
+ * Lazy scenario-master tick. A shop gets at most one high-tier offer per
+ * interval, and the server never has more than four active offers.
+ */
+export function ensureShopOffers(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+  now = new Date(),
+  rng: () => number = Math.random,
+): ShopOfferRow[] {
+  expireShopOffers(db, gameData, now);
+  let active = getActiveOffers(db, now);
+  if (active.length >= MAX_ACTIVE_OFFERS) {
+    return active.filter((offer) => offer.shopId === shop.id);
+  }
+
+  const key = `shop_offer_last:${shop.id}`;
+  const last = Number(metaGet(db, key) ?? 0);
+  if (Number.isFinite(last) && last > 0 && now.getTime() - last < OFFER_INTERVAL_MS) {
+    return active.filter((offer) => offer.shopId === shop.id);
+  }
+
+  const activeIds = new Set(active.map((offer) => `${offer.shopId}:${offer.itemId}`));
+  const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
+  const candidates = shop.stock
+    .map((entry) => itemById(gameData, entry.itemId))
+    .filter((item): item is Item => Boolean(item) && isEventOnlyItem(item!))
+    .filter((item) => !activeIds.has(`${shop.id}:${item.id}`));
+  if (candidates.length === 0) {
+    metaSet(db, key, String(now.getTime()));
+    return active.filter((offer) => offer.shopId === shop.id);
+  }
+
+  const faction = location?.controllingFaction;
+  const factionMatches = faction
+    ? candidates.filter((item) => factionIdOfTags(item.tags) === faction)
+    : [];
+  const pool = factionMatches.length > 0 ? factionMatches : candidates;
+  const chosen = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
+  const ttl =
+    OFFER_TTL_MIN_MS +
+    Math.floor(rng() * (OFFER_TTL_MAX_MS - OFFER_TTL_MIN_MS + 1));
+  insertOffer(db, shop.id, chosen.id, now, new Date(now.getTime() + ttl));
+  metaSet(db, key, String(now.getTime()));
+  active = getActiveOffers(db, now);
+  return active.filter((offer) => offer.shopId === shop.id);
+}
+
+export function getShopOffers(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+  now = new Date(),
+): ShopOfferRow[] {
+  expireShopOffers(db, gameData, now);
+  return getActiveOffers(db, now, shop.id);
+}
+
+export function getOfferForPurchase(
+  db: Database.Database,
+  shopId: string,
+  itemId: string,
+  now = new Date(),
+): ShopOfferRow | null {
+  return getActiveOfferForItem(db, shopId, itemId, now);
+}
+
+export function listCaravans(
+  db: Database.Database,
+  locationId: string,
+  now = new Date(),
+): CaravanRow[] {
+  return listActiveCaravans(db, locationId, now);
+}

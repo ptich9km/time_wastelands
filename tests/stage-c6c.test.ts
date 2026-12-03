@@ -196,7 +196,7 @@ describe('C6c: recipes content', () => {
   it('craft_ammo_ap upgrades ammo_medium without a reverse recipe', () => {
     const ap = getRecipe('craft_ammo_ap', RECIPES)!;
     expect(ap.inputs).toEqual([
-      { itemId: 'ammo_medium', qty: 2 },
+      { itemId: 'ammo_medium', qty: 4 },
       { itemId: 'sulfur', qty: 2 },
       { itemId: 'scrap_metal', qty: 1 },
     ]);

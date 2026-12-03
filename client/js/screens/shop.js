@@ -53,7 +53,12 @@ function requirementsMet(character, requirements) {
 function sellPrice(shop, item) {
   const exact = shop?.sell?.rates?.[item.id];
   if (exact !== undefined) return exact;
-  return Math.floor(item.price * (shop?.sell?.baseMultiplier ?? 0.5));
+  const isGear = item.type === 'weapon' || item.type === 'armor';
+  const multiplier = isGear
+    ? (shop?.sell?.[item.type === 'weapon' ? 'weaponMultiplier' : 'armorMultiplier']
+        ?? 0.5 * 0.16)
+    : (shop?.sell?.baseMultiplier ?? 0.5);
+  return Math.floor(item.price * multiplier);
 }
 
 // v0.5-fix: ammo rows keep packs in qty and the opened pack in rounds.
@@ -394,6 +399,16 @@ export function renderShop(root, shopId, options) {
         const badge = document.createElement('span');
         badge.className = 'shop-trend';
         badge.textContent = t('ui.shop.trend');
+        name.append(' ', badge);
+      }
+      if (entry.eventOffer) {
+        const minutes = Math.max(
+          0,
+          Math.ceil((Date.parse(entry.expiresAt) - Date.now()) / 60_000),
+        );
+        const badge = document.createElement('span');
+        badge.className = 'shop-event-offer';
+        badge.textContent = t('ui.shop.event_offer', { min: minutes });
         name.append(' ', badge);
       }
       if (entry.ammoType) {

@@ -678,7 +678,7 @@
       "inputs": [
         {
           "itemId": "ammo_medium",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "sulfur",
