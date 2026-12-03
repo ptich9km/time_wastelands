@@ -39,6 +39,16 @@ function toMapLocation(
   visited: Set<string>,
   battleByLocation: Map<string, ReturnType<typeof listActiveBattles>[number]>,
 ) {
+  // Hidden cells only need enough data to draw fog. Do not leak names,
+  // factions, events, services or battle presence for undiscovered locations.
+  if (!visible.has(loc.id)) {
+    return {
+      id: loc.id,
+      coords: loc.coords,
+      isVisible: false,
+      isVisited: visited.has(loc.id),
+    };
+  }
   const faction = loc.controllingFaction ? getFaction(loc.controllingFaction) : null;
   const activeEvent = getWorldEvent(app.gameData.worldEvents, loc);
   const battle = battleByLocation.get(loc.id);

@@ -10,6 +10,7 @@ import { createBattle } from '../server/db/battle-repo';
 import { runWithCharacter } from '../server/db/context';
 import { buildBattleState, buildPlayerParticipant } from '../server/game/battle/start';
 import { syncAfterBattle } from '../server/game/battle/sync';
+import { getInventory } from '../server/db/inventory-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
@@ -104,5 +105,88 @@ describe('v0.6-LAN joined rewards', () => {
     const guestResult = runWithCharacter(guest.id, () => syncAfterBattle(params));
     expect(guestResult.rewards).toEqual(hostResult.rewardsByCharacterId[String(guest.id)]);
     expect(guestResult.logEntries).toHaveLength(0);
+  });
+
+  it('runs the host outcome in host context when a joined ally ends the battle', () => {
+    const hostAccount = registerAccount(db, 'host2', 'secret1');
+    const guestAccount = registerAccount(db, 'guest2', 'secret2');
+    if (!hostAccount.ok || !guestAccount.ok) throw new Error('account');
+    const host = createCharacter(db, {
+      name: 'Хост',
+      startLocationId: 'ash_road',
+      accountId: hostAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+    const guest = createCharacter(db, {
+      name: 'Гость',
+      startLocationId: 'ash_road',
+      accountId: guestAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+
+    const mob = gameData.mobs.mobs.find((entry) => entry.id === 'pipe_rat')!;
+    const state = runWithCharacter(host.id, () =>
+      buildBattleState(
+        db,
+        gameData.world,
+        host,
+        [mob],
+        'ru',
+        gameData.items.items,
+        [],
+        gameData.battleConfig,
+      ),
+    );
+    const participant = runWithCharacter(guest.id, () =>
+      buildPlayerParticipant(db, guest, gameData.items.items, {
+        id: `player_${guest.id}`,
+        side: 'player',
+        hex: { q: 3, r: 4 },
+      }),
+    );
+    state.participants.push(participant);
+    state.turnOrder.splice(1, 0, participant.id);
+    state.status = 'victory';
+    state.result = 'victory';
+    state.phase = 'finished';
+    for (const entry of state.participants) {
+      if (entry.kind === 'mob') entry.hp = 0;
+    }
+    runWithCharacter(host.id, () => createBattle(db, state));
+
+    const params = {
+      db,
+      state,
+      items: gameData.items.items,
+      mobs: gameData.mobs.mobs,
+      config: gameData.battleConfig,
+      levelTable: gameData.levelTable,
+      world: gameData.world,
+      lang: 'ru' as const,
+      rng: () => 0,
+      perks: gameData.perks.perks,
+      professions: gameData.professions.professions,
+      quests: gameData.quests.quests,
+      dungeons: gameData.dungeons.dungeons,
+    };
+
+    // The ally is the caller. The host pipeline must still write to the host.
+    const guestResult = runWithCharacter(guest.id, () => syncAfterBattle(params));
+    expect(guestResult.rewards).toEqual(
+      guestResult.rewardsByCharacterId[String(guest.id)],
+    );
+    expect(runWithCharacter(host.id, () => getCharacter(db, host.id)!).xp).toBeGreaterThan(0);
+    expect(runWithCharacter(guest.id, () => getCharacter(db, guest.id)!).xp).toBeGreaterThan(0);
+
+    const hostPelt = runWithCharacter(host.id, () =>
+      getInventory(db).find((entry) => entry.itemId === 'rat_pelt')?.qty ?? 0,
+    );
+    const guestPelt = runWithCharacter(guest.id, () =>
+      getInventory(db).find((entry) => entry.itemId === 'rat_pelt')?.qty ?? 0,
+    );
+    expect(hostPelt).toBe(1);
+    expect(guestPelt).toBe(1);
   });
 });

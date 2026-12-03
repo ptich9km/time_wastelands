@@ -18,7 +18,7 @@ import { buyItem, sellItem } from '../server/game/economy/shop';
 import { beggar, getNpcDialog } from '../server/game/economy/npc';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem, getInventory, setItemRounds } from '../server/db/inventory-repo';
-import { createCharacter } from '../server/game/entities/character';
+import { createCharacter, getCharacter } from '../server/game/entities/character';
 import { loadGameData, crossValidate, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import type Database from 'better-sqlite3';
@@ -32,6 +32,29 @@ const PEPEL_SHOP = gameData.shops.shops.find((s) => s.id === 'pepel_shop')!;
 // v0.6: shop prices include the rotating world-event modifier, which is seeded
 // by the wall clock. Economy tests pin base prices, so they disable rotation.
 const shopData: GameData = { ...gameData, worldEvents: undefined };
+// A deterministic event makes the displayed/charged price check independent of
+// the wall clock. +50% is deliberately far from the base multiplier.
+const eventShopData: GameData = {
+  ...gameData,
+  worldEvents: {
+    version: 'test',
+    windowMinutes: 30,
+    events: [
+      {
+        id: 'test_markup',
+        nameKey: 'world.event.calm_day.name',
+        descriptionKey: 'world.event.calm_day.desc',
+        weight: 1,
+        tone: 'calm',
+        locationTypes: [],
+        minDanger: 0,
+        maxDanger: 100,
+        shopPriceMult: 1.5,
+        dangerMod: 0,
+      },
+    ],
+  },
+};
 
 function makeDb(): Database.Database {
   const db = openDb(':memory:');
@@ -189,6 +212,27 @@ describe('buyItem / sellItem', () => {
     db.close();
   });
 
+  it('sell never exceeds the current buy price', () => {
+    const db = makeDb();
+    const cheap: GameData = {
+      ...shopData,
+      shops: {
+        ...shopData.shops,
+        shops: shopData.shops.shops.map((shop) =>
+          shop.id === ZARYA_SHOP.id ? { ...shop, multiplier: 0.5 } : shop,
+        ),
+      },
+    };
+    // Buy price 30 × 0.5 = 15; trend sell would be 21 without the cap.
+    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5, trend: 1 });
+    const row = addItem(db, 'medkit', 1);
+    const result = sellItem(db, cheap, ZARYA_SHOP.id, row.id);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.price).toBe(15);
+    db.close();
+  });
+
   it('sell: частичная упаковка патронов продаётся пропорционально', () => {
     const db = makeDb();
     freshState(db, ZARYA_SHOP.id, 'ammo_light', { stock: 0 });
@@ -273,6 +317,22 @@ describe('stage 8 API', () => {
     expect(ppsh).toMatchObject({ ammoType: 'light', charges: 71 });
     expect(medkit.ammoType).toBeUndefined();
     expect(shop.items.filter((i: { trend: boolean }) => i.trend)).toHaveLength(1);
+  });
+
+  it('the displayed price includes the world event and equals the charge', async () => {
+    (app as unknown as { gameData: GameData }).gameData = eventShopData;
+    updateCharacter(app.db, { id: 1, money: 1000 });
+    const before = getCharacter(app.db)!.money;
+    const listed = await (await get('/api/shop/zarya_shop')).json();
+    const medkit = listed.shop.items.find(
+      (i: { itemId: string }) => i.itemId === 'medkit',
+    );
+    expect(medkit.price).toBe(45); // 30 × 1.5 event markup
+
+    const bought = await post('/api/shop/zarya_shop/buy', { itemId: 'medkit' });
+    expect(bought.status).toBe(200);
+    const body = await bought.json();
+    expect(body.character.money).toBe(before - medkit.price);
   });
 
   it('GET /api/shop/:shopId: не в городе → 400 not_in_city', async () => {

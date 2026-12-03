@@ -114,6 +114,19 @@ function emptyRewards(): BattleRewards {
   return { xp: 0, loot: [], levelUp: false };
 }
 
+/**
+ * A `fled` battle can come from the player leaving, the host abandoning the
+ * session, or a mob succeeding on its own flee roll. Only the first two abort
+ * an enlistment-office run; a mob that runs away leaves the room retryable.
+ */
+function playerInitiatedFlee(state: BattleState): boolean {
+  return state.log.some(
+    (entry) =>
+      entry.type === 'flee' &&
+      (entry.actor === 'system' || entry.actor.startsWith('player')),
+  );
+}
+
 /** Applies accumulated wear counters to the player's inventory rows. */
 function applyWear(
   db: Database.Database,
@@ -522,7 +535,10 @@ function syncJoinedParticipant(
   return rewards;
 }
 
-export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleResult {
+function syncAfterBattleInternal(
+  params: SyncAfterBattleParams,
+  callerCharacterId: number | null,
+): SyncAfterBattleResult {
   const { db, state, items, mobs, config, levelTable, world, lang } = params;
   const rng = params.rng ?? Math.random;
 
@@ -534,7 +550,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
     const saved = getSyncStatus(db, state.id);
     if (saved?.syncedAt) {
       const byCharacterId = saved.rewardsByCharacterId ?? {};
-      const viewerId = contextCharacterId() ?? current.id;
+      const viewerId = callerCharacterId ?? current.id;
       return {
         character: current,
         rewards: byCharacterId[String(viewerId)] ?? saved.rewards ?? emptyRewards(),
@@ -785,8 +801,12 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
         hp_current: player?.hp ?? 0,
         psi_current: player?.psi ?? current.psi_current,
       });
-      // v0.6: fleeing a mission room aborts the operation.
-      if (state.context.missionRunId !== undefined) {
+      // v0.6: fleeing a mission room aborts the operation, but a mob that
+      // panics and leaves the battlefield does not count against the squad.
+      if (
+        state.context.missionRunId !== undefined &&
+        playerInitiatedFlee(state)
+      ) {
         failMissionRun(db, state.context.missionRunId);
       }
     }
@@ -837,7 +857,7 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       hostCharacterId: current.id,
       byCharacterId: rewardsByCharacterId,
     });
-    const viewerId = contextCharacterId() ?? current.id;
+    const viewerId = callerCharacterId ?? current.id;
     return {
       character,
       rewards: rewardsByCharacterId[String(viewerId)] ?? rewards,
@@ -845,4 +865,20 @@ export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleR
       logEntries: entries,
     };
   })();
+}
+
+/**
+ * Runs the outcome once. The host pipeline always executes in the host's
+ * character context, even when a joined ally ended the battle; the captured
+ * caller id only selects which reward block is returned to the caller.
+ */
+export function syncAfterBattle(params: SyncAfterBattleParams): SyncAfterBattleResult {
+  const hostId = params.state.context.hostCharacterId;
+  const callerId = contextCharacterId();
+  if (hostId !== undefined && callerId !== hostId) {
+    return runWithCharacter(hostId, () =>
+      syncAfterBattleInternal(params, callerId),
+    );
+  }
+  return syncAfterBattleInternal(params, callerId);
 }

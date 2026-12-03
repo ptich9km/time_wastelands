@@ -12,12 +12,7 @@ import type { Character } from './character';
 import { getCharacter } from './character';
 import { updateCharacter } from '../../db/character-repo';
 import { activeCharacterId } from '../../db/context';
-import {
-  addItem,
-  consumeItem,
-  countItem,
-  getEquipped,
-} from '../../db/inventory-repo';
+import { addItem, getEquipped } from '../../db/inventory-repo';
 import { addReputation } from '../../db/faction-repo';
 import type { Mission, MissionReward } from '../../schemas/missions';
 import { getActiveRun } from './dungeon';
@@ -149,7 +144,7 @@ export function canAcceptMission(
   if (getActiveBattleForParticipant(db, character.id)) {
     return { ok: false, error: 'active_battle' };
   }
-  if (countItem(db, 'army_tag') < mission.fee) {
+  if (character.money < mission.fee) {
     return { ok: false, error: 'no_fee' };
   }
   // A mission is a real fight: an armed character only, like the Arena.
@@ -173,9 +168,15 @@ export function acceptMission(
   mission: Mission,
 ): AcceptMissionResult {
   return db.transaction((): AcceptMissionResult => {
-    const check = canAcceptMission(db, character, mission);
+    // Re-read inside the transaction: a caller may hold a stale Character
+    // object after a previous completion (the repeated-mission loop).
+    const current = getCharacter(db, character.id);
+    if (!current) return { ok: false, error: 'no_character' };
+    const check = canAcceptMission(db, current, mission);
     if (!check.ok) return check;
-    if (mission.fee > 0) consumeItem(db, 'army_tag', mission.fee);
+    if (mission.fee > 0) {
+      updateCharacter(db, { id: current.id, money: current.money - mission.fee });
+    }
     for (const entry of mission.kit) {
       addItem(db, entry.itemId, entry.qty);
     }
@@ -184,7 +185,7 @@ export function acceptMission(
         `INSERT INTO mission_runs (character_id, mission_id, current_room, status)
          VALUES (?, ?, 0, 'active')`,
       )
-      .run(activeCharacterId(db), mission.id);
+      .run(current.id, mission.id);
     const run = getMissionRunById(db, Number(info.lastInsertRowid));
     if (!run) return { ok: false, error: 'not_found' };
     return { ok: true, run };

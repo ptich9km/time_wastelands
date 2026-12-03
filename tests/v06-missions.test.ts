@@ -22,6 +22,8 @@ import {
   getMissionCompletions,
 } from '../server/game/entities/mission';
 import { startBattle } from '../server/game/battle/service';
+import { syncAfterBattle } from '../server/game/battle/sync';
+import { runWithCharacter } from '../server/db/context';
 import { missionRoutes } from '../server/api/missions';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -59,7 +61,6 @@ describe('missions: rules', () => {
   afterEach(() => db.close());
 
   it('level band and location are enforced', () => {
-    addItem(db, 'army_tag', 50);
     const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
     expect(canAcceptMission(db, character, mission('clear_ash_road'))).toEqual({ ok: true });
     // Same office, but the band starts at level 5.
@@ -80,14 +81,28 @@ describe('missions: rules', () => {
     });
   });
 
-  it('the fee is required in army tags', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
-    expect(canAcceptMission(db, character, mission('clear_ash_road'))).toEqual({
+  it('the fee is required in character money, not in army_tag items', () => {
+    updateCharacter(db, { id: 1, money: 0 });
+    addItem(db, 'army_tag', 500);
+    const broke = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    expect(canAcceptMission(db, broke, mission('clear_ash_road'))).toEqual({
       ok: false,
       error: 'no_fee',
     });
-    addItem(db, 'army_tag', 10);
-    expect(canAcceptMission(db, character, mission('clear_ash_road'))).toEqual({ ok: true });
+    const funded = updateCharacter(db, { id: 1, money: 40 })!;
+    expect(canAcceptMission(db, funded, mission('clear_ash_road'))).toEqual({ ok: true });
+  });
+
+  it('every mission kit is covered by its fee', () => {
+    const price = (id: string) =>
+      gameData.items.items.find((item) => item.id === id)!.price;
+    for (const m of MISSIONS) {
+      const kitValue = m.kit.reduce(
+        (sum, entry) => sum + price(entry.itemId) * entry.qty,
+        0,
+      );
+      expect(kitValue, m.id).toBeLessThanOrEqual(m.fee);
+    }
   });
 });
 
@@ -95,7 +110,6 @@ describe('missions: run', () => {
   let db: Database.Database;
   beforeEach(() => {
     db = makeDb();
-    addItem(db, 'army_tag', 50);
   });
   afterEach(() => db.close());
 
@@ -103,11 +117,13 @@ describe('missions: run', () => {
     const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
     const m = mission('clear_ash_road');
     const medkitsBefore = countItem(db, 'medkit');
+    const tagsBefore = countItem(db, 'army_tag');
     const result = acceptMission(db, character, m);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
 
-    expect(countItem(db, 'army_tag')).toBe(40);
+    expect(freshMoney(db)).toBe(60);
+    expect(countItem(db, 'army_tag')).toBe(tagsBefore);
     expect(countItem(db, 'medkit')).toBe(medkitsBefore + 1);
     expect(result.run.missionId).toBe('clear_ash_road');
     expect(result.run.currentRoom).toBe(0);
@@ -153,6 +169,110 @@ describe('missions: run', () => {
     expect(fresh!.location_id).toBe('zarya');
   });
 
+  it('a mob fleeing does not abort the operation', () => {
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const m = mission('clear_ash_road');
+    const accepted = acceptMission(db, character, m);
+    if (!accepted.ok) throw new Error(accepted.error);
+    const started = startBattle({
+      db,
+      gameData,
+      character,
+      mobIds: m.rooms[0].mobIds,
+      lang: 'ru',
+      maxMobs: 5,
+      mission: {
+        id: m.id,
+        runId: accepted.run.id,
+        room: accepted.run.currentRoom,
+        locationId: m.battleLocationId,
+      },
+    });
+    if (!started.ok) throw new Error(started.error);
+    const state = started.state;
+    state.status = 'fled';
+    state.result = 'fled';
+    state.phase = 'finished';
+    state.log.push({
+      round: state.round,
+      actor: 'mob_1',
+      type: 'flee',
+      text: 'mob fled',
+      createdAt: new Date().toISOString(),
+    });
+    runWithCharacter(character.id, () =>
+      syncAfterBattle({
+        db,
+        state,
+        items: gameData.items.items,
+        mobs: gameData.mobs.mobs,
+        config: gameData.battleConfig,
+        levelTable: gameData.levelTable,
+        world: gameData.world,
+        lang: 'ru',
+        rng: () => 0,
+        perks: gameData.perks.perks,
+        professions: gameData.professions.professions,
+        quests: gameData.quests.quests,
+        dungeons: gameData.dungeons.dungeons,
+        missions: gameData.missions?.missions ?? [],
+      }),
+    );
+    expect(getActiveMissionRun(db)).not.toBeNull();
+  });
+
+  it('a player flee still aborts the operation', () => {
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const m = mission('clear_ash_road');
+    const accepted = acceptMission(db, character, m);
+    if (!accepted.ok) throw new Error(accepted.error);
+    const started = startBattle({
+      db,
+      gameData,
+      character,
+      mobIds: m.rooms[0].mobIds,
+      lang: 'ru',
+      maxMobs: 5,
+      mission: {
+        id: m.id,
+        runId: accepted.run.id,
+        room: accepted.run.currentRoom,
+        locationId: m.battleLocationId,
+      },
+    });
+    if (!started.ok) throw new Error(started.error);
+    const state = started.state;
+    state.status = 'fled';
+    state.result = 'fled';
+    state.phase = 'finished';
+    state.log.push({
+      round: state.round,
+      actor: 'player',
+      type: 'flee',
+      text: 'player fled',
+      createdAt: new Date().toISOString(),
+    });
+    runWithCharacter(character.id, () =>
+      syncAfterBattle({
+        db,
+        state,
+        items: gameData.items.items,
+        mobs: gameData.mobs.mobs,
+        config: gameData.battleConfig,
+        levelTable: gameData.levelTable,
+        world: gameData.world,
+        lang: 'ru',
+        rng: () => 0,
+        perks: gameData.perks.perks,
+        professions: gameData.professions.professions,
+        quests: gameData.quests.quests,
+        dungeons: gameData.dungeons.dungeons,
+        missions: gameData.missions?.missions ?? [],
+      }),
+    );
+    expect(getActiveMissionRun(db)).toBeNull();
+  });
+
   it('completion pays money, reputation and items every time, the perk once', () => {
     const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
     const m = mission('clear_ash_road');
@@ -168,7 +288,8 @@ describe('missions: run', () => {
     expect(firstDone.rewards.first).toBe(true);
     expect(firstDone.rewards.perkPoints).toBe(1);
     expect(firstDone.rewards.money).toBe(50);
-    expect(freshMoney(db)).toBe(moneyBefore + 50);
+    // 100 → −40 fee → +50 payout = 110.
+    expect(freshMoney(db)).toBe(moneyBefore + 10);
     expect(getReputation(db, m.factionId)).toBe(repBefore + 10);
     expect(countItem(db, 'ammo_medium')).toBe(ammoBefore + 1);
     expect(getMissionCompletions(db).get(m.id)).toBe(1);
@@ -180,7 +301,8 @@ describe('missions: run', () => {
     if (!secondDone.ok) return;
     expect(secondDone.rewards.first).toBe(false);
     expect(secondDone.rewards.perkPoints).toBe(0);
-    expect(freshMoney(db)).toBe(moneyBefore + 100);
+    // Two full cycles: 100 − 2×40 + 2×50 = 120.
+    expect(freshMoney(db)).toBe(moneyBefore + 20);
     expect(getMissionCompletions(db).get(m.id)).toBe(2);
   });
 
@@ -218,7 +340,6 @@ describe('missions: API', () => {
 
   beforeEach(async () => {
     db = makeDb();
-    addItem(db, 'army_tag', 50);
     app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData);
@@ -263,6 +384,23 @@ describe('missions: API', () => {
     const exit = await app.inject({ method: 'POST', url: '/api/missions/exit' });
     expect(exit.statusCode).toBe(200);
     expect(getActiveMissionRun(db)).toBeNull();
+  });
+
+  it('POST /api/missions/next refuses to start away from the office', async () => {
+    const accept = await app.inject({
+      method: 'POST',
+      url: '/api/missions/accept',
+      payload: { missionId: 'clear_ash_road' },
+    });
+    expect(accept.statusCode).toBe(200);
+    updateCharacter(db, { id: 1, location_id: 'ash_road' });
+    const next = await app.inject({
+      method: 'POST',
+      url: '/api/missions/next',
+      payload: { lang: 'ru' },
+    });
+    expect(next.statusCode).toBe(400);
+    expect((next.json() as { error: string }).error).toBe('not_in_location');
   });
 
   it('POST /api/missions/accept rejects an unknown mission', async () => {

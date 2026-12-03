@@ -3,6 +3,7 @@
 import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
+import type { Shop } from '../../schemas/shops';
 import { getCharacter, updateCharacter, type CharacterRow } from '../../db/character-repo';
 import { activeCharacterId } from '../../db/context';
 import { addItem, getInventory, getItemById, removeItem, type InventoryRow } from '../../db/inventory-repo';
@@ -25,6 +26,63 @@ import { ammoRoundCount } from '../items/ammo';
 
 function applyMult(price: number, mult: number): number {
   return Math.max(1, Math.round(price * mult));
+}
+
+export interface ShopBuyContext {
+  perkBuyMult: number;
+  professionBuyMult: number;
+  eventFactionMult: number;
+}
+
+/**
+ * Resolves every modifier that affects a buy price once per shop request.
+ * The catalog serializer and the purchase path must both use this context,
+ * otherwise the displayed price and the charged price diverge.
+ */
+export function getShopBuyContext(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+): ShopBuyContext {
+  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
+  const professionBonuses = getCharacterProfessionBonuses(
+    db,
+    gameData.professions.professions,
+  );
+  const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
+  const worldEvent = getWorldEvent(gameData.worldEvents, location);
+  // Faction control is a reputation discount/markup: +100 rep = 15% cheaper,
+  // -100 rep = 15% more expensive.
+  const factionMult = location?.controllingFaction
+    ? Math.min(
+        1.15,
+        Math.max(0.85, 1 - getReputation(db, location.controllingFaction) * 0.0015),
+      )
+    : 1;
+  return {
+    perkBuyMult: perkBonuses.buyPriceMult,
+    professionBuyMult: professionBonuses.buyPriceMult,
+    eventFactionMult: (worldEvent?.event.shopPriceMult ?? 1) * factionMult,
+  };
+}
+
+/** The single source of the buy price shown and charged by the shop. */
+export function getShopBuyPrice(
+  shop: Shop,
+  item: Item,
+  state: ShopStateRow | undefined,
+  context: ShopBuyContext,
+): number {
+  return applyMult(
+    applyMult(
+      applyMult(
+        getPrice(item.price, shop.multiplier, state?.inflation ?? 0),
+        context.perkBuyMult,
+      ),
+      context.professionBuyMult,
+    ),
+    context.eventFactionMult,
+  );
 }
 
 export type BuyError =
@@ -85,31 +143,8 @@ export function buyItem(
   if (factionId && requiredRep > 0 && getReputation(db, factionId) < requiredRep) {
     return { ok: false, error: 'reputation_not_met' };
   }
-  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
-  const professionBonuses = getCharacterProfessionBonuses(
-    db,
-    gameData.professions.professions,
-  );
-  const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
-  const worldEvent = getWorldEvent(gameData.worldEvents, location);
-  // Faction control is a reputation discount/markup: +100 rep = 15% cheaper,
-  // -100 rep = 15% more expensive.
-  const factionMult = location?.controllingFaction
-    ? Math.min(
-        1.15,
-        Math.max(0.85, 1 - getReputation(db, location.controllingFaction) * 0.0015),
-      )
-    : 1;
-  const price = applyMult(
-    applyMult(
-      applyMult(
-        getPrice(item.price, shop.multiplier, state.inflation),
-        perkBonuses.buyPriceMult,
-      ),
-      professionBonuses.buyPriceMult,
-    ),
-    (worldEvent?.event.shopPriceMult ?? 1) * factionMult,
-  );
+  const priceContext = getShopBuyContext(db, gameData, shop);
+  const price = getShopBuyPrice(shop, item, state, priceContext);
 
   const check = canBuy(character, item, { ...state, stock: state.stock }, price * qty);
   if (!check.ok) return { ok: false, error: check.reason };
@@ -192,10 +227,19 @@ export function sellItem(
     applyMult(getSellPrice(item.price, isTrend), perkBonuses.sellPriceMult),
     professionBonuses.sellPriceMult,
   );
+  // Hard no-arbitrage guard: a stacked discount (perks, profession, event,
+  // faction control, shop multiplier) must never make buy < sell.
+  const buyPrice = getShopBuyPrice(
+    shop,
+    item,
+    states.find((entry) => entry.itemId === item.id),
+    getShopBuyContext(db, gameData, shop),
+  );
+  const safePackPrice = Math.min(packPrice, buyPrice);
   const price =
     partialPack && roundsHeld !== null && item.type === 'ammo' && item.charges
-      ? Math.max(1, Math.floor((packPrice * roundsHeld) / item.charges))
-      : packPrice;
+      ? Math.max(1, Math.floor((safePackPrice * roundsHeld) / item.charges))
+      : safePackPrice;
 
   const apply = db.transaction(() => {
     // A whole pack is one unit; a partial pack is the only row left, so sell

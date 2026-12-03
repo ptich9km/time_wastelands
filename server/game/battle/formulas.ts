@@ -609,8 +609,12 @@ export function applyLevelUp(params: {
       apMax: derived.ap_max,
       hp: derived.hp_max, // HP is fully restored on level up (MVP)
       level: row.level,
-      // row.perkPoints is the CUMULATIVE total for that level — replace, not +=.
-      perkPoints: row.perkPoints,
+      // The table stores the cumulative level grant. Add only this level's
+      // increment to the unspent pool: replacing it would refund perks the
+      // player already spent and erase mission-granted bonus points.
+      perkPoints:
+        character.perkPoints +
+        (row.perkPoints - (previous?.perkPoints ?? 0)),
     },
     leveled: true,
     oldLevel,

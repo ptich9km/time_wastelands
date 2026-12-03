@@ -6,7 +6,7 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
 import { addItem, getInventory } from '../server/db/inventory-repo';
-import { updateCharacter } from '../server/db/character-repo';
+import { deleteCharacter, updateCharacter } from '../server/db/character-repo';
 import { bankRoutes } from '../server/api/bank';
 import { contractRoutes } from '../server/api/contracts';
 import { inventoryRoutes } from '../server/api/inventory';
@@ -131,6 +131,40 @@ describe('v0.6-LAN3 world and economy', () => {
     expect(getInventory(app.db).find((entry) => entry.itemId === 'scrap_metal')).toBeUndefined();
   });
 
+  it('refuses to abandon a caravan without returning the cargo', async () => {
+    await app.inject({
+      method: 'POST',
+      url: '/api/contracts/accept',
+      payload: { contractId: 'zarya_caravan_pepel' },
+    });
+    // Simulate selling the loaned cargo: the contract cannot be closed until
+    // the goods are back in the inventory.
+    app.db
+      .prepare('DELETE FROM inventory WHERE character_id = 1 AND item_id = ?')
+      .run('scrap_metal');
+    const blocked = await app.inject({
+      method: 'POST',
+      url: '/api/contracts/abandon',
+      payload: { contractId: 'zarya_caravan_pepel' },
+    });
+    expect(blocked.statusCode).toBe(400);
+    expect(blocked.json().error).toBe('missing_cargo');
+    const stillActive = await app.inject({ method: 'GET', url: '/api/contracts' });
+    expect(
+      stillActive.json().contracts.find(
+        (c: { contractId: string }) => c.contractId === 'zarya_caravan_pepel',
+      ).status,
+    ).toBe('active');
+
+    addItem(app.db, 'scrap_metal', 4);
+    const closed = await app.inject({
+      method: 'POST',
+      url: '/api/contracts/abandon',
+      payload: { contractId: 'zarya_caravan_pepel' },
+    });
+    expect(closed.statusCode).toBe(200);
+  });
+
   it('allows only one active contract and blocks another accept', async () => {
     await app.inject({
       method: 'POST',
@@ -161,6 +195,13 @@ describe('v0.6-LAN3 world and economy', () => {
       arena: true,
     });
     expect(zarya.activeBattle).toBeNull();
+    const hidden = res.json().locations.find((loc: { isVisible: boolean }) => !loc.isVisible);
+    if (hidden) {
+      // Fog cells must not disclose the location's identity or services.
+      expect(hidden.nameKey).toBeUndefined();
+      expect(hidden.services).toBeUndefined();
+      expect(hidden.event).toBeUndefined();
+    }
   });
 
   it('rotates location events deterministically per window', () => {
@@ -187,5 +228,49 @@ describe('v0.6-LAN3 world and economy', () => {
     expect(res.statusCode).toBe(400);
     expect(res.json().error).toBe('missing_resources');
     expect(res.json().missing).toHaveProperty('scrap_metal');
+  });
+
+  it('deletes mission, faction and actor child rows with the character', () => {
+    app.db
+      .prepare(
+        `INSERT INTO mission_runs (character_id, mission_id, current_room, status)
+         VALUES (1, 'clear_ash_road', 0, 'active')`,
+      )
+      .run();
+    app.db
+      .prepare(
+        `INSERT INTO character_missions (character_id, mission_id, completions)
+         VALUES (1, 'clear_ash_road', 1)`,
+      )
+      .run();
+    app.db
+      .prepare('INSERT INTO character_reputation (character_id, faction_id, value) VALUES (1, ?, 10)')
+      .run('soviet');
+    app.db
+      .prepare(
+        'INSERT INTO character_faction_contracts (character_id, faction_id, progress) VALUES (1, ?, 1)',
+      )
+      .run('soviet');
+    app.db
+      .prepare(
+        `INSERT INTO location_actors
+           (character_id, location_id, name_key, faction_id, level, hp, hp_max)
+         VALUES (1, 'zarya', 'actor.test', 'soviet', 1, 10, 10)`,
+      )
+      .run();
+
+    expect(deleteCharacter(app.db, 1)).toBe(true);
+    for (const table of [
+      'mission_runs',
+      'character_missions',
+      'character_reputation',
+      'character_faction_contracts',
+      'location_actors',
+    ]) {
+      const row = app.db
+        .prepare(`SELECT COUNT(*) AS c FROM ${table} WHERE character_id = 1`)
+        .get() as { c: number };
+      expect(row.c, table).toBe(0);
+    }
   });
 });

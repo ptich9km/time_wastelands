@@ -16,6 +16,7 @@ import { countAccounts } from '../auth/accounts';
 import type { Lang } from '../i18n';
 import { t } from '../i18n';
 import { buildPlayerParticipant } from '../game/battle/start';
+import { getActiveMissionRun } from '../game/entities/mission';
 import { runWithCharacter } from '../db/context';
 
 // v0.5: the Arena is the only manual battle start. It is a repeatable training
@@ -43,6 +44,11 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       const character = getCharacter(app.db);
       if (!character) {
         return reply.status(404).send({ error: 'no_character' });
+      }
+      // An enlistment-office operation owns the character until it is finished
+      // or aborted; do not let an Arena/legacy start open a second battle.
+      if (getActiveMissionRun(app.db)) {
+        return reply.status(400).send({ error: 'active_mission_run' });
       }
       const body = (req.body ?? {}) as { mobIds?: unknown; isElite?: unknown; isGolden?: unknown };
       const mobIds = Array.isArray(body.mobIds)
@@ -177,6 +183,9 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (state.status !== 'active') return reply.status(409).send({ error: 'battle_finished' });
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (getActiveMissionRun(app.db)) {
+      return reply.status(400).send({ error: 'active_mission_run' });
+    }
     if (character.location_id !== state.context.locationId) {
       return reply.status(400).send({ error: 'not_in_location' });
     }

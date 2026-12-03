@@ -97,6 +97,23 @@ describe('applyLevelUp (stage 9)', () => {
     expect(c.perkPoints).toBe(2);
   });
 
+  it('preserves spent points and mission-granted bonus points', () => {
+    // The level-2 point was already spent: only the level-3 increment remains.
+    const spent = {
+      str: 4, agi: 4, int: 4, end: 4, per: 0, intel: 0,
+      hp: 70, hpMax: 70, apMax: 23, level: 2, perkPoints: 0,
+    };
+    expect(
+      applyLevelUp({ character: spent, newLevel: 3, levelTable }).character.perkPoints,
+    ).toBe(1);
+    // One unspent level point plus one enlistment-office bonus point.
+    const withMission = { ...spent, perkPoints: 2 };
+    expect(
+      applyLevelUp({ character: withMission, newLevel: 3, levelTable }).character
+        .perkPoints,
+    ).toBe(3);
+  });
+
   it('level 1 → 5 (прыжок): статы уровня 5, perkPoints = 4', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 5, levelTable });
     expect(r.character.str).toBe(11);

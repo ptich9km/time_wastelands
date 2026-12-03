@@ -115,7 +115,15 @@ export function getContractBoard(
 
 export type ContractResult =
   | { ok: true; rewards?: ContractRewards }
-  | { ok: false; error: ContractReason | 'not_found' | 'not_active' | 'not_ready' };
+  | {
+      ok: false;
+      error:
+        | ContractReason
+        | 'not_found'
+        | 'not_active'
+        | 'not_ready'
+        | 'missing_cargo';
+    };
 
 export function acceptContract(
   db: Database.Database,
@@ -155,6 +163,15 @@ export function abandonContract(
 ): ContractResult {
   const row = getContractRow(db, contract.id);
   if (!row || row.status !== 'active') return { ok: false, error: 'not_active' };
+  // The cargo is a loan, not a gift. If it was sold, banked or spent, the
+  // player must reacquire it before the contract can be closed; otherwise
+  // accept -> sell -> abandon would be a repeatable resource faucet.
+  if (
+    contract.cargo &&
+    countItem(db, contract.cargo.itemId) < contract.cargo.qty
+  ) {
+    return { ok: false, error: 'missing_cargo' };
+  }
   db.transaction(() => {
     if (contract.cargo) consumeItem(db, contract.cargo.itemId, contract.cargo.qty);
     completeContract(db, contract.id, null, new Date().toISOString());

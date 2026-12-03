@@ -11,9 +11,7 @@
       "minLevel": 1,
       "maxLevel": 2,
       "fee": 0,
-      "kit": [
-        { "itemId": "medkit", "qty": 1 }
-      ],
+      "kit": [],
       "rooms": [
         { "nameKey": "mission.clear_warehouse.room.1", "mobIds": ["pipe_rat", "pipe_rat"] },
         { "nameKey": "mission.clear_warehouse.room.2", "mobIds": ["pipe_rat", "ash_dog"] },
@@ -35,7 +33,7 @@
       "factionId": "soviet",
       "minLevel": 2,
       "maxLevel": 4,
-      "fee": 10,
+      "fee": 40,
       "kit": [
         { "itemId": "medkit", "qty": 1 }
       ],
@@ -60,7 +58,7 @@
       "factionId": "soviet",
       "minLevel": 5,
       "maxLevel": 7,
-      "fee": 30,
+      "fee": 90,
       "kit": [
         { "itemId": "medkit", "qty": 2 },
         { "itemId": "ammo_medium", "qty": 1 }
@@ -86,7 +84,7 @@
       "factionId": "europe",
       "minLevel": 8,
       "maxLevel": 10,
-      "fee": 60,
+      "fee": 130,
       "kit": [
         { "itemId": "stimpack", "qty": 1 },
         { "itemId": "ammo_heavy", "qty": 1 }

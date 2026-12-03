@@ -172,6 +172,11 @@ const CHILD_TABLES = [
   'craft_jobs',
   'bank_items',
   'character_contracts',
+  'mission_runs',
+  'character_missions',
+  'character_reputation',
+  'character_faction_contracts',
+  'location_actors',
 ] as const;
 
 /** Deletes the character and every row scoped to it, in one transaction. */

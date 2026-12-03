@@ -6,6 +6,7 @@ import { buildBattleState } from '../game/battle/start';
 import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActor, actorToMob } from '../game/entities/location-actor';
+import { getActiveMissionRun } from '../game/entities/mission';
 import type { Lang } from '../i18n';
 
 export async function actorRoutes(app: FastifyInstance): Promise<void> {
@@ -24,6 +25,9 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
       }
       if (actor.locationId !== character.location_id) {
         return reply.status(400).send({ error: 'not_in_location' });
+      }
+      if (getActiveMissionRun(app.db)) {
+        return reply.status(400).send({ error: 'active_mission_run' });
       }
       if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });

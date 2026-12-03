@@ -11,6 +11,7 @@ const MISSION_ERRORS = new Set([
   'level',
   'not_in_location',
   'active_battle',
+  'active_mission_run',
   'already_in_mission',
   'active_dungeon_run',
   'no_fee',

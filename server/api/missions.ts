@@ -103,6 +103,11 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
       }
       const mission = getMission(run.missionId, missions);
       if (!mission) return reply.status(400).send({ error: 'not_found' });
+      // The squad applies and returns to its own office; a room battle never
+      // moves the character, so a different location cannot continue the run.
+      if (character.location_id !== mission.officeLocationId) {
+        return reply.status(400).send({ error: 'not_in_location' });
+      }
       const room = mission.rooms[run.currentRoom];
       if (!room) return reply.status(400).send({ error: 'not_found' });
 

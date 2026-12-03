@@ -281,7 +281,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   let rewards: BattleRewards | undefined;
   let rewardsByCharacterId: Record<string, BattleRewards> | undefined;
   if (finalState.status !== 'active') {
-    const sync = syncAfterBattle({
+    // syncAfterBattle runs the host pipeline in host context and returns the
+    // caller's own reward block, even when a joined ally ended the battle.
+    const syncParams = {
       db,
       state: finalState,
       items: gameData.items.items,
@@ -297,9 +299,10 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       dungeons: gameData.dungeons.dungeons,
       missions: gameData.missions?.missions ?? [],
       contracts: gameData.contracts?.contracts ?? [],
-    });
-    rewards = sync.rewards;
+    };
+    const sync = syncAfterBattle(syncParams);
     rewardsByCharacterId = sync.rewardsByCharacterId;
+    rewards = sync.rewards;
     finalState = { ...finalState, log: [...finalState.log, ...sync.logEntries] };
     logEntries.push(...sync.logEntries);
     markActorsDeadForBattle(
@@ -361,7 +364,7 @@ export function abandonBattle(params: AbandonBattleParams): {
     ],
     updatedAt: now,
   };
-  const sync = syncAfterBattle({
+  const syncParams = {
     db,
     state: base,
     items: gameData.items.items,
@@ -376,7 +379,8 @@ export function abandonBattle(params: AbandonBattleParams): {
     quests: gameData.quests.quests,
     dungeons: gameData.dungeons.dungeons,
     missions: gameData.missions?.missions ?? [],
-  });
+  };
+  const sync = syncAfterBattle(syncParams);
   const state = { ...base, log: [...base.log, ...sync.logEntries] };
   if (!isDungeonBattle(state) && state.context.missionRunId === undefined) {
     const spawnCfg = gameData.battleConfig.spawn;
