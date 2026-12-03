@@ -1,0 +1,87 @@
+{
+  "version": "1.0",
+  "templates": [
+    {
+      "id": "solo_stalker_ambush",
+      "kind": "solo_battle",
+      "scope": "solo",
+      "titleKey": "activity.solo_stalker_ambush.title",
+      "descriptionKey": "activity.solo_stalker_ambush.desc",
+      "weight": 18,
+      "durationMinutes": 12,
+      "locationTypes": ["waste", "ruins", "road", "mine", "camp"],
+      "minDanger": 10,
+      "mobIds": ["bandit_scout", "bandit_brute"],
+      "packSize": 2
+    },
+    {
+      "id": "solo_stalker_trap",
+      "kind": "solo_battle",
+      "scope": "solo",
+      "titleKey": "activity.solo_stalker_trap.title",
+      "descriptionKey": "activity.solo_stalker_trap.desc",
+      "weight": 14,
+      "durationMinutes": 12,
+      "locationTypes": ["ruins", "road", "mine", "waste"],
+      "minDanger": 20,
+      "mobIds": ["bandit_scout", "bandit_shooter"],
+      "packSize": 3
+    },
+    {
+      "id": "solo_spore_breakout",
+      "kind": "solo_battle",
+      "scope": "solo",
+      "titleKey": "activity.solo_spore_breakout.title",
+      "descriptionKey": "activity.solo_spore_breakout.desc",
+      "weight": 10,
+      "durationMinutes": 12,
+      "locationTypes": ["ruins", "mine", "waste"],
+      "minDanger": 30,
+      "mobIds": ["spore_hound", "rot_walker"],
+      "packSize": 3
+    },
+    {
+      "id": "server_caravan",
+      "kind": "server_event",
+      "scope": "server",
+      "titleKey": "activity.server_caravan.title",
+      "descriptionKey": "activity.server_caravan.desc",
+      "weight": 14,
+      "durationMinutes": 40,
+      "locationTypes": ["road", "camp", "city"],
+      "minDanger": 10
+    },
+    {
+      "id": "server_faction_call",
+      "kind": "server_event",
+      "scope": "server",
+      "titleKey": "activity.server_faction_call.title",
+      "descriptionKey": "activity.server_faction_call.desc",
+      "weight": 12,
+      "durationMinutes": 45,
+      "locationTypes": ["city", "road"],
+      "minDanger": 15
+    },
+    {
+      "id": "server_city_ad",
+      "kind": "server_event",
+      "scope": "server",
+      "titleKey": "activity.server_city_ad.title",
+      "descriptionKey": "activity.server_city_ad.desc",
+      "weight": 12,
+      "durationMinutes": 30,
+      "locationTypes": ["city"]
+    },
+    {
+      "id": "server_hard_task",
+      "kind": "server_event",
+      "scope": "server",
+      "titleKey": "activity.server_hard_task.title",
+      "descriptionKey": "activity.server_hard_task.desc",
+      "weight": 10,
+      "durationMinutes": 50,
+      "locationTypes": ["ruins", "waste", "mine", "road"],
+      "minDanger": 25
+    }
+  ]
+}

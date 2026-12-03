@@ -181,6 +181,8 @@ export const ApCostsSchema = z.object({
   useItem: z.number().int().min(0),
   switchWeapon: z.number().int().min(0),
   flee: z.number().int().min(0),
+  // v0.6: opening a mine crate on the battlefield.
+  openCrate: z.number().int().min(0).default(2),
 });
 
 // Stage 5e: mob AI profiles (data/config/battle.json → ai).

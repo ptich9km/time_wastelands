@@ -439,6 +439,46 @@ export async function dungeonExit() {
   return { status: res.status, data };
 }
 
+export async function dungeonMove(room, lang) {
+  const res = await fetch('/api/dungeon/move', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ room, lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function dungeonRetreat() {
+  const res = await fetch('/api/dungeon/retreat', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.6: scenario-master activities (side rail + joinable solo battle).
+export async function getActivities() {
+  const res = await fetch('/api/activities');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function joinActivity(id, lang) {
+  const res = await fetch(`/api/activities/${id}/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.6: read-only world chronicle (events, bosses, battles, GM feed).
+export async function getFeed() {
+  const res = await fetch('/api/feed');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getDungeonBattle() {
   const res = await fetch('/api/dungeon/battle');
   const data = await res.json().catch(() => null);

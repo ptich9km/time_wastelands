@@ -27,6 +27,9 @@ export const GmEventSchema = z.object({
   battleContext: z.enum(['any', 'in_battle', 'out_of_battle']).default('any'),
   battleMode: z.enum(['any', 'solo', 'coop', 'pvp']).default('any'),
   minBattleRound: z.number().int().min(1).default(1),
+  // v0.6: mechanical side effects. `spawn_mine_boss` needs a mine dungeon at
+  // the current location and is skipped while that mine already has a boss.
+  effect: z.enum(['none', 'spawn_mine_boss']).default('none'),
 }).refine((event) => event.minDanger <= event.maxDanger, 'minDanger <= maxDanger')
   .refine((event) => event.minPartySize <= event.maxPartySize, 'minPartySize <= maxPartySize');
 

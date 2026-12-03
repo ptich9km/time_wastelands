@@ -3,6 +3,7 @@
 
 import { getQuests } from '../api.js';
 import { t } from '../i18n.js';
+import { ensureRightRail } from './right-rail.js';
 import { questProgress, splitQuestGroups } from './quests.js';
 
 const MAX_ITEMS = 3;
@@ -60,5 +61,5 @@ export async function renderQuestTracker(options = {}) {
   for (const quest of entries) el.append(buildItem(quest, onOpen));
 
   trackerEl = el;
-  document.body.append(el);
+  ensureRightRail().quest.replaceChildren(el);
 }

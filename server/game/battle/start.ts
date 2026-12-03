@@ -11,6 +11,8 @@ import type { WorldFile } from '../../schemas/world';
 import type { Item } from '../../schemas/items';
 import type { BattleConfig } from '../../schemas/battle_config';
 import { spawnConfigGolden } from '../../schemas/battle_config';
+import type { DungeonMineConfig } from '../../schemas/dungeons';
+import { scaleMobForMine } from './mine';
 import { loadGameData } from '../../schemas/loader';
 import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLogEntry } from './state';
 import { initialZoneHp } from './formulas';
@@ -309,6 +311,8 @@ export function buildBattleState(
   // v0.6: missions are fought on the operation's battlefield while the
   // character keeps standing in the enlistment city.
   locationIdOverride?: string,
+  // v0.6: mine depth scaling. The cell can outlevel the player by design.
+  mine?: { depth: number; config: DungeonMineConfig },
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
@@ -331,7 +335,8 @@ export function buildBattleState(
   const mobParticipants: Participant[] = mobs.map((mob, i) => {
     const golden = isGoldenFinal[i];
     const elite = isEliteFinal[i];
-    const effective = golden ? applyGolden(mob, true, goldenCfg) : applyElite(mob, elite);
+    const scaled = mine ? scaleMobForMine(mob, mine.depth, mine.config) : mob;
+    const effective = golden ? applyGolden(scaled, true, goldenCfg) : applyElite(scaled, elite);
     return {
       id: `mob_${i + 1}`,
       kind: 'mob',
@@ -415,6 +420,7 @@ export function buildBattleState(
       timeOfDay: 'day',
       hostCharacterId: character.id,
       mode: 'solo',
+      ...(mine ? { mine } : {}),
     },
     apCosts: effectiveConfig.apCosts,
     healLimit: {

@@ -177,6 +177,28 @@ describe('battle attack UX', () => {
     expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 1, r: 0 } });
   });
 
+  it('opens a crate on an adjacent hex instead of moving onto it', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const initial = makeState(21, 20);
+    initial.participants[0].hex = { q: 0, r: 0 };
+    initial.participants[1].hex = { q: 2, r: 0 };
+    initial.crates = [
+      { id: 'crate_1', hex: { q: 1, r: 0 }, itemId: 'scrap_metal', qty: 2, opened: false },
+    ];
+    mocks.initialState = initial;
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(mocks.sent).toContainEqual({ type: 'openCrate', crateId: 'crate_1' });
+  });
+
   it('opens the psi panel and sends an ability action to the clicked mob', async () => {
     const api = await import('../client/js/api.js');
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');

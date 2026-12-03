@@ -262,18 +262,66 @@ CREATE TABLE IF NOT EXISTS location_actors (
 CREATE INDEX IF NOT EXISTS idx_location_actors_character ON location_actors(character_id, location_id);
 
 -- v0.2-C2a: dungeon runs. current_room is the index of the room the player is
--- currently fighting (or about to fight); the last room is always the boss.
+-- currently fighting (or about to fight); classic dungeons end in a boss room.
 CREATE TABLE IF NOT EXISTS dungeon_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   character_id INTEGER NOT NULL,
   dungeon_id TEXT NOT NULL,
   current_room INTEGER NOT NULL DEFAULT 0,
   status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'failed')) DEFAULT 'active',
+  -- v0.6: mines are graphs. Cleared cell indexes persist for the run so a
+  -- player can backtrack without re-fighting the same cell.
+  cleared_json TEXT NOT NULL DEFAULT '[]',
+  -- v0.6: mine bosses are global to the mine, not the run. These two columns
+  -- remember whether this particular run killed the boss and what it paid.
+  boss_killed INTEGER NOT NULL DEFAULT 0,
+  boss_loot_json TEXT NOT NULL DEFAULT '[]',
   started_at TEXT NOT NULL DEFAULT (datetime('now')),
   finished_at TEXT,
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_dungeon_runs_character_status ON dungeon_runs(character_id, status);
+
+-- v0.6: active mine boss. One boss per mine, spawned by the GM event and kept
+-- across runs/restarts until a player kills it.
+CREATE TABLE IF NOT EXISTS mine_bosses (
+  dungeon_id TEXT PRIMARY KEY,
+  room_index INTEGER NOT NULL,
+  mob_ids_json TEXT NOT NULL,
+  pack_size INTEGER NOT NULL DEFAULT 1,
+  spawned_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- v0.6: read-only world chronicle. GM events and mine-boss spawns/kills are
+-- appended here; the feed screen reads it together with live world/battle data.
+CREATE TABLE IF NOT EXISTS world_feed (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  kind TEXT NOT NULL,
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_world_feed_created ON world_feed(id);
+
+-- v0.6: scenario-master activities. Solo battles are claimed by one character;
+-- server events are informational and stay active until they expire.
+CREATE TABLE IF NOT EXISTS world_activities (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  template_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('solo_battle', 'server_event')),
+  scope TEXT NOT NULL CHECK (scope IN ('solo', 'server')),
+  location_id TEXT NOT NULL,
+  title_key TEXT NOT NULL,
+  description_key TEXT NOT NULL,
+  mob_ids_json TEXT NOT NULL DEFAULT '[]',
+  pack_size INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL CHECK (status IN ('active', 'claimed', 'expired')) DEFAULT 'active',
+  claimed_by INTEGER NULL,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  resolved_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_world_activities_status ON world_activities(status, expires_at);
+CREATE INDEX IF NOT EXISTS idx_world_activities_location ON world_activities(location_id, scope);
 
 -- v0.6: enlistment-office operations. A run walks through its mission rooms;
 -- character_missions remembers first completion (the one-time perk point).

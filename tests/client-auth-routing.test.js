@@ -31,6 +31,8 @@ const mocks = vi.hoisted(() => ({
   renderQuests: vi.fn(),
   renderQuestTracker: vi.fn(),
   removeQuestTracker: vi.fn(),
+  renderWorldPanel: vi.fn(),
+  disposeWorldPanel: vi.fn(),
   renderBattleMap: vi.fn(),
   renderDungeon: vi.fn(),
   renderDungeonResult: vi.fn(),
@@ -80,6 +82,10 @@ vi.mock('../client/js/screens/quests.js', () => ({ renderQuests: mocks.renderQue
 vi.mock('../client/js/screens/quest-tracker.js', () => ({
   renderQuestTracker: mocks.renderQuestTracker,
   removeQuestTracker: mocks.removeQuestTracker,
+}));
+vi.mock('../client/js/screens/world-panel.js', () => ({
+  renderWorldPanel: mocks.renderWorldPanel,
+  disposeWorldPanel: mocks.disposeWorldPanel,
 }));
 vi.mock('../client/js/screens/battle-map.js', () => ({ renderBattleMap: mocks.renderBattleMap }));
 vi.mock('../client/js/screens/dungeon.js', () => ({ renderDungeon: mocks.renderDungeon }));

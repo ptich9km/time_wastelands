@@ -82,5 +82,7 @@ describe('dungeon error codes', () => {
     expect(DUNGEON_ERRORS.has('no_character')).toBe(true);
     expect(DUNGEON_ERRORS.has('already_completed')).toBe(true);
     expect(DUNGEON_ERRORS.has('active_battle')).toBe(true);
+    expect(DUNGEON_ERRORS.has('not_adjacent')).toBe(true);
+    expect(DUNGEON_ERRORS.has('not_at_entrance')).toBe(true);
   });
 });

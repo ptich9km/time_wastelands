@@ -110,7 +110,8 @@
     "reloadEnergy": 6,
     "useItem": 8,
     "switchWeapon": 4,
-    "flee": 0
+    "flee": 0,
+    "openCrate": 2
   },
   "specialWeapons": {
     "throwAccuracy": 80,

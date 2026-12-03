@@ -200,6 +200,21 @@ export function openDb(dbFile: string): Database.Database {
     db.exec('ALTER TABLE location_actors ADD COLUMN equipment_json TEXT NULL');
   }
 
+  const dungeonRunColumns = new Set(
+    (db.prepare("PRAGMA table_info('dungeon_runs')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (!dungeonRunColumns.has('cleared_json')) {
+    db.exec("ALTER TABLE dungeon_runs ADD COLUMN cleared_json TEXT NOT NULL DEFAULT '[]'");
+  }
+  if (!dungeonRunColumns.has('boss_killed')) {
+    db.exec('ALTER TABLE dungeon_runs ADD COLUMN boss_killed INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!dungeonRunColumns.has('boss_loot_json')) {
+    db.exec("ALTER TABLE dungeon_runs ADD COLUMN boss_loot_json TEXT NOT NULL DEFAULT '[]'");
+  }
+
   const columns = new Set(
     (db.prepare("PRAGMA table_info('battle_sessions')").all() as { name: string }[]).map(
       (c) => c.name,

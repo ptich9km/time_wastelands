@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.3",
   "dungeons": [
     {
       "id": "deep_mine_dungeon",
@@ -8,16 +8,4039 @@
       "locationId": "mine_entrance",
       "minLevel": 2,
       "rooms": [
-        { "type": "combat", "mobIds": ["pipe_rat", "pipe_rat"], "nameKey": "dungeon.deep_mine.room.1" },
-        { "type": "combat", "mobIds": ["spore_youth", "pipe_rat"], "nameKey": "dungeon.deep_mine.room.2" },
         {
-          "type": "boss",
-          "mobIds": ["rat_elder"],
+          "type": "safe",
+          "mobIds": [],
+          "nameKey": "dungeon.deep_mine.entrance",
+          "depth": 0,
+          "neighbors": [
+            1,
+            10
+          ],
+          "gridX": 0,
+          "gridY": 0,
+          "number": 800
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 1,
+          "neighbors": [
+            0,
+            2,
+            11
+          ],
+          "gridX": 1,
+          "gridY": 0,
+          "number": 801,
+          "packSize": 2
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 2,
+          "neighbors": [
+            1,
+            3,
+            12
+          ],
+          "gridX": 2,
+          "gridY": 0,
+          "number": 802,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            2,
+            4,
+            13
+          ],
+          "gridX": 3,
+          "gridY": 0,
+          "number": 803,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            3,
+            5,
+            14
+          ],
+          "gridX": 4,
+          "gridY": 0,
+          "number": 804,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            4,
+            6,
+            15
+          ],
+          "gridX": 5,
+          "gridY": 0,
+          "number": 805,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            5,
+            7,
+            16
+          ],
+          "gridX": 6,
+          "gridY": 0,
+          "number": 806,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            6,
+            8,
+            17
+          ],
+          "gridX": 7,
+          "gridY": 0,
+          "number": 807,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            7,
+            9,
+            18
+          ],
+          "gridX": 8,
+          "gridY": 0,
+          "number": 808,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            8,
+            19
+          ],
+          "gridX": 9,
+          "gridY": 0,
+          "number": 809,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 1,
+          "neighbors": [
+            11,
+            0,
+            20
+          ],
+          "gridX": 0,
+          "gridY": 1,
+          "number": 810,
+          "packSize": 2
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 2,
+          "neighbors": [
+            10,
+            12,
+            1,
+            21
+          ],
+          "gridX": 1,
+          "gridY": 1,
+          "number": 811,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            11,
+            13,
+            2,
+            22
+          ],
+          "gridX": 2,
+          "gridY": 1,
+          "number": 812,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            12,
+            14,
+            3,
+            23
+          ],
+          "gridX": 3,
+          "gridY": 1,
+          "number": 813,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            13,
+            15,
+            4,
+            24
+          ],
+          "gridX": 4,
+          "gridY": 1,
+          "number": 814,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            14,
+            16,
+            5,
+            25
+          ],
+          "gridX": 5,
+          "gridY": 1,
+          "number": 815,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            15,
+            17,
+            6,
+            26
+          ],
+          "gridX": 6,
+          "gridY": 1,
+          "number": 816,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            16,
+            18,
+            7,
+            27
+          ],
+          "gridX": 7,
+          "gridY": 1,
+          "number": 817,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            17,
+            19,
+            8,
+            28
+          ],
+          "gridX": 8,
+          "gridY": 1,
+          "number": 818,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            18,
+            9,
+            29
+          ],
+          "gridX": 9,
+          "gridY": 1,
+          "number": 819,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 2,
+          "neighbors": [
+            21,
+            10,
+            30
+          ],
+          "gridX": 0,
+          "gridY": 2,
+          "number": 820,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            20,
+            22,
+            11,
+            31
+          ],
+          "gridX": 1,
+          "gridY": 2,
+          "number": 821,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            21,
+            23,
+            12,
+            32
+          ],
+          "gridX": 2,
+          "gridY": 2,
+          "number": 822,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            22,
+            24,
+            13,
+            33
+          ],
+          "gridX": 3,
+          "gridY": 2,
+          "number": 823,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            23,
+            25,
+            14,
+            34
+          ],
+          "gridX": 4,
+          "gridY": 2,
+          "number": 824,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            24,
+            26,
+            15,
+            35
+          ],
+          "gridX": 5,
+          "gridY": 2,
+          "number": 825,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            25,
+            27,
+            16,
+            36
+          ],
+          "gridX": 6,
+          "gridY": 2,
+          "number": 826,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            26,
+            28,
+            17,
+            37
+          ],
+          "gridX": 7,
+          "gridY": 2,
+          "number": 827,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            27,
+            29,
+            18,
+            38
+          ],
+          "gridX": 8,
+          "gridY": 2,
+          "number": 828,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            28,
+            19,
+            39
+          ],
+          "gridX": 9,
+          "gridY": 2,
+          "number": 829,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            31,
+            20,
+            40
+          ],
+          "gridX": 0,
+          "gridY": 3,
+          "number": 830,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            30,
+            32,
+            21,
+            41
+          ],
+          "gridX": 1,
+          "gridY": 3,
+          "number": 831,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            31,
+            33,
+            22,
+            42
+          ],
+          "gridX": 2,
+          "gridY": 3,
+          "number": 832,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            32,
+            34,
+            23,
+            43
+          ],
+          "gridX": 3,
+          "gridY": 3,
+          "number": 833,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            33,
+            35,
+            24,
+            44
+          ],
+          "gridX": 4,
+          "gridY": 3,
+          "number": 834,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            34,
+            36,
+            25,
+            45
+          ],
+          "gridX": 5,
+          "gridY": 3,
+          "number": 835,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            35,
+            37,
+            26,
+            46
+          ],
+          "gridX": 6,
+          "gridY": 3,
+          "number": 836,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            36,
+            38,
+            27,
+            47
+          ],
+          "gridX": 7,
+          "gridY": 3,
+          "number": 837,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            37,
+            39,
+            28,
+            48
+          ],
+          "gridX": 8,
+          "gridY": 3,
+          "number": 838,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            38,
+            29,
+            49
+          ],
+          "gridX": 9,
+          "gridY": 3,
+          "number": 839,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            41,
+            30,
+            50
+          ],
+          "gridX": 0,
+          "gridY": 4,
+          "number": 840,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            40,
+            42,
+            31,
+            51
+          ],
+          "gridX": 1,
+          "gridY": 4,
+          "number": 841,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            41,
+            43,
+            32,
+            52
+          ],
+          "gridX": 2,
+          "gridY": 4,
+          "number": 842,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            42,
+            44,
+            33,
+            53
+          ],
+          "gridX": 3,
+          "gridY": 4,
+          "number": 843,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            43,
+            45,
+            34,
+            54
+          ],
+          "gridX": 4,
+          "gridY": 4,
+          "number": 844,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            44,
+            46,
+            35,
+            55
+          ],
+          "gridX": 5,
+          "gridY": 4,
+          "number": 845,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            45,
+            47,
+            36,
+            56
+          ],
+          "gridX": 6,
+          "gridY": 4,
+          "number": 846,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            46,
+            48,
+            37,
+            57
+          ],
+          "gridX": 7,
+          "gridY": 4,
+          "number": 847,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            47,
+            49,
+            38,
+            58
+          ],
+          "gridX": 8,
+          "gridY": 4,
+          "number": 848,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            48,
+            39,
+            59
+          ],
+          "gridX": 9,
+          "gridY": 4,
+          "number": 849,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            51,
+            40,
+            60
+          ],
+          "gridX": 0,
+          "gridY": 5,
+          "number": 850,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            50,
+            52,
+            41,
+            61
+          ],
+          "gridX": 1,
+          "gridY": 5,
+          "number": 851,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            51,
+            53,
+            42,
+            62
+          ],
+          "gridX": 2,
+          "gridY": 5,
+          "number": 852,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            52,
+            54,
+            43,
+            63
+          ],
+          "gridX": 3,
+          "gridY": 5,
+          "number": 853,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            53,
+            55,
+            44,
+            64
+          ],
+          "gridX": 4,
+          "gridY": 5,
+          "number": 854,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            54,
+            56,
+            45,
+            65
+          ],
+          "gridX": 5,
+          "gridY": 5,
+          "number": 855,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            55,
+            57,
+            46,
+            66
+          ],
+          "gridX": 6,
+          "gridY": 5,
+          "number": 856,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            56,
+            58,
+            47,
+            67
+          ],
+          "gridX": 7,
+          "gridY": 5,
+          "number": 857,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            57,
+            59,
+            48,
+            68
+          ],
+          "gridX": 8,
+          "gridY": 5,
+          "number": 858,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            58,
+            49,
+            69
+          ],
+          "gridX": 9,
+          "gridY": 5,
+          "number": 859,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            61,
+            50,
+            70
+          ],
+          "gridX": 0,
+          "gridY": 6,
+          "number": 860,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            60,
+            62,
+            51,
+            71
+          ],
+          "gridX": 1,
+          "gridY": 6,
+          "number": 861,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            61,
+            63,
+            52,
+            72
+          ],
+          "gridX": 2,
+          "gridY": 6,
+          "number": 862,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            62,
+            64,
+            53,
+            73
+          ],
+          "gridX": 3,
+          "gridY": 6,
+          "number": 863,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            63,
+            65,
+            54,
+            74
+          ],
+          "gridX": 4,
+          "gridY": 6,
+          "number": 864,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            64,
+            66,
+            55,
+            75
+          ],
+          "gridX": 5,
+          "gridY": 6,
+          "number": 865,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            65,
+            67,
+            56,
+            76
+          ],
+          "gridX": 6,
+          "gridY": 6,
+          "number": 866,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            66,
+            68,
+            57,
+            77
+          ],
+          "gridX": 7,
+          "gridY": 6,
+          "number": 867,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            67,
+            69,
+            58,
+            78
+          ],
+          "gridX": 8,
+          "gridY": 6,
+          "number": 868,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            68,
+            59,
+            79
+          ],
+          "gridX": 9,
+          "gridY": 6,
+          "number": 869,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            71,
+            60,
+            80
+          ],
+          "gridX": 0,
+          "gridY": 7,
+          "number": 870,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            70,
+            72,
+            61,
+            81
+          ],
+          "gridX": 1,
+          "gridY": 7,
+          "number": 871,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            71,
+            73,
+            62,
+            82
+          ],
+          "gridX": 2,
+          "gridY": 7,
+          "number": 872,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            72,
+            74,
+            63,
+            83
+          ],
+          "gridX": 3,
+          "gridY": 7,
+          "number": 873,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            73,
+            75,
+            64,
+            84
+          ],
+          "gridX": 4,
+          "gridY": 7,
+          "number": 874,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            74,
+            76,
+            65,
+            85
+          ],
+          "gridX": 5,
+          "gridY": 7,
+          "number": 875,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            75,
+            77,
+            66,
+            86
+          ],
+          "gridX": 6,
+          "gridY": 7,
+          "number": 876,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            76,
+            78,
+            67,
+            87
+          ],
+          "gridX": 7,
+          "gridY": 7,
+          "number": 877,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            77,
+            79,
+            68,
+            88
+          ],
+          "gridX": 8,
+          "gridY": 7,
+          "number": 878,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 16,
+          "neighbors": [
+            78,
+            69,
+            89
+          ],
+          "gridX": 9,
+          "gridY": 7,
+          "number": 879,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            81,
+            70,
+            90
+          ],
+          "gridX": 0,
+          "gridY": 8,
+          "number": 880,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            80,
+            82,
+            71,
+            91
+          ],
+          "gridX": 1,
+          "gridY": 8,
+          "number": 881,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            81,
+            83,
+            72,
+            92
+          ],
+          "gridX": 2,
+          "gridY": 8,
+          "number": 882,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            82,
+            84,
+            73,
+            93
+          ],
+          "gridX": 3,
+          "gridY": 8,
+          "number": 883,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            83,
+            85,
+            74,
+            94
+          ],
+          "gridX": 4,
+          "gridY": 8,
+          "number": 884,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            84,
+            86,
+            75,
+            95
+          ],
+          "gridX": 5,
+          "gridY": 8,
+          "number": 885,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            85,
+            87,
+            76,
+            96
+          ],
+          "gridX": 6,
+          "gridY": 8,
+          "number": 886,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            86,
+            88,
+            77,
+            97
+          ],
+          "gridX": 7,
+          "gridY": 8,
+          "number": 887,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 16,
+          "neighbors": [
+            87,
+            89,
+            78,
+            98
+          ],
+          "gridX": 8,
+          "gridY": 8,
+          "number": 888,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 17,
+          "neighbors": [
+            88,
+            79,
+            99
+          ],
+          "gridX": 9,
+          "gridY": 8,
+          "number": 889,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            91,
+            80
+          ],
+          "gridX": 0,
+          "gridY": 9,
+          "number": 890,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            90,
+            92,
+            81
+          ],
+          "gridX": 1,
+          "gridY": 9,
+          "number": 891,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            91,
+            93,
+            82
+          ],
+          "gridX": 2,
+          "gridY": 9,
+          "number": 892,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            92,
+            94,
+            83
+          ],
+          "gridX": 3,
+          "gridY": 9,
+          "number": 893,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            93,
+            95,
+            84
+          ],
+          "gridX": 4,
+          "gridY": 9,
+          "number": 894,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            94,
+            96,
+            85
+          ],
+          "gridX": 5,
+          "gridY": 9,
+          "number": 895,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            95,
+            97,
+            86
+          ],
+          "gridX": 6,
+          "gridY": 9,
+          "number": 896,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 16,
+          "neighbors": [
+            96,
+            98,
+            87
+          ],
+          "gridX": 7,
+          "gridY": 9,
+          "number": 897,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 17,
+          "neighbors": [
+            97,
+            99,
+            88
+          ],
+          "gridX": 8,
+          "gridY": 9,
+          "number": 898,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.deep_mine.cell",
+          "depth": 18,
+          "neighbors": [
+            98,
+            89
+          ],
+          "gridX": 9,
+          "gridY": 9,
+          "number": 899,
+          "packSize": 8
+        }
+      ],
+      "kind": "mine",
+      "mine": {
+        "levelPerDepth": 0.45,
+        "hpPerLevel": 0.12,
+        "damagePerLevel": 0.1,
+        "statPerLevel": 0.4,
+        "maxMobs": 8,
+        "crateChance": 0.35,
+        "crateLoot": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 35,
+            "minQty": 1,
+            "maxQty": 3
+          },
+          {
+            "itemId": "polymer",
+            "weight": 25,
+            "minQty": 1,
+            "maxQty": 2
+          },
+          {
+            "itemId": "sulfur",
+            "weight": 20,
+            "minQty": 1,
+            "maxQty": 2
+          },
+          {
+            "itemId": "wood",
+            "weight": 15,
+            "minQty": 1,
+            "maxQty": 3
+          },
+          {
+            "itemId": "spore_sample",
+            "weight": 5,
+            "minQty": 1,
+            "maxQty": 1
+          }
+        ],
+        "boss": {
+          "mobIds": [
+            "rat_elder",
+            "spore_priest"
+          ],
+          "packSize": 1,
+          "minDepth": 1,
           "nameKey": "dungeon.deep_mine.boss",
           "guaranteedLoot": [
-            { "itemId": "medkit", "qty": 2 },
-            { "itemId": "army_tag", "qty": 5 }
+            {
+              "itemId": "medkit",
+              "qty": 2
+            },
+            {
+              "itemId": "army_tag",
+              "qty": 5
+            }
           ]
+        }
+      }
+    },
+    {
+      "id": "coal_pit_mine",
+      "nameKey": "dungeon.coal_mine.name",
+      "descriptionKey": "dungeon.coal_mine.desc",
+      "locationId": "coal_pit",
+      "minLevel": 3,
+      "kind": "mine",
+      "mine": {
+        "levelPerDepth": 0.5,
+        "hpPerLevel": 0.12,
+        "damagePerLevel": 0.1,
+        "statPerLevel": 0.4,
+        "maxMobs": 8,
+        "crateChance": 0.4,
+        "crateLoot": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 35,
+            "minQty": 1,
+            "maxQty": 3
+          },
+          {
+            "itemId": "polymer",
+            "weight": 25,
+            "minQty": 1,
+            "maxQty": 2
+          },
+          {
+            "itemId": "sulfur",
+            "weight": 20,
+            "minQty": 1,
+            "maxQty": 2
+          },
+          {
+            "itemId": "wood",
+            "weight": 15,
+            "minQty": 1,
+            "maxQty": 3
+          },
+          {
+            "itemId": "spore_sample",
+            "weight": 5,
+            "minQty": 1,
+            "maxQty": 1
+          }
+        ],
+        "boss": {
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rust_hulk"
+          ],
+          "packSize": 1,
+          "minDepth": 1,
+          "nameKey": "dungeon.coal_mine.nest",
+          "guaranteedLoot": [
+            {
+              "itemId": "stimpack",
+              "qty": 2
+            },
+            {
+              "itemId": "spore_sample",
+              "qty": 5
+            },
+            {
+              "itemId": "army_tag",
+              "qty": 20
+            }
+          ]
+        }
+      },
+      "rooms": [
+        {
+          "type": "safe",
+          "mobIds": [],
+          "nameKey": "dungeon.coal_mine.entrance",
+          "depth": 0,
+          "neighbors": [
+            1,
+            10
+          ],
+          "gridX": 0,
+          "gridY": 0,
+          "number": 900
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 1,
+          "neighbors": [
+            0,
+            2,
+            11
+          ],
+          "gridX": 1,
+          "gridY": 0,
+          "number": 901,
+          "packSize": 2
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 2,
+          "neighbors": [
+            1,
+            3,
+            12
+          ],
+          "gridX": 2,
+          "gridY": 0,
+          "number": 902,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            2,
+            4,
+            13
+          ],
+          "gridX": 3,
+          "gridY": 0,
+          "number": 903,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            3,
+            5,
+            14
+          ],
+          "gridX": 4,
+          "gridY": 0,
+          "number": 904,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            4,
+            6,
+            15
+          ],
+          "gridX": 5,
+          "gridY": 0,
+          "number": 905,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            5,
+            7,
+            16
+          ],
+          "gridX": 6,
+          "gridY": 0,
+          "number": 906,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            6,
+            8,
+            17
+          ],
+          "gridX": 7,
+          "gridY": 0,
+          "number": 907,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            7,
+            9,
+            18
+          ],
+          "gridX": 8,
+          "gridY": 0,
+          "number": 908,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            8,
+            19
+          ],
+          "gridX": 9,
+          "gridY": 0,
+          "number": 909,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 1,
+          "neighbors": [
+            11,
+            0,
+            20
+          ],
+          "gridX": 0,
+          "gridY": 1,
+          "number": 910,
+          "packSize": 2
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 2,
+          "neighbors": [
+            10,
+            12,
+            1,
+            21
+          ],
+          "gridX": 1,
+          "gridY": 1,
+          "number": 911,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            11,
+            13,
+            2,
+            22
+          ],
+          "gridX": 2,
+          "gridY": 1,
+          "number": 912,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            12,
+            14,
+            3,
+            23
+          ],
+          "gridX": 3,
+          "gridY": 1,
+          "number": 913,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            13,
+            15,
+            4,
+            24
+          ],
+          "gridX": 4,
+          "gridY": 1,
+          "number": 914,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            14,
+            16,
+            5,
+            25
+          ],
+          "gridX": 5,
+          "gridY": 1,
+          "number": 915,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            15,
+            17,
+            6,
+            26
+          ],
+          "gridX": 6,
+          "gridY": 1,
+          "number": 916,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            16,
+            18,
+            7,
+            27
+          ],
+          "gridX": 7,
+          "gridY": 1,
+          "number": 917,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            17,
+            19,
+            8,
+            28
+          ],
+          "gridX": 8,
+          "gridY": 1,
+          "number": 918,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            18,
+            9,
+            29
+          ],
+          "gridX": 9,
+          "gridY": 1,
+          "number": 919,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "pipe_rat",
+            "cave_bat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 2,
+          "neighbors": [
+            21,
+            10,
+            30
+          ],
+          "gridX": 0,
+          "gridY": 2,
+          "number": 920,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            20,
+            22,
+            11,
+            31
+          ],
+          "gridX": 1,
+          "gridY": 2,
+          "number": 921,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            21,
+            23,
+            12,
+            32
+          ],
+          "gridX": 2,
+          "gridY": 2,
+          "number": 922,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            22,
+            24,
+            13,
+            33
+          ],
+          "gridX": 3,
+          "gridY": 2,
+          "number": 923,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            23,
+            25,
+            14,
+            34
+          ],
+          "gridX": 4,
+          "gridY": 2,
+          "number": 924,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            24,
+            26,
+            15,
+            35
+          ],
+          "gridX": 5,
+          "gridY": 2,
+          "number": 925,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            25,
+            27,
+            16,
+            36
+          ],
+          "gridX": 6,
+          "gridY": 2,
+          "number": 926,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            26,
+            28,
+            17,
+            37
+          ],
+          "gridX": 7,
+          "gridY": 2,
+          "number": 927,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            27,
+            29,
+            18,
+            38
+          ],
+          "gridX": 8,
+          "gridY": 2,
+          "number": 928,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            28,
+            19,
+            39
+          ],
+          "gridX": 9,
+          "gridY": 2,
+          "number": 929,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 3,
+          "neighbors": [
+            31,
+            20,
+            40
+          ],
+          "gridX": 0,
+          "gridY": 3,
+          "number": 930,
+          "packSize": 3
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            30,
+            32,
+            21,
+            41
+          ],
+          "gridX": 1,
+          "gridY": 3,
+          "number": 931,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            31,
+            33,
+            22,
+            42
+          ],
+          "gridX": 2,
+          "gridY": 3,
+          "number": 932,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            32,
+            34,
+            23,
+            43
+          ],
+          "gridX": 3,
+          "gridY": 3,
+          "number": 933,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            33,
+            35,
+            24,
+            44
+          ],
+          "gridX": 4,
+          "gridY": 3,
+          "number": 934,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            34,
+            36,
+            25,
+            45
+          ],
+          "gridX": 5,
+          "gridY": 3,
+          "number": 935,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            35,
+            37,
+            26,
+            46
+          ],
+          "gridX": 6,
+          "gridY": 3,
+          "number": 936,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            36,
+            38,
+            27,
+            47
+          ],
+          "gridX": 7,
+          "gridY": 3,
+          "number": 937,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            37,
+            39,
+            28,
+            48
+          ],
+          "gridX": 8,
+          "gridY": 3,
+          "number": 938,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            38,
+            29,
+            49
+          ],
+          "gridX": 9,
+          "gridY": 3,
+          "number": 939,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_youth",
+            "cave_bat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 4,
+          "neighbors": [
+            41,
+            30,
+            50
+          ],
+          "gridX": 0,
+          "gridY": 4,
+          "number": 940,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            40,
+            42,
+            31,
+            51
+          ],
+          "gridX": 1,
+          "gridY": 4,
+          "number": 941,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            41,
+            43,
+            32,
+            52
+          ],
+          "gridX": 2,
+          "gridY": 4,
+          "number": 942,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            42,
+            44,
+            33,
+            53
+          ],
+          "gridX": 3,
+          "gridY": 4,
+          "number": 943,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            43,
+            45,
+            34,
+            54
+          ],
+          "gridX": 4,
+          "gridY": 4,
+          "number": 944,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            44,
+            46,
+            35,
+            55
+          ],
+          "gridX": 5,
+          "gridY": 4,
+          "number": 945,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            45,
+            47,
+            36,
+            56
+          ],
+          "gridX": 6,
+          "gridY": 4,
+          "number": 946,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            46,
+            48,
+            37,
+            57
+          ],
+          "gridX": 7,
+          "gridY": 4,
+          "number": 947,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            47,
+            49,
+            38,
+            58
+          ],
+          "gridX": 8,
+          "gridY": 4,
+          "number": 948,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            48,
+            39,
+            59
+          ],
+          "gridX": 9,
+          "gridY": 4,
+          "number": 949,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 5,
+          "neighbors": [
+            51,
+            40,
+            60
+          ],
+          "gridX": 0,
+          "gridY": 5,
+          "number": 950,
+          "packSize": 4
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            50,
+            52,
+            41,
+            61
+          ],
+          "gridX": 1,
+          "gridY": 5,
+          "number": 951,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            51,
+            53,
+            42,
+            62
+          ],
+          "gridX": 2,
+          "gridY": 5,
+          "number": 952,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            52,
+            54,
+            43,
+            63
+          ],
+          "gridX": 3,
+          "gridY": 5,
+          "number": 953,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            53,
+            55,
+            44,
+            64
+          ],
+          "gridX": 4,
+          "gridY": 5,
+          "number": 954,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            54,
+            56,
+            45,
+            65
+          ],
+          "gridX": 5,
+          "gridY": 5,
+          "number": 955,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            55,
+            57,
+            46,
+            66
+          ],
+          "gridX": 6,
+          "gridY": 5,
+          "number": 956,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            56,
+            58,
+            47,
+            67
+          ],
+          "gridX": 7,
+          "gridY": 5,
+          "number": 957,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            57,
+            59,
+            48,
+            68
+          ],
+          "gridX": 8,
+          "gridY": 5,
+          "number": 958,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            58,
+            49,
+            69
+          ],
+          "gridX": 9,
+          "gridY": 5,
+          "number": 959,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 6,
+          "neighbors": [
+            61,
+            50,
+            70
+          ],
+          "gridX": 0,
+          "gridY": 6,
+          "number": 960,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            60,
+            62,
+            51,
+            71
+          ],
+          "gridX": 1,
+          "gridY": 6,
+          "number": 961,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            61,
+            63,
+            52,
+            72
+          ],
+          "gridX": 2,
+          "gridY": 6,
+          "number": 962,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            62,
+            64,
+            53,
+            73
+          ],
+          "gridX": 3,
+          "gridY": 6,
+          "number": 963,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            63,
+            65,
+            54,
+            74
+          ],
+          "gridX": 4,
+          "gridY": 6,
+          "number": 964,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            64,
+            66,
+            55,
+            75
+          ],
+          "gridX": 5,
+          "gridY": 6,
+          "number": 965,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            65,
+            67,
+            56,
+            76
+          ],
+          "gridX": 6,
+          "gridY": 6,
+          "number": 966,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            66,
+            68,
+            57,
+            77
+          ],
+          "gridX": 7,
+          "gridY": 6,
+          "number": 967,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            67,
+            69,
+            58,
+            78
+          ],
+          "gridX": 8,
+          "gridY": 6,
+          "number": 968,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            68,
+            59,
+            79
+          ],
+          "gridX": 9,
+          "gridY": 6,
+          "number": 969,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_hound",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 7,
+          "neighbors": [
+            71,
+            60,
+            80
+          ],
+          "gridX": 0,
+          "gridY": 7,
+          "number": 970,
+          "packSize": 5
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            70,
+            72,
+            61,
+            81
+          ],
+          "gridX": 1,
+          "gridY": 7,
+          "number": 971,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            71,
+            73,
+            62,
+            82
+          ],
+          "gridX": 2,
+          "gridY": 7,
+          "number": 972,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            72,
+            74,
+            63,
+            83
+          ],
+          "gridX": 3,
+          "gridY": 7,
+          "number": 973,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            73,
+            75,
+            64,
+            84
+          ],
+          "gridX": 4,
+          "gridY": 7,
+          "number": 974,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            74,
+            76,
+            65,
+            85
+          ],
+          "gridX": 5,
+          "gridY": 7,
+          "number": 975,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            75,
+            77,
+            66,
+            86
+          ],
+          "gridX": 6,
+          "gridY": 7,
+          "number": 976,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            76,
+            78,
+            67,
+            87
+          ],
+          "gridX": 7,
+          "gridY": 7,
+          "number": 977,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            77,
+            79,
+            68,
+            88
+          ],
+          "gridX": 8,
+          "gridY": 7,
+          "number": 978,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 16,
+          "neighbors": [
+            78,
+            69,
+            89
+          ],
+          "gridX": 9,
+          "gridY": 7,
+          "number": 979,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 8,
+          "neighbors": [
+            81,
+            70,
+            90
+          ],
+          "gridX": 0,
+          "gridY": 8,
+          "number": 980,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            80,
+            82,
+            71,
+            91
+          ],
+          "gridX": 1,
+          "gridY": 8,
+          "number": 981,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            81,
+            83,
+            72,
+            92
+          ],
+          "gridX": 2,
+          "gridY": 8,
+          "number": 982,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            82,
+            84,
+            73,
+            93
+          ],
+          "gridX": 3,
+          "gridY": 8,
+          "number": 983,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            83,
+            85,
+            74,
+            94
+          ],
+          "gridX": 4,
+          "gridY": 8,
+          "number": 984,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            84,
+            86,
+            75,
+            95
+          ],
+          "gridX": 5,
+          "gridY": 8,
+          "number": 985,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            85,
+            87,
+            76,
+            96
+          ],
+          "gridX": 6,
+          "gridY": 8,
+          "number": 986,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            86,
+            88,
+            77,
+            97
+          ],
+          "gridX": 7,
+          "gridY": 8,
+          "number": 987,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 16,
+          "neighbors": [
+            87,
+            89,
+            78,
+            98
+          ],
+          "gridX": 8,
+          "gridY": 8,
+          "number": 988,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 17,
+          "neighbors": [
+            88,
+            79,
+            99
+          ],
+          "gridX": 9,
+          "gridY": 8,
+          "number": 989,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 9,
+          "neighbors": [
+            91,
+            80
+          ],
+          "gridX": 0,
+          "gridY": 9,
+          "number": 990,
+          "packSize": 6
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_priest",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 10,
+          "neighbors": [
+            90,
+            92,
+            81
+          ],
+          "gridX": 1,
+          "gridY": 9,
+          "number": 991,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 11,
+          "neighbors": [
+            91,
+            93,
+            82
+          ],
+          "gridX": 2,
+          "gridY": 9,
+          "number": 992,
+          "packSize": 7
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 12,
+          "neighbors": [
+            92,
+            94,
+            83
+          ],
+          "gridX": 3,
+          "gridY": 9,
+          "number": 993,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 13,
+          "neighbors": [
+            93,
+            95,
+            84
+          ],
+          "gridX": 4,
+          "gridY": 9,
+          "number": 994,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 14,
+          "neighbors": [
+            94,
+            96,
+            85
+          ],
+          "gridX": 5,
+          "gridY": 9,
+          "number": 995,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 15,
+          "neighbors": [
+            95,
+            97,
+            86
+          ],
+          "gridX": 6,
+          "gridY": 9,
+          "number": 996,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 16,
+          "neighbors": [
+            96,
+            98,
+            87
+          ],
+          "gridX": 7,
+          "gridY": 9,
+          "number": 997,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 17,
+          "neighbors": [
+            97,
+            99,
+            88
+          ],
+          "gridX": 8,
+          "gridY": 9,
+          "number": 998,
+          "packSize": 8
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rat_elder",
+            "spore_priest",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.coal_mine.cell",
+          "depth": 18,
+          "neighbors": [
+            98,
+            89
+          ],
+          "gridX": 9,
+          "gridY": 9,
+          "number": 999,
+          "packSize": 8
         }
       ]
     },
@@ -28,15 +4051,37 @@
       "locationId": "rotten_hollow",
       "minLevel": 4,
       "rooms": [
-        { "type": "combat", "mobIds": ["rot_walker", "spore_youth"], "nameKey": "dungeon.institute_9.room.1" },
-        { "type": "combat", "mobIds": ["rot_walker", "rot_walker"], "nameKey": "dungeon.institute_9.room.2" },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "spore_youth"
+          ],
+          "nameKey": "dungeon.institute_9.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.institute_9.room.2"
+        },
         {
           "type": "boss",
-          "mobIds": ["spore_priest"],
+          "mobIds": [
+            "spore_priest"
+          ],
           "nameKey": "dungeon.institute_9.boss",
           "guaranteedLoot": [
-            { "itemId": "stimpack", "qty": 1 },
-            { "itemId": "military_flashlight", "qty": 1 }
+            {
+              "itemId": "stimpack",
+              "qty": 1
+            },
+            {
+              "itemId": "military_flashlight",
+              "qty": 1
+            }
           ]
         }
       ]
@@ -48,15 +4093,37 @@
       "locationId": "quiet_domes",
       "minLevel": 3,
       "rooms": [
-        { "type": "combat", "mobIds": ["bandit_scout", "bandit_scout"], "nameKey": "dungeon.quiet_domes.room.1" },
-        { "type": "combat", "mobIds": ["bandit_scout", "bandit_brute"], "nameKey": "dungeon.quiet_domes.room.2" },
+        {
+          "type": "combat",
+          "mobIds": [
+            "bandit_scout",
+            "bandit_scout"
+          ],
+          "nameKey": "dungeon.quiet_domes.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "bandit_scout",
+            "bandit_brute"
+          ],
+          "nameKey": "dungeon.quiet_domes.room.2"
+        },
         {
           "type": "boss",
-          "mobIds": ["bandit_brute"],
+          "mobIds": [
+            "bandit_brute"
+          ],
           "nameKey": "dungeon.quiet_domes.boss",
           "guaranteedLoot": [
-            { "itemId": "ammo_medium", "qty": 2 },
-            { "itemId": "old_coin", "qty": 10 }
+            {
+              "itemId": "ammo_medium",
+              "qty": 2
+            },
+            {
+              "itemId": "old_coin",
+              "qty": 10
+            }
           ]
         }
       ]
@@ -68,15 +4135,38 @@
       "locationId": "pine_forest",
       "minLevel": 2,
       "rooms": [
-        { "type": "combat", "mobIds": ["ash_dog", "ash_dog"], "nameKey": "dungeon.pine_cave.room.1" },
-        { "type": "combat", "mobIds": ["gray_widow", "pipe_rat", "pipe_rat"], "nameKey": "dungeon.pine_cave.room.2" },
+        {
+          "type": "combat",
+          "mobIds": [
+            "ash_dog",
+            "ash_dog"
+          ],
+          "nameKey": "dungeon.pine_cave.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "gray_widow",
+            "pipe_rat",
+            "pipe_rat"
+          ],
+          "nameKey": "dungeon.pine_cave.room.2"
+        },
         {
           "type": "boss",
-          "mobIds": ["rat_elder"],
+          "mobIds": [
+            "rat_elder"
+          ],
           "nameKey": "dungeon.pine_cave.boss",
           "guaranteedLoot": [
-            { "itemId": "medkit", "qty": 2 },
-            { "itemId": "rat_pelt", "qty": 5 }
+            {
+              "itemId": "medkit",
+              "qty": 2
+            },
+            {
+              "itemId": "rat_pelt",
+              "qty": 5
+            }
           ]
         }
       ]
@@ -88,17 +4178,50 @@
       "locationId": "institute_9",
       "minLevel": 5,
       "rooms": [
-        { "type": "combat", "mobIds": ["spore_priest"], "nameKey": "dungeon.institute_lab.room.1" },
-        { "type": "combat", "mobIds": ["rot_walker", "rot_walker", "spore_hound"], "nameKey": "dungeon.institute_lab.room.2" },
-        { "type": "combat", "mobIds": ["spore_hound", "spore_hound", "rot_walker"], "nameKey": "dungeon.institute_lab.room.3" },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_priest"
+          ],
+          "nameKey": "dungeon.institute_lab.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "rot_walker",
+            "spore_hound"
+          ],
+          "nameKey": "dungeon.institute_lab.room.2"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_hound",
+            "spore_hound",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.institute_lab.room.3"
+        },
         {
           "type": "boss",
-          "mobIds": ["rust_hulk"],
+          "mobIds": [
+            "rust_hulk"
+          ],
           "nameKey": "dungeon.institute_lab.boss",
           "guaranteedLoot": [
-            { "itemId": "stimpack", "qty": 2 },
-            { "itemId": "military_flashlight", "qty": 1 },
-            { "itemId": "army_tag", "qty": 10 }
+            {
+              "itemId": "stimpack",
+              "qty": 2
+            },
+            {
+              "itemId": "military_flashlight",
+              "qty": 1
+            },
+            {
+              "itemId": "army_tag",
+              "qty": 10
+            }
           ]
         }
       ]
@@ -110,16 +4233,41 @@
       "locationId": "waste_edge",
       "minLevel": 4,
       "rooms": [
-        { "type": "combat", "mobIds": ["rot_walker", "rot_walker"], "nameKey": "dungeon.waste_pit.room.1" },
-        { "type": "combat", "mobIds": ["spore_hound", "rot_walker"], "nameKey": "dungeon.waste_pit.room.2" },
+        {
+          "type": "combat",
+          "mobIds": [
+            "rot_walker",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.waste_pit.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_hound",
+            "rot_walker"
+          ],
+          "nameKey": "dungeon.waste_pit.room.2"
+        },
         {
           "type": "boss",
-          "mobIds": ["rust_hulk"],
+          "mobIds": [
+            "rust_hulk"
+          ],
           "nameKey": "dungeon.waste_pit.boss",
           "guaranteedLoot": [
-            { "itemId": "spore_sample", "qty": 3 },
-            { "itemId": "spore_cloak", "qty": 1 },
-            { "itemId": "army_tag", "qty": 8 }
+            {
+              "itemId": "spore_sample",
+              "qty": 3
+            },
+            {
+              "itemId": "spore_cloak",
+              "qty": 1
+            },
+            {
+              "itemId": "army_tag",
+              "qty": 8
+            }
           ]
         }
       ]

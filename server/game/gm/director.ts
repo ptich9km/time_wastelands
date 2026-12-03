@@ -18,6 +18,10 @@ export interface GmContext {
   battleMode?: 'solo' | 'coop' | 'pvp';
   battleRound?: number;
   battlePlayers?: number;
+  // v0.6: set when the current mine can receive a boss. `hasMineBoss` blocks a
+  // second spawn until the first one is killed.
+  mineDungeonId?: string;
+  hasMineBoss?: boolean;
 }
 
 function battleEligible(event: GmEvent, ctx: GmContext): boolean {
@@ -31,11 +35,22 @@ function battleEligible(event: GmEvent, ctx: GmContext): boolean {
   return true;
 }
 
+function effectEligible(event: GmEvent, ctx: GmContext): boolean {
+  // A boss event is only meaningful where a mine with a boss config exists and
+  // that mine has no active boss. This is structural, so every fallback path
+  // must respect it.
+  if (event.effect === 'spawn_mine_boss') {
+    if (!ctx.mineDungeonId || ctx.hasMineBoss) return false;
+  }
+  return true;
+}
+
 function eligible(event: GmEvent, ctx: GmContext, useFilters: boolean): boolean {
   if (ctx.partySize < event.minPartySize || ctx.partySize > event.maxPartySize) {
     return false;
   }
   if (!battleEligible(event, ctx)) return false;
+  if (!effectEligible(event, ctx)) return false;
   if (!useFilters) return true;
   if (event.locationTypes.length > 0 && !event.locationTypes.includes(ctx.locationType)) {
     return false;
@@ -74,5 +89,9 @@ export function pickGmEvent(
   const partyOnly = data.events.filter((event) => eligible(event, ctx, false));
   if (partyOnly.length > 0) return weightedPick(partyOnly, rng);
 
-  return data.events.find((event) => battleEligible(event, ctx)) ?? null;
+  return (
+    data.events.find(
+      (event) => battleEligible(event, ctx) && effectEligible(event, ctx),
+    ) ?? null
+  );
 }

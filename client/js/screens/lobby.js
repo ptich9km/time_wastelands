@@ -481,6 +481,14 @@ function renderSession(session) {
     const desc = document.createElement('span');
     desc.textContent = t(event.descriptionKey);
     eventBox.append(name, desc);
+    if (event.mineBoss) {
+      const alert = document.createElement('span');
+      alert.className = 'lobby-session-mine-boss';
+      alert.textContent = t('ui.lobby.session.mine_boss', {
+        mine: t(event.mineBoss.dungeonNameKey),
+      });
+      eventBox.append(alert);
+    }
   } else {
     eventBox.textContent = t('ui.lobby.session.event_none');
   }

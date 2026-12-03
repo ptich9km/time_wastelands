@@ -8,8 +8,10 @@ import type { BattleLogEntry, BattleState } from './state';
 import type { Lang } from '../../i18n';
 import { t } from '../../i18n';
 import { applyAction, runEnemyTurn } from './engine';
-import { getEquipped, getInventory, removeItem } from '../../db/inventory-repo';
+import { addItem, getEquipped, getInventory, removeItem } from '../../db/inventory-repo';
 import { getCharacter } from '../entities/character';
+import type { DungeonMineConfig } from '../../schemas/dungeons';
+import { pickCrateHex, rollMineCrate, scaleMobForMine } from './mine';
 import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
@@ -44,12 +46,14 @@ function mobsForEngine(
   goldenConfig: ReturnType<typeof spawnConfigGolden>,
 ): Mob[] {
   return mobs.map((mob) => {
+    const mine = state.context.mine;
+    const scaled = mine ? scaleMobForMine(mob, mine.depth, mine.config) : mob;
     const flags = state.participants.filter(
       (p) => p.kind === 'mob' && p.refId === mob.id,
     );
-    if (flags.some((p) => p.isGolden === true)) return applyGolden(mob, true, goldenConfig);
-    if (flags.some((p) => p.isElite === true)) return applyElite(mob, true);
-    return mob;
+    if (flags.some((p) => p.isGolden === true)) return applyGolden(scaled, true, goldenConfig);
+    if (flags.some((p) => p.isElite === true)) return applyElite(scaled, true);
+    return scaled;
   });
 }
 
@@ -70,10 +74,17 @@ export interface StartBattleParams {
   isElite?: boolean[];
   // v0.4: golden loot variants; mutually exclusive with isElite.
   isGolden?: boolean[];
-  // Dungeon rooms allow up to 5 mobs; the manual start endpoint keeps 3.
+  // Dungeon rooms allow up to 5 mobs; mines may request up to 8.
   maxMobs?: number;
   // v0.2-C2a: links the battle to a run/room without a separate table.
   dungeonRun?: { id: number; room: number; dungeonId?: string };
+  // v0.6: mine encounter context. Depth scales mobs and enables crate drops.
+  mine?: { depth: number; config: DungeonMineConfig };
+  // A mine cell may deliberately outlevel the player; do not apply travel's
+  // "too hard" gate to it.
+  skipLevelCheck?: boolean;
+  // Deterministic RNG for tests; production uses Math.random.
+  rng?: () => number;
   // v0.6: enlistment-office operation. The battle is fought at `locationId`
   // while the character stays in the office city, and skills do not grow.
   mission?: { id: string; runId: number; room: number; locationId: string };
@@ -109,8 +120,9 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     return { ok: false, error: 'no_weapon' };
   }
   const totalLevel = mobs.reduce((sum, m) => sum + m!.level, 0);
-  // Mission rooms are balanced by their mission band, not by the travel rule.
-  if (!params.mission && totalLevel > character.level + 5) {
+  // Mission rooms are balanced by their mission band; mine cells scale with
+  // depth and may intentionally be stronger than the character.
+  if (!params.mission && !params.skipLevelCheck && totalLevel > character.level + 5) {
     return { ok: false, error: 'too_hard' };
   }
   const battleLocation = params.mission?.locationId ?? character.location_id;
@@ -130,6 +142,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     getCharacterPerkBonuses(db, gameData.perks.perks).initiativeBonusFlat,
     isGolden,
     params.mission?.locationId,
+    params.mine,
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
@@ -140,6 +153,14 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     state.context.missionRunId = params.mission.runId;
     state.context.missionRoom = params.mission.room;
     state.context.missionId = params.mission.id;
+  }
+  if (params.mine) {
+    const rng = params.rng ?? Math.random;
+    const loot = rollMineCrate(params.mine.config, rng);
+    const hex = loot ? pickCrateHex(state, rng) : null;
+    if (loot && hex) {
+      state.crates = [{ id: 'crate_1', hex, ...loot, opened: false }];
+    }
   }
   createBattle(db, state);
   return { ok: true, state };
@@ -244,6 +265,12 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     actorId,
   });
   if (!result.ok) return result;
+
+  // v0.6: a mine crate is awarded to the player who opened it, not to the
+  // battle host. The state already marks it opened, so a replay cannot double.
+  if (result.crateLoot) {
+    addItem(db, result.crateLoot.itemId, result.crateLoot.qty);
+  }
 
   // Stage 9 / v0.5-fix: a successful player shot grows the weapon skill.
   // v0.6: missions are operations, not training — TZ missions never raise skills.

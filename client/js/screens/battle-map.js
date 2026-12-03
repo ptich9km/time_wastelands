@@ -17,7 +17,13 @@ import {
 import { hexRender } from '../battle/hex-render.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
 import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
-import { ARMOR_ANGLE_MULT, buildPath, getArmorAngle, hexToPixel } from '../battle/hex.js';
+import {
+  ARMOR_ANGLE_MULT,
+  buildPath,
+  getArmorAngle,
+  hexDistance,
+  hexToPixel,
+} from '../battle/hex.js';
 import { showBattleResult } from './battle-result.js';
 
 const RECONNECT_DELAY_MS = 2000;
@@ -1276,6 +1282,13 @@ export async function renderBattleMap(container, battleId, options = {}) {
     });
   }
 
+  function findCrateAt(hex) {
+    return (ui.state?.crates ?? []).find(
+      (crate) =>
+        !crate.opened && crate.hex.q === hex.q && crate.hex.r === hex.r,
+    );
+  }
+
   async function beginAttackAt(hex) {
     if (!ui.state || ui.busy) return;
     const target = findMobAt(hex);
@@ -1370,6 +1383,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
     if (ui.mode === 'idle') {
       if (findMobAt(hex)) {
         void beginAttackAt(hex);
+        return;
+      }
+      const crate = findCrateAt(hex);
+      if (crate) {
+        const player = playerOf(ui.state);
+        if (player && hexDistance(player.hex, hex) <= 1) {
+          void doAction({ type: 'openCrate', crateId: crate.id });
+        } else {
+          // Walk to the crate first; the next click opens it.
+          void moveToHex(hex);
+        }
         return;
       }
       // An empty hex is a move order: no separate "move mode" click needed.

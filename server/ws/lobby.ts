@@ -13,6 +13,8 @@ import { getCharacter } from '../game/entities/character';
 import { getActiveBattleForParticipant, updateBattleState } from '../db/battle-repo';
 import { broadcastToRoom } from './battle';
 import { pickGmEvent } from '../game/gm/director';
+import { getMineBoss, spawnMineBoss } from '../db/mine-boss-repo';
+import { addFeedEvent } from '../db/feed-repo';
 import type { GmEvent } from '../schemas/gm-events';
 
 export type LobbyMode = 'pvp' | 'coop';
@@ -35,6 +37,13 @@ export interface GmEventState {
   // v0.6-LAN: set when the directive was selected for an active shared battle.
   battleId?: string;
   battleMode?: 'solo' | 'coop' | 'pvp';
+  // v0.6: set when this directive spawned a mine boss. The client shows the
+  // mine name; the room stays undiscovered until the squad walks into it.
+  mineBoss?: {
+    dungeonId: string;
+    dungeonNameKey: string;
+    bossNameKey: string;
+  };
 }
 
 export interface LobbySessionPlayer {
@@ -253,11 +262,18 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
       app.db && !battle && host.characterId
         ? getCharacter(app.db, host.characterId)
         : null;
+    const locationId = battle?.context.locationId ?? character?.location_id ?? '';
     const location = app.gameData.world.locations.find(
-      (entry) =>
-        entry.id ===
-        (battle?.context.locationId ?? character?.location_id ?? ''),
+      (entry) => entry.id === locationId,
     );
+    const mineDungeon = app.gameData.dungeons.dungeons.find(
+      (dungeon) =>
+        dungeon.kind === 'mine' &&
+        dungeon.locationId === locationId &&
+        dungeon.mine?.boss !== undefined,
+    );
+    const mineBoss =
+      app.db && mineDungeon ? getMineBoss(app.db, mineDungeon.id) : null;
     const event = pickGmEvent(
       gmData,
       {
@@ -269,6 +285,8 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
         battleMode: battle?.context.mode,
         battleRound: battle?.round,
         battlePlayers: battle?.participants.filter((p) => p.kind === 'player').length,
+        mineDungeonId: mineDungeon?.id,
+        hasMineBoss: mineBoss !== null,
       },
       rng,
     );
@@ -277,6 +295,30 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
     if (battle) {
       state.battleId = battle.id;
       state.battleMode = battle.context.mode;
+    }
+    if (event.effect === 'spawn_mine_boss') {
+      if (!app.db || !mineDungeon?.mine?.boss) return null;
+      const boss = spawnMineBoss(app.db, mineDungeon, rng);
+      if (!boss) return null;
+      state.mineBoss = {
+        dungeonId: mineDungeon.id,
+        dungeonNameKey: mineDungeon.nameKey,
+        bossNameKey: mineDungeon.mine.boss.nameKey,
+      };
+    }
+    if (app.db) {
+      if (state.mineBoss) {
+        addFeedEvent(app.db, 'mine_boss_spawned', {
+          dungeonId: state.mineBoss.dungeonId,
+          dungeonNameKey: state.mineBoss.dungeonNameKey,
+          bossNameKey: state.mineBoss.bossNameKey,
+        });
+      } else {
+        addFeedEvent(app.db, 'gm_event', {
+          nameKey: event.nameKey,
+          descriptionKey: event.descriptionKey,
+        });
+      }
     }
     return { event: state, battle };
   };

@@ -151,6 +151,19 @@
       "tone": "calm",
       "cooldown": 2,
       "battleContext": "out_of_battle"
+    },
+    {
+      "id": "mine_boss_awakening",
+      "nameKey": "gm.event.mine_boss_awakening.name",
+      "descriptionKey": "gm.event.mine_boss_awakening.desc",
+      "weight": 14,
+      "tone": "danger",
+      "locationTypes": [
+        "mine"
+      ],
+      "minDanger": 20,
+      "cooldown": 6,
+      "effect": "spawn_mine_boss"
     }
   ]
 }

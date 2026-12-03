@@ -1,0 +1,254 @@
+// v0.6: read-only world chronicle. It combines live location events, active
+// mine bosses and battles with the server's append-only GM feed.
+
+import { getFeed } from '../api.js';
+import { t } from '../i18n.js';
+
+/** @type {ReturnType<typeof setInterval> | null} */
+let refreshTimer = null;
+
+export function disposeFeedScreen() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = null;
+}
+
+function clock(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function addRow(parent, className, title, detail, meta) {
+  const row = document.createElement('div');
+  row.className = `feed-row ${className}`;
+  const head = document.createElement('div');
+  head.className = 'feed-row-head';
+  const name = document.createElement('strong');
+  name.textContent = title;
+  head.append(name);
+  if (meta) {
+    const when = document.createElement('span');
+    when.className = 'feed-row-time';
+    when.textContent = meta;
+    head.append(when);
+  }
+  row.append(head);
+  if (detail) {
+    const text = document.createElement('p');
+    text.className = 'feed-row-detail';
+    text.textContent = detail;
+    row.append(text);
+  }
+  parent.append(row);
+}
+
+function section(title, emptyKey) {
+  const block = document.createElement('section');
+  block.className = 'feed-section panel';
+  const heading = document.createElement('h3');
+  heading.className = 'feed-section-title';
+  heading.textContent = title;
+  const body = document.createElement('div');
+  body.className = 'feed-section-body';
+  const empty = document.createElement('p');
+  empty.className = 'feed-empty';
+  empty.textContent = t(emptyKey);
+  block.append(heading, body);
+  return { block, body, empty };
+}
+
+function feedText(entry) {
+  const payload = entry.payload ?? {};
+  if (entry.kind === 'gm_event') {
+    const nameKey = typeof payload.nameKey === 'string' ? payload.nameKey : '';
+    const descriptionKey =
+      typeof payload.descriptionKey === 'string' ? payload.descriptionKey : '';
+    return nameKey && descriptionKey ? `${t(nameKey)} — ${t(descriptionKey)}` : null;
+  }
+  if (entry.kind === 'mine_boss_spawned') {
+    const mine =
+      typeof payload.dungeonNameKey === 'string'
+        ? t(payload.dungeonNameKey)
+        : t('ui.feed.unknown_mine');
+    return t('ui.feed.boss_spawned', { mine });
+  }
+  if (entry.kind === 'mine_boss_killed') {
+    const mine =
+      typeof payload.dungeonNameKey === 'string'
+        ? t(payload.dungeonNameKey)
+        : t('ui.feed.unknown_mine');
+    const killer =
+      typeof payload.killer === 'string' && payload.killer
+        ? payload.killer
+        : t('ui.feed.unknown_player');
+    return t('ui.feed.boss_killed', { mine, killer });
+  }
+  if (entry.kind === 'activity_created') {
+    const title = typeof payload.titleKey === 'string' ? t(payload.titleKey) : '';
+    const location =
+      typeof payload.locationNameKey === 'string'
+        ? t(payload.locationNameKey)
+        : t('ui.feed.unknown_location');
+    return title ? t('ui.feed.activity_created', { title, location }) : null;
+  }
+  if (entry.kind === 'activity_joined') {
+    const title = typeof payload.titleKey === 'string' ? t(payload.titleKey) : '';
+    const location =
+      typeof payload.locationNameKey === 'string'
+        ? t(payload.locationNameKey)
+        : t('ui.feed.unknown_location');
+    const who =
+      typeof payload.characterName === 'string' && payload.characterName
+        ? payload.characterName
+        : t('ui.feed.unknown_player');
+    return title
+      ? t('ui.feed.activity_joined', { who, title, location })
+      : null;
+  }
+  return null;
+}
+
+function paint(body, data) {
+  body.replaceChildren();
+
+  const world = section(t('ui.feed.world'), 'ui.feed.empty.world');
+  for (const entry of data.world ?? []) {
+    const event = entry.event;
+    const locations = (entry.locations ?? [])
+      .map((location) => t(location.nameKey))
+      .join(' · ');
+    addRow(
+      world.body,
+      `tone-${event.tone}`,
+      t(event.nameKey),
+      `${t(event.descriptionKey)}${locations ? ` · ${locations}` : ''}`,
+      t('ui.feed.until', { time: clock(entry.windowEnd) }),
+    );
+  }
+  if (world.body.childElementCount === 0) world.body.append(world.empty);
+
+  const bosses = section(t('ui.feed.bosses'), 'ui.feed.empty.bosses');
+  for (const boss of data.bosses ?? []) {
+    const bossName = boss.bossNameKey ? ` · ${t(boss.bossNameKey)}` : '';
+    addRow(
+      bosses.body,
+      'tone-danger',
+      `💀 ${t(boss.dungeonNameKey)}${bossName}`,
+      '',
+      t('ui.feed.since', { time: clock(boss.spawnedAt) }),
+    );
+  }
+  if (bosses.body.childElementCount === 0) bosses.body.append(bosses.empty);
+
+  const battles = section(t('ui.feed.battles'), 'ui.feed.empty.battles');
+  for (const battle of data.battles ?? []) {
+    const place = battle.locationNameKey
+      ? t(battle.locationNameKey)
+      : battle.locationId ?? '—';
+    const host = battle.hostName || t('ui.feed.unknown_player');
+    addRow(
+      battles.body,
+      'tone-mystery',
+      `⚔ ${place}`,
+      t('ui.feed.battle_line', {
+        host,
+        players: String(battle.players ?? 0),
+        mode: t(`ui.feed.mode.${battle.mode ?? 'solo'}`),
+      }),
+      clock(battle.createdAt),
+    );
+  }
+  if (battles.body.childElementCount === 0) battles.body.append(battles.empty);
+
+  const chronicle = section(t('ui.feed.chronicle'), 'ui.feed.empty.chronicle');
+  for (const entry of data.events ?? []) {
+    const text = feedText(entry);
+    if (!text) continue;
+    addRow(
+      chronicle.body,
+      entry.kind === 'mine_boss_killed' ? 'tone-loot' : 'tone-danger',
+      text,
+      '',
+      clock(entry.createdAt),
+    );
+  }
+  if (chronicle.body.childElementCount === 0) chronicle.body.append(chronicle.empty);
+
+  body.append(world.block, bosses.block, battles.block, chronicle.block);
+}
+
+export async function renderFeed(container, options = {}) {
+  disposeFeedScreen();
+  const wrap = document.createElement('div');
+  wrap.className = 'feed-screen';
+
+  const header = document.createElement('div');
+  header.className = 'feed-header';
+  const heading = document.createElement('div');
+  const title = document.createElement('h2');
+  title.className = 'feed-title';
+  title.textContent = t('ui.feed.title');
+  const desc = document.createElement('p');
+  desc.className = 'feed-desc';
+  desc.textContent = t('ui.feed.desc');
+  heading.append(title, desc);
+
+  const actions = document.createElement('div');
+  actions.className = 'screen-buttons';
+  const backBtn = document.createElement('button');
+  backBtn.className = 'btn btn-secondary';
+  backBtn.textContent = t('ui.feed.back');
+  backBtn.addEventListener('click', () => options.onBack?.());
+  const refreshBtn = document.createElement('button');
+  refreshBtn.className = 'btn';
+  refreshBtn.textContent = t('ui.feed.refresh');
+  actions.append(backBtn, refreshBtn);
+  header.append(heading, actions);
+
+  const status = document.createElement('p');
+  status.className = 'feed-status';
+  status.textContent = t('ui.feed.loading');
+  const body = document.createElement('div');
+  body.className = 'feed-body';
+  wrap.append(header, status, body);
+  container.replaceChildren(wrap);
+
+  let busy = false;
+  async function refresh() {
+    if (busy) return;
+    busy = true;
+    refreshBtn.disabled = true;
+    const { status: code, data } = await getFeed().catch(() => ({
+      status: 0,
+      data: null,
+    }));
+    busy = false;
+    refreshBtn.disabled = false;
+    if (!wrap.isConnected) {
+      disposeFeedScreen();
+      return;
+    }
+    if (code !== 200 || !data) {
+      status.textContent = t('ui.feed.error');
+      return;
+    }
+    paint(body, data);
+    status.textContent = t('ui.feed.updated', {
+      time: new Date(data.now).toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+      }),
+    });
+  }
+
+  refreshBtn.addEventListener('click', () => void refresh());
+  await refresh();
+  refreshTimer = setInterval(() => {
+    if (!wrap.isConnected) {
+      disposeFeedScreen();
+      return;
+    }
+    void refresh();
+  }, 15_000);
+}

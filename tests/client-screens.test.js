@@ -31,6 +31,14 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getWorld: vi.fn(),
     getDungeonCurrent: vi.fn(),
     getDungeons: vi.fn(),
+    getDungeonBattle: vi.fn(),
+    getFeed: vi.fn(),
+    getActivities: vi.fn(),
+    joinActivity: vi.fn(),
+    dungeonMove: vi.fn(),
+    dungeonNext: vi.fn(),
+    dungeonExit: vi.fn(),
+    dungeonRetreat: vi.fn(),
     getFactionState: vi.fn(),
     unequipItem: vi.fn(),
   };
@@ -45,6 +53,10 @@ import { renderInventory } from '../client/js/screens/inventory.js';
 import { renderCraft } from '../client/js/screens/craft.js';
 import { renderLocation, renderNpcTraining } from '../client/js/screens/location.js';
 import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
+import { renderDungeon } from '../client/js/screens/dungeon.js';
+import { renderFeed, disposeFeedScreen } from '../client/js/screens/feed.js';
+import { renderWorldPanel, disposeWorldPanel } from '../client/js/screens/world-panel.js';
+import { resetRightRail } from '../client/js/screens/right-rail.js';
 import { showTravelEncounter } from '../client/js/screens/travel-encounter.js';
 
 const ROOT = path.resolve(__dirname, '..');
@@ -1351,5 +1363,203 @@ describe('travel encounter', () => {
     expect(api.attackFactionNpc).toHaveBeenCalledWith('soviet_patrol', 'ru');
     expect(onAttack).toHaveBeenCalledWith('battle-1');
     expect(document.querySelector('.encounter-overlay')).toBeNull();
+  });
+});
+
+describe('world activity rail', () => {
+  it('renders a solo activity and joins its battle', async () => {
+    api.getActivities.mockResolvedValue({
+      status: 200,
+      data: {
+        activities: [
+          {
+            id: 7,
+            kind: 'solo_battle',
+            scope: 'solo',
+            locationId: 'coal_pit',
+            locationNameKey: 'location.coal_pit.name',
+            titleKey: 'activity.solo_stalker_ambush.title',
+            descriptionKey: 'activity.solo_stalker_ambush.desc',
+            packSize: 2,
+            createdAt: '2026-12-03T12:00:00.000Z',
+            expiresAt: '2026-12-03T12:20:00.000Z',
+          },
+        ],
+      },
+    });
+    api.joinActivity.mockResolvedValue({
+      status: 200,
+      data: { battle: { id: 'battle-activity' } },
+    });
+    const onBattle = vi.fn();
+    resetRightRail();
+    await renderWorldPanel({
+      onBattle,
+      onOpenFeed: vi.fn(),
+    });
+    expect(document.querySelector('.world-panel-title')?.textContent).toBe(
+      t('ui.world.title'),
+    );
+    expect(document.body.textContent).toContain(
+      t('activity.solo_stalker_ambush.title'),
+    );
+    document.querySelector('.world-activity-join').click();
+    await settle();
+    expect(api.joinActivity).toHaveBeenCalledWith(7, 'ru');
+    expect(onBattle).toHaveBeenCalledWith('battle-activity');
+    disposeWorldPanel();
+    resetRightRail();
+  });
+});
+
+describe('world chronicle', () => {
+  it('renders live events, bosses and GM feed', async () => {
+    api.getFeed.mockResolvedValue({
+      status: 200,
+      data: {
+        now: '2026-12-03T12:00:00.000Z',
+        world: [
+          {
+            event: {
+              id: 'ash_front',
+              nameKey: 'world.event.ash_front.name',
+              descriptionKey: 'world.event.ash_front.desc',
+              tone: 'danger',
+            },
+            windowEnd: '2026-12-03T12:30:00.000Z',
+            locations: [{ id: 'coal_pit', nameKey: 'location.coal_pit.name' }],
+          },
+        ],
+        bosses: [
+          {
+            dungeonId: 'coal_pit_mine',
+            dungeonNameKey: 'dungeon.coal_mine.name',
+            bossNameKey: 'dungeon.coal_mine.nest',
+            spawnedAt: '2026-12-03T11:50:00.000Z',
+          },
+        ],
+        battles: [
+          {
+            id: 'battle-1',
+            locationId: 'zarya',
+            locationNameKey: 'location.zarya.name',
+            hostName: 'Тест',
+            players: 2,
+            mode: 'coop',
+            createdAt: '2026-12-03T11:55:00.000Z',
+          },
+        ],
+        events: [
+          {
+            id: 1,
+            kind: 'mine_boss_killed',
+            payload: {
+              dungeonNameKey: 'dungeon.coal_mine.name',
+              killer: 'Тест',
+            },
+            createdAt: '2026-12-03T11:59:00.000Z',
+          },
+        ],
+      },
+    });
+    const onBack = vi.fn();
+    await renderFeed(root, { onBack });
+    disposeFeedScreen();
+    expect(root.textContent).toContain(t('ui.feed.title'));
+    expect(root.textContent).toContain(t('world.event.ash_front.name'));
+    expect(root.textContent).toContain(t('dungeon.coal_mine.name'));
+    expect(root.textContent).toContain(
+      t('ui.feed.boss_killed', {
+        mine: t('dungeon.coal_mine.name'),
+        killer: 'Тест',
+      }),
+    );
+    root.querySelector('.feed-header .btn-secondary').click();
+    expect(onBack).toHaveBeenCalled();
+  });
+});
+
+describe('mine map', () => {
+  it('renders cells and starts a fight when walking into an uncleared cell', async () => {
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, location_id: 'coal_pit' } },
+    });
+    api.getDungeons.mockResolvedValue({
+      status: 200,
+      data: {
+        dungeons: [
+          {
+            id: 'coal_pit_mine',
+            nameKey: 'dungeon.coal_mine.name',
+            descriptionKey: 'dungeon.coal_mine.desc',
+            locationId: 'coal_pit',
+            minLevel: 3,
+            kind: 'mine',
+            roomsCount: 2,
+            bossNameKey: 'dungeon.coal_mine.nest',
+            rooms: [
+              {
+                index: 0,
+                type: 'safe',
+                nameKey: 'dungeon.coal_mine.entrance',
+                number: 900,
+                depth: 0,
+                neighbors: [1],
+              },
+              {
+                index: 1,
+                type: 'combat',
+                nameKey: 'dungeon.coal_mine.gallery',
+                depth: 1,
+                neighbors: [0],
+              },
+            ],
+          },
+        ],
+      },
+    });
+    api.getDungeonCurrent.mockResolvedValue({
+      status: 200,
+      data: {
+        run: {
+          id: 1,
+          dungeonId: 'coal_pit_mine',
+          currentRoom: 0,
+          status: 'active',
+          clearedRooms: [],
+        },
+        room: { type: 'safe', nameKey: 'dungeon.coal_mine.entrance' },
+        activeBoss: {
+          roomIndex: 1,
+          roomNumber: 901,
+          nameKey: 'dungeon.coal_mine.nest',
+        },
+      },
+    });
+    api.getDungeonBattle.mockResolvedValue({ status: 404, data: null });
+    api.dungeonMove.mockResolvedValue({
+      status: 200,
+      data: {
+        run: { id: 1, dungeonId: 'coal_pit_mine', currentRoom: 1, status: 'active' },
+        room: { type: 'combat', nameKey: 'dungeon.coal_mine.gallery' },
+        battle: { id: 'battle-mine' },
+      },
+    });
+    const onBattle = vi.fn();
+
+    await renderDungeon(root, { onBattle });
+    expect(root.querySelectorAll('.dungeon-mine-cell')).toHaveLength(2);
+    expect(root.textContent).toContain(t('ui.dungeon.room_number', { number: 900 }));
+    expect(root.textContent).toContain(
+      t('ui.dungeon.boss_alert', { name: t('dungeon.coal_mine.nest') }),
+    );
+
+    const cells = [...root.querySelectorAll('.dungeon-mine-cell')];
+    cells[1].click();
+    await settle();
+
+    expect(api.dungeonMove).toHaveBeenCalledWith(1, 'ru');
+    expect(onBattle).toHaveBeenCalledWith('battle-mine', 'coal_pit_mine');
   });
 });

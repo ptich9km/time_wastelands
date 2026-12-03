@@ -393,6 +393,15 @@ body:has(.battle-screen) .battle-map-svg {
   pointer-events: none;
 }
 
+/* v0.6: mine pickup crate. The image stays clickable so the hex handler can
+   turn a click into an openCrate action. */
+.battle-map-svg .battle-crate {
+  cursor: pointer;
+}
+.battle-map-svg .battle-crate-sprite {
+  filter: drop-shadow(0 0 3px rgba(201, 162, 39, 0.8));
+}
+
 /* v0.4: golden mobs — a warm glow ring around the token, no animation so the
    battle redraws stay cheap. The sprite already carries the gold palette. */
 .battle-map-svg .participant.golden .mob-icon,

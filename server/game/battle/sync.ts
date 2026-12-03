@@ -39,7 +39,11 @@ import {
   exitDungeon,
   getActiveRun,
   getDungeon,
+  markDungeonBossKilled,
+  markDungeonRoomCleared,
 } from '../entities/dungeon';
+import { clearMineBoss, getMineBoss } from '../../db/mine-boss-repo';
+import { addFeedEvent } from '../../db/feed-repo';
 import type { Dungeon } from '../../schemas/dungeons';
 import type { Mission } from '../../schemas/missions';
 import {
@@ -297,6 +301,7 @@ function advanceDungeonAfterVictory(
   state: BattleState,
   dungeons: Dungeon[],
   rewards: BattleRewards,
+  killerName: string,
 ): void {
   const runId = state.context.dungeonRunId;
   if (runId === undefined) return;
@@ -306,6 +311,36 @@ function advanceDungeonAfterVictory(
   if (!dungeon) return;
 
   const room = state.context.dungeonRoom ?? run.currentRoom;
+  if (dungeon.kind === 'mine') {
+    // Mine cells are graph nodes: victory marks the cell cleared but does not
+    // move the player. A dynamically spawned boss is global to the mine, so
+    // killing it removes the row for everyone and pays its configured loot
+    // exactly once. The run stays active so the squad can retreat.
+    if (room !== run.currentRoom) return;
+    const cell = dungeon.rooms[room];
+    if (!cell) return;
+    const boss = getMineBoss(db, dungeon.id);
+    if (boss && boss.roomIndex === room) {
+      const loot = (dungeon.mine?.boss?.guaranteedLoot ?? []).map((entry) => ({
+        ...entry,
+      }));
+      for (const entry of loot) {
+        addItem(db, entry.itemId, entry.qty);
+        rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });
+      }
+      markDungeonBossKilled(db, run, loot);
+      clearMineBoss(db, dungeon.id);
+      addFeedEvent(db, 'mine_boss_killed', {
+        dungeonId: dungeon.id,
+        dungeonNameKey: dungeon.nameKey,
+        bossNameKey: dungeon.mine?.boss?.nameKey ?? null,
+        killer: killerName,
+      });
+    }
+    markDungeonRoomCleared(db, run, room);
+    return;
+  }
+
   if (room === dungeon.rooms.length - 1) {
     const done = completeDungeon(db, run, dungeon, null);
     if (done.ok) rewards.loot.push(...done.rewards.items);
@@ -748,7 +783,13 @@ function syncAfterBattleInternal(
       // v0.2-C2b-fix: room progression is part of the battle outcome. The run
       // advances (or completes on the boss room) inside the same transaction,
       // so the client no longer has to hint the cleared room.
-      advanceDungeonAfterVictory(db, state, params.dungeons ?? [], rewards);
+      advanceDungeonAfterVictory(
+        db,
+        state,
+        params.dungeons ?? [],
+        rewards,
+        current.name,
+      );
       // The run belongs to the host, so the payout must run in the host's
       // character context even when a joined ally delivered the last hit.
       runWithCharacter(current.id, () => {

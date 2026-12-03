@@ -93,6 +93,31 @@ find client/js -name '*.js' -exec node --check {} \;
 - `data/gm-events.json` is optional in the `GameData` type so old partial test fixtures still cast, but `loadGameData()` loads and cross-validates it. Do not add event prose directly to the server; keep it in i18n and the list in JSON.
 - Lobby clients still use `/ws/lobby`; the session protocol carries only display data (no IPs). Character ids come from the websocket upgrade identity, so a player must have a selected character to appear in the session roster.
 
+## v0.6 mines (graph, depth, crates)
+
+- `data/dungeons.json` supports `kind: "dungeon" | "mine"`. A mine has a `mine` block (`levelPerDepth`, `hpPerLevel`, `damagePerLevel`, `statPerLevel`, `maxMobs`, `crateChance`, `crateLoot`, optional `boss`) and a cell graph in `rooms`: `depth`, symmetric `neighbors`, optional `packSize` (up to 8). The entrance (index 0) is `type: "safe"` with no `mobIds`; every other cell needs a mob pool. Classic dungeons still end in a fixed boss room; mines do not.
+- Mine cells are walked through `POST /api/dungeon/move { room }`; moving into an uncleared combat cell starts its battle, while safe/cleared cells are free. `POST /api/dungeon/next` is rejected for mines (`use_move`). `POST /api/dungeon/retreat` moves back to cell 0 without clearing progress; `POST /api/dungeon/exit` is only allowed from cell 0 and is blocked during an active battle.
+- `dungeon_runs.cleared_json` stores cleared cell indexes. Victory in a mine cell marks it cleared but does not advance the run; a dynamic boss pays its configured loot once, then the run remains active until the player retreats and exits. `openDb()` migrates old DBs with explicit `cleared_json`, `boss_killed` and `boss_loot_json` ALTERs.
+- Depth scaling lives in `server/game/battle/mine.ts`: `scaleMobForMine()` raises level/HP/damage/stats, and `minePack()` cycles the cell pool up to `packSize` (deep cells = 8). `mineBossPack()` expands the dynamic boss roster. `startBattle({ mine, skipLevelCheck: true })` passes the depth to `buildBattleState`, stores it in `context.mine`, and `mobsForEngine` applies the same scaling on every later action.
+- Mine battles may spawn one battlefield crate (`BattleState.crates`). It is drawn by `hex-render.js`; clicking an adjacent crate sends `openCrate`. The engine only marks it opened and returns `crateLoot`; `processBattleAction` grants the item to the opener. An unopened crate is lost with the battle and pays nothing. AP cost is `apCosts.openCrate` (default 2).
+- Both mines are 100-cell 10×10 grids: `coal_pit_mine` is numbered 900–999 (entrance 900) and `deep_mine_dungeon` is numbered 800–899 (entrance 800). Packs grow from 2 to 8 and depth scales mob level/HP/damage; a deep cell may outlevel the player.
+- Mines no longer have a fixed boss room. `mine.boss` defines the roster, `minDepth`, `nameKey` and guaranteed loot; the GM event `mine_boss_awakening` (`effect: spawn_mine_boss`) spawns one into a random eligible cell when the party is in a mine location. The active boss lives in `mine_bosses` (one row per mine), survives runs/restarts, forces a fight even in a cell already cleared by the current run, and is deleted only on a real victory. `dungeon_runs.boss_killed` / `boss_loot_json` drive the completed result; exit is still only allowed from the entrance.
+- Tests: `tests/v06-mines.test.ts`, `tests/v06-mine-boss.test.ts`; client map/cells are covered in `tests/client-screens.test.js`.
+
+## v0.6 world chronicle (read-only)
+- `world_feed` is an append-only log for server-authored events. GM directives and mine-boss spawn/kill milestones are written by `server/db/feed-repo.ts`; the table is pruned to the newest 500 rows.
+- `GET /api/feed` (`server/api/feed.ts`) combines the feed with live state for visible locations: current `world-events` (grouped by event/window), active mine bosses (no room number exposed) and active battles. It returns `world`, `bosses`, `battles`, `events`, `now`.
+- Client screen is `client/js/screens/feed.js`, route `feed`, topbar button `#feed-toggle` (“Хроника”). It refreshes every 15 s and disposes its timer through `disposeFeedScreen()` in `main.js`.
+- This is deliberately read-only. Player chat needs a separate write channel, moderation/rate limits and a persistence contract; do not turn `world_feed` into a public message table.
+
+## v0.6 scenario-master activities
+- `data/activities.json` + `server/schemas/activities.ts` define declarative templates: `solo_battle` (joinable mob pack) and `server_event` (informational). Loader cross-validates mob ids and i18n keys.
+- `server/game/world/activities.ts` is the lazy scenario master: on `GET /api/activities` it expires old rows and materializes at most one solo activity at the character's location (60 s per-character cooldown) plus at most one server-wide event. Weighted picks use `rng` for tests.
+- External scenario master: `POST /api/gm/activities { templateId, locationId }` is hidden unless `GM_API_TOKEN` is set, then requires `x-gm-token`. The MCP-only `POST /api/testing/activity` adds the same materialization for browser tests.
+- `world_activities` stores the materialized activity (template, scope, location, title/desc keys, mob pack, status, expiry). `POST /api/activities/:id/join` atomically claims a solo battle and starts it through `startBattle`; a failed start releases the claim. Server events are read-only until a later mechanic consumes them.
+- Right-rail UI is `client/js/screens/right-rail.js` + `world-panel.js`; the world panel is above the quest tracker via separate slots. It polls every 15 s; solo rows have “Присоединиться”, server rows link to the chronicle. `main.js` resets the rail on every screen change and disposes the timer.
+- Boss spawns remain the existing GM/mine-boss path; the activity templates currently cover caravans, faction calls, city ads, hard jobs and solo ambushes. Shop scarcity/import events are intentionally future work.
+
 ## Stage 7 (spawn / encounters)
 - `server/game/world/spawn.ts` (`rollEncounter`) needs `mobs` passed in — the spec signature omits it, but the level/tags/elite checks are impossible without it.
 - `POST /api/travel` returns `battle: BattleState | null`; on encounter the battle is created before `location_id` updates, and an active battle yields 409 `battle_already_active`.

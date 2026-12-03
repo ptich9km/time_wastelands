@@ -13,7 +13,9 @@ import {
   getDungeonBattle,
   getDungeonCurrent,
   dungeonExit,
+  dungeonMove,
   dungeonNext,
+  dungeonRetreat,
 } from '../api.js';
 import { getDungeonDef, loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
@@ -29,6 +31,10 @@ export const DUNGEON_ERRORS = new Set([
   'not_active',
   'no_character',
   'already_completed',
+  'not_adjacent',
+  'use_move',
+  'not_at_entrance',
+  'not_a_mine',
 ]);
 
 export function dungeonErrorText(code) {
@@ -112,6 +118,11 @@ export async function renderDungeon(container, options = {}) {
     emptyState(container, locationId, options);
     return;
   }
+  // The catalog is cached; the current-run reply is authoritative for a boss
+  // that spawned or died after the catalog was fetched.
+  if (payload.activeBoss !== undefined) {
+    dungeon.activeBoss = payload.activeBoss;
+  }
   // A finished run belongs to the result screen: no "next room" there.
   if (run.status !== 'active') {
     options.onResult?.({
@@ -124,6 +135,12 @@ export async function renderDungeon(container, options = {}) {
 
   const total = dungeon.roomsCount;
   const currentRoom = Math.min(Math.max(run.currentRoom, 0), total - 1);
+  const isMine = dungeon.kind === 'mine' && Array.isArray(dungeon.rooms);
+  const cleared = new Set(Array.isArray(run.clearedRooms) ? run.clearedRooms : []);
+  const currentDef = isMine
+    ? dungeon.rooms.find((room) => room.index === currentRoom)
+    : null;
+  const adjacent = new Set(currentDef?.neighbors ?? []);
   let hasActiveBattle = battleRes.status === 200;
   const activeBattleId = battleRes?.data?.state?.id ?? null;
   let busy = false;
@@ -155,26 +172,91 @@ export async function renderDungeon(container, options = {}) {
   nav.append(charBtn, invBtn);
   header.append(heading, nav);
 
+  const bossAlert =
+    isMine && dungeon.activeBoss
+      ? document.createElement('p')
+      : null;
+  if (bossAlert && dungeon.activeBoss) {
+    bossAlert.className = 'dungeon-boss-alert';
+    bossAlert.textContent = t('ui.dungeon.boss_alert', {
+      name: t(dungeon.activeBoss.nameKey),
+    });
+  }
+
   const progress = document.createElement('div');
   progress.className = 'dungeon-progress panel';
   const progressTitle = document.createElement('p');
   progressTitle.className = 'dungeon-progress-title';
-  progressTitle.textContent = t('ui.dungeon.room', {
-    current: currentRoom + 1,
-    total,
-  });
-  const rooms = document.createElement('div');
-  rooms.className = 'dungeon-rooms';
-  for (let index = 0; index < total; index += 1) {
-    rooms.append(roomCard(dungeon, index, currentRoom));
+  progressTitle.textContent = isMine
+    ? t('ui.dungeon.mine_map')
+    : t('ui.dungeon.room', { current: currentRoom + 1, total });
+
+  if (isMine) {
+    const grid = document.createElement('div');
+    grid.className = 'dungeon-mine-grid';
+    const columns = Math.max(
+      1,
+      ...dungeon.rooms.map((room) => (room.gridX ?? 0) + 1),
+    );
+    grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
+    for (const roomDef of dungeon.rooms) {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      cell.className = 'dungeon-mine-cell';
+      cell.dataset.room = String(roomDef.index);
+      cell.title = t('ui.dungeon.depth', { depth: roomDef.depth });
+      if (roomDef.index === currentRoom) cell.classList.add('current');
+      else if (cleared.has(roomDef.index)) cell.classList.add('passed');
+      if (adjacent.has(roomDef.index)) cell.classList.add('adjacent');
+      const reachable =
+        roomDef.index === currentRoom || adjacent.has(roomDef.index);
+      if (!reachable) cell.classList.add('locked');
+      cell.disabled = !reachable;
+
+      const visible =
+        roomDef.index === currentRoom ||
+        cleared.has(roomDef.index) ||
+        adjacent.has(roomDef.index);
+      const bossHere =
+        dungeon.activeBoss?.roomIndex === roomDef.index && visible;
+      if (bossHere) cell.classList.add('boss');
+      const icon = document.createElement('span');
+      icon.className = 'dungeon-mine-cell-icon';
+      icon.textContent =
+        roomDef.index === currentRoom
+          ? '●'
+          : bossHere
+            ? '💀'
+            : cleared.has(roomDef.index)
+              ? '✓'
+              : '·';
+      const label = document.createElement('span');
+      label.className = 'dungeon-mine-cell-label';
+      label.textContent = visible
+        ? t('ui.dungeon.room_number', {
+            number: roomDef.number ?? roomDef.index + 1,
+          })
+        : '?';
+      cell.append(icon, label);
+      cell.addEventListener('click', () => void moveToRoom(roomDef.index));
+      grid.append(cell);
+    }
+    progress.append(progressTitle, grid);
+  } else {
+    const rooms = document.createElement('div');
+    rooms.className = 'dungeon-rooms';
+    for (let index = 0; index < total; index += 1) {
+      rooms.append(roomCard(dungeon, index, currentRoom));
+    }
+    progress.append(progressTitle, rooms);
   }
-  progress.append(progressTitle, rooms);
 
   const actions = document.createElement('div');
   actions.className = 'dungeon-actions';
   const nextBtn = document.createElement('button');
   nextBtn.className = 'btn dungeon-next-btn';
   nextBtn.textContent = t('ui.dungeon.next');
+  nextBtn.hidden = isMine;
   if (hasActiveBattle && activeBattleId) {
     const battleBtn = document.createElement('button');
     battleBtn.className = 'btn btn-secondary';
@@ -182,10 +264,14 @@ export async function renderDungeon(container, options = {}) {
     battleBtn.addEventListener('click', () => options.onBattle?.(activeBattleId, run.dungeonId));
     actions.append(battleBtn);
   }
+  const retreatBtn = document.createElement('button');
+  retreatBtn.className = 'btn btn-secondary';
+  retreatBtn.textContent = t('ui.dungeon.retreat');
+  retreatBtn.hidden = !(isMine && currentRoom > 0);
   const exitBtn = document.createElement('button');
   exitBtn.className = 'btn btn-danger';
   exitBtn.textContent = t('ui.dungeon.exit');
-  actions.append(nextBtn, exitBtn);
+  actions.append(nextBtn, retreatBtn, exitBtn);
 
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
@@ -211,14 +297,53 @@ export async function renderDungeon(container, options = {}) {
   modalBox.append(modalText, modalActions);
   modal.append(modalBox);
 
-  wrap.append(header, progress, actions, errorEl, modal);
+  wrap.append(header, ...(bossAlert ? [bossAlert] : []), progress, actions, errorEl, modal);
   container.replaceChildren(wrap);
 
   function refreshButtons() {
     nextBtn.disabled = busy || hasActiveBattle;
-    exitBtn.disabled = busy;
-    if (hasActiveBattle) nextBtn.title = t('ui.dungeon.error.active_battle');
-    else nextBtn.removeAttribute('title');
+    retreatBtn.disabled = busy || hasActiveBattle;
+    exitBtn.disabled = busy || hasActiveBattle || (isMine && currentRoom > 0);
+    if (hasActiveBattle) {
+      nextBtn.title = t('ui.dungeon.error.active_battle');
+      exitBtn.title = t('ui.dungeon.error.active_battle');
+    } else {
+      nextBtn.removeAttribute('title');
+      if (isMine && currentRoom > 0) {
+        exitBtn.title = t('ui.dungeon.error.not_at_entrance');
+      } else {
+        exitBtn.removeAttribute('title');
+      }
+    }
+    for (const cell of /** @type {HTMLButtonElement[]} */ ([
+      ...wrap.querySelectorAll('.dungeon-mine-cell'),
+    ])) {
+      const room = Number(cell.dataset.room);
+      const reachable = room === currentRoom || adjacent.has(room);
+      cell.disabled = busy || hasActiveBattle || !reachable;
+    }
+  }
+
+  async function moveToRoom(roomIndex) {
+    if (busy || hasActiveBattle) return;
+    busy = true;
+    errorEl.textContent = '';
+    refreshButtons();
+    const { status, data } = await dungeonMove(roomIndex, getLang()).catch(() => ({
+      status: 0,
+      data: null,
+    }));
+    busy = false;
+    if (status !== 200 || !data) {
+      errorEl.textContent = dungeonErrorText(data?.error);
+      refreshButtons();
+      return;
+    }
+    if (data.battle?.id) {
+      options.onBattle?.(data.battle.id, run.dungeonId);
+      return;
+    }
+    await renderDungeon(container, options);
   }
 
   function showResult(result) {
@@ -261,6 +386,21 @@ export async function renderDungeon(container, options = {}) {
     refreshButtons();
   });
 
+  retreatBtn.addEventListener('click', async () => {
+    if (busy || hasActiveBattle) return;
+    busy = true;
+    errorEl.textContent = '';
+    refreshButtons();
+    const { status, data } = await dungeonRetreat().catch(() => ({ status: 0, data: null }));
+    busy = false;
+    if (status !== 200 || !data) {
+      errorEl.textContent = dungeonErrorText(data?.error);
+      refreshButtons();
+      return;
+    }
+    await renderDungeon(container, options);
+  });
+
   exitBtn.addEventListener('click', () => {
     if (busy) return;
     modal.hidden = false;
@@ -285,8 +425,9 @@ export async function renderDungeon(container, options = {}) {
       return;
     }
     showResult({
-      status: 'failed',
+      status: data.completed ? 'completed' : 'failed',
       character: data.character ?? null,
+      rewards: data.rewards ?? null,
       dungeonId: run.dungeonId,
     });
   });

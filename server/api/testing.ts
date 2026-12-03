@@ -13,6 +13,7 @@ import { markVisited, openNeighbors } from '../db/world-repo';
 import { getCharacter } from '../game/entities/character';
 import { getActiveRun } from '../game/entities/dungeon';
 import { startBattle } from '../game/battle/service';
+import { createActivityFromTemplate } from '../game/world/activities';
 import type { Lang } from '../i18n';
 
 const ARENA_COOLDOWN_MS = 30_000;
@@ -147,6 +148,26 @@ export async function testingRoutes(app: FastifyInstance): Promise<void> {
       character: updated,
       cleared: ['arena', 'rest', 'beggar'],
     };
+  });
+
+  // MCP hook: materialize a scenario-master activity template directly. This
+  // is test-only because it bypasses the lazy generator's cooldown/eligibility.
+  app.post<{ Body: unknown }>('/api/testing/activity', async (req, reply) => {
+    const body = (req.body ?? {}) as { templateId?: unknown; locationId?: unknown };
+    const templateId = typeof body.templateId === 'string' ? body.templateId : '';
+    const template = (app.gameData.activities?.templates ?? []).find(
+      (entry) => entry.id === templateId,
+    );
+    if (!template) return reply.status(400).send({ error: 'unknown_template' });
+    const locationId =
+      typeof body.locationId === 'string' ? body.locationId : '';
+    const location = app.gameData.world.locations.find(
+      (entry) => entry.id === locationId,
+    );
+    if (!location) return reply.status(400).send({ error: 'unknown_location' });
+    return reply.status(201).send({
+      activity: createActivityFromTemplate(app.db, template, location),
+    });
   });
 
   // Starts a normal battle with arbitrary mobs, bypassing the Arena-only

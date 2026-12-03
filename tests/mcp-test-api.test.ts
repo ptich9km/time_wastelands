@@ -129,6 +129,29 @@ describe('MCP test API', () => {
     expect((await second.json()).error).toBe('battle_already_active');
   });
 
+  it('POST /api/testing/activity materializes a scenario template', async () => {
+    const res = await post('/api/testing/activity', {
+      templateId: 'solo_stalker_ambush',
+      locationId: 'coal_pit',
+    });
+    expect(res.status).toBe(201);
+    const body = await res.json();
+    expect(body.activity).toMatchObject({
+      templateId: 'solo_stalker_ambush',
+      scope: 'solo',
+      kind: 'solo_battle',
+      locationId: 'coal_pit',
+    });
+    expect(body.activity.mobIds.length).toBeGreaterThan(0);
+
+    const unknown = await post('/api/testing/activity', {
+      templateId: 'no_such_template',
+      locationId: 'coal_pit',
+    });
+    expect(unknown.status).toBe(400);
+    expect((await unknown.json()).error).toBe('unknown_template');
+  });
+
   it('POST /api/testing/battle rejects unknown mobs', async () => {
     const res = await post('/api/testing/battle', { mobIds: ['no_such_mob'] });
     expect(res.status).toBe(400);

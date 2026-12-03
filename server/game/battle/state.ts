@@ -3,6 +3,7 @@
 
 import { z } from 'zod';
 import { ApCostsSchema } from '../../schemas/battle_config';
+import { DungeonMineConfigSchema } from '../../schemas/dungeons';
 
 export const HexCoordSchema = z.object({
   q: z.number().int().min(-50).max(50),
@@ -249,6 +250,18 @@ export const BattleLogEntrySchema = z.object({
 });
 export type BattleLogEntry = z.infer<typeof BattleLogEntrySchema>;
 
+// v0.6: an optional pickup crate on a mine battlefield. It is only awarded
+// when a player opens it; an unopened crate is lost with the battle.
+export const BattleCrateSchema = z.object({
+  id: z.string().min(1),
+  hex: HexCoordSchema,
+  itemId: z.string().min(1),
+  qty: z.number().int().min(1),
+  opened: z.boolean().default(false),
+  openedBy: z.string().optional(),
+});
+export type BattleCrate = z.infer<typeof BattleCrateSchema>;
+
 export const BattleContextSchema = z.object({
   locationId: z.string(),
   isAmbush: z.boolean(),
@@ -259,6 +272,13 @@ export const BattleContextSchema = z.object({
   dungeonRunId: z.number().int().min(1).optional(),
   dungeonRoom: z.number().int().min(0).optional(),
   dungeonId: z.string().optional(),
+  // v0.6: mine cell depth and scaling config. Present only for mine battles.
+  mine: z
+    .object({
+      depth: z.number().int().min(0).max(20),
+      config: DungeonMineConfigSchema,
+    })
+    .optional(),
   // v0.6: enlistment-office operation. `missionId` also disables skill growth.
   missionRunId: z.number().int().min(1).optional(),
   missionRoom: z.number().int().min(0).optional(),
@@ -301,6 +321,8 @@ export const BattleStateSchema = z.object({
   participants: z.array(ParticipantSchema).min(2),
   // Smoke/fire clouds anchored to hexes; absent in pre-v0.5-fix saves.
   areas: z.array(AreaEffectSchema).optional(),
+  // v0.6: mine pickup crates. Optional so old saves stay valid.
+  crates: z.array(BattleCrateSchema).max(2).optional(),
   turnOrder: z.array(z.string()),
   currentActorId: z.string(),
   log: z.array(BattleLogEntrySchema), // append-only; stored in a separate table

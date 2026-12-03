@@ -23,6 +23,7 @@ const NEW_DUNGEONS = [
   'pine_forest_cave',
   'institute_9_lab',
   'waste_edge_pit',
+  'coal_pit_mine',
 ];
 
 function refs() {
@@ -38,8 +39,8 @@ function fileCopy(): DungeonsFile {
 }
 
 describe('data/dungeons.json (C2c content)', () => {
-  it('содержит 6 подземелий, включая 4 новых', () => {
-    expect(DUNGEONS).toHaveLength(6);
+  it('содержит 7 подземелий, включая шахту', () => {
+    expect(DUNGEONS).toHaveLength(7);
     const ids = DUNGEONS.map((d) => d.id);
     for (const id of [
       'deep_mine_dungeon',
@@ -55,8 +56,9 @@ describe('data/dungeons.json (C2c content)', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('последняя комната каждого подземелья — boss', () => {
+  it('последняя комната классического подземелья — boss', () => {
     for (const dungeon of DUNGEONS) {
+      if (dungeon.kind === 'mine') continue;
       const last = dungeon.rooms[dungeon.rooms.length - 1];
       expect(last.type, dungeon.id).toBe('boss');
     }
@@ -114,11 +116,15 @@ describe('data/dungeons.json (C2c content)', () => {
     }
   });
 
-  it('i18n-ключи подземелий уникальны', () => {
+  it('i18n-ключи подземелий уникальны (кроме общих клеток шахт)', () => {
     const keys: string[] = [];
     for (const dungeon of DUNGEONS) {
       keys.push(dungeon.nameKey, dungeon.descriptionKey);
-      keys.push(...dungeon.rooms.map((room) => room.nameKey));
+      // A large procedural mine deliberately reuses one generic cell key and
+      // identifies cells by their TZ-style number instead.
+      if (dungeon.kind !== 'mine') {
+        keys.push(...dungeon.rooms.map((room) => room.nameKey));
+      }
     }
     expect(new Set(keys).size).toBe(keys.length);
   });
@@ -216,9 +222,14 @@ describe('C2c new dungeon content', () => {
     ]);
   });
 
-  it('баланс: level 2-3 — 3 комнаты, level 4-5 — 3-4 комнаты', () => {
+  it('баланс: обычные данжи 3-4 комнаты, шахты — большой граф', () => {
     for (const dungeon of DUNGEONS) {
       const rooms = dungeon.rooms.length;
+      if (dungeon.kind === 'mine') {
+        expect(rooms, dungeon.id).toBeGreaterThanOrEqual(4);
+        expect(rooms, dungeon.id).toBeLessThanOrEqual(256);
+        continue;
+      }
       if (dungeon.minLevel <= 3) {
         expect(rooms, dungeon.id).toBe(3);
       } else {
@@ -228,14 +239,52 @@ describe('C2c new dungeon content', () => {
     }
   });
 
-  it('у каждого подземелья 1-5 мобов в комнате и босс с лутом', () => {
+  it('у каждого подземелья корректный размер пачки и босс с лутом', () => {
     for (const dungeon of DUNGEONS) {
       for (const room of dungeon.rooms) {
-        expect(room.mobIds.length).toBeGreaterThanOrEqual(1);
-        expect(room.mobIds.length).toBeLessThanOrEqual(5);
+        if (room.type === 'safe') {
+          expect(room.mobIds, `${dungeon.id}/${room.nameKey}`).toHaveLength(0);
+        } else {
+          expect(room.mobIds.length, `${dungeon.id}/${room.nameKey}`).toBeGreaterThanOrEqual(1);
+        }
+        expect(room.mobIds.length, `${dungeon.id}/${room.nameKey}`).toBeLessThanOrEqual(8);
       }
-      const boss = dungeon.rooms[dungeon.rooms.length - 1];
-      expect(boss.guaranteedLoot?.length).toBeGreaterThan(0);
+      if (dungeon.kind === 'mine') {
+        expect(dungeon.mine?.boss?.guaranteedLoot?.length).toBeGreaterThan(0);
+      } else {
+        const boss = dungeon.rooms[dungeon.rooms.length - 1];
+        expect(boss.guaranteedLoot?.length).toBeGreaterThan(0);
+      }
     }
+  });
+
+  it('coal_pit_mine: 10×10 граф с номерами 900–999 и нарастающей пачкой', () => {
+    const mine = byId('coal_pit_mine');
+    expect(mine.kind).toBe('mine');
+    expect(mine.rooms).toHaveLength(100);
+    expect(mine.rooms[0]).toMatchObject({ type: 'safe', depth: 0, number: 900 });
+    expect(mine.rooms[0].neighbors).toEqual([1, 10]);
+    expect(mine.rooms[99]).toMatchObject({
+      type: 'combat',
+      depth: 18,
+      number: 999,
+      packSize: 8,
+    });
+    expect(mine.mine?.maxMobs).toBe(8);
+    expect(mine.mine?.boss?.guaranteedLoot?.length).toBeGreaterThan(0);
+  });
+
+  it('deep_mine_dungeon: такая же сетка 10×10 с номерами 800–899', () => {
+    const mine = byId('deep_mine_dungeon');
+    expect(mine.kind).toBe('mine');
+    expect(mine.rooms).toHaveLength(100);
+    expect(mine.rooms[0]).toMatchObject({ type: 'safe', depth: 0, number: 800 });
+    expect(mine.rooms[99]).toMatchObject({
+      type: 'combat',
+      depth: 18,
+      number: 899,
+      packSize: 8,
+    });
+    expect(mine.mine?.boss?.mobIds.length).toBeGreaterThan(0);
   });
 });

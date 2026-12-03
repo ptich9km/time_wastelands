@@ -41,6 +41,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
     targetId: z.string().min(1).optional(),
     to: HexCoordSchema.optional(),
   }),
+  z.object({ type: z.literal('openCrate'), crateId: z.string().min(1) }),
   z.object({ type: z.literal('flee') }),
   z.object({ type: z.literal('endTurn') }),
   z.object({ type: z.literal('aim') }),
@@ -80,6 +81,9 @@ export type ActionError =
   | 'not_enough_psi'
   | 'ability_cooldown'
   | 'invalid_ability_target'
+  | 'crate_not_found'
+  | 'crate_opened'
+  | 'crate_out_of_range'
   | 'invalid_action';
 
 export type ActionResult =
@@ -90,6 +94,8 @@ export type ActionResult =
       // Stage 9: set when the PLAYER lands a hit/crit — the service layer
       // increments the weapon skill (the engine itself never touches the DB).
       weaponCategoryHit?: string;
+      // v0.6: a crate was opened; the service grants this to the opener.
+      crateLoot?: { participantId: string; itemId: string; qty: number };
     }
   | {
       ok: false;

@@ -637,6 +637,33 @@ export function hexRender(container, params) {
       );
     }
 
+    // v0.6: mine crates sit above obstacles and below tokens. They are only
+    // clickable while unopened; the battle screen turns that click into an
+    // openCrate action.
+    for (const crate of current.crates ?? []) {
+      if (crate.opened) continue;
+      const key = hexKey(crate.hex);
+      const center = centerByKey.get(key) ?? hexToPixel(crate.hex, hexSize);
+      const size = hexSize * 1.05;
+      const g = svgEl('g', {
+        class: 'battle-crate',
+        'data-hex': key,
+        'data-crate-id': crate.id,
+        transform: `translate(${center.x},${center.y})`,
+      });
+      const image = svgSprite(
+        ['/assets/obstacles/crate_wood.png'],
+        'battle-crate-sprite',
+        -size / 2,
+        -size / 2,
+        size,
+      );
+      image.setAttribute('data-hex', key);
+      image.setAttribute('data-crate-id', crate.id);
+      g.append(image);
+      svg.append(g);
+    }
+
     // Burning/foggy hexes get an animated effect layer above the ground but
     // under the tokens and NPC trails.
     drawAreaEffects(svg, hexes, areas, hexSize);

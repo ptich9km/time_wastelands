@@ -17,6 +17,12 @@ export interface DungeonRun {
   dungeonId: string;
   currentRoom: number;
   status: DungeonRunStatus;
+  // v0.6: cleared mine cells. Empty for classic linear dungeons.
+  clearedRooms: number[];
+  // v0.6: whether this run killed the mine boss, plus the loot to replay on
+  // the result screen. Both stay false/empty for classic dungeons.
+  bossKilled: boolean;
+  bossLoot: DungeonLootEntry[];
   startedAt: string;
   finishedAt: string | null;
 }
@@ -35,8 +41,41 @@ interface RunRow {
   dungeon_id: string;
   current_room: number;
   status: DungeonRunStatus;
+  cleared_json: string | null;
+  boss_killed: number;
+  boss_loot_json: string | null;
   started_at: string;
   finished_at: string | null;
+}
+
+function parseCleared(value: string | null): number[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed)
+      ? parsed.filter((entry): entry is number => Number.isInteger(entry) && entry >= 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function parseLoot(value: string | null): DungeonLootEntry[] {
+  if (!value) return [];
+  try {
+    const parsed = JSON.parse(value);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (entry): entry is DungeonLootEntry =>
+        entry !== null &&
+        typeof entry === 'object' &&
+        typeof entry.itemId === 'string' &&
+        Number.isInteger(entry.qty) &&
+        entry.qty > 0,
+    );
+  } catch {
+    return [];
+  }
 }
 
 function rowToRun(row: RunRow): DungeonRun {
@@ -45,6 +84,9 @@ function rowToRun(row: RunRow): DungeonRun {
     dungeonId: row.dungeon_id,
     currentRoom: row.current_room,
     status: row.status,
+    clearedRooms: parseCleared(row.cleared_json),
+    bossKilled: row.boss_killed === 1,
+    bossLoot: parseLoot(row.boss_loot_json),
     startedAt: row.started_at,
     finishedAt: row.finished_at,
   };
@@ -57,7 +99,8 @@ export function getDungeon(dungeonId: string, dungeons: Dungeon[]): Dungeon | nu
 export function getRunById(db: Database.Database, id: number): DungeonRun | null {
   const row = db
     .prepare(
-      `SELECT id, dungeon_id, current_room, status, started_at, finished_at
+      `SELECT id, dungeon_id, current_room, status, cleared_json, boss_killed,
+              boss_loot_json, started_at, finished_at
        FROM dungeon_runs WHERE id = ?`,
     )
     .get(id) as RunRow | undefined;
@@ -67,7 +110,8 @@ export function getRunById(db: Database.Database, id: number): DungeonRun | null
 export function getActiveRun(db: Database.Database): DungeonRun | null {
   const row = db
     .prepare(
-      `SELECT id, dungeon_id, current_room, status, started_at, finished_at
+      `SELECT id, dungeon_id, current_room, status, cleared_json, boss_killed,
+              boss_loot_json, started_at, finished_at
        FROM dungeon_runs WHERE character_id = ? AND status = 'active'
        ORDER BY id DESC LIMIT 1`,
     )
@@ -83,7 +127,8 @@ export function getActiveRun(db: Database.Database): DungeonRun | null {
 export function getLatestRun(db: Database.Database): DungeonRun | null {
   const row = db
     .prepare(
-      `SELECT id, dungeon_id, current_room, status, started_at, finished_at
+      `SELECT id, dungeon_id, current_room, status, cleared_json, boss_killed,
+              boss_loot_json, started_at, finished_at
        FROM dungeon_runs WHERE character_id = ?
        ORDER BY id DESC LIMIT 1`,
     )
@@ -164,6 +209,57 @@ export function exitDungeon(
     status,
     finishedAt: new Date().toISOString(),
   };
+}
+
+/** Marks one mine cell as cleared. Idempotent; classic dungeons ignore it. */
+export function markDungeonRoomCleared(
+  db: Database.Database,
+  run: DungeonRun,
+  roomIndex: number,
+): DungeonRun | null {
+  if (run.clearedRooms.includes(roomIndex)) return run;
+  const cleared = [...run.clearedRooms, roomIndex].sort((a, b) => a - b);
+  db.prepare(
+    `UPDATE dungeon_runs SET cleared_json = ?
+     WHERE id = ? AND status = 'active'`,
+  ).run(JSON.stringify(cleared), run.id);
+  return getRunById(db, run.id);
+}
+
+/** Marks the mine boss killed and records its payout for the result screen. */
+export function markDungeonBossKilled(
+  db: Database.Database,
+  run: DungeonRun,
+  loot: DungeonLootEntry[],
+): DungeonRun | null {
+  db.prepare(
+    `UPDATE dungeon_runs SET boss_killed = 1, boss_loot_json = ?
+     WHERE id = ? AND status = 'active'`,
+  ).run(JSON.stringify(loot), run.id);
+  return getRunById(db, run.id);
+}
+
+/** TZ mines leave through the entrance; retreat keeps cleared-cell state. */
+export function retreatDungeon(
+  db: Database.Database,
+  run: DungeonRun,
+): DungeonRun | null {
+  db.prepare(
+    `UPDATE dungeon_runs SET current_room = 0 WHERE id = ? AND status = 'active'`,
+  ).run(run.id);
+  return getRunById(db, run.id);
+}
+
+/** Moves a mine run to an adjacent cell without touching cleared state. */
+export function moveDungeonRoom(
+  db: Database.Database,
+  run: DungeonRun,
+  roomIndex: number,
+): DungeonRun | null {
+  db.prepare(
+    `UPDATE dungeon_runs SET current_room = ? WHERE id = ? AND status = 'active'`,
+  ).run(roomIndex, run.id);
+  return getRunById(db, run.id);
 }
 
 export type CompleteDungeonResult =

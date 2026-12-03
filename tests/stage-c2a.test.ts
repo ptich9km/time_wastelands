@@ -36,7 +36,7 @@ const gameData = loadGameData(DATA_DIR);
 setI18n(loadI18n(DATA_DIR));
 
 const DUNGEONS = gameData.dungeons.dungeons;
-const DEEP_MINE = getDungeon('deep_mine_dungeon', DUNGEONS)!;
+const CLASSIC = getDungeon('pine_forest_cave', DUNGEONS)!;
 
 function refs() {
   return {
@@ -50,7 +50,7 @@ function fileCopy(): DungeonsFile {
   return JSON.parse(JSON.stringify(gameData.dungeons)) as DungeonsFile;
 }
 
-function makeDb(level = 2, location = 'mine_entrance'): Database.Database {
+function makeDb(level = 2, location = 'pine_forest'): Database.Database {
   const db = openDb(':memory:');
   createCharacter(db, {
     name: 'Странник',
@@ -109,7 +109,7 @@ function loseBattle(db: Database.Database, battleId: string) {
 
 describe('data/dungeons.json + schemas', () => {
   it('загружает 6 подземелий, i18n-ключи есть в обоих языках', () => {
-    expect(DUNGEONS.length).toBe(6);
+    expect(DUNGEONS.length).toBe(7);
     for (const dungeon of DUNGEONS) {
       expect(gameData.i18n.ru[dungeon.nameKey]).toBeTruthy();
       expect(gameData.i18n.en[dungeon.nameKey]).toBeTruthy();
@@ -124,7 +124,8 @@ describe('data/dungeons.json + schemas', () => {
 
   it('последняя комната не boss → ошибка схемы', () => {
     const file = fileCopy();
-    file.dungeons[0].rooms[2].type = 'combat';
+    const index = file.dungeons.findIndex((dungeon) => dungeon.id === 'pine_forest_cave');
+    file.dungeons[index].rooms[2].type = 'combat';
     const result = DungeonsFileSchema.safeParse(file);
     expect(result.success).toBe(false);
     if (!result.success) {
@@ -156,16 +157,16 @@ describe('data/dungeons.json + schemas', () => {
 
 describe('canEnter', () => {
   it('level < minLevel → level', () => {
-    const db = makeDb(1, 'mine_entrance');
+    const db = makeDb(1, 'pine_forest');
     const character = getCharacter(db)!;
-    expect(canEnter(db, character, DEEP_MINE)).toEqual({ ok: false, error: 'level' });
+    expect(canEnter(db, character, CLASSIC)).toEqual({ ok: false, error: 'level' });
     db.close();
   });
 
   it('персонаж не в локации подземелья → not_in_location', () => {
     const db = makeDb(5, 'zarya');
     const character = getCharacter(db)!;
-    expect(canEnter(db, character, DEEP_MINE)).toEqual({
+    expect(canEnter(db, character, CLASSIC)).toEqual({
       ok: false,
       error: 'not_in_location',
     });
@@ -175,8 +176,8 @@ describe('canEnter', () => {
   it('уже есть активный run → already_in_dungeon', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    expect(enterDungeon(db, character, DEEP_MINE.id, DUNGEONS).ok).toBe(true);
-    expect(canEnter(db, character, DEEP_MINE)).toEqual({
+    expect(enterDungeon(db, character, CLASSIC.id, DUNGEONS).ok).toBe(true);
+    expect(canEnter(db, character, CLASSIC)).toEqual({
       ok: false,
       error: 'already_in_dungeon',
     });
@@ -198,7 +199,7 @@ describe('canEnter', () => {
       gameData.battleConfig,
     );
     createBattle(db, state);
-    expect(canEnter(db, character, DEEP_MINE)).toEqual({
+    expect(canEnter(db, character, CLASSIC)).toEqual({
       ok: false,
       error: 'active_battle',
     });
@@ -210,12 +211,12 @@ describe('dungeon runs', () => {
   it('enterDungeon: run active, current_room 0', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    const result = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
+    const result = enterDungeon(db, character, CLASSIC.id, DUNGEONS);
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error('expected enter');
     expect(result.run.status).toBe('active');
     expect(result.run.currentRoom).toBe(0);
-    expect(result.room).toEqual(DEEP_MINE.rooms[0]);
+    expect(result.room).toEqual(CLASSIC.rooms[0]);
     const row = db.prepare('SELECT current_room FROM dungeon_runs WHERE id = ?').get(result.run.id) as {
       current_room: number;
     };
@@ -226,21 +227,21 @@ describe('dungeon runs', () => {
   it('completeDungeon: гарантированный лут начислен ровно один раз', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
+    const entered = enterDungeon(db, character, CLASSIC.id, DUNGEONS);
     if (!entered.ok) throw new Error('expected enter');
     const count = (itemId: string) =>
       getInventory(db)
         .filter((row) => row.itemId === itemId)
         .reduce((sum, row) => sum + row.qty, 0);
     const beforeMedkit = count('medkit');
-    const beforeTags = count('army_tag');
+    const beforeTags = count('rat_pelt');
 
-    const done = completeDungeon(db, entered.run, DEEP_MINE, character);
+    const done = completeDungeon(db, entered.run, CLASSIC, character);
     expect(done.ok).toBe(true);
     expect(count('medkit')).toBe(beforeMedkit + 2);
-    expect(count('army_tag')).toBe(beforeTags + 5);
+    expect(count('rat_pelt')).toBe(beforeTags + 5);
 
-    const again = completeDungeon(db, entered.run, DEEP_MINE, character);
+    const again = completeDungeon(db, entered.run, CLASSIC, character);
     expect(again).toEqual({ ok: false, error: 'not_active' });
     expect(count('medkit')).toBe(beforeMedkit + 2);
     db.close();
@@ -249,7 +250,7 @@ describe('dungeon runs', () => {
   it('exitDungeon: status failed, HP не меняется', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
+    const entered = enterDungeon(db, character, CLASSIC.id, DUNGEONS);
     if (!entered.ok) throw new Error('expected enter');
     const hpBefore = getCharacter(db)!.hp_current;
 
@@ -266,9 +267,9 @@ describe('battle integration', () => {
   it('после победы в комнате run остаётся active и сдвигается вперёд', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
+    const entered = enterDungeon(db, character, CLASSIC.id, DUNGEONS);
     if (!entered.ok) throw new Error('expected enter');
-    const mobs = DEEP_MINE.rooms[0].mobIds.map(
+    const mobs = CLASSIC.rooms[0].mobIds.map(
       (id) => gameData.mobs.mobs.find((m) => m.id === id)!,
     );
     const state = buildBattleState(
@@ -301,9 +302,9 @@ describe('battle integration', () => {
   it('после поражения в подземелье run → failed', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    const entered = enterDungeon(db, character, DEEP_MINE.id, DUNGEONS);
+    const entered = enterDungeon(db, character, CLASSIC.id, DUNGEONS);
     if (!entered.ok) throw new Error('expected enter');
-    const mobs = DEEP_MINE.rooms[0].mobIds.map(
+    const mobs = CLASSIC.rooms[0].mobIds.map(
       (id) => gameData.mobs.mobs.find((m) => m.id === id)!,
     );
     const state = buildBattleState(
@@ -359,7 +360,7 @@ describe('dungeon REST API', () => {
   });
 
   it('enter → current; next запускает бой комнаты 0 без сдвига', async () => {
-    const enter = await post('/api/dungeon/enter', { dungeonId: 'deep_mine_dungeon' });
+    const enter = await post('/api/dungeon/enter', { dungeonId: 'pine_forest_cave' });
     expect(enter.statusCode).toBe(200);
     const entered = enter.json();
     expect(entered.run.status).toBe('active');
@@ -377,11 +378,11 @@ describe('dungeon REST API', () => {
       (p: { kind: string }) => p.kind === 'mob',
     );
     expect(mobs).toHaveLength(2);
-    expect(mobs.every((p: { refId: string }) => p.refId === 'pipe_rat')).toBe(true);
+    expect(mobs.every((p: { refId: string }) => p.refId === 'ash_dog')).toBe(true);
   });
 
   it('полный проход: sync сдвигает run, босс завершает забег', async () => {
-    const enter = await post('/api/dungeon/enter', { dungeonId: 'deep_mine_dungeon' });
+    const enter = await post('/api/dungeon/enter', { dungeonId: 'pine_forest_cave' });
     expect(enter.statusCode).toBe(200);
 
     // Room 0: two pipe rats — the win itself advances the run to room 1.
@@ -391,10 +392,10 @@ describe('dungeon REST API', () => {
     const afterFirst = (await app.inject({ method: 'GET', url: '/api/dungeon/current' })).json();
     expect(afterFirst.run.currentRoom).toBe(1);
 
-    // Room 1: spore youth + pipe rat.
+    // Room 1: gray widow + two pipe rats.
     const second = (await post('/api/dungeon/next')).json();
     expect(second.run.currentRoom).toBe(1);
-    expect(second.room.mobIds).toEqual(['spore_youth', 'pipe_rat']);
+    expect(second.room.mobIds).toEqual(['gray_widow', 'pipe_rat', 'pipe_rat']);
     winBattle(db, second.battle.id);
 
     // Room 2: boss rat elder.
@@ -408,10 +409,10 @@ describe('dungeon REST API', () => {
     expect(current.run.status).toBe('completed');
     expect(current.rewards.items).toEqual([
       { itemId: 'medkit', qty: 2 },
-      { itemId: 'army_tag', qty: 5 },
+      { itemId: 'rat_pelt', qty: 5 },
     ]);
     const inventory = getInventory(db);
-    expect(inventory.some((row) => row.itemId === 'army_tag')).toBe(true);
+    expect(inventory.some((row) => row.itemId === 'rat_pelt')).toBe(true);
 
     // Nothing left to start.
     const done = await post('/api/dungeon/next');
@@ -420,7 +421,7 @@ describe('dungeon REST API', () => {
   });
 
   it('next при активном бою → 400 active_battle', async () => {
-    await post('/api/dungeon/enter', { dungeonId: 'deep_mine_dungeon' });
+    await post('/api/dungeon/enter', { dungeonId: 'pine_forest_cave' });
     const first = await post('/api/dungeon/next');
     expect(first.statusCode).toBe(200);
 
@@ -430,7 +431,7 @@ describe('dungeon REST API', () => {
   });
 
   it('exit → status failed, HP не восстановлено', async () => {
-    await post('/api/dungeon/enter', { dungeonId: 'deep_mine_dungeon' });
+    await post('/api/dungeon/enter', { dungeonId: 'pine_forest_cave' });
     const hpBefore = getCharacter(db)!.hp_current;
     const res = await post('/api/dungeon/exit');
     expect(res.statusCode).toBe(200);
@@ -440,7 +441,7 @@ describe('dungeon REST API', () => {
 
   it('enter вне локации → 400 not_in_location', async () => {
     updateCharacter(db, { id: 1, location_id: 'zarya' });
-    const res = await post('/api/dungeon/enter', { dungeonId: 'deep_mine_dungeon' });
+    const res = await post('/api/dungeon/enter', { dungeonId: 'pine_forest_cave' });
     expect(res.statusCode).toBe(400);
     expect(res.json()).toEqual({ error: 'not_in_location' });
   });

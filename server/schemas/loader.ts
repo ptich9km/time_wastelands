@@ -14,6 +14,7 @@ import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
 import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
+import { ActivitiesFileSchema, type ActivitiesFile } from './activities';
 import { ContractsFileSchema, type ContractsFile } from './contracts';
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
@@ -62,6 +63,8 @@ export type GameData = {
   worldEvents?: WorldEventsFile;
   // v0.6: enlistment-office missions; optional for partial test fixtures.
   missions?: MissionsFile;
+  // v0.6: scenario-master activity templates; optional for partial fixtures.
+  activities?: ActivitiesFile;
 };
 
 export function loadGameData(dataDir: string): GameData {
@@ -83,6 +86,7 @@ export function loadGameData(dataDir: string): GameData {
     readJson(path.join(dataDir, 'abilities.json')),
   );
   const gmEvents = GmEventsFileSchema.parse(readJson(path.join(dataDir, 'gm-events.json')));
+  const activities = ActivitiesFileSchema.parse(readJson(path.join(dataDir, 'activities.json')));
   const contracts = ContractsFileSchema.parse(readJson(path.join(dataDir, 'contracts.json')));
   const worldEvents = WorldEventsFileSchema.parse(
     readJson(path.join(dataDir, 'world-events.json')),
@@ -128,6 +132,7 @@ export function loadGameData(dataDir: string): GameData {
     dungeons,
     recipes,
     gmEvents,
+    activities,
     contracts,
     worldEvents,
     missions,
@@ -149,6 +154,7 @@ export function loadGameData(dataDir: string): GameData {
     dungeons,
     recipes,
     gmEvents,
+    activities,
     contracts,
     worldEvents,
     missions,
@@ -250,6 +256,7 @@ export function crossValidate(data: GameData): void {
     for (const room of dungeon.rooms) {
       requiredKeys.add(room.nameKey);
     }
+    if (dungeon.mine?.boss) requiredKeys.add(dungeon.mine.boss.nameKey);
   }
   for (const mission of data.missions?.missions ?? []) {
     requiredKeys.add(mission.nameKey);
@@ -265,6 +272,10 @@ export function crossValidate(data: GameData): void {
   for (const event of data.gmEvents?.events ?? []) {
     requiredKeys.add(event.nameKey);
     requiredKeys.add(event.descriptionKey);
+  }
+  for (const template of data.activities?.templates ?? []) {
+    requiredKeys.add(template.titleKey);
+    requiredKeys.add(template.descriptionKey);
   }
   for (const contract of data.contracts?.contracts ?? []) {
     requiredKeys.add(contract.nameKey);
@@ -395,6 +406,25 @@ export function crossValidate(data: GameData): void {
         if (!itemIds.has(loot.itemId)) {
           errors.push(`dungeons.${dungeon.id}: неизвестный itemId ${loot.itemId}`);
         }
+      }
+    }
+    for (const mobId of dungeon.mine?.boss?.mobIds ?? []) {
+      if (!mobIds.has(mobId)) {
+        errors.push(`dungeons.${dungeon.id}: неизвестный mobId босса ${mobId}`);
+      }
+    }
+    for (const loot of dungeon.mine?.boss?.guaranteedLoot ?? []) {
+      if (!itemIds.has(loot.itemId)) {
+        errors.push(`dungeons.${dungeon.id}: неизвестный itemId босса ${loot.itemId}`);
+      }
+    }
+  }
+
+  // 8a. v0.6: activity template mobs must exist.
+  for (const template of data.activities?.templates ?? []) {
+    for (const mobId of template.mobIds) {
+      if (!mobIds.has(mobId)) {
+        errors.push(`activities.${template.id}: неизвестный mobId ${mobId}`);
       }
     }
   }

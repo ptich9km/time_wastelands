@@ -587,6 +587,7 @@ export function applyAction(params: {
   const entries: BattleLogEntry[] = [];
   // Stage 9: set on a successful player shot, consumed by the service layer.
   let weaponCategoryHit: string | undefined;
+  let crateLoot: { participantId: string; itemId: string; qty: number } | undefined;
   const push = (
     type: BattleLogType,
     text: string,
@@ -1480,6 +1481,32 @@ export function applyAction(params: {
       break;
     }
 
+    case 'openCrate': {
+      const crate = next.crates?.find((entry) => entry.id === action.crateId);
+      if (!crate) return { ok: false, error: 'crate_not_found' };
+      if (crate.opened) return { ok: false, error: 'crate_opened' };
+      if (hexDistance(player.hex, crate.hex) > 1) {
+        return { ok: false, error: 'crate_out_of_range' };
+      }
+      const cost = config.apCosts.openCrate;
+      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+      player.ap -= cost;
+      crate.opened = true;
+      crate.openedBy = player.id;
+      const item = items.find((entry) => entry.id === crate.itemId);
+      push(
+        'info',
+        t('battle.log.crate_opened', lang, {
+          item: item ? t(item.nameKey, lang) : crate.itemId,
+          qty: crate.qty,
+        }),
+        player.id,
+        { crateId: crate.id, itemId: crate.itemId, qty: crate.qty },
+      );
+      crateLoot = { participantId: player.id, itemId: crate.itemId, qty: crate.qty };
+      break;
+    }
+
     case 'flee': {
       if (player.position !== 'run') return { ok: false, error: 'cannot_flee' };
       const maxMobAgi = aliveMobs(next).reduce((max, p) => Math.max(max, p.stats.agi), 0);
@@ -1515,7 +1542,7 @@ export function applyAction(params: {
   if (next.status !== 'active') next.phase = 'finished';
   next.updatedAt = nowIso();
 
-  return { ok: true, newState: next, logEntries: entries, weaponCategoryHit };
+  return { ok: true, newState: next, logEntries: entries, weaponCategoryHit, crateLoot };
 }
 
 /**

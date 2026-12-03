@@ -27,8 +27,11 @@ import { renderCraft } from './screens/craft.js';
 import { renderPerks } from './screens/perks.js';
 import { renderFaction } from './screens/faction.js';
 import { renderLobby, disposeLobbyScreen } from './screens/lobby.js';
+import { renderFeed, disposeFeedScreen } from './screens/feed.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
+import { renderWorldPanel, disposeWorldPanel } from './screens/world-panel.js';
+import { resetRightRail } from './screens/right-rail.js';
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
 import { renderMissions } from './screens/missions.js';
@@ -62,6 +65,7 @@ const RESUME_KEY = 'tw_resume_screen';
 const RESUMABLE_SCREENS = new Set([
   'character', 'map', 'location', 'inventory', 'shop', 'craft',
   'perks', 'faction', 'quests', 'dungeon', 'bank', 'contracts', 'missions',
+  'feed',
 ]);
 
 function rememberScreen(next, param) {
@@ -122,6 +126,7 @@ function go(next, param = null) {
   // The lobby socket dies with the screen: the server treats a disconnect as
   // leaving the room, so keeping it open in the background would be a lie.
   if (screen === 'lobby' && next !== 'lobby') disposeLobbyScreen();
+  if (screen === 'feed' && next !== 'feed') disposeFeedScreen();
   screen = next;
   currentLocationId = next === 'location' ? param : null;
   currentBattleId = next === 'battle-map' ? param : null;
@@ -181,8 +186,10 @@ function handleTravelResult(result) {
 function refreshTopbar() {
   const chars = document.getElementById('characters-toggle');
   const exit = document.getElementById('logout-toggle');
+  const feed = document.getElementById('feed-toggle');
   if (chars) chars.hidden = !account;
   if (exit) exit.hidden = !account;
+  if (feed) feed.hidden = !account;
 }
 
 async function logoutToAuth() {
@@ -203,7 +210,9 @@ async function logoutToAuth() {
 function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
   refreshTopbar();
-  // The tracker is a body-level widget; every screen change rebuilds it.
+  // The right rail is a body-level widget; every screen change rebuilds it.
+  disposeWorldPanel();
+  resetRightRail();
   removeQuestTracker();
   if (screen === 'auth') {
     renderAuth(root, {
@@ -267,6 +276,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onQuests: () => go('quests'),
       onTraveled: (result) => handleTravelResult(result),
     });
+    renderWorldPanel({
+      onOpenFeed: () => go('feed'),
+      onBattle: (battleId) => go('battle-map', battleId),
+    });
     renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'location' && currentLocationId) {
     renderLocation(root, currentLocationId, {
@@ -293,6 +306,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       // v0.2-B2b: taking a profession changes HP/AP, so the cached character is
       // updated from the POST reply.
       onCharacterUpdated: (updated) => { character = updated; },
+    });
+    renderWorldPanel({
+      onOpenFeed: () => go('feed'),
+      onBattle: (battleId) => go('battle-map', battleId),
     });
     renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'shop' && currentShopId) {
@@ -368,6 +385,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       ...currentDungeonResult,
       onLocation: () => go('location', character?.location_id),
       onCharacter: () => go('character'),
+    });
+  } else if (screen === 'feed') {
+    renderFeed(root, {
+      onBack: () => go('character'),
     });
   } else if (screen === 'lobby') {
     renderLobby(root, {
@@ -459,6 +480,9 @@ async function init() {
       renderMusicButton();
     });
   }
+  document.getElementById('feed-toggle')?.addEventListener('click', () => {
+    if (account) go('feed');
+  });
   document.getElementById('characters-toggle')?.addEventListener('click', () => {
     if (account) go('select');
   });
