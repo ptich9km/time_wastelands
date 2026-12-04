@@ -70,7 +70,26 @@ function buildItem(quest, onOpen) {
     });
   }
   const marker = kind === 'story' ? '🎭' : kind === 'profession' ? '🛠' : ready ? '✅' : '📜';
-  row.textContent = `${marker} ${text}`;
+  const label = document.createElement('span');
+  label.textContent = `${marker} ${text}`;
+  row.append(label);
+  const first = quest.objectives?.[0];
+  if (!ready && first?.targetNameKey) {
+    const target = document.createElement('span');
+    target.className = 'quest-tracker-target';
+    let detail = t('ui.quest.target_name', { name: t(first.targetNameKey) });
+    if (
+      first.targetLocationNameKey &&
+      first.targetLocationNameKey !== first.targetNameKey
+    ) {
+      detail += ` · ${t('ui.quest.target_location', {
+        location: t(first.targetLocationNameKey),
+      })}`;
+    }
+    if (first.targetHere) detail += ` · ${t('ui.quest.target_here')}`;
+    target.textContent = detail;
+    row.append(target);
+  }
   row.addEventListener('click', onOpen);
   return row;
 }

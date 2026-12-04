@@ -24,6 +24,8 @@ export interface ProfessionBonuses {
   lootBonusMult: number;
   carryCapacityMult: number;
   psiMaxFlat: number;
+  psiDamageMult: number;
+  dodgeBonusFlat: number;
 }
 
 export type ChooseProfessionError = 'already_chosen' | 'not_found';
@@ -88,6 +90,8 @@ export function getProfessionBonuses(
     lootBonusMult: 1,
     carryCapacityMult: 1,
     psiMaxFlat: 0,
+    psiDamageMult: 1,
+    dodgeBonusFlat: 0,
   };
 
   const profession = getProfession(professionId, professions);
@@ -266,6 +270,12 @@ function addEffect(
       break;
     case 'psi_max_flat':
       bonuses.psiMaxFlat += value;
+      break;
+    case 'psi_damage_mult':
+      bonuses.psiDamageMult *= value;
+      break;
+    case 'dodge_bonus_flat':
+      bonuses.dodgeBonusFlat += value;
       break;
   }
 }

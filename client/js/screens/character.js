@@ -3,7 +3,9 @@
 import { t } from '../i18n.js';
 import {
   getInventory,
+  getCharacter,
   getQuests,
+  spendStatPoint,
   getActiveBattle,
   getFactionState,
   unequipItem,
@@ -16,11 +18,131 @@ import { renderInventoryPanel } from './inventory.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
 
-function statRow(key, value) {
+function escapeAttr(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function statBreakdownText(breakdown) {
+  if (!breakdown) return '';
+  const lines = [`${t('ui.stat.source.base')}: ${breakdown.base}`];
+  if (breakdown.equipment) {
+    lines.push(`${t('ui.stat.source.gear')}: ${breakdown.equipment > 0 ? '+' : ''}${breakdown.equipment}`);
+  }
+  if (breakdown.armorSet) {
+    lines.push(`${t('ui.stat.source.armor_set')}: ${breakdown.armorSet > 0 ? '+' : ''}${breakdown.armorSet}`);
+  }
+  if (breakdown.profession) {
+    lines.push(`${t('ui.stat.source.profession')}: ${breakdown.profession > 0 ? '+' : ''}${breakdown.profession}`);
+  }
+  lines.push(`${t('ui.stat.total')}: ${breakdown.total}`);
+  return lines.join('\n');
+}
+
+function bindStatTooltips(host) {
+  let tooltip = null;
+  let timer = null;
+  let active = null;
+  const hide = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+    active = null;
+    tooltip?.classList.remove('visible');
+  };
+  const show = (row) => {
+    const text = row?.dataset?.tooltip;
+    if (!text) return;
+    if (!tooltip) {
+      tooltip = document.createElement('div');
+      tooltip.className = 'char-stat-tooltip';
+      document.body.append(tooltip);
+    }
+    tooltip.textContent = text;
+    tooltip.classList.add('visible');
+    const rect = row.getBoundingClientRect();
+    const width = tooltip.offsetWidth || 220;
+    const height = tooltip.offsetHeight || 80;
+    const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left - width - 10));
+    const top = rect.top + height > window.innerHeight - 8
+      ? Math.max(8, window.innerHeight - height - 8)
+      : rect.top;
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  };
+  host.addEventListener('mouseover', (event) => {
+    const row = event.target instanceof Element
+      ? event.target.closest('[data-tooltip]')
+      : null;
+    if (!row || row === active) return;
+    hide();
+    active = row;
+    timer = setTimeout(() => {
+      timer = null;
+      if (active === row) show(row);
+    }, 2000);
+  });
+  host.addEventListener('mouseout', (event) => {
+    const next = event.relatedTarget instanceof Element
+      ? event.relatedTarget.closest('[data-tooltip]')
+      : null;
+    if (next && next === active) return;
+    hide();
+  });
+}
+
+function lifeBreakdownText(breakdown) {
+  if (!breakdown) return '';
+  const lines = [`${t('ui.stat.source.base')}: ${breakdown.base}`];
+  for (const [key, labelKey] of [
+    ['equipment', 'ui.stat.source.gear'],
+    ['perk', 'ui.stat.source.perk'],
+    ['profession', 'ui.stat.source.profession'],
+    ['set', 'ui.stat.source.set'],
+  ]) {
+    const value = breakdown[key] ?? 0;
+    if (value) lines.push(`${t(labelKey)}: ${value > 0 ? '+' : ''}${value}`);
+  }
+  lines.push(`${t('ui.stat.total')}: ${breakdown.total}`);
+  return lines.join('\n');
+}
+
+function bindStatButtons(host, root, options) {
+  host.addEventListener('click', async (event) => {
+    const button = event.target instanceof Element
+      ? event.target.closest('.stat-add')
+      : null;
+    if (!button) return;
+    button.disabled = true;
+    const res = await spendStatPoint(button.dataset.stat).catch(() => ({
+      status: 0,
+      data: null,
+    }));
+    if (res.status !== 200) {
+      button.disabled = false;
+      return;
+    }
+    const refreshed = await getCharacter().catch(() => ({ status: 0, data: null }));
+    if (refreshed.status === 200 && refreshed.data?.character) {
+      options.onCharacterUpdated?.(refreshed.data.character);
+      renderCharacter(root, refreshed.data.character, options);
+    }
+  });
+}
+
+function statRow(key, value, breakdown = null, canSpend = false) {
+  const buffed = breakdown && breakdown.total !== breakdown.base;
+  const tip = buffed ? statBreakdownText(breakdown) : '';
   return `
-    <div class="stat-row">
-      <span class="stat-name" data-i18n="ui.stat.${key}">${t(`ui.stat.${key}`)}</span>
+    <div class="stat-row${buffed ? ' buffed' : ''}"${tip ? ` data-tooltip="${escapeAttr(tip)}"` : ''}>
+      <span class="stat-name-wrap">
+        <span class="stat-name" data-i18n="ui.stat.${key}">${t(`ui.stat.${key}`)}</span>
+        <small class="stat-desc">${t(`ui.stat.${key}.desc`)}</small>
+      </span>
       <span class="stat-value">${value}</span>
+      ${canSpend ? `<button type="button" class="stat-add" data-stat="${key}" title="${t('ui.stat.add')}">+</button>` : ''}
     </div>`;
 }
 
@@ -88,9 +210,15 @@ function skillsPanel(skills) {
 }
 
 export function renderCharacter(root, character, options = {}) {
-  const hpPct = character.hp_max > 0
-    ? Math.round((character.hp_current / character.hp_max) * 100)
+  const hpTotal = character.hpBreakdown?.total ?? character.hp_max;
+  const apTotal = character.apBreakdown?.total ?? character.ap_max;
+  const hpPct = hpTotal > 0
+    ? Math.round((character.hp_current / hpTotal) * 100)
     : 0;
+  const hpBuffed = character.hpBreakdown && hpTotal !== character.hpBreakdown.base;
+  const apBuffed = character.apBreakdown && apTotal !== character.apBreakdown.base;
+  const hpTip = hpBuffed ? lifeBreakdownText(character.hpBreakdown) : '';
+  const apTip = apBuffed ? lifeBreakdownText(character.apBreakdown) : '';
   const xpNext = 600 * character.level;
   const locationName = t(`location.${character.location_id}.name`);
 
@@ -100,11 +228,11 @@ export function renderCharacter(root, character, options = {}) {
     <div class="char-top">
       <div class="panel char-identity char-vitals">
         <span class="char-portrait-placeholder"></span>
-        <div class="hp-bar"><div class="hp-bar-fill" style="width:${hpPct}%"></div>
-          <span class="bar-label">${t('ui.character.hp', { cur: character.hp_current, max: character.hp_max })}</span>
+        <div class="hp-bar${hpTip ? ' buffed' : ''}"${hpTip ? ` data-tooltip="${escapeAttr(hpTip)}"` : ''}><div class="hp-bar-fill" style="width:${hpPct}%"></div>
+          <span class="bar-label">${t('ui.character.hp', { cur: character.hp_current, max: hpTotal })}</span>
         </div>
-        <div class="ap-bar"><div class="ap-bar-fill" style="width:100%"></div>
-          <span class="bar-label">${t('ui.character.ap', { cur: character.ap_max, max: character.ap_max })}</span>
+        <div class="ap-bar${apTip ? ' buffed' : ''}"${apTip ? ` data-tooltip="${escapeAttr(apTip)}"` : ''}><div class="ap-bar-fill" style="width:100%"></div>
+          <span class="bar-label">${t('ui.character.ap', { cur: apTotal, max: apTotal })}</span>
         </div>
       </div>
       <div class="panel char-summary">
@@ -158,12 +286,15 @@ export function renderCharacter(root, character, options = {}) {
         <p class="char-quests-counter" hidden></p>
       </div>
       <div class="panel char-stats">
-        ${statRow('str', character.str)}
-        ${statRow('agi', character.agi)}
-        ${statRow('int', character.int)}
-        ${statRow('end', character.end)}
-        ${statRow('per', character.per)}
-        ${statRow('intel', character.intel)}
+        ${character.stat_points > 0
+          ? `<p class="char-free-points">${t('ui.character.stat_points', { n: character.stat_points })}</p>`
+          : ''}
+        ${statRow('str', character.str, character.statBreakdown?.str, character.stat_points > 0)}
+        ${statRow('agi', character.agi, character.statBreakdown?.agi, character.stat_points > 0)}
+        ${statRow('int', character.int, character.statBreakdown?.int, character.stat_points > 0)}
+        ${statRow('end', character.end, character.statBreakdown?.end, character.stat_points > 0)}
+        ${statRow('per', character.per, character.statBreakdown?.per, character.stat_points > 0)}
+        ${statRow('intel', character.intel, character.statBreakdown?.intel, character.stat_points > 0)}
         ${(character.setBonuses?.active ?? []).map((entry) => {
           const label = entry.type === 'stat'
             ? t(`ui.stat.${entry.stat ?? 'str'}`)
@@ -274,6 +405,10 @@ export function renderCharacter(root, character, options = {}) {
     figure.append(img);
 
     const totals = armorTotals(equippedItems);
+    const setFlat = character.armorBreakdown?.setFlat ?? 0;
+    const perkFlat = character.armorBreakdown?.perkFlat ?? 0;
+    const professionFlat = character.armorBreakdown?.professionFlat ?? 0;
+    const flatArmor = setFlat + perkFlat + professionFlat;
     const totalsEl = document.createElement('div');
     totalsEl.className = 'char-doll-totals';
     const totalsTitle = document.createElement('p');
@@ -283,11 +418,21 @@ export function renderCharacter(root, character, options = {}) {
     for (const zone of ['head', 'torso', 'arms', 'legs']) {
       const row = document.createElement('div');
       row.className = 'char-doll-total-row';
+      const base = totals[zone];
+      if (flatArmor > 0) {
+        row.classList.add('buffed');
+        const lines = [`${t('ui.stat.source.gear')}: ${base}`];
+        if (setFlat) lines.push(`${t('ui.stat.source.set_flat')}: +${setFlat}`);
+        if (perkFlat) lines.push(`${t('ui.stat.source.perk')}: +${perkFlat}`);
+        if (professionFlat) lines.push(`${t('ui.stat.source.profession')}: +${professionFlat}`);
+        lines.push(`${t('ui.stat.total')}: ${base + flatArmor}`);
+        row.dataset.tooltip = lines.join('\n');
+      }
       const label = document.createElement('span');
       label.textContent = t(`ui.battle.zone.${zone}`);
       const value = document.createElement('span');
       value.className = 'char-doll-total-value';
-      value.textContent = String(totals[zone]);
+      value.textContent = String(base + flatArmor);
       row.append(label, value);
       totalsEl.append(row);
     }
@@ -366,6 +511,8 @@ export function renderCharacter(root, character, options = {}) {
   });
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
   root.replaceChildren(el);
+  bindStatTooltips(el);
+  bindStatButtons(el, root, options);
 
   // v0.5-fix: membership and standing with the faction, right below the
   // profession line. The payload also carries the reputation cap.

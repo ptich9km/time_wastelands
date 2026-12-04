@@ -89,8 +89,14 @@ function caravanLocation(gameData: GameData, shop: Shop): string {
 
 function caravanGuards(item: Item): string[] {
   const level = item.type === 'weapon' || item.type === 'armor' ? item.level : 0;
-  if (level >= 9) return ['marauder', 'bandit_brute', 'bandit_shooter'];
-  if (level >= 8) return ['bandit_brute', 'bandit_shooter', 'marauder'];
+  // v0.8: a level-7+ caravan carries late-game gear, so three low-tier guards
+  // were too easy. A leader joins the escort; the truck itself is decorative.
+  if (level >= 9) {
+    return ['marauder', 'bandit_brute', 'bandit_shooter', 'bandit_leader'];
+  }
+  if (level >= 7) {
+    return ['bandit_brute', 'bandit_shooter', 'marauder', 'bandit_leader'];
+  }
   return ['bandit_scout', 'bandit_brute', 'bandit_shooter'];
 }
 

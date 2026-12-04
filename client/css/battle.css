@@ -526,3 +526,11 @@ body:has(.battle-screen) .battle-map-svg {
   70% { opacity: 0.9; }
   100% { opacity: 0; }
 }
+
+
+/* v0.8: decorative caravan truck on interception battlefields. */
+.caravan-truck {
+  pointer-events: none;
+  opacity: 0.96;
+  filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55));
+}

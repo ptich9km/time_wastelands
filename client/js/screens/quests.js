@@ -131,9 +131,31 @@ function buildObjectives(quest) {
     row.className = 'quest-objective';
     if (current >= objective.count) row.classList.add('done');
 
+    const body = document.createElement('div');
+    body.className = 'quest-objective-body';
     const text = document.createElement('span');
     text.className = 'quest-objective-text';
     text.textContent = t(objective.descriptionKey);
+    body.append(text);
+
+    if (objective.targetNameKey) {
+      const target = document.createElement('span');
+      target.className = 'quest-objective-target';
+      let detail = t('ui.quest.target_name', {
+        name: t(objective.targetNameKey),
+      });
+      if (
+        objective.targetLocationNameKey &&
+        objective.targetLocationNameKey !== objective.targetNameKey
+      ) {
+        detail += ` · ${t('ui.quest.target_location', {
+          location: t(objective.targetLocationNameKey),
+        })}`;
+      }
+      if (objective.targetHere) detail += ` · ${t('ui.quest.target_here')}`;
+      target.textContent = detail;
+      body.append(target);
+    }
 
     const progress = document.createElement('span');
     progress.className = 'quest-objective-progress';
@@ -142,7 +164,7 @@ function buildObjectives(quest) {
       total: objective.count,
     });
 
-    row.append(text, progress);
+    row.append(body, progress);
     list.append(row);
   });
   return list;

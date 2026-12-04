@@ -59,7 +59,7 @@ describe('military rank ladder', () => {
     const first = syncMilitaryRanks(db, RANKS);
     expect(first.rank?.id).toBe('private');
     expect(getCharacterPerks(db)).toContain('rank_private');
-    expect(getCharacter(db)!.perk_points).toBe(0);
+    expect(getCharacter(db)!.perk_points).toBe(1); // creation grant
 
     addMissions(db, 3);
     const second = syncMilitaryRanks(db, RANKS);

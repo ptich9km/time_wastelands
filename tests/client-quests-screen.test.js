@@ -82,3 +82,28 @@ describe('quest log availability filter', () => {
     expect(cards()).toHaveLength(2);
   });
 });
+
+
+describe('quest target line', () => {
+  it('renders the target location when the API supplies it', async () => {
+    const withTarget = quest('mine_scout', true);
+    withTarget.objectives = [{
+      type: 'explore',
+      targetId: 'mine_entrance',
+      count: 1,
+      descriptionKey: 'quest.mine_scout.obj',
+      targetNameKey: 'location.mine_entrance.name',
+      targetLocationId: 'mine_entrance',
+      targetLocationNameKey: 'location.mine_entrance.name',
+      targetHere: false,
+    }];
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [withTarget], active: [], completed: [] },
+    });
+    const root = document.getElementById('root');
+    renderQuests(root, {});
+    await settle();
+    expect(root.querySelector('.quest-objective-target')).toBeTruthy();
+  });
+});

@@ -152,7 +152,7 @@ describe('GET /api/activities + join', () => {
     const unauthorized = await app.inject({
       method: 'POST',
       url: '/api/gm/activities',
-      payload: { templateId: 'server_caravan', locationId: 'ash_road' },
+      payload: { templateId: 'server_import', locationId: 'zarya' },
     });
     expect(unauthorized.statusCode).toBe(401);
 
@@ -160,13 +160,13 @@ describe('GET /api/activities + join', () => {
       method: 'POST',
       url: '/api/gm/activities',
       headers: { 'x-gm-token': 'test-gm-token' },
-      payload: { templateId: 'server_caravan', locationId: 'ash_road' },
+      payload: { templateId: 'server_import', locationId: 'zarya' },
     });
     expect(res.statusCode).toBe(201);
     expect(res.json().activity).toMatchObject({
-      templateId: 'server_caravan',
+      templateId: 'server_import',
       scope: 'server',
-      locationId: 'ash_road',
+      locationId: 'zarya',
     });
   });
 

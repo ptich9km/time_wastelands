@@ -273,6 +273,10 @@ export function createCharacter(
       },
       accountId,
     );
+    // v0.8: every new character starts with one unspent perk point. This is a
+    // creation grant, not a level-table row; applyLevelUp adds only deltas, so
+    // it survives the first level-up.
+    db.prepare('UPDATE characters SET perk_points = 1 WHERE id = ?').run(character.id);
     // The new row is not "the oldest character" on a multi-character account:
     // bind it for the starter kit and skill inserts.
     return runWithCharacter(character.id, () => {

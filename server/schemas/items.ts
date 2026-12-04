@@ -15,6 +15,21 @@ export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy', 'fla
 export const ArmorSlotSchema = z.enum(['head', 'torso', 'jacket', 'legs', 'boots']);
 export const EffectKindSchema = z.enum(['poison', 'bleed', 'stun', 'burn', 'smoke', 'flash']);
 
+export const StatBonusKeySchema = z.enum(['str', 'agi', 'int', 'end', 'per', 'intel']);
+export type StatBonusKey = z.infer<typeof StatBonusKeySchema>;
+
+// v0.8: equipment can add flat stats. The character sheet renders these as
+// green values with the usual 2 s breakdown tooltip.
+export const StatBonusesSchema = z.object({
+  str: z.number().int().min(-50).max(50).default(0),
+  agi: z.number().int().min(-50).max(50).default(0),
+  int: z.number().int().min(-50).max(50).default(0),
+  end: z.number().int().min(-50).max(50).default(0),
+  per: z.number().int().min(-50).max(50).default(0),
+  intel: z.number().int().min(-50).max(50).default(0),
+});
+export type StatBonuses = z.infer<typeof StatBonusesSchema>;
+
 const BaseItem = z.object({
   id: IdSchema,
   nameKey: I18nKey,
@@ -27,6 +42,8 @@ const BaseItem = z.object({
   requirements: RequirementsSchema,
   durability: z.number().int().min(1).default(100),
   tags: z.array(z.string()).default([]),
+  // v0.8: flat stat bonuses while the item is equipped.
+  statBonuses: StatBonusesSchema.optional(),
 });
 
 // sniper === true if and only if weaponCategory === 'sniper'.

@@ -99,20 +99,40 @@ export async function renderBank(root, options = {}) {
       ? ` · ${entry.rounds > 0 ? (entry.qty - 1) * perPack + entry.rounds : entry.qty * perPack}`
       : '';
     meta.textContent = `×${entry.qty}${rounds}${conditionText(entry)}`;
+    const controls = document.createElement('div');
+    controls.className = 'bank-row-controls';
+    let qtyInput = null;
+    if (entry.qty > 1) {
+      qtyInput = document.createElement('input');
+      qtyInput.type = 'number';
+      qtyInput.className = 'bank-qty';
+      qtyInput.min = '1';
+      qtyInput.max = String(entry.qty);
+      qtyInput.value = String(entry.qty);
+      qtyInput.setAttribute('aria-label', t('ui.bank.qty'));
+      controls.append(qtyInput);
+    }
     const btn = document.createElement('button');
     btn.className = 'btn';
     if (side === 'inventory') {
       btn.textContent = t('ui.bank.button.deposit');
       btn.disabled = entry.equippedSlot !== null;
-      btn.addEventListener('click', () => void act(() => depositBankItem(entry.inventoryId)));
+      btn.addEventListener('click', () => {
+        const qty = qtyInput ? Number(qtyInput.value) : 1;
+        void act(() => depositBankItem(entry.inventoryId, qty));
+      });
     } else {
       btn.textContent = t('ui.bank.button.withdraw');
-      btn.addEventListener('click', () => void act(() => withdrawBankItem(entry.bankId)));
+      btn.addEventListener('click', () => {
+        const qty = qtyInput ? Number(qtyInput.value) : 1;
+        void act(() => withdrawBankItem(entry.bankId, qty));
+      });
     }
+    controls.append(btn);
     const main = document.createElement('div');
     main.className = 'bank-row-main';
     main.append(icon, name, meta);
-    el.append(main, btn);
+    el.append(main, controls);
     return el;
   }
 

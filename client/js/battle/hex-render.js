@@ -121,6 +121,30 @@ function drawTerrain(svg, bounds, palette, seed, hasBackground) {
   );
 }
 
+// v0.8: a caravan interception must show the thing being intercepted. The
+// truck is decorative (no collision/HP): guards are still normal mobs.
+function drawCaravanTruck(svg, map, hexSize) {
+  const anchor = {
+    q: Math.max(0, map.width - 2),
+    r: Math.max(0, map.height - 2),
+  };
+  const center = hexToPixel(anchor, hexSize);
+  const size = hexSize * 2.2;
+  const image = svgEl('image', {
+    class: 'caravan-truck',
+    'data-caravan-truck': '1',
+    x: center.x - size / 2,
+    y: center.y - size * 0.62,
+    width: size,
+    height: size,
+    preserveAspectRatio: 'xMidYMid meet',
+    href: '/assets/repair/repair_caravan_truck.png',
+  });
+  image.setAttribute('pointer-events', 'none');
+  image.addEventListener('error', () => image.remove());
+  svg.append(image);
+}
+
 function drawBackground(svg, bounds, url) {
   const image = svgEl('image', {
     x: bounds.left,
@@ -922,6 +946,10 @@ export function hexRender(container, params) {
       svg.append(
         svgSprite([obstacle.image], 'obstacle-sprite', center.x - size / 2, center.y - size / 2, size),
       );
+    }
+
+    if (current.context?.caravanId !== undefined) {
+      drawCaravanTruck(svg, map, hexSize);
     }
 
     // v0.6: mine crates sit above obstacles and below tokens. They are only

@@ -110,6 +110,21 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('perk_points')) {
     db.exec('ALTER TABLE characters ADD COLUMN perk_points INTEGER NOT NULL DEFAULT 0');
   }
+  if (!characterColumns.has('stat_points')) {
+    db.exec('ALTER TABLE characters ADD COLUMN stat_points INTEGER NOT NULL DEFAULT 0');
+  }
+  // v0.8: existing saves keep their current stats; grant the TZ free points
+  // they would have received on levels already gained. The meta flag keeps the
+  // grant one-time even when the column already existed before this patch.
+  {
+    const done = db
+      .prepare("SELECT value FROM meta WHERE key = 'stat_points_v08_migrated'")
+      .get() as { value: string } | undefined;
+    if (!done) {
+      db.exec('UPDATE characters SET stat_points = stat_points + 5 * MAX(0, level - 1)');
+      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v08_migrated', '1')").run();
+    }
+  }
   if (!characterColumns.has('profession')) {
     db.exec('ALTER TABLE characters ADD COLUMN profession TEXT NULL');
   }

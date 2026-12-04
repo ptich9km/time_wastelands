@@ -23,6 +23,7 @@ import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { PerksFileSchema, type Perk } from '../server/schemas/perks';
 import { perkRoutes } from '../server/api/perks';
+import { characterRoutes } from '../server/api/character';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -355,6 +356,7 @@ describe('perks REST API', () => {
     app.decorate('db', db);
     app.decorate('gameData', gameData);
     await app.register(perkRoutes);
+    await app.register(characterRoutes);
   });
 
   afterEach(async () => {
@@ -376,6 +378,21 @@ describe('perks REST API', () => {
     );
     expect(swift.chainId).toBe('swift_learner');
     expect(swift.rank).toBe(2);
+  });
+
+  it('Steel Skin armor appears in the character armor breakdown', async () => {
+    const take = await app.inject({
+      method: 'POST',
+      url: '/api/perks/take',
+      payload: { perkId: 'steel_skin_1' },
+    });
+    expect(take.statusCode).toBe(200);
+
+    const res = await app.inject({ method: 'GET', url: '/api/character' });
+    expect(res.statusCode).toBe(200);
+    const character = res.json().character;
+    expect(character.armorBreakdown.perkFlat).toBe(2);
+    expect(character.armorBreakdown.totalFlat).toBe(2);
   });
 
   it('POST /api/perks/take → 200, повторный запрос → 400 taken', async () => {

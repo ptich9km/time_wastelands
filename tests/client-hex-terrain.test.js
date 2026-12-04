@@ -45,6 +45,22 @@ describe('v0.5 hex terrain layer', () => {
     root.remove();
   });
 
+  it('draws the caravan truck on an interception battlefield', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [],
+      context: { caravanId: 7, locationId: 'ash_road' },
+      location: { id: 'ash_road', type: 'road', art: {} },
+      seed: 'caravan-test',
+    });
+    const truck = root.querySelector('image.caravan-truck');
+    expect(truck).toBeTruthy();
+    expect(truck.getAttribute('href')).toBe('/assets/repair/repair_caravan_truck.png');
+    root.remove();
+  });
+
   it('uses the dungeon id as-is, without a second dungeon_ prefix', () => {
     expect(battleBackgroundUrl('rotten_hollow', 'deep_mine_dungeon'))
       .toBe('/assets/battle-bg/deep_mine_dungeon.png');

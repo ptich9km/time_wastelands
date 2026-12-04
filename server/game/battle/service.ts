@@ -108,6 +108,10 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   const maxMobs = params.maxMobs ?? gameData.serverConfig?.load.maxMobs ?? 3;
   const isElite = params.isElite ?? [];
   const isGolden = params.isGolden ?? [];
+  const professionBonuses = getCharacterProfessionBonuses(
+    db,
+    gameData.professions?.professions ?? [],
+  );
 
   if (mobIds.length < 1 || mobIds.length > maxMobs) {
     return { ok: false, error: 'invalid_mob_ids' };
@@ -156,6 +160,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     params.mine,
     params.caravan?.id,
     gameData.armorSets?.sets ?? [],
+    professionBonuses.carryCapacityMult,
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
@@ -258,7 +263,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   // v0.2-B2a: the chosen profession feeds the same player-only formulas.
   const professionBonuses = getCharacterProfessionBonuses(
     db,
-    gameData.professions.professions,
+    gameData.professions?.professions ?? [],
   );
   const result = applyAction({
     state,
@@ -337,7 +342,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       lang,
       rng,
       perks: gameData.perks.perks,
-      professions: gameData.professions.professions,
+      professions: gameData.professions?.professions ?? [],
       quests: gameData.quests.quests,
       dungeons: gameData.dungeons.dungeons,
       missions: gameData.missions?.missions ?? [],
@@ -420,7 +425,7 @@ export function abandonBattle(params: AbandonBattleParams): {
     lang,
     rng: params.rng ?? Math.random,
     perks: gameData.perks.perks,
-    professions: gameData.professions.professions,
+    professions: gameData.professions?.professions ?? [],
     quests: gameData.quests.quests,
     dungeons: gameData.dungeons.dungeons,
     missions: gameData.missions?.missions ?? [],

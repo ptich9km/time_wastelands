@@ -19,6 +19,16 @@ export async function getCharacter() {
   return { status: res.status, data };
 }
 
+export async function spendStatPoint(stat, amount = 1) {
+  const res = await fetch('/api/character/stats', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ stat, amount }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function createCharacter(name) {
   const res = await fetch('/api/character', {
     method: 'POST',
@@ -611,20 +621,20 @@ export async function getBank() {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
-export async function depositBankItem(inventoryId) {
+export async function depositBankItem(inventoryId, qty) {
   const res = await fetch('/api/bank/deposit', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inventoryId }),
+    body: JSON.stringify({ inventoryId, qty }),
   });
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
-export async function withdrawBankItem(bankId) {
+export async function withdrawBankItem(bankId, qty) {
   const res = await fetch('/api/bank/withdraw', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ bankId }),
+    body: JSON.stringify({ bankId, qty }),
   });
   return { status: res.status, data: await res.json().catch(() => null) };
 }

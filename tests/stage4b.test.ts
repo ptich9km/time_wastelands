@@ -226,7 +226,8 @@ describe('inventory API', () => {
     expect(data.items.find((i: { itemId: string }) => i.itemId === 'medkit').qty).toBe(2);
     expect(data.capacity.usedSlots).toBe(3);
     expect(data.capacity.maxSlots).toBe(20);
-    expect(data.capacity.maxWeight).toBe(3000); // 1000 × str 3
+    expect(data.capacity.maxWeight).toBe(32); // 20 + 4 × str 3
+    expect(data.capacity.apPenalty).toBe(0);
     expect(data.items[0].item.nameKey).toBeTruthy(); // полный предмет из gameData
   });
 

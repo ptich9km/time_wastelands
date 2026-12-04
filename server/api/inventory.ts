@@ -28,7 +28,8 @@ import {
   upgradeCost,
   type ItemCondition,
 } from '../game/items/condition';
-import { ammoRoundCount } from '../game/items/ammo';
+import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/weight';
+import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { normalizeQuality, qualityArmor } from '../game/items/quality';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
 
@@ -140,21 +141,20 @@ function buildState(app: FastifyInstance) {
   const city = location?.type === 'city';
   const professionBonuses = getCharacterProfessionBonuses(
     app.db,
-    app.gameData.professions.professions,
+    app.gameData.professions?.professions ?? [],
   );
   const itemById = new Map(app.gameData.items.items.map((i: Item) => [i.id, i]));
-  const usedWeight = rows.reduce(
-    (sum, r) => {
-      const item = itemById.get(r.itemId);
-      if (!item) return sum;
-      // Ammo weight is per pack; a partially spent pack weighs proportionally.
-      if (item.type === 'ammo' && item.charges) {
-        return sum + (item.weight * ammoRoundCount(r, item.charges)) / item.charges;
-      }
-      return sum + item.weight * r.qty;
-    },
-    0,
+  const usedWeight = inventoryWeight(rows, itemById);
+  const gear = equippedStatBonuses(
+    getEquipped(app.db),
+    app.gameData.items?.items ?? [],
   );
+  const maxWeight = carryCapacity(
+    character.str + gear.str,
+    professionBonuses.carryCapacityMult,
+  );
+  const loadRatio = maxWeight > 0 ? usedWeight / maxWeight : 0;
+  const apPenalty = loadApPenalty(usedWeight, maxWeight);
   return {
     items,
     equipped,
@@ -179,7 +179,9 @@ function buildState(app: FastifyInstance) {
     character,
     capacity: {
       usedWeight: Math.round(usedWeight * 100) / 100,
-      maxWeight: Math.round(1000 * character.str * professionBonuses.carryCapacityMult),
+      maxWeight,
+      loadRatio: Math.round(loadRatio * 100) / 100,
+      apPenalty,
       usedSlots: rows.length,
       maxSlots: MAX_SLOTS,
     },
@@ -199,7 +201,7 @@ function findInventoryItem(app: FastifyInstance, inventoryId: number): {
 function cityDiscount(app: FastifyInstance): number {
   return getCharacterProfessionBonuses(
     app.db,
-    app.gameData.professions.professions,
+    app.gameData.professions?.professions ?? [],
   ).repairDiscount;
 }
 
@@ -375,7 +377,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     // v0.3: the medic's heal_mult scales the whole heal (item + skill bonus).
     const healMult = getCharacterProfessionBonuses(
       app.db,
-      app.gameData.professions.professions,
+      app.gameData.professions?.professions ?? [],
     ).healMult;
     const heal = Math.min(
       Math.floor((healAmount + medicineBonus) * healMult),

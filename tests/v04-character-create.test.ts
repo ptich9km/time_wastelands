@@ -45,6 +45,7 @@ describe('v0.4 starting stat allocation', () => {
     expect(character.ap_max).toBe(21);
     expect(character.gender).toBe('male');
     expect(character.portrait).toBe('male_wanderer');
+    expect(character.perk_points).toBe(1);
   });
 
   it('stores a custom allocation and derives HP/AP from endurance', () => {
@@ -190,25 +191,26 @@ describe('v0.4 starting stat allocation', () => {
       hpMax: character.hp_max,
       apMax: character.ap_max,
       level: character.level,
-      perkPoints: character.perk_points,
+      perkPoints: character.perk_points, statPoints: 0,
     };
     const up = applyLevelUp({
       character: levelable,
       newLevel: 2,
       levelTable: gameData.levelTable,
     });
-    // Growth of the level-2 row: +1 str, +1 agi, +1 int, +1 end.
+    // v0.8: stats stay; the level-up grants five points to spend manually.
     expect([up.character.str, up.character.agi, up.character.int, up.character.end])
-      .toEqual([2, 7, 5, 2]);
+      .toEqual([1, 6, 4, 1]);
+    expect(up.character.statPoints).toBe(5);
     // The reference build still lands exactly on the table row.
     const base = applyLevelUp({
-      character: { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0 },
+      character: { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0 },
       newLevel: 2,
       levelTable: gameData.levelTable,
     });
     expect([base.character.str, base.character.agi, base.character.int, base.character.end])
-      .toEqual([4, 4, 4, 4]);
-    expect(base.character.hpMax).toBe(70);
+      .toEqual([3, 3, 3, 3]);
+    expect(base.character.hpMax).toBe(65);
   });
 
   it('the created character is persisted with the allocation and starter kit', () => {

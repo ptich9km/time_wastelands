@@ -2,7 +2,7 @@
 // No quest UI here (that is C1b); the shape is stable for the client.
 
 import type { FastifyInstance } from 'fastify';
-import type { QuestObjectiveType } from '../schemas/quests';
+import type { QuestObjective, QuestObjectiveType } from '../schemas/quests';
 import { getCharacter } from '../game/entities/character';
 import {
   claimQuest,
@@ -30,6 +30,10 @@ type QuestEntry = {
     targetId: string;
     count: number;
     descriptionKey: string;
+    targetNameKey?: string;
+    targetLocationId?: string;
+    targetLocationNameKey?: string;
+    targetHere?: boolean;
   }>;
   rewards: {
     xp: number;
@@ -38,6 +42,59 @@ type QuestEntry = {
     items: Array<{ itemId: string; qty: number }>;
   };
 };
+
+function objectiveTarget(
+  app: FastifyInstance,
+  objective: QuestObjective,
+  currentLocationId: string,
+): QuestEntry['objectives'][number] {
+  const world = app.gameData.world;
+  const base = {
+    type: objective.type,
+    targetId: objective.targetId,
+    count: objective.count,
+    descriptionKey: objective.descriptionKey,
+  };
+  if (objective.type === 'explore') {
+    const location = world.locations.find((entry) => entry.id === objective.targetId);
+    if (!location) return base;
+    return {
+      ...base,
+      targetNameKey: location.nameKey,
+      targetLocationId: location.id,
+      targetLocationNameKey: location.nameKey,
+      targetHere: location.id === currentLocationId,
+    };
+  }
+  if (objective.type === 'talk') {
+    const npc = app.gameData.npcs.npcs.find((entry) => entry.id === objective.targetId);
+    if (!npc) return base;
+    const location = world.locations.find((entry) => entry.id === npc.locationId);
+    return {
+      ...base,
+      targetNameKey: npc.nameKey,
+      ...(location
+        ? {
+            targetLocationId: location.id,
+            targetLocationNameKey: location.nameKey,
+            targetHere: location.id === currentLocationId,
+          }
+        : {}),
+    };
+  }
+  if (objective.type === 'kill') {
+    const mob = app.gameData.mobs.mobs.find((entry) => entry.id === objective.targetId);
+    return mob ? { ...base, targetNameKey: mob.nameKey } : base;
+  }
+  if (objective.type === 'fetch') {
+    const item = app.gameData.items.items.find((entry) => entry.id === objective.targetId);
+    return item ? { ...base, targetNameKey: item.nameKey } : base;
+  }
+  if (objective.type === 'join_faction') {
+    return { ...base, targetNameKey: `faction.${objective.targetId}.name` };
+  }
+  return base;
+}
 
 function serialize(app: FastifyInstance): QuestEntry[] {
   const character = getCharacter(app.db);
@@ -60,12 +117,9 @@ function serialize(app: FastifyInstance): QuestEntry[] {
     progress: entry.progress,
     canStart: entry.canStart,
     ...(entry.reason ? { reason: entry.reason } : {}),
-    objectives: entry.quest.objectives.map((objective) => ({
-      type: objective.type,
-      targetId: objective.targetId,
-      count: objective.count,
-      descriptionKey: objective.descriptionKey,
-    })),
+    objectives: entry.quest.objectives.map((objective) =>
+      objectiveTarget(app, objective, character.location_id),
+    ),
     rewards: entry.quest.rewards,
   }));
 }

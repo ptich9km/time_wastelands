@@ -1282,7 +1282,14 @@ export function applyAction(params: {
           rng,
         });
         // v0.6: Psi-attack multiplies outgoing psi damage.
-        damage = Math.round(damage * (params.playerBonuses?.psiDamageMult ?? 1));
+        // TZ: Intuition is the main psi stat; +2% damage per point.
+        const intuitionMult = 1 + Math.max(0, player.stats.int) * 0.02;
+        damage = Math.round(
+          damage *
+            intuitionMult *
+            (params.playerBonuses?.psiDamageMult ?? 1) *
+            (params.professionBonuses?.psiDamageMult ?? 1),
+        );
         const zoneResult = applyZoneDamage(target, 'torso', damage);
         Object.assign(target, zoneResult.newParticipant);
         push(
@@ -1951,7 +1958,11 @@ export function runEnemyTurn(params: {
           attackerHitPenalty: effectNumber(mob.effects, 'hitPenalty'),
           targetDodgePenalty: effectNumber(target.effects, 'dodgePenalty'),
           angle,
-          targetBonuses: { dodgeBonusFlat: params.playerBonuses?.dodgeBonusFlat },
+          targetBonuses: {
+            dodgeBonusFlat:
+              (params.playerBonuses?.dodgeBonusFlat ?? 0) +
+              (params.professionBonuses?.dodgeBonusFlat ?? 0),
+          },
         });
 
         if (rng() * 100 >= chance.chance) {

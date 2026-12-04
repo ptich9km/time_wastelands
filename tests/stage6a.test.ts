@@ -269,7 +269,7 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
     const after = getCharacter(app.db)!;
     expect(after.xp).toBe(12); // 590 + 22 - 600
     expect(after.level).toBe(2);
-    expect(after.hp_current).toBe(70); // level-up restores HP (stage 9 table: level 2 hpMax 70)
+    expect(after.hp_current).toBe(65); // level-up restores HP; end stays 3 until stat points are spent
     expect(getInventory(app.db).some((r) => r.itemId === 'rat_pelt')).toBe(true);
 
     const second = syncAfterBattle({

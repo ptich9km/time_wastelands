@@ -506,33 +506,6 @@ export function renderLocation(root, locationId, options) {
         actionsEl.append(arenaBtn);
       }
 
-      // v0.6 economy: an expired high-tier shop offer is leaving on a caravan.
-      // Intercepting it starts a normal battle; the item is paid on victory.
-      for (const caravan of currentLoc.caravans ?? []) {
-        const caravanBtn = makeButton(
-          t('ui.location.button.caravan', { item: t(caravan.nameKey) }),
-          busy,
-          async () => {
-            if (busy) return;
-            busy = true;
-            errorEl.textContent = '';
-            messageEl.textContent = '';
-            renderActions();
-            const res = await attackCaravan(caravan.id, getLang());
-            busy = false;
-            if (res.status === 200 && res.data?.battleId) {
-              options.onBattle?.(res.data.battleId);
-              return;
-            }
-            errorEl.textContent = t('ui.location.caravan.error');
-            renderActions();
-          },
-        );
-        caravanBtn.classList.remove('btn-secondary');
-        caravanBtn.classList.add('btn-danger', 'caravan-open-btn');
-        actionsEl.append(caravanBtn);
-      }
-
       // Stage 8: shop entry point.
       if (currentLoc.shopId) {
         actionsEl.append(
@@ -634,6 +607,33 @@ export function renderLocation(root, locationId, options) {
           ),
         );
       }
+    }
+
+    // v0.8: caravans travel on roads, so the intercept button must not live
+    // inside the city-only branch. Any location with an active caravan gets it.
+    for (const caravan of currentLoc.caravans ?? []) {
+      const caravanBtn = makeButton(
+        t('ui.location.button.caravan', { item: t(caravan.nameKey) }),
+        busy,
+        async () => {
+          if (busy) return;
+          busy = true;
+          errorEl.textContent = '';
+          messageEl.textContent = '';
+          renderActions();
+          const res = await attackCaravan(caravan.id, getLang());
+          busy = false;
+          if (res.status === 200 && res.data?.battleId) {
+            options.onBattle?.(res.data.battleId);
+            return;
+          }
+          errorEl.textContent = t('ui.location.caravan.error');
+          renderActions();
+        },
+      );
+      caravanBtn.classList.remove('btn-secondary');
+      caravanBtn.classList.add('btn-danger', 'caravan-open-btn');
+      actionsEl.append(caravanBtn);
     }
 
     // v0.6 Spec-15: a contract board can exist outside a city (camps, ruins).

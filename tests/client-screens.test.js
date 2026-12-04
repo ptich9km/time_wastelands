@@ -45,6 +45,9 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     dungeonRetreat: vi.fn(),
     getFactionState: vi.fn(),
     unequipItem: vi.fn(),
+    getBank: vi.fn(),
+    depositBankItem: vi.fn(),
+    withdrawBankItem: vi.fn(),
   };
 });
 
@@ -56,6 +59,7 @@ import { renderShop } from '../client/js/screens/shop.js';
 import { renderInventory } from '../client/js/screens/inventory.js';
 import { renderCraft } from '../client/js/screens/craft.js';
 import { renderLocation, renderNpcTraining } from '../client/js/screens/location.js';
+import { renderBank } from '../client/js/screens/bank.js';
 import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
 import { renderDungeon } from '../client/js/screens/dungeon.js';
 import { renderFeed, disposeFeedScreen } from '../client/js/screens/feed.js';
@@ -136,6 +140,15 @@ function inventoryResponse() {
 }
 
 describe('character screen', () => {
+  it('shows stat descriptions and spend buttons when points are available', () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    renderCharacter(root, { ...CHARACTER, stat_points: 5 }, { onOpenMap: vi.fn() });
+    expect(root.textContent).toContain(t('ui.stat.str.desc'));
+    expect(root.textContent).toContain(t('ui.character.stat_points', { n: 5 }));
+    expect(root.querySelectorAll('.stat-add')).toHaveLength(6);
+  });
+
   it('renders stats, buttons and async equipment/quest counter', async () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [{}, {}] } });
@@ -1613,6 +1626,44 @@ describe('location arena entry', () => {
     expect(onArena).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the caravan intercept button on a road location', async () => {
+    const ASH_ROAD = {
+      ...ZARYA,
+      id: 'ash_road',
+      nameKey: 'location.ash_road.name',
+      type: 'road',
+      isCurrent: true,
+      shopId: null,
+      caravans: [
+        {
+          id: 7,
+          itemId: 'nsv_utes',
+          nameKey: 'item.nsv_utes.name',
+          expiresAt: new Date(Date.now() + 60_000).toISOString(),
+          guards: 3,
+        },
+      ],
+    };
+    api.getLocation.mockResolvedValue({ status: 200, data: ASH_ROAD });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'ash_road' } });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, location_id: 'ash_road' } },
+    });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+
+    renderLocation(root, 'ash_road', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const button = root.querySelector('.caravan-open-btn');
+    expect(button).toBeTruthy();
+    expect(button.textContent).toBe(
+      t('ui.location.button.caravan', { item: t('item.nsv_utes.name') }),
+    );
+  });
+
   it('shows envoys as named people with a faction flag and role label', async () => {
     api.getLocation.mockResolvedValue({
       status: 200,
@@ -2151,5 +2202,37 @@ describe('mine map', () => {
 
     expect(api.dungeonMove).toHaveBeenCalledWith(1, 'ru');
     expect(onBattle).toHaveBeenCalledWith('battle-mine', 'coal_pit_mine');
+  });
+});
+
+
+describe('bank partial stacks', () => {
+  it('renders a quantity control and passes it to deposit', async () => {
+    api.getBank.mockResolvedValue({ status: 200, data: { bank: [], character: CHARACTER } });
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        items: [
+          {
+            inventoryId: 42,
+            itemId: 'scrap_metal',
+            qty: 5,
+            equippedSlot: null,
+            quality: 'common',
+            item: { id: 'scrap_metal', nameKey: 'item.scrap_metal.name', icon: '⚙️' },
+          },
+        ],
+      },
+    });
+    api.depositBankItem.mockResolvedValue({ status: 400, data: { error: 'invalid_qty' } });
+    renderBank(root, { onBack: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+    const input = root.querySelector('.bank-qty');
+    expect(input).toBeTruthy();
+    expect(input.value).toBe('5');
+    input.value = '2';
+    root.querySelector('.bank-row button').click();
+    await settle();
+    expect(api.depositBankItem).toHaveBeenCalledWith(42, 2);
   });
 });

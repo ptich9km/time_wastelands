@@ -56,6 +56,8 @@ CREATE TABLE IF NOT EXISTS characters (
   )),
   -- Stage 9: accumulated perk points (spent on perks in v0.2).
   perk_points INTEGER NOT NULL DEFAULT 0,
+  -- v0.8: free stat points from level-ups, spent via POST /api/character/stats.
+  stat_points INTEGER NOT NULL DEFAULT 0,
   -- v0.2-B2a: chosen profession; NULL = not chosen yet.
   profession TEXT NULL,
   -- v0.5-fix: psi energy persists between battles and is spent by abilities.

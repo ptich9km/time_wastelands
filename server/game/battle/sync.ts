@@ -557,6 +557,7 @@ function syncJoinedParticipant(
       apMax: character.ap_max,
       level: character.level,
       perkPoints: character.perk_points,
+      statPoints: character.stat_points,
     };
     const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
     while (
@@ -634,6 +635,7 @@ function syncJoinedParticipant(
       hp_max: levelable.hpMax,
       ap_max: levelable.apMax,
       perk_points: levelable.perkPoints,
+      stat_points: levelable.statPoints,
       psi_current: participant.psi ?? character.psi_current,
     });
     if (participant.hp < character.hp_current && state.context.missionId === undefined) {
@@ -752,6 +754,7 @@ function syncAfterBattleInternal(
         apMax: current.ap_max,
         level: current.level,
         perkPoints: current.perk_points,
+      statPoints: current.stat_points,
       };
       const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
       while (
@@ -878,6 +881,7 @@ function syncAfterBattleInternal(
         hp_max: levelable.hpMax,
         ap_max: levelable.apMax,
         perk_points: levelable.perkPoints,
+      stat_points: levelable.statPoints,
         psi_current: player?.psi ?? current.psi_current,
       });
 

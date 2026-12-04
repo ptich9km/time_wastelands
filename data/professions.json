@@ -1,15 +1,27 @@
 {
   "version": "1.0",
-  "respec": { "baseCost": 200, "costPerLevel": 100 },
+  "respec": {
+    "baseCost": 200,
+    "costPerLevel": 100
+  },
   "professions": [
     {
       "id": "stalker",
       "nameKey": "profession.stalker.name",
       "descriptionKey": "profession.stalker.desc",
       "effects": [
-        { "type": "travel_speed_mult", "value": 1.2 },
-        { "type": "encounter_reduction", "value": 0.1 },
-        { "type": "hit_bonus_flat", "value": 3 }
+        {
+          "type": "encounter_reduction",
+          "value": 0.1
+        },
+        {
+          "type": "hit_bonus_flat",
+          "value": 3
+        },
+        {
+          "type": "dodge_bonus_flat",
+          "value": 5
+        }
       ]
     },
     {
@@ -17,9 +29,18 @@
       "nameKey": "profession.engineer.name",
       "descriptionKey": "profession.engineer.desc",
       "effects": [
-        { "type": "repair_discount", "value": 0.2 },
-        { "type": "armor_bonus_flat", "value": 5 },
-        { "type": "ap_flat", "value": 2 }
+        {
+          "type": "repair_discount",
+          "value": 0.2
+        },
+        {
+          "type": "armor_bonus_flat",
+          "value": 5
+        },
+        {
+          "type": "ap_flat",
+          "value": 2
+        }
       ]
     },
     {
@@ -27,9 +48,18 @@
       "nameKey": "profession.trader.name",
       "descriptionKey": "profession.trader.desc",
       "effects": [
-        { "type": "sell_price_mult", "value": 1.15 },
-        { "type": "buy_price_mult", "value": 0.9 },
-        { "type": "max_hp_flat", "value": 5 }
+        {
+          "type": "sell_price_mult",
+          "value": 1.15
+        },
+        {
+          "type": "buy_price_mult",
+          "value": 0.9
+        },
+        {
+          "type": "max_hp_flat",
+          "value": 15
+        }
       ]
     },
     {
@@ -37,8 +67,14 @@
       "nameKey": "profession.medic.name",
       "descriptionKey": "profession.medic.desc",
       "effects": [
-        { "type": "heal_mult", "value": 1.3 },
-        { "type": "max_hp_flat", "value": 10 }
+        {
+          "type": "heal_mult",
+          "value": 1.3
+        },
+        {
+          "type": "max_hp_flat",
+          "value": 10
+        }
       ]
     },
     {
@@ -46,8 +82,14 @@
       "nameKey": "profession.mercenary.name",
       "descriptionKey": "profession.mercenary.desc",
       "effects": [
-        { "type": "damage_mult", "value": 1.1 },
-        { "type": "ap_flat", "value": 3 }
+        {
+          "type": "damage_mult",
+          "value": 1.1
+        },
+        {
+          "type": "ap_flat",
+          "value": 3
+        }
       ]
     },
     {
@@ -55,8 +97,14 @@
       "nameKey": "profession.scavenger.name",
       "descriptionKey": "profession.scavenger.desc",
       "effects": [
-        { "type": "loot_bonus_mult", "value": 1.15 },
-        { "type": "carry_capacity_mult", "value": 1.2 }
+        {
+          "type": "loot_bonus_mult",
+          "value": 1.15
+        },
+        {
+          "type": "carry_capacity_mult",
+          "value": 1.2
+        }
       ]
     },
     {
@@ -64,7 +112,14 @@
       "nameKey": "profession.psionik.name",
       "descriptionKey": "profession.psionik.desc",
       "effects": [
-        { "type": "carry_capacity_mult", "value": 0.8 }
+        {
+          "type": "psi_max_flat",
+          "value": 6
+        },
+        {
+          "type": "psi_damage_mult",
+          "value": 1.1
+        }
       ]
     }
   ]

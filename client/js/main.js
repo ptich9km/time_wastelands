@@ -247,8 +247,22 @@ async function refreshRightRail() {
   renderNearbyPanel(loc, { onBattle: (battleId) => go('battle-map', battleId) });
 }
 
+function syncLanguageButtons() {
+  // v0.8: language switching is an account/selection action. Switching it
+  // mid-session used to re-render a stale cached character (the stat-spend
+  // callback did not update the shell cache), which made free points appear
+  // or disappear depending on the dictionary.
+  const visible = screen === 'auth' || screen === 'select';
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('.lang-btn[data-lang]')
+  )) {
+    btn.hidden = !visible;
+  }
+}
+
 function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
+  syncLanguageButtons();
   refreshTopbar();
   // The rail survives normal navigation. It is removed only when the player
   // leaves the game shell (login / character select / creation / battle).
@@ -475,6 +489,9 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenQuests: () => go('quests'),
       onOpenFaction: () => go('faction'),
       onOpenLobby: () => go('lobby'),
+      // v0.8: stat-point spending re-renders the sheet from a fresh GET; the
+      // shell cache must follow it or the next language switch shows old points.
+      onCharacterUpdated: (updated) => { character = updated; },
     });
   }
   void refreshRightRail();

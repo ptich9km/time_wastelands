@@ -548,7 +548,12 @@ export interface LevelableCharacter {
   level: number;
   // Stage 9: accumulated perk points (replaced from level_table on level up).
   perkPoints: number;
+  // v0.8: free stat points from level-ups; stats no longer auto-grow.
+  statPoints: number;
 }
+
+/** TZ gives five distributable stat points per level. */
+export const STAT_POINTS_PER_LEVEL = 5;
 
 export function applyLevelUp(params: {
   character: LevelableCharacter;
@@ -573,16 +578,16 @@ export function applyLevelUp(params: {
   // character gets the table's increments on top of its own stats, so a custom
   // creation allocation survives levelling. With the default build this yields
   // exactly the table row (the tests pin that).
+  // v0.8 TZ progression: the table is a reference build, not an automatic
+  // stat sheet. Level-ups hand out free points and the player spends them.
   const previous = levelTable.levels.find((l) => l.level === character.level);
-  const growth = (key: 'str' | 'agi' | 'int' | 'end' | 'per' | 'intel'): number =>
-    previous ? row[key] - previous[key] : row[key];
   const stats = {
-    str: character.str + growth('str'),
-    agi: character.agi + growth('agi'),
-    int: character.int + growth('int'),
-    end: character.end + growth('end'),
-    per: character.per + growth('per'),
-    intel: character.intel + growth('intel'),
+    str: character.str,
+    agi: character.agi,
+    int: character.int,
+    end: character.end,
+    per: character.per,
+    intel: character.intel,
   };
   // Level up fully restores HP, so the input HP is the new base maximum.
   const derived = recalcDerivedStats(
@@ -615,6 +620,9 @@ export function applyLevelUp(params: {
       perkPoints:
         character.perkPoints +
         (row.perkPoints - (previous?.perkPoints ?? 0)),
+      statPoints:
+        (character.statPoints ?? 0) +
+        STAT_POINTS_PER_LEVEL * (row.level - character.level),
     },
     leveled: true,
     oldLevel,

@@ -41,7 +41,7 @@ function makeDb(): Database.Database {
 
 const BASE_CHAR = {
   str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0,
-  hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0,
+  hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0,
 };
 
 describe('level_table (stage 9)', () => {
@@ -64,44 +64,46 @@ describe('level_table (stage 9)', () => {
   it('superRefine отклоняет строку с неверным hpMax', () => {
     const bad = {
       version: '2.0',
-      levels: [{ level: 1, str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, perkPoints: 0, apMax: 21, hpMax: 99 }],
+      levels: [{ level: 1, str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, perkPoints: 0, statPoints: 0, apMax: 21, hpMax: 99 }],
     };
     expect(() => LevelTableSchema.parse(bad)).toThrow();
   });
 });
 
 describe('applyLevelUp (stage 9)', () => {
-  it('level 1 → 2: статы 4/4/4/4/0/0, hpMax 70, apMax 23, perkPoints = 1', () => {
+  it('level 1 → 2: stats stay, 5 free stat points, perkPoints = 1', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 2, levelTable });
     expect(r.leveled).toBe(true);
     const c = r.character;
-    expect([c.str, c.agi, c.int, c.end, c.per, c.intel]).toEqual([4, 4, 4, 4, 0, 0]);
-    expect(c.hpMax).toBe(70);
-    expect(c.apMax).toBe(23);
-    expect(c.hp).toBe(70);
+    expect([c.str, c.agi, c.int, c.end, c.per, c.intel]).toEqual([3, 3, 3, 3, 0, 0]);
+    expect(c.hpMax).toBe(65);
+    expect(c.apMax).toBe(21);
+    expect(c.hp).toBe(65);
     expect(c.perkPoints).toBe(1);
+    expect(c.statPoints).toBe(5);
   });
 
-  it('level 2 → 3: статы 7/4/4/9/2/0, perkPoints заменяется на 2 (не +=)', () => {
+  it('level 2 → 3: stats stay, perkPoints delta is added', () => {
     // v0.4: levelling adds the table's growth to the current stats, so the
     // input must be a consistent level-2 character (the level-2 table row).
     const char = {
       str: 4, agi: 4, int: 4, end: 4, per: 0, intel: 0,
-      hp: 70, hpMax: 70, apMax: 23, level: 2, perkPoints: 1,
+      hp: 70, hpMax: 70, apMax: 23, level: 2, perkPoints: 1, statPoints: 0,
     };
     const r = applyLevelUp({ character: char, newLevel: 3, levelTable });
     const c = r.character;
-    expect([c.str, c.agi, c.int, c.end, c.per, c.intel]).toEqual([7, 4, 4, 9, 2, 0]);
-    expect(c.hpMax).toBe(95);
-    expect(c.apMax).toBe(33);
+    expect([c.str, c.agi, c.int, c.end, c.per, c.intel]).toEqual([4, 4, 4, 4, 0, 0]);
+    expect(c.hpMax).toBe(70);
+    expect(c.apMax).toBe(23);
     expect(c.perkPoints).toBe(2);
+    expect(c.statPoints).toBe(5);
   });
 
   it('preserves spent points and mission-granted bonus points', () => {
     // The level-2 point was already spent: only the level-3 increment remains.
     const spent = {
       str: 4, agi: 4, int: 4, end: 4, per: 0, intel: 0,
-      hp: 70, hpMax: 70, apMax: 23, level: 2, perkPoints: 0,
+      hp: 70, hpMax: 70, apMax: 23, level: 2, perkPoints: 0, statPoints: 0,
     };
     expect(
       applyLevelUp({ character: spent, newLevel: 3, levelTable }).character.perkPoints,
@@ -114,11 +116,12 @@ describe('applyLevelUp (stage 9)', () => {
     ).toBe(3);
   });
 
-  it('level 1 → 5 (прыжок): статы уровня 5, perkPoints = 4', () => {
+  it('level 1 → 5 (прыжок): 20 free stat points, perkPoints = 4', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 5, levelTable });
-    expect(r.character.str).toBe(11);
-    expect(r.character.hpMax).toBe(125);
+    expect(r.character.str).toBe(3);
+    expect(r.character.hpMax).toBe(65);
     expect(r.character.perkPoints).toBe(4);
+    expect(r.character.statPoints).toBe(20);
   });
 
   it('level 5 → 5: leveled false, статы не меняются', () => {
@@ -292,7 +295,7 @@ describe('stage 9 API', () => {
     const data = (await res.json()) as {
       character: { perk_points: number; skills: Array<{ skillType: string; value: number; uses: number }> };
     };
-    expect(data.character.perk_points).toBe(0);
+    expect(data.character.perk_points).toBe(1); // v0.8 creation grant
     expect(data.character.skills).toHaveLength(7);
     for (const s of data.character.skills) {
       expect(s.value).toBe(0);

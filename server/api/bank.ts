@@ -2,7 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { getItemById, type InventoryRow } from '../db/inventory-repo';
+import { getInventory, getItemById, type InventoryRow } from '../db/inventory-repo';
 import { depositInventoryItem, getBank, withdrawBankItem } from '../db/bank-repo';
 import type { Item } from '../schemas/items';
 import { normalizeQuality, qualityArmor } from '../game/items/quality';
@@ -57,22 +57,38 @@ export async function bankRoutes(app: FastifyInstance): Promise<void> {
 
   app.post<{ Body: unknown }>('/api/bank/deposit', async (req, reply) => {
     if (!isCity(app)) return reply.status(400).send({ error: 'not_in_city' });
-    const body = (req.body ?? {}) as { inventoryId?: unknown };
+    const body = (req.body ?? {}) as { inventoryId?: unknown; qty?: unknown };
     if (typeof body.inventoryId !== 'number') {
       return reply.status(400).send({ error: 'not_found' });
     }
-    const result = depositInventoryItem(app.db, body.inventoryId);
+    const row = getInventory(app.db).find((entry) => entry.id === body.inventoryId);
+    const item = row ? getItemById(app.gameData, row.itemId) : undefined;
+    const qty = body.qty === undefined ? undefined : Number(body.qty);
+    const result = depositInventoryItem(
+      app.db,
+      body.inventoryId,
+      qty,
+      item?.type === 'ammo' ? item.charges : 0,
+    );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { bank: serializedBank(app), character: getCharacter(app.db) };
   });
 
   app.post<{ Body: unknown }>('/api/bank/withdraw', async (req, reply) => {
     if (!isCity(app)) return reply.status(400).send({ error: 'not_in_city' });
-    const body = (req.body ?? {}) as { bankId?: unknown };
+    const body = (req.body ?? {}) as { bankId?: unknown; qty?: unknown };
     if (typeof body.bankId !== 'number') {
       return reply.status(400).send({ error: 'not_found' });
     }
-    const result = withdrawBankItem(app.db, body.bankId);
+    const row = getBank(app.db).find((entry) => entry.id === body.bankId);
+    const item = row ? getItemById(app.gameData, row.itemId) : undefined;
+    const qty = body.qty === undefined ? undefined : Number(body.qty);
+    const result = withdrawBankItem(
+      app.db,
+      body.bankId,
+      qty,
+      item?.type === 'ammo' ? item.charges : 0,
+    );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { bank: serializedBank(app), character: getCharacter(app.db) };
   });

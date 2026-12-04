@@ -446,6 +446,7 @@ export function claimContract(
       apMax: current.ap_max,
       level: current.level,
       perkPoints: current.perk_points,
+      statPoints: current.stat_points,
     };
     if (deps.levelTable && deps.xpConfig) {
       const maxLevel = Math.max(...deps.levelTable.levels.map((level) => level.level));
@@ -484,6 +485,7 @@ export function claimContract(
       hp_max: levelable.hpMax,
       ap_max: levelable.apMax,
       perk_points: levelable.perkPoints,
+      stat_points: levelable.statPoints,
     });
 
     for (const reputation of rewards.reputations) {

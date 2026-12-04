@@ -21,7 +21,9 @@ const EFFECTS = {
   damage_mult: { key: 'damage', kind: 'mult' },
   loot_bonus_mult: { key: 'loot', kind: 'mult' },
   carry_capacity_mult: { key: 'carry', kind: 'mult' },
-  psi_max_flat: { key: 'psi', kind: 'plus' },
+  psi_max_flat: { key: 'psi_per_level', kind: 'plus' },
+  psi_damage_mult: { key: 'psi_damage', kind: 'mult' },
+  dodge_bonus_flat: { key: 'dodge', kind: 'flat' },
 };
 
 function effectText(effect) {
@@ -29,10 +31,17 @@ function effectText(effect) {
   if (!meta) return null;
   const raw = Number(effect.value);
   if (!Number.isFinite(raw)) return null;
-  let value = raw;
-  if (meta.kind === 'mult') value = Math.round((raw - 1) * 100);
-  else if (meta.kind === 'fraction') value = Math.round(raw * 100);
-  else value = Math.round(raw);
+  let value;
+  if (meta.kind === 'mult') {
+    const percent = Math.round((raw - 1) * 100);
+    value = `${percent >= 0 ? '+' : ''}${percent}%`;
+  } else if (meta.kind === 'fraction') {
+    const percent = Math.round(raw * 100);
+    value = `${percent >= 0 ? '+' : ''}${percent}%`;
+  } else {
+    const flat = Math.round(raw);
+    value = `${flat >= 0 ? '+' : ''}${flat}`;
+  }
   return t(`ui.profession.effect.${meta.key}`, { value });
 }
 

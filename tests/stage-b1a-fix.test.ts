@@ -89,29 +89,29 @@ describe('takePerk persists derived stats', () => {
 describe('applyLevelUp keeps perk bonuses', () => {
   const BASE_CHAR = {
     str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0,
-    hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0,
+    hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0,
   };
 
-  it('level 1 → 2 без перков: hp_max 70, ap_max 23', () => {
+  it('level 1 → 2 без перков: hp_max 65, ap_max 21', () => {
     const result = applyLevelUp({
       character: BASE_CHAR,
       newLevel: 2,
       levelTable: gameData.levelTable,
     });
-    expect(result.character.hpMax).toBe(70);
-    expect(result.character.apMax).toBe(23);
+    expect(result.character.hpMax).toBe(65);
+    expect(result.character.apMax).toBe(21);
   });
 
-  it('level 1 → 2 с tough_skin/quick_hands: hp_max 80, ap_max 26', () => {
+  it('level 1 → 2 с tough_skin/quick_hands: hp_max 75, ap_max 24', () => {
     const result = applyLevelUp({
       character: BASE_CHAR,
       newLevel: 2,
       levelTable: gameData.levelTable,
       perkBonuses: { maxHpFlat: 10, apFlat: 3 },
     });
-    expect(result.character.hpMax).toBe(80);
-    expect(result.character.apMax).toBe(26);
-    expect(result.character.hp).toBe(80);
+    expect(result.character.hpMax).toBe(75);
+    expect(result.character.apMax).toBe(24);
+    expect(result.character.hp).toBe(75);
   });
 });
 

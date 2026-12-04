@@ -141,6 +141,14 @@ export function ensureWorldActivities(
   const now = params.now ?? Date.now();
   const rng = params.rng ?? Math.random;
   const nowIso = new Date(now).toISOString();
+  // v0.8: early versions could emit these as informational server events
+  // whose text promised a joinable battle or caravan. Expire them so the
+  // corrected data replaces the lie on the next poll.
+  db.prepare(
+    `UPDATE world_activities SET status = 'expired', resolved_at = ?
+     WHERE status = 'active'
+       AND template_id IN ('server_faction_call', 'server_hard_task', 'server_caravan')`,
+  ).run(nowIso);
   expireActivities(db, nowIso);
   const templates = data?.templates ?? [];
   if (templates.length === 0) return listActiveActivities(db, nowIso);

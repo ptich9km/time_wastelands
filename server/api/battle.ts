@@ -16,6 +16,7 @@ import { countAccounts } from '../auth/accounts';
 import type { Lang } from '../i18n';
 import { t } from '../i18n';
 import { buildPlayerParticipant } from '../game/battle/start';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { runWithCharacter } from '../db/context';
 
@@ -230,6 +231,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         id: `player_${character.id}`,
         side: side === 'ally' ? 'player' : 'enemy',
         hex,
+        carryCapacityMult: getCharacterProfessionBonuses(
+          app.db,
+          app.gameData.professions.professions,
+        ).carryCapacityMult,
       },
       app.gameData.armorSets?.sets ?? [],
     );

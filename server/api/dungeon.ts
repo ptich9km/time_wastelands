@@ -18,6 +18,7 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import { mineBossPack, minePack } from '../game/battle/mine';
 import { getMineBoss } from '../db/mine-boss-repo';
+import { ensureMineBossTick } from '../game/world/mine-boss-tick';
 import type { Lang } from '../i18n';
 
 function resolveLang(body: unknown, query: unknown): Lang {
@@ -30,7 +31,9 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
   const dungeons = app.gameData.dungeons.dungeons;
 
   // v0.2-C2b-fix: room list for the client without exposing mobs or loot.
-  app.get('/api/dungeons', async () => ({
+  app.get('/api/dungeons', async () => {
+    ensureMineBossTick(app.db, dungeons);
+    return {
     dungeons: dungeons.map((dungeon) => {
       const boss = dungeon.rooms[dungeon.rooms.length - 1];
       const mineBoss = getMineBoss(app.db, dungeon.id);
@@ -72,7 +75,8 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
         })),
       };
     }),
-  }));
+    };
+  });
 
   app.get('/api/dungeon/current', async (_req, reply) => {
     // v0.2-C2b-fix: the newest run of any status, so a just-completed run can

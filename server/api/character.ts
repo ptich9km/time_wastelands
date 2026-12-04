@@ -1,17 +1,28 @@
 // Stage 2: character REST API. Only `name` is accepted from the client — stats are fixed server-side.
 
 import type { FastifyInstance } from 'fastify';
-import { calcApMax, calcHpMax, createCharacter, getCharacter } from '../game/entities/character';
+import {
+  START_STATS,
+  calcApMax,
+  calcHpMax,
+  createCharacter,
+  getCharacter,
+  recalcDerivedStats,
+  type StatKey,
+} from '../game/entities/character';
 import { listCharacters, updateCharacter } from '../db/character-repo';
 import { getSkillsView, getAllSkills } from '../game/entities/skills';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { psiMaxFor } from '../game/entities/psi';
 import { syncMilitaryRanks } from '../game/entities/military';
 import { getArmorSetBonuses, resolveArmorClass } from '../game/entities/armor-set';
 import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getEquipped } from '../db/inventory-repo';
+import { getActiveBattleForParticipant } from '../db/battle-repo';
+import { equippedStatBonuses } from '../game/items/stat-bonuses';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -44,16 +55,52 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.armorSets?.sets ?? [],
     );
+    const professionBonuses = getCharacterProfessionBonuses(
+      app.db,
+      app.gameData.professions?.professions ?? [],
+    );
+    const perkBonuses = getCharacterPerkBonuses(
+      app.db,
+      app.gameData.perks?.perks ?? [],
+    );
+    const gear = equippedStatBonuses(
+      getEquipped(app.db),
+      app.gameData.items?.items ?? [],
+    );
     const stats = {
-      str: character.str + (setBonuses.stats.str ?? 0),
-      agi: character.agi + (setBonuses.stats.agi ?? 0),
-      int: character.int + (setBonuses.stats.int ?? 0),
-      end: character.end + (setBonuses.stats.end ?? 0),
-      per: character.per + (setBonuses.stats.per ?? 0),
-      intel: character.intel + (setBonuses.stats.intel ?? 0),
+      str: character.str + gear.str + (setBonuses.stats.str ?? 0),
+      agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0),
+      int: character.int + gear.int + (setBonuses.stats.int ?? 0),
+      end: character.end + gear.end + (setBonuses.stats.end ?? 0),
+      per: character.per + gear.per + (setBonuses.stats.per ?? 0),
+      intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0),
     };
+    const statBreakdown = Object.fromEntries(
+      (['str', 'agi', 'int', 'end', 'per', 'intel'] as const).map((key) => [
+        key,
+        {
+          base: character[key],
+          equipment: gear[key],
+          armorSet: setBonuses.stats[key] ?? 0,
+          profession: 0,
+          total: stats[key],
+        },
+      ]),
+    );
     const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
     const apDelta = calcApMax(stats.end) - calcApMax(character.end);
+    const hpBase = calcHpMax(character.end);
+    const apBase = calcApMax(character.end);
+    const hpEquipment = calcHpMax(character.end + gear.end) - hpBase;
+    const apEquipment = calcApMax(character.end + gear.end) - apBase;
+    const hpSet = calcHpMax(character.end + gear.end + (setBonuses.stats.end ?? 0)) -
+      calcHpMax(character.end + gear.end);
+    const apSet = calcApMax(character.end + gear.end + (setBonuses.stats.end ?? 0)) -
+      calcApMax(character.end + gear.end);
+    const hpProfession = professionBonuses.maxHpFlat;
+    const apProfession = professionBonuses.apFlat;
+    const hpTotal = character.hp_max + hpDelta;
+    const apTotal = character.ap_max + apDelta;
     return {
       character: {
         ...character,
@@ -63,6 +110,42 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         ap_max: character.ap_max + apDelta,
         psi_max: psiMaxFor(character),
         setBonuses,
+        statBreakdown,
+        hpBreakdown: {
+          base: hpBase,
+          equipment: hpEquipment,
+          perk: character.hp_max - hpBase - hpProfession,
+          profession: hpProfession,
+          set: hpSet,
+          total: hpTotal,
+        },
+        apBreakdown: {
+          base: apBase,
+          equipment: apEquipment,
+          perk: character.ap_max - apBase - apProfession,
+          profession: apProfession,
+          set: apSet,
+          total: apTotal,
+        },
+        professionBonuses: {
+          armorBonusFlat: professionBonuses.armorBonusFlat,
+          carryCapacityMult: professionBonuses.carryCapacityMult,
+          healMult: professionBonuses.healMult,
+          damageMult: professionBonuses.damageMult,
+          hitBonusFlat: professionBonuses.hitBonusFlat,
+          apFlat: professionBonuses.apFlat,
+          maxHpFlat: professionBonuses.maxHpFlat,
+          psiDamageMult: professionBonuses.psiDamageMult,
+        },
+        armorBreakdown: {
+          setFlat: setBonuses.armorFlat ?? 0,
+          perkFlat: perkBonuses.armorBonusFlat,
+          professionFlat: professionBonuses.armorBonusFlat,
+          totalFlat:
+            (setBonuses.armorFlat ?? 0) +
+            perkBonuses.armorBonusFlat +
+            professionBonuses.armorBonusFlat,
+        },
         armorClass:
           resolveArmorClass(
             getEquipped(app.db),
@@ -140,6 +223,41 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // Out-of-battle recovery (stage 06b-fix). Both actions require a city.
+  app.post<{ Body: unknown }>('/api/character/stats', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (getActiveBattleForParticipant(app.db, character.id)) {
+      return reply.status(400).send({ error: 'active_battle' });
+    }
+    const body = (req.body ?? {}) as { stat?: unknown; amount?: unknown };
+    const stat = typeof body.stat === 'string' ? body.stat : '';
+    if (!(stat in START_STATS)) return reply.status(400).send({ error: 'invalid_stat' });
+    const amount = body.amount === undefined ? 1 : Number(body.amount);
+    if (!Number.isInteger(amount) || amount < 1) {
+      return reply.status(400).send({ error: 'invalid_amount' });
+    }
+    if (character.stat_points < amount) {
+      return reply.status(400).send({ error: 'no_stat_points' });
+    }
+    const key = stat as StatKey;
+    const next = { ...character, [key]: character[key] + amount, stat_points: character.stat_points - amount };
+    const perkBonuses = getCharacterPerkBonuses(app.db, app.gameData.perks?.perks ?? []);
+    const professionBonuses = getCharacterProfessionBonuses(
+      app.db,
+      app.gameData.professions?.professions ?? [],
+    );
+    const derived = recalcDerivedStats(next, perkBonuses, professionBonuses);
+    const updated = updateCharacter(app.db, {
+      id: character.id,
+      [key]: next[key],
+      stat_points: next.stat_points,
+      hp_max: derived.hp_max,
+      ap_max: derived.ap_max,
+      hp_current: derived.hp_current,
+    });
+    return { character: updated };
+  });
+
   app.post('/api/character/rest', async (_req, reply) => {
     const character = getCharacter(app.db);
     if (!character) {
@@ -167,7 +285,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     // v0.3: the medic's heal_mult boosts every healing source, rest included.
     const healMult = getCharacterProfessionBonuses(
       app.db,
-      app.gameData.professions.professions,
+      app.gameData.professions?.professions ?? [],
     ).healMult;
     const restored = Math.floor(character.hp_max * 0.3 * healMult);
     const updated = updateCharacter(app.db, {

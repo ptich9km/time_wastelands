@@ -423,7 +423,21 @@ function mountInventory(host, options, embedded) {
         used: state.capacity.usedSlots,
         max: state.capacity.maxSlots,
       });
-      grid.append(capacity);
+      const weight = document.createElement('p');
+      weight.className = 'inv-capacity inv-weight';
+      const load = Math.round((state.capacity.loadRatio ?? 0) * 100);
+      weight.textContent = t('ui.inventory.weight', {
+        used: state.capacity.usedWeight,
+        max: state.capacity.maxWeight,
+        percent: load,
+      });
+      if ((state.capacity.apPenalty ?? 0) > 0) {
+        weight.classList.add('overloaded');
+        weight.textContent += ` · ${t('ui.inventory.weight_penalty', {
+          ap: state.capacity.apPenalty,
+        })}`;
+      }
+      grid.append(capacity, weight);
     }
 
     const selected =

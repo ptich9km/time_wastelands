@@ -122,11 +122,31 @@ function resetMocks() {
 
 describe('account entry routing', () => {
   beforeEach(() => {
-    document.body.innerHTML = '<div id="screen-root"></div>';
+    document.body.innerHTML = '<div id="screen-root"></div><button class="lang-btn" data-lang="ru"></button><button class="lang-btn" data-lang="en"></button>';
     window.history.replaceState(null, '', 'http://localhost:3000/');
     sessionStorage.clear();
     resetMocks();
     vi.resetModules();
+  });
+
+  it('shows language buttons only on auth/select and wires the stat cache', async () => {
+    mocks.getAuthMe.mockResolvedValue({ status: 401, data: {} });
+
+    await import('../client/js/main.js');
+    await flush();
+    const ru = document.querySelector('.lang-btn[data-lang="ru"]');
+    expect(ru.hidden).toBe(false);
+
+    const authOptions = mocks.renderAuth.mock.calls[0][1];
+    await authOptions.onAuthenticated({
+      account: { id: 1, login: 'player1' },
+      characters: [{ id: 1, name: 'First' }],
+      activeCharacterId: 1,
+    });
+    await flush();
+
+    expect(ru.hidden).toBe(true);
+    expect(mocks.renderCharacter.mock.calls[0][2].onCharacterUpdated).toBeTypeOf('function');
   });
 
   it('resumes the selected character on reload', async () => {

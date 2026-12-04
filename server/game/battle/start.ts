@@ -19,8 +19,10 @@ import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
 import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
 import { qualityArmor, type ItemQuality } from '../items/quality';
-import { getArmorSetBonuses, resolveArmorClass, type ArmorSetBonuses } from '../entities/armor-set';
+import { resolveArmorClass, getArmorSetBonuses, type ArmorSetBonuses } from '../entities/armor-set';
 import type { ArmorSet } from '../../schemas/armor-sets';
+import { carryCapacity, inventoryWeight, loadApPenalty } from '../items/weight';
+import { equippedStatBonuses } from '../items/stat-bonuses';
 import { t, type Lang } from '../../i18n';
 
 // v0.4: the old 10x10 field was square and, inside the 960px page shell, the
@@ -233,6 +235,7 @@ export interface PlayerParticipantOptions {
   side: 'player' | 'enemy';
   hex: HexCoord;
   initiativeBonusFlat?: number;
+  carryCapacityMult?: number;
 }
 
 /**
@@ -253,19 +256,27 @@ export function buildPlayerParticipant(
   // v0.6: a completed set adds small stat bonuses. END is special because it
   // raises HP/AP: apply the delta on top of the persisted perk/profession max.
   const setBonuses: ArmorSetBonuses = getArmorSetBonuses(db, armorSets);
+  const gear = equippedStatBonuses(getEquipped(db), items);
   const stats = {
-    str: character.str + (setBonuses.stats.str ?? 0),
-    agi: character.agi + (setBonuses.stats.agi ?? 0),
-    int: character.int + (setBonuses.stats.int ?? 0),
-    end: character.end + (setBonuses.stats.end ?? 0),
-    per: character.per + (setBonuses.stats.per ?? 0),
-    intel: character.intel + (setBonuses.stats.intel ?? 0),
+    str: character.str + gear.str + (setBonuses.stats.str ?? 0),
+    agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0),
+    int: character.int + gear.int + (setBonuses.stats.int ?? 0),
+    end: character.end + gear.end + (setBonuses.stats.end ?? 0),
+    per: character.per + gear.per + (setBonuses.stats.per ?? 0),
+    intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0),
   };
   const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
   const apDelta = calcApMax(stats.end) - calcApMax(character.end);
   const hpMax = character.hp_max + hpDelta;
   const hpCurrent = Math.min(character.hp_current + Math.max(0, hpDelta), hpMax);
-  const apMax = character.ap_max + apDelta + (options.initiativeBonusFlat ?? 0);
+  const itemById = new Map(items.map((item) => [item.id, item]));
+  const usedWeight = inventoryWeight(getInventory(db), itemById);
+  const maxWeight = carryCapacity(stats.str, options.carryCapacityMult ?? 1);
+  const loadPenalty = loadApPenalty(usedWeight, maxWeight);
+  const apMax = Math.max(
+    1,
+    character.ap_max + apDelta + (options.initiativeBonusFlat ?? 0) - loadPenalty,
+  );
   // v0.5: the magazine starts loaded from the real ammo pool, not for free.
   const weaponCharges = equippedState.weaponCharges;
 
@@ -335,6 +346,9 @@ export function buildBattleState(
   caravanId?: number,
   // v0.6: armor set catalog; appended last so existing positional callers stay valid.
   armorSets: ArmorSet[] = [],
+  // v0.8: inventory weight penalty. Callers that know the profession pass its
+  // carry multiplier; the default keeps old callers neutral.
+  carryCapacityMult = 1,
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
@@ -345,6 +359,7 @@ export function buildBattleState(
     side: 'player',
     hex: PLAYER_SPAWN,
     initiativeBonusFlat,
+    carryCapacityMult,
   }, armorSets);
 
   // v0.4: golden wins over elite if both flags somehow arrive from a caller.

@@ -152,10 +152,11 @@ describe('professions: lookup and bonuses', () => {
     expect(getProfession('medic', PROFESSIONS)?.id).toBe('medic');
   });
 
-  it('getProfessionBonuses: stalker → travelSpeedMult 1.2, hitBonusFlat 3', () => {
+  it('getProfessionBonuses: stalker → hitBonusFlat 3, dodge 5, no travel speed', () => {
     const bonuses = getProfessionBonuses('stalker', PROFESSIONS);
-    expect(bonuses.travelSpeedMult).toBeCloseTo(1.2, 10);
+    expect(bonuses.travelSpeedMult).toBe(1);
     expect(bonuses.hitBonusFlat).toBe(3);
+    expect(bonuses.dodgeBonusFlat).toBe(5);
     expect(bonuses.damageMult).toBe(1);
   });
 

@@ -392,6 +392,7 @@ export function claimQuest(
       apMax: current.ap_max,
       level: current.level,
       perkPoints: current.perk_points,
+      statPoints: current.stat_points,
     };
 
     if (deps.levelTable && deps.xpConfig) {
@@ -431,6 +432,7 @@ export function claimQuest(
       hp_max: levelable.hpMax,
       ap_max: levelable.apMax,
       perk_points: levelable.perkPoints,
+      stat_points: levelable.statPoints,
       psi_awakened: quest.unlocksPsi ? 1 : current.psi_awakened,
       psi_current: quest.unlocksPsi
         ? psiMaxFor({ level: levelable.level, profession: current.profession })
