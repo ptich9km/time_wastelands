@@ -8,6 +8,7 @@ import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
 import { getCharacter, updateCharacter } from '../server/db/character-repo';
+import { FACTION_IDS } from '../server/data/factions';
 import { addItem, getInventory } from '../server/db/inventory-repo';
 import { buildBattleState } from '../server/game/battle/start';
 import { syncAfterBattle } from '../server/game/battle/sync';
@@ -70,6 +71,7 @@ function refs() {
     itemIds: new Set(gameData.items.items.map((item) => item.id)),
     locationIds: new Set(gameData.world.locations.map((location) => location.id)),
     npcIds: new Set(gameData.npcs.npcs.map((npc) => npc.id)),
+    factionIds: new Set(FACTION_IDS),
   };
 }
 

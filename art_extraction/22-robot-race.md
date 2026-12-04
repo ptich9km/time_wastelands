@@ -83,13 +83,11 @@ python3 art_extraction/tools/gold_variant.py \
 
 ## 5. Текущий рантайм
 
-`robot_integral` уже имеет анимационный лист: 15 кадров в
-`client/assets/mobs/robot_integral/`, статичный `robot_integral.png` обновлён
-по `idle_1` и остаётся fallback-иконкой. `client/js/battle/robot-sprites.js`
-задаёт клипы, `hex-render.js` проигрывает idle/walk/attack/death, а
-`battle-map.js` триггерит attack/death по свежим логам.
-
-Остальные пять роботов пока используют процедурные 48×48 заглушки из
+Все шесть роботов имеют анимационные листы: 15 кадров в
+`client/assets/mobs/<robot>/`, статичные `<robot>.png` обновлены по `idle_1` и
+остаются fallback-иконками. `client/js/battle/robot-sprites.js` задаёт клипы,
+`hex-render.js` проигрывает idle/walk/attack/death, а `battle-map.js`
+триггерит attack/death по свежим логам.
 `scripts/gen_robot_assets.py`. Золотые варианты сделаны `gold_variant.py` из
 базовых PNG; элитных вариантов нет, потому что у роботов нет тега
 `elite_candidate`.

@@ -15,7 +15,7 @@ import {
   getFactionStates,
   getPatrolMob,
 } from '../game/entities/faction';
-import { getCharacterQuestStatus } from '../game/entities/quest';
+import { getCharacterQuestStatus, onJoinFaction } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
 export async function factionRoutes(app: FastifyInstance): Promise<void> {
@@ -59,6 +59,7 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'join_quest' });
     }
     setMembership(app.db, factionId);
+    onJoinFaction(app.db, factionId, app.gameData.quests.quests);
     return {
       character: getCharacter(app.db),
       factions: getFactionStates(app.db),

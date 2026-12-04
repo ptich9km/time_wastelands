@@ -23,6 +23,11 @@ import {
   renderQuestTracker,
   removeQuestTracker,
 } from '../client/js/screens/quest-tracker.js';
+import {
+  nextQuestInChain,
+  questChainInfo,
+  splitQuestGroups,
+} from '../client/js/screens/quests.js';
 import { resetRightRail } from '../client/js/screens/right-rail.js';
 
 const quest = (id, status = 'active') => ({
@@ -40,6 +45,26 @@ afterEach(() => {
 });
 
 describe('right-rail quest tracker', () => {
+  it('resolves chain roots, steps and the next available step', () => {
+    const state = splitQuestGroups({
+      available: [{
+        ...quest('soviet_oath', 'available'),
+        previousQuests: ['faction_intro_soviet'],
+      }],
+      active: [{
+        ...quest('faction_intro_soviet'),
+        previousQuests: [],
+      }],
+      completed: [],
+    });
+    const all = [...state.available, ...state.active];
+    const active = all.find((entry) => entry.questId === 'faction_intro_soviet');
+    const next = all.find((entry) => entry.questId === 'soviet_oath');
+    expect(questChainInfo(next, all)).toMatchObject({ step: 2, isChain: true });
+    expect(questChainInfo(active, all)).toMatchObject({ step: 1, isChain: false });
+    expect(nextQuestInChain('faction_intro_soviet', state)?.questId).toBe('soviet_oath');
+  });
+
   it('keeps every active quest and pins story/profession rows first', async () => {
     mocks.getQuests.mockResolvedValue({
       status: 200,
@@ -66,6 +91,28 @@ describe('right-rail quest tracker', () => {
     expect(rows[2].dataset.kind).toBe('profession');
     expect(rows[2].classList.contains('priority-profession')).toBe(true);
     expect(rows.slice(3).every((row) => !row.dataset.kind)).toBe(true);
+  });
+
+  it('treats faction quests as story and pins them above jobs', async () => {
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: {
+        available: [],
+        active: [
+          { ...quest('soviet_oath'), factionId: 'soviet' },
+          quest('plain_job'),
+        ],
+        completed: [],
+      },
+    });
+
+    await renderQuestTracker({ onOpen: vi.fn() });
+
+    const rows = [...document.querySelectorAll('.quest-tracker-item')];
+    expect(rows).toHaveLength(2);
+    expect(rows[0].dataset.kind).toBe('story');
+    expect(rows[0].classList.contains('priority-story')).toBe(true);
+    expect(rows[1].dataset.kind).toBeUndefined();
   });
 
   it('renders an empty state instead of removing the panel', async () => {

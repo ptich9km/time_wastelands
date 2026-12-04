@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// v0.8: first animated robot race (Integral). The static icon is a fallback;
-// the 15 runtime frames live in client/assets/mobs/robot_integral/.
+// v0.8: first animated robot race (Integral, Arduino). The static icon is a
+// fallback; the 15 runtime frames live in client/assets/mobs/<robot>/.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,26 +15,34 @@ import {
 import { hexRender } from '../client/js/battle/hex-render.js';
 
 const CLIPS = /** @type {const} */ (['idle', 'walk', 'attack', 'death']);
+const ANIMATED_ROBOTS = [
+  'robot_integral',
+  'robot_arduino',
+  'robot_stm32',
+  'robot_orange_pi',
+  'robot_raspberry_pi',
+  'robot_repka_pi',
+];
 
 describe('robot animation sprites', () => {
-  it('ships the Integral clip frames and keeps the static fallback', () => {
-    expect(robotArt('robot_integral')).toBeTruthy();
-    for (const name of CLIPS) {
-      const clip = robotClip('robot_integral', name);
-      expect(clip).toBeTruthy();
-      for (let frame = 0; frame < clip.frames; frame += 1) {
-        const url = robotFrameUrl('robot_integral', name, frame);
-        const file = path.resolve(url.replace(/^\//, 'client/'));
-        expect(fs.existsSync(file), url).toBe(true);
-        const png = fs.readFileSync(file);
-        expect(png.subarray(1, 4).toString()).toBe('PNG');
-        expect(png.readUInt32BE(16)).toBe(48);
-        expect(png.readUInt32BE(20)).toBe(48);
+  it('ships the clip frames and keeps the static fallback', () => {
+    for (const robot of ANIMATED_ROBOTS) {
+      expect(robotArt(robot)).toBeTruthy();
+      for (const name of CLIPS) {
+        const clip = robotClip(robot, name);
+        expect(clip).toBeTruthy();
+        for (let frame = 0; frame < clip.frames; frame += 1) {
+          const url = robotFrameUrl(robot, name, frame);
+          const file = path.resolve(url.replace(/^\//, 'client/'));
+          expect(fs.existsSync(file), url).toBe(true);
+          const png = fs.readFileSync(file);
+          expect(png.subarray(1, 4).toString()).toBe('PNG');
+          expect(png.readUInt32BE(16)).toBe(48);
+          expect(png.readUInt32BE(20)).toBe(48);
+        }
       }
+      expect(fs.existsSync(`client/assets/mobs/${robot}.png`)).toBe(true);
     }
-    expect(
-      fs.existsSync('client/assets/mobs/robot_integral.png'),
-    ).toBe(true);
   });
 
   it('resolves clips by priority and renders the idle frame on the map', () => {

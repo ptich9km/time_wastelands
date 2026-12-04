@@ -24,6 +24,17 @@ OUT = ROOT / "client" / "assets" / "audio" / "music"
 QUALITY = "4"  # ~128 kbps Vorbis, the same target as the Mirotok pipeline
 
 MAP = {
+    # v0.8 current batch: weight 20 in the smart player.
+    "1.Ural Winter.wav": "ural_winter_new.ogg",
+    "2.Ural Dawn.wav": "ural_dawn.ogg",
+    "3.Endless Rain.wav": "endless_rain.ogg",
+    "4.Battlefield.wav": "battlefield.ogg",
+    "5.Danger Around the Corner.wav": "danger_around_the_corner.ogg",
+    "6.Heavy Decision.wav": "heavy_decision.ogg",
+    "7.We Are a Team.wav": "we_are_a_team.ogg",
+    "7.We Are a Team II.wav": "we_are_a_team_2.ogg",
+    "8.Coordinated Labor.wav": "coordinated_labor.ogg",
+    # Original six: weight 10 in the smart player.
     "Ural Wasteland1.wav": "ural_wasteland_1.ogg",
     "Ural Drift1.wav": "ural_drift_1.ogg",
     "Ural Wasteland2.wav": "ural_wasteland_2.ogg",

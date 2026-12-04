@@ -1,10 +1,25 @@
 // v0.5: global looping soundtrack. Two HTMLAudio decks crossfade near the end
 // of each track; the module lives for the whole SPA lifetime, so screen changes
 // never stop or restart the music.
+// v0.8: weighted shuffle bag. The current nine tracks are twice as likely as
+// the original six, but every legacy track still appears once per bag.
 
 import { audio } from './audio.js';
 
+const CURRENT_TRACKS = new Set([
+  'ural_winter_new.ogg',
+  'ural_dawn.ogg',
+  'endless_rain.ogg',
+  'battlefield.ogg',
+  'danger_around_the_corner.ogg',
+  'heavy_decision.ogg',
+  'we_are_a_team.ogg',
+  'we_are_a_team_2.ogg',
+  'coordinated_labor.ogg',
+]);
+
 export const MUSIC_TRACKS = [
+  ...CURRENT_TRACKS,
   'ural_wasteland_1.ogg',
   'ural_drift_1.ogg',
   'ural_wasteland_2.ogg',
@@ -13,6 +28,10 @@ export const MUSIC_TRACKS = [
   'ural_drift_3.ogg',
 ];
 
+export const MUSIC_TRACK_WEIGHTS = Object.fromEntries(
+  MUSIC_TRACKS.map((file) => [file, CURRENT_TRACKS.has(file) ? 20 : 10]),
+);
+
 export const MUSIC_CROSSFADE_SECONDS = 6;
 const MUSIC_GAIN = 0.5;
 const TICK_MS = 250;
@@ -20,6 +39,36 @@ const FADE_STEP_MS = 100;
 const MUSIC_ENABLED_KEY = 'music_enabled';
 export const MUSIC_STATE_KEY = 'music_state_v1';
 
+function shuffle(list, random = Math.random) {
+  for (let i = list.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(random() * (i + 1));
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+/**
+ * Weighted shuffle bag: copies are proportional to the smallest weight, so a
+ * 20/10 pair gives two copies and one copy. Every track gets at least one slot,
+ * which keeps low-weight/legacy tracks from being starved.
+ */
+export function buildWeightedBag(
+  tracks = MUSIC_TRACKS,
+  weights = MUSIC_TRACK_WEIGHTS,
+  random = Math.random,
+) {
+  const entries = tracks.map((file, index) => ({
+    index,
+    weight: Math.max(1, Number(weights[file]) || 1),
+  }));
+  const minWeight = Math.min(...entries.map((entry) => entry.weight));
+  const bag = [];
+  for (const entry of entries) {
+    const copies = Math.max(1, Math.round(entry.weight / minWeight));
+    for (let i = 0; i < copies; i += 1) bag.push(entry.index);
+  }
+  return shuffle(bag, random);
+}
 
 export function readMusicState() {
   try {
@@ -27,21 +76,30 @@ export function readMusicState() {
     if (!raw) return null;
     const value = JSON.parse(raw);
     if (!value || typeof value !== 'object') return null;
-    const index = Number(value.index);
+    const file = typeof value.file === 'string' ? value.file : null;
+    const byFile = file ? MUSIC_TRACKS.indexOf(file) : -1;
+    const index = byFile >= 0 ? byFile : Number(value.index);
     const time = Number(value.time);
     if (!Number.isInteger(index) || index < 0 || index >= MUSIC_TRACKS.length) return null;
     if (!Number.isFinite(time) || time < 0) return null;
-    return { index, time, savedAt: Number(value.savedAt) || 0 };
+    return { index, file: MUSIC_TRACKS[index], time, savedAt: Number(value.savedAt) || 0 };
   } catch {
     return null;
   }
 }
 
 export function writeMusicState(index, time) {
+  const safeIndex = ((Math.trunc(index) % MUSIC_TRACKS.length) + MUSIC_TRACKS.length)
+    % MUSIC_TRACKS.length;
   try {
     window.localStorage.setItem(
       MUSIC_STATE_KEY,
-      JSON.stringify({ index, time, savedAt: Date.now() }),
+      JSON.stringify({
+        file: MUSIC_TRACKS[safeIndex],
+        index: safeIndex,
+        time,
+        savedAt: Date.now(),
+      }),
     );
   } catch {
     // Storage can be unavailable in private mode.
@@ -60,10 +118,6 @@ export function trackUrl(index) {
   return `/assets/audio/music/${MUSIC_TRACKS[index % MUSIC_TRACKS.length]}`;
 }
 
-export function nextTrackIndex(index) {
-  return (index + 1) % MUSIC_TRACKS.length;
-}
-
 class MusicPlayer {
   constructor() {
     /** @type {HTMLAudioElement[]} */
@@ -72,6 +126,10 @@ class MusicPlayer {
     this.index = savedState?.index ?? 0;
     this.pendingTime = savedState?.time ?? 0;
     this.active = 0;
+    /** @type {number[]} */
+    this.bag = [];
+    /** @type {number | null} */
+    this.preparedIndex = null;
     /** @type {number[]} */
     this.levels = [0, 0];
     this.started = false;
@@ -120,10 +178,25 @@ class MusicPlayer {
   prepareNext() {
     const deck = this.nextDeck();
     if (!deck) return;
-    const url = trackUrl(nextTrackIndex(this.index));
+    const nextIndex = this.drawNextIndex();
+    this.preparedIndex = nextIndex;
+    const url = trackUrl(nextIndex);
     if (deck.src.endsWith(url)) return;
     deck.src = url;
     deck.load();
+  }
+
+  /** Pops the next weighted slot, avoiding an immediate repeat at bag edges. */
+  drawNextIndex() {
+    if (this.bag.length === 0) {
+      this.bag = buildWeightedBag();
+      if (this.bag.length > 1 && this.bag[this.bag.length - 1] === this.index) {
+        const swapAt = Math.floor(Math.random() * (this.bag.length - 1));
+        [this.bag[swapAt], this.bag[this.bag.length - 1]] =
+          [this.bag[this.bag.length - 1], this.bag[swapAt]];
+      }
+    }
+    return this.bag.pop() ?? this.index;
   }
 
   setEnabled(enabled) {
@@ -239,7 +312,8 @@ class MusicPlayer {
     const current = this.current();
     const next = this.nextDeck();
     if (!current || !next) return;
-    const nextIndex = nextTrackIndex(this.index);
+    const nextIndex = this.preparedIndex ?? this.drawNextIndex();
+    this.preparedIndex = null;
     this.fading = true;
     next.src = trackUrl(nextIndex);
     next.currentTime = 0;

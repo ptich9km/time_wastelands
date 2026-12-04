@@ -1,0 +1,84 @@
+// @vitest-environment jsdom
+
+// v0.8: quest log defaults to offers the character can actually take and lets
+// the player switch to locked offers or the full list.
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getQuests: vi.fn(),
+  startQuest: vi.fn(),
+  claimQuest: vi.fn(),
+}));
+
+vi.mock('../client/js/api.js', () => ({
+  getQuests: mocks.getQuests,
+  startQuest: mocks.startQuest,
+  claimQuest: mocks.claimQuest,
+}));
+vi.mock('../client/js/i18n.js', () => ({
+  t: (key) => key,
+}));
+
+import { renderQuests } from '../client/js/screens/quests.js';
+
+const quest = (id, canStart, reason) => ({
+  questId: id,
+  nameKey: `quest.${id}.name`,
+  descriptionKey: `quest.${id}.desc`,
+  giverNpcId: 'koval',
+  previousQuests: [],
+  status: 'available',
+  progress: {},
+  canStart,
+  ...(reason ? { reason } : {}),
+  objectives: [{ type: 'kill', targetId: 'pipe_rat', count: 1, descriptionKey: 'obj' }],
+  rewards: { xp: 10, money: 0, reputation: 0, items: [] },
+});
+
+function settle() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+beforeEach(() => {
+  document.body.innerHTML = '<section id="root"></section>';
+  mocks.getQuests.mockResolvedValue({
+    status: 200,
+    data: {
+      available: [
+        quest('open_quest', true),
+        quest('locked_quest', false, 'level'),
+      ],
+      active: [],
+      completed: [],
+    },
+  });
+});
+
+describe('quest log availability filter', () => {
+  it('shows only takeable offers by default and can switch to locked or all', async () => {
+    const root = document.getElementById('root');
+    renderQuests(root, {});
+    await settle();
+
+    const cards = () => [...root.querySelectorAll('.quest-card')];
+    expect(cards().map((card) => card.querySelector('.quest-name').textContent)).toEqual([
+      'quest.open_quest.name',
+    ]);
+
+    const clickFilter = (key) => {
+      const btn = [...root.querySelectorAll('.quests-filter-btn')].find(
+        (node) => node.textContent === key,
+      );
+      btn.click();
+    };
+
+    clickFilter('ui.quests.filter.cannot');
+    expect(cards().map((card) => card.querySelector('.quest-name').textContent)).toEqual([
+      'quest.locked_quest.name',
+    ]);
+
+    clickFilter('ui.quests.filter.all');
+    expect(cards()).toHaveLength(2);
+  });
+});

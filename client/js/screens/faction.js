@@ -117,6 +117,15 @@ export function renderFaction(root, options = {}) {
       });
       card.append(icon, name, base, ally, rep, contract);
 
+      if (member !== faction.id && faction.baseLocationId) {
+        const joinHint = document.createElement('p');
+        joinHint.className = 'location-meta';
+        joinHint.textContent = t('ui.faction.join_at_base', {
+          location: t(`location.${faction.baseLocationId}.name`),
+        });
+        card.append(joinHint);
+      }
+
       if (member === faction.id) {
         const badge = document.createElement('p');
         badge.className = 'faction-card-member';

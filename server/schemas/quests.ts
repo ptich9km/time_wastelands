@@ -22,7 +22,13 @@ export const QuestRequirementsSchema = z
   .default({ previousQuests: [] });
 export type QuestRequirements = z.infer<typeof QuestRequirementsSchema>;
 
-export const QuestObjectiveTypeSchema = z.enum(['kill', 'fetch', 'explore', 'talk']);
+export const QuestObjectiveTypeSchema = z.enum([
+  'kill',
+  'fetch',
+  'explore',
+  'talk',
+  'join_faction',
+]);
 export type QuestObjectiveType = z.infer<typeof QuestObjectiveTypeSchema>;
 
 export const QuestObjectiveSchema = z.object({
@@ -157,6 +163,7 @@ export interface QuestTargetRefs {
   itemIds: Set<string>;
   locationIds: Set<string>;
   npcIds: Set<string>;
+  factionIds: Set<string>;
 }
 
 /** Set of known ids for the data file an objective type points at. */
@@ -170,6 +177,8 @@ export function targetsForType(type: QuestObjectiveType, refs: QuestTargetRefs):
       return refs.locationIds;
     case 'talk':
       return refs.npcIds;
+    case 'join_faction':
+      return refs.factionIds;
   }
 }
 

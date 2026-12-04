@@ -15,7 +15,7 @@ import/player_female_medium_v0.3.0.png
 import/player_female_heavy_v0.3.0.png
 ```
 
-Рантайм-каталоги (пока не подключены к `player-sprites.js`):
+Рантайм-каталоги (подключены через `playerSpriteDir(gender, armorClass)`):
 
 ```text
 client/assets/player_male_light/
@@ -25,6 +25,10 @@ client/assets/player_female_light/
 client/assets/player_female_medium/
 client/assets/player_female_heavy/
 ```
+
+Это шесть листов брони. Восьмой и седьмой каталоги — `client/assets/player/`
+и `client/assets/player_female/`: те же 36 кадров без брони, fallback для
+персонажа без комплекта.
 
 ## 1. Общий блок
 

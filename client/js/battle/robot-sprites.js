@@ -13,6 +13,46 @@ const ROBOTS = {
       death: { frames: 3, fps: 5, loop: false },
     },
   },
+  robot_arduino: {
+    clips: {
+      idle: { frames: 4, fps: 6, loop: true },
+      walk: { frames: 4, fps: 10, loop: true },
+      attack: { frames: 4, fps: 12, loop: false },
+      death: { frames: 3, fps: 7, loop: false },
+    },
+  },
+  robot_stm32: {
+    clips: {
+      idle: { frames: 4, fps: 4, loop: true },
+      walk: { frames: 4, fps: 7, loop: true },
+      attack: { frames: 4, fps: 9, loop: false },
+      death: { frames: 3, fps: 5, loop: false },
+    },
+  },
+  robot_orange_pi: {
+    clips: {
+      idle: { frames: 4, fps: 4, loop: true },
+      walk: { frames: 4, fps: 6, loop: true },
+      attack: { frames: 4, fps: 8, loop: false },
+      death: { frames: 3, fps: 5, loop: false },
+    },
+  },
+  robot_raspberry_pi: {
+    clips: {
+      idle: { frames: 4, fps: 4, loop: true },
+      walk: { frames: 4, fps: 5, loop: true },
+      attack: { frames: 4, fps: 7, loop: false },
+      death: { frames: 3, fps: 5, loop: false },
+    },
+  },
+  robot_repka_pi: {
+    clips: {
+      idle: { frames: 4, fps: 4, loop: true },
+      walk: { frames: 4, fps: 5, loop: true },
+      attack: { frames: 4, fps: 8, loop: false },
+      death: { frames: 3, fps: 4, loop: false },
+    },
+  },
 };
 
 export function robotArt(id) {

@@ -7,6 +7,7 @@ import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
 import { getCharacter, updateCharacter } from '../server/db/character-repo';
+import { FACTION_IDS } from '../server/data/factions';
 import { addItem } from '../server/db/inventory-repo';
 import {
   claimQuest,
@@ -85,7 +86,7 @@ function turnIn(db: Database.Database, questId: string) {
 describe('data/quests.json — quantity and chain references', () => {
   it('содержит 32 квеста и сохраняет три исходных', () => {
     expect(QUESTS.length).toBeGreaterThanOrEqual(12);
-    expect(QUESTS.length).toBeLessThanOrEqual(40);
+    expect(QUESTS.length).toBeLessThanOrEqual(45);
     for (const id of EXISTING_IDS) {
       expect(QUESTS_BY_ID.has(id)).toBe(true);
     }
@@ -230,6 +231,7 @@ describe('quest content references', () => {
       fetch: new Set(gameData.items.items.map((item) => item.id)),
       explore: new Set(gameData.world.locations.map((location) => location.id)),
       talk: new Set(gameData.npcs.npcs.map((npc) => npc.id)),
+      join_faction: new Set(FACTION_IDS),
     };
     for (const quest of QUESTS) {
       for (const objective of quest.objectives) {

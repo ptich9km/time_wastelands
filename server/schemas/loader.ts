@@ -335,6 +335,7 @@ export function loadGameData(
     itemIds: new Set(items.items.map((item) => item.id)),
     locationIds: new Set(world.locations.map((location) => location.id)),
     npcIds: new Set(npcs.npcs.map((npc) => npc.id)),
+    factionIds: new Set(FACTION_IDS),
   }).parse(readJson(path.join(dataDir, 'quests.json')));
   const dungeons = createDungeonsFileSchema({
     locationIds: new Set(world.locations.map((location) => location.id)),
@@ -679,6 +680,7 @@ export function crossValidate(data: GameData): void {
     itemIds,
     locationIds: new Set(locById.keys()),
     npcIds,
+    factionIds: new Set(FACTION_IDS),
   };
   for (const quest of data.quests.quests) {
     if (!npcIds.has(quest.giverNpcId)) {

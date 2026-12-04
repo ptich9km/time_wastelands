@@ -2,6 +2,7 @@
 // No quest UI here (that is C1b); the shape is stable for the client.
 
 import type { FastifyInstance } from 'fastify';
+import type { QuestObjectiveType } from '../schemas/quests';
 import { getCharacter } from '../game/entities/character';
 import {
   claimQuest,
@@ -18,12 +19,14 @@ type QuestEntry = {
   descriptionKey: string;
   giverNpcId: string;
   unlocksPsi: boolean;
+  factionId?: string;
+  previousQuests: string[];
   status: AvailableQuest['status'];
   progress: Record<number, number>;
   canStart: boolean;
   reason?: AvailableQuest['reason'];
   objectives: Array<{
-    type: string;
+    type: QuestObjectiveType;
     targetId: string;
     count: number;
     descriptionKey: string;
@@ -31,6 +34,7 @@ type QuestEntry = {
   rewards: {
     xp: number;
     money: number;
+    reputation: number;
     items: Array<{ itemId: string; qty: number }>;
   };
 };
@@ -51,6 +55,7 @@ function serialize(app: FastifyInstance): QuestEntry[] {
     giverNpcId: entry.quest.giverNpcId,
     unlocksPsi: entry.quest.unlocksPsi,
     ...(entry.quest.factionId ? { factionId: entry.quest.factionId } : {}),
+    previousQuests: entry.quest.requirements.previousQuests ?? [],
     status: entry.status,
     progress: entry.progress,
     canStart: entry.canStart,

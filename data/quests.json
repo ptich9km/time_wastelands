@@ -995,6 +995,118 @@
         "reputation": 10,
         "items": []
       }
+    },
+    {
+      "id": "faction_oath_soviet",
+      "nameKey": "quest.faction_oath_soviet.name",
+      "descriptionKey": "quest.faction_oath_soviet.desc",
+      "giverNpcId": "soviet_envoy",
+      "gate": "any",
+      "reputationFactionId": "soviet",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "faction_intro_soviet"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "join_faction",
+          "targetId": "soviet",
+          "count": 1,
+          "descriptionKey": "quest.faction_oath_soviet.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 50,
+        "money": 30,
+        "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "faction_oath_usa",
+      "nameKey": "quest.faction_oath_usa.name",
+      "descriptionKey": "quest.faction_oath_usa.desc",
+      "giverNpcId": "usa_envoy",
+      "gate": "any",
+      "reputationFactionId": "usa",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "faction_intro_usa"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "join_faction",
+          "targetId": "usa",
+          "count": 1,
+          "descriptionKey": "quest.faction_oath_usa.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 50,
+        "money": 30,
+        "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "faction_oath_europe",
+      "nameKey": "quest.faction_oath_europe.name",
+      "descriptionKey": "quest.faction_oath_europe.desc",
+      "giverNpcId": "europe_envoy",
+      "gate": "any",
+      "reputationFactionId": "europe",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "faction_intro_europe"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "join_faction",
+          "targetId": "europe",
+          "count": 1,
+          "descriptionKey": "quest.faction_oath_europe.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 50,
+        "money": 30,
+        "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "faction_oath_china",
+      "nameKey": "quest.faction_oath_china.name",
+      "descriptionKey": "quest.faction_oath_china.desc",
+      "giverNpcId": "china_envoy",
+      "gate": "any",
+      "reputationFactionId": "china",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "faction_intro_china"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "join_faction",
+          "targetId": "china",
+          "count": 1,
+          "descriptionKey": "quest.faction_oath_china.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 50,
+        "money": 30,
+        "reputation": 10,
+        "items": []
+      }
     }
   ]
 }

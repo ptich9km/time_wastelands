@@ -96,6 +96,58 @@ describe('v0.5 faction membership', () => {
     expect(again.json().error).toBe('already_member');
   });
 
+  it('hides other factions’ open quests after joining a faction', async () => {
+    const quests = gameData.quests.quests;
+    const before = getAvailableQuests(db, getCharacter(db)!, quests).map((entry) => entry.quest.id);
+    expect(before).toContain('usa_patrol_duty');
+
+    readyToJoin();
+    await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    const after = getAvailableQuests(db, getCharacter(db)!, quests).map((entry) => entry.quest.id);
+    expect(after).toContain('soviet_oath');
+    expect(after).toContain('faction_oath_soviet');
+    expect(after).not.toContain('usa_patrol_duty');
+    expect(after).not.toContain('faction_oath_usa');
+    expect(after).not.toContain('faction_intro_usa');
+  });
+
+  it('completes the oath quest when the player joins the faction', async () => {
+    const quests = gameData.quests.quests;
+    readyToJoin();
+    expect(startQuest(db, getCharacter(db)!, 'faction_oath_soviet', quests).ok).toBe(true);
+
+    const join = await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    expect(join.statusCode).toBe(200);
+
+    const row = db.prepare(
+      "SELECT status FROM character_quests WHERE quest_id = 'faction_oath_soviet'",
+    ).get() as { status: string };
+    expect(row.status).toBe('completed');
+  });
+
+  it('pre-completes the oath if the player joined before taking it', async () => {
+    const quests = gameData.quests.quests;
+    readyToJoin();
+    await app.inject({
+      method: 'POST',
+      url: '/api/faction/join',
+      payload: { factionId: 'soviet' },
+    });
+    expect(startQuest(db, getCharacter(db)!, 'faction_oath_soviet', quests).ok).toBe(true);
+    const row = db.prepare(
+      "SELECT status FROM character_quests WHERE quest_id = 'faction_oath_soviet'",
+    ).get() as { status: string };
+    expect(row.status).toBe('completed');
+  });
+
   it('gates faction quests by membership and leaves back to neutral', async () => {
     const quests = gameData.quests.quests;
     const character = getCharacter(db)!;

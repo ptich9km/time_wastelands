@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-// v0.5: the global soundtrack is a fixed loopable playlist; every OGG must be
-// present in the committed runtime folder.
+// v0.8: the global soundtrack has 15 OGG tracks. The current nine weigh 20,
+// the original six weigh 10, and the weighted shuffle bag keeps every track.
+
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -8,26 +9,33 @@ import {
   MUSIC_CROSSFADE_SECONDS,
   MUSIC_STATE_KEY,
   MUSIC_TRACKS,
+  MUSIC_TRACK_WEIGHTS,
+  buildWeightedBag,
   readMusicState,
   writeMusicState,
-  nextTrackIndex,
   trackUrl,
 } from '../client/js/music.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const MUSIC_DIR = path.join(ROOT, 'client', 'assets', 'audio', 'music');
 
-describe('v0.5 soundtrack', () => {
-  it('persists the current track and position across reloads', () => {
+describe('v0.8 weighted soundtrack', () => {
+  it('persists the current track, position and stable file name across reloads', () => {
     window.localStorage.removeItem(MUSIC_STATE_KEY);
     expect(readMusicState()).toBeNull();
     writeMusicState(3, 42.5);
-    expect(readMusicState()).toMatchObject({ index: 3, time: 42.5 });
-    expect(JSON.parse(window.localStorage.getItem(MUSIC_STATE_KEY)).index).toBe(3);
+    expect(readMusicState()).toMatchObject({
+      index: 3,
+      file: MUSIC_TRACKS[3],
+      time: 42.5,
+    });
+    expect(JSON.parse(window.localStorage.getItem(MUSIC_STATE_KEY)).file).toBe(
+      MUSIC_TRACKS[3],
+    );
   });
 
-  it('has six committed OGG tracks', () => {
-    expect(MUSIC_TRACKS).toHaveLength(6);
+  it('has fifteen committed OGG tracks', () => {
+    expect(MUSIC_TRACKS).toHaveLength(15);
     for (const file of MUSIC_TRACKS) {
       const full = path.join(MUSIC_DIR, file);
       expect(fs.existsSync(full), file).toBe(true);
@@ -35,9 +43,26 @@ describe('v0.5 soundtrack', () => {
     }
   });
 
-  it('loops the playlist and uses the runtime URL', () => {
-    expect(nextTrackIndex(MUSIC_TRACKS.length - 1)).toBe(0);
-    expect(nextTrackIndex(0)).toBe(1);
+  it('weights current tracks 20 and legacy tracks 10 without starving them', () => {
+    const current = MUSIC_TRACKS.filter((file) => MUSIC_TRACK_WEIGHTS[file] === 20);
+    const legacy = MUSIC_TRACKS.filter((file) => MUSIC_TRACK_WEIGHTS[file] === 10);
+    expect(current).toHaveLength(9);
+    expect(legacy).toHaveLength(6);
+
+    const bag = buildWeightedBag();
+    expect(bag).toHaveLength(current.length * 2 + legacy.length);
+    for (const index of bag) {
+      const file = MUSIC_TRACKS[index];
+      expect(MUSIC_TRACK_WEIGHTS[file]).toBeGreaterThanOrEqual(10);
+    }
+    for (const file of MUSIC_TRACKS) {
+      const index = MUSIC_TRACKS.indexOf(file);
+      const copies = bag.filter((entry) => entry === index).length;
+      expect(copies, file).toBe(MUSIC_TRACK_WEIGHTS[file] === 20 ? 2 : 1);
+    }
+  });
+
+  it('builds runtime URLs and a positive crossfade', () => {
     expect(trackUrl(0)).toBe(`/assets/audio/music/${MUSIC_TRACKS[0]}`);
     expect(MUSIC_CROSSFADE_SECONDS).toBeGreaterThan(0);
   });

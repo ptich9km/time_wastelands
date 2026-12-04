@@ -177,7 +177,17 @@ export function getAvailableQuests(
 ): AvailableQuest[] {
   const rows = new Map(getCharacterQuests(db).map((row) => [row.questId, row]));
 
-  return quests.map((quest) => {
+  // v0.8: a faction member must not see open quests of other factions. Keep
+  // already taken / completed rows visible so an old quest cannot silently
+  // disappear from the journal; only untaken offers are hidden.
+  const visibleQuests = quests.filter((quest) => {
+    if (!character.faction_id) return true;
+    if (rows.has(quest.id)) return true;
+    const questFaction = quest.factionId ?? quest.reputationFactionId ?? null;
+    return !questFaction || questFaction === character.faction_id;
+  });
+
+  return visibleQuests.map((quest) => {
     const row = rows.get(quest.id);
     if (row) {
       const status: QuestAvailabilityStatus = row.status;
@@ -223,14 +233,22 @@ export function startQuest(
 
   // v0.5: fetch objectives count what the character already carries. Starting
   // a quest after gathering its items must not reset progress to zero.
+  // v0.8: a join_faction objective is also pre-completed if the character has
+  // already joined that faction before taking the oath quest.
   const inventory = getInventory(db);
   const progress: Record<number, number> = {};
   for (const [index, objective] of quest.objectives.entries()) {
-    if (objective.type !== 'fetch') continue;
-    const have = inventory
-      .filter((row) => row.itemId === objective.targetId)
-      .reduce((sum, row) => sum + row.qty, 0);
-    progress[index] = Math.min(objective.count, have);
+    if (objective.type === 'fetch') {
+      const have = inventory
+        .filter((row) => row.itemId === objective.targetId)
+        .reduce((sum, row) => sum + row.qty, 0);
+      progress[index] = Math.min(objective.count, have);
+    } else if (
+      objective.type === 'join_faction' &&
+      character.faction_id === objective.targetId
+    ) {
+      progress[index] = objective.count;
+    }
   }
   const completed = quest.objectives.every(
     (objective, index) => (progress[index] ?? 0) >= objective.count,
@@ -497,5 +515,17 @@ export function onTalk(db: Database.Database, npcId: string, quests: Quest[]): v
     progressByObjective(db, 'talk', npcId, 1, quests);
   } catch (err) {
     warnHook('talk', err);
+  }
+}
+
+export function onJoinFaction(
+  db: Database.Database,
+  factionId: string,
+  quests: Quest[],
+): void {
+  try {
+    progressByObjective(db, 'join_faction', factionId, 1, quests);
+  } catch (err) {
+    warnHook('join_faction', err);
   }
 }
