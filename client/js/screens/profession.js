@@ -3,15 +3,7 @@
 
 import { getProfession, chooseProfession, changeProfession } from '../api.js';
 import { t } from '../i18n.js';
-
-const PROFESSION_ICONS = {
-  stalker: '🥾',
-  engineer: '🔧',
-  trader: '💰',
-  medic: '💊',
-  mercenary: '⚔️',
-  scavenger: '🎒',
-};
+import { professionIconElement } from '../profession-icons.js';
 
 // Effect type -> i18n key plus how the raw JSON value turns into a number.
 // multipliers are "1.2 = +20%", fractions are "0.1 = 10%", flat values pass through.
@@ -51,9 +43,7 @@ function buildCard(profession, onChoose, currentId) {
 
   const head = document.createElement('div');
   head.className = 'profession-card-head';
-  const icon = document.createElement('span');
-  icon.className = 'profession-card-icon';
-  icon.textContent = PROFESSION_ICONS[profession.professionId] ?? '•';
+  const icon = professionIconElement(profession.professionId, 'profession-card-icon');
   const name = document.createElement('span');
   name.className = 'profession-card-name';
   name.textContent = t(profession.nameKey);

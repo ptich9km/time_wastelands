@@ -60,7 +60,8 @@ export function getActiveContract(db: Database.Database): CharacterContractRow |
   const row = db
     .prepare(
       `SELECT contract_id, status, progress, accepted_at, cooldown_until, completed_at
-       FROM character_contracts WHERE character_id = ? AND status = 'active' LIMIT 1`,
+       FROM character_contracts WHERE character_id = ? AND status = 'active'
+       ORDER BY accepted_at DESC LIMIT 1`,
     )
     .get(activeCharacterId(db)) as DbRow | undefined;
   return row ? toRow(row) : null;

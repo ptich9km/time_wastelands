@@ -143,6 +143,7 @@ export function renderMap(root, options) {
       { icon: '⚕', label: t('faction.europe.name'), className: 'faction-europe' },
       { icon: '🐉', label: t('faction.china.name'), className: 'faction-china' },
       { icon: '•', label: t('ui.map.legend.neutral'), className: 'faction-neutral' },
+      { icon: '🏳', label: t('ui.map.free_city'), className: 'faction-neutral' },
     ]),
     legendGroup('ui.map.legend.events', [
       { icon: EVENT_ICONS.danger, label: t('ui.map.legend.event.danger') },
@@ -220,7 +221,10 @@ export function renderMap(root, options) {
         } else {
           cell.classList.add('visible');
           cell.dataset.faction = loc.controllingFaction ?? 'neutral';
-          cell.textContent = TYPE_ICONS[loc.type] ?? '❓';
+          if (loc.freeCity) cell.dataset.freeCity = 'true';
+          cell.textContent = loc.freeCity
+            ? '🏳'
+            : TYPE_ICONS[loc.type] ?? '❓';
           const dungeonHere = dungeonByLocation.get(loc.id);
           const lines = [
             t('ui.map.tooltip', {
@@ -234,6 +238,7 @@ export function renderMap(root, options) {
               t('ui.map.tooltip.faction', { faction: t(loc.faction.nameKey) }),
             );
           }
+          if (loc.freeCity) lines.push(t('ui.map.free_city'));
           if (loc.event) {
             lines.push(
               t('ui.map.tooltip.event', {

@@ -50,21 +50,37 @@ export function scaleMobForMine(
   };
 }
 
+export interface MinePackScale {
+  /** Server-config spawn.packSizeMultiplier. */
+  multiplier?: number;
+  /** Server-config spawn.maxPackSize; protects the battlefield spawn hexes. */
+  max?: number;
+}
+
+function scaledPackSize(base: number, scale?: MinePackScale): number {
+  const multiplier = scale?.multiplier ?? 1;
+  const max = scale?.max ?? 12;
+  return Math.min(max, Math.max(1, Math.round(base * multiplier)));
+}
+
 /**
  * Expands a mine cell's mob pool to its pack size by cycling the pool. A pool
  * of two mobs with packSize 6 produces six participants.
  */
-export function minePack(room: DungeonRoom): string[] {
+export function minePack(room: DungeonRoom, scale?: MinePackScale): string[] {
   if (room.mobIds.length === 0) return [];
-  const size = room.packSize ?? room.mobIds.length;
+  const size = scaledPackSize(room.packSize ?? room.mobIds.length, scale);
   return Array.from({ length: size }, (_, index) => room.mobIds[index % room.mobIds.length]);
 }
 
 /** Expands a dynamically spawned boss into its actual battle roster. */
-export function mineBossPack(boss: { mobIds: string[]; packSize: number }): string[] {
+export function mineBossPack(
+  boss: { mobIds: string[]; packSize: number },
+  scale?: MinePackScale,
+): string[] {
   if (boss.mobIds.length === 0) return [];
   return Array.from(
-    { length: boss.packSize },
+    { length: scaledPackSize(boss.packSize, scale) },
     (_, index) => boss.mobIds[index % boss.mobIds.length],
   );
 }

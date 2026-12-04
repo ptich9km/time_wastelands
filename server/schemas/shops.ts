@@ -14,6 +14,10 @@ export const ShopSchema = z.object({
   locationId: IdSchema,
   multiplier: z.number().positive(),
   stock: z.array(ShopStockEntrySchema).min(1),
+  // v0.6 Spec-15: a faction base shows exactly one faction weapon. The rest of
+  // the armory stays in `stock` as the hidden offer/caravan pool.
+  starterWeaponId: IdSchema.optional(),
+  visibleWeaponLimit: z.number().int().min(0).default(1),
 });
 
 export const ShopsFileSchema = z

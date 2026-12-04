@@ -303,7 +303,9 @@
           "recipeId": "craft_assault_boots",
           "price": 550
         }
-      ]
+      ],
+      "professionId": "engineer",
+      "guildId": "diy_guild"
     },
     {
       "id": "vera",
@@ -322,7 +324,8 @@
       "rumorKeys": [
         "npc.vera.rumor.1",
         "npc.vera.rumor.2"
-      ]
+      ],
+      "professionId": "medic"
     },
     {
       "id": "molchun",
@@ -358,12 +361,13 @@
           "recipeId": "craft_bone_sniper",
           "price": 0
         }
-      ]
+      ],
+      "professionId": "scavenger"
     },
     {
       "id": "soviet_quartermaster",
       "nameKey": "npc.soviet_quartermaster.name",
-      "locationId": "zarya",
+      "locationId": "soviet_base",
       "role": "faction",
       "dialogueKeys": [
         "npc.soviet_quartermaster.line.1",
@@ -439,6 +443,139 @@
       ],
       "rumorKeys": [
         "npc.psionik_hermit.rumor.1"
+      ],
+      "professionId": "psionik"
+    },
+    {
+      "id": "broker",
+      "nameKey": "npc.broker.name",
+      "locationId": "zarya",
+      "role": "trader",
+      "portrait": "/assets/npcs/broker.png",
+      "dialogueKeys": [
+        "npc.broker.line.1",
+        "npc.broker.line.2"
+      ],
+      "rumorKeys": [
+        "npc.broker.rumor.1"
+      ],
+      "professionId": "trader",
+      "guildId": "traders_guild"
+    },
+    {
+      "id": "merc_captain",
+      "nameKey": "npc.merc_captain.name",
+      "locationId": "pepel",
+      "role": "mercenary",
+      "portrait": "/assets/portraits/male_bandit.png",
+      "dialogueKeys": [
+        "npc.merc_captain.line.1",
+        "npc.merc_captain.line.2"
+      ],
+      "rumorKeys": [
+        "npc.merc_captain.rumor.1"
+      ],
+      "professionId": "mercenary"
+    },
+    {
+      "id": "trail_master",
+      "nameKey": "npc.trail_master.name",
+      "locationId": "pine_guard",
+      "role": "stalker",
+      "portrait": "/assets/npcs/trail_master.png",
+      "dialogueKeys": [
+        "npc.trail_master.line.1",
+        "npc.trail_master.line.2"
+      ],
+      "rumorKeys": [
+        "npc.trail_master.rumor.1"
+      ],
+      "professionId": "stalker",
+      "guildId": "free_stalkers"
+    },
+    {
+      "id": "assassin_contact",
+      "nameKey": "npc.assassin_contact.name",
+      "locationId": "zarya",
+      "role": "assassin",
+      "portrait": "/assets/npcs/assassin_contact.png",
+      "dialogueKeys": [
+        "npc.assassin_contact.line.1",
+        "npc.assassin_contact.line.2"
+      ],
+      "rumorKeys": [
+        "npc.assassin_contact.rumor.1"
+      ],
+      "guildId": "assassins_guild"
+    },
+    {
+      "id": "soviet_envoy",
+      "nameKey": "npc.soviet_envoy.name",
+      "locationId": "zarya",
+      "role": "faction",
+      "portrait": "/assets/npcs/soviet_quartermaster.png",
+      "dialogueKeys": [
+        "npc.soviet_envoy.line.1",
+        "npc.soviet_envoy.line.2"
+      ],
+      "rumorKeys": [
+        "npc.soviet_envoy.rumor.1"
+      ]
+    },
+    {
+      "id": "usa_envoy",
+      "nameKey": "npc.usa_envoy.name",
+      "locationId": "zarya",
+      "role": "faction",
+      "portrait": "/assets/npcs/usa_quartermaster.png",
+      "dialogueKeys": [
+        "npc.usa_envoy.line.1",
+        "npc.usa_envoy.line.2"
+      ],
+      "rumorKeys": [
+        "npc.usa_envoy.rumor.1"
+      ]
+    },
+    {
+      "id": "europe_envoy",
+      "nameKey": "npc.europe_envoy.name",
+      "locationId": "zarya",
+      "role": "faction",
+      "portrait": "/assets/npcs/europe_quartermaster.png",
+      "dialogueKeys": [
+        "npc.europe_envoy.line.1",
+        "npc.europe_envoy.line.2"
+      ],
+      "rumorKeys": [
+        "npc.europe_envoy.rumor.1"
+      ]
+    },
+    {
+      "id": "china_envoy",
+      "nameKey": "npc.china_envoy.name",
+      "locationId": "zarya",
+      "role": "faction",
+      "portrait": "/assets/npcs/china_quartermaster.png",
+      "dialogueKeys": [
+        "npc.china_envoy.line.1",
+        "npc.china_envoy.line.2"
+      ],
+      "rumorKeys": [
+        "npc.china_envoy.rumor.1"
+      ]
+    },
+    {
+      "id": "robot_helper",
+      "nameKey": "npc.robot_helper.name",
+      "locationId": "zarya",
+      "role": "robot",
+      "portrait": "/assets/npcs/robot_helper.png",
+      "dialogueKeys": [
+        "npc.robot_helper.line.1",
+        "npc.robot_helper.line.2"
+      ],
+      "rumorKeys": [
+        "npc.robot_helper.rumor.1"
       ]
     }
   ]

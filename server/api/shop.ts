@@ -131,6 +131,8 @@ function serializeShop(
     id: shop.id,
     nameKey: shop.nameKey,
     locationId: shop.locationId,
+    starterWeaponId: shop.starterWeaponId ?? null,
+    freeCity: app.gameData.world.locations.find((loc) => loc.id === shop.locationId)?.freeCity ?? false,
     factions: factionStates,
     importEvent: getShopImportInfo(app.db, app.gameData, shop),
     military: {

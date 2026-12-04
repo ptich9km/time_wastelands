@@ -31,13 +31,13 @@ import { loadI18n, setI18n } from '../server/i18n';
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
 setI18n(loadI18n(DATA_DIR));
-const SHOP = getShop(gameData, 'zarya_shop')!;
+const SHOP = getShop(gameData, 'soviet_base_shop')!;
 
 function makeDb(): Database.Database {
   const db = openDb(':memory:');
   const character = createCharacter(db, {
     name: 'Караванщик',
-    startLocationId: 'zarya',
+    startLocationId: 'soviet_base',
     items: gameData.items.items,
   });
   const pipe = addItem(db, 'rusty_pipe', 1, null, [], true);
@@ -45,7 +45,7 @@ function makeDb(): Database.Database {
   updateCharacter(db, {
     id: 1,
     level: 10,
-    location_id: 'zarya',
+    location_id: 'soviet_base',
     money: 20000,
     str: 20,
     agi: 20,
@@ -110,7 +110,7 @@ describe('v0.6 event shop offers and caravans', () => {
     expect([...nextSelected].some((id) => !currentSelected.has(id))).toBe(true);
   });
 
-  it('does not refill a bought assortment item until the next restock', () => {
+  it('keeps hidden faction models out of the base counter', () => {
     const now = Date.now();
     const states = prepareShopStock(db, gameData, SHOP, now);
     const row = states.find((state) => {
@@ -118,16 +118,15 @@ describe('v0.6 event shop offers and caravans', () => {
       return (
         state.stock > 0 &&
         item?.type === 'weapon' &&
-        item.level >= 3 &&
-        item.level <= 4
+        item.tags.some((tag) => tag.startsWith('faction:')) &&
+        item.id !== 'nagant_1895'
       );
     })!;
-    const result = buyItem(db, gameData, SHOP.id, row.itemId);
-    expect(result.ok).toBe(true);
-    const after = prepareShopStock(db, gameData, SHOP, now + 1000);
-    expect(after.find((state) => state.itemId === row.itemId)!.stock).toBe(
-      row.stock - 1,
-    );
+    expect(row).toBeTruthy();
+    expect(buyItem(db, gameData, SHOP.id, row.itemId)).toEqual({
+      ok: false,
+      error: 'out_of_stock',
+    });
   });
 
   it('keeps level 1-2 everywhere and level 6 only inside the city band', () => {
@@ -139,7 +138,9 @@ describe('v0.6 event shop offers and caravans', () => {
     expect(isVisibleBaseItem(gameData, SHOP, ak74)).toBe(false);
     expect(isVisibleBaseItem(gameData, SHOP, an94)).toBe(false);
     const pepel = getShop(gameData, 'pepel_shop')!;
-    expect(isVisibleBaseItem(gameData, pepel, ak74)).toBe(true);
+    expect(isVisibleBaseItem(gameData, pepel, ak74)).toBe(false);
+    const starter = gameData.items.items.find((item) => item.id === 'm1911a1')!;
+    expect(isVisibleBaseItem(gameData, pepel, starter)).toBe(true);
   });
 
   it('does not sell event-only gear without an active offer', () => {
@@ -240,7 +241,7 @@ describe('v0.6 event shop offers and caravans', () => {
     app.decorate('db', db);
     app.decorate('gameData', gameData);
     await app.register(shopRoutes);
-    const res = await app.inject({ method: 'GET', url: '/api/shop/zarya_shop' });
+    const res = await app.inject({ method: 'GET', url: '/api/shop/soviet_base_shop' });
     expect(res.statusCode).toBe(200);
     const listed = res.json().shop.items.find(
       (item: { itemId: string }) => item.itemId === offer.itemId,
@@ -249,7 +250,7 @@ describe('v0.6 event shop offers and caravans', () => {
     expect(listed?.stock).toBe(1);
     const bought = await app.inject({
       method: 'POST',
-      url: '/api/shop/zarya_shop/buy',
+      url: '/api/shop/soviet_base_shop/buy',
       payload: { itemId: offer.itemId },
     });
     expect(bought.statusCode).toBe(200);

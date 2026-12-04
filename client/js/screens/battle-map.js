@@ -18,6 +18,7 @@ import { hexRender } from '../battle/hex-render.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
 import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
 import { bossArt, bossClipFromEntry, bossClipPriority } from '../battle/boss-sprites.js';
+import { robotArt } from '../battle/robot-sprites.js';
 import {
   ARMOR_ANGLE_MULT,
   buildPath,
@@ -85,6 +86,7 @@ const EFFECT_KIND_KEYS = {
   smoke: 'battle.effect.smoke',
   flash: 'battle.effect.flash',
   blind: 'battle.effect.blind',
+  buff: 'battle.effect.buff',
 };
 
 function participantName(p) {
@@ -283,6 +285,9 @@ export function detectEffects(previous, next) {
     // v0.7: one champion clip per boss participant, already resolved by
     // priority (death > phase > special > attack).
     bossClips: [],
+    // v0.8: the same idea for the animated robot race. Walk is triggered by
+    // hex-render from movePath/moveSeq.
+    robotClips: [],
   };
   if (!previous) return effects;
   const fresh = next.log.slice(previous.log.length);
@@ -367,6 +372,18 @@ export function detectEffects(previous, next) {
     }
     if (old && old.hp > 0 && p.hp <= 0) chosen = 'death';
     if (chosen) effects.bossClips.push({ id: p.id, clip: chosen });
+  }
+  for (const p of next.participants) {
+    if (!robotArt(p.refId)) continue;
+    const old = before.get(p.id);
+    let chosen = null;
+    for (const entry of fresh) {
+      if (entry.actor !== p.id) continue;
+      const clip = bossClipFromEntry(entry);
+      if (clip === 'attack') chosen = 'attack';
+    }
+    if (old && old.hp > 0 && p.hp <= 0) chosen = 'death';
+    if (chosen) effects.robotClips.push({ id: p.id, clip: chosen });
   }
   const oldPlayer = before.get('player') ?? previous.participants.find((p) => p.kind === 'player');
   const player = next.participants.find((p) => p.kind === 'player');
@@ -964,6 +981,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
   function playEffects(effects) {
     for (const trigger of effects.bossClips) {
       ui.mapView?.playBossClip(trigger.id, trigger.clip);
+    }
+    for (const trigger of effects.robotClips) {
+      ui.mapView?.playRobotClip(trigger.id, trigger.clip);
     }
     for (const moved of effects.moves) {
       ui.mapView?.playPlayerClip('walk', mirrorsFacing(moved.facing) ? -1 : 1);

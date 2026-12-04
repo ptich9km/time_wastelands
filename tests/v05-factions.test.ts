@@ -23,6 +23,7 @@ import { loadI18n, setI18n } from '../server/i18n';
 import { shopRoutes } from '../server/api/shop';
 import { factionRoutes } from '../server/api/faction';
 import { getActiveBattleForCharacter } from '../server/db/battle-repo';
+import { insertOffer } from '../server/db/shop-offer-repo';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -60,9 +61,9 @@ describe('v0.5 factions', () => {
 
     const soviets = state('soviet');
     expect(soviets.reputation).toBe(0);
-    expect(soviets.contract.targetFactionId).toBe('usa');
-    expect(soviets.contract.progress).toBe(0);
-    expect(soviets.contract.count).toBe(3);
+    expect(soviets.contract!.targetFactionId).toBe('usa');
+    expect(soviets.contract!.progress).toBe(0);
+    expect(soviets.contract!.count).toBe(3);
   });
 
   it('caps reputation at 100 and floors it at -100', () => {
@@ -75,11 +76,11 @@ describe('v0.5 factions', () => {
   it('loses reputation with the victim and advances the enemy contract', () => {
     recordFactionAttack(db, 'usa');
     expect(state('usa').reputation).toBe(-15);
-    expect(state('soviet').contract.progress).toBe(1);
+    expect(state('soviet').contract!.progress).toBe(1);
 
     recordFactionAttack(db, 'soviet');
     expect(state('soviet').reputation).toBe(-15);
-    expect(state('usa').contract.progress).toBe(1);
+    expect(state('usa').contract!.progress).toBe(1);
   });
 
   it('pays the contract reward and resets after three attacks', () => {
@@ -88,53 +89,46 @@ describe('v0.5 factions', () => {
     recordFactionAttack(db, 'usa');
     const soviets = state('soviet');
     expect(soviets.reputation).toBe(20);
-    expect(soviets.contract.progress).toBe(0);
-    expect(soviets.contract.completed).toBe(1);
+    expect(soviets.contract!.progress).toBe(0);
+    expect(soviets.contract!.completed).toBe(1);
     expect(state('usa').reputation).toBe(-45);
   });
 
   it('blocks buying a locked weapon until the reputation threshold', () => {
     updateCharacter(db, { id: 1, level: 5, str: 6 });
-    const shop = getShop(gameData, 'zarya_shop')!;
+    const shop = getShop(gameData, 'soviet_base_shop')!;
     prepareShopStock(db, gameData, shop);
     // The rotating assortment may not pick PPSh-41; put the tested model on
     // the counter without waiting for a restock.
-    upsertShopState(db, shop.id, 'ppsh41', {
-      stock: 1,
-      inflation: 0,
-      trend: 0,
-      restockedAt: new Date().toISOString(),
-    });
-    expect(buyItem(db, gameData, 'zarya_shop', 'ppsh41')).toEqual({
+    const now = new Date();
+    insertOffer(db, shop.id, 'ppsh41', now, new Date(now.getTime() + 60 * 60_000));
+    expect(buyItem(db, gameData, 'soviet_base_shop', 'ppsh41')).toEqual({
       ok: false,
       error: 'reputation_not_met',
     });
-    const starter = buyItem(db, gameData, 'zarya_shop', 'nagant_1895');
+    const starter = buyItem(db, gameData, 'soviet_base_shop', 'rusty_pipe');
     expect(starter.ok).toBe(true);
 
     addReputation(db, 'soviet', 20);
-    const ppsh = buyItem(db, gameData, 'zarya_shop', 'ppsh41');
+    const ppsh = buyItem(db, gameData, 'soviet_base_shop', 'ppsh41');
     expect(ppsh.ok).toBe(true);
     expect(getInventory(db).some((row) => row.itemId === 'ppsh41')).toBe(true);
   });
 
   it('serves unlocked flags and faction state from the shop API', async () => {
-    const shop = getShop(gameData, 'zarya_shop')!;
+    const shop = getShop(gameData, 'soviet_base_shop')!;
     prepareShopStock(db, gameData, shop);
-    upsertShopState(db, shop.id, 'ppsh41', {
-      stock: 1,
-      inflation: 0,
-      trend: 0,
-      restockedAt: new Date().toISOString(),
-    });
+    const now = new Date();
+    insertOffer(db, shop.id, 'ppsh41', now, new Date(now.getTime() + 60 * 60_000));
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData as GameData);
     await app.register(shopRoutes);
-    const before = await app.inject({ method: 'GET', url: '/api/shop/zarya_shop' });
+    updateCharacter(db, { id: 1, location_id: 'soviet_base' });
+    const before = await app.inject({ method: 'GET', url: '/api/shop/soviet_base_shop' });
     expect(before.statusCode).toBe(200);
     const shopBefore = before.json().shop;
-    expect(shopBefore.items.find((i: { itemId: string }) => i.itemId === 'nagant_1895').unlocked)
+    expect(shopBefore.items.find((i: { itemId: string }) => i.itemId === 'rusty_pipe').unlocked)
       .toBe(true);
     expect(shopBefore.items.find((i: { itemId: string }) => i.itemId === 'ppsh41').unlocked)
       .toBe(false);
@@ -142,7 +136,7 @@ describe('v0.5 factions', () => {
       .toBe(0);
 
     addReputation(db, 'soviet', 20);
-    const after = await app.inject({ method: 'GET', url: '/api/shop/zarya_shop' });
+    const after = await app.inject({ method: 'GET', url: '/api/shop/soviet_base_shop' });
     const shopAfter = after.json().shop;
     expect(shopAfter.items.find((i: { itemId: string }) => i.itemId === 'ppsh41').unlocked)
       .toBe(true);
@@ -167,7 +161,7 @@ describe('v0.5 factions', () => {
     expect(body.battleId).toEqual(expect.any(String));
     expect(getActiveBattleForCharacter(db)?.id).toBe(body.battleId);
     // Reputation and contracts are settled by sync only after a won fight.
-    expect(state('usa').contract.progress).toBe(0);
+    expect(state('usa').contract!.progress).toBe(0);
     const battle = getActiveBattleForCharacter(db)!;
     expect(battle.context.factionVictimId).toBe('soviet');
     expect(battle.participants.some((p) => p.refId === 'soviet_patrol')).toBe(true);
@@ -200,12 +194,15 @@ describe('v0.5 factions', () => {
     expect(encounter!.npcId).toBe('usa_patrol');
   });
 
-  it('stocks the default free weapon in every shop', () => {
-    for (const shop of gameData.shops.shops) {
+  it('stocks the starter weapon in every faction base shop', () => {
+    for (const faction of FACTIONS) {
+      const shop = gameData.shops.shops.find((entry) => entry.id === faction.shopId);
+      expect(shop, faction.id).toBeDefined();
       expect(
-        shop.stock.some((entry) => entry.itemId === 'nagant_1895'),
-        shop.id,
+        shop!.stock.some((entry) => entry.itemId === faction.starterWeaponId),
+        faction.id,
       ).toBe(true);
+      expect(shop!.starterWeaponId).toBe(faction.starterWeaponId);
     }
   });
 

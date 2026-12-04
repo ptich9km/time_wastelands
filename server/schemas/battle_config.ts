@@ -235,6 +235,12 @@ export const SpawnConfigSchema = z.object({
   packMin: z.number().int().min(1),
   packMax: z.number().int().min(1),
   packSizeByLevel: z.array(PackSizeBandSchema).min(1),
+  // Global multiplier for generated packs (travel encounters and mines).
+  // The UI/engine still caps the final count with maxPackSize.
+  packSizeMultiplier: z.number().positive().default(1),
+  // Hard cap for generated packs. 12 is the historical limit; 16 is the
+  // number of dedicated mob spawn hexes on the 16x8 battlefield.
+  maxPackSize: z.number().int().min(1).max(16).default(12),
   soloMin: z.number().int().min(1),
   soloMax: z.number().int().min(1),
   // v0.5 battle depth: mixed role groups are optional for old configs.

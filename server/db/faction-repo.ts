@@ -50,6 +50,36 @@ export function addReputation(db: Database.Database, factionId: string, delta: n
   return setReputation(db, factionId, getReputation(db, factionId) + delta);
 }
 
+/**
+ * v0.6 Spec-15: repair work only lifts a negative standing back towards zero.
+ * The caller passes the restorative amount; the result never exceeds 0.
+ */
+export function repairReputation(
+  db: Database.Database,
+  factionId: string,
+  amount: number,
+): number {
+  const current = getReputation(db, factionId);
+  if (current >= 0) return current;
+  return setReputation(db, factionId, Math.min(0, current + Math.max(0, amount)));
+}
+
+export interface GuildReputationRow {
+  guildId: string;
+  reputation: number;
+}
+
+export function getGuildReputations(
+  db: Database.Database,
+  guildIds: readonly string[],
+): GuildReputationRow[] {
+  const map = getReputationMap(db);
+  return guildIds.map((guildId) => ({
+    guildId,
+    reputation: map[guildId] ?? 0,
+  }));
+}
+
 export function getContract(db: Database.Database, factionId: string): ContractRow {
   const row = db
     .prepare(

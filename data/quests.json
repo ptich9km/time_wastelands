@@ -907,6 +907,94 @@
         "money": 0,
         "items": []
       }
+    },
+    {
+      "id": "faction_intro_soviet",
+      "nameKey": "quest.faction_intro_soviet.name",
+      "descriptionKey": "quest.faction_intro_soviet.desc",
+      "giverNpcId": "soviet_envoy",
+      "gate": "any",
+      "reputationFactionId": "soviet",
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "soviet_base",
+          "count": 1,
+          "descriptionKey": "quest.faction_intro_soviet.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 25,
+        "money": 0,
+        "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "faction_intro_usa",
+      "nameKey": "quest.faction_intro_usa.name",
+      "descriptionKey": "quest.faction_intro_usa.desc",
+      "giverNpcId": "usa_envoy",
+      "gate": "any",
+      "reputationFactionId": "usa",
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "pepel",
+          "count": 1,
+          "descriptionKey": "quest.faction_intro_usa.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 25,
+        "money": 0,
+        "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "faction_intro_europe",
+      "nameKey": "quest.faction_intro_europe.name",
+      "descriptionKey": "quest.faction_intro_europe.desc",
+      "giverNpcId": "europe_envoy",
+      "gate": "any",
+      "reputationFactionId": "europe",
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "rusty_key",
+          "count": 1,
+          "descriptionKey": "quest.faction_intro_europe.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 25,
+        "money": 0,
+        "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "faction_intro_china",
+      "nameKey": "quest.faction_intro_china.name",
+      "descriptionKey": "quest.faction_intro_china.desc",
+      "giverNpcId": "china_envoy",
+      "gate": "any",
+      "reputationFactionId": "china",
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "caravan_stop",
+          "count": 1,
+          "descriptionKey": "quest.faction_intro_china.objective"
+        }
+      ],
+      "rewards": {
+        "xp": 25,
+        "money": 0,
+        "reputation": 10,
+        "items": []
+      }
     }
   ]
 }

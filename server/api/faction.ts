@@ -15,6 +15,7 @@ import {
   getFactionStates,
   getPatrolMob,
 } from '../game/entities/faction';
+import { getCharacterQuestStatus } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 
 export async function factionRoutes(app: FastifyInstance): Promise<void> {
@@ -27,10 +28,15 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
       reputationMax: REPUTATION_MAX,
       available: FACTIONS.map((faction) => ({
         id: faction.id,
+        kind: faction.kind,
         nameKey: faction.nameKey,
         icon: faction.icon,
         allyId: faction.allyId,
         defaultWeaponId: faction.defaultWeaponId,
+        starterWeaponId: faction.starterWeaponId,
+        baseLocationId: faction.baseLocationId,
+        joinQuestId: faction.joinQuestId,
+        shopId: faction.shopId ?? null,
       })),
     };
   });
@@ -40,8 +46,18 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
     if (!character) return reply.status(404).send({ error: 'no_character' });
     const body = (req.body ?? {}) as { factionId?: unknown };
     const factionId = typeof body.factionId === 'string' ? body.factionId : '';
-    if (!getFaction(factionId)) return reply.status(400).send({ error: 'unknown_faction' });
+    const faction = getFaction(factionId);
+    if (!faction) return reply.status(400).send({ error: 'unknown_faction' });
+    if (faction.kind === 'guild') {
+      return reply.status(400).send({ error: 'guild_not_joinable' });
+    }
     if (getMembership(app.db)) return reply.status(400).send({ error: 'already_member' });
+    if (character.location_id !== faction.baseLocationId) {
+      return reply.status(400).send({ error: 'not_at_base' });
+    }
+    if (getCharacterQuestStatus(app.db, faction.joinQuestId) !== 'turned_in') {
+      return reply.status(400).send({ error: 'join_quest' });
+    }
     setMembership(app.db, factionId);
     return {
       character: getCharacter(app.db),

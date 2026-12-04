@@ -3,6 +3,7 @@
 
 import { getFactionState, joinFaction, leaveFaction } from '../api.js';
 import { t } from '../i18n.js';
+import { spriteIcon } from '../icons.js';
 
 export function renderFaction(root, options = {}) {
   const wrap = document.createElement('div');
@@ -91,14 +92,21 @@ export function renderFaction(root, options = {}) {
       if (member === faction.id) card.classList.add('active');
       card.dataset.faction = faction.id;
 
-      const icon = document.createElement('div');
-      icon.className = 'faction-card-icon';
-      icon.textContent = faction.icon;
+      const icon = spriteIcon(
+        [`/assets/icons/factions/${faction.id}.png`],
+        faction.icon,
+        'faction-card-icon',
+      );
       const name = document.createElement('h3');
       name.textContent = t(faction.nameKey);
       const ally = document.createElement('p');
       const allyFaction = state.available.find((entry) => entry.id === faction.allyId);
       ally.textContent = `${t('ui.faction.ally')}: ${allyFaction ? t(allyFaction.nameKey) : faction.allyId}`;
+      const base = document.createElement('p');
+      base.className = 'location-meta';
+      base.textContent = `${t('ui.faction.kind.territorial')} · ${
+        faction.baseLocationId ? t(`location.${faction.baseLocationId}.name`) : '—'
+      }`;
       const rep = document.createElement('p');
       rep.textContent = t('ui.faction.reputation', { rep: stats?.reputation ?? 0 });
       const contract = document.createElement('p');
@@ -107,7 +115,7 @@ export function renderFaction(root, options = {}) {
         count: stats?.contract?.count ?? 0,
         reward: stats?.contract?.repReward ?? 0,
       });
-      card.append(icon, name, ally, rep, contract);
+      card.append(icon, name, base, ally, rep, contract);
 
       if (member === faction.id) {
         const badge = document.createElement('p');
@@ -131,6 +139,30 @@ export function renderFaction(root, options = {}) {
         });
         card.append(join);
       }
+      grid.append(card);
+    }
+
+    // v0.6 Spec-15: guilds share the reputation table but are not joined like
+    // territorial factions. They are shown as contacts with their own standing.
+    for (const guild of state.factions.filter((entry) => entry.kind === 'guild')) {
+      const card = document.createElement('section');
+      card.className = 'faction-card panel faction-guild';
+      card.dataset.faction = guild.id;
+      const icon = spriteIcon(
+        [`/assets/icons/factions/${guild.id}.png`],
+        guild.icon,
+        'faction-card-icon',
+      );
+      const name = document.createElement('h3');
+      name.textContent = t(guild.nameKey);
+      const kind = document.createElement('p');
+      kind.className = 'location-meta';
+      kind.textContent = `${t('ui.faction.kind.guild')} · ${
+        guild.baseLocationId ? t(`location.${guild.baseLocationId}.name`) : '—'
+      }`;
+      const rep = document.createElement('p');
+      rep.textContent = t('ui.faction.guild_rank', { rep: guild.reputation ?? 0 });
+      card.append(icon, name, kind, rep);
       grid.append(card);
     }
   }

@@ -23,7 +23,7 @@ import { createCharacter } from '../game/entities/character';
 import { initSkills, SKILL_TYPES } from '../game/entities/skills';
 import { runWithCharacter } from '../db/context';
 import { setMembership, setReputation } from '../db/faction-repo';
-import { FACTIONS } from '../game/entities/faction';
+import { ALL_FACTIONS } from '../game/entities/faction';
 import type { ArmorItem, Item } from '../schemas/items';
 
 export const TEST_ACCOUNT_LOGIN = 'tester';
@@ -211,7 +211,7 @@ function seedCharacterRows(
     // Reputation unlocks every faction shop; membership is per test character
     // so the quartermaster quests of all four factions are reachable. Set it
     // instead of adding, so repeated seed runs do not inflate the value.
-    for (const faction of FACTIONS) setReputation(db, faction.id, 100);
+    for (const faction of ALL_FACTIONS) setReputation(db, faction.id, 100);
     setMembership(db, spec.faction);
   });
 }

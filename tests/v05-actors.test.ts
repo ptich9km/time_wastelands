@@ -171,6 +171,22 @@ describe('v0.5 location actors', () => {
     await app.close();
   });
 
+  it('honors a configured total actor count', () => {
+    db.prepare('DELETE FROM location_actors').run();
+    ensureLocationActors(
+      db,
+      gameData.world,
+      { id: 1, name: 'Странник' } as never,
+      gameData.items.items,
+      undefined,
+      { total: 25, countMin: 1, countMax: 10, reseed: true },
+    );
+    const total = db
+      .prepare('SELECT COUNT(*) AS count FROM location_actors WHERE character_id = 1')
+      .get() as { count: number };
+    expect(total.count).toBe(25);
+  });
+
   it('seeds 1-10 people per location with 1-3 faction members', () => {
     for (const location of gameData.world.locations) {
       const actors = getLocationActors(db, location.id);

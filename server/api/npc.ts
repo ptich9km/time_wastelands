@@ -6,6 +6,8 @@ import { onTalk } from '../game/entities/quest';
 import { learnRecipe } from '../game/entities/craft';
 import { getCharacter } from '../game/entities/character';
 import { getKnownRecipeIds } from '../db/craft-repo';
+import { getProfessionRankView } from '../game/entities/profession-rank';
+import { getReputation } from '../db/faction-repo';
 import type { Character } from '../game/entities/character';
 import type { Npc } from '../schemas/npcs';
 import type { Lang } from '../i18n';
@@ -64,6 +66,18 @@ export async function npcRoutes(app: FastifyInstance): Promise<void> {
       }
       const dialog = getNpcDialog(npc, resolveLang(req.query));
       onTalk(app.db, npc.id, app.gameData.quests.quests);
+      const character = getCharacter(app.db);
+      const isProfessionMaster = Boolean(npc.professionId);
+      const sameProfession =
+        isProfessionMaster && character?.profession === npc.professionId;
+      const rankView = sameProfession
+        ? getProfessionRankView(
+            app.db,
+            npc.professionId ?? null,
+            app.gameData.professionRanks,
+          )
+        : null;
+      const isGuildContact = Boolean(npc.guildId);
       return {
         npc: {
           id: npc.id,
@@ -72,7 +86,16 @@ export async function npcRoutes(app: FastifyInstance): Promise<void> {
           ...(npc.portrait ? { portrait: npc.portrait } : {}),
           line: dialog.line,
           ...(dialog.rumor ? { rumor: dialog.rumor } : {}),
-          training: trainingFor(app, npc, getCharacter(app.db)),
+          training: trainingFor(app, npc, character),
+          professionId: npc.professionId ?? null,
+          isProfessionMaster,
+          professionRank: rankView?.rank ?? null,
+          professionPoints: rankView?.points ?? null,
+          nextRankPoints: rankView?.nextRankPoints ?? null,
+          professionRankTitleKey: rankView?.titleKey ?? null,
+          guildId: npc.guildId ?? null,
+          isGuildContact,
+          guildReputation: npc.guildId ? getReputation(app.db, npc.guildId) : null,
         },
       };
     },

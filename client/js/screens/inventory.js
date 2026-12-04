@@ -64,13 +64,15 @@ function detailStatLines(item) {
     lines.push(t('ui.inventory.detail.pack', { n: item.charges }));
   }
   if (item.type === 'weapon') {
-    lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
+    if (item.damage) {
+      lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
+    }
     if ((item.burst ?? 1) > 1) {
       lines.push(t('ui.item.burst_line', { n: item.burst }));
     }
-    lines.push(t('ui.inventory.detail.range', { r: item.range }));
-    lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
-    lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+    if (item.range !== undefined) lines.push(t('ui.inventory.detail.range', { r: item.range }));
+    if (item.pen !== undefined) lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
+    if (item.apCost !== undefined) lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
     if (item.ammoType) {
       lines.push(
         t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }),
@@ -81,10 +83,12 @@ function detailStatLines(item) {
     }
   }
   if (item.type === 'throwable') {
-    lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
-    lines.push(t('ui.inventory.detail.range', { r: item.range }));
-    lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
-    lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+    if (item.damage) {
+      lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
+    }
+    if (item.range !== undefined) lines.push(t('ui.inventory.detail.range', { r: item.range }));
+    if (item.pen !== undefined) lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
+    if (item.apCost !== undefined) lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
   }
   if (item.type === 'armor') {
     lines.push(t('ui.inventory.detail.armor_level', { level: item.level }));
@@ -145,6 +149,9 @@ function mountInventory(host, options, embedded) {
 
   let state = null;
   let activeFilter = 'all';
+  // v0.8: the detail frame is never left blank on purpose. The first visible
+  // row is selected on load, after a filter change and after Close.
+  let selectedInventoryId = null;
 
   function itemByInventoryId(id) {
     return state?.items.find((i) => i.inventoryId === id) ?? null;
@@ -302,6 +309,7 @@ function mountInventory(host, options, embedded) {
     closeBtn.className = 'btn btn-secondary';
     closeBtn.textContent = t('ui.inventory.button.close');
     closeBtn.addEventListener('click', () => {
+      selectedInventoryId = null;
       detailEl.replaceChildren();
       renderAll();
     });
@@ -401,7 +409,10 @@ function mountInventory(host, options, embedded) {
         qty.textContent = `×${entry.qty}`;
         card.append(qty);
       }
-      card.addEventListener('click', () => renderDetail(entry));
+      card.addEventListener('click', () => {
+        selectedInventoryId = entry.inventoryId;
+        renderDetail(entry);
+      });
       grid.append(card);
     }
 
@@ -413,6 +424,17 @@ function mountInventory(host, options, embedded) {
         max: state.capacity.maxSlots,
       });
       grid.append(capacity);
+    }
+
+    const selected =
+      visibleItems.find((entry) => entry.inventoryId === selectedInventoryId)
+      ?? visibleItems[0];
+    if (selected) {
+      selectedInventoryId = selected.inventoryId;
+      renderDetail(selected);
+    } else {
+      selectedInventoryId = null;
+      detailEl.replaceChildren();
     }
   }
 

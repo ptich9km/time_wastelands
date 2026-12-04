@@ -184,6 +184,9 @@ export function renderCraft(root, options = {}) {
   let notice = '';
   let activeTab = 'craft';
   let activeFilter = 'all';
+  // v0.8: recipe sort is category-first, then level; the button flips the
+  // level direction so high-tier recipes can be reached without scrolling.
+  let levelDesc = false;
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
   const results = new Map();
   // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
@@ -225,7 +228,7 @@ export function renderCraft(root, options = {}) {
         if (categoryA !== categoryB) return categoryA - categoryB;
         const levelA = outputItem(a).level ?? 0;
         const levelB = outputItem(b).level ?? 0;
-        if (levelA !== levelB) return levelA - levelB;
+        if (levelA !== levelB) return levelDesc ? levelB - levelA : levelA - levelB;
         return itemName(a.output.itemId).localeCompare(itemName(b.output.itemId));
       });
   }
@@ -361,6 +364,19 @@ export function renderCraft(root, options = {}) {
         render();
       }, available),
     );
+    const sortBar = document.createElement('div');
+    sortBar.className = 'craft-sort-bar';
+    const sortBtn = document.createElement('button');
+    sortBtn.type = 'button';
+    sortBtn.className = 'btn btn-secondary craft-sort-btn';
+    sortBtn.textContent = t(levelDesc ? 'ui.craft.sort.level_desc' : 'ui.craft.sort.level');
+    sortBtn.title = t('ui.craft.sort.hint');
+    sortBtn.addEventListener('click', () => {
+      levelDesc = !levelDesc;
+      render();
+    });
+    sortBar.append(sortBtn);
+    list.append(sortBar);
     if (!available.has('weapon')) {
       const hint = document.createElement('p');
       hint.className = 'location-meta craft-weapon-hint';

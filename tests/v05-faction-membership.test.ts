@@ -42,6 +42,16 @@ afterEach(async () => {
   db.close();
 });
 
+
+function readyToJoin(): void {
+  db.prepare("UPDATE characters SET location_id = 'soviet_base' WHERE id = 1").run();
+  db.prepare(
+    `INSERT OR REPLACE INTO character_quests
+       (character_id, quest_id, status, progress_json, turned_in_at)
+     VALUES (1, 'faction_intro_soviet', 'turned_in', '{}', datetime('now'))`,
+  ).run();
+}
+
 describe('v0.5 faction membership', () => {
   it('ships 36 weapons and an icon for each of the four factions', () => {
     for (const faction of ['soviet', 'usa', 'europe', 'china']) {
@@ -67,6 +77,7 @@ describe('v0.5 faction membership', () => {
     expect(before.json().membership).toBeNull();
     expect(before.json().reputationMax).toBe(100);
 
+    readyToJoin();
     const join = await app.inject({
       method: 'POST',
       url: '/api/faction/join',
@@ -93,6 +104,7 @@ describe('v0.5 faction membership', () => {
     expect(locked.canStart).toBe(false);
     expect(locked.reason).toBe('faction');
 
+    readyToJoin();
     await app.inject({
       method: 'POST',
       url: '/api/faction/join',
@@ -115,6 +127,7 @@ describe('v0.5 faction membership', () => {
       error: 'faction',
     });
 
+    readyToJoin();
     await app.inject({
       method: 'POST',
       url: '/api/faction/join',

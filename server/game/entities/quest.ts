@@ -137,6 +137,14 @@ function getCharacterQuest(db: Database.Database, questId: string): CharacterQue
   };
 }
 
+/** v0.6 Spec-15: intro quests are open to everyone; old faction chains stay
+ * member-only unless data explicitly sets `gate: 'any'`. */
+function questRequiresMembership(quest: Quest): boolean {
+  if (quest.gate === 'any') return false;
+  if (quest.gate === 'member') return Boolean(quest.factionId);
+  return Boolean(quest.factionId);
+}
+
 function meetsRequirements(character: Character, quest: Quest): boolean {
   const req = quest.requirements;
   if (req.level !== undefined && character.level < req.level) return false;
@@ -181,7 +189,7 @@ export function getAvailableQuests(
         reason: row.status === 'active' ? 'already_taken' : 'already_completed',
       };
     }
-    if (quest.factionId && character.faction_id !== quest.factionId) {
+    if (questRequiresMembership(quest) && quest.factionId && character.faction_id !== quest.factionId) {
       return { quest, status: 'available', progress: {}, canStart: false, reason: 'faction' };
     }
     if (!meetsPreviousQuests(quest, (questId) => rows.get(questId)?.status)) {
@@ -205,7 +213,7 @@ export function startQuest(
   if (getCharacterQuest(db, questId)) return { ok: false, error: 'already_taken' };
   // v0.5: faction quests are startable only by a member of that faction.
   // The UI already hides them, but the REST route must enforce it too.
-  if (quest.factionId && character.faction_id !== quest.factionId) {
+  if (questRequiresMembership(quest) && quest.factionId && character.faction_id !== quest.factionId) {
     return { ok: false, error: 'faction' };
   }
   if (!meetsPreviousQuests(quest, (id) => getCharacterQuest(db, id)?.status)) {
@@ -336,7 +344,12 @@ export function claimQuest(
     const current = getCharacter(db);
     if (!current) return { ok: false, error: 'not_completed' };
     // Leaving a faction before turning in must not pay its quest reward.
-    if (quest.factionId && current.faction_id !== quest.factionId) {
+    // Intro quests (`gate: 'any'`, no factionId) stay claimable by anyone.
+    if (
+      questRequiresMembership(quest) &&
+      quest.factionId &&
+      current.faction_id !== quest.factionId
+    ) {
       return { ok: false, error: 'faction' };
     }
 
@@ -408,8 +421,9 @@ export function claimQuest(
 
     // Reward items are granted without quest hooks: claiming must not feed
     // progress back into another quest.
-    if (rewards.reputation && quest.factionId) {
-      addReputation(db, quest.factionId, rewards.reputation);
+    const reputationTarget = quest.reputationFactionId ?? quest.factionId;
+    if (rewards.reputation && reputationTarget) {
+      addReputation(db, reputationTarget, rewards.reputation);
     }
     const itemById = new Map((deps.items ?? []).map((item) => [item.id, item]));
     for (const reward of rewards.items) {

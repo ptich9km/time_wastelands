@@ -25,10 +25,6 @@ import { runWithCharacter } from '../db/context';
 // Legacy (no-account) mode keeps the old dev route.
 const ARENA_MOB_ID = 'pipe_rat';
 const ARENA_LOCATION_ID = 'zarya';
-const ARENA_COOLDOWN_MS = 30_000;
-// A disconnected player keeps their turn for this long before the host may
-// skip it. The client only offers the button; the server enforces the timeout.
-const DISCONNECTED_SKIP_MS = 30_000;
 
 function resolveLang(query: unknown, body?: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -55,7 +51,8 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         ? body.mobIds.filter((m): m is string => typeof m === 'string')
         : [];
       // Stage 7: optional elite flags from rollEncounter; absent = all normal.
-      if (mobIds.length < 1 || mobIds.length > 3) {
+      const maxMobs = app.gameData.serverConfig?.load.maxMobs ?? 3;
+      if (mobIds.length < 1 || mobIds.length > maxMobs) {
         return reply.status(400).send({ error: 'invalid_mob_ids' });
       }
       const isElite = Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [];
@@ -84,7 +81,8 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
           .prepare('SELECT value FROM meta WHERE key = ?')
           .get(cooldownKey) as { value: string } | undefined;
         const elapsed = lastStart ? Date.now() - Date.parse(lastStart.value) : Infinity;
-        if (Number.isFinite(elapsed) && elapsed < ARENA_COOLDOWN_MS) {
+        const cooldownMs = (app.gameData.serverConfig?.load.arenaCooldownSeconds ?? 30) * 1000;
+        if (cooldownMs > 0 && Number.isFinite(elapsed) && elapsed < cooldownMs) {
           return reply.status(400).send({ error: 'arena_cooldown' });
         }
       }
@@ -344,7 +342,8 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'not_disconnected' });
     }
     const elapsed = Date.now() - Date.parse(target.disconnectedAt);
-    if (!Number.isFinite(elapsed) || elapsed < DISCONNECTED_SKIP_MS) {
+    const skipMs = (app.gameData.serverConfig?.load.disconnectedSkipSeconds ?? 30) * 1000;
+    if (!Number.isFinite(elapsed) || elapsed < skipMs) {
       return reply.status(400).send({ error: 'skip_too_early' });
     }
     const characterId = Number(target.refId);

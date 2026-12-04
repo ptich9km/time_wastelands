@@ -21,6 +21,9 @@ export const NpcSchema = z.object({
   dialogueKeys: z.array(I18nKey).min(1),
   rumorKeys: z.array(I18nKey).default([]),
   training: z.array(NpcTrainingEntrySchema).default([]),
+  // v0.6 Spec-15: profession master and guild contact markers.
+  professionId: IdSchema.optional(),
+  guildId: IdSchema.optional(),
 });
 
 export const NpcsFileSchema = z

@@ -5,6 +5,7 @@ import {
   getCharacter,
   getActiveBattle,
   getDungeonCurrent,
+  getLocation,
   startBattle,
   getAuthMe,
   authLogout,
@@ -31,6 +32,7 @@ import { renderFeed, disposeFeedScreen } from './screens/feed.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
 import { renderWorldPanel, disposeWorldPanel } from './screens/world-panel.js';
+import { disposeNearbyPanel, renderNearbyPanel } from './screens/nearby-panel.js';
 import { resetRightRail } from './screens/right-rail.js';
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
@@ -207,13 +209,55 @@ async function logoutToAuth() {
   }
 }
 
+// v0.8: the right rail is a persistent "pocket computer" shell. It follows the
+// player through every in-game menu, not just map/location. Login, character
+// selection/creation and the battle board keep the whole screen.
+const RAIL_HIDDEN = new Set(['auth', 'select', 'create', 'battle-map', 'battle-result']);
+let railLocation = null;
+let railLocationAt = 0;
+
+async function refreshRightRail() {
+  if (!character || RAIL_HIDDEN.has(screen)) return;
+  const activeScreen = screen;
+  renderWorldPanel({
+    onOpenFeed: () => go('feed'),
+    onBattle: (battleId) => go('battle-map', battleId),
+  });
+  renderQuestTracker({ onOpen: () => go('quests') });
+
+  // The location screen paints its own nearby panel from the location data it
+  // already fetched. Every other screen re-reads the current location here.
+  if (activeScreen === 'location') return;
+  let loc = null;
+  if (
+    railLocation
+    && railLocation.id === character.location_id
+    && Date.now() - railLocationAt < 15_000
+  ) {
+    loc = railLocation;
+  } else {
+    const res = await getLocation(character.location_id).catch(() => ({ status: 0, data: null }));
+    if (res.status === 200 && res.data) {
+      loc = res.data;
+      railLocation = loc;
+      railLocationAt = Date.now();
+    }
+  }
+  if (!loc || activeScreen !== screen || !character || RAIL_HIDDEN.has(screen)) return;
+  renderNearbyPanel(loc, { onBattle: (battleId) => go('battle-map', battleId) });
+}
+
 function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
   refreshTopbar();
-  // The right rail is a body-level widget; every screen change rebuilds it.
-  disposeWorldPanel();
-  resetRightRail();
-  removeQuestTracker();
+  // The rail survives normal navigation. It is removed only when the player
+  // leaves the game shell (login / character select / creation / battle).
+  if (RAIL_HIDDEN.has(screen)) {
+    disposeWorldPanel();
+    disposeNearbyPanel();
+    resetRightRail();
+    removeQuestTracker();
+  }
   if (screen === 'auth') {
     renderAuth(root, {
       onAuthenticated: async (data) => {
@@ -276,11 +320,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onQuests: () => go('quests'),
       onTraveled: (result) => handleTravelResult(result),
     });
-    renderWorldPanel({
-      onOpenFeed: () => go('feed'),
-      onBattle: (battleId) => go('battle-map', battleId),
-    });
-    renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'location' && currentLocationId) {
     renderLocation(root, currentLocationId, {
       onMap: () => go('map'),
@@ -307,11 +346,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       // updated from the POST reply.
       onCharacterUpdated: (updated) => { character = updated; },
     });
-    renderWorldPanel({
-      onOpenFeed: () => go('feed'),
-      onBattle: (battleId) => go('battle-map', battleId),
-    });
-    renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
       onBack: () => go('location', character.location_id),
@@ -374,7 +408,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
         go('dungeon-result');
       },
     });
-    renderQuestTracker({ onOpen: () => go('quests') });
   } else if (screen === 'missions') {
     renderMissions(root, {
       onBack: (locationId) => go('location', locationId ?? character?.location_id),
@@ -444,6 +477,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenLobby: () => go('lobby'),
     });
   }
+  void refreshRightRail();
 }
 
 async function loadCharacter() {

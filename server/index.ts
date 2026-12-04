@@ -1,7 +1,7 @@
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import path from 'node:path';
-import { loadGameData, type GameData } from './schemas/loader';
+import { loadGameData, loadServerConfig, type GameData } from './schemas/loader';
 import { openDb } from './db';
 import { loadI18n, setI18n, getDictionary, getLangs, type Lang } from './i18n';
 import { characterRoutes } from './api/character';
@@ -36,7 +36,9 @@ import { backfillStarterKit } from './game/entities/character';
 import { seedTestCharacters } from './scripts/seed-test-character';
 
 const VERSION = '0.1.0';
-const PORT = Number(process.env.PORT ?? 3000);
+const serverConfig = loadServerConfig(path.resolve('data'));
+const PORT = Number(process.env.PORT ?? serverConfig.server.port);
+const HOST = process.env.HOST ?? serverConfig.server.host;
 
 declare module 'fastify' {
   interface FastifyInstance {
@@ -45,7 +47,7 @@ declare module 'fastify' {
   }
 }
 
-const app = Fastify({ logger: true });
+const app = Fastify({ logger: { level: serverConfig.server.logLevel } });
 
 // v0.4: every route body runs with the request's character in
 // AsyncLocalStorage, so repositories can stay id-free. The auth hook fills in
@@ -54,7 +56,7 @@ installCharacterContext(app);
 
 let data: GameData;
 try {
-  data = loadGameData(path.resolve('data'));
+  data = loadGameData(path.resolve('data'), serverConfig);
   app.decorate('gameData', data);
   app.log.info(`Данные загружены: ${data.world.locations.length} локаций, ${data.items.items.length} предметов, ${data.mobs.mobs.length} мобов`);
 } catch (err) {
@@ -92,6 +94,12 @@ app.get('/health', async () => ({
   items: data.items.items.length,
   mobs: data.mobs.mobs.length,
   langs: getLangs(),
+  config: {
+    version: data.serverConfig.version,
+    maxMobs: data.serverConfig.load.maxMobs,
+    arenaCooldownSeconds: data.serverConfig.load.arenaCooldownSeconds,
+    encounterChanceMultiplier: data.battleConfig.spawn.encounterChanceMultiplier,
+  },
 }));
 
 app.get<{ Params: { lang: string } }>('/api/i18n/:lang', async (req, reply) => {
@@ -140,5 +148,5 @@ await app.register(fastifyStatic, {
   root: path.resolve('client'),
 });
 
-await app.listen({ port: PORT });
-app.log.info(`Игра доступна на http://localhost:${PORT}`);
+await app.listen({ port: PORT, host: HOST });
+app.log.info(`Игра доступна на http://${HOST}:${PORT}`);

@@ -1,10 +1,15 @@
 // v0.6-LAN3: repeatable contract board and caravan delivery routes.
+// v0.6 Spec-15: profession/guild contracts, repair jobs and rank rewards.
 
 import type Database from 'better-sqlite3';
+import type { GameData } from '../../schemas/loader';
 import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
-import type { Contract } from '../../schemas/contracts';
+import type { Contract, ContractReputation } from '../../schemas/contracts';
+import { contractReputations } from '../../schemas/contracts';
+import type { ProfessionRank } from '../../schemas/profession-ranks';
 import { getCharacter, updateCharacter } from '../../db/character-repo';
+import { activeCharacterId } from '../../db/context';
 import {
   addItem,
   consumeItem,
@@ -17,12 +22,23 @@ import {
   setContractProgress,
   startContract,
 } from '../../db/contract-repo';
-import { addReputation } from '../../db/faction-repo';
+import {
+  addReputation,
+  getReputation,
+  repairReputation,
+} from '../../db/faction-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
 import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
+import { FACTIONS, getFaction, isGuildFaction } from '../entities/faction';
+import {
+  grantProfessionPoints,
+  maxProfessionPoints,
+  rankForPoints,
+  sortedRanks,
+} from '../entities/profession-rank';
 
 export type ContractStatus = 'available' | 'active' | 'cooldown';
 export type ContractReason =
@@ -31,7 +47,12 @@ export type ContractReason =
   | 'level'
   | 'cooldown'
   | 'other_active'
-  | 'progress';
+  | 'progress'
+  | 'profession'
+  | 'profession_rank'
+  | 'guild_rank'
+  | 'own_faction'
+  | 'not_repairable';
 
 export interface ContractView {
   contract: Contract;
@@ -41,6 +62,11 @@ export interface ContractView {
   canClaim: boolean;
   reason?: ContractReason;
   cooldownUntil: string | null;
+  professionRank: number;
+  professionRankTitleKey: string;
+  professionPoints: number;
+  guildNameKey: string | null;
+  reputation: number;
 }
 
 export interface ContractRewards {
@@ -48,8 +74,95 @@ export interface ContractRewards {
   xp: number;
   levelUp: boolean;
   newLevel?: number;
-  reputation?: { factionId: string; amount: number };
+  reputations: ContractReputation[];
   items: Array<{ itemId: string; qty: number }>;
+  professionPoints: number;
+  professionRank: number | null;
+  professionRankTitleKey: string | null;
+  rankUp: boolean;
+  repair?: { factionId: string; amount: number; reputation: number };
+}
+
+const REPAIR_TARGET_ITEM = 'medkit';
+const REPAIR_TARGET_BY_FACTION: Record<string, string> = {
+  soviet: 'repair_robot',
+  usa: 'repair_turret',
+  europe: 'repair_car',
+  china: 'repair_caravan_truck',
+};
+
+/** Builds the generated repair job for every territorial faction. */
+export function buildRepairContracts(): Contract[] {
+  return FACTIONS.map((faction) => ({
+    id: `repair_${faction.id}`,
+    nameKey: `contract.repair_${faction.id}.name`,
+    descriptionKey: `contract.repair_${faction.id}.desc`,
+    kind: 'deliver' as const,
+    locationId: faction.baseLocationId,
+    destinationId: faction.baseLocationId,
+    targetId: REPAIR_TARGET_ITEM,
+    qty: 2,
+    minLevel: 2,
+    factionId: faction.id,
+    repairFactionId: faction.id,
+    repairTargetId: REPAIR_TARGET_BY_FACTION[faction.id],
+    minFactionReputation: -100,
+    minProfessionRank: 1,
+    professionPoints: 0,
+    cooldownMinutes: 60,
+    rewards: {
+      money: 0,
+      xp: 20,
+      reputations: [],
+      items: [],
+    },
+  }));
+}
+
+/** Data contracts plus generated repair jobs, the only registry callers use. */
+export function getAllContracts(
+  db: Database.Database,
+  _character: Character | null,
+  gameData: GameData,
+): Contract[] {
+  void db;
+  return [...(gameData.contracts?.contracts ?? []), ...buildRepairContracts()];
+}
+
+export function findContractIn(
+  contracts: Contract[],
+  id: string,
+): Contract | null {
+  return contracts.find((entry) => entry.id === id) ?? null;
+}
+
+function rankFor(
+  db: Database.Database,
+  professionId: string | null,
+  ranks: ProfessionRank[],
+): ProfessionRank {
+  if (!professionId || ranks.length === 0) {
+    return {
+      rank: 1,
+      points: 0,
+      titleKey: 'profession.rank.1',
+      contractMoneyMult: 1,
+    };
+  }
+  // The repo helper handles an empty ladder defensively; read points here so
+  // the board can be serialized without another GameData dependency.
+  const points = professionPointsFor(db);
+  return rankForPoints(points[professionId] ?? 0, ranks);
+}
+
+function professionPointsFor(db: Database.Database): Record<string, number> {
+  const rows = db
+    .prepare(
+      `SELECT profession_id, points FROM character_profession_rank
+       WHERE character_id = ?`,
+    )
+    .all(activeCharacterId(db)) as Array<{ profession_id: string; points: number }>;
+  return Object.fromEntries(rows.map((row) => [row.profession_id, row.points]));
 }
 
 function progressFor(
@@ -62,17 +175,64 @@ function progressFor(
     : countItem(db, contract.targetId);
 }
 
-function isReady(db: Database.Database, contract: Contract, progress: number): boolean {
+function isReady(contract: Contract, progress: number): boolean {
   return progress >= contract.qty;
+}
+
+function professionGate(
+  character: Character,
+  contract: Contract,
+  rank: number,
+): ContractReason | null {
+  if (!contract.professionId) return null;
+  if (character.profession !== contract.professionId) return 'profession';
+  if (rank < contract.minProfessionRank) return 'profession_rank';
+  return null;
+}
+
+function reputationGate(
+  db: Database.Database,
+  contract: Contract,
+): ContractReason | null {
+  if (!contract.factionId) return null;
+  if (getReputation(db, contract.factionId) < contract.minFactionReputation) {
+    return 'guild_rank';
+  }
+  return null;
+}
+
+function ownFactionGate(character: Character, contract: Contract): ContractReason | null {
+  if (
+    contract.forcedEncounterFactionId &&
+    character.faction_id === contract.forcedEncounterFactionId
+  ) {
+    return 'own_faction';
+  }
+  return null;
+}
+
+function repairGate(db: Database.Database, contract: Contract): ContractReason | null {
+  if (!contract.repairFactionId) return null;
+  if (getReputation(db, contract.repairFactionId) >= 0) return 'not_repairable';
+  return null;
 }
 
 export function getContractBoard(
   db: Database.Database,
   character: Character,
   contracts: Contract[],
+  ranks: ProfessionRank[] = [],
 ): ContractView[] {
   const active = getActiveContract(db);
+  const rankLadder = sortedRanks(ranks);
   return contracts
+    .filter((contract) => {
+      const row = getContractRow(db, contract.id);
+      if (row?.status === 'active') return true;
+      if (!contract.repairFactionId) return true;
+      const rep = getReputation(db, contract.repairFactionId);
+      return rep < 0;
+    })
     .map((contract) => {
       const row = getContractRow(db, contract.id);
       const cooldownUntil = row?.cooldownUntil ?? null;
@@ -85,17 +245,28 @@ export function getContractBoard(
       const progress = row?.status === 'active'
         ? progressFor(db, contract, row.progress)
         : 0;
+      const rankView = contract.professionId
+        ? rankFor(db, contract.professionId, rankLadder)
+        : null;
+      const rank = rankView?.rank ?? 1;
+      const rankTitleKey = rankView?.titleKey ?? 'profession.rank.1';
       let reason: ContractReason | undefined;
       if (status === 'available') {
         if (character.location_id !== contract.locationId) reason = 'location';
         else if (character.level < contract.minLevel) reason = 'level';
         else if (active) reason = 'other_active';
+        else reason = professionGate(character, contract, rank)
+          ?? reputationGate(db, contract)
+          ?? ownFactionGate(character, contract)
+          ?? repairGate(db, contract)
+          ?? undefined;
       } else if (status === 'cooldown') {
         reason = 'cooldown';
       } else if (status === 'active') {
         const destination = contract.destinationId ?? contract.locationId;
         if (character.location_id !== destination) reason = 'destination';
-        else if (!isReady(db, contract, progress)) reason = 'progress';
+        else if (!isReady(contract, progress)) reason = 'progress';
+        else reason = repairGate(db, contract) ?? undefined;
       }
       return {
         contract,
@@ -105,6 +276,13 @@ export function getContractBoard(
         canClaim: status === 'active' && reason === undefined,
         ...(reason ? { reason } : {}),
         cooldownUntil,
+        professionRank: rank,
+        professionRankTitleKey: rankTitleKey,
+        professionPoints: contract.professionPoints,
+        guildNameKey: contract.factionId && isGuildFaction(contract.factionId)
+          ? getFaction(contract.factionId)?.nameKey ?? null
+          : null,
+        reputation: contract.factionId ? getReputation(db, contract.factionId) : 0,
       };
     })
     .sort((a, b) => {
@@ -125,12 +303,17 @@ export type ContractResult =
         | 'missing_cargo';
     };
 
+export interface ContractAcceptDeps {
+  professionRanks?: ProfessionRank[];
+}
+
 export function acceptContract(
   db: Database.Database,
   character: Character,
   contract: Contract,
   items: Item[],
   now = Date.now(),
+  deps: ContractAcceptDeps = {},
 ): ContractResult {
   if (character.location_id !== contract.locationId) return { ok: false, error: 'location' };
   if (character.level < contract.minLevel) return { ok: false, error: 'level' };
@@ -139,6 +322,15 @@ export function acceptContract(
   if (row?.cooldownUntil && Date.parse(row.cooldownUntil) > now) {
     return { ok: false, error: 'cooldown' };
   }
+  const rank = contract.professionId
+    ? rankFor(db, contract.professionId, deps.professionRanks ?? []).rank
+    : 1;
+  const blocked = professionGate(character, contract, rank)
+    ?? reputationGate(db, contract)
+    ?? ownFactionGate(character, contract)
+    ?? repairGate(db, contract);
+  if (blocked) return { ok: false, error: blocked };
+
   db.transaction(() => {
     startContract(db, contract.id, new Date(now).toISOString());
     if (contract.cargo) {
@@ -185,6 +377,12 @@ export interface ClaimContractDeps {
   perkBonuses?: PerkBonuses;
   professionBonuses?: Partial<ProfessionBonuses>;
   items?: Item[];
+  professionRanks?: ProfessionRank[];
+}
+
+function repairAmount(reputation: number): number {
+  const deficit = Math.max(0, -reputation);
+  return Math.min(deficit, 20, 8 + Math.floor(deficit / 10));
 }
 
 export function claimContract(
@@ -200,18 +398,39 @@ export function claimContract(
     const destination = contract.destinationId ?? contract.locationId;
     if (current.location_id !== destination) return { ok: false, error: 'destination' };
     const progress = progressFor(db, contract, row.progress);
-    if (!isReady(db, contract, progress)) return { ok: false, error: 'not_ready' };
+    if (!isReady(contract, progress)) return { ok: false, error: 'not_ready' };
+
+    // v0.6 Spec-15: re-check every gate at claim time. Switching profession
+    // after accepting must not pay another path's points.
+    const ranks = deps.professionRanks ?? [];
+    const rank = contract.professionId
+      ? rankFor(db, contract.professionId, ranks).rank
+      : 1;
+    const blocked = professionGate(current, contract, rank)
+      ?? reputationGate(db, contract)
+      ?? ownFactionGate(current, contract)
+      ?? repairGate(db, contract);
+    if (blocked) return { ok: false, error: blocked };
 
     if (contract.kind === 'deliver') {
       consumeItem(db, contract.targetId, contract.qty);
     }
 
+    const professionRank = contract.professionId
+      ? rankFor(db, contract.professionId, ranks)
+      : null;
     const rewards: ContractRewards = {
-      money: contract.rewards.money,
+      money: Math.round(
+        contract.rewards.money * (professionRank?.contractMoneyMult ?? 1),
+      ),
       xp: contract.rewards.xp,
       levelUp: false,
-      reputation: contract.rewards.reputation,
+      reputations: contractReputations(contract).map((entry) => ({ ...entry })),
       items: contract.rewards.items.map((entry) => ({ ...entry })),
+      professionPoints: 0,
+      professionRank: professionRank?.rank ?? null,
+      professionRankTitleKey: professionRank?.titleKey ?? null,
+      rankUp: false,
     };
 
     let newXp = current.xp + rewards.xp;
@@ -267,9 +486,34 @@ export function claimContract(
       perk_points: levelable.perkPoints,
     });
 
-    if (rewards.reputation) {
-      addReputation(db, rewards.reputation.factionId, rewards.reputation.amount);
+    for (const reputation of rewards.reputations) {
+      addReputation(db, reputation.factionId, reputation.amount);
     }
+
+    if (contract.repairFactionId) {
+      const before = getReputation(db, contract.repairFactionId);
+      const amount = repairAmount(before);
+      const reputation = repairReputation(db, contract.repairFactionId, amount);
+      rewards.repair = {
+        factionId: contract.repairFactionId,
+        amount: Math.max(0, reputation - before),
+        reputation,
+      };
+    }
+
+    if (contract.professionId && contract.professionPoints > 0) {
+      const granted = grantProfessionPoints(
+        db,
+        contract.professionId,
+        contract.professionPoints,
+        { version: '1.0', ranks: ranks },
+      );
+      rewards.professionPoints = contract.professionPoints;
+      rewards.professionRank = granted.rank.rank;
+      rewards.professionRankTitleKey = granted.rank.titleKey;
+      rewards.rankUp = granted.rankUp;
+    }
+
     const itemById = new Map((deps.items ?? []).map((item) => [item.id, item]));
     for (const reward of rewards.items) {
       const item = itemById.get(reward.itemId);
@@ -308,3 +552,30 @@ export function onContractKill(
     Math.min(contract.qty, active.progress + count),
   );
 }
+
+/**
+ * Assassin contracts force the next road encounter onto their target. Returns
+ * null when no active contract asks for a forced meeting.
+ */
+export function getForcedEncounterFactionId(
+  db: Database.Database,
+  contracts: Contract[],
+): string | null {
+  const active = getActiveContract(db);
+  if (!active) return null;
+  const contract = contracts.find((entry) => entry.id === active.contractId);
+  if (!contract || contract.kind !== 'kill') return null;
+  return contract.forcedEncounterFactionId ?? null;
+}
+
+/** Profession rank helper used by the API before accepting a contract. */
+export function contractProfessionRank(
+  db: Database.Database,
+  contract: Contract,
+  ranks: ProfessionRank[],
+): number {
+  if (!contract.professionId) return 1;
+  return rankFor(db, contract.professionId, ranks).rank;
+}
+
+export { maxProfessionPoints, repairAmount };

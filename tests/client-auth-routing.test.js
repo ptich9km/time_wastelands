@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({
   getCharacter: vi.fn(),
   getActiveBattle: vi.fn(),
   getDungeonCurrent: vi.fn(),
+  getLocation: vi.fn(),
   startBattle: vi.fn(),
   getAuthMe: vi.fn(),
   armAudioOnGesture: vi.fn(),
@@ -33,6 +34,8 @@ const mocks = vi.hoisted(() => ({
   removeQuestTracker: vi.fn(),
   renderWorldPanel: vi.fn(),
   disposeWorldPanel: vi.fn(),
+  renderNearbyPanel: vi.fn(),
+  disposeNearbyPanel: vi.fn(),
   renderBattleMap: vi.fn(),
   renderDungeon: vi.fn(),
   renderDungeonResult: vi.fn(),
@@ -43,6 +46,7 @@ vi.mock('../client/js/api.js', () => ({
   getCharacter: mocks.getCharacter,
   getActiveBattle: mocks.getActiveBattle,
   getDungeonCurrent: mocks.getDungeonCurrent,
+  getLocation: mocks.getLocation,
   startBattle: mocks.startBattle,
   getAuthMe: mocks.getAuthMe,
 }));
@@ -87,6 +91,10 @@ vi.mock('../client/js/screens/world-panel.js', () => ({
   renderWorldPanel: mocks.renderWorldPanel,
   disposeWorldPanel: mocks.disposeWorldPanel,
 }));
+vi.mock('../client/js/screens/nearby-panel.js', () => ({
+  renderNearbyPanel: mocks.renderNearbyPanel,
+  disposeNearbyPanel: mocks.disposeNearbyPanel,
+}));
 vi.mock('../client/js/screens/battle-map.js', () => ({ renderBattleMap: mocks.renderBattleMap }));
 vi.mock('../client/js/screens/dungeon.js', () => ({ renderDungeon: mocks.renderDungeon }));
 vi.mock('../client/js/screens/dungeon-result.js', () => ({
@@ -105,6 +113,11 @@ function resetMocks() {
   mocks.t.mockImplementation((key) => key);
   mocks.acquireTabLock.mockImplementation(async ({ onAcquired }) => onAcquired());
   mocks.getCharacter.mockResolvedValue({ status: 200, data: { character: { id: 1 } } });
+  mocks.getLocation.mockResolvedValue({
+    status: 200,
+    data: { id: 'zarya', npcIds: [], actors: [], lanPlayers: [] },
+  });
+  mocks.getAuthMe.mockResolvedValue({ status: 401, data: {} });
 }
 
 describe('account entry routing', () => {

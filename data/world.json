@@ -29,6 +29,10 @@
         {
           "to": "ash_road",
           "type": "road"
+        },
+        {
+          "to": "soviet_base",
+          "type": "road"
         }
       ],
       "spawnTable": [],
@@ -37,7 +41,13 @@
       "npcIds": [
         "koval",
         "vera",
-        "soviet_quartermaster"
+        "broker",
+        "assassin_contact",
+        "soviet_envoy",
+        "usa_envoy",
+        "europe_envoy",
+        "china_envoy",
+        "robot_helper"
       ],
       "art": {
         "sky": [
@@ -70,7 +80,9 @@
           }
         ]
       },
-      "controllingFaction": "soviet"
+      "controllingFaction": null,
+      "freeCity": true,
+      "contractBoard": true
     },
     {
       "id": "ash_road",
@@ -102,6 +114,10 @@
         {
           "to": "pine_guard",
           "type": "plain"
+        },
+        {
+          "to": "soviet_base",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -250,7 +266,8 @@
       "shopId": "pepel_shop",
       "npcIds": [
         "molchun",
-        "usa_quartermaster"
+        "usa_quartermaster",
+        "merc_captain"
       ],
       "art": {
         "sky": [
@@ -276,7 +293,9 @@
           }
         ]
       },
-      "controllingFaction": "usa"
+      "controllingFaction": "usa",
+      "contractBoard": true,
+      "factionBase": "usa"
     },
     {
       "id": "pine_guard",
@@ -349,7 +368,11 @@
           }
         ]
       },
-      "controllingFaction": "europe"
+      "controllingFaction": "europe",
+      "contractBoard": true,
+      "npcIds": [
+        "trail_master"
+      ]
     },
     {
       "id": "pine_forest",
@@ -626,6 +649,24 @@
         {
           "mobId": "rat_elder",
           "weight": 40,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "robot_orange_pi",
+          "weight": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "robot_raspberry_pi",
+          "weight": 15,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "robot_integral",
+          "weight": 8,
           "min": 1,
           "max": 1
         }
@@ -928,7 +969,9 @@
       "npcIds": [
         "europe_quartermaster"
       ],
-      "controllingFaction": "europe"
+      "controllingFaction": "europe",
+      "contractBoard": true,
+      "factionBase": "europe"
     },
     {
       "id": "ash_fields",
@@ -1246,6 +1289,24 @@
           "weight": 15,
           "min": 1,
           "max": 1
+        },
+        {
+          "mobId": "robot_arduino",
+          "weight": 30,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "robot_repka_pi",
+          "weight": 25,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "robot_stm32",
+          "weight": 22,
+          "min": 1,
+          "max": 1
         }
       ],
       "cover": true,
@@ -1332,7 +1393,9 @@
           "max": 1
         }
       ],
-      "npcIds": ["psionik_hermit"],
+      "npcIds": [
+        "psionik_hermit"
+      ],
       "cover": true,
       "art": {
         "sky": [
@@ -1356,7 +1419,8 @@
             "color": "#0f0c0a"
           }
         ]
-      }
+      },
+      "contractBoard": true
     },
     {
       "id": "coal_pit",
@@ -1669,7 +1733,79 @@
       ],
       "crafting": true,
       "missionOffice": true,
-      "controllingFaction": "china"
+      "controllingFaction": "china",
+      "contractBoard": true,
+      "factionBase": "china"
+    },
+    {
+      "id": "soviet_base",
+      "type": "city",
+      "nameKey": "location.soviet_base.name",
+      "descriptionKey": "location.soviet_base.desc",
+      "ambientKeys": [
+        "location.soviet_base.ambient.1",
+        "location.soviet_base.ambient.2"
+      ],
+      "coords": {
+        "x": 6,
+        "y": 5
+      },
+      "dangerLevel": 0,
+      "levelRange": [
+        4,
+        8
+      ],
+      "connections": [
+        {
+          "to": "zarya",
+          "type": "road"
+        },
+        {
+          "to": "ash_road",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [],
+      "cover": false,
+      "art": {
+        "sky": [
+          "#3a322c",
+          "#1a1614"
+        ],
+        "ground": "#2a2420",
+        "weather": "fog",
+        "silhouettes": [
+          {
+            "type": "tower",
+            "x": 0.22,
+            "y": 0.5,
+            "scale": 1.2,
+            "color": "#0f0c0a"
+          },
+          {
+            "type": "fence",
+            "x": 0.5,
+            "y": 0.74,
+            "scale": 0.9,
+            "color": "#0f0c0a"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.78,
+            "y": 0.68,
+            "scale": 0.9,
+            "color": "#0f0c0a"
+          }
+        ]
+      },
+      "shopId": "soviet_base_shop",
+      "npcIds": [
+        "soviet_quartermaster"
+      ],
+      "missionOffice": true,
+      "contractBoard": true,
+      "controllingFaction": "soviet",
+      "factionBase": "soviet"
     }
   ]
 }

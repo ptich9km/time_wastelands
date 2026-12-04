@@ -1,5 +1,6 @@
-// v0.5: four factions, their alliances, repeatable road contracts and patrol
-// encounters. Ids match the `faction:<id>` item tags and the shop departments.
+// v0.5: four territorial factions, their alliances, repeatable road contracts
+// and patrol encounters. v0.6 Spec-15: guilds share the reputation table but
+// are not territorial factions.
 
 import type Database from 'better-sqlite3';
 import {
@@ -9,139 +10,34 @@ import {
   setContract,
 } from '../../db/faction-repo';
 import type { Mob } from '../../schemas/mobs';
+import {
+  ALL_FACTIONS,
+  FACTIONS,
+  FACTION_IDS,
+  GUILDS,
+  GUILD_IDS,
+  PATROL_MOBS,
+  type FactionContract,
+  type FactionDef,
+  type FactionNpc,
+  type GuildFactionDef,
+  type TerritorialFactionDef,
+} from '../../data/factions';
 
-export interface FactionContract {
-  targetFactionId: string;
-  count: number;
-  repReward: number;
-}
-
-export interface FactionNpc {
-  id: string;
-  nameKey: string;
-  lineKey: string;
-  mobId: string;
-}
-
-export interface FactionDef {
-  id: string;
-  nameKey: string;
-  icon: string;
-  allyId: string;
-  defaultWeaponId: string;
-  repPerAttack: number;
-  contract: FactionContract;
-  npc: FactionNpc;
-}
-
-export const FACTIONS: FactionDef[] = [
-  {
-    id: 'soviet',
-    nameKey: 'faction.soviet.name',
-    icon: '☭',
-    allyId: 'china',
-    defaultWeaponId: 'pm_pistol',
-    repPerAttack: 15,
-    contract: { targetFactionId: 'usa', count: 3, repReward: 20 },
-    npc: {
-      id: 'soviet_patrol',
-      nameKey: 'faction.soviet.npc.name',
-      lineKey: 'faction.soviet.npc.line',
-      mobId: 'soviet_patrol',
-    },
-  },
-  {
-    id: 'usa',
-    nameKey: 'faction.usa.name',
-    icon: '🦅',
-    allyId: 'europe',
-    defaultWeaponId: 'm1911a1',
-    repPerAttack: 15,
-    contract: { targetFactionId: 'soviet', count: 3, repReward: 20 },
-    npc: {
-      id: 'usa_patrol',
-      nameKey: 'faction.usa.npc.name',
-      lineKey: 'faction.usa.npc.line',
-      mobId: 'usa_patrol',
-    },
-  },
-  {
-    id: 'europe',
-    nameKey: 'faction.europe.name',
-    icon: '⚕',
-    allyId: 'usa',
-    defaultWeaponId: 'luger_p08',
-    repPerAttack: 15,
-    contract: { targetFactionId: 'china', count: 3, repReward: 20 },
-    npc: {
-      id: 'europe_patrol',
-      nameKey: 'faction.europe.npc.name',
-      lineKey: 'faction.europe.npc.line',
-      mobId: 'europe_patrol',
-    },
-  },
-  {
-    id: 'china',
-    nameKey: 'faction.china.name',
-    icon: '🐉',
-    allyId: 'soviet',
-    defaultWeaponId: 'type54',
-    repPerAttack: 15,
-    contract: { targetFactionId: 'europe', count: 3, repReward: 20 },
-    npc: {
-      id: 'china_patrol',
-      nameKey: 'faction.china.npc.name',
-      lineKey: 'faction.china.npc.line',
-      mobId: 'china_patrol',
-    },
-  },
-];
-
-export const FACTION_IDS = FACTIONS.map((faction) => faction.id);
-
-// Road patrols are faction encounters, not part of the world mob roster: they
-// never roll from location spawn tables and need no mob sprite in data/mobs.json.
-function patrolMob(
-  id: string,
-  nameKey: string,
-  descriptionKey: string,
-  pen: number,
-): Mob {
-  return {
-    id,
-    nameKey,
-    descriptionKey,
-    level: 4,
-    hp: 70,
-    stats: { str: 6, agi: 5, int: 4, end: 5, per: 6, intel: 3 },
-    attack: { min: 9, max: 15, pen, range: 6 },
-    ai: 'aggressive',
-    abilities: [],
-    moveAp: 4,
-    attackAp: 10,
-    xp: 0,
-    loot: {
-      guaranteed: [{ itemId: 'army_tag', weight: 1, qty: [1, 3] }],
-      rare: [{ itemId: 'ammo_medium', weight: 30, qty: [1, 1] }],
-    },
-    spawnLevelRange: [1, 50],
-    tags: ['human', 'faction_npc', 'patrol'],
-  };
-}
-
-const PATROL_MOBS: Record<string, Mob> = {
-  soviet_patrol: patrolMob(
-    'soviet_patrol', 'mob.soviet_patrol.name', 'mob.soviet_patrol.desc', 20,
-  ),
-  usa_patrol: patrolMob(
-    'usa_patrol', 'mob.usa_patrol.name', 'mob.usa_patrol.desc', 22,
-  ),
-  europe_patrol: patrolMob(
-    'europe_patrol', 'mob.europe_patrol.name', 'mob.europe_patrol.desc', 20,
-  ),
-  china_patrol: patrolMob(
-    'china_patrol', 'mob.china_patrol.name', 'mob.china_patrol.desc', 18,
-  ),
+export {
+  ALL_FACTIONS,
+  FACTIONS,
+  FACTION_IDS,
+  GUILDS,
+  GUILD_IDS,
+  PATROL_MOBS,
+};
+export type {
+  FactionContract,
+  FactionDef,
+  FactionNpc,
+  GuildFactionDef,
+  TerritorialFactionDef,
 };
 
 export function getPatrolMob(id: string): Mob | null {
@@ -154,16 +50,37 @@ export function getPatrolMobs(): Mob[] {
 
 export interface FactionState {
   id: string;
+  kind: 'territorial' | 'guild';
   nameKey: string;
   icon: string;
-  allyId: string;
-  defaultWeaponId: string;
+  baseLocationId: string;
+  shopId: string | null;
+  allyId: string | null;
+  defaultWeaponId: string | null;
+  starterWeaponId: string | null;
+  joinQuestId: string | null;
   reputation: number;
-  contract: FactionContract & { progress: number; completed: number };
+  contract: (FactionContract & { progress: number; completed: number }) | null;
 }
 
 export function getFaction(id: string): FactionDef | null {
+  return ALL_FACTIONS.find((faction) => faction.id === id) ?? null;
+}
+
+export function getTerritorialFaction(id: string): TerritorialFactionDef | null {
   return FACTIONS.find((faction) => faction.id === id) ?? null;
+}
+
+export function getGuild(id: string): GuildFactionDef | null {
+  return GUILDS.find((guild) => guild.id === id) ?? null;
+}
+
+export function isGuildFaction(id: string): boolean {
+  return GUILD_IDS.includes(id);
+}
+
+export function getGuildByContactNpc(npcId: string): GuildFactionDef | null {
+  return GUILDS.find((guild) => guild.contactNpcId === npcId) ?? null;
 }
 
 /** Reads the `faction:<id>` tag from an item; null for untagged goods. */
@@ -174,14 +91,35 @@ export function factionIdOfTags(tags: readonly string[] | undefined): string | n
 
 export function getFactionStates(db: Database.Database): FactionState[] {
   const reputation = getReputationMap(db);
-  return FACTIONS.map((faction) => {
+  return ALL_FACTIONS.map((faction) => {
+    if (faction.kind === 'guild') {
+      return {
+        id: faction.id,
+        kind: 'guild' as const,
+        nameKey: faction.nameKey,
+        icon: faction.icon,
+        baseLocationId: faction.baseLocationId,
+        shopId: faction.shopId ?? null,
+        allyId: null,
+        defaultWeaponId: null,
+        starterWeaponId: null,
+        joinQuestId: null,
+        reputation: reputation[faction.id] ?? 0,
+        contract: null,
+      };
+    }
     const contract = getContract(db, faction.id);
     return {
       id: faction.id,
+      kind: 'territorial' as const,
       nameKey: faction.nameKey,
       icon: faction.icon,
+      baseLocationId: faction.baseLocationId,
+      shopId: faction.shopId ?? null,
       allyId: faction.allyId,
       defaultWeaponId: faction.defaultWeaponId,
+      starterWeaponId: faction.starterWeaponId,
+      joinQuestId: faction.joinQuestId,
       reputation: reputation[faction.id] ?? 0,
       contract: {
         ...faction.contract,
@@ -206,7 +144,7 @@ export function recordFactionAttack(
   db: Database.Database,
   attackedFactionId: string,
 ): AttackResult {
-  const victim = getFaction(attackedFactionId);
+  const victim = getTerritorialFaction(attackedFactionId);
   if (!victim) return { reputation: {}, completedContracts: [] };
 
   addReputation(db, victim.id, -victim.repPerAttack);
@@ -241,10 +179,7 @@ export interface RoadEncounter {
   mobId: string;
 }
 
-/** Picks a random faction patrol for the road; null when the roll fails. */
-export function rollRoadEncounter(rng: () => number = Math.random): RoadEncounter | null {
-  if (rng() >= ROAD_ENCOUNTER_CHANCE) return null;
-  const faction = FACTIONS[Math.floor(rng() * FACTIONS.length)] ?? FACTIONS[0];
+function toRoadEncounter(faction: TerritorialFactionDef): RoadEncounter {
   return {
     factionId: faction.id,
     factionNameKey: faction.nameKey,
@@ -256,7 +191,20 @@ export function rollRoadEncounter(rng: () => number = Math.random): RoadEncounte
   };
 }
 
-export function findRoadEncounterNpc(npcId: string): { faction: FactionDef; npc: FactionNpc } | null {
+/** Picks a random faction patrol for the road; null when the roll fails. */
+export function rollRoadEncounter(rng: () => number = Math.random): RoadEncounter | null {
+  if (rng() >= ROAD_ENCOUNTER_CHANCE) return null;
+  const faction = FACTIONS[Math.floor(rng() * FACTIONS.length)] ?? FACTIONS[0];
+  return toRoadEncounter(faction);
+}
+
+/** Assassin contracts force the next road encounter onto their target. */
+export function forcedRoadEncounter(factionId: string): RoadEncounter | null {
+  const faction = getTerritorialFaction(factionId);
+  return faction ? toRoadEncounter(faction) : null;
+}
+
+export function findRoadEncounterNpc(npcId: string): { faction: TerritorialFactionDef; npc: FactionNpc } | null {
   for (const faction of FACTIONS) {
     if (faction.npc.id === npcId) return { faction, npc: faction.npc };
   }

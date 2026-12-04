@@ -7,6 +7,10 @@ import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActor, actorToMob, rollActorHelpers } from '../game/entities/location-actor';
 import { getActiveMissionRun } from '../game/entities/mission';
+import {
+  applyFactionSupport,
+  resolveFactionSupport,
+} from '../game/entities/faction-support';
 import type { Lang } from '../i18n';
 
 export async function actorRoutes(app: FastifyInstance): Promise<void> {
@@ -53,6 +57,11 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         app.gameData.armorSets?.sets ?? [],
       );
+      const support = resolveFactionSupport(app.db, character, {
+        locationId: actor.locationId,
+        attackerFactionId: actor.factionId === 'neutral' ? null : actor.factionId,
+      });
+      if (support) applyFactionSupport(battle, support, lang);
       // Reputation is settled by service.ts after a victory, not on start.
       if (actor.factionId !== 'neutral') battle.context.factionVictimId = actor.factionId;
       createBattle(app.db, battle);

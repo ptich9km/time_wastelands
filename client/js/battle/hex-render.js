@@ -16,6 +16,12 @@ import {
   bossClipPriority,
   bossFrameUrl,
 } from './boss-sprites.js';
+import {
+  robotArt,
+  robotClip as robotClipDef,
+  robotClipPriority,
+  robotFrameUrl,
+} from './robot-sprites.js';
 import { t } from '../i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -335,8 +341,13 @@ export function hexRender(container, params) {
   /** @type {Map<string, BossController>} */
   const bossControllers = new Map();
 
+  // v0.8: the first animated robot race. The same controller shape as bosses,
+  // but its own map/URLs so a mob cannot accidentally fall into boss art.
+  /** @type {Map<string, BossController>} */
+  const robotControllers = new Map();
+
   /**
-   * Live boss image for a participant, if the current SVG has one.
+   * Live robot image for a participant, if the current SVG has one.
    * @param {string} participantId
    */
   function bossImageFor(participantId) {
@@ -463,6 +474,126 @@ export function hexRender(container, params) {
       if (activeIds.has(id)) continue;
       if (controller.timer !== null) clearInterval(controller.timer);
       bossControllers.delete(id);
+    }
+  }
+
+  /** @param {string} participantId */
+  function robotImageFor(participantId) {
+    return /** @type {SVGImageElement | null} */ (
+      svg.querySelector(`.participant[data-participant="${participantId}"] .robot-sprite`)
+    );
+  }
+
+  /** @param {BossController} controller */
+  function writeRobotFrame(controller) {
+    const image = robotImageFor(controller.participantId);
+    if (!image) return;
+    const url = robotFrameUrl(controller.mobId, controller.clip, controller.frame);
+    if (url) image.setAttribute('href', url);
+    if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+    else image.removeAttribute('transform');
+  }
+
+  /**
+   * @param {BossController} controller
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
+  function startRobotClip(controller, clip, options = {}) {
+    const def = robotClipDef(controller.mobId, clip);
+    if (!def) return;
+    controller.clip = clip;
+    controller.frame = 0;
+    controller.accum = 0;
+    controller.oneShot = !def.loop;
+    controller.lastTick = Date.now();
+    controller.walkUntil = clip === 'walk'
+      ? controller.lastTick + (options.durationMs ?? (def.frames * 1000) / def.fps)
+      : 0;
+    writeRobotFrame(controller);
+  }
+
+  /** @param {BossController} controller */
+  function tickRobot(controller) {
+    const now = Date.now();
+    const elapsed = controller.lastTick ? now - controller.lastTick : ANIM_TICK_MS;
+    controller.lastTick = now;
+    if (controller.clip === 'walk' && controller.walkUntil && now >= controller.walkUntil) {
+      startRobotClip(controller, 'idle');
+      return;
+    }
+    const def = robotClipDef(controller.mobId, controller.clip);
+    if (!def) return;
+    controller.accum += elapsed;
+    const step = 1000 / def.fps;
+    if (controller.accum < step) return;
+    controller.accum = Math.min(controller.accum - step, step);
+    controller.frame += 1;
+    if (controller.frame >= def.frames) {
+      if (controller.oneShot && controller.clip === 'death') {
+        controller.frame = def.frames - 1;
+        if (controller.timer !== null) {
+          clearInterval(controller.timer);
+          controller.timer = null;
+        }
+        writeRobotFrame(controller);
+        return;
+      }
+      if (controller.oneShot) {
+        startRobotClip(controller, 'idle');
+        return;
+      }
+      controller.frame = 0;
+    }
+    writeRobotFrame(controller);
+  }
+
+  /** @param {{ id: string, refId: string }} participant */
+  function ensureRobotController(participant) {
+    if (!robotArt(participant.refId)) return null;
+    const existing = robotControllers.get(participant.id);
+    if (existing && existing.mobId === participant.refId) return existing;
+    if (existing && existing.timer !== null) clearInterval(existing.timer);
+    /** @type {BossController} */
+    const controller = {
+      participantId: participant.id,
+      mobId: participant.refId,
+      clip: 'idle',
+      frame: 0,
+      accum: 0,
+      lastTick: Date.now(),
+      oneShot: false,
+      facing: 1,
+      walkUntil: 0,
+      timer: null,
+    };
+    controller.timer = setInterval(() => tickRobot(controller), ANIM_TICK_MS);
+    robotControllers.set(participant.id, controller);
+    return controller;
+  }
+
+  /**
+   * @param {string} participantId
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
+  function triggerRobotClip(participantId, clip, options = {}) {
+    const controller = robotControllers.get(participantId);
+    if (!controller || controller.clip === 'death') return;
+    if (
+      clip === 'death'
+      || robotClipPriority(clip) >= robotClipPriority(controller.clip)
+    ) {
+      startRobotClip(controller, clip, options);
+    }
+  }
+
+  /** @param {Set<string>} activeIds */
+  function pruneRobotControllers(activeIds) {
+    for (const [id, controller] of robotControllers) {
+      if (activeIds.has(id)) continue;
+      if (controller.timer !== null) clearInterval(controller.timer);
+      robotControllers.delete(id);
     }
   }
 
@@ -839,7 +970,8 @@ export function hexRender(container, params) {
     const activeParticipantIds = new Set(participants.map((p) => p.id));
     for (const p of participants) {
       const boss = p.kind === 'mob' ? bossArt(p.refId) : null;
-      if (p.hp <= 0 && !boss) continue;
+      const robot = p.kind === 'mob' && !boss ? robotArt(p.refId) : null;
+      if (p.hp <= 0 && !boss && !robot) continue;
       const center = hexToPixel(p.hex, hexSize);
       const movePath = freshMoves.get(p.id) ?? null;
       const startCenter = movePath && p.isHuman && !boss
@@ -979,6 +1111,39 @@ export function hexRender(container, params) {
           });
           g.append(fallback);
         }
+      } else if (robot) {
+        const controller = ensureRobotController(p);
+        if (controller) {
+          controller.facing = mirrorsFacing(p.facing) ? -1 : 1;
+          if (p.hp <= 0 && controller.clip !== 'death') startRobotClip(controller, 'death');
+          const size = hexSize * 1.1;
+          const image = svgEl('image', {
+            class: 'robot-sprite mob-sprite',
+            x: -size / 2,
+            y: -size / 2,
+            width: size,
+            height: size,
+            preserveAspectRatio: 'xMidYMid meet',
+          });
+          const frameUrl = robotFrameUrl(controller.mobId, controller.clip, controller.frame);
+          if (frameUrl) image.setAttribute('href', frameUrl);
+          if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+          g.append(image);
+          const fallbackSize = hexSize * 1.1;
+          const fallback = svgSprite(
+            [`/assets/mobs/${p.refId}.png`],
+            'mob-icon robot-fallback',
+            -fallbackSize / 2,
+            -fallbackSize / 2,
+            fallbackSize,
+          );
+          fallback.style.display = 'none';
+          image.addEventListener('error', () => {
+            image.style.display = 'none';
+            fallback.style.display = '';
+          });
+          g.append(fallback);
+        }
       } else if (p.isHuman) {
         // v0.5: human NPCs use the player sprite. They stand on the idle frame
         // and switch to the walk clip only while following a fresh move path.
@@ -1066,8 +1231,14 @@ export function hexRender(container, params) {
           durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
         });
       }
+      if (robot && movePath) {
+        triggerRobotClip(p.id, 'walk', {
+          durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
+        });
+      }
     }
     pruneBossControllers(activeParticipantIds);
+    pruneRobotControllers(activeParticipantIds);
   }
 
   function hexFromEvent(e) {
@@ -1146,6 +1317,14 @@ export function hexRender(container, params) {
     playBossClip(participantId, clip) {
       triggerBossClip(participantId, clip);
     },
+    /**
+     * Plays an animated robot clip from a fresh battle log trigger.
+     * @param {string} participantId
+     * @param {string} clip
+     */
+    playRobotClip(participantId, clip) {
+      triggerRobotClip(participantId, clip);
+    },
     floatingLabel(hex, text, className) {
       if (!bounds) return;
       const center = hexToPixel(hex, currentHexSize);
@@ -1166,6 +1345,10 @@ export function hexRender(container, params) {
         if (controller.timer !== null) clearInterval(controller.timer);
       }
       bossControllers.clear();
+      for (const controller of robotControllers.values()) {
+        if (controller.timer !== null) clearInterval(controller.timer);
+      }
+      robotControllers.clear();
       stopPlayerMove();
       stopMobMoves();
       svg.removeEventListener('click', onClick);

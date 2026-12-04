@@ -20,6 +20,15 @@ export const ACTOR_NAME_KEYS = Array.from(
 // corsairs. A dead actor respawns after a random delay with a fresh identity.
 export const ACTOR_COUNT_MIN = 1;
 export const ACTOR_COUNT_MAX = 10;
+
+export interface ActorCountConfig {
+  /** 0 = use countMin/countMax per location; > 0 = total across locations. */
+  total: number;
+  countMin: number;
+  countMax: number;
+  /** Delete and regenerate an existing cast when the config changed. */
+  reseed?: boolean;
+}
 export const ACTOR_FACTION_MIN = 1;
 export const ACTOR_FACTION_MAX = 3;
 export const ACTOR_RESPAWN_MIN_MINUTES = 10;
@@ -137,8 +146,14 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-function countForType(_type: string, rng: () => number): number {
-  return ACTOR_COUNT_MIN + Math.floor(rng() * (ACTOR_COUNT_MAX - ACTOR_COUNT_MIN + 1));
+function countForType(
+  _type: string,
+  rng: () => number,
+  config?: ActorCountConfig,
+): number {
+  const min = config?.countMin ?? ACTOR_COUNT_MIN;
+  const max = config?.countMax ?? ACTOR_COUNT_MAX;
+  return min + Math.floor(rng() * (max - min + 1));
 }
 
 function pickFaction(rng: () => number, index: number): FactionDef {
@@ -255,7 +270,9 @@ function makeActorData(
     level,
     hp: hpMax,
     hpMax,
-    weaponId: equipment.weaponId ?? faction?.defaultWeaponId ?? null,
+    weaponId:
+      equipment.weaponId ??
+      (faction?.kind === 'territorial' ? faction.defaultWeaponId : null) ?? null,
     equipment,
   };
 }
@@ -330,12 +347,32 @@ export function ensureLocationActors(
   character: Character,
   items: Item[] = [],
   random: () => number = Math.random,
+  actorConfig?: ActorCountConfig,
 ): void {
   const characterId = activeCharacterId(db);
   refreshLocationActors(db, world, items, random);
+  const seedKey = `actors_seed:${characterId}`;
+  const seedSignature = actorConfig
+    ? `${actorConfig.total}:${actorConfig.countMin}:${actorConfig.countMax}`
+    : '';
+  const storedSeed = db
+    .prepare('SELECT value FROM meta WHERE key = ?')
+    .get(seedKey) as { value: string } | undefined;
   const existing = db
     .prepare('SELECT COUNT(*) AS count FROM location_actors WHERE character_id = ?')
     .get(characterId) as { count: number };
+
+  // The cast is normally immutable. A load-test preset can opt into one
+  // regeneration when its signature changes; default config changes nothing.
+  if (
+    existing.count > 0
+    && actorConfig?.reseed
+    && storedSeed?.value !== seedSignature
+  ) {
+    db.prepare('DELETE FROM location_actors WHERE character_id = ?').run(characterId);
+    existing.count = 0;
+  }
+
   if (existing.count > 0) {
     // Old saves predate the random gear/archetype columns and the respawn
     // timer: fill them once, without changing the seeded cast.
@@ -391,9 +428,20 @@ export function ensureLocationActors(
 
   const seed = hashString(`actors:${characterId}:${character.name}`);
   const rng = seededRandom(seed);
+  const total = actorConfig?.total ?? 0;
+  const perLocation = new Map<string, number>();
+  if (total > 0 && world.locations.length > 0) {
+    const base = Math.floor(total / world.locations.length);
+    const remainder = total % world.locations.length;
+    world.locations.forEach((location, index) => {
+      perLocation.set(location.id, base + (index < remainder ? 1 : 0));
+    });
+  }
   const run = db.transaction(() => {
     for (const location of world.locations) {
-      const count = countForType(location.type, rng);
+      const count = total > 0
+        ? perLocation.get(location.id) ?? 0
+        : countForType(location.type, rng, actorConfig);
       // 1-3 faction members per location, the rest are neutral locals. When
       // the cast has at least two people, one slot is always left for a local.
       // A quarter of the neutral pool becomes corsairs (ambush specialists).
@@ -434,6 +482,13 @@ export function ensureLocationActors(
     }
   });
   run();
+
+  if (actorConfig) {
+    db.prepare(
+      `INSERT INTO meta (key, value) VALUES (?, ?)
+       ON CONFLICT(key) DO UPDATE SET value = excluded.value`,
+    ).run(seedKey, seedSignature);
+  }
 }
 
 export function getLocationActors(

@@ -1,4 +1,5 @@
 // v0.6-LAN3: repeatable contract board and caravan delivery API.
+// v0.6 Spec-15: profession/guild contracts and generated repair jobs.
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
@@ -6,6 +7,8 @@ import {
   abandonContract,
   acceptContract,
   claimContract,
+  findContractIn,
+  getAllContracts,
   getContractBoard,
   type ContractView,
 } from '../game/economy/contracts';
@@ -39,21 +42,39 @@ function serialize(app: FastifyInstance, view: ContractView) {
     reason: view.reason ?? null,
     cooldownUntil: view.cooldownUntil,
     cargo: contract.cargo ?? null,
+    professionId: contract.professionId ?? null,
+    minProfessionRank: contract.minProfessionRank,
+    professionPoints: contract.professionPoints,
+    professionRank: view.professionRank,
+    professionRankTitleKey: view.professionRankTitleKey,
+    factionId: contract.factionId ?? null,
+    guildNameKey: view.guildNameKey,
+    minFactionReputation: contract.minFactionReputation,
+    reputation: view.reputation,
+    forcedEncounterFactionId: contract.forcedEncounterFactionId ?? null,
+    repairFactionId: contract.repairFactionId ?? null,
+    repairTargetId: contract.repairTargetId ?? null,
     rewards: contract.rewards,
   };
+}
+
+function contractsFor(app: FastifyInstance): Contract[] {
+  return getAllContracts(app.db, getCharacter(app.db), app.gameData);
 }
 
 function board(app: FastifyInstance) {
   const character = getCharacter(app.db);
   if (!character) return null;
-  const contracts = app.gameData.contracts?.contracts ?? [];
-  return getContractBoard(app.db, character, contracts).map((view) =>
-    serialize(app, view),
-  );
+  return getContractBoard(
+    app.db,
+    character,
+    contractsFor(app),
+    app.gameData.professionRanks.ranks,
+  ).map((view) => serialize(app, view));
 }
 
 function findContract(app: FastifyInstance, id: string): Contract | null {
-  return (app.gameData.contracts?.contracts ?? []).find((entry) => entry.id === id) ?? null;
+  return findContractIn(contractsFor(app), id);
 }
 
 export async function contractRoutes(app: FastifyInstance): Promise<void> {
@@ -82,6 +103,8 @@ export async function contractRoutes(app: FastifyInstance): Promise<void> {
       character,
       contract,
       app.gameData.items.items,
+      Date.now(),
+      { professionRanks: app.gameData.professionRanks.ranks },
     );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { contracts: board(app) ?? [], character: getCharacter(app.db) };
@@ -103,6 +126,7 @@ export async function contractRoutes(app: FastifyInstance): Promise<void> {
         app.gameData.professions.professions,
       ),
       items: app.gameData.items.items,
+      professionRanks: app.gameData.professionRanks.ranks,
     });
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return {

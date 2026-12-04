@@ -139,10 +139,13 @@ export function rollEncounter(params: {
   const range = mob.tags.includes('pack') || mob.ai === 'pack'
     ? packSizeForLevel(config, mob.level)
     : { min: config.soloMin, max: config.soloMax };
-  // v0.6: the pack-size perks raise the roll; 12 is the spawn-hex limit.
+  // v0.6: the pack-size perks and the server-config multiplier raise the roll.
+  // maxPackSize is the spawn-hex limit (12 by default, at most 16).
+  const multiplier =
+    (config.packSizeMultiplier ?? 1) * (params.packSizeMult ?? 1);
   const count = Math.min(
-    12,
-    Math.max(1, Math.round(randInt(range.min, range.max, rng) * (params.packSizeMult ?? 1))),
+    config.maxPackSize ?? 12,
+    Math.max(1, Math.round(randInt(range.min, range.max, rng) * multiplier)),
   );
   const mobIds = Array<string>(count).fill(mob.id);
 

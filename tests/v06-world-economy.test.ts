@@ -184,8 +184,9 @@ describe('v0.6-LAN3 world and economy', () => {
     const res = await app.inject({ method: 'GET', url: '/api/world' });
     expect(res.statusCode).toBe(200);
     const zarya = res.json().locations.find((loc: { id: string }) => loc.id === 'zarya');
-    expect(zarya.controllingFaction).toBe('soviet');
-    expect(zarya.faction).toMatchObject({ id: 'soviet' });
+    expect(zarya.controllingFaction).toBeNull();
+    expect(zarya.freeCity).toBe(true);
+    expect(zarya.faction).toBeNull();
     expect(zarya.event).toBeTruthy();
     expect(zarya.services).toMatchObject({
       shop: true,

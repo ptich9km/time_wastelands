@@ -8,18 +8,63 @@
       "iconImage": "/assets/mobs/pipe_rat.png",
       "level": 1,
       "hp": 22,
-      "stats": { "str": 3, "agi": 4, "int": 1, "end": 3, "per": 4, "intel": 1 },
-      "attack": { "min": 4, "max": 8, "pen": 0, "range": 1 },
+      "stats": {
+        "str": 3,
+        "agi": 4,
+        "int": 1,
+        "end": 3,
+        "per": 4,
+        "intel": 1
+      },
+      "attack": {
+        "min": 4,
+        "max": 8,
+        "pen": 0,
+        "range": 1
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "rat_pelt", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "medkit", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "rat_pelt",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "medkit",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [1, 3],
-      "tags": ["animal", "rodent", "pack"]
+      "spawnLevelRange": [
+        1,
+        3
+      ],
+      "tags": [
+        "animal",
+        "rodent",
+        "pack"
+      ]
     },
     {
       "id": "ash_dog",
@@ -28,18 +73,63 @@
       "iconImage": "/assets/mobs/ash_dog.png",
       "level": 1,
       "hp": 22,
-      "stats": { "str": 4, "agi": 5, "int": 2, "end": 3, "per": 5, "intel": 1 },
-      "attack": { "min": 2, "max": 6, "pen": 0, "range": 1 },
+      "stats": {
+        "str": 4,
+        "agi": 5,
+        "int": 2,
+        "end": 3,
+        "per": 5,
+        "intel": 1
+      },
+      "attack": {
+        "min": 2,
+        "max": 6,
+        "pen": 0,
+        "range": 1
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "bandage", "weight": 1, "qty": [1, 2] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "bandage",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [1, 3],
-      "tags": ["animal", "dog", "pack"]
+      "spawnLevelRange": [
+        1,
+        3
+      ],
+      "tags": [
+        "animal",
+        "dog",
+        "pack"
+      ]
     },
     {
       "id": "spore_youth",
@@ -48,18 +138,62 @@
       "iconImage": "/assets/mobs/spore_youth.png",
       "level": 2,
       "hp": 28,
-      "stats": { "str": 5, "agi": 3, "int": 2, "end": 4, "per": 4, "intel": 2 },
-      "attack": { "min": 3, "max": 7, "pen": 10, "range": 1 },
+      "stats": {
+        "str": 5,
+        "agi": 3,
+        "int": 2,
+        "end": 4,
+        "per": 4,
+        "intel": 2
+      },
+      "attack": {
+        "min": 3,
+        "max": 7,
+        "pen": 10,
+        "range": 1
+      },
       "ai": "aggressive",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "spore_antidote", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_antidote",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [2, 4],
-      "tags": ["spore", "humanoid"]
+      "spawnLevelRange": [
+        2,
+        4
+      ],
+      "tags": [
+        "spore",
+        "humanoid"
+      ]
     },
     {
       "id": "rust_digger",
@@ -68,18 +202,62 @@
       "iconImage": "/assets/mobs/rust_digger.png",
       "level": 2,
       "hp": 30,
-      "stats": { "str": 6, "agi": 4, "int": 3, "end": 4, "per": 5, "intel": 2 },
-      "attack": { "min": 3, "max": 8, "pen": 10, "range": 1 },
+      "stats": {
+        "str": 6,
+        "agi": 4,
+        "int": 3,
+        "end": 4,
+        "per": 5,
+        "intel": 2
+      },
+      "attack": {
+        "min": 3,
+        "max": 8,
+        "pen": 10,
+        "range": 1
+      },
       "ai": "aggressive",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [1, 3] }],
-        "rare": [{ "itemId": "military_flashlight", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
+        "guaranteed": [
+          {
+            "itemId": "old_coin",
+            "weight": 1,
+            "qty": [
+              1,
+              3
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "military_flashlight",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 100,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [2, 4],
-      "tags": ["human", "bandit"]
+      "spawnLevelRange": [
+        2,
+        4
+      ],
+      "tags": [
+        "human",
+        "bandit"
+      ]
     },
     {
       "id": "rot_walker",
@@ -88,18 +266,62 @@
       "iconImage": "/assets/mobs/rot_walker.png",
       "level": 3,
       "hp": 40,
-      "stats": { "str": 7, "agi": 2, "int": 1, "end": 6, "per": 3, "intel": 1 },
-      "attack": { "min": 5, "max": 10, "pen": 5, "range": 1 },
+      "stats": {
+        "str": 7,
+        "agi": 2,
+        "int": 1,
+        "end": 6,
+        "per": 3,
+        "intel": 1
+      },
+      "attack": {
+        "min": 5,
+        "max": 10,
+        "pen": 5,
+        "range": 1
+      },
       "ai": "aggressive",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [1, 2] }],
-        "rare": [{ "itemId": "medkit", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "medkit",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [3, 5],
-      "tags": ["spore", "undead"]
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "tags": [
+        "spore",
+        "undead"
+      ]
     },
     {
       "id": "rat_elder",
@@ -108,19 +330,69 @@
       "iconImage": "/assets/mobs/rat_elder.png",
       "level": 3,
       "hp": 35,
-      "stats": { "str": 5, "agi": 7, "int": 2, "end": 4, "per": 7, "intel": 1 },
-      "attack": { "min": 4, "max": 9, "pen": 0, "range": 1 },
+      "stats": {
+        "str": 5,
+        "agi": 7,
+        "int": 2,
+        "end": 4,
+        "per": 7,
+        "intel": 1
+      },
+      "attack": {
+        "min": 4,
+        "max": 9,
+        "pen": 0,
+        "range": 1
+      },
       "ai": "aggressive",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "rat_pelt", "weight": 1, "qty": [1, 2] }],
-        "rare": [{ "itemId": "stimpack", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "rat_pelt",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "stimpack",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [3, 5],
-      "elite": { "hpMult": 1.5, "dmgMult": 1.3, "xpMult": 2, "rareChanceBonus": 0.15 },
-      "tags": ["animal", "rodent", "elite_candidate"]
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      },
+      "tags": [
+        "animal",
+        "rodent",
+        "elite_candidate"
+      ]
     },
     {
       "id": "bandit_scout",
@@ -129,18 +401,62 @@
       "iconImage": "/assets/mobs/bandit_scout.png",
       "level": 2,
       "hp": 26,
-      "stats": { "str": 4, "agi": 6, "int": 4, "end": 3, "per": 6, "intel": 3 },
-      "attack": { "min": 3, "max": 7, "pen": 15, "range": 1 },
+      "stats": {
+        "str": 4,
+        "agi": 6,
+        "int": 4,
+        "end": 3,
+        "per": 6,
+        "intel": 3
+      },
+      "attack": {
+        "min": 3,
+        "max": 7,
+        "pen": 15,
+        "range": 1
+      },
       "ai": "coward",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [2, 5] }],
-        "rare": [{ "itemId": "ammo_light", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
+        "guaranteed": [
+          {
+            "itemId": "old_coin",
+            "weight": 1,
+            "qty": [
+              2,
+              5
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "ammo_light",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 100,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [2, 4],
-      "tags": ["human", "bandit"]
+      "spawnLevelRange": [
+        2,
+        4
+      ],
+      "tags": [
+        "human",
+        "bandit"
+      ]
     },
     {
       "id": "bandit_brute",
@@ -149,19 +465,69 @@
       "iconImage": "/assets/mobs/bandit_brute.png",
       "level": 4,
       "hp": 55,
-      "stats": { "str": 9, "agi": 3, "int": 2, "end": 7, "per": 4, "intel": 1 },
-      "attack": { "min": 7, "max": 14, "pen": 20, "range": 1 },
+      "stats": {
+        "str": 9,
+        "agi": 3,
+        "int": 2,
+        "end": 7,
+        "per": 4,
+        "intel": 1
+      },
+      "attack": {
+        "min": 7,
+        "max": 14,
+        "pen": 20,
+        "range": 1
+      },
       "ai": "brute",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [2, 4] }],
-        "rare": [{ "itemId": "army_vest", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              2,
+              4
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "army_vest",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 100,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "elite": { "hpMult": 1.6, "dmgMult": 1.3, "xpMult": 2, "rareChanceBonus": 0.15 },
-      "tags": ["human", "bandit", "elite_candidate"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "elite": {
+        "hpMult": 1.6,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      },
+      "tags": [
+        "human",
+        "bandit",
+        "elite_candidate"
+      ]
     },
     {
       "id": "bandit_shooter",
@@ -170,8 +536,20 @@
       "iconImage": "/assets/mobs/bandit_shooter.png",
       "level": 3,
       "hp": 34,
-      "stats": { "str": 5, "agi": 6, "int": 4, "end": 4, "per": 7, "intel": 3 },
-      "attack": { "min": 5, "max": 10, "pen": 15, "range": 3 },
+      "stats": {
+        "str": 5,
+        "agi": 6,
+        "int": 4,
+        "end": 4,
+        "per": 7,
+        "intel": 3
+      },
+      "attack": {
+        "min": 5,
+        "max": 10,
+        "pen": 15,
+        "range": 3
+      },
       "ai": "skirmisher",
       "abilities": [
         {
@@ -192,15 +570,52 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [2, 6] }],
+        "guaranteed": [
+          {
+            "itemId": "old_coin",
+            "weight": 1,
+            "qty": [
+              2,
+              6
+            ]
+          }
+        ],
         "rare": [
-          { "itemId": "ammo_light", "weight": 1, "qty": [1, 2] },
-          { "itemId": "army_pistol", "weight": 1, "qty": [1, 1] },
-          { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }
+          {
+            "itemId": "ammo_light",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "army_pistol",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 100,
+            "qty": [
+              1,
+              2
+            ]
+          }
         ]
       },
-      "spawnLevelRange": [3, 5],
-      "tags": ["human", "bandit", "ranged"]
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "tags": [
+        "human",
+        "bandit",
+        "ranged"
+      ]
     },
     {
       "id": "spore_shooter",
@@ -209,18 +624,63 @@
       "iconImage": "/assets/mobs/spore_shooter.png",
       "level": 4,
       "hp": 42,
-      "stats": { "str": 5, "agi": 5, "int": 5, "end": 5, "per": 8, "intel": 2 },
-      "attack": { "min": 6, "max": 11, "pen": 10, "range": 4 },
+      "stats": {
+        "str": 5,
+        "agi": 5,
+        "int": 5,
+        "end": 5,
+        "per": 8,
+        "intel": 2
+      },
+      "attack": {
+        "min": 6,
+        "max": 11,
+        "pen": 10,
+        "range": 4
+      },
       "ai": "skirmisher",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 2] }],
-        "rare": [{ "itemId": "spore_antidote", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_antidote",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "tags": ["spore", "humanoid", "ranged"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "spore",
+        "humanoid",
+        "ranged"
+      ]
     },
     {
       "id": "spore_hound",
@@ -229,19 +689,69 @@
       "iconImage": "/assets/mobs/spore_hound.png",
       "level": 4,
       "hp": 48,
-      "stats": { "str": 7, "agi": 6, "int": 2, "end": 5, "per": 6, "intel": 1 },
-      "attack": { "min": 6, "max": 12, "pen": 0, "range": 1 },
+      "stats": {
+        "str": 7,
+        "agi": 6,
+        "int": 2,
+        "end": 5,
+        "per": 6,
+        "intel": 1
+      },
+      "attack": {
+        "min": 6,
+        "max": 12,
+        "pen": 0,
+        "range": 1
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 2] }],
-        "rare": [{ "itemId": "spore_cloak", "weight": 1, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_cloak",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "elite": { "hpMult": 1.5, "dmgMult": 1.3, "xpMult": 2, "rareChanceBonus": 0.15 },
-      "tags": ["spore", "animal", "elite_candidate"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      },
+      "tags": [
+        "spore",
+        "animal",
+        "elite_candidate"
+      ]
     },
     {
       "id": "spore_priest",
@@ -250,8 +760,20 @@
       "iconImage": "/assets/mobs/spore_priest.png",
       "level": 5,
       "hp": 60,
-      "stats": { "str": 6, "agi": 4, "int": 8, "end": 6, "per": 8, "intel": 3 },
-      "attack": { "min": 7, "max": 13, "pen": 15, "range": 1 },
+      "stats": {
+        "str": 6,
+        "agi": 4,
+        "int": 8,
+        "end": 6,
+        "per": 8,
+        "intel": 3
+      },
+      "attack": {
+        "min": 7,
+        "max": 13,
+        "pen": 15,
+        "range": 1
+      },
       "ai": "aggressive",
       "abilities": [
         {
@@ -281,7 +803,10 @@
           "telegraph": true,
           "belowHpPct": 50,
           "phase": 2,
-          "effect": { "kind": "poison", "ttlRounds": 3 }
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
         },
         {
           "id": "spore_cloud",
@@ -295,23 +820,68 @@
           "radius": 1,
           "telegraph": true,
           "belowHpPct": 100,
-          "effect": { "kind": "poison", "ttlRounds": 3 }
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
         }
       ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 3] }],
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              2,
+              3
+            ]
+          }
+        ],
         "rare": [
-          { "itemId": "stimpack", "weight": 1, "qty": [1, 1] },
-          { "itemId": "military_flashlight", "weight": 1, "qty": [1, 1] },
-          { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }
+          {
+            "itemId": "stimpack",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "military_flashlight",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
         ]
       },
-      "spawnLevelRange": [5, 7],
-      "elite": { "hpMult": 1.6, "dmgMult": 1.3, "xpMult": 2, "rareChanceBonus": 0.2 },
-      "tags": ["spore", "humanoid", "elite_candidate"]
+      "spawnLevelRange": [
+        5,
+        7
+      ],
+      "elite": {
+        "hpMult": 1.6,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.2
+      },
+      "tags": [
+        "spore",
+        "humanoid",
+        "elite_candidate"
+      ]
     },
     {
       "id": "rust_hulk",
@@ -320,8 +890,20 @@
       "iconImage": "/assets/mobs/rust_hulk.png",
       "level": 6,
       "hp": 90,
-      "stats": { "str": 12, "agi": 2, "int": 1, "end": 9, "per": 5, "intel": 1 },
-      "attack": { "min": 10, "max": 18, "pen": 10, "range": 1 },
+      "stats": {
+        "str": 12,
+        "agi": 2,
+        "int": 1,
+        "end": 9,
+        "per": 5,
+        "intel": 1
+      },
+      "attack": {
+        "min": 10,
+        "max": 18,
+        "pen": 10,
+        "range": 1
+      },
       "ai": "brute",
       "abilities": [
         {
@@ -337,7 +919,10 @@
           "telegraph": true,
           "belowHpPct": 50,
           "phase": 2,
-          "effect": { "kind": "bleed", "ttlRounds": 2 }
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
         }
       ],
       "moveAp": 4,
@@ -345,18 +930,65 @@
       "xp": 0,
       "loot": {
         "guaranteed": [
-          { "itemId": "scrap_metal", "weight": 1, "qty": [3, 5] },
-          { "itemId": "army_tag", "weight": 1, "qty": [5, 10] }
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              3,
+              5
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              5,
+              10
+            ]
+          }
         ],
         "rare": [
-          { "itemId": "army_vest", "weight": 1, "qty": [1, 1] },
-          { "itemId": "rusty_carbine", "weight": 1, "qty": [1, 1] },
-          { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }
+          {
+            "itemId": "army_vest",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "rusty_carbine",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
         ]
       },
-      "spawnLevelRange": [6, 8],
-      "elite": { "hpMult": 2, "dmgMult": 1.5, "xpMult": 3, "rareChanceBonus": 0.25 },
-      "tags": ["spore", "mutant", "boss_candidate"]
+      "spawnLevelRange": [
+        6,
+        8
+      ],
+      "elite": {
+        "hpMult": 2,
+        "dmgMult": 1.5,
+        "xpMult": 3,
+        "rareChanceBonus": 0.25
+      },
+      "tags": [
+        "spore",
+        "mutant",
+        "boss_candidate"
+      ]
     },
     {
       "id": "gray_widow",
@@ -365,18 +997,62 @@
       "iconImage": "/assets/mobs/gray_widow.png",
       "level": 4,
       "hp": 32,
-      "stats": { "str": 4, "agi": 9, "int": 2, "end": 4, "per": 7, "intel": 1 },
-      "attack": { "min": 5, "max": 10, "pen": 0, "range": 1 },
+      "stats": {
+        "str": 4,
+        "agi": 9,
+        "int": 2,
+        "end": 4,
+        "per": 7,
+        "intel": 1
+      },
+      "attack": {
+        "min": 5,
+        "max": 10,
+        "pen": 0,
+        "range": 1
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "spore_antidote", "weight": 1, "qty": [1, 2] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_antidote",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "tags": ["spore", "insect"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "spore",
+        "insect"
+      ]
     },
     {
       "id": "cave_bat",
@@ -384,18 +1060,62 @@
       "descriptionKey": "mob.cave_bat.desc",
       "level": 4,
       "hp": 50,
-      "stats": { "str": 5, "agi": 8, "int": 1, "end": 4, "per": 6, "intel": 1 },
-      "attack": { "min": 5, "max": 10, "pen": 5, "range": 1 },
+      "stats": {
+        "str": 5,
+        "agi": 8,
+        "int": 1,
+        "end": 4,
+        "per": 6,
+        "intel": 1
+      },
+      "attack": {
+        "min": 5,
+        "max": 10,
+        "pen": 5,
+        "range": 1
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "rat_pelt", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "medkit", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "rat_pelt",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "medkit",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [3, 5],
-      "tags": ["animal", "flying"]
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "tags": [
+        "animal",
+        "flying"
+      ]
     },
     {
       "id": "spore_wolf",
@@ -403,18 +1123,62 @@
       "descriptionKey": "mob.spore_wolf.desc",
       "level": 5,
       "hp": 65,
-      "stats": { "str": 7, "agi": 7, "int": 2, "end": 6, "per": 7, "intel": 1 },
-      "attack": { "min": 7, "max": 13, "pen": 15, "range": 1 },
+      "stats": {
+        "str": 7,
+        "agi": 7,
+        "int": 2,
+        "end": 6,
+        "per": 7,
+        "intel": 1
+      },
+      "attack": {
+        "min": 7,
+        "max": 13,
+        "pen": 15,
+        "range": 1
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "spore_antidote", "weight": 15, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_antidote",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "tags": ["animal", "spore"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "animal",
+        "spore"
+      ]
     },
     {
       "id": "mutated_bear",
@@ -422,19 +1186,77 @@
       "descriptionKey": "mob.mutated_bear.desc",
       "level": 6,
       "hp": 100,
-      "stats": { "str": 12, "agi": 4, "int": 2, "end": 10, "per": 6, "intel": 1 },
-      "attack": { "min": 12, "max": 20, "pen": 20, "range": 1 },
+      "stats": {
+        "str": 12,
+        "agi": 4,
+        "int": 2,
+        "end": 10,
+        "per": 6,
+        "intel": 1
+      },
+      "attack": {
+        "min": 12,
+        "max": 20,
+        "pen": 20,
+        "range": 1
+      },
       "ai": "brute",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "scrap_metal", "weight": 1, "qty": [2, 2] }],
-        "rare": [{ "itemId": "army_vest", "weight": 10, "qty": [1, 1] }, { "itemId": "hitech_vest", "weight": 5, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              2,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "army_vest",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "hitech_vest",
+            "weight": 5,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [5, 7],
-      "elite": { "hpMult": 1.5, "dmgMult": 1.3, "xpMult": 2, "rareChanceBonus": 0.15 },
-      "tags": ["animal", "bear", "elite_candidate"]
+      "spawnLevelRange": [
+        5,
+        7
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      },
+      "tags": [
+        "animal",
+        "bear",
+        "elite_candidate"
+      ]
     },
     {
       "id": "marauder",
@@ -442,8 +1264,20 @@
       "descriptionKey": "mob.marauder.desc",
       "level": 4,
       "hp": 55,
-      "stats": { "str": 7, "agi": 6, "int": 3, "end": 5, "per": 7, "intel": 2 },
-      "attack": { "min": 6, "max": 12, "pen": 20, "range": 3 },
+      "stats": {
+        "str": 7,
+        "agi": 6,
+        "int": 3,
+        "end": 5,
+        "per": 7,
+        "intel": 2
+      },
+      "attack": {
+        "min": 6,
+        "max": 12,
+        "pen": 20,
+        "range": 3
+      },
       "ai": "aggressive",
       "abilities": [
         {
@@ -465,11 +1299,51 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "old_coin", "weight": 1, "qty": [3, 3] }],
-        "rare": [{ "itemId": "ammo_light", "weight": 20, "qty": [1, 1] }, { "itemId": "combat_helmet", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
+        "guaranteed": [
+          {
+            "itemId": "old_coin",
+            "weight": 1,
+            "qty": [
+              3,
+              3
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "ammo_light",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "combat_helmet",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 100,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [3, 5],
-      "tags": ["human", "bandit"]
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "tags": [
+        "human",
+        "bandit"
+      ]
     },
     {
       "id": "cultist",
@@ -477,18 +1351,71 @@
       "descriptionKey": "mob.cultist.desc",
       "level": 5,
       "hp": 60,
-      "stats": { "str": 5, "agi": 5, "int": 8, "end": 5, "per": 6, "intel": 4 },
-      "attack": { "min": 8, "max": 14, "pen": 15, "range": 2 },
+      "stats": {
+        "str": 5,
+        "agi": 5,
+        "int": 8,
+        "end": 5,
+        "per": 6,
+        "intel": 4
+      },
+      "attack": {
+        "min": 8,
+        "max": 14,
+        "pen": 15,
+        "range": 2
+      },
       "ai": "aggressive",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 2] }],
-        "rare": [{ "itemId": "stimpack", "weight": 10, "qty": [1, 1] }, { "itemId": "universal_antidote", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 100, "qty": [1, 2] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              2,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "stimpack",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "universal_antidote",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 100,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "tags": ["human", "cultist", "spore"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "human",
+        "cultist",
+        "spore"
+      ]
     },
     {
       "id": "bandit_leader",
@@ -496,8 +1423,20 @@
       "descriptionKey": "mob.bandit_leader.desc",
       "level": 7,
       "hp": 120,
-      "stats": { "str": 12, "agi": 8, "int": 5, "end": 8, "per": 10, "intel": 3 },
-      "attack": { "min": 15, "max": 25, "pen": 30, "range": 3 },
+      "stats": {
+        "str": 12,
+        "agi": 8,
+        "int": 5,
+        "end": 8,
+        "per": 10,
+        "intel": 3
+      },
+      "attack": {
+        "min": 15,
+        "max": 25,
+        "pen": 30,
+        "range": 3
+      },
       "ai": "skirmisher",
       "abilities": [
         {
@@ -519,12 +1458,67 @@
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "army_tag", "weight": 1, "qty": [10, 10] }],
-        "rare": [{ "itemId": "army_vest", "weight": 20, "qty": [1, 1] }, { "itemId": "rusty_carbine", "weight": 10, "qty": [1, 1] }, { "itemId": "combat_shotgun", "weight": 10, "qty": [1, 1] }, { "itemId": "assault_rifle", "weight": 5, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              10,
+              10
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "army_vest",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "rusty_carbine",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "combat_shotgun",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "assault_rifle",
+            "weight": 5,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [6, 8],
-      "elite": { "hpMult": 1.8, "dmgMult": 1.4, "xpMult": 2.5, "rareChanceBonus": 0.2 },
-      "tags": ["human", "bandit", "elite_candidate", "boss_candidate"]
+      "spawnLevelRange": [
+        6,
+        8
+      ],
+      "elite": {
+        "hpMult": 1.8,
+        "dmgMult": 1.4,
+        "xpMult": 2.5,
+        "rareChanceBonus": 0.2
+      },
+      "tags": [
+        "human",
+        "bandit",
+        "elite_candidate",
+        "boss_candidate"
+      ]
     },
     {
       "id": "spore_shaman",
@@ -532,8 +1526,20 @@
       "descriptionKey": "mob.spore_shaman.desc",
       "level": 5,
       "hp": 55,
-      "stats": { "str": 5, "agi": 4, "int": 6, "end": 5, "per": 7, "intel": 8 },
-      "attack": { "min": 7, "max": 13, "pen": 10, "range": 3 },
+      "stats": {
+        "str": 5,
+        "agi": 4,
+        "int": 6,
+        "end": 5,
+        "per": 7,
+        "intel": 8
+      },
+      "attack": {
+        "min": 7,
+        "max": 13,
+        "pen": 10,
+        "range": 3
+      },
       "ai": "support",
       "abilities": [
         {
@@ -561,18 +1567,53 @@
           "radius": 1,
           "telegraph": true,
           "belowHpPct": 100,
-          "effect": { "kind": "poison", "ttlRounds": 2 }
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 2
+          }
         }
       ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 2] }],
-        "rare": [{ "itemId": "spore_antidote", "weight": 20, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              2,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_antidote",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "tags": ["spore", "humanoid"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "spore",
+        "humanoid"
+      ]
     },
     {
       "id": "spore_brute",
@@ -580,18 +1621,70 @@
       "descriptionKey": "mob.spore_brute.desc",
       "level": 6,
       "hp": 95,
-      "stats": { "str": 14, "agi": 3, "int": 1, "end": 10, "per": 5, "intel": 1 },
-      "attack": { "min": 12, "max": 20, "pen": 25, "range": 1 },
+      "stats": {
+        "str": 14,
+        "agi": 3,
+        "int": 1,
+        "end": 10,
+        "per": 5,
+        "intel": 1
+      },
+      "attack": {
+        "min": 12,
+        "max": 20,
+        "pen": 25,
+        "range": 1
+      },
       "ai": "brute",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [2, 2] }],
-        "rare": [{ "itemId": "spore_cloak", "weight": 10, "qty": [1, 1] }, { "itemId": "titan_armor", "weight": 5, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 15, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              2,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_cloak",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "titan_armor",
+            "weight": 5,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [5, 7],
-      "tags": ["spore", "mutant"]
+      "spawnLevelRange": [
+        5,
+        7
+      ],
+      "tags": [
+        "spore",
+        "mutant"
+      ]
     },
     {
       "id": "spore_titan",
@@ -599,19 +1692,86 @@
       "descriptionKey": "mob.spore_titan.desc",
       "level": 8,
       "hp": 200,
-      "stats": { "str": 18, "agi": 3, "int": 1, "end": 15, "per": 7, "intel": 2 },
-      "attack": { "min": 20, "max": 32, "pen": 40, "range": 1 },
+      "stats": {
+        "str": 18,
+        "agi": 3,
+        "int": 1,
+        "end": 15,
+        "per": 7,
+        "intel": 2
+      },
+      "attack": {
+        "min": 20,
+        "max": 32,
+        "pen": 40,
+        "range": 1
+      },
       "ai": "brute",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "army_tag", "weight": 1, "qty": [15, 15] }],
-        "rare": [{ "itemId": "stimpack", "weight": 100, "qty": [2, 2] }, { "itemId": "hitech_vest", "weight": 5, "qty": [1, 1] }, { "itemId": "plasma_pistol", "weight": 5, "qty": [1, 1] }, { "itemId": "rare_crystal", "weight": 10, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              15,
+              15
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "stimpack",
+            "weight": 100,
+            "qty": [
+              2,
+              2
+            ]
+          },
+          {
+            "itemId": "hitech_vest",
+            "weight": 5,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "plasma_pistol",
+            "weight": 5,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "rare_crystal",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [7, 9],
-      "elite": { "hpMult": 2.0, "dmgMult": 1.6, "xpMult": 3, "rareChanceBonus": 0.3 },
-      "tags": ["spore", "mutant", "boss_candidate", "elite_candidate"]
+      "spawnLevelRange": [
+        7,
+        9
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.3
+      },
+      "tags": [
+        "spore",
+        "mutant",
+        "boss_candidate",
+        "elite_candidate"
+      ]
     },
     {
       "id": "plague_hound",
@@ -619,18 +1779,458 @@
       "descriptionKey": "mob.plague_hound.desc",
       "level": 5,
       "hp": 70,
-      "stats": { "str": 8, "agi": 9, "int": 2, "end": 6, "per": 8, "intel": 1 },
-      "attack": { "min": 8, "max": 14, "pen": 20, "range": 2 },
+      "stats": {
+        "str": 8,
+        "agi": 9,
+        "int": 2,
+        "end": 6,
+        "per": 8,
+        "intel": 1
+      },
+      "attack": {
+        "min": 8,
+        "max": 14,
+        "pen": 20,
+        "range": 2
+      },
       "ai": "pack",
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
       "loot": {
-        "guaranteed": [{ "itemId": "spore_sample", "weight": 1, "qty": [1, 1] }],
-        "rare": [{ "itemId": "medkit", "weight": 10, "qty": [1, 1] }, { "itemId": "army_tag", "weight": 40, "qty": [1, 1] }]
+        "guaranteed": [
+          {
+            "itemId": "spore_sample",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "medkit",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 40,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
       },
-      "spawnLevelRange": [4, 6],
-      "tags": ["animal", "spore"]
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "animal",
+        "spore"
+      ]
+    },
+    {
+      "id": "robot_arduino",
+      "nameKey": "mob.robot_arduino.name",
+      "descriptionKey": "mob.robot_arduino.desc",
+      "iconImage": "/assets/mobs/robot_arduino.png",
+      "level": 4,
+      "hp": 36,
+      "stats": {
+        "str": 4,
+        "agi": 5,
+        "int": 4,
+        "end": 3,
+        "per": 4,
+        "intel": 4
+      },
+      "attack": {
+        "min": 4,
+        "max": 8,
+        "pen": 0,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [],
+      "moveAp": 5,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        3,
+        6
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "diy"
+      ]
+    },
+    {
+      "id": "robot_stm32",
+      "nameKey": "mob.robot_stm32.name",
+      "descriptionKey": "mob.robot_stm32.desc",
+      "iconImage": "/assets/mobs/robot_stm32.png",
+      "level": 4,
+      "hp": 46,
+      "stats": {
+        "str": 5,
+        "agi": 4,
+        "int": 5,
+        "end": 4,
+        "per": 5,
+        "intel": 5
+      },
+      "attack": {
+        "min": 6,
+        "max": 11,
+        "pen": 10,
+        "range": 4
+      },
+      "ai": "skirmisher",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 10,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        3,
+        6
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "diy"
+      ]
+    },
+    {
+      "id": "robot_repka_pi",
+      "nameKey": "mob.robot_repka_pi.name",
+      "descriptionKey": "mob.robot_repka_pi.desc",
+      "iconImage": "/assets/mobs/robot_repka_pi.png",
+      "level": 4,
+      "hp": 42,
+      "stats": {
+        "str": 5,
+        "agi": 4,
+        "int": 3,
+        "end": 5,
+        "per": 3,
+        "intel": 3
+      },
+      "attack": {
+        "min": 5,
+        "max": 9,
+        "pen": 5,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        3,
+        6
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "diy"
+      ]
+    },
+    {
+      "id": "robot_orange_pi",
+      "nameKey": "mob.robot_orange_pi.name",
+      "descriptionKey": "mob.robot_orange_pi.desc",
+      "iconImage": "/assets/mobs/robot_orange_pi.png",
+      "level": 5,
+      "hp": 56,
+      "stats": {
+        "str": 5,
+        "agi": 5,
+        "int": 6,
+        "end": 4,
+        "per": 5,
+        "intel": 6
+      },
+      "attack": {
+        "min": 7,
+        "max": 12,
+        "pen": 10,
+        "range": 5
+      },
+      "ai": "support",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 9,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        4,
+        7
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "diy"
+      ]
+    },
+    {
+      "id": "robot_raspberry_pi",
+      "nameKey": "mob.robot_raspberry_pi.name",
+      "descriptionKey": "mob.robot_raspberry_pi.desc",
+      "iconImage": "/assets/mobs/robot_raspberry_pi.png",
+      "level": 5,
+      "hp": 64,
+      "stats": {
+        "str": 6,
+        "agi": 5,
+        "int": 6,
+        "end": 5,
+        "per": 6,
+        "intel": 7
+      },
+      "attack": {
+        "min": 8,
+        "max": 14,
+        "pen": 15,
+        "range": 5
+      },
+      "ai": "skirmisher",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 10,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        4,
+        7
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "diy"
+      ]
+    },
+    {
+      "id": "robot_integral",
+      "nameKey": "mob.robot_integral.name",
+      "descriptionKey": "mob.robot_integral.desc",
+      "iconImage": "/assets/mobs/robot_integral.png",
+      "level": 6,
+      "hp": 84,
+      "stats": {
+        "str": 8,
+        "agi": 3,
+        "int": 7,
+        "end": 7,
+        "per": 6,
+        "intel": 8
+      },
+      "attack": {
+        "min": 11,
+        "max": 18,
+        "pen": 20,
+        "range": 4
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 3,
+      "attackAp": 12,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        5,
+        8
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "diy"
+      ]
     }
   ]
 }

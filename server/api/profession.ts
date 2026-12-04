@@ -11,6 +11,7 @@ import {
   getProfessionChangeCost,
 } from '../game/entities/profession';
 import { getActiveBattleForParticipant } from '../db/battle-repo';
+import { getProfessionRankView } from '../game/entities/profession-rank';
 
 type ChangeBlockReason =
   | 'not_in_city'
@@ -53,6 +54,11 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
         effects: profession.effects,
       })),
       current: character.profession,
+      rank: getProfessionRankView(
+        app.db,
+        character.profession,
+        app.gameData.professionRanks,
+      ),
       changeCost,
       changeError: character.profession
         ? changeBlockReason(app, character)

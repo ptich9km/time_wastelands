@@ -16,9 +16,18 @@ import { canTravel } from '../game/world/travel';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
-import { rollEncounter } from '../game/world/spawn';
+import { rollEncounter, type EncounterRoll } from '../game/world/spawn';
 import { getWorldEvent } from '../game/world/events';
-import { getFaction, rollRoadEncounter } from '../game/entities/faction';
+import {
+  forcedRoadEncounter,
+  getFaction,
+  rollRoadEncounter,
+} from '../game/entities/faction';
+import { getForcedEncounterFactionId } from '../game/economy/contracts';
+import {
+  applyFactionSupport,
+  resolveFactionSupport,
+} from '../game/entities/faction-support';
 import {
   actorToMob,
   ensureLocationActors,
@@ -74,6 +83,9 @@ function toMapLocation(
     isVisible: visible.has(loc.id),
     isVisited: visited.has(loc.id),
     controllingFaction: loc.controllingFaction ?? null,
+    freeCity: loc.freeCity,
+    factionBase: loc.factionBase ?? null,
+    contractBoard: loc.contractBoard,
     faction: faction
       ? { id: faction.id, nameKey: faction.nameKey, icon: faction.icon }
       : null,
@@ -101,7 +113,9 @@ function toMapLocation(
     services: {
       shop: Boolean(loc.shopId),
       bank: loc.type === 'city',
-      contracts: contracts.some((contract) => contract.locationId === loc.id),
+      contracts:
+        loc.contractBoard ||
+        contracts.some((contract) => contract.locationId === loc.id),
       workshop: hasWorkshop,
       arena: loc.id === 'zarya',
       dungeon: hasDungeon,
@@ -161,7 +175,14 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(403).send(notVisitedResponse());
     }
     const state = getWorldState(app.db, loc.id);
-    ensureLocationActors(app.db, world, character, app.gameData.items.items);
+    ensureLocationActors(
+      app.db,
+      world,
+      character,
+      app.gameData.items.items,
+      undefined,
+      app.gameData.serverConfig?.actors,
+    );
     const actors = getLocationActors(app.db, loc.id).map((actor) => {
       const faction = getFaction(actor.factionId);
       return {
@@ -263,6 +284,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         Math.max(0, loc.dangerLevel + (activeEvent?.event.dangerMod ?? 0)),
       ),
       controllingFaction: loc.controllingFaction ?? null,
+      freeCity: loc.freeCity,
+      factionBase: loc.factionBase ?? null,
+      contractBoard: loc.contractBoard,
       event: activeEvent
         ? {
             ...activeEvent.event,
@@ -287,6 +311,14 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       // Stage 8: shop and NPC entry points on the location screen.
       shopId: loc.shopId ?? null,
       npcIds: loc.npcIds,
+      // Reused portraits (envoys) need the data path even when the NPC has no
+      // id-named runtime file. The client still prefers /assets/npcs/<id>.png.
+      npcPortraits: Object.fromEntries(
+        loc.npcIds.map((npcId) => [
+          npcId,
+          app.gameData.npcs.npcs.find((npc) => npc.id === npcId)?.portrait ?? null,
+        ]),
+      ),
       // v0.6: enlistment office — the client shows the mission entry button and
       // the active operation (if it belongs to this office).
       missionOffice: (app.gameData.missions?.missions ?? []).some(
@@ -338,7 +370,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     );
     const targetEvent = getWorldEvent(app.gameData.worldEvents, target);
     const perkBonuses = getCharacterPerkBonuses(app.db, app.gameData.perks.perks);
-    const roll = rollEncounter({
+    const dataContracts = app.gameData.contracts?.contracts ?? [];
+    const forcedEncounterFactionId = getForcedEncounterFactionId(app.db, dataContracts);
+    let roll: EncounterRoll = rollEncounter({
       location: target,
       worldState: getWorldState(app.db, targetId),
       config: app.gameData.battleConfig.spawn,
@@ -349,6 +383,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       goldenBonus: perkBonuses.goldenChanceBonus,
       packSizeMult: perkBonuses.encounterSizeMult,
     });
+    if (forcedEncounterFactionId) roll = { encounter: false };
     if (roll.encounter) {
       if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });
@@ -371,6 +406,18 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         app.gameData.armorSets?.sets ?? [],
       );
+      ensureLocationActors(
+        app.db,
+        world,
+        character,
+        app.gameData.items.items,
+        undefined,
+        app.gameData.serverConfig?.actors,
+      );
+      const support = resolveFactionSupport(app.db, character, {
+        locationId: targetId,
+      });
+      if (support) applyFactionSupport(battle, support, lang);
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
       markVisited(app.db, targetId);
@@ -389,8 +436,15 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     openNeighbors(app.db, targetId, world);
     onExplore(app.db, targetId, app.gameData.quests.quests);
 
-    ensureLocationActors(app.db, world, character, app.gameData.items.items);
-    const ambush = rollActorAmbush(app.db, target);
+    ensureLocationActors(
+      app.db,
+      world,
+      character,
+      app.gameData.items.items,
+      undefined,
+      app.gameData.serverConfig?.actors,
+    );
+    const ambush = forcedEncounterFactionId ? null : rollActorAmbush(app.db, target);
     if (ambush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const group = [ambush, ...rollActorHelpers(app.db, ambush)];
@@ -410,6 +464,11 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         app.gameData.armorSets?.sets ?? [],
       );
+      const support = resolveFactionSupport(app.db, character, {
+        locationId: targetId,
+        attackerFactionId: ambush.factionId,
+      });
+      if (support) applyFactionSupport(battle, support, lang);
       createBattle(app.db, battle);
       return {
         character: updated,
@@ -429,7 +488,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       fromLocationId: character.location_id,
       toLocationId: targetId,
       battle: null,
-      npcEncounter: rollRoadEncounter(),
+      npcEncounter: forcedEncounterFactionId
+        ? forcedRoadEncounter(forcedEncounterFactionId)
+        : rollRoadEncounter(),
     };
   });
 }

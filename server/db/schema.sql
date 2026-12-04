@@ -203,8 +203,20 @@ CREATE TABLE IF NOT EXISTS bank_items (
 );
 CREATE INDEX IF NOT EXISTS idx_bank_items_character ON bank_items(character_id);
 
+-- v0.6 Spec-15: profession progression. The rank is derived from points by the
+-- shared ladder in data/profession-ranks.json.
+CREATE TABLE IF NOT EXISTS character_profession_rank (
+  character_id INTEGER NOT NULL,
+  profession_id TEXT NOT NULL,
+  points INTEGER NOT NULL DEFAULT 0 CHECK (points >= 0),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (character_id, profession_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
 -- v0.6-LAN3: repeatable contract board. One active contract per character is
--- enforced in the economy layer; completed rows keep their cooldown.
+-- enforced by the unique partial index created in db/index.ts; completed rows
+-- keep their cooldown.
 CREATE TABLE IF NOT EXISTS character_contracts (
   character_id INTEGER NOT NULL,
   contract_id TEXT NOT NULL,

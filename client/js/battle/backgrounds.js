@@ -27,6 +27,7 @@ export const BATTLE_BACKGROUNDS = new Set([
   'rusty_factory',
   'rusty_key',
   'south_road',
+  'soviet_base',
   'waste_edge',
   'waste_edge_pit',
   'zarya',

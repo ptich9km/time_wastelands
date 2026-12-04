@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.1",
   "contracts": [
     {
       "id": "zarya_rats",
@@ -15,8 +15,18 @@
       "rewards": {
         "money": 55,
         "xp": 25,
-        "reputation": { "factionId": "soviet", "amount": 6 },
-        "items": [{ "itemId": "bandage", "qty": 2 }]
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "soviet",
+            "amount": 6
+          }
+        ]
       }
     },
     {
@@ -31,12 +41,25 @@
       "minLevel": 1,
       "factionId": "soviet",
       "cooldownMinutes": 30,
-      "cargo": { "itemId": "scrap_metal", "qty": 4 },
+      "cargo": {
+        "itemId": "scrap_metal",
+        "qty": 4
+      },
       "rewards": {
         "money": 120,
         "xp": 45,
-        "reputation": { "factionId": "soviet", "amount": 8 },
-        "items": [{ "itemId": "ammo_light", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "soviet",
+            "amount": 8
+          }
+        ]
       }
     },
     {
@@ -51,12 +74,25 @@
       "minLevel": 2,
       "factionId": "soviet",
       "cooldownMinutes": 35,
-      "cargo": { "itemId": "polymer", "qty": 3 },
+      "cargo": {
+        "itemId": "polymer",
+        "qty": 3
+      },
       "rewards": {
         "money": 160,
         "xp": 60,
-        "reputation": { "factionId": "soviet", "amount": 10 },
-        "items": [{ "itemId": "medkit", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "soviet",
+            "amount": 10
+          }
+        ]
       }
     },
     {
@@ -73,8 +109,18 @@
       "rewards": {
         "money": 90,
         "xp": 45,
-        "reputation": { "factionId": "usa", "amount": 7 },
-        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "usa",
+            "amount": 7
+          }
+        ]
       }
     },
     {
@@ -89,12 +135,25 @@
       "minLevel": 1,
       "factionId": "usa",
       "cooldownMinutes": 30,
-      "cargo": { "itemId": "wood", "qty": 5 },
+      "cargo": {
+        "itemId": "wood",
+        "qty": 5
+      },
       "rewards": {
         "money": 140,
         "xp": 50,
-        "reputation": { "factionId": "usa", "amount": 8 },
-        "items": [{ "itemId": "bandage", "qty": 3 }]
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 3
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "usa",
+            "amount": 8
+          }
+        ]
       }
     },
     {
@@ -111,8 +170,18 @@
       "rewards": {
         "money": 110,
         "xp": 55,
-        "reputation": { "factionId": "europe", "amount": 7 },
-        "items": [{ "itemId": "chemicals", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "chemicals",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "europe",
+            "amount": 7
+          }
+        ]
       }
     },
     {
@@ -127,12 +196,25 @@
       "minLevel": 2,
       "factionId": "europe",
       "cooldownMinutes": 40,
-      "cargo": { "itemId": "sulfur", "qty": 2 },
+      "cargo": {
+        "itemId": "sulfur",
+        "qty": 2
+      },
       "rewards": {
         "money": 180,
         "xp": 70,
-        "reputation": { "factionId": "europe", "amount": 10 },
-        "items": [{ "itemId": "ammo_medium", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "europe",
+            "amount": 10
+          }
+        ]
       }
     },
     {
@@ -149,8 +231,18 @@
       "rewards": {
         "money": 210,
         "xp": 90,
-        "reputation": { "factionId": "china", "amount": 9 },
-        "items": [{ "itemId": "medkit", "qty": 2 }]
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "china",
+            "amount": 9
+          }
+        ]
       }
     },
     {
@@ -165,12 +257,710 @@
       "minLevel": 2,
       "factionId": "china",
       "cooldownMinutes": 40,
-      "cargo": { "itemId": "sulfur", "qty": 2 },
+      "cargo": {
+        "itemId": "sulfur",
+        "qty": 2
+      },
       "rewards": {
         "money": 170,
         "xp": 65,
-        "reputation": { "factionId": "china", "amount": 9 },
-        "items": [{ "itemId": "combat_stim", "qty": 1 }]
+        "items": [
+          {
+            "itemId": "combat_stim",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "china",
+            "amount": 9
+          }
+        ]
+      }
+    },
+    {
+      "id": "trader_master_medkit_run",
+      "nameKey": "contract.trader_master_medkit_run.name",
+      "descriptionKey": "contract.trader_master_medkit_run.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "medkit",
+      "qty": 3,
+      "minLevel": 1,
+      "professionId": "trader",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 85,
+        "xp": 50,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ]
+      },
+      "destinationId": "pepel"
+    },
+    {
+      "id": "trader_master_ammo_run",
+      "nameKey": "contract.trader_master_ammo_run.name",
+      "descriptionKey": "contract.trader_master_ammo_run.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "ammo_medium",
+      "qty": 4,
+      "minLevel": 2,
+      "professionId": "trader",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 35,
+      "rewards": {
+        "money": 70,
+        "xp": 70,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ]
+      },
+      "destinationId": "rusty_key"
+    },
+    {
+      "id": "medic_master_bandage_run",
+      "nameKey": "contract.medic_master_bandage_run.name",
+      "descriptionKey": "contract.medic_master_bandage_run.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "bandage",
+      "qty": 5,
+      "minLevel": 1,
+      "professionId": "medic",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 25,
+      "rewards": {
+        "money": 45,
+        "xp": 40,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ]
+      },
+      "destinationId": "zarya"
+    },
+    {
+      "id": "medic_master_antidote_run",
+      "nameKey": "contract.medic_master_antidote_run.name",
+      "descriptionKey": "contract.medic_master_antidote_run.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "spore_antidote",
+      "qty": 2,
+      "minLevel": 2,
+      "professionId": "medic",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 70,
+        "xp": 75,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "chemicals",
+            "qty": 2
+          }
+        ]
+      },
+      "destinationId": "zarya"
+    },
+    {
+      "id": "merc_master_bandit_hunt",
+      "nameKey": "contract.merc_master_bandit_hunt.name",
+      "descriptionKey": "contract.merc_master_bandit_hunt.desc",
+      "kind": "kill",
+      "locationId": "pepel",
+      "targetId": "bandit_brute",
+      "qty": 2,
+      "minLevel": 2,
+      "professionId": "mercenary",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 170,
+        "xp": 75,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "merc_master_marauder_hunt",
+      "nameKey": "contract.merc_master_marauder_hunt.name",
+      "descriptionKey": "contract.merc_master_marauder_hunt.desc",
+      "kind": "kill",
+      "locationId": "pepel",
+      "targetId": "marauder",
+      "qty": 3,
+      "minLevel": 3,
+      "professionId": "mercenary",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 260,
+        "xp": 110,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "engineer_master_scrap_run",
+      "nameKey": "contract.engineer_master_scrap_run.name",
+      "descriptionKey": "contract.engineer_master_scrap_run.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "scrap_metal",
+      "qty": 8,
+      "minLevel": 1,
+      "professionId": "engineer",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 20,
+        "xp": 50,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "electronics",
+            "qty": 1
+          }
+        ]
+      },
+      "destinationId": "rusty_key"
+    },
+    {
+      "id": "engineer_master_electronics_run",
+      "nameKey": "contract.engineer_master_electronics_run.name",
+      "descriptionKey": "contract.engineer_master_electronics_run.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "electronics",
+      "qty": 3,
+      "minLevel": 3,
+      "professionId": "engineer",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 189,
+        "xp": 85,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "polymer",
+            "qty": 3
+          }
+        ]
+      },
+      "destinationId": "pepel"
+    },
+    {
+      "id": "scavenger_master_polymer_run",
+      "nameKey": "contract.scavenger_master_polymer_run.name",
+      "descriptionKey": "contract.scavenger_master_polymer_run.desc",
+      "kind": "deliver",
+      "locationId": "pepel",
+      "targetId": "polymer",
+      "qty": 5,
+      "minLevel": 1,
+      "professionId": "scavenger",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 51,
+        "xp": 55,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "scrap_metal",
+            "qty": 3
+          }
+        ]
+      },
+      "destinationId": "rusty_key"
+    },
+    {
+      "id": "scavenger_master_sample_run",
+      "nameKey": "contract.scavenger_master_sample_run.name",
+      "descriptionKey": "contract.scavenger_master_sample_run.desc",
+      "kind": "deliver",
+      "locationId": "pepel",
+      "targetId": "spore_sample",
+      "qty": 3,
+      "minLevel": 3,
+      "professionId": "scavenger",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 45,
+      "rewards": {
+        "money": 90,
+        "xp": 80,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ]
+      },
+      "destinationId": "zarya"
+    },
+    {
+      "id": "stalker_master_scout_hunt",
+      "nameKey": "contract.stalker_master_scout_hunt.name",
+      "descriptionKey": "contract.stalker_master_scout_hunt.desc",
+      "kind": "kill",
+      "locationId": "pine_guard",
+      "targetId": "bandit_scout",
+      "qty": 3,
+      "minLevel": 1,
+      "professionId": "stalker",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 140,
+        "xp": 65,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "stalker_master_hound_hunt",
+      "nameKey": "contract.stalker_master_hound_hunt.name",
+      "descriptionKey": "contract.stalker_master_hound_hunt.desc",
+      "kind": "kill",
+      "locationId": "pine_guard",
+      "targetId": "spore_hound",
+      "qty": 2,
+      "minLevel": 3,
+      "professionId": "stalker",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 230,
+        "xp": 95,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "psi_master_cultist_hunt",
+      "nameKey": "contract.psi_master_cultist_hunt.name",
+      "descriptionKey": "contract.psi_master_cultist_hunt.desc",
+      "kind": "kill",
+      "locationId": "old_hospital",
+      "targetId": "cultist",
+      "qty": 3,
+      "minLevel": 3,
+      "professionId": "psionik",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "cooldownMinutes": 35,
+      "rewards": {
+        "money": 180,
+        "xp": 80,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "psi_master_energy_run",
+      "nameKey": "contract.psi_master_energy_run.name",
+      "descriptionKey": "contract.psi_master_energy_run.desc",
+      "kind": "deliver",
+      "locationId": "old_hospital",
+      "targetId": "energy_cell",
+      "qty": 1,
+      "minLevel": 4,
+      "professionId": "psionik",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "cooldownMinutes": 45,
+      "rewards": {
+        "money": 60,
+        "xp": 100,
+        "reputations": [],
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          }
+        ]
+      },
+      "destinationId": "old_hospital"
+    },
+    {
+      "id": "guild_trade_pepel_supply",
+      "nameKey": "contract.guild_trade_pepel_supply.name",
+      "descriptionKey": "contract.guild_trade_pepel_supply.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "medkit",
+      "qty": 4,
+      "minLevel": 2,
+      "factionId": "traders_guild",
+      "minFactionReputation": 0,
+      "professionPoints": 0,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 150,
+        "xp": 60,
+        "reputations": [
+          {
+            "factionId": "traders_guild",
+            "amount": 3
+          },
+          {
+            "factionId": "usa",
+            "amount": 1
+          }
+        ],
+        "items": []
+      },
+      "destinationId": "pepel"
+    },
+    {
+      "id": "guild_trade_rusty_ammo",
+      "nameKey": "contract.guild_trade_rusty_ammo.name",
+      "descriptionKey": "contract.guild_trade_rusty_ammo.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "ammo_medium",
+      "qty": 5,
+      "minLevel": 2,
+      "factionId": "traders_guild",
+      "minFactionReputation": 10,
+      "professionPoints": 0,
+      "cooldownMinutes": 45,
+      "rewards": {
+        "money": 125,
+        "xp": 70,
+        "reputations": [
+          {
+            "factionId": "traders_guild",
+            "amount": 3
+          },
+          {
+            "factionId": "europe",
+            "amount": 1
+          }
+        ],
+        "items": []
+      },
+      "destinationId": "rusty_key"
+    },
+    {
+      "id": "guild_stalker_pine_scouts",
+      "nameKey": "contract.guild_stalker_pine_scouts.name",
+      "descriptionKey": "contract.guild_stalker_pine_scouts.desc",
+      "kind": "kill",
+      "locationId": "pine_guard",
+      "targetId": "bandit_scout",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "free_stalkers",
+      "minFactionReputation": 0,
+      "professionPoints": 0,
+      "cooldownMinutes": 30,
+      "rewards": {
+        "money": 160,
+        "xp": 70,
+        "reputations": [
+          {
+            "factionId": "free_stalkers",
+            "amount": 3
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "guild_stalker_lost_caravan",
+      "nameKey": "contract.guild_stalker_lost_caravan.name",
+      "descriptionKey": "contract.guild_stalker_lost_caravan.desc",
+      "kind": "kill",
+      "locationId": "pine_guard",
+      "targetId": "spore_hound",
+      "qty": 2,
+      "minLevel": 2,
+      "factionId": "free_stalkers",
+      "minFactionReputation": 10,
+      "professionPoints": 0,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 210,
+        "xp": 90,
+        "reputations": [
+          {
+            "factionId": "free_stalkers",
+            "amount": 3
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "guild_assassin_soviet",
+      "nameKey": "contract.guild_assassin_soviet.name",
+      "descriptionKey": "contract.guild_assassin_soviet.desc",
+      "kind": "kill",
+      "locationId": "zarya",
+      "targetId": "soviet_patrol",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "assassins_guild",
+      "minFactionReputation": 0,
+      "professionPoints": 0,
+      "cooldownMinutes": 60,
+      "rewards": {
+        "money": 260,
+        "xp": 90,
+        "reputations": [
+          {
+            "factionId": "assassins_guild",
+            "amount": 4
+          }
+        ],
+        "items": []
+      },
+      "forcedEncounterFactionId": "soviet"
+    },
+    {
+      "id": "guild_assassin_usa",
+      "nameKey": "contract.guild_assassin_usa.name",
+      "descriptionKey": "contract.guild_assassin_usa.desc",
+      "kind": "kill",
+      "locationId": "zarya",
+      "targetId": "usa_patrol",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "assassins_guild",
+      "minFactionReputation": 0,
+      "professionPoints": 0,
+      "cooldownMinutes": 60,
+      "rewards": {
+        "money": 260,
+        "xp": 90,
+        "reputations": [
+          {
+            "factionId": "assassins_guild",
+            "amount": 4
+          }
+        ],
+        "items": []
+      },
+      "forcedEncounterFactionId": "usa"
+    },
+    {
+      "id": "guild_assassin_europe",
+      "nameKey": "contract.guild_assassin_europe.name",
+      "descriptionKey": "contract.guild_assassin_europe.desc",
+      "kind": "kill",
+      "locationId": "zarya",
+      "targetId": "europe_patrol",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "assassins_guild",
+      "minFactionReputation": 10,
+      "professionPoints": 0,
+      "cooldownMinutes": 60,
+      "rewards": {
+        "money": 280,
+        "xp": 100,
+        "reputations": [
+          {
+            "factionId": "assassins_guild",
+            "amount": 4
+          }
+        ],
+        "items": []
+      },
+      "forcedEncounterFactionId": "europe"
+    },
+    {
+      "id": "guild_assassin_china",
+      "nameKey": "contract.guild_assassin_china.name",
+      "descriptionKey": "contract.guild_assassin_china.desc",
+      "kind": "kill",
+      "locationId": "zarya",
+      "targetId": "china_patrol",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "assassins_guild",
+      "minFactionReputation": 10,
+      "professionPoints": 0,
+      "cooldownMinutes": 60,
+      "rewards": {
+        "money": 280,
+        "xp": 100,
+        "reputations": [
+          {
+            "factionId": "assassins_guild",
+            "amount": 4
+          }
+        ],
+        "items": []
+      },
+      "forcedEncounterFactionId": "china"
+    },
+    {
+      "id": "guild_diy_turret_circuit",
+      "nameKey": "contract.guild_diy_turret_circuit.name",
+      "descriptionKey": "contract.guild_diy_turret_circuit.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "destinationId": "zarya",
+      "targetId": "electronics",
+      "qty": 2,
+      "minLevel": 2,
+      "professionId": "engineer",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "factionId": "diy_guild",
+      "minFactionReputation": 0,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 120,
+        "xp": 65,
+        "reputations": [
+          {
+            "factionId": "diy_guild",
+            "amount": 3
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "guild_diy_robot_servo",
+      "nameKey": "contract.guild_diy_robot_servo.name",
+      "descriptionKey": "contract.guild_diy_robot_servo.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "destinationId": "zarya",
+      "targetId": "scrap_metal",
+      "qty": 6,
+      "minLevel": 2,
+      "professionId": "engineer",
+      "minProfessionRank": 1,
+      "professionPoints": 2,
+      "factionId": "diy_guild",
+      "minFactionReputation": 0,
+      "cooldownMinutes": 35,
+      "rewards": {
+        "money": 60,
+        "xp": 55,
+        "reputations": [
+          {
+            "factionId": "diy_guild",
+            "amount": 3
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "guild_diy_caravan_axle",
+      "nameKey": "contract.guild_diy_caravan_axle.name",
+      "descriptionKey": "contract.guild_diy_caravan_axle.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "destinationId": "caravan_stop",
+      "targetId": "polymer",
+      "qty": 4,
+      "minLevel": 3,
+      "professionId": "engineer",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "factionId": "diy_guild",
+      "minFactionReputation": 10,
+      "cooldownMinutes": 50,
+      "rewards": {
+        "money": 60,
+        "xp": 80,
+        "reputations": [
+          {
+            "factionId": "diy_guild",
+            "amount": 4
+          }
+        ],
+        "items": []
+      }
+    },
+    {
+      "id": "guild_diy_truck_plating",
+      "nameKey": "contract.guild_diy_truck_plating.name",
+      "descriptionKey": "contract.guild_diy_truck_plating.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "destinationId": "rusty_key",
+      "targetId": "scrap_metal",
+      "qty": 8,
+      "minLevel": 4,
+      "professionId": "engineer",
+      "minProfessionRank": 2,
+      "professionPoints": 2,
+      "factionId": "diy_guild",
+      "minFactionReputation": 10,
+      "cooldownMinutes": 55,
+      "rewards": {
+        "money": 80,
+        "xp": 90,
+        "reputations": [
+          {
+            "factionId": "diy_guild",
+            "amount": 4
+          }
+        ],
+        "items": []
       }
     }
   ]

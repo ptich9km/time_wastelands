@@ -65,7 +65,7 @@ describe('test-world seed', () => {
           'SELECT COUNT(*) AS c, MIN(value) AS min FROM character_reputation WHERE character_id = ?',
         )
         .get(seeded.characterId) as { c: number; min: number };
-      expect(reputation).toEqual({ c: 4, min: 100 });
+      expect(reputation).toEqual({ c: 8, min: 100 });
     }
 
     const second = seedTestCharacters(db, data);

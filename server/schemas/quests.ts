@@ -54,6 +54,10 @@ export const QuestSchema = z.object({
   giverNpcId: IdSchema,
   // v0.5: faction-only quest chain. Absent = neutral/general quest.
   factionId: IdSchema.optional(),
+  // v0.6 Spec-15: faction intro quests are open to everyone (`gate: 'any'`)
+  // and pay reputation to `reputationFactionId` (usually the same faction).
+  gate: z.enum(['member', 'any']).optional(),
+  reputationFactionId: IdSchema.optional(),
   // v0.6: turning this quest in unlocks the psi perk tab and abilities.
   unlocksPsi: z.boolean().default(false),
   requirements: QuestRequirementsSchema,

@@ -10,6 +10,7 @@ import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { psiMaxFor } from '../game/entities/psi';
 import { syncMilitaryRanks } from '../game/entities/military';
 import { getArmorSetBonuses, resolveArmorClass } from '../game/entities/armor-set';
+import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getEquipped } from '../db/inventory-repo';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
@@ -69,6 +70,15 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
             setBonuses,
           ) ?? undefined,
         military,
+        ...(character.profession
+          ? {
+              professionRank: getProfessionRankView(
+                app.db,
+                character.profession,
+                app.gameData.professionRanks,
+              ),
+            }
+          : {}),
         skills: battle
           ? getSkillsView(app.db, character.level, battle.skills)
           : getAllSkills(app.db),

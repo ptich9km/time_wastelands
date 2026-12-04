@@ -1,0 +1,37 @@
+// Shared profession icon map: PNG art with an emoji fallback.
+
+import { spriteIcon } from './icons.js';
+
+export const PROFESSION_ICONS = {
+  stalker: '🥾',
+  engineer: '🔧',
+  trader: '💰',
+  medic: '💊',
+  mercenary: '⚔️',
+  scavenger: '🎒',
+  psionik: '🧠',
+};
+
+export const PROFESSION_ICON_IMAGES = {
+  engineer: '/assets/icons/professions/engineer.png',
+  medic: '/assets/icons/professions/medic.png',
+  mercenary: '/assets/icons/professions/mercenary.png',
+  psionik: '/assets/icons/professions/psionik.png',
+};
+
+export function professionIconElement(id, className = 'profession-icon') {
+  const fallback = PROFESSION_ICONS[id] ?? '•';
+  const source = PROFESSION_ICON_IMAGES[id];
+  if (source) return spriteIcon([source], fallback, className);
+  const span = document.createElement('span');
+  span.className = className;
+  span.textContent = fallback;
+  return span;
+}
+
+export function professionIconHtml(id, className = 'profession-icon') {
+  const fallback = PROFESSION_ICONS[id] ?? '•';
+  const source = PROFESSION_ICON_IMAGES[id];
+  if (!source) return `<span class="${className}">${fallback}</span>`;
+  return `<img class="${className}" src="${source}" alt="">`;
+}

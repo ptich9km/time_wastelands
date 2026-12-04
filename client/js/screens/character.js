@@ -9,6 +9,7 @@ import {
   unequipItem,
 } from '../api.js';
 import { characterPortrait, itemIcon } from '../icons.js';
+import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText } from '../item-stats.js';
 import { renderInventoryPanel } from './inventory.js';
@@ -116,8 +117,21 @@ export function renderCharacter(root, character, options = {}) {
         <p title="${t('ui.character.money_tooltip')}">🪖 ${t('ui.character.money', { money: character.money })}</p>
         <p>${t('ui.character.location', { name: locationName })}</p>
         ${character.profession
-          ? `<p>${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
+          ? `<p class="char-profession">${professionIconHtml(character.profession, 'char-profession-icon')} ${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
           : `<p class="muted">${t('ui.profession.none')}</p>`}
+        ${character.profession && character.professionRank
+          ? `<p class="char-profession-rank">${t('ui.profession.rank', {
+              rank: character.professionRank.rank,
+              title: t(character.professionRank.titleKey),
+            })} · ${
+              character.professionRank.nextRankPoints === null
+                ? t('ui.profession.max_rank')
+                : t('ui.profession.rank_progress', {
+                    points: character.professionRank.points,
+                    next: character.professionRank.nextRankPoints,
+                  })
+            }</p>`
+          : ''}
         ${character.military?.rank
           ? `<p class="char-military">${t('ui.character.military_rank', {
               rank: t(character.military.rank.nameKey),

@@ -1,4 +1,4 @@
-// v0.2-C3: location content — ten new locations (22 total), levels 2-10.
+// v0.2-C3: location content — ten new locations (23 total), levels 2-10.
 // Data-only checks: schema, coordinates, graph shape, spawn/shop refs and i18n.
 
 import { describe, it, expect } from 'vitest';
@@ -41,6 +41,7 @@ const NEW_LOCATIONS = [
   'south_road',
   'hunter_camp',
   'caravan_stop',
+  'soviet_base',
 ];
 
 function loc(id: string) {
@@ -54,8 +55,8 @@ function hasEdge(from: string, to: string): boolean {
 }
 
 describe('data/world.json (C3 content)', () => {
-  it('содержит 22 локации, включая 10 новых', () => {
-    expect(LOCATIONS).toHaveLength(22);
+  it('содержит 23 локации, включая 11 новых', () => {
+    expect(LOCATIONS).toHaveLength(23);
     const ids = LOCATIONS.map((l) => l.id);
     for (const id of NEW_LOCATIONS) expect(ids).toContain(id);
   });
@@ -98,7 +99,7 @@ describe('data/world.json (C3 content)', () => {
     }
   });
 
-  it('граф связный: BFS от zarya достигает все 22 локации', () => {
+  it('граф связный: BFS от zarya достигает все 23 локации', () => {
     const byId = new Map(LOCATIONS.map((l) => [l.id, l]));
     const visited = new Set<string>(['zarya']);
     const queue = ['zarya'];
@@ -111,7 +112,7 @@ describe('data/world.json (C3 content)', () => {
         }
       }
     }
-    expect(visited.size).toBe(22);
+    expect(visited.size).toBe(23);
   });
 
   it('все spawnTable.mobId существуют в data/mobs.json', () => {

@@ -225,14 +225,24 @@ export async function dungeonRoutes(app: FastifyInstance): Promise<void> {
 
       if (needsFight) {
         const lang = resolveLang(req.body, req.query);
-        const mobIds = bossHere && boss ? mineBossPack(boss) : minePack(target);
+        const spawnConfig = app.gameData.battleConfig.spawn;
+        const packScale = {
+          multiplier: spawnConfig.packSizeMultiplier ?? 1,
+          max: spawnConfig.maxPackSize ?? 12,
+        };
+        const mobIds = bossHere && boss
+          ? mineBossPack(boss, packScale)
+          : minePack(target, packScale);
         const started = startBattle({
           db: app.db,
           gameData: app.gameData,
           character,
           mobIds,
           lang,
-          maxMobs: dungeon.mine.maxMobs,
+          maxMobs: Math.min(
+            spawnConfig.maxPackSize ?? 12,
+            Math.max(dungeon.mine.maxMobs, mobIds.length),
+          ),
           skipLevelCheck: true,
           mine: { depth: target.depth, config: dungeon.mine },
           dungeonRun: { id: run.id, room: roomIndex, dungeonId: run.dungeonId },

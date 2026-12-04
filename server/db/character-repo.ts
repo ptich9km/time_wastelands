@@ -177,6 +177,7 @@ const CHILD_TABLES = [
   'character_missions',
   'character_reputation',
   'character_faction_contracts',
+  'character_profession_rank',
   'location_actors',
 ] as const;
 

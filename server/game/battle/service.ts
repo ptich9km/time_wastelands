@@ -105,7 +105,7 @@ export type StartBattleResult =
  */
 export function startBattle(params: StartBattleParams): StartBattleResult {
   const { db, gameData, character, mobIds, lang } = params;
-  const maxMobs = params.maxMobs ?? 3;
+  const maxMobs = params.maxMobs ?? gameData.serverConfig?.load.maxMobs ?? 3;
   const isElite = params.isElite ?? [];
   const isGolden = params.isGolden ?? [];
 

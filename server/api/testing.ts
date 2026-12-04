@@ -16,7 +16,6 @@ import { startBattle } from '../game/battle/service';
 import { createActivityFromTemplate } from '../game/world/activities';
 import type { Lang } from '../i18n';
 
-const ARENA_COOLDOWN_MS = 30_000;
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
 function readMeta(app: FastifyInstance, key: string): string | null {
@@ -76,11 +75,18 @@ function statusPayload(app: FastifyInstance) {
       factionId: character.faction_id,
     },
     activeBattle: battleSummary(active),
+    serverConfig: {
+      version: app.gameData.serverConfig?.version ?? 'default',
+      maxMobs: app.gameData.serverConfig?.load.maxMobs ?? 3,
+      arenaCooldownSeconds: app.gameData.serverConfig?.load.arenaCooldownSeconds ?? 30,
+      disconnectedSkipSeconds: app.gameData.serverConfig?.load.disconnectedSkipSeconds ?? 30,
+      spawn: app.gameData.battleConfig.spawn,
+    },
     dungeonRun: getActiveRun(app.db)?.id ?? null,
     cooldowns: {
       arenaRemainingMs: remainingMs(
         readMeta(app, `arena_last_start_at:${character.id}`),
-        ARENA_COOLDOWN_MS,
+        (app.gameData.serverConfig?.load.arenaCooldownSeconds ?? 30) * 1000,
         now,
       ),
       restRemainingMs: remainingMs(character.last_rest_at, REST_COOLDOWN_MS, now),
@@ -190,10 +196,11 @@ export async function testingRoutes(app: FastifyInstance): Promise<void> {
         : [];
       const isElite = Array.isArray(body.isElite) ? body.isElite.map(Boolean) : [];
       const isGolden = Array.isArray(body.isGolden) ? body.isGolden.map(Boolean) : [];
+      const configuredMax = app.gameData.serverConfig?.load.maxMobs ?? 3;
       const maxMobs =
         typeof body.maxMobs === 'number' && Number.isInteger(body.maxMobs)
-          ? Math.max(1, Math.min(5, body.maxMobs))
-          : 3;
+          ? Math.max(1, Math.min(configuredMax, body.maxMobs))
+          : configuredMax;
       const rawLang = body.lang ?? req.query.lang;
       const lang: Lang = rawLang === 'en' ? 'en' : 'ru';
 

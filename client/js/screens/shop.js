@@ -99,6 +99,9 @@ export function renderShop(root, shopId, options) {
   const rankEl = document.createElement('p');
   rankEl.className = 'shop-rank-discount';
   rankEl.hidden = true;
+  const starterEl = document.createElement('p');
+  starterEl.className = 'location-meta shop-starter-note';
+  starterEl.hidden = true;
 
   const tabs = document.createElement('div');
   tabs.className = 'shop-tabs';
@@ -130,6 +133,7 @@ export function renderShop(root, shopId, options) {
     head,
     moneyEl,
     rankEl,
+    starterEl,
     tabs,
     filterEl,
     importEl,
@@ -184,6 +188,10 @@ export function renderShop(root, shopId, options) {
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     title.textContent = t(shop.nameKey);
+    starterEl.hidden = !shop.starterWeaponId;
+    starterEl.textContent = shop.starterWeaponId
+      ? t('ui.shop.faction_single_gun')
+      : '';
     updateMoney(character?.money ?? 0);
     renderContent();
   }
@@ -284,7 +292,7 @@ export function renderShop(root, shopId, options) {
       content.append(renderDepartment({ id: 'supply', nameKey: 'ui.shop.supply' }, supply));
     }
 
-    for (const department of DEPARTMENTS) {
+    for (const department of shop.freeCity ? [] : DEPARTMENTS) {
       const items = visible.filter((entry) => itemFaction(entry) === department.id);
       // With a category filter active, hide departments that have no matches;
       // in the default "all" view the empty counters remain visible.

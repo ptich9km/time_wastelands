@@ -7,6 +7,7 @@ import {
   abandonContract,
 } from '../api.js';
 import { t } from '../i18n.js';
+import { spriteIcon } from '../icons.js';
 
 export async function renderContracts(root, options = {}) {
   const wrap = document.createElement('div');
@@ -61,6 +62,12 @@ export async function renderContracts(root, options = {}) {
     }
     if (res.data.character) options.onCharacterUpdated?.(res.data.character);
     if (successKey) messageEl.textContent = t(successKey);
+    const rankUp = res.data?.rewards?.rankUp;
+    if (rankUp) {
+      messageEl.textContent = `${messageEl.textContent} ${t('ui.contract.rank_up', {
+        rank: t(res.data.rewards.professionRankTitleKey ?? 'profession.rank.1'),
+      })}`;
+    }
     await load();
   }
 
@@ -68,11 +75,13 @@ export async function renderContracts(root, options = {}) {
     const parts = [];
     if (contract.rewards.money) parts.push(t('ui.contract.reward.money', { n: contract.rewards.money }));
     if (contract.rewards.xp) parts.push(t('ui.contract.reward.xp', { n: contract.rewards.xp }));
-    if (contract.rewards.reputation) {
+    const reputations = contract.rewards.reputations
+      ?? (contract.rewards.reputation ? [contract.rewards.reputation] : []);
+    for (const rep of reputations) {
       parts.push(
         t('ui.contract.reward.reputation', {
-          n: contract.rewards.reputation.amount,
-          faction: t(`faction.${contract.rewards.reputation.factionId}.name`),
+          n: rep.amount,
+          faction: t(`faction.${rep.factionId}.name`),
         }),
       );
     }
@@ -85,6 +94,16 @@ export async function renderContracts(root, options = {}) {
   function card(entry) {
     const el = document.createElement('div');
     el.className = `panel contract-card status-${entry.status}`;
+    if (entry.repairTargetId) {
+      el.classList.add('has-repair-art');
+      const art = spriteIcon(
+        [`/assets/repair/${entry.repairTargetId}.png`],
+        '🔧',
+        'contract-repair-art',
+      );
+      art.title = t(`repair_target.${entry.repairTargetId}.name`);
+      el.append(art);
+    }
     const top = document.createElement('div');
     top.className = 'contract-card-head';
     const name = document.createElement('h3');
@@ -123,6 +142,27 @@ export async function renderContracts(root, options = {}) {
     reward.className = 'contract-reward';
     reward.textContent = t('ui.contract.rewards', { rewards: rewardText(entry) });
 
+    const tags = document.createElement('p');
+    tags.className = 'location-meta contract-tags';
+    const tagParts = [];
+    if (entry.professionId) {
+      tagParts.push(`${t(`profession.${entry.professionId}.name`)} · ${t(entry.professionRankTitleKey)}`);
+    }
+    if (entry.guildNameKey) {
+      tagParts.push(t('ui.contract.guild', { guild: t(entry.guildNameKey) }));
+    }
+    if (entry.repairFactionId) {
+      tagParts.push(t('ui.contract.repair_available'));
+    }
+    if (entry.repairTargetId) {
+      tagParts.push(
+        t('ui.contract.repair_target', {
+          target: t(`repair_target.${entry.repairTargetId}.name`),
+        }),
+      );
+    }
+    tags.textContent = tagParts.join(' · ');
+
     const actions = document.createElement('div');
     actions.className = 'screen-buttons';
     if (entry.status === 'available') {
@@ -134,6 +174,8 @@ export async function renderContracts(root, options = {}) {
         accept.title = t(`ui.contract.reason.${entry.reason}`, {
           level: entry.minLevel,
           location: t(entry.locationNameKey),
+          rank: entry.minProfessionRank,
+          rep: entry.minFactionReputation,
         });
       }
       accept.addEventListener('click', () =>
@@ -172,7 +214,7 @@ export async function renderContracts(root, options = {}) {
       actions.append(cooldown);
     }
 
-    el.append(top, desc, route, progress, bar, reward, actions);
+    el.append(top, desc, route, progress, bar, reward, tags, actions);
     return el;
   }
 

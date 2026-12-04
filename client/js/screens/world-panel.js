@@ -10,11 +10,14 @@ const MAX_ITEMS = 3;
 /** @type {ReturnType<typeof setInterval> | null} */
 let refreshTimer = null;
 let generation = 0;
+let panelEl = null;
 
 export function disposeWorldPanel() {
   generation += 1;
   if (refreshTimer) clearInterval(refreshTimer);
   refreshTimer = null;
+  panelEl?.remove();
+  panelEl = null;
   document.querySelector('.world-panel')?.remove();
 }
 
@@ -142,11 +145,13 @@ async function paint(panel, options) {
 }
 
 export async function renderWorldPanel(options = {}) {
-  disposeWorldPanel();
-  const mine = generation;
+  const mine = ++generation;
+  if (refreshTimer) clearInterval(refreshTimer);
+  refreshTimer = null;
   const rail = ensureRightRail();
-  const panel = document.createElement('section');
+  const panel = panelEl?.isConnected ? panelEl : document.createElement('section');
   panel.className = 'world-panel';
+  panel.replaceChildren();
   const title = document.createElement('p');
   title.className = 'world-panel-title';
   title.textContent = t('ui.world.title');
@@ -161,7 +166,8 @@ export async function renderWorldPanel(options = {}) {
   footer.textContent = t('ui.world.open_feed');
   footer.addEventListener('click', () => options.onOpenFeed?.());
   panel.append(title, subtitle, list, footer);
-  rail.world.replaceChildren(panel);
+  panelEl = panel;
+  if (panel.parentElement !== rail.world) rail.world.replaceChildren(panel);
 
   await paint(panel, options);
   if (mine !== generation || !panel.isConnected) return;

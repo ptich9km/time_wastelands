@@ -44,10 +44,19 @@ export function isVisibleBaseItem(
 ): boolean {
   if (isEventOnlyItem(item)) return false;
   if (item.type !== 'weapon' && item.type !== 'armor') return true;
-  if (item.level <= 2) return true;
   const location = gameData.world.locations.find(
     (entry) => entry.id === shop.locationId,
   );
+  const factionTag = item.tags.find((tag) => tag.startsWith('faction:'));
+  if (factionTag) {
+    // v0.6 Spec-15: a free city has no faction department, and a faction base
+    // shows exactly its starter gun. The rest of the armory stays in stock as
+    // the hidden offer/caravan pool.
+    if (location?.freeCity) return false;
+    if (!shop.starterWeaponId) return false;
+    return item.id === shop.starterWeaponId;
+  }
+  if (item.level <= 2) return true;
   return !location || item.level <= location.levelRange[1];
 }
 
@@ -134,6 +143,14 @@ export function ensureShopOffers(
 ): ShopOfferRow[] {
   expireShopOffers(db, gameData, now);
   let active = getActiveOffers(db, now);
+  const shopLocation = gameData.world.locations.find(
+    (entry) => entry.id === shop.locationId,
+  );
+  // A free city has no faction counter, so it must not surface a faction
+  // weapon through the offer slot either.
+  if (shopLocation?.freeCity) {
+    return active.filter((offer) => offer.shopId === shop.id);
+  }
   if (active.length >= MAX_ACTIVE_OFFERS) {
     return active.filter((offer) => offer.shopId === shop.id);
   }

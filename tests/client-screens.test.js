@@ -26,6 +26,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     claimCraft: vi.fn(),
     upgradeItem: vi.fn(),
     getLocation: vi.fn(),
+    joinBattle: vi.fn(),
     getNpc: vi.fn(),
     trainRecipe: vi.fn(),
     getWorld: vi.fn(),
@@ -446,6 +447,25 @@ describe('inventory filters', () => {
     renderInventory(root, { onCharacter: vi.fn() });
     await settle();
     expect(root.querySelectorAll('.inv-item')).toHaveLength(3);
+  });
+
+  it('opens the first visible item description instead of leaving an empty frame', async () => {
+    api.getInventory.mockResolvedValue(inventoryFilterResponse());
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const detail = root.querySelector('.inv-detail');
+    expect(detail.textContent).toContain(t('item.army_vest.name'));
+    expect(detail.querySelector('h3')).toBeTruthy();
+
+    // Closing the card re-selects the first visible row, not a blank panel.
+    const close = [...detail.querySelectorAll('button')].find(
+      (btn) => btn.textContent === t('ui.inventory.button.close'),
+    );
+    close.click();
+    expect(root.querySelector('.inv-detail').textContent).toContain(
+      t('item.army_vest.name'),
+    );
   });
 
   it('defaults to all and filters armor, weapons, ammo and items', async () => {
@@ -1397,6 +1417,19 @@ describe('craft screen with real-time jobs', () => {
     );
   });
 
+  it('offers a level-direction sort toggle in the recipe grid', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    const sortBtn = root.querySelector('.craft-sort-btn');
+    expect(sortBtn.textContent).toBe(t('ui.craft.sort.level'));
+    sortBtn.click();
+    expect(root.querySelector('.craft-sort-btn').textContent).toBe(
+      t('ui.craft.sort.level_desc'),
+    );
+  });
+
   it('shows weapon upgrades in the workshop tab with prices and effects', async () => {
     mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
     api.getInventory.mockResolvedValue(upgradeInventory());
@@ -1580,6 +1613,29 @@ describe('location arena entry', () => {
     expect(onArena).toHaveBeenCalledTimes(1);
   });
 
+  it('shows envoys as named people with a faction flag and role label', async () => {
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: { ...ZARYA, npcIds: ['soviet_envoy'], npcPortraits: {} },
+    });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'zarya' } });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const button = root.querySelector('.npc-item-envoy');
+    expect(button).toBeTruthy();
+    expect(button.textContent).toContain(t('npc.soviet_envoy.name'));
+    expect(button.textContent).toContain(t('ui.npc.role.envoy'));
+    expect(button.querySelector('.npc-item-flag').getAttribute('src')).toBe(
+      '/assets/icons/factions/soviet.png',
+    );
+  });
+
   it('opens the change modal and calls the paid change endpoint', async () => {
     mockLocationPage();
     api.getCharacter.mockResolvedValue({
@@ -1705,22 +1761,161 @@ describe('location arena entry', () => {
     renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
     await settle();
 
-    const rows = [...root.querySelectorAll('.actor-row')];
+    const rows = [...document.querySelectorAll('.actor-row')];
     expect(rows).toHaveLength(3);
     expect(rows[0].classList.contains('actor-self')).toBe(true);
     expect(rows[0].textContent).toContain(CHARACTER.name);
     expect(rows[0].textContent).toContain(t('ui.location.players.you'));
-    expect(rows[0].textContent).toContain(t('profession.medic.name'));
+    expect(rows[0].textContent).not.toContain(t('profession.medic.name'));
+    expect(
+      rows[0].querySelector('.nearby-profession-icon').getAttribute('src'),
+    ).toBe('/assets/icons/professions/medic.png');
     expect(rows[0].querySelector('.actor-attack')).toBeNull();
     // LAN players are real characters: no attack button, but they are marked.
     expect(rows[1].textContent).toContain('Лан-друг');
     expect(rows[1].textContent).toContain(t('ui.location.players.lan'));
-    expect(rows[1].textContent).toContain(t('profession.engineer.name'));
+    expect(rows[1].textContent).not.toContain(t('profession.engineer.name'));
+    expect(
+      rows[1].querySelector('.nearby-profession-icon').getAttribute('src'),
+    ).toBe('/assets/icons/professions/engineer.png');
     expect(rows[1].querySelector('.actor-attack')).toBeNull();
-    // Stub NPC: profession is shown, weapon is not, attack is available.
-    expect(rows[2].textContent).toContain(t('profession.mercenary.name'));
+    // Stub NPC: profession is an icon only, weapon is never shown.
+    expect(rows[2].textContent).not.toContain(t('profession.mercenary.name'));
+    expect(
+      rows[2].querySelector('.nearby-profession-icon').getAttribute('src'),
+    ).toBe('/assets/icons/professions/mercenary.png');
     expect(rows[2].textContent).not.toContain(t('item.m1911a1.name'));
     expect(rows[2].querySelector('.actor-attack')).toBeTruthy();
+  });
+
+  it('puts faction reputation in the actor tooltip without HP', async () => {
+    mockLocationPage();
+    api.getFactionState.mockResolvedValue({
+      status: 200,
+      data: {
+        membership: null,
+        reputationMax: 100,
+        factions: [{ id: 'usa', reputation: -15 }],
+      },
+    });
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: {
+        ...ZARYA,
+        actors: [
+          {
+            id: 55,
+            nameKey: 'actor.name.1',
+            factionId: 'usa',
+            factionNameKey: 'faction.usa.name',
+            icon: '🦅',
+            level: 3,
+            hp: 80,
+            hpMax: 80,
+            profession: 'mercenary',
+            archetype: 'neutral',
+            isPlayer: false,
+          },
+        ],
+      },
+    });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const row = document.querySelector('.nearby-row');
+    expect(row.dataset.tooltip).toContain(
+      t('ui.location.players.reputation', { rep: -15 }),
+    );
+    expect(row.dataset.tooltip).not.toMatch(/\bHP\b|80\s*\/\s*80/);
+    row.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    expect(document.querySelector('.nearby-tooltip.visible')).toBeTruthy();
+  });
+
+  it('collapses large actor lists behind a show-all button', async () => {
+    mockLocationPage();
+    const actors = Array.from({ length: 13 }, (_, index) => ({
+      id: 100 + index,
+      nameKey: 'actor.name.1',
+      factionId: 'neutral',
+      factionNameKey: 'ui.faction.neutral',
+      icon: '•',
+      level: 1,
+      hp: 40,
+      hpMax: 40,
+      profession: 'scavenger',
+      archetype: 'neutral',
+      isPlayer: false,
+    }));
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: { ...ZARYA, actors },
+    });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    expect(document.querySelectorAll('.nearby-row')).toHaveLength(12);
+    const more = document.querySelector('.nearby-more');
+    expect(more.textContent).toBe(t('ui.location.players.show_all', { n: 13 }));
+    more.click();
+    expect(document.querySelectorAll('.nearby-row')).toHaveLength(13);
+  });
+
+  it('offers help when a LAN player is fighting on the ally side', async () => {
+    mockLocationPage();
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: {
+        ...ZARYA,
+        lanPlayers: [
+          {
+            id: 2,
+            name: 'Лан-друг',
+            factionId: 'soviet',
+            factionNameKey: 'faction.soviet.name',
+            icon: '☭',
+            level: 4,
+            hp: 90,
+            hpMax: 90,
+            profession: 'engineer',
+            isLan: true,
+            isPlayer: false,
+          },
+        ],
+        activeBattles: [
+          {
+            id: 'battle-9',
+            hostName: 'Лан-друг',
+            canJoin: true,
+            joined: false,
+            participants: [
+              { characterId: 2, name: 'Лан-друг', side: 'player', hp: 90, hpMax: 90 },
+            ],
+          },
+        ],
+      },
+    });
+    api.joinBattle.mockResolvedValue({
+      status: 200,
+      data: { state: { id: 'battle-9' } },
+    });
+    const onBattle = vi.fn();
+
+    renderLocation(root, 'zarya', {
+      onMap: vi.fn(),
+      onCharacter: vi.fn(),
+      onBattle,
+    });
+    await settle();
+
+    const help = document.querySelector('.nearby-help');
+    expect(help).toBeTruthy();
+    help.click();
+    await settle();
+
+    expect(api.joinBattle).toHaveBeenCalledWith('battle-9', 'ally', 'ru');
+    expect(onBattle).toHaveBeenCalledWith('battle-9');
   });
 });
 

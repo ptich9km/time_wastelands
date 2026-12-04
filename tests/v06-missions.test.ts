@@ -40,14 +40,14 @@ function mission(id: string) {
 
 function makeDb(): Database.Database {
   const db = openDb(':memory:');
-  const character = createCharacter(db, { name: 'Боец', startLocationId: 'zarya' });
+  const character = createCharacter(db, { name: 'Боец', startLocationId: 'soviet_base' });
   // Missions require an equipped weapon (same guard as the Arena).
   const pipe = addItem(db, 'rusty_pipe', 1, null, [], true);
   equipItem(db, character, pipe.id, gameData);
   updateCharacter(db, {
     id: 1,
     level: 2,
-    location_id: 'zarya',
+    location_id: 'soviet_base',
     money: 100,
     perk_points: 0,
   });
@@ -62,7 +62,7 @@ describe('missions: rules', () => {
   afterEach(() => db.close());
 
   it('level band and location are enforced', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     expect(canAcceptMission(db, character, mission('clear_ash_road'))).toEqual({ ok: true });
     // Same office, but the band starts at level 5.
     expect(canAcceptMission(db, character, mission('rescue_hostages'))).toEqual({
@@ -113,7 +113,7 @@ describe('missions: rules', () => {
   it('the fee is required in character money, not in army_tag items', () => {
     updateCharacter(db, { id: 1, money: 0 });
     addItem(db, 'army_tag', 500);
-    const broke = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const broke = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     expect(canAcceptMission(db, broke, mission('clear_ash_road'))).toEqual({
       ok: false,
       error: 'no_fee',
@@ -143,7 +143,7 @@ describe('missions: run', () => {
   afterEach(() => db.close());
 
   it('acceptMission takes the fee, issues the kit and opens room 0', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     const m = mission('clear_ash_road');
     const medkitsBefore = countItem(db, 'medkit');
     const tagsBefore = countItem(db, 'army_tag');
@@ -167,7 +167,7 @@ describe('missions: run', () => {
   });
 
   it('a mission battle carries its context and fights on the battlefield', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     const m = mission('clear_ash_road');
     const accepted = acceptMission(db, character, m);
     if (!accepted.ok) throw new Error(accepted.error);
@@ -195,11 +195,11 @@ describe('missions: run', () => {
     expect(started.state.context.locationId).toBe(m.battleLocationId);
     // The character still stands at the office; the battlefield is context only.
     const fresh = updateCharacter(db, { id: 1 });
-    expect(fresh!.location_id).toBe('zarya');
+    expect(fresh!.location_id).toBe('soviet_base');
   });
 
   it('a mob fleeing does not abort the operation', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     const m = mission('clear_ash_road');
     const accepted = acceptMission(db, character, m);
     if (!accepted.ok) throw new Error(accepted.error);
@@ -251,7 +251,7 @@ describe('missions: run', () => {
   });
 
   it('a player flee still aborts the operation', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     const m = mission('clear_ash_road');
     const accepted = acceptMission(db, character, m);
     if (!accepted.ok) throw new Error(accepted.error);
@@ -303,7 +303,7 @@ describe('missions: run', () => {
   });
 
   it('completion pays money, reputation and items every time, the perk once', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     const m = mission('clear_ash_road');
     const moneyBefore = freshMoney(db);
     const repBefore = getReputation(db, m.factionId);
@@ -336,7 +336,7 @@ describe('missions: run', () => {
   });
 
   it('failMissionRun closes the run and frees the character', () => {
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     const accepted = acceptMission(db, character, mission('clear_ash_road'));
     if (!accepted.ok) throw new Error(accepted.error);
     failMissionRun(db, accepted.run.id);
@@ -348,7 +348,7 @@ describe('missions: run', () => {
       `INSERT INTO dungeon_runs (character_id, dungeon_id, current_room, status)
        VALUES (1, 'deep_mine_dungeon', 0, 'active')`,
     ).run();
-    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'zarya' })!;
+    const character = updateCharacter(db, { id: 1, level: 2, location_id: 'soviet_base' })!;
     expect(canAcceptMission(db, character, mission('clear_ash_road'))).toEqual({
       ok: false,
       error: 'active_dungeon_run',
@@ -388,7 +388,7 @@ describe('missions: API', () => {
       military: { totalMissions: number; rank: unknown };
       run: unknown;
     };
-    expect(body.officeLocationId).toBe('zarya');
+    expect(body.officeLocationId).toBe('soviet_base');
     expect(body.missions).toHaveLength(12);
     expect(body.military.totalMissions).toBe(0);
     expect(body.missions.find((m) => m.id === 'pepel_highway')!.minRank).toBe(1);

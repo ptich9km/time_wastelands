@@ -64,162 +64,6 @@
           "baseQty": 3
         },
         {
-          "itemId": "nagant_1895",
-          "baseQty": 1
-        },
-        {
-          "itemId": "tt_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pm_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pps43",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ppsh41",
-          "baseQty": 1
-        },
-        {
-          "itemId": "toz34",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m1911a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "luger_p08",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type54",
-          "baseQty": 1
-        },
-        {
-          "itemId": "psm_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aps_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "gsh18",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pya",
-          "baseQty": 1
-        },
-        {
-          "itemId": "lebedev_pl15",
-          "baseQty": 1
-        },
-        {
-          "itemId": "bizon",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pp2000",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sr2m",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ak47",
-          "baseQty": 1
-        },
-        {
-          "itemId": "akm",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ak74",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aks74u",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sks",
-          "baseQty": 1
-        },
-        {
-          "itemId": "svt40",
-          "baseQty": 1
-        },
-        {
-          "itemId": "an94",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aek971",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ak12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "a545",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mosin",
-          "baseQty": 1
-        },
-        {
-          "itemId": "svd",
-          "baseQty": 1
-        },
-        {
-          "itemId": "svds",
-          "baseQty": 1
-        },
-        {
-          "itemId": "vss",
-          "baseQty": 1
-        },
-        {
-          "itemId": "osv96",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rpk",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pkm",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pecheneg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "kord",
-          "baseQty": 1
-        },
-        {
-          "itemId": "nsv",
-          "baseQty": 1
-        },
-        {
-          "itemId": "saiga12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "vepr12",
-          "baseQty": 1
-        },
-        {
           "itemId": "rusty_pipe",
           "baseQty": 2
         },
@@ -242,30 +86,6 @@
         {
           "itemId": "welder_mask",
           "baseQty": 1
-        },
-        {
-          "itemId": "m9",
-          "baseQty": 2
-        },
-        {
-          "itemId": "model1897",
-          "baseQty": 2
-        },
-        {
-          "itemId": "p38",
-          "baseQty": 2
-        },
-        {
-          "itemId": "auto5",
-          "baseQty": 2
-        },
-        {
-          "itemId": "type59",
-          "baseQty": 2
-        },
-        {
-          "itemId": "norinco982",
-          "baseQty": 2
         },
         {
           "itemId": "bone_pistol",
@@ -559,7 +379,8 @@
           "itemId": "bone_sniper",
           "baseQty": 2
         }
-      ]
+      ],
+      "starterWeaponId": "m1911a1"
     },
     {
       "id": "rusty_key_shop",
@@ -879,7 +700,8 @@
           "itemId": "bone_sniper",
           "baseQty": 2
         }
-      ]
+      ],
+      "starterWeaponId": "luger_p08"
     },
     {
       "id": "caravan_shop",
@@ -1151,7 +973,293 @@
           "itemId": "bone_sniper",
           "baseQty": 2
         }
-      ]
+      ],
+      "starterWeaponId": "type54"
+    },
+    {
+      "id": "soviet_base_shop",
+      "nameKey": "shop.soviet_base_shop.name",
+      "locationId": "soviet_base",
+      "multiplier": 1.0,
+      "stock": [
+        {
+          "itemId": "hunting_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "medkit",
+          "baseQty": 5
+        },
+        {
+          "itemId": "grenade_f1",
+          "baseQty": 3
+        },
+        {
+          "itemId": "smoke_grenade",
+          "baseQty": 3
+        },
+        {
+          "itemId": "flashbang",
+          "baseQty": 2
+        },
+        {
+          "itemId": "molotov",
+          "baseQty": 2
+        },
+        {
+          "itemId": "throwing_knife",
+          "baseQty": 2
+        },
+        {
+          "itemId": "flare_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ammo_flare",
+          "baseQty": 5
+        },
+        {
+          "itemId": "chemicals",
+          "baseQty": 4
+        },
+        {
+          "itemId": "combat_stim",
+          "baseQty": 4
+        },
+        {
+          "itemId": "bandage",
+          "baseQty": 10
+        },
+        {
+          "itemId": "ammo_light",
+          "baseQty": 5
+        },
+        {
+          "itemId": "ammo_medium",
+          "baseQty": 3
+        },
+        {
+          "itemId": "nagant_1895",
+          "baseQty": 1
+        },
+        {
+          "itemId": "tt_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pps43",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ppsh41",
+          "baseQty": 1
+        },
+        {
+          "itemId": "toz34",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m1911a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "luger_p08",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type54",
+          "baseQty": 1
+        },
+        {
+          "itemId": "psm_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aps_pistol",
+          "baseQty": 1
+        },
+        {
+          "itemId": "gsh18",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pya",
+          "baseQty": 1
+        },
+        {
+          "itemId": "lebedev_pl15",
+          "baseQty": 1
+        },
+        {
+          "itemId": "bizon",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pp2000",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sr2m",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak47",
+          "baseQty": 1
+        },
+        {
+          "itemId": "akm",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak74",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aks74u",
+          "baseQty": 1
+        },
+        {
+          "itemId": "sks",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svt40",
+          "baseQty": 1
+        },
+        {
+          "itemId": "an94",
+          "baseQty": 1
+        },
+        {
+          "itemId": "aek971",
+          "baseQty": 1
+        },
+        {
+          "itemId": "ak12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "a545",
+          "baseQty": 1
+        },
+        {
+          "itemId": "mosin",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svd",
+          "baseQty": 1
+        },
+        {
+          "itemId": "svds",
+          "baseQty": 1
+        },
+        {
+          "itemId": "vss",
+          "baseQty": 1
+        },
+        {
+          "itemId": "osv96",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpk",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pkm",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pecheneg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "kord",
+          "baseQty": 1
+        },
+        {
+          "itemId": "nsv",
+          "baseQty": 1
+        },
+        {
+          "itemId": "saiga12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "vepr12",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rusty_pipe",
+          "baseQty": 2
+        },
+        {
+          "itemId": "fire_axe",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_jacket",
+          "baseQty": 3
+        },
+        {
+          "itemId": "canvas_pants",
+          "baseQty": 3
+        },
+        {
+          "itemId": "worn_boots",
+          "baseQty": 3
+        },
+        {
+          "itemId": "welder_mask",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m9",
+          "baseQty": 2
+        },
+        {
+          "itemId": "model1897",
+          "baseQty": 2
+        },
+        {
+          "itemId": "p38",
+          "baseQty": 2
+        },
+        {
+          "itemId": "auto5",
+          "baseQty": 2
+        },
+        {
+          "itemId": "type59",
+          "baseQty": 2
+        },
+        {
+          "itemId": "norinco982",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "pipe_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "scrap_hand_cannon",
+          "baseQty": 2
+        },
+        {
+          "itemId": "bone_sniper",
+          "baseQty": 2
+        }
+      ],
+      "starterWeaponId": "nagant_1895"
     }
   ]
 }

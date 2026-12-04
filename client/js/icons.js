@@ -28,6 +28,11 @@ function imageWithFallbacks(sources, fallbackText, className) {
   return img;
 }
 
+/** Generic sprite with an emoji/text fallback; used by UI icon screens. */
+export function spriteIcon(sources, fallbackText = '?', className = 'sprite-icon') {
+  return imageWithFallbacks(sources, fallbackText, className);
+}
+
 export function itemIcon(item, fallbackText = '?', className = 'item-icon') {
   const fallback = item?.icon ?? fallbackText;
   if (!item?.iconImage) return fallbackElement(fallback, className);
@@ -67,6 +72,12 @@ export function characterPortrait(character, className = 'char-portrait') {
 export function npcPortrait(npc, fallbackText = '💬', className = 'npc-portrait') {
   const id = typeof npc === 'string' ? npc : npc?.id;
   if (!id && !npc?.portrait) return fallbackElement(fallbackText, className);
-  const sources = [npc?.portrait, id ? `/assets/npcs/${id}.png` : null];
+  // Prefer the id-based runtime file so a stale server portrait path cannot
+  // show an old face after an art swap. The explicit data path is the fallback
+  // for NPCs that reuse another portrait (for example envoys).
+  const sources = [
+    id ? `/assets/npcs/${id}.png` : null,
+    npc?.portrait,
+  ];
   return imageWithFallbacks(sources, fallbackText, className);
 }

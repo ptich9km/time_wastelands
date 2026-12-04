@@ -18,7 +18,20 @@ import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
 import { ActivitiesFileSchema, type ActivitiesFile } from './activities';
 import { MilitaryRanksFileSchema, type MilitaryRanksFile } from './military-ranks';
 import { ContractsFileSchema, type ContractsFile } from './contracts';
+import { ProfessionRanksFileSchema, type ProfessionRanksFile } from './profession-ranks';
+import {
+  ServerConfigSchema,
+  applyServerOverrides,
+  defaultServerConfig,
+  type ServerConfig,
+} from './server-config';
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
+import {
+  ALL_FACTIONS,
+  FACTION_IDS,
+  GUILD_IDS,
+  PATROL_MOB_IDS,
+} from '../data/factions';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
 import { createMissionsFileSchema, type MissionsFile } from './missions';
 import {
@@ -34,6 +47,84 @@ import {
 
 function readJson(filePath: string): unknown {
   return JSON.parse(fs.readFileSync(filePath, 'utf8'));
+}
+
+/**
+ * The server tuning file is JSONC so a human can document knobs inline.
+ * Comments are stripped without touching string contents (for example URLs).
+ */
+function stripJsonComments(source: string): string {
+  let result = '';
+  let inString = false;
+  let escaped = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+
+  for (let i = 0; i < source.length; i += 1) {
+    const char = source[i];
+    const next = source[i + 1];
+
+    if (inLineComment) {
+      if (char === '\n') {
+        inLineComment = false;
+        result += char;
+      } else {
+        result += ' ';
+      }
+      continue;
+    }
+
+    if (inBlockComment) {
+      if (char === '*' && next === '/') {
+        inBlockComment = false;
+        result += '  ';
+        i += 1;
+      } else {
+        result += char === '\n' ? '\n' : ' ';
+      }
+      continue;
+    }
+
+    if (inString) {
+      result += char;
+      if (escaped) {
+        escaped = false;
+      } else if (char === '\\') {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+
+    if (char === '"') {
+      inString = true;
+      result += char;
+      continue;
+    }
+
+    if (char === '/' && next === '/') {
+      inLineComment = true;
+      result += '  ';
+      i += 1;
+      continue;
+    }
+
+    if (char === '/' && next === '*') {
+      inBlockComment = true;
+      result += '  ';
+      i += 1;
+      continue;
+    }
+
+    result += char;
+  }
+
+  return result;
+}
+
+function readJsonc(filePath: string): unknown {
+  return JSON.parse(stripJsonComments(fs.readFileSync(filePath, 'utf8')));
 }
 
 function formatZodError(err: z.ZodError): string {
@@ -56,6 +147,8 @@ export type GameData = {
   npcs: NpcsFile;
   perks: PerksFile;
   professions: ProfessionsFile;
+  // v0.6 Spec-15: shared profession rank ladder.
+  professionRanks: ProfessionRanksFile;
   abilities: AbilitiesFile;
   quests: QuestsFile;
   dungeons: DungeonsFile;
@@ -71,23 +164,159 @@ export type GameData = {
   activities?: ActivitiesFile;
   // v0.6: enlistment-office rank ladder; optional for partial fixtures.
   militaryRanks?: MilitaryRanksFile;
+  // v0.7: server tuning file (balance/spawn/runtime limits).
+  serverConfig: ServerConfig;
 };
 
-export function loadGameData(dataDir: string): GameData {
+function isBalancedJson(value: string): boolean {
+  let depth = 0;
+  let inString = false;
+  let escaped = false;
+  for (const char of value) {
+    if (inString) {
+      if (escaped) {
+        escaped = false;
+      } else if (char === '\\') {
+        escaped = true;
+      } else if (char === '"') {
+        inString = false;
+      }
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+    } else if (char === '[' || char === '{') {
+      depth += 1;
+    } else if (char === ']' || char === '}') {
+      depth -= 1;
+    }
+  }
+  return depth === 0 && !inString;
+}
+
+function stripInlineComment(value: string): string {
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < value.length; i += 1) {
+    const char = value[i];
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (char === '\\') escaped = true;
+      else if (char === '"') inString = false;
+      continue;
+    }
+    if (char === '"') {
+      inString = true;
+      continue;
+    }
+    if (char === '#' && (i === 0 || /\s/.test(value[i - 1]))) {
+      return value.slice(0, i);
+    }
+  }
+  return value;
+}
+
+function parseConfValue(raw: string): unknown {
+  const value = stripInlineComment(raw).trim();
+  if (value === '') return '';
+  try {
+    return JSON.parse(value);
+  } catch {
+    // Unquoted strings (host names, log levels) are valid INI-style values.
+    return value;
+  }
+}
+
+/** Minimal INI-style parser: [section.sub], key = value, # comments. */
+function parseServerConf(source: string): Record<string, unknown> {
+  const root: Record<string, unknown> = {};
+  let current: Record<string, unknown> = root;
+  const lines = source.split(/\r?\n/);
+
+  const sectionFor = (name: string): Record<string, unknown> => {
+    let node = root;
+    for (const part of name.split('.')) {
+      const existing = node[part];
+      if (!existing || typeof existing !== 'object' || Array.isArray(existing)) {
+        node[part] = {};
+      }
+      node = node[part] as Record<string, unknown>;
+    }
+    return node;
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i].trim();
+    if (!line || line.startsWith('#') || line.startsWith(';')) continue;
+
+    if (line.startsWith('[') && line.endsWith(']')) {
+      current = sectionFor(line.slice(1, -1).trim());
+      continue;
+    }
+
+    const eq = line.indexOf('=');
+    if (eq <= 0) {
+      throw new Error(`server.conf:${i + 1}: expected "key = value"`);
+    }
+    const key = line.slice(0, eq).trim();
+    let raw = line.slice(eq + 1).trim();
+
+    // Arrays/objects may span several lines; keep reading until brackets close.
+    while ((raw.startsWith('[') || raw.startsWith('{')) && !isBalancedJson(raw)) {
+      i += 1;
+      if (i >= lines.length) {
+        throw new Error(`server.conf:${i}: unterminated value for "${key}"`);
+      }
+      raw += `\n${lines[i]}`;
+    }
+
+    current[key] = parseConfValue(raw);
+  }
+
+  return root;
+}
+
+/**
+ * Reads data/config/server.conf (INI-style) or the legacy server.json.
+ * A missing file yields safe defaults.
+ */
+export function loadServerConfig(dataDir: string): ServerConfig {
+  const confFile = path.join(dataDir, 'config', 'server.conf');
+  if (fs.existsSync(confFile)) {
+    return ServerConfigSchema.parse(
+      parseServerConf(fs.readFileSync(confFile, 'utf8')),
+    );
+  }
+  const jsonFile = path.join(dataDir, 'config', 'server.json');
+  if (!fs.existsSync(jsonFile)) return defaultServerConfig();
+  return ServerConfigSchema.parse(readJsonc(jsonFile));
+}
+
+export function loadGameData(
+  dataDir: string,
+  serverConfig: ServerConfig = loadServerConfig(dataDir),
+): GameData {
   const world = WorldFileSchema.parse(readJson(path.join(dataDir, 'world.json')));
+
   const items = ItemsFileSchema.parse(readJson(path.join(dataDir, 'items.json')));
   const armorSets = ArmorSetsFileSchema.parse(readJson(path.join(dataDir, 'armor-sets.json')));
   const mobs = MobsFileSchema.parse(readJson(path.join(dataDir, 'mobs.json')));
   const phrases = BattlePhrasesFileSchema.parse(readJson(path.join(dataDir, 'battle_phrases.json')));
   const ru = I18nFileSchema.parse(readJson(path.join(dataDir, 'i18n', 'ru.json')));
   const en = I18nFileSchema.parse(readJson(path.join(dataDir, 'i18n', 'en.json')));
-  const battleConfig = BattleConfigSchema.parse(readJson(path.join(dataDir, 'config', 'battle.json')));
+  const rawBattle = readJson(path.join(dataDir, 'config', 'battle.json')) as Record<string, unknown>;
+  const battleConfig = BattleConfigSchema.parse(
+    applyServerOverrides(rawBattle, serverConfig),
+  );
   const levelTable = LevelTableSchema.parse(readJson(path.join(dataDir, 'level_table.json')));
   const shops = ShopsFileSchema.parse(readJson(path.join(dataDir, 'shops.json')));
   const npcs = NpcsFileSchema.parse(readJson(path.join(dataDir, 'npcs.json')));
   const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
   const professions = ProfessionsFileSchema.parse(
     readJson(path.join(dataDir, 'professions.json')),
+  );
+  const professionRanks = ProfessionRanksFileSchema.parse(
+    readJson(path.join(dataDir, 'profession-ranks.json')),
   );
   const abilities = AbilitiesFileSchema.parse(
     readJson(path.join(dataDir, 'abilities.json')),
@@ -140,6 +369,7 @@ export function loadGameData(dataDir: string): GameData {
     npcs,
     perks,
     professions,
+    professionRanks,
     abilities,
     quests,
     dungeons,
@@ -150,6 +380,7 @@ export function loadGameData(dataDir: string): GameData {
     contracts,
     worldEvents,
     missions,
+    serverConfig,
   });
   return {
     world,
@@ -164,6 +395,7 @@ export function loadGameData(dataDir: string): GameData {
     npcs,
     perks,
     professions,
+    professionRanks,
     abilities,
     quests,
     dungeons,
@@ -174,6 +406,7 @@ export function loadGameData(dataDir: string): GameData {
     contracts,
     worldEvents,
     missions,
+    serverConfig,
   };
 }
 
@@ -286,6 +519,12 @@ export function crossValidate(data: GameData): void {
     requiredKeys.add(npc.nameKey);
     npc.dialogueKeys.forEach((k) => requiredKeys.add(k));
     npc.rumorKeys.forEach((k) => requiredKeys.add(k));
+  }
+  for (const faction of ALL_FACTIONS) {
+    requiredKeys.add(faction.nameKey);
+  }
+  for (const rank of data.professionRanks.ranks) {
+    requiredKeys.add(rank.titleKey);
   }
   for (const perk of data.perks.perks) {
     requiredKeys.add(perk.nameKey);
@@ -421,8 +660,14 @@ export function crossValidate(data: GameData): void {
     }
   }
   for (const npc of data.npcs.npcs) {
-    if (!locById.has(npc.locationId)) {
+    const location = locById.get(npc.locationId);
+    if (!location) {
       errors.push(`npcs.${npc.id}: неизвестная locationId ${npc.locationId}`);
+    } else if (!location.npcIds.includes(npc.id)) {
+      errors.push(`npcs.${npc.id}: location.${location.id}.npcIds не содержит NPC`);
+    }
+    if (npc.guildId && !GUILD_IDS.includes(npc.guildId)) {
+      errors.push(`npcs.${npc.id}: неизвестный guildId ${npc.guildId}`);
     }
   }
 
@@ -498,7 +743,7 @@ export function crossValidate(data: GameData): void {
 
   // 8b. v0.6: mission offices are cities, the battlefield/mobs/items exist and
   // the reward faction is one of the four known factions.
-  const factionIds = new Set(['soviet', 'usa', 'europe', 'china']);
+  const factionIds = new Set(FACTION_IDS);
   for (const mission of data.missions?.missions ?? []) {
     const office = locById.get(mission.officeLocationId);
     if (!office || (office.type !== 'city' && !office.missionOffice)) {
@@ -565,14 +810,27 @@ export function crossValidate(data: GameData): void {
   }
 
   // 11. v0.6-LAN3: contracts and world events reference existing data.
+  // v0.6 Spec-15: profession, guild, board and patrol-target invariants.
+  const allFactionIds = new Set(ALL_FACTIONS.map((faction) => faction.id));
+  const knownKillTargets = new Set([...mobIds, ...PATROL_MOB_IDS]);
   for (const contract of data.contracts?.contracts ?? []) {
-    if (!locById.has(contract.locationId)) {
+    const location = locById.get(contract.locationId);
+    if (!location) {
       errors.push(`contracts.${contract.id}: unknown locationId ${contract.locationId}`);
+    } else if (!location.contractBoard) {
+      errors.push(`contracts.${contract.id}: location ${location.id} has no contract board`);
     }
-    if (contract.destinationId && !locById.has(contract.destinationId)) {
-      errors.push(`contracts.${contract.id}: unknown destinationId ${contract.destinationId}`);
+    if (contract.destinationId) {
+      const destination = locById.get(contract.destinationId);
+      if (!destination) {
+        errors.push(`contracts.${contract.id}: unknown destinationId ${contract.destinationId}`);
+      } else if (!destination.contractBoard) {
+        errors.push(
+          `contracts.${contract.id}: destination ${destination.id} has no contract board`,
+        );
+      }
     }
-    if (contract.kind === 'kill' && !mobIds.has(contract.targetId)) {
+    if (contract.kind === 'kill' && !knownKillTargets.has(contract.targetId)) {
       errors.push(`contracts.${contract.id}: unknown mob targetId ${contract.targetId}`);
     }
     if (contract.kind === 'deliver' && !itemIds.has(contract.targetId)) {
@@ -583,8 +841,92 @@ export function crossValidate(data: GameData): void {
         errors.push(`contracts.${contract.id}.rewards: unknown itemId ${item.itemId}`);
       }
     }
+    for (const rep of [
+      ...contract.rewards.reputations,
+      ...(contract.rewards.reputation ? [contract.rewards.reputation] : []),
+    ]) {
+      if (!allFactionIds.has(rep.factionId)) {
+        errors.push(
+          `contracts.${contract.id}.rewards: unknown reputation faction ${rep.factionId}`,
+        );
+      }
+    }
     if (contract.cargo && !itemIds.has(contract.cargo.itemId)) {
       errors.push(`contracts.${contract.id}.cargo: unknown itemId ${contract.cargo.itemId}`);
+    }
+    if (contract.factionId && !allFactionIds.has(contract.factionId)) {
+      errors.push(`contracts.${contract.id}: unknown factionId ${contract.factionId}`);
+    }
+    if (
+      contract.professionId &&
+      !data.professions.professions.some((p) => p.id === contract.professionId)
+    ) {
+      errors.push(`contracts.${contract.id}: unknown professionId ${contract.professionId}`);
+    }
+    if (contract.repairFactionId && !FACTION_IDS.includes(contract.repairFactionId)) {
+      errors.push(
+        `contracts.${contract.id}: unknown repairFactionId ${contract.repairFactionId}`,
+      );
+    }
+    if (
+      contract.forcedEncounterFactionId &&
+      !FACTION_IDS.includes(contract.forcedEncounterFactionId)
+    ) {
+      errors.push(
+        `contracts.${contract.id}: unknown forcedEncounterFactionId ${contract.forcedEncounterFactionId}`,
+      );
+    }
+  }
+
+  // 11a. v0.6 Spec-15: free cities and faction bases agree with the faction
+  // table, and a faction shop exposes its starter gun from its own armory.
+  for (const location of data.world.locations) {
+    if (location.freeCity && location.controllingFaction) {
+      errors.push(`world.${location.id}: free city cannot have controllingFaction`);
+    }
+    if (location.factionBase) {
+      const faction = ALL_FACTIONS.find((entry) => entry.id === location.factionBase);
+      if (!faction) {
+        errors.push(`world.${location.id}: unknown factionBase ${location.factionBase}`);
+      } else if (location.controllingFaction && location.controllingFaction !== faction.id) {
+        errors.push(`world.${location.id}: factionBase/controllingFaction mismatch`);
+      }
+    }
+  }
+  const itemByIdForShop = new Map(data.items.items.map((item) => [item.id, item]));
+  for (const shop of data.shops.shops) {
+    if (!shop.starterWeaponId) continue;
+    const starter = itemByIdForShop.get(shop.starterWeaponId);
+    if (!starter) {
+      errors.push(`shops.${shop.id}: unknown starterWeaponId ${shop.starterWeaponId}`);
+    } else if (starter.type !== 'weapon') {
+      errors.push(`shops.${shop.id}: starterWeaponId ${shop.starterWeaponId} is not a weapon`);
+    }
+    if (!shop.stock.some((entry) => entry.itemId === shop.starterWeaponId)) {
+      errors.push(`shops.${shop.id}: starterWeaponId missing from stock`);
+    }
+  }
+
+  // 11b. v0.6 Spec-15: one master per profession, guild contacts point at
+  // their guild and every guild contact exists.
+  const masters = new Map<string, string>();
+  for (const npc of data.npcs.npcs) {
+    if (!npc.professionId) continue;
+    if (!professionIds.has(npc.professionId)) {
+      errors.push(`npcs.${npc.id}: unknown professionId ${npc.professionId}`);
+    }
+    const previous = masters.get(npc.professionId);
+    if (previous) {
+      errors.push(`npcs.${npc.id}: второй мастер профессии ${npc.professionId} (${previous})`);
+    }
+    masters.set(npc.professionId, npc.id);
+  }
+  for (const guild of ALL_FACTIONS.filter((entry) => entry.kind === 'guild')) {
+    const contact = data.npcs.npcs.find((npc) => npc.id === guild.contactNpcId);
+    if (!contact) {
+      errors.push(`guild.${guild.id}: unknown contactNpcId ${guild.contactNpcId}`);
+    } else if (contact.guildId !== guild.id) {
+      errors.push(`guild.${guild.id}: контакт ${contact.id} не имеет guildId`);
     }
   }
 

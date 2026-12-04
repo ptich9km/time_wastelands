@@ -50,6 +50,7 @@ function serialize(app: FastifyInstance): QuestEntry[] {
     descriptionKey: entry.quest.descriptionKey,
     giverNpcId: entry.quest.giverNpcId,
     unlocksPsi: entry.quest.unlocksPsi,
+    ...(entry.quest.factionId ? { factionId: entry.quest.factionId } : {}),
     status: entry.status,
     progress: entry.progress,
     canStart: entry.canStart,

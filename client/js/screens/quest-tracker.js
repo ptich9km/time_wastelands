@@ -1,12 +1,30 @@
 // v0.2-C1b: quest tracker widget for the location and map screens.
-// Shows up to three active / ready-to-turn-in quests; hidden when empty.
+// v0.8: it is now a persistent right-rail panel. Story and profession quests
+// are pinned above the repeatable jobs; the whole list scrolls.
 
 import { getQuests } from '../api.js';
 import { t } from '../i18n.js';
 import { ensureRightRail } from './right-rail.js';
 import { questProgress, splitQuestGroups } from './quests.js';
 
-const MAX_ITEMS = 3;
+// The explicit set covers main-chain quests whose ids are stable; faction
+// quests are detected from the `factionId` the API now serializes.
+const STORY_QUESTS = new Set([
+  'wake_up',
+  'arena_trial',
+  'truth_of_silent_hour',
+  'psi_awakening',
+  'faction_intro_soviet',
+  'faction_intro_usa',
+  'faction_intro_europe',
+  'faction_intro_china',
+]);
+const PROFESSION_QUESTS = new Set([
+  'workshop_bone_pistol',
+  'workshop_pipe_carbine',
+  'workshop_scrap_hand_cannon',
+  'workshop_bone_sniper',
+]);
 
 let trackerEl = null;
 let generation = 0;
@@ -17,10 +35,28 @@ export function removeQuestTracker() {
   trackerEl = null;
 }
 
+function questKind(quest) {
+  if (quest.factionId || STORY_QUESTS.has(quest.questId)) return 'story';
+  if (PROFESSION_QUESTS.has(quest.questId)) return 'profession';
+  return null;
+}
+
+function kindRank(quest) {
+  const kind = questKind(quest);
+  return kind === 'story' ? 0 : kind === 'profession' ? 1 : 2;
+}
+
 function buildItem(quest, onOpen) {
   const row = document.createElement('button');
   const ready = quest.status === 'completed';
-  row.className = `quest-tracker-item${ready ? ' ready' : ''}`;
+  const kind = questKind(quest);
+  row.className = `quest-tracker-item${ready ? ' ready' : ''}${
+    kind ? ` priority-${kind}` : ''
+  }`;
+  if (kind) {
+    row.title = t(`ui.quest.kind.${kind}`);
+    row.dataset.kind = kind;
+  }
 
   let text;
   if (ready) {
@@ -33,33 +69,49 @@ function buildItem(quest, onOpen) {
       total,
     });
   }
-  row.textContent = `${ready ? '✅' : '📜'} ${text}`;
+  const marker = kind === 'story' ? '🎭' : kind === 'profession' ? '🛠' : ready ? '✅' : '📜';
+  row.textContent = `${marker} ${text}`;
   row.addEventListener('click', onOpen);
   return row;
 }
 
 // options: { onOpen() } — clicking a row opens the quest log.
 export async function renderQuestTracker(options = {}) {
-  removeQuestTracker();
-  const mine = generation;
+  const mine = ++generation;
 
   const { status, data } = await getQuests();
   if (mine !== generation || status !== 200 || !data) return;
 
   const groups = splitQuestGroups(data);
-  const entries = [...groups.completed, ...groups.active].slice(0, MAX_ITEMS);
-  if (entries.length === 0) return;
+  const entries = [...groups.completed, ...groups.active].sort((a, b) => {
+    const rank = kindRank(a) - kindRank(b);
+    if (rank !== 0) return rank;
+    const ready = Number(b.status === 'completed') - Number(a.status === 'completed');
+    if (ready !== 0) return ready;
+    return t(a.nameKey).localeCompare(t(b.nameKey));
+  });
 
-  const el = document.createElement('div');
+  // Reuse the connected widget so navigating between menus does not make the
+  // quest panel blink out while the request is in flight.
+  const el = trackerEl?.isConnected ? trackerEl : document.createElement('div');
   el.className = 'quest-tracker';
+  el.replaceChildren();
   const title = document.createElement('p');
   title.className = 'quest-tracker-title';
   title.textContent = t('ui.quests.title');
   el.append(title);
 
   const onOpen = () => options.onOpen?.();
-  for (const quest of entries) el.append(buildItem(quest, onOpen));
+  if (entries.length === 0) {
+    const empty = document.createElement('p');
+    empty.className = 'quest-tracker-empty';
+    empty.textContent = t('ui.quest.tracker_empty');
+    el.append(empty);
+  } else {
+    for (const quest of entries) el.append(buildItem(quest, onOpen));
+  }
 
   trackerEl = el;
-  ensureRightRail().quest.replaceChildren(el);
+  const slot = ensureRightRail().quest;
+  if (el.parentElement !== slot) slot.replaceChildren(el);
 }

@@ -250,6 +250,34 @@ export function openDb(dbFile: string): Database.Database {
   if (!columns.has('rewards_json')) {
     db.exec('ALTER TABLE battle_sessions ADD COLUMN rewards_json TEXT NULL');
   }
+
+  // v0.6 Spec-15: only one active contract per character. Older databases may
+  // already contain duplicates because the rule used to live in the economy
+  // layer only; close all but the newest active row before adding the index.
+  const activeContracts = db
+    .prepare(
+      `SELECT character_id, contract_id FROM character_contracts
+       WHERE status = 'active'
+       ORDER BY character_id, accepted_at DESC, contract_id`,
+    )
+    .all() as Array<{ character_id: number; contract_id: string }>;
+  const seenActive = new Set<number>();
+  const closeContract = db.prepare(
+    `UPDATE character_contracts SET status = 'completed', completed_at = datetime('now')
+     WHERE character_id = ? AND contract_id = ? AND status = 'active'`,
+  );
+  for (const row of activeContracts) {
+    if (!seenActive.has(row.character_id)) {
+      seenActive.add(row.character_id);
+      continue;
+    }
+    closeContract.run(row.character_id, row.contract_id);
+  }
+  db.exec(
+    `CREATE UNIQUE INDEX IF NOT EXISTS idx_character_contracts_active
+     ON character_contracts(character_id) WHERE status = 'active'`,
+  );
+
   // Created here, not in schema.sql: a pre-v0.4 characters table has no
   // account_id until the ALTER above runs.
   db.exec('CREATE INDEX IF NOT EXISTS idx_characters_account ON characters(account_id)');

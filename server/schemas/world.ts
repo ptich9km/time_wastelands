@@ -44,8 +44,13 @@ export const LocationSchema = z.object({
   // city (and accidentally gaining bank/rest/heal services).
   missionOffice: z.boolean().default(false),
   // v0.6-LAN3: faction that controls the location. Reputation with it changes
-  // shop prices and feeds the world-event context.
-  controllingFaction: z.string().optional(),
+  // shop prices and feeds the world-event context. v0.6 Spec-15: a free city
+  // has no controller.
+  controllingFaction: z.string().nullable().optional(),
+  // v0.6 Spec-15: free city / faction base / contract board flags.
+  freeCity: z.boolean().default(false),
+  factionBase: z.string().optional(),
+  contractBoard: z.boolean().default(false),
 });
 
 export const WorldFileSchema = z.object({

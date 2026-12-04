@@ -18,21 +18,30 @@ import {
   getDungeonCurrent,
   enterDungeon,
   trainRecipe,
-  attackLocationActor,
   attackCaravan,
   joinBattle,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
 import { availableDungeons, loadDungeons } from '../dungeon-catalog.js';
-import { npcPortrait } from '../icons.js';
+import { npcPortrait, spriteIcon } from '../icons.js';
 import { locationBackgroundUrl } from '../battle/backgrounds.js';
 import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
 import { questErrorText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
+import { renderNearbyPanel } from './nearby-panel.js';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
+
+// v0.8: envoys are people with a name and a faction, not "Soviet Envoy".
+// The city button shows the faction flag and the role label under the name.
+const ENVOY_FACTIONS = {
+  soviet_envoy: 'soviet',
+  usa_envoy: 'usa',
+  europe_envoy: 'europe',
+  china_envoy: 'china',
+};
 
 function cooldownRemainingSec(lastRestAt) {
   if (!lastRestAt) return 0;
@@ -259,6 +268,34 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
     rumorEl.textContent = `${t('ui.npc.rumor')} ${data.npc.rumor}`;
     dialog.append(rumorEl);
   }
+  if (data.npc.isProfessionMaster) {
+    const professionEl = document.createElement('p');
+    professionEl.className = 'npc-profession';
+    const rankText = data.npc.professionRank
+      ? t('ui.profession.rank', {
+          rank: data.npc.professionRank,
+          title: t(data.npc.professionRankTitleKey ?? 'profession.rank.1'),
+        })
+      : t('ui.profession.none');
+    const progressText = data.npc.nextRankPoints !== null && data.npc.nextRankPoints !== undefined
+      ? t('ui.profession.rank_progress', {
+          points: data.npc.professionPoints ?? 0,
+          next: data.npc.nextRankPoints,
+        })
+      : t('ui.profession.max_rank');
+    professionEl.textContent = `${t('ui.profession.master_title')} · ${
+      t(`profession.${data.npc.professionId}.name`)
+    } · ${rankText} · ${progressText}`;
+    dialog.append(professionEl);
+  }
+  if (data.npc.isGuildContact) {
+    const guildEl = document.createElement('p');
+    guildEl.className = 'npc-guild';
+    guildEl.textContent = t('ui.faction.guild_rank', {
+      rep: data.npc.guildReputation ?? 0,
+    });
+    dialog.append(guildEl);
+  }
   const questSection = document.createElement('div');
   questSection.className = 'npc-quests';
   dialog.append(questSection);
@@ -280,6 +317,19 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
   closeBtn.className = 'btn btn-secondary';
   closeBtn.textContent = t('ui.inventory.button.close');
   closeBtn.addEventListener('click', () => overlay.remove());
+  if (
+    handlers.onContracts &&
+    (data.npc.isProfessionMaster || data.npc.isGuildContact)
+  ) {
+    const contractsBtn = document.createElement('button');
+    contractsBtn.className = 'btn';
+    contractsBtn.textContent = t('ui.location.button.contracts');
+    contractsBtn.addEventListener('click', () => {
+      overlay.remove();
+      handlers.onContracts?.();
+    });
+    actions.append(contractsBtn);
+  }
   actions.append(logBtn, closeBtn);
   dialog.append(actions);
 
@@ -506,14 +556,6 @@ export function renderLocation(root, locationId, options) {
           makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.()),
         );
       }
-      if (options.onContracts) {
-        actionsEl.append(
-          makeButton(t('ui.location.button.contracts'), busy, () =>
-            options.onContracts?.(),
-          ),
-        );
-      }
-
       // v0.2-C6a: the workbench lives in every city; the screen itself is C6b.
       // v0.5: Zarya's workshop is the same screen with its own title, so the
       // city gets one button, not a duplicate workbench entry.
@@ -570,6 +612,39 @@ export function renderLocation(root, locationId, options) {
       }
     }
 
+    // v0.6 Spec-15: camps and faction bases expose services without being a
+    // full city (the caravan stop is the first such base).
+    if (currentLoc.type !== 'city') {
+      if (currentLoc.shopId && options.onShop) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.shop'), busy, () =>
+            options.onShop?.(currentLoc.shopId),
+          ),
+        );
+      }
+      if (options.onMissions && (currentLoc.missionOffice || currentLoc.activeMissionRun)) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.()),
+        );
+      }
+      if ((options.onWorkshop || options.onCraft) && currentLoc.crafting) {
+        actionsEl.append(
+          makeButton(t('ui.craft.button.workshop'), busy, () =>
+            (options.onWorkshop ?? options.onCraft)?.(),
+          ),
+        );
+      }
+    }
+
+    // v0.6 Spec-15: a contract board can exist outside a city (camps, ruins).
+    if (options.onContracts && currentLoc.contractBoard) {
+      actionsEl.append(
+        makeButton(t('ui.location.button.contracts'), busy, () =>
+          options.onContracts?.(),
+        ),
+      );
+    }
+
     if (!fullHp) {
       const healers = inventory.filter(
         (row) => row.item?.type === 'consumable' && (row.item.effect?.heal ?? 0) > 0,
@@ -624,6 +699,7 @@ export function renderLocation(root, locationId, options) {
         if (spot.kind === 'npc') {
           openNpcDialog(spot.target, errorEl, {
             onQuests: () => options.onQuests?.(),
+            onContracts: () => options.onContracts?.(),
             onCharacter: (updated) => {
               character = updated;
               options.onCharacterUpdated?.(updated);
@@ -763,6 +839,11 @@ export function renderLocation(root, locationId, options) {
         faction: t(`faction.${loc.controllingFaction}.name`),
       });
       worldInfo.append(control);
+    } else if (loc.freeCity) {
+      const control = document.createElement('p');
+      control.className = 'location-faction-control';
+      control.textContent = t('ui.map.free_city');
+      worldInfo.append(control);
     }
 
     // Stage 8: named NPCs of the location; a click opens the dialog modal.
@@ -771,13 +852,42 @@ export function renderLocation(root, locationId, options) {
     for (const npcId of loc.npcIds ?? []) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary npc-item';
+      const body = document.createElement('span');
+      body.className = 'npc-item-body';
       const label = document.createElement('span');
+      label.className = 'npc-item-name';
       label.textContent = t(`npc.${npcId}.name`);
-      btn.append(npcPortrait(npcId, '💬', 'npc-portrait'), label);
+      body.append(label);
+      const envoyFaction = ENVOY_FACTIONS[npcId];
+      if (envoyFaction) {
+        btn.classList.add('npc-item-envoy');
+        const role = document.createElement('span');
+        role.className = 'npc-item-role';
+        role.append(
+          spriteIcon(
+            [`/assets/icons/factions/${envoyFaction}.png`],
+            '🏳',
+            'npc-item-flag',
+          ),
+        );
+        const roleText = document.createElement('span');
+        roleText.textContent = t('ui.npc.role.envoy');
+        role.append(roleText);
+        body.append(role);
+      }
+      btn.append(
+        npcPortrait(
+          { id: npcId, portrait: loc.npcPortraits?.[npcId] },
+          '💬',
+          'npc-portrait',
+        ),
+        body,
+      );
       btn.addEventListener('click', () => {
         errorEl.textContent = '';
         openNpcDialog(npcId, errorEl, {
           onQuests: () => options.onQuests?.(),
+          onContracts: () => options.onContracts?.(),
           onCharacter: (updated) => {
             character = updated;
             options.onCharacterUpdated?.(updated);
@@ -788,15 +898,6 @@ export function renderLocation(root, locationId, options) {
       npcList.append(btn);
     }
 
-    // v0.5: generated stub players of this location. The faction icon sits next
-    // to the name; the attack button opens an inline confirmation.
-    const actors = loc.actors ?? [];
-    // v0.6: self, then real LAN characters in this location, then generated
-    // stub players. Only the stubs are attackable.
-    const lanPlayers = loc.lanPlayers ?? [];
-    const players = loc.player
-      ? [loc.player, ...lanPlayers, ...actors]
-      : [...lanPlayers, ...actors];
     // v0.6-LAN: every active battle in this location is listed separately, so
     // a location with several fights no longer hides all but the first one.
     const battleEntries = loc.activeBattles ?? (loc.activeBattle ? [loc.activeBattle] : []);
@@ -869,104 +970,6 @@ export function renderLocation(root, locationId, options) {
       }
     }
 
-    const actorTitle = document.createElement('h3');
-    actorTitle.className = 'location-connections-title';
-    actorTitle.textContent = t('ui.location.players.title');
-    const actorList = document.createElement('div');
-    actorList.className = 'actor-list';
-    if (players.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'location-meta';
-      empty.textContent = t('ui.location.players.empty');
-      actorList.append(empty);
-    }
-    for (const actor of players) {
-      const row = document.createElement('div');
-      row.className = `actor-row${actor.isPlayer ? ' actor-self' : ''}`;
-
-      const badge = document.createElement('span');
-      badge.className = 'actor-faction';
-      badge.dataset.faction = actor.factionId ?? 'neutral';
-      badge.textContent = actor.icon;
-      badge.title = t(actor.factionNameKey);
-
-      const name = document.createElement('span');
-      name.className = 'actor-name';
-      name.textContent = actor.isPlayer || actor.isLan
-        ? actor.name
-        : t(actor.nameKey);
-      if (actor.isPlayer) {
-        const you = document.createElement('span');
-        you.className = 'actor-you';
-        you.textContent = t('ui.location.players.you');
-        name.append(' ', you);
-      } else if (actor.isLan) {
-        const lan = document.createElement('span');
-        lan.className = 'actor-lan';
-        lan.textContent = t('ui.location.players.lan');
-        name.append(' ', lan);
-      }
-
-      const meta = document.createElement('span');
-      meta.className = 'actor-meta';
-      const metaParts = [t('ui.location.players.meta', { level: actor.level })];
-      if (actor.profession) {
-        metaParts.push(t(`profession.${actor.profession}.name`));
-      }
-      meta.textContent = metaParts.join(' · ');
-
-      row.append(badge, name, meta);
-
-      if (!actor.isPlayer && !actor.isLan) {
-        const attackBtn = document.createElement('button');
-        attackBtn.className = 'btn btn-secondary actor-attack';
-        attackBtn.textContent = t('ui.location.players.attack');
-
-        const confirm = document.createElement('div');
-        confirm.className = 'actor-confirm hidden';
-        const question = document.createElement('span');
-        question.className = 'actor-question';
-        question.textContent = t('ui.location.players.confirm', {
-          name: t(actor.nameKey),
-          faction: t(actor.factionNameKey),
-          level: actor.level,
-        });
-        const cancel = document.createElement('button');
-        cancel.className = 'btn btn-secondary';
-        cancel.textContent = t('ui.location.players.cancel');
-        const go = document.createElement('button');
-        go.className = 'btn btn-danger';
-        go.textContent = t('ui.location.players.attack');
-        confirm.append(question, cancel, go);
-
-        attackBtn.addEventListener('click', () => {
-          confirm.classList.remove('hidden');
-          attackBtn.classList.add('hidden');
-        });
-        cancel.addEventListener('click', () => {
-          confirm.classList.add('hidden');
-          attackBtn.classList.remove('hidden');
-        });
-        go.addEventListener('click', async () => {
-          go.disabled = true;
-          cancel.disabled = true;
-          errorEl.textContent = '';
-          const res = await attackLocationActor(actor.id, getLang());
-          if (res.status === 201 && res.data?.battleId) {
-            options.onBattle?.(res.data.battleId);
-            return;
-          }
-          go.disabled = false;
-          cancel.disabled = false;
-          errorEl.textContent = t('ui.location.players.error');
-        });
-
-        row.append(attackBtn, confirm);
-      }
-
-      actorList.append(row);
-    }
-
     const connTitle = document.createElement('h3');
     connTitle.className = 'location-connections-title';
     connTitle.textContent = t('ui.location.connections');
@@ -1013,8 +1016,8 @@ export function renderLocation(root, locationId, options) {
     body.append(desc, ambient, worldInfo, actionsEl, messageEl);
     if (npcList.children.length > 0) body.append(npcList);
     if (battleTitle && battleSection) body.append(battleTitle, battleSection);
-    body.append(actorTitle, actorList);
     body.append(connTitle, connList);
     renderActions();
+    renderNearbyPanel(loc, { onBattle: options.onBattle });
   })();
 }
