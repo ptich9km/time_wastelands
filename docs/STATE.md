@@ -2,8 +2,8 @@
 
 Updated: 2026-12-04
 Branch: `master`
-Last pushed commit: `7bf33a4` (`feat(game): add faction oaths, quest filters and weighted soundtrack`)
-Pending commit: v0.8 progression, quest targets, honest events, solo bosses, caravans, bank stacks and language fixes (see journal).
+Last pushed commit: `1444cbe` (`feat(game): add TZ stat points and honest world systems`)
+Pending commit: none.
 
 ## Closed
 
