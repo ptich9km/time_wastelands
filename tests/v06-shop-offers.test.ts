@@ -1,4 +1,4 @@
-// v0.6 economy: level 7-10 gear is event stock, not a permanent catalog.
+// v0.6 economy: level 15+ gear is event stock; 7-14 rotates in high-level shops.
 // Offers expire into caravans; winning the caravan pays the item exactly once.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
@@ -65,7 +65,7 @@ describe('v0.6 event shop offers and caravans', () => {
   });
   afterEach(() => db.close());
 
-  it('generates one level 7-10 offer for a shop on the master tick', () => {
+  it('generates one level 15+ offer for a shop on the master tick', () => {
     const now = new Date();
     const offers = ensureShopOffers(db, gameData, SHOP, now, () => 0);
     expect(offers).toHaveLength(1);
@@ -73,7 +73,7 @@ describe('v0.6 event shop offers and caravans', () => {
     expect(isEventOnlyItem(item)).toBe(true);
     expect(item.type === 'weapon' || item.type === 'armor').toBe(true);
     if (item.type === 'weapon' || item.type === 'armor') {
-      expect(item.level).toBeGreaterThanOrEqual(7);
+      expect(item.level).toBeGreaterThanOrEqual(15);
     }
     expect(new Date(offers[0].expiresAt).getTime()).toBeGreaterThan(now.getTime());
   });
@@ -91,7 +91,7 @@ describe('v0.6 event shop offers and caravans', () => {
       return lvl >= 3 && lvl <= 5;
     });
     const six = selected.filter((state) => level(state.itemId) === 6);
-    const eventOnly = states.filter((state) => level(state.itemId) >= 7);
+    const eventOnly = states.filter((state) => level(state.itemId) >= 15);
     const baseline = states.filter((state) => level(state.itemId) <= 2);
 
     expect(threeToFive.length).toBeGreaterThan(2);
@@ -152,6 +152,9 @@ describe('v0.6 event shop offers and caravans', () => {
     const now = new Date();
     const offers = ensureShopOffers(db, gameData, SHOP, now, () => 0);
     const offer = offers[0];
+    updateCharacter(db, {
+      id: 1, level: 22, str: 50, agi: 50, int: 50, end: 50, per: 50, intel: 50, money: 200000,
+    });
     const result = buyItem(db, gameData, SHOP.id, offer.itemId);
     expect(result.ok, JSON.stringify(result)).toBe(true);
     expect(getInventory(db).some((row) => row.itemId === offer.itemId)).toBe(true);
@@ -237,6 +240,9 @@ describe('v0.6 event shop offers and caravans', () => {
   it('exposes event offers through the shop API and buys them', async () => {
     const now = new Date();
     const offer = ensureShopOffers(db, gameData, SHOP, now, () => 0)[0];
+    updateCharacter(db, {
+      id: 1, level: 22, str: 50, agi: 50, int: 50, end: 50, per: 50, intel: 50, money: 200000,
+    });
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData);

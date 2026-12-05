@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "tiers": {
     "light": [
       {
@@ -388,6 +388,552 @@
         "colossus_armor",
         "colossus_trousers",
         "colossus_boots"
+      ]
+    },
+    {
+      "id": "tz_l9_sense",
+      "nameKey": "armor_set.tz_l9_sense.name",
+      "level": 9,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l9_sense_head",
+        "tz_l9_sense_torso",
+        "tz_l9_sense_jacket",
+        "tz_l9_sense_legs",
+        "tz_l9_sense_boots"
+      ]
+    },
+    {
+      "id": "tz_l9_striker",
+      "nameKey": "armor_set.tz_l9_striker.name",
+      "level": 9,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l9_striker_head",
+        "tz_l9_striker_torso",
+        "tz_l9_striker_jacket",
+        "tz_l9_striker_legs",
+        "tz_l9_striker_boots"
+      ]
+    },
+    {
+      "id": "tz_l9_warden",
+      "nameKey": "armor_set.tz_l9_warden.name",
+      "level": 9,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l9_warden_head",
+        "tz_l9_warden_torso",
+        "tz_l9_warden_jacket",
+        "tz_l9_warden_legs",
+        "tz_l9_warden_boots"
+      ]
+    },
+    {
+      "id": "tz_l10_insight",
+      "nameKey": "armor_set.tz_l10_insight.name",
+      "level": 10,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l10_insight_head",
+        "tz_l10_insight_torso",
+        "tz_l10_insight_jacket",
+        "tz_l10_insight_legs",
+        "tz_l10_insight_boots"
+      ]
+    },
+    {
+      "id": "tz_l10_vandal",
+      "nameKey": "armor_set.tz_l10_vandal.name",
+      "level": 10,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l10_vandal_head",
+        "tz_l10_vandal_torso",
+        "tz_l10_vandal_jacket",
+        "tz_l10_vandal_legs",
+        "tz_l10_vandal_boots"
+      ]
+    },
+    {
+      "id": "tz_l10_power",
+      "nameKey": "armor_set.tz_l10_power.name",
+      "level": 10,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l10_power_head",
+        "tz_l10_power_torso",
+        "tz_l10_power_jacket",
+        "tz_l10_power_legs",
+        "tz_l10_power_boots"
+      ]
+    },
+    {
+      "id": "tz_l11_mindforce",
+      "nameKey": "armor_set.tz_l11_mindforce.name",
+      "level": 11,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l11_mindforce_head",
+        "tz_l11_mindforce_torso",
+        "tz_l11_mindforce_jacket",
+        "tz_l11_mindforce_legs",
+        "tz_l11_mindforce_boots"
+      ]
+    },
+    {
+      "id": "tz_l11_energy",
+      "nameKey": "armor_set.tz_l11_energy.name",
+      "level": 11,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l11_energy_head",
+        "tz_l11_energy_torso",
+        "tz_l11_energy_jacket",
+        "tz_l11_energy_legs",
+        "tz_l11_energy_boots"
+      ]
+    },
+    {
+      "id": "tz_l11_rockhead",
+      "nameKey": "armor_set.tz_l11_rockhead.name",
+      "level": 11,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l11_rockhead_head",
+        "tz_l11_rockhead_torso",
+        "tz_l11_rockhead_jacket",
+        "tz_l11_rockhead_legs",
+        "tz_l11_rockhead_boots"
+      ]
+    },
+    {
+      "id": "tz_l12_flash",
+      "nameKey": "armor_set.tz_l12_flash.name",
+      "level": 12,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l12_flash_head",
+        "tz_l12_flash_torso",
+        "tz_l12_flash_jacket",
+        "tz_l12_flash_legs",
+        "tz_l12_flash_boots"
+      ]
+    },
+    {
+      "id": "tz_l12_desert",
+      "nameKey": "armor_set.tz_l12_desert.name",
+      "level": 12,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l12_desert_head",
+        "tz_l12_desert_torso",
+        "tz_l12_desert_jacket",
+        "tz_l12_desert_legs",
+        "tz_l12_desert_boots"
+      ]
+    },
+    {
+      "id": "tz_l12_fearless",
+      "nameKey": "armor_set.tz_l12_fearless.name",
+      "level": 12,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l12_fearless_head",
+        "tz_l12_fearless_torso",
+        "tz_l12_fearless_jacket",
+        "tz_l12_fearless_legs",
+        "tz_l12_fearless_boots"
+      ]
+    },
+    {
+      "id": "tz_l13_hypnotic",
+      "nameKey": "armor_set.tz_l13_hypnotic.name",
+      "level": 13,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l13_hypnotic_head",
+        "tz_l13_hypnotic_torso",
+        "tz_l13_hypnotic_jacket",
+        "tz_l13_hypnotic_legs",
+        "tz_l13_hypnotic_boots"
+      ]
+    },
+    {
+      "id": "tz_l13_beastmaster",
+      "nameKey": "armor_set.tz_l13_beastmaster.name",
+      "level": 13,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l13_beastmaster_head",
+        "tz_l13_beastmaster_torso",
+        "tz_l13_beastmaster_jacket",
+        "tz_l13_beastmaster_legs",
+        "tz_l13_beastmaster_boots"
+      ]
+    },
+    {
+      "id": "tz_l13_firestarter",
+      "nameKey": "armor_set.tz_l13_firestarter.name",
+      "level": 13,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l13_firestarter_head",
+        "tz_l13_firestarter_torso",
+        "tz_l13_firestarter_jacket",
+        "tz_l13_firestarter_legs",
+        "tz_l13_firestarter_boots"
+      ]
+    },
+    {
+      "id": "tz_l14_lancer",
+      "nameKey": "armor_set.tz_l14_lancer.name",
+      "level": 14,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l14_lancer_head",
+        "tz_l14_lancer_torso",
+        "tz_l14_lancer_jacket",
+        "tz_l14_lancer_legs",
+        "tz_l14_lancer_boots"
+      ]
+    },
+    {
+      "id": "tz_l14_ultimate",
+      "nameKey": "armor_set.tz_l14_ultimate.name",
+      "level": 14,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l14_ultimate_head",
+        "tz_l14_ultimate_torso",
+        "tz_l14_ultimate_jacket",
+        "tz_l14_ultimate_legs",
+        "tz_l14_ultimate_boots"
+      ]
+    },
+    {
+      "id": "tz_l14_anarchist",
+      "nameKey": "armor_set.tz_l14_anarchist.name",
+      "level": 14,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l14_anarchist_head",
+        "tz_l14_anarchist_torso",
+        "tz_l14_anarchist_jacket",
+        "tz_l14_anarchist_legs",
+        "tz_l14_anarchist_boots"
+      ]
+    },
+    {
+      "id": "tz_l15_mercurial",
+      "nameKey": "armor_set.tz_l15_mercurial.name",
+      "level": 15,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l15_mercurial_head",
+        "tz_l15_mercurial_torso",
+        "tz_l15_mercurial_jacket",
+        "tz_l15_mercurial_legs",
+        "tz_l15_mercurial_boots"
+      ]
+    },
+    {
+      "id": "tz_l15_fireguard",
+      "nameKey": "armor_set.tz_l15_fireguard.name",
+      "level": 15,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l15_fireguard_head",
+        "tz_l15_fireguard_torso",
+        "tz_l15_fireguard_jacket",
+        "tz_l15_fireguard_legs",
+        "tz_l15_fireguard_boots"
+      ]
+    },
+    {
+      "id": "tz_l15_nirvana",
+      "nameKey": "armor_set.tz_l15_nirvana.name",
+      "level": 15,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l15_nirvana_head",
+        "tz_l15_nirvana_torso",
+        "tz_l15_nirvana_jacket",
+        "tz_l15_nirvana_legs",
+        "tz_l15_nirvana_boots"
+      ]
+    },
+    {
+      "id": "tz_l16_ghost",
+      "nameKey": "armor_set.tz_l16_ghost.name",
+      "level": 16,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l16_ghost_head",
+        "tz_l16_ghost_torso",
+        "tz_l16_ghost_jacket",
+        "tz_l16_ghost_legs",
+        "tz_l16_ghost_boots"
+      ]
+    },
+    {
+      "id": "tz_l16_destroyer",
+      "nameKey": "armor_set.tz_l16_destroyer.name",
+      "level": 16,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l16_destroyer_head",
+        "tz_l16_destroyer_torso",
+        "tz_l16_destroyer_jacket",
+        "tz_l16_destroyer_legs",
+        "tz_l16_destroyer_boots"
+      ]
+    },
+    {
+      "id": "tz_l16_sentinel",
+      "nameKey": "armor_set.tz_l16_sentinel.name",
+      "level": 16,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l16_sentinel_head",
+        "tz_l16_sentinel_torso",
+        "tz_l16_sentinel_jacket",
+        "tz_l16_sentinel_legs",
+        "tz_l16_sentinel_boots"
+      ]
+    },
+    {
+      "id": "tz_l17_reanimator",
+      "nameKey": "armor_set.tz_l17_reanimator.name",
+      "level": 17,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l17_reanimator_head",
+        "tz_l17_reanimator_torso",
+        "tz_l17_reanimator_jacket",
+        "tz_l17_reanimator_legs",
+        "tz_l17_reanimator_boots"
+      ]
+    },
+    {
+      "id": "tz_l17_volcano",
+      "nameKey": "armor_set.tz_l17_volcano.name",
+      "level": 17,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l17_volcano_head",
+        "tz_l17_volcano_torso",
+        "tz_l17_volcano_jacket",
+        "tz_l17_volcano_legs",
+        "tz_l17_volcano_boots"
+      ]
+    },
+    {
+      "id": "tz_l17_steelknight",
+      "nameKey": "armor_set.tz_l17_steelknight.name",
+      "level": 17,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l17_steelknight_head",
+        "tz_l17_steelknight_torso",
+        "tz_l17_steelknight_jacket",
+        "tz_l17_steelknight_legs",
+        "tz_l17_steelknight_boots"
+      ]
+    },
+    {
+      "id": "tz_l18_templar",
+      "nameKey": "armor_set.tz_l18_templar.name",
+      "level": 18,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l18_templar_head",
+        "tz_l18_templar_torso",
+        "tz_l18_templar_jacket",
+        "tz_l18_templar_legs",
+        "tz_l18_templar_boots"
+      ]
+    },
+    {
+      "id": "tz_l18_overlord",
+      "nameKey": "armor_set.tz_l18_overlord.name",
+      "level": 18,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l18_overlord_head",
+        "tz_l18_overlord_torso",
+        "tz_l18_overlord_jacket",
+        "tz_l18_overlord_legs",
+        "tz_l18_overlord_boots"
+      ]
+    },
+    {
+      "id": "tz_l18_doomsday",
+      "nameKey": "armor_set.tz_l18_doomsday.name",
+      "level": 18,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l18_doomsday_head",
+        "tz_l18_doomsday_torso",
+        "tz_l18_doomsday_jacket",
+        "tz_l18_doomsday_legs",
+        "tz_l18_doomsday_boots"
+      ]
+    },
+    {
+      "id": "tz_l19_invader",
+      "nameKey": "armor_set.tz_l19_invader.name",
+      "level": 19,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l19_invader_head",
+        "tz_l19_invader_torso",
+        "tz_l19_invader_jacket",
+        "tz_l19_invader_legs",
+        "tz_l19_invader_boots"
+      ]
+    },
+    {
+      "id": "tz_l19_gladiator",
+      "nameKey": "armor_set.tz_l19_gladiator.name",
+      "level": 19,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l19_gladiator_head",
+        "tz_l19_gladiator_torso",
+        "tz_l19_gladiator_jacket",
+        "tz_l19_gladiator_legs",
+        "tz_l19_gladiator_boots"
+      ]
+    },
+    {
+      "id": "tz_l19_chrome",
+      "nameKey": "armor_set.tz_l19_chrome.name",
+      "level": 19,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l19_chrome_head",
+        "tz_l19_chrome_torso",
+        "tz_l19_chrome_jacket",
+        "tz_l19_chrome_legs",
+        "tz_l19_chrome_boots"
+      ]
+    },
+    {
+      "id": "tz_l20_supremo",
+      "nameKey": "armor_set.tz_l20_supremo.name",
+      "level": 20,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l20_supremo_head",
+        "tz_l20_supremo_torso",
+        "tz_l20_supremo_jacket",
+        "tz_l20_supremo_legs",
+        "tz_l20_supremo_boots"
+      ]
+    },
+    {
+      "id": "tz_l20_titan",
+      "nameKey": "armor_set.tz_l20_titan.name",
+      "level": 20,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l20_titan_head",
+        "tz_l20_titan_torso",
+        "tz_l20_titan_jacket",
+        "tz_l20_titan_legs",
+        "tz_l20_titan_boots"
+      ]
+    },
+    {
+      "id": "tz_l20_executor",
+      "nameKey": "armor_set.tz_l20_executor.name",
+      "level": 20,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l20_executor_head",
+        "tz_l20_executor_torso",
+        "tz_l20_executor_jacket",
+        "tz_l20_executor_legs",
+        "tz_l20_executor_boots"
+      ]
+    },
+    {
+      "id": "tz_l21_hunter",
+      "nameKey": "armor_set.tz_l21_hunter.name",
+      "level": 21,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "tz_l21_hunter_head",
+        "tz_l21_hunter_torso",
+        "tz_l21_hunter_jacket",
+        "tz_l21_hunter_legs",
+        "tz_l21_hunter_boots"
+      ]
+    },
+    {
+      "id": "tz_l21_explorer",
+      "nameKey": "armor_set.tz_l21_explorer.name",
+      "level": 21,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "tz_l21_explorer_head",
+        "tz_l21_explorer_torso",
+        "tz_l21_explorer_jacket",
+        "tz_l21_explorer_legs",
+        "tz_l21_explorer_boots"
+      ]
+    },
+    {
+      "id": "tz_l21_agony",
+      "nameKey": "armor_set.tz_l21_agony.name",
+      "level": 21,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "tz_l21_agony_head",
+        "tz_l21_agony_torso",
+        "tz_l21_agony_jacket",
+        "tz_l21_agony_legs",
+        "tz_l21_agony_boots"
       ]
     }
   ]

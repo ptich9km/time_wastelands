@@ -134,6 +134,8 @@ export const ParticipantSchema = z.object({
   id: z.string(), // unique within the battle: "player" | "mob_1" | "mob_2"
   kind: ParticipantKindSchema,
   refId: z.string(), // characterId ("1") for the player, mobId for a mob
+  // v0.12: visual alias for high-level mobs that reuse an existing sprite.
+  spriteId: z.string().optional(),
   stats: Stats6Schema,
   hp: z.number().int().min(0),
   hpMax: z.number().int().min(1),
@@ -301,6 +303,8 @@ export const BattleContextSchema = z.object({
   missionId: z.string().optional(),
   // v0.6 economy: a won caravan battle pays the carried item once.
   caravanId: z.number().int().min(1).optional(),
+  // v0.11: a fixed world blockade; victory clears its global intel.
+  blockadeId: z.string().optional(),
   // v0.5: faction rep is settled only after a won patrol/actor fight.
   factionVictimId: z.string().optional(),
   // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit

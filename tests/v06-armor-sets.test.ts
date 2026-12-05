@@ -53,8 +53,8 @@ function equipSet(db: Database.Database, setId: string, qualities: Array<'common
 }
 
 describe('v0.6 armor sets', () => {
-  it('has 24 sets of five armor pieces, all linked back to their set', () => {
-    expect(SETS).toHaveLength(24);
+  it('has 63 sets of five armor pieces, all linked back to their set', () => {
+    expect(SETS).toHaveLength(63);
     const setItems = new Set<string>();
     for (const set of SETS) {
       expect(set.items).toHaveLength(5);
@@ -69,7 +69,7 @@ describe('v0.6 armor sets', () => {
       }
       expect(slots.size).toBe(5);
     }
-    expect(setItems.size).toBe(120);
+    expect(setItems.size).toBe(315);
   });
 
   it('quality scales every armor zone', () => {

@@ -110,8 +110,8 @@ describe('world-repo', () => {
     let visible = getVisibleLocations(db, world, 'zarya');
     expect(visible.has('zarya')).toBe(true);
     expect(visible.has('ash_road')).toBe(true);
-    expect(visible.has('pepel')).toBe(false);
-    expect(visible.has('institute_9')).toBe(false);
+    expect(visible.has('pepel')).toBe(true);
+    expect(visible.has('institute_9')).toBe(true);
 
     markVisited(db, 'ash_road');
     visible = getVisibleLocations(db, world, 'zarya');
@@ -119,7 +119,7 @@ describe('world-repo', () => {
     // Посещённая локация остаётся видимой, даже когда игрок далеко.
     visible = getVisibleLocations(db, world, 'pepel');
     expect(visible.has('ash_road')).toBe(true);
-    expect(visible.has('institute_9')).toBe(false);
+    expect(visible.has('institute_9')).toBe(true);
   });
 
   it('cleanupWorldState удаляет строки локаций, которых нет в world.json', () => {
@@ -204,7 +204,7 @@ describe('world API', () => {
     expect(data.current).toBe('zarya');
     expect(data.visible).toContain('zarya');
     expect(data.visible).toContain('ash_road');
-    expect(data.visible).not.toContain('institute_9');
+    expect(data.visible).toContain('institute_9');
     for (const loc of data.locations) {
       expect(loc).not.toHaveProperty('descriptionKey');
       expect(loc).not.toHaveProperty('ambientKeys');
@@ -219,8 +219,8 @@ describe('world API', () => {
     const res404 = await get('/api/location/atlantis');
     expect(res404.status).toBe(404);
 
-    const res403 = await get('/api/location/institute_9');
-    expect(res403.status).toBe(403);
+    const resFar = await get('/api/location/institute_9');
+    expect(resFar.status).toBe(200);
 
     const res200 = await get('/api/location/ash_road');
     expect(res200.status).toBe(200);

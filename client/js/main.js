@@ -206,6 +206,7 @@ async function logoutToAuth() {
     account = null;
     characters = [];
     character = null;
+    stopRegenPoll();
     clearRememberedScreen();
     go('auth');
     if (exit) exit.disabled = false;
@@ -361,7 +362,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onArena: () => startArenaBattle(),
       // v0.2-B2b: taking a profession changes HP/AP, so the cached character is
       // updated from the POST reply.
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
@@ -371,13 +372,13 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderBank(root, {
       onBack: () => go('location', character.location_id),
       onCharacter: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'contracts') {
     renderContracts(root, {
       onBack: () => go('location', character.location_id),
       onCharacter: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'craft') {
     // v0.2-C6b: crafting changes money and inventory, so the cached character
@@ -386,13 +387,13 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onBack: () => go('location', character.location_id),
       onInventory: () => go('character'),
       onCharacter: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       titleKey: craftTitleKey,
     });
   } else if (screen === 'faction') {
     renderFaction(root, {
       onBack: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'perks') {
     // B1b: taking a perk changes perk_points and effective hp_max/ap_max, so
@@ -400,7 +401,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderPerks(root, {
       onBack: () => go('character'),
       onCharacter: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'quests') {
     // C1b: claiming a quest grants XP/money/items, so the cached character is
@@ -408,7 +409,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderQuests(root, {
       onBack: () => go('character'),
       onCharacter: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       focusQuestId: currentQuestId,
     });
     // The focus is one-shot: renderCurrent() can run again without the player
@@ -448,7 +449,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderLobby(root, {
       character,
       onBack: () => go('character'),
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'battle-map' && currentBattleId) {
     renderBattleMap(root, currentBattleId, {
@@ -498,22 +499,94 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenLobby: () => go('lobby'),
       // v0.8: stat-point spending re-renders the sheet from a fresh GET; the
       // shell cache must follow it or the next language switch shows old points.
-      onCharacterUpdated: (updated) => { character = updated; },
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   }
   void refreshRightRail();
+}
+
+// Mutation replies (perks, bank, quests, profession) return the character row
+// but not the GET-only `regen` block; keep the last known rate so the sheet does
+// not lose its regeneration line until the next poll.
+function applyCharacterUpdate(updated) {
+  if (!updated) return;
+  character = {
+    ...character,
+    ...updated,
+    regen: updated.regen ?? character?.regen,
+  };
 }
 
 async function loadCharacter() {
   const { status, data } = await getCharacter();
   if (status === 200) {
     character = data.character;
+    startRegenPoll();
   } else if (status === 404) {
     character = null;
+    stopRegenPoll();
   } else {
     throw new Error(`GET /api/character: ${status}`);
   }
   return character;
+}
+
+// v0.10: out-of-battle regeneration is online-only. This poll is both the
+// presence signal and the client update: the server grants at most one tick per
+// minute, and a hidden/closed tab simply stops asking.
+const REGEN_POLL_MS = 60_000;
+let regenTimer = null;
+
+function startRegenPoll() {
+  if (regenTimer) return;
+  regenTimer = setInterval(() => { void refreshOnlineRegen(); }, REGEN_POLL_MS);
+}
+
+function stopRegenPoll() {
+  if (regenTimer) {
+    clearInterval(regenTimer);
+    regenTimer = null;
+  }
+}
+
+async function refreshOnlineRegen() {
+  if (!character || document.visibilityState === 'hidden') return;
+  if (RAIL_HIDDEN.has(screen)) return;
+  const { status, data } = await getCharacter().catch(() => ({ status: 0, data: null }));
+  if (status === 401 || status === 404) {
+    stopRegenPoll();
+    return;
+  }
+  if (status !== 200 || !data?.character) return;
+  const next = data.character;
+  const changed =
+    next.hp_current !== character.hp_current ||
+    next.hp_max !== character.hp_max ||
+    next.regen?.perMinute !== character.regen?.perMinute;
+  character = next;
+  if (changed) updateHpBars(next);
+}
+
+// Targeted HP refresh: re-rendering the whole screen would reset scroll and the
+// selected inventory row once a minute.
+function updateHpBars(next) {
+  for (const bar of document.querySelectorAll('.hp-bar:not(.battle-hp-bar)')) {
+    const inSheet = bar.closest('.char-sheet') !== null;
+    const max = inSheet
+      ? (next.hpBreakdown?.total ?? next.hp_max)
+      : next.hp_max;
+    if (max <= 0) continue;
+    const pct = Math.max(0, Math.min(100, Math.round((next.hp_current / max) * 100)));
+    const fill = bar.querySelector('.hp-bar-fill');
+    if (fill) /** @type {HTMLElement} */ (fill).style.width = `${pct}%`;
+    const label = bar.querySelector('.bar-label');
+    if (label) {
+      label.textContent = t('ui.character.hp', {
+        cur: next.hp_current,
+        max,
+      });
+    }
+  }
 }
 
 function renderMusicButton() {

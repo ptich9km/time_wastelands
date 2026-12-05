@@ -35,6 +35,7 @@ import { onKill } from '../entities/quest';
 import { onContractKill } from '../economy/contracts';
 import { claimCaravan } from '../economy/caravans';
 import { recordFactionAttack } from '../entities/faction';
+import { markBlockadeCleared } from '../world/blockades';
 import {
   completeDungeon,
   exitDungeon,
@@ -328,7 +329,7 @@ function rollArmorSetDrops(
     const isBoss = mob.tags.includes('boss_candidate');
     if (!isGolden && !isBoss) continue;
     const minLevel = Math.max(1, mob.level - 1);
-    const maxLevel = Math.min(8, mob.level + 1);
+    const maxLevel = Math.min(21, mob.level + 1);
     const pool = sets.filter((set) => set.level >= minLevel && set.level <= maxLevel);
     if (pool.length === 0) continue;
     const set = pool[Math.floor(rng() * pool.length)] ?? pool[0];
@@ -562,9 +563,9 @@ function syncJoinedParticipant(
     const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
     while (
       levelable.level < maxLevel &&
-      newXp >= xpToNextLevel({ level: levelable.level, config: config.xp })
+      newXp >= xpToNextLevel({ level: levelable.level, config: config.xp, levelTable })
     ) {
-      const need = xpToNextLevel({ level: levelable.level, config: config.xp });
+      const need = xpToNextLevel({ level: levelable.level, config: config.xp, levelTable });
       const up = applyLevelUp({
         character: levelable,
         newLevel: levelable.level + 1,
@@ -759,9 +760,9 @@ function syncAfterBattleInternal(
       const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
       while (
         levelable.level < maxLevel &&
-        newXp >= xpToNextLevel({ level: levelable.level, config: config.xp })
+        newXp >= xpToNextLevel({ level: levelable.level, config: config.xp, levelTable })
       ) {
-        const need = xpToNextLevel({ level: levelable.level, config: config.xp });
+        const need = xpToNextLevel({ level: levelable.level, config: config.xp, levelTable });
         const up = applyLevelUp({
           character: levelable,
           newLevel: levelable.level + 1,
@@ -781,6 +782,10 @@ function syncAfterBattleInternal(
       // Starting and abandoning a fight no longer farms the contract counter.
       if (state.context.factionVictimId) {
         recordFactionAttack(db, state.context.factionVictimId);
+      }
+      if (state.context.blockadeId) {
+        markBlockadeCleared(db, state.context.blockadeId);
+        log(t('battle.log.blockade_cleared', lang, {}));
       }
 
       rewards.loot = collectLoot(

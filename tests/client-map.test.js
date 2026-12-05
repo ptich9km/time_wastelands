@@ -1,0 +1,255 @@
+// @vitest-environment jsdom
+// v0.10: the world map is a TimeZero-style 360×360 rectangle. Locations are
+// markers on the field, roads come from connections, and no 20×20 cell grid is
+// generated.
+
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+const mocks = vi.hoisted(() => ({
+  getWorld: vi.fn(),
+  getDungeons: vi.fn(),
+  travel: vi.fn(),
+}));
+
+vi.mock('../client/js/api.js', () => ({
+  getWorld: mocks.getWorld,
+  getDungeons: mocks.getDungeons,
+  travel: mocks.travel,
+}));
+vi.mock('../client/js/i18n.js', () => ({
+  t: (key) => key,
+  getLang: () => 'ru',
+}));
+
+import { renderMap, TRAVEL_TIME_MS } from '../client/js/screens/map.js';
+import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
+
+function location(id, x, y, connections = [], extra = {}) {
+  return {
+    id,
+    nameKey: `location.${id}.name`,
+    type: 'road',
+    coords: { x, y },
+    dangerLevel: 5,
+    levelRange: [1, 3],
+    connections,
+    isVisible: true,
+    isVisited: true,
+    controllingFaction: null,
+    freeCity: false,
+    services: {},
+    ...extra,
+  };
+}
+
+function settle() {
+  return new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+beforeEach(() => {
+  document.body.innerHTML = '<section id="root"></section>';
+  resetDungeonCatalog();
+  mocks.travel.mockReset();
+  mocks.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+  mocks.getWorld.mockResolvedValue({
+    status: 200,
+    data: {
+      size: { width: 360, height: 360 },
+      bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+      current: 'zarya',
+      visible: ['zarya', 'ash_road'],
+      locations: [
+        location('zarya', -150, -125, [{ to: 'ash_road', type: 'road' }], {
+          type: 'city',
+        }),
+        location('ash_road', -150, -75, [{ to: 'zarya', type: 'road' }]),
+        location('institute_9', 100, -75, [], { isVisible: false }),
+      ],
+    },
+  });
+});
+
+describe('world map 360×360', () => {
+  it('draws the TZ rectangle, roads and only visible markers', async () => {
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    const world = root.querySelector('.map-world');
+    expect(world).not.toBeNull();
+    expect(root.querySelector('.map-world-svg').getAttribute('viewBox')).toBe(
+      '-179 -179 359 359',
+    );
+    expect(root.querySelectorAll('.map-road')).toHaveLength(1);
+    expect(root.querySelectorAll('.map-location')).toHaveLength(2);
+    expect(root.querySelector('.map-location.current')).not.toBeNull();
+
+    const zarya = root.querySelector('[data-location-id="zarya"]');
+    expect(Number.parseFloat(zarya.style.left)).toBeCloseTo((29 / 359) * 100, 3);
+    expect(Number.parseFloat(zarya.style.top)).toBeCloseTo((54 / 359) * 100, 3);
+    expect(root.textContent).toContain('-179,-179');
+    expect(root.textContent).toContain('180,180');
+  });
+
+  it('opens the current location without a travel request', async () => {
+    const onLocation = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation, onTraveled: vi.fn() });
+    await settle();
+
+    root.querySelector('.map-location.current').click();
+    expect(onLocation).toHaveBeenCalledWith('zarya');
+    expect(mocks.travel).not.toHaveBeenCalled();
+  });
+
+  it('zooms the field and shows radiation/blockade badges', async () => {
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'ash_road'],
+        locations: [
+          location('zarya', 0, 0, [], {
+            type: 'city',
+            radiation: { min: 1, max: 2 },
+          }),
+          location('ash_road', 50, 50, [], {
+            blockade: {
+              id: 'b1',
+              nameKey: 'blockade.test.name',
+              descriptionKey: 'blockade.test.desc',
+              dangerBand: 'medium',
+              status: 'mobs',
+              mobIds: ['bandit_scout'],
+            },
+          }),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.map-marker-radiation')).not.toBeNull();
+    expect(root.querySelector('.map-marker-blockade')).not.toBeNull();
+    root.querySelectorAll('.map-zoom-btn')[1].click();
+    expect(root.querySelector('.map-world').style.width).toBe('200%');
+  });
+
+  it('lists places and previews a route without travelling', async () => {
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'ash_road', 'old_crossing'],
+        locations: [
+          location('zarya', 0, 0, [{ to: 'ash_road', type: 'road' }], { type: 'city' }),
+          location('ash_road', 40, 40, [
+            { to: 'zarya', type: 'road' },
+            { to: 'old_crossing', type: 'road' },
+          ]),
+          location('old_crossing', 80, 80, [{ to: 'ash_road', type: 'road' }]),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.map-place')).toHaveLength(3);
+    root.querySelector('[data-location-id="old_crossing"]').click();
+    expect(root.querySelector('.map-panel-title').textContent).toBe(
+      'location.old_crossing.name',
+    );
+    expect(root.querySelector('.map-route-line')).not.toBeNull();
+    expect(root.querySelector('.map-panel-path').textContent).toContain(
+      'location.zarya.name',
+    );
+    expect(root.querySelector('.map-auto-btn')).not.toBeNull();
+    expect(root.querySelector('.map-travel-btn')).toBeNull();
+    expect(mocks.travel).not.toHaveBeenCalled();
+  });
+
+  it('auto-travels through adjacent steps and calls onTraveled once', async () => {
+    const oldRoad = TRAVEL_TIME_MS.road;
+    TRAVEL_TIME_MS.road = 0;
+    mocks.travel.mockImplementation(async (to) => ({
+      status: 200,
+      data: { toLocationId: to, character: { location_id: to } },
+    }));
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'ash_road', 'old_crossing'],
+        locations: [
+          location('zarya', -100, -100, [{ to: 'ash_road', type: 'road' }], { type: 'city' }),
+          location('ash_road', 0, 0, [
+            { to: 'zarya', type: 'road' },
+            { to: 'old_crossing', type: 'road' },
+          ]),
+          location('old_crossing', 100, 100, [{ to: 'ash_road', type: 'road' }]),
+        ],
+      },
+    });
+    const onTraveled = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled });
+    await settle();
+    root.querySelector('[data-location-id="old_crossing"]').click();
+    root.querySelector('.map-auto-btn').click();
+    await new Promise((resolve) => setTimeout(resolve, 30));
+
+    expect(mocks.travel.mock.calls.map((call) => call[0])).toEqual([
+      'ash_road',
+      'old_crossing',
+    ]);
+    expect(onTraveled).toHaveBeenCalledTimes(1);
+    expect(onTraveled.mock.calls[0][0].toLocationId).toBe('old_crossing');
+    TRAVEL_TIME_MS.road = oldRoad;
+  });
+
+  it('filters the place list by search', async () => {
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+    const search = root.querySelector('.map-search');
+    search.value = 'institute';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    // The default fixture marks institute_9 as hidden, so the result is empty.
+    expect(root.querySelector('.map-list-empty')).not.toBeNull();
+  });
+
+  it('collapses nearby mines into a cluster and zooms in on click', async () => {
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'mine_a', 'mine_b'],
+        locations: [
+          location('zarya', -100, -100),
+          location('mine_a', 10, 10, [], { type: 'mine' }),
+          location('mine_b', 11, 10, [], { type: 'mine' }),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    const cluster = root.querySelector('.map-cluster');
+    expect(cluster).not.toBeNull();
+    expect(cluster.textContent).toContain('2');
+    cluster.click();
+    expect(root.querySelector('.map-world').style.width).toBe('800%');
+    expect(root.querySelectorAll('.map-location')).toHaveLength(3);
+  });
+});

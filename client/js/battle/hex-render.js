@@ -1221,11 +1221,12 @@ export function hexRender(container, params) {
       }
 
       if (p.kind === 'mob' && p.refId && !p.isHuman && !boss) {
+        const spriteRef = p.spriteId ?? p.refId;
         const files = p.isGolden
-          ? [`${p.refId}_golden.png`, `${p.refId}_elite.png`, `${p.refId}.png`]
+          ? [`${spriteRef}_golden.png`, `${spriteRef}_elite.png`, `${spriteRef}.png`]
           : p.isElite
-            ? [`${p.refId}_elite.png`, `${p.refId}.png`]
-            : [`${p.refId}.png`];
+            ? [`${spriteRef}_elite.png`, `${spriteRef}.png`]
+            : [`${spriteRef}.png`];
         const size = hexSize * 1.1;
         g.append(
           svgSprite(

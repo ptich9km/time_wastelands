@@ -358,6 +358,9 @@ export function buildBattleState(
   // v0.8: inventory weight penalty. Callers that know the profession pass its
   // carry multiplier; the default keeps old callers neutral.
   carryCapacityMult = 1,
+  // v0.11: fixed world blockade. Appended after the carry multiplier so old
+  // positional callers remain valid.
+  blockadeId?: string,
 ): BattleState {
   const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
   const now = new Date().toISOString();
@@ -387,6 +390,7 @@ export function buildBattleState(
       id: `mob_${i + 1}`,
       kind: 'mob',
       refId: effective.id,
+      ...(effective.spriteId ? { spriteId: effective.spriteId } : {}),
       stats: { ...effective.stats },
       hp: effective.hp,
       hpMax: effective.hp,
@@ -468,6 +472,7 @@ export function buildBattleState(
       mode: 'solo',
       ...(mine ? { mine } : {}),
       ...(caravanId !== undefined ? { caravanId } : {}),
+      ...(blockadeId !== undefined ? { blockadeId } : {}),
     },
     apCosts: effectiveConfig.apCosts,
     healLimit: {

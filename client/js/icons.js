@@ -40,7 +40,7 @@ export function itemIcon(item, fallbackText = '?', className = 'item-icon') {
 }
 
 export function mobIcon(participant, fallbackText = '?', className = 'mob-icon') {
-  const refId = participant?.refId;
+  const refId = participant?.spriteId ?? participant?.refId;
   if (!refId) return fallbackElement(fallbackText, className);
   // v0.4: golden wins over elite; a missing _golden asset falls back to base.
   const sources = participant.isGolden

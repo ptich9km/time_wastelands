@@ -40,7 +40,7 @@ function fileCopy(): DungeonsFile {
 
 describe('data/dungeons.json (C2c content)', () => {
   it('содержит 7 подземелий, включая шахту', () => {
-    expect(DUNGEONS).toHaveLength(7);
+    expect(DUNGEONS).toHaveLength(41);
     const ids = DUNGEONS.map((d) => d.id);
     for (const id of [
       'deep_mine_dungeon',

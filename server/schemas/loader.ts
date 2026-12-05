@@ -33,6 +33,9 @@ import {
   PATROL_MOB_IDS,
 } from '../data/factions';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
+import { createBlockadesFileSchema, type BlockadesFile } from './blockades';
+import { createMineCatalogFileSchema, type MineCatalogFile } from './mines';
+import { generateMineDungeons } from '../game/dungeons/mine-generator';
 import { createMissionsFileSchema, type MissionsFile } from './missions';
 import {
   createQuestsFileSchema,
@@ -152,6 +155,9 @@ export type GameData = {
   abilities: AbilitiesFile;
   quests: QuestsFile;
   dungeons: DungeonsFile;
+  // v0.11: fixed world blockades and the deterministic mine catalog.
+  blockades?: BlockadesFile;
+  mineCatalog?: MineCatalogFile;
   recipes: RecipesFile;
   // v0.6-LANb: optional so test fixtures that cast a partial object stay valid.
   gmEvents?: GmEventsFile;
@@ -337,11 +343,28 @@ export function loadGameData(
     npcIds: new Set(npcs.npcs.map((npc) => npc.id)),
     factionIds: new Set(FACTION_IDS),
   }).parse(readJson(path.join(dataDir, 'quests.json')));
+  const rawDungeons = readJson(path.join(dataDir, 'dungeons.json')) as { dungeons: unknown[] };
+  const mineCatalog = createMineCatalogFileSchema({
+    locationIds: new Set(world.locations.map((location) => location.id)),
+    mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
+    itemIds: new Set(items.items.map((item) => item.id)),
+    dungeonIds: new Set(
+      (rawDungeons.dungeons as Array<{ id: string }>).map((dungeon) => dungeon.id),
+    ),
+  }).parse(readJson(path.join(dataDir, 'mine-catalog.json')));
+  const generatedMines = generateMineDungeons(mineCatalog.mines);
   const dungeons = createDungeonsFileSchema({
     locationIds: new Set(world.locations.map((location) => location.id)),
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
-  }).parse(readJson(path.join(dataDir, 'dungeons.json')));
+  }).parse({
+    ...rawDungeons,
+    dungeons: [...rawDungeons.dungeons, ...generatedMines],
+  });
+  const blockades = createBlockadesFileSchema({
+    locationIds: new Set(world.locations.map((location) => location.id)),
+    mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
+  }).parse(readJson(path.join(dataDir, 'blockades.json')));
   const missions = createMissionsFileSchema({
     locationIds: new Set(world.locations.map((location) => location.id)),
     cityIds: new Set(
@@ -374,6 +397,8 @@ export function loadGameData(
     abilities,
     quests,
     dungeons,
+    blockades,
+    mineCatalog,
     recipes,
     gmEvents,
     activities,
@@ -400,6 +425,8 @@ export function loadGameData(
     abilities,
     quests,
     dungeons,
+    blockades,
+    mineCatalog,
     recipes,
     gmEvents,
     activities,
@@ -554,6 +581,10 @@ export function crossValidate(data: GameData): void {
     }
     if (dungeon.mine?.boss) requiredKeys.add(dungeon.mine.boss.nameKey);
   }
+  for (const blockade of data.blockades?.blockades ?? []) {
+    requiredKeys.add(blockade.nameKey);
+    requiredKeys.add(blockade.descriptionKey);
+  }
   for (const mission of data.missions?.missions ?? []) {
     requiredKeys.add(mission.nameKey);
     requiredKeys.add(mission.descriptionKey);
@@ -619,16 +650,18 @@ export function crossValidate(data: GameData): void {
     }
   }
 
-  // 5. Level table covers levels 1..10 without gaps; mob levels within 1..10
+  // 5. Level table covers 1..max without gaps; mob levels may exceed the
+  // player cap (endgame mobs up to 25) but not the hard content limit.
   const levelsPresent = new Set(data.levelTable.levels.map((l) => l.level));
-  for (let lvl = 1; lvl <= 10; lvl++) {
+  const maxPlayerLevel = Math.max(...data.levelTable.levels.map((l) => l.level));
+  for (let lvl = 1; lvl <= maxPlayerLevel; lvl++) {
     if (!levelsPresent.has(lvl)) {
       errors.push(`level_table: нет строки для уровня ${lvl}`);
     }
   }
   for (const mob of data.mobs.mobs) {
-    if (mob.level > 10) {
-      console.warn(`⚠️  mobs.${mob.id}: level ${mob.level} выше 10 — вне level_table`);
+    if (mob.level > 25) {
+      console.warn(`⚠️  mobs.${mob.id}: level ${mob.level} выше 25 — вне контент-лимита`);
     }
   }
 

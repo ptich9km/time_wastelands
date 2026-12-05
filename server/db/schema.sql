@@ -66,6 +66,8 @@ CREATE TABLE IF NOT EXISTS characters (
   psi_awakened INTEGER NOT NULL DEFAULT 0 CHECK (psi_awakened IN (0, 1)),
   -- Stage 06b-fix: last out-of-battle rest timestamp (ISO string).
   last_rest_at TEXT NULL,
+  -- v0.10: last online out-of-battle regeneration tick (ISO string).
+  last_regen_at TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   CHECK (str >= 1 AND str <= 50),
@@ -94,6 +96,16 @@ CREATE TABLE IF NOT EXISTS world_state (
   location_id TEXT PRIMARY KEY,
   respawn_at TEXT NOT NULL,            -- ISO datetime when mobs respawn here
   last_visited_at TEXT,                -- NULL = never visited (fog of war)
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- v0.11: blockade intel is world-wide, not per character. Once any character
+-- sees a blockaded location the roster becomes known; a won battle clears it.
+CREATE TABLE IF NOT EXISTS blockade_intel (
+  blockade_id TEXT PRIMARY KEY,
+  status TEXT NOT NULL DEFAULT 'unknown' CHECK (status IN ('unknown', 'mobs', 'safe')),
+  seen_at TEXT NULL,
+  cleared_at TEXT NULL,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 

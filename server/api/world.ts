@@ -38,6 +38,11 @@ import {
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { listCaravansAt } from '../game/economy/caravans';
 import { buildBattleState } from '../game/battle/start';
+import {
+  blockadeForLocation,
+  getBlockadeStatus,
+  markBlockadeSeen,
+} from '../game/world/blockades';
 import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
@@ -68,6 +73,8 @@ function toMapLocation(
     (dungeon) => dungeon.locationId === loc.id,
   );
   const hasWorkshop = loc.type === 'city' || loc.crafting;
+  const blockade = blockadeForLocation(app.gameData.blockades, loc.id);
+  const blockadeStatus = blockade ? getBlockadeStatus(app.db, blockade.id) : null;
   return {
     id: loc.id,
     type: loc.type,
@@ -86,6 +93,19 @@ function toMapLocation(
     freeCity: loc.freeCity,
     factionBase: loc.factionBase ?? null,
     contractBoard: loc.contractBoard,
+    radiation: loc.radiation ?? null,
+    blockade: blockade
+      ? {
+          id: blockade.id,
+          nameKey: blockade.nameKey,
+          descriptionKey: blockade.descriptionKey,
+          dangerBand: blockade.dangerBand,
+          status: blockadeStatus,
+          mobIds: blockadeStatus === 'mobs' || blockadeStatus === 'safe'
+            ? blockade.mobIds
+            : [],
+        }
+      : null,
     faction: faction
       ? { id: faction.id, nameKey: faction.nameKey, icon: faction.icon }
       : null,
@@ -149,10 +169,22 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     }
     const visible = getVisibleLocations(app.db, world, character.location_id);
     const visited = getVisitedLocations(app.db);
+    // v0.11: looking at a revealed location reveals its blockade roster for
+    // every character. The intel is global, not per-save-slot.
+    for (const locationId of visible) {
+      const blockade = blockadeForLocation(app.gameData.blockades, locationId);
+      if (blockade && getBlockadeStatus(app.db, blockade.id) !== 'safe') {
+        markBlockadeSeen(app.db, blockade.id);
+      }
+    }
     const battleByLocation = new Map(
       listActiveBattles(app.db).map((battle) => [battle.context.locationId, battle]),
     );
     return {
+      size: world.size,
+      // v0.10: the TZ map rectangle. Kept explicit because an even 360-wide
+      // grid starts at -179, not -180.
+      bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
       locations: world.locations.map((l) =>
         toMapLocation(app, l, visible, visited, battleByLocation),
       ),
@@ -173,6 +205,10 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const visible = getVisibleLocations(app.db, world, character.location_id);
     if (!visible.has(loc.id)) {
       return reply.status(403).send(notVisitedResponse());
+    }
+    const locBlockade = blockadeForLocation(app.gameData.blockades, loc.id);
+    if (locBlockade && getBlockadeStatus(app.db, locBlockade.id) !== 'safe') {
+      markBlockadeSeen(app.db, locBlockade.id);
     }
     const state = getWorldState(app.db, loc.id);
     ensureLocationActors(
@@ -287,6 +323,17 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       freeCity: loc.freeCity,
       factionBase: loc.factionBase ?? null,
       contractBoard: loc.contractBoard,
+      radiation: loc.radiation ?? null,
+      blockade: locBlockade
+        ? {
+            id: locBlockade.id,
+            nameKey: locBlockade.nameKey,
+            descriptionKey: locBlockade.descriptionKey,
+            dangerBand: locBlockade.dangerBand,
+            status: getBlockadeStatus(app.db, locBlockade.id),
+            mobIds: locBlockade.mobIds,
+          }
+        : null,
       event: activeEvent
         ? {
             ...activeEvent.event,
@@ -364,6 +411,62 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
 
     // Stage 7: an encounter may trigger on arrival, before the location update.
     const target = world.locations.find((l) => l.id === targetId)!;
+
+    // v0.11: fixed blockade. Unlike a random encounter, this is deterministic:
+    // the same roster blocks the road until a victory clears it globally.
+    const blockade = blockadeForLocation(app.gameData.blockades, targetId);
+    if (blockade && getBlockadeStatus(app.db, blockade.id) !== 'safe') {
+      if (getActiveBattleForParticipant(app.db, character.id)) {
+        return reply.status(409).send({ error: 'battle_already_active' });
+      }
+      const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const mobs = blockade.mobIds.map(
+        (id) => app.gameData.mobs.mobs.find((mob) => mob.id === id)!,
+      );
+      const battle = buildBattleState(
+        app.db,
+        world,
+        { ...character, location_id: targetId },
+        mobs,
+        lang,
+        app.gameData.items.items,
+        [],
+        app.gameData.battleConfig,
+        getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets,
+        1,
+        blockade.id,
+      );
+      ensureLocationActors(
+        app.db,
+        world,
+        character,
+        app.gameData.items.items,
+        undefined,
+        app.gameData.serverConfig?.actors,
+      );
+      createBattle(app.db, battle);
+      const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
+      markVisited(app.db, targetId);
+      openNeighbors(app.db, targetId, world);
+      onExplore(app.db, targetId, app.gameData.quests.quests);
+      return {
+        character: updated,
+        fromLocationId: character.location_id,
+        toLocationId: targetId,
+        battle,
+        blockade: {
+          id: blockade.id,
+          nameKey: blockade.nameKey,
+          dangerBand: blockade.dangerBand,
+        },
+      };
+    }
+
     const professionBonuses = getCharacterProfessionBonuses(
       app.db,
       app.gameData.professions.professions,

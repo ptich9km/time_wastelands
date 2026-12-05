@@ -102,7 +102,7 @@ function loc(id: string) {
 
 describe('data/mobs.json (C4 content)', () => {
   it('валиден и содержит 30 мобов', () => {
-    expect(MOBS).toHaveLength(30);
+    expect(MOBS).toHaveLength(48);
   });
 
   it('id мобов уникальны', () => {

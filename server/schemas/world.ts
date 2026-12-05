@@ -11,6 +11,16 @@ export const ConnectionSchema = z.object({
   type: ConnectionTypeSchema.default('plain'),
 });
 
+// v0.11: radiation is a per-location HP/minute range, matching the TZ client
+// string "Danger: %s - %s HP/min". Radiation cannot reduce HP below 1.
+export const RadiationRangeSchema = z
+  .object({
+    min: z.number().int().min(0).max(100),
+    max: z.number().int().min(0).max(100),
+  })
+  .refine((range) => range.max >= range.min, 'radiation.max >= radiation.min');
+export type RadiationRange = z.infer<typeof RadiationRangeSchema>;
+
 export const SpawnEntrySchema = z.object({
   mobId: IdSchema,
   weight: z.number().positive(),
@@ -24,9 +34,11 @@ export const LocationSchema = z.object({
   nameKey: I18nKey,
   descriptionKey: I18nKey,
   ambientKeys: z.array(I18nKey).min(1).max(10),
+  // v0.10: TimeZero-style world coordinates. The rectangle starts at
+  // (-179, -179) in the top-left and ends at (180, 180) bottom-right.
   coords: z.object({
-    x: z.number().int().min(0).max(19),
-    y: z.number().int().min(0).max(19),
+    x: z.number().int().min(-179).max(180),
+    y: z.number().int().min(-179).max(180),
   }),
   dangerLevel: z.number().int().min(0).max(100),
   levelRange: z.tuple([z.number().int().min(1), z.number().int().min(1)])
@@ -47,6 +59,8 @@ export const LocationSchema = z.object({
   // shop prices and feeds the world-event context. v0.6 Spec-15: a free city
   // has no controller.
   controllingFaction: z.string().nullable().optional(),
+  // v0.11: radiated wasteland/mine. Omitted means a safe location.
+  radiation: RadiationRangeSchema.optional(),
   // v0.6 Spec-15: free city / faction base / contract board flags.
   freeCity: z.boolean().default(false),
   factionBase: z.string().optional(),
@@ -56,8 +70,8 @@ export const LocationSchema = z.object({
 export const WorldFileSchema = z.object({
   version: z.string(),
   size: z.object({
-    width: z.number().int().min(1).max(50),
-    height: z.number().int().min(1).max(50),
+    width: z.number().int().min(1).max(400),
+    height: z.number().int().min(1).max(400),
   }),
   startLocationId: IdSchema,
   locations: z.array(LocationSchema).min(1),
@@ -69,9 +83,8 @@ export const WorldFileSchema = z.object({
       ctx.addIssue({ code: 'custom', message: `Дубликат location.id: ${loc.id}`, path: ['locations', i, 'id'] });
     }
     ids.add(loc.id);
-    if (loc.coords.x >= world.size.width || loc.coords.y >= world.size.height) {
-      ctx.addIssue({ code: 'custom', message: `Координаты вне карты: ${loc.id}`, path: ['locations', i, 'coords'] });
-    }
+    // v0.10: coordinates are absolute TZ coordinates (-179..180), validated by
+    // LocationSchema; `size` is the display rectangle, not an origin.
     const key = `${loc.coords.x},${loc.coords.y}`;
     if (coords.has(key)) {
       ctx.addIssue({ code: 'custom', message: `Координаты заняты: ${coords.get(key)} и ${loc.id}`, path: ['locations', i, 'coords'] });
@@ -91,11 +104,8 @@ export const WorldFileSchema = z.object({
       if (!back) {
         ctx.addIssue({ code: 'custom', message: `Асимметричная связь: ${loc.id} → ${target.id}`, path: ['locations', i, 'connections', j] });
       }
-      const dx = Math.abs(loc.coords.x - target.coords.x);
-      const dy = Math.abs(loc.coords.y - target.coords.y);
-      if (dx > 1 || dy > 1) {
-        ctx.addIssue({ code: 'custom', message: `Связь не по соседству: ${loc.id} → ${target.id}`, path: ['locations', i, 'connections', j] });
-      }
+      // v0.10: connections are roads across the 360×360 map, not grid
+      // adjacency. The pair itself is the travel contract.
     }
   }
 

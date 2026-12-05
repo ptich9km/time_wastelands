@@ -1,7 +1,7 @@
-// v0.6 economy: level 7-10 weapons and armor are not permanent shop stock.
+// v0.6 economy: level 15+ weapons and armor are not permanent shop stock.
 // They appear as one-unit offers on a 4-hour cadence, expire after 2-4 hours,
 // and leave on a caravan that can be intercepted. Level 1-2 gear is always
-// available through the normal restock; level 3-6 stays selective by shop.
+// available through the normal restock; level 3-14 stays selective by shop.
 
 import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
@@ -30,12 +30,12 @@ const CARAVAN_TTL_MS = 2 * 60 * 60 * 1000;
 
 export function isEventOnlyItem(item: Item): boolean {
   if (item.type !== 'weapon' && item.type !== 'armor') return false;
-  return item.level >= 7;
+  return item.level >= 15;
 }
 
 /**
- * Level 1-2 is the universal baseline. Level 3-6 is visible only while it fits
- * the city's level band, so a level-6 rifle is not sold in a level-5 town.
+ * Level 1-2 is the universal baseline. Level 3-14 is visible only while it fits
+ * the city's level band, so a level-14 rifle is not sold in a level-5 town.
  */
 export function isVisibleBaseItem(
   gameData: GameData,
@@ -91,8 +91,14 @@ function caravanGuards(item: Item): string[] {
   const level = item.type === 'weapon' || item.type === 'armor' ? item.level : 0;
   // v0.8: a level-7+ caravan carries late-game gear, so three low-tier guards
   // were too easy. A leader joins the escort; the truck itself is decorative.
+  if (level >= 19) {
+    return ['bandit_apex', 'robot_annihilator', 'spore_leviathan'];
+  }
+  if (level >= 15) {
+    return ['bandit_warlord', 'robot_war_machine', 'spore_colossus', 'bandit_overlord'];
+  }
   if (level >= 9) {
-    return ['marauder', 'bandit_brute', 'bandit_shooter', 'bandit_leader'];
+    return ['bandit_veteran', 'spore_reaper', 'robot_titan', 'bandit_leader'];
   }
   if (level >= 7) {
     return ['bandit_brute', 'bandit_shooter', 'marauder', 'bandit_leader'];

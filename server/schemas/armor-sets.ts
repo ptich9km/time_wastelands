@@ -58,7 +58,7 @@ export const ArmorSetTiersSchema = z
 export const ArmorSetSchema = z.object({
   id: IdSchema,
   nameKey: I18nKey,
-  level: z.number().int().min(1).max(8),
+  level: z.number().int().min(1).max(21),
   weightClass: z.enum(['light', 'medium', 'heavy']),
   // The thematic stat granted by the five-piece tier.
   stat: ArmorSetStatSchema,

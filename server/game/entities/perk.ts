@@ -75,6 +75,10 @@ export interface PerkBonuses {
   meleeMaxDamage: boolean;
   encounterSizeMult: number;
   resourceQtyMult: number;
+  // v0.10: out-of-battle regeneration multiplier (1 = base 2 x level/min).
+  regenMult: number;
+  // v0.11: additive percentage protection from radiation, capped by caller.
+  radiationResist: number;
 }
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
@@ -231,6 +235,8 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
     meleeMaxDamage: false,
     encounterSizeMult: 1,
     resourceQtyMult: 1,
+    regenMult: 1,
+    radiationResist: 0,
   };
 
   const byId = new Map(perks.map((perk) => [perk.id, perk]));
@@ -314,6 +320,13 @@ function addEffect(bonuses: PerkBonuses, effect: PerkEffect): void {
       break;
     case 'resource_qty_mult':
       bonuses.resourceQtyMult *= value;
+      break;
+    case 'regen_mult':
+      // Rank chains replace the previous value, they do not stack.
+      bonuses.regenMult = Math.max(bonuses.regenMult, value);
+      break;
+    case 'radiation_resist':
+      bonuses.radiationResist += value;
       break;
     case 'max_hp_flat':
       bonuses.maxHpFlat += value;

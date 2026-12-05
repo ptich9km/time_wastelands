@@ -50,6 +50,10 @@ export const PerkEffectTypeSchema = z.enum([
   'melee_max_damage',      // melee always rolls maximum damage
   'encounter_size_mult',   // more monsters per encounter (1.1 = +10%)
   'resource_qty_mult',     // more units per resource drop
+  // v0.10: out-of-battle regeneration multiplier (1.25 = +25%).
+  'regen_mult',
+  // v0.11: percentage protection from location radiation (50 = -50% damage).
+  'radiation_resist',
   // v0.6: psi-path trade-off. Firearms deal less damage; psi abilities scale up.
   'firearm_damage_mult',   // multiplier for non-melee weapon shots (0.9 = -10%)
 ]);

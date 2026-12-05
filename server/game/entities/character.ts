@@ -63,6 +63,9 @@ export const CREATION_MIN: Record<StatKey, number> = {
   intel: 0,
 };
 export const CREATION_MAX = 8;
+// v0.12: allocated stats stop at 50. Equipment/perk/set bonuses can still push
+// the effective value above this; the cap only limits the free-point pool.
+export const STAT_MAX = 50;
 export const GENDERS: Gender[] = ['male', 'female'];
 
 // v0.4 portraits: exactly eight sprites from the atlas in import/. The client
@@ -277,6 +280,10 @@ export function createCharacter(
     // creation grant, not a level-table row; applyLevelUp adds only deltas, so
     // it survives the first level-up.
     db.prepare('UPDATE characters SET perk_points = 1 WHERE id = ?').run(character.id);
+    // v0.10: a new character starts the online regeneration clock immediately;
+    // the first GET must not treat the creation time as an offline gap.
+    db.prepare('UPDATE characters SET last_regen_at = ? WHERE id = ?')
+      .run(new Date().toISOString(), character.id);
     // The new row is not "the oldest character" on a multi-character account:
     // bind it for the starter kit and skill inserts.
     return runWithCharacter(character.id, () => {

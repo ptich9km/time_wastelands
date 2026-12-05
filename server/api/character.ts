@@ -8,6 +8,7 @@ import {
   createCharacter,
   getCharacter,
   recalcDerivedStats,
+  STAT_MAX,
   type StatKey,
 } from '../game/entities/character';
 import { listCharacters, updateCharacter } from '../db/character-repo';
@@ -23,6 +24,9 @@ import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getEquipped } from '../db/inventory-repo';
 import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
+import { applyOnlineRegen } from '../game/entities/regeneration';
+import { getRadiationProtection } from '../game/entities/radiation';
+import { xpToNextLevel } from '../game/battle/formulas';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -43,10 +47,32 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.militaryRanks?.ranks ?? [],
     );
-    const character = getCharacter(app.db);
-    if (!character) {
+    const stored = getCharacter(app.db);
+    if (!stored) {
       return reply.status(404).send({ error: 'no_character' });
     }
+    // v0.10: the online client polls this endpoint once a minute; the tick is
+    // gated server-side, so a poll storm cannot stack healing.
+    // v0.11: the same pulse applies that location's radiation damage.
+    const location = app.gameData.world.locations.find(
+      (loc) => loc.id === stored.location_id,
+    );
+    const radiationProtection = getRadiationProtection(
+      app.db,
+      app.gameData.items?.items ?? [],
+      app.gameData.perks?.perks ?? [],
+    );
+    const regenResult = applyOnlineRegen(
+      app.db,
+      stored,
+      app.gameData.perks?.perks ?? [],
+      Date.now(),
+      {
+        radiation: location?.radiation,
+        radiationProtection,
+      },
+    );
+    const character = regenResult.character;
     // v0.2-B3: all 7 skills ride along with the character payload.
     // v0.5-fix: with the battle config loaded each row also carries its
     // resolved level and effect; partial fixtures get the raw rows.
@@ -102,10 +128,23 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     // v0.9: 3/4/5-piece tiers add flat HP/AP on top of the END-derived delta.
     const hpTotal = character.hp_max + hpDelta + setBonuses.hpFlat;
     const apTotal = character.ap_max + apDelta + setBonuses.apFlat;
+    const levelTable = app.gameData.levelTable;
+    const maxLevel = levelTable
+      ? Math.max(...levelTable.levels.map((row) => row.level))
+      : 10;
+    const xpNext = character.level < maxLevel && battle
+      ? xpToNextLevel({
+          level: character.level,
+          config: battle.xp,
+          levelTable,
+        })
+      : null;
     return {
       character: {
         ...character,
         ...stats,
+        xpNext,
+        maxLevel,
         hp_max: character.hp_max + hpDelta + setBonuses.hpFlat,
         hp_current: Math.min(
           character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat),
@@ -156,6 +195,16 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
             app.gameData.items?.items ?? [],
             setBonuses,
           ) ?? undefined,
+        regen: {
+          perMinute: regenResult.perMinute,
+          multiplier: regenResult.multiplier,
+          lastAt: character.last_regen_at,
+        },
+        radiation: {
+          range: regenResult.radiationRange ?? null,
+          protection: regenResult.radiationProtection,
+          damage: regenResult.radiationDamage,
+        },
         military,
         ...(character.profession
           ? {
@@ -244,6 +293,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'no_stat_points' });
     }
     const key = stat as StatKey;
+    if (character[key] + amount > STAT_MAX) {
+      return reply.status(400).send({ error: 'stat_cap' });
+    }
     const next = { ...character, [key]: character[key] + amount, stat_points: character.stat_points - amount };
     const perkBonuses = getCharacterPerkBonuses(app.db, app.gameData.perks?.perks ?? []);
     const professionBonuses = getCharacterProfessionBonuses(

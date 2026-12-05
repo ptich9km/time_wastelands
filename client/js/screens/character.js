@@ -132,9 +132,12 @@ function bindStatButtons(host, root, options) {
   });
 }
 
+const STAT_CAP = 50;
+
 function statRow(key, value, breakdown = null, canSpend = false) {
   const buffed = breakdown && breakdown.total !== breakdown.base;
   const tip = buffed ? statBreakdownText(breakdown) : '';
+  const baseValue = breakdown?.base ?? value;
   return `
     <div class="stat-row${buffed ? ' buffed' : ''}"${tip ? ` data-tooltip="${escapeAttr(tip)}"` : ''}>
       <span class="stat-name-wrap">
@@ -142,7 +145,7 @@ function statRow(key, value, breakdown = null, canSpend = false) {
         <small class="stat-desc">${t(`ui.stat.${key}.desc`)}</small>
       </span>
       <span class="stat-value">${value}</span>
-      ${canSpend ? `<button type="button" class="stat-add" data-stat="${key}" title="${t('ui.stat.add')}">+</button>` : ''}
+      ${canSpend && baseValue < STAT_CAP ? `<button type="button" class="stat-add" data-stat="${key}" title="${t('ui.stat.add')}">+</button>` : baseValue >= STAT_CAP ? `<span class="stat-cap" title="${t('ui.stat.cap')}">MAX</span>` : ''}
     </div>`;
 }
 
@@ -219,7 +222,7 @@ export function renderCharacter(root, character, options = {}) {
   const apBuffed = character.apBreakdown && apTotal !== character.apBreakdown.base;
   const hpTip = hpBuffed ? lifeBreakdownText(character.hpBreakdown) : '';
   const apTip = apBuffed ? lifeBreakdownText(character.apBreakdown) : '';
-  const xpNext = 600 * character.level;
+  const xpNext = character.xpNext === null ? null : character.xpNext ?? 600 * character.level;
   const locationName = t(`location.${character.location_id}.name`);
 
   const el = document.createElement('div');
@@ -241,7 +244,9 @@ export function renderCharacter(root, character, options = {}) {
         <p>${t('ui.character.gender', {
           gender: t(`ui.character.create.gender.${character.gender === 'female' ? 'female' : 'male'}`),
         })}</p>
-        <p>${t('ui.character.xp', { xp: character.xp, next: xpNext })}</p>
+        <p>${xpNext === null
+          ? t('ui.character.max_level', { level: character.level })
+          : t('ui.character.xp', { xp: character.xp, next: xpNext })}</p>
         <p title="${t('ui.character.money_tooltip')}">🪖 ${t('ui.character.money', { money: character.money })}</p>
         <p>${t('ui.character.location', { name: locationName })}</p>
         ${character.profession
@@ -278,6 +283,26 @@ export function renderCharacter(root, character, options = {}) {
               cur: character.psi_current ?? 0,
               max: character.psi_max,
             })}</p>`
+          : ''}
+        ${character.regen?.perMinute > 0
+          ? `<p class="char-regen">${t('ui.character.regen', {
+              hp: character.regen.perMinute,
+            })}${
+              character.regen.multiplier > 1
+                ? ` · ${t('ui.character.regen_bonus', {
+                    mult: character.regen.multiplier,
+                  })}`
+                : ''
+            }</p>`
+          : ''}
+        ${character.radiation?.range
+          ? `<p class="char-radiation">${t('ui.character.radiation', {
+              min: character.radiation.range.min,
+              max: character.radiation.range.max,
+              protection: character.radiation.protection,
+            })}${character.radiation.damage > 0
+              ? ` · ${t('ui.character.radiation_tick', { hp: character.radiation.damage })}`
+              : ''}</p>`
           : ''}
         ${character.perk_points > 0
           ? `<p>${t('ui.character.perk_points', { n: character.perk_points })}

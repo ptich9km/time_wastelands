@@ -1,5 +1,5 @@
 {
-  "version": "2.4",
+  "version": "3.0",
   "items": [
     {
       "id": "rusty_pipe",
@@ -11942,6 +11942,7334 @@
         "recipe",
         "one_shot"
       ]
+    },
+    {
+      "id": "tz_l9_sense_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l9_sense_head.name",
+      "descriptionKey": "item.tz_l9_sense_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l9_sense_head.png",
+      "price": 4153,
+      "weight": 5.2,
+      "level": 9,
+      "armor": {
+        "head": 62,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 9,
+        "agi": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_sense",
+        "light"
+      ],
+      "setId": "tz_l9_sense"
+    },
+    {
+      "id": "tz_l9_sense_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l9_sense_torso.name",
+      "descriptionKey": "item.tz_l9_sense_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l9_sense_torso.png",
+      "price": 5934,
+      "weight": 7.0,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 112,
+        "arms": 33,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 9,
+        "agi": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_sense",
+        "light"
+      ],
+      "setId": "tz_l9_sense"
+    },
+    {
+      "id": "tz_l9_sense_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l9_sense_jacket.name",
+      "descriptionKey": "item.tz_l9_sense_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l9_sense_jacket.png",
+      "price": 6527,
+      "weight": 8.7,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 89,
+        "arms": 44,
+        "legs": 44
+      },
+      "requirements": {
+        "level": 9,
+        "agi": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_sense",
+        "light"
+      ],
+      "setId": "tz_l9_sense"
+    },
+    {
+      "id": "tz_l9_sense_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l9_sense_legs.name",
+      "descriptionKey": "item.tz_l9_sense_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l9_sense_legs.png",
+      "price": 4747,
+      "weight": 5.7,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 47
+      },
+      "requirements": {
+        "level": 9,
+        "agi": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_sense",
+        "light"
+      ],
+      "setId": "tz_l9_sense"
+    },
+    {
+      "id": "tz_l9_sense_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l9_sense_boots.name",
+      "descriptionKey": "item.tz_l9_sense_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l9_sense_boots.png",
+      "price": 3560,
+      "weight": 3.5,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "requirements": {
+        "level": 9,
+        "agi": 9
+      },
+      "rarity": "rare",
+      "durability": 151,
+      "tags": [
+        "set",
+        "tz_l9_sense",
+        "light"
+      ],
+      "setId": "tz_l9_sense"
+    },
+    {
+      "id": "tz_l9_striker_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l9_striker_head.name",
+      "descriptionKey": "item.tz_l9_striker_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l9_striker_head.png",
+      "price": 5192,
+      "weight": 5.2,
+      "level": 9,
+      "armor": {
+        "head": 89,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 9,
+        "end": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_striker",
+        "medium"
+      ],
+      "setId": "tz_l9_striker"
+    },
+    {
+      "id": "tz_l9_striker_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l9_striker_torso.name",
+      "descriptionKey": "item.tz_l9_striker_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l9_striker_torso.png",
+      "price": 7417,
+      "weight": 7.0,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 162,
+        "arms": 49,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 9,
+        "end": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_striker",
+        "medium"
+      ],
+      "setId": "tz_l9_striker"
+    },
+    {
+      "id": "tz_l9_striker_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l9_striker_jacket.name",
+      "descriptionKey": "item.tz_l9_striker_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l9_striker_jacket.png",
+      "price": 8159,
+      "weight": 8.7,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 130,
+        "arms": 65,
+        "legs": 65
+      },
+      "requirements": {
+        "level": 9,
+        "end": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_striker",
+        "medium"
+      ],
+      "setId": "tz_l9_striker"
+    },
+    {
+      "id": "tz_l9_striker_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l9_striker_legs.name",
+      "descriptionKey": "item.tz_l9_striker_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l9_striker_legs.png",
+      "price": 5934,
+      "weight": 5.7,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 68
+      },
+      "requirements": {
+        "level": 9,
+        "end": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_striker",
+        "medium"
+      ],
+      "setId": "tz_l9_striker"
+    },
+    {
+      "id": "tz_l9_striker_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l9_striker_boots.name",
+      "descriptionKey": "item.tz_l9_striker_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l9_striker_boots.png",
+      "price": 4450,
+      "weight": 3.5,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 23
+      },
+      "requirements": {
+        "level": 9,
+        "end": 9
+      },
+      "rarity": "rare",
+      "durability": 151,
+      "tags": [
+        "set",
+        "tz_l9_striker",
+        "medium"
+      ],
+      "setId": "tz_l9_striker"
+    },
+    {
+      "id": "tz_l9_warden_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l9_warden_head.name",
+      "descriptionKey": "item.tz_l9_warden_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l9_warden_head.png",
+      "price": 6490,
+      "weight": 5.2,
+      "level": 9,
+      "armor": {
+        "head": 123,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_warden",
+        "heavy"
+      ],
+      "setId": "tz_l9_warden"
+    },
+    {
+      "id": "tz_l9_warden_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l9_warden_torso.name",
+      "descriptionKey": "item.tz_l9_warden_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l9_warden_torso.png",
+      "price": 9271,
+      "weight": 7.0,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 223,
+        "arms": 67,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_warden",
+        "heavy"
+      ],
+      "setId": "tz_l9_warden"
+    },
+    {
+      "id": "tz_l9_warden_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l9_warden_jacket.name",
+      "descriptionKey": "item.tz_l9_warden_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l9_warden_jacket.png",
+      "price": 10198,
+      "weight": 8.7,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 178,
+        "arms": 90,
+        "legs": 90
+      },
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_warden",
+        "heavy"
+      ],
+      "setId": "tz_l9_warden"
+    },
+    {
+      "id": "tz_l9_warden_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l9_warden_legs.name",
+      "descriptionKey": "item.tz_l9_warden_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l9_warden_legs.png",
+      "price": 7417,
+      "weight": 5.7,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 93
+      },
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 198,
+      "tags": [
+        "set",
+        "tz_l9_warden",
+        "heavy"
+      ],
+      "setId": "tz_l9_warden"
+    },
+    {
+      "id": "tz_l9_warden_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l9_warden_boots.name",
+      "descriptionKey": "item.tz_l9_warden_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l9_warden_boots.png",
+      "price": 5563,
+      "weight": 3.5,
+      "level": 9,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 31
+      },
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 151,
+      "tags": [
+        "set",
+        "tz_l9_warden",
+        "heavy"
+      ],
+      "setId": "tz_l9_warden"
+    },
+    {
+      "id": "tz_l10_insight_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l10_insight_head.name",
+      "descriptionKey": "item.tz_l10_insight_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l10_insight_head.png",
+      "price": 5021,
+      "weight": 5.3,
+      "level": 10,
+      "armor": {
+        "head": 69,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 10,
+        "agi": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_insight",
+        "light"
+      ],
+      "setId": "tz_l10_insight"
+    },
+    {
+      "id": "tz_l10_insight_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l10_insight_torso.name",
+      "descriptionKey": "item.tz_l10_insight_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l10_insight_torso.png",
+      "price": 7173,
+      "weight": 7.2,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 125,
+        "arms": 37,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 10,
+        "agi": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_insight",
+        "light"
+      ],
+      "setId": "tz_l10_insight"
+    },
+    {
+      "id": "tz_l10_insight_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l10_insight_jacket.name",
+      "descriptionKey": "item.tz_l10_insight_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l10_insight_jacket.png",
+      "price": 7890,
+      "weight": 8.9,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 100,
+        "arms": 50,
+        "legs": 50
+      },
+      "requirements": {
+        "level": 10,
+        "agi": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_insight",
+        "light"
+      ],
+      "setId": "tz_l10_insight"
+    },
+    {
+      "id": "tz_l10_insight_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l10_insight_legs.name",
+      "descriptionKey": "item.tz_l10_insight_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l10_insight_legs.png",
+      "price": 5738,
+      "weight": 5.8,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 52
+      },
+      "requirements": {
+        "level": 10,
+        "agi": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_insight",
+        "light"
+      ],
+      "setId": "tz_l10_insight"
+    },
+    {
+      "id": "tz_l10_insight_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l10_insight_boots.name",
+      "descriptionKey": "item.tz_l10_insight_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l10_insight_boots.png",
+      "price": 4304,
+      "weight": 3.6,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "requirements": {
+        "level": 10,
+        "agi": 10
+      },
+      "rarity": "rare",
+      "durability": 168,
+      "tags": [
+        "set",
+        "tz_l10_insight",
+        "light"
+      ],
+      "setId": "tz_l10_insight"
+    },
+    {
+      "id": "tz_l10_vandal_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l10_vandal_head.name",
+      "descriptionKey": "item.tz_l10_vandal_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l10_vandal_head.png",
+      "price": 6276,
+      "weight": 5.3,
+      "level": 10,
+      "armor": {
+        "head": 102,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 10,
+        "end": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_vandal",
+        "medium"
+      ],
+      "setId": "tz_l10_vandal"
+    },
+    {
+      "id": "tz_l10_vandal_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l10_vandal_torso.name",
+      "descriptionKey": "item.tz_l10_vandal_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l10_vandal_torso.png",
+      "price": 8966,
+      "weight": 7.2,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 185,
+        "arms": 55,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 10,
+        "end": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_vandal",
+        "medium"
+      ],
+      "setId": "tz_l10_vandal"
+    },
+    {
+      "id": "tz_l10_vandal_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l10_vandal_jacket.name",
+      "descriptionKey": "item.tz_l10_vandal_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l10_vandal_jacket.png",
+      "price": 9862,
+      "weight": 8.9,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 148,
+        "arms": 74,
+        "legs": 74
+      },
+      "requirements": {
+        "level": 10,
+        "end": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_vandal",
+        "medium"
+      ],
+      "setId": "tz_l10_vandal"
+    },
+    {
+      "id": "tz_l10_vandal_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l10_vandal_legs.name",
+      "descriptionKey": "item.tz_l10_vandal_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l10_vandal_legs.png",
+      "price": 7173,
+      "weight": 5.8,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 78
+      },
+      "requirements": {
+        "level": 10,
+        "end": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_vandal",
+        "medium"
+      ],
+      "setId": "tz_l10_vandal"
+    },
+    {
+      "id": "tz_l10_vandal_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l10_vandal_boots.name",
+      "descriptionKey": "item.tz_l10_vandal_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l10_vandal_boots.png",
+      "price": 5379,
+      "weight": 3.6,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 26
+      },
+      "requirements": {
+        "level": 10,
+        "end": 10
+      },
+      "rarity": "rare",
+      "durability": 168,
+      "tags": [
+        "set",
+        "tz_l10_vandal",
+        "medium"
+      ],
+      "setId": "tz_l10_vandal"
+    },
+    {
+      "id": "tz_l10_power_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l10_power_head.name",
+      "descriptionKey": "item.tz_l10_power_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l10_power_head.png",
+      "price": 7845,
+      "weight": 5.3,
+      "level": 10,
+      "armor": {
+        "head": 141,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 10,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_power",
+        "heavy"
+      ],
+      "setId": "tz_l10_power"
+    },
+    {
+      "id": "tz_l10_power_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l10_power_torso.name",
+      "descriptionKey": "item.tz_l10_power_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l10_power_torso.png",
+      "price": 11207,
+      "weight": 7.2,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 257,
+        "arms": 78,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 10,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_power",
+        "heavy"
+      ],
+      "setId": "tz_l10_power"
+    },
+    {
+      "id": "tz_l10_power_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l10_power_jacket.name",
+      "descriptionKey": "item.tz_l10_power_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l10_power_jacket.png",
+      "price": 12328,
+      "weight": 8.9,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 205,
+        "arms": 103,
+        "legs": 103
+      },
+      "requirements": {
+        "level": 10,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_power",
+        "heavy"
+      ],
+      "setId": "tz_l10_power"
+    },
+    {
+      "id": "tz_l10_power_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l10_power_legs.name",
+      "descriptionKey": "item.tz_l10_power_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l10_power_legs.png",
+      "price": 8966,
+      "weight": 5.8,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 107
+      },
+      "requirements": {
+        "level": 10,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "set",
+        "tz_l10_power",
+        "heavy"
+      ],
+      "setId": "tz_l10_power"
+    },
+    {
+      "id": "tz_l10_power_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l10_power_boots.name",
+      "descriptionKey": "item.tz_l10_power_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l10_power_boots.png",
+      "price": 6724,
+      "weight": 3.6,
+      "level": 10,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 35
+      },
+      "requirements": {
+        "level": 10,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 168,
+      "tags": [
+        "set",
+        "tz_l10_power",
+        "heavy"
+      ],
+      "setId": "tz_l10_power"
+    },
+    {
+      "id": "tz_l11_mindforce_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l11_mindforce_head.name",
+      "descriptionKey": "item.tz_l11_mindforce_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l11_mindforce_head.png",
+      "price": 5961,
+      "weight": 5.5,
+      "level": 11,
+      "armor": {
+        "head": 77,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 11,
+        "agi": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_mindforce",
+        "light"
+      ],
+      "setId": "tz_l11_mindforce"
+    },
+    {
+      "id": "tz_l11_mindforce_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l11_mindforce_torso.name",
+      "descriptionKey": "item.tz_l11_mindforce_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l11_mindforce_torso.png",
+      "price": 8515,
+      "weight": 7.4,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 139,
+        "arms": 41,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 11,
+        "agi": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_mindforce",
+        "light"
+      ],
+      "setId": "tz_l11_mindforce"
+    },
+    {
+      "id": "tz_l11_mindforce_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l11_mindforce_jacket.name",
+      "descriptionKey": "item.tz_l11_mindforce_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l11_mindforce_jacket.png",
+      "price": 9367,
+      "weight": 9.2,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 111,
+        "arms": 55,
+        "legs": 55
+      },
+      "requirements": {
+        "level": 11,
+        "agi": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_mindforce",
+        "light"
+      ],
+      "setId": "tz_l11_mindforce"
+    },
+    {
+      "id": "tz_l11_mindforce_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l11_mindforce_legs.name",
+      "descriptionKey": "item.tz_l11_mindforce_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l11_mindforce_legs.png",
+      "price": 6812,
+      "weight": 6.0,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 58
+      },
+      "requirements": {
+        "level": 11,
+        "agi": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_mindforce",
+        "light"
+      ],
+      "setId": "tz_l11_mindforce"
+    },
+    {
+      "id": "tz_l11_mindforce_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l11_mindforce_boots.name",
+      "descriptionKey": "item.tz_l11_mindforce_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l11_mindforce_boots.png",
+      "price": 5109,
+      "weight": 3.7,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 20
+      },
+      "requirements": {
+        "level": 11,
+        "agi": 11
+      },
+      "rarity": "rare",
+      "durability": 184,
+      "tags": [
+        "set",
+        "tz_l11_mindforce",
+        "light"
+      ],
+      "setId": "tz_l11_mindforce"
+    },
+    {
+      "id": "tz_l11_energy_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l11_energy_head.name",
+      "descriptionKey": "item.tz_l11_energy_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l11_energy_head.png",
+      "price": 7451,
+      "weight": 5.5,
+      "level": 11,
+      "armor": {
+        "head": 114,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 11,
+        "end": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_energy",
+        "medium"
+      ],
+      "setId": "tz_l11_energy"
+    },
+    {
+      "id": "tz_l11_energy_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l11_energy_torso.name",
+      "descriptionKey": "item.tz_l11_energy_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l11_energy_torso.png",
+      "price": 10644,
+      "weight": 7.4,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 207,
+        "arms": 62,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 11,
+        "end": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_energy",
+        "medium"
+      ],
+      "setId": "tz_l11_energy"
+    },
+    {
+      "id": "tz_l11_energy_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l11_energy_jacket.name",
+      "descriptionKey": "item.tz_l11_energy_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l11_energy_jacket.png",
+      "price": 11708,
+      "weight": 9.2,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 166,
+        "arms": 83,
+        "legs": 83
+      },
+      "requirements": {
+        "level": 11,
+        "end": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_energy",
+        "medium"
+      ],
+      "setId": "tz_l11_energy"
+    },
+    {
+      "id": "tz_l11_energy_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l11_energy_legs.name",
+      "descriptionKey": "item.tz_l11_energy_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l11_energy_legs.png",
+      "price": 8515,
+      "weight": 6.0,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 87
+      },
+      "requirements": {
+        "level": 11,
+        "end": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_energy",
+        "medium"
+      ],
+      "setId": "tz_l11_energy"
+    },
+    {
+      "id": "tz_l11_energy_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l11_energy_boots.name",
+      "descriptionKey": "item.tz_l11_energy_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l11_energy_boots.png",
+      "price": 6386,
+      "weight": 3.7,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 30
+      },
+      "requirements": {
+        "level": 11,
+        "end": 11
+      },
+      "rarity": "rare",
+      "durability": 184,
+      "tags": [
+        "set",
+        "tz_l11_energy",
+        "medium"
+      ],
+      "setId": "tz_l11_energy"
+    },
+    {
+      "id": "tz_l11_rockhead_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l11_rockhead_head.name",
+      "descriptionKey": "item.tz_l11_rockhead_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l11_rockhead_head.png",
+      "price": 9313,
+      "weight": 5.5,
+      "level": 11,
+      "armor": {
+        "head": 160,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 11,
+        "str": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_rockhead",
+        "heavy"
+      ],
+      "setId": "tz_l11_rockhead"
+    },
+    {
+      "id": "tz_l11_rockhead_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l11_rockhead_torso.name",
+      "descriptionKey": "item.tz_l11_rockhead_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l11_rockhead_torso.png",
+      "price": 13305,
+      "weight": 7.4,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 291,
+        "arms": 88,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 11,
+        "str": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_rockhead",
+        "heavy"
+      ],
+      "setId": "tz_l11_rockhead"
+    },
+    {
+      "id": "tz_l11_rockhead_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l11_rockhead_jacket.name",
+      "descriptionKey": "item.tz_l11_rockhead_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l11_rockhead_jacket.png",
+      "price": 14635,
+      "weight": 9.2,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 233,
+        "arms": 117,
+        "legs": 117
+      },
+      "requirements": {
+        "level": 11,
+        "str": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_rockhead",
+        "heavy"
+      ],
+      "setId": "tz_l11_rockhead"
+    },
+    {
+      "id": "tz_l11_rockhead_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l11_rockhead_legs.name",
+      "descriptionKey": "item.tz_l11_rockhead_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l11_rockhead_legs.png",
+      "price": 10644,
+      "weight": 6.0,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 122
+      },
+      "requirements": {
+        "level": 11,
+        "str": 11
+      },
+      "rarity": "rare",
+      "durability": 242,
+      "tags": [
+        "set",
+        "tz_l11_rockhead",
+        "heavy"
+      ],
+      "setId": "tz_l11_rockhead"
+    },
+    {
+      "id": "tz_l11_rockhead_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l11_rockhead_boots.name",
+      "descriptionKey": "item.tz_l11_rockhead_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l11_rockhead_boots.png",
+      "price": 7983,
+      "weight": 3.7,
+      "level": 11,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 40
+      },
+      "requirements": {
+        "level": 11,
+        "str": 11
+      },
+      "rarity": "rare",
+      "durability": 184,
+      "tags": [
+        "set",
+        "tz_l11_rockhead",
+        "heavy"
+      ],
+      "setId": "tz_l11_rockhead"
+    },
+    {
+      "id": "tz_l12_flash_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l12_flash_head.name",
+      "descriptionKey": "item.tz_l12_flash_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l12_flash_head.png",
+      "price": 6971,
+      "weight": 5.6,
+      "level": 12,
+      "armor": {
+        "head": 84,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 12,
+        "agi": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_flash",
+        "light"
+      ],
+      "setId": "tz_l12_flash"
+    },
+    {
+      "id": "tz_l12_flash_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l12_flash_torso.name",
+      "descriptionKey": "item.tz_l12_flash_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l12_flash_torso.png",
+      "price": 9959,
+      "weight": 7.6,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 153,
+        "arms": 45,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 12,
+        "agi": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_flash",
+        "light"
+      ],
+      "setId": "tz_l12_flash"
+    },
+    {
+      "id": "tz_l12_flash_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l12_flash_jacket.name",
+      "descriptionKey": "item.tz_l12_flash_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l12_flash_jacket.png",
+      "price": 10955,
+      "weight": 9.4,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 122,
+        "arms": 61,
+        "legs": 61
+      },
+      "requirements": {
+        "level": 12,
+        "agi": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_flash",
+        "light"
+      ],
+      "setId": "tz_l12_flash"
+    },
+    {
+      "id": "tz_l12_flash_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l12_flash_legs.name",
+      "descriptionKey": "item.tz_l12_flash_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l12_flash_legs.png",
+      "price": 7967,
+      "weight": 6.2,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 64
+      },
+      "requirements": {
+        "level": 12,
+        "agi": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_flash",
+        "light"
+      ],
+      "setId": "tz_l12_flash"
+    },
+    {
+      "id": "tz_l12_flash_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l12_flash_boots.name",
+      "descriptionKey": "item.tz_l12_flash_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l12_flash_boots.png",
+      "price": 5975,
+      "weight": 3.8,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 22
+      },
+      "requirements": {
+        "level": 12,
+        "agi": 12
+      },
+      "rarity": "rare",
+      "durability": 201,
+      "tags": [
+        "set",
+        "tz_l12_flash",
+        "light"
+      ],
+      "setId": "tz_l12_flash"
+    },
+    {
+      "id": "tz_l12_desert_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l12_desert_head.name",
+      "descriptionKey": "item.tz_l12_desert_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l12_desert_head.png",
+      "price": 8714,
+      "weight": 5.6,
+      "level": 12,
+      "armor": {
+        "head": 126,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 12,
+        "end": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_desert",
+        "medium"
+      ],
+      "setId": "tz_l12_desert"
+    },
+    {
+      "id": "tz_l12_desert_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l12_desert_torso.name",
+      "descriptionKey": "item.tz_l12_desert_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l12_desert_torso.png",
+      "price": 12448,
+      "weight": 7.6,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 230,
+        "arms": 69,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 12,
+        "end": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_desert",
+        "medium"
+      ],
+      "setId": "tz_l12_desert"
+    },
+    {
+      "id": "tz_l12_desert_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l12_desert_jacket.name",
+      "descriptionKey": "item.tz_l12_desert_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l12_desert_jacket.png",
+      "price": 13693,
+      "weight": 9.4,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 184,
+        "arms": 92,
+        "legs": 92
+      },
+      "requirements": {
+        "level": 12,
+        "end": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_desert",
+        "medium"
+      ],
+      "setId": "tz_l12_desert"
+    },
+    {
+      "id": "tz_l12_desert_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l12_desert_legs.name",
+      "descriptionKey": "item.tz_l12_desert_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l12_desert_legs.png",
+      "price": 9959,
+      "weight": 6.2,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 97
+      },
+      "requirements": {
+        "level": 12,
+        "end": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_desert",
+        "medium"
+      ],
+      "setId": "tz_l12_desert"
+    },
+    {
+      "id": "tz_l12_desert_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l12_desert_boots.name",
+      "descriptionKey": "item.tz_l12_desert_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l12_desert_boots.png",
+      "price": 7469,
+      "weight": 3.8,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 33
+      },
+      "requirements": {
+        "level": 12,
+        "end": 12
+      },
+      "rarity": "rare",
+      "durability": 201,
+      "tags": [
+        "set",
+        "tz_l12_desert",
+        "medium"
+      ],
+      "setId": "tz_l12_desert"
+    },
+    {
+      "id": "tz_l12_fearless_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l12_fearless_head.name",
+      "descriptionKey": "item.tz_l12_fearless_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l12_fearless_head.png",
+      "price": 10892,
+      "weight": 5.6,
+      "level": 12,
+      "armor": {
+        "head": 179,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 12,
+        "str": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_fearless",
+        "heavy"
+      ],
+      "setId": "tz_l12_fearless"
+    },
+    {
+      "id": "tz_l12_fearless_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l12_fearless_torso.name",
+      "descriptionKey": "item.tz_l12_fearless_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l12_fearless_torso.png",
+      "price": 15561,
+      "weight": 7.6,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 325,
+        "arms": 98,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 12,
+        "str": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_fearless",
+        "heavy"
+      ],
+      "setId": "tz_l12_fearless"
+    },
+    {
+      "id": "tz_l12_fearless_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l12_fearless_jacket.name",
+      "descriptionKey": "item.tz_l12_fearless_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l12_fearless_jacket.png",
+      "price": 17117,
+      "weight": 9.4,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 260,
+        "arms": 131,
+        "legs": 131
+      },
+      "requirements": {
+        "level": 12,
+        "str": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_fearless",
+        "heavy"
+      ],
+      "setId": "tz_l12_fearless"
+    },
+    {
+      "id": "tz_l12_fearless_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l12_fearless_legs.name",
+      "descriptionKey": "item.tz_l12_fearless_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l12_fearless_legs.png",
+      "price": 12448,
+      "weight": 6.2,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 136
+      },
+      "requirements": {
+        "level": 12,
+        "str": 12
+      },
+      "rarity": "rare",
+      "durability": 264,
+      "tags": [
+        "set",
+        "tz_l12_fearless",
+        "heavy"
+      ],
+      "setId": "tz_l12_fearless"
+    },
+    {
+      "id": "tz_l12_fearless_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l12_fearless_boots.name",
+      "descriptionKey": "item.tz_l12_fearless_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l12_fearless_boots.png",
+      "price": 9336,
+      "weight": 3.8,
+      "level": 12,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 45
+      },
+      "requirements": {
+        "level": 12,
+        "str": 12
+      },
+      "rarity": "rare",
+      "durability": 201,
+      "tags": [
+        "set",
+        "tz_l12_fearless",
+        "heavy"
+      ],
+      "setId": "tz_l12_fearless"
+    },
+    {
+      "id": "tz_l13_hypnotic_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l13_hypnotic_head.name",
+      "descriptionKey": "item.tz_l13_hypnotic_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_head.png",
+      "price": 8051,
+      "weight": 5.8,
+      "level": 13,
+      "armor": {
+        "head": 92,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 13,
+        "agi": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_hypnotic",
+        "light"
+      ],
+      "setId": "tz_l13_hypnotic"
+    },
+    {
+      "id": "tz_l13_hypnotic_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l13_hypnotic_torso.name",
+      "descriptionKey": "item.tz_l13_hypnotic_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_torso.png",
+      "price": 11502,
+      "weight": 7.8,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 167,
+        "arms": 49,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 13,
+        "agi": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_hypnotic",
+        "light"
+      ],
+      "setId": "tz_l13_hypnotic"
+    },
+    {
+      "id": "tz_l13_hypnotic_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l13_hypnotic_jacket.name",
+      "descriptionKey": "item.tz_l13_hypnotic_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_jacket.png",
+      "price": 12652,
+      "weight": 9.7,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 133,
+        "arms": 66,
+        "legs": 66
+      },
+      "requirements": {
+        "level": 13,
+        "agi": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_hypnotic",
+        "light"
+      ],
+      "setId": "tz_l13_hypnotic"
+    },
+    {
+      "id": "tz_l13_hypnotic_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l13_hypnotic_legs.name",
+      "descriptionKey": "item.tz_l13_hypnotic_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_legs.png",
+      "price": 9202,
+      "weight": 6.3,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 70
+      },
+      "requirements": {
+        "level": 13,
+        "agi": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_hypnotic",
+        "light"
+      ],
+      "setId": "tz_l13_hypnotic"
+    },
+    {
+      "id": "tz_l13_hypnotic_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l13_hypnotic_boots.name",
+      "descriptionKey": "item.tz_l13_hypnotic_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_boots.png",
+      "price": 6901,
+      "weight": 3.9,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "requirements": {
+        "level": 13,
+        "agi": 13
+      },
+      "rarity": "rare",
+      "durability": 218,
+      "tags": [
+        "set",
+        "tz_l13_hypnotic",
+        "light"
+      ],
+      "setId": "tz_l13_hypnotic"
+    },
+    {
+      "id": "tz_l13_beastmaster_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l13_beastmaster_head.name",
+      "descriptionKey": "item.tz_l13_beastmaster_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_head.png",
+      "price": 10064,
+      "weight": 5.8,
+      "level": 13,
+      "armor": {
+        "head": 139,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 13,
+        "end": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_beastmaster",
+        "medium"
+      ],
+      "setId": "tz_l13_beastmaster"
+    },
+    {
+      "id": "tz_l13_beastmaster_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l13_beastmaster_torso.name",
+      "descriptionKey": "item.tz_l13_beastmaster_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_torso.png",
+      "price": 14378,
+      "weight": 7.8,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 252,
+        "arms": 76,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 13,
+        "end": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_beastmaster",
+        "medium"
+      ],
+      "setId": "tz_l13_beastmaster"
+    },
+    {
+      "id": "tz_l13_beastmaster_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l13_beastmaster_jacket.name",
+      "descriptionKey": "item.tz_l13_beastmaster_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_jacket.png",
+      "price": 15815,
+      "weight": 9.7,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 202,
+        "arms": 101,
+        "legs": 101
+      },
+      "requirements": {
+        "level": 13,
+        "end": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_beastmaster",
+        "medium"
+      ],
+      "setId": "tz_l13_beastmaster"
+    },
+    {
+      "id": "tz_l13_beastmaster_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l13_beastmaster_legs.name",
+      "descriptionKey": "item.tz_l13_beastmaster_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_legs.png",
+      "price": 11502,
+      "weight": 6.3,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 106
+      },
+      "requirements": {
+        "level": 13,
+        "end": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_beastmaster",
+        "medium"
+      ],
+      "setId": "tz_l13_beastmaster"
+    },
+    {
+      "id": "tz_l13_beastmaster_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l13_beastmaster_boots.name",
+      "descriptionKey": "item.tz_l13_beastmaster_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_boots.png",
+      "price": 8627,
+      "weight": 3.9,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 36
+      },
+      "requirements": {
+        "level": 13,
+        "end": 13
+      },
+      "rarity": "rare",
+      "durability": 218,
+      "tags": [
+        "set",
+        "tz_l13_beastmaster",
+        "medium"
+      ],
+      "setId": "tz_l13_beastmaster"
+    },
+    {
+      "id": "tz_l13_firestarter_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l13_firestarter_head.name",
+      "descriptionKey": "item.tz_l13_firestarter_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l13_firestarter_head.png",
+      "price": 12580,
+      "weight": 5.8,
+      "level": 13,
+      "armor": {
+        "head": 198,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 13,
+        "str": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_firestarter",
+        "heavy"
+      ],
+      "setId": "tz_l13_firestarter"
+    },
+    {
+      "id": "tz_l13_firestarter_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l13_firestarter_torso.name",
+      "descriptionKey": "item.tz_l13_firestarter_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l13_firestarter_torso.png",
+      "price": 17972,
+      "weight": 7.8,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 359,
+        "arms": 108,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 13,
+        "str": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_firestarter",
+        "heavy"
+      ],
+      "setId": "tz_l13_firestarter"
+    },
+    {
+      "id": "tz_l13_firestarter_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l13_firestarter_jacket.name",
+      "descriptionKey": "item.tz_l13_firestarter_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l13_firestarter_jacket.png",
+      "price": 19769,
+      "weight": 9.7,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 287,
+        "arms": 144,
+        "legs": 144
+      },
+      "requirements": {
+        "level": 13,
+        "str": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_firestarter",
+        "heavy"
+      ],
+      "setId": "tz_l13_firestarter"
+    },
+    {
+      "id": "tz_l13_firestarter_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l13_firestarter_legs.name",
+      "descriptionKey": "item.tz_l13_firestarter_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l13_firestarter_legs.png",
+      "price": 14378,
+      "weight": 6.3,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 150
+      },
+      "requirements": {
+        "level": 13,
+        "str": 13
+      },
+      "rarity": "rare",
+      "durability": 286,
+      "tags": [
+        "set",
+        "tz_l13_firestarter",
+        "heavy"
+      ],
+      "setId": "tz_l13_firestarter"
+    },
+    {
+      "id": "tz_l13_firestarter_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l13_firestarter_boots.name",
+      "descriptionKey": "item.tz_l13_firestarter_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l13_firestarter_boots.png",
+      "price": 10783,
+      "weight": 3.9,
+      "level": 13,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 49
+      },
+      "requirements": {
+        "level": 13,
+        "str": 13
+      },
+      "rarity": "rare",
+      "durability": 218,
+      "tags": [
+        "set",
+        "tz_l13_firestarter",
+        "heavy"
+      ],
+      "setId": "tz_l13_firestarter"
+    },
+    {
+      "id": "tz_l14_lancer_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l14_lancer_head.name",
+      "descriptionKey": "item.tz_l14_lancer_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l14_lancer_head.png",
+      "price": 9200,
+      "weight": 5.9,
+      "level": 14,
+      "armor": {
+        "head": 99,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 14,
+        "agi": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_lancer",
+        "light"
+      ],
+      "setId": "tz_l14_lancer"
+    },
+    {
+      "id": "tz_l14_lancer_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l14_lancer_torso.name",
+      "descriptionKey": "item.tz_l14_lancer_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l14_lancer_torso.png",
+      "price": 13143,
+      "weight": 8.0,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 180,
+        "arms": 53,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 14,
+        "agi": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_lancer",
+        "light"
+      ],
+      "setId": "tz_l14_lancer"
+    },
+    {
+      "id": "tz_l14_lancer_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l14_lancer_jacket.name",
+      "descriptionKey": "item.tz_l14_lancer_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l14_lancer_jacket.png",
+      "price": 14458,
+      "weight": 9.9,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 144,
+        "arms": 72,
+        "legs": 72
+      },
+      "requirements": {
+        "level": 14,
+        "agi": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_lancer",
+        "light"
+      ],
+      "setId": "tz_l14_lancer"
+    },
+    {
+      "id": "tz_l14_lancer_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l14_lancer_legs.name",
+      "descriptionKey": "item.tz_l14_lancer_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l14_lancer_legs.png",
+      "price": 10515,
+      "weight": 6.5,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 75
+      },
+      "requirements": {
+        "level": 14,
+        "agi": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_lancer",
+        "light"
+      ],
+      "setId": "tz_l14_lancer"
+    },
+    {
+      "id": "tz_l14_lancer_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l14_lancer_boots.name",
+      "descriptionKey": "item.tz_l14_lancer_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l14_lancer_boots.png",
+      "price": 7886,
+      "weight": 4.0,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 26
+      },
+      "requirements": {
+        "level": 14,
+        "agi": 14
+      },
+      "rarity": "rare",
+      "durability": 234,
+      "tags": [
+        "set",
+        "tz_l14_lancer",
+        "light"
+      ],
+      "setId": "tz_l14_lancer"
+    },
+    {
+      "id": "tz_l14_ultimate_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l14_ultimate_head.name",
+      "descriptionKey": "item.tz_l14_ultimate_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l14_ultimate_head.png",
+      "price": 11501,
+      "weight": 5.9,
+      "level": 14,
+      "armor": {
+        "head": 151,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 14,
+        "end": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_ultimate",
+        "medium"
+      ],
+      "setId": "tz_l14_ultimate"
+    },
+    {
+      "id": "tz_l14_ultimate_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l14_ultimate_torso.name",
+      "descriptionKey": "item.tz_l14_ultimate_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l14_ultimate_torso.png",
+      "price": 16429,
+      "weight": 8.0,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 274,
+        "arms": 82,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 14,
+        "end": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_ultimate",
+        "medium"
+      ],
+      "setId": "tz_l14_ultimate"
+    },
+    {
+      "id": "tz_l14_ultimate_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l14_ultimate_jacket.name",
+      "descriptionKey": "item.tz_l14_ultimate_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l14_ultimate_jacket.png",
+      "price": 18072,
+      "weight": 9.9,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 220,
+        "arms": 110,
+        "legs": 110
+      },
+      "requirements": {
+        "level": 14,
+        "end": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_ultimate",
+        "medium"
+      ],
+      "setId": "tz_l14_ultimate"
+    },
+    {
+      "id": "tz_l14_ultimate_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l14_ultimate_legs.name",
+      "descriptionKey": "item.tz_l14_ultimate_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l14_ultimate_legs.png",
+      "price": 13143,
+      "weight": 6.5,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 116
+      },
+      "requirements": {
+        "level": 14,
+        "end": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_ultimate",
+        "medium"
+      ],
+      "setId": "tz_l14_ultimate"
+    },
+    {
+      "id": "tz_l14_ultimate_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l14_ultimate_boots.name",
+      "descriptionKey": "item.tz_l14_ultimate_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l14_ultimate_boots.png",
+      "price": 9858,
+      "weight": 4.0,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 39
+      },
+      "requirements": {
+        "level": 14,
+        "end": 14
+      },
+      "rarity": "rare",
+      "durability": 234,
+      "tags": [
+        "set",
+        "tz_l14_ultimate",
+        "medium"
+      ],
+      "setId": "tz_l14_ultimate"
+    },
+    {
+      "id": "tz_l14_anarchist_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l14_anarchist_head.name",
+      "descriptionKey": "item.tz_l14_anarchist_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l14_anarchist_head.png",
+      "price": 14376,
+      "weight": 5.9,
+      "level": 14,
+      "armor": {
+        "head": 216,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 14,
+        "str": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_anarchist",
+        "heavy"
+      ],
+      "setId": "tz_l14_anarchist"
+    },
+    {
+      "id": "tz_l14_anarchist_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l14_anarchist_torso.name",
+      "descriptionKey": "item.tz_l14_anarchist_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l14_anarchist_torso.png",
+      "price": 20537,
+      "weight": 8.0,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 393,
+        "arms": 119,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 14,
+        "str": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_anarchist",
+        "heavy"
+      ],
+      "setId": "tz_l14_anarchist"
+    },
+    {
+      "id": "tz_l14_anarchist_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l14_anarchist_jacket.name",
+      "descriptionKey": "item.tz_l14_anarchist_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l14_anarchist_jacket.png",
+      "price": 22590,
+      "weight": 9.9,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 314,
+        "arms": 158,
+        "legs": 158
+      },
+      "requirements": {
+        "level": 14,
+        "str": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_anarchist",
+        "heavy"
+      ],
+      "setId": "tz_l14_anarchist"
+    },
+    {
+      "id": "tz_l14_anarchist_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l14_anarchist_legs.name",
+      "descriptionKey": "item.tz_l14_anarchist_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l14_anarchist_legs.png",
+      "price": 16429,
+      "weight": 6.5,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 164
+      },
+      "requirements": {
+        "level": 14,
+        "str": 14
+      },
+      "rarity": "rare",
+      "durability": 308,
+      "tags": [
+        "set",
+        "tz_l14_anarchist",
+        "heavy"
+      ],
+      "setId": "tz_l14_anarchist"
+    },
+    {
+      "id": "tz_l14_anarchist_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l14_anarchist_boots.name",
+      "descriptionKey": "item.tz_l14_anarchist_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l14_anarchist_boots.png",
+      "price": 12322,
+      "weight": 4.0,
+      "level": 14,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 54
+      },
+      "requirements": {
+        "level": 14,
+        "str": 14
+      },
+      "rarity": "rare",
+      "durability": 234,
+      "tags": [
+        "set",
+        "tz_l14_anarchist",
+        "heavy"
+      ],
+      "setId": "tz_l14_anarchist"
+    },
+    {
+      "id": "tz_l15_mercurial_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l15_mercurial_head.name",
+      "descriptionKey": "item.tz_l15_mercurial_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l15_mercurial_head.png",
+      "price": 10417,
+      "weight": 6.0,
+      "level": 15,
+      "armor": {
+        "head": 107,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 15,
+        "agi": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_mercurial",
+        "light"
+      ],
+      "setId": "tz_l15_mercurial"
+    },
+    {
+      "id": "tz_l15_mercurial_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l15_mercurial_torso.name",
+      "descriptionKey": "item.tz_l15_mercurial_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l15_mercurial_torso.png",
+      "price": 14881,
+      "weight": 8.2,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 194,
+        "arms": 57,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 15,
+        "agi": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_mercurial",
+        "light"
+      ],
+      "setId": "tz_l15_mercurial"
+    },
+    {
+      "id": "tz_l15_mercurial_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l15_mercurial_jacket.name",
+      "descriptionKey": "item.tz_l15_mercurial_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l15_mercurial_jacket.png",
+      "price": 16370,
+      "weight": 10.2,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 154,
+        "arms": 77,
+        "legs": 77
+      },
+      "requirements": {
+        "level": 15,
+        "agi": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_mercurial",
+        "light"
+      ],
+      "setId": "tz_l15_mercurial"
+    },
+    {
+      "id": "tz_l15_mercurial_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l15_mercurial_legs.name",
+      "descriptionKey": "item.tz_l15_mercurial_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l15_mercurial_legs.png",
+      "price": 11905,
+      "weight": 6.7,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 81
+      },
+      "requirements": {
+        "level": 15,
+        "agi": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_mercurial",
+        "light"
+      ],
+      "setId": "tz_l15_mercurial"
+    },
+    {
+      "id": "tz_l15_mercurial_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l15_mercurial_boots.name",
+      "descriptionKey": "item.tz_l15_mercurial_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l15_mercurial_boots.png",
+      "price": 8929,
+      "weight": 4.1,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 28
+      },
+      "requirements": {
+        "level": 15,
+        "agi": 15
+      },
+      "rarity": "epic",
+      "durability": 251,
+      "tags": [
+        "set",
+        "tz_l15_mercurial",
+        "light"
+      ],
+      "setId": "tz_l15_mercurial"
+    },
+    {
+      "id": "tz_l15_fireguard_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l15_fireguard_head.name",
+      "descriptionKey": "item.tz_l15_fireguard_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l15_fireguard_head.png",
+      "price": 13021,
+      "weight": 6.0,
+      "level": 15,
+      "armor": {
+        "head": 163,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 15,
+        "end": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_fireguard",
+        "medium"
+      ],
+      "setId": "tz_l15_fireguard"
+    },
+    {
+      "id": "tz_l15_fireguard_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l15_fireguard_torso.name",
+      "descriptionKey": "item.tz_l15_fireguard_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l15_fireguard_torso.png",
+      "price": 18602,
+      "weight": 8.2,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 297,
+        "arms": 89,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 15,
+        "end": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_fireguard",
+        "medium"
+      ],
+      "setId": "tz_l15_fireguard"
+    },
+    {
+      "id": "tz_l15_fireguard_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l15_fireguard_jacket.name",
+      "descriptionKey": "item.tz_l15_fireguard_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l15_fireguard_jacket.png",
+      "price": 20462,
+      "weight": 10.2,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 237,
+        "arms": 119,
+        "legs": 119
+      },
+      "requirements": {
+        "level": 15,
+        "end": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_fireguard",
+        "medium"
+      ],
+      "setId": "tz_l15_fireguard"
+    },
+    {
+      "id": "tz_l15_fireguard_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l15_fireguard_legs.name",
+      "descriptionKey": "item.tz_l15_fireguard_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l15_fireguard_legs.png",
+      "price": 14881,
+      "weight": 6.7,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 125
+      },
+      "requirements": {
+        "level": 15,
+        "end": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_fireguard",
+        "medium"
+      ],
+      "setId": "tz_l15_fireguard"
+    },
+    {
+      "id": "tz_l15_fireguard_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l15_fireguard_boots.name",
+      "descriptionKey": "item.tz_l15_fireguard_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l15_fireguard_boots.png",
+      "price": 11161,
+      "weight": 4.1,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 42
+      },
+      "requirements": {
+        "level": 15,
+        "end": 15
+      },
+      "rarity": "epic",
+      "durability": 251,
+      "tags": [
+        "set",
+        "tz_l15_fireguard",
+        "medium"
+      ],
+      "setId": "tz_l15_fireguard"
+    },
+    {
+      "id": "tz_l15_nirvana_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l15_nirvana_head.name",
+      "descriptionKey": "item.tz_l15_nirvana_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l15_nirvana_head.png",
+      "price": 16277,
+      "weight": 6.0,
+      "level": 15,
+      "armor": {
+        "head": 235,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 15,
+        "str": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_nirvana",
+        "heavy"
+      ],
+      "setId": "tz_l15_nirvana"
+    },
+    {
+      "id": "tz_l15_nirvana_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l15_nirvana_torso.name",
+      "descriptionKey": "item.tz_l15_nirvana_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l15_nirvana_torso.png",
+      "price": 23252,
+      "weight": 8.2,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 427,
+        "arms": 129,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 15,
+        "str": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_nirvana",
+        "heavy"
+      ],
+      "setId": "tz_l15_nirvana"
+    },
+    {
+      "id": "tz_l15_nirvana_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l15_nirvana_jacket.name",
+      "descriptionKey": "item.tz_l15_nirvana_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l15_nirvana_jacket.png",
+      "price": 25577,
+      "weight": 10.2,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 341,
+        "arms": 172,
+        "legs": 172
+      },
+      "requirements": {
+        "level": 15,
+        "str": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_nirvana",
+        "heavy"
+      ],
+      "setId": "tz_l15_nirvana"
+    },
+    {
+      "id": "tz_l15_nirvana_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l15_nirvana_legs.name",
+      "descriptionKey": "item.tz_l15_nirvana_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l15_nirvana_legs.png",
+      "price": 18602,
+      "weight": 6.7,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 179
+      },
+      "requirements": {
+        "level": 15,
+        "str": 15
+      },
+      "rarity": "epic",
+      "durability": 330,
+      "tags": [
+        "set",
+        "tz_l15_nirvana",
+        "heavy"
+      ],
+      "setId": "tz_l15_nirvana"
+    },
+    {
+      "id": "tz_l15_nirvana_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l15_nirvana_boots.name",
+      "descriptionKey": "item.tz_l15_nirvana_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l15_nirvana_boots.png",
+      "price": 13951,
+      "weight": 4.1,
+      "level": 15,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 59
+      },
+      "requirements": {
+        "level": 15,
+        "str": 15
+      },
+      "rarity": "epic",
+      "durability": 251,
+      "tags": [
+        "set",
+        "tz_l15_nirvana",
+        "heavy"
+      ],
+      "setId": "tz_l15_nirvana"
+    },
+    {
+      "id": "tz_l16_ghost_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l16_ghost_head.name",
+      "descriptionKey": "item.tz_l16_ghost_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l16_ghost_head.png",
+      "price": 11700,
+      "weight": 6.2,
+      "level": 16,
+      "armor": {
+        "head": 114,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 16,
+        "agi": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_ghost",
+        "light"
+      ],
+      "setId": "tz_l16_ghost"
+    },
+    {
+      "id": "tz_l16_ghost_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l16_ghost_torso.name",
+      "descriptionKey": "item.tz_l16_ghost_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l16_ghost_torso.png",
+      "price": 16715,
+      "weight": 8.4,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 208,
+        "arms": 61,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 16,
+        "agi": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_ghost",
+        "light"
+      ],
+      "setId": "tz_l16_ghost"
+    },
+    {
+      "id": "tz_l16_ghost_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l16_ghost_jacket.name",
+      "descriptionKey": "item.tz_l16_ghost_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l16_ghost_jacket.png",
+      "price": 18386,
+      "weight": 10.4,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 165,
+        "arms": 83,
+        "legs": 83
+      },
+      "requirements": {
+        "level": 16,
+        "agi": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_ghost",
+        "light"
+      ],
+      "setId": "tz_l16_ghost"
+    },
+    {
+      "id": "tz_l16_ghost_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l16_ghost_legs.name",
+      "descriptionKey": "item.tz_l16_ghost_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l16_ghost_legs.png",
+      "price": 13372,
+      "weight": 6.8,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 87
+      },
+      "requirements": {
+        "level": 16,
+        "agi": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_ghost",
+        "light"
+      ],
+      "setId": "tz_l16_ghost"
+    },
+    {
+      "id": "tz_l16_ghost_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l16_ghost_boots.name",
+      "descriptionKey": "item.tz_l16_ghost_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l16_ghost_boots.png",
+      "price": 10029,
+      "weight": 4.2,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 30
+      },
+      "requirements": {
+        "level": 16,
+        "agi": 16
+      },
+      "rarity": "epic",
+      "durability": 268,
+      "tags": [
+        "set",
+        "tz_l16_ghost",
+        "light"
+      ],
+      "setId": "tz_l16_ghost"
+    },
+    {
+      "id": "tz_l16_destroyer_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l16_destroyer_head.name",
+      "descriptionKey": "item.tz_l16_destroyer_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l16_destroyer_head.png",
+      "price": 14625,
+      "weight": 6.2,
+      "level": 16,
+      "armor": {
+        "head": 176,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 16,
+        "end": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_destroyer",
+        "medium"
+      ],
+      "setId": "tz_l16_destroyer"
+    },
+    {
+      "id": "tz_l16_destroyer_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l16_destroyer_torso.name",
+      "descriptionKey": "item.tz_l16_destroyer_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l16_destroyer_torso.png",
+      "price": 20893,
+      "weight": 8.4,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 319,
+        "arms": 96,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 16,
+        "end": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_destroyer",
+        "medium"
+      ],
+      "setId": "tz_l16_destroyer"
+    },
+    {
+      "id": "tz_l16_destroyer_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l16_destroyer_jacket.name",
+      "descriptionKey": "item.tz_l16_destroyer_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l16_destroyer_jacket.png",
+      "price": 22983,
+      "weight": 10.4,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 255,
+        "arms": 128,
+        "legs": 128
+      },
+      "requirements": {
+        "level": 16,
+        "end": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_destroyer",
+        "medium"
+      ],
+      "setId": "tz_l16_destroyer"
+    },
+    {
+      "id": "tz_l16_destroyer_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l16_destroyer_legs.name",
+      "descriptionKey": "item.tz_l16_destroyer_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l16_destroyer_legs.png",
+      "price": 16715,
+      "weight": 6.8,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 135
+      },
+      "requirements": {
+        "level": 16,
+        "end": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_destroyer",
+        "medium"
+      ],
+      "setId": "tz_l16_destroyer"
+    },
+    {
+      "id": "tz_l16_destroyer_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l16_destroyer_boots.name",
+      "descriptionKey": "item.tz_l16_destroyer_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l16_destroyer_boots.png",
+      "price": 12536,
+      "weight": 4.2,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 46
+      },
+      "requirements": {
+        "level": 16,
+        "end": 16
+      },
+      "rarity": "epic",
+      "durability": 268,
+      "tags": [
+        "set",
+        "tz_l16_destroyer",
+        "medium"
+      ],
+      "setId": "tz_l16_destroyer"
+    },
+    {
+      "id": "tz_l16_sentinel_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l16_sentinel_head.name",
+      "descriptionKey": "item.tz_l16_sentinel_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l16_sentinel_head.png",
+      "price": 18282,
+      "weight": 6.2,
+      "level": 16,
+      "armor": {
+        "head": 254,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 16,
+        "str": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_sentinel",
+        "heavy"
+      ],
+      "setId": "tz_l16_sentinel"
+    },
+    {
+      "id": "tz_l16_sentinel_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l16_sentinel_torso.name",
+      "descriptionKey": "item.tz_l16_sentinel_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l16_sentinel_torso.png",
+      "price": 26117,
+      "weight": 8.4,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 461,
+        "arms": 139,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 16,
+        "str": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_sentinel",
+        "heavy"
+      ],
+      "setId": "tz_l16_sentinel"
+    },
+    {
+      "id": "tz_l16_sentinel_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l16_sentinel_jacket.name",
+      "descriptionKey": "item.tz_l16_sentinel_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l16_sentinel_jacket.png",
+      "price": 28728,
+      "weight": 10.4,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 368,
+        "arms": 185,
+        "legs": 185
+      },
+      "requirements": {
+        "level": 16,
+        "str": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_sentinel",
+        "heavy"
+      ],
+      "setId": "tz_l16_sentinel"
+    },
+    {
+      "id": "tz_l16_sentinel_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l16_sentinel_legs.name",
+      "descriptionKey": "item.tz_l16_sentinel_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l16_sentinel_legs.png",
+      "price": 20893,
+      "weight": 6.8,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 193
+      },
+      "requirements": {
+        "level": 16,
+        "str": 16
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l16_sentinel",
+        "heavy"
+      ],
+      "setId": "tz_l16_sentinel"
+    },
+    {
+      "id": "tz_l16_sentinel_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l16_sentinel_boots.name",
+      "descriptionKey": "item.tz_l16_sentinel_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l16_sentinel_boots.png",
+      "price": 15670,
+      "weight": 4.2,
+      "level": 16,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 63
+      },
+      "requirements": {
+        "level": 16,
+        "str": 16
+      },
+      "rarity": "epic",
+      "durability": 268,
+      "tags": [
+        "set",
+        "tz_l16_sentinel",
+        "heavy"
+      ],
+      "setId": "tz_l16_sentinel"
+    },
+    {
+      "id": "tz_l17_reanimator_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l17_reanimator_head.name",
+      "descriptionKey": "item.tz_l17_reanimator_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l17_reanimator_head.png",
+      "price": 13049,
+      "weight": 6.3,
+      "level": 17,
+      "armor": {
+        "head": 122,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 17,
+        "agi": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_reanimator",
+        "light"
+      ],
+      "setId": "tz_l17_reanimator"
+    },
+    {
+      "id": "tz_l17_reanimator_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l17_reanimator_torso.name",
+      "descriptionKey": "item.tz_l17_reanimator_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l17_reanimator_torso.png",
+      "price": 18642,
+      "weight": 8.6,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 221,
+        "arms": 66,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 17,
+        "agi": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_reanimator",
+        "light"
+      ],
+      "setId": "tz_l17_reanimator"
+    },
+    {
+      "id": "tz_l17_reanimator_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l17_reanimator_jacket.name",
+      "descriptionKey": "item.tz_l17_reanimator_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l17_reanimator_jacket.png",
+      "price": 20506,
+      "weight": 10.7,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 176,
+        "arms": 88,
+        "legs": 88
+      },
+      "requirements": {
+        "level": 17,
+        "agi": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_reanimator",
+        "light"
+      ],
+      "setId": "tz_l17_reanimator"
+    },
+    {
+      "id": "tz_l17_reanimator_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l17_reanimator_legs.name",
+      "descriptionKey": "item.tz_l17_reanimator_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l17_reanimator_legs.png",
+      "price": 14913,
+      "weight": 7.0,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 93
+      },
+      "requirements": {
+        "level": 17,
+        "agi": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_reanimator",
+        "light"
+      ],
+      "setId": "tz_l17_reanimator"
+    },
+    {
+      "id": "tz_l17_reanimator_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l17_reanimator_boots.name",
+      "descriptionKey": "item.tz_l17_reanimator_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l17_reanimator_boots.png",
+      "price": 11185,
+      "weight": 4.3,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 32
+      },
+      "requirements": {
+        "level": 17,
+        "agi": 17
+      },
+      "rarity": "epic",
+      "durability": 285,
+      "tags": [
+        "set",
+        "tz_l17_reanimator",
+        "light"
+      ],
+      "setId": "tz_l17_reanimator"
+    },
+    {
+      "id": "tz_l17_volcano_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l17_volcano_head.name",
+      "descriptionKey": "item.tz_l17_volcano_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l17_volcano_head.png",
+      "price": 16312,
+      "weight": 6.3,
+      "level": 17,
+      "armor": {
+        "head": 188,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 17,
+        "end": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_volcano",
+        "medium"
+      ],
+      "setId": "tz_l17_volcano"
+    },
+    {
+      "id": "tz_l17_volcano_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l17_volcano_torso.name",
+      "descriptionKey": "item.tz_l17_volcano_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l17_volcano_torso.png",
+      "price": 23302,
+      "weight": 8.6,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 342,
+        "arms": 102,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 17,
+        "end": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_volcano",
+        "medium"
+      ],
+      "setId": "tz_l17_volcano"
+    },
+    {
+      "id": "tz_l17_volcano_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l17_volcano_jacket.name",
+      "descriptionKey": "item.tz_l17_volcano_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l17_volcano_jacket.png",
+      "price": 25632,
+      "weight": 10.7,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 273,
+        "arms": 137,
+        "legs": 137
+      },
+      "requirements": {
+        "level": 17,
+        "end": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_volcano",
+        "medium"
+      ],
+      "setId": "tz_l17_volcano"
+    },
+    {
+      "id": "tz_l17_volcano_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l17_volcano_legs.name",
+      "descriptionKey": "item.tz_l17_volcano_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l17_volcano_legs.png",
+      "price": 18642,
+      "weight": 7.0,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 144
+      },
+      "requirements": {
+        "level": 17,
+        "end": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_volcano",
+        "medium"
+      ],
+      "setId": "tz_l17_volcano"
+    },
+    {
+      "id": "tz_l17_volcano_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l17_volcano_boots.name",
+      "descriptionKey": "item.tz_l17_volcano_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l17_volcano_boots.png",
+      "price": 13981,
+      "weight": 4.3,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 49
+      },
+      "requirements": {
+        "level": 17,
+        "end": 17
+      },
+      "rarity": "epic",
+      "durability": 285,
+      "tags": [
+        "set",
+        "tz_l17_volcano",
+        "medium"
+      ],
+      "setId": "tz_l17_volcano"
+    },
+    {
+      "id": "tz_l17_steelknight_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l17_steelknight_head.name",
+      "descriptionKey": "item.tz_l17_steelknight_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l17_steelknight_head.png",
+      "price": 20389,
+      "weight": 6.3,
+      "level": 17,
+      "armor": {
+        "head": 272,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 17,
+        "str": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_steelknight",
+        "heavy"
+      ],
+      "setId": "tz_l17_steelknight"
+    },
+    {
+      "id": "tz_l17_steelknight_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l17_steelknight_torso.name",
+      "descriptionKey": "item.tz_l17_steelknight_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l17_steelknight_torso.png",
+      "price": 29128,
+      "weight": 8.6,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 495,
+        "arms": 149,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 17,
+        "str": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_steelknight",
+        "heavy"
+      ],
+      "setId": "tz_l17_steelknight"
+    },
+    {
+      "id": "tz_l17_steelknight_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l17_steelknight_jacket.name",
+      "descriptionKey": "item.tz_l17_steelknight_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l17_steelknight_jacket.png",
+      "price": 32041,
+      "weight": 10.7,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 396,
+        "arms": 199,
+        "legs": 199
+      },
+      "requirements": {
+        "level": 17,
+        "str": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_steelknight",
+        "heavy"
+      ],
+      "setId": "tz_l17_steelknight"
+    },
+    {
+      "id": "tz_l17_steelknight_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l17_steelknight_legs.name",
+      "descriptionKey": "item.tz_l17_steelknight_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l17_steelknight_legs.png",
+      "price": 23302,
+      "weight": 7.0,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 207
+      },
+      "requirements": {
+        "level": 17,
+        "str": 17
+      },
+      "rarity": "epic",
+      "durability": 374,
+      "tags": [
+        "set",
+        "tz_l17_steelknight",
+        "heavy"
+      ],
+      "setId": "tz_l17_steelknight"
+    },
+    {
+      "id": "tz_l17_steelknight_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l17_steelknight_boots.name",
+      "descriptionKey": "item.tz_l17_steelknight_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l17_steelknight_boots.png",
+      "price": 17477,
+      "weight": 4.3,
+      "level": 17,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 68
+      },
+      "requirements": {
+        "level": 17,
+        "str": 17
+      },
+      "rarity": "epic",
+      "durability": 285,
+      "tags": [
+        "set",
+        "tz_l17_steelknight",
+        "heavy"
+      ],
+      "setId": "tz_l17_steelknight"
+    },
+    {
+      "id": "tz_l18_templar_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l18_templar_head.name",
+      "descriptionKey": "item.tz_l18_templar_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l18_templar_head.png",
+      "price": 14463,
+      "weight": 6.5,
+      "level": 18,
+      "armor": {
+        "head": 130,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 18,
+        "agi": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_templar",
+        "light"
+      ],
+      "setId": "tz_l18_templar"
+    },
+    {
+      "id": "tz_l18_templar_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l18_templar_torso.name",
+      "descriptionKey": "item.tz_l18_templar_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l18_templar_torso.png",
+      "price": 20662,
+      "weight": 8.8,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 235,
+        "arms": 70,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 18,
+        "agi": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_templar",
+        "light"
+      ],
+      "setId": "tz_l18_templar"
+    },
+    {
+      "id": "tz_l18_templar_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l18_templar_jacket.name",
+      "descriptionKey": "item.tz_l18_templar_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l18_templar_jacket.png",
+      "price": 22728,
+      "weight": 10.9,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 187,
+        "arms": 94,
+        "legs": 94
+      },
+      "requirements": {
+        "level": 18,
+        "agi": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_templar",
+        "light"
+      ],
+      "setId": "tz_l18_templar"
+    },
+    {
+      "id": "tz_l18_templar_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l18_templar_legs.name",
+      "descriptionKey": "item.tz_l18_templar_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l18_templar_legs.png",
+      "price": 16530,
+      "weight": 7.2,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 98
+      },
+      "requirements": {
+        "level": 18,
+        "agi": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_templar",
+        "light"
+      ],
+      "setId": "tz_l18_templar"
+    },
+    {
+      "id": "tz_l18_templar_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l18_templar_boots.name",
+      "descriptionKey": "item.tz_l18_templar_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l18_templar_boots.png",
+      "price": 12397,
+      "weight": 4.4,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 34
+      },
+      "requirements": {
+        "level": 18,
+        "agi": 18
+      },
+      "rarity": "epic",
+      "durability": 302,
+      "tags": [
+        "set",
+        "tz_l18_templar",
+        "light"
+      ],
+      "setId": "tz_l18_templar"
+    },
+    {
+      "id": "tz_l18_overlord_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l18_overlord_head.name",
+      "descriptionKey": "item.tz_l18_overlord_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l18_overlord_head.png",
+      "price": 18079,
+      "weight": 6.5,
+      "level": 18,
+      "armor": {
+        "head": 200,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 18,
+        "end": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_overlord",
+        "medium"
+      ],
+      "setId": "tz_l18_overlord"
+    },
+    {
+      "id": "tz_l18_overlord_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l18_overlord_torso.name",
+      "descriptionKey": "item.tz_l18_overlord_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l18_overlord_torso.png",
+      "price": 25827,
+      "weight": 8.8,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 364,
+        "arms": 109,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 18,
+        "end": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_overlord",
+        "medium"
+      ],
+      "setId": "tz_l18_overlord"
+    },
+    {
+      "id": "tz_l18_overlord_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l18_overlord_jacket.name",
+      "descriptionKey": "item.tz_l18_overlord_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l18_overlord_jacket.png",
+      "price": 28410,
+      "weight": 10.9,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 291,
+        "arms": 146,
+        "legs": 146
+      },
+      "requirements": {
+        "level": 18,
+        "end": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_overlord",
+        "medium"
+      ],
+      "setId": "tz_l18_overlord"
+    },
+    {
+      "id": "tz_l18_overlord_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l18_overlord_legs.name",
+      "descriptionKey": "item.tz_l18_overlord_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l18_overlord_legs.png",
+      "price": 20662,
+      "weight": 7.2,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 153
+      },
+      "requirements": {
+        "level": 18,
+        "end": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_overlord",
+        "medium"
+      ],
+      "setId": "tz_l18_overlord"
+    },
+    {
+      "id": "tz_l18_overlord_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l18_overlord_boots.name",
+      "descriptionKey": "item.tz_l18_overlord_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l18_overlord_boots.png",
+      "price": 15496,
+      "weight": 4.4,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 52
+      },
+      "requirements": {
+        "level": 18,
+        "end": 18
+      },
+      "rarity": "epic",
+      "durability": 302,
+      "tags": [
+        "set",
+        "tz_l18_overlord",
+        "medium"
+      ],
+      "setId": "tz_l18_overlord"
+    },
+    {
+      "id": "tz_l18_doomsday_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l18_doomsday_head.name",
+      "descriptionKey": "item.tz_l18_doomsday_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l18_doomsday_head.png",
+      "price": 22599,
+      "weight": 6.5,
+      "level": 18,
+      "armor": {
+        "head": 291,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 18,
+        "str": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_doomsday",
+        "heavy"
+      ],
+      "setId": "tz_l18_doomsday"
+    },
+    {
+      "id": "tz_l18_doomsday_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l18_doomsday_torso.name",
+      "descriptionKey": "item.tz_l18_doomsday_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l18_doomsday_torso.png",
+      "price": 32284,
+      "weight": 8.8,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 529,
+        "arms": 160,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 18,
+        "str": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_doomsday",
+        "heavy"
+      ],
+      "setId": "tz_l18_doomsday"
+    },
+    {
+      "id": "tz_l18_doomsday_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l18_doomsday_jacket.name",
+      "descriptionKey": "item.tz_l18_doomsday_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l18_doomsday_jacket.png",
+      "price": 35513,
+      "weight": 10.9,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 423,
+        "arms": 213,
+        "legs": 213
+      },
+      "requirements": {
+        "level": 18,
+        "str": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_doomsday",
+        "heavy"
+      ],
+      "setId": "tz_l18_doomsday"
+    },
+    {
+      "id": "tz_l18_doomsday_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l18_doomsday_legs.name",
+      "descriptionKey": "item.tz_l18_doomsday_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l18_doomsday_legs.png",
+      "price": 25827,
+      "weight": 7.2,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 221
+      },
+      "requirements": {
+        "level": 18,
+        "str": 18
+      },
+      "rarity": "epic",
+      "durability": 396,
+      "tags": [
+        "set",
+        "tz_l18_doomsday",
+        "heavy"
+      ],
+      "setId": "tz_l18_doomsday"
+    },
+    {
+      "id": "tz_l18_doomsday_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l18_doomsday_boots.name",
+      "descriptionKey": "item.tz_l18_doomsday_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l18_doomsday_boots.png",
+      "price": 19371,
+      "weight": 4.4,
+      "level": 18,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 73
+      },
+      "requirements": {
+        "level": 18,
+        "str": 18
+      },
+      "rarity": "epic",
+      "durability": 302,
+      "tags": [
+        "set",
+        "tz_l18_doomsday",
+        "heavy"
+      ],
+      "setId": "tz_l18_doomsday"
+    },
+    {
+      "id": "tz_l19_invader_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l19_invader_head.name",
+      "descriptionKey": "item.tz_l19_invader_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l19_invader_head.png",
+      "price": 15942,
+      "weight": 6.7,
+      "level": 19,
+      "armor": {
+        "head": 137,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 19,
+        "agi": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_invader",
+        "light"
+      ],
+      "setId": "tz_l19_invader"
+    },
+    {
+      "id": "tz_l19_invader_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l19_invader_torso.name",
+      "descriptionKey": "item.tz_l19_invader_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l19_invader_torso.png",
+      "price": 22774,
+      "weight": 9.0,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 249,
+        "arms": 74,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 19,
+        "agi": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_invader",
+        "light"
+      ],
+      "setId": "tz_l19_invader"
+    },
+    {
+      "id": "tz_l19_invader_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l19_invader_jacket.name",
+      "descriptionKey": "item.tz_l19_invader_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l19_invader_jacket.png",
+      "price": 25051,
+      "weight": 11.2,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 198,
+        "arms": 99,
+        "legs": 99
+      },
+      "requirements": {
+        "level": 19,
+        "agi": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_invader",
+        "light"
+      ],
+      "setId": "tz_l19_invader"
+    },
+    {
+      "id": "tz_l19_invader_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l19_invader_legs.name",
+      "descriptionKey": "item.tz_l19_invader_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l19_invader_legs.png",
+      "price": 18219,
+      "weight": 7.3,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 104
+      },
+      "requirements": {
+        "level": 19,
+        "agi": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_invader",
+        "light"
+      ],
+      "setId": "tz_l19_invader"
+    },
+    {
+      "id": "tz_l19_invader_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l19_invader_boots.name",
+      "descriptionKey": "item.tz_l19_invader_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l19_invader_boots.png",
+      "price": 13664,
+      "weight": 4.5,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 36
+      },
+      "requirements": {
+        "level": 19,
+        "agi": 19
+      },
+      "rarity": "epic",
+      "durability": 318,
+      "tags": [
+        "set",
+        "tz_l19_invader",
+        "light"
+      ],
+      "setId": "tz_l19_invader"
+    },
+    {
+      "id": "tz_l19_gladiator_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l19_gladiator_head.name",
+      "descriptionKey": "item.tz_l19_gladiator_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l19_gladiator_head.png",
+      "price": 19927,
+      "weight": 6.7,
+      "level": 19,
+      "armor": {
+        "head": 213,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 19,
+        "end": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_gladiator",
+        "medium"
+      ],
+      "setId": "tz_l19_gladiator"
+    },
+    {
+      "id": "tz_l19_gladiator_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l19_gladiator_torso.name",
+      "descriptionKey": "item.tz_l19_gladiator_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l19_gladiator_torso.png",
+      "price": 28467,
+      "weight": 9.0,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 386,
+        "arms": 116,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 19,
+        "end": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_gladiator",
+        "medium"
+      ],
+      "setId": "tz_l19_gladiator"
+    },
+    {
+      "id": "tz_l19_gladiator_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l19_gladiator_jacket.name",
+      "descriptionKey": "item.tz_l19_gladiator_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l19_gladiator_jacket.png",
+      "price": 31314,
+      "weight": 11.2,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 309,
+        "arms": 155,
+        "legs": 155
+      },
+      "requirements": {
+        "level": 19,
+        "end": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_gladiator",
+        "medium"
+      ],
+      "setId": "tz_l19_gladiator"
+    },
+    {
+      "id": "tz_l19_gladiator_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l19_gladiator_legs.name",
+      "descriptionKey": "item.tz_l19_gladiator_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l19_gladiator_legs.png",
+      "price": 22774,
+      "weight": 7.3,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 163
+      },
+      "requirements": {
+        "level": 19,
+        "end": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_gladiator",
+        "medium"
+      ],
+      "setId": "tz_l19_gladiator"
+    },
+    {
+      "id": "tz_l19_gladiator_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l19_gladiator_boots.name",
+      "descriptionKey": "item.tz_l19_gladiator_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l19_gladiator_boots.png",
+      "price": 17080,
+      "weight": 4.5,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 55
+      },
+      "requirements": {
+        "level": 19,
+        "end": 19
+      },
+      "rarity": "epic",
+      "durability": 318,
+      "tags": [
+        "set",
+        "tz_l19_gladiator",
+        "medium"
+      ],
+      "setId": "tz_l19_gladiator"
+    },
+    {
+      "id": "tz_l19_chrome_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l19_chrome_head.name",
+      "descriptionKey": "item.tz_l19_chrome_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l19_chrome_head.png",
+      "price": 24909,
+      "weight": 6.7,
+      "level": 19,
+      "armor": {
+        "head": 310,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 19,
+        "str": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_chrome",
+        "heavy"
+      ],
+      "setId": "tz_l19_chrome"
+    },
+    {
+      "id": "tz_l19_chrome_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l19_chrome_torso.name",
+      "descriptionKey": "item.tz_l19_chrome_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l19_chrome_torso.png",
+      "price": 35584,
+      "weight": 9.0,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 563,
+        "arms": 170,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 19,
+        "str": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_chrome",
+        "heavy"
+      ],
+      "setId": "tz_l19_chrome"
+    },
+    {
+      "id": "tz_l19_chrome_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l19_chrome_jacket.name",
+      "descriptionKey": "item.tz_l19_chrome_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l19_chrome_jacket.png",
+      "price": 39142,
+      "weight": 11.2,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 450,
+        "arms": 226,
+        "legs": 226
+      },
+      "requirements": {
+        "level": 19,
+        "str": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_chrome",
+        "heavy"
+      ],
+      "setId": "tz_l19_chrome"
+    },
+    {
+      "id": "tz_l19_chrome_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l19_chrome_legs.name",
+      "descriptionKey": "item.tz_l19_chrome_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l19_chrome_legs.png",
+      "price": 28467,
+      "weight": 7.3,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 235
+      },
+      "requirements": {
+        "level": 19,
+        "str": 19
+      },
+      "rarity": "epic",
+      "durability": 418,
+      "tags": [
+        "set",
+        "tz_l19_chrome",
+        "heavy"
+      ],
+      "setId": "tz_l19_chrome"
+    },
+    {
+      "id": "tz_l19_chrome_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l19_chrome_boots.name",
+      "descriptionKey": "item.tz_l19_chrome_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l19_chrome_boots.png",
+      "price": 21350,
+      "weight": 4.5,
+      "level": 19,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 77
+      },
+      "requirements": {
+        "level": 19,
+        "str": 19
+      },
+      "rarity": "epic",
+      "durability": 318,
+      "tags": [
+        "set",
+        "tz_l19_chrome",
+        "heavy"
+      ],
+      "setId": "tz_l19_chrome"
+    },
+    {
+      "id": "tz_l20_supremo_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l20_supremo_head.name",
+      "descriptionKey": "item.tz_l20_supremo_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l20_supremo_head.png",
+      "price": 17484,
+      "weight": 6.8,
+      "level": 20,
+      "armor": {
+        "head": 145,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 20,
+        "agi": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_supremo",
+        "light"
+      ],
+      "setId": "tz_l20_supremo"
+    },
+    {
+      "id": "tz_l20_supremo_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l20_supremo_torso.name",
+      "descriptionKey": "item.tz_l20_supremo_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l20_supremo_torso.png",
+      "price": 24977,
+      "weight": 9.2,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 263,
+        "arms": 78,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 20,
+        "agi": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_supremo",
+        "light"
+      ],
+      "setId": "tz_l20_supremo"
+    },
+    {
+      "id": "tz_l20_supremo_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l20_supremo_jacket.name",
+      "descriptionKey": "item.tz_l20_supremo_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l20_supremo_jacket.png",
+      "price": 27474,
+      "weight": 11.4,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 209,
+        "arms": 105,
+        "legs": 105
+      },
+      "requirements": {
+        "level": 20,
+        "agi": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_supremo",
+        "light"
+      ],
+      "setId": "tz_l20_supremo"
+    },
+    {
+      "id": "tz_l20_supremo_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l20_supremo_legs.name",
+      "descriptionKey": "item.tz_l20_supremo_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l20_supremo_legs.png",
+      "price": 19981,
+      "weight": 7.5,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 110
+      },
+      "requirements": {
+        "level": 20,
+        "agi": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_supremo",
+        "light"
+      ],
+      "setId": "tz_l20_supremo"
+    },
+    {
+      "id": "tz_l20_supremo_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l20_supremo_boots.name",
+      "descriptionKey": "item.tz_l20_supremo_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l20_supremo_boots.png",
+      "price": 14986,
+      "weight": 4.6,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 38
+      },
+      "requirements": {
+        "level": 20,
+        "agi": 20
+      },
+      "rarity": "epic",
+      "durability": 335,
+      "tags": [
+        "set",
+        "tz_l20_supremo",
+        "light"
+      ],
+      "setId": "tz_l20_supremo"
+    },
+    {
+      "id": "tz_l20_titan_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l20_titan_head.name",
+      "descriptionKey": "item.tz_l20_titan_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l20_titan_head.png",
+      "price": 21855,
+      "weight": 6.8,
+      "level": 20,
+      "armor": {
+        "head": 225,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 20,
+        "end": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_titan",
+        "medium"
+      ],
+      "setId": "tz_l20_titan"
+    },
+    {
+      "id": "tz_l20_titan_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l20_titan_torso.name",
+      "descriptionKey": "item.tz_l20_titan_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l20_titan_torso.png",
+      "price": 31221,
+      "weight": 9.2,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 409,
+        "arms": 123,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 20,
+        "end": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_titan",
+        "medium"
+      ],
+      "setId": "tz_l20_titan"
+    },
+    {
+      "id": "tz_l20_titan_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l20_titan_jacket.name",
+      "descriptionKey": "item.tz_l20_titan_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l20_titan_jacket.png",
+      "price": 34343,
+      "weight": 11.4,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 327,
+        "arms": 164,
+        "legs": 164
+      },
+      "requirements": {
+        "level": 20,
+        "end": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_titan",
+        "medium"
+      ],
+      "setId": "tz_l20_titan"
+    },
+    {
+      "id": "tz_l20_titan_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l20_titan_legs.name",
+      "descriptionKey": "item.tz_l20_titan_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l20_titan_legs.png",
+      "price": 24977,
+      "weight": 7.5,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 172
+      },
+      "requirements": {
+        "level": 20,
+        "end": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_titan",
+        "medium"
+      ],
+      "setId": "tz_l20_titan"
+    },
+    {
+      "id": "tz_l20_titan_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l20_titan_boots.name",
+      "descriptionKey": "item.tz_l20_titan_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l20_titan_boots.png",
+      "price": 18732,
+      "weight": 4.6,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 58
+      },
+      "requirements": {
+        "level": 20,
+        "end": 20
+      },
+      "rarity": "epic",
+      "durability": 335,
+      "tags": [
+        "set",
+        "tz_l20_titan",
+        "medium"
+      ],
+      "setId": "tz_l20_titan"
+    },
+    {
+      "id": "tz_l20_executor_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l20_executor_head.name",
+      "descriptionKey": "item.tz_l20_executor_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l20_executor_head.png",
+      "price": 27318,
+      "weight": 6.8,
+      "level": 20,
+      "armor": {
+        "head": 329,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 20,
+        "str": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_executor",
+        "heavy"
+      ],
+      "setId": "tz_l20_executor"
+    },
+    {
+      "id": "tz_l20_executor_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l20_executor_torso.name",
+      "descriptionKey": "item.tz_l20_executor_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l20_executor_torso.png",
+      "price": 39026,
+      "weight": 9.2,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 597,
+        "arms": 180,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 20,
+        "str": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_executor",
+        "heavy"
+      ],
+      "setId": "tz_l20_executor"
+    },
+    {
+      "id": "tz_l20_executor_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l20_executor_jacket.name",
+      "descriptionKey": "item.tz_l20_executor_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l20_executor_jacket.png",
+      "price": 42929,
+      "weight": 11.4,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 477,
+        "arms": 240,
+        "legs": 240
+      },
+      "requirements": {
+        "level": 20,
+        "str": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_executor",
+        "heavy"
+      ],
+      "setId": "tz_l20_executor"
+    },
+    {
+      "id": "tz_l20_executor_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l20_executor_legs.name",
+      "descriptionKey": "item.tz_l20_executor_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l20_executor_legs.png",
+      "price": 31221,
+      "weight": 7.5,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 250
+      },
+      "requirements": {
+        "level": 20,
+        "str": 20
+      },
+      "rarity": "epic",
+      "durability": 440,
+      "tags": [
+        "set",
+        "tz_l20_executor",
+        "heavy"
+      ],
+      "setId": "tz_l20_executor"
+    },
+    {
+      "id": "tz_l20_executor_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l20_executor_boots.name",
+      "descriptionKey": "item.tz_l20_executor_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l20_executor_boots.png",
+      "price": 23416,
+      "weight": 4.6,
+      "level": 20,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 82
+      },
+      "requirements": {
+        "level": 20,
+        "str": 20
+      },
+      "rarity": "epic",
+      "durability": 335,
+      "tags": [
+        "set",
+        "tz_l20_executor",
+        "heavy"
+      ],
+      "setId": "tz_l20_executor"
+    },
+    {
+      "id": "tz_l21_hunter_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l21_hunter_head.name",
+      "descriptionKey": "item.tz_l21_hunter_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l21_hunter_head.png",
+      "price": 19089,
+      "weight": 7.0,
+      "level": 21,
+      "armor": {
+        "head": 152,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 21,
+        "agi": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_hunter",
+        "light"
+      ],
+      "setId": "tz_l21_hunter"
+    },
+    {
+      "id": "tz_l21_hunter_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l21_hunter_torso.name",
+      "descriptionKey": "item.tz_l21_hunter_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l21_hunter_torso.png",
+      "price": 27269,
+      "weight": 9.5,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 276,
+        "arms": 82,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 21,
+        "agi": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_hunter",
+        "light"
+      ],
+      "setId": "tz_l21_hunter"
+    },
+    {
+      "id": "tz_l21_hunter_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l21_hunter_jacket.name",
+      "descriptionKey": "item.tz_l21_hunter_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l21_hunter_jacket.png",
+      "price": 29996,
+      "weight": 11.7,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 220,
+        "arms": 110,
+        "legs": 110
+      },
+      "requirements": {
+        "level": 21,
+        "agi": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_hunter",
+        "light"
+      ],
+      "setId": "tz_l21_hunter"
+    },
+    {
+      "id": "tz_l21_hunter_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l21_hunter_legs.name",
+      "descriptionKey": "item.tz_l21_hunter_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l21_hunter_legs.png",
+      "price": 21815,
+      "weight": 7.6,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 116
+      },
+      "requirements": {
+        "level": 21,
+        "agi": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_hunter",
+        "light"
+      ],
+      "setId": "tz_l21_hunter"
+    },
+    {
+      "id": "tz_l21_hunter_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l21_hunter_boots.name",
+      "descriptionKey": "item.tz_l21_hunter_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l21_hunter_boots.png",
+      "price": 16362,
+      "weight": 4.7,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 39
+      },
+      "requirements": {
+        "level": 21,
+        "agi": 21
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l21_hunter",
+        "light"
+      ],
+      "setId": "tz_l21_hunter"
+    },
+    {
+      "id": "tz_l21_explorer_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l21_explorer_head.name",
+      "descriptionKey": "item.tz_l21_explorer_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l21_explorer_head.png",
+      "price": 23861,
+      "weight": 7.0,
+      "level": 21,
+      "armor": {
+        "head": 237,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 21,
+        "end": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_explorer",
+        "medium"
+      ],
+      "setId": "tz_l21_explorer"
+    },
+    {
+      "id": "tz_l21_explorer_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l21_explorer_torso.name",
+      "descriptionKey": "item.tz_l21_explorer_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l21_explorer_torso.png",
+      "price": 34087,
+      "weight": 9.5,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 431,
+        "arms": 129,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 21,
+        "end": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_explorer",
+        "medium"
+      ],
+      "setId": "tz_l21_explorer"
+    },
+    {
+      "id": "tz_l21_explorer_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l21_explorer_jacket.name",
+      "descriptionKey": "item.tz_l21_explorer_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l21_explorer_jacket.png",
+      "price": 37495,
+      "weight": 11.7,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 345,
+        "arms": 172,
+        "legs": 172
+      },
+      "requirements": {
+        "level": 21,
+        "end": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_explorer",
+        "medium"
+      ],
+      "setId": "tz_l21_explorer"
+    },
+    {
+      "id": "tz_l21_explorer_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l21_explorer_legs.name",
+      "descriptionKey": "item.tz_l21_explorer_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l21_explorer_legs.png",
+      "price": 27269,
+      "weight": 7.6,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 182
+      },
+      "requirements": {
+        "level": 21,
+        "end": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_explorer",
+        "medium"
+      ],
+      "setId": "tz_l21_explorer"
+    },
+    {
+      "id": "tz_l21_explorer_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l21_explorer_boots.name",
+      "descriptionKey": "item.tz_l21_explorer_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l21_explorer_boots.png",
+      "price": 20452,
+      "weight": 4.7,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 62
+      },
+      "requirements": {
+        "level": 21,
+        "end": 21
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l21_explorer",
+        "medium"
+      ],
+      "setId": "tz_l21_explorer"
+    },
+    {
+      "id": "tz_l21_agony_head",
+      "type": "armor",
+      "slot": "head",
+      "nameKey": "item.tz_l21_agony_head.name",
+      "descriptionKey": "item.tz_l21_agony_head.desc",
+      "icon": "🪖",
+      "iconImage": "/assets/icons/equipment/tz_l21_agony_head.png",
+      "price": 29826,
+      "weight": 7.0,
+      "level": 21,
+      "armor": {
+        "head": 347,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 21,
+        "str": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_agony",
+        "heavy"
+      ],
+      "setId": "tz_l21_agony"
+    },
+    {
+      "id": "tz_l21_agony_torso",
+      "type": "armor",
+      "slot": "torso",
+      "nameKey": "item.tz_l21_agony_torso.name",
+      "descriptionKey": "item.tz_l21_agony_torso.desc",
+      "icon": "🦺",
+      "iconImage": "/assets/icons/equipment/tz_l21_agony_torso.png",
+      "price": 42608,
+      "weight": 9.5,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 631,
+        "arms": 190,
+        "legs": 0
+      },
+      "requirements": {
+        "level": 21,
+        "str": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_agony",
+        "heavy"
+      ],
+      "setId": "tz_l21_agony"
+    },
+    {
+      "id": "tz_l21_agony_jacket",
+      "type": "armor",
+      "slot": "jacket",
+      "nameKey": "item.tz_l21_agony_jacket.name",
+      "descriptionKey": "item.tz_l21_agony_jacket.desc",
+      "icon": "🧥",
+      "iconImage": "/assets/icons/equipment/tz_l21_agony_jacket.png",
+      "price": 46869,
+      "weight": 11.7,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 504,
+        "arms": 254,
+        "legs": 254
+      },
+      "requirements": {
+        "level": 21,
+        "str": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_agony",
+        "heavy"
+      ],
+      "setId": "tz_l21_agony"
+    },
+    {
+      "id": "tz_l21_agony_legs",
+      "type": "armor",
+      "slot": "legs",
+      "nameKey": "item.tz_l21_agony_legs.name",
+      "descriptionKey": "item.tz_l21_agony_legs.desc",
+      "icon": "👖",
+      "iconImage": "/assets/icons/equipment/tz_l21_agony_legs.png",
+      "price": 34087,
+      "weight": 7.6,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 264
+      },
+      "requirements": {
+        "level": 21,
+        "str": 21
+      },
+      "rarity": "epic",
+      "durability": 462,
+      "tags": [
+        "set",
+        "tz_l21_agony",
+        "heavy"
+      ],
+      "setId": "tz_l21_agony"
+    },
+    {
+      "id": "tz_l21_agony_boots",
+      "type": "armor",
+      "slot": "boots",
+      "nameKey": "item.tz_l21_agony_boots.name",
+      "descriptionKey": "item.tz_l21_agony_boots.desc",
+      "icon": "🥾",
+      "iconImage": "/assets/icons/equipment/tz_l21_agony_boots.png",
+      "price": 25565,
+      "weight": 4.7,
+      "level": 21,
+      "armor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 87
+      },
+      "requirements": {
+        "level": 21,
+        "str": 21
+      },
+      "rarity": "epic",
+      "durability": 352,
+      "tags": [
+        "set",
+        "tz_l21_agony",
+        "heavy"
+      ],
+      "setId": "tz_l21_agony"
+    },
+    {
+      "id": "tz_l9_vakidsasi",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "melee",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l9_vakidsasi.name",
+      "descriptionKey": "item.tz_l9_vakidsasi.desc",
+      "icon": "🗡️",
+      "iconImage": "/assets/icons/equipment/tz_l9_vakidsasi.png",
+      "price": 10220,
+      "weight": 1.7,
+      "level": 9,
+      "damage": {
+        "min": 30,
+        "max": 37
+      },
+      "range": 1,
+      "spread": 100,
+      "apCost": 5,
+      "reloadAp": 1,
+      "pen": 33,
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 190,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l9_laser_rifle_xj45",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l9_laser_rifle_xj45.name",
+      "descriptionKey": "item.tz_l9_laser_rifle_xj45.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l9_laser_rifle_xj45.png",
+      "price": 10220,
+      "weight": 0.6,
+      "level": 9,
+      "damage": {
+        "min": 30,
+        "max": 37
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 33,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 190,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l9_vsk_94",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l9_vsk_94.name",
+      "descriptionKey": "item.tz_l9_vsk_94.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l9_vsk_94.png",
+      "price": 10220,
+      "weight": 3.6,
+      "level": 9,
+      "damage": {
+        "min": 34,
+        "max": 43
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 43,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 9,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 190,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l10_barret_m82a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l10_barret_m82a1.name",
+      "descriptionKey": "item.tz_l10_barret_m82a1.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l10_barret_m82a1.png",
+      "price": 12500,
+      "weight": 4.3,
+      "level": 10,
+      "damage": {
+        "min": 42,
+        "max": 52
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 45,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 10,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 200,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l10_dp_27",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l10_dp_27.name",
+      "descriptionKey": "item.tz_l10_dp_27.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l10_dp_27.png",
+      "price": 12500,
+      "weight": 2.3,
+      "level": 10,
+      "damage": {
+        "min": 32,
+        "max": 40
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 35,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 10,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 200,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l10_h_k_g3",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l10_h_k_g3.name",
+      "descriptionKey": "item.tz_l10_h_k_g3.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l10_h_k_g3.png",
+      "price": 12500,
+      "weight": 2.2,
+      "level": 10,
+      "damage": {
+        "min": 32,
+        "max": 40
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 35,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 10,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 200,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l11_devastator_xj100",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l11_devastator_xj100.name",
+      "descriptionKey": "item.tz_l11_devastator_xj100.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l11_devastator_xj100.png",
+      "price": 15020,
+      "weight": 1.5,
+      "level": 11,
+      "damage": {
+        "min": 34,
+        "max": 43
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 37,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 11,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 210,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l11_l86a1_scythe",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l11_l86a1_scythe.name",
+      "descriptionKey": "item.tz_l11_l86a1_scythe.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l11_l86a1_scythe.png",
+      "price": 15020,
+      "weight": 2.2,
+      "level": 11,
+      "damage": {
+        "min": 34,
+        "max": 43
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 37,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 11,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 210,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l11_preacher",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l11_preacher.name",
+      "descriptionKey": "item.tz_l11_preacher.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l11_preacher.png",
+      "price": 15020,
+      "weight": 2.0,
+      "level": 11,
+      "damage": {
+        "min": 34,
+        "max": 43
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 37,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 11,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 210,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l12_suppressor_xse800",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l12_suppressor_xse800.name",
+      "descriptionKey": "item.tz_l12_suppressor_xse800.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l12_suppressor_xse800.png",
+      "price": 17780,
+      "weight": 1.9,
+      "level": 12,
+      "damage": {
+        "min": 37,
+        "max": 46
+      },
+      "range": 5,
+      "spread": 55,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 39,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 12,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l12_maverick_tpg_2m",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l12_maverick_tpg_2m.name",
+      "descriptionKey": "item.tz_l12_maverick_tpg_2m.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l12_maverick_tpg_2m.png",
+      "price": 17780,
+      "weight": 5.2,
+      "level": 12,
+      "damage": {
+        "min": 50,
+        "max": 63
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 49,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 12,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l12_benelli_nova",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l12_benelli_nova.name",
+      "descriptionKey": "item.tz_l12_benelli_nova.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l12_benelli_nova.png",
+      "price": 17780,
+      "weight": 2.3,
+      "level": 12,
+      "damage": {
+        "min": 37,
+        "max": 46
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 39,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 12,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 220,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l13_m134_minigun",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l13_m134_minigun.name",
+      "descriptionKey": "item.tz_l13_m134_minigun.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l13_m134_minigun.png",
+      "price": 20780,
+      "weight": 2.7,
+      "level": 13,
+      "damage": {
+        "min": 39,
+        "max": 49
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 41,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 13,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 230,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l13_exterminator_tpr_5e",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l13_exterminator_tpr_5e.name",
+      "descriptionKey": "item.tz_l13_exterminator_tpr_5e.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l13_exterminator_tpr_5e.png",
+      "price": 20780,
+      "weight": 3.1,
+      "level": 13,
+      "damage": {
+        "min": 39,
+        "max": 49
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 51,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 13,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 230,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l13_fn_p90",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l13_fn_p90.name",
+      "descriptionKey": "item.tz_l13_fn_p90.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l13_fn_p90.png",
+      "price": 20780,
+      "weight": 2.7,
+      "level": 13,
+      "damage": {
+        "min": 39,
+        "max": 49
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 41,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 13,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 230,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l14_aggressor_ai_as50",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l14_aggressor_ai_as50.name",
+      "descriptionKey": "item.tz_l14_aggressor_ai_as50.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l14_aggressor_ai_as50.png",
+      "price": 24020,
+      "weight": 6.0,
+      "level": 14,
+      "damage": {
+        "min": 58,
+        "max": 72
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 53,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 240,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l14_gemini_sf_300",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l14_gemini_sf_300.name",
+      "descriptionKey": "item.tz_l14_gemini_sf_300.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l14_gemini_sf_300.png",
+      "price": 24020,
+      "weight": 2.9,
+      "level": 14,
+      "damage": {
+        "min": 42,
+        "max": 52
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 43,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 14,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 240,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l14_cheerleader_ai_as50",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l14_cheerleader_ai_as50.name",
+      "descriptionKey": "item.tz_l14_cheerleader_ai_as50.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l14_cheerleader_ai_as50.png",
+      "price": 24020,
+      "weight": 6.0,
+      "level": 14,
+      "damage": {
+        "min": 58,
+        "max": 72
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 53,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 240,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l15_vssk_vychlop",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l15_vssk_vychlop.name",
+      "descriptionKey": "item.tz_l15_vssk_vychlop.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l15_vssk_vychlop.png",
+      "price": 27500,
+      "weight": 6.4,
+      "level": 15,
+      "damage": {
+        "min": 62,
+        "max": 77
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 55,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 15,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 250,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l15_underpuncher",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l15_underpuncher.name",
+      "descriptionKey": "item.tz_l15_underpuncher.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l15_underpuncher.png",
+      "price": 27500,
+      "weight": 1.7,
+      "level": 15,
+      "damage": {
+        "min": 44,
+        "max": 55
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 45,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 15,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 250,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l15_praetorian_lw_7",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l15_praetorian_lw_7.name",
+      "descriptionKey": "item.tz_l15_praetorian_lw_7.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l15_praetorian_lw_7.png",
+      "price": 27500,
+      "weight": 3.7,
+      "level": 15,
+      "damage": {
+        "min": 44,
+        "max": 55
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 5,
+      "reloadAp": 2,
+      "pen": 45,
+      "charges": 12,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 0,
+      "requirements": {
+        "level": 15,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 250,
+      "tags": [
+        "tz",
+        "high_level"
+      ]
+    },
+    {
+      "id": "tz_l16_atomizer_sj7",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l16_atomizer_sj7.name",
+      "descriptionKey": "item.tz_l16_atomizer_sj7.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l16_atomizer_sj7.png",
+      "price": 31220,
+      "weight": 1.3,
+      "level": 16,
+      "damage": {
+        "min": 46,
+        "max": 58
+      },
+      "range": 5,
+      "spread": 55,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 47,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 16,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 260,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l16_crossfire_gl_i",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l16_crossfire_gl_i.name",
+      "descriptionKey": "item.tz_l16_crossfire_gl_i.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l16_crossfire_gl_i.png",
+      "price": 31220,
+      "weight": 3.2,
+      "level": 16,
+      "damage": {
+        "min": 46,
+        "max": 58
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 47,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 16,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 260,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l16_indra_hfs_19",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l16_indra_hfs_19.name",
+      "descriptionKey": "item.tz_l16_indra_hfs_19.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l16_indra_hfs_19.png",
+      "price": 31220,
+      "weight": 11.3,
+      "level": 16,
+      "damage": {
+        "min": 109,
+        "max": 136
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 57,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 260,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l17_safari_mp_60",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l17_safari_mp_60.name",
+      "descriptionKey": "item.tz_l17_safari_mp_60.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l17_safari_mp_60.png",
+      "price": 35180,
+      "weight": 3.2,
+      "level": 17,
+      "damage": {
+        "min": 49,
+        "max": 61
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 49,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 17,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 270,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l17_mammoth_mk_v",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l17_mammoth_mk_v.name",
+      "descriptionKey": "item.tz_l17_mammoth_mk_v.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l17_mammoth_mk_v.png",
+      "price": 35180,
+      "weight": 3.6,
+      "level": 17,
+      "damage": {
+        "min": 49,
+        "max": 61
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 49,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 17,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 270,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l17_anvil_he_17_ord",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l17_anvil_he_17_ord.name",
+      "descriptionKey": "item.tz_l17_anvil_he_17_ord.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l17_anvil_he_17_ord.png",
+      "price": 35180,
+      "weight": 12.0,
+      "level": 17,
+      "damage": {
+        "min": 119,
+        "max": 149
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 59,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 17,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 270,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l18_cr_17_cleaner",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l18_cr_17_cleaner.name",
+      "descriptionKey": "item.tz_l18_cr_17_cleaner.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l18_cr_17_cleaner.png",
+      "price": 39380,
+      "weight": 7.1,
+      "level": 18,
+      "damage": {
+        "min": 68,
+        "max": 85
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 61,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 18,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 280,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l18_m300_vigilance",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l18_m300_vigilance.name",
+      "descriptionKey": "item.tz_l18_m300_vigilance.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l18_m300_vigilance.png",
+      "price": 39380,
+      "weight": 4.0,
+      "level": 18,
+      "damage": {
+        "min": 51,
+        "max": 64
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 51,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 18,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 280,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l18_annihilator_xsf1400",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l18_annihilator_xsf1400.name",
+      "descriptionKey": "item.tz_l18_annihilator_xsf1400.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l18_annihilator_xsf1400.png",
+      "price": 39380,
+      "weight": 2.7,
+      "level": 18,
+      "damage": {
+        "min": 51,
+        "max": 64
+      },
+      "range": 5,
+      "spread": 55,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 51,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 18,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 280,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l19_gravity",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l19_gravity.name",
+      "descriptionKey": "item.tz_l19_gravity.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l19_gravity.png",
+      "price": 43820,
+      "weight": 7.3,
+      "level": 19,
+      "damage": {
+        "min": 70,
+        "max": 88
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 53,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 19,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 290,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l19_magnet",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l19_magnet.name",
+      "descriptionKey": "item.tz_l19_magnet.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/tz_l19_magnet.png",
+      "price": 43820,
+      "weight": 12.0,
+      "level": 19,
+      "damage": {
+        "min": 126,
+        "max": 157
+      },
+      "range": 8,
+      "spread": 30,
+      "sniper": true,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 63,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 290,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l19_lava",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l19_lava.name",
+      "descriptionKey": "item.tz_l19_lava.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l19_lava.png",
+      "price": 43820,
+      "weight": 5.0,
+      "level": 19,
+      "damage": {
+        "min": 54,
+        "max": 67
+      },
+      "range": 5,
+      "spread": 55,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 53,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 19,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 290,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l20_nightmare",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l20_nightmare.name",
+      "descriptionKey": "item.tz_l20_nightmare.desc",
+      "icon": "💥",
+      "iconImage": "/assets/icons/equipment/tz_l20_nightmare.png",
+      "price": 48500,
+      "weight": 7.8,
+      "level": 20,
+      "damage": {
+        "min": 75,
+        "max": 94
+      },
+      "range": 6,
+      "spread": 45,
+      "apCost": 7,
+      "reloadAp": 2,
+      "pen": 55,
+      "charges": 100,
+      "ammoType": "heavy",
+      "burst": 3,
+      "requirements": {
+        "level": 20,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 300,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l20_seagull_xst70_fre",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l20_seagull_xst70_fre.name",
+      "descriptionKey": "item.tz_l20_seagull_xst70_fre.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l20_seagull_xst70_fre.png",
+      "price": 48500,
+      "weight": 5.4,
+      "level": 20,
+      "damage": {
+        "min": 56,
+        "max": 70
+      },
+      "range": 5,
+      "spread": 55,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 55,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 20,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 300,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l20_wasp",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "light",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l20_wasp.name",
+      "descriptionKey": "item.tz_l20_wasp.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l20_wasp.png",
+      "price": 48500,
+      "weight": 2.4,
+      "level": 20,
+      "damage": {
+        "min": 56,
+        "max": 70
+      },
+      "range": 3,
+      "spread": 70,
+      "sniper": false,
+      "apCost": 5,
+      "reloadAp": 2,
+      "pen": 55,
+      "charges": 12,
+      "ammoType": "light",
+      "burst": 1,
+      "factionRep": 0,
+      "requirements": {
+        "level": 20,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 300,
+      "tags": [
+        "tz",
+        "high_level"
+      ]
+    },
+    {
+      "id": "tz_l21_cash",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l21_cash.name",
+      "descriptionKey": "item.tz_l21_cash.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l21_cash.png",
+      "price": 53420,
+      "weight": 7.0,
+      "level": 21,
+      "damage": {
+        "min": 67,
+        "max": 84
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 57,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 21,
+        "str": 13
+      },
+      "rarity": "epic",
+      "durability": 310,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "tz_l21_solvent",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.tz_l21_solvent.name",
+      "descriptionKey": "item.tz_l21_solvent.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l21_solvent.png",
+      "price": 53420,
+      "weight": 6.2,
+      "level": 21,
+      "damage": {
+        "min": 59,
+        "max": 74
+      },
+      "range": 5,
+      "spread": 55,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 57,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 21,
+        "str": 13
+      },
+      "rarity": "epic",
+      "durability": 310,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0,
+      "sniper": false
+    },
+    {
+      "id": "tz_l21_prototype",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "medium",
+      "handsRequired": 2,
+      "nameKey": "item.tz_l21_prototype.name",
+      "descriptionKey": "item.tz_l21_prototype.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/tz_l21_prototype.png",
+      "price": 53420,
+      "weight": 4.2,
+      "level": 21,
+      "damage": {
+        "min": 58,
+        "max": 73
+      },
+      "range": 5,
+      "spread": 60,
+      "sniper": false,
+      "apCost": 6,
+      "reloadAp": 2,
+      "pen": 57,
+      "charges": 30,
+      "ammoType": "medium",
+      "burst": 2,
+      "requirements": {
+        "level": 21,
+        "str": 13
+      },
+      "rarity": "epic",
+      "durability": 310,
+      "tags": [
+        "tz",
+        "high_level"
+      ],
+      "factionRep": 0
     }
   ]
 }

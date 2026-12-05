@@ -83,20 +83,16 @@ export function getVisitedLocations(db: Database.Database): Set<string> {
   return new Set(rows.map((r) => r.location_id));
 }
 
-// Locations visible on the map: the current one, all its neighbors,
-// and everything ever visited.
+// v0.13: the player map is open. Every world location is visible and can be
+// opened from the map; `visited` still tracks actual travel for the map legend
+// and quest/exploration logic. This deliberately retires the old fog-of-war
+// gate without rewriting world_state.
 export function getVisibleLocations(
-  db: Database.Database,
+  _db: Database.Database,
   world: WorldFile,
-  characterLocationId: string,
+  _characterLocationId: string,
 ): Set<string> {
-  const visible = new Set<string>([characterLocationId]);
-  const current = world.locations.find((l) => l.id === characterLocationId);
-  if (current) {
-    for (const conn of current.connections) visible.add(conn.to);
-  }
-  for (const id of getVisitedLocations(db)) visible.add(id);
-  return visible;
+  return new Set(world.locations.map((location) => location.id));
 }
 
 // Drops rows for locations that no longer exist in world.json.

@@ -196,13 +196,11 @@ describe('v0.6-LAN3 world and economy', () => {
       arena: true,
     });
     expect(zarya.activeBattle).toBeNull();
-    const hidden = res.json().locations.find((loc: { isVisible: boolean }) => !loc.isVisible);
-    if (hidden) {
-      // Fog cells must not disclose the location's identity or services.
-      expect(hidden.nameKey).toBeUndefined();
-      expect(hidden.services).toBeUndefined();
-      expect(hidden.event).toBeUndefined();
-    }
+    // v0.13: the map is open; every location exposes its display payload.
+    expect(res.json().locations.every((loc: { isVisible: boolean }) => loc.isVisible)).toBe(true);
+    const far = res.json().locations.find((loc: { id: string }) => loc.id === 'institute_9');
+    expect(far.nameKey).toBeTruthy();
+    expect(far.services).toBeTruthy();
   });
 
   it('rotates location events deterministically per window', () => {

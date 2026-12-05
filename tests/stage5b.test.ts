@@ -312,7 +312,7 @@ describe('конфиг и таблица уровней', () => {
   });
 
   it('level_table покрывает уровни 1..10 без дыр', () => {
-    expect(levelTable.levels.map((l) => l.level)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(levelTable.levels.map((l) => l.level)).toEqual(Array.from({ length: 22 }, (_, i) => i + 1));
   });
 
   it('LevelTableSchema: hpMax/apMax соответствуют формулам', () => {

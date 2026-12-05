@@ -11,10 +11,13 @@ export const LevelRowSchema = z.object({
   end: z.number().int().min(0),
   per: z.number().int().min(0),
   intel: z.number().int().min(0),
-  // Stage 9: cumulative perk points at this level (level 2 → 1, level 10 → 9).
+  // Stage 9: cumulative perk points at this level.
   perkPoints: z.number().int().min(0),
   apMax: z.number().int().min(0),
   hpMax: z.number().int().min(1),
+  // v0.12: optional XP needed to reach the next level. Levels 1-10 keep the
+  // legacy `config.basePerLevel × level` fallback; levels 11+ are table-driven.
+  xp: z.number().int().min(1).optional(),
 });
 
 export const LevelTableSchema = z.object({

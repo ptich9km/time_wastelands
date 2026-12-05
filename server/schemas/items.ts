@@ -96,6 +96,9 @@ export const ArmorItemSchema = BaseItem.extend({
   slot: ArmorSlotSchema,
   level: z.number().int().min(1),                 // armor level for the absorption formula
   armor: ZoneArmorSchema,
+  // v0.11: percentage radiation protection. Omitted pieces use a level-based
+  // fallback in server/game/entities/radiation.ts.
+  radiationProtection: z.number().int().min(0).max(100).optional(),
   // v0.6 armor sets: optional so the legacy 11 armor items stay valid.
   setId: IdSchema.optional(),
 });

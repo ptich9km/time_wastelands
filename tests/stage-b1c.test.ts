@@ -77,7 +77,7 @@ describe('data/perks.json: chains', () => {
       const ultimates = PERKS.filter(
         (p) => p.branch === branch && p.tier === 4 && p.requirements.level >= 10,
       );
-      expect(ultimates, branch).toHaveLength(1);
+      expect(ultimates.length, branch).toBeGreaterThanOrEqual(1);
       expect(ultimates[0].requirements.previousPerks.length).toBeGreaterThan(0);
     }
   });

@@ -186,6 +186,26 @@ describe('character screen', () => {
     expect(counter.textContent).toContain('2');
   });
 
+  it('shows the out-of-battle regeneration rate and Restoration bonus', async () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    renderCharacter(
+      root,
+      {
+        ...CHARACTER,
+        regen: { perMinute: 30, multiplier: 1.5, lastAt: null },
+      },
+      {},
+    );
+
+    expect(root.textContent).toContain(
+      t('ui.character.regen', { hp: 30 }),
+    );
+    expect(root.textContent).toContain(
+      t('ui.character.regen_bonus', { mult: 1.5 }),
+    );
+  });
+
   it('renders skill training as a cap bar with points and effect (v0.5-fix)', async () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });

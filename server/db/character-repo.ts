@@ -30,6 +30,7 @@ export interface CharacterRow {
   psi_current: number;
   psi_awakened: number;
   last_rest_at: string | null;
+  last_regen_at: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -39,7 +40,8 @@ const SELECT_SQL = `
          hp_current, hp_max, ap_max, money, location_id, faction_id, gender, portrait,
          EXISTS (SELECT 1 FROM character_portraits cp WHERE cp.character_id = characters.id)
            AS has_custom_portrait,
-         perk_points, stat_points, profession, psi_current, psi_awakened, last_rest_at, created_at, updated_at
+         perk_points, stat_points, profession, psi_current, psi_awakened, last_rest_at, last_regen_at,
+         created_at, updated_at
   FROM characters WHERE id = ?
 `;
 
@@ -147,6 +149,7 @@ export function updateCharacter(
     money: 'money', location_id: 'location_id', portrait: 'portrait', perk_points: 'perk_points',
     stat_points: 'stat_points',
     profession: 'profession', psi_current: 'psi_current', psi_awakened: 'psi_awakened', last_rest_at: 'last_rest_at',
+    last_regen_at: 'last_regen_at',
   };
   const sets: string[] = [];
   const params: Record<string, unknown> = { id: c.id };

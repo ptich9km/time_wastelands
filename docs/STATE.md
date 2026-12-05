@@ -1,9 +1,9 @@
 # Current state
 
-Updated: 2026-12-05
+Updated: 2026-12-06
 Branch: `master`
-Last pushed commit: `889a5a5` (`feat(game): add armor set tiers and compact workbench`)
-Pending commit: none.
+Last pushed commit: `206cd7e` (`docs: record v0.9 pushed state`)
+Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blockades and v0.12 level 22/high-level content (see journal).
 
 ## Closed
 
@@ -28,6 +28,11 @@ Pending commit: none.
 - The workbench is compact: recipes are collapsed, armor is grouped by set, and hover shows the 3/4/5 bonus preview; craft stays inside the expanded card.
 - Clicking a quest in the right rail opens the quest log on the owning tab, highlights the card and scrolls to it once.
 - The skills panel now sits directly under the character dashboard instead of below the tall inventory, so it is visible without hunting.
+- Out-of-battle regeneration is live: every online character heals `4 ? level` HP per minute, `last_regen_at` gates one tick per minute, and offline gaps pay nothing. The Restoration chain (×1.25/×1.5/×2) improves it; combat is unaffected.
+- The world map is now the TZ 360×360 rectangle (`-179..180`), with connections as roads instead of grid adjacency; the map screen draws an SVG field with markers and coordinate corners.
+- Level cap is 22; 1–10 keep the legacy XP curve, 11–21 use table thresholds, free stat points stop at 50, and the character sheet shows the next XP or the maximum level.
+- High-level content reaches mobs 25: 18 new mobs, four zones (9–25), 39 armor sets (195 pieces) and 39 TZ weapons up to level 21. High-level icons/sprites reuse the existing paid assets under new ids.
+- `rusty_key` is a 5–21 city: level 7–14 gear rotates in its shop, level 15+ is offer/caravan/boss loot. Armor-set quality drops now reach level 21.
 
 ## Next
 
@@ -43,5 +48,6 @@ Pending commit: none.
 - An old load-test server may still run on `127.0.0.1:3101` with `/tmp/opencode/loadtest2.log`. It is separate from the game on `:3000`.
 - `tsx watch` can die if it restarts while `data/quests.json` and `server/schemas/quests.ts` are temporarily inconsistent. Restart by touching `server/index.ts`.
 - `npm run validate-data` prints 10 expected non-fatal `levelRange` warnings; do not “fix” them without a separate balance task.
-- Set HP/AP and dodge live in the `GET /api/character` reply and the battle participant; they do not rewrite `characters.hp_max/ap_max`, so out-of-battle rest still caps at the persisted maximum. Set dodge applies to mob attacks, not PvP shots.
+- Set HP/AP and dodge live in the `GET /api/character` reply and the battle participant; they do not rewrite `characters.hp_max/ap_max`, so out-of-battle rest and regeneration still cap at the persisted maximum. Set dodge applies to mob attacks, not PvP shots.
+- Online regeneration needs a live client poll: closing the tab or hiding it for more than two minutes stops the ticks, and battle time never pays regeneration.
 - `README.md` is a high-level overview, not an exhaustive spec; executable code and tests win.

@@ -1,8 +1,8 @@
 {
-  "version": "1.2",
+  "version": "1.5",
   "size": {
-    "width": 20,
-    "height": 20
+    "width": 360,
+    "height": 360
   },
   "startLocationId": "zarya",
   "locations": [
@@ -17,8 +17,8 @@
         "location.zarya.ambient.3"
       ],
       "coords": {
-        "x": 5,
-        "y": 5
+        "x": 0,
+        "y": 0
       },
       "dangerLevel": 0,
       "levelRange": [
@@ -32,6 +32,10 @@
         },
         {
           "to": "soviet_base",
+          "type": "road"
+        },
+        {
+          "to": "haunted_mine_west",
           "type": "road"
         }
       ],
@@ -94,8 +98,8 @@
         "location.ash_road.ambient.2"
       ],
       "coords": {
-        "x": 5,
-        "y": 6
+        "x": -150,
+        "y": -75
       },
       "dangerLevel": 10,
       "levelRange": [
@@ -169,8 +173,8 @@
         "location.old_crossing.ambient.2"
       ],
       "coords": {
-        "x": 5,
-        "y": 7
+        "x": -150,
+        "y": -25
       },
       "dangerLevel": 15,
       "levelRange": [
@@ -239,8 +243,8 @@
         "location.pepel.ambient.3"
       ],
       "coords": {
-        "x": 5,
-        "y": 8
+        "x": -150,
+        "y": 25
       },
       "dangerLevel": 0,
       "levelRange": [
@@ -307,8 +311,8 @@
         "location.pine_guard.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 6
+        "x": -100,
+        "y": -75
       },
       "dangerLevel": 10,
       "levelRange": [
@@ -385,8 +389,8 @@
         "location.pine_forest.ambient.3"
       ],
       "coords": {
-        "x": 7,
-        "y": 6
+        "x": -50,
+        "y": -75
       },
       "dangerLevel": 25,
       "levelRange": [
@@ -463,8 +467,8 @@
         "location.quiet_domes.ambient.2"
       ],
       "coords": {
-        "x": 8,
-        "y": 6
+        "x": 0,
+        "y": -75
       },
       "dangerLevel": 35,
       "levelRange": [
@@ -487,6 +491,10 @@
         {
           "to": "hunter_camp",
           "type": "plain"
+        },
+        {
+          "to": "old_lake_mine",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -538,8 +546,8 @@
         "location.rotten_hollow.ambient.2"
       ],
       "coords": {
-        "x": 9,
-        "y": 6
+        "x": 50,
+        "y": -75
       },
       "dangerLevel": 40,
       "levelRange": [
@@ -613,8 +621,8 @@
         "location.institute_9.ambient.2"
       ],
       "coords": {
-        "x": 10,
-        "y": 6
+        "x": 100,
+        "y": -75
       },
       "dangerLevel": 60,
       "levelRange": [
@@ -637,6 +645,10 @@
         {
           "to": "hunter_camp",
           "type": "plain"
+        },
+        {
+          "to": "dead_facility",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -703,17 +715,16 @@
       "descriptionKey": "location.mine_entrance.desc",
       "ambientKeys": [
         "location.mine_entrance.ambient.1",
-        "location.mine_entrance.ambient.2",
-        "location.mine_entrance.ambient.3"
+        "location.mine_entrance.ambient.2"
       ],
       "coords": {
-        "x": 5,
-        "y": 9
+        "x": 3,
+        "y": 3
       },
-      "dangerLevel": 30,
+      "dangerLevel": 15,
       "levelRange": [
         2,
-        4
+        5
       ],
       "connections": [
         {
@@ -768,6 +779,10 @@
             "color": "#000000"
           }
         ]
+      },
+      "radiation": {
+        "min": 1,
+        "max": 2
       }
     },
     {
@@ -780,13 +795,13 @@
         "location.deep_mine.ambient.2"
       ],
       "coords": {
-        "x": 5,
-        "y": 10
+        "x": -4,
+        "y": -2
       },
-      "dangerLevel": 55,
+      "dangerLevel": 20,
       "levelRange": [
         3,
-        5
+        6
       ],
       "connections": [
         {
@@ -836,6 +851,10 @@
             "color": "#3a5a3a"
           }
         ]
+      },
+      "radiation": {
+        "min": 2,
+        "max": 4
       }
     },
     {
@@ -848,8 +867,8 @@
         "location.waste_edge.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 7
+        "x": -100,
+        "y": -25
       },
       "dangerLevel": 20,
       "levelRange": [
@@ -925,18 +944,26 @@
         "location.rusty_key.ambient.2"
       ],
       "coords": {
-        "x": 11,
-        "y": 5
+        "x": 150,
+        "y": -125
       },
       "dangerLevel": 0,
       "levelRange": [
         5,
-        10
+        21
       ],
       "connections": [
         {
           "to": "institute_9",
           "type": "plain"
+        },
+        {
+          "to": "deadly_warehouse_mine",
+          "type": "road"
+        },
+        {
+          "to": "al_hatir_mine",
+          "type": "road"
         }
       ],
       "spawnTable": [],
@@ -983,8 +1010,8 @@
         "location.ash_fields.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 8
+        "x": -100,
+        "y": 25
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -1067,8 +1094,8 @@
         "location.bone_yard.ambient.2"
       ],
       "coords": {
-        "x": 7,
-        "y": 7
+        "x": -50,
+        "y": -25
       },
       "dangerLevel": 40,
       "levelRange": [
@@ -1158,8 +1185,8 @@
         "location.dead_forest.ambient.2"
       ],
       "coords": {
-        "x": 8,
-        "y": 7
+        "x": 0,
+        "y": -25
       },
       "dangerLevel": 45,
       "levelRange": [
@@ -1243,8 +1270,8 @@
         "location.rusty_factory.ambient.2"
       ],
       "coords": {
-        "x": 7,
-        "y": 8
+        "x": -50,
+        "y": 25
       },
       "dangerLevel": 50,
       "levelRange": [
@@ -1345,8 +1372,8 @@
         "location.old_hospital.ambient.2"
       ],
       "coords": {
-        "x": 9,
-        "y": 7
+        "x": 50,
+        "y": -25
       },
       "dangerLevel": 55,
       "levelRange": [
@@ -1432,13 +1459,13 @@
         "location.coal_pit.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 10
+        "x": -23,
+        "y": -7
       },
-      "dangerLevel": 45,
+      "dangerLevel": 30,
       "levelRange": [
         4,
-        6
+        7
       ],
       "connections": [
         {
@@ -1506,6 +1533,10 @@
             "color": "#000000"
           }
         ]
+      },
+      "radiation": {
+        "min": 3,
+        "max": 6
       }
     },
     {
@@ -1518,8 +1549,8 @@
         "location.south_road.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 9
+        "x": -100,
+        "y": 75
       },
       "dangerLevel": 15,
       "levelRange": [
@@ -1594,8 +1625,8 @@
         "location.hunter_camp.ambient.2"
       ],
       "coords": {
-        "x": 9,
-        "y": 5
+        "x": 50,
+        "y": -125
       },
       "dangerLevel": 20,
       "levelRange": [
@@ -1610,6 +1641,14 @@
         {
           "to": "quiet_domes",
           "type": "plain"
+        },
+        {
+          "to": "unknown_mine",
+          "type": "road"
+        },
+        {
+          "to": "deadly_perun_mine",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -1667,8 +1706,8 @@
         "location.caravan_stop.ambient.2"
       ],
       "coords": {
-        "x": 8,
-        "y": 8
+        "x": 0,
+        "y": 25
       },
       "dangerLevel": 15,
       "levelRange": [
@@ -1687,6 +1726,14 @@
         {
           "to": "bone_yard",
           "type": "plain"
+        },
+        {
+          "to": "old_desert_mine",
+          "type": "road"
+        },
+        {
+          "to": "deadly_witch_mine",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -1747,8 +1794,8 @@
         "location.soviet_base.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 5
+        "x": -100,
+        "y": -125
       },
       "dangerLevel": 0,
       "levelRange": [
@@ -1762,6 +1809,10 @@
         },
         {
           "to": "ash_road",
+          "type": "road"
+        },
+        {
+          "to": "billy_bounce_mine",
           "type": "road"
         }
       ],
@@ -1806,6 +1857,2184 @@
       "contractBoard": true,
       "controllingFaction": "soviet",
       "factionBase": "soviet"
+    },
+    {
+      "id": "haunted_mine_west",
+      "type": "mine",
+      "nameKey": "location.haunted_mine_west.name",
+      "descriptionKey": "location.haunted_mine_west.desc",
+      "ambientKeys": [
+        "location.haunted_mine_west.ambient.1",
+        "location.haunted_mine_west.ambient.2"
+      ],
+      "coords": {
+        "x": -3,
+        "y": -3
+      },
+      "dangerLevel": 15,
+      "levelRange": [
+        2,
+        5
+      ],
+      "connections": [
+        {
+          "to": "zarya",
+          "type": "road"
+        },
+        {
+          "to": "minor_haunted",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 1,
+        "max": 2
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "minor_haunted",
+      "type": "mine",
+      "nameKey": "location.minor_haunted.name",
+      "descriptionKey": "location.minor_haunted.desc",
+      "ambientKeys": [
+        "location.minor_haunted.ambient.1",
+        "location.minor_haunted.ambient.2"
+      ],
+      "coords": {
+        "x": 0,
+        "y": 3
+      },
+      "dangerLevel": 15,
+      "levelRange": [
+        2,
+        5
+      ],
+      "connections": [
+        {
+          "to": "haunted_mine_west",
+          "type": "plain"
+        },
+        {
+          "to": "rocky_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 1,
+        "max": 2
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rocky_mine",
+      "type": "mine",
+      "nameKey": "location.rocky_mine.name",
+      "descriptionKey": "location.rocky_mine.desc",
+      "ambientKeys": [
+        "location.rocky_mine.ambient.1",
+        "location.rocky_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 2,
+        "y": 4
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        3,
+        6
+      ],
+      "connections": [
+        {
+          "to": "minor_haunted",
+          "type": "plain"
+        },
+        {
+          "to": "old_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old_mine",
+      "type": "mine",
+      "nameKey": "location.old_mine.name",
+      "descriptionKey": "location.old_mine.desc",
+      "ambientKeys": [
+        "location.old_mine.ambient.1",
+        "location.old_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 4,
+        "y": 0
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        3,
+        6
+      ],
+      "connections": [
+        {
+          "to": "rocky_mine",
+          "type": "plain"
+        },
+        {
+          "to": "east_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "east_mine",
+      "type": "mine",
+      "nameKey": "location.east_mine.name",
+      "descriptionKey": "location.east_mine.desc",
+      "ambientKeys": [
+        "location.east_mine.ambient.1",
+        "location.east_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 6,
+        "y": 1
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        4,
+        7
+      ],
+      "connections": [
+        {
+          "to": "old_mine",
+          "type": "plain"
+        },
+        {
+          "to": "ancient_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "ancient_mine",
+      "type": "mine",
+      "nameKey": "location.ancient_mine.name",
+      "descriptionKey": "location.ancient_mine.desc",
+      "ambientKeys": [
+        "location.ancient_mine.ambient.1",
+        "location.ancient_mine.ambient.2"
+      ],
+      "coords": {
+        "x": -4,
+        "y": 3
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        5,
+        8
+      ],
+      "connections": [
+        {
+          "to": "east_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "billy_bounce_mine",
+      "type": "mine",
+      "nameKey": "location.billy_bounce_mine.name",
+      "descriptionKey": "location.billy_bounce_mine.desc",
+      "ambientKeys": [
+        "location.billy_bounce_mine.ambient.1",
+        "location.billy_bounce_mine.ambient.2"
+      ],
+      "coords": {
+        "x": -173,
+        "y": -100
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        5,
+        8
+      ],
+      "connections": [
+        {
+          "to": "soviet_base",
+          "type": "road"
+        },
+        {
+          "to": "deadly_yohoho_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadly_yohoho_mine",
+      "type": "mine",
+      "nameKey": "location.deadly_yohoho_mine.name",
+      "descriptionKey": "location.deadly_yohoho_mine.desc",
+      "ambientKeys": [
+        "location.deadly_yohoho_mine.ambient.1",
+        "location.deadly_yohoho_mine.ambient.2"
+      ],
+      "coords": {
+        "x": -170,
+        "y": -96
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "billy_bounce_mine",
+          "type": "plain"
+        },
+        {
+          "to": "smugglers_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "smugglers_mine",
+      "type": "mine",
+      "nameKey": "location.smugglers_mine.name",
+      "descriptionKey": "location.smugglers_mine.desc",
+      "ambientKeys": [
+        "location.smugglers_mine.ambient.1",
+        "location.smugglers_mine.ambient.2"
+      ],
+      "coords": {
+        "x": -174,
+        "y": -103
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "deadly_yohoho_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old_desert_mine",
+      "type": "mine",
+      "nameKey": "location.old_desert_mine.name",
+      "descriptionKey": "location.old_desert_mine.desc",
+      "ambientKeys": [
+        "location.old_desert_mine.ambient.1",
+        "location.old_desert_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 55,
+        "y": 36
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        3,
+        6
+      ],
+      "connections": [
+        {
+          "to": "caravan_stop",
+          "type": "road"
+        },
+        {
+          "to": "prospector_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "prospector_mine",
+      "type": "mine",
+      "nameKey": "location.prospector_mine.name",
+      "descriptionKey": "location.prospector_mine.desc",
+      "ambientKeys": [
+        "location.prospector_mine.ambient.1",
+        "location.prospector_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 56,
+        "y": 36
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        3,
+        6
+      ],
+      "connections": [
+        {
+          "to": "old_desert_mine",
+          "type": "plain"
+        },
+        {
+          "to": "minor_haunted_oasis",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "minor_haunted_oasis",
+      "type": "mine",
+      "nameKey": "location.minor_haunted_oasis.name",
+      "descriptionKey": "location.minor_haunted_oasis.desc",
+      "ambientKeys": [
+        "location.minor_haunted_oasis.ambient.1",
+        "location.minor_haunted_oasis.ambient.2"
+      ],
+      "coords": {
+        "x": 57,
+        "y": 32
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        3,
+        6
+      ],
+      "connections": [
+        {
+          "to": "prospector_mine",
+          "type": "plain"
+        },
+        {
+          "to": "hotsand_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hotsand_mine",
+      "type": "mine",
+      "nameKey": "location.hotsand_mine.name",
+      "descriptionKey": "location.hotsand_mine.desc",
+      "ambientKeys": [
+        "location.hotsand_mine.ambient.1",
+        "location.hotsand_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 60,
+        "y": 18
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        4,
+        7
+      ],
+      "connections": [
+        {
+          "to": "minor_haunted_oasis",
+          "type": "plain"
+        },
+        {
+          "to": "radon_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "radon_mine",
+      "type": "mine",
+      "nameKey": "location.radon_mine.name",
+      "descriptionKey": "location.radon_mine.desc",
+      "ambientKeys": [
+        "location.radon_mine.ambient.1",
+        "location.radon_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 60,
+        "y": 31
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        5,
+        8
+      ],
+      "connections": [
+        {
+          "to": "hotsand_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "old_lake_mine",
+      "type": "mine",
+      "nameKey": "location.old_lake_mine.name",
+      "descriptionKey": "location.old_lake_mine.desc",
+      "ambientKeys": [
+        "location.old_lake_mine.ambient.1",
+        "location.old_lake_mine.ambient.2"
+      ],
+      "coords": {
+        "x": -30,
+        "y": -60
+      },
+      "dangerLevel": 20,
+      "levelRange": [
+        4,
+        7
+      ],
+      "connections": [
+        {
+          "to": "quiet_domes",
+          "type": "road"
+        },
+        {
+          "to": "abandoned_mine_1",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "abandoned_mine_1",
+      "type": "mine",
+      "nameKey": "location.abandoned_mine_1.name",
+      "descriptionKey": "location.abandoned_mine_1.desc",
+      "ambientKeys": [
+        "location.abandoned_mine_1.ambient.1",
+        "location.abandoned_mine_1.ambient.2"
+      ],
+      "coords": {
+        "x": -35,
+        "y": -56
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        5,
+        8
+      ],
+      "connections": [
+        {
+          "to": "old_lake_mine",
+          "type": "plain"
+        },
+        {
+          "to": "abandoned_mine_2",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "abandoned_mine_2",
+      "type": "mine",
+      "nameKey": "location.abandoned_mine_2.name",
+      "descriptionKey": "location.abandoned_mine_2.desc",
+      "ambientKeys": [
+        "location.abandoned_mine_2.ambient.1",
+        "location.abandoned_mine_2.ambient.2"
+      ],
+      "coords": {
+        "x": -33,
+        "y": -53
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        5,
+        8
+      ],
+      "connections": [
+        {
+          "to": "abandoned_mine_1",
+          "type": "plain"
+        },
+        {
+          "to": "abandoned_mine_3",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "abandoned_mine_3",
+      "type": "mine",
+      "nameKey": "location.abandoned_mine_3.name",
+      "descriptionKey": "location.abandoned_mine_3.desc",
+      "ambientKeys": [
+        "location.abandoned_mine_3.ambient.1",
+        "location.abandoned_mine_3.ambient.2"
+      ],
+      "coords": {
+        "x": -30,
+        "y": -54
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "abandoned_mine_2",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown_mine",
+      "type": "mine",
+      "nameKey": "location.unknown_mine.name",
+      "descriptionKey": "location.unknown_mine.desc",
+      "ambientKeys": [
+        "location.unknown_mine.ambient.1",
+        "location.unknown_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 73,
+        "y": -63
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        5,
+        8
+      ],
+      "connections": [
+        {
+          "to": "hunter_camp",
+          "type": "road"
+        },
+        {
+          "to": "deadly_desert_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadly_desert_mine",
+      "type": "mine",
+      "nameKey": "location.deadly_desert_mine.name",
+      "descriptionKey": "location.deadly_desert_mine.desc",
+      "ambientKeys": [
+        "location.deadly_desert_mine.ambient.1",
+        "location.deadly_desert_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 74,
+        "y": -69
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "unknown_mine",
+          "type": "plain"
+        },
+        {
+          "to": "hazardous_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hazardous_mine",
+      "type": "mine",
+      "nameKey": "location.hazardous_mine.name",
+      "descriptionKey": "location.hazardous_mine.desc",
+      "ambientKeys": [
+        "location.hazardous_mine.ambient.1",
+        "location.hazardous_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 76,
+        "y": -66
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "deadly_desert_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadly_warehouse_mine",
+      "type": "mine",
+      "nameKey": "location.deadly_warehouse_mine.name",
+      "descriptionKey": "location.deadly_warehouse_mine.desc",
+      "ambientKeys": [
+        "location.deadly_warehouse_mine.ambient.1",
+        "location.deadly_warehouse_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 173,
+        "y": 179
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "rusty_key",
+          "type": "road"
+        },
+        {
+          "to": "rusted_tunnels_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rusted_tunnels_mine",
+      "type": "mine",
+      "nameKey": "location.rusted_tunnels_mine.name",
+      "descriptionKey": "location.rusted_tunnels_mine.desc",
+      "ambientKeys": [
+        "location.rusted_tunnels_mine.ambient.1",
+        "location.rusted_tunnels_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 173,
+        "y": 173
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "deadly_warehouse_mine",
+          "type": "plain"
+        },
+        {
+          "to": "toxic_caves_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "toxic_caves_mine",
+      "type": "mine",
+      "nameKey": "location.toxic_caves_mine.name",
+      "descriptionKey": "location.toxic_caves_mine.desc",
+      "ambientKeys": [
+        "location.toxic_caves_mine.ambient.1",
+        "location.toxic_caves_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 176,
+        "y": 174
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "rusted_tunnels_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadly_perun_mine",
+      "type": "mine",
+      "nameKey": "location.deadly_perun_mine.name",
+      "descriptionKey": "location.deadly_perun_mine.desc",
+      "ambientKeys": [
+        "location.deadly_perun_mine.ambient.1",
+        "location.deadly_perun_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 61,
+        "y": -155
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "hunter_camp",
+          "type": "road"
+        },
+        {
+          "to": "rod_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "rod_mine",
+      "type": "mine",
+      "nameKey": "location.rod_mine.name",
+      "descriptionKey": "location.rod_mine.desc",
+      "ambientKeys": [
+        "location.rod_mine.ambient.1",
+        "location.rod_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 62,
+        "y": -160
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "deadly_perun_mine",
+          "type": "plain"
+        },
+        {
+          "to": "svarog_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "svarog_mine",
+      "type": "mine",
+      "nameKey": "location.svarog_mine.name",
+      "descriptionKey": "location.svarog_mine.desc",
+      "ambientKeys": [
+        "location.svarog_mine.ambient.1",
+        "location.svarog_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 58,
+        "y": -160
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "rod_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "deadly_witch_mine",
+      "type": "mine",
+      "nameKey": "location.deadly_witch_mine.name",
+      "descriptionKey": "location.deadly_witch_mine.desc",
+      "ambientKeys": [
+        "location.deadly_witch_mine.ambient.1",
+        "location.deadly_witch_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 96,
+        "y": 144
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "caravan_stop",
+          "type": "road"
+        },
+        {
+          "to": "burned_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "burned_mine",
+      "type": "mine",
+      "nameKey": "location.burned_mine.name",
+      "descriptionKey": "location.burned_mine.desc",
+      "ambientKeys": [
+        "location.burned_mine.ambient.1",
+        "location.burned_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 99,
+        "y": 140
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "deadly_witch_mine",
+          "type": "plain"
+        },
+        {
+          "to": "castle_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "castle_mine",
+      "type": "mine",
+      "nameKey": "location.castle_mine.name",
+      "descriptionKey": "location.castle_mine.desc",
+      "ambientKeys": [
+        "location.castle_mine.ambient.1",
+        "location.castle_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 100,
+        "y": 138
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "burned_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "al_hatir_mine",
+      "type": "mine",
+      "nameKey": "location.al_hatir_mine.name",
+      "descriptionKey": "location.al_hatir_mine.desc",
+      "ambientKeys": [
+        "location.al_hatir_mine.ambient.1",
+        "location.al_hatir_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 139,
+        "y": 33
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        6,
+        9
+      ],
+      "connections": [
+        {
+          "to": "rusty_key",
+          "type": "road"
+        },
+        {
+          "to": "al_amik_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "al_amik_mine",
+      "type": "mine",
+      "nameKey": "location.al_amik_mine.name",
+      "descriptionKey": "location.al_amik_mine.desc",
+      "ambientKeys": [
+        "location.al_amik_mine.ambient.1",
+        "location.al_amik_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 143,
+        "y": 31
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "al_hatir_mine",
+          "type": "plain"
+        },
+        {
+          "to": "al_maut_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "al_maut_mine",
+      "type": "mine",
+      "nameKey": "location.al_maut_mine.name",
+      "descriptionKey": "location.al_maut_mine.desc",
+      "ambientKeys": [
+        "location.al_maut_mine.ambient.1",
+        "location.al_maut_mine.ambient.2"
+      ],
+      "coords": {
+        "x": 138,
+        "y": 28
+      },
+      "dangerLevel": 30,
+      "levelRange": [
+        7,
+        10
+      ],
+      "connections": [
+        {
+          "to": "al_amik_mine",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#1a1614",
+          "#0f0c0a"
+        ],
+        "ground": "#0f0c0a",
+        "silhouettes": [
+          {
+            "type": "cave",
+            "x": 0.5,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "cover_box",
+            "x": 0.25,
+            "y": 0.85,
+            "scale": 0.8,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "dead_facility",
+      "type": "ruins",
+      "nameKey": "location.dead_facility.name",
+      "descriptionKey": "location.dead_facility.desc",
+      "ambientKeys": [
+        "location.dead_facility.ambient.1",
+        "location.dead_facility.ambient.2"
+      ],
+      "coords": {
+        "x": 120,
+        "y": 100
+      },
+      "dangerLevel": 70,
+      "levelRange": [
+        9,
+        14
+      ],
+      "connections": [
+        {
+          "to": "institute_9",
+          "type": "road"
+        },
+        {
+          "to": "obsidian_quarry",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "bandit_veteran",
+          "weight": 50
+        },
+        {
+          "mobId": "spore_horror",
+          "weight": 30
+        },
+        {
+          "mobId": "dire_wolf",
+          "weight": 15
+        },
+        {
+          "mobId": "robot_guardian",
+          "weight": 10
+        }
+      ],
+      "cover": true,
+      "radiation": {
+        "min": 2,
+        "max": 4
+      },
+      "art": {
+        "sky": [
+          "#201a16",
+          "#0b0908"
+        ],
+        "ground": "#1a1410",
+        "silhouettes": [
+          {
+            "type": "tower",
+            "x": 0.2,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "factory",
+            "x": 0.8,
+            "y": 0.55,
+            "scale": 1.0,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "obsidian_quarry",
+      "type": "waste",
+      "nameKey": "location.obsidian_quarry.name",
+      "descriptionKey": "location.obsidian_quarry.desc",
+      "ambientKeys": [
+        "location.obsidian_quarry.ambient.1",
+        "location.obsidian_quarry.ambient.2"
+      ],
+      "coords": {
+        "x": 135,
+        "y": 120
+      },
+      "dangerLevel": 80,
+      "levelRange": [
+        12,
+        17
+      ],
+      "connections": [
+        {
+          "to": "dead_facility",
+          "type": "road"
+        },
+        {
+          "to": "sunken_city",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "spore_reaper",
+          "weight": 50
+        },
+        {
+          "mobId": "mutant_wolf",
+          "weight": 30
+        },
+        {
+          "mobId": "bandit_warlord",
+          "weight": 15
+        },
+        {
+          "mobId": "robot_war_machine",
+          "weight": 10
+        }
+      ],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 5
+      },
+      "art": {
+        "sky": [
+          "#201a16",
+          "#0b0908"
+        ],
+        "ground": "#1a1410",
+        "silhouettes": [
+          {
+            "type": "tower",
+            "x": 0.2,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "factory",
+            "x": 0.8,
+            "y": 0.55,
+            "scale": 1.0,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sunken_city",
+      "type": "ruins",
+      "nameKey": "location.sunken_city.name",
+      "descriptionKey": "location.sunken_city.desc",
+      "ambientKeys": [
+        "location.sunken_city.ambient.1",
+        "location.sunken_city.ambient.2"
+      ],
+      "coords": {
+        "x": 150,
+        "y": 140
+      },
+      "dangerLevel": 90,
+      "levelRange": [
+        15,
+        20
+      ],
+      "connections": [
+        {
+          "to": "obsidian_quarry",
+          "type": "road"
+        },
+        {
+          "to": "hell_gate",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "bear_alpha",
+          "weight": 50
+        },
+        {
+          "mobId": "spore_colossus",
+          "weight": 30
+        },
+        {
+          "mobId": "bandit_overlord",
+          "weight": 15
+        },
+        {
+          "mobId": "robot_titan",
+          "weight": 10
+        }
+      ],
+      "cover": true,
+      "radiation": {
+        "min": 3,
+        "max": 6
+      },
+      "art": {
+        "sky": [
+          "#201a16",
+          "#0b0908"
+        ],
+        "ground": "#1a1410",
+        "silhouettes": [
+          {
+            "type": "tower",
+            "x": 0.2,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "factory",
+            "x": 0.8,
+            "y": 0.55,
+            "scale": 1.0,
+            "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "hell_gate",
+      "type": "ruins",
+      "nameKey": "location.hell_gate.name",
+      "descriptionKey": "location.hell_gate.desc",
+      "ambientKeys": [
+        "location.hell_gate.ambient.1",
+        "location.hell_gate.ambient.2"
+      ],
+      "coords": {
+        "x": 165,
+        "y": 160
+      },
+      "dangerLevel": 100,
+      "levelRange": [
+        19,
+        25
+      ],
+      "connections": [
+        {
+          "to": "sunken_city",
+          "type": "road"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "spore_leviathan",
+          "weight": 50
+        },
+        {
+          "mobId": "dire_alpha",
+          "weight": 30
+        },
+        {
+          "mobId": "bandit_apex",
+          "weight": 15
+        },
+        {
+          "mobId": "robot_annihilator",
+          "weight": 10
+        },
+        {
+          "mobId": "spore_god",
+          "weight": 5
+        }
+      ],
+      "cover": true,
+      "radiation": {
+        "min": 4,
+        "max": 8
+      },
+      "art": {
+        "sky": [
+          "#201a16",
+          "#0b0908"
+        ],
+        "ground": "#1a1410",
+        "silhouettes": [
+          {
+            "type": "tower",
+            "x": 0.2,
+            "y": 0.6,
+            "scale": 1.4,
+            "color": "#000000"
+          },
+          {
+            "type": "factory",
+            "x": 0.8,
+            "y": 0.55,
+            "scale": 1.0,
+            "color": "#000000"
+          }
+        ]
+      }
     }
   ]
 }

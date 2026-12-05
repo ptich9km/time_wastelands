@@ -42,6 +42,7 @@ const EFFECT_ICONS = {
   golden_chance_bonus: '✨',
   monster_damage_mult: '☠️',
   mine_resource_mult: '⛏️',
+  regen_mult: '💚',
   poison_resist_flat: '🧪',
   poison_immune: '🧪',
   death_keep_ratio: '🎒',

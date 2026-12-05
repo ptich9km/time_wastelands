@@ -1,5 +1,5 @@
 {
-  "version": "2.0",
+  "version": "3.0",
   "mobs": [
     {
       "id": "pipe_rat",
@@ -2231,6 +2231,1413 @@
         "construct",
         "diy"
       ]
+    },
+    {
+      "id": "bandit_veteran",
+      "nameKey": "mob.bandit_veteran.name",
+      "descriptionKey": "mob.bandit_veteran.desc",
+      "spriteId": "bandit_brute",
+      "level": 9,
+      "hp": 250,
+      "stats": {
+        "str": 19,
+        "agi": 17,
+        "int": 15,
+        "end": 19,
+        "per": 18,
+        "intel": 14
+      },
+      "attack": {
+        "min": 24,
+        "max": 36,
+        "pen": 33,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              9,
+              18
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        8,
+        10
+      ],
+      "tags": [
+        "human",
+        "bandit",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "bandit_marksman",
+      "nameKey": "mob.bandit_marksman.name",
+      "descriptionKey": "mob.bandit_marksman.desc",
+      "spriteId": "bandit_shooter",
+      "level": 10,
+      "hp": 320,
+      "stats": {
+        "str": 20,
+        "agi": 18,
+        "int": 16,
+        "end": 20,
+        "per": 19,
+        "intel": 15
+      },
+      "attack": {
+        "min": 28,
+        "max": 42,
+        "pen": 35,
+        "range": 3
+      },
+      "ai": "skirmisher",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              10,
+              20
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        9,
+        11
+      ],
+      "tags": [
+        "human",
+        "bandit",
+        "ranged"
+      ]
+    },
+    {
+      "id": "spore_horror",
+      "nameKey": "mob.spore_horror.name",
+      "descriptionKey": "mob.spore_horror.desc",
+      "spriteId": "rot_walker",
+      "level": 9,
+      "hp": 250,
+      "stats": {
+        "str": 19,
+        "agi": 17,
+        "int": 15,
+        "end": 19,
+        "per": 18,
+        "intel": 14
+      },
+      "attack": {
+        "min": 24,
+        "max": 36,
+        "pen": 33,
+        "range": 1
+      },
+      "ai": "aggressive",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              9,
+              18
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        8,
+        10
+      ],
+      "tags": [
+        "spore",
+        "undead"
+      ]
+    },
+    {
+      "id": "dire_wolf",
+      "nameKey": "mob.dire_wolf.name",
+      "descriptionKey": "mob.dire_wolf.desc",
+      "spriteId": "spore_wolf",
+      "level": 9,
+      "hp": 250,
+      "stats": {
+        "str": 19,
+        "agi": 17,
+        "int": 15,
+        "end": 19,
+        "per": 18,
+        "intel": 14
+      },
+      "attack": {
+        "min": 24,
+        "max": 36,
+        "pen": 33,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              9,
+              18
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        8,
+        10
+      ],
+      "tags": [
+        "animal",
+        "spore"
+      ]
+    },
+    {
+      "id": "robot_guardian",
+      "nameKey": "mob.robot_guardian.name",
+      "descriptionKey": "mob.robot_guardian.desc",
+      "spriteId": "robot_integral",
+      "level": 10,
+      "hp": 320,
+      "stats": {
+        "str": 20,
+        "agi": 18,
+        "int": 16,
+        "end": 20,
+        "per": 19,
+        "intel": 15
+      },
+      "attack": {
+        "min": 28,
+        "max": 42,
+        "pen": 35,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              10,
+              20
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        9,
+        11
+      ],
+      "tags": [
+        "robot",
+        "construct"
+      ]
+    },
+    {
+      "id": "spore_reaper",
+      "nameKey": "mob.spore_reaper.name",
+      "descriptionKey": "mob.spore_reaper.desc",
+      "spriteId": "spore_priest",
+      "level": 12,
+      "hp": 460,
+      "stats": {
+        "str": 22,
+        "agi": 20,
+        "int": 18,
+        "end": 22,
+        "per": 21,
+        "intel": 17
+      },
+      "attack": {
+        "min": 36,
+        "max": 54,
+        "pen": 39,
+        "range": 1
+      },
+      "ai": "aggressive",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              12,
+              24
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        11,
+        13
+      ],
+      "tags": [
+        "spore",
+        "humanoid",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "mutant_wolf",
+      "nameKey": "mob.mutant_wolf.name",
+      "descriptionKey": "mob.mutant_wolf.desc",
+      "spriteId": "plague_hound",
+      "level": 12,
+      "hp": 460,
+      "stats": {
+        "str": 22,
+        "agi": 20,
+        "int": 18,
+        "end": 22,
+        "per": 21,
+        "intel": 17
+      },
+      "attack": {
+        "min": 36,
+        "max": 54,
+        "pen": 39,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              12,
+              24
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        11,
+        13
+      ],
+      "tags": [
+        "animal",
+        "spore"
+      ]
+    },
+    {
+      "id": "bandit_warlord",
+      "nameKey": "mob.bandit_warlord.name",
+      "descriptionKey": "mob.bandit_warlord.desc",
+      "spriteId": "bandit_leader",
+      "level": 14,
+      "hp": 600,
+      "stats": {
+        "str": 24,
+        "agi": 22,
+        "int": 20,
+        "end": 24,
+        "per": 23,
+        "intel": 19
+      },
+      "attack": {
+        "min": 44,
+        "max": 66,
+        "pen": 43,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              14,
+              28
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        13,
+        15
+      ],
+      "tags": [
+        "human",
+        "bandit",
+        "elite_candidate",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "robot_war_machine",
+      "nameKey": "mob.robot_war_machine.name",
+      "descriptionKey": "mob.robot_war_machine.desc",
+      "spriteId": "robot_integral",
+      "level": 14,
+      "hp": 600,
+      "stats": {
+        "str": 24,
+        "agi": 22,
+        "int": 20,
+        "end": 24,
+        "per": 23,
+        "intel": 19
+      },
+      "attack": {
+        "min": 44,
+        "max": 66,
+        "pen": 43,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              14,
+              28
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        13,
+        15
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "bear_alpha",
+      "nameKey": "mob.bear_alpha.name",
+      "descriptionKey": "mob.bear_alpha.desc",
+      "spriteId": "mutated_bear",
+      "level": 15,
+      "hp": 670,
+      "stats": {
+        "str": 25,
+        "agi": 23,
+        "int": 21,
+        "end": 25,
+        "per": 24,
+        "intel": 20
+      },
+      "attack": {
+        "min": 48,
+        "max": 72,
+        "pen": 45,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              15,
+              30
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        14,
+        16
+      ],
+      "tags": [
+        "animal",
+        "bear",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "spore_colossus",
+      "nameKey": "mob.spore_colossus.name",
+      "descriptionKey": "mob.spore_colossus.desc",
+      "spriteId": "spore_brute",
+      "level": 16,
+      "hp": 800,
+      "stats": {
+        "str": 26,
+        "agi": 24,
+        "int": 22,
+        "end": 26,
+        "per": 25,
+        "intel": 21
+      },
+      "attack": {
+        "min": 52,
+        "max": 78,
+        "pen": 47,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              16,
+              32
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        15,
+        17
+      ],
+      "tags": [
+        "spore",
+        "mutant",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "bandit_overlord",
+      "nameKey": "mob.bandit_overlord.name",
+      "descriptionKey": "mob.bandit_overlord.desc",
+      "spriteId": "bandit_leader",
+      "level": 18,
+      "hp": 1060,
+      "stats": {
+        "str": 28,
+        "agi": 26,
+        "int": 24,
+        "end": 28,
+        "per": 27,
+        "intel": 23
+      },
+      "attack": {
+        "min": 60,
+        "max": 90,
+        "pen": 51,
+        "range": 3
+      },
+      "ai": "skirmisher",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              18,
+              36
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        17,
+        19
+      ],
+      "tags": [
+        "human",
+        "bandit",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "robot_titan",
+      "nameKey": "mob.robot_titan.name",
+      "descriptionKey": "mob.robot_titan.desc",
+      "spriteId": "robot_integral",
+      "level": 18,
+      "hp": 1060,
+      "stats": {
+        "str": 28,
+        "agi": 26,
+        "int": 24,
+        "end": 28,
+        "per": 27,
+        "intel": 23
+      },
+      "attack": {
+        "min": 60,
+        "max": 90,
+        "pen": 51,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              18,
+              36
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        17,
+        19
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "dire_alpha",
+      "nameKey": "mob.dire_alpha.name",
+      "descriptionKey": "mob.dire_alpha.desc",
+      "spriteId": "spore_wolf",
+      "level": 19,
+      "hp": 1190,
+      "stats": {
+        "str": 29,
+        "agi": 27,
+        "int": 25,
+        "end": 29,
+        "per": 28,
+        "intel": 24
+      },
+      "attack": {
+        "min": 64,
+        "max": 96,
+        "pen": 53,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              19,
+              38
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        18,
+        20
+      ],
+      "tags": [
+        "animal",
+        "spore",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "spore_leviathan",
+      "nameKey": "mob.spore_leviathan.name",
+      "descriptionKey": "mob.spore_leviathan.desc",
+      "spriteId": "spore_titan",
+      "level": 20,
+      "hp": 1320,
+      "stats": {
+        "str": 30,
+        "agi": 28,
+        "int": 26,
+        "end": 30,
+        "per": 29,
+        "intel": 25
+      },
+      "attack": {
+        "min": 68,
+        "max": 102,
+        "pen": 55,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              20,
+              40
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        19,
+        21
+      ],
+      "tags": [
+        "spore",
+        "mutant",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "bandit_apex",
+      "nameKey": "mob.bandit_apex.name",
+      "descriptionKey": "mob.bandit_apex.desc",
+      "spriteId": "bandit_leader",
+      "level": 22,
+      "hp": 1580,
+      "stats": {
+        "str": 32,
+        "agi": 30,
+        "int": 28,
+        "end": 32,
+        "per": 31,
+        "intel": 27
+      },
+      "attack": {
+        "min": 76,
+        "max": 114,
+        "pen": 59,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              22,
+              44
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        21,
+        23
+      ],
+      "tags": [
+        "human",
+        "bandit",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "robot_annihilator",
+      "nameKey": "mob.robot_annihilator.name",
+      "descriptionKey": "mob.robot_annihilator.desc",
+      "spriteId": "robot_integral",
+      "level": 22,
+      "hp": 1580,
+      "stats": {
+        "str": 32,
+        "agi": 30,
+        "int": 28,
+        "end": 32,
+        "per": 31,
+        "intel": 27
+      },
+      "attack": {
+        "min": 76,
+        "max": 114,
+        "pen": 59,
+        "range": 3
+      },
+      "ai": "skirmisher",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              22,
+              44
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        21,
+        23
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "spore_god",
+      "nameKey": "mob.spore_god.name",
+      "descriptionKey": "mob.spore_god.desc",
+      "spriteId": "spore_titan",
+      "level": 25,
+      "hp": 1970,
+      "stats": {
+        "str": 35,
+        "agi": 33,
+        "int": 31,
+        "end": 35,
+        "per": 34,
+        "intel": 30
+      },
+      "attack": {
+        "min": 88,
+        "max": 132,
+        "pen": 65,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              25,
+              50
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        24,
+        26
+      ],
+      "tags": [
+        "spore",
+        "mutant",
+        "boss_candidate"
+      ],
+      "elite": {
+        "hpMult": 2.0,
+        "dmgMult": 1.6,
+        "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
     }
   ]
 }

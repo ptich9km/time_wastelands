@@ -130,7 +130,7 @@ function shop(id: string) {
 
 describe('data/items.json (C5 content)', () => {
   it('валиден и содержит 388 предметов', () => {
-    expect(ITEMS.length).toBe(388);
+    expect(ITEMS.length).toBe(622);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 

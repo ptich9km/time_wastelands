@@ -529,7 +529,15 @@ export function xpForKill(params: {
   );
 }
 
-export function xpToNextLevel(params: { level: number; config: XpConfig }): number {
+export function xpToNextLevel(params: {
+  level: number;
+  config: XpConfig;
+  // v0.12: optional table-driven thresholds. Rows without `xp` keep the
+  // legacy linear curve so old fixtures and tests stay valid.
+  levelTable?: LevelTable;
+}): number {
+  const row = params.levelTable?.levels.find((entry) => entry.level === params.level);
+  if (row?.xp !== undefined) return row.xp;
   return params.config.basePerLevel * params.level;
 }
 

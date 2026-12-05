@@ -15,12 +15,12 @@ export const AIProfileSchema = z.enum([
 // Mob stats: every stat is at least 1 — a mob cannot be without
 // marksmanship (per) or intellect (intel).
 export const MobStatsSchema = z.object({
-  str: z.number().int().min(1).max(50),
-  agi: z.number().int().min(1).max(50),
-  int: z.number().int().min(1).max(50),
-  end: z.number().int().min(1).max(50),
-  per: z.number().int().min(1).max(50),
-  intel: z.number().int().min(1).max(50),
+  str: z.number().int().min(1).max(80),
+  agi: z.number().int().min(1).max(80),
+  int: z.number().int().min(1).max(80),
+  end: z.number().int().min(1).max(80),
+  per: z.number().int().min(1).max(80),
+  intel: z.number().int().min(1).max(80),
 });
 
 export const MobAttackSchema = z.object({
@@ -96,6 +96,10 @@ export const MobSchema = z.object({
   nameKey: I18nKey,
   descriptionKey: I18nKey.optional(),
   iconImage: z.string().min(1).optional(),
+  // v0.12: high-level mobs reuse an existing paid sprite/atlas instead of
+  // requiring a new animation. The client resolves this alias before the
+  // generic `<refId>.png` fallback.
+  spriteId: IdSchema.optional(),
   level: z.number().int().min(1).max(50),
   hp: z.number().int().min(1),
   stats: MobStatsSchema,

@@ -114,7 +114,7 @@ describe('character API', () => {
     const {
       skills, psi_max, military, setBonuses, armorClass,
       statBreakdown, professionBonuses, armorBreakdown,
-      hpBreakdown, apBreakdown, ...fetched
+      hpBreakdown, apBreakdown, regen, radiation, xpNext, maxLevel, ...fetched
     } = (await getRes.json()).character;
     expect(fetched).toEqual(created);
     expect(military.totalMissions).toBe(0);

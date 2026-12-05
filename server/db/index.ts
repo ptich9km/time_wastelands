@@ -107,6 +107,9 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('last_rest_at')) {
     db.exec('ALTER TABLE characters ADD COLUMN last_rest_at TEXT NULL');
   }
+  if (!characterColumns.has('last_regen_at')) {
+    db.exec('ALTER TABLE characters ADD COLUMN last_regen_at TEXT NULL');
+  }
   if (!characterColumns.has('perk_points')) {
     db.exec('ALTER TABLE characters ADD COLUMN perk_points INTEGER NOT NULL DEFAULT 0');
   }

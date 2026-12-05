@@ -786,6 +786,27 @@ export function renderLocation(root, locationId, options) {
     meta.className = 'location-meta';
     meta.textContent = `${t(`ui.location.type.${loc.type}`)} · ${t('ui.location.danger', { level: loc.dangerLevel })}`;
 
+    const hazardEl = document.createElement('p');
+    hazardEl.className = 'location-hazard';
+    const hazardParts = [];
+    if (loc.radiation) {
+      hazardParts.push(t('ui.location.radiation', {
+        min: loc.radiation.min,
+        max: loc.radiation.max,
+      }));
+    }
+    if (loc.blockade) {
+      const band = t(`ui.blockade.band.${loc.blockade.dangerBand}`);
+      hazardParts.push(loc.blockade.status === 'safe'
+        ? t('ui.location.blockade.cleared')
+        : t('ui.location.blockade', {
+            name: t(loc.blockade.nameKey),
+            band,
+          }));
+    }
+    hazardEl.textContent = hazardParts.join(' ? ');
+    hazardEl.hidden = hazardParts.length === 0;
+
     // Stage 7: respawn status is shown for non-city locations.
     const respawnEl = document.createElement('p');
     respawnEl.className = 'location-meta';
@@ -1012,6 +1033,7 @@ export function renderLocation(root, locationId, options) {
 
     if (sceneEl) body.append(sceneEl);
     body.append(meta);
+    if (!hazardEl.hidden) body.append(hazardEl);
     if (loc.type !== 'city') body.append(respawnEl);
     body.append(desc, ambient, worldInfo, actionsEl, messageEl);
     if (npcList.children.length > 0) body.append(npcList);

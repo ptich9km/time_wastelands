@@ -53,12 +53,12 @@ describe('level_table (stage 9)', () => {
   });
 
   it('perkPoints накопительные: 0..9 для уровней 1..10', () => {
-    expect(levelTable.levels.map((l) => l.perkPoints)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(levelTable.levels.map((l) => l.perkPoints)).toEqual(Array.from({ length: 22 }, (_, i) => i));
   });
 
   it('таблица покрывает уровни 1..10 без дырок', () => {
     expect(levelTable.levels.map((l) => l.level).sort((a, b) => a - b))
-      .toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      .toEqual(Array.from({ length: 22 }, (_, i) => i + 1));
   });
 
   it('superRefine отклоняет строку с неверным hpMax', () => {

@@ -1,0 +1,691 @@
+{
+  "version": "1.0",
+  "mines": [
+    {
+      "id": "mine_entrance",
+      "locationId": "mine_entrance",
+      "region": "New Moscow",
+      "minLevel": 2,
+      "dangerBand": "low",
+      "theme": "spore",
+      "mobIds": [
+        "pipe_rat",
+        "cave_bat",
+        "spore_youth"
+      ],
+      "bossMobIds": [
+        "rat_elder"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ],
+      "existingDungeonId": "deep_mine_dungeon"
+    },
+    {
+      "id": "deep_mine",
+      "locationId": "deep_mine",
+      "region": "New Moscow",
+      "minLevel": 3,
+      "dangerBand": "medium",
+      "theme": "spore",
+      "mobIds": [
+        "rot_walker",
+        "spore_hound",
+        "spore_shooter"
+      ],
+      "bossMobIds": [
+        "spore_priest"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ]
+    },
+    {
+      "id": "coal_pit",
+      "locationId": "coal_pit",
+      "region": "New Moscow",
+      "minLevel": 4,
+      "dangerBand": "high",
+      "theme": "bandit",
+      "mobIds": [
+        "rust_digger",
+        "bandit_brute",
+        "cultist"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "scrap_metal"
+      ],
+      "existingDungeonId": "coal_pit_mine"
+    },
+    {
+      "id": "haunted_mine_west",
+      "locationId": "haunted_mine_west",
+      "region": "New Moscow",
+      "minLevel": 2,
+      "dangerBand": "low",
+      "theme": "spore",
+      "mobIds": [
+        "pipe_rat",
+        "cave_bat",
+        "spore_youth"
+      ],
+      "bossMobIds": [
+        "rat_elder"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ]
+    },
+    {
+      "id": "minor_haunted",
+      "locationId": "minor_haunted",
+      "region": "New Moscow",
+      "minLevel": 2,
+      "dangerBand": "low",
+      "theme": "animal",
+      "mobIds": [
+        "pipe_rat",
+        "ash_dog",
+        "cave_bat"
+      ],
+      "bossMobIds": [
+        "rat_elder"
+      ],
+      "lootItemIds": [
+        "rat_pelt"
+      ]
+    },
+    {
+      "id": "rocky_mine",
+      "locationId": "rocky_mine",
+      "region": "New Moscow",
+      "minLevel": 3,
+      "dangerBand": "medium",
+      "theme": "bandit",
+      "mobIds": [
+        "pipe_rat",
+        "bandit_scout",
+        "cave_bat"
+      ],
+      "bossMobIds": [
+        "bandit_brute"
+      ],
+      "lootItemIds": [
+        "scrap_metal"
+      ]
+    },
+    {
+      "id": "old_mine",
+      "locationId": "old_mine",
+      "region": "New Moscow",
+      "minLevel": 3,
+      "dangerBand": "medium",
+      "theme": "bandit",
+      "mobIds": [
+        "rust_digger",
+        "bandit_shooter",
+        "marauder"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "old_coin"
+      ]
+    },
+    {
+      "id": "east_mine",
+      "locationId": "east_mine",
+      "region": "New Moscow",
+      "minLevel": 4,
+      "dangerBand": "medium",
+      "theme": "bandit",
+      "mobIds": [
+        "rust_digger",
+        "bandit_brute",
+        "bandit_shooter"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "army_tag"
+      ]
+    },
+    {
+      "id": "ancient_mine",
+      "locationId": "ancient_mine",
+      "region": "New Moscow",
+      "minLevel": 5,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "rot_walker",
+        "spore_hound",
+        "spore_shaman"
+      ],
+      "bossMobIds": [
+        "spore_priest"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ]
+    },
+    {
+      "id": "billy_bounce_mine",
+      "locationId": "billy_bounce_mine",
+      "region": "Atlantic",
+      "minLevel": 5,
+      "dangerBand": "high",
+      "theme": "robot",
+      "mobIds": [
+        "robot_arduino",
+        "robot_stm32",
+        "robot_integral"
+      ],
+      "bossMobIds": [
+        "robot_integral"
+      ],
+      "lootItemIds": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "deadly_yohoho_mine",
+      "locationId": "deadly_yohoho_mine",
+      "region": "Atlantic",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "robot",
+      "mobIds": [
+        "robot_repka_pi",
+        "robot_raspberry_pi",
+        "robot_integral"
+      ],
+      "bossMobIds": [
+        "robot_integral"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "smugglers_mine",
+      "locationId": "smugglers_mine",
+      "region": "Atlantic",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "robot",
+      "mobIds": [
+        "robot_stm32",
+        "robot_orange_pi",
+        "robot_integral"
+      ],
+      "bossMobIds": [
+        "robot_integral"
+      ],
+      "lootItemIds": [
+        "energy_cell"
+      ]
+    },
+    {
+      "id": "old_desert_mine",
+      "locationId": "old_desert_mine",
+      "region": "Oasis",
+      "minLevel": 3,
+      "dangerBand": "medium",
+      "theme": "animal",
+      "mobIds": [
+        "ash_dog",
+        "gray_widow",
+        "bandit_scout"
+      ],
+      "bossMobIds": [
+        "mutated_bear"
+      ],
+      "lootItemIds": [
+        "rat_pelt"
+      ]
+    },
+    {
+      "id": "prospector_mine",
+      "locationId": "prospector_mine",
+      "region": "Oasis",
+      "minLevel": 3,
+      "dangerBand": "medium",
+      "theme": "bandit",
+      "mobIds": [
+        "bandit_scout",
+        "bandit_shooter",
+        "marauder"
+      ],
+      "bossMobIds": [
+        "bandit_brute"
+      ],
+      "lootItemIds": [
+        "old_coin"
+      ]
+    },
+    {
+      "id": "minor_haunted_oasis",
+      "locationId": "minor_haunted_oasis",
+      "region": "Oasis",
+      "minLevel": 3,
+      "dangerBand": "medium",
+      "theme": "spore",
+      "mobIds": [
+        "spore_youth",
+        "spore_hound",
+        "cave_bat"
+      ],
+      "bossMobIds": [
+        "spore_priest"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ]
+    },
+    {
+      "id": "hotsand_mine",
+      "locationId": "hotsand_mine",
+      "region": "Oasis",
+      "minLevel": 4,
+      "dangerBand": "high",
+      "theme": "animal",
+      "mobIds": [
+        "gray_widow",
+        "spore_wolf",
+        "plague_hound"
+      ],
+      "bossMobIds": [
+        "mutated_bear"
+      ],
+      "lootItemIds": [
+        "polymer"
+      ]
+    },
+    {
+      "id": "radon_mine",
+      "locationId": "radon_mine",
+      "region": "Oasis",
+      "minLevel": 5,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_hound",
+        "spore_shooter",
+        "cultist"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "old_lake_mine",
+      "locationId": "old_lake_mine",
+      "region": "Neva City",
+      "minLevel": 4,
+      "dangerBand": "medium",
+      "theme": "spore",
+      "mobIds": [
+        "spore_youth",
+        "spore_hound",
+        "plague_hound"
+      ],
+      "bossMobIds": [
+        "spore_priest"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ]
+    },
+    {
+      "id": "abandoned_mine_1",
+      "locationId": "abandoned_mine_1",
+      "region": "Neva City",
+      "minLevel": 5,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_hound",
+        "spore_shooter",
+        "spore_brute"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "polymer"
+      ]
+    },
+    {
+      "id": "abandoned_mine_2",
+      "locationId": "abandoned_mine_2",
+      "region": "Neva City",
+      "minLevel": 5,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "rot_walker",
+        "spore_shaman",
+        "spore_brute"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "abandoned_mine_3",
+      "locationId": "abandoned_mine_3",
+      "region": "Neva City",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_priest",
+        "spore_brute",
+        "spore_shooter"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "unknown_mine",
+      "locationId": "unknown_mine",
+      "region": "Shelter City",
+      "minLevel": 5,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "rot_walker",
+        "spore_shooter",
+        "cultist"
+      ],
+      "bossMobIds": [
+        "spore_priest"
+      ],
+      "lootItemIds": [
+        "spore_sample"
+      ]
+    },
+    {
+      "id": "deadly_desert_mine",
+      "locationId": "deadly_desert_mine",
+      "region": "Shelter City",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "animal",
+      "mobIds": [
+        "spore_wolf",
+        "plague_hound",
+        "mutated_bear"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "polymer"
+      ]
+    },
+    {
+      "id": "hazardous_mine",
+      "locationId": "hazardous_mine",
+      "region": "Shelter City",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_hound",
+        "spore_brute",
+        "spore_priest"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "deadly_warehouse_mine",
+      "locationId": "deadly_warehouse_mine",
+      "region": "Syn City",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "robot",
+      "mobIds": [
+        "robot_arduino",
+        "robot_raspberry_pi",
+        "robot_integral"
+      ],
+      "bossMobIds": [
+        "robot_integral"
+      ],
+      "lootItemIds": [
+        "electronics"
+      ]
+    },
+    {
+      "id": "rusted_tunnels_mine",
+      "locationId": "rusted_tunnels_mine",
+      "region": "Syn City",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "robot",
+      "mobIds": [
+        "robot_stm32",
+        "robot_orange_pi",
+        "robot_integral"
+      ],
+      "bossMobIds": [
+        "robot_integral"
+      ],
+      "lootItemIds": [
+        "energy_cell"
+      ]
+    },
+    {
+      "id": "toxic_caves_mine",
+      "locationId": "toxic_caves_mine",
+      "region": "Syn City",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_shooter",
+        "spore_brute",
+        "cultist"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "deadly_perun_mine",
+      "locationId": "deadly_perun_mine",
+      "region": "Kitezh",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "animal",
+      "mobIds": [
+        "spore_wolf",
+        "mutated_bear",
+        "spore_hound"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "polymer"
+      ]
+    },
+    {
+      "id": "rod_mine",
+      "locationId": "rod_mine",
+      "region": "Kitezh",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_shaman",
+        "spore_brute",
+        "spore_priest"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "svarog_mine",
+      "locationId": "svarog_mine",
+      "region": "Kitezh",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "robot",
+      "mobIds": [
+        "robot_integral",
+        "robot_orange_pi",
+        "robot_raspberry_pi"
+      ],
+      "bossMobIds": [
+        "robot_integral"
+      ],
+      "lootItemIds": [
+        "energy_cell"
+      ]
+    },
+    {
+      "id": "deadly_witch_mine",
+      "locationId": "deadly_witch_mine",
+      "region": "Babylon",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "bandit",
+      "mobIds": [
+        "marauder",
+        "bandit_shooter",
+        "bandit_brute"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "army_tag"
+      ]
+    },
+    {
+      "id": "burned_mine",
+      "locationId": "burned_mine",
+      "region": "Babylon",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "bandit",
+      "mobIds": [
+        "cultist",
+        "bandit_brute",
+        "bandit_shooter"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "castle_mine",
+      "locationId": "castle_mine",
+      "region": "Babylon",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "bandit",
+      "mobIds": [
+        "bandit_brute",
+        "bandit_leader",
+        "cultist"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "old_coin"
+      ]
+    },
+    {
+      "id": "al_hatir_mine",
+      "locationId": "al_hatir_mine",
+      "region": "Al-Kabul",
+      "minLevel": 6,
+      "dangerBand": "high",
+      "theme": "bandit",
+      "mobIds": [
+        "marauder",
+        "cultist",
+        "bandit_shooter"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "army_tag"
+      ]
+    },
+    {
+      "id": "al_amik_mine",
+      "locationId": "al_amik_mine",
+      "region": "Al-Kabul",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "bandit",
+      "mobIds": [
+        "bandit_brute",
+        "cultist",
+        "marauder"
+      ],
+      "bossMobIds": [
+        "bandit_leader"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    },
+    {
+      "id": "al_maut_mine",
+      "locationId": "al_maut_mine",
+      "region": "Al-Kabul",
+      "minLevel": 7,
+      "dangerBand": "high",
+      "theme": "spore",
+      "mobIds": [
+        "spore_shooter",
+        "cultist",
+        "spore_brute"
+      ],
+      "bossMobIds": [
+        "spore_titan"
+      ],
+      "lootItemIds": [
+        "rare_crystal"
+      ]
+    }
+  ]
+}

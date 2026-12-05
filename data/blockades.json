@@ -1,0 +1,29 @@
+{
+  "version": "1.0",
+  "blockades": [
+    {
+      "id": "old_crossing_roadblock",
+      "locationId": "old_crossing",
+      "nameKey": "blockade.old_crossing.name",
+      "descriptionKey": "blockade.old_crossing.desc",
+      "dangerBand": "medium",
+      "mobIds": [
+        "bandit_scout",
+        "bandit_shooter",
+        "bandit_brute"
+      ]
+    },
+    {
+      "id": "south_road_roadblock",
+      "locationId": "south_road",
+      "nameKey": "blockade.south_road.name",
+      "descriptionKey": "blockade.south_road.desc",
+      "dangerBand": "low",
+      "mobIds": [
+        "marauder",
+        "bandit_scout",
+        "ash_dog"
+      ]
+    }
+  ]
+}

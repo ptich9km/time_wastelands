@@ -12,8 +12,9 @@ const gameData = loadGameData(DATA_DIR);
 const PERKS = gameData.perks.perks;
 
 // Reborn perks that need systems this game does not have. They are deliberately
-// absent: no inventory capacity, travel time, radiation, injuries, mine
-// collapses, city PvP toggles or out-of-combat regeneration.
+// absent: no inventory capacity, travel time, injuries, mine
+// collapses or city PvP toggles. Out-of-combat regeneration now exists through
+// the Restoration chain, so the old `quick_restoration` port still stays out.
 const DEFERRED = [
   'lifting',
   'truck',
@@ -22,7 +23,6 @@ const DEFERRED = [
   'scout',
   'delivery_man',
   'tunnel_runner',
-  'radiation_immunity',
   'quick_restoration',
   'pirate_hunter',
   'cautious_soul',
@@ -62,6 +62,8 @@ const WIRED_EFFECTS = new Set([
   'melee_max_damage',
   'encounter_size_mult',
   'resource_qty_mult',
+  'regen_mult',
+  'radiation_resist',
 ]);
 
 describe('v0.6 perk integration and balance', () => {

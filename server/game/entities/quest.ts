@@ -399,9 +399,9 @@ export function claimQuest(
       const maxLevel = Math.max(...deps.levelTable.levels.map((level) => level.level));
       while (
         levelable.level < maxLevel &&
-        newXp >= xpToNextLevel({ level: levelable.level, config: deps.xpConfig })
+        newXp >= xpToNextLevel({ level: levelable.level, config: deps.xpConfig, levelTable: deps.levelTable })
       ) {
-        const need = xpToNextLevel({ level: levelable.level, config: deps.xpConfig });
+        const need = xpToNextLevel({ level: levelable.level, config: deps.xpConfig, levelTable: deps.levelTable });
         const up = applyLevelUp({
           character: levelable,
           newLevel: levelable.level + 1,

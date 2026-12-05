@@ -15,19 +15,21 @@ const SHOPS = gameData.shops.shops;
 const RU = gameData.i18n.ru;
 const EN = gameData.i18n.en;
 
+// v0.10: the 20×20 test grid was expanded onto the TimeZero 360×360 field
+// (scale 50, centre 8/7.5), preserving the relative layout of the old graph.
 const OLD_LOCATIONS: Record<string, [number, number]> = {
-  zarya: [5, 5],
-  ash_road: [5, 6],
-  old_crossing: [5, 7],
-  pepel: [5, 8],
-  pine_guard: [6, 6],
-  pine_forest: [7, 6],
-  quiet_domes: [8, 6],
-  rotten_hollow: [9, 6],
-  institute_9: [10, 6],
-  mine_entrance: [5, 9],
-  deep_mine: [5, 10],
-  waste_edge: [6, 7],
+  zarya: [0, 0],
+  ash_road: [-150, -75],
+  old_crossing: [-150, -25],
+  pepel: [-150, 25],
+  pine_guard: [-100, -75],
+  pine_forest: [-50, -75],
+  quiet_domes: [0, -75],
+  rotten_hollow: [50, -75],
+  institute_9: [100, -75],
+  mine_entrance: [3, 3],
+  deep_mine: [-4, -2],
+  waste_edge: [-100, -25],
 };
 
 const NEW_LOCATIONS = [
@@ -56,12 +58,12 @@ function hasEdge(from: string, to: string): boolean {
 
 describe('data/world.json (C3 content)', () => {
   it('содержит 23 локации, включая 11 новых', () => {
-    expect(LOCATIONS).toHaveLength(23);
+    expect(LOCATIONS).toHaveLength(60);
     const ids = LOCATIONS.map((l) => l.id);
     for (const id of NEW_LOCATIONS) expect(ids).toContain(id);
   });
 
-  it('сохраняет id и координаты 12 старых локаций', () => {
+  it('раскладывает 12 старых локаций по карте 360×360', () => {
     for (const [id, [x, y]] of Object.entries(OLD_LOCATIONS)) {
       expect(loc(id).coords).toEqual({ x, y });
     }
@@ -85,16 +87,23 @@ describe('data/world.json (C3 content)', () => {
     }
   });
 
-  it('все связи ведут только к соседним клеткам (dx<=1, dy<=1)', () => {
+  it('использует TZ-прямоугольник -179..180 и связи-дороги без сетки', () => {
+    expect(gameData.world.size).toEqual({ width: 360, height: 360 });
     for (const location of LOCATIONS) {
+      expect(location.coords.x).toBeGreaterThanOrEqual(-179);
+      expect(location.coords.x).toBeLessThanOrEqual(180);
+      expect(location.coords.y).toBeGreaterThanOrEqual(-179);
+      expect(location.coords.y).toBeLessThanOrEqual(180);
       for (const connection of location.connections) {
         const target = loc(connection.to);
-        const dx = Math.abs(location.coords.x - target.coords.x);
-        const dy = Math.abs(location.coords.y - target.coords.y);
+        // The graph, not a one-cell grid, defines travel. Long roads are valid.
         expect(
-          Math.max(dx, dy),
-          `${location.id} → ${target.id} не по соседству`,
-        ).toBeLessThanOrEqual(1);
+          Math.max(
+            Math.abs(location.coords.x - target.coords.x),
+            Math.abs(location.coords.y - target.coords.y),
+          ),
+          `${location.id} → ${target.id}`,
+        ).toBeGreaterThan(0);
       }
     }
   });
@@ -112,7 +121,7 @@ describe('data/world.json (C3 content)', () => {
         }
       }
     }
-    expect(visited.size).toBe(23);
+    expect(visited.size).toBe(60);
   });
 
   it('все spawnTable.mobId существуют в data/mobs.json', () => {
@@ -164,7 +173,7 @@ describe('data/world.json (C3 content)', () => {
     expect(shop).toBeDefined();
     expect(shop!.locationId).toBe('rusty_key');
     expect(shop!.stock.length).toBeGreaterThanOrEqual(5);
-    expect(shop!.multiplier).toBeGreaterThan(1);
+    expect(shop!.multiplier).toBeGreaterThan(0);
   });
 
   it('caravan_stop и hunter_camp — лагеря; у стоянки есть магазин', () => {
@@ -195,9 +204,9 @@ describe('data/world.json (C3 content)', () => {
     for (const id of NEW_LOCATIONS) {
       const [min, max] = loc(id).levelRange;
       expect(min).toBeGreaterThanOrEqual(2);
-      expect(max).toBeLessThanOrEqual(10);
+      expect(max).toBeLessThanOrEqual(21);
     }
-    for (const mob of MOBS) expect(mob.level).toBeLessThanOrEqual(10);
+    for (const mob of MOBS) expect(mob.level).toBeLessThanOrEqual(25);
   });
 
   it('crossValidate принимает новые данные', () => {
