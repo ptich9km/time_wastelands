@@ -90,11 +90,12 @@ function buildItem(quest, onOpen) {
     target.textContent = detail;
     row.append(target);
   }
-  row.addEventListener('click', onOpen);
+  row.addEventListener('click', () => onOpen(quest.questId));
   return row;
 }
 
-// options: { onOpen() } — clicking a row opens the quest log.
+// options: { onOpen(questId) } — clicking a row opens the quest log and focuses
+// the matching card, so the player does not have to hunt through the list.
 export async function renderQuestTracker(options = {}) {
   const mine = ++generation;
 
@@ -120,7 +121,7 @@ export async function renderQuestTracker(options = {}) {
   title.textContent = t('ui.quests.title');
   el.append(title);
 
-  const onOpen = () => options.onOpen?.();
+  const onOpen = (questId) => options.onOpen?.(questId);
   if (entries.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'quest-tracker-empty';

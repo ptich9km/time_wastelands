@@ -404,7 +404,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         undefined,
-        app.gameData.armorSets?.sets ?? [],
+        app.gameData.armorSets,
       );
       ensureLocationActors(
         app.db,
@@ -462,7 +462,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         undefined,
-        app.gameData.armorSets?.sets ?? [],
+        app.gameData.armorSets,
       );
       const support = resolveFactionSupport(app.db, character, {
         locationId: targetId,

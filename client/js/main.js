@@ -53,6 +53,8 @@ let screen = 'auth';
 let currentLocationId = null;
 let currentBattleId = null;
 let currentShopId = null;
+// v0.9: the quest rail passes the clicked quest id into the quest log.
+let currentQuestId = null;
 // v0.5: the same craft screen can be opened as the Zarya workshop.
 let craftTitleKey = 'ui.craft.title';
 // v0.2-C2b: payload for the dungeon end screen (completed rewards or failed exit).
@@ -133,6 +135,7 @@ function go(next, param = null) {
   currentLocationId = next === 'location' ? param : null;
   currentBattleId = next === 'battle-map' ? param : null;
   currentShopId = next === 'shop' ? param : null;
+  currentQuestId = next === 'quests' ? param : null;
   if (next !== 'dungeon-result') currentDungeonResult = null;
   rememberScreen(next, param);
   syncUrl();
@@ -223,7 +226,7 @@ async function refreshRightRail() {
     onOpenFeed: () => go('feed'),
     onBattle: (battleId) => go('battle-map', battleId),
   });
-  renderQuestTracker({ onOpen: () => go('quests') });
+  renderQuestTracker({ onOpen: (questId) => go('quests', questId) });
 
   // The location screen paints its own nearby panel from the location data it
   // already fetched. Every other screen re-reads the current location here.
@@ -406,7 +409,11 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onBack: () => go('character'),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { character = updated; },
+      focusQuestId: currentQuestId,
     });
+    // The focus is one-shot: renderCurrent() can run again without the player
+    // clicking another tracker row, and the log must not jump back.
+    currentQuestId = null;
   } else if (screen === 'dungeon') {
     renderDungeon(root, {
       onLocation: (id) => go('location', id ?? character?.location_id),

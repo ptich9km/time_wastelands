@@ -55,7 +55,7 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         undefined,
-        app.gameData.armorSets?.sets ?? [],
+        app.gameData.armorSets,
       );
       const support = resolveFactionSupport(app.db, character, {
         locationId: actor.locationId,

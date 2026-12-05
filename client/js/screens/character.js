@@ -296,14 +296,24 @@ export function renderCharacter(root, character, options = {}) {
         ${statRow('per', character.per, character.statBreakdown?.per, character.stat_points > 0)}
         ${statRow('intel', character.intel, character.statBreakdown?.intel, character.stat_points > 0)}
         ${(character.setBonuses?.active ?? []).map((entry) => {
-          const label = entry.type === 'stat'
-            ? t(`ui.stat.${entry.stat ?? 'str'}`)
-            : t(`ui.set.bonus.${entry.type}`);
-          return `<p class="char-set-bonus" data-set="${entry.id}">${t(entry.nameKey)}: +${entry.value} ${label}</p>`;
+          const tiers = (entry.tiers ?? []).map((tier) => {
+            const effect = tier.type === 'stat'
+              ? t(`ui.stat.${tier.stat ?? 'str'}`)
+              : t(`ui.set.bonus.${tier.type}`);
+            return t('ui.set.tier', {
+              pieces: tier.pieces,
+              effect: `+${tier.value} ${effect}`,
+            });
+          }).join(' · ');
+          return `<p class="char-set-bonus" data-set="${entry.id}">${t(entry.nameKey)} (${entry.pieces}): ${tiers}</p>`;
         }).join('')}
       </div>
     </div>
   `;
+  // v0.9: skills sit right below the top dashboard. They used to be appended
+  // after the tall inventory panel, where players had to scroll past ~600 px of
+  // gear to discover them.
+  el.insertAdjacentHTML('beforeend', skillsPanel(character.skills));
   if (options.onOpenMap || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons char-controls';
@@ -366,7 +376,6 @@ export function renderCharacter(root, character, options = {}) {
   inventoryBody.className = 'char-inventory-body';
   inventoryPanel.append(inventoryTitle, inventoryBody);
   el.append(equipPanel, inventoryPanel);
-  el.insertAdjacentHTML('beforeend', skillsPanel(character.skills));
 
   async function unequipFromDoll(entry) {
     const res = await unequipItem(entry.inventoryId);

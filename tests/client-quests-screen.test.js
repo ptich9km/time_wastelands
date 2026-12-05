@@ -84,6 +84,26 @@ describe('quest log availability filter', () => {
 });
 
 
+describe('quest log focus from the tracker', () => {
+  it('opens the tab that owns the quest and highlights its card', async () => {
+    const active = { ...quest('active_quest', true), status: 'active', canStart: false };
+    const ready = { ...quest('ready_quest', true), status: 'completed', canStart: false };
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [], active: [active], completed: [ready] },
+    });
+    const root = document.getElementById('root');
+    renderQuests(root, { focusQuestId: 'ready_quest' });
+    await settle();
+
+    const tab = root.querySelector('.quests-tab.active');
+    expect(tab.textContent).toContain('ui.quests.tab.completed');
+    const card = root.querySelector('.quest-card.quest-focus');
+    expect(card.dataset.questId).toBe('ready_quest');
+    expect(root.querySelectorAll('.quest-card.quest-focus')).toHaveLength(1);
+  });
+});
+
 describe('quest target line', () => {
   it('renders the target location when the API supplies it', async () => {
     const withTarget = quest('mine_scout', true);

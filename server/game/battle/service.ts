@@ -159,7 +159,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     battleLocation,
     params.mine,
     params.caravan?.id,
-    gameData.armorSets?.sets ?? [],
+    gameData.armorSets,
     professionBonuses.carryCapacityMult,
   );
   if (params.dungeonRun) {

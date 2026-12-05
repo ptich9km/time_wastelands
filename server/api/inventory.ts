@@ -160,7 +160,7 @@ function buildState(app: FastifyInstance) {
     equipped,
     setBonuses: getArmorSetBonuses(
       app.db,
-      app.gameData.armorSets?.sets ?? [],
+      app.gameData.armorSets,
     ),
     // v0.5: repair and upgrades are city services; the screen hides the
     // buttons outside a city but the server re-checks on every write.

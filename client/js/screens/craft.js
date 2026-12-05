@@ -174,6 +174,31 @@ export function renderCraft(root, options = {}) {
   wrap.append(head, tabsEl, moneyEl, cityError, errorEl, messageEl, list);
   root.replaceChildren(wrap);
 
+  // One tooltip element per screen; list-level delegation keeps the rebuilt
+  // cards free of per-row listeners.
+  list.addEventListener('pointerover', (event) => {
+    const host = event.target instanceof Element
+      ? event.target.closest('[data-set-id]')
+      : null;
+    if (host) showSetTooltip(host);
+  });
+  list.addEventListener('pointerout', (event) => {
+    const host = event.target instanceof Element
+      ? event.target.closest('[data-set-id]')
+      : null;
+    const next = event.relatedTarget instanceof Element
+      ? event.relatedTarget.closest('[data-set-id]')
+      : null;
+    if (!next || next !== host) hideSetTooltip();
+  });
+  list.addEventListener('focusin', (event) => {
+    const host = event.target instanceof Element
+      ? event.target.closest('[data-set-id]')
+      : null;
+    if (host) showSetTooltip(host);
+  });
+  list.addEventListener('focusout', () => hideSetTooltip());
+
   let recipes = [];
   let character = null;
   let inventory = [];
@@ -192,6 +217,12 @@ export function renderCraft(root, options = {}) {
   // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
   // slots use real sprites and the output panel can show level, damage and armour.
   const itemDefs = new Map();
+  // v0.9: armor set catalog (class tier table + named sets) for grouping and
+  // the 3/4/5-piece preview tooltip.
+  let armorTiers = null;
+  const armorSetsById = new Map();
+  // v0.9: recipes are compact by default; only one is expanded at a time.
+  let expandedRecipeId = null;
 
   function countItem(itemId) {
     return inventory
@@ -231,6 +262,107 @@ export function renderCraft(root, options = {}) {
         if (levelA !== levelB) return levelDesc ? levelB - levelA : levelA - levelB;
         return itemName(a.output.itemId).localeCompare(itemName(b.output.itemId));
       });
+  }
+
+  const ARMOR_SLOT_ORDER = { head: 0, torso: 1, jacket: 2, legs: 3, boots: 4 };
+  const ARMOR_CLASS_ORDER = { light: 0, medium: 1, heavy: 2 };
+
+  // Armor is browsed by set: light → medium → heavy, then level and name.
+  // Recipes without a set land in a separate "other armor" group.
+  function groupedArmorRecipes() {
+    const groups = new Map();
+    for (const recipe of recipes) {
+      const item = outputItem(recipe);
+      if (!matchesItemFilter(item, 'armor')) continue;
+      const setId = item.setId ?? '';
+      const set = setId ? armorSetsById.get(setId) : null;
+      const group = groups.get(setId) ?? { setId, set, recipes: [] };
+      group.recipes.push(recipe);
+      groups.set(setId, group);
+    }
+    const result = [...groups.values()];
+    for (const group of result) {
+      group.recipes.sort((a, b) => {
+        const slotA = ARMOR_SLOT_ORDER[outputItem(a).slot] ?? 9;
+        const slotB = ARMOR_SLOT_ORDER[outputItem(b).slot] ?? 9;
+        if (slotA !== slotB) return slotA - slotB;
+        return itemName(a.output.itemId).localeCompare(itemName(b.output.itemId));
+      });
+    }
+    result.sort((a, b) => {
+      if (!a.set) return 1;
+      if (!b.set) return -1;
+      const classA = ARMOR_CLASS_ORDER[a.set.weightClass] ?? 9;
+      const classB = ARMOR_CLASS_ORDER[b.set.weightClass] ?? 9;
+      if (classA !== classB) return classA - classB;
+      if (a.set.level !== b.set.level) {
+        return levelDesc ? b.set.level - a.set.level : a.set.level - b.set.level;
+      }
+      return t(a.set.nameKey).localeCompare(t(b.set.nameKey));
+    });
+    return result;
+  }
+
+  let setTooltip = null;
+
+  function ensureSetTooltip() {
+    if (setTooltip) return setTooltip;
+    setTooltip = document.createElement('div');
+    setTooltip.className = 'craft-set-tooltip';
+    setTooltip.setAttribute('role', 'tooltip');
+    setTooltip.hidden = true;
+    wrap.append(setTooltip);
+    return setTooltip;
+  }
+
+  function showSetTooltip(host) {
+    const setId = host?.dataset?.setId;
+    const set = setId ? armorSetsById.get(setId) : null;
+    if (!set || !host) return;
+    const tooltip = ensureSetTooltip();
+    const title = document.createElement('div');
+    title.className = 'craft-set-tooltip-title';
+    title.textContent = t(set.nameKey);
+    const meta = document.createElement('div');
+    meta.className = 'craft-set-tooltip-meta';
+    meta.textContent = `${t(`ui.armor.class.${set.weightClass}`)} · ${t('ui.craft.armor_level', {
+      level: set.level,
+    })}`;
+    const equipped = document.createElement('div');
+    equipped.className = 'craft-set-tooltip-equipped';
+    equipped.textContent = t('ui.craft.set_bonus.equipped', {
+      have: equippedSetCount(set.id),
+      total: 5,
+    });
+    const bonusTitle = document.createElement('div');
+    bonusTitle.className = 'craft-set-tooltip-title';
+    bonusTitle.textContent = t('ui.craft.set_bonus.title');
+    tooltip.replaceChildren(title, meta, equipped, bonusTitle);
+    for (const line of setTierLines(set)) {
+      const row = document.createElement('div');
+      row.className = 'craft-set-tooltip-tier';
+      row.textContent = line;
+      tooltip.append(row);
+    }
+    const hint = document.createElement('div');
+    hint.className = 'craft-set-tooltip-hint';
+    hint.textContent = t('ui.craft.set_bonus.quality_hint');
+    tooltip.append(hint);
+    tooltip.hidden = false;
+
+    const rect = host.getBoundingClientRect();
+    const width = tooltip.offsetWidth || 280;
+    const height = tooltip.offsetHeight || 140;
+    let left = rect.left + rect.width / 2 - width / 2;
+    let top = rect.top - height - 10;
+    if (top < 8) top = rect.bottom + 10;
+    left = Math.min(Math.max(8, left), window.innerWidth - width - 8);
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+  }
+
+  function hideSetTooltip() {
+    if (setTooltip) setTooltip.hidden = true;
   }
 
   function outputTypeText(item) {
@@ -300,6 +432,33 @@ export function renderCraft(root, options = {}) {
     for (const def of craftData?.items ?? []) {
       itemDefs.set(def.id, def);
     }
+    const sets = craftData?.armorSets;
+    if (sets) {
+      armorTiers = sets.tiers ?? null;
+      armorSetsById.clear();
+      for (const set of sets.sets ?? []) armorSetsById.set(set.id, set);
+    }
+  }
+
+  // Equipped pieces of one set; the tier preview and the character sheet agree
+  // because both count the same equipped rows.
+  function equippedSetCount(setId) {
+    return inventory.filter(
+      (row) => row.equippedSlot && row.item?.setId === setId,
+    ).length;
+  }
+
+  function setTierLines(set) {
+    const tiers = armorTiers?.[set.weightClass] ?? [];
+    return tiers.map((tier) => {
+      const effect = tier.type === 'stat'
+        ? t(`ui.stat.${set.stat}`)
+        : t(`ui.set.bonus.${tier.type}`);
+      return t('ui.set.tier', {
+        pieces: tier.pieces,
+        effect: `+${tier.value} ${effect}`,
+      });
+    });
   }
 
   function renderMoney() {
@@ -393,6 +552,10 @@ export function renderCraft(root, options = {}) {
       return;
     }
 
+    if (activeFilter === 'armor') {
+      for (const group of groupedArmorRecipes()) list.append(buildSetGroup(group));
+      return;
+    }
     for (const recipe of shown) {
       list.append(buildCard(recipe));
     }
@@ -667,20 +830,120 @@ export function renderCraft(root, options = {}) {
     return panel;
   }
 
-  function buildCard(recipe) {
-    const card = document.createElement('div');
-    card.className = `craft-card${recipe.canCraft ? '' : ' disabled'}`;
-
+  function buildSetGroup(group) {
+    const section = document.createElement('section');
+    section.className = 'craft-set-group';
     const header = document.createElement('div');
-    header.className = 'craft-card-head';
-    const name = document.createElement('h3');
+    header.className = 'craft-set-group-head';
+    const title = document.createElement('h3');
+    title.className = 'craft-set-group-name';
+    if (group.set) {
+      header.dataset.setId = group.set.id;
+      header.tabIndex = 0;
+      title.textContent = t(group.set.nameKey);
+      const meta = document.createElement('span');
+      meta.className = 'craft-set-group-meta';
+      meta.textContent = `${t(`ui.armor.class.${group.set.weightClass}`)} · ${t(
+        'ui.craft.armor_level',
+        { level: group.set.level },
+      )}`;
+      const equipped = document.createElement('span');
+      equipped.className = 'craft-set-group-equipped';
+      equipped.textContent = t('ui.craft.set_bonus.equipped', {
+        have: equippedSetCount(group.set.id),
+        total: 5,
+      });
+      header.append(title, meta, equipped);
+    } else {
+      title.textContent = t('ui.craft.other_armor');
+      header.append(title);
+    }
+    const grid = document.createElement('div');
+    grid.className = 'craft-set-grid';
+    for (const recipe of group.recipes) grid.append(buildCard(recipe));
+    section.append(header, grid);
+    return section;
+  }
+
+  function buildCard(recipe) {
+    const item = outputItem(recipe);
+    const expanded = expandedRecipeId === recipe.recipeId;
+    const card = document.createElement('div');
+    card.className = `craft-card${recipe.canCraft ? '' : ' disabled'}${expanded ? ' expanded' : ''}`;
+    if (item.setId) card.dataset.setId = item.setId;
+
+    const summary = document.createElement('button');
+    summary.type = 'button';
+    summary.className = 'craft-card-summary';
+    summary.setAttribute('aria-expanded', String(expanded));
+    summary.title = recipe.canCraft
+      ? t(expanded ? 'ui.craft.collapse' : 'ui.craft.expand')
+      : craftErrorText(recipe);
+
+    const icon = itemIcon(item, '❓', 'craft-summary-icon item-icon');
+    const main = document.createElement('span');
+    main.className = 'craft-summary-main';
+    const name = document.createElement('span');
     name.className = 'craft-card-name';
     name.textContent = t(recipe.nameKey);
+    const meta = document.createElement('span');
+    meta.className = 'craft-summary-meta';
+    const itemLabel = document.createElement('span');
+    itemLabel.className = 'craft-summary-item-name';
+    itemLabel.textContent = itemName(recipe.output.itemId);
+    meta.append(itemLabel);
+    if (item?.level !== undefined) {
+      const level = document.createElement('span');
+      level.className = 'craft-summary-level';
+      level.textContent = t(outputLevelKey(item), { level: item.level });
+      meta.append(level);
+    }
+    const type = document.createElement('span');
+    type.className = 'craft-summary-type';
+    type.textContent = outputTypeText(item);
+    meta.append(type);
+    if (item.setId && armorSetsById.has(item.setId)) {
+      const set = document.createElement('span');
+      set.className = 'craft-summary-set';
+      set.textContent = t('ui.craft.set', {
+        name: t(`armor_set.${item.setId}.name`),
+      });
+      meta.append(set);
+    }
+    main.append(name, meta);
+
+    const inputStrip = document.createElement('span');
+    inputStrip.className = 'craft-summary-inputs';
+    for (const input of recipe.inputs) {
+      const have = countItem(input.itemId);
+      const ok = have >= input.qty;
+      const slot = document.createElement('span');
+      slot.className = `craft-summary-input${ok ? '' : ' missing'}`;
+      slot.title = `${itemName(input.itemId)} ${have}/${input.qty}`;
+      slot.append(itemIcon(itemDef(input.itemId), '❓', 'craft-summary-input-icon item-icon'));
+      const count = document.createElement('span');
+      count.className = 'craft-summary-input-count';
+      count.textContent = `${have}/${input.qty}`;
+      slot.append(count);
+      inputStrip.append(slot);
+    }
+
+    const chevron = document.createElement('span');
+    chevron.className = 'craft-summary-chevron';
+    chevron.textContent = expanded ? '▾' : '▸';
+    chevron.setAttribute('aria-hidden', 'true');
+
+    summary.append(icon, main, inputStrip, chevron);
+    summary.addEventListener('click', () => {
+      expandedRecipeId = expanded ? null : recipe.recipeId;
+      render();
+    });
+    card.append(summary);
+    if (!expanded) return card;
+
     const desc = document.createElement('p');
     desc.className = 'craft-card-desc';
     desc.textContent = t(recipe.descriptionKey);
-    header.append(name, desc);
-
     const requirements = document.createElement('div');
     requirements.className = 'craft-requirements';
     const reqLabel = document.createElement('span');
@@ -727,7 +990,7 @@ export function renderCraft(root, options = {}) {
       const row = document.createElement('div');
       row.className = `craft-input ${ok ? 'ok' : 'missing'}`;
 
-      const icon = itemIcon(
+      const inputIcon = itemIcon(
         itemDef(input.itemId),
         '❓',
         'craft-input-icon item-icon',
@@ -741,7 +1004,7 @@ export function renderCraft(root, options = {}) {
         have,
         need: input.qty,
       });
-      row.append(icon, inputName, progress);
+      row.append(inputIcon, inputName, progress);
       inputs.append(row);
     }
 
@@ -773,7 +1036,7 @@ export function renderCraft(root, options = {}) {
     }
     actions.append(craftBtn, resultEl);
 
-    card.append(header, requirements, inputsLabel, inputs, outputLabel, output, actions);
+    card.append(desc, requirements, inputsLabel, inputs, outputLabel, output, actions);
     return card;
   }
 

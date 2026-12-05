@@ -1961,7 +1961,8 @@ export function runEnemyTurn(params: {
           targetBonuses: {
             dodgeBonusFlat:
               (params.playerBonuses?.dodgeBonusFlat ?? 0) +
-              (params.professionBonuses?.dodgeBonusFlat ?? 0),
+              (params.professionBonuses?.dodgeBonusFlat ?? 0) +
+              (target.setDodgeFlat ?? 0),
           },
         });
 

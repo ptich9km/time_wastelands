@@ -120,6 +120,7 @@ describe('craft screen: sprite icons', () => {
 
     renderCraft(root, { onBack: vi.fn() });
     await settle();
+    root.querySelector('.craft-card-summary').click();
 
     const inputIcons = [...root.querySelectorAll('.craft-input-icon')];
     expect(inputIcons).toHaveLength(2);

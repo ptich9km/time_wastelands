@@ -173,6 +173,8 @@ function buildObjectives(quest) {
 function buildCard(quest, handlers, chain = null, isNext = false) {
   const card = document.createElement('div');
   card.className = `quest-card ${quest.status}${isNext ? ' chain-next' : ''}`;
+  card.dataset.questId = quest.questId;
+  card.tabIndex = -1;
 
   const head = document.createElement('div');
   head.className = 'quest-card-head';
@@ -235,7 +237,9 @@ function buildCard(quest, handlers, chain = null, isNext = false) {
   return card;
 }
 
-// options: { onBack(), onCharacter(), onCharacterUpdated(character) }
+// options: { onBack(), onCharacter(), onCharacterUpdated(character),
+//            focusQuestId } — focusQuestId comes from a quest-tracker click and
+// opens the matching tab, highlights the card and scrolls to it once.
 export function renderQuests(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'quests-screen';
@@ -283,6 +287,24 @@ export function renderQuests(root, options = {}) {
   // v0.8: after turning in a chain step, jump to the available tab and pin the
   // next step to the top so the player never has to hunt through the list.
   let nextQuestId = null;
+  let focusQuestId = options.focusQuestId ?? null;
+
+  // One-shot focus: select the tab that owns the quest, then highlight and
+  // scroll to its card. Later renders (start/claim) must not jump again.
+  function applyFocus() {
+    if (!focusQuestId) return;
+    const targetId = focusQuestId;
+    focusQuestId = null;
+    const cards = /** @type {HTMLElement[]} */ ([
+      ...listEl.querySelectorAll('.quest-card'),
+    ]);
+    const card = cards.find((node) => node.dataset.questId === targetId);
+    if (!card) return;
+    card.classList.add('quest-focus');
+    card.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+    card.focus({ preventScroll: true });
+    setTimeout(() => card.classList.remove('quest-focus'), 3200);
+  }
 
   function renderFilters() {
     filterEl.replaceChildren();
@@ -429,8 +451,24 @@ export function renderQuests(root, options = {}) {
   renderTabs();
   (async () => {
     if (await reload()) {
+      const focused = focusQuestId
+        ? allEntries(state).find((entry) => entry.questId === focusQuestId)
+        : null;
+      if (focused) {
+        if (focused.status === 'available') {
+          activeTab = 'available';
+          if (!focused.canStart) availableFilter = 'all';
+        } else if (focused.status === 'active') {
+          activeTab = 'active';
+        } else if (focused.status === 'completed') {
+          activeTab = 'completed';
+        } else if (focused.status === 'turned_in') {
+          activeTab = 'turned_in';
+        }
+      }
       renderTabs();
       renderList();
+      applyFocus();
     }
   })();
 }

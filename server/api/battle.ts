@@ -236,7 +236,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
           app.gameData.professions.professions,
         ).carryCapacityMult,
       },
-      app.gameData.armorSets?.sets ?? [],
+      app.gameData.armorSets,
     );
     // Until the battle socket opens the new participant is treated as offline;
     // a reconnect clears this timestamp in the battle WS handler.

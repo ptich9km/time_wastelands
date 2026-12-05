@@ -71,6 +71,9 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       knownRecipeIds: [...known],
       activeJob,
       items: itemDefs,
+      // v0.9: the workbench groups armor recipes by set and shows the 3/4/5
+      // tier preview in a tooltip. The client needs the class tier table.
+      armorSets: app.gameData.armorSets,
     };
   });
 

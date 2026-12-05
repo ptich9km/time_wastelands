@@ -1,9 +1,9 @@
 # Current state
 
-Updated: 2026-12-04
+Updated: 2026-12-05
 Branch: `master`
-Last pushed commit: `1444cbe` (`feat(game): add TZ stat points and honest world systems`)
-Pending commit: none.
+Last pushed commit: `6a929ec` (`docs: record v0.8 pushed state`)
+Pending commit: v0.9 armor set tiers, compact workbench, quest-tracker focus (see journal).
 
 ## Closed
 
@@ -24,6 +24,10 @@ Pending commit: none.
 - Bank deposits/withdrawals accept partial stack quantities and preserve ammo rounds.
 - Quest objectives show target names and locations; explore quests no longer say only «доберитесь».
 - Language buttons are limited to auth/character-select; stat spending now updates the shell's cached character.
+- Armor sets use 3/4/5-piece tiers with per-set thematic stats; quality scales only AP/stat (+1, cap +2), while per-piece armor keeps its 1.00/1.15/1.30/1.50 multiplier.
+- The workbench is compact: recipes are collapsed, armor is grouped by set, and hover shows the 3/4/5 bonus preview; craft stays inside the expanded card.
+- Clicking a quest in the right rail opens the quest log on the owning tab, highlights the card and scrolls to it once.
+- The skills panel now sits directly under the character dashboard instead of below the tall inventory, so it is visible without hunting.
 
 ## Next
 
@@ -39,4 +43,5 @@ Pending commit: none.
 - An old load-test server may still run on `127.0.0.1:3101` with `/tmp/opencode/loadtest2.log`. It is separate from the game on `:3000`.
 - `tsx watch` can die if it restarts while `data/quests.json` and `server/schemas/quests.ts` are temporarily inconsistent. Restart by touching `server/index.ts`.
 - `npm run validate-data` prints 10 expected non-fatal `levelRange` warnings; do not “fix” them without a separate balance task.
+- Set HP/AP and dodge live in the `GET /api/character` reply and the battle participant; they do not rewrite `characters.hp_max/ap_max`, so out-of-battle rest still caps at the persisted maximum. Set dodge applies to mob attacks, not PvP shots.
 - `README.md` is a high-level overview, not an exhaustive spec; executable code and tests win.

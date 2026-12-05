@@ -53,7 +53,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     const battle = app.gameData.battleConfig;
     const setBonuses = getArmorSetBonuses(
       app.db,
-      app.gameData.armorSets?.sets ?? [],
+      app.gameData.armorSets,
     );
     const professionBonuses = getCharacterProfessionBonuses(
       app.db,
@@ -99,15 +99,19 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       calcApMax(character.end + gear.end);
     const hpProfession = professionBonuses.maxHpFlat;
     const apProfession = professionBonuses.apFlat;
-    const hpTotal = character.hp_max + hpDelta;
-    const apTotal = character.ap_max + apDelta;
+    // v0.9: 3/4/5-piece tiers add flat HP/AP on top of the END-derived delta.
+    const hpTotal = character.hp_max + hpDelta + setBonuses.hpFlat;
+    const apTotal = character.ap_max + apDelta + setBonuses.apFlat;
     return {
       character: {
         ...character,
         ...stats,
-        hp_max: character.hp_max + hpDelta,
-        hp_current: Math.min(character.hp_current + Math.max(0, hpDelta), character.hp_max + hpDelta),
-        ap_max: character.ap_max + apDelta,
+        hp_max: character.hp_max + hpDelta + setBonuses.hpFlat,
+        hp_current: Math.min(
+          character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat),
+          character.hp_max + hpDelta + setBonuses.hpFlat,
+        ),
+        ap_max: character.ap_max + apDelta + setBonuses.apFlat,
         psi_max: psiMaxFor(character),
         setBonuses,
         statBreakdown,
@@ -116,7 +120,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           equipment: hpEquipment,
           perk: character.hp_max - hpBase - hpProfession,
           profession: hpProfession,
-          set: hpSet,
+          set: hpSet + setBonuses.hpFlat,
           total: hpTotal,
         },
         apBreakdown: {
@@ -124,7 +128,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           equipment: apEquipment,
           perk: character.ap_max - apBase - apProfession,
           profession: apProfession,
-          set: apSet,
+          set: apSet + setBonuses.apFlat,
           total: apTotal,
         },
         professionBonuses: {

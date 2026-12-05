@@ -114,7 +114,7 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         undefined,
-        app.gameData.armorSets?.sets ?? [],
+        app.gameData.armorSets,
       );
       // Reputation is settled by service.ts after a victory, not on start.
       battle.context.factionVictimId = entry.faction.id;

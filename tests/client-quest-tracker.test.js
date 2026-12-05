@@ -115,6 +115,19 @@ describe('right-rail quest tracker', () => {
     expect(rows[1].dataset.kind).toBeUndefined();
   });
 
+  it('passes the clicked quest id to the quest log', async () => {
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [], active: [quest('wake_up')], completed: [] },
+    });
+    const onOpen = vi.fn();
+
+    await renderQuestTracker({ onOpen });
+    document.querySelector('.quest-tracker-item').click();
+
+    expect(onOpen).toHaveBeenCalledWith('wake_up');
+  });
+
   it('renders an empty state instead of removing the panel', async () => {
     mocks.getQuests.mockResolvedValue({
       status: 200,

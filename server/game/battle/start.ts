@@ -20,7 +20,7 @@ import { applyElite, applyGolden } from '../world/spawn';
 import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
 import { qualityArmor, type ItemQuality } from '../items/quality';
 import { resolveArmorClass, getArmorSetBonuses, type ArmorSetBonuses } from '../entities/armor-set';
-import type { ArmorSet } from '../../schemas/armor-sets';
+import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../items/weight';
 import { equippedStatBonuses } from '../items/stat-bonuses';
 import { t, type Lang } from '../../i18n';
@@ -249,12 +249,13 @@ export function buildPlayerParticipant(
   character: Character,
   items: Item[],
   options: PlayerParticipantOptions,
-  armorSets: ArmorSet[] = [],
+  armorSets?: ArmorSetsFile,
 ): Participant {
   const equippedState = playerEquipment(db, items);
   const equipment = equippedState.equipment;
   // v0.6: a completed set adds small stat bonuses. END is special because it
   // raises HP/AP: apply the delta on top of the persisted perk/profession max.
+  // v0.9: partial sets add flat HP/AP and dodge on top of that.
   const setBonuses: ArmorSetBonuses = getArmorSetBonuses(db, armorSets);
   const gear = equippedStatBonuses(getEquipped(db), items);
   const stats = {
@@ -267,15 +268,22 @@ export function buildPlayerParticipant(
   };
   const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
   const apDelta = calcApMax(stats.end) - calcApMax(character.end);
-  const hpMax = character.hp_max + hpDelta;
-  const hpCurrent = Math.min(character.hp_current + Math.max(0, hpDelta), hpMax);
+  const hpMax = character.hp_max + hpDelta + setBonuses.hpFlat;
+  const hpCurrent = Math.min(
+    character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat),
+    hpMax,
+  );
   const itemById = new Map(items.map((item) => [item.id, item]));
   const usedWeight = inventoryWeight(getInventory(db), itemById);
   const maxWeight = carryCapacity(stats.str, options.carryCapacityMult ?? 1);
   const loadPenalty = loadApPenalty(usedWeight, maxWeight);
   const apMax = Math.max(
     1,
-    character.ap_max + apDelta + (options.initiativeBonusFlat ?? 0) - loadPenalty,
+    character.ap_max +
+      apDelta +
+      setBonuses.apFlat +
+      (options.initiativeBonusFlat ?? 0) -
+      loadPenalty,
   );
   // v0.5: the magazine starts loaded from the real ammo pool, not for free.
   const weaponCharges = equippedState.weaponCharges;
@@ -292,6 +300,7 @@ export function buildPlayerParticipant(
     apMax,
     setArmorFlat: setBonuses.armorFlat || undefined,
     setPoisonResist: setBonuses.poisonResist || undefined,
+    setDodgeFlat: setBonuses.dodgeFlat || undefined,
     armorQuality: equippedState.armorQuality,
     armorClass: resolveArmorClass(getEquipped(db), items, setBonuses) ?? undefined,
     hex: { ...options.hex },
@@ -345,7 +354,7 @@ export function buildBattleState(
   // road location while the character stays in the destination city.
   caravanId?: number,
   // v0.6: armor set catalog; appended last so existing positional callers stay valid.
-  armorSets: ArmorSet[] = [],
+  armorSets?: ArmorSetsFile,
   // v0.8: inventory weight penalty. Callers that know the profession pass its
   // carry multiplier; the default keeps old callers neutral.
   carryCapacityMult = 1,

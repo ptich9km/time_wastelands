@@ -28,7 +28,8 @@ import { loadI18n, setI18n } from '../server/i18n';
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
 setI18n(loadI18n(DATA_DIR));
-const SETS = gameData.armorSets!.sets;
+const ARMOR_SETS = gameData.armorSets!;
+const SETS = ARMOR_SETS.sets;
 const ITEMS = gameData.items.items;
 
 function makeDb(): Database.Database {
@@ -85,10 +86,12 @@ describe('v0.6 armor sets', () => {
   it('grants the full-set bonus and uses the weakest piece quality', () => {
     const db = makeDb();
     equipSet(db, 'scarecrow', ['blue', 'blue', 'blue', 'blue', 'common']);
-    const bonuses = getArmorSetBonuses(db, SETS, getEquipped(db));
+    const bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
     expect(bonuses.active).toHaveLength(1);
     expect(bonuses.active[0].id).toBe('scarecrow');
     expect(bonuses.active[0].quality).toBe('common');
+    expect(bonuses.active[0].pieces).toBe(5);
+    expect(bonuses.active[0].tiers.map((tier) => tier.pieces)).toEqual([3, 4, 5]);
     // Base +1 AGI, mixed set keeps the common value.
     expect(bonuses.stats.agi).toBe(1);
 
@@ -97,7 +100,7 @@ describe('v0.6 armor sets', () => {
       getCharacter(db)!,
       ITEMS,
       { id: 'player', side: 'player', hex: { q: 1, r: 1 } },
-      SETS,
+      ARMOR_SETS,
     );
     expect(participant.stats.agi).toBe(4);
     expect(participant.armorClass).toBe('light');
@@ -106,14 +109,14 @@ describe('v0.6 armor sets', () => {
   it('a fully blue set gets the extra point and reaches the battle stats', () => {
     const db = makeDb();
     equipSet(db, 'scarecrow', ['blue', 'blue', 'blue', 'blue', 'blue']);
-    const bonuses = getArmorSetBonuses(db, SETS, getEquipped(db));
+    const bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
     expect(bonuses.stats.agi).toBe(2);
     const participant = buildPlayerParticipant(
       db,
       getCharacter(db)!,
       ITEMS,
       { id: 'player', side: 'player', hex: { q: 1, r: 1 } },
-      SETS,
+      ARMOR_SETS,
     );
     expect(participant.stats.agi).toBe(5);
   });
@@ -169,14 +172,80 @@ describe('v0.6 armor sets', () => {
     expect(getInventory(db).some((row) => row.itemId === 'operator_helmet')).toBe(true);
   });
 
-  it('keeps an incomplete set inactive', () => {
+  it('unlocks the light tiers at 3, 4 and 5 pieces', () => {
     const db = makeDb();
     const set = SETS.find((entry) => entry.id === 'scarecrow')!;
     const character = getCharacter(db)!;
-    for (const itemId of set.items.slice(0, 4)) {
+    let nextPiece = 0;
+    const equipPieces = (count: number) => {
+      for (let i = 0; i < count; i += 1) {
+        const itemId = set.items[nextPiece];
+        nextPiece += 1;
+        const row = addItem(db, itemId, 1, null, [], true, 'common');
+        expect(equipItem(db, character, row.id, gameData).ok).toBe(true);
+      }
+    };
+
+    equipPieces(3);
+    let bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
+    expect(bonuses.active[0].pieces).toBe(3);
+    expect(bonuses.active[0].tiers.map((tier) => tier.pieces)).toEqual([3]);
+    expect(bonuses.apFlat).toBe(1);
+    expect(bonuses.dodgeFlat).toBe(0);
+    expect(bonuses.stats.agi ?? 0).toBe(0);
+
+    equipPieces(1);
+    bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
+    expect(bonuses.active[0].pieces).toBe(4);
+    expect(bonuses.apFlat).toBe(1);
+    expect(bonuses.dodgeFlat).toBe(10);
+
+    equipPieces(1);
+    bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
+    expect(bonuses.active[0].pieces).toBe(5);
+    expect(bonuses.stats.agi).toBe(1);
+  });
+
+  it('applies heavy HP and armor tiers to the battle participant', () => {
+    const db = makeDb();
+    equipSet(db, 'scrapper', ['common', 'common', 'common', 'common', 'common']);
+    const bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
+    expect(bonuses.hpFlat).toBe(20);
+    expect(bonuses.armorFlat).toBe(2);
+    expect(bonuses.stats.end).toBe(1);
+
+    const character = getCharacter(db)!;
+    const participant = buildPlayerParticipant(
+      db,
+      character,
+      ITEMS,
+      { id: 'player', side: 'player', hex: { q: 1, r: 1 } },
+      ARMOR_SETS,
+    );
+    // One END point adds 5 HP on top of the flat +20 heavy tier.
+    expect(participant.hpMax).toBe(character.hp_max + 5 + 20);
+    expect(participant.setArmorFlat).toBe(2);
+    expect(participant.armorClass).toBe('heavy');
+  });
+
+  it('caps quality-scaled AP and stat tiers at +2', () => {
+    const db = makeDb();
+    equipSet(db, 'scarecrow', ['purple', 'purple', 'purple', 'purple', 'purple']);
+    const bonuses = getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db));
+    expect(bonuses.apFlat).toBe(2);
+    expect(bonuses.stats.agi).toBe(2);
+    // Dodge stays fixed for every quality.
+    expect(bonuses.dodgeFlat).toBe(10);
+  });
+
+  it('keeps a set inactive below three pieces', () => {
+    const db = makeDb();
+    const set = SETS.find((entry) => entry.id === 'scarecrow')!;
+    const character = getCharacter(db)!;
+    for (const itemId of set.items.slice(0, 2)) {
       const row = addItem(db, itemId, 1, null, [], true, 'blue');
       expect(equipItem(db, character, row.id, gameData).ok).toBe(true);
     }
-    expect(getArmorSetBonuses(db, SETS, getEquipped(db)).active).toHaveLength(0);
+    expect(getArmorSetBonuses(db, ARMOR_SETS, getEquipped(db)).active).toHaveLength(0);
   });
 });

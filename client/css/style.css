@@ -2442,6 +2442,26 @@ img.profession-card-icon {
   border: 1px solid var(--border);
   border-left: 3px solid var(--border);
   border-radius: var(--radius);
+  scroll-margin: 96px 0;
+}
+
+/* v0.9: a quest-tracker click focuses the matching card in the log. */
+.quest-card.quest-focus {
+  animation: quest-focus-pulse 3.2s ease-out;
+}
+
+.quest-card.quest-focus:focus {
+  outline: none;
+}
+
+@keyframes quest-focus-pulse {
+  0%,
+  55% {
+    box-shadow: 0 0 0 2px var(--accent), 0 0 22px rgba(201, 162, 39, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 2px transparent, 0 0 0 transparent;
+  }
 }
 
 .quest-card.available {
@@ -3198,21 +3218,201 @@ img.profession-card-icon {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 18px 20px;
+  padding: 0;
   background: var(--panel);
   border: 1px solid var(--border);
   border-top: 3px solid var(--accent);
   border-radius: var(--radius);
+  overflow: hidden;
 }
 
 .craft-card.disabled {
   border-top-color: var(--danger);
 }
 
+.craft-card.expanded {
+  padding-bottom: 14px;
+}
+
+.craft-card.expanded > :not(.craft-card-summary) {
+  margin-left: 14px;
+  margin-right: 14px;
+}
+
+.craft-card-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.craft-card-summary:hover,
+.craft-card-summary:focus-visible {
+  background: rgba(201, 162, 39, 0.08);
+  outline: none;
+}
+
+.craft-card.expanded .craft-card-summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.craft-card.expanded > :not(.craft-card-summary) {
+  margin-top: 6px;
+}
+
+.craft-summary-icon {
+  width: 34px;
+  height: 34px;
+  font-size: 24px;
+  flex: none;
+}
+
+.craft-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
 .craft-card-name {
-  margin: 0 0 6px;
-  font-size: 17px;
+  margin: 0;
+  font-size: 15px;
   color: var(--accent);
+}
+
+.craft-summary-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.craft-summary-inputs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+.craft-summary-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  opacity: 0.9;
+}
+
+.craft-summary-input.missing {
+  color: var(--danger);
+}
+
+.craft-summary-input-icon {
+  width: 18px;
+  height: 18px;
+  font-size: 14px;
+}
+
+.craft-summary-chevron {
+  width: 16px;
+  flex: none;
+  text-align: center;
+  opacity: 0.65;
+}
+
+/* v0.9: armor recipes are browsed by set, with a shared 3/4/5 tier tooltip. */
+.craft-set-group {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.craft-set-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+  padding: 2px 4px 5px;
+  border-bottom: 1px solid var(--border);
+}
+
+.craft-set-group-head[data-set-id] {
+  cursor: help;
+}
+
+.craft-set-group-head[data-set-id]:focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.craft-set-group-name {
+  margin: 0;
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.craft-set-group-meta,
+.craft-set-group-equipped {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  opacity: 0.72;
+}
+
+.craft-set-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: start;
+}
+
+.craft-set-tooltip {
+  position: fixed;
+  z-index: 80;
+  width: 272px;
+  padding: 10px 12px;
+  background: #1a1613;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+  color: #e8dcc8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.5;
+  pointer-events: none;
+}
+
+.craft-set-tooltip-title {
+  margin-top: 4px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.craft-set-tooltip-meta,
+.craft-set-tooltip-equipped {
+  opacity: 0.8;
+}
+
+.craft-set-tooltip-tier {
+  padding-left: 8px;
+}
+
+.craft-set-tooltip-hint {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px;
+  opacity: 0.65;
 }
 
 .craft-card-desc {

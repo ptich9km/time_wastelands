@@ -1,62 +1,90 @@
-// v0.6 armor sets: a full five-piece set grants one small bonus. Quality is an
-// instance property, so a mixed set uses its LOWEST quality for the set bonus;
-// one purple piece must not upgrade four common pieces.
+// v0.6 armor sets: every set has five pieces and grants tiered bonuses.
+// v0.9: the tiers unlock at 3/4/5 equipped pieces of the SAME set. Quality is an
+// instance property, so a mixed set uses its LOWEST quality for the bonus; the
+// per-piece armor values still scale with their own quality.
 
 import type Database from 'better-sqlite3';
-import type { ArmorSet } from '../../schemas/armor-sets';
+import type {
+  ArmorSet,
+  ArmorSetStat,
+  ArmorSetTierType,
+  ArmorSetsFile,
+} from '../../schemas/armor-sets';
 import type { Item } from '../../schemas/items';
 import { getEquipped, type EquippedEntry } from '../../db/inventory-repo';
 import { qualityArmor } from '../items/quality';
-import {
-  QUALITY_BONUS_ADD,
-  QUALITY_RANK,
-  normalizeQuality,
-  type ItemQuality,
-} from '../items/quality';
+import { QUALITY_RANK, normalizeQuality, type ItemQuality } from '../items/quality';
 
-export type ArmorSetStat = 'str' | 'agi' | 'int' | 'end' | 'per' | 'intel';
+export type ArmorSetStatKey = ArmorSetStat;
 
 export type ArmorWeightClass = 'light' | 'medium' | 'heavy';
+
+export interface ActiveArmorSetTier {
+  pieces: 3 | 4 | 5;
+  type: ArmorSetTierType;
+  stat?: ArmorSetStatKey;
+  value: number;
+}
 
 export interface ActiveArmorSet {
   id: string;
   nameKey: string;
   quality: ItemQuality;
   weightClass: ArmorWeightClass;
-  type: 'stat' | 'armor' | 'poison_resist';
-  stat?: ArmorSetStat;
-  value: number;
+  /** Equipped pieces of this set (0..5). */
+  pieces: number;
+  /** Tiers earned at the current piece count. */
+  tiers: ActiveArmorSetTier[];
 }
 
 export interface ArmorSetBonuses {
   active: ActiveArmorSet[];
-  stats: Partial<Record<ArmorSetStat, number>>;
+  stats: Partial<Record<ArmorSetStatKey, number>>;
   armorFlat: number;
   poisonResist: number;
+  hpFlat: number;
+  apFlat: number;
+  dodgeFlat: number;
 }
 
-const STAT_CAP = 4;
-const FLAT_CAP = 6;
-
 export function emptyArmorSetBonuses(): ArmorSetBonuses {
-  return { active: [], stats: {}, armorFlat: 0, poisonResist: 0 };
+  return {
+    active: [],
+    stats: {},
+    armorFlat: 0,
+    poisonResist: 0,
+    hpFlat: 0,
+    apFlat: 0,
+    dodgeFlat: 0,
+  };
+}
+
+// Only AP and the five-piece stat scale with quality, and they cap at +2 so a
+// purple set stays inside the documented +1..+2 band. HP, dodge and armor are
+// fixed because the armor pieces themselves already scale with quality.
+const QUALITY_TIER_TYPES = new Set<ArmorSetTierType>(['ap', 'stat']);
+const QUALITY_TIER_MAX = 2;
+
+function tierValue(type: ArmorSetTierType, base: number, quality: ItemQuality): number {
+  if (!QUALITY_TIER_TYPES.has(type) || quality === 'common') return base;
+  return Math.min(QUALITY_TIER_MAX, base + 1);
 }
 
 /**
- * Reads the equipped rows and returns every completed set. Callers pass the
- * loaded `data/armor-sets.json`; an empty/undefined catalog is a no-op so old
- * test fixtures keep working.
+ * Reads the equipped rows and returns every set with at least three pieces.
+ * Callers pass the loaded `data/armor-sets.json`; an empty/undefined catalog is
+ * a no-op so old test fixtures keep working.
  */
 export function getArmorSetBonuses(
   db: Database.Database,
-  sets: ArmorSet[] = [],
+  data?: ArmorSetsFile,
   equipped: EquippedEntry[] = getEquipped(db),
 ): ArmorSetBonuses {
   const result = emptyArmorSetBonuses();
-  if (sets.length === 0) return result;
+  if (!data || data.sets.length === 0) return result;
 
   const byItem = new Map<string, ArmorSet>();
-  for (const set of sets) {
+  for (const set of data.sets) {
     for (const itemId of set.items) byItem.set(itemId, set);
   }
 
@@ -69,42 +97,52 @@ export function getArmorSetBonuses(
     pieces.set(set.id, list);
   }
 
-  for (const set of sets) {
+  for (const set of data.sets) {
     const rows = pieces.get(set.id) ?? [];
-    if (rows.length !== set.items.length) continue;
-    // A mixed set takes the weakest instance. All five is the requirement.
+    if (rows.length < 3) continue;
+    // A mixed set takes the weakest equipped piece. All five is not required.
     const quality = rows.reduce<ItemQuality>((lowest, row) => {
       const q = normalizeQuality(row.quality);
       return QUALITY_RANK[q] < QUALITY_RANK[lowest] ? q : lowest;
     }, 'purple');
-    const value = Math.min(
-      set.bonus.type === 'stat' ? STAT_CAP : FLAT_CAP,
-      set.bonus.value + QUALITY_BONUS_ADD[quality],
-    );
+    const template = data.tiers[set.weightClass];
+    const tiers: ActiveArmorSetTier[] = [];
+    for (const tier of template) {
+      if (tier.pieces > rows.length) continue;
+      const value = tierValue(tier.type, tier.value, quality);
+      tiers.push({
+        pieces: tier.pieces,
+        type: tier.type,
+        ...(tier.type === 'stat' ? { stat: set.stat } : {}),
+        value,
+      });
+      if (tier.type === 'stat') {
+        result.stats[set.stat] = (result.stats[set.stat] ?? 0) + value;
+      } else if (tier.type === 'armor') {
+        result.armorFlat += value;
+      } else if (tier.type === 'hp') {
+        result.hpFlat += value;
+      } else if (tier.type === 'ap') {
+        result.apFlat += value;
+      } else if (tier.type === 'dodge') {
+        result.dodgeFlat += value;
+      }
+    }
     result.active.push({
       id: set.id,
       nameKey: set.nameKey,
       quality,
       weightClass: set.weightClass,
-      type: set.bonus.type,
-      ...(set.bonus.stat ? { stat: set.bonus.stat as ArmorSetStat } : {}),
-      value,
+      pieces: rows.length,
+      tiers,
     });
-    if (set.bonus.type === 'stat' && set.bonus.stat) {
-      const stat = set.bonus.stat as ArmorSetStat;
-      result.stats[stat] = (result.stats[stat] ?? 0) + value;
-    } else if (set.bonus.type === 'armor') {
-      result.armorFlat += value;
-    } else {
-      result.poisonResist += value;
-    }
   }
   return result;
 }
 
 /**
- * Visual weight class for the player armor atlases. A completed set is
- * authoritative; loose armor falls back to the best torso value.
+ * Visual weight class for the player armor atlases. A partially completed set
+ * is authoritative from three pieces; loose armor falls back to the best torso.
  */
 export function resolveArmorClass(
   equipped: EquippedEntry[],
@@ -133,4 +171,3 @@ export function resolveArmorClass(
   if (torso >= 30) return 'medium';
   return 'light';
 }
-

@@ -1,16 +1,65 @@
 {
-  "version": "1.0",
+  "version": "2.0",
+  "tiers": {
+    "light": [
+      {
+        "pieces": 3,
+        "type": "ap",
+        "value": 1
+      },
+      {
+        "pieces": 4,
+        "type": "dodge",
+        "value": 10
+      },
+      {
+        "pieces": 5,
+        "type": "stat",
+        "value": 1
+      }
+    ],
+    "medium": [
+      {
+        "pieces": 3,
+        "type": "hp",
+        "value": 10
+      },
+      {
+        "pieces": 4,
+        "type": "dodge",
+        "value": 5
+      },
+      {
+        "pieces": 5,
+        "type": "stat",
+        "value": 1
+      }
+    ],
+    "heavy": [
+      {
+        "pieces": 3,
+        "type": "hp",
+        "value": 20
+      },
+      {
+        "pieces": 4,
+        "type": "armor",
+        "value": 2
+      },
+      {
+        "pieces": 5,
+        "type": "stat",
+        "value": 1
+      }
+    ]
+  },
   "sets": [
     {
       "id": "scarecrow",
       "nameKey": "armor_set.scarecrow.name",
       "level": 1,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "agi",
-        "value": 1
-      },
+      "stat": "agi",
       "items": [
         "scarecrow_hood",
         "scarecrow_shirt",
@@ -24,10 +73,7 @@
       "nameKey": "armor_set.drifter.name",
       "level": 1,
       "weightClass": "medium",
-      "bonus": {
-        "type": "armor",
-        "value": 2
-      },
+      "stat": "end",
       "items": [
         "drifter_cap",
         "drifter_vest",
@@ -41,11 +87,7 @@
       "nameKey": "armor_set.scrapper.name",
       "level": 1,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "end",
-        "value": 1
-      },
+      "stat": "end",
       "items": [
         "scrapper_helmet",
         "scrapper_vest",
@@ -59,11 +101,7 @@
       "nameKey": "armor_set.fox.name",
       "level": 2,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "agi",
-        "value": 1
-      },
+      "stat": "agi",
       "items": [
         "fox_hood",
         "fox_vest",
@@ -77,10 +115,7 @@
       "nameKey": "armor_set.nomad.name",
       "level": 2,
       "weightClass": "medium",
-      "bonus": {
-        "type": "poison_resist",
-        "value": 2
-      },
+      "stat": "end",
       "items": [
         "nomad_mask",
         "nomad_vest",
@@ -94,11 +129,7 @@
       "nameKey": "armor_set.bear.name",
       "level": 2,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "str",
-        "value": 1
-      },
+      "stat": "str",
       "items": [
         "bear_hood",
         "bear_vest",
@@ -112,11 +143,7 @@
       "nameKey": "armor_set.shade.name",
       "level": 3,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "per",
-        "value": 1
-      },
+      "stat": "per",
       "items": [
         "shade_hood",
         "shade_vest",
@@ -130,11 +157,7 @@
       "nameKey": "armor_set.caravaner.name",
       "level": 3,
       "weightClass": "medium",
-      "bonus": {
-        "type": "stat",
-        "stat": "int",
-        "value": 1
-      },
+      "stat": "int",
       "items": [
         "caravaner_cap",
         "caravaner_vest",
@@ -148,11 +171,7 @@
       "nameKey": "armor_set.smith.name",
       "level": 3,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "end",
-        "value": 1
-      },
+      "stat": "end",
       "items": [
         "smith_mask",
         "smith_apron",
@@ -166,11 +185,7 @@
       "nameKey": "armor_set.scout.name",
       "level": 4,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "per",
-        "value": 1
-      },
+      "stat": "per",
       "items": [
         "scout_hood",
         "scout_vest",
@@ -184,10 +199,7 @@
       "nameKey": "armor_set.soldier.name",
       "level": 4,
       "weightClass": "medium",
-      "bonus": {
-        "type": "armor",
-        "value": 2
-      },
+      "stat": "end",
       "items": [
         "soldier_helmet",
         "soldier_vest",
@@ -201,11 +213,7 @@
       "nameKey": "armor_set.assault.name",
       "level": 4,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "str",
-        "value": 1
-      },
+      "stat": "str",
       "items": [
         "assault_helmet",
         "assault_vest",
@@ -219,11 +227,7 @@
       "nameKey": "armor_set.ghillie.name",
       "level": 5,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "agi",
-        "value": 1
-      },
+      "stat": "agi",
       "items": [
         "ghillie_hood",
         "ghillie_vest",
@@ -237,11 +241,7 @@
       "nameKey": "armor_set.operator.name",
       "level": 5,
       "weightClass": "medium",
-      "bonus": {
-        "type": "stat",
-        "stat": "intel",
-        "value": 1
-      },
+      "stat": "intel",
       "items": [
         "operator_helmet",
         "operator_vest",
@@ -255,10 +255,7 @@
       "nameKey": "armor_set.ironclad.name",
       "level": 5,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "armor",
-        "value": 2
-      },
+      "stat": "end",
       "items": [
         "ironclad_helmet",
         "ironclad_vest",
@@ -272,11 +269,7 @@
       "nameKey": "armor_set.pathfinder.name",
       "level": 6,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "per",
-        "value": 1
-      },
+      "stat": "per",
       "items": [
         "pathfinder_hood",
         "pathfinder_vest",
@@ -290,11 +283,7 @@
       "nameKey": "armor_set.raider.name",
       "level": 6,
       "weightClass": "medium",
-      "bonus": {
-        "type": "stat",
-        "stat": "agi",
-        "value": 1
-      },
+      "stat": "agi",
       "items": [
         "raider_helmet",
         "raider_vest",
@@ -308,11 +297,7 @@
       "nameKey": "armor_set.titan.name",
       "level": 6,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "str",
-        "value": 1
-      },
+      "stat": "str",
       "items": [
         "titan_helmet",
         "titan_vest",
@@ -326,11 +311,7 @@
       "nameKey": "armor_set.ghost.name",
       "level": 7,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "agi",
-        "value": 1
-      },
+      "stat": "agi",
       "items": [
         "ghost_hood",
         "ghost_vest",
@@ -344,11 +325,7 @@
       "nameKey": "armor_set.centurion.name",
       "level": 7,
       "weightClass": "medium",
-      "bonus": {
-        "type": "stat",
-        "stat": "int",
-        "value": 1
-      },
+      "stat": "int",
       "items": [
         "centurion_helmet",
         "centurion_vest",
@@ -362,11 +339,7 @@
       "nameKey": "armor_set.fortress.name",
       "level": 7,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "end",
-        "value": 1
-      },
+      "stat": "end",
       "items": [
         "fortress_helmet",
         "fortress_vest",
@@ -380,11 +353,7 @@
       "nameKey": "armor_set.phantom.name",
       "level": 8,
       "weightClass": "light",
-      "bonus": {
-        "type": "stat",
-        "stat": "per",
-        "value": 1
-      },
+      "stat": "per",
       "items": [
         "phantom_hood",
         "phantom_vest",
@@ -398,10 +367,7 @@
       "nameKey": "armor_set.prototype.name",
       "level": 8,
       "weightClass": "medium",
-      "bonus": {
-        "type": "poison_resist",
-        "value": 2
-      },
+      "stat": "end",
       "items": [
         "prototype_helmet",
         "prototype_vest",
@@ -415,11 +381,7 @@
       "nameKey": "armor_set.colossus.name",
       "level": 8,
       "weightClass": "heavy",
-      "bonus": {
-        "type": "stat",
-        "stat": "str",
-        "value": 1
-      },
+      "stat": "str",
       "items": [
         "colossus_helmet",
         "colossus_vest",

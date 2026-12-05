@@ -233,6 +233,9 @@ describe('character screen', () => {
 
     const rows = root.querySelectorAll('.char-skills .skill-row');
     expect(rows).toHaveLength(3);
+    // Skills must stay near the top, not below the tall inventory panel.
+    expect(root.querySelector('.char-top').nextElementSibling.classList.contains('char-skills'))
+      .toBe(true);
     expect(root.querySelector('.char-skills .skill-hint').textContent).toBe(
       t('ui.skills.cap_hint'),
     );
@@ -1335,6 +1338,7 @@ describe('craft screen with real-time jobs', () => {
     });
     renderCraft(root, { onBack: vi.fn() });
     await settle();
+    root.querySelector('.craft-card-summary').click();
 
     expect(root.querySelector('.craft-output-type').textContent).toBe(
       t('ui.weapon_category.light'),
@@ -1417,6 +1421,7 @@ describe('craft screen with real-time jobs', () => {
         activeJob: job,
       },
     });
+    root.querySelector('.craft-card-summary').click();
     root.querySelector('.craft-card .craft-btn').click();
     await settle();
 
@@ -1428,6 +1433,106 @@ describe('craft screen with real-time jobs', () => {
     expect(root.querySelector('.location-action-message').textContent).toBe(
       t('ui.craft.job.started', { name: t('recipe.craft_ammo_light.name') }),
     );
+  });
+
+  it('keeps recipes collapsed until the summary is clicked', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    expect(root.querySelector('.craft-card-summary')).not.toBeNull();
+    expect(root.querySelector('.craft-output')).toBeNull();
+    expect(root.querySelector('.craft-btn')).toBeNull();
+
+    root.querySelector('.craft-card-summary').click();
+    expect(root.querySelector('.craft-output')).not.toBeNull();
+    expect(root.querySelector('.craft-btn')).not.toBeNull();
+
+    root.querySelector('.craft-card-summary').click();
+    expect(root.querySelector('.craft-output')).toBeNull();
+  });
+
+  it('groups armor by set and previews the 3/4/5-piece tiers', async () => {
+    const armorRecipe = (recipeId, itemId) => ({
+      ...CRAFT_AMMO,
+      recipeId,
+      requirements: { level: 1 },
+      inputs: [{ itemId: 'scrap_metal', qty: 2 }],
+      output: { itemId, qty: 1 },
+      canCraft: true,
+      craftTime: 0,
+    });
+    mockCraftLoad({
+      recipes: [
+        armorRecipe('craft_scarecrow_hood', 'scarecrow_hood'),
+        armorRecipe('craft_fox_hood', 'fox_hood'),
+      ],
+      activeJob: null,
+      items: [
+        {
+          id: 'scarecrow_hood',
+          type: 'armor',
+          slot: 'head',
+          level: 1,
+          armor: { head: 5, torso: 0, arms: 0, legs: 0 },
+          setId: 'scarecrow',
+        },
+        {
+          id: 'fox_hood',
+          type: 'armor',
+          slot: 'head',
+          level: 2,
+          armor: { head: 8, torso: 0, arms: 0, legs: 0 },
+          setId: 'fox',
+        },
+      ],
+      armorSets: {
+        tiers: {
+          light: [
+            { pieces: 3, type: 'ap', value: 1 },
+            { pieces: 4, type: 'dodge', value: 10 },
+            { pieces: 5, type: 'stat', value: 1 },
+          ],
+          medium: [
+            { pieces: 3, type: 'hp', value: 10 },
+            { pieces: 4, type: 'dodge', value: 5 },
+            { pieces: 5, type: 'stat', value: 1 },
+          ],
+          heavy: [
+            { pieces: 3, type: 'hp', value: 20 },
+            { pieces: 4, type: 'armor', value: 2 },
+            { pieces: 5, type: 'stat', value: 1 },
+          ],
+        },
+        sets: [
+          { id: 'scarecrow', nameKey: 'armor_set.scarecrow.name', level: 1, weightClass: 'light', stat: 'agi', items: [] },
+          { id: 'fox', nameKey: 'armor_set.fox.name', level: 2, weightClass: 'light', stat: 'agi', items: [] },
+        ],
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    const armorFilter = [...root.querySelectorAll('.item-filter-btn')].find(
+      (btn) => btn.textContent === t('ui.filter.armor'),
+    );
+    armorFilter.click();
+    await settle();
+
+    const groups = [...root.querySelectorAll('.craft-set-group')];
+    expect(groups).toHaveLength(2);
+    expect(groups[0].querySelector('.craft-set-group-name').textContent).toBe(
+      t('armor_set.scarecrow.name'),
+    );
+
+    const head = groups[0].querySelector('.craft-set-group-head');
+    head.dispatchEvent(new Event('focusin', { bubbles: true }));
+    const tooltip = root.querySelector('.craft-set-tooltip');
+    expect(tooltip.hidden).toBe(false);
+    expect(tooltip.textContent).toContain(
+      t('ui.set.tier', { pieces: 3, effect: `+1 ${t('ui.set.bonus.ap')}` }),
+    );
+    expect(tooltip.textContent).toContain(t('ui.craft.set_bonus.title'));
   });
 
   it('offers a level-direction sort toggle in the recipe grid', async () => {

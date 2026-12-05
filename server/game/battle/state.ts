@@ -160,6 +160,8 @@ export const ParticipantSchema = z.object({
   // v0.6: flat armor from a completed set, applied to every hit zone.
   setArmorFlat: z.number().int().min(0).optional(),
   setPoisonResist: z.number().int().min(0).optional(),
+  // v0.9: flat dodge from a 3/4/5-piece armor set; mob attacks subtract it.
+  setDodgeFlat: z.number().int().min(0).optional(),
   // v0.6: equipped armor weight, used by the light/medium/heavy player atlases.
   armorClass: z.enum(['light', 'medium', 'heavy']).optional(),
   armorQuality: z
