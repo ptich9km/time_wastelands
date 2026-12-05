@@ -2,8 +2,8 @@
 
 Updated: 2026-12-05
 Branch: `master`
-Last pushed commit: `6a929ec` (`docs: record v0.8 pushed state`)
-Pending commit: v0.9 armor set tiers, compact workbench, quest-tracker focus (see journal).
+Last pushed commit: `889a5a5` (`feat(game): add armor set tiers and compact workbench`)
+Pending commit: none.
 
 ## Closed
 
