@@ -126,46 +126,32 @@
     "aggressive": {
       "approach": true,
       "stopAtRange": "weapon",
-      "preferZone": "torso",
-      "fleeAtHpPct": 0,
-      "coverAware": false
+      "preferZone": "torso"
     },
     "coward": {
       "approach": true,
       "stopAtRange": "weapon",
-      "preferZone": "torso",
-      "fleeAtHpPct": 30,
-      "coverAware": true,
-      "fleeApThreshold": 4
+      "preferZone": "torso"
     },
     "brute": {
       "approach": true,
       "stopAtRange": "weapon",
-      "preferZone": "torso",
-      "fleeAtHpPct": 0,
-      "coverAware": false
+      "preferZone": "torso"
     },
     "skirmisher": {
       "approach": true,
       "stopAtRange": "weapon",
-      "preferZone": "head",
-      "fleeAtHpPct": 20,
-      "coverAware": true,
-      "fleeApThreshold": 4
+      "preferZone": "head"
     },
     "pack": {
       "approach": true,
       "stopAtRange": "weapon",
-      "preferZone": "torso",
-      "fleeAtHpPct": 0,
-      "coverAware": false
+      "preferZone": "torso"
     },
     "support": {
       "approach": true,
       "stopAtRange": "weapon",
-      "preferZone": "torso",
-      "fleeAtHpPct": 15,
-      "coverAware": true
+      "preferZone": "torso"
     }
   },
   "spawn": {

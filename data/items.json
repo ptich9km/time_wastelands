@@ -1,5 +1,5 @@
 {
-  "version": "3.0",
+  "version": "3.1",
   "items": [
     {
       "id": "rusty_pipe",
@@ -11982,7 +11982,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l9_sense_torso.png",
       "price": 5934,
-      "weight": 7.0,
+      "weight": 7,
       "level": 9,
       "armor": {
         "head": 0,
@@ -12132,7 +12132,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l9_striker_torso.png",
       "price": 7417,
-      "weight": 7.0,
+      "weight": 7,
       "level": 9,
       "armor": {
         "head": 0,
@@ -12282,7 +12282,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l9_warden_torso.png",
       "price": 9271,
-      "weight": 7.0,
+      "weight": 7,
       "level": 9,
       "armor": {
         "head": 0,
@@ -12942,7 +12942,7 @@
       "icon": "👖",
       "iconImage": "/assets/icons/equipment/tz_l11_mindforce_legs.png",
       "price": 6812,
-      "weight": 6.0,
+      "weight": 6,
       "level": 11,
       "armor": {
         "head": 0,
@@ -13092,7 +13092,7 @@
       "icon": "👖",
       "iconImage": "/assets/icons/equipment/tz_l11_energy_legs.png",
       "price": 8515,
-      "weight": 6.0,
+      "weight": 6,
       "level": 11,
       "armor": {
         "head": 0,
@@ -13242,7 +13242,7 @@
       "icon": "👖",
       "iconImage": "/assets/icons/equipment/tz_l11_rockhead_legs.png",
       "price": 10644,
-      "weight": 6.0,
+      "weight": 6,
       "level": 11,
       "armor": {
         "head": 0,
@@ -14232,7 +14232,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_torso.png",
       "price": 13143,
-      "weight": 8.0,
+      "weight": 8,
       "level": 14,
       "armor": {
         "head": 0,
@@ -14322,7 +14322,7 @@
       "icon": "🥾",
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_boots.png",
       "price": 7886,
-      "weight": 4.0,
+      "weight": 4,
       "level": 14,
       "armor": {
         "head": 0,
@@ -14382,7 +14382,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_torso.png",
       "price": 16429,
-      "weight": 8.0,
+      "weight": 8,
       "level": 14,
       "armor": {
         "head": 0,
@@ -14472,7 +14472,7 @@
       "icon": "🥾",
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_boots.png",
       "price": 9858,
-      "weight": 4.0,
+      "weight": 4,
       "level": 14,
       "armor": {
         "head": 0,
@@ -14532,7 +14532,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_torso.png",
       "price": 20537,
-      "weight": 8.0,
+      "weight": 8,
       "level": 14,
       "armor": {
         "head": 0,
@@ -14622,7 +14622,7 @@
       "icon": "🥾",
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_boots.png",
       "price": 12322,
-      "weight": 4.0,
+      "weight": 4,
       "level": 14,
       "armor": {
         "head": 0,
@@ -14652,7 +14652,7 @@
       "icon": "🪖",
       "iconImage": "/assets/icons/equipment/tz_l15_mercurial_head.png",
       "price": 10417,
-      "weight": 6.0,
+      "weight": 6,
       "level": 15,
       "armor": {
         "head": 107,
@@ -14802,7 +14802,7 @@
       "icon": "🪖",
       "iconImage": "/assets/icons/equipment/tz_l15_fireguard_head.png",
       "price": 13021,
-      "weight": 6.0,
+      "weight": 6,
       "level": 15,
       "armor": {
         "head": 163,
@@ -14952,7 +14952,7 @@
       "icon": "🪖",
       "iconImage": "/assets/icons/equipment/tz_l15_nirvana_head.png",
       "price": 16277,
-      "weight": 6.0,
+      "weight": 6,
       "level": 15,
       "armor": {
         "head": 235,
@@ -15642,7 +15642,7 @@
       "icon": "👖",
       "iconImage": "/assets/icons/equipment/tz_l17_reanimator_legs.png",
       "price": 14913,
-      "weight": 7.0,
+      "weight": 7,
       "level": 17,
       "armor": {
         "head": 0,
@@ -15792,7 +15792,7 @@
       "icon": "👖",
       "iconImage": "/assets/icons/equipment/tz_l17_volcano_legs.png",
       "price": 18642,
-      "weight": 7.0,
+      "weight": 7,
       "level": 17,
       "armor": {
         "head": 0,
@@ -15942,7 +15942,7 @@
       "icon": "👖",
       "iconImage": "/assets/icons/equipment/tz_l17_steelknight_legs.png",
       "price": 23302,
-      "weight": 7.0,
+      "weight": 7,
       "level": 17,
       "armor": {
         "head": 0,
@@ -16482,7 +16482,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l19_invader_torso.png",
       "price": 22774,
-      "weight": 9.0,
+      "weight": 9,
       "level": 19,
       "armor": {
         "head": 0,
@@ -16632,7 +16632,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l19_gladiator_torso.png",
       "price": 28467,
-      "weight": 9.0,
+      "weight": 9,
       "level": 19,
       "armor": {
         "head": 0,
@@ -16782,7 +16782,7 @@
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/tz_l19_chrome_torso.png",
       "price": 35584,
-      "weight": 9.0,
+      "weight": 9,
       "level": 19,
       "armor": {
         "head": 0,
@@ -17352,7 +17352,7 @@
       "icon": "🪖",
       "iconImage": "/assets/icons/equipment/tz_l21_hunter_head.png",
       "price": 19089,
-      "weight": 7.0,
+      "weight": 7,
       "level": 21,
       "armor": {
         "head": 152,
@@ -17502,7 +17502,7 @@
       "icon": "🪖",
       "iconImage": "/assets/icons/equipment/tz_l21_explorer_head.png",
       "price": 23861,
-      "weight": 7.0,
+      "weight": 7,
       "level": 21,
       "armor": {
         "head": 237,
@@ -17652,7 +17652,7 @@
       "icon": "🪖",
       "iconImage": "/assets/icons/equipment/tz_l21_agony_head.png",
       "price": 29826,
-      "weight": 7.0,
+      "weight": 7,
       "level": 21,
       "armor": {
         "head": 347,
@@ -18104,7 +18104,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/tz_l11_preacher.png",
       "price": 15020,
-      "weight": 2.0,
+      "weight": 2,
       "level": 11,
       "damage": {
         "min": 34,
@@ -18370,7 +18370,7 @@
       "icon": "🔭",
       "iconImage": "/assets/icons/equipment/tz_l14_aggressor_ai_as50.png",
       "price": 24020,
-      "weight": 6.0,
+      "weight": 6,
       "level": 14,
       "damage": {
         "min": 58,
@@ -18446,7 +18446,7 @@
       "icon": "🔭",
       "iconImage": "/assets/icons/equipment/tz_l14_cheerleader_ai_as50.png",
       "price": 24020,
-      "weight": 6.0,
+      "weight": 6,
       "level": 14,
       "damage": {
         "min": 58,
@@ -18788,7 +18788,7 @@
       "icon": "🔭",
       "iconImage": "/assets/icons/equipment/tz_l17_anvil_he_17_ord.png",
       "price": 35180,
-      "weight": 12.0,
+      "weight": 12,
       "level": 17,
       "damage": {
         "min": 119,
@@ -18864,7 +18864,7 @@
       "icon": "💥",
       "iconImage": "/assets/icons/equipment/tz_l18_m300_vigilance.png",
       "price": 39380,
-      "weight": 4.0,
+      "weight": 4,
       "level": 18,
       "damage": {
         "min": 51,
@@ -18978,7 +18978,7 @@
       "icon": "🔭",
       "iconImage": "/assets/icons/equipment/tz_l19_magnet.png",
       "price": 43820,
-      "weight": 12.0,
+      "weight": 12,
       "level": 19,
       "damage": {
         "min": 126,
@@ -19016,7 +19016,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/tz_l19_lava.png",
       "price": 43820,
-      "weight": 5.0,
+      "weight": 5,
       "level": 19,
       "damage": {
         "min": 54,
@@ -19168,7 +19168,7 @@
       "icon": "🔫",
       "iconImage": "/assets/icons/equipment/tz_l21_cash.png",
       "price": 53420,
-      "weight": 7.0,
+      "weight": 7,
       "level": 21,
       "damage": {
         "min": 67,
@@ -19270,6 +19270,63 @@
         "high_level"
       ],
       "factionRep": 0
+    },
+    {
+      "id": "psi_kit_crude",
+      "type": "consumable",
+      "nameKey": "item.psi_kit_crude.name",
+      "descriptionKey": "item.psi_kit_crude.desc",
+      "icon": "🔋",
+      "price": 40,
+      "weight": 0.2,
+      "effect": {
+        "psiRestore": 40
+      },
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "psi"
+      ],
+      "iconImage": "/assets/icons/loot/psi_kit_crude.png"
+    },
+    {
+      "id": "psi_kit_fine",
+      "type": "consumable",
+      "nameKey": "item.psi_kit_fine.name",
+      "descriptionKey": "item.psi_kit_fine.desc",
+      "icon": "💠",
+      "price": 90,
+      "weight": 0.2,
+      "effect": {
+        "psiRestore": 80
+      },
+      "requirements": {},
+      "rarity": "uncommon",
+      "durability": 1,
+      "tags": [
+        "psi"
+      ],
+      "iconImage": "/assets/icons/loot/psi_kit_fine.png"
+    },
+    {
+      "id": "psi_kit_perfect",
+      "type": "consumable",
+      "nameKey": "item.psi_kit_perfect.name",
+      "descriptionKey": "item.psi_kit_perfect.desc",
+      "icon": "🧿",
+      "price": 180,
+      "weight": 0.2,
+      "effect": {
+        "psiRestore": 999
+      },
+      "requirements": {},
+      "rarity": "rare",
+      "durability": 1,
+      "tags": [
+        "psi"
+      ],
+      "iconImage": "/assets/icons/loot/psi_kit_perfect.png"
     }
   ]
 }

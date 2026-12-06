@@ -147,11 +147,15 @@ export async function activityRoutes(app: FastifyInstance): Promise<void> {
       }
       const lang = resolveLang(req.body, req.query);
       const mobIds = activityMobs(claimed.mobIds, claimed.packSize);
+      const template = (app.gameData.activities?.templates ?? []).find(
+        (entry) => entry.id === claimed.templateId,
+      );
       const started = startBattle({
         db: app.db,
         gameData: app.gameData,
         character,
         mobIds,
+        allyIds: template?.allyMobIds ?? [],
         lang,
         maxMobs: 8,
         skipLevelCheck: true,

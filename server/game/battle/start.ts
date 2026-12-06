@@ -17,7 +17,8 @@ import { loadGameData } from '../../schemas/loader';
 import type { Equipment, Obstacle, Participant, BattleState, HexCoord, BattleLogEntry } from './state';
 import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
-import { ammoRoundCount, bestAmmoBonuses } from '../items/ammo';
+import { hexNeighbors } from './hex';
+import { ammoRoundCount } from '../items/ammo';
 import { qualityArmor, type ItemQuality } from '../items/quality';
 import { resolveArmorClass, getArmorSetBonuses, type ArmorSetBonuses } from '../entities/armor-set';
 import type { ArmorSetsFile } from '../../schemas/armor-sets';
@@ -32,6 +33,39 @@ import { t, type Lang } from '../../i18n';
 const MAP_WIDTH = 16;
 const MAP_HEIGHT = 8;
 const PLAYER_SPAWN: HexCoord = { q: 4, r: 4 };
+
+// v0.21: the Arena stays small, but field encounters, dungeons and missions use
+// a wider battlefield. The map renders at natural size and scrolls horizontally
+// so tokens keep the same pixel size instead of shrinking to fit the screen.
+export const ARENA_MAP_SIZE = { width: 16, height: 8 } as const;
+export const FIELD_MAP_SIZE = { width: 32, height: 16 } as const;
+const FIELD_PLAYER_SPAWN: HexCoord = { q: 10, r: 8 };
+// v0.21: friendly NPCs stand next to the player, not among the enemy spawns.
+const ARENA_ALLY_SPAWN: HexCoord = { q: 6, r: 4 };
+// The friendly stalker stands between the player and the attackers, so the
+// ambush is a fight to help them, not another pack running straight at you.
+const FIELD_ALLY_SPAWNS: HexCoord[] = [
+  { q: 13, r: 8 },
+  { q: 13, r: 7 },
+];
+const FIELD_MOB_SPAWNS: HexCoord[] = [
+  { q: 18, r: 8 },
+  { q: 19, r: 7 },
+  { q: 19, r: 9 },
+  { q: 20, r: 8 },
+  { q: 20, r: 6 },
+  { q: 20, r: 10 },
+  { q: 21, r: 7 },
+  { q: 21, r: 9 },
+  { q: 22, r: 8 },
+  { q: 22, r: 6 },
+  { q: 22, r: 10 },
+  { q: 23, r: 7 },
+  { q: 23, r: 9 },
+  { q: 24, r: 8 },
+  { q: 24, r: 6 },
+  { q: 24, r: 10 },
+];
 // Stage 10a-fix: packSizeByLevel can bring up to 16 mobs, so the spawn list
 // covers sixteen hexes on the default 16x8 map.
 const MOB_SPAWNS: HexCoord[] = [
@@ -67,8 +101,23 @@ function hexKey(h: HexCoord): string {
   return `${h.q},${h.r}`;
 }
 
-// 3–4 random obstacles, never on spawn hexes and never duplicated.
-function rollObstacles(spawns: HexCoord[]): Obstacle[] {
+function obstaclePool(locationType?: string): Array<Omit<Obstacle, 'hex'>> {
+  const byType: Record<string, string[]> = {
+    city: ['wall', 'crate', 'barricade', 'small_building', 'bush'],
+    camp: ['barricade', 'crate', 'wall', 'bush'],
+    ruins: ['wall', 'rock', 'small_building', 'crate', 'bush'],
+    waste: ['rock', 'wall', 'crate', 'bush'],
+    road: ['tree', 'rock', 'barricade', 'crate', 'bush'],
+    mine: ['rock', 'wall', 'crate', 'barricade'],
+  };
+  const ids = byType[locationType ?? ''] ?? null;
+  if (!ids) return OBSTACLE_TYPES;
+  const picked = OBSTACLE_TYPES.filter((entry) => ids.includes(entry.type));
+  return picked.length > 0 ? picked : OBSTACLE_TYPES;
+}
+
+// 3–4 random obstacles for the Arena's small training map.
+function rollArenaObstacles(spawns: HexCoord[]): Obstacle[] {
   const count = 3 + (Math.random() < 0.5 ? 1 : 0);
   const used = new Set(spawns.map(hexKey));
   const obstacles: Obstacle[] = [];
@@ -86,6 +135,114 @@ function rollObstacles(spawns: HexCoord[]): Obstacle[] {
   return obstacles;
 }
 
+// v0.21: field maps use cover clusters instead of a few lonely hexes. Each
+// cluster grows from one cell, never touches a spawn and is validated so the
+// player can still reach every mob.
+function rollFieldObstacles(
+  spawns: HexCoord[],
+  width: number,
+  height: number,
+  locationType?: string,
+): Obstacle[] {
+  const pool = obstaclePool(locationType);
+  const protectedHexes = new Set(
+    spawns.flatMap((spawn) => [
+      hexKey(spawn),
+      ...hexNeighbors(spawn).map(hexKey),
+    ]),
+  );
+  const used = new Set<string>();
+  const clusters: Obstacle[][] = [];
+  const targetClusters = 12 + Math.floor(Math.random() * 7);
+  let guard = 0;
+
+  while (clusters.length < targetClusters && guard < 400) {
+    guard += 1;
+    const center: HexCoord = {
+      q: 1 + Math.floor(Math.random() * (width - 2)),
+      r: 1 + Math.floor(Math.random() * (height - 2)),
+    };
+    if (protectedHexes.has(hexKey(center)) || used.has(hexKey(center))) continue;
+    const size = 2 + Math.floor(Math.random() * 4);
+    const cells: HexCoord[] = [];
+    const frontier: HexCoord[] = [center];
+    while (cells.length < size && frontier.length > 0) {
+      const index = Math.floor(Math.random() * frontier.length);
+      const hex = frontier.splice(index, 1)[0];
+      const key = hexKey(hex);
+      if (
+        hex.q < 0 ||
+        hex.r < 0 ||
+        hex.q >= width ||
+        hex.r >= height ||
+        protectedHexes.has(key) ||
+        used.has(key)
+      ) {
+        continue;
+      }
+      used.add(key);
+      cells.push(hex);
+      for (const neighbor of hexNeighbors(hex)) {
+        if (!used.has(hexKey(neighbor)) && Math.random() < 0.7) {
+          frontier.push(neighbor);
+        }
+      }
+    }
+    if (cells.length === 0) continue;
+    clusters.push(
+      cells.map((hex) => ({
+        hex,
+        ...pool[Math.floor(Math.random() * pool.length)],
+      })),
+    );
+  }
+
+  const reachable = (list: Obstacle[]): boolean => {
+    const blocked = new Set(
+      list.filter((entry) => entry.blocksMove).map((entry) => hexKey(entry.hex)),
+    );
+    const seen = new Set<string>([hexKey(spawns[0])]);
+    const queue: HexCoord[] = [spawns[0]];
+    while (queue.length > 0) {
+      const current = queue.shift()!;
+      for (const neighbor of hexNeighbors(current)) {
+        const key = hexKey(neighbor);
+        if (
+          neighbor.q < 0 ||
+          neighbor.r < 0 ||
+          neighbor.q >= width ||
+          neighbor.r >= height ||
+          seen.has(key) ||
+          blocked.has(key)
+        ) {
+          continue;
+        }
+        seen.add(key);
+        queue.push(neighbor);
+      }
+    }
+    return spawns.every((spawn) => seen.has(hexKey(spawn)));
+  };
+
+  // Removing the newest cluster preserves the older layout and is enough in
+  // practice; the guard stops a pathological loop.
+  guard = 0;
+  while (!reachable(clusters.flat()) && clusters.length > 0 && guard < 50) {
+    clusters.pop();
+    guard += 1;
+  }
+  return clusters.flat();
+}
+
+function rollObstacles(
+  spawns: HexCoord[],
+  mapSize: { width: number; height: number } = ARENA_MAP_SIZE,
+  locationType?: string,
+): Obstacle[] {
+  if (mapSize.width <= ARENA_MAP_SIZE.width) return rollArenaObstacles(spawns);
+  return rollFieldObstacles(spawns, mapSize.width, mapSize.height, locationType);
+}
+
 interface PlayerEquipmentState {
   equipment: Equipment;
   weaponCondition?: import('./state').ItemCondition;
@@ -100,7 +257,17 @@ interface PlayerEquipmentState {
   ammoReserve?: number;
   ammoBonus: number;
   ammoPenBonus: number;
+  ammoChoiceId?: string;
   ammoPools: Record<string, number>;
+  ammoPoolsByItem: Record<string, number>;
+  ammoChoices: Array<{
+    itemId: string;
+    nameKey: string;
+    ammoType: string;
+    rounds: number;
+    damageBonus: number;
+    penBonus: number;
+  }>;
   ammoStart: Array<{ inventoryId: number; itemId: string; rounds: number }>;
   armorQuality: Partial<Record<'head' | 'torso' | 'arms' | 'legs', ItemQuality>>;
 }
@@ -178,7 +345,9 @@ function playerEquipment(
   let ammoReserve: number | undefined;
   let ammoBonus = 0;
   let ammoPenBonus = 0;
+  let ammoChoiceId: string | undefined;
   const ammoPools: Record<string, number> = {};
+  const ammoPoolsByItem: Record<string, number> = {};
   const ammoStart: Array<{ inventoryId: number; itemId: string; rounds: number }> = [];
   const inventoryRows = getInventory(db);
   for (const row of inventoryRows) {
@@ -187,22 +356,53 @@ function playerEquipment(
     const rounds = ammoRoundCount(row, ammo.charges);
     if (rounds <= 0) continue;
     ammoPools[ammo.ammoType] = (ammoPools[ammo.ammoType] ?? 0) + rounds;
+    ammoPoolsByItem[ammo.id] = (ammoPoolsByItem[ammo.id] ?? 0) + rounds;
     ammoStart.push({ inventoryId: row.id, itemId: row.itemId, rounds });
   }
+  let ammoChoices: Array<{
+    itemId: string;
+    nameKey: string;
+    ammoType: string;
+    rounds: number;
+    damageBonus: number;
+    penBonus: number;
+  }> = [];
   if (weapon?.type === 'weapon' && weapon.charges !== undefined && weapon.ammoType) {
-    for (const row of inventoryRows) {
-      if (row.equippedSlot !== null) continue;
-      const ammo = itemById.get(row.itemId);
-      if (ammo?.type === 'ammo' && ammo.ammoType === weapon.ammoType) {
-        ammoTotal += ammoRoundCount(row, ammo.charges);
-      }
+    // v0.21: each ammo item keeps its own pool, so AP rounds are not silently
+    // spent when the player fires ordinary medium rounds.
+    const byItem = new Map<string, { item: Extract<Item, { type: 'ammo' }>; rounds: number }>();
+    for (const projectile of items) {
+      if (projectile.type !== 'ammo' || projectile.ammoType !== weapon.ammoType) continue;
+      const rounds = ammoPoolsByItem[projectile.id] ?? 0;
+      if (rounds <= 0) continue;
+      byItem.set(projectile.id, { item: projectile, rounds });
     }
-    const bonuses = bestAmmoBonuses(inventoryRows, items, weapon.ammoType);
-    ammoBonus = bonuses.damageBonus;
-    ammoPenBonus = bonuses.penBonus;
-    const capacity = weapon.charges + (weaponCondition?.magazine ?? 0);
-    weaponCharges = Math.min(capacity, ammoTotal);
-    ammoReserve = ammoTotal - weaponCharges;
+    ammoChoices = [...byItem.values()]
+      .map(({ item, rounds }) => ({
+        itemId: item.id,
+        nameKey: item.nameKey,
+        ammoType: item.ammoType ?? weapon.ammoType!,
+        rounds,
+        damageBonus: item.damageBonus ?? 0,
+        penBonus: item.penBonus ?? 0,
+      }))
+      .sort(
+        (a, b) =>
+          b.damageBonus + b.penBonus - (a.damageBonus + a.penBonus) ||
+          b.rounds - a.rounds ||
+          a.itemId.localeCompare(b.itemId),
+      );
+    const chosen = ammoChoices[0];
+    if (chosen) {
+      ammoChoiceId = chosen.itemId;
+      const total = chosen.rounds;
+      const capacity = weapon.charges + (weaponCondition?.magazine ?? 0);
+      weaponCharges = Math.min(capacity, total);
+      ammoReserve = total - weaponCharges;
+      ammoTotal = total;
+      ammoBonus = chosen.damageBonus;
+      ammoPenBonus = chosen.penBonus;
+    }
   }
 
   return {
@@ -224,7 +424,10 @@ function playerEquipment(
     ammoReserve,
     ammoBonus,
     ammoPenBonus,
+    ammoChoiceId,
     ammoPools,
+    ammoPoolsByItem,
+    ammoChoices,
     ammoStart,
     armorQuality,
   };
@@ -312,7 +515,10 @@ export function buildPlayerParticipant(
     ammoTotal: equippedState.ammoTotal,
     ammoBonus: equippedState.ammoBonus,
     ammoPenBonus: equippedState.ammoPenBonus,
+    ammoChoiceId: equippedState.ammoChoiceId,
     ammoPools: equippedState.ammoPools,
+    ammoPoolsByItem: equippedState.ammoPoolsByItem,
+    ammoChoices: equippedState.ammoChoices,
     ammoStart: equippedState.ammoStart,
     weaponCondition: equippedState.weaponCondition,
     armorCondition: equippedState.armorCondition,
@@ -328,6 +534,46 @@ export function buildPlayerParticipant(
     gender: character.gender === 'female' ? 'female' : 'male',
     side: options.side,
     turnDone: false,
+  };
+}
+
+/**
+ * v0.21: a friendly NPC uses the same combat shape as a mob but fights on the
+ * player side. The engine runs its turn automatically during `enemy_turn`.
+ */
+function buildAllyParticipant(
+  mob: Mob,
+  id: string,
+  hex: HexCoord,
+): Participant {
+  return {
+    id,
+    kind: 'mob',
+    side: 'player',
+    refId: mob.id,
+    ...(mob.spriteId ? { spriteId: mob.spriteId } : {}),
+    stats: { ...mob.stats },
+    hp: mob.hp,
+    hpMax: mob.hp,
+    zoneHp: initialZoneHp(mob.hp),
+    ap: mob.moveAp + mob.attackAp,
+    apMax: mob.moveAp + mob.attackAp,
+    hex: { ...hex },
+    position: 'stand',
+    facing: 0,
+    equipment: {
+      weaponId: mob.equipment?.weaponId ?? null,
+      armor: mob.equipment?.armor ?? {
+        head: null,
+        torso: null,
+        arms: null,
+        legs: null,
+      },
+    },
+    effects: [],
+    mobLevel: mob.level,
+    mobNameKey: mob.nameKey,
+    ...(mob.tags.includes('human') ? { isHuman: true, gender: 'male' as const } : {}),
   };
 }
 
@@ -361,18 +607,38 @@ export function buildBattleState(
   // v0.11: fixed world blockade. Appended after the carry multiplier so old
   // positional callers remain valid.
   blockadeId?: string,
+  // v0.21: field maps are wider than the Arena. buildBattleState keeps the old
+  // 16×8 default so direct callers/tests are unchanged; startBattle passes the
+  // field size for everything except the Arena.
+  mapSize: { width: number; height: number } = ARENA_MAP_SIZE,
+  // v0.21: friendly NPCs appended after the map size so old positional callers
+  // keep working. They are placed next to the player and are not loot targets.
+  allies: Mob[] = [],
 ): BattleState {
-  const spawns = [PLAYER_SPAWN, ...MOB_SPAWNS.slice(0, mobs.length)];
+  const mobSpawns =
+    mapSize.width > ARENA_MAP_SIZE.width
+      ? FIELD_MOB_SPAWNS.slice(0, mobs.length)
+      : MOB_SPAWNS.slice(0, mobs.length);
+  const playerSpawn =
+    mapSize.width > ARENA_MAP_SIZE.width ? FIELD_PLAYER_SPAWN : PLAYER_SPAWN;
+  const allySpawns = (mapSize.width > ARENA_MAP_SIZE.width
+    ? FIELD_ALLY_SPAWNS
+    : [ARENA_ALLY_SPAWN]
+  ).slice(0, allies.length);
+  const spawns = [playerSpawn, ...allySpawns, ...mobSpawns];
   const now = new Date().toISOString();
   const battleLocationId = locationIdOverride ?? character.location_id;
   const location = world.locations.find((l) => l.id === battleLocationId);
   const player = buildPlayerParticipant(db, character, items, {
     id: 'player',
     side: 'player',
-    hex: PLAYER_SPAWN,
+    hex: playerSpawn,
     initiativeBonusFlat,
     carryCapacityMult,
   }, armorSets);
+  const allyParticipants: Participant[] = allies.map((mob, i) =>
+    buildAllyParticipant(mob, `ally_${i + 1}`, allySpawns[i]),
+  );
 
   // v0.4: golden wins over elite if both flags somehow arrive from a caller.
   // The config is resolved once: loadGameData() reads every data file.
@@ -398,7 +664,7 @@ export function buildBattleState(
       // Stage 5e: a mob's AP pool is one move + one attack (pipe_rat: 4 + 8 = 12).
       ap: effective.moveAp + effective.attackAp,
       apMax: effective.moveAp + effective.attackAp,
-      hex: MOB_SPAWNS[i],
+      hex: mobSpawns[i],
       position: 'stand',
       // Mobs spawn to the east and look west, toward the player.
       facing: 3,
@@ -458,9 +724,13 @@ export function buildBattleState(
     round: 1,
     status: 'active',
     phase: 'player_turn',
-    map: { width: MAP_WIDTH, height: MAP_HEIGHT, obstacles: rollObstacles(spawns) },
-    participants: [player, ...mobParticipants],
-    turnOrder: ['player', ...mobParticipants.map((m) => m.id)],
+    map: {
+      width: mapSize.width,
+      height: mapSize.height,
+      obstacles: rollObstacles(spawns, mapSize, location?.type),
+    },
+    participants: [player, ...allyParticipants, ...mobParticipants],
+    turnOrder: ['player', ...allyParticipants.map((m) => m.id), ...mobParticipants.map((m) => m.id)],
     currentActorId: 'player',
     log,
     context: {

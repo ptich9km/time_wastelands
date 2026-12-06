@@ -14,7 +14,6 @@ export type MobDecision =
   | { type: 'move'; to: HexCoord }
   | { type: 'shoot'; targetId: string; zone: Zone }
   | { type: 'telegraph'; abilityId: string; targetId: string; targetHex: HexCoord }
-  | { type: 'flee' }
   | { type: 'wait' };
 
 // Defaults come from mobs.json (moveAp/attackAp have schema defaults), but the
@@ -61,20 +60,6 @@ function chooseMobAbility(params: {
     return ability;
   }
   return null;
-}
-
-function adjacentCoverHexes(params: {
-  obstacles: Obstacle[];
-  mapWidth: number;
-  mapHeight: number;
-}): (hex: HexCoord) => boolean {
-  const { obstacles, mapWidth, mapHeight } = params;
-  return (hex: HexCoord): boolean => {
-    if (hex.q < 0 || hex.q >= mapWidth || hex.r < 0 || hex.r >= mapHeight) return false;
-    return obstacles.some(
-      (o) => (o.blocksLos || o.blocksMove) && hexDistance(o.hex, hex) === 1,
-    );
-  };
 }
 
 /**
@@ -192,8 +177,12 @@ export function decideMobAction(params: {
   mobs: Mob[];
   config: BattleConfig;
   rng: () => number;
+  // v0.21: friendly NPCs target the enemy side, hostile mobs the player side.
+  targetSide?: 'player' | 'enemy';
 }): MobDecision {
   const { mob, state, mobs, config, rng } = params;
+  const targetSide = params.targetSide ?? 'player';
+  const ownSide = sideOf(mob);
   void params.items;
   void rng;
   if (mob.hp <= 0) return { type: 'wait' };
@@ -216,7 +205,7 @@ export function decideMobAction(params: {
     .map((p) => p.hex);
 
   const enemies = state.participants.filter(
-    (p) => p.kind === 'player' && p.hp > 0 && sideOf(p) === 'player',
+    (p) => p.hp > 0 && sideOf(p) === targetSide,
   );
   if (enemies.length === 0) return { type: 'wait' };
   const player = enemies.reduce((nearest, p) =>
@@ -233,45 +222,12 @@ export function decideMobAction(params: {
   });
   const distance = hexDistance(mob.hex, player.hex);
 
-  // 1. Cowardly mobs try to flee below the HP threshold; with too little AP
-  // they seek cover instead.
   const hpPct = (mob.hp / mob.hpMax) * 100;
-  if (profile.fleeAtHpPct > 0 && hpPct < profile.fleeAtHpPct) {
-    const fleeApThreshold = profile.fleeApThreshold ?? 0;
-    if (mob.ap >= fleeApThreshold) return { type: 'flee' };
-    if (!profile.coverAware) return { type: 'wait' };
-    if (mob.ap < moveCost) return { type: 'wait' };
 
-    const coverGoal = findCoverGoal({
-      from: mob.hex,
-      reachable: reachableHexes({
-        from: mob.hex,
-        maxSteps: Math.floor(mob.ap / moveCost),
-        obstacles,
-        occupiedHexes,
-        mapWidth,
-        mapHeight,
-      }),
-      obstacles,
-      mapWidth,
-      mapHeight,
-    });
-    if (!coverGoal) return { type: 'wait' };
-    const step = firstStepToward({
-      from: mob.hex,
-      goal: coverGoal,
-      obstacles,
-      occupiedHexes,
-      mapWidth,
-      mapHeight,
-    });
-    return step ? { type: 'move', to: step } : { type: 'wait' };
-  }
-
-  // 2. A ready role ability takes priority over a normal attack. The engine
+  // 1. A ready role ability takes priority over a normal attack. The engine
   // queues it as a telegraphed action and resolves it on the next turn.
   const wounded = state.participants.filter(
-    (p) => p.kind === 'mob' && p.hp > 0 && p.hp < p.hpMax,
+    (p) => p.kind === 'mob' && p.hp > 0 && p.hp < p.hpMax && sideOf(p) === ownSide,
   );
   const healTarget = wounded.length > 0
     ? wounded.reduce((best, p) =>
@@ -279,7 +235,7 @@ export function decideMobAction(params: {
       )
     : null;
   const allyCount = state.participants.filter(
-    (p) => p.kind === 'mob' && p.hp > 0,
+    (p) => p.kind === 'mob' && p.hp > 0 && sideOf(p) === ownSide,
   ).length;
   const ability = chooseMobAbility({
     mob,
@@ -366,7 +322,13 @@ export function decideMobAction(params: {
       obstacles,
       occupiedHexes,
       allies: state.participants
-        .filter((p) => p.kind === 'mob' && p.hp > 0 && p.id !== mob.id)
+        .filter(
+          (p) =>
+            p.kind === 'mob' &&
+            p.hp > 0 &&
+            p.id !== mob.id &&
+            sideOf(p) === ownSide,
+        )
         .map((p) => p.hex),
       mapWidth,
       mapHeight,
@@ -440,33 +402,6 @@ function findPackFlankStep(params: {
     mapWidth,
     mapHeight,
   });
-}
-
-// Nearest reachable hex that has an adjacent obstacle (cover).
-function findCoverGoal(params: {
-  from: HexCoord;
-  reachable: Set<string>;
-  obstacles: Obstacle[];
-  mapWidth: number;
-  mapHeight: number;
-}): HexCoord | null {
-  const { from, reachable, obstacles, mapWidth, mapHeight } = params;
-  const isCover = adjacentCoverHexes({ obstacles, mapWidth, mapHeight });
-  let best: HexCoord | null = null;
-  let bestDistance = Number.POSITIVE_INFINITY;
-  let bestKey = '';
-  for (const key of [...reachable].sort()) {
-    const [q, r] = key.split(',').map(Number);
-    const hex = { q, r };
-    if (!isCover(hex)) continue;
-    const distance = hexDistance(from, hex);
-    if (distance < bestDistance || (distance === bestDistance && key < bestKey)) {
-      best = hex;
-      bestDistance = distance;
-      bestKey = key;
-    }
-  }
-  return best;
 }
 
 /**

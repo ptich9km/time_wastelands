@@ -417,7 +417,7 @@ export function renderQuests(root, options = {}) {
     btn.disabled = true;
     const res = await startQuest(questId);
     if (res.status === 200) {
-      state = splitQuestGroups(res.data.quests);
+      state = splitQuestGroups(res.data);
       activeTab = 'active';
       nextQuestId = null;
       renderTabs();

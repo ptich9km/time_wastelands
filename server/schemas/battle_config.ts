@@ -190,9 +190,6 @@ export const AiProfileConfigSchema = z.object({
   approach: z.boolean(),
   stopAtRange: z.literal('weapon'),
   preferZone: z.enum(['head', 'torso', 'arms', 'legs']),
-  fleeAtHpPct: z.number().min(0).max(100),
-  coverAware: z.boolean(),
-  fleeApThreshold: z.number().int().min(0).optional(),
 });
 
 export const AiConfigSchema = z.object({

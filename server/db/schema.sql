@@ -386,6 +386,24 @@ CREATE TABLE IF NOT EXISTS world_activities (
 CREATE INDEX IF NOT EXISTS idx_world_activities_status ON world_activities(status, expires_at);
 CREATE INDEX IF NOT EXISTS idx_world_activities_location ON world_activities(location_id, scope);
 
+-- v0.21: procedural points of interest on ordinary locations. Each character
+-- gets a small local set; searching one either pays loot or starts an ambush.
+CREATE TABLE IF NOT EXISTS location_pois (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  kind TEXT NOT NULL CHECK (kind IN ('cache', 'ambush')),
+  site_key TEXT NOT NULL,
+  loot_json TEXT NOT NULL DEFAULT '[]',
+  mob_ids_json TEXT NOT NULL DEFAULT '[]',
+  pack_size INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL CHECK (status IN ('active', 'searched')) DEFAULT 'active',
+  created_at TEXT NOT NULL,
+  resolved_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_location_pois_character
+  ON location_pois(character_id, location_id, status);
+
 -- v0.6: enlistment-office operations. A run walks through its mission rooms;
 -- character_missions remembers first completion (the one-time perk point).
 CREATE TABLE IF NOT EXISTS mission_runs (

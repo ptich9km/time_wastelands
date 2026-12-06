@@ -48,11 +48,13 @@ export function influenceTicks(effects: Effect[], areaBurn: number): InfluenceTi
   return ticks;
 }
 
-/** A stun payload (flare) and a dedicated stun effect both skip the turn. */
+/** A stun payload (flare), a stun effect or panic all skip the turn. */
 export function isStunned(effects: Effect[]): boolean {
   return active(effects, 'stun').length > 0 ||
     effects.some(
-      (effect) => effect.ttlRounds > 0 && Number(effect.payload?.stunRounds ?? 0) > 0,
+      (effect) =>
+        effect.ttlRounds > 0 &&
+        (effect.kind === 'panic' || Number(effect.payload?.stunRounds ?? 0) > 0),
     );
 }
 

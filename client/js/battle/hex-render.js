@@ -22,10 +22,32 @@ import {
   robotClipPriority,
   robotFrameUrl,
 } from './robot-sprites.js';
+import {
+  mobArt,
+  mobClip as mobClipDef,
+  mobClipPriority,
+  mobFrameUrl,
+} from './mob-sprites.js';
 import { t } from '../i18n.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PADDING = 8;
+// v0.21: TimeZero-style squashed hexes. The grid math stays regular; only the
+// projected pixels are compressed vertically, so tokens stay upright and the
+// hex outlines read wider than tall like the reference screenshots.
+export const HEX_Y_SCALE = 0.8;
+
+function pixelOf(hex, size) {
+  const point = hexToPixel(hex, size);
+  return { x: point.x, y: point.y * HEX_Y_SCALE };
+}
+
+function cornersOf(center, size) {
+  return hexCorners(center, size).map((corner) => ({
+    x: corner.x,
+    y: center.y + (corner.y - center.y) * HEX_Y_SCALE,
+  }));
+}
 
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
 const ZONE_ORDER = ['head', 'torso', 'arms', 'legs'];
@@ -128,7 +150,7 @@ function drawCaravanTruck(svg, map, hexSize) {
     q: Math.max(0, map.width - 2),
     r: Math.max(0, map.height - 2),
   };
-  const center = hexToPixel(anchor, hexSize);
+  const center = pixelOf(anchor, hexSize);
   const size = hexSize * 2.2;
   const image = svgEl('image', {
     class: 'caravan-truck',
@@ -369,6 +391,11 @@ export function hexRender(container, params) {
   // but its own map/URLs so a mob cannot accidentally fall into boss art.
   /** @type {Map<string, BossController>} */
   const robotControllers = new Map();
+
+  // v0.21: animated ordinary mobs (the generated 4x4 sheets through bear_alpha).
+  // Same controller shape as bosses/robots, but a separate map and frame URLs.
+  /** @type {Map<string, BossController>} */
+  const mobControllers = new Map();
 
   /**
    * Live robot image for a participant, if the current SVG has one.
@@ -621,6 +648,123 @@ export function hexRender(container, params) {
     }
   }
 
+  /** @param {string} participantId */
+  function mobImageFor(participantId) {
+    return /** @type {SVGImageElement | null} */ (
+      svg.querySelector(`.participant[data-participant="${participantId}"] .mob-sprite`)
+    );
+  }
+
+  /** @param {BossController} controller */
+  function writeMobFrame(controller) {
+    const image = mobImageFor(controller.participantId);
+    if (!image) return;
+    const url = mobFrameUrl(controller.mobId, controller.clip, controller.frame);
+    if (url) image.setAttribute('href', url);
+    if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+    else image.removeAttribute('transform');
+  }
+
+  /**
+   * @param {BossController} controller
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
+  function startMobClip(controller, clip, options = {}) {
+    const def = mobClipDef(controller.mobId, clip);
+    if (!def) return;
+    controller.clip = clip;
+    controller.frame = 0;
+    controller.accum = 0;
+    controller.oneShot = !def.loop;
+    controller.lastTick = Date.now();
+    controller.walkUntil = clip === 'walk'
+      ? controller.lastTick + (options.durationMs ?? (def.frames * 1000) / def.fps)
+      : 0;
+    writeMobFrame(controller);
+  }
+
+  /** @param {BossController} controller */
+  function tickMob(controller) {
+    const now = Date.now();
+    const elapsed = controller.lastTick ? now - controller.lastTick : ANIM_TICK_MS;
+    controller.lastTick = now;
+    if (controller.clip === 'walk' && controller.walkUntil && now >= controller.walkUntil) {
+      startMobClip(controller, 'idle');
+      return;
+    }
+    const def = mobClipDef(controller.mobId, controller.clip);
+    if (!def) return;
+    controller.accum += elapsed;
+    const step = 1000 / def.fps;
+    if (controller.accum < step) return;
+    controller.accum = Math.min(controller.accum - step, step);
+    controller.frame += 1;
+    if (controller.frame >= def.frames) {
+      if (controller.oneShot && controller.clip === 'death') {
+        controller.frame = def.frames - 1;
+        if (controller.timer !== null) {
+          clearInterval(controller.timer);
+          controller.timer = null;
+        }
+        writeMobFrame(controller);
+        return;
+      }
+      if (controller.oneShot) {
+        startMobClip(controller, 'idle');
+        return;
+      }
+      controller.frame = 0;
+    }
+    writeMobFrame(controller);
+  }
+
+  /** @param {{ id: string, refId: string }} participant */
+  function ensureMobController(participant) {
+    if (!mobArt(participant.refId)) return null;
+    const existing = mobControllers.get(participant.id);
+    if (existing && existing.mobId === participant.refId) return existing;
+    if (existing && existing.timer !== null) clearInterval(existing.timer);
+    /** @type {BossController} */
+    const controller = {
+      participantId: participant.id,
+      mobId: participant.refId,
+      clip: 'idle',
+      frame: 0,
+      accum: 0,
+      lastTick: Date.now(),
+      oneShot: false,
+      facing: 1,
+      walkUntil: 0,
+      timer: null,
+    };
+    controller.timer = setInterval(() => tickMob(controller), ANIM_TICK_MS);
+    mobControllers.set(participant.id, controller);
+    return controller;
+  }
+
+  /**
+   * @param {string} participantId
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
+  function triggerMobClip(participantId, clip, options = {}) {
+    const controller = mobControllers.get(participantId);
+    if (!controller || controller.clip === 'death') return;
+    if (clip === 'death' || mobClipPriority(clip) >= mobClipPriority(controller.clip)) {
+      startMobClip(controller, clip, options);
+    }
+  }
+
+  /** @param {Set<string>} activeIds */
+  function pruneMobControllers(activeIds) {
+    for (const [id, controller] of mobControllers) {
+      if (activeIds.has(id)) continue;
+      if (controller.timer !== null) clearInterval(controller.timer);
+      mobControllers.delete(id);
+    }
+  }
+
   function playerImage() {
     return /** @type {SVGImageElement | null} */ (
       svg.querySelector('.participant.player .player-sprite')
@@ -661,7 +805,7 @@ export function hexRender(container, params) {
    */
   function animateNpcPath(group, path, image, facingSign, directory, hexSize, stepMs) {
     if (path.length < 2 || typeof requestAnimationFrame !== 'function') return;
-    const points = path.map((hex) => hexToPixel(hex, hexSize));
+    const points = path.map((hex) => pixelOf(hex, hexSize));
     const id = group.dataset.participant;
     const clip = playerClip('walk');
     const frameMs = 1000 / clip.fps;
@@ -707,7 +851,7 @@ export function hexRender(container, params) {
    */
   function drawNpcPath(path, hexSize, durationMs) {
     if (path.length < 2) return;
-    const points = path.map((hex) => hexToPixel(hex, hexSize));
+    const points = path.map((hex) => pixelOf(hex, hexSize));
     const group = svgEl('g', { class: 'npc-path-group' });
     group.style.animationDuration = `${durationMs}ms`;
     group.append(
@@ -821,8 +965,8 @@ export function hexRender(container, params) {
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (let r = 0; r < map.height; r++) {
       for (let q = 0; q < map.width; q++) {
-        const center = hexToPixel({ q, r }, hexSize);
-        const corners = hexCorners(center, hexSize);
+        const center = pixelOf({ q, r }, hexSize);
+        const corners = cornersOf(center, hexSize);
         for (const c of corners) {
           minX = Math.min(minX, c.x);
           minY = Math.min(minY, c.y);
@@ -839,6 +983,23 @@ export function hexRender(container, params) {
     const height = maxY - minY + 2 * PADDING;
     bounds = { left, top, width, height };
     svg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
+    const wide = map.width > 20;
+    svg.classList.toggle('battle-map-wide', wide);
+    // v0.21-fix: the floating damage layer must span the whole wide field, not
+    // the visible viewport. Otherwise labels are positioned as a percentage of
+    // the viewport and land in the top-right corner after horizontal scrolling.
+    view.classList.toggle('battle-map-wide', wide);
+    if (wide) {
+      svg.style.width = `${width}px`;
+      svg.style.height = `${height}px`;
+      view.style.width = `${width}px`;
+      view.style.height = `${height}px`;
+    } else {
+      svg.style.width = '';
+      svg.style.height = '';
+      view.style.width = '';
+      view.style.height = '';
+    }
 
     svg.replaceChildren();
     polyByKey = new Map();
@@ -958,7 +1119,7 @@ export function hexRender(container, params) {
     for (const crate of current.crates ?? []) {
       if (crate.opened) continue;
       const key = hexKey(crate.hex);
-      const center = centerByKey.get(key) ?? hexToPixel(crate.hex, hexSize);
+      const center = centerByKey.get(key) ?? pixelOf(crate.hex, hexSize);
       const size = hexSize * 1.05;
       const g = svgEl('g', {
         class: 'battle-crate',
@@ -999,15 +1160,18 @@ export function hexRender(container, params) {
     for (const p of participants) {
       const boss = p.kind === 'mob' ? bossArt(p.refId) : null;
       const robot = p.kind === 'mob' && !boss ? robotArt(p.refId) : null;
-      if (p.hp <= 0 && !boss && !robot) continue;
-      const center = hexToPixel(p.hex, hexSize);
+      const mobAnimation = p.kind === 'mob' && !boss && !robot ? mobArt(p.refId) : null;
+      if (p.hp <= 0 && !boss && !robot && !mobAnimation) continue;
+      const center = pixelOf(p.hex, hexSize);
       const movePath = freshMoves.get(p.id) ?? null;
-      const startCenter = movePath && p.isHuman && !boss
-        ? hexToPixel(movePath[0], hexSize)
+      const startCenter = movePath && (p.isHuman || mobAnimation) && !boss
+        ? pixelOf(movePath[0], hexSize)
         : center;
       const bossFlags = boss && p.isGolden ? ' boss-golden' : boss && p.isElite ? ' boss-elite' : '';
       const g = svgEl('g', {
         class: `participant ${p.kind}${
+          p.side === 'player' && p.kind !== 'player' ? ' ally' : ''
+        }${
           p.kind === 'mob'
             ? ` mob-${p.refId}${p.isGolden ? ' golden' : ''}${p.isElite ? ' elite' : ''}${bossFlags}`
             : ''
@@ -1095,7 +1259,7 @@ export function hexRender(container, params) {
           : null;
         lastPlayerHex = { q: p.hex.q, r: p.hex.r };
         if (movedFrom) {
-          animateTokenMove(g, hexToPixel(movedFrom, hexSize), center, PLAYER_MOVE_MS);
+          animateTokenMove(g, pixelOf(movedFrom, hexSize), center, PLAYER_MOVE_MS);
         }
       } else if (boss) {
         // v0.7: boss check runs before the isHuman branch — bandit_leader has
@@ -1172,6 +1336,46 @@ export function hexRender(container, params) {
           });
           g.append(fallback);
         }
+      } else if (mobAnimation) {
+        // v0.21: animated ordinary mobs use their own 4x4 atlas. Golden/elite
+        // variants reuse the same frames with the participant CSS filter.
+        const controller = ensureMobController(p);
+        if (controller) {
+          controller.facing = mirrorsFacing(p.facing) ? -1 : 1;
+          if (p.hp <= 0 && controller.clip !== 'death') startMobClip(controller, 'death');
+          const size = hexSize * mobAnimation.scale;
+          const image = svgEl('image', {
+            class: 'mob-sprite',
+            x: -size / 2,
+            y: -size / 2,
+            width: size,
+            height: size,
+            preserveAspectRatio: 'xMidYMid meet',
+          });
+          const frameUrl = mobFrameUrl(p.refId, controller.clip, controller.frame);
+          if (frameUrl) image.setAttribute('href', frameUrl);
+          if (controller.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+          g.append(image);
+          // Static idle frame is a fallback if one atlas frame is missing.
+          const fallback = svgSprite(
+            [`/assets/mobs/${p.refId}.png`],
+            'mob-icon mob-animation-fallback',
+            -size / 2,
+            -size / 2,
+            size,
+          );
+          fallback.style.display = 'none';
+          image.addEventListener('error', () => {
+            image.style.display = 'none';
+            fallback.style.display = '';
+          });
+          g.append(fallback);
+        }
+        if (movePath) {
+          triggerMobClip(p.id, 'walk', {
+            durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
+          });
+        }
       } else if (p.isHuman) {
         // v0.5: human NPCs use the player sprite. They stand on the idle frame
         // and switch to the walk clip only while following a fresh move path.
@@ -1242,7 +1446,7 @@ export function hexRender(container, params) {
       appendTokenEffects(g, p, hexSize);
       svg.append(g);
 
-      if (p.isHuman && movePath) {
+      if (p.isHuman && !mobAnimation && movePath) {
         animateNpcPath(
           g,
           movePath,
@@ -1268,6 +1472,7 @@ export function hexRender(container, params) {
     }
     pruneBossControllers(activeParticipantIds);
     pruneRobotControllers(activeParticipantIds);
+    pruneMobControllers(activeParticipantIds);
   }
 
   function hexFromEvent(e) {
@@ -1279,7 +1484,7 @@ export function hexRender(container, params) {
 
   function onClick(e) {
     const hex = hexFromEvent(e);
-    if (hex && current.onHexClick) current.onHexClick(hex);
+    if (hex && current.onHexClick) current.onHexClick(hex, e);
   }
 
   function onOver(e) {
@@ -1316,6 +1521,11 @@ export function hexRender(container, params) {
     update(next) {
       current = { ...current, ...next };
       draw();
+    },
+    /** Scroll the horizontal viewport so a hex is roughly centered. */
+    centerOn(hex) {
+      const point = pixelOf(hex, currentHexSize);
+      container.scrollLeft = Math.max(0, point.x - container.clientWidth / 2);
     },
     animateHex(hex, className) {
       restart(polyByKey.get(hexKey(hex)), className);
@@ -1354,9 +1564,17 @@ export function hexRender(container, params) {
     playRobotClip(participantId, clip) {
       triggerRobotClip(participantId, clip);
     },
+    /**
+     * Plays an animated ordinary-mob clip from a fresh battle log trigger.
+     * @param {string} participantId
+     * @param {string} clip
+     */
+    playMobClip(participantId, clip) {
+      triggerMobClip(participantId, clip);
+    },
     floatingLabel(hex, text, className) {
       if (!bounds) return;
-      const center = hexToPixel(hex, currentHexSize);
+      const center = pixelOf(hex, currentHexSize);
       const label = document.createElement('span');
       label.className = className;
       label.textContent = text;
@@ -1378,6 +1596,10 @@ export function hexRender(container, params) {
         if (controller.timer !== null) clearInterval(controller.timer);
       }
       robotControllers.clear();
+      for (const controller of mobControllers.values()) {
+        if (controller.timer !== null) clearInterval(controller.timer);
+      }
+      mobControllers.clear();
       stopPlayerMove();
       stopMobMoves();
       svg.removeEventListener('click', onClick);

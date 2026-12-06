@@ -428,6 +428,22 @@
               2,
               5
             ]
+          },
+          {
+            "itemId": "ammo_light",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "worn_boots",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
           }
         ],
         "rare": [
@@ -491,6 +507,22 @@
             "qty": [
               2,
               4
+            ]
+          },
+          {
+            "itemId": "ammo_light",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "canvas_pants",
+            "weight": 1,
+            "qty": [
+              1,
+              1
             ]
           }
         ],
@@ -577,6 +609,22 @@
             "qty": [
               2,
               6
+            ]
+          },
+          {
+            "itemId": "ammo_light",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "worn_boots",
+            "weight": 1,
+            "qty": [
+              1,
+              1
             ]
           }
         ],
@@ -1307,6 +1355,22 @@
               3,
               3
             ]
+          },
+          {
+            "itemId": "ammo_light",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "canvas_pants",
+            "weight": 1,
+            "qty": [
+              1,
+              1
+            ]
           }
         ],
         "rare": [
@@ -1465,6 +1529,22 @@
             "qty": [
               10,
               10
+            ]
+          },
+          {
+            "itemId": "ammo_medium",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "combat_helmet",
+            "weight": 1,
+            "qty": [
+              1,
+              1
             ]
           }
         ],
@@ -2236,7 +2316,6 @@
       "id": "bandit_veteran",
       "nameKey": "mob.bandit_veteran.name",
       "descriptionKey": "mob.bandit_veteran.desc",
-      "spriteId": "bandit_brute",
       "level": 9,
       "hp": 250,
       "stats": {
@@ -2316,7 +2395,6 @@
       "id": "bandit_marksman",
       "nameKey": "mob.bandit_marksman.name",
       "descriptionKey": "mob.bandit_marksman.desc",
-      "spriteId": "bandit_shooter",
       "level": 10,
       "hp": 320,
       "stats": {
@@ -2390,7 +2468,6 @@
       "id": "spore_horror",
       "nameKey": "mob.spore_horror.name",
       "descriptionKey": "mob.spore_horror.desc",
-      "spriteId": "rot_walker",
       "level": 9,
       "hp": 250,
       "stats": {
@@ -2463,7 +2540,6 @@
       "id": "dire_wolf",
       "nameKey": "mob.dire_wolf.name",
       "descriptionKey": "mob.dire_wolf.desc",
-      "spriteId": "spore_wolf",
       "level": 9,
       "hp": 250,
       "stats": {
@@ -2609,7 +2685,6 @@
       "id": "spore_reaper",
       "nameKey": "mob.spore_reaper.name",
       "descriptionKey": "mob.spore_reaper.desc",
-      "spriteId": "spore_priest",
       "level": 12,
       "hp": 460,
       "stats": {
@@ -2689,7 +2764,6 @@
       "id": "mutant_wolf",
       "nameKey": "mob.mutant_wolf.name",
       "descriptionKey": "mob.mutant_wolf.desc",
-      "spriteId": "plague_hound",
       "level": 12,
       "hp": 460,
       "stats": {
@@ -2923,7 +2997,6 @@
       "id": "bear_alpha",
       "nameKey": "mob.bear_alpha.name",
       "descriptionKey": "mob.bear_alpha.desc",
-      "spriteId": "mutated_bear",
       "level": 15,
       "hp": 670,
       "stats": {
@@ -3003,7 +3076,6 @@
       "id": "spore_colossus",
       "nameKey": "mob.spore_colossus.name",
       "descriptionKey": "mob.spore_colossus.desc",
-      "spriteId": "spore_brute",
       "level": 16,
       "hp": 800,
       "stats": {

@@ -56,7 +56,7 @@ import {
   getMissionRunById,
 } from '../entities/mission';
 import { syncMilitaryRanks } from '../entities/military';
-import type { BattleState, BattleLogEntry, Participant } from './state';
+import { sideOf, type BattleState, type BattleLogEntry, type Participant } from './state';
 import type { ArmorSet } from '../../schemas/armor-sets';
 import { rollQuality, type ItemQuality } from '../items/quality';
 import {
@@ -131,8 +131,9 @@ function emptyRewards(): BattleRewards {
 
 /**
  * A `fled` battle can come from the player leaving, the host abandoning the
- * session, or a mob succeeding on its own flee roll. Only the first two abort
- * an enlistment-office run; a mob that runs away leaves the room retryable.
+ * session, or an old saved state. Only player-initiated flee/abandon aborts an
+ * enlistment-office run; a mob that runs away is simply removed from the battle
+ * (v0.21) and never sets the battle status itself.
  */
 function playerInitiatedFlee(state: BattleState): boolean {
   return state.log.some(
@@ -254,7 +255,11 @@ function collectLoot(
 ): LootReward[] {
   const totals = new Map<string, number>();
   for (const participant of state.participants) {
-    if (participant.kind !== 'mob' || participant.hp > 0) continue;
+    if (
+      participant.kind !== 'mob' ||
+      participant.hp > 0 ||
+      sideOf(participant) !== 'enemy'
+    ) continue;
     const mob = mobs.find((m) => m.id === participant.refId);
     if (!mob) continue;
     const add = (itemId: string, qty: number) => {
@@ -322,7 +327,11 @@ function rollArmorSetDrops(
   if (sets.length === 0) return [];
   const drops: LootReward[] = [];
   for (const participant of state.participants) {
-    if (participant.kind !== 'mob' || participant.hp > 0) continue;
+    if (
+      participant.kind !== 'mob' ||
+      participant.hp > 0 ||
+      sideOf(participant) !== 'enemy'
+    ) continue;
     const mob = mobs.find((entry) => entry.id === participant.refId);
     if (!mob) continue;
     const isGolden = participant.isGolden === true;
@@ -359,7 +368,11 @@ function rollRecipeDrops(
   if (scrolls.length === 0) return [];
   const drops: LootReward[] = [];
   for (const participant of state.participants) {
-    if (participant.kind !== 'mob' || participant.hp > 0) continue;
+    if (
+      participant.kind !== 'mob' ||
+      participant.hp > 0 ||
+      sideOf(participant) !== 'enemy'
+    ) continue;
     const mob = mobs.find((entry) => entry.id === participant.refId);
     if (!mob) continue;
     const isGolden = participant.isGolden === true;
@@ -616,7 +629,12 @@ function syncJoinedParticipant(
 
     const killed = new Map<string, number>();
     for (const enemy of state.participants) {
-      if (enemy.kind !== 'mob' || enemy.hp > 0 || !enemy.refId) continue;
+      if (
+        enemy.kind !== 'mob' ||
+        enemy.hp > 0 ||
+        !enemy.refId ||
+        sideOf(enemy) !== 'enemy'
+      ) continue;
       killed.set(enemy.refId, (killed.get(enemy.refId) ?? 0) + 1);
     }
     for (const [mobId, count] of killed) onKill(db, mobId, count, quests);
@@ -809,7 +827,7 @@ function syncAfterBattleInternal(
       // Stage 10b: the lore line is logged only when a tag actually dropped.
       if (rewards.loot.some((reward) => reward.itemId === 'army_tag')) {
         const carrier = state.participants
-          .filter((p) => p.kind === 'mob' && p.hp <= 0)
+          .filter((p) => p.kind === 'mob' && p.hp <= 0 && sideOf(p) === 'enemy')
           .map((p) => mobs.find((m) => m.id === p.refId))
           .find(
             (m) =>
@@ -822,7 +840,11 @@ function syncAfterBattleInternal(
       }
       // v0.4: one line per defeated golden mob, before the loot summary.
       for (const participant of state.participants) {
-        if (participant.kind !== 'mob' || participant.isGolden !== true) continue;
+        if (
+          participant.kind !== 'mob' ||
+          participant.isGolden !== true ||
+          sideOf(participant) !== 'enemy'
+        ) continue;
         const goldenMob = mobs.find((m) => m.id === participant.refId);
         if (!goldenMob) continue;
         log(t('battle.log.loot_golden', lang, { mob: t(goldenMob.nameKey, lang) }));
@@ -861,7 +883,12 @@ function syncAfterBattleInternal(
       {
         const killed = new Map<string, number>();
         for (const participant of state.participants) {
-          if (participant.kind !== 'mob' || participant.hp > 0 || !participant.refId) continue;
+          if (
+            participant.kind !== 'mob' ||
+            participant.hp > 0 ||
+            !participant.refId ||
+            sideOf(participant) !== 'enemy'
+          ) continue;
           killed.set(participant.refId, (killed.get(participant.refId) ?? 0) + 1);
         }
         if (params.quests && params.quests.length > 0) {

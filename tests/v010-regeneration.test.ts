@@ -11,6 +11,7 @@ import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import {
   applyOnlineRegen,
+  psiRegenPerMinute,
   regenPerMinute,
   REGEN_INTERVAL_MS,
 } from '../server/game/entities/regeneration';
@@ -70,6 +71,24 @@ describe('v0.10 online regeneration', () => {
     expect(regenPerMinute(10, 1.5)).toBe(60);
     expect(regenPerMinute(10, 2)).toBe(80);
     expect(regenPerMinute(1, 0.1)).toBe(1);
+  });
+
+  it('restores psi out of battle at 5% of the pool per minute', () => {
+    expect(psiRegenPerMinute(210)).toBe(10);
+    expect(psiRegenPerMinute(20)).toBe(1);
+    const db = makeDb();
+    const character = getCharacter(db)!;
+    updateCharacter(db, {
+      id: character.id,
+      level: 10,
+      profession: 'psionik',
+      psi_current: 10,
+    });
+    const t0 = Date.parse('2026-12-05T10:00:00.000Z');
+    setRegenClock(db, t0);
+    const tick = applyOnlineRegen(db, getCharacter(db)!, PERKS, t0 + REGEN_INTERVAL_MS + 1);
+    expect(tick.psiRestored).toBe(10);
+    expect(tick.character.psi_current).toBe(20);
   });
 
   it('starts the online clock without healing an old save', () => {

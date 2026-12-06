@@ -4,6 +4,7 @@ import { getInventory, equipItem, unequipItem, repairItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { armorCoverageText } from '../item-stats.js';
+import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
 const RARITY_COLORS = {
@@ -178,9 +179,26 @@ function mountInventory(host, options, embedded) {
     }
     if (item.setId) {
       const set = document.createElement('p');
-      set.className = 'inv-detail-note';
+      set.className = 'inv-detail-set-name';
       set.textContent = `${t('ui.set.piece')}: ${t(`armor_set.${item.setId}.name`)}`;
       detailEl.append(set);
+      const catalogSet = setById(state.armorSets, item.setId);
+      if (catalogSet) {
+        const equippedPieces = state.items.filter(
+          (row) => row.equippedSlot && row.item?.setId === item.setId,
+        ).length;
+        for (const line of setPreviewLines(
+          catalogSet,
+          state.armorSets,
+          equippedPieces,
+          catalogSet.items?.length ?? 5,
+        )) {
+          const tier = document.createElement('p');
+          tier.className = 'inv-detail-set-tier';
+          tier.textContent = line;
+          detailEl.append(tier);
+        }
+      }
     }
 
     const desc = document.createElement('p');

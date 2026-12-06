@@ -22,7 +22,17 @@ export const ActionSchema = z.discriminatedUnion('type', [
     targetId: z.string().min(1).optional(),
     ammoId: z.string().min(1).optional(),
   }),
-  z.object({ type: z.literal('shoot'), targetId: z.string().min(1), zone: ZoneSchema }),
+  z.object({
+    type: z.literal('shoot'),
+    // targetId is the normal targeted shot. `to` is a ground shot: the same
+    // ammo/AP path, but an empty hex pays only the shot cost.
+    targetId: z.string().min(1).optional(),
+    to: HexCoordSchema.optional(),
+    zone: ZoneSchema.optional(),
+  }).refine(
+    (value) => Boolean(value.targetId) || Boolean(value.to),
+    'shoot requires targetId or to',
+  ),
   z.object({ type: z.literal('setStance'), stance: PositionSchema }),
   z.object({ type: z.literal('reload') }),
   z.object({
@@ -34,6 +44,12 @@ export const ActionSchema = z.discriminatedUnion('type', [
     type: z.literal('switchWeapon'),
     itemId: z.string().min(1),
     inventoryId: z.number().int().positive(),
+  }),
+  // v0.21: switch the loaded ammo type without touching the weapon. The engine
+  // loads the magazine from the chosen item's own pool.
+  z.object({
+    type: z.literal('selectAmmo'),
+    itemId: z.string().min(1),
   }),
   z.object({
     type: z.literal('useAbility'),
@@ -48,6 +64,13 @@ export const ActionSchema = z.discriminatedUnion('type', [
 ]);
 export type Action = z.infer<typeof ActionSchema>;
 export type ActionType = Action['type'];
+
+// v0.17: a tactical plan is executed server-side in one request. The cap keeps
+// a hostile client from submitting an unbounded loop.
+export const BattlePlanSchema = z.object({
+  actions: z.array(ActionSchema).min(1).max(32),
+});
+export type BattlePlan = z.infer<typeof BattlePlanSchema>;
 
 export type ActionError =
   | 'not_your_turn'

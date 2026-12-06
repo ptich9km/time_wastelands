@@ -3,6 +3,7 @@
 
 import { t, getLang } from '../i18n.js';
 import { audio } from '../audio.js';
+import { characterPortrait, itemIcon } from '../icons.js';
 import {
   getAbilities,
   getBattle,
@@ -11,6 +12,7 @@ import {
   getInventory,
   getWorld,
   postBattleAbandon,
+  postBattleActions,
   postBattleLeave,
   postBattleSkip,
 } from '../api.js';
@@ -19,6 +21,7 @@ import { battleBackgroundUrl } from '../battle/backgrounds.js';
 import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
 import { bossArt, bossClipFromEntry, bossClipPriority } from '../battle/boss-sprites.js';
 import { robotArt } from '../battle/robot-sprites.js';
+import { mobArt, mobClipFromEntry } from '../battle/mob-sprites.js';
 import {
   ARMOR_ANGLE_MULT,
   buildPath,
@@ -45,6 +48,9 @@ const EFFECT_KEYS = {
   concussion: 'battle.effect.concussion',
   energy_overheat: 'battle.effect.overheat',
   mob_ability_warcry: 'battle.effect.warcry',
+  ability_one_shot_one_death: 'battle.effect.crit_ready',
+  ability_double_medkit: 'battle.effect.heal_boost',
+  ability_trench: 'battle.effect.cover',
 };
 
 const SHOOT_AP_KEY = {
@@ -87,6 +93,8 @@ const EFFECT_KIND_KEYS = {
   flash: 'battle.effect.flash',
   blind: 'battle.effect.blind',
   buff: 'battle.effect.buff',
+  stealth: 'battle.effect.stealth',
+  panic: 'battle.effect.panic',
 };
 
 function participantName(p) {
@@ -110,7 +118,7 @@ function restartClass(element, className) {
   });
 }
 
-function renderParticipants(listEl, participants) {
+function renderParticipants(listEl, participants, currentActorId = null) {
   // Reuse rows across redraws so the CSS width/color transition on the HP bar
   // actually runs instead of being replaced by a brand-new element.
   const existing = new Map(
@@ -151,7 +159,8 @@ function renderParticipants(listEl, participants) {
 
     row.className = `battle-participant${p.hp <= 0 ? ' dead' : ''}${
       p.isGolden ? ' golden' : ''
-    }`;
+    }${p.side === 'player' && p.kind !== 'player' ? ' ally' : ''}${
+      p.id === currentActorId ? ' current-turn' : ''}`;
     row.querySelector('.battle-participant-pose').textContent = POSITION_ICON[p.position] ?? '';
     row.querySelector('.battle-participant-text').textContent = p.isGolden
       ? `✦ ${participantName(p)}`
@@ -281,6 +290,7 @@ export function detectEffects(previous, next) {
     stances: [],
     moves: [],
     playerAttack: null,
+    playerFire: false,
     reload: false,
     // v0.7: one champion clip per boss participant, already resolved by
     // priority (death > phase > special > attack).
@@ -288,6 +298,7 @@ export function detectEffects(previous, next) {
     // v0.8: the same idea for the animated robot race. Walk is triggered by
     // hex-render from movePath/moveSeq.
     robotClips: [],
+    mobClips: [],
   };
   if (!previous) return effects;
   const fresh = next.log.slice(previous.log.length);
@@ -349,8 +360,8 @@ export function detectEffects(previous, next) {
   // The player sprite plays the shoot/melee strip when the player attacked.
   // Mob attacks never reach this branch because their log actor is a mob id.
   for (const entry of fresh) {
-    if (entry.actor !== 'player') continue;
-    if (entry.type !== 'hit' && entry.type !== 'crit' && entry.type !== 'miss') continue;
+    if (entry.actor !== 'player' || !entry.meta?.shot) continue;
+    effects.playerFire = true;
     const target = targetOfEntry(entry, next.participants);
     if (target && target.kind === 'mob') effects.playerAttack = target;
   }
@@ -385,6 +396,18 @@ export function detectEffects(previous, next) {
     if (old && old.hp > 0 && p.hp <= 0) chosen = 'death';
     if (chosen) effects.robotClips.push({ id: p.id, clip: chosen });
   }
+  for (const p of next.participants) {
+    if (!mobArt(p.refId)) continue;
+    const old = before.get(p.id);
+    let chosen = null;
+    for (const entry of fresh) {
+      if (entry.actor !== p.id) continue;
+      const clip = mobClipFromEntry(entry);
+      if (clip === 'attack') chosen = 'attack';
+    }
+    if (old && old.hp > 0 && p.hp <= 0) chosen = 'death';
+    if (chosen) effects.mobClips.push({ id: p.id, clip: chosen });
+  }
   const oldPlayer = before.get('player') ?? previous.participants.find((p) => p.kind === 'player');
   const player = next.participants.find((p) => p.kind === 'player');
   if (oldPlayer && player && player.weaponCharges > oldPlayer.weaponCharges) {
@@ -410,14 +433,20 @@ function makeLogLine(entry, names) {
 
 function renderLog(logEl, logButton, log, participants, view) {
   const names = new Map((participants ?? []).map((p) => [p.id, participantName(p)]));
+  const filter = view.filter ?? 'all';
+  const filtered = filter === 'damage'
+    ? log.filter((entry) => ['hit', 'crit', 'miss', 'heal', 'death'].includes(entry.type))
+    : filter === 'system'
+      ? log.filter((entry) => ['system', 'info', 'flee'].includes(entry.type))
+      : log;
 
   // A shorter log means the view belongs to another battle: start over.
-  if (log.length < view.lastLength) {
+  if (filtered.length < view.lastLength) {
     logEl.replaceChildren();
     view.lastLength = 0;
     view.dirty = false;
   }
-  const fresh = log.slice(view.lastLength);
+  const fresh = filtered.slice(view.lastLength);
   if (fresh.length === 0) return;
 
   // Remember the scroll position before touching the DOM.
@@ -428,7 +457,7 @@ function renderLog(logEl, logButton, log, participants, view) {
   const fragment = document.createDocumentFragment();
   for (const entry of fresh) fragment.append(makeLogLine(entry, names));
   logEl.append(fragment);
-  view.lastLength = log.length;
+  view.lastLength = filtered.length;
 
   if (atBottom || firstRender) {
     logEl.scrollTop = logEl.scrollHeight;
@@ -447,25 +476,89 @@ function renderLog(logEl, logButton, log, participants, view) {
 export async function renderBattleMap(container, battleId, options = {}) {
   const el = document.createElement('div');
   el.className = 'battle-screen';
-  const buttons = [
-    ['move', 'move'],
-    ['shoot', 'shoot'],
-    ['throw', 'throw'],
-    ['flare', 'flare'],
-    ['aim', 'aim'],
-    ['stance', 'stance'],
-    ['reload', 'reload'],
-    ['item', 'item'],
-    ['weapon', 'weapon'],
-    ['ability', 'ability'],
-    ['flee', 'flee'],
-    ['end_turn', 'end_turn'],
+  const BUTTON_ICONS = {
+    stance_stand: 'stance_stand',
+    stance_crouch: 'stance_crouch',
+    stance_run: 'stance_run',
+    stance_cover: 'stance_cover',
+    shoot: 'battle_aim',
+    ground: 'battle_move',
+    flare: 'battle_flare',
+    throw: 'battle_throw',
+    ability: 'battle_ability',
+    item: 'battle_item',
+    weapon: 'battle_switch',
+    reload: 'battle_reload',
+    aim: 'battle_aim',
+    tactical: 'battle_tactical',
+    flee: 'battle_flee',
+    end_turn: 'battle_endturn',
+  };
+  const BUTTON_GROUPS = [
+    {
+      label: 'ui.battle.group.stance',
+      items: [
+        ['stance_stand', 'stance_stand'],
+        ['stance_crouch', 'stance_crouch'],
+        ['stance_run', 'stance_run'],
+        ['stance_cover', 'stance_cover'],
+      ],
+    },
+    {
+      label: 'ui.battle.group.attack',
+      items: [
+        ['shoot', 'shoot'],
+        ['ground', 'ground'],
+        ['flare', 'flare'],
+        ['throw', 'throw'],
+      ],
+    },
+    {
+      label: 'ui.battle.group.support',
+      items: [
+        ['ability', 'ability'],
+        ['item', 'item'],
+        ['weapon', 'weapon'],
+        ['reload', 'reload'],
+        ['aim', 'aim'],
+      ],
+    },
+    {
+      label: 'ui.battle.group.turn',
+      items: [
+        ['tactical', 'tactical'],
+        ['flee', 'flee'],
+        ['end_turn', 'end_turn'],
+      ],
+    },
   ];
   el.innerHTML = `
     <div class="battle-head">
       <h2 data-i18n="ui.battle.map.title">${t('ui.battle.map.title')}</h2>
-      <p class="battle-round"></p>
-      <p class="battle-turn"></p>
+      <div class="battle-hud">
+        <div class="battle-hud-block battle-hud-round">
+          <span class="battle-round"></span>
+          <span class="battle-turn"></span>
+        </div>
+        <div class="battle-hud-block battle-hud-ap">
+          <span class="battle-ap"></span>
+          <div class="battle-ap-pips"></div>
+        </div>
+        <div class="battle-hud-block battle-hud-vitals">
+          <div class="battle-vital battle-vital-hp">
+            <span class="battle-hp-label"></span>
+            <div class="battle-vital-bar"><i class="battle-hp-fill"></i></div>
+          </div>
+          <div class="battle-vital battle-vital-psi">
+            <span class="battle-psi"></span>
+            <div class="battle-vital-bar"><i class="battle-psi-fill"></i></div>
+          </div>
+        </div>
+        <div class="battle-hud-block battle-hud-weapon">
+          <span class="battle-weapon"></span>
+          <span class="battle-position"></span>
+        </div>
+      </div>
       <p class="battle-banner" hidden></p>
       <span class="battle-ws-status offline">
         <span class="battle-ws-dot"></span>
@@ -476,53 +569,130 @@ export async function renderBattleMap(container, battleId, options = {}) {
       <button class="btn btn-secondary battle-abandon-btn">${t('ui.battle.button.abandon')}</button>
     </div>
     <div class="battle-layout">
-      <div class="battle-map-wrap panel"></div>
-      <div class="battle-side">
-        <div class="panel">
-          <p class="battle-side-title">${t('ui.battle.participants')}</p>
+      <div class="battle-main">
+        <div class="battle-roster panel">
+          <div class="battle-roster-head">
+            <p class="battle-side-title">${t('ui.battle.participants')}</p>
+            <button class="btn btn-secondary battle-roster-toggle" type="button"></button>
+          </div>
           <div class="battle-participants"></div>
         </div>
-        <div class="panel">
-          <p class="battle-side-title">${t('ui.battle.log')}</p>
+        <div class="battle-map-wrap panel"></div>
+        <div class="battle-actions panel">
+          <div class="battle-quickbar">
+            ${[1, 2, 3, 4, 5, 6]
+              .map(
+                (slot) => `
+              <button class="battle-quick-slot" type="button" data-quick-slot="${slot}" disabled>
+                <span class="battle-quick-key">${slot}</span>
+                <span class="battle-quick-icon"></span>
+                <span class="battle-quick-name"></span>
+                <span class="battle-quick-meta"></span>
+              </button>`,
+              )
+              .join('')}
+          </div>
+          <div class="battle-plan" hidden>
+            <div class="battle-plan-head">
+              <span class="battle-plan-title"></span>
+              <span class="battle-plan-total"></span>
+              <button class="btn btn-secondary battle-plan-clear" type="button"></button>
+            </div>
+            <div class="battle-plan-list"></div>
+          </div>
+          <div class="battle-buttons">
+            ${BUTTON_GROUPS.map(
+              (group) => `
+              <div class="battle-group" data-group="${group.label}">
+                <span class="battle-group-label">${t(group.label)}</span>
+                <div class="battle-group-buttons">
+                  ${group.items
+                    .map(
+                      ([key, action]) =>
+                        `<button class="btn btn-secondary battle-btn" data-action="${action}" title="${t(
+                          `ui.battle.button.${key}`,
+                        )}" disabled>${
+                          BUTTON_ICONS[key]
+                            ? `<img class="ui-icon" src="/assets/icons/ui/${BUTTON_ICONS[key]}.png" alt="">`
+                            : ''
+                        }${t(`ui.battle.button.${key}`)}<span class="battle-btn-cost"></span></button>`,
+                    )
+                    .join('')}
+                </div>
+              </div>`,
+            ).join('')}
+          </div>
+          <p class="battle-hint"></p>
+          <div class="battle-zones" hidden>
+            <p class="battle-angle-preview"></p>
+            <p class="battle-burst-preview" hidden></p>
+            <p class="battle-dodge-preview" hidden></p>
+            ${ZONES.map(
+              (zone) =>
+                `<button class="btn btn-secondary battle-zone-btn" data-zone="${zone}">${t(
+                  `ui.battle.zone.${zone}`,
+                )}</button>`,
+            ).join('')}
+            <button class="btn battle-zone-cancel" data-zone="cancel">${t('ui.battle.button.close')}</button>
+          </div>
+          <div class="battle-items" hidden></div>
+          <p class="battle-error" hidden></p>
+        </div>
+      </div>
+      <div class="battle-side">
+        <div class="panel battle-weapon-card">
+          <p class="battle-side-title">${t('ui.battle.weapon_card.title')}</p>
+          <div class="battle-weapon-card-body">
+            <div class="battle-weapon-card-art"></div>
+            <div class="battle-weapon-card-info">
+              <p class="battle-weapon-card-name"></p>
+              <p class="battle-weapon-card-ammo"></p>
+              <p class="battle-weapon-card-stats"></p>
+              <label class="battle-ammo-row">
+                <span>${t('ui.battle.weapon_card.ammo')}</span>
+                <select class="battle-ammo-select"></select>
+              </label>
+            </div>
+          </div>
+          <p class="battle-weapon-card-ap"></p>
+        </div>
+        <div class="panel battle-character-card">
+          <p class="battle-side-title">${t('ui.battle.character_card.title')}</p>
+          <div class="battle-character-body">
+            <div class="battle-character-portrait"></div>
+            <div class="battle-character-info">
+              <p class="battle-character-name"></p>
+              <div class="battle-vital battle-vital-hp">
+                <span class="battle-character-hp-label"></span>
+                <div class="battle-vital-bar"><i class="battle-character-hp-fill battle-hp-fill"></i></div>
+              </div>
+              <div class="battle-vital battle-vital-psi">
+                <span class="battle-character-psi-label"></span>
+                <div class="battle-vital-bar"><i class="battle-character-psi-fill battle-psi-fill"></i></div>
+              </div>
+              <div class="battle-vital battle-vital-ap">
+                <span class="battle-character-ap-label"></span>
+                <div class="battle-vital-bar"><i class="battle-character-ap-fill"></i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="panel battle-log-panel">
+          <div class="battle-log-head">
+            <p class="battle-side-title">${t('ui.battle.log')}</p>
+            <div class="battle-log-filters">
+              <button class="battle-log-filter active" data-filter="all" type="button">${t('ui.battle.log.filter.all')}</button>
+              <button class="battle-log-filter" data-filter="damage" type="button">${t('ui.battle.log.filter.damage')}</button>
+              <button class="battle-log-filter" data-filter="system" type="button">${t('ui.battle.log.filter.system')}</button>
+            </div>
+            <button class="battle-log-toggle" type="button" aria-expanded="false">▾</button>
+          </div>
           <div class="battle-log-wrap">
             <div class="battle-log"></div>
             <button class="battle-log-new" hidden>${t('ui.battle.log.new_messages')}</button>
           </div>
         </div>
       </div>
-    </div>
-    <div class="battle-actions panel">
-      <div class="battle-actions-status">
-        <span class="battle-ap"></span>
-        <span class="battle-position"></span>
-        <span class="battle-weapon"></span>
-        <span class="battle-psi"></span>
-      </div>
-      <div class="battle-buttons">
-        ${buttons
-          .map(
-            ([key, action]) =>
-              `<button class="btn btn-secondary battle-btn" data-action="${action}" disabled>${t(
-                `ui.battle.button.${key}`,
-              )}</button>`,
-          )
-          .join('')}
-      </div>
-      <p class="battle-hint"></p>
-      <div class="battle-zones" hidden>
-        <p class="battle-angle-preview"></p>
-        <p class="battle-burst-preview" hidden></p>
-        <p class="battle-dodge-preview" hidden></p>
-        ${ZONES.map(
-          (zone) =>
-            `<button class="btn btn-secondary battle-zone-btn" data-zone="${zone}">${t(
-              `ui.battle.zone.${zone}`,
-            )}</button>`,
-        ).join('')}
-        <button class="btn battle-zone-cancel" data-zone="cancel">${t('ui.battle.button.close')}</button>
-      </div>
-      <div class="battle-items" hidden></div>
-      <p class="battle-error" hidden></p>
     </div>
     <div class="battle-modal" hidden>
       <div class="battle-modal-box panel">
@@ -537,17 +707,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
   `;
   container.replaceChildren(el);
 
-  // v0.5-fix: keep the action panel under the map, not below the growing
-  // participant/log column. The side column can scroll without moving it.
+  // The action panel stays under the map; the log lives in the bottom drawer.
   const layoutEl = /** @type {HTMLElement} */ (el.querySelector('.battle-layout'));
   const actionsPanel = /** @type {HTMLElement} */ (el.querySelector('.battle-actions'));
-  const battleMain = document.createElement('div');
-  battleMain.className = 'battle-main';
-  battleMain.append(
-    /** @type {HTMLElement} */ (el.querySelector('.battle-map-wrap')),
-    actionsPanel,
-  );
-  layoutEl.prepend(battleMain);
 
   const roundEl = /** @type {HTMLElement} */ (el.querySelector('.battle-round'));
   const turnEl = /** @type {HTMLElement} */ (el.querySelector('.battle-turn'));
@@ -567,7 +729,25 @@ export async function renderBattleMap(container, battleId, options = {}) {
   const dodgePreviewEl = /** @type {HTMLElement} */ (el.querySelector('.battle-dodge-preview'));
   const itemsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-items'));
   const buttonsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-buttons'));
+const planEl = /** @type {HTMLElement} */ (el.querySelector('.battle-plan'));
+const planListEl = /** @type {HTMLElement} */ (el.querySelector('.battle-plan-list'));
+const planTotalEl = /** @type {HTMLElement} */ (el.querySelector('.battle-plan-total'));
+const planTitleEl = /** @type {HTMLElement} */ (el.querySelector('.battle-plan-title'));
+const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-plan-clear'));
   const logButton = /** @type {HTMLElement} */ (el.querySelector('.battle-log-new'));
+  const logPanel = /** @type {HTMLElement} */ (el.querySelector('.battle-log-panel'));
+  const logToggle = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-log-toggle'));
+  const logFilterButtons = /** @type {HTMLButtonElement[]} */ ([
+    ...el.querySelectorAll('.battle-log-filter'),
+  ]);
+  const rosterEl = /** @type {HTMLElement} */ (el.querySelector('.battle-roster'));
+  const rosterToggle = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-roster-toggle'));
+  const apPipsEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ap-pips'));
+  const hpLabelEl = /** @type {HTMLElement} */ (el.querySelector('.battle-hp-label'));
+  const hpFillEl = /** @type {HTMLElement} */ (el.querySelector('.battle-hp-fill'));
+  const psiFillEl = /** @type {HTMLElement} */ (el.querySelector('.battle-psi-fill'));
+  rosterToggle.textContent = '▾';
+  logToggle.textContent = '▾';
   const abandonBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-btn'));
   const skipBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-skip-btn'));
   const modalEl = /** @type {HTMLElement} */ (el.querySelector('.battle-modal'));
@@ -576,10 +756,42 @@ export async function renderBattleMap(container, battleId, options = {}) {
   const statusEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ws-status'));
   const statusLabelEl = /** @type {HTMLElement} */ (el.querySelector('.battle-ws-label'));
   const muteBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-mute-btn'));
+  const weaponCardArt = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon-card-art'));
+  const weaponCardName = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon-card-name'));
+  const weaponCardAmmo = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon-card-ammo'));
+  const weaponCardStats = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon-card-stats'));
+  const weaponCardAp = /** @type {HTMLElement} */ (el.querySelector('.battle-weapon-card-ap'));
+  const ammoSelect = /** @type {HTMLSelectElement} */ (el.querySelector('.battle-ammo-select'));
+  const characterPortraitEl = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-portrait')
+  );
+  const characterNameEl = /** @type {HTMLElement} */ (el.querySelector('.battle-character-name'));
+  const characterHpLabel = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-hp-label')
+  );
+  const characterHpFill = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-hp-fill')
+  );
+  const characterPsiLabel = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-psi-label')
+  );
+  const characterPsiFill = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-psi-fill')
+  );
+  const characterApLabel = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-ap-label')
+  );
+  const characterApFill = /** @type {HTMLElement} */ (
+    el.querySelector('.battle-character-ap-fill')
+  );
+  const quickSlots = /** @type {HTMLButtonElement[]} */ ([
+    ...el.querySelectorAll('.battle-quick-slot'),
+  ]);
 
   const ui = {
     state: null,
     mapView: null,
+    initialCentered: false,
     mode: 'idle', // 'idle' | 'move' | 'shoot'
     selected: null,
     reachable: null,
@@ -588,9 +800,14 @@ export async function renderBattleMap(container, battleId, options = {}) {
     throwItem: null,
     throwTarget: null,
     abilityId: null,
+    abilityTarget: null,
+    tactical: false,
+    plan: [],
     busy: false,
     rewards: null,
-    logView: { lastLength: 0, dirty: false },
+    logView: { lastLength: 0, dirty: false, filter: 'all' },
+    inventory: /** @type {any[]} */ ([]),
+    ammoSignature: '',
   };
   let worldLocations = [];
   let abilityData = { abilities: [], available: false, cooldowns: {} };
@@ -602,6 +819,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
   let resultHandle = null;
   let resultShown = false;
   let resultTimer = null;
+  let planBusy = false;
   // v0.2-A4: weaponId → { burst, category }, used by the zone-preview hint and
   // to pick the shoot vs melee player animation.
   const weaponBurst = new Map();
@@ -652,6 +870,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
       resultTimer = null;
     }
     stopSocket();
+    document.removeEventListener('keydown', onBattleKeydown);
     resolvePending({ ok: false, error: 'offline' });
     resultHandle?.destroy();
     resultHandle = null;
@@ -694,6 +913,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ui.throwItem = null;
     ui.throwTarget = null;
     ui.abilityId = null;
+    ui.abilityTarget = null;
     ui.mapView?.setAreaPreview?.(null);
     zonesEl.hidden = true;
     itemsEl.hidden = true;
@@ -708,6 +928,241 @@ export async function renderBattleMap(container, battleId, options = {}) {
   function clearError() {
     errorEl.hidden = true;
     errorEl.textContent = '';
+  }
+
+  function renderSidePanels(state, player) {
+    const info = player?.equipment?.weaponId
+      ? weaponBurst.get(player.equipment.weaponId)
+      : null;
+    const item = info?.item;
+    weaponCardArt.replaceChildren(
+      item ? itemIcon(item, '—', 'battle-weapon-card-icon') : document.createTextNode('—'),
+    );
+    weaponCardName.textContent = item
+      ? t(item.nameKey)
+      : t('ui.battle.weapon_card.none');
+    if (player && item) {
+      const loaded = player.weaponCharges ?? item.charges ?? 0;
+      const capacity = (item.charges ?? 0) + (player.weaponCondition?.magazine ?? 0);
+      const selected = player.ammoChoices?.find(
+        (choice) => choice.itemId === player.ammoChoiceId,
+      );
+      const ammoName = selected
+        ? t(selected.nameKey)
+        : item.ammoType
+          ? t(`item.ammo_${item.ammoType}.name`)
+          : '';
+      weaponCardAmmo.textContent = [
+        `${loaded} / ${capacity}`,
+        player.ammoReserve !== undefined
+          ? t('ui.battle.weapon_card.reserve', { n: player.ammoReserve })
+          : '',
+        ammoName,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+      weaponCardStats.textContent = t('ui.battle.weapon_card.stats', {
+        min: item.damage?.min ?? 0,
+        max: item.damage?.max ?? 0,
+        range: item.range ?? 0,
+        pen: item.pen ?? item.penetration ?? 0,
+      });
+      weaponCardAp.textContent = t('ui.battle.weapon_card.ap', {
+        ap: shootApOf(state, info.category),
+      });
+    } else {
+      weaponCardAmmo.textContent = '';
+      weaponCardStats.textContent = '';
+      weaponCardAp.textContent = '';
+    }
+
+    const choices = (player?.ammoChoices ?? []).filter(
+      (choice) => choice.rounds > 0 || choice.itemId === player?.ammoChoiceId,
+    );
+    const signature = `${player?.ammoChoiceId ?? ''}|${choices
+      .map((choice) => `${choice.itemId}:${choice.rounds}`)
+      .join(',')}`;
+    if (signature !== ui.ammoSignature) {
+      ui.ammoSignature = signature;
+      ammoSelect.replaceChildren();
+      if (choices.length === 0) {
+        const option = document.createElement('option');
+        option.value = '';
+        option.textContent = t('ui.battle.weapon_card.no_ammo');
+        ammoSelect.append(option);
+      } else {
+        for (const choice of choices) {
+          const option = document.createElement('option');
+          option.value = choice.itemId;
+          const bonus = choice.damageBonus + choice.penBonus;
+          option.textContent = `${t(choice.nameKey)} (${choice.rounds})${
+            bonus > 0 ? ` +${bonus}` : ''
+          }`;
+          option.selected = choice.itemId === player?.ammoChoiceId;
+          ammoSelect.append(option);
+        }
+      }
+      ammoSelect.disabled = choices.length < 2;
+    }
+
+    if (!characterPortraitEl.childElementCount) {
+      characterPortraitEl.append(
+        characterPortrait(
+          options.character ?? {
+            gender: player?.gender,
+          },
+          'battle-character-portrait-img',
+        ),
+      );
+    }
+    const character = options.character;
+    characterNameEl.textContent = `${character?.name ?? player?.characterName ?? ''}${
+      player?.level ? ` · ${player.level}` : ''
+    }`;
+    if (player) {
+      characterHpLabel.textContent = t('ui.battle.hud.hp', {
+        cur: player.hp ?? 0,
+        max: player.hpMax ?? 0,
+      });
+      characterHpFill.style.width = `${Math.max(
+        0,
+        Math.min(100, ((player.hp ?? 0) / Math.max(1, player.hpMax ?? 1)) * 100),
+      )}%`;
+      characterPsiLabel.textContent = t('ui.battle.psi', {
+        cur: player.psi ?? 0,
+        max: player.psiMax ?? 0,
+      });
+      characterPsiFill.style.width = `${Math.max(
+        0,
+        Math.min(100, ((player.psi ?? 0) / Math.max(1, player.psiMax ?? 1)) * 100),
+      )}%`;
+      characterApLabel.textContent = t('ui.battle.ap', {
+        cur: player.ap ?? 0,
+        max: player.apMax ?? 0,
+      });
+      characterApFill.style.width = `${Math.max(
+        0,
+        Math.min(100, ((player.ap ?? 0) / Math.max(1, player.apMax ?? 1)) * 100),
+      )}%`;
+    }
+  }
+
+  function renderQuickbar(state, player) {
+    const active =
+      state.status === 'active' &&
+      Boolean(player) &&
+      state.currentActorId === player.id;
+    const weaponInfo = player?.equipment?.weaponId
+      ? weaponBurst.get(player.equipment.weaponId)
+      : null;
+    const medkit = ui.inventory.find(
+      (row) =>
+        row.item?.type === 'consumable' && (row.item.effect?.heal ?? 0) > 0,
+    );
+    const abilities = abilityData.available ? abilityData.abilities.slice(0, 4) : [];
+    const slots = [
+      {
+        icon: weaponInfo?.item
+          ? itemIcon(weaponInfo.item, '—', 'battle-quick-icon-img')
+          : document.createTextNode('—'),
+        name: weaponInfo ? t(weaponInfo.nameKey) : t('ui.battle.quickbar.empty'),
+        meta:
+          weaponInfo && player
+            ? t('ui.battle.quickbar.ap', { ap: shootApOf(state, weaponInfo.category) })
+            : '',
+        enabled: active && Boolean(weaponInfo),
+        action: () => void openWeapons(),
+      },
+      {
+        icon: medkit
+          ? itemIcon(medkit.item, '+', 'battle-quick-icon-img')
+          : document.createTextNode('+'),
+        name: medkit
+          ? `${t(medkit.item.nameKey)} ×${medkit.qty}`
+          : t('ui.battle.quickbar.empty'),
+        meta: medkit
+          ? t('ui.battle.quickbar.ap', { ap: apCostOf(state, 'useItem', 8) })
+          : '',
+        enabled: active && Boolean(medkit) && (player?.ap ?? 0) >= apCostOf(state, 'useItem', 8),
+        action: () => {
+          if (medkit) {
+            void doAction({
+              type: 'useItem',
+              itemId: medkit.itemId,
+              inventoryId: medkit.inventoryId,
+            });
+          } else {
+            void openItems();
+          }
+        },
+      },
+      ...abilities.map((ability) => {
+        const cooldown = player?.abilityCooldowns?.[ability.id] ?? 0;
+        return {
+          icon: document.createTextNode(ability.icon || '✦'),
+          name: t(ability.nameKey),
+          meta:
+            cooldown > 0
+              ? t('ui.battle.abilities.cooldown', { n: cooldown })
+              : t('ui.battle.quickbar.ap', { ap: ability.costAp }),
+          enabled:
+            active &&
+            cooldown === 0 &&
+            (player?.ap ?? 0) >= ability.costAp &&
+            (player?.psi ?? 0) >= ability.costPsi,
+          action: () => activateAbility(ability),
+        };
+      }),
+    ];
+    quickSlots.forEach((button, index) => {
+      const slot = slots[index];
+      const iconEl = button.querySelector('.battle-quick-icon');
+      const nameEl = button.querySelector('.battle-quick-name');
+      const metaEl = button.querySelector('.battle-quick-meta');
+      if (!slot) {
+        iconEl?.replaceChildren(document.createTextNode('·'));
+        if (nameEl) nameEl.textContent = '';
+        if (metaEl) metaEl.textContent = '';
+        button.disabled = true;
+        button.removeAttribute('title');
+        return;
+      }
+      iconEl?.replaceChildren(slot.icon);
+      if (nameEl) nameEl.textContent = slot.name;
+      if (metaEl) metaEl.textContent = slot.meta;
+      button.disabled = !slot.enabled;
+      button.title = `${index + 1}: ${slot.name}`;
+      button.onclick = slot.enabled ? slot.action : null;
+    });
+  }
+
+  function activateQuickSlot(index) {
+    const player = playerOf(ui.state);
+    if (!player || ui.state?.currentActorId !== player.id) return;
+    const button = quickSlots[index - 1];
+    if (button?.disabled) return;
+    if (index === 1) {
+      void openWeapons();
+      return;
+    }
+    if (index === 2) {
+      const medkit = ui.inventory.find(
+        (row) =>
+          row.item?.type === 'consumable' && (row.item.effect?.heal ?? 0) > 0,
+      );
+      if (medkit) {
+        void doAction({
+          type: 'useItem',
+          itemId: medkit.itemId,
+          inventoryId: medkit.inventoryId,
+        });
+      } else {
+        void openItems();
+      }
+      return;
+    }
+    const ability = abilityData.abilities[index - 3];
+    if (ability) activateAbility(ability);
   }
 
   function redraw() {
@@ -759,6 +1214,26 @@ export async function renderBattleMap(container, battleId, options = {}) {
 
     if (player) {
       apEl.textContent = t('ui.battle.ap', { cur: player.ap, max: player.apMax });
+      if (apPipsEl) {
+        const max = Math.max(0, Math.min(40, player.apMax ?? 0));
+        const filled = Math.max(0, Math.min(max, player.ap ?? 0));
+        const pips = document.createDocumentFragment();
+        for (let i = 0; i < max; i += 1) {
+          const pip = document.createElement('i');
+          pip.className = i < filled ? 'battle-ap-pip filled' : 'battle-ap-pip';
+          pips.append(pip);
+        }
+        apPipsEl.replaceChildren(pips);
+      }
+      if (hpLabelEl && hpFillEl) {
+        hpLabelEl.textContent = t('ui.battle.hud.hp', {
+          cur: player.hp ?? 0,
+          max: player.hpMax ?? 0,
+        });
+        const pct = Math.max(0, Math.min(100, ((player.hp ?? 0) / Math.max(1, player.hpMax ?? 1)) * 100));
+        hpFillEl.style.width = `${pct}%`;
+        hpFillEl.dataset.level = pct <= 25 ? 'low' : pct <= 60 ? 'mid' : 'high';
+      }
       positionEl.textContent = t(`ui.battle.position.${player.position}`);
       const hasWeapon = player.equipment.weaponId !== null;
       const held = player.equipment.weaponId
@@ -785,9 +1260,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
         parts.push(t('ui.battle.weapon_condition', { pct }));
       }
       weaponEl.textContent = parts.join(' • ');
-      psiEl.textContent = abilityData.available && (player.psiMax ?? 0) > 0
+      const hasPsi = abilityData.available && (player.psiMax ?? 0) > 0;
+      psiEl.textContent = hasPsi
         ? t('ui.battle.psi', { cur: player.psi ?? 0, max: player.psiMax })
         : '';
+      if (psiFillEl) {
+        const pct = hasPsi
+          ? Math.max(0, Math.min(100, ((player.psi ?? 0) / Math.max(1, player.psiMax ?? 1)) * 100))
+          : 0;
+        psiFillEl.style.width = `${pct}%`;
+      }
     }
 
     hintEl.textContent =
@@ -795,7 +1277,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
         ? t('ui.battle.mode.move')
         : ui.mode === 'shoot'
           ? t('ui.battle.mode.shoot')
-          : ui.mode === 'throw'
+          : ui.mode === 'ground'
+            ? t('ui.battle.mode.ground')
+            : ui.mode === 'throw'
             ? t('ui.battle.mode.throw')
             : ui.mode === 'flare'
               ? t('ui.battle.mode.flare')
@@ -835,6 +1319,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
 
     // Button availability (server still validates everything).
+    renderPlan();
     const hasWeapon = player && player.equipment.weaponId !== null;
     const hasMagazine = hasWeapon && player.weaponCharges !== undefined;
     const weaponInfo = player?.equipment?.weaponId
@@ -851,6 +1336,12 @@ export async function renderBattleMap(container, battleId, options = {}) {
       // Throw AP is item-specific (throwable.apCost), so the toolbar only
       // checks that any AP remains; the server validates the exact cost.
       throw: active && player.ap > 0,
+      ground:
+        active &&
+        hasWeapon &&
+        weaponInfo?.category !== 'flare' &&
+        (!hasMagazine || player.weaponCharges > 0) &&
+        player.ap >= (weaponInfo ? shootApOf(state, weaponInfo.category) : 8),
       flare:
         active &&
         hasWeapon &&
@@ -859,6 +1350,10 @@ export async function renderBattleMap(container, battleId, options = {}) {
         player.ap >= apCostOf(state, 'shootFlare', 6),
       aim: active && player.ap >= apCostOf(state, 'aim', 5),
       stance: active,
+      stance_stand: active,
+      stance_crouch: active,
+      stance_run: active,
+      stance_cover: active,
       reload:
         active &&
         hasMagazine &&
@@ -875,22 +1370,76 @@ export async function renderBattleMap(container, battleId, options = {}) {
             (player.abilityCooldowns?.[ability.id] ?? 0) === 0,
         ),
       flee: active && player.position === 'run',
+      tactical: active,
       end_turn: active,
     };
     const playerArmBroken =
       player?.effects?.some((effect) => effect.id === 'arm_broken') ?? false;
+    const abilityCost = abilityData.abilities.length > 0
+      ? Math.min(...abilityData.abilities.map((ability) => ability.costAp))
+      : 0;
+    const costFor = (action) => {
+      switch (action) {
+        case 'shoot':
+        case 'ground':
+          return weaponInfo ? shootApOf(state, weaponInfo.category) : 8;
+        case 'flare':
+          return apCostOf(state, 'shootFlare', 6);
+        case 'aim':
+          return apCostOf(state, 'aim', 5);
+        case 'item':
+          return apCostOf(state, 'useItem', 8);
+        case 'weapon':
+          return apCostOf(state, 'switchWeapon', 4);
+        case 'reload': {
+          const category = weaponInfo?.category;
+          if (!category || category === 'melee') return 0;
+          return apCostOf(
+            state,
+            `reload${category.charAt(0).toUpperCase()}${category.slice(1)}`,
+            5,
+          );
+        }
+        case 'stance_stand':
+        case 'stance_crouch':
+          return apCostOf(state, 'setStanceStandCrouch', 3);
+        case 'stance_run':
+          return apCostOf(state, 'setStanceRunEnter', 3);
+        case 'stance_cover':
+          return apCostOf(state, 'setStanceCover', 5);
+        case 'stance':
+          return apCostOf(state, 'setStanceStandCrouch', 3);
+        case 'ability':
+          return abilityCost;
+        default:
+          return 0;
+      }
+    };
     for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
       buttonsEl.querySelectorAll('.battle-btn')
     )) {
-      btn.disabled = !availability[btn.dataset.action];
-      btn.classList.toggle('active', btn.dataset.action === ui.mode);
-      if (btn.dataset.action === 'shoot' && playerArmBroken) {
+      const action = btn.dataset.action;
+      btn.disabled = !availability[action];
+      btn.classList.toggle('active', action === ui.mode);
+      const cost = costFor(action);
+      const badge = btn.querySelector('.battle-btn-cost');
+      if (badge) badge.textContent = cost > 0 ? `[${cost}]` : '';
+      if (action === 'shoot' && playerArmBroken) {
         btn.title = t('battle.error.arm_broken');
-      } else if (btn.dataset.action === 'flare') {
+      } else if (action === 'flare') {
         btn.title = t('ui.battle.button.flare_hint');
+      } else if (btn.disabled) {
+        btn.title = t('ui.battle.button.disabled');
       } else {
         btn.removeAttribute('title');
       }
+    }
+    // Stance buttons show which posture is current.
+    for (const key of ['stand', 'crouch', 'run', 'cover']) {
+      const btn = /** @type {HTMLButtonElement | null} */ (
+        buttonsEl.querySelector(`[data-action="stance_${key}"]`)
+      );
+      btn?.classList.toggle('active', player?.position === key);
     }
 
     const highlight = {
@@ -927,12 +1476,65 @@ export async function renderBattleMap(container, battleId, options = {}) {
         backgroundUrl,
         seed: state.id,
         onHexClick: handleHexClick,
-        onHexHover: () => {
-          // Hover outline is handled inside hexRender (no full redraw).
+        onHexHover: (hex) => {
+          if (!hex) {
+            redraw();
+            return;
+          }
+          const player = ui.state ? playerOf(ui.state) : null;
+          if (!player) return;
+          if (ui.mode === 'move' && ui.reachable) {
+            const path = buildPath(player.hex, hex, ui.reachable);
+            if (path && path.length > 0) {
+              const position = player.position ?? 'stand';
+              const key = position === 'run'
+                ? 'moveRun'
+                : position === 'crouch'
+                  ? 'moveCrouch'
+                  : 'moveStand';
+              const stepCost = apCostOf(ui.state, key, 4);
+              hintEl.textContent = t('ui.battle.move_cost', {
+                steps: path.length,
+                ap: path.length * stepCost,
+              });
+              return;
+            }
+          } else if (ui.mode === 'idle') {
+            const steps = hexDistance(player.hex, hex);
+            if (steps > 0) {
+              const position = player.position ?? 'stand';
+              const key = position === 'run'
+                ? 'moveRun'
+                : position === 'crouch'
+                  ? 'moveCrouch'
+                  : 'moveStand';
+              const stepCost = apCostOf(ui.state, key, 4);
+              hintEl.textContent = t('ui.battle.move_cost', {
+                steps,
+                ap: steps * stepCost,
+              });
+              return;
+            }
+          }
+          if (ui.mode === 'shoot' || ui.mode === 'ground' || ui.mode === 'flare') {
+            hintEl.textContent = t('ui.battle.range_hint', {
+              n: hexDistance(player.hex, hex),
+            });
+          }
         },
       });
     }
-    renderParticipants(participantsEl, state.participants);
+    if (!ui.initialCentered && ui.mapView && player) {
+      ui.mapView.centerOn?.(player.hex);
+      ui.initialCentered = true;
+    }
+    renderSidePanels(state, player);
+    renderQuickbar(state, player);
+    const turnOrder = new Map((state.turnOrder ?? []).map((id, index) => [id, index]));
+    const orderedParticipants = [...state.participants].sort(
+      (a, b) => (turnOrder.get(a.id) ?? 99) - (turnOrder.get(b.id) ?? 99),
+    );
+    renderParticipants(participantsEl, orderedParticipants, state.currentActorId);
     renderLog(logEl, logButton, state.log, state.participants, ui.logView);
     // A finished battle (victory/defeat/fled) still needs a way back to the
     // location: the abandon endpoint only applies to active battles. Use an
@@ -985,8 +1587,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
     for (const trigger of effects.robotClips) {
       ui.mapView?.playRobotClip(trigger.id, trigger.clip);
     }
+    for (const trigger of effects.mobClips) {
+      ui.mapView?.playMobClip(trigger.id, trigger.clip);
+    }
     for (const moved of effects.moves) {
       ui.mapView?.playPlayerClip('walk', mirrorsFacing(moved.facing) ? -1 : 1);
+    }
+    if (effects.playerFire) {
+      const player = ui.state ? playerOf(ui.state) : null;
+      const info = player?.equipment?.weaponId
+        ? weaponBurst.get(player.equipment.weaponId)
+        : null;
+      audio.playWeaponFire(info);
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
     for (const hit of effects.hits) {
@@ -1028,7 +1640,13 @@ export async function renderBattleMap(container, battleId, options = {}) {
       flashPose(changed.id);
       audio.playStance();
     }
-    if (effects.reload) audio.playReload();
+    if (effects.reload) {
+      const player = ui.state ? playerOf(ui.state) : null;
+      const info = player?.equipment?.weaponId
+        ? weaponBurst.get(player.equipment.weaponId)
+        : null;
+      audio.playWeaponReload(info);
+    }
   }
 
   function handleStateMessage(state, animate = true) {
@@ -1239,9 +1857,174 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }, 30_000);
   }
 
+  function weaponCategoryOf(state) {
+    const player = state ? playerOf(state) : null;
+    return weaponBurst.get(player?.equipment?.weaponId)?.category ?? 'light';
+  }
+
+  function plannedCost(action) {
+    const state = ui.state;
+    if (!state) return 0;
+    const category = weaponCategoryOf(state);
+    switch (action.type) {
+      case 'move': {
+        const position = playerOf(state)?.position ?? 'stand';
+        const key = position === 'run' ? 'moveRun' : position === 'crouch' ? 'moveCrouch' : 'moveStand';
+        return apCostOf(state, key, 4);
+      }
+      case 'shoot':
+        return shootApOf(state, category);
+      case 'useAbility': {
+        const ability = abilityData.abilities.find((entry) => entry.id === action.abilityId);
+        return ability?.costAp ?? 0;
+      }
+      case 'reload': {
+        if (category === 'melee') return 0;
+        const key = `reload${category.charAt(0).toUpperCase()}${category.slice(1)}`;
+        return apCostOf(state, key, 5);
+      }
+      case 'aim':
+        return apCostOf(state, 'aim', 5);
+      case 'useItem':
+        return apCostOf(state, 'useItem', 8);
+      case 'switchWeapon':
+        return apCostOf(state, 'switchWeapon', 4);
+      case 'fireFlare':
+        return apCostOf(state, 'shootFlare', 6);
+      case 'setStance':
+        if (action.stance === 'cover') return apCostOf(state, 'setStanceCover', 5);
+        if (action.stance === 'run') return apCostOf(state, 'setStanceRunEnter', 3);
+        return apCostOf(state, 'setStanceStandCrouch', 3);
+      default:
+        return 0;
+    }
+  }
+
+  function plannedLabel(action) {
+    const state = ui.state;
+    switch (action.type) {
+      case 'move':
+        return t('ui.battle.plan.move');
+      case 'shoot': {
+        if (action.to && !action.targetId) {
+          return t('ui.battle.plan.ground', { q: action.to.q, r: action.to.r });
+        }
+        const target = state?.participants.find((p) => p.id === action.targetId);
+        return t('ui.battle.plan.shoot', {
+          target: target ? participantName(target) : action.targetId,
+        });
+      }
+      case 'useAbility': {
+        const ability = abilityData.abilities.find((entry) => entry.id === action.abilityId);
+        return ability ? t(ability.nameKey) : action.abilityId;
+      }
+      case 'reload':
+        return t('ui.battle.plan.reload');
+      case 'useItem':
+        return t('ui.battle.plan.item');
+      case 'throw':
+        return t('ui.battle.plan.throw');
+      case 'fireFlare':
+        return t('ui.battle.plan.flare');
+      case 'switchWeapon':
+        return t('ui.battle.plan.weapon');
+      case 'aim':
+        return t('ui.battle.plan.aim');
+      case 'setStance':
+        return t(`ui.battle.position.${action.stance}`);
+      case 'flee':
+        return t('ui.battle.button.flee');
+      default:
+        return action.type;
+    }
+  }
+
+  function renderPlan() {
+    planEl.hidden = !ui.tactical;
+    if (!ui.tactical) return;
+    planTitleEl.textContent = t('ui.battle.plan.title');
+    planClearEl.textContent = t('ui.battle.plan.clear');
+    planClearEl.disabled = ui.plan.length === 0;
+    planListEl.replaceChildren();
+    let total = 0;
+    for (const [index, entry] of ui.plan.entries()) {
+      total += entry.cost;
+      const chip = document.createElement('span');
+      chip.className = 'battle-plan-chip';
+      chip.dataset.index = String(index);
+      chip.textContent = `${index + 1}. ${entry.label} [${entry.cost}]`;
+      planListEl.append(chip);
+    }
+    planTotalEl.textContent = t('ui.battle.plan.total', {
+      count: ui.plan.length,
+      ap: total,
+    });
+  }
+
+  function queuePlannedAction(action) {
+    const cost = plannedCost(action);
+    ui.plan.push({ action, cost, label: plannedLabel(action) });
+    clearMode();
+    renderPlan();
+    hintEl.textContent = t('ui.battle.plan.hint', { count: ui.plan.length });
+    redraw();
+    return true;
+  }
+
+  function clearPlan() {
+    ui.plan = [];
+    renderPlan();
+  }
+
+  function removeLastPlanned() {
+    if (ui.plan.length === 0) return;
+    ui.plan.pop();
+    renderPlan();
+    hintEl.textContent = t('ui.battle.plan.hint', { count: ui.plan.length });
+  }
+
+  async function executePlan(endTurn = true) {
+    if (!ui.state || ui.state.status !== 'active' || planBusy) return false;
+    planBusy = true;
+    try {
+      const actions = ui.plan.map((entry) => entry.action);
+      if (endTurn) actions.push({ type: 'endTurn' });
+      if (actions.length === 0) return true;
+      hintEl.textContent = t('ui.battle.enemy_turn');
+      const { status, data } = await postBattleActions(battleId, actions, getLang()).catch(() => ({
+        status: 0,
+        data: null,
+      }));
+      if (!data) {
+        showError('offline');
+        return false;
+      }
+      if (data.state) handleStateMessage(data.state, true);
+      if (status === 200 && data.ok) {
+        clearPlan();
+        clearMode();
+        redraw();
+        return true;
+      }
+      showError(data.error ?? 'invalid_action');
+      if (data.state) handleStateMessage(data.state, true);
+      clearPlan();
+      redraw();
+      return false;
+    } finally {
+      planBusy = false;
+    }
+  }
+
   async function doAction(action, options = {}) {
     clearError();
     if (!ui.state || ui.state.status !== 'active') return false;
+    // v0.17: tactical mode collects the whole plan locally and submits it in
+    // one batch. Flee stays immediate because it ends the battle.
+    if (ui.tactical) {
+      if (action.type === 'endTurn') return executePlan(true);
+      if (action.type !== 'flee') return queuePlannedAction(action);
+    }
     // The enemy turn is resolved on the server before the update is broadcast;
     // this hint is visible only during that short round trip.
     if (action.type === 'endTurn') {
@@ -1280,6 +2063,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
       // clearing a mode changes the highlights/zones the player sees.
       const hadMode = ui.mode !== 'idle' || !zonesEl.hidden;
       clearMode();
+      if (action.type === 'useItem' || action.type === 'switchWeapon') {
+        void loadWeaponBurst();
+      }
       if (hadMode || !result.state) redraw();
       return true;
     }
@@ -1323,9 +2109,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
     const me = ui.state ? playerOf(ui.state) : null;
     return ui.state?.participants.find((p) => {
       if (p.hp <= 0 || p.hex.q !== hex.q || p.hex.r !== hex.r) return false;
-      if (p.kind === 'mob') return true;
-      return Boolean(me && p.kind === 'player' && sideOfParticipant(p) !== sideOfParticipant(me));
+      // v0.21: friendly NPCs share the player side, so they must not become
+      // attack targets just because they use the mob participant kind.
+      return Boolean(me && sideOfParticipant(p) !== sideOfParticipant(me));
     });
+  }
+
+  /** v0.16: healing abilities may target the caster or an ally. */
+  function findAnyParticipantAt(hex) {
+    return ui.state?.participants.find(
+      (p) => p.hp > 0 && p.hex.q === hex.q && p.hex.r === hex.r,
+    );
   }
 
   function findCrateAt(hex) {
@@ -1421,9 +2215,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
     }
   }
 
-  function handleHexClick(hex) {
+  function handleHexClick(hex, event = null) {
     if (!ui.state || ui.busy) return;
     ui.selected = hex;
+
+    // v0.17: Ctrl+click fires at the hex instead of ordering a move. An
+    // occupied hex is resolved as a normal shot by the server.
+    if (event?.ctrlKey && ui.mode === 'idle') {
+      void doAction({ type: 'shoot', to: hex });
+      return;
+    }
 
     // Clicking a live mob directly starts an attack without the toolbar button.
     if (ui.mode === 'idle') {
@@ -1475,8 +2276,33 @@ export async function renderBattleMap(container, battleId, options = {}) {
       return;
     }
 
+    if (ui.mode === 'ground') {
+      clearMode();
+      void doAction({ type: 'shoot', to: hex });
+      return;
+    }
+
     if (ui.mode === 'ability' && ui.abilityId) {
-      const target = findMobAt(hex);
+      const ability = abilityData.abilities.find((entry) => entry.id === ui.abilityId);
+      if (ability?.targeting === 'hex') {
+        // Area abilities need a deliberate second click: the first shows the
+        // radius so friendly fire is a conscious choice.
+        if (
+          ui.abilityTarget &&
+          ui.abilityTarget.q === hex.q &&
+          ui.abilityTarget.r === hex.r
+        ) {
+          const abilityId = ui.abilityId;
+          const to = { q: hex.q, r: hex.r };
+          clearMode();
+          void doAction({ type: 'useAbility', abilityId, to });
+          return;
+        }
+        ui.abilityTarget = { q: hex.q, r: hex.r };
+        ui.mapView?.setAreaPreview?.(hex, ability.radius ?? 1);
+        return;
+      }
+      const target = ability?.heal ? findAnyParticipantAt(hex) : findMobAt(hex);
       if (!target) {
         showError('invalid_ability_target');
         return;
@@ -1646,6 +2472,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
     zonesEl.hidden = true;
   }
 
+  function activateAbility(ability) {
+    if (ability.targeting === 'self') {
+      itemsEl.hidden = true;
+      void doAction({ type: 'useAbility', abilityId: ability.id });
+      return;
+    }
+    ui.abilityId = ability.id;
+    ui.mode = 'ability';
+    itemsEl.hidden = true;
+    redraw();
+  }
+
   function openAbilities() {
     clearError();
     const player = playerOf(ui.state);
@@ -1660,7 +2498,15 @@ export async function renderBattleMap(container, battleId, options = {}) {
       empty.textContent = t('ui.battle.abilities.empty');
       itemsEl.append(empty);
     }
+    let lastSource = null;
     for (const ability of abilityData.abilities) {
+      if (ability.source && ability.source !== lastSource) {
+        lastSource = ability.source;
+        const sourceTitle = document.createElement('p');
+        sourceTitle.className = 'battle-side-title';
+        sourceTitle.textContent = t(`ui.battle.abilities.source.${ability.source}`);
+        itemsEl.append(sourceTitle);
+      }
       const cooldown = player.abilityCooldowns?.[ability.id] ?? 0;
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary battle-item-btn battle-ability-btn';
@@ -1671,21 +2517,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
       if (cooldown > 0) {
         btn.textContent += ` · ${t('ui.battle.abilities.cooldown', { n: cooldown })}`;
       }
+      if (ability.targeting === 'hex') {
+        btn.textContent += ` · ${t('ui.battle.abilities.radius_hint', {
+          n: ability.radius ?? 1,
+        })}`;
+      }
       btn.title = t(ability.descriptionKey);
       btn.disabled =
         cooldown > 0 ||
         player.ap < ability.costAp ||
         (player.psi ?? 0) < ability.costPsi;
       btn.addEventListener('click', () => {
-        if (ability.targeting === 'self') {
-          itemsEl.hidden = true;
-          void doAction({ type: 'useAbility', abilityId: ability.id });
-          return;
-        }
-        ui.abilityId = ability.id;
-        ui.mode = 'ability';
-        itemsEl.hidden = true;
-        redraw();
+        activateAbility(ability);
       });
       itemsEl.append(btn);
     }
@@ -1846,9 +2689,36 @@ export async function renderBattleMap(container, battleId, options = {}) {
     ui.logView.dirty = false;
     logButton.hidden = true;
   });
+  logToggle.addEventListener('click', () => {
+    const expanded = logPanel.classList.toggle('expanded');
+    logToggle.setAttribute('aria-expanded', String(expanded));
+    logToggle.textContent = expanded ? '▴' : '▾';
+  });
+  for (const filterBtn of logFilterButtons) {
+    filterBtn.addEventListener('click', () => {
+      ui.logView.filter = filterBtn.dataset.filter ?? 'all';
+      ui.logView.lastLength = 0;
+      ui.logView.dirty = false;
+      logEl.replaceChildren();
+      logButton.hidden = true;
+      for (const other of logFilterButtons) {
+        other.classList.toggle('active', other === filterBtn);
+      }
+      redraw();
+    });
+  }
+  rosterToggle.addEventListener('click', () => {
+    const collapsed = rosterEl.classList.toggle('collapsed');
+    rosterToggle.textContent = collapsed ? '▸' : '▾';
+  });
   muteBtn.addEventListener('click', () => {
     audio.toggleMuted();
     renderMute();
+  });
+
+  ammoSelect.addEventListener('change', () => {
+    if (!ammoSelect.value) return;
+    void doAction({ type: 'selectAmmo', itemId: ammoSelect.value });
   });
 
   buttonsEl.addEventListener('click', (event) => {
@@ -1865,6 +2735,13 @@ export async function renderBattleMap(container, battleId, options = {}) {
       case 'shoot':
         enterMode('shoot');
         break;
+      case 'ground':
+        ui.mode = 'ground';
+        ui.pendingTarget = null;
+        ui.selected = null;
+        clearError();
+        redraw();
+        break;
       case 'throw':
         openThrowables();
         break;
@@ -1877,6 +2754,18 @@ export async function renderBattleMap(container, battleId, options = {}) {
       case 'stance':
         doAction({ type: 'setStance', stance: nextStance(player.position) });
         break;
+      case 'stance_stand':
+        doAction({ type: 'setStance', stance: 'stand' });
+        break;
+      case 'stance_crouch':
+        doAction({ type: 'setStance', stance: 'crouch' });
+        break;
+      case 'stance_run':
+        doAction({ type: 'setStance', stance: 'run' });
+        break;
+      case 'stance_cover':
+        doAction({ type: 'setStance', stance: 'cover' });
+        break;
       case 'reload':
         doAction({ type: 'reload' });
         break;
@@ -1888,6 +2777,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
         break;
       case 'ability':
         openAbilities();
+        break;
+      case 'tactical':
+        ui.tactical = !ui.tactical;
+        if (!ui.tactical) clearPlan();
+        btn.classList.toggle('active', ui.tactical);
+        btn.textContent = ui.tactical
+          ? t('ui.battle.button.tactical_off')
+          : t('ui.battle.button.tactical');
+        renderPlan();
+        redraw();
         break;
       case 'flee':
         doAction({ type: 'flee' });
@@ -1929,12 +2828,17 @@ export async function renderBattleMap(container, battleId, options = {}) {
   async function loadWeaponBurst() {
     const { status, data } = await getInventory().catch(() => ({ status: 0, data: null }));
     if (status !== 200 || !data?.items) return;
+    ui.inventory = data.items;
     for (const row of data.items) {
       if (row.item?.type !== 'weapon') continue;
       weaponBurst.set(row.item.id, {
+        id: row.item.id,
+        item: row.item,
+        inventoryId: row.inventoryId,
         burst: row.item.burst ?? 1,
         category: row.item.weaponCategory,
         nameKey: row.item.nameKey,
+        tags: row.item.tags ?? [],
       });
     }
     redraw();
@@ -1946,6 +2850,69 @@ export async function renderBattleMap(container, battleId, options = {}) {
     abilityData = data;
     redraw();
   }
+
+  planClearEl.addEventListener('click', () => {
+    clearPlan();
+    redraw();
+  });
+
+  function onBattleKeydown(event) {
+    if (!el.isConnected) {
+      document.removeEventListener('keydown', onBattleKeydown);
+      return;
+    }
+    const target = /** @type {HTMLElement | null} */ (event.target);
+    if (
+      target &&
+      (target.tagName === 'INPUT' ||
+        target.tagName === 'TEXTAREA' ||
+        target.tagName === 'SELECT' ||
+        target.isContentEditable)
+    ) {
+      return;
+    }
+    if (!ui.state || ui.state.status !== 'active') return;
+    const player = playerOf(ui.state);
+    if (!player || ui.state.currentActorId !== player.id) return;
+    if (event.key === 'Escape') {
+      if (!modalEl.hidden) {
+        modalEl.hidden = true;
+        return;
+      }
+      if (ui.mode !== 'idle' || !itemsEl.hidden || !zonesEl.hidden) {
+        clearMode();
+        redraw();
+      }
+      return;
+    }
+    if (event.key === 'e' || event.key === 'E') {
+      event.preventDefault();
+      void doAction({ type: 'endTurn' });
+      return;
+    }
+    if (event.key === 'r' || event.key === 'R') {
+      event.preventDefault();
+      void doAction({ type: 'reload' });
+      return;
+    }
+    if (/^[1-6]$/.test(event.key)) {
+      event.preventDefault();
+      activateQuickSlot(Number(event.key));
+      return;
+    }
+    if (!ui.tactical) return;
+    if (event.key === 'u' || event.key === 'U' || event.key === 'Backspace') {
+      event.preventDefault();
+      removeLastPlanned();
+      return;
+    }
+    if (event.key === 'Delete') {
+      event.preventDefault();
+      clearPlan();
+      redraw();
+    }
+  }
+  document.addEventListener('keydown', onBattleKeydown);
 
   const worldRes = await getWorld().catch(() => ({ status: 0, data: null }));
   worldLocations = worldRes.data?.locations ?? [];

@@ -212,7 +212,7 @@ describe('psi framework', () => {
     expect(
       shielded.newState.participants.find((p) => p.id === 'player')!.effects
         .find((effect) => effect.id === 'ability_psi_shield')?.payload,
-    ).toMatchObject({ damageReduction: 25 });
+    ).toMatchObject({ damageReduction: 30 });
 
     const stunned = act(makeState([player(), mob()]), {
       type: 'useAbility', abilityId: 'psi_stun', targetId: 'mob_1',

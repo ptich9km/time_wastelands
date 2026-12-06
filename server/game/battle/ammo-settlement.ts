@@ -22,6 +22,56 @@ export function settleAmmoAfterBattle(
   weapon: Item | undefined,
   items: Item[],
 ): AmmoSettlement {
+  // v0.21: per-item pools are authoritative when present, so AP rounds are
+  // deducted from their own packs instead of the first medium-caliber pack.
+  // Legacy/manual states that only mutate `ammoPools` fall through to the
+  // caliber branch below.
+  const perItemMatchesCaliber = (): boolean => {
+    if (!player?.ammoPoolsByItem || !player.ammoStart || !player.ammoPools) return false;
+    const sums = new Map<string, number>();
+    for (const row of player.ammoStart) {
+      const ammo = items.find((item) => item.id === row.itemId);
+      if (!ammo || ammo.type !== 'ammo') continue;
+      sums.set(
+        ammo.ammoType,
+        (sums.get(ammo.ammoType) ?? 0) +
+          (player.ammoPoolsByItem[row.itemId] ?? 0),
+      );
+    }
+    for (const [caliber, sum] of sums) {
+      if (sum !== (player.ammoPools[caliber] ?? 0)) return false;
+    }
+    return true;
+  };
+
+  if (player?.ammoPoolsByItem && player.ammoStart && perItemMatchesCaliber()) {
+    const initialByItem = new Map<string, number>();
+    const rowsByItem = new Map<string, typeof player.ammoStart>();
+    for (const row of player.ammoStart) {
+      initialByItem.set(row.itemId, (initialByItem.get(row.itemId) ?? 0) + row.rounds);
+      if (!rowsByItem.has(row.itemId)) rowsByItem.set(row.itemId, []);
+      rowsByItem.get(row.itemId)!.push(row);
+    }
+    let drained = false;
+    for (const [itemId, initial] of initialByItem) {
+      const spent = Math.max(0, initial - (player.ammoPoolsByItem[itemId] ?? 0));
+      if (spent <= 0) continue;
+      let left = spent;
+      for (const row of rowsByItem.get(itemId) ?? []) {
+        if (left <= 0) break;
+        const ammo = items.find((item) => item.id === row.itemId);
+        if (!ammo || ammo.type !== 'ammo') continue;
+        const taken = Math.min(left, row.rounds);
+        const keep = row.rounds - taken;
+        const split = splitAmmoRounds(keep, ammo.charges);
+        setItemRounds(db, row.inventoryId, split.qty, split.rounds);
+        left -= taken;
+      }
+      if (left > 0) drained = true;
+    }
+    return { drained };
+  }
+
   // v0.5-fix: a battle keeps live pools for every caliber and a snapshot of
   // the starting rows. Consumption is deducted from those rows only, so loot
   // of the same caliber picked up during the fight is never overwritten.

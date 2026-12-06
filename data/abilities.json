@@ -1,11 +1,13 @@
 {
-  "version": "1.0",
+  "version": "2.0",
   "abilities": [
     {
       "id": "pyrokinesis",
       "nameKey": "ability.pyrokinesis.name",
       "descriptionKey": "ability.pyrokinesis.desc",
       "icon": "🔥",
+      "source": "psi",
+      "unlockLevel": 6,
       "targeting": "participant",
       "costAp": 8,
       "costPsi": 10,
@@ -23,6 +25,8 @@
       "nameKey": "ability.cure.name",
       "descriptionKey": "ability.cure.desc",
       "icon": "✚",
+      "source": "psi",
+      "unlockLevel": 6,
       "targeting": "self",
       "costAp": 8,
       "costPsi": 10,
@@ -35,6 +39,8 @@
       "nameKey": "ability.antidote.name",
       "descriptionKey": "ability.antidote.desc",
       "icon": "🧪",
+      "source": "psi",
+      "unlockLevel": 6,
       "targeting": "self",
       "costAp": 6,
       "costPsi": 8,
@@ -47,6 +53,8 @@
       "nameKey": "ability.blinding_ray.name",
       "descriptionKey": "ability.blinding_ray.desc",
       "icon": "✦",
+      "source": "psi",
+      "unlockLevel": 6,
       "targeting": "participant",
       "costAp": 6,
       "costPsi": 8,
@@ -63,6 +71,8 @@
       "nameKey": "ability.psi_shield.name",
       "descriptionKey": "ability.psi_shield.desc",
       "icon": "🛡",
+      "source": "psi",
+      "unlockLevel": 7,
       "targeting": "self",
       "costAp": 6,
       "costPsi": 12,
@@ -71,7 +81,7 @@
       "effect": {
         "kind": "shield",
         "durationRounds": 2,
-        "damageReduction": 25
+        "damageReduction": 30
       }
     },
     {
@@ -79,6 +89,8 @@
       "nameKey": "ability.psi_stun.name",
       "descriptionKey": "ability.psi_stun.desc",
       "icon": "✹",
+      "source": "psi",
+      "unlockLevel": 7,
       "targeting": "participant",
       "costAp": 10,
       "costPsi": 14,
@@ -87,6 +99,202 @@
       "effect": {
         "kind": "stun",
         "durationRounds": 1
+      }
+    },
+    {
+      "id": "supernova",
+      "nameKey": "ability.supernova.name",
+      "descriptionKey": "ability.supernova.desc",
+      "icon": "☀",
+      "source": "psi",
+      "unlockLevel": 9,
+      "targeting": "hex",
+      "costAp": 8,
+      "costPsi": 16,
+      "range": 5,
+      "radius": 1,
+      "cooldownRounds": 3,
+      "damage": { "min": 14, "max": 22 }
+    },
+    {
+      "id": "viper_bite",
+      "nameKey": "ability.viper_bite.name",
+      "descriptionKey": "ability.viper_bite.desc",
+      "icon": "🐍",
+      "source": "psi",
+      "unlockLevel": 9,
+      "requiresAbility": "pyrokinesis",
+      "targeting": "participant",
+      "costAp": 6,
+      "costPsi": 12,
+      "range": 4,
+      "cooldownRounds": 2,
+      "damage": { "min": 4, "max": 6 },
+      "effect": {
+        "kind": "poison",
+        "durationRounds": 2,
+        "damagePerRound": 3,
+        "apPenalty": 2
+      }
+    },
+    {
+      "id": "inferno",
+      "nameKey": "ability.inferno.name",
+      "descriptionKey": "ability.inferno.desc",
+      "icon": "🔥",
+      "source": "psi",
+      "unlockLevel": 12,
+      "requiresAbility": "supernova",
+      "targeting": "hex",
+      "costAp": 10,
+      "costPsi": 20,
+      "range": 5,
+      "radius": 2,
+      "cooldownRounds": 4,
+      "damage": { "min": 18, "max": 26 },
+      "effect": {
+        "kind": "burn",
+        "durationRounds": 2,
+        "damagePerRound": 3
+      }
+    },
+    {
+      "id": "distant_cure",
+      "nameKey": "ability.distant_cure.name",
+      "descriptionKey": "ability.distant_cure.desc",
+      "icon": "✚",
+      "source": "psi",
+      "unlockLevel": 9,
+      "requiresAbility": "cure",
+      "targeting": "participant",
+      "costAp": 6,
+      "costPsi": 10,
+      "range": 5,
+      "cooldownRounds": 2,
+      "heal": { "min": 25, "max": 35 }
+    },
+    {
+      "id": "barricade",
+      "nameKey": "ability.barricade.name",
+      "descriptionKey": "ability.barricade.desc",
+      "icon": "🧱",
+      "source": "psi",
+      "unlockLevel": 9,
+      "targeting": "hex",
+      "costAp": 6,
+      "costPsi": 12,
+      "range": 3,
+      "radius": 1,
+      "cooldownRounds": 3,
+      "terrain": {
+        "type": "barricade",
+        "ttlRounds": 3,
+        "blocksLos": false,
+        "blocksMove": true,
+        "blocksMelee": true,
+        "image": "/assets/obstacles/palisade.png"
+      }
+    },
+    {
+      "id": "one_shot_one_death",
+      "nameKey": "ability.one_shot_one_death.name",
+      "descriptionKey": "ability.one_shot_one_death.desc",
+      "icon": "🎯",
+      "source": "profession",
+      "profession": "mercenary",
+      "targeting": "self",
+      "costAp": 5,
+      "costPsi": 0,
+      "range": 0,
+      "cooldownRounds": 3,
+      "effect": {
+        "kind": "crit",
+        "durationRounds": 2
+      }
+    },
+    {
+      "id": "sneak",
+      "nameKey": "ability.sneak.name",
+      "descriptionKey": "ability.sneak.desc",
+      "icon": "👣",
+      "source": "profession",
+      "profession": "stalker",
+      "targeting": "self",
+      "costAp": 4,
+      "costPsi": 0,
+      "range": 0,
+      "cooldownRounds": 4,
+      "effect": {
+        "kind": "stealth",
+        "durationRounds": 1
+      }
+    },
+    {
+      "id": "trench",
+      "nameKey": "ability.trench.name",
+      "descriptionKey": "ability.trench.desc",
+      "icon": "🪖",
+      "source": "profession",
+      "profession": "engineer",
+      "targeting": "self",
+      "costAp": 4,
+      "costPsi": 0,
+      "range": 0,
+      "cooldownRounds": 3,
+      "effect": {
+        "kind": "cover",
+        "durationRounds": 2,
+        "damageReduction": 25
+      }
+    },
+    {
+      "id": "restore",
+      "nameKey": "ability.restore.name",
+      "descriptionKey": "ability.restore.desc",
+      "icon": "✚",
+      "source": "profession",
+      "profession": "medic",
+      "targeting": "self",
+      "costAp": 6,
+      "costPsi": 0,
+      "range": 0,
+      "cooldownRounds": 3,
+      "heal": { "min": 25, "max": 35 }
+    },
+    {
+      "id": "double_medkit",
+      "nameKey": "ability.double_medkit.name",
+      "descriptionKey": "ability.double_medkit.desc",
+      "icon": "🧰",
+      "source": "profession",
+      "profession": "trader",
+      "targeting": "self",
+      "costAp": 2,
+      "costPsi": 0,
+      "range": 0,
+      "cooldownRounds": 3,
+      "effect": {
+        "kind": "heal_boost",
+        "durationRounds": 3,
+        "healMultiplier": 2
+      }
+    },
+    {
+      "id": "run",
+      "nameKey": "ability.run.name",
+      "descriptionKey": "ability.run.desc",
+      "icon": "🏃",
+      "source": "profession",
+      "profession": "scavenger",
+      "targeting": "self",
+      "costAp": 2,
+      "costPsi": 0,
+      "range": 0,
+      "cooldownRounds": 4,
+      "effect": {
+        "kind": "adrenaline",
+        "durationRounds": 1,
+        "apGain": 4
       }
     }
   ]

@@ -150,4 +150,24 @@ describe('out-of-battle healing API', () => {
     expect(await res.json()).toEqual({ error: 'no_heal_effect' });
     expect(getInventory(app.db).find((r) => r.id === antidote.id)?.qty).toBe(1);
   });
+
+  it('use: psi kit restores psi out of battle', async () => {
+    await setCharacter({ level: 10, profession: 'psionik', psi_current: 5 });
+    const kit = addItem(app.db, 'psi_kit_crude', 1);
+    const res = await post('/api/inventory/use', { inventoryId: kit.id });
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.psiRestored).toBe(40);
+    expect(body.character.psi_current).toBe(45);
+    expect(getInventory(app.db).find((r) => r.id === kit.id)).toBeUndefined();
+  });
+
+  it('use: psi kit at a full pool → 400 full_psi', async () => {
+    await setCharacter({ level: 10, profession: 'psionik', psi_current: 210 });
+    const kit = addItem(app.db, 'psi_kit_crude', 1);
+    const res = await post('/api/inventory/use', { inventoryId: kit.id });
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'full_psi' });
+    expect(getInventory(app.db).find((r) => r.id === kit.id)?.qty).toBe(1);
+  });
 });

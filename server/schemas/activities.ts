@@ -27,6 +27,10 @@ export const ActivityTemplateSchema = z
     minDanger: z.number().int().min(0).max(100).default(0),
     maxDanger: z.number().int().min(0).max(100).default(100),
     mobIds: z.array(IdSchema).max(8).default([]),
+    // v0.21: friendly NPCs that join the player's side. Only code-level patrol
+    // definitions are allowed here, so an activity cannot reference an asset
+    // mob that was not meant to fight for the player.
+    allyMobIds: z.array(IdSchema).max(2).default([]),
     packSize: z.number().int().min(1).max(8).default(1),
     // v0.6 economy: a server event may restock and discount a city shop once
     // per restock window. The shop reads these values from the template.

@@ -18,6 +18,7 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { rollEncounter, type EncounterRoll } from '../game/world/spawn';
 import { getWorldEvent } from '../game/world/events';
+import { ensureLocationPois } from '../game/world/poi';
 import {
   forcedRoadEncounter,
   getFaction,
@@ -307,6 +308,18 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     // Kept for older clients/tests that only know the singular field.
     const activeBattle = activeBattles[0] ?? null;
     const activeEvent = getWorldEvent(app.gameData.worldEvents, loc);
+    const pois = loc.id === character.location_id
+      ? ensureLocationPois({
+          db: app.db,
+          character,
+          location: loc,
+        }).map((poi) => ({
+          id: poi.id,
+          siteKey: poi.siteKey,
+          titleKey: `poi.site.${poi.siteKey}.title`,
+          descriptionKey: `poi.site.${poi.siteKey}.desc`,
+        }))
+      : [];
     return {
       id: loc.id,
       type: loc.type,
@@ -372,6 +385,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         (mission) => mission.officeLocationId === loc.id,
       ),
       activeMissionRun: getActiveMissionRun(app.db),
+      pois,
       caravans: listCaravansAt(app.db, app.gameData, loc.id).map((caravan) => ({
         id: caravan.id,
         itemId: caravan.itemId,

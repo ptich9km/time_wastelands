@@ -1,5 +1,5 @@
 {
-  "version": "1.3",
+  "version": "1.4",
   "recipes": [
     {
       "id": "craft_bone_sniper",
@@ -4148,6 +4148,58 @@
         "qty": 1
       },
       "craftTime": 240
+    },
+    {
+      "id": "craft_psi_kit",
+      "nameKey": "recipe.craft_psi_kit.name",
+      "descriptionKey": "recipe.craft_psi_kit.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "psi_kit_crude",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
+    },
+    {
+      "id": "craft_psi_kit_fine",
+      "nameKey": "recipe.craft_psi_kit_fine.name",
+      "descriptionKey": "recipe.craft_psi_kit_fine.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "psi_kit_crude",
+          "qty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "psi_kit_fine",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": true
     }
   ]
 }

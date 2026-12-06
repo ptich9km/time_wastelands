@@ -767,11 +767,18 @@ export function crossValidate(data: GameData): void {
     }
   }
 
-  // 8a. v0.6: activity template mobs must exist.
+  // 8a. v0.6: activity template mobs must exist. v0.21: allies are code-level
+  // patrol definitions and are validated against PATROL_MOB_IDS instead.
+  const allyMobIds = new Set(PATROL_MOB_IDS);
   for (const template of data.activities?.templates ?? []) {
     for (const mobId of template.mobIds) {
       if (!mobIds.has(mobId)) {
         errors.push(`activities.${template.id}: неизвестный mobId ${mobId}`);
+      }
+    }
+    for (const mobId of template.allyMobIds) {
+      if (!allyMobIds.has(mobId)) {
+        errors.push(`activities.${template.id}: неизвестный allyMobId ${mobId}`);
       }
     }
   }

@@ -14,6 +14,7 @@ import { armAudioOnGesture } from './audio.js';
 import { armMusicOnGesture, music } from './music.js';
 import { initLang, setLang, t } from './i18n.js';
 import { acquireTabLock } from './tab-lock.js';
+import { installThemedTooltips } from './tooltip.js';
 import { renderAuth } from './screens/auth.js';
 import { renderCharacterSelect } from './screens/character-select.js';
 import { renderCharacterCreate } from './screens/character-create.js';
@@ -454,6 +455,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'battle-map' && currentBattleId) {
     renderBattleMap(root, currentBattleId, {
       characterId: character?.id,
+      character,
       // Stage 6a: sync changes HP/XP/level/money/location, so the cached
       // character must be reloaded before showing any other screen.
       onAbandoned: async (locationId) => {
@@ -493,6 +495,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else {
     renderCharacter(root, character, {
       onOpenMap: () => go('map'),
+      onLocation: () => go('location', character.location_id),
       onOpenPerks: () => go('perks'),
       onOpenQuests: () => go('quests'),
       onOpenFaction: () => go('faction'),
@@ -602,6 +605,7 @@ function renderMusicButton() {
 }
 
 async function init() {
+  installThemedTooltips();
   for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
     document.querySelectorAll('.lang-btn[data-lang]')
   )) {

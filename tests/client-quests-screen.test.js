@@ -84,6 +84,37 @@ describe('quest log availability filter', () => {
 });
 
 
+describe('quest log start refresh', () => {
+  it('shows the accepted quest on the active tab instead of an empty log', async () => {
+    const accepted = {
+      ...quest('open_quest', true),
+      status: 'active',
+      canStart: false,
+    };
+    mocks.startQuest.mockResolvedValue({
+      status: 200,
+      data: {
+        quests: [accepted],
+        available: [],
+        active: [accepted],
+        completed: [],
+      },
+    });
+    const root = document.getElementById('root');
+    renderQuests(root, {});
+    await settle();
+
+    root.querySelector('.quest-take').click();
+    await settle();
+
+    const activeTab = root.querySelector('.quests-tab.active');
+    expect(activeTab.textContent).toContain('ui.quests.tab.active');
+    expect(root.querySelectorAll('.quest-card')).toHaveLength(1);
+    expect(root.querySelector('.quests-empty')).toBeNull();
+  });
+});
+
+
 describe('quest log focus from the tracker', () => {
   it('opens the tab that owns the quest and highlights its card', async () => {
     const active = { ...quest('active_quest', true), status: 'active', canStart: false };

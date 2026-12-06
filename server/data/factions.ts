@@ -201,6 +201,16 @@ function patrolMob(
 }
 
 export const PATROL_MOBS: Record<string, Mob> = {
+  // v0.21: a friendly stalker for the "attack on a stalker" activity. It is
+  // code-level like patrols, so it needs no mob atlas or spawn-table entry.
+  stalker_ally: {
+    ...patrolMob(
+      'stalker_ally', 'mob.stalker_ally.name', 'mob.stalker_ally.desc', 22,
+    ),
+    hp: 65,
+    level: 4,
+    tags: ['human', 'faction_npc', 'ally'],
+  },
   soviet_patrol: patrolMob(
     'soviet_patrol', 'mob.soviet_patrol.name', 'mob.soviet_patrol.desc', 20,
   ),

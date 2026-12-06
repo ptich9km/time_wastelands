@@ -299,34 +299,6 @@ describe('runEnemyTurn: telegraphed abilities', () => {
   });
 });
 
-describe('runEnemyTurn: coward mobs', () => {
-  it('hp 8/30 → flee, успех → status fled', () => {
-    const state = makeState([
-      playerFixture(),
-      mobFixture('mob_1', 'bandit_scout', { q: 2, r: 3 }, { hp: 8, hpMax: 30 }),
-    ]);
-    const { newState, logEntries } = run(state, [0]);
-
-    expect(newState.status).toBe('fled');
-    expect(newState.phase).toBe('finished');
-    expect(logEntries[0].type).toBe('flee');
-    expect(logEntries[0].actor).toBe('mob_1');
-  });
-
-  it('hp 8/30, побег провалился → моб остаётся, лог mob_flee_fail', () => {
-    const state = makeState([
-      playerFixture(),
-      mobFixture('mob_1', 'bandit_scout', { q: 2, r: 3 }, { hp: 8, hpMax: 30 }),
-    ]);
-    const { newState, logEntries } = run(state, [0.99]);
-
-    expect(newState.status).toBe('active');
-    expect(logEntries[0].type).toBe('info');
-    expect(logEntries[0].text).toContain('сбежать');
-    expect(newState.participants).toHaveLength(2);
-  });
-});
-
 describe('runEnemyTurn: смерть игрока', () => {
   it('игрок умирает → status defeat, phase finished', () => {
     const state = makeState([

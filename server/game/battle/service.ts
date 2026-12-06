@@ -10,6 +10,7 @@ import { t } from '../../i18n';
 import { applyAction, runEnemyTurn } from './engine';
 import { addItem, getEquipped, getInventory, removeItem } from '../../db/inventory-repo';
 import { getCharacter } from '../entities/character';
+import { unlockedAbilities } from '../entities/ability';
 import type { DungeonMineConfig } from '../../schemas/dungeons';
 import { pickCrateHex, rollMineCrate, scaleMobForMine } from './mine';
 import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
@@ -30,7 +31,7 @@ import { getCharacterProfessionBonuses } from '../entities/profession';
 import { getPatrolMobs } from '../entities/faction';
 import { getActorMobs, markActorsDeadForBattle } from '../entities/location-actor';
 import { isDungeonBattle } from '../entities/dungeon';
-import { buildBattleState } from './start';
+import { buildBattleState, FIELD_MAP_SIZE } from './start';
 import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
 type WeaponItem = Extract<Item, { type: 'weapon' }>;
@@ -93,6 +94,11 @@ export interface StartBattleParams {
   caravan?: { id: number; locationId: string; itemId: string };
   // v0.5: the Arena is a real fight, so an equipped weapon is mandatory.
   requireWeapon?: boolean;
+  // v0.21: the Arena keeps the small map; field battles pass FIELD_MAP_SIZE.
+  mapSize?: { width: number; height: number };
+  // v0.21: friendly code-level NPCs (activity allies) that fight on the player
+  // side. They are resolved from PATROL_MOBS, never from the data mob roster.
+  allyIds?: string[];
 }
 
 export type StartBattleResult =
@@ -118,6 +124,13 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   }
   const mobs = mobIds.map((id) => gameData.mobs.mobs.find((m) => m.id === id));
   if (mobs.some((m) => m === undefined)) {
+    return { ok: false, error: 'unknown_mob' };
+  }
+  const allyPool = [...gameData.mobs.mobs, ...getPatrolMobs()];
+  const allies = (params.allyIds ?? []).map((id) =>
+    allyPool.find((mob) => mob.id === id),
+  );
+  if (allies.some((mob) => mob === undefined)) {
     return { ok: false, error: 'unknown_mob' };
   }
   if (getActiveBattleForParticipant(db, character.id)) {
@@ -161,6 +174,9 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     params.caravan?.id,
     gameData.armorSets,
     professionBonuses.carryCapacityMult,
+    undefined,
+    params.mapSize ?? FIELD_MAP_SIZE,
+    allies.filter((mob): mob is Mob => Boolean(mob)),
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
@@ -271,10 +287,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     config: gameData.battleConfig,
     items: gameData.items.items,
     mobs: engineMobs,
-    abilities:
-      character?.profession === 'psionik' || character?.psi_awakened === 1
-        ? gameData.abilities.abilities
-        : [],
+    abilities: character
+      ? unlockedAbilities(gameData.abilities.abilities, character)
+      : [],
     inventory: getInventory(db),
     rng,
     lang,

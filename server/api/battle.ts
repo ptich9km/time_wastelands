@@ -3,7 +3,7 @@
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { battleHighlight } from '../game/battle/engine';
-import { ActionSchema, type Action } from '../game/battle/actions';
+import { ActionSchema, BattlePlanSchema, type Action } from '../game/battle/actions';
 import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, updateBattleState } from '../db/battle-repo';
 import {
   abandonBattle,
@@ -12,6 +12,8 @@ import {
   startBattle,
 } from '../game/battle/service';
 import { closeBattleRoom, broadcastToRoom } from '../ws/battle';
+import type { BattleRewards } from '../game/battle/sync';
+import type { BattleLogEntry } from '../game/battle/state';
 import { countAccounts } from '../auth/accounts';
 import type { Lang } from '../i18n';
 import { t } from '../i18n';
@@ -98,6 +100,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         // v0.4: dev endpoint parity with the elite flags.
         isGolden,
         requireWeapon: accountMode,
+        mapSize: { width: 16, height: 8 },
       });
       if (!result.ok) {
         const status = result.error === 'battle_already_active' ? 409 : 400;
@@ -412,6 +415,92 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       actorId: actor?.id,
     });
     return result;
+  });
+
+  app.post<{
+    Params: { id: string };
+    Body: unknown;
+    Querystring: { lang?: string };
+  }>('/api/battle/:id/actions', async (req, reply) => {
+    const state = getBattle(app.db, req.params.id);
+    if (!state) return reply.status(404).send({ error: 'battle_not_found' });
+    if (state.status !== 'active') {
+      return reply.status(409).send({ ok: false, error: 'battle_finished' });
+    }
+    if (state.phase === 'enemy_turn') {
+      return reply.status(400).send({ ok: false, error: 'not_your_turn' });
+    }
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+
+    const body = (req.body ?? {}) as { actions?: unknown; lang?: unknown };
+    const parsed = BattlePlanSchema.safeParse({ actions: body.actions });
+    if (!parsed.success) {
+      return reply
+        .status(400)
+        .send({ ok: false, error: 'invalid_action', issues: parsed.error.issues });
+    }
+    const actions: Action[] = parsed.data.actions;
+    const lang = resolveLang(req.query, body);
+    // Ending the turn resolves the enemy turn immediately, so nothing may be
+    // planned after it. The client keeps the button last; this is the guard.
+    const endTurnIndex = actions.findIndex((action) => action.type === 'endTurn');
+    if (endTurnIndex !== -1 && endTurnIndex !== actions.length - 1) {
+      return reply.status(400).send({ ok: false, error: 'end_turn_not_last' });
+    }
+
+    let current = state;
+    const results: Array<{ index: number; type: string }> = [];
+    const logEntries: BattleLogEntry[] = [];
+    let rewards: BattleRewards | undefined;
+    let rewardsByCharacterId: Record<string, BattleRewards> | undefined;
+
+    for (let index = 0; index < actions.length; index += 1) {
+      const action = actions[index];
+      const result = processBattleAction({
+        db: app.db,
+        gameData: app.gameData,
+        state: current,
+        action,
+        lang,
+      });
+      if (!result.ok) {
+        // Keep the partial state: the plan stops at the first invalid step and
+        // the client shows what actually happened before the error.
+        return reply.status(400).send({
+          ok: false,
+          index,
+          error: result.error,
+          message: result.message,
+          state: current,
+          results,
+          logEntries,
+        });
+      }
+      current = result.state;
+      logEntries.push(...result.logEntries);
+      results.push({ index, type: action.type });
+      rewards = result.rewards;
+      rewardsByCharacterId = result.rewardsByCharacterId;
+      if (current.status !== 'active') break;
+    }
+
+    if (current.status !== 'active') {
+      closeBattleRoom(current.id, current, rewardsByCharacterId);
+    } else {
+      broadcastToRoom(current.id, {
+        type: 'update',
+        state: current,
+        logEntries,
+      });
+    }
+    return {
+      ok: true,
+      state: current,
+      results,
+      logEntries,
+      rewards,
+    };
   });
 
   app.post<{

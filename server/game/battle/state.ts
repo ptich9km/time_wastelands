@@ -78,6 +78,7 @@ export const EffectSchema = z.object({
   id: z.string(),
   kind: z.enum([
     'poison', 'bleed', 'stun', 'buff', 'debuff', 'burn', 'smoke', 'flash', 'blind',
+    'panic', 'stealth',
   ]),
   ttlRounds: z.number().int().min(0),
   payload: z.record(z.string(), z.unknown()).optional(), // v0.2
@@ -214,6 +215,22 @@ export const ParticipantSchema = z.object({
   // v0.5-fix: the best loose ammo loaded into the magazine adds damage/pen.
   ammoBonus: z.number().int().min(0).optional(),
   ammoPenBonus: z.number().int().min(0).optional(),
+  // v0.21: explicit ammo choice. Rounds still settle per item, so AP ammo is
+  // consumed from its own packs instead of any matching-caliber pack.
+  ammoChoiceId: z.string().optional(),
+  ammoPoolsByItem: z.record(z.string(), z.number().int().min(0)).optional(),
+  ammoChoices: z
+    .array(
+      z.object({
+        itemId: z.string(),
+        nameKey: z.string(),
+        ammoType: z.string(),
+        rounds: z.number().int().min(0),
+        damageBonus: z.number().int().min(0).default(0),
+        penBonus: z.number().int().min(0).default(0),
+      }),
+    )
+    .optional(),
   // v0.5-fix: live ammo pools by caliber and the starting rows used to settle
   // consumption without touching loot picked up during the battle.
   ammoPools: z.record(z.string(), z.number().int().min(0)).optional(),
@@ -239,6 +256,9 @@ export const ObstacleSchema = z.object({
   blocksMove: z.boolean(),
   blocksMelee: z.boolean(),
   image: z.string().min(1).optional(),
+  // v0.16: dynamic obstacles (psi barricade) expire at the end of a round.
+  // Static map obstacles leave it unset and never expire.
+  ttlRounds: z.number().int().min(0).optional(),
 });
 export type Obstacle = z.infer<typeof ObstacleSchema>;
 

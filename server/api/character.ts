@@ -198,6 +198,8 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         regen: {
           perMinute: regenResult.perMinute,
           multiplier: regenResult.multiplier,
+          psiRestored: regenResult.psiRestored,
+          psiPerMinute: regenResult.psiPerMinute,
           lastAt: character.last_regen_at,
         },
         radiation: {

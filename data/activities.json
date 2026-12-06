@@ -21,6 +21,9 @@
         "bandit_scout",
         "bandit_brute"
       ],
+      "allyMobIds": [
+        "stalker_ally"
+      ],
       "packSize": 2
     },
     {

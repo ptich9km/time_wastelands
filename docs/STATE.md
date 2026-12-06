@@ -1,13 +1,29 @@
 # Current state
 
-Updated: 2026-12-06
+Updated: 2026-12-07
 Branch: `master`
 Last pushed commit: `206cd7e` (`docs: record v0.9 pushed state`)
-Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blockades and v0.12 level 22/high-level content (see journal).
+Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blockades, v0.12 level 22/high-level content, v0.16 active abilities, v0.17 tactical plan, v0.18 battle HUD, v0.19 weapon SFX, v0.20 roster placement, v0.21 field layout/quickbar/ammo choice, panel icons, POIs, event ally and the first eight mob animations (see journal).
 
 ## Closed
 
-- All six robot atlases are animated; art queue is empty.
+- Battlefield v0.21: Arena stays 16×8, all other battles use 32×16 and scroll horizontally at natural token size; hexes are vertically squashed (`HEX_Y_SCALE = 0.8`), field cover is generated in validated clusters, and the right column shows weapon/character cards. The bottom quickbar has six slots (1–6) for weapon, medkit and abilities. Ammo selection is a real `selectAmmo` action with per-item pools and per-item settlement.
+- Bank stacking v0.21: withdrawing or depositing stackable items now merges into the existing inventory/bank stack (including ammo loose rounds); weapons and armor remain separate instances.
+- Set tooltips v0.21: inventory detail and paper-doll tooltips show 3/4/5-piece bonuses, and equipping/unequipping re-reads the character so `setBonuses`, stat breakdowns and HP/AP update immediately.
+- UI theme v0.21: dark parchment scrollbars and a global `.game-tooltip` replacing native white title tooltips; set bonuses are green and item names use quality colors.
+- Character sheet v0.21: the separate set-bonus line was removed from the stats panel (tooltips keep the details), and a primary «Текущая локация» button opens city/local services without going through the world map.
+- Quest log v0.21: accepting a quest now feeds the grouped API payload to `splitQuestGroups`, so the accepted quest appears on the active tab instead of an empty «Нет квестов».
+- Panel icons v0.21: `art_extraction/25-panel-icon-atlas.md` defines a 2048×2048 6×6 atlas of 36 themed navigation/service/battle/stat icons. The actual `import/23-ui-icon-atlas.png` sheet is cut into `import/panel_icons/` and copied to `client/assets/icons/ui/`; the `service_caravan` panel still carries a Qwen watermark. The icons are wired into topbar, character navigation, city services and the battle command bar.
+- NPC flee v0.21: mobs never flee. The AI branch, `fleeAtHpPct`/`fleeApThreshold`/`coverAware` config and engine handling were removed; only the player can flee.
+- Event ally v0.21: `solo_stalker_ambush` spawns a friendly `stalker_ally` on the player side; the AI targets the nearest side, and human bandits/marauders guarantee some ammo and clothing loot.
+- Procedural POIs v0.21: non-city locations materialize 1–3 hidden points of interest; searching pays resources/ammo/medkits/tags or starts an ambush. A searched point respawns after 10 minutes (or the full set if all were searched). `location_pois`, `server/game/world/poi.ts`, `POST /api/pois/:id/search`, location `pois` and the location-screen section are live.
+- Battle display fixes v0.21: wide-map floating damage labels use the full map width instead of the viewport; damage numbers are red.
+- Battle roster v0.20: participants moved below the map (`map → roster → commands`), sorted by turn order, current actor highlighted with a ▶ marker; collapse toggle kept.
+- Weapon SFX v0.19: CCO firearm/reload samples are trimmed into `client/assets/audio/sfx/weapons/`; `audio.js` preloads and maps category+tags to pistol/rifle/carbine/smg/sniper/shotgun/mg and three reload classes, with synth fallback. Credits in `docs/audio-credits.md`.
+- Battle UI v0.18: full-width board, HUD (round/phase, AP pips, HP/psi bars, weapon), grouped command bar with AP badges, collapsible roster chips, bottom log drawer with filters, popover pickers and hover path-cost hints. The 320px side column was removed.
+- Tactical plan queue v0.17: actions are collected client-side and executed in one `POST /api/battle/:id/actions` batch; `endTurn` must be last, partial failures return the state and index. Ground shots (`shoot` with `to`) and U/Delete plan editing are wired. No executed-turn rollback, matching TZ's planning semantics.
+- Active abilities v0.16: 11 psi powers (area Supernova/Inferno, Viper bite poison, Distant cure, Barricade) and 6 profession actives, all behind level/profession/prerequisite gates. Hex targeting, ally healing, dynamic barricades, PsiKit items and out-of-battle psi regeneration are wired and tested.
+- All six robot atlases are animated. The first eight ordinary mob atlases through `bear_alpha` are generated, cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js`; their `spriteId` fallbacks were removed. The remaining sheets in `art_extraction/24-mob-animation-atlases.md` still use static `spriteId` art until generated.
 - Player armor animation is wired through `playerSpriteDir(gender, armorClass)`.
 - 15 music tracks are converted and the weighted shuffle player is active.
 - Faction oath quests, quest-chain navigation and quest availability filters are implemented.
@@ -36,11 +52,13 @@ Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blocka
 
 ## Next
 
-1. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
-2. Non-city interactive hotspots.
-3. Client `strict` / JSDoc backlog.
-4. Lint/CI and HTTPS git credentials.
-5. Recalculate old saved characters after profession HP changes if needed.
+1. Generate the next mob animation sheets (`dire_alpha`, `robot_guardian`, `robot_war_machine`) and extend `mob-sprites.js`/`data/mobs.json` as they arrive.
+2. Cut and wire the seven boss-tier 6×6 sheets when generated; keep the `boss-sprites.js` contract.
+3. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
+4. Non-city interactive hotspots.
+5. Client `strict` / JSDoc backlog.
+6. Lint/CI and HTTPS git credentials.
+7. Recalculate old saved characters after profession HP changes if needed.
 
 ## Known issues
 

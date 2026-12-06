@@ -184,36 +184,15 @@ describe('decideMobAction: aggressive', () => {
 });
 
 describe('decideMobAction: coward', () => {
-  it('hp 8/30 (< 30%) и ap 12 → flee', () => {
+  it('wounded coward keeps fighting instead of fleeing', () => {
     const mob = mobFixture('bandit_scout', { q: 5, r: 3 }, { hp: 8, hpMax: 30 });
     const state = makeState([playerFixture(), mob]);
-    expect(decide(mob, state)).toEqual({ type: 'flee' });
+    const decision = decide(mob, state);
+    expect(decision.type).not.toBe('flee');
+    expect(['move', 'shoot', 'wait']).toContain(decision.type);
   });
 
-  it('hp 8/30, ap 3 (< fleeApThreshold и < moveCost) → wait', () => {
-    const mob = mobFixture('bandit_scout', { q: 5, r: 3 }, { hp: 8, hpMax: 30, ap: 3 });
-    const state = makeState([playerFixture(), mob]);
-    expect(decide(mob, state)).toEqual({ type: 'wait' });
-  });
-
-  it('hp 8/30, ap 6, fleeApThreshold 9 → move к укрытию', () => {
-    const mob = mobFixture('bandit_scout', { q: 3, r: 3 }, { hp: 8, hpMax: 30, ap: 6 });
-    const state = makeState([playerFixture(), mob], [wall(4, 4)]);
-    const cfg = {
-      ...config,
-      ai: {
-        ...config.ai,
-        coward: { ...config.ai.coward, fleeApThreshold: 9 },
-      },
-    };
-    const decision = decide(mob, state, cfg);
-    expect(decision.type).toBe('move');
-    if (decision.type === 'move') {
-      expect(decision.to).not.toEqual({ q: 4, r: 4 });
-    }
-  });
-
-  it('hp 20/30 (не в бегстве) → shoot/move как aggressive', () => {
+  it('hp 20/30 → shoot/move как aggressive', () => {
     const mob = mobFixture('bandit_scout', { q: 2, r: 3 }, { hp: 20, hpMax: 30 });
     const state = makeState([playerFixture(), mob]);
     expect(decide(mob, state)).toMatchObject({ type: 'shoot', targetId: 'player' });

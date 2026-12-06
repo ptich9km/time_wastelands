@@ -33,6 +33,15 @@ export function spriteIcon(sources, fallbackText = '?', className = 'sprite-icon
   return imageWithFallbacks(sources, fallbackText, className);
 }
 
+/** v0.21: themed panel/navigation/service icon from the 6x6 atlas. */
+export function panelIcon(name, fallbackText = '•', className = 'ui-icon') {
+  return imageWithFallbacks(
+    [`/assets/icons/ui/${name}.png`],
+    fallbackText,
+    className,
+  );
+}
+
 export function itemIcon(item, fallbackText = '?', className = 'item-icon') {
   const fallback = item?.icon ?? fallbackText;
   if (!item?.iconImage) return fallbackElement(fallback, className);

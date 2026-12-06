@@ -3,6 +3,74 @@
 const VOLUME_KEY = 'audio_volume';
 const MUTED_KEY = 'audio_muted';
 
+// v0.19: sampled weapon SFX. Firearm recordings are CCO (OpenGameArt "The
+// Free Firearm Sound Library"); reloads are CCO ("Gun reload sounds").
+// Runtime files are trimmed mono MP3s, produced by scripts/gen_weapon_sfx.py.
+const WEAPON_SFX_DIR = '/assets/audio/sfx/weapons';
+const WEAPON_SFX_NAMES = [
+  'pistol',
+  'rifle',
+  'carbine',
+  'smg',
+  'sniper',
+  'shotgun',
+  'mg',
+  'reload_pistol',
+  'reload_rifle',
+  'reload_shotgun',
+];
+
+/**
+ * Pick a firearm sample from category + item tags. Pure so tests can check the
+ * mapping without an AudioContext.
+ * @param {{ category?: string, tags?: string[], id?: string } | null | undefined} info
+ * @returns {string | null}
+ */
+export function weaponFireSound(info) {
+  if (!info) return null;
+  const tags = Array.isArray(info.tags) ? info.tags : [];
+  const category = info.category ?? '';
+  if (tags.includes('shotgun')) return 'shotgun';
+  if (category === 'sniper' || tags.includes('sniper')) return 'sniper';
+  if (category === 'heavy' || tags.includes('machine_gun')) return 'mg';
+  if (tags.includes('smg')) return 'smg';
+  if (
+    info.id &&
+    /^(m4|m16|ar15|ar-15|hk416|g36|famas|scar|acr)/i.test(info.id)
+  ) {
+    return 'carbine';
+  }
+  if (tags.includes('rifle')) return 'rifle';
+  if (category === 'light' || tags.includes('pistol')) return 'pistol';
+  if (category === 'medium') return 'rifle';
+  return null;
+}
+
+/**
+ * Reload samples are coarser: pistols, long guns and shotguns.
+ * @param {{ category?: string, tags?: string[] } | null | undefined} info
+ * @returns {string | null}
+ */
+export function weaponReloadSound(info) {
+  if (!info) return null;
+  const tags = Array.isArray(info.tags) ? info.tags : [];
+  const category = info.category ?? '';
+  if (tags.includes('shotgun')) return 'reload_shotgun';
+  if (category === 'light' || tags.includes('pistol')) return 'reload_pistol';
+  if (
+    category === 'medium' ||
+    category === 'heavy' ||
+    category === 'sniper' ||
+    tags.includes('rifle') ||
+    tags.includes('smg') ||
+    tags.includes('machine_gun') ||
+    tags.includes('sniper')
+  ) {
+    return 'reload_rifle';
+  }
+  return null;
+}
+
 function readVolume() {
   try {
     const raw = window.localStorage.getItem(VOLUME_KEY);
@@ -30,6 +98,9 @@ export class AudioSynth {
     this.muted = readMuted();
     // Optional listener used by the music player to share the same mute/volume.
     this.onChange = null;
+    /** @type {Map<string, AudioBuffer>} */
+    this.sfxBuffers = new Map();
+    this.sfxLoading = false;
   }
 
   init() {
@@ -50,6 +121,26 @@ export class AudioSynth {
     this.enabled = true;
     if (this.ctx.state === 'suspended') this.ctx.resume();
     this.onChange?.();
+    void this.preloadWeaponSfx();
+  }
+
+  async preloadWeaponSfx() {
+    if (this.sfxLoading || !this.ctx) return;
+    this.sfxLoading = true;
+    await Promise.all(
+      WEAPON_SFX_NAMES.map(async (name) => {
+        try {
+          const res = await fetch(`${WEAPON_SFX_DIR}/${name}.mp3`);
+          if (!res.ok) return;
+          const buffer = await res.arrayBuffer();
+          const decoded = await this.ctx.decodeAudioData(buffer);
+          this.sfxBuffers.set(name, decoded);
+        } catch {
+          // A missing sample is not fatal: playWeaponFire falls back to synth.
+        }
+      }),
+    );
+    this.sfxLoading = false;
   }
 
   setVolume(v) {
@@ -128,6 +219,39 @@ export class AudioSynth {
     source.connect(filter).connect(amp).connect(this.master);
     source.start(start);
     source.stop(start + duration);
+  }
+
+  /** Play a preloaded weapon sample, or return false when unavailable. */
+  playSfx(name, gain = 0.7) {
+    if (!this.ready() || !name) return false;
+    const buffer = this.sfxBuffers.get(name);
+    if (!buffer) return false;
+    const source = this.ctx.createBufferSource();
+    source.buffer = buffer;
+    const amp = this.ctx.createGain();
+    amp.gain.value = gain;
+    source.connect(amp).connect(this.master);
+    source.start();
+    return true;
+  }
+
+  /**
+   * Firearm shot. `info` is `{ category, tags }` from the equipped weapon.
+   * Falls back to the old synthesized blast while samples are loading.
+   */
+  playWeaponFire(info) {
+    const name = weaponFireSound(info);
+    if (this.playSfx(name, 0.75)) return;
+    if (!this.ready()) return;
+    this.noise({ duration: 0.12, freq: 1400, filterType: 'lowpass', gain: 0.22 });
+    this.tone({ wave: 'square', from: 160, to: 70, duration: 0.08, gain: 0.12 });
+  }
+
+  /** Reload foley by weapon class, with the synthesized clicks as fallback. */
+  playWeaponReload(info) {
+    const name = weaponReloadSound(info);
+    if (this.playSfx(name, 0.55)) return;
+    this.playReload();
   }
 
   playHit() {

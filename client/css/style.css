@@ -11,6 +11,35 @@
 
 * { box-sizing: border-box; }
 
+/* v0.21: themed scrollbars instead of the browser's default white strip. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #6b5a3a #17130f;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #17130f;
+  border: 1px solid #2a2420;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #7a6335, #3a322c);
+  border: 1px solid #17130f;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: #9a7d3f;
+}
+
+*::-webkit-scrollbar-corner {
+  background: #17130f;
+}
+
 body {
   margin: 0;
   min-width: 1280px;
@@ -73,6 +102,27 @@ body {
 .topbar-action {
   padding: 6px 12px;
   font-size: 12px;
+}
+
+#feed-toggle::before,
+#characters-toggle::before {
+  content: '';
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  vertical-align: -3px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+#feed-toggle::before {
+  background-image: url('/assets/icons/ui/nav_feed.png');
+}
+
+#characters-toggle::before {
+  background-image: url('/assets/icons/ui/nav_character.png');
 }
 
 .music-btn {
@@ -502,6 +552,62 @@ body {
   visibility: visible;
 }
 
+.char-stat-tooltip .tooltip-title {
+  margin-bottom: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.char-stat-tooltip .tooltip-desc {
+  margin-bottom: 4px;
+  color: #b9ab94;
+  font-style: italic;
+}
+
+.char-stat-tooltip .tooltip-line {
+  color: #e8dcc8;
+}
+
+.char-stat-tooltip .tooltip-set {
+  margin: 2px 0;
+  padding-left: 7px;
+  border-left: 2px solid #7fd18b;
+  color: #8fd18b;
+}
+
+.char-stat-tooltip .tooltip-price {
+  margin-top: 5px;
+  padding-top: 4px;
+  border-top: 1px solid #3a322c;
+  color: #b9ab94;
+}
+
+/* v0.21: shared replacement for native `title` tooltips across screens. */
+.game-tooltip {
+  position: fixed;
+  z-index: 200;
+  max-width: 320px;
+  padding: 8px 10px;
+  background: #1b1713;
+  border: 1px solid #5a4d3a;
+  border-left: 3px solid var(--accent);
+  border-radius: 3px;
+  color: #e8dcc8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  white-space: pre-line;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+.game-tooltip.visible {
+  opacity: 1;
+  visibility: visible;
+}
+
 .hp-bar, .ap-bar {
   position: relative;
   height: 24px;
@@ -783,6 +889,53 @@ body {
   font-size: 14px;
 }
 
+.location-poi-title {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.location-poi {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.location-poi-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.location-poi-text span {
+  color: var(--muted, #a99f95);
+}
+
+.location-poi-btn {
+  flex: 0 0 auto;
+}
+
+/* v0.21: panel icon atlas. Buttons keep their text; the icon is a leading
+   visual anchor so a long service list is scannable. */
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  margin-right: 6px;
+  vertical-align: -3px;
+  flex: 0 0 auto;
+}
+
+.btn .ui-icon {
+  filter: drop-shadow(0 1px 1px #000);
+}
+
 .location-battles {
   display: flex;
   flex-direction: column;
@@ -1054,6 +1207,22 @@ body {
   color: var(--border);
   font-size: 12px;
   font-style: italic;
+}
+
+.inv-detail-set-tier {
+  margin: 2px 0;
+  padding-left: 8px;
+  border-left: 2px solid #7fd18b;
+  color: #8fd18b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.inv-detail-set-name {
+  margin-top: 8px !important;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
 }
 
 .char-equipment .equip-title {
@@ -1457,6 +1626,47 @@ body {
 .battle-actions {
   margin-top: 16px;
   padding: 14px 16px;
+}
+
+.battle-plan {
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  border: 1px dashed var(--border);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.battle-plan-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.battle-plan-total {
+  margin-left: auto;
+}
+
+.battle-plan-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.battle-plan-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--panel);
+}
+
+.battle-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .battle-actions-status {
@@ -6445,5 +6655,572 @@ img.faction-card-icon {
 
   .map-place-list {
     max-height: 190px;
+  }
+}
+
+/* v0.18 battle HUD and command bar */
+.battle-head {
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px 18px;
+}
+
+.battle-head h2 {
+  margin: 0;
+  align-self: center;
+}
+
+.battle-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  flex: 1 1 620px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.battle-hud-block {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.battle-hud-round {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  line-height: 1.15;
+}
+
+.battle-hud-round .battle-round {
+  font-size: 13px;
+}
+
+.battle-hud-round .battle-turn {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text);
+  opacity: 0.8;
+}
+
+.battle-hud-ap {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+}
+
+.battle-ap-pips {
+  display: flex;
+  gap: 2px;
+}
+
+.battle-ap-pip {
+  width: 6px;
+  height: 12px;
+  border: 1px solid var(--border);
+  background: transparent;
+}
+
+.battle-ap-pip.filled {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.battle-hud-vitals {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 4px;
+  min-width: 180px;
+}
+
+.battle-vital {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.battle-vital-bar {
+  height: 8px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.battle-vital-bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  transition: width 0.25s ease;
+  background: #6a9f6a;
+}
+
+.battle-vital-hp .battle-hp-fill[data-level='mid'] { background: var(--accent); }
+.battle-vital-hp .battle-hp-fill[data-level='low'] { background: var(--danger); }
+
+.battle-vital-psi .battle-psi-fill { background: #5a8ba8; }
+
+.battle-hud-weapon {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.battle-hud-weapon .battle-position {
+  font-size: 11px;
+  color: var(--accent);
+}
+
+.battle-layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* v0.20: participants sit under the field, commands stay at the bottom. */
+.battle-map-wrap { order: 1; }
+.battle-roster { order: 2; }
+.battle-actions { order: 3; }
+
+.battle-participant.current-turn {
+  border-color: var(--accent);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.battle-participant.ally {
+  border-left: 2px solid #5a8b5a;
+}
+
+.battle-map-svg .participant.ally .player-sprite {
+  filter: drop-shadow(0 0 3px rgba(90, 139, 90, 0.8));
+}
+
+.battle-participant.current-turn .battle-participant-text::before {
+  content: '▶ ';
+  color: var(--accent);
+}
+
+/* v0.21: wide field maps scroll instead of shrinking the tokens. */
+.battle-map-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.battle-map-svg.battle-map-wide {
+  max-width: none;
+}
+
+.battle-map-view.battle-map-wide {
+  max-width: none;
+  margin: 0;
+}
+
+.battle-map-svg {
+  max-width: 1080px;
+}
+
+.battle-roster {
+  padding: 8px 12px;
+}
+
+.battle-roster-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.battle-roster-head .battle-side-title {
+  margin: 0;
+}
+
+.battle-roster-toggle,
+.battle-log-toggle {
+  margin-left: auto;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.battle-participants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.battle-participant {
+  flex: 1 1 220px;
+  min-width: 0;
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.18);
+}
+
+.battle-roster.collapsed .battle-participants {
+  display: none;
+}
+
+.battle-side {
+  gap: 0;
+}
+
+.battle-log-panel {
+  padding: 8px 12px;
+}
+
+.battle-log-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.battle-log-head .battle-side-title {
+  margin: 0;
+}
+
+.battle-log-filters {
+  display: flex;
+  gap: 4px;
+}
+
+.battle-log-filter {
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.battle-log-filter.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.battle-log-wrap {
+  margin-top: 6px;
+}
+
+.battle-log {
+  max-height: 86px;
+  overflow-y: auto;
+}
+
+.battle-log-panel.expanded .battle-log {
+  max-height: 320px;
+}
+
+.battle-actions {
+  position: relative;
+}
+
+.battle-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px 18px;
+}
+
+.battle-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.battle-group-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0.8;
+}
+
+.battle-group-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.battle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.battle-btn-cost {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+  opacity: 0.85;
+}
+
+.battle-btn:disabled .battle-btn-cost {
+  opacity: 0.4;
+}
+
+.battle-hint:empty {
+  display: none;
+}
+
+.battle-items,
+.battle-zones {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  max-height: 320px;
+  overflow-y: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.battle-zones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.battle-zones[hidden],
+.battle-items[hidden] {
+  display: none;
+}
+
+.battle-error {
+  margin: 6px 0 0;
+}
+
+@media (max-width: 1100px) {
+  .battle-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .battle-hud {
+    flex-basis: 100%;
+  }
+
+  .battle-participant {
+    flex-basis: 100%;
+  }
+
+  .battle-items,
+  .battle-zones {
+    left: 0;
+    right: 0;
+  }
+
+  .battle-quickbar {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* v0.21: right-hand weapon/character cards and the quick-access strip. */
+.battle-layout {
+  grid-template-columns: minmax(0, 1fr) 300px;
+}
+
+.battle-weapon-card,
+.battle-character-card {
+  padding: 10px 12px;
+}
+
+.battle-weapon-card-body {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.battle-weapon-card-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 72px;
+  height: 54px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.battle-weapon-card-icon {
+  width: 64px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.battle-weapon-card-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.battle-weapon-card-name,
+.battle-weapon-card-ammo,
+.battle-weapon-card-stats,
+.battle-weapon-card-ap {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.battle-weapon-card-name {
+  color: var(--accent);
+  font-size: 13px;
+}
+
+.battle-weapon-card-ap {
+  margin-top: 6px;
+  color: var(--accent);
+}
+
+.battle-ammo-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+}
+
+.battle-ammo-select {
+  width: 100%;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.battle-character-body {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.battle-character-portrait {
+  flex: 0 0 84px;
+  width: 84px;
+  height: 84px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+}
+
+.battle-character-portrait-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+}
+
+.battle-character-info {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.battle-character-name {
+  margin: 0 0 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+
+.battle-character-info .battle-vital {
+  grid-template-columns: 76px 1fr;
+  margin-bottom: 4px;
+}
+
+.battle-character-ap-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.battle-quickbar {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.battle-quick-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 66px;
+  padding: 10px 4px 4px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.2);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.battle-quick-slot:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.battle-quick-slot:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.battle-quick-key {
+  position: absolute;
+  top: 1px;
+  left: 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--accent);
+}
+
+.battle-quick-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 30px;
+  font-size: 18px;
+}
+
+.battle-quick-icon-img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.battle-quick-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 10px;
+  line-height: 1.1;
+}
+
+.battle-quick-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  opacity: 0.75;
+}
+
+@media (max-width: 1100px) {
+  .battle-layout {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

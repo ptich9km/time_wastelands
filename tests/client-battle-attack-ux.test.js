@@ -26,6 +26,8 @@ vi.mock('../client/js/audio.js', () => ({
     playHeal: vi.fn(),
     playStance: vi.fn(),
     playReload: vi.fn(),
+    playWeaponFire: vi.fn(),
+    playWeaponReload: vi.fn(),
   },
 }));
 
@@ -40,6 +42,7 @@ vi.mock('../client/js/api.js', () => ({
   })),
   getWorld: vi.fn(async () => ({ status: 200, data: null })),
   postBattleAbandon: vi.fn(async () => ({ status: 200, data: null })),
+  postBattleActions: vi.fn(async () => ({ status: 200, data: { ok: true, state: null } })),
 }));
 
 vi.mock('../client/js/battle/hex-render.js', () => ({
@@ -253,6 +256,157 @@ describe('battle attack UX', () => {
       abilityId: 'pyrokinesis',
       targetId: 'mob_1',
     });
+  });
+
+  it('sends a hex ability only after the second click on the same hex', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    api.getAbilities.mockResolvedValueOnce({
+      status: 200,
+      data: {
+        available: true,
+        psi: 60,
+        psiMax: 60,
+        cooldowns: {},
+        abilities: [
+          {
+            id: 'supernova',
+            nameKey: 'ability.supernova.name',
+            descriptionKey: 'ability.supernova.desc',
+            icon: '*',
+            source: 'psi',
+            targeting: 'hex',
+            costAp: 8,
+            costPsi: 16,
+            range: 5,
+            radius: 1,
+            cooldownRounds: 3,
+          },
+        ],
+      },
+    });
+    const initial = makeState(21, 20);
+    initial.participants[0].psi = 60;
+    initial.participants[0].psiMax = 60;
+    initial.participants[0].abilityCooldowns = {};
+    mocks.initialState = initial;
+    mocks.sent.length = 0;
+    mocks.responses.push(makeState(13, 20));
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const abilityBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'ability',
+    );
+    abilityBtn.click();
+    const ability = container.querySelector('.battle-ability-btn');
+    ability.click();
+
+    mocks.hex.onHexClick({ q: 2, r: 0 });
+    expect(mocks.sent.filter((entry) => entry.type === 'useAbility')).toHaveLength(0);
+
+    mocks.hex.onHexClick({ q: 2, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toContainEqual({
+      type: 'useAbility',
+      abilityId: 'supernova',
+      to: { q: 2, r: 0 },
+    });
+  });
+
+  it('queues actions in tactical mode and submits them as one batch', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    mocks.initialState = makeState(21, 20);
+    mocks.sent.length = 0;
+    const nextState = makeState(21, 20);
+    api.postBattleActions.mockResolvedValueOnce({
+      status: 200,
+      data: { ok: true, state: nextState },
+    });
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const tacticalBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'tactical',
+    );
+    tacticalBtn.click();
+
+    const aimBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'aim',
+    );
+    aimBtn.click();
+    expect(container.querySelectorAll('.battle-plan-chip')).toHaveLength(1);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'u' }));
+    expect(container.querySelectorAll('.battle-plan-chip')).toHaveLength(0);
+
+    aimBtn.click();
+    const endTurnBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'end_turn',
+    );
+    endTurnBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(api.postBattleActions).toHaveBeenCalledWith(
+      'battle-1',
+      [{ type: 'aim' }, { type: 'endTurn' }],
+      'ru',
+    );
+  });
+
+  it('renders the battle HUD, grouped commands and log controls', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector('.battle-hud')).toBeTruthy();
+    expect(container.querySelectorAll('.battle-ap-pip').length).toBeGreaterThan(0);
+    expect(container.querySelector('.battle-hp-fill')).toBeTruthy();
+    expect(container.querySelector('.battle-roster')).toBeTruthy();
+    expect(container.querySelector('.battle-participant.current-turn')).toBeTruthy();
+    expect(container.querySelector('.battle-weapon-card')).toBeTruthy();
+    expect(container.querySelector('.battle-character-card')).toBeTruthy();
+    expect(container.querySelectorAll('.battle-quick-slot')).toHaveLength(6);
+    expect(container.querySelector('.battle-ammo-select')).toBeTruthy();
+    expect(container.querySelectorAll('.battle-group')).toHaveLength(4);
+    expect(container.querySelectorAll('.battle-btn-cost').length).toBeGreaterThan(0);
+    expect(container.querySelector('.battle-log-filter[data-filter="damage"]')).toBeTruthy();
+
+    const toggle = container.querySelector('.battle-roster-toggle');
+    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
+    toggle.click();
+    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(true);
+
+    const damageFilter = container.querySelector('.battle-log-filter[data-filter="damage"]');
+    damageFilter.click();
+    expect(damageFilter.classList.contains('active')).toBe(true);
+  });
+
+  it('opens the weapon picker with hotkey 1', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '1' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(container.querySelector('.battle-items').hidden).toBe(false);
   });
 
   it('opens the throw menu and sends a throw action for the selected item', async () => {

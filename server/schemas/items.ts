@@ -116,6 +116,8 @@ export const ConsumableItemSchema = BaseItem.extend({
     // v0.3: one consumable can clear several negative effects.
     cure: z.array(EffectKindSchema).default([]),
     restoreCharges: z.number().int().min(0).optional(),
+    // v0.16: psi kits restore the active-ability pool, not HP.
+    psiRestore: z.number().int().min(0).optional(),
     durationRounds: z.number().int().min(1).optional(),
     buff: ConsumableBuffSchema.optional(),
   }),

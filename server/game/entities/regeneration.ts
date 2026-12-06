@@ -14,6 +14,7 @@ import type { Perk } from '../../schemas/perks';
 import type { RadiationRange } from '../../schemas/world';
 import { getCharacterPerks, getPerkBonuses } from './perk';
 import { radiationDamage } from './radiation';
+import { clampPsi, psiMaxFor } from './psi';
 
 export const REGEN_INTERVAL_MS = 60_000;
 // A gap longer than two intervals means the tab was closed or suspended; that
@@ -27,11 +28,18 @@ export function regenPerMinute(level: number, multiplier = 1): number {
   return Math.max(1, Math.floor(REGEN_BASE_PER_LEVEL * level * multiplier));
 }
 
+/** v0.16: psi recovers slowly out of battle, 5% of the pool per minute. */
+export function psiRegenPerMinute(psiMax: number): number {
+  return Math.max(1, Math.floor(psiMax * 0.05));
+}
+
 export interface OnlineRegenResult {
   character: CharacterRow;
   healed: number;
   perMinute: number;
   multiplier: number;
+  psiRestored: number;
+  psiPerMinute: number;
   radiationDamage: number;
   radiationProtection: number;
   radiationRange: RadiationRange | undefined;
@@ -65,10 +73,16 @@ export function applyOnlineRegen(
   const perMinute = regenPerMinute(character.level, multiplier);
   const stamp = new Date(now).toISOString();
   const radiationProtection = Math.max(0, Math.min(100, options.radiationProtection ?? 0));
+  const psiMax = (character.profession === 'psionik' || character.psi_awakened === 1)
+    ? psiMaxFor(character)
+    : 0;
+  const psiPerMinute = psiMax > 0 ? psiRegenPerMinute(psiMax) : 0;
   const empty = {
     healed: 0,
     perMinute,
     multiplier,
+    psiRestored: 0,
+    psiPerMinute,
     radiationDamage: 0,
     radiationProtection,
     radiationRange: options.radiation,
@@ -104,6 +118,12 @@ export function applyOnlineRegen(
   const healed = canHeal
     ? Math.min(perMinute, character.hp_max - character.hp_current)
     : 0;
+  // v0.16: the psi pool recovers online and out of battle as well. It is not
+  // touched while a battle owns the participant state.
+  const canRestorePsi = !inBattle && character.psi_current < psiMax;
+  const psiRestored = canRestorePsi
+    ? Math.min(psiPerMinute, psiMax - character.psi_current)
+    : 0;
   // Radiation is an out-of-battle hazard. It can take HP down to the floor of
   // 1, never to 0; a downed character is not further damaged by the zone.
   const damage = !inBattle && character.hp_current > 0
@@ -115,6 +135,7 @@ export function applyOnlineRegen(
   const updated = updateCharacter(db, {
     id: character.id,
     hp_current: nextHp,
+    psi_current: clampPsi(character.psi_current + psiRestored, character),
     last_regen_at: stamp,
   });
   return {
@@ -122,6 +143,8 @@ export function applyOnlineRegen(
     healed,
     perMinute,
     multiplier,
+    psiRestored,
+    psiPerMinute,
     radiationDamage: damage,
     radiationProtection,
     radiationRange: options.radiation,

@@ -13,8 +13,13 @@ import {
   playerFrameUrl,
   playerSpriteDir,
 } from '../client/js/battle/player-sprites.js';
-import { hexRender } from '../client/js/battle/hex-render.js';
+import { hexRender, HEX_Y_SCALE } from '../client/js/battle/hex-render.js';
 import { hexToPixel } from '../client/js/battle/hex.js';
+
+function screenPoint(hex, size = 28) {
+  const point = hexToPixel(hex, size);
+  return { x: point.x, y: point.y * HEX_Y_SCALE };
+}
 
 function mountPlayer(position = 'stand', gender = 'male') {
   const root = document.createElement('div');
@@ -201,7 +206,7 @@ describe('player movement animation', () => {
       participants: [player],
       seed: 'move-test',
     });
-    const before = hexToPixel({ q: 1, r: 1 }, 28);
+    const before = screenPoint({ q: 1, r: 1 }, 28);
     expect(root.querySelector('.participant.player').getAttribute('transform'))
       .toBe(`translate(${before.x},${before.y})`);
 
@@ -258,7 +263,7 @@ describe('NPC movement trail', () => {
     });
 
     expect(root.querySelector('.npc-path')).toBeTruthy();
-    const final = hexToPixel({ q: 1, r: 1 }, 28);
+    const final = screenPoint({ q: 1, r: 1 }, 28);
     expect(root.querySelector('.participant.mob').getAttribute('transform'))
       .toBe(`translate(${final.x},${final.y})`);
     expect(raf).not.toHaveBeenCalled();
@@ -288,7 +293,7 @@ describe('NPC movement trail', () => {
     });
 
     const group = root.querySelector('.participant.mob');
-    const start = hexToPixel({ q: 2, r: 1 }, 28);
+    const start = screenPoint({ q: 2, r: 1 }, 28);
     expect(group.getAttribute('transform')).toBe(`translate(${start.x},${start.y})`);
     expect(root.querySelector('.npc-path')).toBeTruthy();
     expect(raf).toHaveBeenCalled();

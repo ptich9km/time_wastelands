@@ -129,6 +129,17 @@ export async function getLocation(id) {
   return { status: res.status, data };
 }
 
+// v0.21: procedural points of interest on ordinary locations.
+export async function searchPoi(poiId, lang) {
+  const res = await fetch(`/api/pois/${encodeURIComponent(poiId)}/search`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function travel(to, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const res = await fetch(`/api/travel${query}`, {
@@ -179,6 +190,16 @@ export async function postBattleAction(id, action, lang) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ action, lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function postBattleActions(id, actions, lang) {
+  const res = await fetch(`/api/battle/${encodeURIComponent(id)}/actions?lang=${encodeURIComponent(lang)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ actions, lang }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

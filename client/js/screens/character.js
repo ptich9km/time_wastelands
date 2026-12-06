@@ -10,13 +10,20 @@ import {
   getFactionState,
   unequipItem,
 } from '../api.js';
-import { characterPortrait, itemIcon } from '../icons.js';
+import { characterPortrait, itemIcon, spriteIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText } from '../item-stats.js';
+import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { renderInventoryPanel } from './inventory.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
+const QUALITY_COLORS = {
+  common: '#d4c9b8',
+  blue: '#4a9eff',
+  yellow: '#e0c341',
+  purple: '#b56cff',
+};
 
 function escapeAttr(value) {
   return String(value)
@@ -54,13 +61,15 @@ function bindStatTooltips(host) {
   };
   const show = (row) => {
     const text = row?.dataset?.tooltip;
-    if (!text) return;
+    const html = row?.dataset?.tooltipHtml;
+    if (!text && !html) return;
     if (!tooltip) {
       tooltip = document.createElement('div');
       tooltip.className = 'char-stat-tooltip';
       document.body.append(tooltip);
     }
-    tooltip.textContent = text;
+    if (html) tooltip.innerHTML = html;
+    else tooltip.textContent = text;
     tooltip.classList.add('visible');
     const rect = row.getBoundingClientRect();
     const width = tooltip.offsetWidth || 220;
@@ -74,7 +83,7 @@ function bindStatTooltips(host) {
   };
   host.addEventListener('mouseover', (event) => {
     const row = event.target instanceof Element
-      ? event.target.closest('[data-tooltip]')
+      ? event.target.closest('[data-tooltip], [data-tooltip-html]')
       : null;
     if (!row || row === active) return;
     hide();
@@ -82,11 +91,11 @@ function bindStatTooltips(host) {
     timer = setTimeout(() => {
       timer = null;
       if (active === row) show(row);
-    }, 2000);
+    }, 280);
   });
   host.addEventListener('mouseout', (event) => {
     const next = event.relatedTarget instanceof Element
-      ? event.relatedTarget.closest('[data-tooltip]')
+      ? event.relatedTarget.closest('[data-tooltip], [data-tooltip-html]')
       : null;
     if (next && next === active) return;
     hide();
@@ -145,7 +154,7 @@ function statRow(key, value, breakdown = null, canSpend = false) {
         <small class="stat-desc">${t(`ui.stat.${key}.desc`)}</small>
       </span>
       <span class="stat-value">${value}</span>
-      ${canSpend && baseValue < STAT_CAP ? `<button type="button" class="stat-add" data-stat="${key}" title="${t('ui.stat.add')}">+</button>` : baseValue >= STAT_CAP ? `<span class="stat-cap" title="${t('ui.stat.cap')}">MAX</span>` : ''}
+      ${canSpend && baseValue < STAT_CAP ? `<button type="button" class="stat-add" data-stat="${key}" data-tooltip="${t('ui.stat.add')}">+</button>` : baseValue >= STAT_CAP ? `<span class="stat-cap" data-tooltip="${t('ui.stat.cap')}">MAX</span>` : ''}
     </div>`;
 }
 
@@ -247,7 +256,7 @@ export function renderCharacter(root, character, options = {}) {
         <p>${xpNext === null
           ? t('ui.character.max_level', { level: character.level })
           : t('ui.character.xp', { xp: character.xp, next: xpNext })}</p>
-        <p title="${t('ui.character.money_tooltip')}">🪖 ${t('ui.character.money', { money: character.money })}</p>
+        <p data-tooltip="${t('ui.character.money_tooltip')}">🪖 ${t('ui.character.money', { money: character.money })}</p>
         <p>${t('ui.character.location', { name: locationName })}</p>
         ${character.profession
           ? `<p class="char-profession">${professionIconHtml(character.profession, 'char-profession-icon')} ${t('ui.profession.current', { name: t(`profession.${character.profession}.name`) })}</p>`
@@ -320,18 +329,6 @@ export function renderCharacter(root, character, options = {}) {
         ${statRow('end', character.end, character.statBreakdown?.end, character.stat_points > 0)}
         ${statRow('per', character.per, character.statBreakdown?.per, character.stat_points > 0)}
         ${statRow('intel', character.intel, character.statBreakdown?.intel, character.stat_points > 0)}
-        ${(character.setBonuses?.active ?? []).map((entry) => {
-          const tiers = (entry.tiers ?? []).map((tier) => {
-            const effect = tier.type === 'stat'
-              ? t(`ui.stat.${tier.stat ?? 'str'}`)
-              : t(`ui.set.bonus.${tier.type}`);
-            return t('ui.set.tier', {
-              pieces: tier.pieces,
-              effect: `+${tier.value} ${effect}`,
-            });
-          }).join(' · ');
-          return `<p class="char-set-bonus" data-set="${entry.id}">${t(entry.nameKey)} (${entry.pieces}): ${tiers}</p>`;
-        }).join('')}
       </div>
     </div>
   `;
@@ -339,13 +336,22 @@ export function renderCharacter(root, character, options = {}) {
   // after the tall inventory panel, where players had to scroll past ~600 px of
   // gear to discover them.
   el.insertAdjacentHTML('beforeend', skillsPanel(character.skills));
-  if (options.onOpenMap || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby) {
+  if (options.onOpenMap || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onLocation) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons char-controls';
+    if (options.onLocation) {
+      const locationBtn = document.createElement('button');
+      locationBtn.className = 'btn';
+      locationBtn.textContent = t('ui.character.button.location');
+      locationBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
+      locationBtn.addEventListener('click', () => options.onLocation());
+      nav.append(locationBtn);
+    }
     if (options.onOpenFaction) {
       const factionBtn = document.createElement('button');
       factionBtn.className = 'btn btn-secondary';
       factionBtn.textContent = t('ui.location.button.faction');
+      factionBtn.prepend(spriteIcon(['/assets/icons/ui/nav_faction.png'], '⚑', 'ui-icon'));
       factionBtn.addEventListener('click', () => options.onOpenFaction());
       nav.append(factionBtn);
     }
@@ -353,6 +359,7 @@ export function renderCharacter(root, character, options = {}) {
       const perksBtn = document.createElement('button');
       perksBtn.className = 'btn btn-secondary';
       perksBtn.textContent = t('ui.character.button.perks');
+      perksBtn.prepend(spriteIcon(['/assets/icons/ui/nav_perks.png'], '✦', 'ui-icon'));
       perksBtn.addEventListener('click', () => options.onOpenPerks());
       nav.append(perksBtn);
     }
@@ -360,6 +367,7 @@ export function renderCharacter(root, character, options = {}) {
       const questsBtn = document.createElement('button');
       questsBtn.className = 'btn btn-secondary';
       questsBtn.textContent = t('ui.quests.button.log');
+      questsBtn.prepend(spriteIcon(['/assets/icons/ui/nav_quests.png'], '📜', 'ui-icon'));
       questsBtn.addEventListener('click', () => options.onOpenQuests());
       nav.append(questsBtn);
     }
@@ -370,6 +378,7 @@ export function renderCharacter(root, character, options = {}) {
       const lobbyBtn = document.createElement('button');
       lobbyBtn.className = 'btn btn-secondary';
       lobbyBtn.textContent = t('ui.lobby.button.open');
+      lobbyBtn.prepend(spriteIcon(['/assets/icons/ui/nav_lobby.png'], '👥', 'ui-icon'));
       lobbyBtn.hidden = true;
       lobbyBtn.addEventListener('click', () => options.onOpenLobby());
       nav.append(lobbyBtn);
@@ -383,6 +392,7 @@ export function renderCharacter(root, character, options = {}) {
       const mapBtn = document.createElement('button');
       mapBtn.className = 'btn btn-secondary';
       mapBtn.textContent = t('ui.location.button.map');
+      mapBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
       mapBtn.addEventListener('click', () => options.onOpenMap());
       nav.append(mapBtn);
     }
@@ -405,11 +415,29 @@ export function renderCharacter(root, character, options = {}) {
   async function unequipFromDoll(entry) {
     const res = await unequipItem(entry.inventoryId);
     if (res.status !== 200 || !res.data) return;
-    renderDoll({ items: res.data.inventory, equipped: res.data.equipped });
+    renderDoll({
+      ...(inventoryData ?? {}),
+      items: res.data.inventory,
+      equipped: res.data.equipped,
+    });
     await inventoryController?.refresh();
+    await refreshSheet();
+  }
+
+  let inventoryData = null;
+
+  async function refreshSheet() {
+    const refreshed = await getCharacter().catch(() => ({ status: 0, data: null }));
+    if (refreshed.status === 200 && refreshed.data?.character) {
+      options.onCharacterUpdated?.(refreshed.data.character);
+      if (!root.isConnected) return;
+      renderCharacter(root, refreshed.data.character, options);
+    }
   }
 
   function renderDoll(data) {
+    inventoryData = { ...(inventoryData ?? {}), ...data };
+    const armorSets = inventoryData.armorSets;
     equipPanel.replaceChildren();
     const title = document.createElement('p');
     title.className = 'equip-title';
@@ -494,6 +522,8 @@ export function renderCharacter(root, character, options = {}) {
         const name = document.createElement('span');
         name.className = 'equip-slot-name';
         name.textContent = t(entry.item.nameKey);
+        name.style.color =
+          QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
         cell.append(icon, name);
 
         const stats = itemStatsText(entry.item);
@@ -504,18 +534,50 @@ export function renderCharacter(root, character, options = {}) {
           cell.append(statsEl);
         }
 
-        const tip = [t(entry.item.nameKey)];
-        if (entry.item.descriptionKey) tip.push(t(entry.item.descriptionKey));
-        if (stats) tip.push(stats);
-        if (entry.condition) {
-          tip.push(t('ui.inventory.detail.durability', {
-            cur: entry.condition.current,
-            max: entry.condition.max,
-            base: entry.condition.base,
-          }));
+        const tip = [];
+        const color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+        tip.push(
+          `<div class="tooltip-title" style="color:${color}">${escapeAttr(
+            t(entry.item.nameKey),
+          )}</div>`,
+        );
+        if (entry.item.descriptionKey) {
+          tip.push(
+            `<div class="tooltip-desc">${escapeAttr(t(entry.item.descriptionKey))}</div>`,
+          );
         }
-        tip.push(t('ui.inventory.detail.price', { price: entry.item.price }));
-        cell.title = tip.filter(Boolean).join('\n');
+        if (stats) tip.push(`<div class="tooltip-line">${escapeAttr(stats)}</div>`);
+        if (entry.condition) {
+          tip.push(
+            `<div class="tooltip-line">${escapeAttr(
+              t('ui.inventory.detail.durability', {
+                cur: entry.condition.current,
+                max: entry.condition.max,
+                base: entry.condition.base,
+              }),
+            )}</div>`,
+          );
+        }
+        const set = setById(armorSets, entry.item.setId);
+        if (set) {
+          const pieces = equippedItems.filter(
+            (piece) => piece.setId === entry.item.setId,
+          ).length;
+          for (const line of setPreviewLines(
+            set,
+            armorSets,
+            pieces,
+            set.items?.length ?? 5,
+          )) {
+            tip.push(`<div class="tooltip-set">${escapeAttr(line)}</div>`);
+          }
+        }
+        tip.push(
+          `<div class="tooltip-price">${escapeAttr(
+            t('ui.inventory.detail.price', { price: entry.item.price }),
+          )}</div>`,
+        );
+        cell.dataset.tooltipHtml = tip.join('');
         cell.classList.add('clickable');
         cell.addEventListener('click', () => {
           void unequipFromDoll(entry);
@@ -540,7 +602,10 @@ export function renderCharacter(root, character, options = {}) {
   })();
   const inventoryController = renderInventoryPanel(inventoryBody, {
     onChanged: (next) => {
-      renderDoll({ items: next.items, equipped: next.equipped });
+      renderDoll(next);
+      setTimeout(() => {
+        void refreshSheet();
+      }, 0);
     },
   });
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
@@ -570,7 +635,7 @@ export function renderCharacter(root, character, options = {}) {
       rep: faction.reputation,
       max,
     });
-    factionEl.title = t('ui.faction.member_desc');
+    factionEl.dataset.tooltip = t('ui.faction.member_desc');
   })();
 
   // v0.2-C1b: active quest counter next to the other character stats.

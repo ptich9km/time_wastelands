@@ -20,6 +20,7 @@ import {
   trainRecipe,
   attackCaravan,
   joinBattle,
+  searchPoi,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
@@ -357,10 +358,12 @@ export function renderLocation(root, locationId, options) {
   const mapBtn = document.createElement('button');
   mapBtn.className = 'btn btn-secondary';
   mapBtn.textContent = t('ui.location.button.map');
+  mapBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
   mapBtn.addEventListener('click', () => options.onMap());
   const charBtn = document.createElement('button');
   charBtn.className = 'btn btn-secondary';
   charBtn.textContent = t('ui.location.button.character');
+  charBtn.prepend(spriteIcon(['/assets/icons/ui/nav_character.png'], '👤', 'ui-icon'));
   charBtn.addEventListener('click', () => options.onCharacter());
   buttons.append(mapBtn, charBtn);
   head.append(title, buttons);
@@ -389,11 +392,14 @@ export function renderLocation(root, locationId, options) {
   let dungeonCatalog = [];
   let busy = false;
 
-  function makeButton(text, disabled, onClick) {
+  function makeButton(text, disabled, onClick, iconName = null) {
     const btn = document.createElement('button');
     btn.className = 'btn btn-secondary';
     btn.textContent = text;
     btn.disabled = disabled;
+    if (iconName) {
+      btn.prepend(spriteIcon([`/assets/icons/ui/${iconName}.png`], '', 'ui-icon'));
+    }
     btn.addEventListener('click', onClick);
     return btn;
   }
@@ -443,6 +449,57 @@ export function renderLocation(root, locationId, options) {
     `;
     actionsEl.append(status);
 
+    // v0.21: procedural points of interest. The outcome is hidden until the
+    // player spends the search: a cache pays loot, an ambush starts a battle.
+    if (currentLoc.isCurrent && currentLoc.pois?.length > 0) {
+      const poiTitle = document.createElement('h4');
+      poiTitle.className = 'location-poi-title';
+      poiTitle.textContent = t('ui.location.poi.title');
+      actionsEl.append(poiTitle);
+      for (const poi of currentLoc.pois) {
+        const row = document.createElement('div');
+        row.className = 'location-poi';
+        const text = document.createElement('div');
+        text.className = 'location-poi-text';
+        const name = document.createElement('strong');
+        name.textContent = t(poi.titleKey);
+        const desc = document.createElement('span');
+        desc.textContent = t(poi.descriptionKey);
+        text.append(name, desc);
+        const btn = makeButton(t('ui.location.poi.search'), busy, async () => {
+          if (busy) return;
+          busy = true;
+          errorEl.textContent = '';
+          messageEl.textContent = '';
+          renderActions();
+          const res = await searchPoi(poi.id, getLang());
+          busy = false;
+          if (res.status === 200 && res.data) {
+            currentLoc.pois = currentLoc.pois.filter((entry) => entry.id !== poi.id);
+            if (res.data.outcome === 'ambush' && res.data.battleId) {
+              options.onBattle?.(res.data.battleId);
+              return;
+            }
+            character = res.data.character ?? character;
+            options.onCharacterUpdated?.(character);
+            const loot = (res.data.loot ?? [])
+              .map((entry) => `${t(entry.nameKey)} ×${entry.qty}`)
+              .join(', ');
+            messageEl.textContent = t('ui.location.poi.found', { loot });
+          } else if (res.data?.error === 'poi_unavailable') {
+            currentLoc.pois = currentLoc.pois.filter((entry) => entry.id !== poi.id);
+            messageEl.textContent = t('ui.location.poi.empty');
+          } else {
+            errorEl.textContent = t('ui.location.poi.error');
+          }
+          renderActions();
+        });
+        btn.classList.add('location-poi-btn');
+        row.append(text, btn);
+        actionsEl.append(row);
+      }
+    }
+
     // v0.2-C2b: dungeon entry. An active run always wins: resuming is possible
     // from any location, entering only from the dungeon's own location.
     // v0.2-C2b-fix: every dungeon of the location gets its own button, not
@@ -450,6 +507,7 @@ export function renderLocation(root, locationId, options) {
     if (activeDungeonRun) {
       const continueBtn = makeButton(t('ui.dungeon.continue'), busy, () =>
         options.onDungeon?.(),
+        'service_dungeon',
       );
       continueBtn.classList.add('dungeon-entry-btn');
       actionsEl.append(continueBtn);
@@ -459,6 +517,7 @@ export function renderLocation(root, locationId, options) {
           t('ui.dungeon.enter', { name: t(dungeon.nameKey) }),
           busy,
           () => enterDungeonFlow(dungeon),
+          'service_dungeon',
         );
         enterBtn.classList.add('dungeon-entry-btn');
         actionsEl.append(enterBtn);
@@ -476,6 +535,7 @@ export function renderLocation(root, locationId, options) {
         runAction(rest, () => {
           messageEl.textContent = t('ui.location.rest_done');
         }),
+        'service_rest',
       );
       actionsEl.append(restBtn);
 
@@ -489,6 +549,7 @@ export function renderLocation(root, locationId, options) {
             messageEl.textContent = t('ui.location.healed', { hp: healed });
           });
         },
+        'service_hospital',
       );
       if (!fullHp && character.money < healCost) {
         healBtn.title = t('ui.location.error.not_enough_money');
@@ -500,6 +561,7 @@ export function renderLocation(root, locationId, options) {
       if (currentLoc.id === 'zarya' && options.onArena) {
         const arenaBtn = makeButton(t('ui.location.button.arena'), busy, () =>
           options.onArena?.(),
+          'service_arena',
         );
         arenaBtn.classList.remove('btn-secondary');
         arenaBtn.classList.add('btn-danger', 'arena-open-btn');
@@ -511,6 +573,7 @@ export function renderLocation(root, locationId, options) {
         actionsEl.append(
           makeButton(t('ui.location.button.shop'), busy, () =>
             options.onShop(currentLoc.shopId),
+            'service_shop',
           ),
         );
       }
@@ -519,14 +582,14 @@ export function renderLocation(root, locationId, options) {
       // that actually host an office, and always when an operation is running.
       if (options.onMissions && (currentLoc.missionOffice || currentLoc.activeMissionRun)) {
         actionsEl.append(
-          makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.()),
+          makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
         );
       }
 
       // v0.6-LAN3: city bank and repeatable contract board.
       if (options.onBank) {
         actionsEl.append(
-          makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.()),
+          makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.(), 'service_bank'),
         );
       }
       // v0.2-C6a: the workbench lives in every city; the screen itself is C6b.
@@ -534,7 +597,7 @@ export function renderLocation(root, locationId, options) {
       // city gets one button, not a duplicate workbench entry.
       if (options.onWorkshop) {
         actionsEl.append(
-          makeButton(t('ui.craft.button.workshop'), busy, () => options.onWorkshop?.()),
+          makeButton(t('ui.craft.button.workshop'), busy, () => options.onWorkshop?.(), 'service_workshop'),
         );
       } else {
         const craftBtn = makeButton(t('ui.craft.button.open'), busy, () =>
@@ -592,18 +655,20 @@ export function renderLocation(root, locationId, options) {
         actionsEl.append(
           makeButton(t('ui.location.button.shop'), busy, () =>
             options.onShop?.(currentLoc.shopId),
+            'service_shop',
           ),
         );
       }
       if (options.onMissions && (currentLoc.missionOffice || currentLoc.activeMissionRun)) {
         actionsEl.append(
-          makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.()),
+          makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
         );
       }
       if ((options.onWorkshop || options.onCraft) && currentLoc.crafting) {
         actionsEl.append(
           makeButton(t('ui.craft.button.workshop'), busy, () =>
             (options.onWorkshop ?? options.onCraft)?.(),
+            'service_workshop',
           ),
         );
       }
@@ -630,6 +695,7 @@ export function renderLocation(root, locationId, options) {
           errorEl.textContent = t('ui.location.caravan.error');
           renderActions();
         },
+        'service_caravan',
       );
       caravanBtn.classList.remove('btn-secondary');
       caravanBtn.classList.add('btn-danger', 'caravan-open-btn');
@@ -641,6 +707,7 @@ export function renderLocation(root, locationId, options) {
       actionsEl.append(
         makeButton(t('ui.location.button.contracts'), busy, () =>
           options.onContracts?.(),
+          'service_contracts',
         ),
       );
     }
@@ -659,6 +726,7 @@ export function renderLocation(root, locationId, options) {
           inventory = data.inventory ?? inventory;
           messageEl.textContent = t('ui.location.healed', { hp: data.healed });
         }),
+        'service_hospital',
       );
       actionsEl.append(medkitBtn);
     }

@@ -246,7 +246,7 @@ body:has(.battle-screen) .battle-map-svg {
   animation: float-up 0.8s ease-out forwards;
 }
 
-.damage-number { color: var(--text); }
+.damage-number { color: #ff4d4d; font-size: 17px; text-shadow: 0 1px 3px #000, 0 0 8px rgba(255, 40, 40, 0.45); }
 .miss-label { color: #9a9188; font-size: 13px; }
 .crit-label { color: var(--accent); font-size: 18px; }
 
@@ -389,9 +389,24 @@ body:has(.battle-screen) .battle-map-svg {
 /* Stage 10c-3: sprite overlays must not steal hex hover/click events. */
 .obstacle-sprite,
 .battle-map-svg .mob-icon,
+.battle-map-svg .mob-sprite,
 .battle-map-svg .player-sprite,
 .battle-map-svg .boss-sprite {
   pointer-events: none;
+}
+
+/* v0.21: animated ordinary mobs. The static idle frame is the fallback. */
+.battle-map-svg .mob-sprite {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+.battle-map-svg .participant.golden .mob-sprite {
+  filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.95)) sepia(0.55)
+    saturate(1.8) hue-rotate(-12deg) brightness(1.08);
+}
+.battle-map-svg .participant.elite .mob-sprite,
+.battle-map-svg .participant.mob.boss-elite .mob-sprite {
+  filter: drop-shadow(0 0 4px rgba(255, 74, 48, 0.85)) saturate(1.35)
+    hue-rotate(-18deg) brightness(1.04);
 }
 
 /* v0.7: animated bosses use the same 36-frame sheets for golden/elite

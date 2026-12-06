@@ -42,16 +42,17 @@ describe('v0.5 psi ability API', () => {
     expect(res.statusCode).toBe(200);
     const body = res.json();
     expect(body.available).toBe(false);
-    expect(body.abilities).toHaveLength(6);
+    expect(body.abilities).toHaveLength(0);
+    expect(body.locked).toHaveLength(gameData.abilities.abilities.length);
   });
 
-  it('exposes six abilities and the psi pool to a psionik', async () => {
-    updateCharacter(db, { id: 1, profession: 'psionik', psi_current: 21 });
+  it('exposes the psi abilities unlocked at the current level', async () => {
+    updateCharacter(db, { id: 1, profession: 'psionik', level: 7, psi_current: 21 });
     const res = await app.inject({ method: 'GET', url: '/api/abilities' });
     const body = res.json();
     expect(body.available).toBe(true);
     expect(body.psi).toBe(21);
-    expect(body.psiMax).toBe(21);
+    expect(body.psiMax).toBe(147);
     expect(body.abilities.map((ability: { id: string }) => ability.id)).toEqual([
       'pyrokinesis',
       'cure',

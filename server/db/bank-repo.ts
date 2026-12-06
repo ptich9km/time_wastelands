@@ -126,6 +126,81 @@ function insertInventoryRow(
   return Number(res.lastInsertRowid);
 }
 
+// v0.21: withdrawing a stackable item must grow an existing inventory stack
+// instead of creating a second row. Ammo needs its loose rounds combined, not
+// just the pack count.
+function mergeInventoryStack(
+  db: Database.Database,
+  characterId: number,
+  row: DbRow,
+  qty: number,
+  rounds: number,
+  roundsPerPack: number,
+): number {
+  const existing = db
+    .prepare(
+      `SELECT id, qty, rounds FROM inventory
+       WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL AND quality = ?
+       ORDER BY id LIMIT 1`,
+    )
+    .get(characterId, row.item_id, normalizeQuality(row.quality)) as
+    | { id: number; qty: number; rounds: number }
+    | undefined;
+  if (!existing) {
+    return insertInventoryRow(db, characterId, row, qty, rounds);
+  }
+  if (roundsPerPack > 0) {
+    const total =
+      ammoRoundCount(existing, roundsPerPack) +
+      ammoRoundCount({ qty, rounds }, roundsPerPack);
+    const split = splitAmmoRounds(total, roundsPerPack);
+    db.prepare('UPDATE inventory SET qty = ?, rounds = ? WHERE id = ?').run(
+      split.qty,
+      split.rounds,
+      existing.id,
+    );
+  } else {
+    db.prepare('UPDATE inventory SET qty = qty + ? WHERE id = ?').run(qty, existing.id);
+  }
+  return existing.id;
+}
+
+function mergeBankStack(
+  db: Database.Database,
+  characterId: number,
+  row: DbRow,
+  qty: number,
+  rounds: number,
+  roundsPerPack: number,
+): number {
+  const existing = db
+    .prepare(
+      `SELECT id, qty, rounds FROM bank_items
+       WHERE character_id = ? AND item_id = ? AND quality = ?
+       ORDER BY id LIMIT 1`,
+    )
+    .get(characterId, row.item_id, normalizeQuality(row.quality)) as
+    | { id: number; qty: number; rounds: number }
+    | undefined;
+  if (!existing) {
+    return insertBankRow(db, characterId, row, qty, rounds);
+  }
+  if (roundsPerPack > 0) {
+    const total =
+      ammoRoundCount(existing, roundsPerPack) +
+      ammoRoundCount({ qty, rounds }, roundsPerPack);
+    const split = splitAmmoRounds(total, roundsPerPack);
+    db.prepare('UPDATE bank_items SET qty = ?, rounds = ? WHERE id = ?').run(
+      split.qty,
+      split.rounds,
+      existing.id,
+    );
+  } else {
+    db.prepare('UPDATE bank_items SET qty = qty + ? WHERE id = ?').run(qty, existing.id);
+  }
+  return existing.id;
+}
+
 function requestedQty(value: number | undefined, max: number): number | null {
   if (value === undefined) return max;
   if (!Number.isInteger(value) || value < 1 || value > max) return null;
@@ -137,6 +212,7 @@ export function depositInventoryItem(
   inventoryId: number,
   qty?: number,
   roundsPerPack = 0,
+  stackable = false,
 ): DepositResult {
   const characterId = activeCharacterId(db);
   const row = db.prepare(SELECT_INVENTORY).get(inventoryId, characterId) as
@@ -149,7 +225,9 @@ export function depositInventoryItem(
   let bankId = 0;
   db.transaction(() => {
     if (moveQty === row.qty) {
-      bankId = insertBankRow(db, characterId, row, row.qty, row.rounds);
+      bankId = stackable
+        ? mergeBankStack(db, characterId, row, row.qty, row.rounds, roundsPerPack)
+        : insertBankRow(db, characterId, row, row.qty, row.rounds);
       db.prepare('DELETE FROM inventory WHERE id = ? AND character_id = ?').run(
         inventoryId,
         characterId,
@@ -171,7 +249,9 @@ export function depositInventoryItem(
       sourceRounds = source.rounds;
     }
     if (bankQty < 1) return;
-    bankId = insertBankRow(db, characterId, row, bankQty, bankRounds);
+    bankId = stackable
+      ? mergeBankStack(db, characterId, row, bankQty, bankRounds, roundsPerPack)
+      : insertBankRow(db, characterId, row, bankQty, bankRounds);
     if (sourceQty < 1) {
       db.prepare('DELETE FROM inventory WHERE id = ? AND character_id = ?').run(
         inventoryId,
@@ -191,6 +271,7 @@ export function withdrawBankItem(
   bankId: number,
   qty?: number,
   roundsPerPack = 0,
+  stackable = false,
 ): WithdrawResult {
   const characterId = activeCharacterId(db);
   const row = db
@@ -206,7 +287,9 @@ export function withdrawBankItem(
   let inventoryId = 0;
   db.transaction(() => {
     if (moveQty === row.qty) {
-      inventoryId = insertInventoryRow(db, characterId, row, row.qty, row.rounds);
+      inventoryId = stackable
+        ? mergeInventoryStack(db, characterId, row, row.qty, row.rounds, roundsPerPack)
+        : insertInventoryRow(db, characterId, row, row.qty, row.rounds);
       db.prepare('DELETE FROM bank_items WHERE id = ? AND character_id = ?').run(
         bankId,
         characterId,
@@ -228,7 +311,9 @@ export function withdrawBankItem(
       sourceRounds = source.rounds;
     }
     if (invQty < 1) return;
-    inventoryId = insertInventoryRow(db, characterId, row, invQty, invRounds);
+    inventoryId = stackable
+      ? mergeInventoryStack(db, characterId, row, invQty, invRounds, roundsPerPack)
+      : insertInventoryRow(db, characterId, row, invQty, invRounds);
     if (sourceQty < 1) {
       db.prepare('DELETE FROM bank_items WHERE id = ? AND character_id = ?').run(
         bankId,

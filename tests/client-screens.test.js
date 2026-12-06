@@ -45,6 +45,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     dungeonRetreat: vi.fn(),
     getFactionState: vi.fn(),
     unequipItem: vi.fn(),
+    equipItem: vi.fn(),
     getBank: vi.fn(),
     depositBankItem: vi.fn(),
     withdrawBankItem: vi.fn(),
@@ -392,12 +393,128 @@ describe('character screen', () => {
     const helmet = [...root.querySelectorAll('.char-doll-slot')].find(
       (slot) => slot.textContent.includes(t('item.welder_mask.name')),
     );
-    expect(helmet.getAttribute('title')).toContain(
+    expect(helmet.dataset.tooltipHtml).toContain(
       t('ui.item.armor_coverage', { head: 4, torso: 0, arms: 0, legs: 0 }),
     );
-    expect(helmet.getAttribute('title')).toContain(
+    expect(helmet.dataset.tooltipHtml).toContain(
       t('ui.inventory.detail.price', { price: 120 }),
     );
+  });
+
+  it('opens the current location from the character sheet', () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    const onLocation = vi.fn();
+    renderCharacter(root, CHARACTER, { onLocation });
+    const button = [...root.querySelectorAll('button')].find(
+      (entry) => entry.textContent === t('ui.character.button.location'),
+    );
+    expect(button).toBeTruthy();
+    button.click();
+    expect(onLocation).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes set bonuses after equipping a piece', async () => {
+    const response = inventoryResponse();
+    response.data.items.push({
+      inventoryId: 20,
+      equippedSlot: null,
+      quality: 'common',
+      item: {
+        id: 'scarecrow_hood',
+        nameKey: 'item.scarecrow_hood.name',
+        descriptionKey: 'item.scarecrow_hood.desc',
+        type: 'armor',
+        slot: 'head',
+        setId: 'scarecrow',
+        armor: { head: 5, torso: 0, arms: 0, legs: 0 },
+        requirements: {},
+        rarity: 'common',
+        price: 10,
+        icon: '🎩',
+      },
+    });
+    response.data.armorSets = {
+      tiers: {
+        light: [
+          { pieces: 3, type: 'ap', value: 1 },
+          { pieces: 4, type: 'dodge', value: 10 },
+          { pieces: 5, type: 'stat', value: 1 },
+        ],
+        medium: [],
+        heavy: [],
+      },
+      sets: [
+        {
+          id: 'scarecrow',
+          nameKey: 'armor_set.scarecrow.name',
+          level: 1,
+          weightClass: 'light',
+          stat: 'agi',
+          items: ['scarecrow_hood'],
+        },
+      ],
+    };
+    api.getInventory.mockResolvedValue(response);
+    api.equipItem.mockResolvedValue({
+      status: 200,
+      data: { inventory: response.data.items, equipped: { ...response.data.equipped, head: { inventoryId: 20 } } },
+    });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: {
+        character: {
+          ...CHARACTER,
+          setBonuses: {
+            active: [
+              {
+                id: 'scarecrow',
+                nameKey: 'armor_set.scarecrow.name',
+                quality: 'common',
+                weightClass: 'light',
+                pieces: 5,
+                tiers: [
+                  { pieces: 3, type: 'ap', value: 1 },
+                  { pieces: 4, type: 'dodge', value: 10 },
+                  { pieces: 5, type: 'stat', stat: 'agi', value: 1 },
+                ],
+              },
+            ],
+            stats: { agi: 1 },
+            armorFlat: 0,
+            poisonResist: 0,
+            hpFlat: 0,
+            apFlat: 1,
+            dodgeFlat: 10,
+          },
+        },
+      },
+    });
+
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    const onCharacterUpdated = vi.fn();
+    renderCharacter(root, CHARACTER, {
+      onOpenMap: vi.fn(),
+      onCharacterUpdated,
+    });
+    await settle();
+    await settle();
+    const hoodCard = [...root.querySelectorAll('.inv-item')].find((card) =>
+      card.textContent.includes(t('item.scarecrow_hood.name')),
+    );
+    expect(hoodCard).toBeTruthy();
+    hoodCard.click();
+    const equipBtn = [...root.querySelectorAll('button')].find(
+      (button) => button.textContent === t('ui.inventory.button.equip'),
+    );
+    expect(equipBtn).toBeTruthy();
+    equipBtn.click();
+    await settle();
+    await settle();
+
+    expect(api.getCharacter).toHaveBeenCalled();
+    expect(onCharacterUpdated).toHaveBeenCalled();
+    expect(root.querySelector('.char-set-bonus')).toBeNull();
   });
 });
 
@@ -502,6 +619,67 @@ describe('inventory filters', () => {
     expect(root.querySelector('.inv-detail').textContent).toContain(
       t('item.army_vest.name'),
     );
+  });
+
+  it('previews 3/4/5 set tiers in the inventory detail', async () => {
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        equipped: { weapon: null, head: null, torso: null, jacket: null, legs: null, boots: null },
+        items: [
+          {
+            inventoryId: 1,
+            equippedSlot: null,
+            quality: 'common',
+            item: {
+              id: 'scarecrow_hood',
+              nameKey: 'item.scarecrow_hood.name',
+              descriptionKey: 'item.scarecrow_hood.desc',
+              type: 'armor',
+              slot: 'head',
+              setId: 'scarecrow',
+              armor: { head: 5, torso: 0, arms: 0, legs: 0 },
+              requirements: {},
+              rarity: 'common',
+              price: 10,
+              icon: '🎩',
+            },
+          },
+        ],
+        armorSets: {
+          tiers: {
+            light: [
+              { pieces: 3, type: 'ap', value: 1 },
+              { pieces: 4, type: 'dodge', value: 10 },
+              { pieces: 5, type: 'stat', value: 1 },
+            ],
+            medium: [],
+            heavy: [],
+          },
+          sets: [
+            {
+              id: 'scarecrow',
+              nameKey: 'armor_set.scarecrow.name',
+              level: 1,
+              weightClass: 'light',
+              stat: 'agi',
+              items: ['scarecrow_hood'],
+            },
+          ],
+        },
+      },
+    });
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const tiers = [...root.querySelectorAll('.inv-detail-set-tier')].map(
+      (node) => node.textContent,
+    );
+    expect(tiers).toHaveLength(4);
+    expect(tiers[0]).toContain('0/1');
+    expect(tiers[1]).toContain('+1');
+    expect(tiers[2]).toContain('+10');
+    expect(tiers[3]).toContain(t('ui.stat.agi'));
   });
 
   it('defaults to all and filters armor, weapons, ammo and items', async () => {

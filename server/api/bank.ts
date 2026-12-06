@@ -69,6 +69,7 @@ export async function bankRoutes(app: FastifyInstance): Promise<void> {
       body.inventoryId,
       qty,
       item?.type === 'ammo' ? item.charges : 0,
+      item !== undefined && item.type !== 'weapon' && item.type !== 'armor',
     );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { bank: serializedBank(app), character: getCharacter(app.db) };
@@ -88,6 +89,7 @@ export async function bankRoutes(app: FastifyInstance): Promise<void> {
       body.bankId,
       qty,
       item?.type === 'ammo' ? item.charges : 0,
+      item !== undefined && item.type !== 'weapon' && item.type !== 'armor',
     );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { bank: serializedBank(app), character: getCharacter(app.db) };

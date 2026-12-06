@@ -104,6 +104,54 @@ function reloadCostKey(category: WeaponItem['weaponCategory']): keyof ApCosts {
   }
 }
 
+type AmmoChoice = NonNullable<Participant['ammoChoices']>[number];
+
+function buildAmmoChoices(
+  player: Pick<Participant, 'ammoPoolsByItem' | 'ammoChoiceId'>,
+  items: Item[],
+  ammoType: string,
+): AmmoChoice[] {
+  const pools = player.ammoPoolsByItem ?? {};
+  return items
+    .filter(
+      (item): item is Extract<Item, { type: 'ammo' }> =>
+        item.type === 'ammo' && item.ammoType === ammoType,
+    )
+    .map((item) => ({
+      itemId: item.id,
+      nameKey: item.nameKey,
+      ammoType,
+      rounds: pools[item.id] ?? 0,
+      damageBonus: item.damageBonus ?? 0,
+      penBonus: item.penBonus ?? 0,
+    }))
+    .filter((choice) => choice.rounds > 0 || choice.itemId === player.ammoChoiceId)
+    .sort(
+      (a, b) =>
+        b.damageBonus + b.penBonus - (a.damageBonus + a.penBonus) ||
+        b.rounds - a.rounds ||
+        a.itemId.localeCompare(b.itemId),
+    );
+}
+
+// v0.21: one place consumes rounds from both the caliber total and the actual
+// ammo item, so AP rounds are not spent by ordinary shots.
+function consumeAmmoRounds(player: Participant, ammoType: string | undefined, shots: number): void {
+  if (!ammoType || shots <= 0) return;
+  if (player.ammoPools) {
+    player.ammoPools[ammoType] = Math.max(0, (player.ammoPools[ammoType] ?? 0) - shots);
+  }
+  const choiceId = player.ammoChoiceId;
+  if (choiceId && player.ammoPoolsByItem) {
+    player.ammoPoolsByItem[choiceId] = Math.max(
+      0,
+      (player.ammoPoolsByItem[choiceId] ?? 0) - shots,
+    );
+  }
+  const choice = player.ammoChoices?.find((entry) => entry.itemId === choiceId);
+  if (choice) choice.rounds = Math.max(0, choice.rounds - shots);
+}
+
 function findWeapon(items: Item[], weaponId: string | null): WeaponItem | null {
   if (!weaponId) return null;
   const item = items.find((i) => i.id === weaponId);
@@ -132,6 +180,7 @@ function loadoutForWeapon(
   inventory: InventoryRow[],
   items: Item[],
   ammoPools?: Record<string, number>,
+  ammoPoolsByItem?: Record<string, number>,
 ) {
   const condition = conditionForRow(row, weapon);
   if (weapon.charges === undefined || !weapon.ammoType) {
@@ -142,6 +191,8 @@ function loadoutForWeapon(
       ammoTotal: undefined,
       ammoBonus: 0,
       ammoPenBonus: 0,
+      ammoChoiceId: undefined,
+      ammoChoices: [],
     };
   }
   let ammoTotal = 0;
@@ -153,8 +204,50 @@ function loadoutForWeapon(
     }
   }
   if (ammoPools) ammoTotal = ammoPools[weapon.ammoType] ?? 0;
-  const bonuses = bestAmmoBonuses(inventory, items, weapon.ammoType);
   const capacity = weapon.charges + (condition?.magazine ?? 0);
+  const perItemMatchesCaliber =
+    !ammoPools ||
+    items
+      .filter(
+        (item): item is Extract<Item, { type: 'ammo' }> =>
+          item.type === 'ammo' && item.ammoType === weapon.ammoType,
+      )
+      .reduce((sum, item) => sum + (ammoPoolsByItem?.[item.id] ?? 0), 0) ===
+      (ammoPools[weapon.ammoType] ?? 0);
+  if (ammoPoolsByItem && perItemMatchesCaliber) {
+    // v0.21: per-item pools are the source of truth after a weapon switch.
+    const pseudo = {
+      ammoPoolsByItem,
+      ammoChoiceId: undefined,
+    } as Pick<Participant, 'ammoPoolsByItem' | 'ammoChoiceId'>;
+    const choices = buildAmmoChoices(pseudo, items, weapon.ammoType);
+    const chosen = choices[0];
+    if (chosen) {
+      const total = chosen.rounds;
+      const weaponCharges = Math.min(capacity, total);
+      return {
+        condition,
+        weaponCharges,
+        ammoReserve: total - weaponCharges,
+        ammoTotal: total,
+        ammoBonus: chosen.damageBonus,
+        ammoPenBonus: chosen.penBonus,
+        ammoChoiceId: chosen.itemId,
+        ammoChoices: choices,
+      };
+    }
+    return {
+      condition,
+      weaponCharges: 0,
+      ammoReserve: 0,
+      ammoTotal: 0,
+      ammoBonus: 0,
+      ammoPenBonus: 0,
+      ammoChoiceId: undefined,
+      ammoChoices: choices,
+    };
+  }
+  const bonuses = bestAmmoBonuses(inventory, items, weapon.ammoType);
   const weaponCharges = Math.min(capacity, ammoTotal);
   return {
     condition,
@@ -163,6 +256,8 @@ function loadoutForWeapon(
     ammoTotal,
     ammoBonus: bonuses.damageBonus,
     ammoPenBonus: bonuses.penBonus,
+    ammoChoiceId: undefined,
+    ammoChoices: [],
   };
 }
 
@@ -173,7 +268,7 @@ function facingToward(from: HexCoord, to: HexCoord): number | null {
 }
 
 function aliveMobs(state: BattleState): Participant[] {
-  return state.participants.filter((p) => p.kind === 'mob' && p.hp > 0);
+  return state.participants.filter((p) => p.kind === 'mob' && p.hp > 0 && sideOf(p) === 'enemy');
 }
 
 /** Sum of `payload.hitBonus` of all active aim effects. */
@@ -272,12 +367,13 @@ function participantLabel(participant: Participant, lang: Lang): string {
 }
 
 type SpecialEffectSpec = {
-  kind: InfluenceKind | 'smoke' | 'flash';
+  kind: InfluenceKind | 'smoke' | 'flash' | 'panic';
   durationRounds: number;
   radius?: number;
   damagePerRound?: number;
   stunRounds?: number;
   hitPenalty?: number;
+  apPenalty?: number;
 };
 
 function applySpecialEffect(
@@ -302,7 +398,10 @@ function applySpecialEffect(
     if ((effect.stunRounds ?? 0) > 0) payload.stunRounds = effect.stunRounds ?? 1;
   } else if (effect.kind === 'stun') {
     payload = { stunRounds: effect.stunRounds ?? 1 };
+  } else if (effect.kind === 'panic') {
+    payload = { panicRounds: 1 };
   }
+  if (effect.apPenalty) payload.apPenalty = effect.apPenalty;
   // Re-using the same grenade refreshes the effect instead of stacking it.
   target.effects = target.effects.filter((entry) => entry.id !== sourceId);
   target.effects.push({
@@ -533,7 +632,11 @@ function checkBattleEnd(
 ): void {
   if (state.status !== 'active') return;
   const living = state.participants.filter((p) => p.hp > 0);
-  const playerAlive = living.some((p) => sideOf(p) === 'player');
+  // v0.21: a friendly NPC does not keep a solo battle alive after the real
+  // player dies; only player-controlled participants count for defeat.
+  const playerAlive = living.some(
+    (p) => p.kind === 'player' && sideOf(p) === 'player',
+  );
   const enemyAlive = living.some((p) => sideOf(p) === 'enemy');
   if (!playerAlive) {
     state.status = 'defeat';
@@ -822,15 +925,7 @@ export function applyAction(params: {
       // A flare is a successful attack with the flare category: it wears the
       // launcher and trains the mapped light-weapon skill.
       weaponCategoryHit = baseWeapon.weaponCategory;
-      if (player.ammoPools) {
-        const ammoType = baseWeapon.ammoType;
-        if (ammoType) {
-          player.ammoPools[ammoType] = Math.max(
-            0,
-            (player.ammoPools[ammoType] ?? 0) - 1,
-          );
-        }
-      }
+      consumeAmmoRounds(player, baseWeapon.ammoType, 1);
       // spec-12: the flare is a weak attack, not just a debuff. Only the
       // participants standing exactly on the target hex take the hit.
       let flareDamage = rollDamage({
@@ -916,10 +1011,6 @@ export function applyAction(params: {
     }
 
     case 'shoot': {
-      const target = next.participants.find((p) => p.id === action.targetId);
-      if (!target || target.hp <= 0 || sideOf(target) === sideOf(player)) {
-        return { ok: false, error: 'invalid_target' };
-      }
       const baseWeapon = findWeapon(items, player.equipment.weaponId);
       if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
       if (!baseWeapon) return { ok: false, error: 'unknown_item' };
@@ -933,10 +1024,75 @@ export function applyAction(params: {
       if (weapon.handsRequired === 2 && hasEffect(player.effects, 'arm_broken')) {
         return { ok: false, error: 'arm_broken_two_handed' };
       }
-
       const charges = player.weaponCharges ?? weapon.charges;
       if (weapon.charges !== undefined && (charges ?? 0) <= 0) {
         return { ok: false, error: 'no_ammo' };
+      }
+      const cost = config.apCosts[SHOOT_COST_KEY[weapon.weaponCategory]];
+      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+      const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
+      const zone = action.zone ?? 'torso';
+      const groundTo = action.to && !action.targetId ? action.to : null;
+
+      let target = action.targetId
+        ? next.participants.find((p) => p.id === action.targetId)
+        : undefined;
+      // v0.17: a ground shot at an occupied hex resolves as a normal shot at
+      // that participant; an empty hex only spends AP and one round.
+      if (!target && groundTo) {
+        target = next.participants.find(
+          (p) => p.hp > 0 && hexEquals(p.hex, groundTo) && sideOf(p) !== sideOf(player),
+        );
+      }
+
+      if (!target) {
+        if (!groundTo) return { ok: false, error: 'invalid_target' };
+        const distance = hexDistance(player.hex, groundTo);
+        if (distance > effectiveWeaponRange(player, weapon.range + perkRange)) {
+          return { ok: false, error: 'out_of_range' };
+        }
+        const los = hasLineOfSight({
+          from: player.hex,
+          to: groundTo,
+          obstacles: next.map.obstacles,
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        });
+        if (!los) return { ok: false, error: 'no_line_of_sight' };
+        if (
+          weapon.charges !== undefined &&
+          player.weaponCondition &&
+          isCriticalCondition(player.weaponCondition, config.itemCondition) &&
+          rng() < config.itemCondition.criticalJamChance
+        ) {
+          player.ap -= cost;
+          push('info', t('battle.log.weapon_jam', lang, { weapon: t(weapon.nameKey, lang) }));
+          break;
+        }
+        player.ap -= cost;
+        player.effects = player.effects.filter((e) => e.id !== 'aim');
+        if (weapon.charges !== undefined) {
+          player.weaponCharges = Math.max(0, (charges ?? 1) - 1);
+          if (weapon.weaponCategory === 'energy') {
+            player.energyShots = (player.energyShots ?? 0) + 1;
+          }
+          consumeAmmoRounds(player, weapon.ammoType, 1);
+        }
+        push(
+          'info',
+          t('battle.log.shoot_ground', lang, {
+            weapon: t(weapon.nameKey, lang),
+            q: groundTo.q,
+            r: groundTo.r,
+          }),
+          actorId,
+          { to: { ...groundTo }, shot: true },
+        );
+        break;
+      }
+
+      if (target.hp <= 0 || sideOf(target) === sideOf(player)) {
+        return { ok: false, error: 'invalid_target' };
       }
       const distance = hexDistance(player.hex, target.hex);
       // Melee weapons use a separate path rule: a barricade blocks the strike
@@ -951,8 +1107,6 @@ export function applyAction(params: {
         });
         if (!meleePath) return { ok: false, error: 'melee_blocked' };
       }
-      // v0.6: Eagle eye-style perks extend the weapon's range.
-      const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
       if (distance > effectiveWeaponRange(player, weapon.range + perkRange)) {
         return { ok: false, error: 'out_of_range' };
       }
@@ -964,9 +1118,6 @@ export function applyAction(params: {
         mapHeight: next.map.height,
       });
       if (!los) return { ok: false, error: 'no_line_of_sight' };
-
-      const cost = config.apCosts[SHOOT_COST_KEY[weapon.weaponCategory]];
-      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
 
       // v0.5: a critically worn firearm can jam. The action and AP are spent,
       // but no round leaves the magazine.
@@ -993,7 +1144,7 @@ export function applyAction(params: {
         // The adjusted range keeps the distance curve consistent with the
         // perk-extended out_of_range check above.
         weapon: perkRange > 0 ? { ...weapon, range: weapon.range + perkRange } : weapon,
-        zone: action.zone,
+        zone: zone,
         distanceHexes: distance,
         config,
         weaponSkillBonus:
@@ -1021,7 +1172,7 @@ export function applyAction(params: {
       player.effects = player.effects.filter((e) => e.id !== 'aim');
 
       const targetName = participantLabel(target, lang);
-      const zoneName = t(`ui.battle.zone.${action.zone}`, lang);
+      const zoneName = t(`ui.battle.zone.${zone}`, lang);
       const weaponName = t(weapon.nameKey, lang);
 
       if (burst > 1) {
@@ -1050,7 +1201,10 @@ export function applyAction(params: {
         }
 
         if (rng() * 100 >= chance) {
-          push('miss', t('battle.log.shoot_miss', lang, { target: targetName }));
+          push('miss', t('battle.log.shoot_miss', lang, { target: targetName }), actorId, {
+        shot: true,
+        targetId: target.id,
+      });
           continue;
         }
 
@@ -1078,12 +1232,18 @@ export function applyAction(params: {
         if (params.weaponSkillDamageMult && params.weaponSkillDamageMult !== 1) {
           damage = Math.round(damage * params.weaponSkillDamageMult);
         }
-        const crit = rollCrit({
+        const forcedCrit = effectNumber(player.effects, 'critReady') > 0;
+        const crit = forcedCrit || rollCrit({
           intel: player.stats.intel,
           config: config.damage,
           rng,
           critChanceFlat: params.playerBonuses?.critChanceFlat,
         });
+        if (forcedCrit) {
+          player.effects = player.effects.filter(
+            (entry) => Number(entry.payload?.critReady ?? 0) <= 0,
+          );
+        }
         if (crit) damage = applyCrit(damage, config.damage);
         damage = meleeDamage(player, weapon.range, damage);
         // v0.2-B1a: perk damage multiplier applies before armor/penetration.
@@ -1103,10 +1263,10 @@ export function applyAction(params: {
           damage = Math.round(damage * (params.playerBonuses?.monsterDamageMult ?? 1));
         }
 
-        const armorId = target.equipment.armor[action.zone];
+        const armorId = target.equipment.armor[zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
         const armorValue =
-          armorItem && armorItem.type === 'armor' ? armorItem.armor[action.zone] : 0;
+          armorItem && armorItem.type === 'armor' ? armorItem.armor[zone] : 0;
         const absorb = armorAbsorb({
           armorValue,
           weaponLevel: weapon.level,
@@ -1130,7 +1290,7 @@ export function applyAction(params: {
           damageConfig: config.damage,
         });
         // A broken zone does not stop the burst: the next shots hit the same zone.
-        const zoneResult = applyZoneDamage(target, action.zone, finalDamage, {
+        const zoneResult = applyZoneDamage(target, zone, finalDamage, {
           breakChance: LIMB_BREAK_CHANCE,
           rng,
         });
@@ -1146,6 +1306,8 @@ export function applyAction(params: {
             dmg: finalDamage,
             zone: zoneName,
           }),
+          actorId,
+          { shot: true, targetId: target.id, damage: finalDamage },
         );
         if (angle === 'back') {
           // v0.2-A3: report the disabled dodge when the target actually had
@@ -1185,12 +1347,7 @@ export function applyAction(params: {
           t('battle.log.burst_end', lang, { hits, total: shotsFired }),
         );
       }
-      if (weapon.ammoType && player.ammoPools) {
-        player.ammoPools[weapon.ammoType] = Math.max(
-          0,
-          (player.ammoPools[weapon.ammoType] ?? 0) - shotsFired,
-        );
-      }
+      consumeAmmoRounds(player, weapon.ammoType, shotsFired);
       if (weapon.weaponCategory === 'energy' && shotsFired > 0) {
         const special = config.specialWeapons;
         const nextShots = (player.energyShots ?? 0) + shotsFired;
@@ -1248,23 +1405,75 @@ export function applyAction(params: {
     case 'useAbility': {
       const ability = params.abilities?.find((entry) => entry.id === action.abilityId);
       if (!ability) return { ok: false, error: 'unknown_ability' };
-      if ((player.psiMax ?? 0) <= 0) return { ok: false, error: 'ability_unavailable' };
+      // Profession abilities cost no psi, so a zero psi pool must not block them.
+      if (ability.costPsi > 0 && (player.psiMax ?? 0) <= 0) {
+        return { ok: false, error: 'ability_unavailable' };
+      }
       const cooldown = player.abilityCooldowns?.[ability.id] ?? 0;
       if (cooldown > 0) return { ok: false, error: 'ability_cooldown' };
       if (player.ap < ability.costAp) return { ok: false, error: 'not_enough_ap' };
       if ((player.psi ?? 0) < ability.costPsi) return { ok: false, error: 'not_enough_psi' };
 
-      let target: Participant = player;
-      if (ability.targeting === 'participant') {
-        target = next.participants.find(
-          (entry) => entry.id === action.targetId && entry.hp > 0,
-        ) ?? player;
-        if (target.id === actorId && action.targetId !== actorId) {
-          return { ok: false, error: 'invalid_ability_target' };
+      const effectKind = ability.effect?.kind;
+      const offensive = Boolean(ability.damage) ||
+        effectKind === 'poison' ||
+        effectKind === 'burn' ||
+        effectKind === 'blind' ||
+        effectKind === 'stun' ||
+        effectKind === 'panic';
+
+      let targets: Participant[] = [player];
+      let center: HexCoord | null = null;
+
+      if (ability.targeting === 'hex') {
+        const to = action.to;
+        if (!to) return { ok: false, error: 'invalid_ability_target' };
+        if (
+          to.q < 0 || to.r < 0 ||
+          to.q >= next.map.width || to.r >= next.map.height
+        ) {
+          return { ok: false, error: 'out_of_bounds' };
         }
-        if (hexDistance(player.hex, target.hex) > ability.range) {
+        if (hexDistance(player.hex, to) > ability.range) {
           return { ok: false, error: 'out_of_range' };
         }
+        if (!hasLineOfSight({
+          from: player.hex,
+          to,
+          obstacles: next.map.obstacles,
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        })) {
+          return { ok: false, error: 'no_line_of_sight' };
+        }
+        center = { ...to };
+        targets = next.participants.filter(
+          (entry) => entry.hp > 0 && hexDistance(entry.hex, to) <= ability.radius,
+        );
+        if (ability.terrain) {
+          if (next.map.obstacles.some((entry) => hexEquals(entry.hex, to))) {
+            return { ok: false, error: 'blocked' };
+          }
+          if (next.participants.some((entry) => entry.hp > 0 && hexEquals(entry.hex, to))) {
+            return { ok: false, error: 'occupied' };
+          }
+        }
+      } else if (ability.targeting === 'participant') {
+        const targetId = action.targetId ?? actorId;
+        const found = next.participants.find(
+          (entry) => entry.id === targetId && entry.hp > 0,
+        );
+        if (!found) return { ok: false, error: 'invalid_ability_target' };
+        if (offensive && sideOf(found) === sideOf(player)) {
+          return { ok: false, error: 'invalid_ability_target' };
+        }
+        if (ability.heal && sideOf(found) !== sideOf(player)) {
+          return { ok: false, error: 'invalid_ability_target' };
+        }
+        if (hexDistance(player.hex, found.hex) > ability.range) {
+          return { ok: false, error: 'out_of_range' };
+        }
+        targets = [found];
       }
 
       player.ap -= ability.costAp;
@@ -1274,90 +1483,135 @@ export function applyAction(params: {
         [ability.id]: ability.cooldownRounds,
       };
       const abilityName = t(ability.nameKey, lang);
+      const effectSourceId = `ability_${ability.id}`;
 
-      if (ability.damage) {
-        let damage = rollDamage({
-          weaponDamage: ability.damage,
-          ammoBonus: 0,
-          rng,
-        });
-        // v0.6: Psi-attack multiplies outgoing psi damage.
-        // TZ: Intuition is the main psi stat; +2% damage per point.
-        const intuitionMult = 1 + Math.max(0, player.stats.int) * 0.02;
-        damage = Math.round(
-          damage *
-            intuitionMult *
-            (params.playerBonuses?.psiDamageMult ?? 1) *
-            (params.professionBonuses?.psiDamageMult ?? 1),
-        );
-        const zoneResult = applyZoneDamage(target, 'torso', damage);
-        Object.assign(target, zoneResult.newParticipant);
-        push(
-          'hit',
-          t('battle.log.ability_damage', lang, {
-            ability: abilityName,
-            target: participantLabel(target, lang),
-            dmg: damage,
-          }),
-          actorId,
-          { targetId: target.id, damage },
-        );
-      }
+      for (const target of targets) {
+        if (ability.damage && target.hp > 0) {
+          let damage = rollDamage({
+            weaponDamage: ability.damage,
+            ammoBonus: 0,
+            rng,
+          });
+          // v0.6: Psi-attack multiplies outgoing psi damage.
+          // TZ: Intuition is the main psi stat; +2% damage per point.
+          const intuitionMult = 1 + Math.max(0, player.stats.int) * 0.02;
+          const psiDamageMult = ability.source === 'psi'
+            ? (params.playerBonuses?.psiDamageMult ?? 1)
+            : 1;
+          damage = Math.round(
+            damage *
+              intuitionMult *
+              psiDamageMult *
+              (params.professionBonuses?.psiDamageMult ?? 1),
+          );
+          const zoneResult = applyZoneDamage(target, 'torso', damage);
+          Object.assign(target, zoneResult.newParticipant);
+          push(
+            'hit',
+            t('battle.log.ability_damage', lang, {
+              ability: abilityName,
+              target: participantLabel(target, lang),
+              dmg: damage,
+            }),
+            actorId,
+            { targetId: target.id, damage },
+          );
+        }
 
-      if (ability.heal && target.id === actorId) {
-        let desired = Math.round(
-          ability.heal.min + rng() * Math.max(0, ability.heal.max - ability.heal.min),
-        );
-        // v0.6: Psi-healer multiplies incoming psi healing.
-        desired = Math.round(desired * (params.playerBonuses?.psiHealMult ?? 1));
-        const healed = Math.min(desired, Math.max(0, player.hpMax - player.hp));
-        player.hp += healed;
-        push(
-          'heal',
-          t('battle.log.ability_heal', lang, { ability: abilityName, hp: healed }),
-          actorId,
-        );
-      }
+        if (ability.heal && target.hp > 0) {
+          let desired = Math.round(
+            ability.heal.min + rng() * Math.max(0, ability.heal.max - ability.heal.min),
+          );
+          const healMult = ability.source === 'psi'
+            ? (params.playerBonuses?.psiHealMult ?? 1)
+            : (params.professionBonuses?.healMult ?? 1);
+          desired = Math.round(desired * healMult);
+          const healed = Math.min(desired, Math.max(0, target.hpMax - target.hp));
+          target.hp += healed;
+          push(
+            'heal',
+            t('battle.log.ability_heal', lang, {
+              ability: abilityName,
+              target: participantLabel(target, lang),
+              hp: healed,
+            }),
+            actorId,
+            { targetId: target.id, healing: healed },
+          );
+        }
 
-      if (ability.cure.length > 0) {
-        player.effects = player.effects.filter(
-          (effect) => !ability.cure.some((kind) => kind === effect.kind),
-        );
-        push('info', t('battle.log.ability_cure', lang, { ability: abilityName }), actorId);
-      }
+        if (ability.cure.length > 0 && target.id === actorId) {
+          target.effects = target.effects.filter(
+            (effect) => !ability.cure.some((kind) => kind === effect.kind),
+          );
+          push('info', t('battle.log.ability_cure', lang, { ability: abilityName }), actorId);
+        }
 
-      if (ability.effect) {
-        if (ability.effect.kind === 'shield') {
-          player.effects = player.effects.filter((effect) => effect.id !== `ability_${ability.id}`);
-          player.effects.push({
-            id: `ability_${ability.id}`,
+        if (!ability.effect || target.hp <= 0) continue;
+        const effect = ability.effect;
+        if (effect.kind === 'shield' || effect.kind === 'cover') {
+          target.effects = target.effects.filter((entry) => entry.id !== effectSourceId);
+          target.effects.push({
+            id: effectSourceId,
             kind: 'buff',
-            ttlRounds: ability.effect.durationRounds,
-            payload: { damageReduction: ability.effect.damageReduction ?? 0 },
+            ttlRounds: effect.durationRounds,
+            payload: { damageReduction: effect.damageReduction ?? 0 },
           });
           push(
             'info',
             t('battle.log.ability_shield', lang, {
               ability: abilityName,
-              rounds: ability.effect.durationRounds,
+              rounds: effect.durationRounds,
             }),
             actorId,
+            { targetId: target.id },
           );
+        } else if (effect.kind === 'crit') {
+          player.effects = player.effects.filter((entry) => entry.id !== effectSourceId);
+          player.effects.push({
+            id: effectSourceId,
+            kind: 'buff',
+            ttlRounds: effect.durationRounds,
+            payload: { critReady: 1 },
+          });
+          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+        } else if (effect.kind === 'heal_boost') {
+          player.effects = player.effects.filter((entry) => entry.id !== effectSourceId);
+          player.effects.push({
+            id: effectSourceId,
+            kind: 'buff',
+            ttlRounds: effect.durationRounds,
+            payload: { healMult: effect.healMultiplier ?? 2 },
+          });
+          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+        } else if (effect.kind === 'adrenaline') {
+          player.ap += effect.apGain ?? 2;
+          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+        } else if (effect.kind === 'stealth') {
+          target.effects = target.effects.filter((entry) => entry.id !== effectSourceId);
+          target.effects.push({
+            id: effectSourceId,
+            kind: 'stealth',
+            ttlRounds: effect.durationRounds,
+            payload: {},
+          });
+          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
         } else {
           applySpecialEffect(
             target,
             {
-              kind: ability.effect.kind,
-              durationRounds: ability.effect.durationRounds,
-              damagePerRound: ability.effect.damagePerRound,
-              hitPenalty: ability.effect.hitPenalty,
+              kind: effect.kind,
+              durationRounds: effect.durationRounds,
+              damagePerRound: effect.damagePerRound,
+              hitPenalty: effect.hitPenalty,
+              apPenalty: effect.apPenalty,
             },
-            `ability_${ability.id}`,
+            effectSourceId,
             config,
           );
-          const key = ability.effect.kind === 'stun'
+          const key = effect.kind === 'stun'
             ? 'battle.log.ability_stun'
-            : ability.effect.kind === 'blind'
+            : effect.kind === 'blind'
               ? 'battle.log.ability_blind'
               : 'battle.log.ability_use';
           push(
@@ -1367,12 +1621,27 @@ export function applyAction(params: {
               target: participantLabel(target, lang),
             }),
             actorId,
+            { targetId: target.id },
           );
         }
       }
 
-      if (!ability.damage && !ability.heal && ability.cure.length === 0 && !ability.effect) {
-        return { ok: false, error: 'invalid_action' };
+      if (ability.terrain && center) {
+        next.map.obstacles.push({
+          hex: center,
+          type: ability.terrain.type,
+          blocksLos: ability.terrain.blocksLos,
+          blocksMove: ability.terrain.blocksMove,
+          blocksMelee: ability.terrain.blocksMelee,
+          image: ability.terrain.image,
+          ttlRounds: ability.terrain.ttlRounds,
+        });
+        push(
+          'info',
+          t('battle.log.ability_barricade', lang, { ability: abilityName }),
+          actorId,
+          { center: { ...center } },
+        );
       }
       break;
     }
@@ -1411,12 +1680,22 @@ export function applyAction(params: {
         push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
         break;
       }
-      const reserve = player.ammoReserve;
+      // v0.21: when a specific ammo item is selected, its own pool is the
+      // reserve. The magazine rounds are already part of that total.
+      const selected =
+        player.ammoChoiceId && player.ammoPoolsByItem
+          ? player.ammoPoolsByItem[player.ammoChoiceId]
+          : undefined;
+      const reserve =
+        selected !== undefined
+          ? Math.max(0, selected - current)
+          : player.ammoReserve;
       if (needed > 0 && reserve <= 0) return { ok: false, error: 'no_ammo' };
       const loaded = Math.min(needed, reserve);
       player.ap -= cost;
       player.weaponCharges = current + loaded;
       player.ammoReserve = reserve - loaded;
+      if (selected !== undefined) player.ammoTotal = selected;
       player.energyShots = 0;
       push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
@@ -1428,7 +1707,8 @@ export function applyAction(params: {
       const healAmount = item.effect.heal ?? 0;
       const cures: readonly string[] = item.effect.cure;
       const buff = item.effect.buff;
-      if (healAmount <= 0 && cures.length === 0 && !buff) {
+      const psiRestore = item.effect.psiRestore ?? 0;
+      if (healAmount <= 0 && cures.length === 0 && !buff && psiRestore <= 0) {
         return { ok: false, error: 'unknown_item' };
       }
       const cost = config.apCosts.useItem;
@@ -1439,17 +1719,30 @@ export function applyAction(params: {
       if (healAmount > 0) {
         const room = Math.max(0, player.hpMax - player.hp);
         // v0.3: the medic's heal_mult scales in-battle item healing as well.
-        const healMult = params.professionBonuses?.healMult ?? 1;
+        const professionMult = params.professionBonuses?.healMult ?? 1;
+        // v0.16: Double Action Medkit doubles the next consumable heal.
+        const boost = Math.max(1, effectNumber(player.effects, 'healMult'));
         healed = Math.min(
-          Math.floor(healAmount * healMult),
+          Math.floor(healAmount * professionMult * boost),
           room,
           next.healLimit.current,
         );
         player.hp += healed;
         next.healLimit.current -= healed;
+        if (boost > 1) {
+          player.effects = player.effects.filter(
+            (e) => Number(e.payload?.healMult ?? 0) <= 0,
+          );
+        }
       }
       if (cures.length > 0) {
         player.effects = player.effects.filter((e) => !cures.includes(e.kind));
+      }
+      let restored = 0;
+      if (psiRestore > 0) {
+        const psiMax = player.psiMax ?? 0;
+        restored = Math.min(psiRestore, Math.max(0, psiMax - (player.psi ?? 0)));
+        player.psi = (player.psi ?? 0) + restored;
       }
       if (buff) {
         const ttl = item.effect.durationRounds ?? 1;
@@ -1473,11 +1766,42 @@ export function applyAction(params: {
         }));
       } else if (healed > 0) {
         push('heal', t('battle.log.heal', lang, { item: itemName, hp: healed }));
+      } else if (restored > 0) {
+        push('info', t('battle.log.psi_restore', lang, { item: itemName, psi: restored }));
       } else if (healAmount > 0) {
         push('info', t('battle.log.heal_limit_exceeded', lang, { item: itemName }));
       } else {
         push('heal', t('battle.log.heal', lang, { item: itemName, hp: 0 }));
       }
+      break;
+    }
+
+    case 'selectAmmo': {
+      if (!player.equipment.weaponId) return { ok: false, error: 'no_weapon' };
+      const baseWeapon = findWeapon(items, player.equipment.weaponId);
+      if (!baseWeapon || baseWeapon.charges === undefined || !baseWeapon.ammoType) {
+        return { ok: false, error: 'no_weapon' };
+      }
+      const ammo = items.find((item) => item.id === action.itemId);
+      if (!ammo || ammo.type !== 'ammo' || ammo.ammoType !== baseWeapon.ammoType) {
+        return { ok: false, error: 'unknown_item' };
+      }
+      const total = player.ammoPoolsByItem?.[ammo.id] ?? 0;
+      if (total <= 0) return { ok: false, error: 'no_ammo' };
+      const capacity =
+        baseWeapon.charges + (player.weaponCondition?.magazine ?? 0);
+      const loaded = Math.min(capacity, total);
+      player.ammoChoiceId = ammo.id;
+      player.ammoBonus = ammo.damageBonus ?? 0;
+      player.ammoPenBonus = ammo.penBonus ?? 0;
+      player.weaponCharges = loaded;
+      player.ammoReserve = total - loaded;
+      player.ammoTotal = total;
+      player.ammoChoices = buildAmmoChoices(player, items, baseWeapon.ammoType);
+      player.energyShots = 0;
+      push('info', t('battle.log.ammo_select', lang, {
+        ammo: t(ammo.nameKey, lang),
+      }));
       break;
     }
 
@@ -1500,6 +1824,7 @@ export function applyAction(params: {
         params.inventory ?? [],
         items,
         player.ammoPools,
+        player.ammoPoolsByItem,
       );
       player.ap -= cost;
       player.equipment.weaponId = weapon.id;
@@ -1510,6 +1835,8 @@ export function applyAction(params: {
       player.ammoTotal = loadout.ammoTotal;
       player.ammoBonus = loadout.ammoBonus;
       player.ammoPenBonus = loadout.ammoPenBonus;
+      player.ammoChoiceId = loadout.ammoChoiceId;
+      player.ammoChoices = loadout.ammoChoices;
       player.weaponShots = 0;
       player.weaponHits = 0;
       player.energyShots = 0;
@@ -1873,7 +2200,22 @@ export function runEnemyTurn(params: {
     }
 
     // Fresh AP pool for the mob's turn (one move + one attack).
-    mob.ap = mob.apMax + effectNumber(mob.effects, 'apBonus');
+    mob.ap = Math.max(
+      0,
+      mob.apMax + effectNumber(mob.effects, 'apBonus') - effectNumber(mob.effects, 'apPenalty'),
+    );
+
+    // v0.16: Sneak hides every player-side participant for one enemy turn.
+    const visiblePlayers = next.participants.filter(
+      (p) =>
+        p.hp > 0 &&
+        sideOf(p) === 'player' &&
+        !p.effects.some((effect) => effect.kind === 'stealth' && effect.ttlRounds > 0),
+    );
+    if (visiblePlayers.length === 0) {
+      push('info', t('battle.log.mob_no_target', lang, { mob: mobLabel }), mob.id);
+      continue;
+    }
 
     // Hard cap of 5 decisions per mob: protects against decision loops.
     for (
@@ -1881,7 +2223,16 @@ export function runEnemyTurn(params: {
       actionCount < 5 && mob.ap > 0 && next.status === 'active';
       actionCount++
     ) {
-      const decision = decideMobAction({ mob, state: next, items, mobs, config, rng });
+      const targetSide = sideOf(mob) === 'player' ? 'enemy' : 'player';
+      const decision = decideMobAction({
+        mob,
+        state: next,
+        items,
+        mobs,
+        config,
+        rng,
+        targetSide,
+      });
 
       if (decision.type === 'wait') {
         push('info', t('battle.log.mob_wait', lang, { mob: mobLabel }), mob.id);
@@ -1920,7 +2271,7 @@ export function runEnemyTurn(params: {
 
       if (decision.type === 'shoot') {
         const target = next.participants.find(
-          (p) => p.id === decision.targetId && sideOf(p) === 'player' && p.hp > 0,
+          (p) => p.id === decision.targetId && sideOf(p) === targetSide && p.hp > 0,
         );
         if (!target) break;
         if (mob.ap < attackCost) break;
@@ -2109,19 +2460,8 @@ export function runEnemyTurn(params: {
         break;
       }
 
-      // Flee: same formula as the player, using the mob's agility.
-      const fleeTarget = defaultPlayerTarget();
-      const chance = fleeTarget
-        ? clamp(40 + (mob.stats.agi - fleeTarget.stats.agi) * 2, 10, 90)
-        : 0;
-      if (rng() * 100 < chance) {
-        next.status = 'fled';
-        next.result = 'fled';
-        next.phase = 'finished';
-        push('flee', t('battle.log.mob_flee_success', lang, { mob: mobLabel }), mob.id);
-      } else {
-        push('info', t('battle.log.mob_flee_fail', lang, { mob: mobLabel }), mob.id);
-      }
+      // v0.21: mobs never flee. A coward profile only affects cover/approach;
+      // the battle always ends with kills or player defeat.
       break;
     }
     if (movePath.length > 1) {
@@ -2140,11 +2480,24 @@ export function runEnemyTurn(params: {
   );
   for (const p of next.participants) {
     // v0.3: timed AP buffs (combat_stim) add to the start-of-round pool.
-    p.ap = p.apMax + effectNumber(p.effects, 'apBonus');
+    // v0.16: Viper bite AP drain subtracts from the same pool.
+    p.ap = Math.max(
+      0,
+      p.apMax + effectNumber(p.effects, 'apBonus') - effectNumber(p.effects, 'apPenalty'),
+    );
     p.effects = p.effects
       .map((e) => (e.ttlRounds >= 999 ? e : { ...e, ttlRounds: e.ttlRounds - 1 }))
       .filter((e) => e.ttlRounds > 0);
   }
+  // v0.16: psi barricades expire at the end of a round; static obstacles have
+  // no ttlRounds and are never touched.
+  next.map.obstacles = next.map.obstacles
+    .map((obstacle) =>
+      obstacle.ttlRounds === undefined
+        ? obstacle
+        : { ...obstacle, ttlRounds: obstacle.ttlRounds - 1 },
+    )
+    .filter((obstacle) => obstacle.ttlRounds === undefined || obstacle.ttlRounds > 0);
   next.areas = (next.areas ?? [])
     .map((area) => ({ ...area, ttlRounds: area.ttlRounds - 1 }))
     .filter((area) => area.ttlRounds > 0);
@@ -2181,7 +2534,7 @@ export function battleVictoryXp(params: {
 }): number {
   let xp = 0;
   for (const p of params.state.participants) {
-    if (p.kind !== 'mob' || p.hp > 0) continue;
+    if (p.kind !== 'mob' || p.hp > 0 || sideOf(p) !== 'enemy') continue;
     const mob = params.mobs.find((m) => m.id === p.refId);
     // v0.4 fix: elite/golden xpMult used to be a dead config field; boosted HP
     // was the only (accidental) reason elites gave more XP. Apply it explicitly.

@@ -2,6 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
+import { psiMaxFor } from '../game/entities/psi';
 import { updateCharacter } from '../db/character-repo';
 import {
   getInventory,
@@ -162,6 +163,9 @@ function buildState(app: FastifyInstance) {
       app.db,
       app.gameData.armorSets,
     ),
+    // v0.21: the inventory tooltip previews the 3/4/5-piece tiers even before
+    // the set is complete.
+    armorSets: app.gameData.armorSets,
     // v0.5: repair and upgrades are city services; the screen hides the
     // buttons outside a city but the server re-checks on every write.
     workshop: {
@@ -359,11 +363,16 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'not_consumable' });
     }
     const healAmount = item.effect.heal ?? 0;
-    if (healAmount <= 0) {
+    const psiRestore = item.effect.psiRestore ?? 0;
+    if (healAmount <= 0 && psiRestore <= 0) {
       return reply.status(400).send({ error: 'no_heal_effect' });
     }
-    if (character.hp_current === character.hp_max) {
+    const psiMax = psiMaxFor(character);
+    if (healAmount > 0 && character.hp_current === character.hp_max && psiRestore <= 0) {
       return reply.status(400).send({ error: 'full_hp' });
+    }
+    if (psiRestore > 0 && character.psi_current >= psiMax && healAmount <= 0) {
+      return reply.status(400).send({ error: 'full_psi' });
     }
     // v0.2-B4 / v0.5-fix: medicine adds flat HP scaled by the share of the
     // level cap (20 HP at a full cap).
@@ -379,23 +388,34 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.professions?.professions ?? [],
     ).healMult;
-    const heal = Math.min(
-      Math.floor((healAmount + medicineBonus) * healMult),
-      character.hp_max - character.hp_current,
-    );
+    const heal = healAmount > 0
+      ? Math.min(
+          Math.floor((healAmount + medicineBonus) * healMult),
+          character.hp_max - character.hp_current,
+        )
+      : 0;
+    const psiRestored = psiRestore > 0
+      ? Math.min(psiRestore, Math.max(0, psiMax - character.psi_current))
+      : 0;
     const apply = app.db.transaction(() => {
       const updated = updateCharacter(app.db, {
         id: character.id,
         hp_current: character.hp_current + heal,
+        psi_current: character.psi_current + psiRestored,
       });
       removeItem(app.db, inventoryId, 1);
       // v0.2-B4: a spent medkit counts as one medicine use.
-      incrementSkill(app.db, 'medicine', medicineConfig, skillGrowthMult);
+      if (heal > 0) incrementSkill(app.db, 'medicine', medicineConfig, skillGrowthMult);
       return updated;
     });
     const updated = apply();
     const state = buildState(app);
-    return { character: updated, inventory: state.items, healed: heal };
+    return {
+      character: updated,
+      inventory: state.items,
+      healed: heal,
+      psiRestored,
+    };
   });
 }
 
