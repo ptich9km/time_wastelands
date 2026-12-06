@@ -23,7 +23,7 @@ Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blocka
 - Battle UI v0.18: full-width board, HUD (round/phase, AP pips, HP/psi bars, weapon), grouped command bar with AP badges, collapsible roster chips, bottom log drawer with filters, popover pickers and hover path-cost hints. The 320px side column was removed.
 - Tactical plan queue v0.17: actions are collected client-side and executed in one `POST /api/battle/:id/actions` batch; `endTurn` must be last, partial failures return the state and index. Ground shots (`shoot` with `to`) and U/Delete plan editing are wired. No executed-turn rollback, matching TZ's planning semantics.
 - Active abilities v0.16: 11 psi powers (area Supernova/Inferno, Viper bite poison, Distant cure, Barricade) and 6 profession actives, all behind level/profession/prerequisite gates. Hex targeting, ally healing, dynamic barricades, PsiKit items and out-of-battle psi regeneration are wired and tested.
-- All six robot atlases are animated. The first eight ordinary mob atlases through `bear_alpha` are generated, cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js`; their `spriteId` fallbacks were removed. The remaining sheets in `art_extraction/24-mob-animation-atlases.md` still use static `spriteId` art until generated.
+- All six robot atlases are animated. The first ten ordinary mob atlases through `robot_guardian`/`dire_alpha` are generated, cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js`; their `spriteId` fallbacks were removed. The remaining sheets in `art_extraction/24-mob-animation-atlases.md` still use static `spriteId` art until generated.
 - Player armor animation is wired through `playerSpriteDir(gender, armorClass)`.
 - 15 music tracks are converted and the weighted shuffle player is active.
 - Faction oath quests, quest-chain navigation and quest availability filters are implemented.
@@ -52,7 +52,7 @@ Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blocka
 
 ## Next
 
-1. Generate the next mob animation sheets (`dire_alpha`, `robot_guardian`, `robot_war_machine`) and extend `mob-sprites.js`/`data/mobs.json` as they arrive.
+1. Generate the last ordinary mob sheet (`robot_war_machine`) and extend `mob-sprites.js`/`data/mobs.json`.
 2. Cut and wire the seven boss-tier 6×6 sheets when generated; keep the `boss-sprites.js` contract.
 3. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
 4. Non-city interactive hotspots.

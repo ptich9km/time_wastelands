@@ -15,6 +15,8 @@ const MOBS = [
   'dire_wolf',
   'mutant_wolf',
   'bear_alpha',
+  'dire_alpha',
+  'robot_guardian',
 ];
 const CLIPS: Array<[string, number]> = [
   ['idle', 4],

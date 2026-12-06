@@ -57,10 +57,17 @@ for (const id of [
   'dire_wolf',
   'mutant_wolf',
   'bear_alpha',
+  'dire_alpha',
+  'robot_guardian',
 ]) {
   MOBS[id] = {
     clips: CLIPS,
-    scale: id === 'bear_alpha' ? 1.25 : DEFAULT_SCALE,
+    scale:
+      id === 'bear_alpha' || id === 'dire_alpha'
+        ? 1.25
+        : id === 'robot_guardian'
+          ? 1.2
+          : DEFAULT_SCALE,
   };
 }
 

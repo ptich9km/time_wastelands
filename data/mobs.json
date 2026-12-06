@@ -2612,7 +2612,6 @@
       "id": "robot_guardian",
       "nameKey": "mob.robot_guardian.name",
       "descriptionKey": "mob.robot_guardian.desc",
-      "spriteId": "robot_integral",
       "level": 10,
       "hp": 320,
       "stats": {
@@ -3315,7 +3314,6 @@
       "id": "dire_alpha",
       "nameKey": "mob.dire_alpha.name",
       "descriptionKey": "mob.dire_alpha.desc",
-      "spriteId": "spore_wolf",
       "level": 19,
       "hp": 1190,
       "stats": {
