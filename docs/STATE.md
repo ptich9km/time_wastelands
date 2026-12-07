@@ -2,8 +2,8 @@
 
 Updated: 2026-12-08
 Branch: `master`
-Last pushed commit: `79d8cd0` (`feat(game): animate dire alpha and robot guardian`)
-Pending commit: all 37 mob animation sheets (19 base ordinary + 11 high-level ordinary + 7 boss-tier), their static icons, data cleanup, tests and docs; quest UX, effective weapon/armour stat display, inventory drop and corpse cleanup v0.21–v0.22.
+Last pushed commit: `1d6ea03` (`feat(game): animate mobs and polish v0.21-v0.22 systems`)
+Pending commit: none; the working tree is clean. Next session starts with the navigation overhaul.
 
 ## Closed
 
