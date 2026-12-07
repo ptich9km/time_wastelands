@@ -31,7 +31,9 @@ import {
 } from '../game/items/condition';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/weight';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
-import { normalizeQuality, qualityArmor } from '../game/items/quality';
+import { effectiveHpMax } from '../game/items/effective-character';
+import { normalizeQuality } from '../game/items/quality';
+import { effectiveItemForDisplay } from '../game/items/display';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
 
 const MAX_SLOTS = 20;
@@ -110,15 +112,49 @@ function upgradeOptionsFor(
 function buildState(app: FastifyInstance) {
   const rows = getInventory(app.db);
   const upgradeCfg = app.gameData.battleConfig.itemCondition.upgrades;
+  // v0.21: the equipped weapon shows the same category bonuses the battle
+  // engine applies (Eagle Eye range, Billy Kid damage, ...). Unequipped rows
+  // stay at their own instance stats so comparing loot is still honest.
+  const perkBonuses = getCharacterPerkBonuses(
+    app.db,
+    app.gameData.perks?.perks ?? [],
+  );
   const items = rows.map((row) => {
     const item = getItemById(app.gameData, row.itemId) ?? null;
     const quality = normalizeQuality(row.quality);
-    // The inventory shows the effective instance armor, while the shared item
-    // definition stays common for shops and craft output.
-    const shownItem =
-      item?.type === 'armor' && quality !== 'common'
-        ? { ...item, armor: qualityArmor(item.armor, quality) }
-        : item;
+    const condition = conditionOf(row, item ?? undefined);
+    // The inventory shows the effective instance stats (upgrades, quality and
+    // critical wear), while the shared item definition stays untouched. The
+    // raw definition rides along as `baseItem` for the UI delta markers.
+    let shownItem = item
+      ? effectiveItemForDisplay(
+          item,
+          condition ?? undefined,
+          quality,
+          app.gameData.battleConfig.itemCondition,
+        )
+      : null;
+    let combatBonuses: Record<string, number> | null = null;
+    if (item?.type === 'weapon' && shownItem?.type === 'weapon') {
+      const category = item.weaponCategory;
+      const perkRange = perkBonuses.weaponRange[category] ?? 0;
+      const perkDamageMin = perkBonuses.weaponDamageMin[category] ?? 0;
+      const perkDamageMax = perkBonuses.weaponDamageMax[category] ?? 0;
+      if (
+        row.equippedSlot === 'weapon' &&
+        (perkRange !== 0 || perkDamageMax !== 0)
+      ) {
+        shownItem = {
+          ...shownItem,
+          range: shownItem.range + perkRange,
+          damage: {
+            min: shownItem.damage.min + perkDamageMin,
+            max: shownItem.damage.max + perkDamageMax,
+          },
+        };
+        combatBonuses = { perkRange, perkDamageMin, perkDamageMax };
+      }
+    }
     return {
       inventoryId: row.id,
       itemId: row.itemId,
@@ -126,11 +162,13 @@ function buildState(app: FastifyInstance) {
       rounds: row.rounds,
       quality,
       equippedSlot: row.equippedSlot,
-      condition: conditionOf(row, item ?? undefined),
+      condition,
       ...(item?.type === 'weapon'
         ? { upgradeOptions: upgradeOptionsFor(row, item, upgradeCfg) }
         : {}),
+      ...(combatBonuses ? { combatBonuses } : {}),
       item: shownItem,
+      baseItem: item,
     };
   });
   const equipped: Partial<Record<EquipSlot, { inventoryId: number; itemId: string; quality: string }>> = {};
@@ -150,8 +188,11 @@ function buildState(app: FastifyInstance) {
     getEquipped(app.db),
     app.gameData.items?.items ?? [],
   );
+  const setBonuses = getArmorSetBonuses(app.db, app.gameData.armorSets);
+  // v0.21: the set STR bonus already feeds carry capacity in battle; the
+  // inventory must use the same total or the two screens disagree.
   const maxWeight = carryCapacity(
-    character.str + gear.str,
+    character.str + gear.str + (setBonuses.stats.str ?? 0),
     professionBonuses.carryCapacityMult,
   );
   const loadRatio = maxWeight > 0 ? usedWeight / maxWeight : 0;
@@ -159,10 +200,7 @@ function buildState(app: FastifyInstance) {
   return {
     items,
     equipped,
-    setBonuses: getArmorSetBonuses(
-      app.db,
-      app.gameData.armorSets,
-    ),
+    setBonuses,
     // v0.21: the inventory tooltip previews the 3/4/5-piece tiers even before
     // the set is complete.
     armorSets: app.gameData.armorSets,
@@ -262,6 +300,40 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const state = buildState(app);
     return { equipped: state.equipped, inventory: state.items };
+  });
+
+  // v0.22: discard items from the backpack. Dropped goods vanish immediately;
+  // there is no world pickup. Equipped gear must be removed first so the drop
+  // cannot silently strip a weapon the battle currently references.
+  app.post<{ Body: unknown }>('/api/inventory/drop', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) {
+      return reply.status(404).send({ error: 'no_character' });
+    }
+    const body = (req.body ?? {}) as { inventoryId?: unknown; qty?: unknown };
+    const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const row = getInventory(app.db).find((entry) => entry.id === inventoryId);
+    if (!row) return reply.status(400).send({ error: 'not_found' });
+    if (row.equippedSlot !== null) {
+      return reply.status(400).send({ error: 'equipped' });
+    }
+    const requested = body.qty === undefined ? row.qty : Number(body.qty);
+    if (
+      !Number.isInteger(requested) ||
+      requested <= 0 ||
+      requested > row.qty
+    ) {
+      return reply.status(400).send({ error: 'invalid_qty' });
+    }
+    removeItem(app.db, inventoryId, requested);
+    const state = buildState(app);
+    return {
+      inventory: state.items,
+      equipped: state.equipped,
+      capacity: state.capacity,
+      setBonuses: state.setBonuses,
+      dropped: { itemId: row.itemId, qty: requested },
+    };
   });
 
   // v0.5: repair a weapon/armor instance. The city check, money and permanent
@@ -368,7 +440,13 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'no_heal_effect' });
     }
     const psiMax = psiMaxFor(character);
-    if (healAmount > 0 && character.hp_current === character.hp_max && psiRestore <= 0) {
+    const hpMax = effectiveHpMax(
+      app.db,
+      character,
+      app.gameData.items?.items ?? [],
+      app.gameData.armorSets,
+    );
+    if (healAmount > 0 && character.hp_current >= hpMax && psiRestore <= 0) {
       return reply.status(400).send({ error: 'full_hp' });
     }
     if (psiRestore > 0 && character.psi_current >= psiMax && healAmount <= 0) {
@@ -391,7 +469,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const heal = healAmount > 0
       ? Math.min(
           Math.floor((healAmount + medicineBonus) * healMult),
-          character.hp_max - character.hp_current,
+          hpMax - character.hp_current,
         )
       : 0;
     const psiRestored = psiRestore > 0

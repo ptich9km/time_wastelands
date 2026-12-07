@@ -29,7 +29,7 @@ import { npcPortrait, spriteIcon } from '../icons.js';
 import { locationBackgroundUrl } from '../battle/backgrounds.js';
 import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
-import { questErrorText, rewardsText } from './quests.js';
+import { compareNpcQuests, questErrorText, questLockedText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
 import { renderNearbyPanel } from './nearby-panel.js';
 
@@ -78,6 +78,8 @@ function describeError(data) {
 }
 
 // v0.2-C1b: quest block of the NPC dialog — take, claim or in-progress line.
+// v0.21: sorted like the journal, with a compact objective/reward line so the
+// player can decide without leaving the dialog.
 // `message` survives a refresh so the claim reward text stays visible.
 async function renderNpcQuests(npcId, container, handlers, message = '') {
   container.replaceChildren();
@@ -89,7 +91,9 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
     ...(data.active ?? []),
     ...(data.completed ?? []),
   ];
-  const mine = all.filter((quest) => quest.giverNpcId === npcId);
+  const mine = all
+    .filter((quest) => quest.giverNpcId === npcId)
+    .sort(compareNpcQuests);
   if (mine.length === 0 && !message) return;
 
   const messageEl = document.createElement('p');
@@ -100,34 +104,64 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
   const refresh = (text) => renderNpcQuests(npcId, container, handlers, text);
 
   for (const quest of mine) {
+    if (quest.status === 'turned_in') continue;
     const row = document.createElement('div');
     row.className = `npc-quest ${quest.status}`;
+
+    const title = document.createElement('strong');
+    title.className = 'npc-quest-name';
+    title.textContent = t(quest.nameKey);
+    row.append(title);
+
+    const objectives = (quest.objectives ?? [])
+      .map((objective) => t(objective.descriptionKey))
+      .join(' · ');
+    const rewards = rewardsText(quest.rewards);
+    if (objectives || rewards) {
+      const details = document.createElement('p');
+      details.className = 'npc-quest-details';
+      details.textContent = rewards
+        ? `${objectives} · ${t('ui.quest.reward_title')} ${rewards}`
+        : objectives;
+      row.append(details);
+    }
 
     if (quest.status === 'available' && quest.canStart) {
       const btn = document.createElement('button');
       btn.className = 'btn npc-quest-btn';
-      btn.textContent = `${t('ui.quest.take')}: ${t(quest.nameKey)}`;
+      btn.textContent = t('ui.quest.take');
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         const res = await startQuest(quest.questId);
         if (res.status === 200) {
+          // Reading the NPC again fires the server talk hook, so a quest like
+          // "talk to Koval" completes on the click that accepted it in his
+          // dialog instead of requiring a second open.
+          await getNpc(npcId, getLang()).catch(() => null);
           await refresh('');
+          handlers.onQuestsChanged?.();
         } else {
           btn.disabled = false;
           messageEl.textContent = questErrorText(res.data?.error);
         }
       });
       row.append(btn);
+    } else if (quest.status === 'available') {
+      const locked = document.createElement('p');
+      locked.className = 'npc-quest-progress npc-quest-locked';
+      locked.textContent = `${t('ui.quest.locked')} — ${questLockedText(quest, all)}`;
+      row.append(locked);
     } else if (quest.status === 'completed') {
       const btn = document.createElement('button');
       btn.className = 'btn npc-quest-btn npc-quest-claim';
-      btn.textContent = `${t('ui.quest.claim')}: ${t(quest.nameKey)}`;
+      btn.textContent = t('ui.quest.claim');
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         const res = await claimQuest(quest.questId);
         if (res.status === 200) {
           handlers.onCharacter?.(res.data.character);
           await refresh(`${t('ui.quest.claimed')} ${rewardsText(res.data.rewards)}`);
+          handlers.onQuestsChanged?.();
         } else {
           btn.disabled = false;
           messageEl.textContent = questErrorText(res.data?.error);
@@ -135,18 +169,20 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
       });
       row.append(btn);
     } else if (quest.status === 'active') {
-      const objective = quest.objectives?.[0];
-      const current = Math.min(quest.progress?.[0] ?? 0, objective?.count ?? 0);
       const line = document.createElement('p');
       line.className = 'npc-quest-progress';
-      line.textContent = t('ui.quest.in_progress', {
-        name: t(quest.nameKey),
-        current,
-        total: objective?.count ?? 0,
-      });
+      line.textContent = (quest.objectives ?? [])
+        .map((objective, index) => {
+          const current = Math.min(quest.progress?.[index] ?? 0, objective.count);
+          return t('ui.quest.objective_progress', {
+            current,
+            total: objective.count,
+          });
+        })
+        .join(' · ');
       row.append(line);
     }
-    if (row.children.length > 0) container.append(row);
+    container.append(row);
   }
 }
 
@@ -767,6 +803,7 @@ export function renderLocation(root, locationId, options) {
         if (spot.kind === 'npc') {
           openNpcDialog(spot.target, errorEl, {
             onQuests: () => options.onQuests?.(),
+            onQuestsChanged: () => options.onQuestsChanged?.(),
             onContracts: () => options.onContracts?.(),
             onCharacter: (updated) => {
               character = updated;
@@ -976,6 +1013,7 @@ export function renderLocation(root, locationId, options) {
         errorEl.textContent = '';
         openNpcDialog(npcId, errorEl, {
           onQuests: () => options.onQuests?.(),
+          onQuestsChanged: () => options.onQuestsChanged?.(),
           onContracts: () => options.onContracts?.(),
           onCharacter: (updated) => {
             character = updated;

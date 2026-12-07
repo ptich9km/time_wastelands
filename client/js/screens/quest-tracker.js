@@ -5,26 +5,7 @@
 import { getQuests } from '../api.js';
 import { t } from '../i18n.js';
 import { ensureRightRail } from './right-rail.js';
-import { questProgress, splitQuestGroups } from './quests.js';
-
-// The explicit set covers main-chain quests whose ids are stable; faction
-// quests are detected from the `factionId` the API now serializes.
-const STORY_QUESTS = new Set([
-  'wake_up',
-  'arena_trial',
-  'truth_of_silent_hour',
-  'psi_awakening',
-  'faction_intro_soviet',
-  'faction_intro_usa',
-  'faction_intro_europe',
-  'faction_intro_china',
-]);
-const PROFESSION_QUESTS = new Set([
-  'workshop_bone_pistol',
-  'workshop_pipe_carbine',
-  'workshop_scrap_hand_cannon',
-  'workshop_bone_sniper',
-]);
+import { questKind, questProgress, splitQuestGroups } from './quests.js';
 
 let trackerEl = null;
 let generation = 0;
@@ -33,12 +14,6 @@ export function removeQuestTracker() {
   generation += 1;
   trackerEl?.remove();
   trackerEl = null;
-}
-
-function questKind(quest) {
-  if (quest.factionId || STORY_QUESTS.has(quest.questId)) return 'story';
-  if (PROFESSION_QUESTS.has(quest.questId)) return 'profession';
-  return null;
 }
 
 function kindRank(quest) {
@@ -104,10 +79,14 @@ export async function renderQuestTracker(options = {}) {
 
   const groups = splitQuestGroups(data);
   const entries = [...groups.completed, ...groups.active].sort((a, b) => {
-    const rank = kindRank(a) - kindRank(b);
-    if (rank !== 0) return rank;
     const ready = Number(b.status === 'completed') - Number(a.status === 'completed');
     if (ready !== 0) return ready;
+    const here =
+      Number((b.objectives ?? []).some((objective) => objective.targetHere)) -
+      Number((a.objectives ?? []).some((objective) => objective.targetHere));
+    if (here !== 0) return here;
+    const rank = kindRank(a) - kindRank(b);
+    if (rank !== 0) return rank;
     return t(a.nameKey).localeCompare(t(b.nameKey));
   });
 

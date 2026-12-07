@@ -1,7 +1,8 @@
 // v0.7: animated boss atlases cut from the 6x6 sheets described in
-// art_extraction/19-boss-animation-atlas.md. Each boss owns six clips of six
-// frames under client/assets/bosses/<mobId>/. The server is unchanged: the
-// client reads the existing refId / bossPhase / log contract from battle state.
+// art_extraction/19-boss-animation-atlas.md and the boss-tier half of
+// art_extraction/24-mob-animation-atlases.md. Each boss owns six clips under
+// client/assets/bosses/<mobId>/. The server is unchanged: the client reads the
+// existing refId / bossPhase / log contract from battle state.
 //
 // The source art faces right, so west-facing tokens mirror the image. Golden
 // and elite variants reuse the same frames with a CSS filter; no extra sheets.
@@ -93,6 +94,41 @@ const BOSSES = {
   spore_titan: {
     dir: 'bosses/spore_titan',
     scale: 1.75,
+    clips: SIX_FRAME_CLIPS,
+  },
+  bandit_warlord: {
+    dir: 'bosses/bandit_warlord',
+    scale: 1.55,
+    clips: SIX_FRAME_CLIPS,
+  },
+  bandit_overlord: {
+    dir: 'bosses/bandit_overlord',
+    scale: 1.6,
+    clips: SIX_FRAME_CLIPS,
+  },
+  bandit_apex: {
+    dir: 'bosses/bandit_apex',
+    scale: 1.7,
+    clips: SIX_FRAME_CLIPS,
+  },
+  robot_titan: {
+    dir: 'bosses/robot_titan',
+    scale: 1.65,
+    clips: SIX_FRAME_CLIPS,
+  },
+  robot_annihilator: {
+    dir: 'bosses/robot_annihilator',
+    scale: 1.7,
+    clips: SIX_FRAME_CLIPS,
+  },
+  spore_leviathan: {
+    dir: 'bosses/spore_leviathan',
+    scale: 1.75,
+    clips: SIX_FRAME_CLIPS,
+  },
+  spore_god: {
+    dir: 'bosses/spore_god',
+    scale: 1.85,
     clips: SIX_FRAME_CLIPS,
   },
 };

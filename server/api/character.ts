@@ -26,6 +26,7 @@ import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { applyOnlineRegen } from '../game/entities/regeneration';
 import { getRadiationProtection } from '../game/entities/radiation';
+import { effectiveHpMax } from '../game/items/effective-character';
 import { xpToNextLevel } from '../game/battle/formulas';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
@@ -70,6 +71,8 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       {
         radiation: location?.radiation,
         radiationProtection,
+        items: app.gameData.items?.items ?? [],
+        armorSets: app.gameData.armorSets,
       },
     );
     const character = regenResult.character;
@@ -337,7 +340,13 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (remainingSec > 0) {
       return reply.status(400).send({ error: 'rest_cooldown', remainingSec });
     }
-    if (character.hp_current === character.hp_max) {
+    const hpMax = effectiveHpMax(
+      app.db,
+      character,
+      app.gameData.items?.items ?? [],
+      app.gameData.armorSets,
+    );
+    if (character.hp_current >= hpMax) {
       return reply.status(400).send({ error: 'full_hp' });
     }
     // v0.3: the medic's heal_mult boosts every healing source, rest included.
@@ -345,10 +354,10 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.professions?.professions ?? [],
     ).healMult;
-    const restored = Math.floor(character.hp_max * 0.3 * healMult);
+    const restored = Math.floor(hpMax * 0.3 * healMult);
     const updated = updateCharacter(app.db, {
       id: character.id,
-      hp_current: Math.min(character.hp_max, character.hp_current + restored),
+      hp_current: Math.min(hpMax, character.hp_current + restored),
       last_rest_at: new Date(now).toISOString(),
     });
     return { character: updated };
@@ -368,16 +377,22 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (!isCity(app, character.location_id)) {
       return reply.status(400).send({ error: 'not_in_city' });
     }
-    if (character.hp_current === character.hp_max) {
+    const hpMax = effectiveHpMax(
+      app.db,
+      character,
+      app.gameData.items?.items ?? [],
+      app.gameData.armorSets,
+    );
+    if (character.hp_current >= hpMax) {
       return reply.status(400).send({ error: 'full_hp' });
     }
-    const cost = Math.max(5, character.hp_max - character.hp_current);
+    const cost = Math.max(5, hpMax - character.hp_current);
     if (character.money < cost) {
       return reply.status(400).send({ error: 'not_enough_money', cost, have: character.money });
     }
     const updated = updateCharacter(app.db, {
       id: character.id,
-      hp_current: character.hp_max,
+      hp_current: hpMax,
       money: character.money - cost,
     });
     return { character: updated, cost };

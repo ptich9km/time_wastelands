@@ -1,9 +1,9 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem, repairItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem, dropItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
-import { armorCoverageText } from '../item-stats.js';
+import { armorCoverageText, damageDeltaText, statBuffed, statDebuffed, statDelta } from '../item-stats.js';
 import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
@@ -57,47 +57,85 @@ function missingText(missing) {
   return parts.join(', ');
 }
 
-function detailStatLines(item) {
-  const lines = [];
+function detailStatNodes(item, baseItem = null) {
+  const nodes = [];
+  const push = (text, tone = 0) => {
+    const p = document.createElement('p');
+    p.className = 'inv-detail-stat';
+    if (tone > 0) p.classList.add('stat-buffed');
+    else if (tone < 0) p.classList.add('stat-debuffed');
+    p.textContent = text;
+    nodes.push(p);
+  };
   if (item.type === 'ammo') {
     // v0.5-fix: ammo rows carry packs in qty and the opened pack in rounds.
-    lines.push(t('ui.inventory.detail.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
-    lines.push(t('ui.inventory.detail.pack', { n: item.charges }));
+    push(t('ui.inventory.detail.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
+    push(t('ui.inventory.detail.pack', { n: item.charges }));
   }
   if (item.type === 'weapon') {
     if (item.damage) {
-      lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
-    }
-    if ((item.burst ?? 1) > 1) {
-      lines.push(t('ui.item.burst_line', { n: item.burst }));
-    }
-    if (item.range !== undefined) lines.push(t('ui.inventory.detail.range', { r: item.range }));
-    if (item.pen !== undefined) lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
-    if (item.apCost !== undefined) lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
-    if (item.ammoType) {
-      lines.push(
-        t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }),
+      const tone = baseItem?.damage
+        ? item.damage.max > baseItem.damage.max
+          ? 1
+          : item.damage.max < baseItem.damage.max
+            ? -1
+            : 0
+        : 0;
+      push(
+        `${t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max })}${
+          baseItem?.damage
+            ? damageDeltaText(
+                item.damage.min,
+                item.damage.max,
+                baseItem.damage.min,
+                baseItem.damage.max,
+              )
+            : ''
+        }`,
+        tone,
       );
     }
+    if ((item.burst ?? 1) > 1) {
+      push(t('ui.item.burst_line', { n: item.burst }));
+    }
+    if (item.range !== undefined) {
+      const delta = baseItem ? item.range - baseItem.range : 0;
+      push(
+        `${t('ui.inventory.detail.range', { r: item.range })}${statDelta(item.range, baseItem?.range)}`,
+        delta,
+      );
+    }
+    if (item.pen !== undefined) push(t('ui.inventory.detail.pen', { pen: item.pen }));
+    if (item.apCost !== undefined) push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+    if (item.ammoType) {
+      push(t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
+    }
     if (item.charges !== undefined) {
-      lines.push(t('ui.inventory.detail.magazine', { n: item.charges }));
+      const delta = baseItem ? item.charges - baseItem.charges : 0;
+      push(
+        `${t('ui.inventory.detail.magazine', { n: item.charges })}${statDelta(item.charges, baseItem?.charges)}`,
+        delta,
+      );
     }
   }
   if (item.type === 'throwable') {
     if (item.damage) {
-      lines.push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
+      push(t('ui.inventory.detail.damage', { min: item.damage.min, max: item.damage.max }));
     }
-    if (item.range !== undefined) lines.push(t('ui.inventory.detail.range', { r: item.range }));
-    if (item.pen !== undefined) lines.push(t('ui.inventory.detail.pen', { pen: item.pen }));
-    if (item.apCost !== undefined) lines.push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+    if (item.range !== undefined) push(t('ui.inventory.detail.range', { r: item.range }));
+    if (item.pen !== undefined) push(t('ui.inventory.detail.pen', { pen: item.pen }));
+    if (item.apCost !== undefined) push(t('ui.inventory.detail.ap', { ap: item.apCost }));
   }
   if (item.type === 'armor') {
-    lines.push(t('ui.inventory.detail.armor_level', { level: item.level }));
-    lines.push(armorCoverageText(item.armor));
+    push(t('ui.inventory.detail.armor_level', { level: item.level }));
+    push(
+      armorCoverageText(item.armor, baseItem?.armor),
+      statBuffed(item, baseItem) ? 1 : statDebuffed(item, baseItem) ? -1 : 0,
+    );
   }
-  lines.push(t('ui.inventory.detail.weight', { w: item.weight }));
-  lines.push(t('ui.inventory.detail.price', { price: item.price }));
-  return lines;
+  push(t('ui.inventory.detail.weight', { w: item.weight }));
+  push(t('ui.inventory.detail.price', { price: item.price }));
+  return nodes;
 }
 
 function conditionLines(entry) {
@@ -217,11 +255,8 @@ function mountInventory(host, options, embedded) {
       }
     }
 
-    for (const line of detailStatLines(item)) {
-      const p = document.createElement('p');
-      p.className = 'inv-detail-stat';
-      p.textContent = line;
-      detailEl.append(p);
+    for (const node of detailStatNodes(item, entry.baseItem ?? null)) {
+      detailEl.append(node);
     }
     const rounds = ammoRounds(entry);
     if (rounds !== null) {
@@ -252,6 +287,8 @@ function mountInventory(host, options, embedded) {
           items: res.data.inventory,
           equipped: res.data.equipped ?? state.equipped,
           character: res.data.character ?? state.character,
+          capacity: res.data.capacity ?? state.capacity,
+          setBonuses: res.data.setBonuses ?? state.setBonuses,
         };
         options.onChanged?.(state);
         renderAll();
@@ -332,9 +369,32 @@ function mountInventory(host, options, embedded) {
       renderAll();
     });
 
+    // v0.22: discard must be deliberate. The quantity defaults to one item,
+    // and equipped gear has to be removed before it can be thrown away.
+    const dropQty = document.createElement('input');
+    dropQty.type = 'number';
+    dropQty.className = 'inv-qty';
+    dropQty.min = '1';
+    dropQty.max = String(entry.qty);
+    dropQty.value = '1';
+    dropQty.setAttribute('aria-label', t('ui.inventory.drop.qty'));
+    const dropBtn = document.createElement('button');
+    dropBtn.className = 'btn btn-secondary';
+    dropBtn.textContent = t('ui.inventory.button.drop');
+    dropBtn.disabled = isEquipped;
+    if (isEquipped) dropBtn.title = t('ui.inventory.error.equipped');
+    dropBtn.addEventListener('click', () => {
+      const qty = entry.qty > 1 ? Number(dropQty.value) : entry.qty;
+      void applyItemAction(() => dropItem(entry.inventoryId, qty));
+    });
+    const dropRow = document.createElement('div');
+    dropRow.className = 'inv-drop-row';
+    if (entry.qty > 1) dropRow.append(dropQty);
+    dropRow.append(dropBtn);
+
     const btnRow = document.createElement('div');
     btnRow.className = 'screen-buttons';
-    btnRow.append(equipBtn, closeBtn);
+    btnRow.append(equipBtn, dropRow, closeBtn);
     detailEl.prepend(h, desc);
     detailEl.append(btnRow);
   }

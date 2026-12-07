@@ -522,6 +522,20 @@ body {
   text-shadow: 0 0 8px rgba(127, 209, 139, 0.35);
 }
 
+/* v0.21: upgraded or worn instance stats are marked in place, not hidden in
+   a separate "upgrades" line. */
+.stat-buffed,
+.equip-slot-stats.buffed,
+.inv-detail-stat.stat-buffed {
+  color: #7fd18b;
+}
+
+.stat-debuffed,
+.equip-slot-stats.debuffed,
+.inv-detail-stat.stat-debuffed {
+  color: #d97a6c;
+}
+
 .stat-row[data-tooltip],
 .char-doll-total-row[data-tooltip] {
   cursor: help;
@@ -1223,6 +1237,23 @@ body {
   color: var(--accent);
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
+}
+
+/* v0.22: destructive drop controls sit inside the detail action row. */
+.inv-drop-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.inv-qty {
+  width: 58px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
 }
 
 .char-equipment .equip-title {
@@ -2741,6 +2772,23 @@ img.profession-card-icon {
 .quest-status.completed { color: #6fae6f; }
 .quest-status.turned_in { color: #7d746b; }
 
+/* v0.21: story/profession/faction/side badge on the card. */
+.quest-kind {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+.quest-kind.kind-0 { color: #e0c341; border-color: rgba(224, 195, 65, 0.5); }
+.quest-kind.kind-1 { color: #6fa8dc; border-color: rgba(111, 168, 220, 0.5); }
+.quest-kind.kind-2 { color: #c98f6a; border-color: rgba(201, 143, 106, 0.5); }
+.quest-kind.kind-3 { color: #9a8e7d; }
+
 .quest-name {
   margin: 0;
   font-size: 16px;
@@ -2949,6 +2997,24 @@ img.profession-card-icon {
 .npc-quest-btn {
   width: 100%;
   text-align: left;
+}
+
+.npc-quest-name {
+  display: block;
+  margin: 0 0 2px;
+  font-size: 13px;
+}
+
+.npc-quest-details {
+  margin: 0 0 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.4;
+  color: #9a8e7d;
+}
+
+.npc-quest-locked {
+  color: #b08a8a;
 }
 
 .npc-quest-claim {

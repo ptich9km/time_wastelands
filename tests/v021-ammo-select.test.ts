@@ -34,7 +34,7 @@ describe('v0.21 ammo selection', () => {
   afterEach(() => db.close());
 
   function build() {
-    return buildBattleState(
+    const state = buildBattleState(
       db,
       gameData.world,
       getCharacter(db)!,
@@ -44,6 +44,10 @@ describe('v0.21 ammo selection', () => {
       [],
       gameData.battleConfig,
     );
+    // This suite tests ammo accounting, not cover; random arena obstacles made
+    // the test flake between runs.
+    state.map.obstacles = [];
+    return state;
   }
 
   it('starts on the best ammo and exposes both choices', () => {

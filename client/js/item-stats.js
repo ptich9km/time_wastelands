@@ -7,33 +7,98 @@ import { t } from './i18n.js';
 export const ARMOR_ZONES = ['head', 'torso', 'arms', 'legs'];
 
 /** "Голова 0 · Торс 3 · Руки 1 · Ноги 0" */
-export function armorCoverageText(armor) {
+export function armorCoverageText(armor, baseArmor = null) {
   return ARMOR_ZONES
-    .map((zone) => `${t(`ui.battle.zone.${zone}`)} ${armor?.[zone] ?? 0}`)
+    .map((zone) => {
+      const value = armor?.[zone] ?? 0;
+      return `${t(`ui.battle.zone.${zone}`)} ${value}${statDelta(value, baseArmor?.[zone])}`;
+    })
     .join(' · ');
 }
 
+/** Compact signed delta for a single stat: " (+1)", " (-2)", or "". */
+export function statDelta(value, base) {
+  if (!Number.isFinite(base) || !Number.isFinite(value) || value === base) return '';
+  const delta = value - base;
+  return ` (${delta > 0 ? '+' : ''}${delta})`;
+}
+
+function damageDelta(min, max, baseMin, baseMax) {
+  if (!Number.isFinite(baseMin) || !Number.isFinite(baseMax)) return '';
+  const dMin = min - baseMin;
+  const dMax = max - baseMax;
+  if (dMin === 0 && dMax === 0) return '';
+  if (dMin === dMax) return ` (${dMin > 0 ? '+' : ''}${dMin})`;
+  return ` (${dMin > 0 ? '+' : ''}${dMin}/${dMax > 0 ? '+' : ''}${dMax})`;
+}
+
+export function damageDeltaText(min, max, baseMin, baseMax) {
+  return damageDelta(min, max, baseMin, baseMax);
+}
+
 /** "Урон 11–18 · ×2 · 10 ОД · 5 гекс." */
-export function combatStatsText(item) {
+export function combatStatsText(item, baseItem = null) {
   if (!item?.damage) return '';
-  const parts = [t('ui.item.damage', { min: item.damage.min, max: item.damage.max })];
+  const parts = [
+    `${t('ui.item.damage', { min: item.damage.min, max: item.damage.max })}${
+      baseItem?.damage
+        ? damageDelta(item.damage.min, item.damage.max, baseItem.damage.min, baseItem.damage.max)
+        : ''
+    }`,
+  ];
   if ((item.burst ?? 1) > 1) parts.push(t('ui.item.burst', { n: item.burst }));
   if (item.apCost) parts.push(t('ui.item.ap', { n: item.apCost }));
-  if (item.range) parts.push(t('ui.item.range', { n: item.range }));
+  if (item.range) {
+    parts.push(
+      `${t('ui.item.range', { n: item.range })}${statDelta(item.range, baseItem?.range)}`,
+    );
+  }
   return parts.join(' · ');
 }
 
 /** One compact line for a shop row or a doll slot. */
-export function itemStatsText(item) {
+export function itemStatsText(item, baseItem = null) {
   if (item?.type === 'armor' && item.armor) {
-    const coverage = armorCoverageText(item.armor);
+    const coverage = armorCoverageText(item.armor, baseItem?.armor);
     const level = item.level ?? item.armorLevel;
     return level ? `${t('ui.item.level', { level })} · ${coverage}` : coverage;
   }
   if ((item?.type === 'weapon' || item?.type === 'throwable') && item.damage) {
-    return combatStatsText(item);
+    return combatStatsText(item, baseItem);
   }
   return '';
+}
+
+/** True when an instance is above its raw definition (green UI marker). */
+export function statBuffed(item, baseItem) {
+  if (!item || !baseItem) return false;
+  if (item.type === 'weapon') {
+    if ((item.range ?? 0) > (baseItem.range ?? 0)) return true;
+    if ((item.charges ?? 0) > (baseItem.charges ?? 0)) return true;
+    if ((item.damage?.max ?? 0) > (baseItem.damage?.max ?? 0)) return true;
+    if ((item.damage?.min ?? 0) > (baseItem.damage?.min ?? 0)) return true;
+    return false;
+  }
+  if (item.type === 'armor') {
+    return ARMOR_ZONES.some((zone) => (item.armor?.[zone] ?? 0) > (baseItem.armor?.[zone] ?? 0));
+  }
+  return false;
+}
+
+/** True when an instance is below its raw definition (red UI marker). */
+export function statDebuffed(item, baseItem) {
+  if (!item || !baseItem) return false;
+  if (item.type === 'weapon') {
+    if ((item.range ?? 0) < (baseItem.range ?? 0)) return true;
+    if ((item.charges ?? 0) < (baseItem.charges ?? 0)) return true;
+    if ((item.damage?.max ?? 0) < (baseItem.damage?.max ?? 0)) return true;
+    if ((item.damage?.min ?? 0) < (baseItem.damage?.min ?? 0)) return true;
+    return false;
+  }
+  if (item.type === 'armor') {
+    return ARMOR_ZONES.some((zone) => (item.armor?.[zone] ?? 0) < (baseItem.armor?.[zone] ?? 0));
+  }
+  return false;
 }
 
 /** Best equipped armor value per hit zone (layers overlap, they do not add). */

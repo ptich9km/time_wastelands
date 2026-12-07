@@ -274,6 +274,17 @@ export async function unequipItem(inventoryId) {
   return { status: res.status, data };
 }
 
+// v0.22: discard a stack or part of it. Dropped items are not placed on the map.
+export async function dropItem(inventoryId, qty) {
+  const res = await fetch('/api/inventory/drop', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId, qty }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function repairItem(inventoryId) {
   const res = await fetch('/api/inventory/repair', {
     method: 'POST',

@@ -13,7 +13,7 @@ import {
 import { characterPortrait, itemIcon, spriteIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
-import { armorTotals, itemStatsText } from '../item-stats.js';
+import { armorTotals, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { renderInventoryPanel } from './inventory.js';
 
@@ -526,10 +526,12 @@ export function renderCharacter(root, character, options = {}) {
           QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
         cell.append(icon, name);
 
-        const stats = itemStatsText(entry.item);
+        const stats = itemStatsText(entry.item, entry.baseItem);
         if (stats) {
           const statsEl = document.createElement('span');
           statsEl.className = 'equip-slot-stats';
+          if (statBuffed(entry.item, entry.baseItem)) statsEl.classList.add('buffed');
+          else if (statDebuffed(entry.item, entry.baseItem)) statsEl.classList.add('debuffed');
           statsEl.textContent = stats;
           cell.append(statsEl);
         }
@@ -546,7 +548,14 @@ export function renderCharacter(root, character, options = {}) {
             `<div class="tooltip-desc">${escapeAttr(t(entry.item.descriptionKey))}</div>`,
           );
         }
-        if (stats) tip.push(`<div class="tooltip-line">${escapeAttr(stats)}</div>`);
+        if (stats) {
+          const tone = statBuffed(entry.item, entry.baseItem)
+            ? ' stat-buffed'
+            : statDebuffed(entry.item, entry.baseItem)
+              ? ' stat-debuffed'
+              : '';
+          tip.push(`<div class="tooltip-line${tone}">${escapeAttr(stats)}</div>`);
+        }
         if (entry.condition) {
           tip.push(
             `<div class="tooltip-line">${escapeAttr(

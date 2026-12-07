@@ -1,12 +1,17 @@
 # Current state
 
-Updated: 2026-12-07
+Updated: 2026-12-08
 Branch: `master`
 Last pushed commit: `79d8cd0` (`feat(game): animate dire alpha and robot guardian`)
-Pending commit: none (working tree clean except this STATE sync).
+Pending commit: all 37 mob animation sheets (19 base ordinary + 11 high-level ordinary + 7 boss-tier), their static icons, data cleanup, tests and docs; quest UX, effective weapon/armour stat display, inventory drop and corpse cleanup v0.21–v0.22.
 
 ## Closed
 
+- Effective stats v0.21: `server/game/items/display.ts` serializes the effective weapon/armor instance (upgrades, quality, critical wear) alongside `baseItem`; inventory, bank, doll and battle card show `4 гекс. (+1)` in green and wear penalties in red. The equipped weapon includes perk range/damage. `battleHighlight` and `fireFlare` use `effectiveWeapon` + perk range, arms armor reaches `equipment.armor.arms`, PvP shots use target armour quality/set bonuses, carry capacity includes the set STR bonus, and out-of-battle healing uses `effectiveHpMax`. Perk chains were verified to stay multiplicative as pinned by `v06-perk-balance`/`v06-ranks-psi`.
+- Inventory drop v0.22: `POST /api/inventory/drop { inventoryId, qty? }` removes part or all of a stack immediately (no world pickup); equipped items and invalid quantities are rejected. The detail panel has a «Выбросить» button with a quantity field for stacks, and the reply updates weight/slots.
+- Corpse cleanup v0.22: dead enemies leave the battle map and roster one round after their death is first rendered. The server still keeps dead participants for XP/loot/sync; only the client view is filtered.
+
+- Quest UX v0.21: the quest log, right-rail tracker and NPC dialog share one taxonomy/comparator. Available quests sort by next chain step → takeable → local → category (prologue, story/workshop, faction, side) → level → chain step → name; active quests put the current location first and then the closest to completion. The API now exposes concrete requirements, giver location and `reputationFactionId`, so locked cards say “Нужен уровень N / Сначала выполните X / Только для фракции Y”. Explore quests auto-complete when accepted at their target, accepting a talk quest in the NPC dialog fires the talk hook immediately, filter buttons show exact counts, and the NPC dialog shows objectives/rewards and refreshes the tracker after a mutation.
 - Battlefield v0.21: Arena stays 16×8, all other battles use 32×16 and scroll horizontally at natural token size; hexes are vertically squashed (`HEX_Y_SCALE = 0.8`), field cover is generated in validated clusters, and the right column shows weapon/character cards. The bottom quickbar has six slots (1–6) for weapon, medkit and abilities. Ammo selection is a real `selectAmmo` action with per-item pools and per-item settlement.
 - Bank stacking v0.21: withdrawing or depositing stackable items now merges into the existing inventory/bank stack (including ammo loose rounds); weapons and armor remain separate instances.
 - Set tooltips v0.21: inventory detail and paper-doll tooltips show 3/4/5-piece bonuses, and equipping/unequipping re-reads the character so `setBonuses`, stat breakdowns and HP/AP update immediately.
@@ -23,7 +28,7 @@ Pending commit: none (working tree clean except this STATE sync).
 - Battle UI v0.18: full-width board, HUD (round/phase, AP pips, HP/psi bars, weapon), grouped command bar with AP badges, collapsible roster chips, bottom log drawer with filters, popover pickers and hover path-cost hints. The 320px side column was removed.
 - Tactical plan queue v0.17: actions are collected client-side and executed in one `POST /api/battle/:id/actions` batch; `endTurn` must be last, partial failures return the state and index. Ground shots (`shoot` with `to`) and U/Delete plan editing are wired. No executed-turn rollback, matching TZ's planning semantics.
 - Active abilities v0.16: 11 psi powers (area Supernova/Inferno, Viper bite poison, Distant cure, Barricade) and 6 profession actives, all behind level/profession/prerequisite gates. Hex targeting, ally healing, dynamic barricades, PsiKit items and out-of-battle psi regeneration are wired and tested.
-- All six robot atlases are animated. The first ten ordinary mob atlases through `robot_guardian`/`dire_alpha` are generated, cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js`; their `spriteId` fallbacks were removed. The remaining sheets in `art_extraction/24-mob-animation-atlases.md` still use static `spriteId` art until generated.
+- All six robot atlases are animated. All 30 ordinary mob atlases are cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js`: the 19 level 1–6 base mobs plus the 11 high-level sheets from `art_extraction/24-mob-animation-atlases.md`. Seven base sheets came as 2752×1536 landscape 4×4 grids, the rest are 2048 square; both use `cut-grid --cols 4 --rows 4`. The seven boss-tier sheets (`bandit_warlord`…`spore_god`) are in `client/assets/bosses/<id>/` (35 frames each) and registered in `boss-sprites.js`; `spriteId` fallbacks were removed from all eighteen high-level `data/mobs.json` entries.
 - Player armor animation is wired through `playerSpriteDir(gender, armorClass)`.
 - 15 music tracks are converted and the weighted shuffle player is active.
 - Faction oath quests, quest-chain navigation and quest availability filters are implemented.
@@ -52,13 +57,19 @@ Pending commit: none (working tree clean except this STATE sync).
 
 ## Next
 
-1. Generate the last ordinary mob sheet (`robot_war_machine`) and extend `mob-sprites.js`/`data/mobs.json`.
-2. Cut and wire the seven boss-tier 6×6 sheets when generated; keep the `boss-sprites.js` contract.
-3. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
-4. Non-city interactive hotspots.
-5. Client `strict` / JSDoc backlog.
-6. Lint/CI and HTTPS git credentials.
-7. Recalculate old saved characters after profession HP changes if needed.
+1. Navigation overhaul (2026-12-09, full package, plan in `docs/journal/2026-12-08.md`):
+   - global `#game-nav` under the topbar (Character / Location / Map / Quests), active section, hidden on auth/select/create/battle; clickable nearby-panel header; reserve 340 px for the right rail at 1280–1600 px.
+   - remove duplicate buttons in quests/perks/craft/dungeon, rename the faction “Close” to “Back”, fix the repeated `nav_map` icon.
+   - quest target → “Show on map”; remote location → “Show route” without auto-travel.
+   - preserve tabs, filters, expanded recipe and scroll position across screens.
+   - browser URL history last, with a guard that blocks leaving an active battle via Back.
+2. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
+3. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
+4. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
+5. Non-city interactive hotspots.
+6. Client `strict` / JSDoc backlog.
+7. Lint/CI and HTTPS git credentials.
+8. Recalculate old saved characters after profession HP changes if needed.
 
 ## Known issues
 

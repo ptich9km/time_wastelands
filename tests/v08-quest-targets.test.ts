@@ -46,6 +46,15 @@ describe('v0.8 quest target metadata', () => {
       targetLocationNameKey: 'location.mine_entrance.name',
       targetHere: false,
     });
+    expect(mine.requirements.level).toBe(2);
+    expect(mine.giverHere).toBe(false);
+
+    const wake = first.json().available.find(
+      (quest: { questId: string }) => quest.questId === 'wake_up',
+    );
+    expect(wake.giverHere).toBe(true);
+    expect(wake.giverLocationId).toBe('zarya');
+    expect(wake.giverLocationNameKey).toBe('location.zarya.name');
 
     updateCharacter(db, { id: 1, location_id: 'mine_entrance' });
     const atMine = await app.inject({ method: 'GET', url: '/api/quests' });
@@ -53,5 +62,30 @@ describe('v0.8 quest target metadata', () => {
       (quest: { questId: string }) => quest.questId === 'mine_scout',
     );
     expect(mineAgain.objectives[0].targetHere).toBe(true);
+  });
+
+  it('completes an explore quest taken at its own target location', async () => {
+    db = openDb(':memory:');
+    createCharacter(db, {
+      name: 'Разведчик',
+      startLocationId: 'soviet_base',
+      items: gameData.items.items,
+    });
+    app = Fastify();
+    app.decorate('db', db);
+    app.decorate('gameData', gameData);
+    await app.register(questRoutes);
+
+    const start = await app.inject({
+      method: 'POST',
+      url: '/api/quests/start',
+      payload: { questId: 'faction_intro_soviet' },
+    });
+    expect(start.statusCode).toBe(200);
+    const taken = start.json().completed.find(
+      (quest: { questId: string }) => quest.questId === 'faction_intro_soviet',
+    );
+    expect(taken?.status).toBe('completed');
+    expect(taken?.progress).toEqual({ 0: 1 });
   });
 });

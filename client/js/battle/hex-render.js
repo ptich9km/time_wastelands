@@ -1424,7 +1424,17 @@ export function hexRender(container, params) {
         g.append(arrow);
       }
 
-      if (p.kind === 'mob' && p.refId && !p.isHuman && !boss) {
+      // Static icon fallback for unanimated mobs only. Animated mobs, robots
+      // and bosses already append their own hidden fallback; drawing this icon
+      // as well put a second, unmirrored sprite on top of the animation.
+      if (
+        p.kind === 'mob' &&
+        p.refId &&
+        !p.isHuman &&
+        !boss &&
+        !robot &&
+        !mobAnimation
+      ) {
         const spriteRef = p.spriteId ?? p.refId;
         const files = p.isGolden
           ? [`${spriteRef}_golden.png`, `${spriteRef}_elite.png`, `${spriteRef}.png`]

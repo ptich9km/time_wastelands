@@ -30,6 +30,7 @@ import {
   hexToPixel,
 } from '../battle/hex.js';
 import { showBattleResult } from './battle-result.js';
+import { statBuffed, statDebuffed } from '../item-stats.js';
 
 const RECONNECT_DELAY_MS = 2000;
 const MAX_RECONNECTS = 5;
@@ -808,6 +809,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     logView: { lastLength: 0, dirty: false, filter: 'all' },
     inventory: /** @type {any[]} */ ([]),
     ammoSignature: '',
+    // v0.22: participant id → round in which its corpse was first rendered.
+    // Dead enemies stay for one round, then leave the battlefield.
+    deathRounds: new Map(),
   };
   let worldLocations = [];
   let abilityData = { abilities: [], available: false, cooldowns: {} };
@@ -822,7 +826,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   let planBusy = false;
   // v0.2-A4: weaponId → { burst, category }, used by the zone-preview hint and
   // to pick the shoot vs melee player animation.
+  // v0.21: keyed by inventoryId because two copies of the same gun can have
+  // different upgrades; the itemId map only serves old callers.
   const weaponBurst = new Map();
+  const weaponBurstById = new Map();
 
   function setConnectionState(kind, key = `ui.battle.ws.${kind}`) {
     statusEl.className = `battle-ws-status ${kind}`;
@@ -887,6 +894,42 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     return mine ?? state.participants.find((p) => p.kind === 'player');
   }
 
+  /**
+   * v0.22: remember the round in which a corpse first appeared. Enemies are
+   * hidden once the battle advances to a later round; the local player token
+   * stays until the result overlay so a defeat still reads correctly.
+   */
+  function trackCorpses(state) {
+    if (!state) return;
+    for (const p of state.participants) {
+      if (p.hp > 0) {
+        ui.deathRounds.delete(p.id);
+      } else if (!ui.deathRounds.has(p.id)) {
+        ui.deathRounds.set(p.id, state.round ?? 0);
+      }
+    }
+  }
+
+  function renderableParticipants(state) {
+    return state.participants.filter((p) => {
+      if (p.hp > 0 || p.kind === 'player') return true;
+      const diedRound = ui.deathRounds.get(p.id);
+      return diedRound === undefined || (state.round ?? 0) <= diedRound;
+    });
+  }
+
+  /** v0.21: the equipped instance, not the shared item id, owns the upgrades. */
+  function weaponInfoFor(player) {
+    if (!player) return null;
+    const inventoryId = player.equipment?.weaponInventoryId;
+    if (inventoryId !== undefined && inventoryId !== null) {
+      const info = weaponBurst.get(inventoryId);
+      if (info) return info;
+    }
+    const itemId = player.equipment?.weaponId;
+    return itemId ? weaponBurstById.get(itemId) ?? null : null;
+  }
+
   function sideOfParticipant(participant) {
     return participant.side ?? (participant.kind === 'player' ? 'player' : 'enemy');
   }
@@ -931,9 +974,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   }
 
   function renderSidePanels(state, player) {
-    const info = player?.equipment?.weaponId
-      ? weaponBurst.get(player.equipment.weaponId)
-      : null;
+    const info = weaponInfoFor(player);
     const item = info?.item;
     weaponCardArt.replaceChildren(
       item ? itemIcon(item, '—', 'battle-weapon-card-icon') : document.createTextNode('—'),
@@ -967,12 +1008,15 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         range: item.range ?? 0,
         pen: item.pen ?? item.penetration ?? 0,
       });
+      weaponCardStats.classList.toggle('stat-buffed', statBuffed(item, info.baseItem));
+      weaponCardStats.classList.toggle('stat-debuffed', statDebuffed(item, info.baseItem));
       weaponCardAp.textContent = t('ui.battle.weapon_card.ap', {
         ap: shootApOf(state, info.category),
       });
     } else {
       weaponCardAmmo.textContent = '';
       weaponCardStats.textContent = '';
+      weaponCardStats.classList.remove('stat-buffed', 'stat-debuffed');
       weaponCardAp.textContent = '';
     }
 
@@ -1052,9 +1096,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       state.status === 'active' &&
       Boolean(player) &&
       state.currentActorId === player.id;
-    const weaponInfo = player?.equipment?.weaponId
-      ? weaponBurst.get(player.equipment.weaponId)
-      : null;
+    const weaponInfo = weaponInfoFor(player);
     const medkit = ui.inventory.find(
       (row) =>
         row.item?.type === 'consumable' && (row.item.effect?.heal ?? 0) > 0,
@@ -1236,9 +1278,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       }
       positionEl.textContent = t(`ui.battle.position.${player.position}`);
       const hasWeapon = player.equipment.weaponId !== null;
-      const held = player.equipment.weaponId
-        ? weaponBurst.get(player.equipment.weaponId)
-        : null;
+      const held = weaponInfoFor(player);
       const parts = [];
       if (hasWeapon) {
         parts.push(held?.nameKey ? t(held.nameKey) : player.equipment.weaponId);
@@ -1312,7 +1352,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       dodgePreviewEl.textContent = backHit ? t('ui.battle.angle.dodge_disabled') : '';
     }
     if (burstPreviewEl) {
-      const burst = player ? (weaponBurst.get(player.equipment.weaponId)?.burst ?? 1) : 1;
+      const burst = player ? (weaponInfoFor(player)?.burst ?? 1) : 1;
       const showBurst = Boolean(pendingTarget) && burst > 1;
       burstPreviewEl.hidden = !showBurst;
       burstPreviewEl.textContent = showBurst ? t('ui.battle.burst.preview', { burst }) : '';
@@ -1322,9 +1362,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     renderPlan();
     const hasWeapon = player && player.equipment.weaponId !== null;
     const hasMagazine = hasWeapon && player.weaponCharges !== undefined;
-    const weaponInfo = player?.equipment?.weaponId
-      ? weaponBurst.get(player.equipment.weaponId)
-      : null;
+    const weaponInfo = weaponInfoFor(player);
     const availability = {
       move: active && player.ap > 0,
       shoot:
@@ -1454,10 +1492,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       state.context?.locationId,
       state.context?.dungeonId,
     ) ?? undefined;
+    const participantsToRender = renderableParticipants(state);
     if (ui.mapView) {
       ui.mapView.update({
         map: state.map,
-        participants: state.participants,
+        participants: participantsToRender,
         areas: state.areas ?? [],
         highlight,
         currentActorId: state.currentActorId,
@@ -1468,7 +1507,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     } else {
       ui.mapView = hexRender(mapWrap, {
         map: state.map,
-        participants: state.participants,
+        participants: participantsToRender,
         areas: state.areas ?? [],
         highlight,
         currentActorId: state.currentActorId,
@@ -1531,7 +1570,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     renderSidePanels(state, player);
     renderQuickbar(state, player);
     const turnOrder = new Map((state.turnOrder ?? []).map((id, index) => [id, index]));
-    const orderedParticipants = [...state.participants].sort(
+    const orderedParticipants = [...participantsToRender].sort(
       (a, b) => (turnOrder.get(a.id) ?? 99) - (turnOrder.get(b.id) ?? 99),
     );
     renderParticipants(participantsEl, orderedParticipants, state.currentActorId);
@@ -1556,6 +1595,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   function applyState(state) {
     const previousStatus = ui.state?.status;
+    trackCorpses(state);
     ui.state = state;
     if (ui.pendingTarget) {
       const target = state.participants.find(
@@ -1570,8 +1610,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   function attackClip(target) {
     const player = playerOf(ui.state);
     if (!player) return;
-    const weaponId = player.equipment?.weaponId;
-    const info = weaponId ? weaponBurst.get(weaponId) : null;
+    const info = weaponInfoFor(player);
     const melee = info?.category === 'melee';
     const clip = melee ? 'melee' : player.position === 'crouch' ? 'shootCrouch' : 'shoot';
     const from = hexToPixel(player.hex, 1);
@@ -1595,10 +1634,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
     if (effects.playerFire) {
       const player = ui.state ? playerOf(ui.state) : null;
-      const info = player?.equipment?.weaponId
-        ? weaponBurst.get(player.equipment.weaponId)
-        : null;
-      audio.playWeaponFire(info);
+      audio.playWeaponFire(weaponInfoFor(player));
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
     for (const hit of effects.hits) {
@@ -1642,10 +1678,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
     if (effects.reload) {
       const player = ui.state ? playerOf(ui.state) : null;
-      const info = player?.equipment?.weaponId
-        ? weaponBurst.get(player.equipment.weaponId)
-        : null;
-      audio.playWeaponReload(info);
+      audio.playWeaponReload(weaponInfoFor(player));
     }
   }
 
@@ -1859,7 +1892,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   function weaponCategoryOf(state) {
     const player = state ? playerOf(state) : null;
-    return weaponBurst.get(player?.equipment?.weaponId)?.category ?? 'light';
+    return weaponInfoFor(player)?.category ?? 'light';
   }
 
   function plannedCost(action) {
@@ -2047,7 +2080,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         player.ap >=
           shootApOf(
             ui.state,
-            weaponBurst.get(player.equipment?.weaponId)?.category,
+            weaponInfoFor(player)?.category,
           )
       ) {
         // Stay in attack mode so the next zone click is another strike.
@@ -2139,7 +2172,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       redraw();
       return;
     }
-    const category = weaponBurst.get(player.equipment.weaponId)?.category;
+    const category = weaponInfoFor(player)?.category;
     if (category === 'flare') {
       // A flare gun has no normal shot action. Clicking a target with it in
       // hand fires the flare at that hex instead of showing a dead-end error.
@@ -2562,9 +2595,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     title.className = 'battle-side-title';
     title.textContent = t('ui.battle.weapons.title');
     itemsEl.append(title);
-    const currentInfo = player.equipment.weaponId
-      ? weaponBurst.get(player.equipment.weaponId)
-      : null;
+    const currentInfo = weaponInfoFor(player);
     const current = document.createElement('p');
     current.className = 'battle-weapon-current';
     current.textContent = player.equipment.weaponId
@@ -2831,15 +2862,18 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ui.inventory = data.items;
     for (const row of data.items) {
       if (row.item?.type !== 'weapon') continue;
-      weaponBurst.set(row.item.id, {
+      const info = {
         id: row.item.id,
         item: row.item,
+        baseItem: row.baseItem ?? null,
         inventoryId: row.inventoryId,
         burst: row.item.burst ?? 1,
         category: row.item.weaponCategory,
         nameKey: row.item.nameKey,
         tags: row.item.tags ?? [],
-      });
+      };
+      weaponBurst.set(row.inventoryId, info);
+      weaponBurstById.set(row.item.id, info);
     }
     redraw();
   }

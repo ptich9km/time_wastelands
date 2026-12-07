@@ -411,7 +411,7 @@ function playerEquipment(
       armor: {
         head: armorRows.head?.itemId ?? null,
         torso: armorRows.torso?.itemId ?? null,
-        arms: null,
+        arms: armorRows.arms?.itemId ?? null,
         legs: armorRows.legs?.itemId ?? null,
       },
       weaponInventoryId: weaponRow?.inventoryId ?? null,

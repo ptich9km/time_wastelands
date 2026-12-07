@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
-// v0.7: animated boss atlases (spec-14). The manifest is the single source of
-// truth for the 5 bosses x 6 clips x 6 frames; the battle map picks boss art
-// before the human/static branches and falls back to the old mob icon.
+// v0.7: animated boss atlases (spec-14, extended by doc 24). The manifest is
+// the single source of truth for the 12 boss-tier mobs x 6 clips; the battle
+// map picks boss art before the human/static branches and falls back to the
+// old mob icon.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -54,13 +55,20 @@ function mount(participants, seed = 'boss-test') {
 }
 
 describe('boss sprite manifest', () => {
-  it('covers all five bosses with six clips (death ends one frame early)', () => {
+  it('covers all boss-tier mobs with six clips (death ends one frame early)', () => {
     expect(BOSS_IDS).toEqual([
       'rat_elder',
       'spore_priest',
       'rust_hulk',
       'bandit_leader',
       'spore_titan',
+      'bandit_warlord',
+      'bandit_overlord',
+      'bandit_apex',
+      'robot_titan',
+      'robot_annihilator',
+      'spore_leviathan',
+      'spore_god',
     ]);
     for (const mobId of BOSS_IDS) {
       expect(bossArt(mobId), mobId).toBeTruthy();
@@ -211,9 +219,9 @@ describe('boss battlefield rendering', () => {
     view.destroy();
   });
 
-  it('keeps the static mob path for non-boss mobs', () => {
+  it('keeps the static mob path for unanimated non-boss mobs', () => {
     const { root, view } = mount([
-      bossParticipant({ refId: 'pipe_rat', mobNameKey: 'mob.pipe_rat.name' }),
+      bossParticipant({ refId: 'stalker_ally', mobNameKey: 'mob.pipe_rat.name' }),
     ]);
     expect(root.querySelector('.boss-sprite')).toBeNull();
     expect(root.querySelector('.participant-label')).toBeTruthy();

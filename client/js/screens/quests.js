@@ -17,6 +17,140 @@ const KNOWN_ERRORS = [
   'faction',
 ];
 
+// v0.21: one shared quest taxonomy for the log, the right-rail tracker and the
+// NPC dialog. Keeping it here prevents the three lists from drifting apart.
+const PROLOGUE_QUESTS = new Set(['wake_up', 'arena_trial']);
+const PROFESSION_QUESTS = new Set([
+  'workshop_bone_pistol',
+  'workshop_pipe_carbine',
+  'workshop_scrap_hand_cannon',
+  'workshop_bone_sniper',
+]);
+const STORY_QUESTS = new Set([
+  'wake_up',
+  'arena_trial',
+  'strange_spores',
+  'institute_9_scout',
+  'spore_priest_hunt',
+  'truth_of_silent_hour',
+  'miner_charm',
+  'rat_elder_hunt',
+  'psi_awakening',
+  'faction_intro_soviet',
+  'faction_intro_usa',
+  'faction_intro_europe',
+  'faction_intro_china',
+  'faction_oath_soviet',
+  'faction_oath_usa',
+  'faction_oath_europe',
+  'faction_oath_china',
+]);
+
+/** Story/profession classification used by the tracker and the badge. */
+export function questKind(quest) {
+  if (quest.factionId || quest.reputationFactionId || STORY_QUESTS.has(quest.questId)) {
+    return 'story';
+  }
+  if (PROFESSION_QUESTS.has(quest.questId)) return 'profession';
+  return null;
+}
+
+/**
+ * 0 prologue, 1 story/workshop, 2 faction, 3 side job.
+ * Faction wins over the story set so a faction chain sorts with its own group.
+ */
+export function questCategory(quest) {
+  if (PROLOGUE_QUESTS.has(quest.questId)) return 0;
+  if (quest.factionId || quest.reputationFactionId) return 2;
+  if (STORY_QUESTS.has(quest.questId) || PROFESSION_QUESTS.has(quest.questId)) return 1;
+  return 3;
+}
+
+export function questKindKey(quest) {
+  const category = questCategory(quest);
+  if (category === 0) return 'ui.quest.kind.prologue';
+  if (category === 2) return 'ui.quest.kind.faction';
+  if (category === 3) return 'ui.quest.kind.side';
+  return questKind(quest) === 'profession'
+    ? 'ui.quest.kind.profession'
+    : 'ui.quest.kind.story';
+}
+
+export function questLevel(quest) {
+  const level = Number(quest.requirements?.level);
+  return Number.isFinite(level) && level > 0 ? level : 1;
+}
+
+/** True when the giver or one of the objectives is in the player's location. */
+export function isQuestLocal(quest) {
+  if (quest.giverHere) return true;
+  return (quest.objectives ?? []).some((objective) => objective.targetHere);
+}
+
+function questProgressRatio(quest) {
+  const objectives = quest.objectives ?? [];
+  let current = 0;
+  let total = 0;
+  objectives.forEach((objective, index) => {
+    current += Math.min(quest.progress?.[index] ?? 0, objective.count);
+    total += objective.count;
+  });
+  return total > 0 ? current / total : 0;
+}
+
+/**
+ * The only quest sort used by the log and the tracker.
+ * Available: next chain step -> takeable -> here -> category -> level -> chain step -> name.
+ * Active: here -> category -> closest to completion -> level -> name.
+ */
+export function sortQuests(entries, options = {}) {
+  const tab = options.tab ?? 'available';
+  const nextIds = options.nextQuestIds instanceof Set
+    ? options.nextQuestIds
+    : new Set(options.nextQuestIds ?? []);
+  const chainInfo = options.chainInfo ?? null;
+  return [...entries].sort((a, b) => {
+    const nextA = nextIds.has(a.questId);
+    const nextB = nextIds.has(b.questId);
+    if (nextA !== nextB) return nextA ? -1 : 1;
+    if (tab === 'available' && Boolean(a.canStart) !== Boolean(b.canStart)) {
+      return a.canStart ? -1 : 1;
+    }
+    const localA = isQuestLocal(a) ? 0 : 1;
+    const localB = isQuestLocal(b) ? 0 : 1;
+    if (localA !== localB) return localA - localB;
+    const category = questCategory(a) - questCategory(b);
+    if (category !== 0) return category;
+    if (tab === 'active') {
+      const progress = questProgressRatio(b) - questProgressRatio(a);
+      if (progress !== 0) return progress;
+    }
+    const level = questLevel(a) - questLevel(b);
+    if (level !== 0) return level;
+    const chainA = chainInfo?.get(a.questId);
+    const chainB = chainInfo?.get(b.questId);
+    if (chainA && chainB && chainA.step !== chainB.step) {
+      return chainA.step - chainB.step;
+    }
+    return t(a.nameKey).localeCompare(t(b.nameKey));
+  });
+}
+
+/** NPC dialog order: claim first, then takeable offers, active and locked. */
+export function compareNpcQuests(a, b) {
+  const statusRank = { completed: 0, available: 1, active: 2, turned_in: 3 };
+  const rank = (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9);
+  if (rank !== 0) return rank;
+  if (a.status === 'available' && Boolean(a.canStart) !== Boolean(b.canStart)) {
+    return a.canStart ? -1 : 1;
+  }
+  const category = questCategory(a) - questCategory(b);
+  if (category !== 0) return category;
+  const level = questLevel(a) - questLevel(b);
+  if (level !== 0) return level;
+  return t(a.nameKey).localeCompare(t(b.nameKey));
+}
+
 // The API groups completed and turned_in together; the log keeps them apart.
 export function splitQuestGroups(data) {
   const completed = data?.completed ?? [];
@@ -59,17 +193,51 @@ export function questChainInfo(quest, allQuests) {
   };
 }
 
-/** First available quest whose prerequisite is the given quest. */
-export function nextQuestInChain(questId, state) {
-  return allEntries(state).find(
+/** All available quests whose prerequisite is the given quest. */
+export function nextQuestsInChain(questId, state) {
+  return allEntries(state).filter(
     (entry) =>
       entry.status === 'available' &&
       (entry.previousQuests ?? []).includes(questId),
-  ) ?? null;
+  );
+}
+
+/** First available quest whose prerequisite is the given quest. */
+export function nextQuestInChain(questId, state) {
+  return nextQuestsInChain(questId, state)[0] ?? null;
 }
 
 export function questErrorText(code) {
   return KNOWN_ERRORS.includes(code) ? t(`ui.quest.error.${code}`) : t('ui.error.data');
+}
+
+/**
+ * A concrete lock reason: "need level 4", "complete X", "faction Y".
+ * The old generic "requirements" line told the player nothing actionable.
+ */
+export function questLockedText(quest, allQuests = []) {
+  if (quest.reason === 'level') {
+    const level = quest.requirements?.level;
+    return level
+      ? t('ui.quest.locked_level', { level })
+      : t('ui.quest.error.level');
+  }
+  if (quest.reason === 'previous') {
+    const names = (quest.previousQuests ?? [])
+      .map((id) => allQuests.find((entry) => entry.questId === id))
+      .filter(Boolean)
+      .map((entry) => t(entry.nameKey));
+    return names.length > 0
+      ? t('ui.quest.locked_previous', { quests: names.join(', ') })
+      : t('ui.quest.error.previous');
+  }
+  if (quest.reason === 'faction') {
+    const faction = quest.factionId ?? quest.reputationFactionId;
+    return faction
+      ? t('ui.quest.locked_faction', { faction: t(`faction.${faction}.name`) })
+      : t('ui.quest.error.faction');
+  }
+  return questErrorText(quest.reason);
 }
 
 // Progress of the first objective; every current quest has exactly one.
@@ -170,7 +338,7 @@ function buildObjectives(quest) {
   return list;
 }
 
-function buildCard(quest, handlers, chain = null, isNext = false) {
+function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []) {
   const card = document.createElement('div');
   card.className = `quest-card ${quest.status}${isNext ? ' chain-next' : ''}`;
   card.dataset.questId = quest.questId;
@@ -187,11 +355,21 @@ function buildCard(quest, handlers, chain = null, isNext = false) {
   name.className = 'quest-name';
   name.textContent = t(quest.nameKey);
 
+  const kind = document.createElement('span');
+  kind.className = `quest-kind kind-${questCategory(quest)}`;
+  kind.textContent = t(questKindKey(quest));
+
   const giver = document.createElement('span');
   giver.className = 'quest-giver';
-  giver.textContent = `👤 ${t(`npc.${quest.giverNpcId}.name`)}`;
+  let giverText = `👤 ${t(`npc.${quest.giverNpcId}.name`)}`;
+  if (quest.giverHere) {
+    giverText += ` · ${t('ui.quest.target_here')}`;
+  } else if (quest.giverLocationNameKey) {
+    giverText += ` · ${t(quest.giverLocationNameKey)}`;
+  }
+  giver.textContent = giverText;
 
-  head.append(status, name);
+  head.append(status, name, kind);
   if (chain?.isChain) {
     const chainEl = document.createElement('span');
     chainEl.className = 'quest-chain';
@@ -222,7 +400,7 @@ function buildCard(quest, handlers, chain = null, isNext = false) {
     } else {
       const locked = document.createElement('span');
       locked.className = 'quest-locked';
-      locked.textContent = `${t('ui.quest.locked')} — ${questErrorText(quest.reason)}`;
+      locked.textContent = `${t('ui.quest.locked')} — ${questLockedText(quest, allQuests)}`;
       actions.append(locked);
     }
   } else if (quest.status === 'completed') {
@@ -284,9 +462,10 @@ export function renderQuests(root, options = {}) {
   // v0.8: by default the quest log shows only offers the character can take.
   // The filter can also show locked offers or everything.
   let availableFilter = 'can';
-  // v0.8: after turning in a chain step, jump to the available tab and pin the
-  // next step to the top so the player never has to hunt through the list.
-  let nextQuestId = null;
+  // v0.8: after turning in a chain step, jump to the available tab and pin every
+  // newly opened step to the top so the player never has to hunt through the
+  // list. Some chains open several parallel steps (the workshop branch).
+  let nextQuestIds = new Set();
   let focusQuestId = options.focusQuestId ?? null;
 
   // One-shot focus: select the tab that owns the quest, then highlight and
@@ -310,6 +489,12 @@ export function renderQuests(root, options = {}) {
     filterEl.replaceChildren();
     filterEl.hidden = activeTab !== 'available';
     if (filterEl.hidden) return;
+    const available = state?.available ?? [];
+    const counts = {
+      can: available.filter((quest) => quest.canStart).length,
+      cannot: available.filter((quest) => !quest.canStart).length,
+      all: available.length,
+    };
     for (const [value, key] of [
       ['can', 'ui.quests.filter.can'],
       ['cannot', 'ui.quests.filter.cannot'],
@@ -318,8 +503,9 @@ export function renderQuests(root, options = {}) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'btn btn-secondary quests-filter-btn';
+      btn.dataset.filter = value;
       if (value === availableFilter) btn.classList.add('active');
-      btn.textContent = t(key);
+      btn.textContent = `${t(key)} (${counts[value]})`;
       btn.setAttribute('aria-pressed', String(value === availableFilter));
       btn.addEventListener('click', () => {
         availableFilter = value;
@@ -362,31 +548,34 @@ export function renderQuests(root, options = {}) {
     const chainInfo = new Map(
       entries.map((quest) => [quest.questId, questChainInfo(quest, all)]),
     );
-    entries.sort((a, b) => {
-      if (a.questId === nextQuestId) return -1;
-      if (b.questId === nextQuestId) return 1;
-      const chainA = chainInfo.get(a.questId);
-      const chainB = chainInfo.get(b.questId);
-      const root = t(chainA.rootNameKey).localeCompare(t(chainB.rootNameKey));
-      if (root !== 0) return root;
-      if (chainA.step !== chainB.step) return chainA.step - chainB.step;
-      return t(a.nameKey).localeCompare(t(b.nameKey));
+    entries = sortQuests(entries, {
+      tab: activeTab,
+      nextQuestIds,
+      chainInfo,
     });
 
-    const nextQuest = nextQuestId
-      ? all.find((quest) => quest.questId === nextQuestId)
-      : null;
-    if (nextQuest && activeTab === 'available') {
+    const nextQuests = all.filter((quest) => nextQuestIds.has(quest.questId));
+    if (nextQuests.length > 0 && activeTab === 'available') {
       const banner = document.createElement('div');
       banner.className = 'quest-chain-banner';
-      banner.textContent = t('ui.quest.chain_next', { name: t(nextQuest.nameKey) });
+      banner.textContent = t('ui.quest.chain_next', {
+        name: nextQuests.map((quest) => t(quest.nameKey)).join(', '),
+      });
       listEl.append(banner);
     }
 
     if (entries.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'quests-empty';
-      empty.textContent = t('ui.quests.empty');
+      const available = state?.available ?? [];
+      let emptyKey = 'ui.quests.empty';
+      if (activeTab === 'available') {
+        const can = available.filter((quest) => quest.canStart).length;
+        const cannot = available.length - can;
+        if (availableFilter === 'can' && cannot > 0) emptyKey = 'ui.quests.empty.can';
+        else if (availableFilter === 'cannot' && can > 0) emptyKey = 'ui.quests.empty.cannot';
+      }
+      empty.textContent = t(emptyKey);
       listEl.append(empty);
       return;
     }
@@ -396,7 +585,8 @@ export function renderQuests(root, options = {}) {
           quest,
           { onStart: start, onClaim: claim },
           chainInfo.get(quest.questId),
-          quest.questId === nextQuestId,
+          nextQuestIds.has(quest.questId),
+          all,
         ),
       );
     }
@@ -419,9 +609,10 @@ export function renderQuests(root, options = {}) {
     if (res.status === 200) {
       state = splitQuestGroups(res.data);
       activeTab = 'active';
-      nextQuestId = null;
+      nextQuestIds = new Set();
       renderTabs();
       renderList();
+      options.onQuestsChanged?.();
       return;
     }
     btn.disabled = false;
@@ -436,12 +627,15 @@ export function renderQuests(root, options = {}) {
       options.onCharacterUpdated?.(res.data.character);
       messageEl.textContent = `${t('ui.quest.claimed')} ${rewardsText(res.data.rewards)}`;
       await reload();
-      const next = nextQuestInChain(questId, state);
-      nextQuestId = next?.questId ?? null;
-      if (next && !next.canStart && availableFilter === 'can') availableFilter = 'all';
-      activeTab = next ? 'available' : 'turned_in';
+      const next = nextQuestsInChain(questId, state);
+      nextQuestIds = new Set(next.map((quest) => quest.questId));
+      if (next.length > 0 && next.every((quest) => !quest.canStart) && availableFilter === 'can') {
+        availableFilter = 'all';
+      }
+      activeTab = next.length > 0 ? 'available' : 'turned_in';
       renderTabs();
       renderList();
+      options.onQuestsChanged?.();
       return;
     }
     btn.disabled = false;

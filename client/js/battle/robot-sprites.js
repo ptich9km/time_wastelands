@@ -55,6 +55,9 @@ const ROBOTS = {
   },
 };
 
+/** Every animated robot id, in manifest order. */
+export const ROBOT_IDS = Object.keys(ROBOTS);
+
 export function robotArt(id) {
   return ROBOTS[id] ?? null;
 }

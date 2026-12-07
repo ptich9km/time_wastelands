@@ -1,4 +1,4 @@
-// v0.21: the first eight ordinary-mob animation sheets are cut and wired.
+// v0.21: all thirty ordinary-mob animation sheets are cut and wired.
 // The module registry is mirrored here so a renamed/missing frame fails loudly.
 
 import { describe, expect, it } from 'vitest';
@@ -7,6 +7,25 @@ import path from 'node:path';
 
 const ROOT = path.resolve(__dirname, '..');
 const MOBS = [
+  'ash_dog',
+  'pipe_rat',
+  'bandit_scout',
+  'rust_digger',
+  'spore_youth',
+  'bandit_shooter',
+  'rot_walker',
+  'bandit_brute',
+  'cave_bat',
+  'gray_widow',
+  'marauder',
+  'spore_hound',
+  'spore_shooter',
+  'cultist',
+  'plague_hound',
+  'spore_shaman',
+  'spore_wolf',
+  'mutated_bear',
+  'spore_brute',
   'bandit_veteran',
   'bandit_marksman',
   'spore_horror',
@@ -17,6 +36,7 @@ const MOBS = [
   'bear_alpha',
   'dire_alpha',
   'robot_guardian',
+  'robot_war_machine',
 ];
 const CLIPS: Array<[string, number]> = [
   ['idle', 4],
@@ -63,7 +83,7 @@ describe('v0.21 animated ordinary mobs', () => {
     }
   });
 
-  it('keeps the eight ids in the client registry', () => {
+  it('keeps every id in the client registry', () => {
     const source = fs.readFileSync(
       path.join(ROOT, 'client', 'js', 'battle', 'mob-sprites.js'),
       'utf8',

@@ -12,9 +12,12 @@ import { updateCharacter } from '../../db/character-repo';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import type { Perk } from '../../schemas/perks';
 import type { RadiationRange } from '../../schemas/world';
+import type { Item } from '../../schemas/items';
+import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { getCharacterPerks, getPerkBonuses } from './perk';
 import { radiationDamage } from './radiation';
 import { clampPsi, psiMaxFor } from './psi';
+import { effectiveHpMax } from '../items/effective-character';
 
 export const REGEN_INTERVAL_MS = 60_000;
 // A gap longer than two intervals means the tab was closed or suspended; that
@@ -49,6 +52,9 @@ export interface OnlinePulseOptions {
   radiation?: RadiationRange;
   radiationProtection?: number;
   rng?: () => number;
+  // v0.21: gear/armor-set END and flat HP raise the healing ceiling.
+  items?: Item[];
+  armorSets?: ArmorSetsFile;
 }
 
 function parseDbTime(value: string): number {
@@ -111,12 +117,13 @@ export function applyOnlineRegen(
   // HP is owned by BattleState while a fight is active; never write the DB
   // behind it. The timestamp still moves so the fight cannot bank a tick.
   const inBattle = getActiveBattleForParticipant(db, character.id) !== null;
+  const hpMax = effectiveHpMax(db, character, options.items ?? [], options.armorSets);
   const canHeal =
     !inBattle &&
     character.hp_current > 0 &&
-    character.hp_current < character.hp_max;
+    character.hp_current < hpMax;
   const healed = canHeal
-    ? Math.min(perMinute, character.hp_max - character.hp_current)
+    ? Math.min(perMinute, hpMax - character.hp_current)
     : 0;
   // v0.16: the psi pool recovers online and out of battle as well. It is not
   // touched while a battle owns the participant state.
@@ -130,7 +137,7 @@ export function applyOnlineRegen(
     ? radiationDamage(options.radiation, radiationProtection, options.rng)
     : 0;
   const nextHp = damage > 0
-    ? Math.min(character.hp_max, Math.max(1, character.hp_current + healed - damage))
+    ? Math.min(hpMax, Math.max(1, character.hp_current + healed - damage))
     : character.hp_current + healed;
   const updated = updateCharacter(db, {
     id: character.id,

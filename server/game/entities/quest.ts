@@ -233,6 +233,8 @@ export function startQuest(
 
   // v0.5: fetch objectives count what the character already carries. Starting
   // a quest after gathering its items must not reset progress to zero.
+  // v0.21: explore objectives complete immediately when the character is
+  // already at the target location.
   // v0.8: a join_faction objective is also pre-completed if the character has
   // already joined that faction before taking the oath quest.
   const inventory = getInventory(db);
@@ -243,6 +245,10 @@ export function startQuest(
         .filter((row) => row.itemId === objective.targetId)
         .reduce((sum, row) => sum + row.qty, 0);
       progress[index] = Math.min(objective.count, have);
+    } else if (objective.type === 'explore' && character.location_id === objective.targetId) {
+      // v0.21: accepting a "visit this place" quest while already standing
+      // there must not leave it at 0/1 until the player leaves and returns.
+      progress[index] = objective.count;
     } else if (
       objective.type === 'join_faction' &&
       character.faction_id === objective.targetId

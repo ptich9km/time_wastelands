@@ -2835,7 +2835,6 @@
       "id": "bandit_warlord",
       "nameKey": "mob.bandit_warlord.name",
       "descriptionKey": "mob.bandit_warlord.desc",
-      "spriteId": "bandit_leader",
       "level": 14,
       "hp": 600,
       "stats": {
@@ -2916,7 +2915,6 @@
       "id": "robot_war_machine",
       "nameKey": "mob.robot_war_machine.name",
       "descriptionKey": "mob.robot_war_machine.desc",
-      "spriteId": "robot_integral",
       "level": 14,
       "hp": 600,
       "stats": {
@@ -3154,7 +3152,6 @@
       "id": "bandit_overlord",
       "nameKey": "mob.bandit_overlord.name",
       "descriptionKey": "mob.bandit_overlord.desc",
-      "spriteId": "bandit_leader",
       "level": 18,
       "hp": 1060,
       "stats": {
@@ -3234,7 +3231,6 @@
       "id": "robot_titan",
       "nameKey": "mob.robot_titan.name",
       "descriptionKey": "mob.robot_titan.desc",
-      "spriteId": "robot_integral",
       "level": 18,
       "hp": 1060,
       "stats": {
@@ -3393,7 +3389,6 @@
       "id": "spore_leviathan",
       "nameKey": "mob.spore_leviathan.name",
       "descriptionKey": "mob.spore_leviathan.desc",
-      "spriteId": "spore_titan",
       "level": 20,
       "hp": 1320,
       "stats": {
@@ -3473,7 +3468,6 @@
       "id": "bandit_apex",
       "nameKey": "mob.bandit_apex.name",
       "descriptionKey": "mob.bandit_apex.desc",
-      "spriteId": "bandit_leader",
       "level": 22,
       "hp": 1580,
       "stats": {
@@ -3553,7 +3547,6 @@
       "id": "robot_annihilator",
       "nameKey": "mob.robot_annihilator.name",
       "descriptionKey": "mob.robot_annihilator.desc",
-      "spriteId": "robot_integral",
       "level": 22,
       "hp": 1580,
       "stats": {
@@ -3633,7 +3626,6 @@
       "id": "spore_god",
       "nameKey": "mob.spore_god.name",
       "descriptionKey": "mob.spore_god.desc",
-      "spriteId": "spore_titan",
       "level": 25,
       "hp": 1970,
       "stats": {

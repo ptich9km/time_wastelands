@@ -3,6 +3,7 @@
 import { getBank, getInventory, depositBankItem, withdrawBankItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
+import { itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 
 const QUALITY_COLORS = {
   common: '#d4c9b8',
@@ -132,6 +133,17 @@ export async function renderBank(root, options = {}) {
     const main = document.createElement('div');
     main.className = 'bank-row-main';
     main.append(icon, name, meta);
+    // v0.21: stored guns keep their upgrades; show the effective range and
+    // magazine instead of only the item name.
+    const stats = itemStatsText(entry.item, entry.baseItem);
+    if (stats) {
+      const statsEl = document.createElement('span');
+      statsEl.className = 'bank-meta bank-stats';
+      if (statBuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-buffed');
+      else if (statDebuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-debuffed');
+      statsEl.textContent = stats;
+      main.append(statsEl);
+    }
     el.append(main, controls);
     return el;
   }

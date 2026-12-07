@@ -1,7 +1,7 @@
-// v0.21: animated ordinary-mob atlases from art_extraction/24. Each mob owns
-// four clips under client/assets/mobs/<mobId>/ and a static idle_1 fallback.
-// The first batch is the generated set through bear_alpha; later mobs keep the
-// old static icon/spriteId path until their sheets arrive.
+// v0.21: animated ordinary-mob atlases. Each mob owns four clips under
+// client/assets/mobs/<mobId>/ and a static idle_1 fallback. The level 1-6 base
+// roster and the level 9-25 mobs from art_extraction/24 are both wired here;
+// boss-tier mobs use boss-sprites.js.
 
 /** @typedef {'idle'|'walk'|'attack'|'death'} MobClipName */
 
@@ -45,10 +45,44 @@ const CLIPS = {
 
 const DEFAULT_SCALE = 1.15;
 
+/** Per-mob token multiplier; unlisted mobs use DEFAULT_SCALE. */
+const MOB_SCALES = /** @type {Record<string, number>} */ ({
+  ash_dog: 1.1,
+  pipe_rat: 1.1,
+  cave_bat: 1.1,
+  bandit_brute: 1.2,
+  marauder: 1.2,
+  mutated_bear: 1.25,
+  spore_brute: 1.25,
+  bear_alpha: 1.25,
+  dire_alpha: 1.25,
+  robot_guardian: 1.2,
+  robot_war_machine: 1.3,
+});
+
 /** @type {Record<string, MobAnimation>} */
 const MOBS = {};
 
 for (const id of [
+  'ash_dog',
+  'pipe_rat',
+  'bandit_scout',
+  'rust_digger',
+  'spore_youth',
+  'bandit_shooter',
+  'rot_walker',
+  'bandit_brute',
+  'cave_bat',
+  'gray_widow',
+  'marauder',
+  'spore_hound',
+  'spore_shooter',
+  'cultist',
+  'plague_hound',
+  'spore_shaman',
+  'spore_wolf',
+  'mutated_bear',
+  'spore_brute',
   'bandit_veteran',
   'bandit_marksman',
   'spore_horror',
@@ -59,15 +93,11 @@ for (const id of [
   'bear_alpha',
   'dire_alpha',
   'robot_guardian',
+  'robot_war_machine',
 ]) {
   MOBS[id] = {
     clips: CLIPS,
-    scale:
-      id === 'bear_alpha' || id === 'dire_alpha'
-        ? 1.25
-        : id === 'robot_guardian'
-          ? 1.2
-          : DEFAULT_SCALE,
+    scale: MOB_SCALES[id] ?? DEFAULT_SCALE,
   };
 }
 

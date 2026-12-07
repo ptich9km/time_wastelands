@@ -563,4 +563,28 @@ describe('battle attack UX', () => {
     expect(mocks.sent).toHaveLength(2);
     expect(zones.hidden).toBe(true);
   });
+
+  it('removes enemy corpses from the roster after the round advances', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    mocks.initialState = makeState(21, 0);
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelectorAll('.battle-participant')).toHaveLength(2);
+    expect(container.querySelector('.battle-participant[data-participant-id="mob_1"]')).toBeTruthy();
+
+    const next = makeState(21, 0);
+    next.round = 2;
+    next.log = [
+      { round: 1, actor: 'system', type: 'system', text: 'battle.log.round_start', meta: {} },
+    ];
+    mocks.socket.onmessage({ data: JSON.stringify({ type: 'update', state: next }) });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector('.battle-participant[data-participant-id="mob_1"]')).toBeNull();
+    expect(container.querySelectorAll('.battle-participant')).toHaveLength(1);
+  });
 });

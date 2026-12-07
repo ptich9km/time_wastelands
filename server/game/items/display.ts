@@ -1,0 +1,32 @@
+// v0.21: one conversion from a stored item instance to the numbers the UI
+// should show. The raw `data/items.json` definition is still returned as
+// `baseItem` so screens can mark upgraded/degraded values.
+//
+// This does not touch the shared item definition: the inventory row keeps its
+// condition and upgrades, and every reader gets a fresh effective copy.
+
+import type { ItemConditionConfig } from '../../schemas/battle_config';
+import type { Item } from '../../schemas/items';
+import { armorConditionValue, effectiveWeapon, type ItemCondition } from './condition';
+import type { ItemQuality } from './quality';
+
+const ARMOR_ZONES = ['head', 'torso', 'arms', 'legs'] as const;
+
+export function effectiveItemForDisplay(
+  item: Item,
+  condition: ItemCondition | undefined,
+  quality: ItemQuality,
+  config: ItemConditionConfig,
+): Item {
+  if (item.type === 'weapon') {
+    return effectiveWeapon(item, condition, config);
+  }
+  if (item.type === 'armor') {
+    const armor = { ...item.armor };
+    for (const zone of ARMOR_ZONES) {
+      armor[zone] = armorConditionValue(item, zone, condition, config, quality);
+    }
+    return { ...item, armor };
+  }
+  return item;
+}

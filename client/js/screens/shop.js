@@ -45,7 +45,13 @@ function requirementText(requirements) {
 
 function requirementsMet(character, requirements) {
   for (const [key, need] of Object.entries(requirements ?? {})) {
-    if ((character[key] ?? 0) < need) return false;
+    // v0.21: the server checks equipment requirements against the persisted
+    // base stats, so the shop must not green-light a gun because a set bonus
+    // pushed the sheet value over the line.
+    const value = key === 'level'
+      ? (character.level ?? 0)
+      : (character.statBreakdown?.[key]?.base ?? character[key] ?? 0);
+    if (value < need) return false;
   }
   return true;
 }

@@ -204,7 +204,12 @@ describe('world map 360×360', () => {
     await settle();
     root.querySelector('[data-location-id="old_crossing"]').click();
     root.querySelector('.map-auto-btn').click();
-    await new Promise((resolve) => setTimeout(resolve, 30));
+    // The auto-travel chain is async; poll instead of assuming a fixed 30 ms
+    // budget, which flaked under the full-suite load.
+    for (let i = 0; i < 40 && mocks.travel.mock.calls.length < 2; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    await settle();
 
     expect(mocks.travel.mock.calls.map((call) => call[0])).toEqual([
       'ash_road',

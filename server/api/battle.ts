@@ -19,6 +19,7 @@ import type { Lang } from '../i18n';
 import { t } from '../i18n';
 import { buildPlayerParticipant } from '../game/battle/start';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { runWithCharacter } from '../db/context';
 
@@ -413,6 +414,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       items: app.gameData.items.items,
       itemId: req.query.itemId,
       actorId: actor?.id,
+      playerBonuses: getCharacterPerkBonuses(
+        app.db,
+        app.gameData.perks?.perks ?? [],
+      ),
     });
     return result;
   });

@@ -28,6 +28,7 @@ const quest = (id, canStart, reason) => ({
   descriptionKey: `quest.${id}.desc`,
   giverNpcId: 'koval',
   previousQuests: [],
+  requirements: { previousQuests: [] },
   status: 'available',
   progress: {},
   canStart,
@@ -66,19 +67,17 @@ describe('quest log availability filter', () => {
       'quest.open_quest.name',
     ]);
 
-    const clickFilter = (key) => {
-      const btn = [...root.querySelectorAll('.quests-filter-btn')].find(
-        (node) => node.textContent === key,
-      );
+    const clickFilter = (value) => {
+      const btn = root.querySelector(`.quests-filter-btn[data-filter="${value}"]`);
       btn.click();
     };
 
-    clickFilter('ui.quests.filter.cannot');
+    clickFilter('cannot');
     expect(cards().map((card) => card.querySelector('.quest-name').textContent)).toEqual([
       'quest.locked_quest.name',
     ]);
 
-    clickFilter('ui.quests.filter.all');
+    clickFilter('all');
     expect(cards()).toHaveLength(2);
   });
 });
@@ -156,5 +155,68 @@ describe('quest target line', () => {
     renderQuests(root, {});
     await settle();
     expect(root.querySelector('.quest-objective-target')).toBeTruthy();
+  });
+});
+
+describe('v0.21 quest log comprehension', () => {
+  it('sorts takeable and local quests before alphabet and shows exact filter counts', async () => {
+    const side = { ...quest('zzz_side', true), requirements: { level: 1, previousQuests: [] } };
+    const wake = {
+      ...quest('wake_up', true),
+      giverHere: true,
+      giverLocationNameKey: 'location.zarya.name',
+      requirements: { level: 1, previousQuests: [] },
+    };
+    const arena = { ...quest('arena_trial', true), requirements: { level: 1, previousQuests: [] } };
+    const locked = {
+      ...quest('mine_scout', false, 'level'),
+      requirements: { level: 4, previousQuests: [] },
+    };
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [side, locked, arena, wake], active: [], completed: [] },
+    });
+    const root = document.getElementById('root');
+    renderQuests(root, {});
+    await settle();
+
+    const order = [...root.querySelectorAll('.quest-card')].map(
+      (card) => card.dataset.questId,
+    );
+    expect(order).toEqual(['wake_up', 'arena_trial', 'zzz_side']);
+
+    const filter = (value) =>
+      root.querySelector(`.quests-filter-btn[data-filter="${value}"]`).textContent;
+    expect(filter('can')).toContain('(3)');
+    expect(filter('cannot')).toContain('(1)');
+    expect(filter('all')).toContain('(4)');
+
+    const wakeCard = root.querySelector('.quest-card[data-quest-id="wake_up"]');
+    expect(wakeCard.querySelector('.quest-giver').textContent).toContain(
+      'ui.quest.target_here',
+    );
+    expect(wakeCard.querySelector('.quest-kind').textContent).toBe(
+      'ui.quest.kind.prologue',
+    );
+  });
+
+  it('names the level or prerequisite that blocks an offer', async () => {
+    const previous = { ...quest('previous_quest', true), requirements: { level: 1, previousQuests: [] } };
+    const locked = {
+      ...quest('locked_quest', false, 'previous'),
+      previousQuests: ['previous_quest'],
+      requirements: { level: 1, previousQuests: ['previous_quest'] },
+    };
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [previous, locked], active: [], completed: [] },
+    });
+    const root = document.getElementById('root');
+    renderQuests(root, {});
+    await settle();
+    root.querySelector('.quests-filter-btn[data-filter="cannot"]').click();
+    const lockedText = root.querySelector('.quest-card[data-quest-id="locked_quest"] .quest-locked')
+      .textContent;
+    expect(lockedText).toContain('ui.quest.locked_previous');
   });
 });

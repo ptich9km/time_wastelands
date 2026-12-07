@@ -872,6 +872,9 @@ export function applyAction(params: {
       if (!baseWeapon || baseWeapon.weaponCategory !== 'flare') {
         return { ok: false, error: 'no_flare' };
       }
+      // v0.21: a flare launcher accepts the same per-instance upgrades as a
+      // firearm. Use the effective range/damage, not the raw data definition.
+      const weapon = effectiveWeapon(baseWeapon, player.weaponCondition, config.itemCondition);
       if (action.ammoId) {
         const ammo = items.find((entry) => entry.id === action.ammoId);
         if (
@@ -897,7 +900,7 @@ export function applyAction(params: {
       const distance = hexDistance(player.hex, to);
       const flarePerkRange =
         params.playerBonuses?.weaponRange?.[baseWeapon.weaponCategory] ?? 0;
-      if (distance > effectiveWeaponRange(player, baseWeapon.range + flarePerkRange)) {
+      if (distance > effectiveWeaponRange(player, weapon.range + flarePerkRange)) {
         return { ok: false, error: 'out_of_range' };
       }
       if (
@@ -929,7 +932,7 @@ export function applyAction(params: {
       // spec-12: the flare is a weak attack, not just a debuff. Only the
       // participants standing exactly on the target hex take the hit.
       let flareDamage = rollDamage({
-        weaponDamage: baseWeapon.damage,
+        weaponDamage: weapon.damage,
         ammoBonus: 0,
         rng,
       });
@@ -967,7 +970,7 @@ export function applyAction(params: {
               target.kind === 'mob'
                 ? (params.playerBonuses?.monsterDamageMult ?? 1)
                 : 1,
-            item: { level: baseWeapon.level, pen: baseWeapon.pen },
+            item: { level: weapon.level, pen: weapon.pen },
             items,
             config,
             rng,
@@ -1156,6 +1159,11 @@ export function applyAction(params: {
             (params.playerBonuses?.hitBonusFlat ?? 0) +
             (params.playerBonuses?.weaponHit?.[weapon.weaponCategory] ?? 0),
         },
+        // v0.21: a player target keeps its own set dodge. Previously only mobs
+        // shooting the player passed target bonuses, so PvP ignored set dodge.
+        targetBonuses: {
+          dodgeBonusFlat: target.setDodgeFlat ?? 0,
+        },
         professionBonuses: params.professionBonuses,
         smokeCover: inArea(next, target.hex, 'smoke'),
       });
@@ -1266,15 +1274,23 @@ export function applyAction(params: {
         const armorId = target.equipment.armor[zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
         const armorValue =
-          armorItem && armorItem.type === 'armor' ? armorItem.armor[zone] : 0;
+          armorItem && armorItem.type === 'armor'
+            ? armorConditionValue(
+                armorItem,
+                zone,
+                target.armorCondition?.[zone],
+                config.itemCondition,
+                target.kind === 'player' ? target.armorQuality?.[zone] : undefined,
+              )
+            : 0;
         const absorb = armorAbsorb({
           armorValue,
           weaponLevel: weapon.level,
           angle,
           config: config.armor,
-          // v0.2-B1c-fix: player shots always target mobs, and mobs have no
-          // perks. The shooter's own armor must never shield the target.
-          armorBonusFlat: 0,
+          // v0.21: a player target carries its own set/perk armour. Mobs still
+          // have no perks, so the shooter's own bonuses must never shield them.
+          armorBonusFlat: target.kind === 'player' ? (target.setArmorFlat ?? 0) : 0,
           // v0.2-B3: mobs have no armor skill either.
           armorSkillBonus: 0,
         });
@@ -2564,6 +2580,9 @@ export function battleHighlight(params: {
   items: Item[];
   itemId?: string;
   actorId?: string;
+  // v0.21: perk range bonuses must extend the highlighted aim area the same
+  // way they extend the actual out_of_range check.
+  playerBonuses?: PerkBonuses;
 }): { reachable?: string[]; los?: string[] } {
   const { state, action, config, items } = params;
   const player = params.actorId
@@ -2600,10 +2619,14 @@ export function battleHighlight(params: {
     range = item.range;
     ignoreLos = item.effect?.kind === 'smoke' || item.effect?.kind === 'flash';
   } else {
-    const weapon = findWeapon(items, player.equipment.weaponId);
-    if (!weapon) return { los: [] };
-    if (action === 'flare' && weapon.weaponCategory !== 'flare') return { los: [] };
-    range = effectiveWeaponRange(player, weapon.range);
+    const baseWeapon = findWeapon(items, player.equipment.weaponId);
+    if (!baseWeapon) return { los: [] };
+    if (action === 'flare' && baseWeapon.weaponCategory !== 'flare') return { los: [] };
+    // v0.21: highlight the real range: instance upgrades, critical wear and
+    // perk range all affect where the server accepts a shot.
+    const weapon = effectiveWeapon(baseWeapon, player.weaponCondition, config.itemCondition);
+    const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
+    range = effectiveWeaponRange(player, weapon.range + perkRange);
     melee = weapon.range === 1;
   }
 

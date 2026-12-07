@@ -46,6 +46,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getFactionState: vi.fn(),
     unequipItem: vi.fn(),
     equipItem: vi.fn(),
+    dropItem: vi.fn(),
     getBank: vi.fn(),
     depositBankItem: vi.fn(),
     withdrawBankItem: vi.fn(),
@@ -724,6 +725,111 @@ describe('inventory filters', () => {
 
     click(t('ui.filter.all'));
     expect(root.querySelectorAll('.inv-item')).toHaveLength(4);
+  });
+
+  it('marks upgraded instance stats in green and shows the delta', async () => {
+    const weapon = {
+      id: 'type54',
+      type: 'weapon',
+      nameKey: 'item.type54.name',
+      descriptionKey: 'item.type54.desc',
+      icon: '🔫',
+      rarity: 'uncommon',
+      damage: { min: 8, max: 13 },
+      range: 4,
+      pen: 14,
+      apCost: 8,
+      ammoType: 'light',
+      charges: 9,
+      weight: 1,
+      price: 50,
+      requirements: {},
+    };
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        equipped: { weapon: null, head: null, torso: null, jacket: null, legs: null, boots: null },
+        items: [
+          {
+            inventoryId: 8,
+            itemId: 'type54',
+            qty: 1,
+            equippedSlot: null,
+            quality: 'common',
+            condition: { current: 90, max: 90, base: 90, accuracy: 0, magazine: 1, range: 1 },
+            item: weapon,
+            baseItem: {
+              ...weapon,
+              range: 3,
+              charges: 8,
+              damage: { min: 7, max: 12 },
+            },
+          },
+        ],
+        capacity: { usedSlots: 1, maxSlots: 40 },
+        workshop: { available: true },
+      },
+    });
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const buffed = [...root.querySelectorAll('.inv-detail-stat.stat-buffed')]
+      .map((node) => node.textContent);
+    expect(buffed.some((text) => text.includes('(+1)'))).toBe(true);
+    expect(buffed.some((text) => text.includes(t('ui.item.range', { n: 4 })))).toBe(true);
+  });
+
+  it('drops a chosen quantity and keeps the rest of the stack', async () => {
+    const wood = {
+      id: 'wood',
+      type: 'misc',
+      nameKey: 'item.wood.name',
+      descriptionKey: 'item.wood.desc',
+      icon: '🪵',
+      rarity: 'common',
+      weight: 0.5,
+      price: 2,
+    };
+    const row = (qty) => ({
+      inventoryId: 12,
+      itemId: 'wood',
+      qty,
+      equippedSlot: null,
+      quality: 'common',
+      condition: null,
+      item: wood,
+      baseItem: wood,
+    });
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        equipped: { weapon: null, head: null, torso: null, jacket: null, legs: null, boots: null },
+        items: [row(5)],
+        capacity: { usedSlots: 1, maxSlots: 40, usedWeight: 2.5, maxWeight: 40, loadRatio: 0.06 },
+        workshop: { available: true },
+      },
+    });
+    api.dropItem.mockResolvedValue({
+      status: 200,
+      data: {
+        inventory: [row(3)],
+        equipped: {},
+        capacity: { usedSlots: 1, maxSlots: 40, usedWeight: 1.5, maxWeight: 40, loadRatio: 0.04 },
+      },
+    });
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const qtyInput = root.querySelector('.inv-qty');
+    qtyInput.value = '2';
+    const dropBtn = [...root.querySelectorAll('.inv-detail .btn')]
+      .find((button) => button.textContent === t('ui.inventory.button.drop'));
+    dropBtn.click();
+    await settle();
+
+    expect(api.dropItem).toHaveBeenCalledWith(12, 2);
+    expect(root.querySelector('.inv-item-qty').textContent).toBe('×3');
+    expect(root.querySelector('.inv-weight').textContent).toContain('1.5');
   });
 });
 

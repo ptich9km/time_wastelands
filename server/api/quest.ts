@@ -18,9 +18,23 @@ type QuestEntry = {
   nameKey: string;
   descriptionKey: string;
   giverNpcId: string;
+  giverLocationId?: string;
+  giverLocationNameKey?: string;
+  giverHere: boolean;
   unlocksPsi: boolean;
   factionId?: string;
+  reputationFactionId?: string;
   previousQuests: string[];
+  requirements: {
+    level?: number;
+    str?: number;
+    agi?: number;
+    int?: number;
+    end?: number;
+    per?: number;
+    intel?: number;
+    previousQuests: string[];
+  };
   status: AvailableQuest['status'];
   progress: Record<number, number>;
   canStart: boolean;
@@ -99,29 +113,45 @@ function objectiveTarget(
 function serialize(app: FastifyInstance): QuestEntry[] {
   const character = getCharacter(app.db);
   if (!character) return [];
+  const npcById = new Map(app.gameData.npcs.npcs.map((npc) => [npc.id, npc]));
+  const locationById = new Map(
+    app.gameData.world.locations.map((location) => [location.id, location]),
+  );
   return getAvailableQuests(
     app.db,
     character,
     app.gameData.quests.quests,
     app.gameData.npcs.npcs,
     app.gameData.world,
-  ).map((entry) => ({
-    questId: entry.quest.id,
-    nameKey: entry.quest.nameKey,
-    descriptionKey: entry.quest.descriptionKey,
-    giverNpcId: entry.quest.giverNpcId,
-    unlocksPsi: entry.quest.unlocksPsi,
-    ...(entry.quest.factionId ? { factionId: entry.quest.factionId } : {}),
-    previousQuests: entry.quest.requirements.previousQuests ?? [],
-    status: entry.status,
-    progress: entry.progress,
-    canStart: entry.canStart,
-    ...(entry.reason ? { reason: entry.reason } : {}),
-    objectives: entry.quest.objectives.map((objective) =>
-      objectiveTarget(app, objective, character.location_id),
-    ),
-    rewards: entry.quest.rewards,
-  }));
+  ).map((entry) => {
+    const giver = npcById.get(entry.quest.giverNpcId);
+    const giverLocation = giver ? locationById.get(giver.locationId) : undefined;
+    const requirements = entry.quest.requirements;
+    return {
+      questId: entry.quest.id,
+      nameKey: entry.quest.nameKey,
+      descriptionKey: entry.quest.descriptionKey,
+      giverNpcId: entry.quest.giverNpcId,
+      ...(giver ? { giverLocationId: giver.locationId } : {}),
+      ...(giverLocation ? { giverLocationNameKey: giverLocation.nameKey } : {}),
+      giverHere: Boolean(giver && giver.locationId === character.location_id),
+      unlocksPsi: entry.quest.unlocksPsi,
+      ...(entry.quest.factionId ? { factionId: entry.quest.factionId } : {}),
+      ...(entry.quest.reputationFactionId
+        ? { reputationFactionId: entry.quest.reputationFactionId }
+        : {}),
+      previousQuests: requirements.previousQuests ?? [],
+      requirements,
+      status: entry.status,
+      progress: entry.progress,
+      canStart: entry.canStart,
+      ...(entry.reason ? { reason: entry.reason } : {}),
+      objectives: entry.quest.objectives.map((objective) =>
+        objectiveTarget(app, objective, character.location_id),
+      ),
+      rewards: entry.quest.rewards,
+    };
+  });
 }
 
 function group(entries: QuestEntry[]) {

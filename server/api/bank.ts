@@ -5,7 +5,8 @@ import { getCharacter } from '../game/entities/character';
 import { getInventory, getItemById, type InventoryRow } from '../db/inventory-repo';
 import { depositInventoryItem, getBank, withdrawBankItem } from '../db/bank-repo';
 import type { Item } from '../schemas/items';
-import { normalizeQuality, qualityArmor } from '../game/items/quality';
+import { normalizeQuality } from '../game/items/quality';
+import { effectiveItemForDisplay } from '../game/items/display';
 
 function isCity(app: FastifyInstance): boolean {
   const character = getCharacter(app.db);
@@ -16,20 +17,41 @@ function isCity(app: FastifyInstance): boolean {
   return location?.type === 'city';
 }
 
-function conditionOf(row: { durability: number | null; durabilityMax: number | null }, item: Item | undefined) {
+function conditionOf(
+  row: {
+    durability: number | null;
+    durabilityMax: number | null;
+    upgradeAccuracy: number;
+    upgradeMagazine: number;
+    upgradeRange: number;
+  },
+  item: Item | undefined,
+) {
   if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
   const max = row.durabilityMax ?? item.durability;
-  return { current: row.durability ?? max, max, base: item.durability };
+  return {
+    current: row.durability ?? max,
+    max,
+    base: item.durability,
+    accuracy: row.upgradeAccuracy,
+    magazine: row.upgradeMagazine,
+    range: row.upgradeRange,
+  };
 }
 
 function serializedBank(app: FastifyInstance) {
   return getBank(app.db).map((row) => {
     const item = getItemById(app.gameData, row.itemId) ?? null;
     const quality = normalizeQuality(row.quality);
-    const shownItem =
-      item?.type === 'armor' && quality !== 'common'
-        ? { ...item, armor: qualityArmor(item.armor, quality) }
-        : item;
+    const condition = conditionOf(row, item ?? undefined);
+    const shownItem = item
+      ? effectiveItemForDisplay(
+          item,
+          condition ?? undefined,
+          quality,
+          app.gameData.battleConfig.itemCondition,
+        )
+      : null;
     return {
       bankId: row.id,
       itemId: row.itemId,
@@ -41,8 +63,9 @@ function serializedBank(app: FastifyInstance) {
       upgradeAccuracy: row.upgradeAccuracy,
       upgradeMagazine: row.upgradeMagazine,
       upgradeRange: row.upgradeRange,
-      condition: conditionOf(row, item ?? undefined),
+      condition,
       item: shownItem,
+      baseItem: item,
     };
   });
 }

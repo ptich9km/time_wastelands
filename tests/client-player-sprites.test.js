@@ -135,7 +135,9 @@ function mountMob(overrides = {}) {
       {
         id: 'mob_1',
         kind: 'mob',
-        refId: 'rust_digger',
+        // A code-level patrol mob with no atlas: exercises the human/static
+        // fallback, which is now the only path left for unanimated NPCs.
+        refId: 'stalker_ally',
         hp: 40,
         hpMax: 40,
         ap: 12,
@@ -144,7 +146,7 @@ function mountMob(overrides = {}) {
         facing: 3,
         position: 'stand',
         mobLevel: 2,
-        mobNameKey: 'mob.rust_digger.name',
+        mobNameKey: 'mob.pipe_rat.name',
         ...overrides,
       },
     ],
@@ -226,7 +228,7 @@ describe('NPC movement trail', () => {
   const baseMob = {
     id: 'mob_1',
     kind: 'mob',
-    refId: 'pipe_rat',
+    refId: 'stalker_ally',
     hp: 20,
     hpMax: 20,
     ap: 12,
@@ -329,9 +331,24 @@ describe('human NPC battle sprites', () => {
   });
 
   it('keeps the letter token for non-human mobs', () => {
-    const { root, view } = mountMob({ isHuman: undefined, refId: 'pipe_rat' });
+    const { root, view } = mountMob({ isHuman: undefined, refId: 'stalker_ally' });
     expect(root.querySelector('.participant-label')).toBeTruthy();
     expect(root.querySelector('.player-sprite')).toBeNull();
+    view.destroy();
+    root.remove();
+  });
+
+  it('does not draw the static icon on top of an animated mob', () => {
+    const { root, view } = mountMob({ isHuman: undefined, refId: 'pipe_rat' });
+    const group = root.querySelector('.participant.mob');
+    expect(group.querySelector('.mob-sprite')).toBeTruthy();
+    expect(group.querySelector('.participant-label')).toBeNull();
+    // Only the hidden animation fallback is allowed; a second visible mob icon
+    // is the old double-draw that put an unmirrored sprite under the token.
+    const icons = group.querySelectorAll('.mob-icon');
+    expect(icons.length).toBe(1);
+    expect(icons[0].classList.contains('mob-animation-fallback')).toBe(true);
+    expect(icons[0].style.display).toBe('none');
     view.destroy();
     root.remove();
   });

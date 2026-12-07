@@ -337,6 +337,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onCharacter: () => go('character'),
       onLocation: (id) => go('location', id),
       onQuests: () => go('quests'),
+      onQuestsChanged: () => { void refreshRightRail(); },
       onTraveled: (result) => handleTravelResult(result),
     });
   } else if (screen === 'location' && currentLocationId) {
@@ -344,6 +345,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onMap: () => go('map'),
       onCharacter: () => go('character'),
       onQuests: () => go('quests'),
+      onQuestsChanged: () => { void refreshRightRail(); },
       onTraveled: (result) => handleTravelResult(result),
       onShop: (shopId) => go('shop', shopId),
       onBank: () => go('bank'),
@@ -411,6 +413,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onBack: () => go('character'),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
+      onQuestsChanged: () => { void refreshRightRail(); },
       focusQuestId: currentQuestId,
     });
     // The focus is one-shot: renderCurrent() can run again without the player
