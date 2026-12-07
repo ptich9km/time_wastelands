@@ -2,8 +2,8 @@
 
 Updated: 2026-12-07
 Branch: `master`
-Last pushed commit: `206cd7e` (`docs: record v0.9 pushed state`)
-Pending commit: v0.10 regeneration/world map, v0.11 36 TZ mines/radiation/blockades, v0.12 level 22/high-level content, v0.16 active abilities, v0.17 tactical plan, v0.18 battle HUD, v0.19 weapon SFX, v0.20 roster placement, v0.21 field layout/quickbar/ammo choice, panel icons, POIs, event ally and the first eight mob animations (see journal).
+Last pushed commit: `79d8cd0` (`feat(game): animate dire alpha and robot guardian`)
+Pending commit: none (working tree clean except this STATE sync).
 
 ## Closed
 
