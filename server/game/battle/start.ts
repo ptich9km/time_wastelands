@@ -23,6 +23,7 @@ import { qualityArmor, type ItemQuality } from '../items/quality';
 import { resolveArmorClass, getArmorSetBonuses, type ArmorSetBonuses } from '../entities/armor-set';
 import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../items/weight';
+import { getBackpackBonus } from '../items/capacity';
 import { equippedStatBonuses } from '../items/stat-bonuses';
 import { t, type Lang } from '../../i18n';
 
@@ -478,8 +479,17 @@ export function buildPlayerParticipant(
   );
   const itemById = new Map(items.map((item) => [item.id, item]));
   const usedWeight = inventoryWeight(getInventory(db), itemById);
-  const maxWeight = carryCapacity(stats.str, options.carryCapacityMult ?? 1);
-  const loadPenalty = loadApPenalty(usedWeight, maxWeight);
+  const backpack = getBackpackBonus(db, items);
+  const maxWeight = carryCapacity(
+    stats.str,
+    options.carryCapacityMult ?? 1,
+    backpack?.capacityKg ?? 0,
+  );
+  const loadPenalty = loadApPenalty(
+    usedWeight,
+    maxWeight,
+    backpack?.loadReduction ?? 0,
+  );
   const apMax = Math.max(
     1,
     character.ap_max +

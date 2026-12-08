@@ -66,6 +66,11 @@ describe('quest log availability filter', () => {
     expect(cards().map((card) => card.querySelector('.quest-name').textContent)).toEqual([
       'quest.open_quest.name',
     ]);
+    expect(root.querySelector('.quests-tabs').getAttribute('role')).toBe('tablist');
+    const activeTab = root.querySelector('.quests-tab.active');
+    expect(activeTab.getAttribute('aria-selected')).toBe('true');
+    expect(activeTab.tabIndex).toBe(0);
+    expect(root.querySelector('.quests-count').hidden).toBe(false);
 
     const clickFilter = (value) => {
       const btn = root.querySelector(`.quests-filter-btn[data-filter="${value}"]`);

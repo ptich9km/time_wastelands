@@ -1,5 +1,5 @@
 {
-  "version": "3.1",
+  "version": "3.2",
   "items": [
     {
       "id": "rusty_pipe",
@@ -19327,6 +19327,314 @@
         "psi"
       ],
       "iconImage": "/assets/icons/loot/psi_kit_perfect.png"
+    },
+    {
+      "id": "thread",
+      "type": "misc",
+      "nameKey": "item.thread.name",
+      "descriptionKey": "item.thread.desc",
+      "icon": "🧵",
+      "price": 7,
+      "weight": 0.02,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk",
+        "crafting",
+        "textile"
+      ],
+      "iconImage": "/assets/icons/loot/thread.png"
+    },
+    {
+      "id": "rope",
+      "type": "misc",
+      "nameKey": "item.rope.name",
+      "descriptionKey": "item.rope.desc",
+      "icon": "🪢",
+      "price": 14,
+      "weight": 0.25,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "junk",
+        "crafting",
+        "textile"
+      ],
+      "iconImage": "/assets/icons/loot/rope.png"
+    },
+    {
+      "id": "duffel_bag",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.duffel_bag.name",
+      "descriptionKey": "item.duffel_bag.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/duffel_bag.png",
+      "price": 120,
+      "weight": 1.5,
+      "level": 1,
+      "backpack": {
+        "cells": 13,
+        "capacityKg": 7,
+        "loadReduction": 0.13
+      },
+      "requirements": {
+        "level": 1
+      },
+      "rarity": "common",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "canvas",
+        "starter",
+        "bound"
+      ]
+    },
+    {
+      "id": "canvas_backpack",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.canvas_backpack.name",
+      "descriptionKey": "item.canvas_backpack.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/canvas_backpack.png",
+      "price": 260,
+      "weight": 2.4,
+      "level": 2,
+      "backpack": {
+        "cells": 18,
+        "capacityKg": 13,
+        "loadReduction": 0.2
+      },
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "canvas"
+      ]
+    },
+    {
+      "id": "tactical_backpack",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.tactical_backpack.name",
+      "descriptionKey": "item.tactical_backpack.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/tactical_backpack.png",
+      "price": 600,
+      "weight": 3.2,
+      "level": 4,
+      "backpack": {
+        "cells": 26,
+        "capacityKg": 23,
+        "loadReduction": 0.26
+      },
+      "requirements": {
+        "level": 4,
+        "str": 4
+      },
+      "rarity": "rare",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "tactical"
+      ]
+    },
+    {
+      "id": "assault_backpack",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.assault_backpack.name",
+      "descriptionKey": "item.assault_backpack.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/assault_backpack.png",
+      "price": 1200,
+      "weight": 4.1,
+      "level": 6,
+      "backpack": {
+        "cells": 34,
+        "capacityKg": 33,
+        "loadReduction": 0.33
+      },
+      "requirements": {
+        "level": 6,
+        "str": 5
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "tactical",
+        "assault"
+      ]
+    },
+    {
+      "id": "hero_pack_struna",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.hero_pack_struna.name",
+      "descriptionKey": "item.hero_pack_struna.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/hero_pack_struna.png",
+      "price": 2200,
+      "weight": 3.6,
+      "level": 8,
+      "backpack": {
+        "cells": 39,
+        "capacityKg": 46,
+        "loadReduction": 0.39
+      },
+      "requirements": {
+        "level": 8,
+        "str": 5
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "named",
+        "hero"
+      ]
+    },
+    {
+      "id": "hero_pack_platon",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.hero_pack_platon.name",
+      "descriptionKey": "item.hero_pack_platon.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/hero_pack_platon.png",
+      "price": 2800,
+      "weight": 4.0,
+      "level": 10,
+      "backpack": {
+        "cells": 41,
+        "capacityKg": 51,
+        "loadReduction": 0.42
+      },
+      "requirements": {
+        "level": 10,
+        "str": 6
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "named",
+        "hero"
+      ]
+    },
+    {
+      "id": "hero_pack_givi",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.hero_pack_givi.name",
+      "descriptionKey": "item.hero_pack_givi.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/hero_pack_givi.png",
+      "price": 3200,
+      "weight": 4.2,
+      "level": 12,
+      "backpack": {
+        "cells": 43,
+        "capacityKg": 55,
+        "loadReduction": 0.45
+      },
+      "requirements": {
+        "level": 12,
+        "str": 6
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "named",
+        "hero"
+      ]
+    },
+    {
+      "id": "hero_pack_motorola",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.hero_pack_motorola.name",
+      "descriptionKey": "item.hero_pack_motorola.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/hero_pack_motorola.png",
+      "price": 3800,
+      "weight": 4.5,
+      "level": 15,
+      "backpack": {
+        "cells": 45,
+        "capacityKg": 60,
+        "loadReduction": 0.48
+      },
+      "requirements": {
+        "level": 15,
+        "str": 7
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "named",
+        "hero"
+      ]
+    },
+    {
+      "id": "hero_pack_zubr",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.hero_pack_zubr.name",
+      "descriptionKey": "item.hero_pack_zubr.desc",
+      "icon": "🎒",
+      "iconImage": "/assets/icons/equipment/hero_pack_zubr.png",
+      "price": 4500,
+      "weight": 4.8,
+      "level": 18,
+      "backpack": {
+        "cells": 47,
+        "capacityKg": 65,
+        "loadReduction": 0.52
+      },
+      "requirements": {
+        "level": 18,
+        "str": 8
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "named",
+        "hero"
+      ]
+    },
+    {
+      "id": "gm_backpack",
+      "type": "backpack",
+      "slot": "backpack",
+      "nameKey": "item.gm_backpack.name",
+      "descriptionKey": "item.gm_backpack.desc",
+      "icon": "🎒",
+      "price": 1,
+      "weight": 0.1,
+      "level": 1,
+      "backpack": {
+        "cells": 999,
+        "capacityKg": 10000,
+        "loadReduction": 0.9
+      },
+      "requirements": {},
+      "rarity": "common",
+      "durability": 100,
+      "tags": [
+        "backpack",
+        "gm"
+      ]
     }
   ]
 }

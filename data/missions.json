@@ -187,6 +187,10 @@
           {
             "itemId": "recipe_pathfinder_hood",
             "qty": 1
+          },
+          {
+            "itemId": "hero_pack_givi",
+            "qty": 1
           }
         ]
       }
@@ -257,6 +261,10 @@
           },
           {
             "itemId": "recipe_pathfinder_vest",
+            "qty": 1
+          },
+          {
+            "itemId": "hero_pack_zubr",
             "qty": 1
           }
         ]
@@ -391,6 +399,10 @@
           },
           {
             "itemId": "recipe_raider_helmet",
+            "qty": 1
+          },
+          {
+            "itemId": "hero_pack_motorola",
             "qty": 1
           }
         ]
@@ -667,6 +679,10 @@
           {
             "itemId": "recipe_titan_helmet",
             "qty": 1
+          },
+          {
+            "itemId": "hero_pack_platon",
+            "qty": 1
           }
         ]
       }
@@ -806,6 +822,10 @@
           },
           {
             "itemId": "recipe_centurion_helmet",
+            "qty": 1
+          },
+          {
+            "itemId": "hero_pack_struna",
             "qty": 1
           }
         ]

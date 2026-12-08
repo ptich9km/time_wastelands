@@ -32,6 +32,10 @@
           {
             "itemId": "bandage",
             "qty": 3
+          },
+          {
+            "itemId": "duffel_bag",
+            "qty": 1
           }
         ]
       }
@@ -1105,6 +1109,31 @@
         "xp": 50,
         "money": 30,
         "reputation": 10,
+        "items": []
+      }
+    },
+    {
+      "id": "workshop_backpack",
+      "nameKey": "quest.workshop_backpack.name",
+      "descriptionKey": "quest.workshop_backpack.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "arena_trial"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "canvas_backpack",
+          "count": 1,
+          "descriptionKey": "quest.workshop_backpack.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 40,
+        "money": 30,
         "items": []
       }
     }

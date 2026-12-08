@@ -17,7 +17,13 @@ import { armorTotals, itemStatsText, statBuffed, statDebuffed } from '../item-st
 import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { renderInventoryPanel } from './inventory.js';
 
-const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
+const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots', 'backpack'];
+const CHARACTER_TABS = [
+  { id: 'overview', labelKey: 'ui.character.tab.overview' },
+  { id: 'equipment', labelKey: 'ui.character.tab.equipment' },
+  { id: 'inventory', labelKey: 'ui.character.tab.inventory' },
+  { id: 'skills', labelKey: 'ui.character.tab.skills' },
+];
 const QUALITY_COLORS = {
   common: '#d4c9b8',
   blue: '#4a9eff',
@@ -233,11 +239,33 @@ export function renderCharacter(root, character, options = {}) {
   const apTip = apBuffed ? lifeBreakdownText(character.apBreakdown) : '';
   const xpNext = character.xpNext === null ? null : character.xpNext ?? 600 * character.level;
   const locationName = t(`location.${character.location_id}.name`);
+  const requestedTab = options.initialState?.tab;
+  let activeTab = CHARACTER_TABS.some((tab) => tab.id === requestedTab)
+    ? requestedTab
+    : 'equipment';
+  // Re-renders after a stat spend or equip change reuse the same options object;
+  // keep the active tab there so the sheet does not jump back to equipment.
+  options.initialState = { ...(options.initialState ?? {}), tab: activeTab };
 
   const el = document.createElement('div');
   el.className = 'char-sheet';
+  el.dataset.activeTab = activeTab;
   el.innerHTML = `
-    <div class="char-top">
+    <div class="char-sheet-head">
+      <span class="char-sheet-name">${character.name}</span>
+      <span>${t('ui.character.level', { level: character.level })}</span>
+      <span class="char-sheet-hp">${t('ui.character.hp', { cur: character.hp_current, max: hpTotal })}</span>
+      <span class="char-sheet-money">🪖 ${t('ui.character.money', { money: character.money })}</span>
+      <span class="char-sheet-location">${locationName}</span>
+    </div>
+    <div class="char-tabs" role="tablist" aria-label="${t('ui.character.tabs')}">
+      ${CHARACTER_TABS.map((tab) => `
+        <button type="button" class="char-tab" id="char-tab-${tab.id}" data-char-tab="${tab.id}" role="tab" aria-controls="char-panel-${tab.id}" aria-selected="false" tabindex="-1">
+          ${t(tab.labelKey)}
+        </button>`).join('')}
+    </div>
+    <div class="char-tab-panel" id="char-panel-overview" data-tab-panel="overview" role="tabpanel" aria-labelledby="char-tab-overview">
+      <div class="char-top">
       <div class="panel char-identity char-vitals">
         <span class="char-portrait-placeholder"></span>
         <div class="hp-bar${hpTip ? ' buffed' : ''}"${hpTip ? ` data-tooltip="${escapeAttr(hpTip)}"` : ''}><div class="hp-bar-fill" style="width:${hpPct}%"></div>
@@ -330,23 +358,22 @@ export function renderCharacter(root, character, options = {}) {
         ${statRow('per', character.per, character.statBreakdown?.per, character.stat_points > 0)}
         ${statRow('intel', character.intel, character.statBreakdown?.intel, character.stat_points > 0)}
       </div>
+      </div>
+    </div>
+    <div class="char-tab-panel" id="char-panel-equipment" data-tab-panel="equipment" role="tabpanel" aria-labelledby="char-tab-equipment"></div>
+    <div class="char-tab-panel" id="char-panel-inventory" data-tab-panel="inventory" role="tabpanel" aria-labelledby="char-tab-inventory"></div>
+    <div class="char-tab-panel" id="char-panel-skills" data-tab-panel="skills" role="tabpanel" aria-labelledby="char-tab-skills">
+      ${skillsPanel(character.skills)}
     </div>
   `;
-  // v0.9: skills sit right below the top dashboard. They used to be appended
-  // after the tall inventory panel, where players had to scroll past ~600 px of
-  // gear to discover them.
-  el.insertAdjacentHTML('beforeend', skillsPanel(character.skills));
-  if (options.onOpenMap || options.onOpenPerks || options.onOpenQuests || options.onOpenFaction || options.onOpenLobby || options.onLocation) {
+  const overviewPanel = el.querySelector('[data-tab-panel="overview"]');
+  const equipmentTab = el.querySelector('[data-tab-panel="equipment"]');
+  const inventoryTab = el.querySelector('[data-tab-panel="inventory"]');
+  // Duplicated Location/Quests/Map shortcuts are gone: the persistent game nav
+  // owns them. Faction, perks and the optional lobby entry stay here.
+  if (options.onOpenPerks || options.onOpenFaction || options.onOpenLobby) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons char-controls';
-    if (options.onLocation) {
-      const locationBtn = document.createElement('button');
-      locationBtn.className = 'btn';
-      locationBtn.textContent = t('ui.character.button.location');
-      locationBtn.prepend(spriteIcon(['/assets/icons/ui/battle_move.png'], '➜', 'ui-icon'));
-      locationBtn.addEventListener('click', () => options.onLocation());
-      nav.append(locationBtn);
-    }
     if (options.onOpenFaction) {
       const factionBtn = document.createElement('button');
       factionBtn.className = 'btn btn-secondary';
@@ -362,14 +389,6 @@ export function renderCharacter(root, character, options = {}) {
       perksBtn.prepend(spriteIcon(['/assets/icons/ui/nav_perks.png'], '✦', 'ui-icon'));
       perksBtn.addEventListener('click', () => options.onOpenPerks());
       nav.append(perksBtn);
-    }
-    if (options.onOpenQuests) {
-      const questsBtn = document.createElement('button');
-      questsBtn.className = 'btn btn-secondary';
-      questsBtn.textContent = t('ui.quests.button.log');
-      questsBtn.prepend(spriteIcon(['/assets/icons/ui/nav_quests.png'], '📜', 'ui-icon'));
-      questsBtn.addEventListener('click', () => options.onOpenQuests());
-      nav.append(questsBtn);
     }
     if (options.onOpenLobby) {
       // v0.3-LANa1b: hidden while a battle is active (the lobby must not be
@@ -388,15 +407,7 @@ export function renderCharacter(root, character, options = {}) {
         })
         .catch(() => {});
     }
-    if (options.onOpenMap) {
-      const mapBtn = document.createElement('button');
-      mapBtn.className = 'btn btn-secondary';
-      mapBtn.textContent = t('ui.location.button.map');
-      mapBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
-      mapBtn.addEventListener('click', () => options.onOpenMap());
-      nav.append(mapBtn);
-    }
-    el.append(nav);
+    overviewPanel?.append(nav);
   }
 
   // Equipment block (loaded async — inventory may not exist yet).
@@ -410,11 +421,20 @@ export function renderCharacter(root, character, options = {}) {
   const inventoryBody = document.createElement('div');
   inventoryBody.className = 'char-inventory-body';
   inventoryPanel.append(inventoryTitle, inventoryBody);
-  el.append(equipPanel, inventoryPanel);
+  equipmentTab?.append(equipPanel);
+  inventoryTab?.append(inventoryPanel);
 
   async function unequipFromDoll(entry) {
     const res = await unequipItem(entry.inventoryId);
-    if (res.status !== 200 || !res.data) return;
+    if (res.status !== 200 || !res.data) {
+      const hint = root.querySelector('.char-doll-hint');
+      if (hint) {
+        hint.textContent = t(
+          `ui.inventory.error.${res.data?.error ?? 'not_found'}`,
+        );
+      }
+      return;
+    }
     renderDoll({
       ...(inventoryData ?? {}),
       items: res.data.inventory,
@@ -618,6 +638,46 @@ export function renderCharacter(root, character, options = {}) {
     },
   });
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
+  const tabButtons = /** @type {HTMLButtonElement[]} */ ([
+    ...el.querySelectorAll('[data-char-tab]'),
+  ]);
+  const tabPanels = /** @type {HTMLElement[]} */ ([
+    ...el.querySelectorAll('[data-tab-panel]'),
+  ]);
+  const setTab = (tab, persist = true) => {
+    if (!CHARACTER_TABS.some((entry) => entry.id === tab)) return;
+    activeTab = tab;
+    el.dataset.activeTab = tab;
+    options.initialState = { ...(options.initialState ?? {}), tab };
+    for (const button of tabButtons) {
+      const selected = button.dataset.charTab === tab;
+      button.classList.toggle('active', selected);
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    }
+    for (const panel of tabPanels) {
+      panel.hidden = panel.dataset.tabPanel !== tab;
+    }
+    if (persist) options.onStateChange?.({ tab });
+  };
+  for (const button of tabButtons) {
+    button.addEventListener('click', () => setTab(button.dataset.charTab ?? ''));
+  }
+  el.querySelector('.char-tabs')?.addEventListener('keydown', (event) => {
+    if (!(event instanceof KeyboardEvent)) return;
+    const order = CHARACTER_TABS.map((entry) => entry.id);
+    const current = order.indexOf(activeTab);
+    let next = current;
+    if (event.key === 'ArrowRight') next = (current + 1) % order.length;
+    else if (event.key === 'ArrowLeft') next = (current - 1 + order.length) % order.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = order.length - 1;
+    else return;
+    event.preventDefault();
+    setTab(order[next]);
+    tabButtons.find((button) => button.dataset.charTab === order[next])?.focus();
+  });
+  setTab(activeTab, false);
   root.replaceChildren(el);
   bindStatTooltips(el);
   bindStatButtons(el, root, options);

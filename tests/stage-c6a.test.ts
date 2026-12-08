@@ -261,7 +261,8 @@ describe('craft', () => {
   });
 
   it('транзакция: сбой при выдаче output откатывает списание ингредиентов', () => {
-    addItem(db, 'rat_pelt', 3);
+    addItem(db, 'thread', 4);
+    addItem(db, 'rope', 1);
     db.exec(
       `CREATE TRIGGER fail_leather_jacket BEFORE INSERT ON inventory
        WHEN NEW.item_id = 'leather_jacket'
@@ -275,7 +276,8 @@ describe('craft', () => {
     ).toThrow(/boom/);
 
     // Ingredients are back: the transaction rolled the removals back.
-    expect(countItem(db, 'rat_pelt')).toBe(3);
+    expect(countItem(db, 'thread')).toBe(4);
+    expect(countItem(db, 'rope')).toBe(1);
     // Only the equipped starter jacket remains.
     expect(countItem(db, 'leather_jacket')).toBe(1);
   });

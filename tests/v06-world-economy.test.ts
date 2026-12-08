@@ -36,6 +36,8 @@ describe('v0.6-LAN3 world and economy', () => {
       newGame: true,
     });
     updateCharacter(app.db, { id: 1, money: 1000 });
+    // Production characters receive the starter duffel from wake_up.
+    addItem(app.db, 'duffel_bag', 1, 'backpack');
   });
 
   afterEach(async () => {

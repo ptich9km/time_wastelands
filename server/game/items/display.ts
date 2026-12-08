@@ -8,7 +8,7 @@
 import type { ItemConditionConfig } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import { armorConditionValue, effectiveWeapon, type ItemCondition } from './condition';
-import type { ItemQuality } from './quality';
+import { QUALITY_ARMOR_MULT, type ItemQuality } from './quality';
 
 const ARMOR_ZONES = ['head', 'torso', 'arms', 'legs'] as const;
 
@@ -27,6 +27,18 @@ export function effectiveItemForDisplay(
       armor[zone] = armorConditionValue(item, zone, condition, config, quality);
     }
     return { ...item, armor };
+  }
+  if (item.type === 'backpack') {
+    // v0.23: quality only raises the weight a backpack can carry. Cells stay
+    // fixed so a purple pack never becomes a second inventory tier.
+    const mult = QUALITY_ARMOR_MULT[quality] ?? 1;
+    return {
+      ...item,
+      backpack: {
+        ...item.backpack,
+        capacityKg: Math.round(item.backpack.capacityKg * mult * 10) / 10,
+      },
+    };
   }
   return item;
 }

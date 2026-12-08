@@ -58,11 +58,11 @@
    `:has` keeps the change scoped to the battle screen without touching main.js. */
 body:has(.battle-screen) .screen {
   max-width: 1600px;
-  padding: 20px 24px;
+  padding: 0 16px 0;
 }
 
 body:has(.battle-screen) #screen-root {
-  padding: 12px;
+  padding: 0;
 }
 
 body:has(.battle-screen) .battle-map-view,
@@ -548,4 +548,137 @@ body:has(.battle-screen) .battle-map-svg {
   pointer-events: none;
   opacity: 0.96;
   filter: drop-shadow(0 5px 5px rgba(0, 0, 0, 0.55));
+}
+
+/* v0.24: laptops and 125% zoom must show the field and the command bar at the
+   same time. The right-hand weapon card already repeats the HUD weapon line,
+   so the HUD drops it and the field is centered at a smaller natural width. */
+@media (max-height: 1180px) {
+  body:has(.battle-screen) .battle-map-view {
+    width: min(100%, 840px);
+    max-width: 840px;
+    margin: 0 auto;
+  }
+
+  .battle-head {
+    padding: 4px 10px 6px;
+  }
+
+  .battle-hud {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 4px 8px;
+  }
+
+  .battle-hud-weapon {
+    display: none;
+  }
+
+  .battle-roster {
+    border: 1px solid var(--border);
+    border-image: none;
+    background: var(--panel);
+  }
+
+  .battle-buttons {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .battle-group {
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .battle-group-label {
+    min-width: 74px;
+  }
+
+  .battle-group-buttons {
+    flex-wrap: nowrap;
+  }
+
+  .battle-actions .btn {
+    padding: 1px 6px;
+    font-size: 11px;
+  }
+}
+
+@media (min-width: 1600px) and (max-height: 1180px) {
+  body:has(.battle-screen) .battle-map-view {
+    width: min(100%, 1100px);
+    max-width: 1100px;
+  }
+}
+
+/* ui-textures.css loads after this file, so the panel frame needs a more
+   specific selector to shrink on short screens. */
+@media (max-height: 1180px) {
+  body:has(.battle-screen) .battle-roster,
+  body:has(.battle-screen) .battle-actions {
+    border: 1px solid var(--border);
+    border-image: none;
+    background: var(--panel);
+  }
+}
+
+@media (max-height: 800px) {
+  .battle-roster {
+    display: none;
+  }
+}
+
+@media (max-height: 760px) {
+  .battle-quickbar,
+  .battle-ws-status,
+  .battle-mute-btn {
+    display: none;
+  }
+
+  body:has(.battle-screen) .battle-map-view {
+    width: min(100%, 800px);
+    max-width: 800px;
+  }
+
+  .battle-actions {
+    padding: 4px 8px;
+  }
+}
+
+
+/* Narrow single-column battle: hide the duplicate title, but keep the weapon
+   line in the HUD because the weapon card sits below the fold. */
+@media (max-width: 1100px) and (max-height: 1180px) {
+  .battle-head {
+    flex-wrap: nowrap;
+  }
+
+  .battle-head h2 {
+    display: none;
+  }
+
+  .battle-hud {
+    flex: 1 1 500px;
+    flex-basis: auto;
+  }
+
+  .battle-hud-weapon {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    max-width: 340px;
+    overflow: hidden;
+  }
+
+  .battle-hud-weapon .battle-weapon {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-size: 11px;
+  }
+
+  .battle-hud-weapon .battle-position {
+    display: none;
+  }
 }

@@ -7,6 +7,7 @@ import { depositInventoryItem, getBank, withdrawBankItem } from '../db/bank-repo
 import type { Item } from '../schemas/items';
 import { normalizeQuality } from '../game/items/quality';
 import { effectiveItemForDisplay } from '../game/items/display';
+import { canFitEntries } from '../game/items/capacity';
 
 function isCity(app: FastifyInstance): boolean {
   const character = getCharacter(app.db);
@@ -92,7 +93,7 @@ export async function bankRoutes(app: FastifyInstance): Promise<void> {
       body.inventoryId,
       qty,
       item?.type === 'ammo' ? item.charges : 0,
-      item !== undefined && item.type !== 'weapon' && item.type !== 'armor',
+      item !== undefined && item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack',
     );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { bank: serializedBank(app), character: getCharacter(app.db) };
@@ -107,12 +108,20 @@ export async function bankRoutes(app: FastifyInstance): Promise<void> {
     const row = getBank(app.db).find((entry) => entry.id === body.bankId);
     const item = row ? getItemById(app.gameData, row.itemId) : undefined;
     const qty = body.qty === undefined ? undefined : Number(body.qty);
+    if (row) {
+      const fit = canFitEntries(
+        app.db,
+        [{ itemId: row.itemId, qty: qty ?? row.qty, quality: normalizeQuality(row.quality) }],
+        app.gameData.items.items,
+      );
+      if (!fit.ok) return reply.status(400).send({ error: fit.error });
+    }
     const result = withdrawBankItem(
       app.db,
       body.bankId,
       qty,
       item?.type === 'ammo' ? item.charges : 0,
-      item !== undefined && item.type !== 'weapon' && item.type !== 'armor',
+      item !== undefined && item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack',
     );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { bank: serializedBank(app), character: getCharacter(app.db) };

@@ -30,12 +30,15 @@ import {
   type ItemCondition,
 } from '../game/items/condition';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/weight';
+import {
+  canCarryWithoutBackpack,
+  getCapacityState,
+  POCKET_CELLS,
+} from '../game/items/capacity';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { normalizeQuality } from '../game/items/quality';
 import { effectiveItemForDisplay } from '../game/items/display';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
-
-const MAX_SLOTS = 20;
 
 function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition | null {
   if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
@@ -183,6 +186,7 @@ function buildState(app: FastifyInstance) {
   );
   const itemById = new Map(app.gameData.items.items.map((i: Item) => [i.id, i]));
   const usedWeight = inventoryWeight(rows, itemById);
+  const cells = getCapacityState(app.db, app.gameData.items.items);
   const gear = equippedStatBonuses(
     getEquipped(app.db),
     app.gameData.items?.items ?? [],
@@ -190,12 +194,20 @@ function buildState(app: FastifyInstance) {
   const setBonuses = getArmorSetBonuses(app.db, app.gameData.armorSets);
   // v0.21: the set STR bonus already feeds carry capacity in battle; the
   // inventory must use the same total or the two screens disagree.
+  const backpack = cells.backpack;
   const maxWeight = carryCapacity(
     character.str + gear.str + (setBonuses.stats.str ?? 0),
     professionBonuses.carryCapacityMult,
+    backpack?.capacityKg ?? 0,
   );
+  // The bar shows the real carried weight; the backpack's reduction applies
+  // only to the AP penalty, so the two numbers stay understandable.
   const loadRatio = maxWeight > 0 ? usedWeight / maxWeight : 0;
-  const apPenalty = loadApPenalty(usedWeight, maxWeight);
+  const apPenalty = loadApPenalty(
+    usedWeight,
+    maxWeight,
+    backpack?.loadReduction ?? 0,
+  );
   return {
     items,
     equipped,
@@ -223,8 +235,14 @@ function buildState(app: FastifyInstance) {
       maxWeight,
       loadRatio: Math.round(loadRatio * 100) / 100,
       apPenalty,
-      usedSlots: rows.length,
-      maxSlots: MAX_SLOTS,
+      usedCells: cells.usedCells,
+      maxCells: cells.maxCells,
+      pocketCells: cells.pocketCells,
+      backpackCells: cells.backpackCells,
+      backpack,
+      // Legacy aliases. Remove after every client switches to the cell names.
+      usedSlots: cells.usedCells,
+      maxSlots: cells.maxCells,
     },
   };
 }
@@ -275,6 +293,22 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const body = (req.body ?? {}) as { inventoryId?: unknown };
     const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    // A smaller backpack must not strand rows outside the remaining cells.
+    const target = getInventory(app.db).find((entry) => entry.id === inventoryId);
+    const targetItem = target ? getItemById(app.gameData, target.itemId) : null;
+    if (targetItem?.type === 'backpack') {
+      const current = getEquipped(app.db).find((entry) => entry.slot === 'backpack');
+      if (current && current.inventoryId !== inventoryId) {
+        const usedAfter =
+          getInventory(app.db).filter(
+            (entry) => entry.equippedSlot === null && entry.id !== inventoryId,
+          ).length + 1; // the old backpack returns to the inventory
+        const maxAfter = POCKET_CELLS + targetItem.backpack.cells;
+        if (usedAfter > maxAfter) {
+          return reply.status(400).send({ error: 'inventory_full' });
+        }
+      }
+    }
     const result = equipItem(app.db, character, inventoryId, app.gameData);
     if (!result.ok) {
       if (result.error === 'requirements_not_met') {
@@ -293,6 +327,17 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const body = (req.body ?? {}) as { inventoryId?: unknown };
     const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const row = getInventory(app.db).find((entry) => entry.id === inventoryId);
+    if (row?.equippedSlot === 'backpack') {
+      const check = canCarryWithoutBackpack(
+        app.db,
+        app.gameData.items.items,
+        row.id,
+      );
+      if (!check.ok) {
+        return reply.status(400).send({ error: check.error });
+      }
+    }
     const result = unequipItem(app.db, inventoryId);
     if (!result.ok) {
       return reply.status(400).send({ error: result.error });
@@ -315,6 +360,10 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (!row) return reply.status(400).send({ error: 'not_found' });
     if (row.equippedSlot !== null) {
       return reply.status(400).send({ error: 'equipped' });
+    }
+    const item = getItemById(app.gameData, row.itemId);
+    if (item?.tags.includes('bound')) {
+      return reply.status(400).send({ error: 'bound' });
     }
     const requested = body.qty === undefined ? row.qty : Number(body.qty);
     if (

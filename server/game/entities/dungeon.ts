@@ -4,6 +4,8 @@
 
 import type Database from 'better-sqlite3';
 import type { Character } from './character';
+import type { Item } from '../../schemas/items';
+import { canFitEntries } from '../items/capacity';
 import type { Dungeon, DungeonLootEntry, DungeonRoom } from '../../schemas/dungeons';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import { addItem } from '../../db/inventory-repo';
@@ -191,6 +193,7 @@ export function enterDungeon(
 
 export interface DungeonCompletionRewards {
   items: DungeonLootEntry[];
+  overflow?: DungeonLootEntry[];
   xp: number;
   money: number;
 }
@@ -275,19 +278,32 @@ export function completeDungeon(
   run: DungeonRun,
   dungeon: Dungeon,
   _character: Character | null,
+  items: Item[] = [],
 ): CompleteDungeonResult {
   return db.transaction((): CompleteDungeonResult => {
     const fresh = getRunById(db, run.id);
     if (!fresh || fresh.status !== 'active') return { ok: false, error: 'not_active' };
 
     const boss = dungeon.rooms[dungeon.rooms.length - 1];
-    const items = (boss.guaranteedLoot ?? []).map((entry) => ({ ...entry }));
-    for (const entry of items) {
+    const loot = (boss.guaranteedLoot ?? []).map((entry) => ({ ...entry }));
+    const granted: DungeonLootEntry[] = [];
+    const overflow: DungeonLootEntry[] = [];
+    for (const entry of loot) {
+      const fit = canFitEntries(db, [entry], items);
+      if (!fit.ok) {
+        overflow.push(entry);
+        continue;
+      }
       addItem(db, entry.itemId, entry.qty);
+      granted.push(entry);
     }
 
     const updated = exitDungeon(db, fresh, 'completed');
-    return { ok: true, run: updated, rewards: { items, xp: 0, money: 0 } };
+    return {
+      ok: true,
+      run: updated,
+      rewards: { items: granted, overflow: overflow.length > 0 ? overflow : undefined, xp: 0, money: 0 },
+    };
   })();
 }
 

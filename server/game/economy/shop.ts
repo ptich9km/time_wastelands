@@ -25,6 +25,7 @@ import { getMilitaryState } from '../entities/military';
 import { getReputation } from '../../db/faction-repo';
 import { getWorldEvent } from '../world/events';
 import { ammoRoundCount } from '../items/ammo';
+import { canFitEntries } from '../items/capacity';
 import { getActiveActivityByTemplate } from '../../db/activity-repo';
 import { vendorTypeMultiplier } from './vendor';
 import {
@@ -404,9 +405,11 @@ export type BuyError =
   | 'out_of_stock'
   | 'not_enough_money'
   | 'requirements_not_met'
-  | 'reputation_not_met';
+  | 'reputation_not_met'
+  | 'inventory_full'
+  | 'needs_backpack';
 
-export type SellError = 'not_found' | 'no_character' | 'not_sellable';
+export type SellError = 'not_found' | 'no_character' | 'not_sellable' | 'bound';
 
 function requirementsMet(character: CharacterRow, item: Item): boolean {
   const req = item.requirements as Record<string, number | undefined>;
@@ -484,6 +487,8 @@ export function buyItem(
   const check = canBuy(character, item, { ...effectiveState, stock }, price * qty);
   if (!check.ok) return { ok: false, error: check.reason };
   if (stock < qty) return { ok: false, error: 'out_of_stock' };
+  const fit = canFitEntries(db, [{ itemId, qty }], gameData.items.items);
+  if (!fit.ok) return { ok: false, error: fit.error };
 
   const total = price * qty;
   const apply = db.transaction(() => {
@@ -494,7 +499,7 @@ export function buyItem(
       qty,
       null,
       gameData.quests.quests,
-      item.type === 'weapon' || item.type === 'armor',
+      item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
     );
     if (offer) {
       markOffer(db, offer.id, 'sold');
@@ -540,6 +545,9 @@ export function sellItem(
   if (row.equipped_slot !== null) return { ok: false, error: 'not_sellable' };
   const item = getItemById(gameData, row.item_id);
   if (!item) return { ok: false, error: 'not_found' };
+  // The starter backpack is bound so a new character can never sell the only
+  // way to carry crafting materials and soft-lock the hide/thread chain.
+  if (item.tags.includes('bound')) return { ok: false, error: 'bound' };
   // A partially spent pack is sellable at a proportional price instead of
   // being silently stuck in the backpack forever.
   const roundsHeld =

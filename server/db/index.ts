@@ -128,6 +128,31 @@ export function openDb(dbFile: string): Database.Database {
       db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v08_migrated', '1')").run();
     }
   }
+  // v0.23: existing saves predate the backpack slot. Give every character
+  // without one the bound starter duffel so the new pocket limit cannot lock
+  // an old inventory out of crafting materials.
+  {
+    const done = db
+      .prepare("SELECT value FROM meta WHERE key = 'backpack_v023_migrated'")
+      .get() as { value: string } | undefined;
+    if (!done) {
+      const characters = db.prepare('SELECT id FROM characters').all() as { id: number }[];
+      const insert = db.prepare(
+        `INSERT INTO inventory (character_id, item_id, qty, equipped_slot)
+         SELECT ?, 'duffel_bag', 1, 'backpack'
+         WHERE NOT EXISTS (
+           SELECT 1 FROM inventory
+           WHERE character_id = ? AND (equipped_slot = 'backpack' OR item_id = 'duffel_bag')
+         )`,
+      );
+      for (const character of characters) {
+        insert.run(character.id, character.id);
+      }
+      db.prepare(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('backpack_v023_migrated', '1')",
+      ).run();
+    }
+  }
   if (!characterColumns.has('profession')) {
     db.exec('ALTER TABLE characters ADD COLUMN profession TEXT NULL');
   }

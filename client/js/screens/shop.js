@@ -183,6 +183,7 @@ export function renderShop(root, shopId, options) {
     const known = [
       'not_enough_money', 'out_of_stock', 'requirements_not_met',
       'not_in_city', 'not_found', 'not_sellable', 'reputation_not_met',
+      'inventory_full', 'needs_backpack', 'bound',
     ];
     return known.includes(code) ? t(`ui.shop.error.${code}`) : t('ui.error.data');
   }

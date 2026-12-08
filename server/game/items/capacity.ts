@@ -1,0 +1,177 @@
+// v0.23: inventory cells. One unequipped row is one cell; a stack never takes
+// more than one. Without a backpack the character has five pockets that only
+// accept carried gear and consumables. A backpack adds cells and can carry
+// crafting materials, junk and recipe scrolls.
+//
+// This module is deliberately pure with respect to HTTP: callers decide whether
+// a failed check becomes a 400 (shop/craft/quests) or a skipped loot entry.
+
+import type Database from 'better-sqlite3';
+import type { Item } from '../../schemas/items';
+import { getEquipped, getInventory } from '../../db/inventory-repo';
+import { normalizeQuality, QUALITY_ARMOR_MULT, type ItemQuality } from './quality';
+
+export const POCKET_CELLS = 5;
+
+/** Types a character can carry without a backpack. */
+export const POCKET_TYPES: ReadonlySet<string> = new Set([
+  'weapon',
+  'throwable',
+  'ammo',
+  'armor',
+  'consumable',
+  // A found backpack must be carryable, otherwise it can never be equipped.
+  'backpack',
+]);
+
+export interface BackpackBonus {
+  itemId: string;
+  cells: number;
+  capacityKg: number;
+  loadReduction: number;
+  quality: ItemQuality;
+}
+
+export interface CapacityState {
+  usedCells: number;
+  pocketCells: number;
+  backpackCells: number;
+  maxCells: number;
+  backpack: BackpackBonus | null;
+}
+
+export interface FitEntry {
+  itemId: string;
+  qty: number;
+  quality?: ItemQuality;
+}
+
+export type FitResult =
+  | { ok: true }
+  | { ok: false; error: 'inventory_full' | 'needs_backpack' };
+
+function itemMap(items: Item[]): Map<string, Item> {
+  return new Map(items.map((item) => [item.id, item]));
+}
+
+/** Equipped backpack with quality applied to its carry capacity. */
+export function getBackpackBonus(
+  db: Database.Database,
+  items: Item[],
+): BackpackBonus | null {
+  const equipped = getEquipped(db).find((entry) => entry.slot === 'backpack');
+  if (!equipped) return null;
+  const item = itemMap(items).get(equipped.itemId);
+  if (!item || item.type !== 'backpack') return null;
+  const quality = normalizeQuality(equipped.quality);
+  const mult = QUALITY_ARMOR_MULT[quality] ?? 1;
+  return {
+    itemId: item.id,
+    cells: item.backpack.cells,
+    capacityKg: Math.round(item.backpack.capacityKg * mult * 10) / 10,
+    loadReduction: item.backpack.loadReduction,
+    quality,
+  };
+}
+
+export function getCapacityState(
+  db: Database.Database,
+  items: Item[],
+): CapacityState {
+  const rows = getInventory(db);
+  const backpack = getBackpackBonus(db, items);
+  const usedCells = rows.filter((row) => row.equippedSlot === null).length;
+  const backpackCells = backpack?.cells ?? 0;
+  return {
+    usedCells,
+    pocketCells: POCKET_CELLS,
+    backpackCells,
+    maxCells: POCKET_CELLS + backpackCells,
+    backpack,
+  };
+}
+
+function stackKey(itemId: string, quality: ItemQuality): string {
+  return `${itemId}|${quality}`;
+}
+
+function isUnique(item: Item): boolean {
+  return item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
+}
+
+/**
+ * Checks whether a batch of additions fits. The simulation mirrors `addItem`:
+ * non-unique rows merge by item id and quality, unique gear always takes a new
+ * cell. `qty` is validated by the caller; this function only counts rows.
+ */
+export function canFitEntries(
+  db: Database.Database,
+  entries: FitEntry[],
+  items: Item[],
+): FitResult {
+  const byId = itemMap(items);
+  const rows = getInventory(db);
+  const backpack = getBackpackBonus(db, items);
+  const allowed = backpack !== null;
+  let usedCells = rows.filter((row) => row.equippedSlot === null).length;
+  const maxCells = POCKET_CELLS + (backpack?.cells ?? 0);
+  const stacks = new Set(
+    rows
+      .filter((row) => row.equippedSlot === null)
+      .map((row) => stackKey(row.itemId, normalizeQuality(row.quality))),
+  );
+
+  for (const entry of entries) {
+    if (entry.qty <= 0) continue;
+    const item = byId.get(entry.itemId);
+    // Unknown ids are left to the data validator; never block a migration or a
+    // removed item row here.
+    if (!item) continue;
+    const quality = normalizeQuality(entry.quality);
+    const unique = isUnique(item);
+    const key = stackKey(entry.itemId, quality);
+    if (!unique && stacks.has(key)) continue;
+    if (!allowed && !POCKET_TYPES.has(item.type)) {
+      return { ok: false, error: 'needs_backpack' };
+    }
+    if (usedCells >= maxCells) {
+      return { ok: false, error: 'inventory_full' };
+    }
+    usedCells += 1;
+    if (!unique) stacks.add(key);
+  }
+  return { ok: true };
+}
+
+export interface UnequipCheck {
+  ok: boolean;
+  error?: 'backpack_in_use';
+  usedCells?: number;
+  maxCells?: number;
+}
+
+/**
+ * Removing the equipped backpack must not strand crafting materials outside
+ * the five pockets. Equipping a smaller backpack is checked the same way by
+ * the API before the write.
+ */
+export function canCarryWithoutBackpack(
+  db: Database.Database,
+  items: Item[],
+  ignoredInventoryId: number | null = null,
+): UnequipCheck {
+  const byId = itemMap(items);
+  const rows = getInventory(db).filter(
+    (row) => row.equippedSlot === null && row.id !== ignoredInventoryId,
+  );
+  for (const row of rows) {
+    const item = byId.get(row.itemId);
+    if (item && !POCKET_TYPES.has(item.type)) {
+      return { ok: false, error: 'backpack_in_use' };
+    }
+  }
+  if (rows.length > POCKET_CELLS) {
+    return { ok: false, error: 'backpack_in_use', usedCells: rows.length, maxCells: POCKET_CELLS };
+  }
+  return { ok: true, usedCells: rows.length, maxCells: POCKET_CELLS };
+}

@@ -79,6 +79,9 @@ function serializeItem(
     ...(item.type === 'armor'
       ? { armor: item.armor, armorLevel: item.level, slot: item.slot }
       : {}),
+    ...(item.type === 'backpack'
+      ? { backpack: item.backpack, level: item.level, slot: item.slot }
+      : {}),
     // Ammo is priced per pack; show how many rounds one purchase gives.
     ...(item.type === 'ammo' ? { packSize: item.charges ?? null } : {}),
   };
@@ -119,7 +122,8 @@ function serializeShop(
       if (offerByItem.has(itemId)) return true;
       if (!isVisibleBaseItem(app.gameData, shop, item)) return false;
       const state = byItem.get(itemId);
-      const isGear = item.type === 'weapon' || item.type === 'armor';
+      const isGear =
+        item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
       // A rotating assortment hides unselected and sold-out gear; baseline
       // level 1-2 and consumables still show an honest zero.
       return !isGear || item.level <= 2 || (state?.stock ?? 0) > 0;

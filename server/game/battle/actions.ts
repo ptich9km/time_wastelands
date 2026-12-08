@@ -107,6 +107,8 @@ export type ActionError =
   | 'crate_not_found'
   | 'crate_opened'
   | 'crate_out_of_range'
+  | 'inventory_full'
+  | 'needs_backpack'
   | 'invalid_action';
 
 export type ActionResult =

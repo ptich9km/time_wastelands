@@ -12,7 +12,7 @@ import type { Item } from '../../schemas/items';
 export const WEAPON_ARMOR_VENDOR_MULTIPLIER = 0.16;
 
 export function vendorTypeMultiplier(item: Pick<Item, 'type'>): number {
-  return item.type === 'weapon' || item.type === 'armor'
+  return item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack'
     ? WEAPON_ARMOR_VENDOR_MULTIPLIER
     : 1;
 }

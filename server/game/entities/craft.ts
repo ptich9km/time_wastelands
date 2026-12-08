@@ -4,6 +4,7 @@
 import type Database from 'better-sqlite3';
 import { addItem, getInventory, removeItem, type InventoryRow } from '../../db/inventory-repo';
 import { getCharacter as getCharacterRow, updateCharacter } from '../../db/character-repo';
+import { canFitEntries } from '../items/capacity';
 import {
   getActiveCraftJob,
   getKnownRecipeIds,
@@ -25,6 +26,12 @@ export interface MissingIngredient {
   have: number;
 }
 
+class CapacityError extends Error {
+  constructor(public readonly code: 'inventory_full' | 'needs_backpack') {
+    super(code);
+  }
+}
+
 export type CanCraftError =
   | 'not_in_city'
   | 'level'
@@ -37,7 +44,11 @@ export type CanCraftResult =
   | { ok: true }
   | { ok: false; error: CanCraftError; missing?: MissingIngredient[] };
 
-export type CraftError = 'not_found' | CanCraftError;
+export type CraftError =
+  | 'not_found'
+  | CanCraftError
+  | 'inventory_full'
+  | 'needs_backpack';
 
 export type CraftResult =
   | {
@@ -86,7 +97,11 @@ export type ClaimResult =
       output: RecipeOutput;
       jobId: number;
     }
-  | { ok: false; error: 'no_job' | 'not_ready' | 'not_found'; remainingMs?: number };
+  | {
+      ok: false;
+      error: 'no_job' | 'not_ready' | 'not_found' | 'inventory_full' | 'needs_backpack';
+      remainingMs?: number;
+    };
 
 const STARTER_META_KEY = 'recipes_seeded_v03';
 
@@ -301,32 +316,48 @@ export function craft(
 
   const now = options.now ?? Date.now();
 
-  const jobRow = db.transaction((): CraftJobRow | null => {
-    // A one-use scroll is spent before the ingredients, so a failed ingredient
-    // check can never burn it (the check above already passed).
-    if (scrollItemId) consumeItem(db, scrollItemId, 1);
-    for (const input of recipe.inputs) {
-      consumeItem(db, input.itemId, input.qty);
+  let jobRow: CraftJobRow | null = null;
+  try {
+    jobRow = db.transaction((): CraftJobRow | null => {
+      // A one-use scroll is spent before the ingredients, so a failed ingredient
+      // check can never burn it (the check above already passed).
+      if (scrollItemId) consumeItem(db, scrollItemId, 1);
+      for (const input of recipe.inputs) {
+        consumeItem(db, input.itemId, input.qty);
+      }
+      // Check after consuming: emptying a stack can free the cell the output
+      // needs. A throw rolls the transaction back, so inputs are not lost.
+      const fit = canFitEntries(
+        db,
+        [{ itemId: recipe.output.itemId, qty: recipe.output.qty }],
+        options.items ?? [],
+      );
+      if (!fit.ok) throw new CapacityError(fit.error);
+      if (recipe.craftTime > 0) {
+        return insertCraftJob(db, {
+          recipeId: recipe.id,
+          startedAt: new Date(now).toISOString(),
+          finishesAt: new Date(now + recipe.craftTime * 1000).toISOString(),
+          output: recipe.output,
+        });
+      }
+      const output = options.items?.find((item) => item.id === recipe.output.itemId);
+      addItem(
+        db,
+        recipe.output.itemId,
+        recipe.output.qty,
+        null,
+        options.quests ?? [],
+        output?.type === 'weapon' || output?.type === 'armor' || output?.type === 'backpack',
+      );
+      return null;
+    })();
+  } catch (error) {
+    if (error instanceof CapacityError) {
+      return { ok: false, error: error.code };
     }
-    if (recipe.craftTime > 0) {
-      return insertCraftJob(db, {
-        recipeId: recipe.id,
-        startedAt: new Date(now).toISOString(),
-        finishesAt: new Date(now + recipe.craftTime * 1000).toISOString(),
-        output: recipe.output,
-      });
-    }
-    const output = options.items?.find((item) => item.id === recipe.output.itemId);
-    addItem(
-      db,
-      recipe.output.itemId,
-      recipe.output.qty,
-      null,
-      options.quests ?? [],
-      output?.type === 'weapon' || output?.type === 'armor',
-    );
-    return null;
-  })();
+    throw error;
+  }
 
   const updated = getCharacterRow(db) ?? character;
   const inventory = getInventory(db);
@@ -367,6 +398,12 @@ export function claimCraft(
   }
 
   const output = items.find((item) => item.id === row.output.itemId);
+  const fit = canFitEntries(
+    db,
+    [{ itemId: row.output.itemId, qty: row.output.qty }],
+    items,
+  );
+  if (!fit.ok) return { ok: false, error: fit.error };
   const apply = db.transaction(() => {
     addItem(
       db,
@@ -374,7 +411,7 @@ export function claimCraft(
       row.output.qty,
       null,
       quests,
-      output?.type === 'weapon' || output?.type === 'armor',
+      output?.type === 'weapon' || output?.type === 'armor' || output?.type === 'backpack',
     );
     markCraftJobClaimed(db, row.id, new Date(now).toISOString());
   });

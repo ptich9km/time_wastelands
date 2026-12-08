@@ -17,6 +17,7 @@ import { addReputation } from '../../db/faction-repo';
 import type { Mission, MissionReward } from '../../schemas/missions';
 import type { Item } from '../../schemas/items';
 import { rollMilitaryQuality } from '../items/quality';
+import { canFitEntries } from '../items/capacity';
 import { getActiveRun } from './dungeon';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 
@@ -43,7 +44,9 @@ export type MissionError =
   | 'no_weapon'
   | 'no_active_run'
   | 'not_active'
-  | 'no_character';
+  | 'no_character'
+  | 'inventory_full'
+  | 'needs_backpack';
 
 interface RunRow {
   id: number;
@@ -174,6 +177,7 @@ export function acceptMission(
   character: Character,
   mission: Mission,
   militaryRank = 0,
+  items: Item[] = [],
 ): AcceptMissionResult {
   return db.transaction((): AcceptMissionResult => {
     // Re-read inside the transaction: a caller may hold a stale Character
@@ -182,6 +186,8 @@ export function acceptMission(
     if (!current) return { ok: false, error: 'no_character' };
     const check = canAcceptMission(db, current, mission, militaryRank);
     if (!check.ok) return check;
+    const fit = canFitEntries(db, mission.kit, items);
+    if (!fit.ok) return { ok: false, error: fit.error };
     if (mission.fee > 0) {
       updateCharacter(db, { id: current.id, money: current.money - mission.fee });
     }
@@ -206,6 +212,7 @@ export interface MissionCompletion {
   reputation: number;
   perkPoints: number;
   items: MissionReward['items'];
+  overflow?: MissionReward['items'];
 }
 
 export type CompleteMissionResult =
@@ -254,9 +261,16 @@ export function completeMission(
     if (mission.rewards.reputation > 0) {
       addReputation(db, mission.factionId, mission.rewards.reputation);
     }
+    const granted: MissionReward['items'] = [];
+    const overflow: MissionReward['items'] = [];
     for (const entry of mission.rewards.items) {
+      const fit = canFitEntries(db, [entry], items);
+      if (!fit.ok) {
+        overflow.push(entry);
+        continue;
+      }
       const item = items.find((candidate) => candidate.id === entry.itemId);
-      const unique = item?.type === 'weapon' || item?.type === 'armor';
+      const unique = item?.type === 'weapon' || item?.type === 'armor' || item?.type === 'backpack';
       addItem(
         db,
         entry.itemId,
@@ -264,8 +278,11 @@ export function completeMission(
         null,
         [],
         unique,
-        item?.type === 'armor' ? rollMilitaryQuality(militaryRank) : 'common',
+        item?.type === 'armor' || item?.type === 'backpack'
+          ? rollMilitaryQuality(militaryRank)
+          : 'common',
       );
+      granted.push(entry);
     }
 
     const now = new Date().toISOString();

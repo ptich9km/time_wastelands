@@ -222,6 +222,6 @@ describe('v0.4 starting stat allocation', () => {
     });
     const stored = getCharacter(db, character.id)!;
     expect([stored.str, stored.agi, stored.int, stored.end]).toEqual([2, 2, 2, 6]);
-    expect(getInventory(db).length).toBe(3);
+    expect(getInventory(db).length).toBe(4);
   });
 });

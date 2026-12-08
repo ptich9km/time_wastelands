@@ -61,9 +61,9 @@ describe('starter kit', () => {
     db.prepare("DELETE FROM meta WHERE key = 'starter_kit_granted'").run();
 
     expect(backfillStarterKit(db, items)).toBe(true);
-    expect(getInventory(db).length).toBe(3);
+    expect(getInventory(db).length).toBe(4);
     expect(backfillStarterKit(db, items)).toBe(false); // повторно не выдаётся
-    expect(getInventory(db).length).toBe(3);
+    expect(getInventory(db).length).toBe(4);
   });
 
   it('backfill: пустая БД — ничего не делает', () => {
@@ -109,7 +109,7 @@ describe('inventory repo', () => {
   it('equipItem: pipe и jacket надеты одновременно (разные слоты)', () => {
     const char = makeChar(db);
     const equipped = getEquipped(db);
-    expect(equipped.map((e) => e.slot).sort()).toEqual(['jacket', 'weapon']);
+    expect(equipped.map((e) => e.slot).sort()).toEqual(['backpack', 'jacket', 'weapon']);
     expect(char).toBeTruthy();
   });
 
@@ -153,7 +153,7 @@ describe('inventory repo', () => {
   it('getEquipped: только надетые', () => {
     makeChar(db);
     const equipped = getEquipped(db);
-    expect(equipped).toHaveLength(2);
+    expect(equipped).toHaveLength(3);
     expect(equipped.every((e) => getInventory(db).find((r) => r.id === e.inventoryId)?.equippedSlot === e.slot)).toBe(true);
   });
 
@@ -220,13 +220,13 @@ describe('inventory API', () => {
     const res = await get('/api/inventory');
     expect(res.status).toBe(200);
     const data = await res.json();
-    expect(data.items).toHaveLength(3);
+    expect(data.items).toHaveLength(4);
     expect(data.equipped.weapon.itemId).toBe('rusty_pipe');
     expect(data.equipped.jacket.itemId).toBe('leather_jacket');
     expect(data.items.find((i: { itemId: string }) => i.itemId === 'medkit').qty).toBe(2);
-    expect(data.capacity.usedSlots).toBe(3);
-    expect(data.capacity.maxSlots).toBe(20);
-    expect(data.capacity.maxWeight).toBe(32); // 20 + 4 × str 3
+    expect(data.capacity.usedSlots).toBe(1);
+    expect(data.capacity.maxSlots).toBe(18);
+    expect(data.capacity.maxWeight).toBe(39); // 20 + 4 × str 3 + 7 kg duffel
     expect(data.capacity.apPenalty).toBe(0);
     expect(data.items[0].item.nameKey).toBeTruthy(); // полный предмет из gameData
   });

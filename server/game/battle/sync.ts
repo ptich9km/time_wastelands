@@ -24,6 +24,7 @@ import {
   setItemCondition,
 } from '../../db/inventory-repo';
 import { settleAmmoAfterBattle } from './ammo-settlement';
+import { canFitEntries } from '../items/capacity';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { contextCharacterId, runWithCharacter } from '../../db/context';
 import { applyLevelUp, xpToNextLevel } from './formulas';
@@ -80,6 +81,8 @@ export interface BattleRewards {
   levelUp: boolean;
   newLevel?: number;
   moneyLost?: number;
+  /** Loot that did not fit the cells. Never silently deleted. */
+  overflow?: LootReward[];
 }
 
 export interface SyncAfterBattleResult {
@@ -127,6 +130,46 @@ export interface SyncAfterBattleParams {
 
 function emptyRewards(): BattleRewards {
   return { xp: 0, loot: [], levelUp: false };
+}
+
+/**
+ * v0.23: adds only the loot that still fits the character's cells. Anything
+ * else is returned as overflow so the result panel can say what was left on
+ * the battlefield instead of pretending it was collected.
+ */
+function grantLoot(
+  db: Database.Database,
+  loot: LootReward[],
+  items: Item[],
+  quests: Quest[],
+): { granted: LootReward[]; overflow: LootReward[] } {
+  const granted: LootReward[] = [];
+  const overflow: LootReward[] = [];
+  for (const reward of loot) {
+    const fit = canFitEntries(
+      db,
+      [{ itemId: reward.itemId, qty: reward.qty, quality: reward.quality }],
+      items,
+    );
+    if (!fit.ok) {
+      overflow.push(reward);
+      continue;
+    }
+    const rewardItem = items.find((item) => item.id === reward.itemId);
+    addItem(
+      db,
+      reward.itemId,
+      reward.qty,
+      null,
+      quests,
+      rewardItem?.type === 'weapon' ||
+        rewardItem?.type === 'armor' ||
+        rewardItem?.type === 'backpack',
+      reward.quality ?? 'common',
+    );
+    granted.push(reward);
+  }
+  return { granted, overflow };
 }
 
 /**
@@ -403,6 +446,7 @@ function advanceDungeonAfterVictory(
   dungeons: Dungeon[],
   rewards: BattleRewards,
   killerName: string,
+  items: Item[],
 ): void {
   const runId = state.context.dungeonRunId;
   if (runId === undefined) return;
@@ -426,6 +470,14 @@ function advanceDungeonAfterVictory(
         ...entry,
       }));
       for (const entry of loot) {
+        const fit = canFitEntries(db, [entry], items);
+        if (!fit.ok) {
+          rewards.overflow = [
+            ...(rewards.overflow ?? []),
+            { itemId: entry.itemId, qty: entry.qty },
+          ];
+          continue;
+        }
         addItem(db, entry.itemId, entry.qty);
         rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });
       }
@@ -443,8 +495,13 @@ function advanceDungeonAfterVictory(
   }
 
   if (room === dungeon.rooms.length - 1) {
-    const done = completeDungeon(db, run, dungeon, null);
-    if (done.ok) rewards.loot.push(...done.rewards.items);
+    const done = completeDungeon(db, run, dungeon, null, items);
+    if (done.ok) {
+      rewards.loot.push(...done.rewards.items);
+      if (done.rewards.overflow) {
+        rewards.overflow = [...(rewards.overflow ?? []), ...done.rewards.overflow];
+      }
+    }
     return;
   }
   // The room must still be the run's current one: a stale id cannot advance.
@@ -506,6 +563,9 @@ function advanceMissionAfterVictory(
   }
   for (const entry of done.rewards.items) {
     rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });
+  }
+  if (done.rewards.overflow) {
+    rewards.overflow = [...(rewards.overflow ?? []), ...done.rewards.overflow];
   }
 }
 
@@ -612,17 +672,10 @@ function syncJoinedParticipant(
     const forced = applyResourcePity(rewards.loot, streaks);
     if (forced.length > 0) rewards.loot.push(...forced);
     saveResourceStreaks(db, character.id, streaks);
-    for (const reward of rewards.loot) {
-      const rewardItem = items.find((item) => item.id === reward.itemId);
-      addItem(
-        db,
-        reward.itemId,
-        reward.qty,
-        null,
-        quests,
-        rewardItem?.type === 'weapon' || rewardItem?.type === 'armor',
-        reward.quality ?? 'common',
-      );
+    {
+      const result = grantLoot(db, rewards.loot, items, quests);
+      rewards.loot = result.granted;
+      if (result.overflow.length > 0) rewards.overflow = result.overflow;
     }
 
     if (state.context.factionVictimId) {
@@ -862,22 +915,21 @@ function syncAfterBattleInternal(
         if (settlement.drained) log(t('battle.log.ammo_empty', lang, {}));
       }
 
-      if (rewards.loot.length > 0) {
-        const names = rewards.loot
-          .map((reward) => `${reward.itemId} ×${reward.qty}`)
-          .join(', ');
-        log(t('battle.log.loot', lang, { loot: names }));
-        for (const reward of rewards.loot) {
-          const rewardItem = items.find((item) => item.id === reward.itemId);
-          addItem(
-            db,
-            reward.itemId,
-            reward.qty,
-            null,
-            params.quests ?? [],
-            rewardItem?.type === 'weapon' || rewardItem?.type === 'armor',
-            reward.quality ?? 'common',
-          );
+      {
+        const result = grantLoot(db, rewards.loot, items, params.quests ?? []);
+        rewards.loot = result.granted;
+        if (rewards.loot.length > 0) {
+          const names = rewards.loot
+            .map((reward) => `${reward.itemId} ×${reward.qty}`)
+            .join(', ');
+          log(t('battle.log.loot', lang, { loot: names }));
+        }
+        if (result.overflow.length > 0) {
+          rewards.overflow = result.overflow;
+          const names = result.overflow
+            .map((reward) => `${reward.itemId} ×${reward.qty}`)
+            .join(', ');
+          log(t('battle.log.loot_overflow', lang, { loot: names }));
         }
       }
 
@@ -929,6 +981,7 @@ function syncAfterBattleInternal(
         params.dungeons ?? [],
         rewards,
         current.name,
+        items,
       );
       // The run belongs to the host, so the payout must run in the host's
       // character context even when a joined ally delivered the last hit.

@@ -35,6 +35,12 @@ const ITEM_ICONS = {
   energy_cell: '🔋',
   rat_pelt: '🐀',
   leather_jacket: '🧥',
+  thread: '🧵',
+  rope: '🪢',
+  duffel_bag: '🎒',
+  canvas_backpack: '🎒',
+  tactical_backpack: '🎒',
+  assault_backpack: '🎒',
 };
 
 const CRAFT_ERRORS = new Set([
@@ -48,6 +54,8 @@ const CRAFT_ERRORS = new Set([
   'no_job',
   'not_found',
   'no_character',
+  'inventory_full',
+  'needs_backpack',
 ]);
 
 function formatDuration(ms) {

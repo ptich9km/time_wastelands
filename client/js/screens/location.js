@@ -21,6 +21,8 @@ import {
   attackCaravan,
   joinBattle,
   searchPoi,
+  getActivities,
+  joinActivity,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
@@ -29,9 +31,11 @@ import { npcPortrait, spriteIcon } from '../icons.js';
 import { locationBackgroundUrl } from '../battle/backgrounds.js';
 import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
+import { professionIconElement } from '../profession-icons.js';
 import { compareNpcQuests, questErrorText, questLockedText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
 import { renderNearbyPanel } from './nearby-panel.js';
+import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -43,6 +47,62 @@ const ENVOY_FACTIONS = {
   europe_envoy: 'europe',
   china_envoy: 'china',
 };
+
+const POI_PROP_SETS = {
+  abandoned: ['car_wreck', 'car_burnt', 'cart_wreck'],
+  // The second prop atlas supplies the real breach, boot prints and anomaly.
+  ruin: ['ruin_breach'],
+  tracks: ['footprints'],
+  anomaly: ['anomaly_spot'],
+  road_wreck: ['car_wreck', 'car_burnt', 'cart_wreck'],
+  road_cache: ['crates_wood', 'crate_metal', 'barrels'],
+  tire_pile: ['tires_stack', 'tire_single'],
+  mine_collapse: ['scrap_pile'],
+  mine_cart: ['cart_wreck'],
+  mine_cache: ['crates_wood', 'crate_metal'],
+  mine_gas: ['sign_warning'],
+  mine_tracks: ['footprints'],
+  trash_dump: ['trash_dump'],
+};
+
+// Three well-separated slots in the lower-centre band. The scene never has
+// more than three POIs (desiredCount caps at 3), and 22% horizontal spacing
+// keeps two 96px props from touching even on the narrowest desktop scene.
+// The occupancy check below still guards against a future count increase.
+const POI_SLOTS = [
+  [28, 74], [50, 74], [72, 74],
+];
+const POI_MIN_DX = 15;
+
+function hashString(value) {
+  let hash = 2166136261;
+  for (const char of value) {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+// A portrait gets a single badge, in priority order: ready to turn in (`!`),
+// takeable offer (`?`), then any active quest (`•`).
+function npcQuestBadges(data, isCurrent) {
+  const badges = new Map();
+  if (!isCurrent || !data) return badges;
+  for (const quest of data.available ?? []) {
+    if (quest.canStart && quest.giverNpcId) badges.set(quest.giverNpcId, '?');
+  }
+  for (const quest of data.completed ?? []) {
+    if (quest.status === 'completed' && quest.giverNpcId) {
+      badges.set(quest.giverNpcId, '!');
+    }
+  }
+  for (const quest of data.active ?? []) {
+    if (quest.giverNpcId && !badges.has(quest.giverNpcId)) {
+      badges.set(quest.giverNpcId, '•');
+    }
+  }
+  return badges;
+}
 
 function cooldownRemainingSec(lastRestAt) {
   if (!lastRestAt) return 0;
@@ -391,27 +451,19 @@ export function renderLocation(root, locationId, options) {
   title.className = 'location-title';
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';
-  const mapBtn = document.createElement('button');
-  mapBtn.className = 'btn btn-secondary';
-  mapBtn.textContent = t('ui.location.button.map');
-  mapBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
-  mapBtn.addEventListener('click', () => options.onMap());
+  // Navigation already lives in the top game nav; the scene only keeps the
+  // route button for a distant location preview.
   const routeBtn = document.createElement('button');
   routeBtn.className = 'btn btn-secondary location-route-btn';
   routeBtn.textContent = t('ui.location.button.route');
   routeBtn.prepend(spriteIcon(['/assets/icons/ui/battle_move.png'], '➜', 'ui-icon'));
   routeBtn.hidden = true;
   routeBtn.addEventListener('click', () => options.onMap(currentLoc?.id));
-  const charBtn = document.createElement('button');
-  charBtn.className = 'btn btn-secondary';
-  charBtn.textContent = t('ui.location.button.character');
-  charBtn.prepend(spriteIcon(['/assets/icons/ui/nav_character.png'], '👤', 'ui-icon'));
-  charBtn.addEventListener('click', () => options.onCharacter());
-  buttons.append(mapBtn, routeBtn, charBtn);
+  buttons.append(routeBtn);
   head.append(title, buttons);
 
   const body = document.createElement('div');
-  body.append(head);
+  body.className = 'location-body';
   let sceneEl = null;
 
   const errorEl = document.createElement('p');
@@ -433,6 +485,17 @@ export function renderLocation(root, locationId, options) {
   let activeDungeonRun = null;
   let dungeonCatalog = [];
   let busy = false;
+  let canTravelFrom = false;
+  let sceneLoreBody = null;
+  let sceneLoreEl = null;
+  let sceneLoreSet = null;
+  let sceneLoreAboutBtn = null;
+  let sceneNpcStrip = null;
+  let scenePoiLayer = null;
+  let sceneActivityLayer = null;
+  let sceneActivityGeneration = 0;
+  let sceneHasNpcs = false;
+  let sceneHasArrows = false;
 
   function makeButton(text, disabled, onClick, iconName = null) {
     const btn = document.createElement('button');
@@ -444,6 +507,61 @@ export function renderLocation(root, locationId, options) {
     }
     btn.addEventListener('click', onClick);
     return btn;
+  }
+
+  function npcDialogHandlers() {
+    return {
+      onQuests: () => options.onQuests?.(),
+      onQuestsChanged: () => {
+        options.onQuestsChanged?.();
+        void refreshSceneBadges();
+      },
+      onContracts: () => options.onContracts?.(),
+      onCharacter: (updated) => {
+        character = updated;
+        options.onCharacterUpdated?.(updated);
+        renderActions();
+      },
+    };
+  }
+
+  function setSceneNpcBadge(button, npcId, marker) {
+    const envoyFaction = ENVOY_FACTIONS[npcId];
+    const role = envoyFaction ? t('ui.npc.role.envoy') : '';
+    const hint = marker
+      ? t(marker === '!' ? 'ui.location.scene.quest_ready'
+        : marker === '?'
+          ? 'ui.location.scene.quest_available'
+          : 'ui.location.scene.quest_active')
+      : '';
+    const fullHint = [role, hint].filter(Boolean).join(' · ');
+    const name = t(`npc.${npcId}.name`);
+    const tip = fullHint ? `${name} · ${fullHint}` : name;
+    button.dataset.tooltip = tip;
+    button.title = tip;
+    button.setAttribute('aria-label', fullHint ? `${name}. ${fullHint}` : name);
+    button.querySelector('.scene-npc-badge')?.remove();
+    if (!marker) return;
+    const badge = document.createElement('span');
+    badge.className = `scene-npc-badge ${
+      marker === '!' ? 'ready' : marker === '?' ? 'available' : 'active'
+    }`;
+    badge.textContent = marker;
+    badge.title = hint;
+    button.append(badge);
+  }
+
+  async function refreshSceneBadges() {
+    if (!sceneNpcStrip) return;
+    const res = await getQuests().catch(() => ({ status: 0, data: null }));
+    const badges = npcQuestBadges(
+      res.status === 200 ? res.data : null,
+      canTravelFrom,
+    );
+    for (const button of sceneNpcStrip.querySelectorAll('.scene-npc')) {
+      const npcId = button.dataset.npcId;
+      if (npcId) setSceneNpcBadge(button, npcId, badges.get(npcId) ?? '');
+    }
   }
 
   // v0.2-C2b: the server owns every rule (location, level, no other run/battle);
@@ -478,22 +596,41 @@ export function renderLocation(root, locationId, options) {
     const sectionTitle = document.createElement('h3');
     sectionTitle.textContent = t('ui.location.actions');
     actionsEl.append(sectionTitle);
+    actionsEl.append(buildLocationInfoBlock(currentLoc));
 
     const hpPct = character.hp_max > 0
       ? Math.round((character.hp_current / character.hp_max) * 100)
       : 0;
     const status = document.createElement('div');
+    status.className = 'location-status';
+    const rad = character.radiation;
+    const radChip = rad?.range
+      ? `<span class="location-radiation">☢ ${rad.range.min}–${rad.range.max} HP/мин</span>`
+      : '';
     status.innerHTML = `
       <div class="hp-bar"><div class="hp-bar-fill" style="width:${hpPct}%"></div>
         <span class="bar-label">${t('ui.character.hp', { cur: character.hp_current, max: character.hp_max })}</span>
       </div>
-      <p class="location-meta">${t('ui.character.money', { money: character.money })}</p>
+      <span class="location-money">${t('ui.location.status.money', { money: character.money })}</span>
+      ${radChip}
     `;
+    if (rad?.range) {
+      const chip = status.querySelector('.location-radiation');
+      const tip = t('ui.character.radiation', {
+        min: rad.range.min,
+        max: rad.range.max,
+        protection: rad.protection,
+      });
+      if (chip instanceof HTMLElement) {
+        chip.dataset.tooltip = tip;
+        chip.title = tip;
+      }
+    }
     actionsEl.append(status);
 
     // v0.21: procedural points of interest. The outcome is hidden until the
     // player spends the search: a cache pays loot, an ambush starts a battle.
-    if (currentLoc.isCurrent && currentLoc.pois?.length > 0) {
+    if (currentLoc.isCurrent && currentLoc.pois?.length > 0 && !scenePoiLayer) {
       const poiTitle = document.createElement('h4');
       poiTitle.className = 'location-poi-title';
       poiTitle.textContent = t('ui.location.poi.title');
@@ -536,6 +673,7 @@ export function renderLocation(root, locationId, options) {
           }
           renderActions();
         });
+        btn.prepend(spriteIcon(['/assets/icons/ui/battle_aim.png'], '🔍', 'ui-icon'));
         btn.classList.add('location-poi-btn');
         row.append(text, btn);
         actionsEl.append(row);
@@ -567,19 +705,26 @@ export function renderLocation(root, locationId, options) {
     }
 
     const fullHp = character.hp_current >= character.hp_max;
+    let recoveryActions = [];
 
     if (currentLoc.type === 'city') {
+      // Recovery services stay visible (the texture/disabled treatment is
+      // intentional) but at full HP they are appended after the real services
+      // instead of occupying the first two slots.
+      const recovery = [];
       const remainingSec = cooldownRemainingSec(character.last_rest_at);
-      let restText = t('ui.location.button.rest');
-      if (fullHp) restText = t('ui.location.rest.full_hp');
-      else if (remainingSec > 0) restText = t('ui.location.rest.cooldown', { sec: remainingSec });
+      const restText = fullHp
+        ? t('ui.location.rest.full_hp')
+        : remainingSec > 0
+          ? t('ui.location.rest.cooldown', { sec: remainingSec })
+          : t('ui.location.button.rest');
       const restBtn = makeButton(restText, busy || fullHp || remainingSec > 0, () =>
         runAction(rest, () => {
           messageEl.textContent = t('ui.location.rest_done');
         }),
         'service_rest',
       );
-      actionsEl.append(restBtn);
+      recovery.push(restBtn);
 
       const healCost = Math.max(5, character.hp_max - character.hp_current);
       const healBtn = makeButton(
@@ -596,7 +741,9 @@ export function renderLocation(root, locationId, options) {
       if (!fullHp && character.money < healCost) {
         healBtn.title = t('ui.location.error.not_enough_money');
       }
-      actionsEl.append(healBtn);
+      recovery.push(healBtn);
+      recoveryActions = recovery;
+      if (!fullHp) actionsEl.append(...recovery);
 
       // v0.5: the Arena belongs to Zarya, not to the character sheet. It is a
       // repeatable training fight: the trial quest is only the first reward.
@@ -644,6 +791,7 @@ export function renderLocation(root, locationId, options) {
       } else {
         const craftBtn = makeButton(t('ui.craft.button.open'), busy, () =>
           options.onCraft?.(),
+          'service_workshop',
         );
         craftBtn.classList.add('craft-open-btn');
         actionsEl.append(craftBtn);
@@ -651,9 +799,9 @@ export function renderLocation(root, locationId, options) {
 
       // v0.2-B2b: profession choice and later changes are city services.
       const professionBtn = makeButton(
-        character.profession
-          ? t('ui.profession.change')
-          : t('ui.profession.choose'),
+        // Keep the action label short so the grid row stays one line; the modal
+        // still explains whether this is a first choice or a paid change.
+        t('ui.location.button.profession'),
         busy,
         () => {
           errorEl.textContent = '';
@@ -666,6 +814,11 @@ export function renderLocation(root, locationId, options) {
             },
           });
         },
+      );
+      professionBtn.prepend(
+        character.profession
+          ? professionIconElement(character.profession, 'ui-icon')
+          : spriteIcon(['/assets/icons/ui/nav_perks.png'], '🎓', 'ui-icon'),
       );
       professionBtn.classList.add('profession-open-btn');
       actionsEl.append(professionBtn);
@@ -722,21 +875,7 @@ export function renderLocation(root, locationId, options) {
       const caravanBtn = makeButton(
         t('ui.location.button.caravan', { item: t(caravan.nameKey) }),
         busy,
-        async () => {
-          if (busy) return;
-          busy = true;
-          errorEl.textContent = '';
-          messageEl.textContent = '';
-          renderActions();
-          const res = await attackCaravan(caravan.id, getLang());
-          busy = false;
-          if (res.status === 200 && res.data?.battleId) {
-            options.onBattle?.(res.data.battleId);
-            return;
-          }
-          errorEl.textContent = t('ui.location.caravan.error');
-          renderActions();
-        },
+        () => startCaravanBattle(caravan),
         'service_caravan',
       );
       caravanBtn.classList.remove('btn-secondary');
@@ -772,13 +911,17 @@ export function renderLocation(root, locationId, options) {
       );
       actionsEl.append(medkitBtn);
     }
+
+    if (fullHp) actionsEl.append(...recoveryActions);
   }
 
   // v0.5-fix: the generated city view is one image; the regions reserved in
   // the prompt become real buttons with a hover/focus highlight.
   function buildLocationScene(loc, backgroundUrl) {
     const spots = hotspotsForLocation(loc.id);
-    if (!backgroundUrl || spots.length === 0) return null;
+    // Landmarks are optional: a location with a generated background but no
+    // reserved hotspots should still show the scene, just without click zones.
+    if (!backgroundUrl) return null;
     const scene = document.createElement('div');
     scene.className = 'location-scene';
     const image = document.createElement('img');
@@ -835,6 +978,459 @@ export function renderLocation(root, locationId, options) {
     return scene;
   }
 
+  const SCENE_ARROWS = {
+    N: '↑',
+    NE: '↗',
+    E: '→',
+    SE: '↘',
+    S: '↓',
+    SW: '↙',
+    W: '←',
+    NW: '↖',
+  };
+  const SCENE_DIRECTIONS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
+
+  function directionFor(dx, dy) {
+    const angle = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    return SCENE_DIRECTIONS[Math.round(angle / 45) % 8];
+  }
+
+  async function travelFromScene(conn) {
+    if (busy) return;
+    if (!canTravelFrom) {
+      options.onMap();
+      return;
+    }
+    busy = true;
+    errorEl.textContent = '';
+    const result = await travelWithProgress(
+      progressEl,
+      conn.to,
+      t(conn.nameKey),
+      TRAVEL_TIME_MS[conn.type] ?? TRAVEL_TIME_MS.plain,
+    );
+    busy = false;
+    if (result.status === 200) {
+      options.onTraveled(result.data);
+      return;
+    }
+    const code = result.data?.error ?? 'unknown_location';
+    errorEl.textContent =
+      code === 'active_dungeon_run'
+        ? t('ui.dungeon.error.active_dungeon_run')
+        : t(`ui.map.error.${code}`);
+  }
+
+  function buildLocationLore(loc) {
+    const lore = document.createElement('section');
+    lore.className = 'location-scene-lore';
+    lore.id = 'location-scene-lore';
+    lore.hidden = true;
+    lore.setAttribute('role', 'dialog');
+    lore.setAttribute('aria-label', t('ui.location.scene.about'));
+    const loreHead = document.createElement('div');
+    loreHead.className = 'location-scene-lore-head';
+    const loreTitle = document.createElement('h3');
+    loreTitle.textContent = t('ui.location.scene.about');
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.className = 'scene-lore-close';
+    close.textContent = '×';
+    close.setAttribute('aria-label', t('ui.location.scene.close'));
+    loreHead.append(loreTitle, close);
+    sceneLoreBody = document.createElement('div');
+    sceneLoreBody.className = 'location-scene-lore-body';
+    lore.append(loreHead, sceneLoreBody);
+    body.append(lore);
+
+    const setLore = (open) => {
+      lore.hidden = !open;
+      sceneLoreAboutBtn?.setAttribute('aria-expanded', String(open));
+      if (open) {
+        close.focus();
+      } else {
+        sceneLoreAboutBtn?.focus();
+      }
+    };
+    close.addEventListener('click', () => setLore(false));
+    lore.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setLore(false);
+    });
+    sceneLoreEl = lore;
+    sceneLoreSet = setLore;
+  }
+
+  function buildLocationInfoBlock(loc) {
+    const info = document.createElement('div');
+    info.className = 'location-scene-info location-actions-info';
+    const meta = document.createElement('span');
+    meta.className = 'scene-info-meta';
+    meta.textContent = `${TYPE_ICONS[loc.type] ?? '❓'} ${t(`ui.location.type.${loc.type}`)} · ${t('ui.location.danger', {
+      level: loc.effectiveDangerLevel ?? loc.dangerLevel,
+    })}`;
+    info.append(meta);
+    if (loc.controllingFaction) {
+      const faction = document.createElement('span');
+      faction.className = 'scene-info-chip';
+      faction.textContent = t(`faction.${loc.controllingFaction}.name`);
+      info.append(faction);
+    } else if (loc.freeCity) {
+      const free = document.createElement('span');
+      free.className = 'scene-info-chip';
+      free.textContent = t('ui.map.free_city');
+      info.append(free);
+    }
+    if (loc.event) {
+      const event = document.createElement('span');
+      event.className = `scene-info-chip scene-info-event tone-${loc.event.tone}`;
+      event.textContent = t(loc.event.nameKey);
+      event.dataset.tooltip = t(loc.event.descriptionKey);
+      event.title = t(loc.event.descriptionKey);
+      info.append(event);
+    }
+    if (sceneLoreSet) {
+      const about = document.createElement('button');
+      about.type = 'button';
+      about.className = 'scene-lore-btn';
+      about.textContent = t('ui.location.scene.about');
+      about.setAttribute('aria-expanded', String(!(sceneLoreEl?.hidden ?? true)));
+      about.setAttribute('aria-controls', 'location-scene-lore');
+      about.addEventListener('click', () => {
+        sceneLoreSet(sceneLoreEl?.hidden ?? false);
+      });
+      sceneLoreAboutBtn = about;
+      info.append(about);
+    }
+    return info;
+  }
+
+  function buildSceneOverlays(scene, loc, worldData, questBadges) {
+    const npcIds = loc.npcIds ?? [];
+    if (npcIds.length > 0) {
+      const strip = document.createElement('div');
+      strip.className = 'location-scene-npcs';
+      strip.setAttribute('aria-label', t('ui.location.scene.npcs'));
+      for (const npcId of npcIds) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scene-npc';
+        btn.dataset.npcId = npcId;
+        btn.disabled = !loc.isCurrent;
+        btn.append(npcPortrait(
+          { id: npcId, portrait: loc.npcPortraits?.[npcId] },
+          '💬',
+          'scene-npc-portrait',
+        ));
+        const envoyFaction = ENVOY_FACTIONS[npcId];
+        if (envoyFaction) {
+          btn.append(spriteIcon(
+            [`/assets/icons/factions/${envoyFaction}.png`],
+            '🏳',
+            'scene-npc-flag',
+          ));
+        }
+        setSceneNpcBadge(btn, npcId, questBadges.get(npcId) ?? '');
+        btn.addEventListener('click', () => {
+          if (!loc.isCurrent) return;
+          errorEl.textContent = '';
+          messageEl.textContent = '';
+          openNpcDialog(npcId, errorEl, npcDialogHandlers());
+        });
+        strip.append(btn);
+      }
+      scene.append(strip);
+      sceneNpcStrip = strip;
+      sceneHasNpcs = true;
+    }
+
+    const byId = new Map((worldData?.locations ?? []).map((entry) => [entry.id, entry]));
+    const here = byId.get(loc.id) ?? loc;
+    const slots = new Map();
+    if (here?.coords) {
+      for (const conn of loc.connections ?? []) {
+        const target = byId.get(conn.to);
+        if (!target?.coords) continue;
+        const dir = directionFor(
+          target.coords.x - here.coords.x,
+          target.coords.y - here.coords.y,
+        );
+        const slot = slots.get(dir) ?? 0;
+        slots.set(dir, slot + 1);
+        const type = conn.locationType ? t(`ui.location.type.${conn.locationType}`) : '';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `scene-exit scene-exit-${dir}`;
+        btn.style.setProperty('--slot', String(slot));
+        btn.textContent = SCENE_ARROWS[dir];
+        const tip = type ? `${t(conn.nameKey)} · ${type}` : t(conn.nameKey);
+        btn.dataset.tooltip = tip;
+        btn.title = tip;
+        btn.setAttribute('aria-label', t('ui.location.scene.exit_to', {
+          name: t(conn.nameKey),
+        }));
+        btn.addEventListener('click', () => void travelFromScene(conn));
+        scene.append(btn);
+        sceneHasArrows = true;
+      }
+    }
+  }
+
+  function poiPlacement(poi, index, used) {
+    const hash = hashString(`${currentLoc?.id ?? ''}:${poi.id}:${poi.siteKey}`);
+    const start = hash % POI_SLOTS.length;
+    // Walk the slot ring from the hashed start and take the first free cell.
+    // A candidate must keep POI_MIN_DX from every already placed prop; a small
+    // jitter is applied only after the cell passed that check.
+    for (let step = 0; step < POI_SLOTS.length; step += 1) {
+      const slot = POI_SLOTS[(start + step) % POI_SLOTS.length];
+      const jitterX = ((hash >>> (8 + step * 4)) % 5) - 2;
+      const jitterY = ((hash >>> (16 + step * 2)) % 3) - 1;
+      const candidate = { x: slot[0] + jitterX, y: slot[1] + jitterY };
+      const free = used.every((point) => Math.abs(point.x - candidate.x) >= POI_MIN_DX);
+      if (free) {
+        used.push(candidate);
+        return candidate;
+      }
+    }
+    // Defensive fallback for a future >3 POI set: offset inward instead of
+    // drawing two props on the same pixel.
+    const fallback = {
+      x: 30 + ((index * 17) % 40),
+      y: 64 - (index >= POI_SLOTS.length ? 12 : 0),
+    };
+    used.push(fallback);
+    return fallback;
+  }
+
+  function poiPropFor(poi) {
+    const variants = POI_PROP_SETS[poi.siteKey] ?? POI_PROP_SETS.abandoned;
+    const hash = hashString(`${currentLoc?.id ?? ''}:${poi.id}:${poi.siteKey}`);
+    return variants[hash % variants.length];
+  }
+
+  async function searchPoiFromScene(poi, button) {
+    if (busy) return;
+    busy = true;
+    errorEl.textContent = '';
+    messageEl.textContent = '';
+    button.disabled = true;
+    const res = await searchPoi(poi.id, getLang());
+    busy = false;
+    if (res.status === 200 && res.data) {
+      if (currentLoc) {
+        currentLoc.pois = (currentLoc.pois ?? []).filter((entry) => entry.id !== poi.id);
+      }
+      if (res.data.outcome === 'ambush' && res.data.battleId) {
+        options.onBattle?.(res.data.battleId);
+        return;
+      }
+      character = res.data.character ?? character;
+      options.onCharacterUpdated?.(character);
+      const loot = (res.data.loot ?? [])
+        .map((entry) => `${t(entry.nameKey)} ×${entry.qty}`)
+        .join(', ');
+      messageEl.textContent = t('ui.location.poi.found', { loot });
+      renderActions();
+      refreshScenePois();
+      return;
+    }
+    if (res.data?.error === 'poi_unavailable') {
+      if (currentLoc) {
+        currentLoc.pois = (currentLoc.pois ?? []).filter((entry) => entry.id !== poi.id);
+      }
+      messageEl.textContent = t('ui.location.poi.empty');
+      renderActions();
+      refreshScenePois();
+      return;
+    }
+    errorEl.textContent = t('ui.location.poi.error');
+    button.disabled = false;
+  }
+
+  function buildScenePois(scene, loc) {
+    const pois = loc.isCurrent ? (loc.pois ?? []) : [];
+    if (pois.length === 0) return;
+    const layer = document.createElement('div');
+    layer.className = 'scene-pois';
+    const placed = [];
+    pois.forEach((poi, index) => {
+      const point = poiPlacement(poi, index, placed);
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'scene-poi';
+      button.dataset.poiId = String(poi.id);
+      button.style.left = `${point.x}%`;
+      button.style.top = `${point.y}%`;
+      const title = t(poi.titleKey);
+      const hint = `${title} · ${t('ui.location.poi.search')}`;
+      button.dataset.tooltip = hint;
+      button.title = hint;
+      button.setAttribute('aria-label', hint);
+      const image = document.createElement('img');
+      image.className = 'scene-poi-img';
+      image.src = `/assets/poi/${poiPropFor(poi)}.png`;
+      image.alt = '';
+      image.draggable = false;
+      button.append(image);
+      const badge = document.createElement('span');
+      badge.className = 'scene-poi-badge';
+      badge.textContent = '🔍';
+      badge.setAttribute('aria-hidden', 'true');
+      button.append(badge);
+      button.addEventListener('click', () => void searchPoiFromScene(poi, button));
+      layer.append(button);
+    });
+    scene.append(layer);
+    scenePoiLayer = layer;
+  }
+
+  function refreshScenePois() {
+    scenePoiLayer?.remove();
+    scenePoiLayer = null;
+    if (sceneEl && currentLoc) buildScenePois(sceneEl, currentLoc);
+  }
+
+  async function startCaravanBattle(caravan) {
+    if (busy) return;
+    busy = true;
+    errorEl.textContent = '';
+    messageEl.textContent = '';
+    renderActions();
+    const res = await attackCaravan(caravan.id, getLang());
+    busy = false;
+    if (res.status === 200 && res.data?.battleId) {
+      options.onBattle?.(res.data.battleId);
+      return;
+    }
+    errorEl.textContent = t('ui.location.caravan.error');
+    renderActions();
+  }
+
+  async function joinSceneActivity(activity) {
+    if (busy) return;
+    busy = true;
+    errorEl.textContent = '';
+    messageEl.textContent = '';
+    const res = await joinActivity(activity.id, getLang());
+    busy = false;
+    if (res.status === 200 && res.data?.battle?.id) {
+      options.onBattle?.(res.data.battle.id);
+      return;
+    }
+    errorEl.textContent = t('ui.world.error.unavailable');
+    renderActions();
+  }
+
+  function clearSceneActivities() {
+    sceneActivityLayer?.remove();
+    sceneActivityLayer = null;
+  }
+
+  function scheduleSceneActivities(loc) {
+    const generation = ++sceneActivityGeneration;
+    clearSceneActivities();
+    if (!sceneEl || !loc.isCurrent) return;
+    getActivities()
+      .then((res) => {
+        if (generation !== sceneActivityGeneration || currentLoc?.id !== loc.id || !sceneEl) {
+          return;
+        }
+        try {
+          buildSceneActivities(
+            sceneEl,
+            loc,
+            res?.status === 200 ? res.data?.activities : null,
+          );
+        } catch (err) {
+          console.warn('scene activities unavailable', err);
+        }
+      })
+      .catch(() => {
+        // The location screen already works without the decorative layer.
+      });
+  }
+
+  function buildSceneActivities(scene, loc, activities) {
+    if (!loc.isCurrent) return;
+    const entries = [];
+    for (const caravan of loc.caravans ?? []) {
+      entries.push({
+        kind: 'caravan',
+        title: t(caravan.nameKey),
+        description: t('ui.location.caravan.event', { item: t(caravan.nameKey) }),
+        badge: '🚚',
+        caravan,
+      });
+    }
+    for (const activity of activities ?? []) {
+      if (
+        activity.kind !== 'solo_battle' ||
+        activity.locationId !== loc.id
+      ) {
+        continue;
+      }
+      entries.push({
+        kind: activitySceneKind(activity),
+        title: t(activity.titleKey),
+        description: t(activity.descriptionKey, { location: t(activity.locationNameKey) }),
+        badge: '⚔',
+        activity,
+      });
+    }
+    if (entries.length === 0) return;
+
+    clearSceneActivities();
+    const layer = document.createElement('div');
+    layer.className = 'scene-activities';
+    // Between the title and the top-right info chip: the art is square now,
+    // so it must sit beside those overlays instead of covering them.
+    const slots = [[40, 56], [62, 56], [51, 38]];
+    const used = [];
+    entries.forEach((entry, index) => {
+      let point = null;
+      for (let step = 0; step < slots.length; step += 1) {
+        const slot = slots[(index + step) % slots.length];
+        if (used.every((other) => Math.abs(other.x - slot[0]) >= 18)) {
+          point = { x: slot[0], y: slot[1] };
+          break;
+        }
+      }
+      if (!point) {
+        point = { x: 28 + ((index * 22) % 44), y: 40 + (index % 2) * 10 };
+      }
+      used.push(point);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = `scene-activity kind-${entry.kind}`;
+      button.style.left = `${point.x}%`;
+      button.style.top = `${point.y}%`;
+      const hint = entry.description ? `${entry.title} · ${entry.description}` : entry.title;
+      button.dataset.tooltip = hint;
+      button.title = hint;
+      button.setAttribute('aria-label', hint);
+      button.append(buildSceneActivityStage(entry.kind, {
+        seed: hashString(`${loc.id}:${entry.activity?.id ?? entry.caravan?.id ?? index}`),
+        controllingFaction: loc.controllingFaction,
+      }));
+      const badge = document.createElement('span');
+      badge.className = 'scene-activity-badge';
+      badge.textContent = entry.badge;
+      badge.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'scene-activity-label';
+      label.textContent = entry.title;
+      button.append(badge, label);
+      button.addEventListener('click', () => {
+        if (entry.caravan) void startCaravanBattle(entry.caravan);
+        else if (entry.activity) void joinSceneActivity(entry.activity);
+      });
+      layer.append(button);
+    });
+    scene.append(layer);
+    sceneActivityLayer = layer;
+  }
+
   async function runAction(request, onSuccess) {
     if (busy) return;
     busy = true;
@@ -860,27 +1456,48 @@ export function renderLocation(root, locationId, options) {
   }
 
   (async () => {
-    const [{ status, data: loc }, worldRes, charRes, invRes, dungeonRes, catalog] =
-      await Promise.all([
-        getLocation(locationId),
-        getWorld(),
-        getCharacter(),
-        getInventory(),
-        getDungeonCurrent().catch(() => ({ status: 0, data: null })),
-        loadDungeons(),
-      ]);
+    const [
+      { status, data: loc },
+      worldRes,
+      charRes,
+      invRes,
+      dungeonRes,
+      catalog,
+      questRes,
+    ] = await Promise.all([
+      getLocation(locationId),
+      getWorld(),
+      getCharacter(),
+      getInventory(),
+      getDungeonCurrent().catch(() => ({ status: 0, data: null })),
+      loadDungeons(),
+      getQuests().catch(() => ({ status: 0, data: null })),
+    ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
       options.onMap();
       return;
     }
     const currentId = worldRes.status === 200 ? worldRes.data.current : null;
-    const canTravelFrom = loc.isCurrent && currentId === loc.id;
+    canTravelFrom = loc.isCurrent && currentId === loc.id;
+    const questBadges = npcQuestBadges(
+      questRes.status === 200 ? questRes.data : null,
+      loc.isCurrent && currentId === loc.id,
+    );
 
     currentLoc = loc;
+    buildLocationLore(loc);
     const locationBg = locationBackgroundUrl(loc.id);
     if (locationBg) wrap.style.setProperty('--location-bg', `url(${locationBg})`);
     sceneEl = buildLocationScene(loc, locationBg);
+    if (sceneEl) {
+      buildSceneOverlays(sceneEl, loc, worldRes.status === 200 ? worldRes.data : null, questBadges);
+      buildScenePois(sceneEl, loc);
+      // Activities are decorative: fetch them after the screen is already on
+      // screen so a slow/failing /api/activities can never blank the Location
+      // tab or hold up shops, quests, travel and services.
+      scheduleSceneActivities(loc);
+    }
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     // v0.2-C2b-fix: GET /current also reports finished runs (the result screen
@@ -893,10 +1510,6 @@ export function renderLocation(root, locationId, options) {
 
     title.textContent = `${t(loc.nameKey)}${loc.isCurrent ? ` — ${t('ui.location.current')}` : ''}`;
     routeBtn.hidden = loc.isCurrent;
-
-    const meta = document.createElement('p');
-    meta.className = 'location-meta';
-    meta.textContent = `${t(`ui.location.type.${loc.type}`)} · ${t('ui.location.danger', { level: loc.dangerLevel })}`;
 
     const hazardEl = document.createElement('p');
     hazardEl.className = 'location-hazard';
@@ -1018,16 +1631,7 @@ export function renderLocation(root, locationId, options) {
       );
       btn.addEventListener('click', () => {
         errorEl.textContent = '';
-        openNpcDialog(npcId, errorEl, {
-          onQuests: () => options.onQuests?.(),
-          onQuestsChanged: () => options.onQuestsChanged?.(),
-          onContracts: () => options.onContracts?.(),
-          onCharacter: (updated) => {
-            character = updated;
-            options.onCharacterUpdated?.(updated);
-            renderActions();
-          },
-        });
+        openNpcDialog(npcId, errorEl, npcDialogHandlers());
       });
       npcList.append(btn);
     }
@@ -1040,7 +1644,7 @@ export function renderLocation(root, locationId, options) {
     if (battleEntries.length > 0) {
       battleTitle = document.createElement('h3');
       battleTitle.className = 'location-connections-title';
-      battleTitle.textContent = t('ui.location.battle.title');
+      battleTitle.textContent = t('ui.location.battle.local_title');
       battleSection = document.createElement('div');
       battleSection.className = 'location-battles';
       for (const battle of battleEntries) {
@@ -1062,6 +1666,12 @@ export function renderLocation(root, locationId, options) {
           roster.append(row);
         }
         panel.append(hostLine, roster);
+        if (!battle.joined) {
+          const note = document.createElement('p');
+          note.className = 'location-meta location-battle-note';
+          note.textContent = t('ui.location.battle.not_joined');
+          panel.append(note);
+        }
         if (battle.joined) {
           const joinBtn = document.createElement('button');
           joinBtn.className = 'btn';
@@ -1144,14 +1754,25 @@ export function renderLocation(root, locationId, options) {
       connList.append(btn);
     }
 
-    if (sceneEl) body.append(sceneEl);
-    body.append(meta);
+    // The scene and the action panel are the main window and must stay in the
+    // first viewport. Story text, NPCs and connections follow below.
+    if (sceneEl) {
+      sceneEl.append(head);
+      body.append(sceneEl);
+    } else {
+      body.append(head);
+    }
+    body.append(actionsEl, messageEl);
     if (!hazardEl.hidden) body.append(hazardEl);
     if (loc.type !== 'city') body.append(respawnEl);
-    body.append(desc, ambient, worldInfo, actionsEl, messageEl);
-    if (npcList.children.length > 0) body.append(npcList);
+    if (sceneLoreBody) {
+      sceneLoreBody.append(desc, ambient, worldInfo);
+    } else {
+      body.append(desc, ambient, worldInfo);
+    }
+    if (!sceneHasNpcs && npcList.children.length > 0) body.append(npcList);
     if (battleTitle && battleSection) body.append(battleTitle, battleSection);
-    body.append(connTitle, connList);
+    if (!sceneHasArrows) body.append(connTitle, connList);
     renderActions();
     renderNearbyPanel(loc, {
       onBattle: options.onBattle,

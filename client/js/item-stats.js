@@ -56,8 +56,27 @@ export function combatStatsText(item, baseItem = null) {
   return parts.join(' · ');
 }
 
+/** Backpack cells, capacity and load reduction in one compact line. */
+export function backpackStatsText(item, baseItem = null) {
+  if (item?.type !== 'backpack' || !item.backpack) return '';
+  const capacity = `${t('ui.item.backpack.capacity', {
+    kg: item.backpack.capacityKg,
+  })}${statDelta(item.backpack.capacityKg, baseItem?.backpack?.capacityKg)}`;
+  return [
+    t('ui.item.level', { level: item.level }),
+    t('ui.item.backpack.cells', { n: item.backpack.cells }),
+    capacity,
+    t('ui.item.backpack.load', {
+      percent: Math.round((item.backpack.loadReduction ?? 0) * 100),
+    }),
+  ].join(' · ');
+}
+
 /** One compact line for a shop row or a doll slot. */
 export function itemStatsText(item, baseItem = null) {
+  if (item?.type === 'backpack') {
+    return backpackStatsText(item, baseItem);
+  }
   if (item?.type === 'armor' && item.armor) {
     const coverage = armorCoverageText(item.armor, baseItem?.armor);
     const level = item.level ?? item.armorLevel;
@@ -82,6 +101,9 @@ export function statBuffed(item, baseItem) {
   if (item.type === 'armor') {
     return ARMOR_ZONES.some((zone) => (item.armor?.[zone] ?? 0) > (baseItem.armor?.[zone] ?? 0));
   }
+  if (item.type === 'backpack') {
+    return (item.backpack?.capacityKg ?? 0) > (baseItem.backpack?.capacityKg ?? 0);
+  }
   return false;
 }
 
@@ -97,6 +119,9 @@ export function statDebuffed(item, baseItem) {
   }
   if (item.type === 'armor') {
     return ARMOR_ZONES.some((zone) => (item.armor?.[zone] ?? 0) < (baseItem.armor?.[zone] ?? 0));
+  }
+  if (item.type === 'backpack') {
+    return (item.backpack?.capacityKg ?? 0) < (baseItem.backpack?.capacityKg ?? 0);
   }
   return false;
 }

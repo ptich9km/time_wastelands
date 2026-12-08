@@ -6,7 +6,8 @@ import type Database from 'better-sqlite3';
 import type { Character } from './character';
 import { getCharacter } from './character';
 import { updateCharacter } from '../../db/character-repo';
-import { addItem, getInventory } from '../../db/inventory-repo';
+import { addItem, getEquipped, getInventory } from '../../db/inventory-repo';
+import { canFitEntries } from '../items/capacity';
 import { activeCharacterId } from '../../db/context';
 import { addReputation } from '../../db/faction-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
@@ -60,7 +61,12 @@ export interface QuestClaimRewards extends QuestRewards {
   newLevel?: number;
 }
 
-export type ClaimQuestError = 'not_found' | 'not_completed' | 'faction';
+export type ClaimQuestError =
+  | 'not_found'
+  | 'not_completed'
+  | 'faction'
+  | 'inventory_full'
+  | 'needs_backpack';
 export type ClaimQuestResult =
   | { ok: true; rewards: QuestClaimRewards }
   | { ok: false; error: ClaimQuestError };
@@ -377,6 +383,20 @@ export function claimQuest(
       return { ok: false, error: 'faction' };
     }
 
+    const hasBackpack = getEquipped(db).some((entry) => entry.slot === 'backpack');
+    const grantsStarterBackpack =
+      !hasBackpack &&
+      quest.rewards.items.some((entry) => entry.itemId === 'duffel_bag') &&
+      (deps.items ?? []).some((item) => item.id === 'duffel_bag');
+    const fit = canFitEntries(
+      db,
+      grantsStarterBackpack
+        ? quest.rewards.items.filter((entry) => entry.itemId !== 'duffel_bag')
+        : quest.rewards.items,
+      deps.items ?? [],
+    );
+    if (!fit.ok) return { ok: false, error: fit.error };
+
     const rewards: QuestClaimRewards = {
       xp: quest.rewards.xp,
       money: quest.rewards.money,
@@ -454,13 +474,15 @@ export function claimQuest(
     const itemById = new Map((deps.items ?? []).map((item) => [item.id, item]));
     for (const reward of rewards.items) {
       const item = itemById.get(reward.itemId);
+      const equipStarterBackpack =
+        grantsStarterBackpack && reward.itemId === 'duffel_bag';
       addItem(
         db,
         reward.itemId,
         reward.qty,
-        null,
+        equipStarterBackpack ? 'backpack' : null,
         [],
-        item?.type === 'weapon' || item?.type === 'armor',
+        item?.type === 'weapon' || item?.type === 'armor' || item?.type === 'backpack',
       );
     }
 

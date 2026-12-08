@@ -384,6 +384,7 @@ function syncLanguageButtons() {
 
 function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
+  document.body.dataset.screen = screen;
   syncLanguageButtons();
   syncGameNav();
   refreshTopbar();
@@ -633,6 +634,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenQuests: () => go('quests'),
       onOpenFaction: () => go('faction'),
       onOpenLobby: () => go('lobby'),
+      initialState: getViewState('character'),
+      onStateChange: (patch) => setViewState('character', patch),
       // v0.8: stat-point spending re-renders the sheet from a fresh GET; the
       // shell cache must follow it or the next language switch shows old points.
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
@@ -695,12 +698,41 @@ async function refreshOnlineRegen() {
   }
   if (status !== 200 || !data?.character) return;
   const next = data.character;
+  const beforeHp = character.hp_current;
   const changed =
     next.hp_current !== character.hp_current ||
     next.hp_max !== character.hp_max ||
     next.regen?.perMinute !== character.regen?.perMinute;
   character = next;
   if (changed) updateHpBars(next);
+  const lost = beforeHp - next.hp_current;
+  if (lost > 0 && data.radiation?.damage > 0) {
+    showRadiationTick(lost);
+  }
+}
+
+let radiationToastTimer = null;
+
+function showRadiationTick(lost) {
+  let toast = document.getElementById('radiation-toast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'radiation-toast';
+    toast.className = 'radiation-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.append(toast);
+  }
+  toast.textContent = `☢ ${t('ui.character.radiation_toast', { hp: lost })}`;
+  toast.classList.remove('visible');
+  // Force the CSS transition to restart for a repeated tick.
+  void toast.offsetWidth;
+  toast.classList.add('visible');
+  if (radiationToastTimer) clearTimeout(radiationToastTimer);
+  radiationToastTimer = setTimeout(() => {
+    toast.classList.remove('visible');
+    radiationToastTimer = null;
+  }, 2600);
 }
 
 // Targeted HP refresh: re-rendering the whole screen would reset scroll and the
@@ -781,7 +813,26 @@ async function init() {
     if (account) go('select');
   });
   document.getElementById('logout-toggle')?.addEventListener('click', () => {
-    if (account) void logoutToAuth();
+    if (!account) return;
+    const exit = /** @type {HTMLButtonElement | null} */ (
+      document.getElementById('logout-toggle')
+    );
+    if (!exit) return;
+    if (exit.dataset.armed !== 'true') {
+      // A single click next to the music toggle used to end the session. Arm
+      // the button for three seconds instead of opening a browser confirm.
+      exit.dataset.armed = 'true';
+      exit.textContent = t('ui.topbar.exit_confirm');
+      setTimeout(() => {
+        if (exit.dataset.armed !== 'true') return;
+        delete exit.dataset.armed;
+        exit.textContent = t('ui.topbar.exit');
+      }, 3000);
+      return;
+    }
+    delete exit.dataset.armed;
+    exit.textContent = t('ui.topbar.exit');
+    void logoutToAuth();
   });
 
   armAudioOnGesture();

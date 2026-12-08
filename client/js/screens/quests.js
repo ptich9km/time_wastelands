@@ -452,18 +452,26 @@ export function renderQuests(root, options = {}) {
 
   const tabsEl = document.createElement('div');
   tabsEl.className = 'quests-tabs';
+  tabsEl.setAttribute('role', 'tablist');
+  tabsEl.setAttribute('aria-label', t('ui.quests.title'));
 
   const filterEl = document.createElement('div');
   filterEl.className = 'quests-filter';
   filterEl.setAttribute('role', 'group');
+
+  const countEl = document.createElement('p');
+  countEl.className = 'quests-count';
+  countEl.hidden = true;
 
   const messageEl = document.createElement('p');
   messageEl.className = 'quests-message';
 
   const listEl = document.createElement('div');
   listEl.className = 'quests-list';
+  listEl.id = 'quests-list';
+  listEl.setAttribute('role', 'tabpanel');
 
-  wrap.append(header, tabsEl, filterEl, messageEl, listEl);
+  wrap.append(header, tabsEl, filterEl, countEl, messageEl, listEl);
   root.replaceChildren(wrap);
 
   let state = null;
@@ -536,7 +544,13 @@ export function renderQuests(root, options = {}) {
     tabsEl.replaceChildren();
     for (const tab of TABS) {
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'btn btn-secondary quests-tab';
+      btn.dataset.tab = tab;
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-controls', 'quests-list');
+      btn.setAttribute('aria-selected', String(tab === activeTab));
+      btn.tabIndex = tab === activeTab ? 0 : -1;
       if (tab === activeTab) btn.classList.add('active');
       const count = state?.[tab]?.length ?? 0;
       btn.textContent = `${t(`ui.quests.tab.${tab}`)} (${count})`;
@@ -550,6 +564,26 @@ export function renderQuests(root, options = {}) {
     }
     renderFilters();
   }
+
+  tabsEl.addEventListener('keydown', (event) => {
+    if (!(event instanceof KeyboardEvent)) return;
+    const current = TABS.indexOf(activeTab);
+    let next = current;
+    if (event.key === 'ArrowRight') next = (current + 1) % TABS.length;
+    else if (event.key === 'ArrowLeft') next = (current - 1 + TABS.length) % TABS.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = TABS.length - 1;
+    else return;
+    event.preventDefault();
+    activeTab = TABS[next];
+    renderTabs();
+    renderList();
+    persistView();
+    const nextTab = /** @type {HTMLElement | null} */ (
+      tabsEl.querySelector(`[data-tab="${activeTab}"]`)
+    );
+    nextTab?.focus();
+  });
 
   function renderList() {
     listEl.replaceChildren();
@@ -570,6 +604,15 @@ export function renderQuests(root, options = {}) {
       nextQuestIds,
       chainInfo,
     });
+
+    const total = state?.[activeTab]?.length ?? 0;
+    countEl.hidden = activeTab !== 'available' || !state;
+    if (!countEl.hidden) {
+      countEl.textContent = t('ui.quests.count', {
+        shown: entries.length,
+        total,
+      });
+    }
 
     const nextQuests = all.filter((quest) => nextQuestIds.has(quest.questId));
     if (nextQuests.length > 0 && activeTab === 'available') {

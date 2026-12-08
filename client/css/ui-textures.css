@@ -31,7 +31,6 @@
 }
 
 /* Header strips: page header and the compact battle header. */
-.topbar,
 .battle-head {
   border: 10px solid transparent;
   border-image: var(--ui-tex-header) 90 fill / 10px / 0 stretch;
@@ -86,8 +85,8 @@
 
 .btn:disabled,
 .btn-secondary:disabled {
-  opacity: 0.62;
-  filter: grayscale(0.55) brightness(0.78);
+  opacity: 0.72;
+  filter: saturate(0.65) brightness(0.88);
 }
 
 /* Compact item and equipment slots. */

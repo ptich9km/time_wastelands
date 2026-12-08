@@ -13,6 +13,7 @@ import { getCharacter } from '../entities/character';
 import { unlockedAbilities } from '../entities/ability';
 import type { DungeonMineConfig } from '../../schemas/dungeons';
 import { pickCrateHex, rollMineCrate, scaleMobForMine } from './mine';
+import { canFitEntries } from '../items/capacity';
 import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
@@ -305,6 +306,16 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   // v0.6: a mine crate is awarded to the player who opened it, not to the
   // battle host. The state already marks it opened, so a replay cannot double.
   if (result.crateLoot) {
+    const fit = canFitEntries(
+      db,
+      [{ itemId: result.crateLoot.itemId, qty: result.crateLoot.qty }],
+      gameData.items.items,
+    );
+    if (!fit.ok) {
+      // The state is not persisted on an error, so the crate stays closed and
+      // the player can free a cell and try again.
+      return { ok: false, error: fit.error };
+    }
     addItem(db, result.crateLoot.itemId, result.crateLoot.qty);
   }
 

@@ -181,9 +181,14 @@ export function getCharacter(db: Database.Database, characterId?: number): Chara
 
 // Starter kit (stage 4b). Each entry is granted only if the item exists
 // in items.json — missing entries are skipped silently.
-const STARTER_KIT: Array<{ itemId: string; qty: number; slot: 'weapon' | 'jacket' | null }> = [
+const STARTER_KIT: Array<{
+  itemId: string;
+  qty: number;
+  slot: 'weapon' | 'jacket' | 'backpack' | null;
+}> = [
   { itemId: 'rusty_pipe', qty: 1, slot: 'weapon' },
   { itemId: 'leather_jacket', qty: 1, slot: 'jacket' },
+  { itemId: 'duffel_bag', qty: 1, slot: 'backpack' },
   { itemId: 'medkit', qty: 2, slot: null },
 ];
 

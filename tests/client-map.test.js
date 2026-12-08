@@ -83,6 +83,13 @@ describe('world map 360×360', () => {
     expect(root.querySelectorAll('.map-road')).toHaveLength(1);
     expect(root.querySelectorAll('.map-location')).toHaveLength(2);
     expect(root.querySelector('.map-location.current')).not.toBeNull();
+    expect(root.querySelector('.map-sidebar .map-panel')).not.toBeNull();
+    expect(root.querySelector('.map-sidebar .map-legend')).not.toBeNull();
+    // The place panel is a selector: no description/type/level/danger meta line.
+    expect(root.querySelector('.map-panel-meta')).toBeNull();
+    const danger = root.querySelector('.map-panel-actions .map-panel-danger');
+    expect(danger).not.toBeNull();
+    expect(danger.textContent).toContain('ui.map.panel.danger');
 
     const zarya = root.querySelector('[data-location-id="zarya"]');
     expect(Number.parseFloat(zarya.style.left)).toBeCloseTo((29 / 359) * 100, 3);

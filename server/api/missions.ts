@@ -93,7 +93,13 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.militaryRanks?.ranks ?? [],
     );
     const militaryRank = military.rank?.rank ?? 0;
-    const result = acceptMission(app.db, character, mission, militaryRank);
+    const result = acceptMission(
+      app.db,
+      character,
+      mission,
+      militaryRank,
+      app.gameData.items.items,
+    );
     if (!result.ok) {
       const status = result.error === 'not_found' ? 404 : 400;
       return reply.status(status).send({ error: result.error });

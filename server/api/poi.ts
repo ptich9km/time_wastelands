@@ -6,6 +6,7 @@ import { getCharacter } from '../game/entities/character';
 import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { addItem } from '../db/inventory-repo';
 import { getPoi, markPoiSearched } from '../game/world/poi';
+import { canFitEntries } from '../game/items/capacity';
 import { startBattle } from '../game/battle/service';
 import type { Lang } from '../i18n';
 
@@ -41,6 +42,10 @@ export async function poiRoutes(app: FastifyInstance): Promise<void> {
         const items = new Map(
           app.gameData.items.items.map((item) => [item.id, item]),
         );
+        const fit = canFitEntries(app.db, poi.loot, app.gameData.items.items);
+        if (!fit.ok) {
+          return reply.status(400).send({ error: fit.error });
+        }
         for (const entry of poi.loot) {
           addItem(app.db, entry.itemId, entry.qty);
         }

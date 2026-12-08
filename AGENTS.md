@@ -438,6 +438,73 @@ find client/js -name '*.js' -exec node --check {} \;
 - Animated mobs v0.21: all 30 ordinary sheets are cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js` + the `mobAnimation` branch in `hex-render.js`. That is the 19 level 1–6 base mobs (`ash_dog` … `spore_brute`) plus the 11 high-level sheets from `art_extraction/24-mob-animation-atlases.md`; the 19 base sheets are 4×4 but seven of them are 2752×1536 landscape cells (688×384), not 2048 square, so they are still cut with `cut-grid --cols 4 --rows 4`. The seven boss-tier sheets (`bandit_warlord`, `bandit_overlord`, `bandit_apex`, `robot_titan`, `robot_annihilator`, `spore_leviathan`, `spore_god`) are in `client/assets/bosses/<id>/` (35 frames each) and registered in `boss-sprites.js`. `spriteId` was removed from all eighteen high-level `data/mobs.json` entries; the static `<id>.png` is derived from idle_1 (48×48). Golden/elite variants are generated from that static frame, while in-battle variants use CSS filters. Four boss sheets arrived as 2752×1536 with 6×6 non-square cells; `cut-grid` handles that grid. **Do not re-add the generic static `.mob-icon` block for `boss`, `robot` or `mobAnimation` participants**: each animated branch already appends its own hidden fallback, and a second unmirrored icon under the token makes the sprite look double-headed (this was the `pipe_rat`/`spore_youth` bug fixed in v0.21).
 - Tests: `tests/v021-ammo-select.test.ts`, `tests/v021-field-map.test.ts`, `tests/v021-bank-stack.test.ts`, `tests/v021-event-ally-poi.test.ts`, `tests/v021-mob-animation.test.ts`, `tests/client-mob-sprites.test.js` (one sprite + hidden fallback for every animated id), `client-battle-attack-ux` quickbar/hotkey assertions, `client-screens` set preview/refresh, `client-tooltip`.
 
+## v0.23 backpacks and the textile chain
+
+- `rat_pelt` is now only a processing input: `craft_thread` (1 hide → 2 thread)
+  and `craft_rope` (2 thread → 1 rope) are starter, instant recipes. All 126
+  armor recipes require `thread`; the 49 that used hides keep their exact hide
+  cost as `floor(N/2)` rope + the remaining thread (N hides = 2N thread).
+- `backpack` is a separate item type (`slot: 'backpack'`, `level`, `backpack
+  { cells, capacityKg, loadReduction }`), not armor. It is in `EQUIP_SLOTS` and
+  the paper doll's fourth row, but it must stay out of armor sets, armor totals,
+  repair and radiation.
+- Cells: one unequipped inventory row is one cell. A stack never takes more than
+  one. Equipped rows do not count. Without a backpack there are five pockets and
+  only `weapon`/`throwable`/`ammo`/`armor`/`consumable`/`backpack`; `misc` and
+  `recipe` need a backpack. Backpack cells add to the five pockets.
+- `wake_up` grants `duffel_bag` and `claimQuest` auto-equips it when no backpack
+  is worn. The starter duffel is `bound`: `sellItem` and `POST
+  /api/inventory/drop` reject it, so the hide chain cannot be soft-locked.
+  Unequipping a backpack is blocked (`backpack_in_use`) when non-pocket rows or
+  more than five rows would remain.
+- Capacity checks live in `server/game/items/capacity.ts`: `canFitEntries` for
+  batches, `canCarryWithoutBackpack` for unequip. Voluntary acquisitions
+  (shop/craft/quest/mission/contract/caravan/bank/POI/dungeon) block with
+  `inventory_full`/`needs_backpack`; battle loot is split into granted and
+  `rewards.overflow` and logged as `battle.log.loot_overflow`. The mine crate is
+  also blocked before the battle state is persisted.
+- Backpack quality multiplies only `capacityKg` (common/blue/yellow/purple =
+  1.0/1.15/1.3/1.5), never cells. Crafted/shop packs are common; the five
+  named packs also drop as mission rewards with `rollMilitaryQuality`.
+- Balance: duffel/canvas/tactical/assault/named grant 13/18/26/34/39–47 cells,
+  +7/13/23/33/46–65 kg and 13/20/26/33/39–52% load-penalty reduction. Names:
+  «Струна», «Платон», «Гиви», «Моторолла», «Зубр».
+- Art: `art_extraction/26-backpack-atlas.md` cuts `import/atlas_backpacks.png`
+  (4×4, 9 used panels, 3 reserve) into `client/assets/icons/equipment/`.
+  Thread/rope icons are temporary procedural 32×32 files in `icons/loot/`.
+- Test characters use `gm_backpack` (999 cells, service item) because the seed
+  gives them the whole catalogue; a normal duffel would block every new pickup.
+- Tests: `tests/v023-backpacks.test.ts` covers the chain, cells, pockets,
+  quality and unequip guard. Existing `stage4b`, `v04-character-create`,
+  `stage-c5`, `stage-c6a/c6c` expectations were updated for the fourth starter
+  row and the new recipe counts.
+
+## v0.24 desktop UI shell
+
+- The game title banner is gone. The topbar only exists on auth/select for the
+  RU/EN buttons; `body[data-screen]` in `main.js` controls it. Feed, characters,
+  logout and music live in `.game-nav-actions` inside `#game-nav`.
+- `body` min-width is 1024px; `.screen` has no top padding, the nav has no
+  bottom border/margin, and `#screen-root` has no top margin. The location
+  root also drops its 24px inset so the scene starts directly under the nav.
+- Location: the title is overlaid inside `.location-scene`; only the foreign-
+  location route button remains there (map/character live in the game nav).
+  The scene is `min(100%, calc(48vh * 2048/816))` and centered;
+  `.location-actions` is an auto-fit grid (2–4 columns) with a compact one-line
+  HP + money status; description/NPC/connections follow below.
+  At `max-height: 640px` the scene and actions sit in two columns. Do not put
+  the description back above the actions: it pushes the commands off a laptop.
+- Battle: `max-height: 1180px` switches to compact mode. The map is 840px
+  (1100px at ≥1600 wide), the roster starts collapsed and is hidden at ≤800px,
+  the quickbar/WS status/mute are hidden at ≤760px, and command groups become
+  one row each. On `max-width: 1100px` the title is hidden and the HUD keeps a
+  truncated weapon line because the weapon card stacks below the field.
+- The right rail is hidden below 1280px. `ui-textures.css` loads after
+  `battle.css`, so battle panel border overrides need
+  `body:has(.battle-screen) ...` specificity.
+- Tests: `tests/client-battle-attack-ux.test.js` pins the short-viewport
+  collapsed roster and the toggle.
+
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.
 - `import/` holds original-game assets and is ignored; do not add or commit it.

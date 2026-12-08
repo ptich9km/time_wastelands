@@ -10,7 +10,7 @@ import { createBattle } from '../server/db/battle-repo';
 import { runWithCharacter } from '../server/db/context';
 import { buildBattleState, buildPlayerParticipant } from '../server/game/battle/start';
 import { syncAfterBattle } from '../server/game/battle/sync';
-import { getInventory } from '../server/db/inventory-repo';
+import { addItem, getInventory } from '../server/db/inventory-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
@@ -47,6 +47,9 @@ describe('v0.6-LAN joined rewards', () => {
       items: gameData.items.items,
       newGame: true,
     });
+    // Production characters receive the starter duffel from wake_up.
+    runWithCharacter(host.id, () => addItem(db, 'duffel_bag', 1, 'backpack'));
+    runWithCharacter(guest.id, () => addItem(db, 'duffel_bag', 1, 'backpack'));
 
     const mob = gameData.mobs.mobs.find((entry) => entry.id === 'pipe_rat')!;
     const state = runWithCharacter(host.id, () =>
@@ -125,6 +128,9 @@ describe('v0.6-LAN joined rewards', () => {
       items: gameData.items.items,
       newGame: true,
     });
+    // Production characters receive the starter duffel from wake_up.
+    runWithCharacter(host.id, () => addItem(db, 'duffel_bag', 1, 'backpack'));
+    runWithCharacter(guest.id, () => addItem(db, 'duffel_bag', 1, 'backpack'));
 
     const mob = gameData.mobs.mobs.find((entry) => entry.id === 'pipe_rat')!;
     const state = runWithCharacter(host.id, () =>

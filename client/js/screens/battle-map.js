@@ -748,6 +748,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   const hpFillEl = /** @type {HTMLElement} */ (el.querySelector('.battle-hp-fill'));
   const psiFillEl = /** @type {HTMLElement} */ (el.querySelector('.battle-psi-fill'));
   rosterToggle.textContent = '▾';
+  // Laptops and 125% zoom cannot fit an expanded roster, the field and the
+  // command bar at once. Start collapsed; the toggle still expands it.
+  if (window.innerHeight <= 1000) {
+    rosterEl.classList.add('collapsed');
+    rosterToggle.textContent = '▸';
+  }
   logToggle.textContent = '▾';
   const abandonBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-btn'));
   const skipBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-skip-btn'));

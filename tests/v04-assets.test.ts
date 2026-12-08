@@ -108,3 +108,21 @@ describe('v0.4 sprite assets', () => {
     }
   });
 });
+
+describe('v0.25 scene and POI art', () => {
+  it('scene vignettes are 512x512 PNGs', () => {
+    for (const id of ['caravan', 'faction_call', 'stalker']) {
+      const file = clientFile(`/assets/scene/${id}.png`);
+      expect(fs.existsSync(file), `missing scene vignette ${id}`).toBe(true);
+      expect(pngSize(file), id).toEqual({ width: 512, height: 512 });
+    }
+  });
+
+  it('new POI props are 96x96 PNGs', () => {
+    for (const id of ['ruin_breach', 'footprints', 'anomaly_spot']) {
+      const file = clientFile(`/assets/poi/${id}.png`);
+      expect(fs.existsSync(file), `missing POI prop ${id}`).toBe(true);
+      expect(pngSize(file), id).toEqual({ width: 96, height: 96 });
+    }
+  });
+});

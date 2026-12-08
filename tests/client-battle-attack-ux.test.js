@@ -386,9 +386,11 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-log-filter[data-filter="damage"]')).toBeTruthy();
 
     const toggle = container.querySelector('.battle-roster-toggle');
-    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
-    toggle.click();
+    // jsdom's default 768px viewport is a short screen: the roster starts
+    // collapsed so the field and command bar fit together.
     expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(true);
+    toggle.click();
+    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
 
     const damageFilter = container.querySelector('.battle-log-filter[data-filter="damage"]');
     damageFilter.click();

@@ -38,8 +38,18 @@ interface PoiRow {
 }
 
 const POI_REFRESH_MS = 10 * 60 * 1000;
-const SITES = ['abandoned', 'anomaly', 'tracks', 'ruin'] as const;
 const CACHE_ITEMS = ['scrap_metal', 'polymer', 'wood', 'sulfur', 'chemicals'];
+
+// POI fiction must match the terrain: a road should not hide a collapsed
+// mine drift, and a mine should not offer a roadside car wreck.
+const SITE_POOLS: Record<string, string[]> = {
+  road: ['abandoned', 'road_wreck', 'road_cache', 'tire_pile', 'tracks'],
+  mine: ['mine_collapse', 'mine_cart', 'mine_cache', 'mine_gas', 'mine_tracks'],
+  ruins: ['ruin', 'anomaly', 'trash_dump', 'tracks'],
+  waste: ['abandoned', 'anomaly', 'trash_dump', 'tracks'],
+  camp: ['abandoned', 'tracks', 'trash_dump'],
+};
+const DEFAULT_SITES = ['abandoned', 'anomaly', 'tracks', 'ruin'];
 
 function parseJson<T>(value: string, fallback: T): T {
   try {
@@ -192,18 +202,35 @@ export function ensureLocationPois(params: {
   const now = params.now ?? Date.now();
   const rng = params.rng ?? Math.random;
   const existing = listPois(db, character.id, location.id);
-  const active = existing.filter((poi) => poi.status === 'active');
+  const pool = SITE_POOLS[location.type] ?? DEFAULT_SITES;
+  const nowIso = new Date(now).toISOString();
+  // Old saves may contain a POI whose site no longer fits this terrain (for
+  // example a collapsed ruin generated on a road). Retire it and materialize a
+  // valid replacement without waiting for the normal 10-minute refresh.
+  let repaired = false;
+  for (const poi of existing) {
+    if (poi.status === 'active' && !pool.includes(poi.siteKey)) {
+      db.prepare(
+        "UPDATE location_pois SET status = 'searched', resolved_at = ? WHERE id = ?",
+      ).run(nowIso, poi.id);
+      poi.status = 'searched';
+      poi.resolvedAt = nowIso;
+      repaired = true;
+    }
+  }
+  const active = existing.filter(
+    (poi) => poi.status === 'active' && pool.includes(poi.siteKey),
+  );
   const count = desiredCount(location);
   if (active.length >= count) return active;
   // A searched point is replaced 10 minutes after the search, even when other
   // points are still untouched. The timestamp is touched by markPoiSearched().
-  if (!refreshAllowed(db, character.id, location.id, now)) return active;
+  if (!refreshAllowed(db, character.id, location.id, now) && !repaired) return active;
 
   const danger = location.dangerLevel;
   const missing = count - active.length;
-  const nowIso = new Date(now).toISOString();
   for (let i = 0; i < missing; i += 1) {
-    const siteKey = SITES[Math.floor(rng() * SITES.length)] ?? SITES[0];
+    const siteKey = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     const ambushChance = 0.35 + Math.min(0.25, danger / 300);
     const ambushMobs = rollAmbush(location, danger, rng);
     const wantAmbush = rng() < ambushChance && ambushMobs.length > 0;
@@ -224,7 +251,7 @@ export function ensureLocationPois(params: {
   }
   markRefreshed(db, character.id, location.id, now);
   return listPois(db, character.id, location.id).filter(
-    (poi) => poi.status === 'active',
+    (poi) => poi.status === 'active' && pool.includes(poi.siteKey),
   );
 }
 

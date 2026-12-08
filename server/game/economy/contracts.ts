@@ -28,6 +28,7 @@ import {
   repairReputation,
 } from '../../db/faction-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
+import { canFitEntries } from '../items/capacity';
 import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
 import type { PerkBonuses } from '../entities/perk';
@@ -300,7 +301,9 @@ export type ContractResult =
         | 'not_found'
         | 'not_active'
         | 'not_ready'
-        | 'missing_cargo';
+        | 'missing_cargo'
+        | 'inventory_full'
+        | 'needs_backpack';
     };
 
 export interface ContractAcceptDeps {
@@ -330,6 +333,10 @@ export function acceptContract(
     ?? ownFactionGate(character, contract)
     ?? repairGate(db, contract);
   if (blocked) return { ok: false, error: blocked };
+  if (contract.cargo) {
+    const fit = canFitEntries(db, [contract.cargo], items);
+    if (!fit.ok) return { ok: false, error: fit.error };
+  }
 
   db.transaction(() => {
     startContract(db, contract.id, new Date(now).toISOString());
@@ -341,7 +348,7 @@ export function acceptContract(
         contract.cargo.qty,
         null,
         [],
-        item?.type === 'weapon' || item?.type === 'armor',
+        item?.type === 'weapon' || item?.type === 'armor' || item?.type === 'backpack',
       );
     }
   })();
@@ -516,6 +523,8 @@ export function claimContract(
       rewards.rankUp = granted.rankUp;
     }
 
+    const fit = canFitEntries(db, rewards.items, deps.items ?? []);
+    if (!fit.ok) return { ok: false, error: fit.error };
     const itemById = new Map((deps.items ?? []).map((item) => [item.id, item]));
     for (const reward of rewards.items) {
       const item = itemById.get(reward.itemId);
@@ -525,7 +534,7 @@ export function claimContract(
         reward.qty,
         null,
         [],
-        item?.type === 'weapon' || item?.type === 'armor',
+        item?.type === 'weapon' || item?.type === 'armor' || item?.type === 'backpack',
       );
     }
 

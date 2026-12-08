@@ -6,6 +6,7 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
 import { addItem } from '../../db/inventory-repo';
+import { canFitEntries } from '../items/capacity';
 import {
   getCaravan,
   listActiveCaravans,
@@ -81,13 +82,21 @@ export function claimCaravan(
     markCaravan(db, caravanId, 'robbed', characterId);
     return null;
   }
+  const fit = canFitEntries(db, [{ itemId: item.id, qty: 1 }], items);
+  if (!fit.ok) {
+    // The caravan is still consumed: the player chose to fight while already
+    // over the limit. The loss is visible in the result, not silent inventory
+    // corruption.
+    markCaravan(db, caravanId, 'robbed', characterId);
+    return null;
+  }
   addItem(
     db,
     item.id,
     1,
     null,
     [],
-    item.type === 'weapon' || item.type === 'armor',
+    item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
   );
   markCaravan(db, caravanId, 'robbed', characterId);
   return item.id;

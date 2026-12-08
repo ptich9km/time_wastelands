@@ -14,12 +14,7 @@
 <body>
   <main class="screen">
     <header class="topbar">
-      <h1 class="game-title" data-i18n="ui.title">…</h1>
       <div class="lang-switch">
-        <button class="lang-btn topbar-action" id="feed-toggle" type="button" data-i18n="ui.topbar.feed" hidden>Хроника</button>
-        <button class="lang-btn topbar-action" id="characters-toggle" type="button" data-i18n="ui.topbar.characters">Персонажи</button>
-        <button class="lang-btn topbar-action" id="logout-toggle" type="button" data-i18n="ui.topbar.exit">Выход</button>
-        <button class="lang-btn music-btn" id="music-toggle" type="button" aria-pressed="true">🎵</button>
         <button class="lang-btn" data-lang="ru" data-i18n="ui.lang.ru">RU</button>
         <button class="lang-btn" data-lang="en" data-i18n="ui.lang.en">EN</button>
       </div>
@@ -41,6 +36,12 @@
         <span class="game-nav-icon" data-icon="quests"></span>
         <span data-i18n="ui.nav.quests">Квесты</span>
       </button>
+      <div class="game-nav-actions">
+        <button class="lang-btn topbar-action" id="feed-toggle" type="button" data-i18n="ui.topbar.feed" hidden>Хроника</button>
+        <button class="lang-btn topbar-action" id="characters-toggle" type="button" data-i18n="ui.topbar.characters">Персонажи</button>
+        <button class="lang-btn topbar-action" id="logout-toggle" type="button" data-i18n="ui.topbar.exit">Выход</button>
+        <button class="lang-btn music-btn" id="music-toggle" type="button" aria-pressed="true">🎵</button>
+      </div>
     </nav>
     <section class="panel" id="screen-root"></section>
   </main>

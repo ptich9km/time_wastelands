@@ -177,6 +177,20 @@ export const MiscItemSchema = BaseItem.extend({
   type: z.literal('misc'),
 });
 
+// v0.23: backpacks are their own equipment type. They grant inventory cells
+// and carry capacity, but they are not armor: no hit zones, sets or repair.
+export const BackpackItemSchema = BaseItem.extend({
+  type: z.literal('backpack'),
+  slot: z.literal('backpack'),
+  level: z.number().int().min(1),
+  backpack: z.object({
+    cells: z.number().int().min(1).max(999),
+    capacityKg: z.number().min(0).max(10000),
+    // Share of the carried weight ignored by the AP load penalty.
+    loadReduction: z.number().min(0).max(0.9),
+  }),
+});
+
 // v0.6: one-use recipe scroll. L5-L8 armor recipes drop from bosses, golden
 // NPCs and enlistment-office rewards; using the scroll starts one craft and
 // consumes it, while L2-L4 stay trainer-taught permanent recipes.
@@ -187,7 +201,7 @@ export const RecipeItemSchema = BaseItem.extend({
 
 export const ItemSchema = z.discriminatedUnion('type', [
   WeaponItemSchema, ArmorItemSchema, ConsumableItemSchema, AmmoItemSchema,
-  ThrowableItemSchema, MiscItemSchema, RecipeItemSchema,
+  ThrowableItemSchema, MiscItemSchema, RecipeItemSchema, BackpackItemSchema,
 ]);
 
 export const ItemsFileSchema = z.object({

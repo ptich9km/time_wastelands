@@ -6,8 +6,11 @@ import type { Item } from '../../schemas/items';
 import type { InventoryRow } from '../../db/inventory-repo';
 import { ammoRoundCount } from './ammo';
 
-export function carryCapacity(str: number, multiplier = 1): number {
-  return Math.max(1, Math.round((20 + 4 * Math.max(0, str)) * Math.max(0.01, multiplier)));
+export function carryCapacity(str: number, multiplier = 1, bonusKg = 0): number {
+  return Math.max(
+    1,
+    Math.round((20 + 4 * Math.max(0, str)) * Math.max(0.01, multiplier) + Math.max(0, bonusKg)),
+  );
 }
 
 export function inventoryWeight(
@@ -25,9 +28,17 @@ export function inventoryWeight(
 }
 
 /** TZ-style load penalty: above 50% load the character loses battle AP. */
-export function loadApPenalty(usedWeight: number, maxWeight: number): number {
+export function loadApPenalty(
+  usedWeight: number,
+  maxWeight: number,
+  loadReduction = 0,
+): number {
   if (maxWeight <= 0) return 0;
-  const ratio = usedWeight / maxWeight;
+  // A backpack absorbs part of the carried weight before the ratio is
+  // calculated, so the reduction is smooth instead of losing to Math.ceil.
+  const reduction = Math.min(0.9, Math.max(0, loadReduction));
+  const effectiveWeight = usedWeight * (1 - reduction);
+  const ratio = effectiveWeight / maxWeight;
   if (ratio <= 0.5) return 0;
   return Math.min(10, Math.max(1, Math.ceil((ratio - 0.5) * 10)));
 }

@@ -102,6 +102,40 @@ def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
     return clean, alpha
 
 
+def despill_magenta(clean: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Drop magenta-tinted shadow and fringe left by a dark chroma background.
+
+    Some generators return a dark magenta (#BC406C-ish) instead of #FF00FF,
+    and the prop shadow blends into it. The shadow shares the magenta hue at
+    every brightness, so a colour-distance key alone keeps a purple halo.
+    Any pixel where both R and B sit clearly above G is a chroma/shadow pixel,
+    not a wasteland prop colour (rust has high R but low B).
+    """
+    a = clean.astype(np.int16)
+    r, g, b = a[..., 0], a[..., 1], a[..., 2]
+    magenta = (r - g > 22) & (b - g > 10) & (r > 45) & (b > 30)
+    out_alpha = alpha.copy()
+    out_alpha[magenta] = 0.0
+    return clean, out_alpha
+
+
+def neutralize_red_ground(clean: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Remove the pink/magenta cast from baked dirt and shadow around a prop.
+
+    The image generators often paint a ground shadow onto the chroma backdrop.
+    The result is opaque reddish-brown, so the magenta matte and ``--despill``
+    alone leave a pink rim when the prop is composited over a dark scene.
+    Neutralize low-saturation red-brown pixels while keeping saturated flags
+    and rust (their blue channel is far below green) intact.
+    """
+    out = clean.copy()
+    r, g, b = out[..., 0].astype(np.int16), out[..., 1].astype(np.int16), out[..., 2].astype(np.int16)
+    ground = (alpha > 0) & (g > 40) & ((r - g) > 10) & ((b - g) > -20)
+    out[..., 0] = np.where(ground, np.minimum(255, g + 7), r).astype(np.uint8)
+    out[..., 2] = np.where(ground, np.maximum(0, g - 5), b).astype(np.uint8)
+    return out, alpha
+
+
 def label_components(mask: np.ndarray) -> tuple[np.ndarray, int]:
     """4-connected component labelling with an explicit stack."""
     m = mask > 0.35
@@ -463,7 +497,8 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
              canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
              figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
              tol: float = 45.0, min_ratio: float = 0.03,
-             keep_ratio: float = 0.05, align: str = "bottom") -> dict:
+             keep_ratio: float = 0.05, align: str = "bottom",
+             despill: bool = False, neutralize_ground: bool = False) -> dict:
     """Cut a fixed grid atlas cell by cell, writing ``<name>.png`` per cell.
 
     ``cut_sheet`` follows the widest row of figures, which is right for single
@@ -489,6 +524,10 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
         cell = rgb[cy * cell_h:(cy + 1) * cell_h, cx * cell_w:(cx + 1) * cell_w]
         ref = corner_median(cell)
         clean, alpha = sheet_alpha(cell, ref, tol)
+        if despill:
+            clean, alpha = despill_magenta(clean, alpha)
+        if neutralize_ground:
+            clean, alpha = neutralize_red_ground(clean, alpha)
         boxes = component_boxes(alpha > 0.5, min_ratio=min_ratio)
         if not boxes:
             print(f"WARNING {name}: cell {cx},{cy} is empty (grid misaligned?)")
@@ -639,6 +678,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--feet-y", type=int, default=FEET_Y)
     p.add_argument("--tol", type=float, default=45.0)
     p.add_argument("--align", choices=("bottom", "center"), default="bottom")
+    p.add_argument("--despill", action="store_true",
+                   help="remove magenta-tinted shadow/fringe (dark chroma atlases)")
+    p.add_argument("--neutralize-ground", action="store_true",
+                   help="neutralize baked red-brown ground/shadow fringe")
 
     p = sub.add_parser("check", help="validate exported frames")
     p.add_argument("directory", type=Path)
@@ -681,7 +724,8 @@ def main(argv: list[str] | None = None) -> int:
         names = [n.strip() for n in args.names.split(",") if n.strip()]
         meta = cut_grid(args.image, args.out, names, args.cols, args.rows,
                         (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
-                        args.tol, align=args.align)
+                        args.tol, align=args.align, despill=args.despill,
+                        neutralize_ground=args.neutralize_ground)
         return 1 if meta["empty"] else 0
     if args.command == "check":
         ok = check_frames(args.directory, args.expect,

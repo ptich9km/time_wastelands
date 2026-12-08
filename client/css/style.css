@@ -42,7 +42,7 @@
 
 body {
   margin: 0;
-  min-width: 1280px;
+  min-width: 1024px;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
@@ -50,27 +50,30 @@ body {
   font-size: 15px;
 }
 
+/* v0.24: the game is an application, not a landing page. The old title
+   banner and its 48px ceiling gap are gone; the nav is the first row. */
 .screen {
-  max-width: 960px;
+  max-width: 1600px;
   margin: 0 auto;
-  padding: 48px 32px;
+  padding: 0 20px 24px;
 }
 
 .topbar {
-  display: flex;
+  display: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding-bottom: 24px;
-  border-bottom: 1px solid var(--border);
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 0 0;
 }
 
-.game-title {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: var(--accent);
+body[data-screen='auth'] .topbar,
+body[data-screen='select'] .topbar {
+  display: flex;
+}
+
+body[data-screen='auth'] .screen,
+body[data-screen='select'] .screen {
+  padding-top: 16px;
 }
 
 .lang-switch {
@@ -142,6 +145,18 @@ body {
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* The screen root is the page itself, not a stacked card. Its old 32px top
+   margin created the visible gap under the navigation. */
+#screen-root {
+  margin-top: 0;
+}
+
+/* The location scene and action grid own the frame; the old 24px inset only
+   pushed the art down and made 1366×768 scroll. */
+#screen-root:has(.location-screen) {
+  padding: 0;
 }
 
 #stage-message {
@@ -661,7 +676,7 @@ body {
 
 /* Stage 3: world map */
 .map-screen {
-  margin-top: 24px;
+  margin-top: 0;
 }
 
 .map-head, .location-head {
@@ -747,7 +762,7 @@ body {
 
 /* Stage 3: location screen */
 .location-screen {
-  margin-top: 24px;
+  margin-top: 0;
   position: relative;
   isolation: isolate;
 }
@@ -773,8 +788,9 @@ body {
 /* v0.5-fix: generated city scene with reserved clickable landmarks */
 .location-scene {
   position: relative;
+  width: min(100%, calc(48vh * (2048 / 816)));
   aspect-ratio: 2048 / 816;
-  margin: 0 0 16px;
+  margin: 0 auto 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
@@ -854,6 +870,27 @@ body {
   margin-bottom: 16px;
 }
 
+/* The location title and its two buttons ride on top of the scene instead of
+   eating a whole row above it. */
+.location-scene .location-head {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  margin: 0;
+  padding: 10px 14px;
+  align-items: flex-start;
+  background: linear-gradient(180deg, rgba(15, 12, 10, 0.82), rgba(15, 12, 10, 0));
+}
+
+.location-scene .location-title {
+  font-size: 18px;
+  text-shadow: 0 2px 4px #000;
+}
+
+.location-scene .screen-buttons {
+  margin-top: 0;
+}
+
 .location-meta {
   margin: 0 0 12px;
   font-family: 'JetBrains Mono', monospace;
@@ -880,16 +917,55 @@ body {
 
 /* Stage 06b-fix: out-of-battle recovery panel */
 .location-actions {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 6px;
+  margin: 8px 0 0;
+  padding: 10px;
+}
+
+.location-actions > h3,
+.location-actions > h4,
+.location-actions > .location-status,
+.location-actions > .location-meta,
+.location-actions > .location-poi,
+.location-actions > .location-poi-title,
+.location-actions > .location-action-message {
+  grid-column: 1 / -1;
+}
+
+.location-actions > .btn {
+  width: 100%;
 }
 
 .location-actions h3 {
   margin: 0;
   font-size: 15px;
   color: var(--accent);
+}
+
+.location-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.location-status .hp-bar {
+  flex: 0 1 240px;
+  height: 18px;
+  margin: 0;
+}
+
+.location-status .bar-label {
+  font-size: 11px;
+}
+
+.location-money {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+  white-space: nowrap;
 }
 
 .location-actions .location-meta {
@@ -1275,7 +1351,8 @@ body {
   grid-template-areas:
     "weapon figure head"
     "jacket figure torso"
-    "legs figure boots";
+    "legs figure boots"
+    "backpack backpack backpack";
   gap: 8px;
   align-items: stretch;
 }
@@ -1400,7 +1477,8 @@ body {
       "figure figure"
       "weapon head"
       "jacket torso"
-      "legs boots";
+      "legs boots"
+      "backpack backpack";
   }
 
   .char-inventory .inventory-layout {
@@ -2592,10 +2670,6 @@ img.profession-card-icon {
 .profession-choose-btn {
   margin-top: auto;
   width: 100%;
-}
-
-.profession-open-btn {
-  margin-top: 8px;
 }
 
 /* v0.2-C1b: quest log screen. */
@@ -6712,8 +6786,18 @@ img.faction-card-icon {
 .map-panel-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
   margin-top: 8px;
+}
+
+.map-panel-danger {
+  flex: 1 0 100%;
+  margin: 0 0 2px;
+  color: #d99172;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.4px;
 }
 
 .map-panel-actions .btn {
@@ -7085,6 +7169,51 @@ img.faction-card-icon {
   margin: 6px 0 0;
 }
 
+/* Laptop-height battle: collapse the roster by default (JS adds the class),
+   shrink the field, and compact the command bar so map + commands fit. */
+@media (max-height: 1180px) {
+  .battle-map-wrap {
+    margin-top: 8px;
+    padding: 6px;
+  }
+
+  .battle-map-view {
+    width: min(100%, 760px);
+  }
+
+  .battle-roster {
+    margin-top: 8px;
+    padding: 4px 10px;
+  }
+
+  .battle-actions {
+    margin-top: 8px;
+    padding: 8px 10px;
+  }
+
+  .battle-quickbar {
+    margin-bottom: 4px;
+    gap: 4px;
+  }
+
+  .battle-buttons {
+    gap: 4px 10px;
+  }
+
+  .battle-group {
+    gap: 2px;
+  }
+
+  .battle-group-label {
+    font-size: 9px;
+  }
+
+  .battle-actions .btn {
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+}
+
 @media (max-width: 1100px) {
   .battle-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -7311,10 +7440,17 @@ img.faction-card-icon {
 .game-nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
-  margin: 12px 0 16px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
+  margin: 0;
+  padding: 6px 0 8px;
+}
+
+.game-nav-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .game-nav[hidden] {
@@ -7384,4 +7520,1109 @@ img.faction-card-icon {
     margin-left: auto;
     margin-right: 340px;
   }
+}
+
+/* Laptop screens at 125% zoom fall below 1280 CSS pixels. The rail is useful
+   but secondary; hiding it keeps the location window and battle usable. */
+@media (max-width: 1279px) {
+  .right-rail {
+    display: none;
+  }
+}
+
+/* Short viewports (1366×768 at 125%) need a smaller scene so the action grid
+   still fits below it. */
+@media (max-height: 720px) {
+  .location-actions {
+    gap: 4px;
+    padding: 8px;
+  }
+}
+
+@media (max-width: 640px) {
+  .location-status {
+    flex-wrap: wrap;
+  }
+
+  .location-status .hp-bar {
+    flex-basis: 100%;
+  }
+}
+
+/* Very short screens cannot stack a wide scene and a full command grid. Put
+   the commands in a right column; the scene keeps its full aspect ratio. */
+@media (max-height: 640px) {
+  .location-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 8px;
+    align-items: start;
+  }
+
+  .location-body > .location-scene {
+    grid-column: 1;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+  }
+
+  .location-body > .location-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    margin: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px;
+  }
+
+  .location-body > .location-action-message {
+    grid-column: 1;
+  }
+
+  .location-body > *:not(.location-scene):not(.location-actions):not(.location-action-message) {
+    grid-column: 1 / -1;
+  }
+
+  .location-actions .btn {
+    padding: 2px 6px;
+    font-size: 12px;
+  }
+}
+
+/* v0.25 UX audit fixes: keyboard focus, compact character tabs, map sidebar
+   details, quest counts and larger rail targets. */
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.topbar-action[data-armed='true'] {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Character sheet: the page is split into four compact tabs instead of one
+   1.7kpx column. Equipment is the default tab, so gear is visible immediately. */
+.char-sheet-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 7px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.char-sheet-head[hidden] {
+  display: none;
+}
+
+.char-sheet-name {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.char-sheet-location {
+  opacity: 0.75;
+}
+
+.char-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 8px 0 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.char-tab {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.char-tab:hover {
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.char-tab.active {
+  color: var(--accent);
+  border-color: var(--border);
+  background: var(--panel);
+}
+
+.char-tab-panel[hidden] {
+  display: none;
+}
+
+.char-tab-panel > .panel {
+  margin-top: 0;
+}
+
+/* The inventory owns its own scroll inside its tab; the page no longer scrolls
+   together with a 620px inner list. */
+.char-inventory-body {
+  max-height: calc(100vh - 300px);
+  min-height: 180px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+@media (max-height: 700px) {
+  .char-doll-slot {
+    min-height: 58px;
+  }
+
+  .char-doll-figure-wrap {
+    min-height: 190px;
+  }
+
+  .char-doll-figure {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+/* Map: details and legend live beside the field, and the square is capped by
+   viewport height so the map never pushes its own panel off-screen. */
+.map-layout {
+  align-items: start;
+}
+
+.map-sidebar {
+  height: min(720px, calc(100vh - 190px));
+  max-height: none;
+}
+
+.map-sidebar .map-panel {
+  margin: 0;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  border-radius: 0;
+}
+
+.map-sidebar .map-place-list {
+  flex: 1 1 0;
+  min-height: 80px;
+  overflow-y: auto;
+}
+
+.map-sidebar .map-legend {
+  display: block;
+  flex: 0 0 auto;
+  max-height: 150px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow-y: auto;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-size: 11px;
+}
+
+.map-legend > summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.map-legend[open] > summary {
+  margin-bottom: 6px;
+}
+
+.map-legend-group {
+  margin: 4px 0;
+}
+
+.map-center {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.map-grid-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: calc(100vh - 234px);
+  overflow: auto;
+}
+
+.map-world {
+  width: min(100%, calc(100vh - 234px));
+}
+
+.map-location {
+  width: 36px;
+  height: 36px;
+  font-size: 15px;
+}
+
+.map-location .map-services {
+  bottom: -8px;
+  padding: 0 1px;
+  font-size: 9px;
+}
+
+.quests-count {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.nearby-icon-btn {
+  width: 32px;
+  height: 32px;
+  padding: 6px;
+}
+
+.nearby-attack-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.nearby-title-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+  padding: 2px 0;
+}
+
+/* Empty map status blocks used to reserve ~90px above the field even when they
+   had nothing to say; hiding them gives the square the full viewport height. */
+.map-center > .inline-error:empty,
+.map-center > .travel-progress:empty {
+  display: none;
+}
+
+.map-center > .map-zoom {
+  margin-top: 0;
+}
+
+/* Map and character own the viewport: remove the root/screen bottom inset that
+   produced an extra 48-64px of empty page scroll under content that already
+   fit. Other screens keep their normal breathing room. */
+#screen-root:has(.map-screen),
+#screen-root:has(.char-sheet) {
+  padding-bottom: 0;
+}
+
+.screen:has(.map-screen),
+.screen:has(.char-sheet) {
+  padding-bottom: 0;
+}
+
+@media (max-height: 700px) {
+  .char-tab-panel[data-tab-panel='equipment'] {
+    max-height: calc(100vh - 225px);
+    overflow-y: auto;
+  }
+}
+
+/* Location scene overlays: NPC portraits, compact place info, lore popover and
+   directional exits. All data stays in HTML so quests/connections can change
+   without regenerating the background art. */
+.location-scene-info {
+  position: absolute;
+  top: 48px;
+  right: 8px;
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 7px;
+  max-width: min(54%, 560px);
+  padding: 5px 7px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(12, 10, 8, 0.78);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px #000;
+}
+
+.scene-info-meta {
+  color: var(--text);
+}
+
+.scene-info-chip {
+  color: var(--muted);
+}
+
+.scene-info-chip.scene-info-event {
+  color: var(--accent);
+}
+
+.scene-lore-btn {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: rgba(24, 20, 16, 0.9);
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.scene-lore-btn:hover {
+  border-color: var(--accent);
+}
+
+.location-scene-lore {
+  position: absolute;
+  inset: 46px 8% 12% 8%;
+  z-index: 20;
+  padding: 12px 14px;
+  overflow-y: auto;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: rgba(15, 12, 10, 0.97);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.7);
+}
+
+.location-scene-lore[hidden] {
+  display: none;
+}
+
+.location-scene-lore-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.location-scene-lore-head h3 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 16px;
+}
+
+.scene-lore-close {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.scene-lore-close:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.location-scene-lore-body .location-desc {
+  margin-bottom: 8px;
+}
+
+.location-scene-lore-body .location-world-info {
+  margin-top: 8px;
+}
+
+.location-scene-npcs {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 4;
+  display: flex;
+  gap: 5px;
+  max-width: 72%;
+  padding: 4px 6px;
+  overflow-x: auto;
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(10, 8, 6, 0), rgba(10, 8, 6, 0.82));
+}
+
+.scene-npc {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  overflow: visible;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(24, 20, 16, 0.92);
+  cursor: pointer;
+}
+
+.scene-npc:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(201, 162, 39, 0.35);
+}
+
+.scene-npc:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.scene-npc-portrait {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  image-rendering: pixelated;
+}
+
+.scene-npc-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 3px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+
+.scene-npc-badge.ready {
+  background: #d97a52;
+}
+
+.scene-npc-badge.active {
+  background: #6a9ac9;
+}
+
+.scene-exit {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(212, 201, 184, 0.55);
+  border-radius: 50%;
+  background: rgba(24, 20, 16, 0.86);
+  color: var(--accent);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.scene-exit:hover,
+.scene-exit:focus-visible {
+  border-color: var(--accent);
+  background: rgba(42, 36, 32, 0.98);
+}
+
+.scene-exit-N {
+  top: 8px;
+  left: 50%;
+  transform: translateX(calc(-50% + var(--slot, 0) * 34px));
+}
+
+.scene-exit-S {
+  bottom: 70px;
+  left: 50%;
+  transform: translateX(calc(-50% + var(--slot, 0) * 34px));
+}
+
+.scene-exit-E {
+  right: 8px;
+  top: 50%;
+  transform: translateY(calc(-50% + var(--slot, 0) * 34px));
+}
+
+.scene-exit-W {
+  left: 8px;
+  top: 50%;
+  transform: translateY(calc(-50% + var(--slot, 0) * 34px));
+}
+
+.scene-exit-NE {
+  top: 38%;
+  right: 10px;
+  transform: translateY(calc(var(--slot, 0) * 34px));
+}
+
+.scene-exit-NW {
+  top: 38%;
+  left: 10px;
+  transform: translateY(calc(var(--slot, 0) * 34px));
+}
+
+.scene-exit-SE {
+  right: 10px;
+  bottom: 70px;
+  transform: translateY(calc(var(--slot, 0) * -34px));
+}
+
+.scene-exit-SW {
+  left: 10px;
+  bottom: 70px;
+  transform: translateY(calc(var(--slot, 0) * -34px));
+}
+
+@media (max-width: 900px) {
+  .location-scene-info {
+    max-width: 62%;
+    font-size: 9px;
+  }
+
+  .location-scene-npcs {
+    max-width: 66%;
+  }
+}
+
+.scene-npc-flag {
+  position: absolute;
+  left: -4px;
+  bottom: -4px;
+  width: 16px;
+  height: 16px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background-color: rgba(12, 10, 8, 0.9);
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.location-status {
+  flex-wrap: wrap;
+  row-gap: 4px;
+}
+
+.location-radiation {
+  color: #b8d94a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.radiation-toast {
+  position: fixed;
+  top: 74px;
+  left: 50%;
+  z-index: 200;
+  transform: translate(-50%, -8px);
+  padding: 8px 14px;
+  border: 1px solid #b8d94a;
+  border-radius: var(--radius);
+  background: rgba(20, 26, 12, 0.94);
+  color: #d8ef8a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.radiation-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* POI props on the location scene: the art object itself is the button. */
+.scene-pois {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.scene-poi {
+  position: absolute;
+  width: clamp(48px, 9%, 96px);
+  padding: 0;
+  border: 1px solid transparent;
+  background: transparent;
+  transform: translate(-50%, -100%);
+  cursor: pointer;
+  pointer-events: auto;
+  filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.55));
+}
+
+.scene-poi:hover:not(:disabled),
+.scene-poi:focus-visible {
+  border-color: var(--accent);
+  border-radius: 8px;
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.scene-poi:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.scene-poi-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+
+.scene-poi-badge {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 17px;
+  text-align: center;
+}
+
+/* v0.25 scene activities: caravan ambush, faction call, stalker rescue.
+   The vignette is HTML over the painting; frames are existing sprites and the
+   firefight is CSS (muzzle flashes, recoil, smoke), so it stays crisp at any
+   scene width and never bakes animation into the background. */
+.scene-activities {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.scene-activity {
+  position: absolute;
+  width: clamp(140px, 22%, 250px);
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  transform: translate(-50%, -100%);
+  pointer-events: auto;
+  cursor: pointer;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.55));
+}
+
+.scene-activity:hover,
+.scene-activity:focus-visible {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.09);
+}
+
+.scene-activity-stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: visible;
+}
+
+.scene-activity-stage img {
+  position: absolute;
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.scene-activity-badge {
+  position: absolute;
+  top: -7px;
+  left: -7px;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.scene-activity-label {
+  display: block;
+  overflow: hidden;
+  padding: 2px 5px;
+  border-radius: 0 0 6px 6px;
+  background: rgba(12, 10, 8, 0.86);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  line-height: 1.3;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Caravan: truck, trailer, cargo, and two shooters behind cover. */
+.scene-activity-stage.kind-caravan .activity-trailer {
+  left: 3%;
+  bottom: 20%;
+  width: 42%;
+  opacity: 0.92;
+}
+
+.scene-activity-stage.kind-caravan .activity-truck {
+  left: 18%;
+  bottom: 18%;
+  width: 66%;
+  animation: scene-activity-bob 2.8s ease-in-out infinite;
+}
+
+.scene-activity-stage.kind-caravan .activity-cargo {
+  right: 2%;
+  bottom: 12%;
+  width: 23%;
+}
+
+.scene-activity-stage.kind-caravan .activity-barrels {
+  right: 18%;
+  bottom: 4%;
+  width: 18%;
+}
+
+.scene-activity-stage.kind-caravan .flash-a {
+  right: 8%;
+  bottom: 48%;
+}
+
+.scene-activity-stage.kind-caravan .flash-b {
+  left: 8%;
+  bottom: 54%;
+}
+
+.activity-smoke {
+  position: absolute;
+  width: 16%;
+  height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(120, 112, 100, 0.55), transparent 68%);
+  filter: blur(2px);
+  opacity: 0;
+  animation: scene-activity-smoke 4.6s ease-out infinite;
+}
+
+.scene-activity-stage.kind-caravan .smoke-a {
+  left: 26%;
+  bottom: 52%;
+}
+
+.scene-activity-stage.kind-caravan .smoke-b {
+  right: 16%;
+  bottom: 40%;
+  animation-delay: 1.7s;
+}
+
+/* Faction call: two trenches, two flags, two shooters. */
+.scene-activity-stage.kind-faction .activity-trench {
+  position: absolute;
+  bottom: 12%;
+  width: 44%;
+  height: 20%;
+  border-radius: 50% 50% 8px 8px;
+  background:
+    radial-gradient(ellipse at 50% 20%, rgba(46, 38, 30, 0.2), transparent 45%),
+    linear-gradient(180deg, #3a2e23, #211a14 70%);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 5px 8px rgba(0, 0, 0, 0.55);
+}
+
+.scene-activity-stage.kind-faction .activity-trench.left {
+  left: 2%;
+}
+
+.scene-activity-stage.kind-faction .activity-trench.right {
+  right: 2%;
+}
+
+.scene-activity-stage.kind-faction .activity-flag {
+  position: absolute;
+  left: 46%;
+  bottom: 44%;
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border: 1px solid rgba(0, 0, 0, 0.7);
+  border-radius: 3px;
+  background: rgba(12, 10, 8, 0.85);
+  object-fit: contain;
+}
+
+.scene-activity-stage.kind-faction .activity-shooter {
+  bottom: 14%;
+  width: 34%;
+}
+
+.scene-activity-stage.kind-faction .activity-shooter.left {
+  left: 16%;
+}
+
+.scene-activity-stage.kind-faction .activity-shooter.right {
+  right: 16%;
+  transform: scaleX(-1);
+}
+
+.scene-activity-stage.kind-faction .flash-a {
+  left: 46%;
+  bottom: 40%;
+}
+
+.scene-activity-stage.kind-faction .flash-b {
+  right: 46%;
+  bottom: 40%;
+  animation-delay: 0.55s;
+}
+
+.scene-activity-stage.kind-faction .flash-c {
+  left: 58%;
+  bottom: 34%;
+  animation-delay: 1.05s;
+}
+
+/* Stalker rescue and generic solo ambush. */
+.scene-activity-stage.kind-stalker .activity-stalker,
+.scene-activity-stage.kind-crossfire .activity-stalker {
+  left: 30%;
+  bottom: 8%;
+  width: 44%;
+  animation: scene-activity-recoil 1.6s ease-in-out infinite;
+}
+
+.scene-activity-stage.kind-stalker .activity-cover,
+.scene-activity-stage.kind-crossfire .activity-cover {
+  position: absolute;
+  left: 14%;
+  bottom: 2%;
+  width: 62%;
+  height: 26%;
+  border-radius: 50% 50% 6px 6px;
+  background: linear-gradient(180deg, #45372a, #241c15 72%);
+  border: 1px solid rgba(0, 0, 0, 0.55);
+  box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.5);
+}
+
+.scene-activity-stage.kind-stalker .activity-cover.small,
+.scene-activity-stage.kind-crossfire .activity-cover.small {
+  width: 48%;
+}
+
+.scene-activity-stage.kind-stalker .activity-debris,
+.scene-activity-stage.kind-crossfire .activity-debris {
+  right: 3%;
+  bottom: 2%;
+  width: 30%;
+  opacity: 0.9;
+}
+
+.scene-activity-stage.kind-stalker .flash-a,
+.scene-activity-stage.kind-crossfire .flash-a {
+  left: 62%;
+  bottom: 48%;
+}
+
+.scene-activity-stage.kind-stalker .flash-b,
+.scene-activity-stage.kind-crossfire .flash-b {
+  right: 18%;
+  bottom: 62%;
+  animation-delay: 0.7s;
+}
+
+/* Shared firefight effects. */
+.activity-flash {
+  position: absolute;
+  z-index: 2;
+  display: block;
+  width: 24px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #fff6c8 0 22%, #ffc247 40%, rgba(255, 106, 24, 0.7) 62%, transparent 72%);
+  filter: drop-shadow(0 0 7px rgba(255, 170, 40, 0.8));
+  mix-blend-mode: screen;
+  opacity: 0;
+  transform-origin: center;
+  animation: scene-activity-flash 1.7s steps(1, end) infinite;
+}
+
+.scene-activity-stage .flash-b {
+  animation-delay: 0.62s;
+}
+
+.scene-activity-stage .flash-c {
+  animation-delay: 1.16s;
+}
+
+@keyframes scene-activity-flash {
+  0%, 54%, 70%, 100% { opacity: 0; transform: scale(0.55) rotate(-8deg); }
+  56%, 66% { opacity: 1; transform: scale(1.15) rotate(-8deg); }
+  68% { opacity: 0.35; }
+}
+
+@keyframes scene-activity-recoil {
+  0%, 100% { transform: translateX(0); }
+  54% { transform: translateX(-1px); }
+  58% { transform: translateX(2px); }
+  64% { transform: translateX(0); }
+}
+
+@keyframes scene-activity-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-1.5px); }
+}
+
+@keyframes scene-activity-smoke {
+  0%, 55% { opacity: 0; transform: translateY(0) scale(0.6); }
+  62% { opacity: 0.8; }
+  100% { opacity: 0; transform: translateY(-26px) scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-activity-stage img,
+  .activity-flash,
+  .activity-smoke {
+    animation: none;
+  }
+
+  .activity-flash {
+    opacity: 0.85;
+  }
+}
+
+/* Generated vignette art (atlas_poi_props1). The panels already contain the
+   muzzle flashes and ground shadow; only the whole frame pulses, so no second
+   flash layer is stacked on top of the painted one. */
+.scene-activity {
+  width: clamp(110px, 15vh, 190px);
+}
+
+.scene-activity-stage.has-art {
+  aspect-ratio: 1 / 1;
+}
+
+.scene-activity-stage .scene-activity-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center bottom;
+  animation: scene-activity-art-pulse 2.8s ease-in-out infinite;
+}
+
+.scene-activity:hover .scene-activity-art,
+.scene-activity:focus-visible .scene-activity-art {
+  animation-duration: 1.6s;
+}
+
+@keyframes scene-activity-art-pulse {
+  0%, 100% {
+    transform: translateX(0) scale(1);
+    filter: brightness(1) saturate(1);
+  }
+  52% {
+    transform: translateX(-1px) scale(1.006);
+    filter: brightness(1.06) saturate(1.04);
+  }
+  58% {
+    transform: translateX(1px) scale(1);
+    filter: brightness(1.02) saturate(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-activity-stage .scene-activity-art {
+    animation: none;
+  }
+}
+
+/* A soft glow overlay on the painted muzzle flash keeps the vignette alive
+   without adding a second, offset flash sprite. */
+.scene-activity-stage.has-art::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  width: 18%;
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(255, 240, 170, 0.9) 0 18%,
+    rgba(255, 150, 40, 0.45) 42%,
+    transparent 70%
+  );
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+  animation: scene-activity-muzzle-glow 2.8s steps(1, end) infinite;
+}
+
+.scene-activity-stage.kind-caravan.has-art::after {
+  left: 52%;
+  bottom: 36%;
+}
+
+.scene-activity-stage.kind-faction.has-art::after {
+  left: 50%;
+  bottom: 39%;
+}
+
+.scene-activity-stage.kind-stalker.has-art::after,
+.scene-activity-stage.kind-crossfire.has-art::after {
+  left: 58%;
+  bottom: 38%;
+}
+
+@keyframes scene-activity-muzzle-glow {
+  0%, 54%, 64%, 100% { opacity: 0; transform: scale(0.65); }
+  56%, 60% { opacity: 0.85; transform: scale(1.15); }
+  62% { opacity: 0.25; transform: scale(0.85); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-activity-stage.has-art::after {
+    animation: none;
+  }
+}
+
+/* v0.25: place metadata lives in the action menu, not on the painting. */
+.location-actions > .location-scene-info {
+  position: static;
+  grid-column: 1 / -1;
+  max-width: none;
+  margin: 0 0 2px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  background: rgba(12, 10, 8, 0.55);
+  font-size: 10.5px;
+}
+
+.location-actions > .location-scene-info .scene-info-meta {
+  font-weight: 600;
+}
+
+.location-actions > .location-scene-info .scene-lore-btn {
+  margin-left: auto;
 }

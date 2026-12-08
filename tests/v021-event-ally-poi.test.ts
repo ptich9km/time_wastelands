@@ -91,6 +91,61 @@ describe('v0.21 points of interest', () => {
     db.close();
   });
 
+  it('picks POI fiction by terrain: roads, mines and ruins differ', () => {
+    const character = getCharacter(db)!;
+    const road = {
+      ...gameData.world.locations.find((entry) => entry.id === 'old_crossing')!,
+      dangerLevel: 45,
+    };
+    const mine = {
+      ...gameData.world.locations.find((entry) => entry.id === 'coal_pit')!,
+      dangerLevel: 45,
+    };
+    const roadPois = ensureLocationPois({
+      db,
+      character,
+      location: road,
+      now: 1_900_000_000_000,
+      rng: () => 0.1,
+    });
+    const minePois = ensureLocationPois({
+      db,
+      character,
+      location: mine,
+      now: 1_900_000_100_000,
+      rng: () => 0.1,
+    });
+    const roadSites = new Set([
+      'abandoned', 'road_wreck', 'road_cache', 'tire_pile', 'tracks',
+    ]);
+    const mineSites = new Set([
+      'mine_collapse', 'mine_cart', 'mine_cache', 'mine_gas', 'mine_tracks',
+    ]);
+    expect(roadPois.length).toBeGreaterThan(0);
+    expect(minePois.length).toBeGreaterThan(0);
+    expect(roadPois.every((poi) => roadSites.has(poi.siteKey))).toBe(true);
+    expect(minePois.every((poi) => mineSites.has(poi.siteKey))).toBe(true);
+  });
+
+  it('retires a road POI whose site belongs to another terrain', () => {
+    const character = getCharacter(db)!;
+    const road = gameData.world.locations.find((entry) => entry.id === 'old_crossing')!;
+    db.prepare(
+      `INSERT INTO location_pois
+         (character_id, location_id, kind, site_key, loot_json, mob_ids_json,
+          pack_size, status, created_at)
+       VALUES (?, ?, 'cache', 'ruin', '[]', '[]', 1, 'active', ?)`,
+    ).run(character.id, road.id, new Date().toISOString());
+    const pois = ensureLocationPois({
+      db,
+      character,
+      location: road,
+      now: Date.now(),
+      rng: () => 0.1,
+    });
+    expect(pois.some((poi) => poi.siteKey === 'ruin')).toBe(false);
+  });
+
   it('materializes a hidden cache and pays loot on search', async () => {
     const character = getCharacter(db)!;
     const location = gameData.world.locations.find((entry) => entry.id === 'coal_pit')!;

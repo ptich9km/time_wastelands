@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS inventory (
   character_id INTEGER NOT NULL,
   item_id TEXT NOT NULL,
   qty INTEGER NOT NULL DEFAULT 1 CHECK (qty >= 1),
-  equipped_slot TEXT,                  -- NULL = not equipped; "weapon" | "head" | "torso" | "jacket" | "legs" | "boots"
+  equipped_slot TEXT,                  -- NULL = not equipped; "weapon" | "head" | "torso" | "jacket" | "legs" | "boots" | "backpack"
   -- v0.5: per-instance condition and upgrades. NULL means "use item.durability"
   -- until the first wear/repair/upgrade writes a concrete value.
   durability INTEGER NULL,

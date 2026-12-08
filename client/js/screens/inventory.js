@@ -133,6 +133,22 @@ function detailStatNodes(item, baseItem = null) {
       statBuffed(item, baseItem) ? 1 : statDebuffed(item, baseItem) ? -1 : 0,
     );
   }
+  if (item.type === 'backpack' && item.backpack) {
+    push(t('ui.item.level', { level: item.level }));
+    push(t('ui.item.backpack.cells', { n: item.backpack.cells }));
+    push(
+      `${t('ui.item.backpack.capacity', { kg: item.backpack.capacityKg })}${statDelta(
+        item.backpack.capacityKg,
+        baseItem?.backpack?.capacityKg,
+      )}`,
+      statBuffed(item, baseItem) ? 1 : statDebuffed(item, baseItem) ? -1 : 0,
+    );
+    push(
+      t('ui.item.backpack.load', {
+        percent: Math.round((item.backpack.loadReduction ?? 0) * 100),
+      }),
+    );
+  }
   push(t('ui.inventory.detail.weight', { w: item.weight }));
   push(t('ui.inventory.detail.price', { price: item.price }));
   return nodes;
@@ -325,7 +341,8 @@ function mountInventory(host, options, embedded) {
     if (serviceRow.childElementCount > 0) detailEl.append(serviceRow);
 
     const isEquipped = entry.equippedSlot !== null;
-    const isEquippable = item.type === 'weapon' || item.type === 'armor';
+    const isEquippable =
+      item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
     const equipBtn = document.createElement('button');
     equipBtn.className = 'btn';
     equipBtn.textContent = isEquipped
@@ -381,8 +398,10 @@ function mountInventory(host, options, embedded) {
     const dropBtn = document.createElement('button');
     dropBtn.className = 'btn btn-secondary';
     dropBtn.textContent = t('ui.inventory.button.drop');
-    dropBtn.disabled = isEquipped;
+    const bound = item.tags?.includes('bound') === true;
+    dropBtn.disabled = isEquipped || bound;
     if (isEquipped) dropBtn.title = t('ui.inventory.error.equipped');
+    else if (bound) dropBtn.title = t('ui.inventory.error.bound');
     dropBtn.addEventListener('click', () => {
       const qty = entry.qty > 1 ? Number(dropQty.value) : entry.qty;
       void applyItemAction(() => dropItem(entry.inventoryId, qty));
@@ -498,8 +517,8 @@ function mountInventory(host, options, embedded) {
       const capacity = document.createElement('p');
       capacity.className = 'inv-capacity';
       capacity.textContent = t('ui.inventory.capacity', {
-        used: state.capacity.usedSlots,
-        max: state.capacity.maxSlots,
+        used: state.capacity.usedCells ?? state.capacity.usedSlots,
+        max: state.capacity.maxCells ?? state.capacity.maxSlots,
       });
       const weight = document.createElement('p');
       weight.className = 'inv-capacity inv-weight';
@@ -515,7 +534,17 @@ function mountInventory(host, options, embedded) {
           ap: state.capacity.apPenalty,
         })}`;
       }
-      grid.append(capacity, weight);
+      grid.append(capacity);
+      if (state.capacity.backpack) {
+        const backpack = document.createElement('p');
+        backpack.className = 'inv-capacity inv-backpack';
+        backpack.textContent = t('ui.inventory.backpack', {
+          cells: state.capacity.backpack.cells,
+          kg: state.capacity.backpack.capacityKg,
+        });
+        grid.append(backpack);
+      }
+      grid.append(weight);
     }
 
     const selected =

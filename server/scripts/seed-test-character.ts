@@ -21,7 +21,7 @@ import {
 import { deleteCharacter, updateCharacter } from '../db/character-repo';
 import { createCharacter } from '../game/entities/character';
 import { initSkills, SKILL_TYPES } from '../game/entities/skills';
-import { runWithCharacter } from '../db/context';
+import { activeCharacterId, runWithCharacter } from '../db/context';
 import { setMembership, setReputation } from '../db/faction-repo';
 import { ALL_FACTIONS } from '../game/entities/faction';
 import type { ArmorItem, Item } from '../schemas/items';
@@ -130,6 +130,13 @@ function seedInventory(
   equippedWeaponId: string,
 ): void {
   const equippedArmor = bestArmorPerSlot(items);
+  // Test characters carry the whole catalogue. A normal 13-cell duffel would
+  // block every new acquisition, so the seed uses the GM pack instead.
+  if (items.some((item) => item.id === 'gm_backpack')) {
+    db.prepare(
+      "UPDATE inventory SET equipped_slot = NULL WHERE character_id = ? AND equipped_slot = 'backpack'",
+    ).run(activeCharacterId(db));
+  }
   const rows = getInventory(db);
   const byItemId = new Map(rows.map((row) => [row.itemId, row]));
   const equippedSlots = new Set(
@@ -145,6 +152,7 @@ function seedInventory(
       const armorSlot = item.slot as EquipSlot;
       if (equippedArmor.get(armorSlot)?.id === item.id) slot = armorSlot;
     }
+    if (item.type === 'backpack' && item.id === 'gm_backpack') slot = 'backpack';
 
     const existing = byItemId.get(item.id);
     if (existing) {
@@ -164,7 +172,7 @@ function seedInventory(
     const qty =
       item.type === 'ammo'
         ? ALL_ROUNDS
-        : item.type === 'weapon' || item.type === 'armor' || item.type === 'throwable'
+        : item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack' || item.type === 'throwable'
           ? 1
           : ALL_STACK;
     addItem(
@@ -173,7 +181,7 @@ function seedInventory(
       qty,
       slot,
       [],
-      item.type === 'weapon' || item.type === 'armor',
+      item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
     );
     if (slot !== null) equippedSlots.add(slot);
   }

@@ -8,7 +8,7 @@ import { onItemAdded } from '../game/entities/quest';
 import { activeCharacterId } from './context';
 import { normalizeQuality, type ItemQuality } from '../game/items/quality';
 
-export const EQUIP_SLOTS = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'] as const;
+export const EQUIP_SLOTS = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots', 'backpack'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
 
 export interface InventoryRow {
@@ -215,7 +215,7 @@ export function consumeItem(db: Database.Database, itemId: string, qty: number):
 
 // Requirement check for weapon/armor against the character's stats.
 export function canEquip(character: Character, item: Item): EquipCheck {
-  if (item.type !== 'weapon' && item.type !== 'armor') {
+  if (item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack') {
     return { ok: false, missing: { not_equippable: true } };
   }
   const missing: Record<string, { need: number; have: number }> = {};
@@ -257,8 +257,13 @@ export function equipItem(
     if ('not_equippable' in check.missing) return { ok: false, error: 'not_equippable' };
     return { ok: false, error: 'requirements_not_met', missing: check.missing as Record<string, { need: number; have: number }> };
   }
-  // Reached only for weapon/armor.
-  const slot: EquipSlot = item.type === 'weapon' ? 'weapon' : (item as { slot: EquipSlot }).slot;
+  // Reached only for weapon/armor/backpack.
+  const slot: EquipSlot =
+    item.type === 'weapon'
+      ? 'weapon'
+      : item.type === 'backpack'
+        ? 'backpack'
+        : (item as { slot: EquipSlot }).slot;
   const characterId = activeCharacterId(db);
   const apply = db.transaction(() => {
     db.prepare(

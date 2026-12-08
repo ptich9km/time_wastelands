@@ -4,7 +4,7 @@
 
 import { t } from '../i18n.js';
 
-export const ITEM_FILTERS = ['all', 'armor', 'weapon', 'ammo', 'items'];
+export const ITEM_FILTERS = ['all', 'armor', 'weapon', 'ammo', 'backpack', 'items'];
 
 /** Maps an item definition to one of the four UI categories. */
 export function itemCategory(item) {
@@ -16,6 +16,8 @@ export function itemCategory(item) {
       return 'weapon';
     case 'ammo':
       return 'ammo';
+    case 'backpack':
+      return 'backpack';
     default:
       return 'items';
   }

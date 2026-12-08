@@ -61,6 +61,7 @@ import { renderShop } from '../client/js/screens/shop.js';
 import { renderInventory } from '../client/js/screens/inventory.js';
 import { renderCraft } from '../client/js/screens/craft.js';
 import { renderLocation, renderNpcTraining } from '../client/js/screens/location.js';
+import { buildSceneActivityStage } from '../client/js/screens/scene-activity.js';
 import { renderBank } from '../client/js/screens/bank.js';
 import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
 import { renderDungeon } from '../client/js/screens/dungeon.js';
@@ -86,6 +87,11 @@ beforeAll(async () => {
 beforeEach(() => {
   vi.clearAllMocks();
   api.getDictionary.mockResolvedValue(RU);
+  api.getActivities.mockResolvedValue({ status: 200, data: { activities: [] } });
+  api.getQuests.mockResolvedValue({
+    status: 200,
+    data: { available: [], active: [], completed: [] },
+  });
   api.getFactionState.mockResolvedValue({
     status: 200,
     data: { membership: null, factions: [], reputationMax: 100 },
@@ -151,12 +157,34 @@ describe('character screen', () => {
     expect(root.querySelectorAll('.stat-add')).toHaveLength(6);
   });
 
+  it('opens on equipment and switches tabs with aria state', () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    const onStateChange = vi.fn();
+    renderCharacter(root, CHARACTER, { onStateChange });
+
+    expect(root.querySelector('[data-tab-panel="equipment"]').hidden).toBe(false);
+    expect(root.querySelector('[data-tab-panel="overview"]').hidden).toBe(true);
+    expect(root.querySelector('[data-char-tab="equipment"]').getAttribute('aria-selected'))
+      .toBe('true');
+
+    root.querySelector('[data-char-tab="overview"]').click();
+    expect(root.querySelector('[data-tab-panel="overview"]').hidden).toBe(false);
+    expect(root.querySelector('[data-tab-panel="equipment"]').hidden).toBe(true);
+    expect(root.querySelector('.char-sheet-head').hidden).toBe(false);
+    expect(onStateChange).toHaveBeenCalledWith({ tab: 'overview' });
+
+    root.querySelector('[data-char-tab="inventory"]').click();
+    expect(root.querySelector('[data-tab-panel="inventory"]').hidden).toBe(false);
+    expect(root.querySelector('.char-sheet-head').hidden).toBe(false);
+  });
+
   it('renders stats, buttons and async equipment/quest counter', async () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [{}, {}] } });
-    const onOpenMap = vi.fn();
+    const onOpenFaction = vi.fn();
 
-    renderCharacter(root, CHARACTER, { onOpenMap });
+    renderCharacter(root, CHARACTER, { onOpenFaction });
     expect(root.textContent).toContain('Test Runner');
     expect(root.textContent).toContain(t('ui.character.level', { level: 2 }));
     expect(root.textContent).toContain(t('ui.character.money', { money: 50 }));
@@ -172,17 +200,17 @@ describe('character screen', () => {
     ).toBeTruthy();
 
     const buttons = [...root.querySelectorAll('button')];
-    buttons.find((b) => b.textContent === t('ui.location.button.map')).click();
-    expect(onOpenMap).toHaveBeenCalledTimes(1);
+    buttons.find((b) => b.textContent === t('ui.location.button.faction')).click();
+    expect(onOpenFaction).toHaveBeenCalledTimes(1);
     expect(root.querySelector('.char-inventory .inventory-embedded')).toBeTruthy();
 
     await settle();
     expect(root.querySelector('.char-equipment').textContent).toContain(
       t('item.rusty_pipe.name'),
     );
-    // Six fixed slots: weapon, head, torso, jacket, legs, boots. The old
-    // equipment rows could visually spill outside the panel.
-    expect(root.querySelectorAll('.char-equipment .equip-slot')).toHaveLength(6);
+    // Seven fixed slots: weapon, head, torso, jacket, legs, boots, backpack.
+    // The old equipment rows could visually spill outside the panel.
+    expect(root.querySelectorAll('.char-equipment .equip-slot')).toHaveLength(7);
     const counter = root.querySelector('.char-quests-counter');
     expect(counter.hidden).toBe(false);
     expect(counter.textContent).toContain('2');
@@ -255,9 +283,9 @@ describe('character screen', () => {
 
     const rows = root.querySelectorAll('.char-skills .skill-row');
     expect(rows).toHaveLength(3);
-    // Skills must stay near the top, not below the tall inventory panel.
-    expect(root.querySelector('.char-top').nextElementSibling.classList.contains('char-skills'))
-      .toBe(true);
+    // Skills live in their own tab instead of pushing the paper doll down.
+    expect(root.querySelector('[data-tab-panel="skills"] .char-skills')).toBeTruthy();
+    expect(root.querySelector('[data-tab-panel="equipment"] .char-skills')).toBeNull();
     expect(root.querySelector('.char-skills .skill-hint').textContent).toBe(
       t('ui.skills.cap_hint'),
     );
@@ -380,7 +408,7 @@ describe('character screen', () => {
     renderCharacter(root, CHARACTER, { onOpenMap: vi.fn() });
     await settle();
 
-    expect(root.querySelectorAll('.char-doll .char-doll-slot')).toHaveLength(6);
+    expect(root.querySelectorAll('.char-doll .char-doll-slot')).toHaveLength(7);
     const figure = root.querySelector('.char-doll-figure');
     expect(figure.getAttribute('src')).toContain('/assets/player/');
     const totals = [...root.querySelectorAll('.char-doll-total-row')]
@@ -402,17 +430,22 @@ describe('character screen', () => {
     );
   });
 
-  it('opens the current location from the character sheet', () => {
+  it('does not duplicate the game-nav location, map and quest shortcuts', () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
     const onLocation = vi.fn();
-    renderCharacter(root, CHARACTER, { onLocation });
-    const button = [...root.querySelectorAll('button')].find(
-      (entry) => entry.textContent === t('ui.character.button.location'),
-    );
-    expect(button).toBeTruthy();
-    button.click();
-    expect(onLocation).toHaveBeenCalledTimes(1);
+    const onOpenMap = vi.fn();
+    const onOpenQuests = vi.fn();
+    renderCharacter(root, CHARACTER, { onLocation, onOpenMap, onOpenQuests, onOpenFaction: vi.fn() });
+    const labels = [...root.querySelectorAll('.char-controls button')]
+      .map((entry) => entry.textContent);
+    expect(labels).not.toContain(t('ui.character.button.location'));
+    expect(labels).not.toContain(t('ui.location.button.map'));
+    expect(labels).not.toContain(t('ui.quests.button.log'));
+    expect(labels).toContain(t('ui.location.button.faction'));
+    expect(onLocation).not.toHaveBeenCalled();
+    expect(onOpenMap).not.toHaveBeenCalled();
+    expect(onOpenQuests).not.toHaveBeenCalled();
   });
 
   it('refreshes set bonuses after equipping a piece', async () => {
@@ -2016,6 +2049,47 @@ describe('location arena entry', () => {
     api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
   }
 
+  it('shows the radiation rate next to HP on a contaminated location', async () => {
+    const MINE = {
+      ...ZARYA,
+      id: 'haunted_mine_west',
+      nameKey: 'location.haunted_mine_west.name',
+      type: 'mine',
+      isCurrent: true,
+      shopId: null,
+      radiation: { min: 1, max: 2 },
+    };
+    api.getLocation.mockResolvedValue({ status: 200, data: MINE });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'haunted_mine_west' } });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: {
+        character: {
+          ...CHARACTER,
+          location_id: 'haunted_mine_west',
+          radiation: { range: { min: 1, max: 2 }, protection: 6, damage: 0 },
+        },
+      },
+    });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [], active: [], completed: [] },
+    });
+
+    renderLocation(root, 'haunted_mine_west', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const chip = root.querySelector('.location-radiation');
+    expect(chip).toBeTruthy();
+    expect(chip.textContent).toContain('1–2');
+    expect(chip.getAttribute('title')).toContain(
+      t('ui.character.radiation', { min: 1, max: 2, protection: 6 }),
+    );
+  });
+
   it('shows the repeatable Arena in Zarya without an active trial quest', async () => {
     mockLocationPage();
     const onArena = vi.fn();
@@ -2033,6 +2107,150 @@ describe('location arena entry', () => {
     expect(arenaBtn).toBeTruthy();
     arenaBtn.click();
     expect(onArena).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows a static scene when a location has a background but no hotspots', async () => {
+    const OLD_CROSSING = {
+      ...ZARYA,
+      id: 'old_crossing',
+      nameKey: 'location.old_crossing.name',
+      type: 'road',
+      isCurrent: true,
+      shopId: null,
+    };
+    api.getLocation.mockResolvedValue({ status: 200, data: OLD_CROSSING });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'old_crossing' } });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, location_id: 'old_crossing' } },
+    });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+
+    renderLocation(root, 'old_crossing', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const scene = root.querySelector('.location-scene');
+    expect(scene).toBeTruthy();
+    expect(scene.querySelector('.location-scene-img')?.getAttribute('src')).toBe(
+      '/assets/battle-bg/old_crossing.png',
+    );
+    expect(scene.querySelectorAll('.location-hotspot')).toHaveLength(0);
+  });
+
+  it('renders POI props directly on the location scene', async () => {
+    const OLD_CROSSING = {
+      ...ZARYA,
+      id: 'old_crossing',
+      nameKey: 'location.old_crossing.name',
+      type: 'road',
+      isCurrent: true,
+      shopId: null,
+      pois: [
+        {
+          id: 16,
+          siteKey: 'ruin',
+          titleKey: 'poi.site.ruin.title',
+          descriptionKey: 'poi.site.ruin.desc',
+        },
+        {
+          id: 17,
+          siteKey: 'abandoned',
+          titleKey: 'poi.site.abandoned.title',
+          descriptionKey: 'poi.site.abandoned.desc',
+        },
+        {
+          id: 18,
+          siteKey: 'tracks',
+          titleKey: 'poi.site.tracks.title',
+          descriptionKey: 'poi.site.tracks.desc',
+        },
+      ],
+    };
+    api.getLocation.mockResolvedValue({ status: 200, data: OLD_CROSSING });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'old_crossing' } });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, location_id: 'old_crossing' } },
+    });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [], active: [], completed: [] },
+    });
+
+    renderLocation(root, 'old_crossing', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const props = [...root.querySelectorAll('.location-scene .scene-poi')];
+    expect(props).toHaveLength(3);
+    const ruin = props.find((node) => node.dataset.poiId === '16');
+    expect(ruin).toBeTruthy();
+    expect(ruin.getAttribute('aria-label')).toContain(t('poi.site.ruin.title'));
+    expect(ruin.querySelector('.scene-poi-img')?.getAttribute('src')).toBe(
+      '/assets/poi/ruin_breach.png',
+    );
+    expect(ruin.querySelector('.scene-poi-badge')?.textContent).toBe('🔍');
+    const tracks = props.find((node) => node.dataset.poiId === '18');
+    expect(tracks?.querySelector('.scene-poi-img')?.getAttribute('src')).toBe(
+      '/assets/poi/footprints.png',
+    );
+    // The occupancy grid must give every prop its own horizontal cell; a 96px
+    // prop in two adjacent slots used to overlap.
+    const lefts = props.map((node) => Number.parseFloat(node.style.left)).sort((a, b) => a - b);
+    for (let i = 1; i < lefts.length; i += 1) {
+      expect(lefts[i] - lefts[i - 1]).toBeGreaterThanOrEqual(15);
+    }
+    expect(Number.parseFloat(ruin.style.top)).toBeGreaterThan(50);
+    expect(root.querySelector('.location-poi')).toBeNull();
+  });
+
+  it('draws exit arrows from world coordinates', async () => {
+    const CONNECTED = {
+      ...ZARYA,
+      connections: [
+        { to: 'pepel', type: 'road', nameKey: 'location.pepel.name', locationType: 'city' },
+        { to: 'old_crossing', type: 'road', nameKey: 'location.old_crossing.name', locationType: 'road' },
+      ],
+    };
+    api.getLocation.mockResolvedValue({ status: 200, data: CONNECTED });
+    api.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        current: 'zarya',
+        locations: [
+          { id: 'zarya', coords: { x: 0, y: 0 } },
+          { id: 'pepel', coords: { x: 100, y: 100 } },
+          { id: 'old_crossing', coords: { x: -100, y: 50 } },
+        ],
+      },
+    });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [], active: [], completed: [] },
+    });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    expect(root.querySelectorAll('.scene-exit')).toHaveLength(2);
+    expect(root.querySelector('.scene-exit-SE')?.dataset.tooltip).toContain(
+      t('location.pepel.name'),
+    );
+    expect(root.querySelector('.scene-exit-SW')?.dataset.tooltip).toContain(
+      t('location.old_crossing.name'),
+    );
+    expect(root.querySelector('.scene-exit-SE')?.getAttribute('title')).toContain(
+      t('location.pepel.name'),
+    );
+    expect(root.querySelector('.location-connections')).toBeNull();
   });
 
   it('shows the caravan intercept button on a road location', async () => {
@@ -2071,13 +2289,25 @@ describe('location arena entry', () => {
     expect(button.textContent).toBe(
       t('ui.location.button.caravan', { item: t('item.nsv_utes.name') }),
     );
+    const scene = root.querySelector('.scene-activity.kind-caravan');
+    expect(scene).toBeTruthy();
+    expect(scene.querySelector('.scene-activity-stage.kind-caravan')).toBeTruthy();
+    expect(scene.getAttribute('aria-label')).toContain(t('item.nsv_utes.name'));
   });
 
-  it('shows envoys as named people with a faction flag and role label', async () => {
-    api.getLocation.mockResolvedValue({
-      status: 200,
-      data: { ...ZARYA, npcIds: ['soviet_envoy'], npcPortraits: {} },
+  it('builds the faction-call vignette from the generated atlas panel', () => {
+    const stage = buildSceneActivityStage('faction', {
+      seed: 12345,
+      controllingFaction: 'soviet',
     });
+    expect(stage.classList.contains('has-art')).toBe(true);
+    expect(stage.querySelector('.scene-activity-art')?.getAttribute('src')).toBe(
+      '/assets/scene/faction_call.png',
+    );
+  });
+
+  it('keeps place metadata in the action menu, not on the painting', async () => {
+    api.getLocation.mockResolvedValue({ status: 200, data: ZARYA });
     api.getWorld.mockResolvedValue({ status: 200, data: { current: 'zarya' } });
     api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
     api.getInventory.mockResolvedValue(inventoryResponse());
@@ -2087,13 +2317,98 @@ describe('location arena entry', () => {
     renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
     await settle();
 
-    const button = root.querySelector('.npc-item-envoy');
+    const actions = root.querySelector('.location-actions');
+    expect(actions.querySelector('.location-scene-info')).toBeTruthy();
+    expect(actions.textContent).toContain(t('ui.location.type.city'));
+    expect(actions.textContent).toContain(t('ui.location.danger', { level: 1 }));
+    expect(root.querySelector('.location-scene .location-scene-info')).toBeNull();
+
+    const about = actions.querySelector('.scene-lore-btn');
+    expect(about).toBeTruthy();
+    about.click();
+    expect(root.querySelector('#location-scene-lore').hidden).toBe(false);
+  });
+
+  it('renders a solo activity as a scene vignette and joins it', async () => {
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: { ...ZARYA, id: 'ash_road', nameKey: 'location.ash_road.name', type: 'road', isCurrent: true, shopId: null },
+    });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'ash_road' } });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, location_id: 'ash_road' } },
+    });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    api.getActivities.mockResolvedValue({
+      status: 200,
+      data: {
+        activities: [
+          {
+            id: 7,
+            kind: 'solo_battle',
+            scope: 'solo',
+            locationId: 'ash_road',
+            locationNameKey: 'location.ash_road.name',
+            titleKey: 'activity.solo_stalker_ambush.title',
+            descriptionKey: 'activity.solo_stalker_ambush.desc',
+          },
+        ],
+      },
+    });
+    api.joinActivity.mockResolvedValue({
+      status: 200,
+      data: { battle: { id: 'battle-activity' } },
+    });
+    const onBattle = vi.fn();
+    renderLocation(root, 'ash_road', { onMap: vi.fn(), onCharacter: vi.fn(), onBattle });
+    await settle();
+
+    const scene = root.querySelector('.scene-activity.kind-stalker');
+    expect(scene).toBeTruthy();
+    expect(scene.getAttribute('aria-label')).toContain(
+      t('activity.solo_stalker_ambush.title'),
+    );
+    scene.click();
+    await settle();
+    expect(api.joinActivity).toHaveBeenCalledWith(7, 'ru');
+    expect(onBattle).toHaveBeenCalledWith('battle-activity');
+  });
+
+  it('shows location NPCs as portrait buttons with a quest badge', async () => {
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: { ...ZARYA, npcIds: ['soviet_envoy'], npcPortraits: {} },
+    });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'zarya' } });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: {
+        available: [{ giverNpcId: 'soviet_envoy', canStart: true, status: 'available' }],
+        active: [],
+        completed: [],
+      },
+    });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const button = [...root.querySelectorAll('.location-scene-npcs .scene-npc')].find(
+      (entry) => entry.getAttribute('aria-label')?.includes(t('npc.soviet_envoy.name')),
+    );
     expect(button).toBeTruthy();
-    expect(button.textContent).toContain(t('npc.soviet_envoy.name'));
-    expect(button.textContent).toContain(t('ui.npc.role.envoy'));
-    expect(button.querySelector('.npc-item-flag').getAttribute('src')).toBe(
+    expect(button.getAttribute('aria-label')).toContain(t('ui.npc.role.envoy'));
+    expect(button.querySelector('.scene-npc-flag').getAttribute('src')).toBe(
       '/assets/icons/factions/soviet.png',
     );
+    expect(button.querySelector('.scene-npc-badge').textContent).toBe('?');
+    expect(button.getAttribute('title')).toContain(t('npc.soviet_envoy.name'));
   });
 
   it('opens the change modal and calls the paid change endpoint', async () => {
@@ -2140,9 +2455,7 @@ describe('location arena entry', () => {
     });
     await settle();
 
-    const changeBtn = [...root.querySelectorAll('button')].find(
-      (button) => button.textContent === t('ui.profession.change'),
-    );
+    const changeBtn = root.querySelector('.profession-open-btn');
     expect(changeBtn).toBeTruthy();
     changeBtn.click();
     await settle();
@@ -2426,8 +2739,8 @@ describe('world activity rail', () => {
             id: 7,
             kind: 'solo_battle',
             scope: 'solo',
-            locationId: 'coal_pit',
-            locationNameKey: 'location.coal_pit.name',
+            locationId: 'ash_road',
+            locationNameKey: 'location.ash_road.name',
             titleKey: 'activity.solo_stalker_ambush.title',
             descriptionKey: 'activity.solo_stalker_ambush.desc',
             packSize: 2,

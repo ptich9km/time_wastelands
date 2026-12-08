@@ -127,18 +127,13 @@ export function renderMap(root, options) {
   title.textContent = t('ui.map.title');
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';
-  const charBtn = document.createElement('button');
-  charBtn.className = 'btn btn-secondary';
-  charBtn.textContent = t('ui.map.button.character');
-  charBtn.addEventListener('click', () => options.onCharacter());
-  const locBtn = document.createElement('button');
-  locBtn.className = 'btn btn-secondary';
-  locBtn.textContent = t('ui.map.button.location');
   const refreshBtn = document.createElement('button');
   refreshBtn.className = 'btn btn-secondary';
   refreshBtn.textContent = t('ui.map.button.refresh');
   refreshBtn.addEventListener('click', () => renderMap(root, options));
-  buttons.append(refreshBtn, locBtn, charBtn);
+  // Character and current-location shortcuts live in the persistent game nav;
+  // repeating them here only added noise above the map.
+  buttons.append(refreshBtn);
   head.append(title, buttons);
 
   const layout = document.createElement('div');
@@ -170,7 +165,18 @@ export function renderMap(root, options) {
   sidebarHead.append(search, filter);
   const placeList = document.createElement('div');
   placeList.className = 'map-place-list';
-  sidebar.append(sidebarHead, placeList);
+
+  // Details and the legend live in the sidebar: they must be visible at the
+  // same time as the map, not pushed below a 600-700px field.
+  const panel = document.createElement('section');
+  panel.className = 'map-panel';
+  const legend = document.createElement('details');
+  legend.className = 'map-legend';
+  const legendSummary = document.createElement('summary');
+  legendSummary.textContent = t('ui.map.legend.title');
+  legend.append(legendSummary);
+
+  sidebar.append(sidebarHead, panel, placeList, legend);
 
   const center = document.createElement('div');
   center.className = 'map-center';
@@ -199,7 +205,9 @@ export function renderMap(root, options) {
   const setZoom = (next) => {
     zoom = Math.max(1, Math.min(8, next));
     zoomLabel.textContent = `${zoom}×`;
-    worldEl.style.width = `${zoom * 100}%`;
+    // At 1x let CSS cap the square by viewport height; percentages above 1x
+    // intentionally overflow the scroll wrapper for zooming.
+    worldEl.style.width = zoom === 1 ? '' : `${zoom * 100}%`;
     worldEl.classList.toggle('show-labels', zoom >= 2);
     redrawMarkers();
   };
@@ -230,15 +238,10 @@ export function renderMap(root, options) {
   worldEl.append(svg, markers);
   gridWrap.append(worldEl);
 
-  const panel = document.createElement('section');
-  panel.className = 'map-panel';
-
-  center.append(errorEl, progressEl, gridWrap, panel);
-  const legend = document.createElement('div');
-  legend.className = 'map-legend';
+  center.append(errorEl, progressEl, gridWrap);
 
   layout.append(sidebar, center);
-  wrap.append(head, layout, legend);
+  wrap.append(head, layout);
   root.replaceChildren(wrap);
 
   function legendGroup(titleKey, entries) {
@@ -418,7 +421,6 @@ export function renderMap(root, options) {
 
     const catalog = await loadDungeons();
     const dungeonByLocation = new Map(catalog.map((d) => [d.locationId, d]));
-    locBtn.addEventListener('click', () => options.onLocation(data.current));
 
     const routeDistances = () => routeDistanceMap(data.current, byId, data.locations);
 
@@ -478,10 +480,10 @@ export function renderMap(root, options) {
       const isCurrent = loc.id === data.current;
       const isAdjacent = adjacent.has(loc.id);
       const steps = Math.max(0, path.length - 1);
-      const lines = [
-        `<h3 class="map-panel-title">${t(loc.nameKey)}</h3>`,
-        `<p class="map-panel-meta">${TYPE_ICONS[loc.type] ?? '❓'} ${t(`ui.location.type.${loc.type}`)} · ${t('ui.map.panel.level', { min: loc.levelRange[0], max: loc.levelRange[1] })} · ${t('ui.map.panel.danger', { value: loc.effectiveDangerLevel ?? loc.dangerLevel })}</p>`,
-      ];
+      // The sidebar is a place selector, not a second location sheet: only the
+      // name goes here. Danger is a decision input, so it sits with the action
+      // buttons at the bottom of the panel.
+      const lines = [`<h3 class="map-panel-title">${t(loc.nameKey)}</h3>`];
       if (loc.faction) {
         lines.push(`<p class="map-panel-line">${t('ui.map.panel.faction', { faction: t(loc.faction.nameKey) })}</p>`);
       }
@@ -514,6 +516,12 @@ export function renderMap(root, options) {
       panel.innerHTML = lines.join('');
       const actions = document.createElement('div');
       actions.className = 'map-panel-actions';
+      const danger = document.createElement('p');
+      danger.className = 'map-panel-danger';
+      danger.textContent = `☠ ${t('ui.map.panel.danger', {
+        value: loc.effectiveDangerLevel ?? loc.dangerLevel,
+      })}`;
+      actions.append(danger);
       if (isCurrent) {
         const open = document.createElement('button');
         open.type = 'button';
@@ -530,7 +538,6 @@ export function renderMap(root, options) {
         route.textContent = t('ui.map.button.route');
         route.addEventListener('click', () => {
           setSelected(loc.id);
-          panel.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
         });
         actions.append(route);
       }
@@ -777,7 +784,9 @@ export function renderMap(root, options) {
       if (serviceItems.length > 0) {
         const row = document.createElement('span');
         row.className = 'map-services';
-        for (const [key, icon, labelKey] of serviceItems.slice(0, 5)) {
+        // A 32-36px marker cannot carry five emoji legibly. Keep two and turn
+        // the rest into a +N badge; the panel and tooltip carry the full list.
+        for (const [key, icon, labelKey] of serviceItems.slice(0, 2)) {
           const service = document.createElement('span');
           service.className = `map-service map-service-${key}`;
           service.textContent = icon;
@@ -789,10 +798,10 @@ export function renderMap(root, options) {
                 : t(labelKey);
           row.append(service);
         }
-        if (serviceItems.length > 5) {
+        if (serviceItems.length > 2) {
           const more = document.createElement('span');
           more.className = 'map-service map-service-more';
-          more.textContent = `+${serviceItems.length - 5}`;
+          more.textContent = `+${serviceItems.length - 2}`;
           row.append(more);
         }
         cell.append(row);

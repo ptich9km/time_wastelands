@@ -68,7 +68,7 @@ function findItemCycle(recipes: Recipe[]): string[] | null {
 describe('C6c: recipes content', () => {
   it('loads the C6c recipes and keeps the 4 original ones', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
-    expect(RECIPES.length).toBeLessThanOrEqual(150);
+    expect(RECIPES.length).toBeLessThanOrEqual(200);
     expect(NEW_RECIPES.length).toBeGreaterThanOrEqual(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);
@@ -165,7 +165,10 @@ describe('C6c: recipes content', () => {
     });
     expect(getRecipe('craft_leather_jacket', RECIPES)).toMatchObject({
       requirements: { level: 1 },
-      inputs: [{ itemId: 'rat_pelt', qty: 3 }],
+      inputs: [
+        { itemId: 'rope', qty: 1 },
+        { itemId: 'thread', qty: 4 },
+      ],
       output: { itemId: 'leather_jacket', qty: 1 },
     });
   });
@@ -194,6 +197,8 @@ describe('C6c: recipes content', () => {
       { itemId: 'scrap_metal', qty: 10 },
       { itemId: 'hitech_vest', qty: 1 },
       { itemId: 'electronics', qty: 4 },
+      { itemId: 'rope', qty: 2 },
+      { itemId: 'thread', qty: 5 },
     ]);
     expect(titan.output).toEqual({ itemId: 'titan_armor', qty: 1 });
 
