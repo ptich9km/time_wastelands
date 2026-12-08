@@ -2,12 +2,13 @@
 
 Updated: 2026-12-08
 Branch: `master`
-Last pushed commit: `1d6ea03` (`feat(game): animate mobs and polish v0.21-v0.22 systems`)
-Pending commit: none; the working tree is clean. Next session starts with the navigation overhaul.
+Last pushed commit: `2aa09d1` (`fix(game): clamp set HP to the persisted maximum`); docs commit on top.
+Pending commit: none; navigation v0.22 and the HP/history fixes are pushed. Next session starts with boss-tier abilities.
 
 ## Closed
 
-- Effective stats v0.21: `server/game/items/display.ts` serializes the effective weapon/armor instance (upgrades, quality, critical wear) alongside `baseItem`; inventory, bank, doll and battle card show `4 гекс. (+1)` in green and wear penalties in red. The equipped weapon includes perk range/damage. `battleHighlight` and `fireFlare` use `effectiveWeapon` + perk range, arms armor reaches `equipment.armor.arms`, PvP shots use target armour quality/set bonuses, carry capacity includes the set STR bonus, and out-of-battle healing uses `effectiveHpMax`. Perk chains were verified to stay multiplicative as pinned by `v06-perk-balance`/`v06-ranks-psi`.
+- Navigation v0.22: global `#game-nav` (Character/Location/Map/Quests) with active section, clickable nearby heading, 340 px rail reservation, duplicate buttons removed, quest→map focus, foreign locations show a route instead of a dead-end preview, tabs/filters/expanded recipe/scroll persist across screens, and browser history with an active-battle Back guard.
+- Effective stats v0.21: `server/game/items/display.ts` serializes the effective weapon/armor instance (upgrades, quality, critical wear) alongside `baseItem`; inventory, bank, doll and battle card show `4 гекс. (+1)` in green and wear penalties in red. The equipped weapon includes perk range/damage. `battleHighlight` and `fireFlare` use `effectiveWeapon` + perk range, arms armor reaches `equipment.armor.arms`, PvP shots use target armour quality/set bonuses, carry capacity includes the set STR bonus. Set HP is battle-only: out-of-battle healing caps at persisted `hp_max`, and `sync.ts` clamps post-battle HP to it (v0.22 CHECK fix). Perk chains were verified to stay multiplicative as pinned by `v06-perk-balance`/`v06-ranks-psi`.
 - Inventory drop v0.22: `POST /api/inventory/drop { inventoryId, qty? }` removes part or all of a stack immediately (no world pickup); equipped items and invalid quantities are rejected. The detail panel has a «Выбросить» button with a quantity field for stacks, and the reply updates weight/slots.
 - Corpse cleanup v0.22: dead enemies leave the battle map and roster one round after their death is first rendered. The server still keeps dead participants for XP/loot/sync; only the client view is filtered.
 
@@ -57,19 +58,13 @@ Pending commit: none; the working tree is clean. Next session starts with the na
 
 ## Next
 
-1. Navigation overhaul (2026-12-09, full package, plan in `docs/journal/2026-12-08.md`):
-   - global `#game-nav` under the topbar (Character / Location / Map / Quests), active section, hidden on auth/select/create/battle; clickable nearby-panel header; reserve 340 px for the right rail at 1280–1600 px.
-   - remove duplicate buttons in quests/perks/craft/dungeon, rename the faction “Close” to “Back”, fix the repeated `nav_map` icon.
-   - quest target → “Show on map”; remote location → “Show route” without auto-travel.
-   - preserve tabs, filters, expanded recipe and scroll position across screens.
-   - browser URL history last, with a guard that blocks leaving an active battle via Back.
-2. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
-3. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
-4. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
-5. Non-city interactive hotspots.
-6. Client `strict` / JSDoc backlog.
-7. Lint/CI and HTTPS git credentials.
-8. Recalculate old saved characters after profession HP changes if needed.
+1. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
+2. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
+3. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
+4. Non-city interactive hotspots.
+5. Client `strict` / JSDoc backlog.
+6. Lint/CI and HTTPS git credentials.
+7. Recalculate old saved characters after profession HP changes if needed.
 
 ## Known issues
 
