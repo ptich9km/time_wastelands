@@ -125,13 +125,13 @@ describe('inventory repo', () => {
     expect(oldPipe.equippedSlot).toBeNull();
   });
 
-  it('equipItem: requirements_not_met — sniper_rifle (level 5) на 1 уровне', () => {
+  it('equipItem: requirements_not_met — sniper_rifle (tier 4 → 11 уровень) на 1 уровне', () => {
     const char = makeChar(db);
     const sniper = addItem(db, 'sniper_rifle', 1);
     const result = equipItem(db, char, sniper.id, gameData);
     expect(result.ok).toBe(false);
     if (!result.ok && result.error === 'requirements_not_met') {
-      expect(result.missing.level).toEqual({ need: 5, have: 1 });
+      expect(result.missing.level).toEqual({ need: 11, have: 1 });
     } else {
       expect.unreachable();
     }
@@ -249,7 +249,7 @@ describe('inventory API', () => {
     expect(res.status).toBe(400);
     const body = await res.json();
     expect(body.error).toBe('requirements_not_met');
-    expect(body.missing.level).toEqual({ need: 5, have: 1 });
+    expect(body.missing.level).toEqual({ need: 11, have: 1 });
   });
 
   it('POST /api/inventory/equip → 200, затем unequip → 200', async () => {

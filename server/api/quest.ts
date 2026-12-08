@@ -7,6 +7,7 @@ import { getCharacter } from '../game/entities/character';
 import {
   claimQuest,
   getAvailableQuests,
+  resolvedObjectives,
   startQuest,
   type AvailableQuest,
 } from '../game/entities/quest';
@@ -39,6 +40,20 @@ type QuestEntry = {
   progress: Record<number, number>;
   canStart: boolean;
   reason?: AvailableQuest['reason'];
+  // v0.26: recipes taught on accept and the branching choice, if any.
+  startRecipeNameKeys: string[];
+  chosenChoiceId?: string;
+  choice?: {
+    nameKey: string;
+    descriptionKey: string;
+    options: Array<{
+      id: string;
+      nameKey: string;
+      descriptionKey: string;
+      recipeIds: string[];
+      recipeNameKeys: string[];
+    }>;
+  };
   objectives: Array<{
     type: QuestObjectiveType;
     targetId: string;
@@ -54,6 +69,7 @@ type QuestEntry = {
     money: number;
     reputation: number;
     items: Array<{ itemId: string; qty: number }>;
+    recipeNameKeys: string[];
   };
 };
 
@@ -117,6 +133,11 @@ function serialize(app: FastifyInstance): QuestEntry[] {
   const locationById = new Map(
     app.gameData.world.locations.map((location) => [location.id, location]),
   );
+  const recipeNameKeys = new Map(
+    app.gameData.recipes.recipes.map((recipe) => [recipe.id, recipe.nameKey]),
+  );
+  const recipeKey = (recipeId: string) =>
+    recipeNameKeys.get(recipeId) ?? `recipe.${recipeId}.name`;
   return getAvailableQuests(
     app.db,
     character,
@@ -127,6 +148,7 @@ function serialize(app: FastifyInstance): QuestEntry[] {
     const giver = npcById.get(entry.quest.giverNpcId);
     const giverLocation = giver ? locationById.get(giver.locationId) : undefined;
     const requirements = entry.quest.requirements;
+    const choice = entry.quest.choice;
     return {
       questId: entry.quest.id,
       nameKey: entry.quest.nameKey,
@@ -146,10 +168,32 @@ function serialize(app: FastifyInstance): QuestEntry[] {
       progress: entry.progress,
       canStart: entry.canStart,
       ...(entry.reason ? { reason: entry.reason } : {}),
-      objectives: entry.quest.objectives.map((objective) =>
+      startRecipeNameKeys: entry.quest.startRecipes.map(recipeKey),
+      ...(entry.choiceId ? { chosenChoiceId: entry.choiceId } : {}),
+      ...(choice
+        ? {
+            choice: {
+              nameKey: choice.nameKey,
+              descriptionKey: choice.descriptionKey,
+              options: choice.options.map((option) => ({
+                id: option.id,
+                nameKey: option.nameKey,
+                descriptionKey: option.descriptionKey,
+                recipeIds: option.recipeIds,
+                recipeNameKeys: option.recipeIds.map(recipeKey),
+              })),
+            },
+          }
+        : {}),
+      // v0.26: a taken branching quest reports the objective it actually
+      // tracks, not the placeholder one from the data file.
+      objectives: resolvedObjectives(entry.quest, entry.choiceId).map((objective) =>
         objectiveTarget(app, objective, character.location_id),
       ),
-      rewards: entry.quest.rewards,
+      rewards: {
+        ...entry.quest.rewards,
+        recipeNameKeys: entry.quest.rewards.recipes.map(recipeKey),
+      },
     };
   });
 }
@@ -178,10 +222,13 @@ export async function questRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
-    const body = (req.body ?? {}) as { questId?: unknown };
+    const body = (req.body ?? {}) as { questId?: unknown; choiceId?: unknown };
     const questId = typeof body.questId === 'string' ? body.questId : '';
+    const choiceId = typeof body.choiceId === 'string' ? body.choiceId : undefined;
 
-    const result = startQuest(app.db, character, questId, app.gameData.quests.quests);
+    const result = startQuest(app.db, character, questId, app.gameData.quests.quests, {
+      choiceId,
+    });
     if (!result.ok) {
       return reply.status(400).send({ error: result.error });
     }

@@ -380,9 +380,12 @@ function rollArmorSetDrops(
     const isGolden = participant.isGolden === true;
     const isBoss = mob.tags.includes('boss_candidate');
     if (!isGolden && !isBoss) continue;
-    const minLevel = Math.max(1, mob.level - 1);
-    const maxLevel = Math.min(21, mob.level + 1);
-    const pool = sets.filter((set) => set.level >= minLevel && set.level <= maxLevel);
+    // v0.28: sets live on tiers 1-8; a mob threatens the tier its character
+    // level falls into (22 levels / 8 tiers), with a one-tier spread.
+    const tier = Math.min(8, Math.max(1, Math.ceil(mob.level / 3)));
+    const minTier = Math.max(1, tier - 1);
+    const maxTier = Math.min(8, tier + 1);
+    const pool = sets.filter((set) => set.level >= minTier && set.level <= maxTier);
     if (pool.length === 0) continue;
     const set = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     const itemId = set.items[Math.floor(rng() * set.items.length)] ?? set.items[0];
@@ -396,8 +399,9 @@ function rollArmorSetDrops(
 }
 
 /**
- * v0.6: one-use recipe scrolls (L5-L8) drop from bosses and golden NPCs.
- * They are stackable items; crafting consumes one scroll.
+ * One-use recipe scrolls. Since v0.28 every defeated enemy can drop a scroll of
+ * a tier close to its own character level: bosses 30%, golden NPCs 20%, ordinary
+ * mobs 3%. They are stackable items; crafting consumes one scroll.
  */
 function rollRecipeDrops(
   state: BattleState,
@@ -420,15 +424,17 @@ function rollRecipeDrops(
     if (!mob) continue;
     const isGolden = participant.isGolden === true;
     const isBoss = mob.tags.includes('boss_candidate');
-    if (!isGolden && !isBoss) continue;
-    const chance = isGolden ? 0.2 : 0.3;
+    // v0.28: ordinary mobs can drop a scroll too, just rarely.
+    const chance = isBoss ? 0.3 : isGolden ? 0.2 : 0.03;
     if (rng() >= chance) continue;
-    const targetLevel = Math.min(8, Math.max(5, mob.level));
+    // Scroll requirements are character levels (the recipe gate), so the pool
+    // is the scrolls within three levels of the mob, not only the old 5-8 band.
+    const targetLevel = Math.min(22, Math.max(1, mob.level));
     const pool = scrolls.filter(
-      (item) => Math.abs((item.requirements.level ?? 5) - targetLevel) <= 1,
+      (item) => Math.abs((item.requirements.level ?? 1) - targetLevel) <= 3,
     );
-    const candidates = pool.length > 0 ? pool : scrolls;
-    const entry = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0];
+    if (pool.length === 0) continue;
+    const entry = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     drops.push({ itemId: entry.id, qty: 1 });
   }
   return drops;

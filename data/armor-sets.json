@@ -1,5 +1,5 @@
 {
-  "version": "3.0",
+  "version": "3.1",
   "tiers": {
     "light": [
       {
@@ -393,7 +393,7 @@
     {
       "id": "tz_l9_sense",
       "nameKey": "armor_set.tz_l9_sense.name",
-      "level": 9,
+      "level": 6,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -407,7 +407,7 @@
     {
       "id": "tz_l9_striker",
       "nameKey": "armor_set.tz_l9_striker.name",
-      "level": 9,
+      "level": 6,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -421,7 +421,7 @@
     {
       "id": "tz_l9_warden",
       "nameKey": "armor_set.tz_l9_warden.name",
-      "level": 9,
+      "level": 6,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -435,7 +435,7 @@
     {
       "id": "tz_l10_insight",
       "nameKey": "armor_set.tz_l10_insight.name",
-      "level": 10,
+      "level": 6,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -449,7 +449,7 @@
     {
       "id": "tz_l10_vandal",
       "nameKey": "armor_set.tz_l10_vandal.name",
-      "level": 10,
+      "level": 6,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -463,7 +463,7 @@
     {
       "id": "tz_l10_power",
       "nameKey": "armor_set.tz_l10_power.name",
-      "level": 10,
+      "level": 6,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -477,7 +477,7 @@
     {
       "id": "tz_l11_mindforce",
       "nameKey": "armor_set.tz_l11_mindforce.name",
-      "level": 11,
+      "level": 6,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -491,7 +491,7 @@
     {
       "id": "tz_l11_energy",
       "nameKey": "armor_set.tz_l11_energy.name",
-      "level": 11,
+      "level": 6,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -505,7 +505,7 @@
     {
       "id": "tz_l11_rockhead",
       "nameKey": "armor_set.tz_l11_rockhead.name",
-      "level": 11,
+      "level": 6,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -519,7 +519,7 @@
     {
       "id": "tz_l12_flash",
       "nameKey": "armor_set.tz_l12_flash.name",
-      "level": 12,
+      "level": 6,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -533,7 +533,7 @@
     {
       "id": "tz_l12_desert",
       "nameKey": "armor_set.tz_l12_desert.name",
-      "level": 12,
+      "level": 6,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -547,7 +547,7 @@
     {
       "id": "tz_l12_fearless",
       "nameKey": "armor_set.tz_l12_fearless.name",
-      "level": 12,
+      "level": 6,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -561,7 +561,7 @@
     {
       "id": "tz_l13_hypnotic",
       "nameKey": "armor_set.tz_l13_hypnotic.name",
-      "level": 13,
+      "level": 7,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -575,7 +575,7 @@
     {
       "id": "tz_l13_beastmaster",
       "nameKey": "armor_set.tz_l13_beastmaster.name",
-      "level": 13,
+      "level": 7,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -589,7 +589,7 @@
     {
       "id": "tz_l13_firestarter",
       "nameKey": "armor_set.tz_l13_firestarter.name",
-      "level": 13,
+      "level": 7,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -603,7 +603,7 @@
     {
       "id": "tz_l14_lancer",
       "nameKey": "armor_set.tz_l14_lancer.name",
-      "level": 14,
+      "level": 7,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -617,7 +617,7 @@
     {
       "id": "tz_l14_ultimate",
       "nameKey": "armor_set.tz_l14_ultimate.name",
-      "level": 14,
+      "level": 7,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -631,7 +631,7 @@
     {
       "id": "tz_l14_anarchist",
       "nameKey": "armor_set.tz_l14_anarchist.name",
-      "level": 14,
+      "level": 7,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -645,7 +645,7 @@
     {
       "id": "tz_l15_mercurial",
       "nameKey": "armor_set.tz_l15_mercurial.name",
-      "level": 15,
+      "level": 7,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -659,7 +659,7 @@
     {
       "id": "tz_l15_fireguard",
       "nameKey": "armor_set.tz_l15_fireguard.name",
-      "level": 15,
+      "level": 7,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -673,7 +673,7 @@
     {
       "id": "tz_l15_nirvana",
       "nameKey": "armor_set.tz_l15_nirvana.name",
-      "level": 15,
+      "level": 7,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -687,7 +687,7 @@
     {
       "id": "tz_l16_ghost",
       "nameKey": "armor_set.tz_l16_ghost.name",
-      "level": 16,
+      "level": 7,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -701,7 +701,7 @@
     {
       "id": "tz_l16_destroyer",
       "nameKey": "armor_set.tz_l16_destroyer.name",
-      "level": 16,
+      "level": 7,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -715,7 +715,7 @@
     {
       "id": "tz_l16_sentinel",
       "nameKey": "armor_set.tz_l16_sentinel.name",
-      "level": 16,
+      "level": 7,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -729,7 +729,7 @@
     {
       "id": "tz_l17_reanimator",
       "nameKey": "armor_set.tz_l17_reanimator.name",
-      "level": 17,
+      "level": 8,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -743,7 +743,7 @@
     {
       "id": "tz_l17_volcano",
       "nameKey": "armor_set.tz_l17_volcano.name",
-      "level": 17,
+      "level": 8,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -757,7 +757,7 @@
     {
       "id": "tz_l17_steelknight",
       "nameKey": "armor_set.tz_l17_steelknight.name",
-      "level": 17,
+      "level": 8,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -771,7 +771,7 @@
     {
       "id": "tz_l18_templar",
       "nameKey": "armor_set.tz_l18_templar.name",
-      "level": 18,
+      "level": 8,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -785,7 +785,7 @@
     {
       "id": "tz_l18_overlord",
       "nameKey": "armor_set.tz_l18_overlord.name",
-      "level": 18,
+      "level": 8,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -799,7 +799,7 @@
     {
       "id": "tz_l18_doomsday",
       "nameKey": "armor_set.tz_l18_doomsday.name",
-      "level": 18,
+      "level": 8,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -813,7 +813,7 @@
     {
       "id": "tz_l19_invader",
       "nameKey": "armor_set.tz_l19_invader.name",
-      "level": 19,
+      "level": 8,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -827,7 +827,7 @@
     {
       "id": "tz_l19_gladiator",
       "nameKey": "armor_set.tz_l19_gladiator.name",
-      "level": 19,
+      "level": 8,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -841,7 +841,7 @@
     {
       "id": "tz_l19_chrome",
       "nameKey": "armor_set.tz_l19_chrome.name",
-      "level": 19,
+      "level": 8,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -855,7 +855,7 @@
     {
       "id": "tz_l20_supremo",
       "nameKey": "armor_set.tz_l20_supremo.name",
-      "level": 20,
+      "level": 8,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -869,7 +869,7 @@
     {
       "id": "tz_l20_titan",
       "nameKey": "armor_set.tz_l20_titan.name",
-      "level": 20,
+      "level": 8,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -883,7 +883,7 @@
     {
       "id": "tz_l20_executor",
       "nameKey": "armor_set.tz_l20_executor.name",
-      "level": 20,
+      "level": 8,
       "weightClass": "heavy",
       "stat": "str",
       "items": [
@@ -897,7 +897,7 @@
     {
       "id": "tz_l21_hunter",
       "nameKey": "armor_set.tz_l21_hunter.name",
-      "level": 21,
+      "level": 8,
       "weightClass": "light",
       "stat": "agi",
       "items": [
@@ -911,7 +911,7 @@
     {
       "id": "tz_l21_explorer",
       "nameKey": "armor_set.tz_l21_explorer.name",
-      "level": 21,
+      "level": 8,
       "weightClass": "medium",
       "stat": "end",
       "items": [
@@ -925,7 +925,7 @@
     {
       "id": "tz_l21_agony",
       "nameKey": "armor_set.tz_l21_agony.name",
-      "level": 21,
+      "level": 8,
       "weightClass": "heavy",
       "stat": "str",
       "items": [

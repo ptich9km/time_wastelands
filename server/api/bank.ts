@@ -15,7 +15,8 @@ function isCity(app: FastifyInstance): boolean {
   const location = app.gameData.world.locations.find(
     (entry) => entry.id === character.location_id,
   );
-  return location?.type === 'city';
+  // v0.26: cities always bank; a trade post can run a bank via `bank: true`.
+  return Boolean(location && (location.type === 'city' || location.bank));
 }
 
 function conditionOf(

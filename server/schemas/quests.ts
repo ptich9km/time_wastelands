@@ -50,8 +50,31 @@ export const QuestRewardsSchema = z.object({
   money: z.number().int().min(0),
   reputation: z.number().int().min(0).default(0),
   items: z.array(QuestRewardItemSchema).default([]),
+  // v0.26: recipes taught for turning the quest in (psi kits after the
+  // awakening). Recipes needed to *finish* the quest go to `startRecipes`.
+  recipes: z.array(IdSchema).default([]),
 });
 export type QuestRewards = z.infer<typeof QuestRewardsSchema>;
+
+// v0.26: a choice offered when the quest is accepted. The picked option decides
+// which recipes the trainer hands out and which object the quest tracks when
+// the objective depends on the pick (e.g. "craft the weapon you chose").
+export const QuestChoiceOptionSchema = z.object({
+  id: IdSchema,
+  nameKey: I18nKey,
+  descriptionKey: I18nKey,
+  recipeIds: z.array(IdSchema).default([]),
+  objectiveTargetId: IdSchema.optional(),
+  objectiveDescriptionKey: I18nKey.optional(),
+});
+export type QuestChoiceOption = z.infer<typeof QuestChoiceOptionSchema>;
+
+export const QuestChoiceSchema = z.object({
+  nameKey: I18nKey,
+  descriptionKey: I18nKey,
+  options: z.array(QuestChoiceOptionSchema).min(2),
+});
+export type QuestChoice = z.infer<typeof QuestChoiceSchema>;
 
 export const QuestSchema = z.object({
   id: IdSchema,
@@ -67,6 +90,10 @@ export const QuestSchema = z.object({
   // v0.6: turning this quest in unlocks the psi perk tab and abilities.
   unlocksPsi: z.boolean().default(false),
   requirements: QuestRequirementsSchema,
+  // v0.26: recipes granted on accept, before the objectives start.
+  startRecipes: z.array(IdSchema).default([]),
+  // v0.26: optional branching choice presented on accept.
+  choice: QuestChoiceSchema.optional(),
   objectives: z.array(QuestObjectiveSchema).min(1).max(3),
   rewards: QuestRewardsSchema,
 });
@@ -153,6 +180,23 @@ export const QuestsFileSchema = z
         message: `Цикл в previousQuests: ${cycle.join(' -> ')}`,
         path: ['quests'],
       });
+    }
+
+    // v0.26: choice options must be unique and their pick must describe how
+    // the objective follows the choice.
+    for (const [i, quest] of data.quests.entries()) {
+      if (!quest.choice) continue;
+      const optionIds = new Set<string>();
+      for (const [j, option] of quest.choice.options.entries()) {
+        if (optionIds.has(option.id)) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `quest.${quest.id}: дубликат choice.options.id ${option.id}`,
+            path: ['quests', i, 'choice', 'options', j, 'id'],
+          });
+        }
+        optionIds.add(option.id);
+      }
     }
   });
 

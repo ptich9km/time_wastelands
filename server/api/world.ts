@@ -133,12 +133,15 @@ function toMapLocation(
       : null,
     services: {
       shop: Boolean(loc.shopId),
-      bank: loc.type === 'city',
+      bank: loc.type === 'city' || loc.bank,
+      // v0.26: hospital (rest + paid heal) and arena are city services, same
+      // as the bank; the map legend and the location screen read this block.
+      hospital: loc.type === 'city',
       contracts:
         loc.contractBoard ||
         contracts.some((contract) => contract.locationId === loc.id),
       workshop: hasWorkshop,
-      arena: loc.id === 'zarya',
+      arena: loc.type === 'city',
       dungeon: hasDungeon,
       npcCount: loc.npcIds.length,
       crafting: loc.crafting,
@@ -384,6 +387,10 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       missionOffice: (app.gameData.missions?.missions ?? []).some(
         (mission) => mission.officeLocationId === loc.id,
       ),
+      // v0.26: location services the client uses directly (workbench + bank
+      // availability, including the caravan stop trade post).
+      crafting: loc.crafting,
+      bank: loc.type === 'city' || loc.bank,
       activeMissionRun: getActiveMissionRun(app.db),
       pois,
       caravans: listCaravansAt(app.db, app.gameData, loc.id).map((caravan) => ({

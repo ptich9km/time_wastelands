@@ -49,6 +49,7 @@ const talkQuest: Quest = {
   giverNpcId: 'vera',
   unlocksPsi: false,
   requirements: { level: 1, previousQuests: [] },
+  startRecipes: [],
   objectives: [
     {
       type: 'talk',
@@ -57,7 +58,7 @@ const talkQuest: Quest = {
       descriptionKey: 'quest.rat_plague.obj',
     },
   ],
-  rewards: { xp: 0, money: 0, reputation: 0, items: [] },
+  rewards: { xp: 0, money: 0, reputation: 0, items: [], recipes: [] },
 };
 const TALK_QUESTS = [...QUESTS, talkQuest];
 const TALK_DATA = {

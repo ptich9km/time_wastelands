@@ -10,6 +10,7 @@ import {
   craftItem,
   claimCraft,
   upgradeItem,
+  trainRecipe,
 } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
@@ -56,6 +57,9 @@ const CRAFT_ERRORS = new Set([
   'no_character',
   'inventory_full',
   'needs_backpack',
+  // v0.26: workshop training (recipe purchase) errors.
+  'already_known',
+  'not_enough_money',
 ]);
 
 function formatDuration(ms) {
@@ -171,7 +175,16 @@ export function renderCraft(root, options = {}) {
     tabLabel('ui.craft.tab.upgrades'),
   );
   upgradeTabBtn.addEventListener('click', () => setActiveTab('upgrades'));
-  tabsEl.append(craftTabBtn, upgradeTabBtn);
+  // v0.26: recipe learning moved from the NPC dialog into its own tab.
+  const trainingTabBtn = document.createElement('button');
+  trainingTabBtn.className = 'craft-tab craft-tab-training';
+  trainingTabBtn.type = 'button';
+  trainingTabBtn.append(
+    tabIcon('/assets/icons/ui/nav_perks.png'),
+    tabLabel('ui.craft.tab.training'),
+  );
+  trainingTabBtn.addEventListener('click', () => setActiveTab('training'));
+  tabsEl.append(craftTabBtn, upgradeTabBtn, trainingTabBtn);
 
   const list = document.createElement('div');
   list.className = 'craft-recipes';
@@ -212,7 +225,13 @@ export function renderCraft(root, options = {}) {
   let activeJob = null;
   let jobTimer = null;
   let notice = '';
-  let activeTab = initial.tab === 'upgrades' ? 'upgrades' : 'craft';
+  let activeTab = initial.tab === 'upgrades'
+    ? 'upgrades'
+    : initial.tab === 'training'
+      ? 'training'
+      : 'craft';
+  // v0.26: workshop training catalog (recipes for sale).
+  let training = [];
   let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
   // v0.8: recipe sort is category-first, then level; the button flips the
   // level direction so high-tier recipes can be reached without scrolling.
@@ -502,8 +521,10 @@ export function renderCraft(root, options = {}) {
   function renderTabs() {
     craftTabBtn.classList.toggle('active', activeTab === 'craft');
     upgradeTabBtn.classList.toggle('active', activeTab === 'upgrades');
+    trainingTabBtn.classList.toggle('active', activeTab === 'training');
     craftTabBtn.setAttribute('aria-selected', String(activeTab === 'craft'));
     upgradeTabBtn.setAttribute('aria-selected', String(activeTab === 'upgrades'));
+    trainingTabBtn.setAttribute('aria-selected', String(activeTab === 'training'));
   }
 
   function render() {
@@ -519,6 +540,11 @@ export function renderCraft(root, options = {}) {
 
     if (activeTab === 'upgrades') {
       renderUpgrades();
+      return;
+    }
+
+    if (activeTab === 'training') {
+      renderTraining();
       return;
     }
 
@@ -597,6 +623,129 @@ export function renderCraft(root, options = {}) {
       return;
     }
     for (const entry of weapons) list.append(buildUpgradeCard(entry));
+  }
+
+  // v0.26: workshop training tab — the old NPC trainer list, now one catalog
+  // available at any workshop. Unknown recipes come first, learned ones stay
+  // visible with a badge so the list does not jump around after a purchase.
+  function renderTraining() {
+    const hint = document.createElement('p');
+    hint.className = 'location-meta craft-training-hint';
+    hint.textContent = t('ui.craft.training.hint');
+    list.append(hint);
+
+    if (!inCity) {
+      const blocked = document.createElement('p');
+      blocked.className = 'location-meta';
+      blocked.textContent = t('ui.craft.training.city_only');
+      list.append(blocked);
+      return;
+    }
+
+    if (training.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.craft.training.empty');
+      list.append(empty);
+      return;
+    }
+
+    const sorted = [...training].sort((a, b) => {
+      if (a.known !== b.known) return a.known ? 1 : -1;
+      const priceA = a.price ?? 0;
+      const priceB = b.price ?? 0;
+      if (priceA !== priceB) return priceA - priceB;
+      return t(a.nameKey).localeCompare(t(b.nameKey));
+    });
+    const table = document.createElement('div');
+    table.className = 'craft-training';
+    for (const offer of sorted) table.append(buildTrainingRow(offer));
+    list.append(table);
+  }
+
+  function buildTrainingRow(offer) {
+    const row = document.createElement('div');
+    row.className = `craft-training-row${offer.known ? ' known' : ''}`;
+
+    const output = offer.output ?? null;
+    const icon = itemIcon(
+      output ?? { icon: '📜', iconImage: '/assets/icons/loot/old_coin.png' },
+      '📜',
+      'craft-training-icon item-icon',
+    );
+
+    const main = document.createElement('div');
+    main.className = 'craft-training-main';
+    const name = document.createElement('span');
+    name.className = 'craft-training-name';
+    name.textContent = t(offer.nameKey);
+    const meta = document.createElement('span');
+    meta.className = 'craft-training-meta';
+    if (output) meta.textContent = itemName(output.itemId);
+    if (offer.requirements?.level !== undefined) {
+      const level = document.createElement('span');
+      level.className = 'craft-training-level';
+      level.textContent = t('ui.craft.req_level', { level: offer.requirements.level });
+      meta.append(meta.textContent ? document.createTextNode(' · ') : '', level);
+    }
+    main.append(name, meta);
+
+    const price = document.createElement('span');
+    price.className = 'craft-training-price';
+    price.textContent = offer.price > 0
+      ? t('ui.craft.upgrade.cost', { price: offer.price })
+      : t('ui.craft.training.free');
+
+    const status = document.createElement('span');
+    status.className = 'craft-training-status';
+    if (offer.known) {
+      status.textContent = t('ui.craft.training.known');
+      status.classList.add('known');
+    } else if (offer.error) {
+      status.textContent = craftErrorText(offer);
+      status.classList.add('error');
+    }
+
+    const btn = document.createElement('button');
+    btn.className = 'btn craft-btn craft-training-btn';
+    btn.type = 'button';
+    btn.textContent = t('ui.craft.training.learn');
+    btn.disabled = busy || !offer.canBuy;
+    if (!offer.canBuy && offer.error) btn.title = craftErrorText(offer);
+    btn.addEventListener('click', () => learn(offer));
+
+    row.append(icon, main, price, status, btn);
+    return row;
+  }
+
+  async function learn(offer) {
+    if (busy || !offer.canBuy) return;
+    busy = true;
+    notice = '';
+    errorEl.textContent = '';
+    render();
+
+    let status = 0;
+    let data = null;
+    try {
+      ({ status, data } = await trainRecipe(offer.recipeId));
+    } catch (err) {
+      console.error(err);
+    }
+
+    if (status === 200 && data) {
+      character = data.character ?? character;
+      options.onCharacterUpdated?.(character);
+      notice = t('ui.craft.training.done', { name: t(offer.nameKey) });
+      await reloadRecipes();
+    } else {
+      errorEl.textContent = data?.error
+        ? craftErrorText({ error: data.error })
+        : t('ui.error.data');
+    }
+
+    busy = false;
+    render();
   }
 
   function buildUpgradeCard(entry) {
@@ -1106,10 +1255,12 @@ export function renderCraft(root, options = {}) {
     const [craftRes, invRes] = await Promise.all([getCraft(), getInventory()]);
     if (craftRes.status === 200 && craftRes.data) {
       recipes = craftRes.data.recipes ?? [];
+      training = craftRes.data.training ?? [];
       activeJob = craftRes.data.activeJob ?? null;
       rememberItemDefs(craftRes.data);
     } else if (craftRes.status === 404) {
       recipes = [];
+      training = [];
       activeJob = null;
       errorEl.textContent = t('ui.craft.error.no_character');
     }
@@ -1129,14 +1280,18 @@ export function renderCraft(root, options = {}) {
 
     if (character?.location_id) {
       const locRes = await getLocation(character.location_id);
-      // Unknown location is treated as "not a city" so no craft is offered.
-      inCity = locRes.status === 200 && locRes.data?.type === 'city';
+      // v0.26: same rule as the server — a city, or a location with the
+      // explicit `crafting` flag (the caravan stop).
+      inCity =
+        locRes.status === 200 &&
+        (locRes.data?.type === 'city' || Boolean(locRes.data?.crafting));
     } else {
       inCity = false;
     }
 
     if (craftRes.status === 200 && craftRes.data) {
       recipes = craftRes.data.recipes ?? [];
+      training = craftRes.data.training ?? [];
       activeJob = craftRes.data.activeJob ?? null;
       rememberItemDefs(craftRes.data);
     } else if (craftRes.status === 404) {

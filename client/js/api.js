@@ -441,11 +441,11 @@ export async function getQuests() {
   return { status: res.status, data };
 }
 
-export async function startQuest(questId) {
+export async function startQuest(questId, choiceId) {
   const res = await fetch('/api/quests/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ questId }),
+    body: JSON.stringify({ questId, ...(choiceId ? { choiceId } : {}) }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
@@ -605,9 +605,9 @@ export async function claimCraft() {
   return { status: res.status, data };
 }
 
-// v0.3: buy a recipe from a trainer NPC.
-export async function trainRecipe(npcId, recipeId) {
-  const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}/train`, {
+// v0.26: buy a recipe at the workshop (was a trainer NPC route).
+export async function trainRecipe(recipeId) {
+  const res = await fetch('/api/craft/train', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ recipeId }),

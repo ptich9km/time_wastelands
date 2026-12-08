@@ -74,7 +74,7 @@ describe('right-rail quest tracker', () => {
           quest('rat_hunt'),
           quest('sec_1'),
           quest('sec_2'),
-          quest('workshop_bone_pistol'),
+          quest('workshop_weapon'),
           quest('wake_up'),
         ],
         completed: [quest('psi_awakening', 'completed')],

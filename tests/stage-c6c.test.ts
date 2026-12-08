@@ -112,20 +112,34 @@ describe('C6c: recipes content', () => {
     }
   });
 
-  it('non-starter new recipes have levels from 2 to 8', () => {
-    // v0.6: the four level-1 prehistoric weapons are no longer starter
-    // recipes; city heads teach them for free.
-    const trainerLevelOne = new Set([
-      'craft_bone_pistol',
-      'craft_pipe_carbine',
-      'craft_scrap_hand_cannon',
-      'craft_bone_sniper',
-    ]);
-    for (const recipe of NEW_RECIPES.filter(
-      (entry) => !entry.starter && !trainerLevelOne.has(entry.id),
-    )) {
-      expect(recipe.requirements.level, recipe.id).toBeGreaterThanOrEqual(2);
-      expect(recipe.requirements.level, recipe.id).toBeLessThanOrEqual(8);
+  it('new recipes stay within the playable level range', () => {
+    // v0.26: nothing is starter any more, so level 1 is allowed again — but
+    // every level-1 recipe must be obtainable (workshop catalog or a quest).
+    for (const recipe of NEW_RECIPES) {
+      expect(recipe.requirements.level, recipe.id).toBeGreaterThanOrEqual(1);
+      // 22 is the level cap; the refined psi kit sits at 12 and the named
+      // backpacks at 15, so the bound is the cap itself.
+      expect(recipe.requirements.level, recipe.id).toBeLessThanOrEqual(22);
+    }
+  });
+
+  it('every level-1 recipe is obtainable from the workshop or a quest', () => {
+    const training = new Set(
+      (gameData.training?.offers ?? []).map((offer) => offer.recipeId),
+    );
+    const questRecipes = new Set<string>();
+    for (const quest of gameData.quests.quests) {
+      for (const id of quest.startRecipes) questRecipes.add(id);
+      for (const id of quest.rewards.recipes) questRecipes.add(id);
+      for (const option of quest.choice?.options ?? []) {
+        for (const id of option.recipeIds) questRecipes.add(id);
+      }
+    }
+    for (const recipe of RECIPES.filter((entry) => entry.requirements.level === 1)) {
+      expect(
+        training.has(recipe.id) || questRecipes.has(recipe.id),
+        `${recipe.id} is level 1 but nothing teaches it`,
+      ).toBe(true);
     }
   });
 
@@ -146,7 +160,7 @@ describe('C6c: recipes content', () => {
     expect(findItemCycle(RECIPES)).toBeNull();
   });
 
-  it('keeps the original recipe definitions (ammo became starter food for novice guns)', () => {
+  it('keeps the original recipe definitions (ammo is taught by the basics quest)', () => {
     expect(getRecipe('craft_medkit', RECIPES)).toMatchObject({
       requirements: { level: 1 },
       inputs: [{ itemId: 'bandage', qty: 2 }, { itemId: 'chemicals', qty: 1 }],
@@ -156,7 +170,7 @@ describe('C6c: recipes content', () => {
       requirements: { level: 1 },
       inputs: [{ itemId: 'scrap_metal', qty: 2 }, { itemId: 'sulfur', qty: 1 }],
       output: { itemId: 'ammo_light', qty: 2 },
-      starter: true,
+      starter: false,
     });
     expect(getRecipe('craft_energy_cell', RECIPES)).toMatchObject({
       requirements: { level: 3 },

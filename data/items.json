@@ -88,7 +88,7 @@
       "reloadAp": 1,
       "pen": 15,
       "requirements": {
-        "level": 2,
+        "level": 4,
         "str": 7
       },
       "rarity": "uncommon",
@@ -124,7 +124,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 60,
@@ -194,7 +194,7 @@
       "ammoType": "medium",
       "burst": 3,
       "requirements": {
-        "level": 4,
+        "level": 10,
         "agi": 7
       },
       "rarity": "rare",
@@ -230,7 +230,7 @@
       "charges": 5,
       "ammoType": "medium",
       "requirements": {
-        "level": 5,
+        "level": 11,
         "agi": 7,
         "per": 6
       },
@@ -268,7 +268,7 @@
       "ammoType": "heavy",
       "burst": 5,
       "requirements": {
-        "level": 5,
+        "level": 12,
         "str": 8
       },
       "rarity": "epic",
@@ -782,7 +782,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 7
       },
       "rarity": "rare",
@@ -818,7 +818,7 @@
       "ammoType": "medium",
       "burst": 3,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "agi": 7
       },
       "rarity": "rare",
@@ -856,7 +856,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 5,
+        "level": 14,
         "agi": 6,
         "per": 6
       },
@@ -894,7 +894,7 @@
       "ammoType": "energy",
       "burst": 1,
       "requirements": {
-        "level": 7,
+        "level": 20,
         "agi": 8
       },
       "rarity": "epic",
@@ -930,7 +930,7 @@
       "ammoType": "heavy",
       "burst": 5,
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 10
       },
       "rarity": "epic",
@@ -965,7 +965,7 @@
       "pen": 20,
       "burst": 1,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "agi": 8
       },
       "rarity": "rare",
@@ -1462,7 +1462,7 @@
       "ammoType": "light",
       "burst": 3,
       "requirements": {
-        "level": 4,
+        "level": 3,
         "agi": 6
       },
       "rarity": "rare",
@@ -1503,7 +1503,7 @@
       "ammoType": "light",
       "burst": 1,
       "requirements": {
-        "level": 5,
+        "level": 4,
         "agi": 7
       },
       "rarity": "rare",
@@ -1543,7 +1543,7 @@
       "ammoType": "light",
       "burst": 1,
       "requirements": {
-        "level": 5,
+        "level": 4,
         "agi": 7
       },
       "rarity": "rare",
@@ -1583,7 +1583,7 @@
       "ammoType": "light",
       "burst": 1,
       "requirements": {
-        "level": 6,
+        "level": 5,
         "agi": 8
       },
       "rarity": "rare",
@@ -1623,7 +1623,7 @@
       "ammoType": "light",
       "burst": 4,
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 5
       },
       "rarity": "uncommon",
@@ -1663,7 +1663,7 @@
       "ammoType": "light",
       "burst": 2,
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 4
       },
       "rarity": "uncommon",
@@ -1703,7 +1703,7 @@
       "ammoType": "light",
       "burst": 3,
       "requirements": {
-        "level": 4,
+        "level": 10,
         "agi": 6
       },
       "rarity": "rare",
@@ -1743,7 +1743,7 @@
       "ammoType": "light",
       "burst": 2,
       "requirements": {
-        "level": 5,
+        "level": 13,
         "agi": 7
       },
       "rarity": "rare",
@@ -1783,7 +1783,7 @@
       "ammoType": "light",
       "burst": 4,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "agi": 8
       },
       "rarity": "rare",
@@ -1823,7 +1823,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 6
       },
       "rarity": "rare",
@@ -1864,7 +1864,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 6
       },
       "rarity": "rare",
@@ -1905,7 +1905,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "agi": 7
       },
       "rarity": "rare",
@@ -1945,7 +1945,7 @@
       "ammoType": "medium",
       "burst": 3,
       "requirements": {
-        "level": 4,
+        "level": 10,
         "agi": 6
       },
       "rarity": "uncommon",
@@ -1986,7 +1986,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 5
       },
       "rarity": "uncommon",
@@ -2026,7 +2026,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 6
       },
       "rarity": "rare",
@@ -2066,7 +2066,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "agi": 8
       },
@@ -2107,7 +2107,7 @@
       "ammoType": "medium",
       "burst": 4,
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "agi": 8
       },
@@ -2148,7 +2148,7 @@
       "ammoType": "medium",
       "burst": 3,
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "agi": 8
       },
@@ -2189,7 +2189,7 @@
       "ammoType": "medium",
       "burst": 4,
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 8,
         "agi": 9
       },
@@ -2230,7 +2230,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 2,
+        "level": 6,
         "per": 5
       },
       "rarity": "uncommon",
@@ -2271,7 +2271,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 5,
+        "level": 14,
         "per": 7,
         "agi": 6
       },
@@ -2313,7 +2313,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "per": 8,
         "agi": 7
       },
@@ -2355,7 +2355,7 @@
       "ammoType": "medium",
       "burst": 1,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "per": 8,
         "agi": 7
       },
@@ -2398,7 +2398,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 9,
         "per": 9
       },
@@ -2441,7 +2441,7 @@
       "ammoType": "medium",
       "burst": 3,
       "requirements": {
-        "level": 4,
+        "level": 12,
         "str": 7
       },
       "rarity": "rare",
@@ -2481,7 +2481,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 5,
+        "level": 14,
         "str": 9
       },
       "rarity": "epic",
@@ -2521,7 +2521,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 6,
+        "level": 16,
         "str": 9
       },
       "rarity": "epic",
@@ -2561,7 +2561,7 @@
       "ammoType": "heavy",
       "burst": 2,
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 10
       },
       "rarity": "epic",
@@ -2602,7 +2602,7 @@
       "ammoType": "heavy",
       "burst": 2,
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 10
       },
       "rarity": "epic",
@@ -2682,7 +2682,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 6
       },
       "rarity": "rare",
@@ -2722,7 +2722,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 7
       },
       "rarity": "rare",
@@ -2953,7 +2953,7 @@
       "burst": 1,
       "factionRep": 9,
       "requirements": {
-        "level": 4
+        "level": 3
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -2991,7 +2991,7 @@
       "burst": 1,
       "factionRep": 11,
       "requirements": {
-        "level": 5
+        "level": 4
       },
       "rarity": "rare",
       "durability": 80,
@@ -3029,7 +3029,7 @@
       "burst": 1,
       "factionRep": 13,
       "requirements": {
-        "level": 6
+        "level": 5
       },
       "rarity": "rare",
       "durability": 80,
@@ -3067,7 +3067,7 @@
       "burst": 1,
       "factionRep": 15,
       "requirements": {
-        "level": 7
+        "level": 5
       },
       "rarity": "epic",
       "durability": 80,
@@ -3105,7 +3105,7 @@
       "burst": 1,
       "factionRep": 15,
       "requirements": {
-        "level": 8
+        "level": 6
       },
       "rarity": "epic",
       "durability": 80,
@@ -3143,7 +3143,7 @@
       "burst": 3,
       "factionRep": 20,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -3181,7 +3181,7 @@
       "burst": 2,
       "factionRep": 23,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -3219,7 +3219,7 @@
       "burst": 4,
       "factionRep": 26,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -3257,7 +3257,7 @@
       "burst": 3,
       "factionRep": 29,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 85,
@@ -3295,7 +3295,7 @@
       "burst": 4,
       "factionRep": 32,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 85,
@@ -3333,7 +3333,7 @@
       "burst": 1,
       "factionRep": 30,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -3371,7 +3371,7 @@
       "burst": 1,
       "factionRep": 32,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -3409,7 +3409,7 @@
       "burst": 1,
       "factionRep": 34,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -3447,7 +3447,7 @@
       "burst": 3,
       "factionRep": 36,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 90,
@@ -3485,7 +3485,7 @@
       "burst": 3,
       "factionRep": 38,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 90,
@@ -3523,7 +3523,7 @@
       "burst": 3,
       "factionRep": 40,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -3561,7 +3561,7 @@
       "burst": 3,
       "factionRep": 42,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -3599,7 +3599,7 @@
       "burst": 1,
       "factionRep": 44,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -3637,7 +3637,7 @@
       "burst": 3,
       "factionRep": 46,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -3675,7 +3675,7 @@
       "burst": 1,
       "factionRep": 48,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 90,
@@ -3713,7 +3713,7 @@
       "burst": 1,
       "factionRep": 50,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 90,
@@ -3751,7 +3751,7 @@
       "burst": 1,
       "factionRep": 55,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -3789,7 +3789,7 @@
       "burst": 1,
       "factionRep": 60,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -3827,7 +3827,7 @@
       "burst": 1,
       "factionRep": 65,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -3865,7 +3865,7 @@
       "burst": 1,
       "factionRep": 70,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 90,
@@ -3903,7 +3903,7 @@
       "burst": 3,
       "factionRep": 55,
       "requirements": {
-        "level": 4
+        "level": 12
       },
       "rarity": "uncommon",
       "durability": 110,
@@ -3941,7 +3941,7 @@
       "burst": 3,
       "factionRep": 61,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 110,
@@ -3979,7 +3979,7 @@
       "burst": 3,
       "factionRep": 67,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 110,
@@ -4017,7 +4017,7 @@
       "burst": 3,
       "factionRep": 73,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 110,
@@ -4055,7 +4055,7 @@
       "burst": 2,
       "factionRep": 79,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 110,
@@ -4131,7 +4131,7 @@
       "burst": 2,
       "factionRep": 10,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -4169,7 +4169,7 @@
       "burst": 2,
       "factionRep": 15,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -4283,7 +4283,7 @@
       "burst": 1,
       "factionRep": 9,
       "requirements": {
-        "level": 4
+        "level": 3
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -4321,7 +4321,7 @@
       "burst": 1,
       "factionRep": 11,
       "requirements": {
-        "level": 5
+        "level": 4
       },
       "rarity": "rare",
       "durability": 80,
@@ -4359,7 +4359,7 @@
       "burst": 1,
       "factionRep": 13,
       "requirements": {
-        "level": 6
+        "level": 5
       },
       "rarity": "rare",
       "durability": 80,
@@ -4397,7 +4397,7 @@
       "burst": 1,
       "factionRep": 15,
       "requirements": {
-        "level": 7
+        "level": 5
       },
       "rarity": "epic",
       "durability": 80,
@@ -4435,7 +4435,7 @@
       "burst": 1,
       "factionRep": 15,
       "requirements": {
-        "level": 8
+        "level": 6
       },
       "rarity": "epic",
       "durability": 80,
@@ -4473,7 +4473,7 @@
       "burst": 2,
       "factionRep": 20,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -4511,7 +4511,7 @@
       "burst": 2,
       "factionRep": 23,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -4549,7 +4549,7 @@
       "burst": 3,
       "factionRep": 26,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -4587,7 +4587,7 @@
       "burst": 4,
       "factionRep": 29,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 85,
@@ -4625,7 +4625,7 @@
       "burst": 4,
       "factionRep": 32,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 85,
@@ -4663,7 +4663,7 @@
       "burst": 1,
       "factionRep": 30,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -4701,7 +4701,7 @@
       "burst": 1,
       "factionRep": 32,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -4739,7 +4739,7 @@
       "burst": 2,
       "factionRep": 34,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -4777,7 +4777,7 @@
       "burst": 2,
       "factionRep": 36,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 90,
@@ -4815,7 +4815,7 @@
       "burst": 2,
       "factionRep": 38,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 90,
@@ -4853,7 +4853,7 @@
       "burst": 4,
       "factionRep": 40,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -4891,7 +4891,7 @@
       "burst": 3,
       "factionRep": 42,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -4929,7 +4929,7 @@
       "burst": 3,
       "factionRep": 44,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -4967,7 +4967,7 @@
       "burst": 3,
       "factionRep": 46,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -5005,7 +5005,7 @@
       "burst": 3,
       "factionRep": 48,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 90,
@@ -5043,7 +5043,7 @@
       "burst": 1,
       "factionRep": 50,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 90,
@@ -5081,7 +5081,7 @@
       "burst": 1,
       "factionRep": 55,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -5119,7 +5119,7 @@
       "burst": 1,
       "factionRep": 60,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -5157,7 +5157,7 @@
       "burst": 1,
       "factionRep": 65,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -5195,7 +5195,7 @@
       "burst": 1,
       "factionRep": 70,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 90,
@@ -5233,7 +5233,7 @@
       "burst": 3,
       "factionRep": 55,
       "requirements": {
-        "level": 4
+        "level": 12
       },
       "rarity": "uncommon",
       "durability": 110,
@@ -5271,7 +5271,7 @@
       "burst": 3,
       "factionRep": 61,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 110,
@@ -5309,7 +5309,7 @@
       "burst": 3,
       "factionRep": 67,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 110,
@@ -5347,7 +5347,7 @@
       "burst": 3,
       "factionRep": 73,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 110,
@@ -5385,7 +5385,7 @@
       "burst": 3,
       "factionRep": 79,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 110,
@@ -5461,7 +5461,7 @@
       "burst": 2,
       "factionRep": 10,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -5499,7 +5499,7 @@
       "burst": 2,
       "factionRep": 15,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -5613,7 +5613,7 @@
       "burst": 1,
       "factionRep": 9,
       "requirements": {
-        "level": 4
+        "level": 3
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -5651,7 +5651,7 @@
       "burst": 1,
       "factionRep": 11,
       "requirements": {
-        "level": 5
+        "level": 4
       },
       "rarity": "rare",
       "durability": 80,
@@ -5689,7 +5689,7 @@
       "burst": 1,
       "factionRep": 13,
       "requirements": {
-        "level": 6
+        "level": 5
       },
       "rarity": "rare",
       "durability": 80,
@@ -5727,7 +5727,7 @@
       "burst": 1,
       "factionRep": 15,
       "requirements": {
-        "level": 7
+        "level": 5
       },
       "rarity": "epic",
       "durability": 80,
@@ -5765,7 +5765,7 @@
       "burst": 1,
       "factionRep": 15,
       "requirements": {
-        "level": 8
+        "level": 6
       },
       "rarity": "epic",
       "durability": 80,
@@ -5803,7 +5803,7 @@
       "burst": 3,
       "factionRep": 20,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -5841,7 +5841,7 @@
       "burst": 3,
       "factionRep": 23,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -5879,7 +5879,7 @@
       "burst": 3,
       "factionRep": 26,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 85,
@@ -5917,7 +5917,7 @@
       "burst": 3,
       "factionRep": 29,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 85,
@@ -5955,7 +5955,7 @@
       "burst": 3,
       "factionRep": 32,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 85,
@@ -5993,7 +5993,7 @@
       "burst": 1,
       "factionRep": 30,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -6031,7 +6031,7 @@
       "burst": 2,
       "factionRep": 32,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -6069,7 +6069,7 @@
       "burst": 2,
       "factionRep": 34,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 90,
@@ -6107,7 +6107,7 @@
       "burst": 3,
       "factionRep": 36,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 90,
@@ -6145,7 +6145,7 @@
       "burst": 3,
       "factionRep": 38,
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "rarity": "rare",
       "durability": 90,
@@ -6183,7 +6183,7 @@
       "burst": 2,
       "factionRep": 40,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -6221,7 +6221,7 @@
       "burst": 2,
       "factionRep": 42,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -6259,7 +6259,7 @@
       "burst": 3,
       "factionRep": 44,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -6297,7 +6297,7 @@
       "burst": 3,
       "factionRep": 46,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -6335,7 +6335,7 @@
       "burst": 2,
       "factionRep": 48,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 90,
@@ -6373,7 +6373,7 @@
       "burst": 1,
       "factionRep": 50,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 90,
@@ -6411,7 +6411,7 @@
       "burst": 1,
       "factionRep": 55,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -6449,7 +6449,7 @@
       "burst": 1,
       "factionRep": 60,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 90,
@@ -6487,7 +6487,7 @@
       "burst": 1,
       "factionRep": 65,
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "rarity": "epic",
       "durability": 90,
@@ -6525,7 +6525,7 @@
       "burst": 1,
       "factionRep": 70,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 90,
@@ -6563,7 +6563,7 @@
       "burst": 3,
       "factionRep": 55,
       "requirements": {
-        "level": 4
+        "level": 12
       },
       "rarity": "uncommon",
       "durability": 110,
@@ -6601,7 +6601,7 @@
       "burst": 3,
       "factionRep": 61,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 110,
@@ -6639,7 +6639,7 @@
       "burst": 3,
       "factionRep": 67,
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "rarity": "rare",
       "durability": 110,
@@ -6677,7 +6677,7 @@
       "burst": 3,
       "factionRep": 73,
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "rarity": "rare",
       "durability": 110,
@@ -6715,7 +6715,7 @@
       "burst": 3,
       "factionRep": 79,
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "rarity": "epic",
       "durability": 110,
@@ -6791,7 +6791,7 @@
       "burst": 2,
       "factionRep": 10,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -6829,7 +6829,7 @@
       "burst": 2,
       "factionRep": 15,
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "rarity": "uncommon",
       "durability": 80,
@@ -7072,7 +7072,7 @@
       "flareRadius": 1,
       "flareDuration": 1,
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "rarity": "uncommon",
       "durability": 60,
@@ -7846,7 +7846,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "rarity": "common",
       "durability": 104,
@@ -7875,7 +7875,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "rarity": "common",
       "durability": 104,
@@ -7904,7 +7904,7 @@
         "legs": 11
       },
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "rarity": "common",
       "durability": 104,
@@ -7933,7 +7933,7 @@
         "legs": 12
       },
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "rarity": "common",
       "durability": 104,
@@ -7962,7 +7962,7 @@
         "legs": 4
       },
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "rarity": "common",
       "durability": 86,
@@ -7991,7 +7991,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "rarity": "common",
       "durability": 104,
@@ -8020,7 +8020,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "rarity": "common",
       "durability": 104,
@@ -8049,7 +8049,7 @@
         "legs": 15
       },
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "rarity": "common",
       "durability": 104,
@@ -8078,7 +8078,7 @@
         "legs": 16
       },
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "rarity": "common",
       "durability": 104,
@@ -8107,7 +8107,7 @@
         "legs": 5
       },
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "rarity": "common",
       "durability": 86,
@@ -8136,7 +8136,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 3,
+        "level": 5,
         "agi": 3
       },
       "rarity": "uncommon",
@@ -8166,7 +8166,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 3,
+        "level": 5,
         "agi": 3
       },
       "rarity": "uncommon",
@@ -8196,7 +8196,7 @@
         "legs": 12
       },
       "requirements": {
-        "level": 3,
+        "level": 5,
         "agi": 3
       },
       "rarity": "uncommon",
@@ -8226,7 +8226,7 @@
         "legs": 12
       },
       "requirements": {
-        "level": 3,
+        "level": 5,
         "agi": 3
       },
       "rarity": "uncommon",
@@ -8256,7 +8256,7 @@
         "legs": 4
       },
       "requirements": {
-        "level": 3,
+        "level": 5,
         "agi": 3
       },
       "rarity": "uncommon",
@@ -8286,7 +8286,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "rarity": "uncommon",
       "durability": 116,
@@ -8315,7 +8315,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "rarity": "uncommon",
       "durability": 116,
@@ -8344,7 +8344,7 @@
         "legs": 17
       },
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "rarity": "uncommon",
       "durability": 116,
@@ -8373,7 +8373,7 @@
         "legs": 18
       },
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "rarity": "uncommon",
       "durability": 116,
@@ -8402,7 +8402,7 @@
         "legs": 6
       },
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "rarity": "uncommon",
       "durability": 94,
@@ -8431,7 +8431,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 3
       },
       "rarity": "uncommon",
@@ -8461,7 +8461,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 3
       },
       "rarity": "uncommon",
@@ -8491,7 +8491,7 @@
         "legs": 23
       },
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 3
       },
       "rarity": "uncommon",
@@ -8521,7 +8521,7 @@
         "legs": 24
       },
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 3
       },
       "rarity": "uncommon",
@@ -8551,7 +8551,7 @@
         "legs": 8
       },
       "requirements": {
-        "level": 3,
+        "level": 7,
         "str": 3
       },
       "rarity": "uncommon",
@@ -8581,7 +8581,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 4,
+        "level": 8,
         "agi": 4
       },
       "rarity": "uncommon",
@@ -8611,7 +8611,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 4,
+        "level": 8,
         "agi": 4
       },
       "rarity": "uncommon",
@@ -8641,7 +8641,7 @@
         "legs": 16
       },
       "requirements": {
-        "level": 4,
+        "level": 8,
         "agi": 4
       },
       "rarity": "uncommon",
@@ -8671,7 +8671,7 @@
         "legs": 16
       },
       "requirements": {
-        "level": 4,
+        "level": 8,
         "agi": 4
       },
       "rarity": "uncommon",
@@ -8701,7 +8701,7 @@
         "legs": 5
       },
       "requirements": {
-        "level": 4,
+        "level": 8,
         "agi": 4
       },
       "rarity": "uncommon",
@@ -8731,7 +8731,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "rarity": "uncommon",
       "durability": 128,
@@ -8760,7 +8760,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "rarity": "uncommon",
       "durability": 128,
@@ -8789,7 +8789,7 @@
         "legs": 22
       },
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "rarity": "uncommon",
       "durability": 128,
@@ -8818,7 +8818,7 @@
         "legs": 24
       },
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "rarity": "uncommon",
       "durability": 128,
@@ -8847,7 +8847,7 @@
         "legs": 8
       },
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "rarity": "uncommon",
       "durability": 102,
@@ -8876,7 +8876,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 4
       },
       "rarity": "uncommon",
@@ -8906,7 +8906,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 4
       },
       "rarity": "uncommon",
@@ -8936,7 +8936,7 @@
         "legs": 30
       },
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 4
       },
       "rarity": "uncommon",
@@ -8966,7 +8966,7 @@
         "legs": 32
       },
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 4
       },
       "rarity": "uncommon",
@@ -8996,7 +8996,7 @@
         "legs": 11
       },
       "requirements": {
-        "level": 4,
+        "level": 10,
         "str": 4
       },
       "rarity": "uncommon",
@@ -9026,7 +9026,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 5,
+        "level": 11,
         "agi": 5
       },
       "rarity": "rare",
@@ -9056,7 +9056,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 5,
+        "level": 11,
         "agi": 5
       },
       "rarity": "rare",
@@ -9086,7 +9086,7 @@
         "legs": 20
       },
       "requirements": {
-        "level": 5,
+        "level": 11,
         "agi": 5
       },
       "rarity": "rare",
@@ -9116,7 +9116,7 @@
         "legs": 21
       },
       "requirements": {
-        "level": 5,
+        "level": 11,
         "agi": 5
       },
       "rarity": "rare",
@@ -9146,7 +9146,7 @@
         "legs": 7
       },
       "requirements": {
-        "level": 5,
+        "level": 11,
         "agi": 5
       },
       "rarity": "rare",
@@ -9176,7 +9176,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "rarity": "rare",
       "durability": 140,
@@ -9205,7 +9205,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "rarity": "rare",
       "durability": 140,
@@ -9234,7 +9234,7 @@
         "legs": 28
       },
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "rarity": "rare",
       "durability": 140,
@@ -9263,7 +9263,7 @@
         "legs": 29
       },
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "rarity": "rare",
       "durability": 140,
@@ -9292,7 +9292,7 @@
         "legs": 10
       },
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "rarity": "rare",
       "durability": 110,
@@ -9321,7 +9321,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 5
       },
       "rarity": "rare",
@@ -9351,7 +9351,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 5
       },
       "rarity": "rare",
@@ -9381,7 +9381,7 @@
         "legs": 38
       },
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 5
       },
       "rarity": "rare",
@@ -9411,7 +9411,7 @@
         "legs": 40
       },
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 5
       },
       "rarity": "rare",
@@ -9441,7 +9441,7 @@
         "legs": 13
       },
       "requirements": {
-        "level": 5,
+        "level": 13,
         "str": 5
       },
       "rarity": "rare",
@@ -9471,7 +9471,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 6,
+        "level": 14,
         "agi": 6
       },
       "rarity": "rare",
@@ -9501,7 +9501,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 6,
+        "level": 14,
         "agi": 6
       },
       "rarity": "rare",
@@ -9531,7 +9531,7 @@
         "legs": 25
       },
       "requirements": {
-        "level": 6,
+        "level": 14,
         "agi": 6
       },
       "rarity": "rare",
@@ -9561,7 +9561,7 @@
         "legs": 26
       },
       "requirements": {
-        "level": 6,
+        "level": 14,
         "agi": 6
       },
       "rarity": "rare",
@@ -9591,7 +9591,7 @@
         "legs": 9
       },
       "requirements": {
-        "level": 6,
+        "level": 14,
         "agi": 6
       },
       "rarity": "rare",
@@ -9621,7 +9621,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "rarity": "rare",
       "durability": 152,
@@ -9650,7 +9650,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "rarity": "rare",
       "durability": 152,
@@ -9679,7 +9679,7 @@
         "legs": 36
       },
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "rarity": "rare",
       "durability": 152,
@@ -9708,7 +9708,7 @@
         "legs": 38
       },
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "rarity": "rare",
       "durability": 152,
@@ -9737,7 +9737,7 @@
         "legs": 13
       },
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "rarity": "rare",
       "durability": 118,
@@ -9766,7 +9766,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 6,
+        "level": 16,
         "str": 6,
         "end": 6
       },
@@ -9797,7 +9797,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 6,
+        "level": 16,
         "str": 6,
         "end": 6
       },
@@ -9828,7 +9828,7 @@
         "legs": 49
       },
       "requirements": {
-        "level": 6,
+        "level": 16,
         "str": 6,
         "end": 6
       },
@@ -9859,7 +9859,7 @@
         "legs": 51
       },
       "requirements": {
-        "level": 6,
+        "level": 16,
         "str": 6,
         "end": 6
       },
@@ -9890,7 +9890,7 @@
         "legs": 17
       },
       "requirements": {
-        "level": 6,
+        "level": 16,
         "str": 6,
         "end": 6
       },
@@ -9921,7 +9921,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 7,
+        "level": 17,
         "agi": 7
       },
       "rarity": "epic",
@@ -9951,7 +9951,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 7,
+        "level": 17,
         "agi": 7
       },
       "rarity": "epic",
@@ -9981,7 +9981,7 @@
         "legs": 32
       },
       "requirements": {
-        "level": 7,
+        "level": 17,
         "agi": 7
       },
       "rarity": "epic",
@@ -10011,7 +10011,7 @@
         "legs": 34
       },
       "requirements": {
-        "level": 7,
+        "level": 17,
         "agi": 7
       },
       "rarity": "epic",
@@ -10041,7 +10041,7 @@
         "legs": 11
       },
       "requirements": {
-        "level": 7,
+        "level": 17,
         "agi": 7
       },
       "rarity": "epic",
@@ -10071,7 +10071,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "rarity": "epic",
       "durability": 164,
@@ -10100,7 +10100,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "rarity": "epic",
       "durability": 164,
@@ -10129,7 +10129,7 @@
         "legs": 46
       },
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "rarity": "epic",
       "durability": 164,
@@ -10158,7 +10158,7 @@
         "legs": 48
       },
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "rarity": "epic",
       "durability": 164,
@@ -10187,7 +10187,7 @@
         "legs": 16
       },
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "rarity": "epic",
       "durability": 126,
@@ -10216,7 +10216,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "end": 7
       },
@@ -10247,7 +10247,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "end": 7
       },
@@ -10278,7 +10278,7 @@
         "legs": 62
       },
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "end": 7
       },
@@ -10309,7 +10309,7 @@
         "legs": 65
       },
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "end": 7
       },
@@ -10340,7 +10340,7 @@
         "legs": 22
       },
       "requirements": {
-        "level": 7,
+        "level": 19,
         "str": 7,
         "end": 7
       },
@@ -10371,7 +10371,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 8,
+        "level": 20,
         "agi": 8
       },
       "rarity": "epic",
@@ -10401,7 +10401,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 8,
+        "level": 20,
         "agi": 8
       },
       "rarity": "epic",
@@ -10431,7 +10431,7 @@
         "legs": 39
       },
       "requirements": {
-        "level": 8,
+        "level": 20,
         "agi": 8
       },
       "rarity": "epic",
@@ -10461,7 +10461,7 @@
         "legs": 41
       },
       "requirements": {
-        "level": 8,
+        "level": 20,
         "agi": 8
       },
       "rarity": "epic",
@@ -10491,7 +10491,7 @@
         "legs": 14
       },
       "requirements": {
-        "level": 8,
+        "level": 20,
         "agi": 8
       },
       "rarity": "epic",
@@ -10521,7 +10521,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "rarity": "epic",
       "durability": 176,
@@ -10550,7 +10550,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "rarity": "epic",
       "durability": 176,
@@ -10579,7 +10579,7 @@
         "legs": 56
       },
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "rarity": "epic",
       "durability": 176,
@@ -10608,7 +10608,7 @@
         "legs": 59
       },
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "rarity": "epic",
       "durability": 176,
@@ -10637,7 +10637,7 @@
         "legs": 20
       },
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "rarity": "epic",
       "durability": 134,
@@ -10666,7 +10666,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 8,
         "end": 8
       },
@@ -10697,7 +10697,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 8,
         "end": 8
       },
@@ -10728,7 +10728,7 @@
         "legs": 76
       },
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 8,
         "end": 8
       },
@@ -10759,7 +10759,7 @@
         "legs": 79
       },
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 8,
         "end": 8
       },
@@ -10790,7 +10790,7 @@
         "legs": 26
       },
       "requirements": {
-        "level": 8,
+        "level": 22,
         "str": 8,
         "end": 8
       },
@@ -10814,7 +10814,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "durability": 1,
       "tags": [
@@ -10833,7 +10833,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "durability": 1,
       "tags": [
@@ -10852,7 +10852,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "durability": 1,
       "tags": [
@@ -10871,7 +10871,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "durability": 1,
       "tags": [
@@ -10890,7 +10890,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "durability": 1,
       "tags": [
@@ -10909,7 +10909,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "durability": 1,
       "tags": [
@@ -10928,7 +10928,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "durability": 1,
       "tags": [
@@ -10947,7 +10947,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "durability": 1,
       "tags": [
@@ -10966,7 +10966,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "durability": 1,
       "tags": [
@@ -10985,7 +10985,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "durability": 1,
       "tags": [
@@ -11004,7 +11004,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "durability": 1,
       "tags": [
@@ -11023,7 +11023,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "durability": 1,
       "tags": [
@@ -11042,7 +11042,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "durability": 1,
       "tags": [
@@ -11061,7 +11061,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "durability": 1,
       "tags": [
@@ -11080,7 +11080,7 @@
       "weight": 0.1,
       "rarity": "uncommon",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "durability": 1,
       "tags": [
@@ -11099,7 +11099,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "durability": 1,
       "tags": [
@@ -11118,7 +11118,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "durability": 1,
       "tags": [
@@ -11137,7 +11137,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "durability": 1,
       "tags": [
@@ -11156,7 +11156,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "durability": 1,
       "tags": [
@@ -11175,7 +11175,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "durability": 1,
       "tags": [
@@ -11194,7 +11194,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "durability": 1,
       "tags": [
@@ -11213,7 +11213,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "durability": 1,
       "tags": [
@@ -11232,7 +11232,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "durability": 1,
       "tags": [
@@ -11251,7 +11251,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "durability": 1,
       "tags": [
@@ -11270,7 +11270,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "durability": 1,
       "tags": [
@@ -11289,7 +11289,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "durability": 1,
       "tags": [
@@ -11308,7 +11308,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "durability": 1,
       "tags": [
@@ -11327,7 +11327,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "durability": 1,
       "tags": [
@@ -11346,7 +11346,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "durability": 1,
       "tags": [
@@ -11365,7 +11365,7 @@
       "weight": 0.1,
       "rarity": "rare",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "durability": 1,
       "tags": [
@@ -11384,7 +11384,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "durability": 1,
       "tags": [
@@ -11403,7 +11403,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "durability": 1,
       "tags": [
@@ -11422,7 +11422,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "durability": 1,
       "tags": [
@@ -11441,7 +11441,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "durability": 1,
       "tags": [
@@ -11460,7 +11460,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "durability": 1,
       "tags": [
@@ -11479,7 +11479,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "durability": 1,
       "tags": [
@@ -11498,7 +11498,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "durability": 1,
       "tags": [
@@ -11517,7 +11517,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "durability": 1,
       "tags": [
@@ -11536,7 +11536,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "durability": 1,
       "tags": [
@@ -11555,7 +11555,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "durability": 1,
       "tags": [
@@ -11574,7 +11574,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "durability": 1,
       "tags": [
@@ -11593,7 +11593,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "durability": 1,
       "tags": [
@@ -11612,7 +11612,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "durability": 1,
       "tags": [
@@ -11631,7 +11631,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "durability": 1,
       "tags": [
@@ -11650,7 +11650,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "durability": 1,
       "tags": [
@@ -11669,7 +11669,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "durability": 1,
       "tags": [
@@ -11688,7 +11688,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "durability": 1,
       "tags": [
@@ -11707,7 +11707,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "durability": 1,
       "tags": [
@@ -11726,7 +11726,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "durability": 1,
       "tags": [
@@ -11745,7 +11745,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "durability": 1,
       "tags": [
@@ -11764,7 +11764,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "durability": 1,
       "tags": [
@@ -11783,7 +11783,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "durability": 1,
       "tags": [
@@ -11802,7 +11802,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "durability": 1,
       "tags": [
@@ -11821,7 +11821,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "durability": 1,
       "tags": [
@@ -11840,7 +11840,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "durability": 1,
       "tags": [
@@ -11859,7 +11859,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "durability": 1,
       "tags": [
@@ -11878,7 +11878,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "durability": 1,
       "tags": [
@@ -11897,7 +11897,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "durability": 1,
       "tags": [
@@ -11916,7 +11916,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "durability": 1,
       "tags": [
@@ -11935,7 +11935,7 @@
       "weight": 0.1,
       "rarity": "epic",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "durability": 1,
       "tags": [
@@ -11953,7 +11953,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_sense_head.png",
       "price": 4153,
       "weight": 5.2,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 62,
         "torso": 0,
@@ -11961,7 +11961,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 9,
+        "level": 14,
         "agi": 9
       },
       "rarity": "rare",
@@ -11983,7 +11983,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_sense_torso.png",
       "price": 5934,
       "weight": 7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 112,
@@ -11991,7 +11991,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 9,
+        "level": 14,
         "agi": 9
       },
       "rarity": "rare",
@@ -12013,7 +12013,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_sense_jacket.png",
       "price": 6527,
       "weight": 8.7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 89,
@@ -12021,7 +12021,7 @@
         "legs": 44
       },
       "requirements": {
-        "level": 9,
+        "level": 14,
         "agi": 9
       },
       "rarity": "rare",
@@ -12043,7 +12043,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_sense_legs.png",
       "price": 4747,
       "weight": 5.7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12051,7 +12051,7 @@
         "legs": 47
       },
       "requirements": {
-        "level": 9,
+        "level": 14,
         "agi": 9
       },
       "rarity": "rare",
@@ -12073,7 +12073,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_sense_boots.png",
       "price": 3560,
       "weight": 3.5,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12081,7 +12081,7 @@
         "legs": 16
       },
       "requirements": {
-        "level": 9,
+        "level": 14,
         "agi": 9
       },
       "rarity": "rare",
@@ -12103,7 +12103,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_striker_head.png",
       "price": 5192,
       "weight": 5.2,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 89,
         "torso": 0,
@@ -12111,7 +12111,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 9,
+        "level": 15,
         "end": 9
       },
       "rarity": "rare",
@@ -12133,7 +12133,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_striker_torso.png",
       "price": 7417,
       "weight": 7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 162,
@@ -12141,7 +12141,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 9,
+        "level": 15,
         "end": 9
       },
       "rarity": "rare",
@@ -12163,7 +12163,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_striker_jacket.png",
       "price": 8159,
       "weight": 8.7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 130,
@@ -12171,7 +12171,7 @@
         "legs": 65
       },
       "requirements": {
-        "level": 9,
+        "level": 15,
         "end": 9
       },
       "rarity": "rare",
@@ -12193,7 +12193,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_striker_legs.png",
       "price": 5934,
       "weight": 5.7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12201,7 +12201,7 @@
         "legs": 68
       },
       "requirements": {
-        "level": 9,
+        "level": 15,
         "end": 9
       },
       "rarity": "rare",
@@ -12223,7 +12223,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_striker_boots.png",
       "price": 4450,
       "weight": 3.5,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12231,7 +12231,7 @@
         "legs": 23
       },
       "requirements": {
-        "level": 9,
+        "level": 15,
         "end": 9
       },
       "rarity": "rare",
@@ -12253,7 +12253,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_warden_head.png",
       "price": 6490,
       "weight": 5.2,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 123,
         "torso": 0,
@@ -12261,7 +12261,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -12283,7 +12283,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_warden_torso.png",
       "price": 9271,
       "weight": 7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 223,
@@ -12291,7 +12291,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -12313,7 +12313,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_warden_jacket.png",
       "price": 10198,
       "weight": 8.7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 178,
@@ -12321,7 +12321,7 @@
         "legs": 90
       },
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -12343,7 +12343,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_warden_legs.png",
       "price": 7417,
       "weight": 5.7,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12351,7 +12351,7 @@
         "legs": 93
       },
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -12373,7 +12373,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_warden_boots.png",
       "price": 5563,
       "weight": 3.5,
-      "level": 9,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12381,7 +12381,7 @@
         "legs": 31
       },
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -12403,7 +12403,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_insight_head.png",
       "price": 5021,
       "weight": 5.3,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 69,
         "torso": 0,
@@ -12411,7 +12411,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 10,
+        "level": 14,
         "agi": 10
       },
       "rarity": "rare",
@@ -12433,7 +12433,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_insight_torso.png",
       "price": 7173,
       "weight": 7.2,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 125,
@@ -12441,7 +12441,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 10,
+        "level": 14,
         "agi": 10
       },
       "rarity": "rare",
@@ -12463,7 +12463,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_insight_jacket.png",
       "price": 7890,
       "weight": 8.9,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 100,
@@ -12471,7 +12471,7 @@
         "legs": 50
       },
       "requirements": {
-        "level": 10,
+        "level": 14,
         "agi": 10
       },
       "rarity": "rare",
@@ -12493,7 +12493,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_insight_legs.png",
       "price": 5738,
       "weight": 5.8,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12501,7 +12501,7 @@
         "legs": 52
       },
       "requirements": {
-        "level": 10,
+        "level": 14,
         "agi": 10
       },
       "rarity": "rare",
@@ -12523,7 +12523,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_insight_boots.png",
       "price": 4304,
       "weight": 3.6,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12531,7 +12531,7 @@
         "legs": 18
       },
       "requirements": {
-        "level": 10,
+        "level": 14,
         "agi": 10
       },
       "rarity": "rare",
@@ -12553,7 +12553,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_vandal_head.png",
       "price": 6276,
       "weight": 5.3,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 102,
         "torso": 0,
@@ -12561,7 +12561,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 10,
+        "level": 15,
         "end": 10
       },
       "rarity": "rare",
@@ -12583,7 +12583,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_vandal_torso.png",
       "price": 8966,
       "weight": 7.2,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 185,
@@ -12591,7 +12591,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 10,
+        "level": 15,
         "end": 10
       },
       "rarity": "rare",
@@ -12613,7 +12613,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_vandal_jacket.png",
       "price": 9862,
       "weight": 8.9,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 148,
@@ -12621,7 +12621,7 @@
         "legs": 74
       },
       "requirements": {
-        "level": 10,
+        "level": 15,
         "end": 10
       },
       "rarity": "rare",
@@ -12643,7 +12643,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_vandal_legs.png",
       "price": 7173,
       "weight": 5.8,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12651,7 +12651,7 @@
         "legs": 78
       },
       "requirements": {
-        "level": 10,
+        "level": 15,
         "end": 10
       },
       "rarity": "rare",
@@ -12673,7 +12673,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_vandal_boots.png",
       "price": 5379,
       "weight": 3.6,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12681,7 +12681,7 @@
         "legs": 26
       },
       "requirements": {
-        "level": 10,
+        "level": 15,
         "end": 10
       },
       "rarity": "rare",
@@ -12703,7 +12703,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_power_head.png",
       "price": 7845,
       "weight": 5.3,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 141,
         "torso": 0,
@@ -12711,7 +12711,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -12733,7 +12733,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_power_torso.png",
       "price": 11207,
       "weight": 7.2,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 257,
@@ -12741,7 +12741,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -12763,7 +12763,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_power_jacket.png",
       "price": 12328,
       "weight": 8.9,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 205,
@@ -12771,7 +12771,7 @@
         "legs": 103
       },
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -12793,7 +12793,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_power_legs.png",
       "price": 8966,
       "weight": 5.8,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12801,7 +12801,7 @@
         "legs": 107
       },
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -12823,7 +12823,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_power_boots.png",
       "price": 6724,
       "weight": 3.6,
-      "level": 10,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12831,7 +12831,7 @@
         "legs": 35
       },
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -12853,7 +12853,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_mindforce_head.png",
       "price": 5961,
       "weight": 5.5,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 77,
         "torso": 0,
@@ -12861,7 +12861,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 11,
+        "level": 14,
         "agi": 11
       },
       "rarity": "rare",
@@ -12883,7 +12883,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_mindforce_torso.png",
       "price": 8515,
       "weight": 7.4,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 139,
@@ -12891,7 +12891,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 11,
+        "level": 14,
         "agi": 11
       },
       "rarity": "rare",
@@ -12913,7 +12913,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_mindforce_jacket.png",
       "price": 9367,
       "weight": 9.2,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 111,
@@ -12921,7 +12921,7 @@
         "legs": 55
       },
       "requirements": {
-        "level": 11,
+        "level": 14,
         "agi": 11
       },
       "rarity": "rare",
@@ -12943,7 +12943,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_mindforce_legs.png",
       "price": 6812,
       "weight": 6,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12951,7 +12951,7 @@
         "legs": 58
       },
       "requirements": {
-        "level": 11,
+        "level": 14,
         "agi": 11
       },
       "rarity": "rare",
@@ -12973,7 +12973,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_mindforce_boots.png",
       "price": 5109,
       "weight": 3.7,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -12981,7 +12981,7 @@
         "legs": 20
       },
       "requirements": {
-        "level": 11,
+        "level": 14,
         "agi": 11
       },
       "rarity": "rare",
@@ -13003,7 +13003,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_energy_head.png",
       "price": 7451,
       "weight": 5.5,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 114,
         "torso": 0,
@@ -13011,7 +13011,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 11,
+        "level": 15,
         "end": 11
       },
       "rarity": "rare",
@@ -13033,7 +13033,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_energy_torso.png",
       "price": 10644,
       "weight": 7.4,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 207,
@@ -13041,7 +13041,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 11,
+        "level": 15,
         "end": 11
       },
       "rarity": "rare",
@@ -13063,7 +13063,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_energy_jacket.png",
       "price": 11708,
       "weight": 9.2,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 166,
@@ -13071,7 +13071,7 @@
         "legs": 83
       },
       "requirements": {
-        "level": 11,
+        "level": 15,
         "end": 11
       },
       "rarity": "rare",
@@ -13093,7 +13093,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_energy_legs.png",
       "price": 8515,
       "weight": 6,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13101,7 +13101,7 @@
         "legs": 87
       },
       "requirements": {
-        "level": 11,
+        "level": 15,
         "end": 11
       },
       "rarity": "rare",
@@ -13123,7 +13123,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_energy_boots.png",
       "price": 6386,
       "weight": 3.7,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13131,7 +13131,7 @@
         "legs": 30
       },
       "requirements": {
-        "level": 11,
+        "level": 15,
         "end": 11
       },
       "rarity": "rare",
@@ -13153,7 +13153,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_rockhead_head.png",
       "price": 9313,
       "weight": 5.5,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 160,
         "torso": 0,
@@ -13161,7 +13161,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 11
       },
       "rarity": "rare",
@@ -13183,7 +13183,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_rockhead_torso.png",
       "price": 13305,
       "weight": 7.4,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 291,
@@ -13191,7 +13191,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 11
       },
       "rarity": "rare",
@@ -13213,7 +13213,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_rockhead_jacket.png",
       "price": 14635,
       "weight": 9.2,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 233,
@@ -13221,7 +13221,7 @@
         "legs": 117
       },
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 11
       },
       "rarity": "rare",
@@ -13243,7 +13243,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_rockhead_legs.png",
       "price": 10644,
       "weight": 6,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13251,7 +13251,7 @@
         "legs": 122
       },
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 11
       },
       "rarity": "rare",
@@ -13273,7 +13273,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_rockhead_boots.png",
       "price": 7983,
       "weight": 3.7,
-      "level": 11,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13281,7 +13281,7 @@
         "legs": 40
       },
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 11
       },
       "rarity": "rare",
@@ -13303,7 +13303,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_flash_head.png",
       "price": 6971,
       "weight": 5.6,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 84,
         "torso": 0,
@@ -13311,7 +13311,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 12,
+        "level": 14,
         "agi": 12
       },
       "rarity": "rare",
@@ -13333,7 +13333,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_flash_torso.png",
       "price": 9959,
       "weight": 7.6,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 153,
@@ -13341,7 +13341,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 12,
+        "level": 14,
         "agi": 12
       },
       "rarity": "rare",
@@ -13363,7 +13363,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_flash_jacket.png",
       "price": 10955,
       "weight": 9.4,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 122,
@@ -13371,7 +13371,7 @@
         "legs": 61
       },
       "requirements": {
-        "level": 12,
+        "level": 14,
         "agi": 12
       },
       "rarity": "rare",
@@ -13393,7 +13393,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_flash_legs.png",
       "price": 7967,
       "weight": 6.2,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13401,7 +13401,7 @@
         "legs": 64
       },
       "requirements": {
-        "level": 12,
+        "level": 14,
         "agi": 12
       },
       "rarity": "rare",
@@ -13423,7 +13423,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_flash_boots.png",
       "price": 5975,
       "weight": 3.8,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13431,7 +13431,7 @@
         "legs": 22
       },
       "requirements": {
-        "level": 12,
+        "level": 14,
         "agi": 12
       },
       "rarity": "rare",
@@ -13453,7 +13453,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_desert_head.png",
       "price": 8714,
       "weight": 5.6,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 126,
         "torso": 0,
@@ -13461,7 +13461,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 12,
+        "level": 15,
         "end": 12
       },
       "rarity": "rare",
@@ -13483,7 +13483,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_desert_torso.png",
       "price": 12448,
       "weight": 7.6,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 230,
@@ -13491,7 +13491,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 12,
+        "level": 15,
         "end": 12
       },
       "rarity": "rare",
@@ -13513,7 +13513,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_desert_jacket.png",
       "price": 13693,
       "weight": 9.4,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 184,
@@ -13521,7 +13521,7 @@
         "legs": 92
       },
       "requirements": {
-        "level": 12,
+        "level": 15,
         "end": 12
       },
       "rarity": "rare",
@@ -13543,7 +13543,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_desert_legs.png",
       "price": 9959,
       "weight": 6.2,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13551,7 +13551,7 @@
         "legs": 97
       },
       "requirements": {
-        "level": 12,
+        "level": 15,
         "end": 12
       },
       "rarity": "rare",
@@ -13573,7 +13573,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_desert_boots.png",
       "price": 7469,
       "weight": 3.8,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13581,7 +13581,7 @@
         "legs": 33
       },
       "requirements": {
-        "level": 12,
+        "level": 15,
         "end": 12
       },
       "rarity": "rare",
@@ -13603,7 +13603,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_fearless_head.png",
       "price": 10892,
       "weight": 5.6,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 179,
         "torso": 0,
@@ -13611,7 +13611,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 12
       },
       "rarity": "rare",
@@ -13633,7 +13633,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_fearless_torso.png",
       "price": 15561,
       "weight": 7.6,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 325,
@@ -13641,7 +13641,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 12
       },
       "rarity": "rare",
@@ -13663,7 +13663,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_fearless_jacket.png",
       "price": 17117,
       "weight": 9.4,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 260,
@@ -13671,7 +13671,7 @@
         "legs": 131
       },
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 12
       },
       "rarity": "rare",
@@ -13693,7 +13693,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_fearless_legs.png",
       "price": 12448,
       "weight": 6.2,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13701,7 +13701,7 @@
         "legs": 136
       },
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 12
       },
       "rarity": "rare",
@@ -13723,7 +13723,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_fearless_boots.png",
       "price": 9336,
       "weight": 3.8,
-      "level": 12,
+      "level": 6,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13731,7 +13731,7 @@
         "legs": 45
       },
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 12
       },
       "rarity": "rare",
@@ -13753,7 +13753,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_head.png",
       "price": 8051,
       "weight": 5.8,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 92,
         "torso": 0,
@@ -13761,7 +13761,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 13,
+        "level": 17,
         "agi": 13
       },
       "rarity": "rare",
@@ -13783,7 +13783,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_torso.png",
       "price": 11502,
       "weight": 7.8,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 167,
@@ -13791,7 +13791,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 13,
+        "level": 17,
         "agi": 13
       },
       "rarity": "rare",
@@ -13813,7 +13813,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_jacket.png",
       "price": 12652,
       "weight": 9.7,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 133,
@@ -13821,7 +13821,7 @@
         "legs": 66
       },
       "requirements": {
-        "level": 13,
+        "level": 17,
         "agi": 13
       },
       "rarity": "rare",
@@ -13843,7 +13843,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_legs.png",
       "price": 9202,
       "weight": 6.3,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13851,7 +13851,7 @@
         "legs": 70
       },
       "requirements": {
-        "level": 13,
+        "level": 17,
         "agi": 13
       },
       "rarity": "rare",
@@ -13873,7 +13873,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_hypnotic_boots.png",
       "price": 6901,
       "weight": 3.9,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -13881,7 +13881,7 @@
         "legs": 24
       },
       "requirements": {
-        "level": 13,
+        "level": 17,
         "agi": 13
       },
       "rarity": "rare",
@@ -13903,7 +13903,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_head.png",
       "price": 10064,
       "weight": 5.8,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 139,
         "torso": 0,
@@ -13911,7 +13911,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 13,
+        "level": 18,
         "end": 13
       },
       "rarity": "rare",
@@ -13933,7 +13933,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_torso.png",
       "price": 14378,
       "weight": 7.8,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 252,
@@ -13941,7 +13941,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 13,
+        "level": 18,
         "end": 13
       },
       "rarity": "rare",
@@ -13963,7 +13963,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_jacket.png",
       "price": 15815,
       "weight": 9.7,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 202,
@@ -13971,7 +13971,7 @@
         "legs": 101
       },
       "requirements": {
-        "level": 13,
+        "level": 18,
         "end": 13
       },
       "rarity": "rare",
@@ -13993,7 +13993,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_legs.png",
       "price": 11502,
       "weight": 6.3,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14001,7 +14001,7 @@
         "legs": 106
       },
       "requirements": {
-        "level": 13,
+        "level": 18,
         "end": 13
       },
       "rarity": "rare",
@@ -14023,7 +14023,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_beastmaster_boots.png",
       "price": 8627,
       "weight": 3.9,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14031,7 +14031,7 @@
         "legs": 36
       },
       "requirements": {
-        "level": 13,
+        "level": 18,
         "end": 13
       },
       "rarity": "rare",
@@ -14053,7 +14053,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_firestarter_head.png",
       "price": 12580,
       "weight": 5.8,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 198,
         "torso": 0,
@@ -14061,7 +14061,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 13
       },
       "rarity": "rare",
@@ -14083,7 +14083,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_firestarter_torso.png",
       "price": 17972,
       "weight": 7.8,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 359,
@@ -14091,7 +14091,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 13
       },
       "rarity": "rare",
@@ -14113,7 +14113,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_firestarter_jacket.png",
       "price": 19769,
       "weight": 9.7,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 287,
@@ -14121,7 +14121,7 @@
         "legs": 144
       },
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 13
       },
       "rarity": "rare",
@@ -14143,7 +14143,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_firestarter_legs.png",
       "price": 14378,
       "weight": 6.3,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14151,7 +14151,7 @@
         "legs": 150
       },
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 13
       },
       "rarity": "rare",
@@ -14173,7 +14173,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_firestarter_boots.png",
       "price": 10783,
       "weight": 3.9,
-      "level": 13,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14181,7 +14181,7 @@
         "legs": 49
       },
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 13
       },
       "rarity": "rare",
@@ -14203,7 +14203,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_head.png",
       "price": 9200,
       "weight": 5.9,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 99,
         "torso": 0,
@@ -14211,7 +14211,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 14,
+        "level": 17,
         "agi": 14
       },
       "rarity": "rare",
@@ -14233,7 +14233,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_torso.png",
       "price": 13143,
       "weight": 8,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 180,
@@ -14241,7 +14241,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 14,
+        "level": 17,
         "agi": 14
       },
       "rarity": "rare",
@@ -14263,7 +14263,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_jacket.png",
       "price": 14458,
       "weight": 9.9,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 144,
@@ -14271,7 +14271,7 @@
         "legs": 72
       },
       "requirements": {
-        "level": 14,
+        "level": 17,
         "agi": 14
       },
       "rarity": "rare",
@@ -14293,7 +14293,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_legs.png",
       "price": 10515,
       "weight": 6.5,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14301,7 +14301,7 @@
         "legs": 75
       },
       "requirements": {
-        "level": 14,
+        "level": 17,
         "agi": 14
       },
       "rarity": "rare",
@@ -14323,7 +14323,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_lancer_boots.png",
       "price": 7886,
       "weight": 4,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14331,7 +14331,7 @@
         "legs": 26
       },
       "requirements": {
-        "level": 14,
+        "level": 17,
         "agi": 14
       },
       "rarity": "rare",
@@ -14353,7 +14353,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_head.png",
       "price": 11501,
       "weight": 5.9,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 151,
         "torso": 0,
@@ -14361,7 +14361,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 14,
+        "level": 18,
         "end": 14
       },
       "rarity": "rare",
@@ -14383,7 +14383,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_torso.png",
       "price": 16429,
       "weight": 8,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 274,
@@ -14391,7 +14391,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 14,
+        "level": 18,
         "end": 14
       },
       "rarity": "rare",
@@ -14413,7 +14413,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_jacket.png",
       "price": 18072,
       "weight": 9.9,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 220,
@@ -14421,7 +14421,7 @@
         "legs": 110
       },
       "requirements": {
-        "level": 14,
+        "level": 18,
         "end": 14
       },
       "rarity": "rare",
@@ -14443,7 +14443,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_legs.png",
       "price": 13143,
       "weight": 6.5,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14451,7 +14451,7 @@
         "legs": 116
       },
       "requirements": {
-        "level": 14,
+        "level": 18,
         "end": 14
       },
       "rarity": "rare",
@@ -14473,7 +14473,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_ultimate_boots.png",
       "price": 9858,
       "weight": 4,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14481,7 +14481,7 @@
         "legs": 39
       },
       "requirements": {
-        "level": 14,
+        "level": 18,
         "end": 14
       },
       "rarity": "rare",
@@ -14503,7 +14503,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_head.png",
       "price": 14376,
       "weight": 5.9,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 216,
         "torso": 0,
@@ -14511,7 +14511,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 14
       },
       "rarity": "rare",
@@ -14533,7 +14533,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_torso.png",
       "price": 20537,
       "weight": 8,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 393,
@@ -14541,7 +14541,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 14
       },
       "rarity": "rare",
@@ -14563,7 +14563,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_jacket.png",
       "price": 22590,
       "weight": 9.9,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 314,
@@ -14571,7 +14571,7 @@
         "legs": 158
       },
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 14
       },
       "rarity": "rare",
@@ -14593,7 +14593,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_legs.png",
       "price": 16429,
       "weight": 6.5,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14601,7 +14601,7 @@
         "legs": 164
       },
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 14
       },
       "rarity": "rare",
@@ -14623,7 +14623,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_anarchist_boots.png",
       "price": 12322,
       "weight": 4,
-      "level": 14,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14631,7 +14631,7 @@
         "legs": 54
       },
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 14
       },
       "rarity": "rare",
@@ -14653,7 +14653,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_mercurial_head.png",
       "price": 10417,
       "weight": 6,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 107,
         "torso": 0,
@@ -14661,7 +14661,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 15,
+        "level": 17,
         "agi": 15
       },
       "rarity": "epic",
@@ -14683,7 +14683,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_mercurial_torso.png",
       "price": 14881,
       "weight": 8.2,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 194,
@@ -14691,7 +14691,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 15,
+        "level": 17,
         "agi": 15
       },
       "rarity": "epic",
@@ -14713,7 +14713,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_mercurial_jacket.png",
       "price": 16370,
       "weight": 10.2,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 154,
@@ -14721,7 +14721,7 @@
         "legs": 77
       },
       "requirements": {
-        "level": 15,
+        "level": 17,
         "agi": 15
       },
       "rarity": "epic",
@@ -14743,7 +14743,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_mercurial_legs.png",
       "price": 11905,
       "weight": 6.7,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14751,7 +14751,7 @@
         "legs": 81
       },
       "requirements": {
-        "level": 15,
+        "level": 17,
         "agi": 15
       },
       "rarity": "epic",
@@ -14773,7 +14773,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_mercurial_boots.png",
       "price": 8929,
       "weight": 4.1,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14781,7 +14781,7 @@
         "legs": 28
       },
       "requirements": {
-        "level": 15,
+        "level": 17,
         "agi": 15
       },
       "rarity": "epic",
@@ -14803,7 +14803,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_fireguard_head.png",
       "price": 13021,
       "weight": 6,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 163,
         "torso": 0,
@@ -14811,7 +14811,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 15,
+        "level": 18,
         "end": 15
       },
       "rarity": "epic",
@@ -14833,7 +14833,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_fireguard_torso.png",
       "price": 18602,
       "weight": 8.2,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 297,
@@ -14841,7 +14841,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 15,
+        "level": 18,
         "end": 15
       },
       "rarity": "epic",
@@ -14863,7 +14863,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_fireguard_jacket.png",
       "price": 20462,
       "weight": 10.2,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 237,
@@ -14871,7 +14871,7 @@
         "legs": 119
       },
       "requirements": {
-        "level": 15,
+        "level": 18,
         "end": 15
       },
       "rarity": "epic",
@@ -14893,7 +14893,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_fireguard_legs.png",
       "price": 14881,
       "weight": 6.7,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14901,7 +14901,7 @@
         "legs": 125
       },
       "requirements": {
-        "level": 15,
+        "level": 18,
         "end": 15
       },
       "rarity": "epic",
@@ -14923,7 +14923,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_fireguard_boots.png",
       "price": 11161,
       "weight": 4.1,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -14931,7 +14931,7 @@
         "legs": 42
       },
       "requirements": {
-        "level": 15,
+        "level": 18,
         "end": 15
       },
       "rarity": "epic",
@@ -14953,7 +14953,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_nirvana_head.png",
       "price": 16277,
       "weight": 6,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 235,
         "torso": 0,
@@ -14961,7 +14961,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 15
       },
       "rarity": "epic",
@@ -14983,7 +14983,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_nirvana_torso.png",
       "price": 23252,
       "weight": 8.2,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 427,
@@ -14991,7 +14991,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 15
       },
       "rarity": "epic",
@@ -15013,7 +15013,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_nirvana_jacket.png",
       "price": 25577,
       "weight": 10.2,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 341,
@@ -15021,7 +15021,7 @@
         "legs": 172
       },
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 15
       },
       "rarity": "epic",
@@ -15043,7 +15043,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_nirvana_legs.png",
       "price": 18602,
       "weight": 6.7,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15051,7 +15051,7 @@
         "legs": 179
       },
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 15
       },
       "rarity": "epic",
@@ -15073,7 +15073,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_nirvana_boots.png",
       "price": 13951,
       "weight": 4.1,
-      "level": 15,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15081,7 +15081,7 @@
         "legs": 59
       },
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 15
       },
       "rarity": "epic",
@@ -15103,7 +15103,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_ghost_head.png",
       "price": 11700,
       "weight": 6.2,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 114,
         "torso": 0,
@@ -15111,7 +15111,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 16,
+        "level": 17,
         "agi": 16
       },
       "rarity": "epic",
@@ -15133,7 +15133,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_ghost_torso.png",
       "price": 16715,
       "weight": 8.4,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 208,
@@ -15141,7 +15141,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 16,
+        "level": 17,
         "agi": 16
       },
       "rarity": "epic",
@@ -15163,7 +15163,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_ghost_jacket.png",
       "price": 18386,
       "weight": 10.4,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 165,
@@ -15171,7 +15171,7 @@
         "legs": 83
       },
       "requirements": {
-        "level": 16,
+        "level": 17,
         "agi": 16
       },
       "rarity": "epic",
@@ -15193,7 +15193,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_ghost_legs.png",
       "price": 13372,
       "weight": 6.8,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15201,7 +15201,7 @@
         "legs": 87
       },
       "requirements": {
-        "level": 16,
+        "level": 17,
         "agi": 16
       },
       "rarity": "epic",
@@ -15223,7 +15223,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_ghost_boots.png",
       "price": 10029,
       "weight": 4.2,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15231,7 +15231,7 @@
         "legs": 30
       },
       "requirements": {
-        "level": 16,
+        "level": 17,
         "agi": 16
       },
       "rarity": "epic",
@@ -15253,7 +15253,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_destroyer_head.png",
       "price": 14625,
       "weight": 6.2,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 176,
         "torso": 0,
@@ -15261,7 +15261,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 16,
+        "level": 18,
         "end": 16
       },
       "rarity": "epic",
@@ -15283,7 +15283,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_destroyer_torso.png",
       "price": 20893,
       "weight": 8.4,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 319,
@@ -15291,7 +15291,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 16,
+        "level": 18,
         "end": 16
       },
       "rarity": "epic",
@@ -15313,7 +15313,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_destroyer_jacket.png",
       "price": 22983,
       "weight": 10.4,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 255,
@@ -15321,7 +15321,7 @@
         "legs": 128
       },
       "requirements": {
-        "level": 16,
+        "level": 18,
         "end": 16
       },
       "rarity": "epic",
@@ -15343,7 +15343,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_destroyer_legs.png",
       "price": 16715,
       "weight": 6.8,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15351,7 +15351,7 @@
         "legs": 135
       },
       "requirements": {
-        "level": 16,
+        "level": 18,
         "end": 16
       },
       "rarity": "epic",
@@ -15373,7 +15373,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_destroyer_boots.png",
       "price": 12536,
       "weight": 4.2,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15381,7 +15381,7 @@
         "legs": 46
       },
       "requirements": {
-        "level": 16,
+        "level": 18,
         "end": 16
       },
       "rarity": "epic",
@@ -15403,7 +15403,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_sentinel_head.png",
       "price": 18282,
       "weight": 6.2,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 254,
         "torso": 0,
@@ -15411,7 +15411,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 16
       },
       "rarity": "epic",
@@ -15433,7 +15433,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_sentinel_torso.png",
       "price": 26117,
       "weight": 8.4,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 461,
@@ -15441,7 +15441,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 16
       },
       "rarity": "epic",
@@ -15463,7 +15463,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_sentinel_jacket.png",
       "price": 28728,
       "weight": 10.4,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 368,
@@ -15471,7 +15471,7 @@
         "legs": 185
       },
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 16
       },
       "rarity": "epic",
@@ -15493,7 +15493,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_sentinel_legs.png",
       "price": 20893,
       "weight": 6.8,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15501,7 +15501,7 @@
         "legs": 193
       },
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 16
       },
       "rarity": "epic",
@@ -15523,7 +15523,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_sentinel_boots.png",
       "price": 15670,
       "weight": 4.2,
-      "level": 16,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15531,7 +15531,7 @@
         "legs": 63
       },
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 16
       },
       "rarity": "epic",
@@ -15553,7 +15553,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_reanimator_head.png",
       "price": 13049,
       "weight": 6.3,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 122,
         "torso": 0,
@@ -15561,7 +15561,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 17,
+        "level": 20,
         "agi": 17
       },
       "rarity": "epic",
@@ -15583,7 +15583,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_reanimator_torso.png",
       "price": 18642,
       "weight": 8.6,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 221,
@@ -15591,7 +15591,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 17,
+        "level": 20,
         "agi": 17
       },
       "rarity": "epic",
@@ -15613,7 +15613,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_reanimator_jacket.png",
       "price": 20506,
       "weight": 10.7,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 176,
@@ -15621,7 +15621,7 @@
         "legs": 88
       },
       "requirements": {
-        "level": 17,
+        "level": 20,
         "agi": 17
       },
       "rarity": "epic",
@@ -15643,7 +15643,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_reanimator_legs.png",
       "price": 14913,
       "weight": 7,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15651,7 +15651,7 @@
         "legs": 93
       },
       "requirements": {
-        "level": 17,
+        "level": 20,
         "agi": 17
       },
       "rarity": "epic",
@@ -15673,7 +15673,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_reanimator_boots.png",
       "price": 11185,
       "weight": 4.3,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15681,7 +15681,7 @@
         "legs": 32
       },
       "requirements": {
-        "level": 17,
+        "level": 20,
         "agi": 17
       },
       "rarity": "epic",
@@ -15703,7 +15703,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_volcano_head.png",
       "price": 16312,
       "weight": 6.3,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 188,
         "torso": 0,
@@ -15711,7 +15711,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 17,
+        "level": 21,
         "end": 17
       },
       "rarity": "epic",
@@ -15733,7 +15733,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_volcano_torso.png",
       "price": 23302,
       "weight": 8.6,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 342,
@@ -15741,7 +15741,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 17,
+        "level": 21,
         "end": 17
       },
       "rarity": "epic",
@@ -15763,7 +15763,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_volcano_jacket.png",
       "price": 25632,
       "weight": 10.7,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 273,
@@ -15771,7 +15771,7 @@
         "legs": 137
       },
       "requirements": {
-        "level": 17,
+        "level": 21,
         "end": 17
       },
       "rarity": "epic",
@@ -15793,7 +15793,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_volcano_legs.png",
       "price": 18642,
       "weight": 7,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15801,7 +15801,7 @@
         "legs": 144
       },
       "requirements": {
-        "level": 17,
+        "level": 21,
         "end": 17
       },
       "rarity": "epic",
@@ -15823,7 +15823,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_volcano_boots.png",
       "price": 13981,
       "weight": 4.3,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15831,7 +15831,7 @@
         "legs": 49
       },
       "requirements": {
-        "level": 17,
+        "level": 21,
         "end": 17
       },
       "rarity": "epic",
@@ -15853,7 +15853,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_steelknight_head.png",
       "price": 20389,
       "weight": 6.3,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 272,
         "torso": 0,
@@ -15861,7 +15861,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 17
       },
       "rarity": "epic",
@@ -15883,7 +15883,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_steelknight_torso.png",
       "price": 29128,
       "weight": 8.6,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 495,
@@ -15891,7 +15891,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 17
       },
       "rarity": "epic",
@@ -15913,7 +15913,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_steelknight_jacket.png",
       "price": 32041,
       "weight": 10.7,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 396,
@@ -15921,7 +15921,7 @@
         "legs": 199
       },
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 17
       },
       "rarity": "epic",
@@ -15943,7 +15943,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_steelknight_legs.png",
       "price": 23302,
       "weight": 7,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15951,7 +15951,7 @@
         "legs": 207
       },
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 17
       },
       "rarity": "epic",
@@ -15973,7 +15973,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_steelknight_boots.png",
       "price": 17477,
       "weight": 4.3,
-      "level": 17,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -15981,7 +15981,7 @@
         "legs": 68
       },
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 17
       },
       "rarity": "epic",
@@ -16003,7 +16003,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_templar_head.png",
       "price": 14463,
       "weight": 6.5,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 130,
         "torso": 0,
@@ -16011,7 +16011,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 18,
+        "level": 20,
         "agi": 18
       },
       "rarity": "epic",
@@ -16033,7 +16033,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_templar_torso.png",
       "price": 20662,
       "weight": 8.8,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 235,
@@ -16041,7 +16041,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 18,
+        "level": 20,
         "agi": 18
       },
       "rarity": "epic",
@@ -16063,7 +16063,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_templar_jacket.png",
       "price": 22728,
       "weight": 10.9,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 187,
@@ -16071,7 +16071,7 @@
         "legs": 94
       },
       "requirements": {
-        "level": 18,
+        "level": 20,
         "agi": 18
       },
       "rarity": "epic",
@@ -16093,7 +16093,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_templar_legs.png",
       "price": 16530,
       "weight": 7.2,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16101,7 +16101,7 @@
         "legs": 98
       },
       "requirements": {
-        "level": 18,
+        "level": 20,
         "agi": 18
       },
       "rarity": "epic",
@@ -16123,7 +16123,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_templar_boots.png",
       "price": 12397,
       "weight": 4.4,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16131,7 +16131,7 @@
         "legs": 34
       },
       "requirements": {
-        "level": 18,
+        "level": 20,
         "agi": 18
       },
       "rarity": "epic",
@@ -16153,7 +16153,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_overlord_head.png",
       "price": 18079,
       "weight": 6.5,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 200,
         "torso": 0,
@@ -16161,7 +16161,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 18,
+        "level": 21,
         "end": 18
       },
       "rarity": "epic",
@@ -16183,7 +16183,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_overlord_torso.png",
       "price": 25827,
       "weight": 8.8,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 364,
@@ -16191,7 +16191,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 18,
+        "level": 21,
         "end": 18
       },
       "rarity": "epic",
@@ -16213,7 +16213,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_overlord_jacket.png",
       "price": 28410,
       "weight": 10.9,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 291,
@@ -16221,7 +16221,7 @@
         "legs": 146
       },
       "requirements": {
-        "level": 18,
+        "level": 21,
         "end": 18
       },
       "rarity": "epic",
@@ -16243,7 +16243,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_overlord_legs.png",
       "price": 20662,
       "weight": 7.2,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16251,7 +16251,7 @@
         "legs": 153
       },
       "requirements": {
-        "level": 18,
+        "level": 21,
         "end": 18
       },
       "rarity": "epic",
@@ -16273,7 +16273,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_overlord_boots.png",
       "price": 15496,
       "weight": 4.4,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16281,7 +16281,7 @@
         "legs": 52
       },
       "requirements": {
-        "level": 18,
+        "level": 21,
         "end": 18
       },
       "rarity": "epic",
@@ -16303,7 +16303,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_doomsday_head.png",
       "price": 22599,
       "weight": 6.5,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 291,
         "torso": 0,
@@ -16311,7 +16311,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 18
       },
       "rarity": "epic",
@@ -16333,7 +16333,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_doomsday_torso.png",
       "price": 32284,
       "weight": 8.8,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 529,
@@ -16341,7 +16341,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 18
       },
       "rarity": "epic",
@@ -16363,7 +16363,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_doomsday_jacket.png",
       "price": 35513,
       "weight": 10.9,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 423,
@@ -16371,7 +16371,7 @@
         "legs": 213
       },
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 18
       },
       "rarity": "epic",
@@ -16393,7 +16393,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_doomsday_legs.png",
       "price": 25827,
       "weight": 7.2,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16401,7 +16401,7 @@
         "legs": 221
       },
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 18
       },
       "rarity": "epic",
@@ -16423,7 +16423,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_doomsday_boots.png",
       "price": 19371,
       "weight": 4.4,
-      "level": 18,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16431,7 +16431,7 @@
         "legs": 73
       },
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 18
       },
       "rarity": "epic",
@@ -16453,7 +16453,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_invader_head.png",
       "price": 15942,
       "weight": 6.7,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 137,
         "torso": 0,
@@ -16461,7 +16461,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 19,
+        "level": 20,
         "agi": 19
       },
       "rarity": "epic",
@@ -16483,7 +16483,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_invader_torso.png",
       "price": 22774,
       "weight": 9,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 249,
@@ -16491,7 +16491,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 19,
+        "level": 20,
         "agi": 19
       },
       "rarity": "epic",
@@ -16513,7 +16513,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_invader_jacket.png",
       "price": 25051,
       "weight": 11.2,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 198,
@@ -16521,7 +16521,7 @@
         "legs": 99
       },
       "requirements": {
-        "level": 19,
+        "level": 20,
         "agi": 19
       },
       "rarity": "epic",
@@ -16543,7 +16543,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_invader_legs.png",
       "price": 18219,
       "weight": 7.3,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16551,7 +16551,7 @@
         "legs": 104
       },
       "requirements": {
-        "level": 19,
+        "level": 20,
         "agi": 19
       },
       "rarity": "epic",
@@ -16573,7 +16573,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_invader_boots.png",
       "price": 13664,
       "weight": 4.5,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16581,7 +16581,7 @@
         "legs": 36
       },
       "requirements": {
-        "level": 19,
+        "level": 20,
         "agi": 19
       },
       "rarity": "epic",
@@ -16603,7 +16603,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_gladiator_head.png",
       "price": 19927,
       "weight": 6.7,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 213,
         "torso": 0,
@@ -16611,7 +16611,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 19,
+        "level": 21,
         "end": 19
       },
       "rarity": "epic",
@@ -16633,7 +16633,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_gladiator_torso.png",
       "price": 28467,
       "weight": 9,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 386,
@@ -16641,7 +16641,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 19,
+        "level": 21,
         "end": 19
       },
       "rarity": "epic",
@@ -16663,7 +16663,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_gladiator_jacket.png",
       "price": 31314,
       "weight": 11.2,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 309,
@@ -16671,7 +16671,7 @@
         "legs": 155
       },
       "requirements": {
-        "level": 19,
+        "level": 21,
         "end": 19
       },
       "rarity": "epic",
@@ -16693,7 +16693,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_gladiator_legs.png",
       "price": 22774,
       "weight": 7.3,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16701,7 +16701,7 @@
         "legs": 163
       },
       "requirements": {
-        "level": 19,
+        "level": 21,
         "end": 19
       },
       "rarity": "epic",
@@ -16723,7 +16723,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_gladiator_boots.png",
       "price": 17080,
       "weight": 4.5,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16731,7 +16731,7 @@
         "legs": 55
       },
       "requirements": {
-        "level": 19,
+        "level": 21,
         "end": 19
       },
       "rarity": "epic",
@@ -16753,7 +16753,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_chrome_head.png",
       "price": 24909,
       "weight": 6.7,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 310,
         "torso": 0,
@@ -16761,7 +16761,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 19
       },
       "rarity": "epic",
@@ -16783,7 +16783,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_chrome_torso.png",
       "price": 35584,
       "weight": 9,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 563,
@@ -16791,7 +16791,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 19
       },
       "rarity": "epic",
@@ -16813,7 +16813,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_chrome_jacket.png",
       "price": 39142,
       "weight": 11.2,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 450,
@@ -16821,7 +16821,7 @@
         "legs": 226
       },
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 19
       },
       "rarity": "epic",
@@ -16843,7 +16843,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_chrome_legs.png",
       "price": 28467,
       "weight": 7.3,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16851,7 +16851,7 @@
         "legs": 235
       },
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 19
       },
       "rarity": "epic",
@@ -16873,7 +16873,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_chrome_boots.png",
       "price": 21350,
       "weight": 4.5,
-      "level": 19,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -16881,7 +16881,7 @@
         "legs": 77
       },
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 19
       },
       "rarity": "epic",
@@ -16903,7 +16903,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_supremo_head.png",
       "price": 17484,
       "weight": 6.8,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 145,
         "torso": 0,
@@ -16933,7 +16933,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_supremo_torso.png",
       "price": 24977,
       "weight": 9.2,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 263,
@@ -16963,7 +16963,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_supremo_jacket.png",
       "price": 27474,
       "weight": 11.4,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 209,
@@ -16993,7 +16993,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_supremo_legs.png",
       "price": 19981,
       "weight": 7.5,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17023,7 +17023,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_supremo_boots.png",
       "price": 14986,
       "weight": 4.6,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17053,7 +17053,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_titan_head.png",
       "price": 21855,
       "weight": 6.8,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 225,
         "torso": 0,
@@ -17061,7 +17061,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 20,
+        "level": 21,
         "end": 20
       },
       "rarity": "epic",
@@ -17083,7 +17083,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_titan_torso.png",
       "price": 31221,
       "weight": 9.2,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 409,
@@ -17091,7 +17091,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 20,
+        "level": 21,
         "end": 20
       },
       "rarity": "epic",
@@ -17113,7 +17113,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_titan_jacket.png",
       "price": 34343,
       "weight": 11.4,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 327,
@@ -17121,7 +17121,7 @@
         "legs": 164
       },
       "requirements": {
-        "level": 20,
+        "level": 21,
         "end": 20
       },
       "rarity": "epic",
@@ -17143,7 +17143,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_titan_legs.png",
       "price": 24977,
       "weight": 7.5,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17151,7 +17151,7 @@
         "legs": 172
       },
       "requirements": {
-        "level": 20,
+        "level": 21,
         "end": 20
       },
       "rarity": "epic",
@@ -17173,7 +17173,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_titan_boots.png",
       "price": 18732,
       "weight": 4.6,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17181,7 +17181,7 @@
         "legs": 58
       },
       "requirements": {
-        "level": 20,
+        "level": 21,
         "end": 20
       },
       "rarity": "epic",
@@ -17203,7 +17203,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_executor_head.png",
       "price": 27318,
       "weight": 6.8,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 329,
         "torso": 0,
@@ -17211,7 +17211,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 20
       },
       "rarity": "epic",
@@ -17233,7 +17233,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_executor_torso.png",
       "price": 39026,
       "weight": 9.2,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 597,
@@ -17241,7 +17241,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 20
       },
       "rarity": "epic",
@@ -17263,7 +17263,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_executor_jacket.png",
       "price": 42929,
       "weight": 11.4,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 477,
@@ -17271,7 +17271,7 @@
         "legs": 240
       },
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 20
       },
       "rarity": "epic",
@@ -17293,7 +17293,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_executor_legs.png",
       "price": 31221,
       "weight": 7.5,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17301,7 +17301,7 @@
         "legs": 250
       },
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 20
       },
       "rarity": "epic",
@@ -17323,7 +17323,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_executor_boots.png",
       "price": 23416,
       "weight": 4.6,
-      "level": 20,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17331,7 +17331,7 @@
         "legs": 82
       },
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 20
       },
       "rarity": "epic",
@@ -17353,7 +17353,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_hunter_head.png",
       "price": 19089,
       "weight": 7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 152,
         "torso": 0,
@@ -17361,7 +17361,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 21,
+        "level": 20,
         "agi": 21
       },
       "rarity": "epic",
@@ -17383,7 +17383,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_hunter_torso.png",
       "price": 27269,
       "weight": 9.5,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 276,
@@ -17391,7 +17391,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 21,
+        "level": 20,
         "agi": 21
       },
       "rarity": "epic",
@@ -17413,7 +17413,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_hunter_jacket.png",
       "price": 29996,
       "weight": 11.7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 220,
@@ -17421,7 +17421,7 @@
         "legs": 110
       },
       "requirements": {
-        "level": 21,
+        "level": 20,
         "agi": 21
       },
       "rarity": "epic",
@@ -17443,7 +17443,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_hunter_legs.png",
       "price": 21815,
       "weight": 7.6,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17451,7 +17451,7 @@
         "legs": 116
       },
       "requirements": {
-        "level": 21,
+        "level": 20,
         "agi": 21
       },
       "rarity": "epic",
@@ -17473,7 +17473,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_hunter_boots.png",
       "price": 16362,
       "weight": 4.7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17481,7 +17481,7 @@
         "legs": 39
       },
       "requirements": {
-        "level": 21,
+        "level": 20,
         "agi": 21
       },
       "rarity": "epic",
@@ -17503,7 +17503,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_explorer_head.png",
       "price": 23861,
       "weight": 7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 237,
         "torso": 0,
@@ -17533,7 +17533,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_explorer_torso.png",
       "price": 34087,
       "weight": 9.5,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 431,
@@ -17563,7 +17563,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_explorer_jacket.png",
       "price": 37495,
       "weight": 11.7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 345,
@@ -17593,7 +17593,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_explorer_legs.png",
       "price": 27269,
       "weight": 7.6,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17623,7 +17623,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_explorer_boots.png",
       "price": 20452,
       "weight": 4.7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17653,7 +17653,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_agony_head.png",
       "price": 29826,
       "weight": 7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 347,
         "torso": 0,
@@ -17661,7 +17661,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 21
       },
       "rarity": "epic",
@@ -17683,7 +17683,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_agony_torso.png",
       "price": 42608,
       "weight": 9.5,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 631,
@@ -17691,7 +17691,7 @@
         "legs": 0
       },
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 21
       },
       "rarity": "epic",
@@ -17713,7 +17713,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_agony_jacket.png",
       "price": 46869,
       "weight": 11.7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 504,
@@ -17721,7 +17721,7 @@
         "legs": 254
       },
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 21
       },
       "rarity": "epic",
@@ -17743,7 +17743,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_agony_legs.png",
       "price": 34087,
       "weight": 7.6,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17751,7 +17751,7 @@
         "legs": 264
       },
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 21
       },
       "rarity": "epic",
@@ -17773,7 +17773,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_agony_boots.png",
       "price": 25565,
       "weight": 4.7,
-      "level": 21,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 0,
@@ -17781,7 +17781,7 @@
         "legs": 87
       },
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 21
       },
       "rarity": "epic",
@@ -17805,7 +17805,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_vakidsasi.png",
       "price": 10220,
       "weight": 1.7,
-      "level": 9,
+      "level": 6,
       "damage": {
         "min": 30,
         "max": 37
@@ -17816,7 +17816,7 @@
       "reloadAp": 1,
       "pen": 33,
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -17839,7 +17839,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_laser_rifle_xj45.png",
       "price": 10220,
       "weight": 0.6,
-      "level": 9,
+      "level": 6,
       "damage": {
         "min": 30,
         "max": 37
@@ -17854,7 +17854,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -17877,7 +17877,7 @@
       "iconImage": "/assets/icons/equipment/tz_l9_vsk_94.png",
       "price": 10220,
       "weight": 3.6,
-      "level": 9,
+      "level": 6,
       "damage": {
         "min": 34,
         "max": 43
@@ -17892,7 +17892,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 9,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -17915,7 +17915,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_barret_m82a1.png",
       "price": 12500,
       "weight": 4.3,
-      "level": 10,
+      "level": 6,
       "damage": {
         "min": 42,
         "max": 52
@@ -17930,7 +17930,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -17953,7 +17953,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_dp_27.png",
       "price": 12500,
       "weight": 2.3,
-      "level": 10,
+      "level": 6,
       "damage": {
         "min": 32,
         "max": 40
@@ -17967,7 +17967,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -17991,7 +17991,7 @@
       "iconImage": "/assets/icons/equipment/tz_l10_h_k_g3.png",
       "price": 12500,
       "weight": 2.2,
-      "level": 10,
+      "level": 6,
       "damage": {
         "min": 32,
         "max": 40
@@ -18006,7 +18006,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 10,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -18029,7 +18029,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_devastator_xj100.png",
       "price": 15020,
       "weight": 1.5,
-      "level": 11,
+      "level": 6,
       "damage": {
         "min": 34,
         "max": 43
@@ -18044,7 +18044,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -18067,7 +18067,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_l86a1_scythe.png",
       "price": 15020,
       "weight": 2.2,
-      "level": 11,
+      "level": 6,
       "damage": {
         "min": 34,
         "max": 43
@@ -18081,7 +18081,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -18105,7 +18105,7 @@
       "iconImage": "/assets/icons/equipment/tz_l11_preacher.png",
       "price": 15020,
       "weight": 2,
-      "level": 11,
+      "level": 6,
       "damage": {
         "min": 34,
         "max": 43
@@ -18120,7 +18120,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 11,
+        "level": 16,
         "str": 9
       },
       "rarity": "rare",
@@ -18143,7 +18143,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_suppressor_xse800.png",
       "price": 17780,
       "weight": 1.9,
-      "level": 12,
+      "level": 6,
       "damage": {
         "min": 37,
         "max": 46
@@ -18157,7 +18157,7 @@
       "ammoType": "energy",
       "burst": 2,
       "requirements": {
-        "level": 12,
+        "level": 17,
         "str": 10
       },
       "rarity": "rare",
@@ -18181,7 +18181,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_maverick_tpg_2m.png",
       "price": 17780,
       "weight": 5.2,
-      "level": 12,
+      "level": 6,
       "damage": {
         "min": 50,
         "max": 63
@@ -18196,7 +18196,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -18219,7 +18219,7 @@
       "iconImage": "/assets/icons/equipment/tz_l12_benelli_nova.png",
       "price": 17780,
       "weight": 2.3,
-      "level": 12,
+      "level": 6,
       "damage": {
         "min": 37,
         "max": 46
@@ -18234,7 +18234,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 12,
+        "level": 16,
         "str": 10
       },
       "rarity": "rare",
@@ -18257,7 +18257,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_m134_minigun.png",
       "price": 20780,
       "weight": 2.7,
-      "level": 13,
+      "level": 7,
       "damage": {
         "min": 39,
         "max": 49
@@ -18271,7 +18271,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 10
       },
       "rarity": "rare",
@@ -18295,7 +18295,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_exterminator_tpr_5e.png",
       "price": 20780,
       "weight": 3.1,
-      "level": 13,
+      "level": 7,
       "damage": {
         "min": 39,
         "max": 49
@@ -18310,7 +18310,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 10
       },
       "rarity": "rare",
@@ -18333,7 +18333,7 @@
       "iconImage": "/assets/icons/equipment/tz_l13_fn_p90.png",
       "price": 20780,
       "weight": 2.7,
-      "level": 13,
+      "level": 7,
       "damage": {
         "min": 39,
         "max": 49
@@ -18348,7 +18348,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 13,
+        "level": 19,
         "str": 10
       },
       "rarity": "rare",
@@ -18371,7 +18371,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_aggressor_ai_as50.png",
       "price": 24020,
       "weight": 6,
-      "level": 14,
+      "level": 7,
       "damage": {
         "min": 58,
         "max": 72
@@ -18386,7 +18386,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 10
       },
       "rarity": "rare",
@@ -18409,7 +18409,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_gemini_sf_300.png",
       "price": 24020,
       "weight": 2.9,
-      "level": 14,
+      "level": 7,
       "damage": {
         "min": 42,
         "max": 52
@@ -18423,7 +18423,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 10
       },
       "rarity": "rare",
@@ -18447,7 +18447,7 @@
       "iconImage": "/assets/icons/equipment/tz_l14_cheerleader_ai_as50.png",
       "price": 24020,
       "weight": 6,
-      "level": 14,
+      "level": 7,
       "damage": {
         "min": 58,
         "max": 72
@@ -18462,7 +18462,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 14,
+        "level": 19,
         "str": 10
       },
       "rarity": "rare",
@@ -18485,7 +18485,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_vssk_vychlop.png",
       "price": 27500,
       "weight": 6.4,
-      "level": 15,
+      "level": 7,
       "damage": {
         "min": 62,
         "max": 77
@@ -18500,7 +18500,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 11
       },
       "rarity": "epic",
@@ -18523,7 +18523,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_underpuncher.png",
       "price": 27500,
       "weight": 1.7,
-      "level": 15,
+      "level": 7,
       "damage": {
         "min": 44,
         "max": 55
@@ -18538,7 +18538,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 15,
+        "level": 19,
         "str": 11
       },
       "rarity": "epic",
@@ -18561,7 +18561,7 @@
       "iconImage": "/assets/icons/equipment/tz_l15_praetorian_lw_7.png",
       "price": 27500,
       "weight": 3.7,
-      "level": 15,
+      "level": 7,
       "damage": {
         "min": 44,
         "max": 55
@@ -18577,7 +18577,7 @@
       "burst": 1,
       "factionRep": 0,
       "requirements": {
-        "level": 15,
+        "level": 5,
         "str": 11
       },
       "rarity": "epic",
@@ -18599,7 +18599,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_atomizer_sj7.png",
       "price": 31220,
       "weight": 1.3,
-      "level": 16,
+      "level": 7,
       "damage": {
         "min": 46,
         "max": 58
@@ -18613,7 +18613,7 @@
       "ammoType": "energy",
       "burst": 2,
       "requirements": {
-        "level": 16,
+        "level": 20,
         "str": 11
       },
       "rarity": "epic",
@@ -18637,7 +18637,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_crossfire_gl_i.png",
       "price": 31220,
       "weight": 3.2,
-      "level": 16,
+      "level": 7,
       "damage": {
         "min": 46,
         "max": 58
@@ -18651,7 +18651,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 11
       },
       "rarity": "epic",
@@ -18675,7 +18675,7 @@
       "iconImage": "/assets/icons/equipment/tz_l16_indra_hfs_19.png",
       "price": 31220,
       "weight": 11.3,
-      "level": 16,
+      "level": 7,
       "damage": {
         "min": 109,
         "max": 136
@@ -18690,7 +18690,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 16,
+        "level": 19,
         "str": 11
       },
       "rarity": "epic",
@@ -18713,7 +18713,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_safari_mp_60.png",
       "price": 35180,
       "weight": 3.2,
-      "level": 17,
+      "level": 8,
       "damage": {
         "min": 49,
         "max": 61
@@ -18728,7 +18728,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 11
       },
       "rarity": "epic",
@@ -18751,7 +18751,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_mammoth_mk_v.png",
       "price": 35180,
       "weight": 3.6,
-      "level": 17,
+      "level": 8,
       "damage": {
         "min": 49,
         "max": 61
@@ -18765,7 +18765,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 11
       },
       "rarity": "epic",
@@ -18789,7 +18789,7 @@
       "iconImage": "/assets/icons/equipment/tz_l17_anvil_he_17_ord.png",
       "price": 35180,
       "weight": 12,
-      "level": 17,
+      "level": 8,
       "damage": {
         "min": 119,
         "max": 149
@@ -18804,7 +18804,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 17,
+        "level": 22,
         "str": 11
       },
       "rarity": "epic",
@@ -18827,7 +18827,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_cr_17_cleaner.png",
       "price": 39380,
       "weight": 7.1,
-      "level": 18,
+      "level": 8,
       "damage": {
         "min": 68,
         "max": 85
@@ -18842,7 +18842,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -18865,7 +18865,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_m300_vigilance.png",
       "price": 39380,
       "weight": 4,
-      "level": 18,
+      "level": 8,
       "damage": {
         "min": 51,
         "max": 64
@@ -18879,7 +18879,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -18903,7 +18903,7 @@
       "iconImage": "/assets/icons/equipment/tz_l18_annihilator_xsf1400.png",
       "price": 39380,
       "weight": 2.7,
-      "level": 18,
+      "level": 8,
       "damage": {
         "min": 51,
         "max": 64
@@ -18917,7 +18917,7 @@
       "ammoType": "energy",
       "burst": 2,
       "requirements": {
-        "level": 18,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -18941,7 +18941,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_gravity.png",
       "price": 43820,
       "weight": 7.3,
-      "level": 19,
+      "level": 8,
       "damage": {
         "min": 70,
         "max": 88
@@ -18955,7 +18955,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -18979,7 +18979,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_magnet.png",
       "price": 43820,
       "weight": 12,
-      "level": 19,
+      "level": 8,
       "damage": {
         "min": 126,
         "max": 157
@@ -18994,7 +18994,7 @@
       "ammoType": "heavy",
       "burst": 1,
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -19017,7 +19017,7 @@
       "iconImage": "/assets/icons/equipment/tz_l19_lava.png",
       "price": 43820,
       "weight": 5,
-      "level": 19,
+      "level": 8,
       "damage": {
         "min": 54,
         "max": 67
@@ -19031,7 +19031,7 @@
       "ammoType": "energy",
       "burst": 2,
       "requirements": {
-        "level": 19,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -19055,7 +19055,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_nightmare.png",
       "price": 48500,
       "weight": 7.8,
-      "level": 20,
+      "level": 8,
       "damage": {
         "min": 75,
         "max": 94
@@ -19069,7 +19069,7 @@
       "ammoType": "heavy",
       "burst": 3,
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -19093,7 +19093,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_seagull_xst70_fre.png",
       "price": 48500,
       "weight": 5.4,
-      "level": 20,
+      "level": 8,
       "damage": {
         "min": 56,
         "max": 70
@@ -19107,7 +19107,7 @@
       "ammoType": "energy",
       "burst": 2,
       "requirements": {
-        "level": 20,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",
@@ -19131,7 +19131,7 @@
       "iconImage": "/assets/icons/equipment/tz_l20_wasp.png",
       "price": 48500,
       "weight": 2.4,
-      "level": 20,
+      "level": 8,
       "damage": {
         "min": 56,
         "max": 70
@@ -19147,7 +19147,7 @@
       "burst": 1,
       "factionRep": 0,
       "requirements": {
-        "level": 20,
+        "level": 6,
         "str": 12
       },
       "rarity": "epic",
@@ -19169,7 +19169,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_cash.png",
       "price": 53420,
       "weight": 7,
-      "level": 21,
+      "level": 8,
       "damage": {
         "min": 67,
         "max": 84
@@ -19184,7 +19184,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 13
       },
       "rarity": "epic",
@@ -19207,7 +19207,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_solvent.png",
       "price": 53420,
       "weight": 6.2,
-      "level": 21,
+      "level": 8,
       "damage": {
         "min": 59,
         "max": 74
@@ -19221,7 +19221,7 @@
       "ammoType": "energy",
       "burst": 2,
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 13
       },
       "rarity": "epic",
@@ -19245,7 +19245,7 @@
       "iconImage": "/assets/icons/equipment/tz_l21_prototype.png",
       "price": 53420,
       "weight": 4.2,
-      "level": 21,
+      "level": 8,
       "damage": {
         "min": 58,
         "max": 73
@@ -19260,7 +19260,7 @@
       "ammoType": "medium",
       "burst": 2,
       "requirements": {
-        "level": 21,
+        "level": 22,
         "str": 13
       },
       "rarity": "epic",

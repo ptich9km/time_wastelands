@@ -1782,7 +1782,8 @@
       "missionOffice": true,
       "controllingFaction": "china",
       "contractBoard": true,
-      "factionBase": "china"
+      "factionBase": "china",
+      "bank": true
     },
     {
       "id": "soviet_base",

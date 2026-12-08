@@ -7,6 +7,7 @@ import { openDb } from '../server/db';
 import { addItem, getInventory } from '../server/db/inventory-repo';
 import { createCharacter } from '../server/game/entities/character';
 import { craft } from '../server/game/entities/craft';
+import { insertKnownRecipe } from '../server/db/craft-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import {
@@ -55,15 +56,22 @@ function addPocketGear(): void {
 }
 
 describe('v0.23 backpack data', () => {
-  it('defines the hide processing chain as starter recipes', () => {
+  // v0.26: the chain is taught by the workshop_basics quest, not for free.
+  it('defines the hide processing chain recipes', () => {
     const thread = recipes.find((recipe) => recipe.id === 'craft_thread')!;
     const rope = recipes.find((recipe) => recipe.id === 'craft_rope')!;
     expect(thread.inputs).toEqual([{ itemId: 'rat_pelt', qty: 1 }]);
     expect(thread.output).toEqual({ itemId: 'thread', qty: 2 });
-    expect(thread.starter).toBe(true);
+    expect(thread.starter).toBe(false);
     expect(rope.inputs).toEqual([{ itemId: 'thread', qty: 2 }]);
     expect(rope.output).toEqual({ itemId: 'rope', qty: 1 });
-    expect(rope.starter).toBe(true);
+    expect(rope.starter).toBe(false);
+    const basics = gameData.quests.quests.find(
+      (quest) => quest.id === 'workshop_basics',
+    )!;
+    expect(basics.startRecipes).toEqual(
+      expect.arrayContaining(['craft_thread', 'craft_rope', 'craft_bandage']),
+    );
   });
 
   it('keeps every armor recipe on the textile chain', () => {
@@ -244,6 +252,8 @@ describe('v0.23 backpack weight and quality', () => {
 describe('v0.23 crafting the chain', () => {
   it('turns a hide into threads and threads into rope', () => {
     addItem(db, 'duffel_bag', 1, 'backpack');
+    insertKnownRecipe(db, 'craft_thread');
+    insertKnownRecipe(db, 'craft_rope');
     addItem(db, 'rat_pelt', 1);
     const threadResult = craft(db, character, 'craft_thread', recipes, {
       world: gameData.world,

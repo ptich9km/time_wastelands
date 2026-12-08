@@ -30,12 +30,15 @@ const CARAVAN_TTL_MS = 2 * 60 * 60 * 1000;
 
 export function isEventOnlyItem(item: Item): boolean {
   if (item.type !== 'weapon' && item.type !== 'armor') return false;
-  return item.level >= 15;
+  // v0.28: equipment levels are tiers 1-8. Tiers 7-8 are the offer/caravan
+  // layer (previously "item level >= 15"); tiers 1-6 are shop stock.
+  return item.level >= 7;
 }
 
 /**
- * Level 1-2 is the universal baseline. Level 3-14 is visible only while it fits
- * the city's level band, so a level-14 rifle is not sold in a level-5 town.
+ * Tier 1-2 is the universal baseline. Tier 3-6 is visible only while it fits
+ * the city's level band, so a tier-6 rifle is not sold in a level-5 town.
+ * Tier 7-8 never enters the base stock (see isEventOnlyItem).
  */
 export function isVisibleBaseItem(
   gameData: GameData,
@@ -57,7 +60,10 @@ export function isVisibleBaseItem(
     return item.id === shop.starterWeaponId;
   }
   if (item.level <= 2) return true;
-  return !location || item.level <= location.levelRange[1];
+  // v0.28: tiers are 1-8 while location.levelRange still speaks character
+  // levels; a tier is visible while the city's band reaches into it.
+  const maxTier = location ? Math.min(6, Math.ceil(location.levelRange[1] / 3)) : 6;
+  return item.level <= maxTier;
 }
 
 function metaGet(db: Database.Database, key: string): string | null {
@@ -88,19 +94,18 @@ function caravanLocation(gameData: GameData, shop: Shop): string {
 }
 
 function caravanGuards(item: Item): string[] {
-  const level = item.type === 'weapon' || item.type === 'armor' ? item.level : 0;
-  // v0.8: a level-7+ caravan carries late-game gear, so three low-tier guards
-  // were too easy. A leader joins the escort; the truck itself is decorative.
-  if (level >= 19) {
+  // v0.28: equipment levels are tiers 1-8, so the escort scales by tier.
+  const tier = item.type === 'weapon' || item.type === 'armor' ? item.level : 1;
+  if (tier >= 8) {
     return ['bandit_apex', 'robot_annihilator', 'spore_leviathan'];
   }
-  if (level >= 15) {
+  if (tier >= 7) {
     return ['bandit_warlord', 'robot_war_machine', 'spore_colossus', 'bandit_overlord'];
   }
-  if (level >= 9) {
+  if (tier >= 5) {
     return ['bandit_veteran', 'spore_reaper', 'robot_titan', 'bandit_leader'];
   }
-  if (level >= 7) {
+  if (tier >= 3) {
     return ['bandit_brute', 'bandit_shooter', 'marauder', 'bandit_leader'];
   }
   return ['bandit_scout', 'bandit_brute', 'bandit_shooter'];

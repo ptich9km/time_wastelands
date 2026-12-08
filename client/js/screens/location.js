@@ -17,7 +17,6 @@ import {
   useItem,
   getDungeonCurrent,
   enterDungeon,
-  trainRecipe,
   attackCaravan,
   joinBattle,
   searchPoi,
@@ -246,98 +245,9 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
   }
 }
 
-const TRAINER_ERRORS = new Set([
-  'already_known',
-  'not_enough_money',
-  'level',
-  'profession',
-  'not_here',
-  'not_found',
-  'no_character',
-]);
-
-function trainerErrorText(code) {
-  return TRAINER_ERRORS.has(code) ? t(`ui.trainer.error.${code}`) : t('ui.error.data');
-}
-
-// v0.3: trainer block of the NPC dialog. A successful purchase re-fetches the
-// list so prices, money-dependent buttons and "known" states stay correct.
-export async function renderNpcTraining(
-  npcId,
-  container,
-  handlers = {},
-  note = '',
-  initialTraining = null,
-) {
-  container.replaceChildren();
-  let entries = initialTraining;
-  if (!entries) {
-    const { status, data } = await getNpc(npcId, getLang());
-    if (status !== 200 || !data?.npc) return;
-    entries = data.npc.training ?? [];
-  }
-  if (entries.length === 0 && !note) return;
-
-  const title = document.createElement('h4');
-  title.className = 'npc-training-title';
-  title.textContent = t('ui.trainer.title');
-  const message = document.createElement('p');
-  message.className = 'npc-training-message';
-  message.textContent = note;
-  container.append(title, message);
-
-  const refresh = (text) => renderNpcTraining(npcId, container, handlers, text);
-
-  for (const entry of entries) {
-    const row = document.createElement('div');
-    row.className = `npc-training-row${entry.known ? ' known' : ''}`;
-
-    const name = document.createElement('span');
-    name.className = 'npc-training-name';
-    name.textContent = t(entry.nameKey);
-
-    const price = document.createElement('span');
-    price.className = 'npc-training-price';
-    price.textContent = entry.price > 0
-      ? t('ui.trainer.price', { price: entry.price })
-      : t('ui.trainer.free');
-
-    row.append(name, price);
-
-    if (entry.known) {
-      const known = document.createElement('span');
-      known.className = 'npc-training-status';
-      known.textContent = t('ui.trainer.known');
-      row.append(known);
-    } else if (entry.canBuy) {
-      const btn = document.createElement('button');
-      btn.className = 'btn npc-training-btn';
-      btn.textContent = t('ui.trainer.button.buy');
-      btn.addEventListener('click', async () => {
-        btn.disabled = true;
-        const res = await trainRecipe(npcId, entry.recipeId);
-        if (res.status === 200) {
-          handlers.onCharacter?.(res.data.character);
-          await refresh(t('ui.trainer.learned', { name: t(entry.nameKey) }));
-        } else {
-          await refresh(trainerErrorText(res.data?.error));
-        }
-      });
-      row.append(btn);
-    } else {
-      const error = document.createElement('span');
-      error.className = 'npc-training-status error';
-      error.textContent = trainerErrorText(entry.error);
-      row.append(error);
-    }
-
-    container.append(row);
-  }
-}
-
 // Stage 8: NPC dialog modal — line plus an optional rumor.
 // v0.2-C1b: quest actions for the giver NPC and an entry to the quest log.
-// v0.3: trainer NPCs sell recipes.
+// v0.26: recipe learning moved to the workshop «Обучение» tab.
 // handlers: { onQuests(), onCharacter(character) }
 async function openNpcDialog(npcId, errorEl, handlers = {}) {
   const { status, data } = await getNpc(npcId, getLang());
@@ -397,9 +307,6 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
   questSection.className = 'npc-quests';
   dialog.append(questSection);
 
-  const trainingSection = document.createElement('div');
-  trainingSection.className = 'npc-training';
-  dialog.append(trainingSection);
 
   const actions = document.createElement('div');
   actions.className = 'npc-dialog-actions';
@@ -437,7 +344,6 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
   document.body.append(overlay);
 
   renderNpcQuests(npcId, questSection, handlers);
-  renderNpcTraining(npcId, trainingSection, handlers, '', data.npc.training ?? []);
 }
 
 // options: { onMap(), onCharacter(), onTraveled(travelResult) }
@@ -745,9 +651,9 @@ export function renderLocation(root, locationId, options) {
       recoveryActions = recovery;
       if (!fullHp) actionsEl.append(...recovery);
 
-      // v0.5: the Arena belongs to Zarya, not to the character sheet. It is a
+      // v0.5: the Arena belongs to every city, not only to Zarya. It is a
       // repeatable training fight: the trial quest is only the first reward.
-      if (currentLoc.id === 'zarya' && options.onArena) {
+      if (currentLoc.type === 'city' && options.onArena) {
         const arenaBtn = makeButton(t('ui.location.button.arena'), busy, () =>
           options.onArena?.(),
           'service_arena',
@@ -865,6 +771,12 @@ export function renderLocation(root, locationId, options) {
             (options.onWorkshop ?? options.onCraft)?.(),
             'service_workshop',
           ),
+        );
+      }
+      // v0.26: a trade post can run a bank without being a full city.
+      if (options.onBank && currentLoc.bank) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.(), 'service_bank'),
         );
       }
     }

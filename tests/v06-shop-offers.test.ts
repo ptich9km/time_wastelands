@@ -65,7 +65,7 @@ describe('v0.6 event shop offers and caravans', () => {
   });
   afterEach(() => db.close());
 
-  it('generates one level 15+ offer for a shop on the master tick', () => {
+  it('generates one tier 7-8 offer for a shop on the master tick', () => {
     const now = new Date();
     const offers = ensureShopOffers(db, gameData, SHOP, now, () => 0);
     expect(offers).toHaveLength(1);
@@ -73,7 +73,8 @@ describe('v0.6 event shop offers and caravans', () => {
     expect(isEventOnlyItem(item)).toBe(true);
     expect(item.type === 'weapon' || item.type === 'armor').toBe(true);
     if (item.type === 'weapon' || item.type === 'armor') {
-      expect(item.level).toBeGreaterThanOrEqual(15);
+      // v0.28: equipment levels are tiers 1-8; 7-8 are event stock.
+      expect(item.level).toBeGreaterThanOrEqual(7);
     }
     expect(new Date(offers[0].expiresAt).getTime()).toBeGreaterThan(now.getTime());
   });

@@ -61,7 +61,7 @@ import { renderPerks } from '../client/js/screens/perks.js';
 import { renderShop } from '../client/js/screens/shop.js';
 import { renderInventory } from '../client/js/screens/inventory.js';
 import { renderCraft } from '../client/js/screens/craft.js';
-import { renderLocation, renderNpcTraining } from '../client/js/screens/location.js';
+import { renderLocation } from '../client/js/screens/location.js';
 import { buildSceneActivityStage } from '../client/js/screens/scene-activity.js';
 import { renderBank } from '../client/js/screens/bank.js';
 import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
@@ -1999,60 +1999,71 @@ describe('craft screen with real-time jobs', () => {
   });
 });
 
-describe('trainer dialog block', () => {
-  it('renders prices and learns a recipe through the API', async () => {
-    const container = document.createElement('div');
-    const entry = {
-      recipeId: 'craft_ammo_light',
-      nameKey: 'recipe.craft_ammo_light.name',
-      descriptionKey: 'recipe.craft_ammo_light.desc',
-      price: 25,
-      requirements: { level: 2 },
-      known: false,
-      canBuy: true,
-    };
-    const knownEntry = {
-      ...entry,
-      recipeId: 'craft_medkit',
-      nameKey: 'recipe.craft_medkit.name',
-      price: 0,
-      known: true,
-      canBuy: false,
-      error: 'already_known',
-    };
-    api.getNpc
-      .mockResolvedValueOnce({ status: 200, data: { npc: { training: [entry, knownEntry] } } })
-      .mockResolvedValueOnce({
-        status: 200,
-        data: {
-          npc: {
-            training: [
-              { ...entry, known: true, canBuy: false, error: 'already_known' },
-              knownEntry,
-            ],
-          },
+describe('workshop training tab', () => {
+  it('lists the catalog and learns a recipe through the API', async () => {
+    const training = [
+      {
+        recipeId: 'craft_ammo_light',
+        nameKey: 'recipe.craft_ammo_light.name',
+        descriptionKey: 'recipe.craft_ammo_light.desc',
+        price: 25,
+        requirements: { level: 2 },
+        output: {
+          itemId: 'ammo_light',
+          qty: 2,
+          nameKey: 'item.ammo_light.name',
+          type: 'ammo',
         },
-      });
+        known: false,
+        canBuy: true,
+      },
+      {
+        recipeId: 'craft_medkit',
+        nameKey: 'recipe.craft_medkit.name',
+        descriptionKey: 'recipe.craft_medkit.desc',
+        price: 0,
+        requirements: { level: 1 },
+        output: {
+          itemId: 'medkit',
+          qty: 1,
+          nameKey: 'item.medkit.name',
+          type: 'consumable',
+        },
+        known: true,
+        canBuy: false,
+        error: 'already_known',
+      },
+    ];
+    mockCraftLoad({ recipes: [], training, activeJob: null });
     api.trainRecipe.mockResolvedValue({
       status: 200,
-      data: { character: { ...CHARACTER, money: 75 }, recipeId: 'craft_ammo_light' },
+      data: {
+        character: { ...CHARACTER, money: 75 },
+        recipeId: 'craft_ammo_light',
+        knownRecipeIds: ['craft_ammo_light'],
+      },
     });
-    const onCharacter = vi.fn();
+    const onCharacterUpdated = vi.fn();
+    const root = document.createElement('div');
 
-    await renderNpcTraining('koval', container, { onCharacter });
-    expect(container.querySelectorAll('.npc-training-row')).toHaveLength(2);
-    expect(container.textContent).toContain(t('ui.trainer.price', { price: 25 }));
-    expect(container.textContent).toContain(t('ui.trainer.known'));
-
-    container.querySelector('.npc-training-btn').click();
+    renderCraft(root, { onBack: vi.fn(), onCharacterUpdated });
+    await settle();
+    root.querySelector('.craft-tab-training').click();
     await settle();
 
-    expect(api.trainRecipe).toHaveBeenCalledWith('koval', 'craft_ammo_light');
-    expect(onCharacter).toHaveBeenCalledTimes(1);
-    expect(container.textContent).toContain(
-      t('ui.trainer.learned', { name: t('recipe.craft_ammo_light.name') }),
+    expect(root.querySelectorAll('.craft-training-row')).toHaveLength(2);
+    expect(root.textContent).toContain(t('ui.craft.training.free'));
+    expect(root.textContent).toContain(t('ui.craft.training.known'));
+    const learnBtn = root.querySelector('.craft-training-btn');
+    expect(learnBtn.disabled).toBe(false);
+    learnBtn.click();
+    await settle();
+
+    expect(api.trainRecipe).toHaveBeenCalledWith('craft_ammo_light');
+    expect(onCharacterUpdated).toHaveBeenCalledTimes(1);
+    expect(root.querySelector('.location-action-message').textContent).toBe(
+      t('ui.craft.training.done', { name: t('recipe.craft_ammo_light.name') }),
     );
-    expect(container.querySelector('.npc-training-btn')).toBeNull();
   });
 });
 

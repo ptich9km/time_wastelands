@@ -271,8 +271,7 @@ export function openDb(dbFile: string): Database.Database {
     (db.prepare("PRAGMA table_info('dungeon_runs')").all() as { name: string }[]).map(
       (c) => c.name,
     ),
-  );
-  if (!dungeonRunColumns.has('cleared_json')) {
+  );  if (!dungeonRunColumns.has('cleared_json')) {
     db.exec("ALTER TABLE dungeon_runs ADD COLUMN cleared_json TEXT NOT NULL DEFAULT '[]'");
   }
   if (!dungeonRunColumns.has('boss_killed')) {
@@ -280,6 +279,16 @@ export function openDb(dbFile: string): Database.Database {
   }
   if (!dungeonRunColumns.has('boss_loot_json')) {
     db.exec("ALTER TABLE dungeon_runs ADD COLUMN boss_loot_json TEXT NOT NULL DEFAULT '[]'");
+  }
+
+  // v0.26: a branching quest remembers the option picked on accept.
+  const questColumns = new Set(
+    (db.prepare("PRAGMA table_info('character_quests')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (!questColumns.has('choice_id')) {
+    db.exec('ALTER TABLE character_quests ADD COLUMN choice_id TEXT NULL');
   }
 
   const columns = new Set(

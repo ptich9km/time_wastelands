@@ -15,16 +15,17 @@ const KNOWN_ERRORS = [
   'previous',
   'already_completed',
   'faction',
+  'choice_required',
+  'invalid_choice',
 ];
 
 // v0.21: one shared quest taxonomy for the log, the right-rail tracker and the
 // NPC dialog. Keeping it here prevents the three lists from drifting apart.
-const PROLOGUE_QUESTS = new Set(['wake_up', 'arena_trial']);
+const PROLOGUE_QUESTS = new Set(['wake_up', 'arena_trial', 'workshop_basics']);
 const PROFESSION_QUESTS = new Set([
-  'workshop_bone_pistol',
-  'workshop_pipe_carbine',
-  'workshop_scrap_hand_cannon',
-  'workshop_bone_sniper',
+  'workshop_weapon',
+  'workshop_armor',
+  'workshop_backpack',
 ]);
 const STORY_QUESTS = new Set([
   'wake_up',
@@ -267,6 +268,14 @@ export function rewardsText(rewards) {
       }),
     );
   }
+  // v0.26: recipe rewards (names arrive as i18n keys from the API).
+  if (Array.isArray(rewards.recipeNameKeys) && rewards.recipeNameKeys.length > 0) {
+    parts.push(
+      t('ui.quest.reward.recipes', {
+        recipes: rewards.recipeNameKeys.map((key) => t(key)).join(', '),
+      }),
+    );
+  }
   return parts.join(' · ');
 }
 
@@ -338,6 +347,65 @@ function buildObjectives(quest) {
   return list;
 }
 
+// v0.26: branching quest choice. The selected card is passed back to the take
+// handler; a taken quest shows the pick it was started with.
+function buildChoice(quest, state, onChange) {
+  const wrap = document.createElement('div');
+  wrap.className = 'quest-choice';
+  const title = document.createElement('span');
+  title.className = 'quest-choice-title';
+  title.textContent = t(quest.choice.nameKey);
+  const hint = document.createElement('span');
+  hint.className = 'quest-choice-hint';
+  hint.textContent = t(quest.choice.descriptionKey ?? 'ui.quest.choice.hint');
+  wrap.append(title, hint);
+
+  const options = document.createElement('div');
+  options.className = 'quest-choice-options';
+  const locked = quest.status !== 'available';
+  for (const option of quest.choice.options) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'quest-choice-option';
+    btn.dataset.optionId = option.id;
+    const active = locked && quest.chosenChoiceId === option.id;
+    btn.classList.toggle('selected', active);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.disabled = locked;
+
+    const name = document.createElement('span');
+    name.className = 'quest-choice-name';
+    name.textContent = t(option.nameKey);
+    const desc = document.createElement('span');
+    desc.className = 'quest-choice-desc';
+    desc.textContent = t(option.descriptionKey);
+    btn.append(name, desc);
+    if (Array.isArray(option.recipeNameKeys) && option.recipeNameKeys.length > 0) {
+      const recipes = document.createElement('span');
+      recipes.className = 'quest-choice-recipes';
+      recipes.textContent = t('ui.quest.choice.recipes', {
+        recipes: option.recipeNameKeys.map((key) => t(key)).join(', '),
+      });
+      btn.append(recipes);
+    }
+
+    if (!locked) {
+      btn.addEventListener('click', () => {
+        state.id = option.id;
+        for (const other of options.querySelectorAll('.quest-choice-option')) {
+          const selected = other === btn;
+          other.classList.toggle('selected', selected);
+          other.setAttribute('aria-pressed', String(selected));
+        }
+        onChange?.();
+      });
+    }
+    options.append(btn);
+  }
+  wrap.append(options);
+  return wrap;
+}
+
 function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []) {
   const card = document.createElement('div');
   card.className = `quest-card ${quest.status}${isNext ? ' chain-next' : ''}`;
@@ -385,7 +453,34 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   desc.className = 'quest-desc';
   desc.textContent = t(quest.descriptionKey);
 
-  card.append(head, desc, buildObjectives(quest), buildRewards(quest));
+  card.append(head, desc);
+
+  // v0.26: recipes the trainer hands over as soon as the quest is accepted.
+  if (
+    quest.status === 'available' &&
+    Array.isArray(quest.startRecipeNameKeys) &&
+    quest.startRecipeNameKeys.length > 0
+  ) {
+    const granted = document.createElement('p');
+    granted.className = 'quest-granted-recipes';
+    granted.textContent = t('ui.quest.start_recipes', {
+      recipes: quest.startRecipeNameKeys.map((key) => t(key)).join(', '),
+    });
+    card.append(granted);
+  }
+
+  const choiceState = { id: null };
+  let takeBtn = null;
+  const syncTake = () => {
+    if (!takeBtn) return;
+    const ready = !quest.choice || Boolean(choiceState.id);
+    takeBtn.disabled = !ready;
+    takeBtn.title = ready ? '' : t('ui.quest.choice.required');
+  };
+
+  if (quest.choice) card.append(buildChoice(quest, choiceState, syncTake));
+
+  card.append(buildObjectives(quest), buildRewards(quest));
 
   const actions = document.createElement('div');
   actions.className = 'quest-actions';
@@ -403,10 +498,13 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
 
   if (quest.status === 'available') {
     if (quest.canStart) {
-      const takeBtn = document.createElement('button');
+      takeBtn = document.createElement('button');
       takeBtn.className = 'btn quest-take';
       takeBtn.textContent = t('ui.quest.take');
-      takeBtn.addEventListener('click', () => handlers.onStart(quest.questId, takeBtn));
+      takeBtn.addEventListener('click', () =>
+        handlers.onStart(quest.questId, takeBtn, choiceState.id ?? undefined),
+      );
+      syncTake();
       actions.append(takeBtn);
     } else {
       const locked = document.createElement('span');
@@ -662,10 +760,10 @@ export function renderQuests(root, options = {}) {
     return true;
   }
 
-  async function start(questId, btn) {
+  async function start(questId, btn, choiceId) {
     messageEl.textContent = '';
     btn.disabled = true;
-    const res = await startQuest(questId);
+    const res = await startQuest(questId, choiceId);
     if (res.status === 200) {
       state = splitQuestGroups(res.data);
       activeTab = 'active';

@@ -1,12 +1,15 @@
 # Current state
 
-Updated: 2026-12-08
+Updated: 2026-12-09
 Branch: `master`
 Last pushed commit: `4c43ac1` (`fix: correct professions, backpacks and battle feedback`).
 Pending commit: none.
 
 ## Closed
 
+- Equipment stretch v0.28: `item.level` is now the tier (1–8) and `item.requirements.level` the character gate. Armour is class-staggered (tier 8 = 20/21/22); the 39 imported sets were folded into tiers 6–8 as alternatives. Weapons use a per-category ladder (pistols end at 6, rifles run to 22). Recipes and scrolls follow the item gate; tiers 7–8 are offer/caravan stock; scroll drops now scale with mob level (3% ordinary / 20% golden / 30% boss). Art order for Gauss/RPG/energy weapons: `art_extraction/32-high-level-weapons.md`.
+- Sources v0.27: every recipe has a learning source and every weapon/backpack/consumable is obtainable; the invariant is pinned by `tests/v027-content-sources.test.ts`. The seven backpack recipes joined the workshop catalog (78 offers), four legacy generic guns and two medical goods went to the common shop counter, and `psi_kit_perfect` got an L18 recipe granted by `psi_awakening`.
+- Workshop v0.26: recipe learning moved from NPCs into the third workbench tab («Обучение», `data/training.json`, one catalog for every workshop, `POST /api/craft/train`). No recipe is `starter` any more: the tutorial chain hands out thread/rope/bandage/medkit/leather jacket/ammo/duffel, `workshop_backpack` teaches the canvas pack + duffel, the psi profession quest `psi_awakening` teaches both psi kits on turn-in. Quest choices are data-driven (`choice` + `startRecipes` + `rewards.recipes`): `workshop_weapon` replaces the four single-weapon quests with a pick of four, and the new `workshop_armor` gives the full level-1 set of the chosen class (light/medium/heavy). `craft_bandage` closes the cloth chain. Every city reports shop/bank/hospital/workshop/arena and the Arena works outside Zarya; the caravan stop is a trade post with `crafting` and `bank` flags (workshop + bank, no arena). Art order: `art_extraction/31-workshop-and-tabs.md` (workshop background + tab icons, not generated yet).
 - Battle damage v0.25: on 32×16 fields the floating damage layer now spans the full map instead of the 840px viewport, so hit numbers are visible across the whole field. The roster stays visible and expanded, and melee AP is labelled as a strike.
 - Battle UX/backpacks v0.25: the roster stays expanded and visible on short screens; melee AP is labelled as a strike; POI loot floats green over the searched prop. Spare backpacks are sellable/droppable, the last one is guarded by `last_backpack`, and unequipping a backpack counts the bag as one of five pockets (four content rows). The shop quotes backpacks at the equipment rate.
 - Battle/professions v0.25: melee weapons label their AP cost as a strike (`weapon_card.melee`, `plan.melee`, inventory `ap_melee`). Engineer and Psionik carry `minLevel: 6`; the schema, choose/change entity paths and REST return `level`, and the profession modal shows a locked card note below level 6 without resetting existing characters. The character sheet renders a blue psi bar for Psionik/awakened characters.
@@ -63,13 +66,17 @@ Pending commit: none.
 
 ## Next
 
-1. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
-2. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
-3. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
-4. Non-city interactive hotspots.
-5. Client `strict` / JSDoc backlog.
-6. Lint/CI and HTTPS git credentials.
-7. Recalculate old saved characters after profession HP changes if needed.
+1. Decide the five open questions in `docs/economy-plan.md` (NPC seed depth, player stock lifetime, front tokens, heat decay, faction weapon sources), then implement the economy slices.
+2. Generate and cut the two assets of `art_extraction/32-high-level-weapons.md` (Gauss snipers, RPG/heavy, energy/plasma) — without them the energy branch has no models for character levels 6–16.
+3. Generate and cut the two assets of `art_extraction/31-workshop-and-tabs.md` (workshop interior 1920×1080 + three tab icons) and wire them into `craft.js`/`style.css`.
+4. Generate and cut the sheet from `art_extraction/30-textile-profession-icons.md` (thread + rope + `stalker`/`trader`/`scavenger` profession icons, one 4×2 sheet). After cutting: copy `thread`/`rope` into `client/assets/icons/loot/` and the three profession icons into `client/assets/icons/professions/`, then add those three entries to `PROFESSION_ICON_IMAGES`.
+5. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
+6. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
+7. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
+8. Non-city interactive hotspots.
+9. Client `strict` / JSDoc backlog.
+10. Lint/CI and HTTPS git credentials.
+11. Recalculate old saved characters after profession HP changes if needed.
 
 ## Known issues
 

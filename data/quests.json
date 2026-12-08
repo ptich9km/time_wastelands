@@ -1,5 +1,5 @@
 {
-  "version": "1.5",
+  "version": "1.6",
   "quests": [
     {
       "id": "wake_up",
@@ -62,6 +62,191 @@
       "rewards": {
         "xp": 20,
         "money": 0,
+        "items": []
+      }
+    },
+    {
+      "id": "workshop_basics",
+      "nameKey": "quest.workshop_basics.name",
+      "descriptionKey": "quest.workshop_basics.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "arena_trial"
+        ]
+      },
+      "startRecipes": [
+        "craft_thread",
+        "craft_rope",
+        "craft_leather_jacket",
+        "craft_bandage",
+        "craft_medkit",
+        "craft_ammo_light",
+        "craft_ammo_medium",
+        "craft_ammo_heavy",
+        "craft_duffel_bag"
+      ],
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "rope",
+          "count": 1,
+          "descriptionKey": "quest.workshop_basics.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 35,
+        "money": 20,
+        "items": [
+          {
+            "itemId": "chemicals",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "workshop_weapon",
+      "nameKey": "quest.workshop_weapon.name",
+      "descriptionKey": "quest.workshop_weapon.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "workshop_basics"
+        ]
+      },
+      "choice": {
+        "nameKey": "quest.workshop_weapon.choice.name",
+        "descriptionKey": "quest.workshop_weapon.choice.desc",
+        "options": [
+          {
+            "id": "bone_pistol",
+            "nameKey": "quest.workshop_weapon.option.bone_pistol.name",
+            "descriptionKey": "quest.workshop_weapon.option.bone_pistol.desc",
+            "recipeIds": [
+              "craft_bone_pistol"
+            ],
+            "objectiveTargetId": "bone_pistol",
+            "objectiveDescriptionKey": "quest.workshop_weapon.obj.bone_pistol"
+          },
+          {
+            "id": "pipe_carbine",
+            "nameKey": "quest.workshop_weapon.option.pipe_carbine.name",
+            "descriptionKey": "quest.workshop_weapon.option.pipe_carbine.desc",
+            "recipeIds": [
+              "craft_pipe_carbine"
+            ],
+            "objectiveTargetId": "pipe_carbine",
+            "objectiveDescriptionKey": "quest.workshop_weapon.obj.pipe_carbine"
+          },
+          {
+            "id": "scrap_hand_cannon",
+            "nameKey": "quest.workshop_weapon.option.scrap_hand_cannon.name",
+            "descriptionKey": "quest.workshop_weapon.option.scrap_hand_cannon.desc",
+            "recipeIds": [
+              "craft_scrap_hand_cannon"
+            ],
+            "objectiveTargetId": "scrap_hand_cannon",
+            "objectiveDescriptionKey": "quest.workshop_weapon.obj.scrap_hand_cannon"
+          },
+          {
+            "id": "bone_sniper",
+            "nameKey": "quest.workshop_weapon.option.bone_sniper.name",
+            "descriptionKey": "quest.workshop_weapon.option.bone_sniper.desc",
+            "recipeIds": [
+              "craft_bone_sniper"
+            ],
+            "objectiveTargetId": "bone_sniper",
+            "objectiveDescriptionKey": "quest.workshop_weapon.obj.bone_sniper"
+          }
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "bone_pistol",
+          "count": 1,
+          "descriptionKey": "quest.workshop_weapon.obj.bone_pistol"
+        }
+      ],
+      "rewards": {
+        "xp": 40,
+        "money": 20,
+        "items": []
+      }
+    },
+    {
+      "id": "workshop_armor",
+      "nameKey": "quest.workshop_armor.name",
+      "descriptionKey": "quest.workshop_armor.desc",
+      "giverNpcId": "koval",
+      "requirements": {
+        "level": 1,
+        "previousQuests": [
+          "workshop_basics"
+        ]
+      },
+      "choice": {
+        "nameKey": "quest.workshop_armor.choice.name",
+        "descriptionKey": "quest.workshop_armor.choice.desc",
+        "options": [
+          {
+            "id": "light",
+            "nameKey": "quest.workshop_armor.option.light.name",
+            "descriptionKey": "quest.workshop_armor.option.light.desc",
+            "recipeIds": [
+              "craft_scarecrow_hood",
+              "craft_scarecrow_shirt",
+              "craft_scarecrow_coat",
+              "craft_scarecrow_trousers",
+              "craft_scarecrow_boots"
+            ],
+            "objectiveTargetId": "scarecrow_coat",
+            "objectiveDescriptionKey": "quest.workshop_armor.obj.light"
+          },
+          {
+            "id": "medium",
+            "nameKey": "quest.workshop_armor.option.medium.name",
+            "descriptionKey": "quest.workshop_armor.option.medium.desc",
+            "recipeIds": [
+              "craft_drifter_cap",
+              "craft_drifter_vest",
+              "craft_drifter_coat",
+              "craft_drifter_trousers",
+              "craft_drifter_boots"
+            ],
+            "objectiveTargetId": "drifter_coat",
+            "objectiveDescriptionKey": "quest.workshop_armor.obj.medium"
+          },
+          {
+            "id": "heavy",
+            "nameKey": "quest.workshop_armor.option.heavy.name",
+            "descriptionKey": "quest.workshop_armor.option.heavy.desc",
+            "recipeIds": [
+              "craft_scrapper_helmet",
+              "craft_scrapper_vest",
+              "craft_scrapper_coat",
+              "craft_scrapper_trousers",
+              "craft_scrapper_boots"
+            ],
+            "objectiveTargetId": "scrapper_coat",
+            "objectiveDescriptionKey": "quest.workshop_armor.obj.heavy"
+          }
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "scarecrow_coat",
+          "count": 1,
+          "descriptionKey": "quest.workshop_armor.obj.light"
+        }
+      ],
+      "rewards": {
+        "xp": 70,
+        "money": 40,
         "items": []
       }
     },
@@ -790,106 +975,6 @@
       }
     },
     {
-      "id": "workshop_bone_pistol",
-      "nameKey": "quest.workshop_bone_pistol.name",
-      "descriptionKey": "quest.workshop_bone_pistol.desc",
-      "giverNpcId": "koval",
-      "requirements": {
-        "level": 1,
-        "previousQuests": [
-          "arena_trial"
-        ]
-      },
-      "objectives": [
-        {
-          "type": "fetch",
-          "targetId": "bone_pistol",
-          "count": 1,
-          "descriptionKey": "quest.workshop_bone_pistol.obj"
-        }
-      ],
-      "rewards": {
-        "xp": 30,
-        "money": 0,
-        "items": []
-      }
-    },
-    {
-      "id": "workshop_pipe_carbine",
-      "nameKey": "quest.workshop_pipe_carbine.name",
-      "descriptionKey": "quest.workshop_pipe_carbine.desc",
-      "giverNpcId": "koval",
-      "requirements": {
-        "level": 1,
-        "previousQuests": [
-          "arena_trial"
-        ]
-      },
-      "objectives": [
-        {
-          "type": "fetch",
-          "targetId": "pipe_carbine",
-          "count": 1,
-          "descriptionKey": "quest.workshop_pipe_carbine.obj"
-        }
-      ],
-      "rewards": {
-        "xp": 30,
-        "money": 0,
-        "items": []
-      }
-    },
-    {
-      "id": "workshop_scrap_hand_cannon",
-      "nameKey": "quest.workshop_scrap_hand_cannon.name",
-      "descriptionKey": "quest.workshop_scrap_hand_cannon.desc",
-      "giverNpcId": "koval",
-      "requirements": {
-        "level": 1,
-        "previousQuests": [
-          "arena_trial"
-        ]
-      },
-      "objectives": [
-        {
-          "type": "fetch",
-          "targetId": "scrap_hand_cannon",
-          "count": 1,
-          "descriptionKey": "quest.workshop_scrap_hand_cannon.obj"
-        }
-      ],
-      "rewards": {
-        "xp": 30,
-        "money": 0,
-        "items": []
-      }
-    },
-    {
-      "id": "workshop_bone_sniper",
-      "nameKey": "quest.workshop_bone_sniper.name",
-      "descriptionKey": "quest.workshop_bone_sniper.desc",
-      "giverNpcId": "koval",
-      "requirements": {
-        "level": 1,
-        "previousQuests": [
-          "arena_trial"
-        ]
-      },
-      "objectives": [
-        {
-          "type": "fetch",
-          "targetId": "bone_sniper",
-          "count": 1,
-          "descriptionKey": "quest.workshop_bone_sniper.obj"
-        }
-      ],
-      "rewards": {
-        "xp": 30,
-        "money": 0,
-        "items": []
-      }
-    },
-    {
       "id": "psi_awakening",
       "nameKey": "quest.psi_awakening.name",
       "descriptionKey": "quest.psi_awakening.desc",
@@ -909,7 +994,12 @@
       "rewards": {
         "xp": 120,
         "money": 0,
-        "items": []
+        "items": [],
+        "recipes": [
+          "craft_psi_kit",
+          "craft_psi_kit_fine",
+          "craft_psi_kit_perfect"
+        ]
       }
     },
     {
@@ -1118,11 +1208,15 @@
       "descriptionKey": "quest.workshop_backpack.desc",
       "giverNpcId": "koval",
       "requirements": {
-        "level": 1,
+        "level": 2,
         "previousQuests": [
-          "arena_trial"
+          "workshop_basics"
         ]
       },
+      "startRecipes": [
+        "craft_duffel_bag",
+        "craft_canvas_backpack"
+      ],
       "objectives": [
         {
           "type": "fetch",

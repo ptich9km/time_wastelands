@@ -58,28 +58,25 @@ describe('recipes_known: starter set', () => {
   });
   afterEach(() => db.close());
 
-  it('seeds only starter recipes and is idempotent', () => {
+  // v0.26: a new character starts with NO recipes. Everything comes from the
+  // workshop training tab or from quest rewards, so the starter seed is a
+  // no-op that only keeps the meta marker for older saves.
+  it('grants nothing to a new character and is idempotent', () => {
     ensureStarterRecipes(db, RECIPES);
-    const first = getKnownRecipeIds(db);
-    expect(first.has('craft_medkit')).toBe(true);
-    expect(first.has('craft_leather_jacket')).toBe(true);
-    // v0.5-fix: basic ammo is starter so a novice can feed the crafted gun.
-    expect(first.has('craft_ammo_light')).toBe(true);
-    expect(first.has('craft_ammo_flare')).toBe(false);
+    expect([...getKnownRecipeIds(db)]).toEqual([]);
 
     ensureStarterRecipes(db, RECIPES);
-    expect(getKnownRecipeIds(db)).toEqual(first);
+    expect([...getKnownRecipeIds(db)]).toEqual([]);
+
+    const noStarterFlags = RECIPES.filter((recipe) => recipe.starter);
+    expect(noStarterFlags).toEqual([]);
   });
 
-  it('grants a starter recipe added after the character already seeded', () => {
-    const withoutBasicAmmo = RECIPES.filter(
-      (recipe) => !['craft_ammo_light', 'craft_ammo_medium', 'craft_ammo_heavy'].includes(recipe.id),
-    );
-    ensureStarterRecipes(db, withoutBasicAmmo);
-    expect(getKnownRecipeIds(db).has('craft_ammo_light')).toBe(false);
-
+  it('keeps a recipe learned before the starter flags were removed', () => {
+    insertKnownRecipe(db, 'craft_medkit');
     ensureStarterRecipes(db, RECIPES);
-    expect(getKnownRecipeIds(db).has('craft_ammo_light')).toBe(true);
+    expect(getKnownRecipeIds(db).has('craft_medkit')).toBe(true);
+    expect(getKnownRecipeIds(db).has('craft_ammo_light')).toBe(false);
   });
 
   it('canCraft rejects an unknown recipe before ingredients', () => {
@@ -223,6 +220,7 @@ describe('craft and trainer REST API', () => {
 
   it('GET /api/craft lists only learned recipes and the active job', async () => {
     insertKnownRecipe(db, JOB_RECIPE);
+    insertKnownRecipe(db, 'craft_medkit');
     addItem(db, 'spore_sample', 2);
     addItem(db, 'chemicals', 1);
 
@@ -278,57 +276,71 @@ describe('craft and trainer REST API', () => {
     expect(countItem(db, 'spore_antidote')).toBeGreaterThanOrEqual(1);
   });
 
-  it('GET /api/npc/koval lists training and POST trains a recipe', async () => {
+  // v0.26: recipe learning moved from the NPC dialog to the workshop.
+  it('GET /api/craft lists the workshop training catalog and POST /api/craft/train buys a recipe', async () => {
     insertKnownRecipe(db, 'craft_medkit');
-    insertKnownRecipe(db, 'craft_leather_jacket');
+    insertKnownRecipe(db, 'craft_spore_antidote');
 
-    const list = await app.inject({ method: 'GET', url: '/api/npc/koval?lang=ru' });
+    const list = await app.inject({ method: 'GET', url: '/api/craft' });
     expect(list.statusCode).toBe(200);
-    const training = list.json().npc.training;
-    expect(training).toHaveLength(71);
+    const training = list.json().training;
+    // v0.26 shipped 71 offers; v0.27 added the seven backpack recipes.
+    expect(training).toHaveLength(78);
     const ammoEntry = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light',
     );
     expect(ammoEntry).toMatchObject({ price: 25, known: false, canBuy: true });
+    const freeWeapon = training.find(
+      (entry: { recipeId: string }) => entry.recipeId === 'craft_bone_pistol',
+    );
+    expect(freeWeapon).toMatchObject({ price: 0, canBuy: true });
     const rifleEntry = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_assault_rifle',
     );
     expect(rifleEntry.error).toBe('level');
+    const knownEntryRow = training.find(
+      (entry: { recipeId: string }) => entry.recipeId === 'craft_spore_antidote',
+    );
+    expect(knownEntryRow).toMatchObject({
+      known: true,
+      canBuy: false,
+      error: 'already_known',
+    });
 
     const bought = await app.inject({
       method: 'POST',
-      url: '/api/npc/koval/train',
+      url: '/api/craft/train',
       payload: { recipeId: 'craft_ammo_light' },
     });
     expect(bought.statusCode).toBe(200);
     expect(bought.json().character.money).toBe(975);
     expect(bought.json().knownRecipeIds).toContain('craft_ammo_light');
 
-    const after = await app.inject({ method: 'GET', url: '/api/npc/koval?lang=ru' });
+    const after = await app.inject({ method: 'GET', url: '/api/craft' });
     const knownEntry = after
       .json()
-      .npc.training.find(
+      .training.find(
         (entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light',
       );
     expect(knownEntry).toMatchObject({ known: true, canBuy: false, error: 'already_known' });
   });
 
-  it('trainer rejects a non-trainer NPC and a character in another location', async () => {
-    const wrongNpc = await app.inject({
+  it('training rejects an unknown recipe and a character outside a workshop', async () => {
+    const unknown = await app.inject({
       method: 'POST',
-      url: '/api/npc/vera/train',
-      payload: { recipeId: 'craft_ammo_light' },
+      url: '/api/craft/train',
+      payload: { recipeId: 'craft_does_not_exist' },
     });
-    expect(wrongNpc.statusCode).toBe(404);
-    expect(wrongNpc.json().error).toBe('not_found');
+    expect(unknown.statusCode).toBe(404);
+    expect(unknown.json().error).toBe('not_found');
 
     updateCharacter(db, { id: 1, location_id: 'ash_fields' });
     const away = await app.inject({
       method: 'POST',
-      url: '/api/npc/koval/train',
+      url: '/api/craft/train',
       payload: { recipeId: 'craft_ammo_light' },
     });
     expect(away.statusCode).toBe(400);
-    expect(away.json().error).toBe('not_here');
+    expect(away.json().error).toBe('not_in_city');
   });
 });

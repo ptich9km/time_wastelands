@@ -11,7 +11,7 @@ import { equipItem, getInventory } from '../server/db/inventory-repo';
 import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { claimQuest, getAvailableQuests, onKill, onTalk, startQuest } from '../server/game/entities/quest';
-import { craft, ensureStarterRecipes, learnRecipe } from '../server/game/entities/craft';
+import { craft } from '../server/game/entities/craft';
 import { addItem } from '../server/db/inventory-repo';
 import { registerAccount } from '../server/auth/accounts';
 import { battleRoutes } from '../server/api/battle';
@@ -79,30 +79,53 @@ describe('v0.5 new-game chain', () => {
 });
 
 describe('v0.5 prehistoric workshop chain', () => {
-  it('city heads teach the four level-1 weapon recipes for free', () => {
-    const recipes = [
+  // v0.26: the four weapon recipes are free offers in the workshop catalog,
+  // available in every city (the NPC trainers are gone).
+  it('the workshop training catalog offers the four level-1 weapon recipes for free', () => {
+    const offers = gameData.training?.offers ?? [];
+    for (const recipeId of [
       'craft_bone_pistol',
       'craft_pipe_carbine',
       'craft_scrap_hand_cannon',
       'craft_bone_sniper',
-    ];
-    for (const npcId of ['koval', 'molchun', 'europe_quartermaster']) {
-      const npc = gameData.npcs.npcs.find((entry) => entry.id === npcId)!;
-      for (const recipeId of recipes) {
-        expect(npc.training.find((entry) => entry.recipeId === recipeId)?.price, `${npcId}:${recipeId}`).toBe(0);
-      }
+    ]) {
+      expect(offers.find((entry) => entry.recipeId === recipeId)?.price, recipeId).toBe(0);
     }
   });
 
-  it('learns a level-1 weapon recipe from a city head and completes the workshop quest', () => {
+  it('grants the chosen weapon recipe and completes the workshop quest', () => {
     const quests = gameData.quests.quests;
     const character = getCharacter(db)!;
     startQuest(db, character, 'wake_up', quests);
     onTalk(db, 'koval', quests);
-    claimQuest(db, character, 'wake_up', quests);
+    claimQuest(db, character, 'wake_up', quests, { items: gameData.items.items });
     startQuest(db, getCharacter(db)!, 'arena_trial', quests);
     onKill(db, 'pipe_rat', 1, quests);
     claimQuest(db, getCharacter(db)!, 'arena_trial', quests);
+
+    // v0.26: the basics quest teaches the textile chain the rope objective needs.
+    expect(startQuest(db, getCharacter(db)!, 'workshop_basics', quests).ok).toBe(true);
+    addItem(db, 'rat_pelt', 1);
+    expect(
+      craft(db, getCharacter(db)!, 'craft_thread', gameData.recipes.recipes, {
+        world: gameData.world,
+        items: gameData.items.items,
+        quests,
+      }).ok,
+    ).toBe(true);
+    expect(
+      craft(db, getCharacter(db)!, 'craft_rope', gameData.recipes.recipes, {
+        world: gameData.world,
+        items: gameData.items.items,
+        quests,
+      }).ok,
+    ).toBe(true);
+    const basics = getAvailableQuests(db, getCharacter(db)!, quests)
+      .find((entry) => entry.quest.id === 'workshop_basics')!;
+    expect(basics.status).toBe('completed');
+    claimQuest(db, getCharacter(db)!, 'workshop_basics', quests, {
+      items: gameData.items.items,
+    });
 
     for (const [itemId, qty] of [
       ['scrap_metal', 2],
@@ -113,8 +136,7 @@ describe('v0.5 prehistoric workshop chain', () => {
       addItem(db, itemId, qty);
     }
 
-    expect(startQuest(db, getCharacter(db)!, 'workshop_bone_pistol', quests).ok).toBe(true);
-    ensureStarterRecipes(db, gameData.recipes.recipes);
+    // The weapon recipe is unknown until the branching quest hands it over.
     expect(
       craft(db, getCharacter(db)!, 'craft_bone_pistol', gameData.recipes.recipes, {
         world: gameData.world,
@@ -123,8 +145,11 @@ describe('v0.5 prehistoric workshop chain', () => {
       }).ok,
     ).toBe(false);
 
-    const recipe = gameData.recipes.recipes.find((entry) => entry.id === 'craft_bone_pistol')!;
-    expect(learnRecipe(db, getCharacter(db)!, recipe, 0).ok).toBe(true);
+    expect(
+      startQuest(db, getCharacter(db)!, 'workshop_weapon', quests, {
+        choiceId: 'bone_pistol',
+      }).ok,
+    ).toBe(true);
     const crafted = craft(db, getCharacter(db)!, 'craft_bone_pistol', gameData.recipes.recipes, {
       world: gameData.world,
       items: gameData.items.items,
@@ -133,8 +158,10 @@ describe('v0.5 prehistoric workshop chain', () => {
     expect(crafted.ok).toBe(true);
     expect(count('bone_pistol')).toBe(1);
     const quest = getAvailableQuests(db, getCharacter(db)!, quests)
-      .find((entry) => entry.quest.id === 'workshop_bone_pistol')!;
+      .find((entry) => entry.quest.id === 'workshop_weapon')!;
     expect(quest.status).toBe('completed');
+    expect(quest.choiceId).toBe('bone_pistol');
+    expect(quest.quest.objectives[0].targetId).toBe('bone_pistol');
   });
 });
 

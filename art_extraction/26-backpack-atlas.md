@@ -45,5 +45,7 @@ cp import/backpack_icons/{duffel_bag,canvas_backpack,tactical_backpack,assault_b
 
 Атлас не содержал панелей для `thread` и `rope`. Временные 32×32 иконки
 сгенерированы процедурно в `client/assets/icons/loot/thread.png` и
-`client/assets/icons/loot/rope.png` (катушка и моток). Их нужно заменить
-отдельным двухпанельным листом, когда появится арт.
+`client/assets/icons/loot/rope.png` (катушка и моток). Замена заказана в
+`30-textile-profession-icons.md`: один лист 4×2, где к нитям и верёвке
+добавлены три недостающие иконки профессий (`stalker`, `trader`,
+`scavenger`).

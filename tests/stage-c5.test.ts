@@ -238,7 +238,8 @@ describe('data/items.json (C5 content)', () => {
       const level = item(id).requirements.level;
       expect(level, id).toBeDefined();
       expect(level!, id).toBeGreaterThanOrEqual(1);
-      expect(level!, id).toBeLessThanOrEqual(10);
+      // v0.28: equipment requirements are character levels up to 22.
+      expect(level!, id).toBeLessThanOrEqual(22);
     }
     expect(armor('titan_armor').requirements).toEqual({ level: 7, str: 10, end: 15 });
     expect(armor('stalker_cloak').requirements).toEqual({ level: 6, agi: 8 });

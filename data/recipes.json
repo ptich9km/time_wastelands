@@ -1,5 +1,5 @@
 {
-  "version": "1.5",
+  "version": "1.7",
   "recipes": [
     {
       "id": "craft_bone_sniper",
@@ -146,8 +146,7 @@
         "itemId": "medkit",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_ammo_light",
@@ -170,8 +169,7 @@
         "itemId": "ammo_light",
         "qty": 2
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_energy_cell",
@@ -217,15 +215,14 @@
         "itemId": "leather_jacket",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_combat_shotgun",
       "nameKey": "recipe.craft_combat_shotgun.name",
       "descriptionKey": "recipe.craft_combat_shotgun.desc",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "inputs": [
         {
@@ -252,7 +249,7 @@
       "nameKey": "recipe.craft_assault_rifle.name",
       "descriptionKey": "recipe.craft_assault_rifle.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -279,7 +276,7 @@
       "nameKey": "recipe.craft_hunting_rifle.name",
       "descriptionKey": "recipe.craft_hunting_rifle.desc",
       "requirements": {
-        "level": 5
+        "level": 14
       },
       "inputs": [
         {
@@ -302,7 +299,7 @@
       "nameKey": "recipe.craft_plasma_pistol.name",
       "descriptionKey": "recipe.craft_plasma_pistol.desc",
       "requirements": {
-        "level": 7
+        "level": 20
       },
       "inputs": [
         {
@@ -329,7 +326,7 @@
       "nameKey": "recipe.craft_katana.name",
       "descriptionKey": "recipe.craft_katana.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -615,8 +612,7 @@
         "itemId": "ammo_medium",
         "qty": 2
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_ammo_heavy",
@@ -639,8 +635,7 @@
         "itemId": "ammo_heavy",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_ammo_energy",
@@ -775,8 +770,7 @@
         "itemId": "scarecrow_hood",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scarecrow_shirt",
@@ -807,8 +801,7 @@
         "itemId": "scarecrow_shirt",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scarecrow_coat",
@@ -839,8 +832,7 @@
         "itemId": "scarecrow_coat",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scarecrow_trousers",
@@ -871,8 +863,7 @@
         "itemId": "scarecrow_trousers",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scarecrow_boots",
@@ -899,8 +890,7 @@
         "itemId": "scarecrow_boots",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_drifter_cap",
@@ -931,8 +921,7 @@
         "itemId": "drifter_cap",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_drifter_vest",
@@ -963,8 +952,7 @@
         "itemId": "drifter_vest",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_drifter_coat",
@@ -995,8 +983,7 @@
         "itemId": "drifter_coat",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_drifter_trousers",
@@ -1027,8 +1014,7 @@
         "itemId": "drifter_trousers",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_drifter_boots",
@@ -1059,8 +1045,7 @@
         "itemId": "drifter_boots",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scrapper_helmet",
@@ -1091,8 +1076,7 @@
         "itemId": "scrapper_helmet",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scrapper_vest",
@@ -1123,8 +1107,7 @@
         "itemId": "scrapper_vest",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scrapper_coat",
@@ -1155,8 +1138,7 @@
         "itemId": "scrapper_coat",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scrapper_trousers",
@@ -1187,8 +1169,7 @@
         "itemId": "scrapper_trousers",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_scrapper_boots",
@@ -1219,8 +1200,7 @@
         "itemId": "scrapper_boots",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_fox_hood",
@@ -1382,7 +1362,7 @@
       "nameKey": "recipe.craft_nomad_mask.name",
       "descriptionKey": "recipe.craft_nomad_mask.desc",
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "inputs": [
         {
@@ -1413,7 +1393,7 @@
       "nameKey": "recipe.craft_nomad_vest.name",
       "descriptionKey": "recipe.craft_nomad_vest.desc",
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "inputs": [
         {
@@ -1444,7 +1424,7 @@
       "nameKey": "recipe.craft_nomad_coat.name",
       "descriptionKey": "recipe.craft_nomad_coat.desc",
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "inputs": [
         {
@@ -1475,7 +1455,7 @@
       "nameKey": "recipe.craft_nomad_trousers.name",
       "descriptionKey": "recipe.craft_nomad_trousers.desc",
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "inputs": [
         {
@@ -1506,7 +1486,7 @@
       "nameKey": "recipe.craft_nomad_boots.name",
       "descriptionKey": "recipe.craft_nomad_boots.desc",
       "requirements": {
-        "level": 2
+        "level": 3
       },
       "inputs": [
         {
@@ -1537,7 +1517,7 @@
       "nameKey": "recipe.craft_bear_hood.name",
       "descriptionKey": "recipe.craft_bear_hood.desc",
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "inputs": [
         {
@@ -1568,7 +1548,7 @@
       "nameKey": "recipe.craft_bear_vest.name",
       "descriptionKey": "recipe.craft_bear_vest.desc",
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "inputs": [
         {
@@ -1599,7 +1579,7 @@
       "nameKey": "recipe.craft_bear_coat.name",
       "descriptionKey": "recipe.craft_bear_coat.desc",
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "inputs": [
         {
@@ -1630,7 +1610,7 @@
       "nameKey": "recipe.craft_bear_trousers.name",
       "descriptionKey": "recipe.craft_bear_trousers.desc",
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "inputs": [
         {
@@ -1661,7 +1641,7 @@
       "nameKey": "recipe.craft_bear_boots.name",
       "descriptionKey": "recipe.craft_bear_boots.desc",
       "requirements": {
-        "level": 2
+        "level": 4
       },
       "inputs": [
         {
@@ -1692,7 +1672,7 @@
       "nameKey": "recipe.craft_shade_hood.name",
       "descriptionKey": "recipe.craft_shade_hood.desc",
       "requirements": {
-        "level": 3
+        "level": 5
       },
       "inputs": [
         {
@@ -1727,7 +1707,7 @@
       "nameKey": "recipe.craft_shade_vest.name",
       "descriptionKey": "recipe.craft_shade_vest.desc",
       "requirements": {
-        "level": 3
+        "level": 5
       },
       "inputs": [
         {
@@ -1762,7 +1742,7 @@
       "nameKey": "recipe.craft_shade_cloak.name",
       "descriptionKey": "recipe.craft_shade_cloak.desc",
       "requirements": {
-        "level": 3
+        "level": 5
       },
       "inputs": [
         {
@@ -1797,7 +1777,7 @@
       "nameKey": "recipe.craft_shade_trousers.name",
       "descriptionKey": "recipe.craft_shade_trousers.desc",
       "requirements": {
-        "level": 3
+        "level": 5
       },
       "inputs": [
         {
@@ -1832,7 +1812,7 @@
       "nameKey": "recipe.craft_shade_boots.name",
       "descriptionKey": "recipe.craft_shade_boots.desc",
       "requirements": {
-        "level": 3
+        "level": 5
       },
       "inputs": [
         {
@@ -1867,7 +1847,7 @@
       "nameKey": "recipe.craft_caravaner_cap.name",
       "descriptionKey": "recipe.craft_caravaner_cap.desc",
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "inputs": [
         {
@@ -1902,7 +1882,7 @@
       "nameKey": "recipe.craft_caravaner_vest.name",
       "descriptionKey": "recipe.craft_caravaner_vest.desc",
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "inputs": [
         {
@@ -1937,7 +1917,7 @@
       "nameKey": "recipe.craft_caravaner_coat.name",
       "descriptionKey": "recipe.craft_caravaner_coat.desc",
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "inputs": [
         {
@@ -1972,7 +1952,7 @@
       "nameKey": "recipe.craft_caravaner_trousers.name",
       "descriptionKey": "recipe.craft_caravaner_trousers.desc",
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "inputs": [
         {
@@ -2007,7 +1987,7 @@
       "nameKey": "recipe.craft_caravaner_boots.name",
       "descriptionKey": "recipe.craft_caravaner_boots.desc",
       "requirements": {
-        "level": 3
+        "level": 6
       },
       "inputs": [
         {
@@ -2042,7 +2022,7 @@
       "nameKey": "recipe.craft_smith_mask.name",
       "descriptionKey": "recipe.craft_smith_mask.desc",
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "inputs": [
         {
@@ -2077,7 +2057,7 @@
       "nameKey": "recipe.craft_smith_apron.name",
       "descriptionKey": "recipe.craft_smith_apron.desc",
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "inputs": [
         {
@@ -2112,7 +2092,7 @@
       "nameKey": "recipe.craft_smith_coat.name",
       "descriptionKey": "recipe.craft_smith_coat.desc",
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "inputs": [
         {
@@ -2147,7 +2127,7 @@
       "nameKey": "recipe.craft_smith_trousers.name",
       "descriptionKey": "recipe.craft_smith_trousers.desc",
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "inputs": [
         {
@@ -2182,7 +2162,7 @@
       "nameKey": "recipe.craft_smith_boots.name",
       "descriptionKey": "recipe.craft_smith_boots.desc",
       "requirements": {
-        "level": 3
+        "level": 7
       },
       "inputs": [
         {
@@ -2217,7 +2197,7 @@
       "nameKey": "recipe.craft_scout_hood.name",
       "descriptionKey": "recipe.craft_scout_hood.desc",
       "requirements": {
-        "level": 4
+        "level": 8
       },
       "inputs": [
         {
@@ -2252,7 +2232,7 @@
       "nameKey": "recipe.craft_scout_vest.name",
       "descriptionKey": "recipe.craft_scout_vest.desc",
       "requirements": {
-        "level": 4
+        "level": 8
       },
       "inputs": [
         {
@@ -2291,7 +2271,7 @@
       "nameKey": "recipe.craft_scout_jacket.name",
       "descriptionKey": "recipe.craft_scout_jacket.desc",
       "requirements": {
-        "level": 4
+        "level": 8
       },
       "inputs": [
         {
@@ -2330,7 +2310,7 @@
       "nameKey": "recipe.craft_scout_trousers.name",
       "descriptionKey": "recipe.craft_scout_trousers.desc",
       "requirements": {
-        "level": 4
+        "level": 8
       },
       "inputs": [
         {
@@ -2369,7 +2349,7 @@
       "nameKey": "recipe.craft_scout_boots.name",
       "descriptionKey": "recipe.craft_scout_boots.desc",
       "requirements": {
-        "level": 4
+        "level": 8
       },
       "inputs": [
         {
@@ -2404,7 +2384,7 @@
       "nameKey": "recipe.craft_soldier_helmet.name",
       "descriptionKey": "recipe.craft_soldier_helmet.desc",
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "inputs": [
         {
@@ -2439,7 +2419,7 @@
       "nameKey": "recipe.craft_soldier_vest.name",
       "descriptionKey": "recipe.craft_soldier_vest.desc",
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "inputs": [
         {
@@ -2478,7 +2458,7 @@
       "nameKey": "recipe.craft_soldier_coat.name",
       "descriptionKey": "recipe.craft_soldier_coat.desc",
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "inputs": [
         {
@@ -2517,7 +2497,7 @@
       "nameKey": "recipe.craft_soldier_trousers.name",
       "descriptionKey": "recipe.craft_soldier_trousers.desc",
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "inputs": [
         {
@@ -2556,7 +2536,7 @@
       "nameKey": "recipe.craft_soldier_boots.name",
       "descriptionKey": "recipe.craft_soldier_boots.desc",
       "requirements": {
-        "level": 4
+        "level": 9
       },
       "inputs": [
         {
@@ -2591,7 +2571,7 @@
       "nameKey": "recipe.craft_assault_helmet.name",
       "descriptionKey": "recipe.craft_assault_helmet.desc",
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "inputs": [
         {
@@ -2626,7 +2606,7 @@
       "nameKey": "recipe.craft_assault_vest.name",
       "descriptionKey": "recipe.craft_assault_vest.desc",
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "inputs": [
         {
@@ -2665,7 +2645,7 @@
       "nameKey": "recipe.craft_assault_coat.name",
       "descriptionKey": "recipe.craft_assault_coat.desc",
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "inputs": [
         {
@@ -2704,7 +2684,7 @@
       "nameKey": "recipe.craft_assault_trousers.name",
       "descriptionKey": "recipe.craft_assault_trousers.desc",
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "inputs": [
         {
@@ -2743,7 +2723,7 @@
       "nameKey": "recipe.craft_assault_boots.name",
       "descriptionKey": "recipe.craft_assault_boots.desc",
       "requirements": {
-        "level": 4
+        "level": 10
       },
       "inputs": [
         {
@@ -2778,7 +2758,7 @@
       "nameKey": "recipe.craft_ghillie_hood.name",
       "descriptionKey": "recipe.craft_ghillie_hood.desc",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "inputs": [
         {
@@ -2809,7 +2789,7 @@
       "nameKey": "recipe.craft_ghillie_vest.name",
       "descriptionKey": "recipe.craft_ghillie_vest.desc",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "inputs": [
         {
@@ -2844,7 +2824,7 @@
       "nameKey": "recipe.craft_ghillie_cloak.name",
       "descriptionKey": "recipe.craft_ghillie_cloak.desc",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "inputs": [
         {
@@ -2879,7 +2859,7 @@
       "nameKey": "recipe.craft_ghillie_trousers.name",
       "descriptionKey": "recipe.craft_ghillie_trousers.desc",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "inputs": [
         {
@@ -2914,7 +2894,7 @@
       "nameKey": "recipe.craft_ghillie_boots.name",
       "descriptionKey": "recipe.craft_ghillie_boots.desc",
       "requirements": {
-        "level": 5
+        "level": 11
       },
       "inputs": [
         {
@@ -2945,7 +2925,7 @@
       "nameKey": "recipe.craft_operator_helmet.name",
       "descriptionKey": "recipe.craft_operator_helmet.desc",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "inputs": [
         {
@@ -2976,7 +2956,7 @@
       "nameKey": "recipe.craft_operator_vest.name",
       "descriptionKey": "recipe.craft_operator_vest.desc",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "inputs": [
         {
@@ -3011,7 +2991,7 @@
       "nameKey": "recipe.craft_operator_jacket.name",
       "descriptionKey": "recipe.craft_operator_jacket.desc",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "inputs": [
         {
@@ -3046,7 +3026,7 @@
       "nameKey": "recipe.craft_operator_trousers.name",
       "descriptionKey": "recipe.craft_operator_trousers.desc",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "inputs": [
         {
@@ -3081,7 +3061,7 @@
       "nameKey": "recipe.craft_operator_boots.name",
       "descriptionKey": "recipe.craft_operator_boots.desc",
       "requirements": {
-        "level": 5
+        "level": 12
       },
       "inputs": [
         {
@@ -3112,7 +3092,7 @@
       "nameKey": "recipe.craft_ironclad_helmet.name",
       "descriptionKey": "recipe.craft_ironclad_helmet.desc",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "inputs": [
         {
@@ -3143,7 +3123,7 @@
       "nameKey": "recipe.craft_ironclad_vest.name",
       "descriptionKey": "recipe.craft_ironclad_vest.desc",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "inputs": [
         {
@@ -3178,7 +3158,7 @@
       "nameKey": "recipe.craft_ironclad_coat.name",
       "descriptionKey": "recipe.craft_ironclad_coat.desc",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "inputs": [
         {
@@ -3213,7 +3193,7 @@
       "nameKey": "recipe.craft_ironclad_trousers.name",
       "descriptionKey": "recipe.craft_ironclad_trousers.desc",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "inputs": [
         {
@@ -3248,7 +3228,7 @@
       "nameKey": "recipe.craft_ironclad_boots.name",
       "descriptionKey": "recipe.craft_ironclad_boots.desc",
       "requirements": {
-        "level": 5
+        "level": 13
       },
       "inputs": [
         {
@@ -3279,7 +3259,7 @@
       "nameKey": "recipe.craft_pathfinder_hood.name",
       "descriptionKey": "recipe.craft_pathfinder_hood.desc",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "inputs": [
         {
@@ -3310,7 +3290,7 @@
       "nameKey": "recipe.craft_pathfinder_vest.name",
       "descriptionKey": "recipe.craft_pathfinder_vest.desc",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "inputs": [
         {
@@ -3345,7 +3325,7 @@
       "nameKey": "recipe.craft_pathfinder_cloak.name",
       "descriptionKey": "recipe.craft_pathfinder_cloak.desc",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "inputs": [
         {
@@ -3380,7 +3360,7 @@
       "nameKey": "recipe.craft_pathfinder_trousers.name",
       "descriptionKey": "recipe.craft_pathfinder_trousers.desc",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "inputs": [
         {
@@ -3415,7 +3395,7 @@
       "nameKey": "recipe.craft_pathfinder_boots.name",
       "descriptionKey": "recipe.craft_pathfinder_boots.desc",
       "requirements": {
-        "level": 6
+        "level": 14
       },
       "inputs": [
         {
@@ -3446,7 +3426,7 @@
       "nameKey": "recipe.craft_raider_helmet.name",
       "descriptionKey": "recipe.craft_raider_helmet.desc",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "inputs": [
         {
@@ -3477,7 +3457,7 @@
       "nameKey": "recipe.craft_raider_vest.name",
       "descriptionKey": "recipe.craft_raider_vest.desc",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "inputs": [
         {
@@ -3512,7 +3492,7 @@
       "nameKey": "recipe.craft_raider_coat.name",
       "descriptionKey": "recipe.craft_raider_coat.desc",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "inputs": [
         {
@@ -3547,7 +3527,7 @@
       "nameKey": "recipe.craft_raider_trousers.name",
       "descriptionKey": "recipe.craft_raider_trousers.desc",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "inputs": [
         {
@@ -3582,7 +3562,7 @@
       "nameKey": "recipe.craft_raider_boots.name",
       "descriptionKey": "recipe.craft_raider_boots.desc",
       "requirements": {
-        "level": 6
+        "level": 15
       },
       "inputs": [
         {
@@ -3613,7 +3593,7 @@
       "nameKey": "recipe.craft_titan_helmet.name",
       "descriptionKey": "recipe.craft_titan_helmet.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -3644,7 +3624,7 @@
       "nameKey": "recipe.craft_titan_vest.name",
       "descriptionKey": "recipe.craft_titan_vest.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -3679,7 +3659,7 @@
       "nameKey": "recipe.craft_titan_cuirass.name",
       "descriptionKey": "recipe.craft_titan_cuirass.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -3714,7 +3694,7 @@
       "nameKey": "recipe.craft_titan_trousers.name",
       "descriptionKey": "recipe.craft_titan_trousers.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -3749,7 +3729,7 @@
       "nameKey": "recipe.craft_titan_boots.name",
       "descriptionKey": "recipe.craft_titan_boots.desc",
       "requirements": {
-        "level": 6
+        "level": 16
       },
       "inputs": [
         {
@@ -3780,7 +3760,7 @@
       "nameKey": "recipe.craft_ghost_hood.name",
       "descriptionKey": "recipe.craft_ghost_hood.desc",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "inputs": [
         {
@@ -3811,7 +3791,7 @@
       "nameKey": "recipe.craft_ghost_vest.name",
       "descriptionKey": "recipe.craft_ghost_vest.desc",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "inputs": [
         {
@@ -3846,7 +3826,7 @@
       "nameKey": "recipe.craft_ghost_cloak.name",
       "descriptionKey": "recipe.craft_ghost_cloak.desc",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "inputs": [
         {
@@ -3881,7 +3861,7 @@
       "nameKey": "recipe.craft_ghost_trousers.name",
       "descriptionKey": "recipe.craft_ghost_trousers.desc",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "inputs": [
         {
@@ -3916,7 +3896,7 @@
       "nameKey": "recipe.craft_ghost_boots.name",
       "descriptionKey": "recipe.craft_ghost_boots.desc",
       "requirements": {
-        "level": 7
+        "level": 17
       },
       "inputs": [
         {
@@ -3947,7 +3927,7 @@
       "nameKey": "recipe.craft_centurion_helmet.name",
       "descriptionKey": "recipe.craft_centurion_helmet.desc",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "inputs": [
         {
@@ -3978,7 +3958,7 @@
       "nameKey": "recipe.craft_centurion_vest.name",
       "descriptionKey": "recipe.craft_centurion_vest.desc",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "inputs": [
         {
@@ -4013,7 +3993,7 @@
       "nameKey": "recipe.craft_centurion_coat.name",
       "descriptionKey": "recipe.craft_centurion_coat.desc",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "inputs": [
         {
@@ -4048,7 +4028,7 @@
       "nameKey": "recipe.craft_centurion_trousers.name",
       "descriptionKey": "recipe.craft_centurion_trousers.desc",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "inputs": [
         {
@@ -4083,7 +4063,7 @@
       "nameKey": "recipe.craft_centurion_boots.name",
       "descriptionKey": "recipe.craft_centurion_boots.desc",
       "requirements": {
-        "level": 7
+        "level": 18
       },
       "inputs": [
         {
@@ -4114,7 +4094,7 @@
       "nameKey": "recipe.craft_fortress_helmet.name",
       "descriptionKey": "recipe.craft_fortress_helmet.desc",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "inputs": [
         {
@@ -4145,7 +4125,7 @@
       "nameKey": "recipe.craft_fortress_vest.name",
       "descriptionKey": "recipe.craft_fortress_vest.desc",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "inputs": [
         {
@@ -4180,7 +4160,7 @@
       "nameKey": "recipe.craft_fortress_coat.name",
       "descriptionKey": "recipe.craft_fortress_coat.desc",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "inputs": [
         {
@@ -4215,7 +4195,7 @@
       "nameKey": "recipe.craft_fortress_trousers.name",
       "descriptionKey": "recipe.craft_fortress_trousers.desc",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "inputs": [
         {
@@ -4250,7 +4230,7 @@
       "nameKey": "recipe.craft_fortress_boots.name",
       "descriptionKey": "recipe.craft_fortress_boots.desc",
       "requirements": {
-        "level": 7
+        "level": 19
       },
       "inputs": [
         {
@@ -4281,7 +4261,7 @@
       "nameKey": "recipe.craft_phantom_hood.name",
       "descriptionKey": "recipe.craft_phantom_hood.desc",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "inputs": [
         {
@@ -4316,7 +4296,7 @@
       "nameKey": "recipe.craft_phantom_vest.name",
       "descriptionKey": "recipe.craft_phantom_vest.desc",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "inputs": [
         {
@@ -4355,7 +4335,7 @@
       "nameKey": "recipe.craft_phantom_cloak.name",
       "descriptionKey": "recipe.craft_phantom_cloak.desc",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "inputs": [
         {
@@ -4394,7 +4374,7 @@
       "nameKey": "recipe.craft_phantom_trousers.name",
       "descriptionKey": "recipe.craft_phantom_trousers.desc",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "inputs": [
         {
@@ -4433,7 +4413,7 @@
       "nameKey": "recipe.craft_phantom_boots.name",
       "descriptionKey": "recipe.craft_phantom_boots.desc",
       "requirements": {
-        "level": 8
+        "level": 20
       },
       "inputs": [
         {
@@ -4468,7 +4448,7 @@
       "nameKey": "recipe.craft_prototype_helmet.name",
       "descriptionKey": "recipe.craft_prototype_helmet.desc",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "inputs": [
         {
@@ -4503,7 +4483,7 @@
       "nameKey": "recipe.craft_prototype_vest.name",
       "descriptionKey": "recipe.craft_prototype_vest.desc",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "inputs": [
         {
@@ -4542,7 +4522,7 @@
       "nameKey": "recipe.craft_prototype_coat.name",
       "descriptionKey": "recipe.craft_prototype_coat.desc",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "inputs": [
         {
@@ -4581,7 +4561,7 @@
       "nameKey": "recipe.craft_prototype_trousers.name",
       "descriptionKey": "recipe.craft_prototype_trousers.desc",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "inputs": [
         {
@@ -4620,7 +4600,7 @@
       "nameKey": "recipe.craft_prototype_boots.name",
       "descriptionKey": "recipe.craft_prototype_boots.desc",
       "requirements": {
-        "level": 8
+        "level": 21
       },
       "inputs": [
         {
@@ -4655,7 +4635,7 @@
       "nameKey": "recipe.craft_colossus_helmet.name",
       "descriptionKey": "recipe.craft_colossus_helmet.desc",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "inputs": [
         {
@@ -4690,7 +4670,7 @@
       "nameKey": "recipe.craft_colossus_vest.name",
       "descriptionKey": "recipe.craft_colossus_vest.desc",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "inputs": [
         {
@@ -4729,7 +4709,7 @@
       "nameKey": "recipe.craft_colossus_armor.name",
       "descriptionKey": "recipe.craft_colossus_armor.desc",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "inputs": [
         {
@@ -4768,7 +4748,7 @@
       "nameKey": "recipe.craft_colossus_trousers.name",
       "descriptionKey": "recipe.craft_colossus_trousers.desc",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "inputs": [
         {
@@ -4807,7 +4787,7 @@
       "nameKey": "recipe.craft_colossus_boots.name",
       "descriptionKey": "recipe.craft_colossus_boots.desc",
       "requirements": {
-        "level": 8
+        "level": 22
       },
       "inputs": [
         {
@@ -4862,8 +4842,7 @@
         "itemId": "psi_kit_crude",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_psi_kit_fine",
@@ -4886,8 +4865,34 @@
         "itemId": "psi_kit_fine",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
+    },
+    {
+      "id": "craft_psi_kit_perfect",
+      "nameKey": "recipe.craft_psi_kit_perfect.name",
+      "descriptionKey": "recipe.craft_psi_kit_perfect.desc",
+      "requirements": {
+        "level": 18
+      },
+      "inputs": [
+        {
+          "itemId": "psi_kit_fine",
+          "qty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "psi_kit_perfect",
+        "qty": 1
+      },
+      "craftTime": 0
     },
     {
       "id": "craft_thread",
@@ -4906,8 +4911,26 @@
         "itemId": "thread",
         "qty": 2
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
+    },
+    {
+      "id": "craft_bandage",
+      "nameKey": "recipe.craft_bandage.name",
+      "descriptionKey": "recipe.craft_bandage.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "thread",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "bandage",
+        "qty": 1
+      },
+      "craftTime": 0
     },
     {
       "id": "craft_rope",
@@ -4926,8 +4949,7 @@
         "itemId": "rope",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_duffel_bag",
@@ -4950,8 +4972,7 @@
         "itemId": "duffel_bag",
         "qty": 1
       },
-      "craftTime": 0,
-      "starter": true
+      "craftTime": 0
     },
     {
       "id": "craft_canvas_backpack",
@@ -4978,8 +4999,7 @@
         "itemId": "canvas_backpack",
         "qty": 1
       },
-      "craftTime": 30,
-      "starter": true
+      "craftTime": 30
     },
     {
       "id": "craft_tactical_backpack",
@@ -5010,8 +5030,7 @@
         "itemId": "tactical_backpack",
         "qty": 1
       },
-      "craftTime": 90,
-      "starter": true
+      "craftTime": 90
     },
     {
       "id": "craft_assault_backpack",
@@ -5042,8 +5061,7 @@
         "itemId": "assault_backpack",
         "qty": 1
       },
-      "craftTime": 180,
-      "starter": true
+      "craftTime": 180
     },
     {
       "id": "craft_hero_pack_struna",
@@ -5074,8 +5092,7 @@
         "itemId": "hero_pack_struna",
         "qty": 1
       },
-      "craftTime": 300,
-      "starter": true
+      "craftTime": 300
     },
     {
       "id": "craft_hero_pack_platon",
@@ -5106,8 +5123,7 @@
         "itemId": "hero_pack_platon",
         "qty": 1
       },
-      "craftTime": 360,
-      "starter": true
+      "craftTime": 360
     },
     {
       "id": "craft_hero_pack_givi",
@@ -5138,8 +5154,7 @@
         "itemId": "hero_pack_givi",
         "qty": 1
       },
-      "craftTime": 420,
-      "starter": true
+      "craftTime": 420
     },
     {
       "id": "craft_hero_pack_motorola",
@@ -5170,8 +5185,7 @@
         "itemId": "hero_pack_motorola",
         "qty": 1
       },
-      "craftTime": 480,
-      "starter": true
+      "craftTime": 480
     },
     {
       "id": "craft_hero_pack_zubr",
@@ -5202,8 +5216,7 @@
         "itemId": "hero_pack_zubr",
         "qty": 1
       },
-      "craftTime": 540,
-      "starter": true
+      "craftTime": 540
     }
   ]
 }

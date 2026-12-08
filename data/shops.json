@@ -1046,6 +1046,30 @@
         {
           "itemId": "psi_kit_fine",
           "baseQty": 2
+        },
+        {
+          "itemId": "sawnoff",
+          "baseQty": 2
+        },
+        {
+          "itemId": "sniper_rifle",
+          "baseQty": 1
+        },
+        {
+          "itemId": "machine_gun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "minigun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "baseQty": 2
+        },
+        {
+          "itemId": "stimulant",
+          "baseQty": 2
         }
       ]
     },
@@ -2258,6 +2282,30 @@
         {
           "itemId": "tz_l21_prototype",
           "baseQty": 0
+        },
+        {
+          "itemId": "sawnoff",
+          "baseQty": 2
+        },
+        {
+          "itemId": "sniper_rifle",
+          "baseQty": 1
+        },
+        {
+          "itemId": "machine_gun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "minigun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "baseQty": 2
+        },
+        {
+          "itemId": "stimulant",
+          "baseQty": 2
         }
       ],
       "starterWeaponId": "m1911a1"
@@ -3523,6 +3571,30 @@
         {
           "itemId": "psi_kit_fine",
           "baseQty": 2
+        },
+        {
+          "itemId": "sawnoff",
+          "baseQty": 2
+        },
+        {
+          "itemId": "sniper_rifle",
+          "baseQty": 1
+        },
+        {
+          "itemId": "machine_gun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "minigun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "baseQty": 2
+        },
+        {
+          "itemId": "stimulant",
+          "baseQty": 2
         }
       ],
       "starterWeaponId": "luger_p08"
@@ -4732,6 +4804,30 @@
         {
           "itemId": "tz_l21_prototype",
           "baseQty": 0
+        },
+        {
+          "itemId": "sawnoff",
+          "baseQty": 2
+        },
+        {
+          "itemId": "sniper_rifle",
+          "baseQty": 1
+        },
+        {
+          "itemId": "machine_gun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "minigun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "baseQty": 2
+        },
+        {
+          "itemId": "stimulant",
+          "baseQty": 2
         }
       ],
       "starterWeaponId": "type54"
@@ -5953,6 +6049,30 @@
         {
           "itemId": "tz_l21_prototype",
           "baseQty": 0
+        },
+        {
+          "itemId": "sawnoff",
+          "baseQty": 2
+        },
+        {
+          "itemId": "sniper_rifle",
+          "baseQty": 1
+        },
+        {
+          "itemId": "machine_gun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "minigun",
+          "baseQty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "baseQty": 2
+        },
+        {
+          "itemId": "stimulant",
+          "baseQty": 2
         }
       ],
       "starterWeaponId": "nagant_1895"

@@ -251,3 +251,63 @@ describe('v0.21 quest log comprehension', () => {
     expect(lockedText).toContain('ui.quest.locked_previous');
   });
 });
+
+// v0.26: a branching workshop quest asks for the pick before it can be taken.
+describe('quest choice', () => {
+  const branchQuest = () => ({
+    ...quest('workshop_weapon', true),
+    startRecipeNameKeys: ['recipe.craft_bone_pistol.name'],
+    objectives: [
+      { type: 'fetch', targetId: 'bone_pistol', count: 1, descriptionKey: 'obj' },
+    ],
+    choice: {
+      nameKey: 'quest.workshop_weapon.choice.name',
+      descriptionKey: 'quest.workshop_weapon.choice.desc',
+      options: [
+        {
+          id: 'bone_pistol',
+          nameKey: 'quest.workshop_weapon.option.bone_pistol.name',
+          descriptionKey: 'quest.workshop_weapon.option.bone_pistol.desc',
+          recipeIds: ['craft_bone_pistol'],
+          recipeNameKeys: ['recipe.craft_bone_pistol.name'],
+        },
+        {
+          id: 'pipe_carbine',
+          nameKey: 'quest.workshop_weapon.option.pipe_carbine.name',
+          descriptionKey: 'quest.workshop_weapon.option.pipe_carbine.desc',
+          recipeIds: ['craft_pipe_carbine'],
+          recipeNameKeys: ['recipe.craft_pipe_carbine.name'],
+        },
+      ],
+    },
+  });
+
+  it('renders the options, shows the granted recipes and sends the pick', async () => {
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [branchQuest()], active: [], completed: [] },
+    });
+    mocks.startQuest.mockResolvedValue({
+      status: 200,
+      data: { quests: [], available: [], active: [], completed: [] },
+    });
+    const root = document.getElementById('root');
+    renderQuests(root, {});
+    await settle();
+
+    const options = root.querySelectorAll('.quest-choice-option');
+    expect(options).toHaveLength(2);
+    expect(root.textContent).toContain('quest.workshop_weapon.option.pipe_carbine.desc');
+    expect(root.textContent).toContain('ui.quest.start_recipes');
+
+    const takeBtn = root.querySelector('.quest-take');
+    expect(takeBtn.disabled).toBe(true);
+
+    root.querySelector('.quest-choice-option[data-option-id="pipe_carbine"]').click();
+    expect(takeBtn.disabled).toBe(false);
+    takeBtn.click();
+    await settle();
+
+    expect(mocks.startQuest).toHaveBeenCalledWith('workshop_weapon', 'pipe_carbine');
+  });
+});

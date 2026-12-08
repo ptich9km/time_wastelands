@@ -10,6 +10,7 @@ import { ammoRoundCount, bestAmmoBonuses, splitAmmoRounds } from '../server/game
 import { settleAmmoAfterBattle } from '../server/game/battle/ammo-settlement';
 import { buildBattleState } from '../server/game/battle/start';
 import { craft } from '../server/game/entities/craft';
+import { insertKnownRecipe } from '../server/db/craft-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
@@ -43,6 +44,7 @@ describe('v0.5 ammo rounds', () => {
   });
 
   it('adds crafted packs behind a partial pack without losing rounds', () => {
+    insertKnownRecipe(db, 'craft_ammo_light');
     const row = addItem(db, 'ammo_light', 1);
     setItemRounds(db, row.id, 1, 3);
     addItem(db, 'scrap_metal', 2);
@@ -243,6 +245,8 @@ describe('v0.5 ammo rounds', () => {
   });
 
   it('crafts basic ammo instantly into the inventory', () => {
+    // v0.26: ammo is taught by the workshop_basics quest, not for free.
+    insertKnownRecipe(db, 'craft_ammo_light');
     addItem(db, 'scrap_metal', 2);
     addItem(db, 'sulfur', 1);
     const result = craft(

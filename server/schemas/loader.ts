@@ -11,6 +11,7 @@ import { BattleConfigSchema, type BattleConfig } from './battle_config';
 import { LevelTableSchema, type LevelTable } from './level_table';
 import { ShopsFileSchema, type ShopsFile } from './shops';
 import { NpcsFileSchema, type NpcsFile } from './npcs';
+import { TrainingFileSchema, type TrainingFile } from './training';
 import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
@@ -148,6 +149,8 @@ export type GameData = {
   levelTable: LevelTable;
   shops: ShopsFile;
   npcs: NpcsFile;
+  // v0.26: workshop training catalog; optional for partial test fixtures.
+  training?: TrainingFile;
   perks: PerksFile;
   professions: ProfessionsFile;
   // v0.6 Spec-15: shared profession rank ladder.
@@ -317,6 +320,7 @@ export function loadGameData(
   const levelTable = LevelTableSchema.parse(readJson(path.join(dataDir, 'level_table.json')));
   const shops = ShopsFileSchema.parse(readJson(path.join(dataDir, 'shops.json')));
   const npcs = NpcsFileSchema.parse(readJson(path.join(dataDir, 'npcs.json')));
+  const training = TrainingFileSchema.parse(readJson(path.join(dataDir, 'training.json')));
   const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
   const professions = ProfessionsFileSchema.parse(
     readJson(path.join(dataDir, 'professions.json')),
@@ -391,6 +395,7 @@ export function loadGameData(
     levelTable,
     shops,
     npcs,
+    training,
     perks,
     professions,
     professionRanks,
@@ -419,6 +424,7 @@ export function loadGameData(
     levelTable,
     shops,
     npcs,
+    training,
     perks,
     professions,
     professionRanks,
@@ -736,6 +742,41 @@ export function crossValidate(data: GameData): void {
         );
       }
     }
+    // v0.26: recipes granted on accept / turn-in and by the chosen option.
+    const recipeSet = new Set(data.recipes.recipes.map((recipe) => recipe.id));
+    for (const recipeId of quest.startRecipes) {
+      if (!recipeSet.has(recipeId)) {
+        errors.push(`quests.${quest.id}: неизвестный startRecipe ${recipeId}`);
+      }
+    }
+    for (const recipeId of quest.rewards.recipes) {
+      if (!recipeSet.has(recipeId)) {
+        errors.push(`quests.${quest.id}.rewards: неизвестный recipe ${recipeId}`);
+      }
+    }
+    if (quest.choice) {
+      const firstFetch = quest.objectives.find((objective) => objective.type === 'fetch');
+      for (const option of quest.choice.options) {
+        for (const recipeId of option.recipeIds) {
+          if (!recipeSet.has(recipeId)) {
+            errors.push(
+              `quests.${quest.id}.choice.${option.id}: неизвестный recipe ${recipeId}`,
+            );
+          }
+        }
+        if (option.objectiveTargetId) {
+          if (!firstFetch) {
+            errors.push(
+              `quests.${quest.id}.choice.${option.id}: objectiveTargetId без fetch-цели`,
+            );
+          } else if (!targetsForType(firstFetch.type, questRefs).has(option.objectiveTargetId)) {
+            errors.push(
+              `quests.${quest.id}.choice.${option.id}: неизвестный objectiveTargetId ${option.objectiveTargetId}`,
+            );
+          }
+        }
+      }
+    }
   }
 
   // 8. v0.2-C2a: dungeons reference existing locations, mobs and items.
@@ -837,17 +878,10 @@ export function crossValidate(data: GameData): void {
       errors.push(`items.${item.id}: неизвестный recipeId ${item.recipeId}`);
     }
   }
-  for (const npc of data.npcs.npcs) {
-    for (const entry of npc.training) {
-      if (!recipeIds.has(entry.recipeId)) {
-        errors.push(`npcs.${npc.id}: неизвестный training.recipeId ${entry.recipeId}`);
-      }
-    }
-    if (npc.training.length > 0) {
-      const location = locById.get(npc.locationId);
-      if (location && location.type !== 'city') {
-        errors.push(`npcs.${npc.id}: тренер должен находиться в городе`);
-      }
+  // v0.26: the workshop training catalog replaces the NPC trainers.
+  for (const offer of data.training?.offers ?? []) {
+    if (!recipeIds.has(offer.recipeId)) {
+      errors.push(`training: неизвестный recipeId ${offer.recipeId}`);
     }
   }
 

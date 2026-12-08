@@ -10,12 +10,18 @@ import { addItem, getEquipped, getInventory } from '../../db/inventory-repo';
 import { canFitEntries } from '../items/capacity';
 import { activeCharacterId } from '../../db/context';
 import { addReputation } from '../../db/faction-repo';
+import { insertKnownRecipe } from '../../db/craft-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
 import { psiMaxFor } from './psi';
 import type { Item } from '../../schemas/items';
 import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
-import type { Quest, QuestObjectiveType, QuestRewards } from '../../schemas/quests';
+import type {
+  Quest,
+  QuestObjective,
+  QuestObjectiveType,
+  QuestRewards,
+} from '../../schemas/quests';
 
 export type QuestStatus = 'active' | 'completed' | 'turned_in';
 export type QuestAvailabilityStatus = 'available' | 'active' | 'completed' | 'turned_in';
@@ -24,6 +30,8 @@ export interface CharacterQuest {
   questId: string;
   status: QuestStatus;
   progress: Record<number, number>;
+  // v0.26: the choice picked when the quest was accepted, if the quest branches.
+  choiceId: string | null;
   startedAt: string;
   completedAt: string | null;
   turnedInAt: string | null;
@@ -42,10 +50,23 @@ export interface AvailableQuest {
   progress: Record<number, number>;
   canStart: boolean;
   reason?: QuestUnavailableReason;
+  // v0.26: the option picked on accept, when the quest branches.
+  choiceId?: string | null;
 }
 
-export type StartQuestError = 'not_found' | 'already_taken' | 'requirements' | 'faction';
+export type StartQuestError =
+  | 'not_found'
+  | 'already_taken'
+  | 'requirements'
+  | 'faction'
+  | 'choice_required'
+  | 'invalid_choice';
 export type StartQuestResult = { ok: true } | { ok: false; error: StartQuestError };
+
+export interface StartQuestOptions {
+  // v0.26: required when the quest declares a `choice`.
+  choiceId?: string;
+}
 
 export interface QuestClaimDeps {
   levelTable?: LevelTable;
@@ -76,6 +97,7 @@ interface QuestRow {
   quest_id: string;
   status: QuestStatus;
   progress_json: string;
+  choice_id: string | null;
   started_at: string;
   completed_at: string | null;
   turned_in_at: string | null;
@@ -83,6 +105,38 @@ interface QuestRow {
 
 export function getQuest(questId: string, quests: Quest[]): Quest | null {
   return quests.find((quest) => quest.id === questId) ?? null;
+}
+
+/** The option picked for a branching quest, or null. */
+export function questChoiceOption(quest: Quest, choiceId: string | null | undefined) {
+  if (!quest.choice || !choiceId) return null;
+  return quest.choice.options.find((option) => option.id === choiceId) ?? null;
+}
+
+/**
+ * Objectives with the chosen option's overrides applied. A branching quest can
+ * point its first `fetch` objective at the picked item ("craft the weapon you
+ * chose"), so every reader must resolve through this helper, not
+ * `quest.objectives`.
+ */
+export function resolvedObjectives(
+  quest: Quest,
+  choiceId?: string | null,
+): QuestObjective[] {
+  const option = questChoiceOption(quest, choiceId);
+  if (!option?.objectiveTargetId) return quest.objectives;
+  let applied = false;
+  return quest.objectives.map((objective) => {
+    if (applied || objective.type !== 'fetch') return objective;
+    applied = true;
+    return {
+      ...objective,
+      targetId: option.objectiveTargetId!,
+      ...(option.objectiveDescriptionKey
+        ? { descriptionKey: option.objectiveDescriptionKey }
+        : {}),
+    };
+  });
 }
 
 function parseProgress(json: string): Record<number, number> {
@@ -104,7 +158,7 @@ function parseProgress(json: string): Record<number, number> {
 export function getCharacterQuests(db: Database.Database): CharacterQuest[] {
   const rows = db
     .prepare(
-      `SELECT quest_id, status, progress_json, started_at, completed_at, turned_in_at
+      `SELECT quest_id, status, progress_json, choice_id, started_at, completed_at, turned_in_at
        FROM character_quests WHERE character_id = ? ORDER BY started_at, quest_id`,
     )
     .all(activeCharacterId(db)) as QuestRow[];
@@ -112,6 +166,7 @@ export function getCharacterQuests(db: Database.Database): CharacterQuest[] {
     questId: row.quest_id,
     status: row.status,
     progress: parseProgress(row.progress_json),
+    choiceId: row.choice_id ?? null,
     startedAt: row.started_at,
     completedAt: row.completed_at,
     turnedInAt: row.turned_in_at,
@@ -128,7 +183,7 @@ export function getCharacterQuestStatus(
 function getCharacterQuest(db: Database.Database, questId: string): CharacterQuest | null {
   const row = db
     .prepare(
-      `SELECT quest_id, status, progress_json, started_at, completed_at, turned_in_at
+      `SELECT quest_id, status, progress_json, choice_id, started_at, completed_at, turned_in_at
        FROM character_quests WHERE character_id = ? AND quest_id = ?`,
     )
     .get(activeCharacterId(db), questId) as QuestRow | undefined;
@@ -137,6 +192,7 @@ function getCharacterQuest(db: Database.Database, questId: string): CharacterQue
     questId: row.quest_id,
     status: row.status,
     progress: parseProgress(row.progress_json),
+    choiceId: row.choice_id ?? null,
     startedAt: row.started_at,
     completedAt: row.completed_at,
     turnedInAt: row.turned_in_at,
@@ -201,6 +257,7 @@ export function getAvailableQuests(
         quest,
         status,
         progress: row.progress,
+        choiceId: row.choiceId,
         canStart: false,
         reason: row.status === 'active' ? 'already_taken' : 'already_completed',
       };
@@ -223,6 +280,7 @@ export function startQuest(
   character: Character,
   questId: string,
   quests: Quest[],
+  options: StartQuestOptions = {},
 ): StartQuestResult {
   const quest = getQuest(questId, quests);
   if (!quest) return { ok: false, error: 'not_found' };
@@ -237,6 +295,17 @@ export function startQuest(
   }
   if (!meetsRequirements(character, quest)) return { ok: false, error: 'requirements' };
 
+  // v0.26: a branching quest cannot start without a valid pick.
+  let choiceId: string | null = null;
+  let optionRecipes: string[] = [];
+  if (quest.choice) {
+    const option = quest.choice.options.find((entry) => entry.id === options.choiceId);
+    if (!options.choiceId) return { ok: false, error: 'choice_required' };
+    if (!option) return { ok: false, error: 'invalid_choice' };
+    choiceId = option.id;
+    optionRecipes = option.recipeIds ?? [];
+  }
+
   // v0.5: fetch objectives count what the character already carries. Starting
   // a quest after gathering its items must not reset progress to zero.
   // v0.21: explore objectives complete immediately when the character is
@@ -244,8 +313,9 @@ export function startQuest(
   // v0.8: a join_faction objective is also pre-completed if the character has
   // already joined that faction before taking the oath quest.
   const inventory = getInventory(db);
+  const objectives = resolvedObjectives(quest, choiceId);
   const progress: Record<number, number> = {};
-  for (const [index, objective] of quest.objectives.entries()) {
+  for (const [index, objective] of objectives.entries()) {
     if (objective.type === 'fetch') {
       const have = inventory
         .filter((row) => row.itemId === objective.targetId)
@@ -262,20 +332,29 @@ export function startQuest(
       progress[index] = objective.count;
     }
   }
-  const completed = quest.objectives.every(
+  const completed = objectives.every(
     (objective, index) => (progress[index] ?? 0) >= objective.count,
   );
-  db.prepare(
-    `INSERT INTO character_quests
-       (character_id, quest_id, status, progress_json, completed_at)
-     VALUES (?, ?, ?, ?, ?)`,
-  ).run(
-    activeCharacterId(db),
-    questId,
-    completed ? 'completed' : 'active',
-    JSON.stringify(progress),
-    completed ? new Date().toISOString() : null,
-  );
+  const apply = db.transaction(() => {
+    db.prepare(
+      `INSERT INTO character_quests
+         (character_id, quest_id, status, progress_json, choice_id, completed_at)
+       VALUES (?, ?, ?, ?, ?, ?)`,
+    ).run(
+      activeCharacterId(db),
+      questId,
+      completed ? 'completed' : 'active',
+      JSON.stringify(progress),
+      choiceId,
+      completed ? new Date().toISOString() : null,
+    );
+    // v0.26: the trainer hands the recipes over when the quest is accepted, so
+    // the player can actually craft the item the objective asks for.
+    for (const recipeId of [...(quest.startRecipes ?? []), ...optionRecipes]) {
+      insertKnownRecipe(db, recipeId);
+    }
+  });
+  apply();
   return { ok: true };
 }
 
@@ -343,7 +422,8 @@ export function progressByObjective(
     if (row.status !== 'active') continue;
     const quest = getQuest(row.questId, quests);
     if (!quest) continue;
-    for (const [index, objective] of quest.objectives.entries()) {
+    const objectives = resolvedObjectives(quest, row.choiceId);
+    for (const [index, objective] of objectives.entries()) {
       if (objective.type !== type || objective.targetId !== targetId) continue;
       updateProgress(db, character, quest, index, delta);
       updated += 1;
@@ -402,6 +482,7 @@ export function claimQuest(
       money: quest.rewards.money,
       reputation: quest.rewards.reputation,
       items: quest.rewards.items.map((item) => ({ ...item })),
+      recipes: [...(quest.rewards.recipes ?? [])],
       levelUp: false,
     };
 
@@ -485,6 +566,8 @@ export function claimQuest(
         item?.type === 'weapon' || item?.type === 'armor' || item?.type === 'backpack',
       );
     }
+    // v0.26: recipe rewards are learned on turn-in (psi kits after awakening).
+    for (const recipeId of rewards.recipes ?? []) insertKnownRecipe(db, recipeId);
 
     db.prepare(
       `UPDATE character_quests

@@ -130,9 +130,11 @@ describe('v0.6 armor sets', () => {
     expect(rollMilitaryQuality(5)).toBe('purple');
   });
 
-  it('teaches L2-L4 from the trainer and leaves L5-L8 for scrolls', () => {
-    const koval = gameData.npcs.npcs.find((npc) => npc.id === 'koval')!;
-    const trained = new Set(koval.training.map((entry) => entry.recipeId));
+  // v0.26: the catalog is shared by every workshop, so there is no per-NPC list.
+  it('teaches L2-L4 from the workshop catalog and leaves L5-L8 for scrolls', () => {
+    const trained = new Set(
+      (gameData.training?.offers ?? []).map((entry) => entry.recipeId),
+    );
     expect(trained.has('craft_scout_hood')).toBe(true);
     expect(trained.has('craft_assault_vest')).toBe(true);
     expect(trained.has('craft_operator_helmet')).toBe(false);
@@ -150,10 +152,11 @@ describe('v0.6 armor sets', () => {
   it('a one-use scroll starts one craft and is consumed', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    updateCharacter(db, { id: character.id, level: 5 });
-    const levelFive = getCharacter(db)!;
     const recipes = gameData.recipes.recipes;
     const recipe = recipes.find((entry) => entry.id === 'craft_operator_helmet')!;
+    // v0.28: the recipe gate equals the armour's character-level gate.
+    updateCharacter(db, { id: character.id, level: recipe.requirements.level });
+    const levelFive = getCharacter(db)!;
 
     addItem(db, 'recipe_operator_helmet', 1);
     for (const input of recipe.inputs) addItem(db, input.itemId, input.qty);

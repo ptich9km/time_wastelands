@@ -275,6 +275,7 @@ CREATE TABLE IF NOT EXISTS character_quests (
   quest_id TEXT NOT NULL,
   status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'turned_in')) DEFAULT 'active',
   progress_json TEXT NOT NULL DEFAULT '{}',
+  choice_id TEXT NULL,
   started_at TEXT NOT NULL DEFAULT (datetime('now')),
   completed_at TEXT,
   turned_in_at TEXT,

@@ -24,11 +24,10 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { runWithCharacter } from '../db/context';
 
 // v0.5: the Arena is the only manual battle start. It is a repeatable training
-// fight in Zarya: the `arena_trial` quest is the first-time reward, not a gate.
-// The player still needs an equipped weapon and the 30 s cooldown applies.
-// Legacy (no-account) mode keeps the old dev route.
+// fight available in every city: the `arena_trial` quest is the first-time
+// reward, not a gate. The player still needs an equipped weapon and the 30 s
+// cooldown applies. Legacy (no-account) mode keeps the old dev route.
 const ARENA_MOB_ID = 'pipe_rat';
-const ARENA_LOCATION_ID = 'zarya';
 
 function resolveLang(query: unknown, body?: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -74,7 +73,12 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         ) {
           return reply.status(400).send({ error: 'invalid_arena_mob' });
         }
-        if (character.location_id !== ARENA_LOCATION_ID) {
+        // v0.26: every city has an arena; the training rat is the same
+        // everywhere, so the fight stays safe for a level-1 character.
+        const arenaLocation = app.gameData.world.locations.find(
+          (loc) => loc.id === character.location_id,
+        );
+        if (!arenaLocation || arenaLocation.type !== 'city') {
           return reply.status(400).send({ error: 'not_in_arena' });
         }
         if (getActiveBattleForParticipant(app.db, character.id)) {

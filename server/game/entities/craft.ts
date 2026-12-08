@@ -169,8 +169,22 @@ export function ensureStarterRecipes(db: Database.Database, recipes: Recipe[]): 
 }
 
 /**
+ * Workshop availability: cities always have one, other locations only with the
+ * explicit `crafting` flag (the caravan stop). Recipe trading and upgrades use
+ * the same rule as crafting.
+ */
+export function isWorkshopLocation(
+  world: WorldFile | undefined,
+  locationId: string,
+): boolean {
+  if (!world) return true;
+  const location = world.locations.find((loc) => loc.id === locationId);
+  return Boolean(location && (location.type === 'city' || location.crafting));
+}
+
+/**
  * Checks location, level, profession, learned recipe, active job and
- * ingredients. When `world` is passed, the character must stand in a city.
+ * ingredients. When `world` is passed, the character must stand in a workshop.
  */
 export function canCraft(
   db: Database.Database,
@@ -180,11 +194,8 @@ export function canCraft(
   world?: WorldFile,
   items: Item[] = [],
 ): CanCraftResult {
-  if (world) {
-    const location = world.locations.find((loc) => loc.id === character.location_id);
-    if (!location || (location.type !== 'city' && !location.crafting)) {
-      return { ok: false, error: 'not_in_city' };
-    }
+  if (!isWorkshopLocation(world, character.location_id)) {
+    return { ok: false, error: 'not_in_city' };
   }
 
   if (character.level < recipe.requirements.level) {
@@ -426,7 +437,7 @@ export function claimCraft(
   };
 }
 
-/** Learns a recipe from a trainer. The price comes from the NPC's catalog. */
+/** Learns a recipe at the workshop. The price comes from the training catalog. */
 export function learnRecipe(
   db: Database.Database,
   character: Character,

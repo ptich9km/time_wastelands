@@ -95,7 +95,8 @@ describe('v0.5 factions', () => {
   });
 
   it('blocks buying a locked weapon until the reputation threshold', () => {
-    updateCharacter(db, { id: 1, level: 5, str: 6 });
+    // v0.28: ppsh41 (tier 3 SMG) unlocks at character level 7.
+    updateCharacter(db, { id: 1, level: 7, str: 6 });
     const shop = getShop(gameData, 'soviet_base_shop')!;
     prepareShopStock(db, gameData, shop);
     // The rotating assortment may not pick PPSh-41; put the tested model on

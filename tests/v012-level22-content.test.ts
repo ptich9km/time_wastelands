@@ -107,15 +107,28 @@ describe('v0.12 high-level content', () => {
     expect(high.some((loc) => loc.levelRange[1] >= 25)).toBe(true);
   });
 
-  it('adds armor sets and weapons all the way to level 21', () => {
+  it('folds high-level content into 8 tiers stretched over 22 levels', () => {
     const sets = gameData.armorSets?.sets ?? [];
-    expect(sets.some((set) => set.level === 21)).toBe(true);
     expect(sets.every((set) => set.items.length === 5)).toBe(true);
-    const weapons = gameData.items.items.filter(
-      (item) => item.type === 'weapon' && ((item as { level?: number }).level ?? 0) >= 9,
-    );
-    expect(weapons.length).toBeGreaterThanOrEqual(30);
-    expect(Math.max(...weapons.map((item) => (item as { level?: number }).level ?? 0))).toBe(21);
+    const tiers = [...new Set(sets.map((set) => set.level))].sort((a, b) => a - b);
+    expect(tiers).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    // v0.28: the imported 9-21 sets became alternative models of tiers 6-8.
+    for (const tier of [6, 7, 8]) {
+      const heavy = sets.filter((set) => set.level === tier && set.weightClass === 'heavy');
+      expect(heavy.length, `tier ${tier}`).toBeGreaterThan(1);
+    }
+    const weapons = gameData.items.items.filter((item) => item.type === 'weapon');
+    expect(
+      weapons.filter((item) => ((item as { level?: number }).level ?? 0) >= 6).length,
+    ).toBeGreaterThanOrEqual(30);
+    expect(Math.max(...weapons.map((item) => (item as { level?: number }).level ?? 0))).toBe(8);
+    expect(
+      Math.max(
+        ...weapons.map(
+          (item) => (item as { requirements?: { level?: number } }).requirements?.level ?? 0,
+        ),
+      ),
+    ).toBe(22);
   });
 
   it('exposes the next XP requirement on the character payload', async () => {

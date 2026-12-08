@@ -147,10 +147,9 @@ function hashAssortment(value: string): number {
 }
 
 /**
- * A faction shop does not shelve its whole armory at once. Level 1-2 is always
- * present; level 3-5 gets a rotating ~35% subset (two units for 3-4); level 6
- * gets two rotating models; level 7-14 rotates at one unit; level 15+ is
- * event-only stock.
+ * A faction shop does not shelve its whole armory at once. Tier 1-2 is always
+ * present; tier 3-5 gets a rotating ~35% subset (two units for 3-4); tier 6
+ * gets two rotating models; tier 7-8 is event-only stock.
  *
  * This runs only when the restock window actually rolls. Running it on every
  * request would refill items a player just bought.
@@ -169,7 +168,7 @@ function applyAssortment(
       const item = gameData.items.items.find((entry) => entry.id === state.itemId);
       if (!item || (item.type !== 'weapon' && item.type !== 'armor')) continue;
       if (item.level <= 2) continue;
-      if (item.level >= 15) {
+      if (item.level >= 7) {
         upsertShopState(db, shop.id, item.id, {
           stock: 0,
           inflation: state.inflation,

@@ -13,7 +13,62 @@ import {
   ensureStarterRecipes,
   getAllRecipes,
   getHeldRecipeIds,
+  isWorkshopLocation,
+  learnRecipe,
 } from '../game/entities/craft';
+
+/**
+ * Workshop training catalog for the current character: every offer with the
+ * same `known`/`canBuy`/`error` contract the NPC trainers used to return, plus
+ * the output definition so the tab can show what the recipe makes.
+ */
+function trainingCatalog(app: FastifyInstance): unknown[] {
+  const character = getCharacter(app.db);
+  if (!character) return [];
+  const known = getKnownRecipeIds(app.db);
+  const itemsById = new Map(app.gameData.items.items.map((item) => [item.id, item]));
+  const inWorkshop = isWorkshopLocation(app.gameData.world, character.location_id);
+  return (app.gameData.training?.offers ?? []).map((offer) => {
+    const recipe = app.gameData.recipes.recipes.find((r) => r.id === offer.recipeId);
+    const isKnown = known.has(offer.recipeId);
+    const levelOk = recipe ? character.level >= recipe.requirements.level : false;
+    const professionOk = recipe
+      ? recipe.requirements.profession === undefined ||
+        character.profession === recipe.requirements.profession
+      : false;
+    const moneyOk = character.money >= offer.price;
+
+    let error: string | undefined;
+    if (!recipe) error = 'not_found';
+    else if (!inWorkshop) error = 'not_in_city';
+    else if (isKnown) error = 'already_known';
+    else if (!levelOk) error = 'level';
+    else if (!professionOk) error = 'profession';
+    else if (!moneyOk) error = 'not_enough_money';
+
+    const output = recipe ? itemsById.get(recipe.output.itemId) : undefined;
+    return {
+      recipeId: offer.recipeId,
+      nameKey: recipe?.nameKey ?? `recipe.${offer.recipeId}.name`,
+      descriptionKey: recipe?.descriptionKey ?? `recipe.${offer.recipeId}.desc`,
+      price: offer.price,
+      requirements: recipe?.requirements ?? { level: 1 },
+      output: recipe
+        ? {
+            itemId: recipe.output.itemId,
+            qty: recipe.output.qty,
+            nameKey: output?.nameKey ?? `item.${recipe.output.itemId}.name`,
+            ...(output?.iconImage ? { iconImage: output.iconImage } : {}),
+            ...(output?.icon ? { icon: output.icon } : {}),
+            type: output?.type ?? 'misc',
+          }
+        : null,
+      known: isKnown,
+      canBuy: error === undefined,
+      ...(error ? { error } : {}),
+    };
+  });
+}
 
 export async function craftRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/craft', async (_req, reply) => {
@@ -71,6 +126,8 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       knownRecipeIds: [...known],
       activeJob,
       items: itemDefs,
+      // v0.26: recipe learning moved from the NPC dialog into this tab.
+      training: trainingCatalog(app),
       // v0.9: the workbench groups armor recipes by set and shows the 3/4/5
       // tier preview in a tooltip. The client needs the class tier table.
       armorSets: app.gameData.armorSets,
@@ -127,6 +184,39 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       inventory: result.inventory,
       output: result.output,
       jobId: result.jobId,
+    };
+  });
+
+  // v0.26: recipe learning at the workshop (was POST /api/npc/:id/train).
+  app.post<{ Body: unknown }>('/api/craft/train', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) {
+      return reply.status(404).send({ error: 'no_character' });
+    }
+    const body = (req.body ?? {}) as { recipeId?: unknown };
+    const recipeId = typeof body.recipeId === 'string' ? body.recipeId : '';
+    const offer = (app.gameData.training?.offers ?? []).find(
+      (entry) => entry.recipeId === recipeId,
+    );
+    if (!offer) {
+      return reply.status(404).send({ error: 'not_found' });
+    }
+    if (!isWorkshopLocation(app.gameData.world, character.location_id)) {
+      return reply.status(400).send({ error: 'not_in_city' });
+    }
+    const recipe = app.gameData.recipes.recipes.find((entry) => entry.id === recipeId);
+    if (!recipe) {
+      return reply.status(404).send({ error: 'not_found' });
+    }
+
+    const result = learnRecipe(app.db, character, recipe, offer.price);
+    if (!result.ok) {
+      return reply.status(400).send({ error: result.error });
+    }
+    return {
+      character: result.character,
+      recipeId: result.recipeId,
+      knownRecipeIds: [...getKnownRecipeIds(app.db)],
     };
   });
 }
