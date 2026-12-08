@@ -8,9 +8,11 @@ import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
-import { addItem } from '../server/db/inventory-repo';
+import { addItem, equipItem } from '../server/db/inventory-repo';
 import { updateCharacter } from '../server/db/character-repo';
+import { applyOnlineRegen } from '../server/game/entities/regeneration';
 import { inventoryRoutes } from '../server/api/inventory';
+import { characterRoutes } from '../server/api/character';
 import { bankRoutes } from '../server/api/bank';
 import { loadGameData, type GameData } from '../server/schemas/loader';
 import { buildBattleState } from '../server/game/battle/start';
@@ -39,6 +41,7 @@ describe('v0.21 effective instance stats', () => {
     app.decorate('gameData', gameData as GameData);
     await app.register(inventoryRoutes);
     await app.register(bankRoutes);
+    await app.register(characterRoutes);
     await app.listen({ port: 0 });
     createCharacter(app.db, {
       name: 'Оружейник',
@@ -53,6 +56,33 @@ describe('v0.21 effective instance stats', () => {
   afterEach(async () => {
     await app.close();
     app.db.close();
+  });
+
+  it('does not let a three-piece set push regen above persisted hp_max', async () => {
+    const character = getCharacter(app.db)!;
+    for (const itemId of ['scrapper_helmet', 'scrapper_vest', 'scrapper_coat']) {
+      const row = addItem(app.db, itemId, 1, null, [], true);
+      const equipped = equipItem(app.db, character, row.id, gameData);
+      expect(equipped.ok).toBe(true);
+    }
+    const stored = updateCharacter(app.db, {
+      id: 1,
+      last_regen_at: new Date(Date.now() - 90_000).toISOString(),
+    });
+    const result = applyOnlineRegen(
+      app.db,
+      stored,
+      gameData.perks.perks,
+      Date.now(),
+    );
+    expect(stored.hp_current).toBe(stored.hp_max);
+    expect(result.healed).toBe(0);
+    expect(result.character.hp_current).toBe(stored.hp_max);
+    expect(result.character.hp_max).toBe(65);
+
+    const rest = await app.inject({ method: 'POST', url: '/api/character/rest' });
+    expect(rest.statusCode).toBe(400);
+    expect(rest.json()).toEqual({ error: 'full_hp' });
   });
 
   it('shows an upgraded Type 54 range and keeps the base value', async () => {

@@ -12,12 +12,9 @@ import { updateCharacter } from '../../db/character-repo';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import type { Perk } from '../../schemas/perks';
 import type { RadiationRange } from '../../schemas/world';
-import type { Item } from '../../schemas/items';
-import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { getCharacterPerks, getPerkBonuses } from './perk';
 import { radiationDamage } from './radiation';
 import { clampPsi, psiMaxFor } from './psi';
-import { effectiveHpMax } from '../items/effective-character';
 
 export const REGEN_INTERVAL_MS = 60_000;
 // A gap longer than two intervals means the tab was closed or suspended; that
@@ -52,9 +49,6 @@ export interface OnlinePulseOptions {
   radiation?: RadiationRange;
   radiationProtection?: number;
   rng?: () => number;
-  // v0.21: gear/armor-set END and flat HP raise the healing ceiling.
-  items?: Item[];
-  armorSets?: ArmorSetsFile;
 }
 
 function parseDbTime(value: string): number {
@@ -117,7 +111,9 @@ export function applyOnlineRegen(
   // HP is owned by BattleState while a fight is active; never write the DB
   // behind it. The timestamp still moves so the fight cannot bank a tick.
   const inBattle = getActiveBattleForParticipant(db, character.id) !== null;
-  const hpMax = effectiveHpMax(db, character, options.items ?? [], options.armorSets);
+  // v0.22 fix: set/gear HP raises the battle participant only. The persisted
+  // hp_max is the DB CHECK ceiling, so normal regen stops there.
+  const hpMax = character.hp_max;
   const canHeal =
     !inBattle &&
     character.hp_current > 0 &&

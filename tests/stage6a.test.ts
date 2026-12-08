@@ -12,7 +12,7 @@ import { battleWebsocketPlugin } from '../server/ws/battle';
 import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { getCharacter, updateCharacter } from '../server/db/character-repo';
-import { addItem, getInventory } from '../server/db/inventory-repo';
+import { addItem, equipItem, getInventory } from '../server/db/inventory-repo';
 import { ammoRoundCount } from '../server/game/items/ammo';
 import { getBattle, updateBattleState } from '../server/db/battle-repo';
 import { syncAfterBattle } from '../server/game/battle/sync';
@@ -287,6 +287,38 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
     expect(second.logEntries).toHaveLength(0);
     expect(getCharacter(app.db)!.xp).toBe(12);
     expect(getInventory(app.db).find((r) => r.itemId === 'rat_pelt')!.qty).toBe(1);
+  });
+
+  it('syncAfterBattle clamps a set HP buffer to persisted hp_max', async () => {
+    const before = getCharacter(app.db)!;
+    for (const itemId of ['scrapper_helmet', 'scrapper_vest', 'scrapper_coat']) {
+      const row = addItem(app.db, itemId, 1, null, [], true);
+      const equipped = equipItem(app.db, before, row.id, gameData);
+      expect(equipped.ok).toBe(true);
+    }
+    const battleId = await startBattle();
+    const state = getBattle(app.db, battleId)!;
+    const player = state.participants.find((p) => p.kind === 'player')!;
+    expect(player.hpMax).toBeGreaterThan(before.hp_max);
+    player.hp = player.hpMax;
+    for (const participant of state.participants) {
+      if (participant.kind === 'mob') participant.hp = 0;
+    }
+    const victory = { ...state, status: 'victory' as const, phase: 'finished' as const };
+    syncAfterBattle({
+      db: app.db,
+      state: victory,
+      items: gameData.items.items,
+      mobs: gameData.mobs.mobs,
+      config: gameData.battleConfig,
+      levelTable: gameData.levelTable,
+      world: gameData.world,
+      lang: 'ru',
+      rng: () => 0.5,
+    });
+    const after = getCharacter(app.db)!;
+    expect(after.hp_max).toBe(before.hp_max);
+    expect(after.hp_current).toBe(after.hp_max);
   });
 
   it('syncAfterBattle defeat: hp_current = 1, money × 0.9, стартовая локация', async () => {

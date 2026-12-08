@@ -566,7 +566,9 @@ function syncJoinedParticipant(
       end: character.end,
       per: character.per,
       intel: character.intel,
-      hp: participant.hp,
+      // v0.22 fix: set/gear HP can exceed the persisted ceiling; clamp before
+      // writing so the DB CHECK (hp_current <= hp_max) stays valid.
+      hp: Math.min(participant.hp, character.hp_max),
       hpMax: character.hp_max,
       apMax: character.ap_max,
       level: character.level,
@@ -678,7 +680,7 @@ function syncJoinedParticipant(
     const lost = state.status === 'victory' && isEnemy;
     updateCharacter(db, {
       id: character.id,
-      hp_current: lost ? 1 : Math.max(1, participant.hp),
+      hp_current: lost ? 1 : Math.min(character.hp_max, Math.max(1, participant.hp)),
       psi_current: participant.psi ?? character.psi_current,
     });
   }
@@ -768,7 +770,8 @@ function syncAfterBattleInternal(
         end: current.end,
         per: current.per,
         intel: current.intel,
-        hp: player?.hp ?? current.hp_current,
+        // v0.22 fix: see the host branch above.
+        hp: Math.min(player?.hp ?? current.hp_current, current.hp_max),
         hpMax: current.hp_max,
         apMax: current.ap_max,
         level: current.level,
@@ -996,7 +999,7 @@ function syncAfterBattleInternal(
     } else {
       character = updateCharacter(db, {
         id: current.id,
-        hp_current: player?.hp ?? 0,
+        hp_current: Math.min(current.hp_max, player?.hp ?? current.hp_current),
         psi_current: player?.psi ?? current.psi_current,
       });
       // v0.6: fleeing a mission room aborts the operation, but a mob that

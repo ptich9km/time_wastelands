@@ -26,7 +26,6 @@ import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { applyOnlineRegen } from '../game/entities/regeneration';
 import { getRadiationProtection } from '../game/entities/radiation';
-import { effectiveHpMax } from '../game/items/effective-character';
 import { xpToNextLevel } from '../game/battle/formulas';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
@@ -71,8 +70,6 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       {
         radiation: location?.radiation,
         radiationProtection,
-        items: app.gameData.items?.items ?? [],
-        armorSets: app.gameData.armorSets,
       },
     );
     const character = regenResult.character;
@@ -340,12 +337,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (remainingSec > 0) {
       return reply.status(400).send({ error: 'rest_cooldown', remainingSec });
     }
-    const hpMax = effectiveHpMax(
-      app.db,
-      character,
-      app.gameData.items?.items ?? [],
-      app.gameData.armorSets,
-    );
+    // v0.22 fix: set/gear HP is a battle buffer. The persisted hp_max is the
+    // DB ceiling, so out-of-battle healing must never write above it.
+    const hpMax = character.hp_max;
     if (character.hp_current >= hpMax) {
       return reply.status(400).send({ error: 'full_hp' });
     }
@@ -377,12 +371,8 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     if (!isCity(app, character.location_id)) {
       return reply.status(400).send({ error: 'not_in_city' });
     }
-    const hpMax = effectiveHpMax(
-      app.db,
-      character,
-      app.gameData.items?.items ?? [],
-      app.gameData.armorSets,
-    );
+    // v0.22 fix: see /rest above; set/gear HP is battle-only.
+    const hpMax = character.hp_max;
     if (character.hp_current >= hpMax) {
       return reply.status(400).send({ error: 'full_hp' });
     }

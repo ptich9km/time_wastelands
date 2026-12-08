@@ -31,7 +31,6 @@ import {
 } from '../game/items/condition';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/weight';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
-import { effectiveHpMax } from '../game/items/effective-character';
 import { normalizeQuality } from '../game/items/quality';
 import { effectiveItemForDisplay } from '../game/items/display';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
@@ -440,12 +439,8 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'no_heal_effect' });
     }
     const psiMax = psiMaxFor(character);
-    const hpMax = effectiveHpMax(
-      app.db,
-      character,
-      app.gameData.items?.items ?? [],
-      app.gameData.armorSets,
-    );
+    // v0.22 fix: set/gear HP is battle-only; the persisted row is the ceiling.
+    const hpMax = character.hp_max;
     if (healAmount > 0 && character.hp_current >= hpMax && psiRestore <= 0) {
       return reply.status(400).send({ error: 'full_hp' });
     }
