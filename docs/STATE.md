@@ -2,8 +2,8 @@
 
 Updated: 2026-12-08
 Branch: `master`
-Last pushed commit: `9b63c3f` (`feat: add backpacks and overhaul location scene UX`).
-Pending commit: battle/profession/psi, backpack/POI and wide-map damage fixes (uncommitted).
+Last pushed commit: `4c43ac1` (`fix: correct professions, backpacks and battle feedback`).
+Pending commit: none.
 
 ## Closed
 
