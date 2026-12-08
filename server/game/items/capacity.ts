@@ -152,8 +152,9 @@ export interface UnequipCheck {
 
 /**
  * Removing the equipped backpack must not strand crafting materials outside
- * the five pockets. Equipping a smaller backpack is checked the same way by
- * the API before the write.
+ * the five pockets. The removed backpack itself becomes a carried row, so it
+ * occupies one of the five pockets and only four carried rows may remain.
+ * Equipping a smaller backpack is checked separately by the API.
  */
 export function canCarryWithoutBackpack(
   db: Database.Database,
@@ -164,14 +165,43 @@ export function canCarryWithoutBackpack(
   const rows = getInventory(db).filter(
     (row) => row.equippedSlot === null && row.id !== ignoredInventoryId,
   );
+  const totalRows = rows.length + 1;
   for (const row of rows) {
     const item = byId.get(row.itemId);
     if (item && !POCKET_TYPES.has(item.type)) {
-      return { ok: false, error: 'backpack_in_use' };
+      return {
+        ok: false,
+        error: 'backpack_in_use',
+        usedCells: totalRows,
+        maxCells: POCKET_CELLS,
+      };
     }
   }
-  if (rows.length > POCKET_CELLS) {
-    return { ok: false, error: 'backpack_in_use', usedCells: rows.length, maxCells: POCKET_CELLS };
+  if (totalRows > POCKET_CELLS) {
+    return {
+      ok: false,
+      error: 'backpack_in_use',
+      usedCells: totalRows,
+      maxCells: POCKET_CELLS,
+    };
   }
-  return { ok: true, usedCells: rows.length, maxCells: POCKET_CELLS };
+  return { ok: true, usedCells: totalRows, maxCells: POCKET_CELLS };
+}
+
+/**
+ * True when the given row is the only backpack the character owns. The
+ * starter pack is no longer item-bound, so this guard replaces the old
+ * permanent `bound` tag: a spare pack can be sold or dropped, the last one
+ * cannot.
+ */
+export function isLastBackpack(
+  db: Database.Database,
+  items: Item[],
+  inventoryId: number,
+): boolean {
+  const byId = itemMap(items);
+  const rows = getInventory(db);
+  const target = rows.find((row) => row.id === inventoryId);
+  if (!target || byId.get(target.itemId)?.type !== 'backpack') return false;
+  return rows.filter((row) => byId.get(row.itemId)?.type === 'backpack').length <= 1;
 }

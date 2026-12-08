@@ -25,6 +25,44 @@ function participant(overrides) {
 }
 
 describe('procedural battle effect layer', () => {
+  it('sizes the damage layer to the full wide field', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const view = hexRender(container, {
+      map: { width: 32, height: 16, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+      ],
+      areas: [],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'wide-damage-test',
+      location: { id: 'ash_road', type: 'road' },
+    });
+
+    const mapView = container.querySelector('.battle-map-view');
+    const layer = container.querySelector('.battle-floating-layer');
+    expect(mapView.style.maxWidth).toBe('none');
+    expect(mapView.style.width).not.toBe('');
+    expect(layer.style.width).toBe(mapView.style.width);
+    expect(layer.style.height).toBe(mapView.style.height);
+
+    view.floatingLabel({ q: 31, r: 15 }, '17', 'damage-number');
+    const label = layer.querySelector('.damage-number');
+    expect(label?.textContent).toBe('17');
+    expect(label?.style.left).toBeTruthy();
+
+    view.destroy();
+  });
+
   it('draws fire and smoke areas plus burning and flashed tokens', () => {
     const container = document.createElement('div');
     document.body.append(container);

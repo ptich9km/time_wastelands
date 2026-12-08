@@ -386,8 +386,10 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-log-filter[data-filter="damage"]')).toBeTruthy();
 
     const toggle = container.querySelector('.battle-roster-toggle');
-    // jsdom's default 768px viewport is a short screen: the roster starts
-    // collapsed so the field and command bar fit together.
+    // The enemy/ally list stays visible even on short laptop screens; the
+    // player may collapse it manually.
+    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
+    toggle.click();
     expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(true);
     toggle.click();
     expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
@@ -564,6 +566,38 @@ describe('battle attack UX', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.sent).toHaveLength(2);
     expect(zones.hidden).toBe(true);
+  });
+
+  it('labels a melee AP cost as a strike instead of a shot', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    api.getInventory.mockResolvedValueOnce({
+      status: 200,
+      data: {
+        items: [
+          {
+            inventoryId: 7,
+            item: {
+              id: 'rusty_pipe',
+              type: 'weapon',
+              weaponCategory: 'melee',
+              burst: 1,
+            },
+          },
+        ],
+      },
+    });
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector('.battle-weapon-card-ap').textContent).toBe(
+      'ui.battle.weapon_card.melee',
+    );
   });
 
   it('removes enemy corpses from the roster after the round advances', async () => {

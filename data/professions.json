@@ -28,6 +28,7 @@
       "id": "engineer",
       "nameKey": "profession.engineer.name",
       "descriptionKey": "profession.engineer.desc",
+      "minLevel": 6,
       "effects": [
         {
           "type": "repair_discount",
@@ -111,6 +112,7 @@
       "id": "psionik",
       "nameKey": "profession.psionik.name",
       "descriptionKey": "profession.psionik.desc",
+      "minLevel": 6,
       "effects": [
         {
           "type": "psi_max_flat",

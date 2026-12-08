@@ -25,7 +25,7 @@ import { getMilitaryState } from '../entities/military';
 import { getReputation } from '../../db/faction-repo';
 import { getWorldEvent } from '../world/events';
 import { ammoRoundCount } from '../items/ammo';
-import { canFitEntries } from '../items/capacity';
+import { canFitEntries, isLastBackpack } from '../items/capacity';
 import { getActiveActivityByTemplate } from '../../db/activity-repo';
 import { vendorTypeMultiplier } from './vendor';
 import {
@@ -409,7 +409,12 @@ export type BuyError =
   | 'inventory_full'
   | 'needs_backpack';
 
-export type SellError = 'not_found' | 'no_character' | 'not_sellable' | 'bound';
+export type SellError =
+  | 'not_found'
+  | 'no_character'
+  | 'not_sellable'
+  | 'bound'
+  | 'last_backpack';
 
 function requirementsMet(character: CharacterRow, item: Item): boolean {
   const req = item.requirements as Record<string, number | undefined>;
@@ -545,9 +550,12 @@ export function sellItem(
   if (row.equipped_slot !== null) return { ok: false, error: 'not_sellable' };
   const item = getItemById(gameData, row.item_id);
   if (!item) return { ok: false, error: 'not_found' };
-  // The starter backpack is bound so a new character can never sell the only
-  // way to carry crafting materials and soft-lock the hide/thread chain.
   if (item.tags.includes('bound')) return { ok: false, error: 'bound' };
+  // A spare backpack is ordinary loot, but the only one cannot be sold:
+  // without it the hide/thread/rope chain soft-locks.
+  if (isLastBackpack(db, gameData.items.items, inventoryId)) {
+    return { ok: false, error: 'last_backpack' };
+  }
   // A partially spent pack is sellable at a proportional price instead of
   // being silently stuck in the backpack forever.
   const roundsHeld =

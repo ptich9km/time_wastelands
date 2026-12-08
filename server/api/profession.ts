@@ -47,10 +47,12 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
         )
       : 0;
     return {
+      level: character.level,
       available: professions.map((profession) => ({
         professionId: profession.id,
         nameKey: profession.nameKey,
         descriptionKey: profession.descriptionKey,
+        minLevel: profession.minLevel,
         effects: profession.effects,
       })),
       current: character.profession,

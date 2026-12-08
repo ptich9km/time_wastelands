@@ -233,6 +233,13 @@ export function renderCharacter(root, character, options = {}) {
   const hpPct = hpTotal > 0
     ? Math.round((character.hp_current / hpTotal) * 100)
     : 0;
+  const psiMax = character.psi_max ?? 0;
+  const psiCurrent = character.psi_current ?? 0;
+  const showPsi =
+    (character.profession === 'psionik' || character.psi_awakened) && psiMax > 0;
+  const psiPct = psiMax > 0
+    ? Math.max(0, Math.min(100, Math.round((psiCurrent / psiMax) * 100)))
+    : 0;
   const hpBuffed = character.hpBreakdown && hpTotal !== character.hpBreakdown.base;
   const apBuffed = character.apBreakdown && apTotal !== character.apBreakdown.base;
   const hpTip = hpBuffed ? lifeBreakdownText(character.hpBreakdown) : '';
@@ -274,6 +281,11 @@ export function renderCharacter(root, character, options = {}) {
         <div class="ap-bar${apTip ? ' buffed' : ''}"${apTip ? ` data-tooltip="${escapeAttr(apTip)}"` : ''}><div class="ap-bar-fill" style="width:100%"></div>
           <span class="bar-label">${t('ui.character.ap', { cur: apTotal, max: apTotal })}</span>
         </div>
+        ${showPsi
+          ? `<div class="psi-bar"><div class="psi-bar-fill" style="width:${psiPct}%"></div>
+          <span class="bar-label">${t('ui.character.psi', { cur: psiCurrent, max: psiMax })}</span>
+        </div>`
+          : ''}
       </div>
       <div class="panel char-summary">
         <h2 class="char-name">${character.name}</h2>
@@ -315,12 +327,6 @@ export function renderCharacter(root, character, options = {}) {
             }</p>`
           : ''}
         <p class="char-faction muted">${t('ui.character.faction_none')}</p>
-        ${(character.profession === 'psionik' || character.psi_awakened) && character.psi_max > 0
-          ? `<p>${t('ui.character.psi', {
-              cur: character.psi_current ?? 0,
-              max: character.psi_max,
-            })}</p>`
-          : ''}
         ${character.regen?.perMinute > 0
           ? `<p class="char-regen">${t('ui.character.regen', {
               hp: character.regen.perMinute,

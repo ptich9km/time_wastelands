@@ -992,13 +992,23 @@ export function hexRender(container, params) {
     if (wide) {
       svg.style.width = `${width}px`;
       svg.style.height = `${height}px`;
+      // The media queries cap .battle-map-view at 760-840px. Inline width alone
+      // is not enough when max-width still wins, and the floating damage layer
+      // then spans only the viewport: labels for the right half of a 32x16
+      // field land outside the visible strip.
+      view.style.maxWidth = 'none';
       view.style.width = `${width}px`;
       view.style.height = `${height}px`;
+      floatingLayer.style.width = `${width}px`;
+      floatingLayer.style.height = `${height}px`;
     } else {
       svg.style.width = '';
       svg.style.height = '';
+      view.style.maxWidth = '';
       view.style.width = '';
       view.style.height = '';
+      floatingLayer.style.width = '';
+      floatingLayer.style.height = '';
     }
 
     svg.replaceChildren();

@@ -748,12 +748,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   const hpFillEl = /** @type {HTMLElement} */ (el.querySelector('.battle-hp-fill'));
   const psiFillEl = /** @type {HTMLElement} */ (el.querySelector('.battle-psi-fill'));
   rosterToggle.textContent = '▾';
-  // Laptops and 125% zoom cannot fit an expanded roster, the field and the
-  // command bar at once. Start collapsed; the toggle still expands it.
-  if (window.innerHeight <= 1000) {
-    rosterEl.classList.add('collapsed');
-    rosterToggle.textContent = '▸';
-  }
+  // Keep the roster expanded by default. It used to auto-collapse (and was
+  // hidden entirely below 800px), which made the enemy list effectively
+  // disappear on laptop screens. The player can still collapse it manually.
+  rosterEl.classList.remove('collapsed');
   logToggle.textContent = '▾';
   const abandonBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-abandon-btn'));
   const skipBtn = /** @type {HTMLElement} */ (el.querySelector('.battle-skip-btn'));
@@ -1016,9 +1014,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       });
       weaponCardStats.classList.toggle('stat-buffed', statBuffed(item, info.baseItem));
       weaponCardStats.classList.toggle('stat-debuffed', statDebuffed(item, info.baseItem));
-      weaponCardAp.textContent = t('ui.battle.weapon_card.ap', {
-        ap: shootApOf(state, info.category),
-      });
+      weaponCardAp.textContent = t(
+        info.category === 'melee'
+          ? 'ui.battle.weapon_card.melee'
+          : 'ui.battle.weapon_card.ap',
+        { ap: shootApOf(state, info.category) },
+      );
     } else {
       weaponCardAmmo.textContent = '';
       weaponCardStats.textContent = '';
@@ -1949,7 +1950,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
           return t('ui.battle.plan.ground', { q: action.to.q, r: action.to.r });
         }
         const target = state?.participants.find((p) => p.id === action.targetId);
-        return t('ui.battle.plan.shoot', {
+        const player = state?.participants.find((p) => p.kind === 'player');
+        const melee = player ? weaponInfoFor(player)?.category === 'melee' : false;
+        return t(melee ? 'ui.battle.plan.melee' : 'ui.battle.plan.shoot', {
           target: target ? participantName(target) : action.targetId,
         });
       }

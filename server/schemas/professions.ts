@@ -34,6 +34,9 @@ export const ProfessionSchema = z.object({
   id: IdSchema,
   nameKey: I18nKey,
   descriptionKey: I18nKey,
+  // Some paths are late-game only (Engineer, Psionik). The API and the UI
+  // both read this field, so the card note and the server gate cannot drift.
+  minLevel: z.number().int().min(1).default(1),
   effects: z.array(ProfessionEffectSchema).min(1),
 });
 export type Profession = z.infer<typeof ProfessionSchema>;

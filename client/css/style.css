@@ -291,7 +291,8 @@ body[data-screen='select'] .screen {
 }
 
 .char-vitals .hp-bar,
-.char-vitals .ap-bar {
+.char-vitals .ap-bar,
+.char-vitals .psi-bar {
   margin: 4px 0;
 }
 
@@ -637,7 +638,7 @@ body[data-screen='select'] .screen {
   visibility: visible;
 }
 
-.hp-bar, .ap-bar {
+.hp-bar, .ap-bar, .psi-bar {
   position: relative;
   height: 24px;
   margin: 8px 0;
@@ -661,6 +662,15 @@ body[data-screen='select'] .screen {
 .ap-bar-fill {
   height: 100%;
   background: var(--accent);
+}
+
+.psi-bar {
+  border-color: #3f6f96;
+}
+
+.psi-bar-fill {
+  height: 100%;
+  background: #4a8fd4;
 }
 
 .bar-label {
@@ -5980,6 +5990,28 @@ img.faction-card-icon {
   opacity: 0.65;
 }
 
+/* v0.25: Engineer and Psionik are level-6 paths; show the gate on the card. */
+.profession-card.locked {
+  border-left-color: #8a7444;
+  opacity: 0.8;
+}
+
+.profession-card-lock {
+  margin: 0;
+  padding: 6px 10px;
+  background: rgba(138, 116, 68, 0.16);
+  border: 1px solid #6f5d35;
+  border-radius: var(--radius);
+  color: #d8bd7a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.profession-card.locked .profession-choose-btn {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
 /* v0.6 economy: a city import event visibly restocks and discounts the shop. */
 .shop-import {
   display: flex;
@@ -7169,8 +7201,9 @@ img.faction-card-icon {
   margin: 6px 0 0;
 }
 
-/* Laptop-height battle: collapse the roster by default (JS adds the class),
-   shrink the field, and compact the command bar so map + commands fit. */
+/* Laptop-height battle: shrink the field and compact the command bar so the
+   map, the roster and the commands stay reachable. The roster stays expanded;
+   the player can collapse it with its own toggle. */
 @media (max-height: 1180px) {
   .battle-map-wrap {
     margin-top: 8px;
@@ -8199,6 +8232,43 @@ img.faction-card-icon {
   font-weight: 700;
   line-height: 17px;
   text-align: center;
+}
+
+/* v0.25: the search result floats over the object that was just searched. */
+.scene-poi-found {
+  position: absolute;
+  z-index: 7;
+  max-width: min(340px, 70%);
+  padding: 4px 9px;
+  border: 1px solid #4f8f4f;
+  border-radius: 4px;
+  background: rgba(18, 36, 18, 0.9);
+  color: #9be89b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  pointer-events: none;
+  transform: translate(-50%, -110%);
+  animation: scene-poi-found 2.4s ease-out forwards;
+}
+
+@keyframes scene-poi-found {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -90%);
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -160%);
+  }
 }
 
 /* v0.25 scene activities: caravan ambush, faction call, stalker rescue.

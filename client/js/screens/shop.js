@@ -59,9 +59,12 @@ function requirementsMet(character, requirements) {
 function sellPrice(shop, item) {
   const exact = shop?.sell?.rates?.[item.id];
   if (exact !== undefined) return exact;
-  const isGear = item.type === 'weapon' || item.type === 'armor';
+  // Backpacks use the same low gear vendor rate as weapons and armor; they are
+  // equipment, not ordinary loot.
+  const isGear =
+    item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
   const multiplier = isGear
-    ? (shop?.sell?.[item.type === 'weapon' ? 'weaponMultiplier' : 'armorMultiplier']
+    ? (shop?.sell?.[item.type === 'armor' ? 'armorMultiplier' : 'weaponMultiplier']
         ?? 0.5 * 0.16)
     : (shop?.sell?.baseMultiplier ?? 0.5);
   return Math.floor(item.price * multiplier);
@@ -183,7 +186,7 @@ export function renderShop(root, shopId, options) {
     const known = [
       'not_enough_money', 'out_of_stock', 'requirements_not_met',
       'not_in_city', 'not_found', 'not_sellable', 'reputation_not_met',
-      'inventory_full', 'needs_backpack', 'bound',
+      'inventory_full', 'needs_backpack', 'bound', 'last_backpack',
     ];
     return known.includes(code) ? t(`ui.shop.error.${code}`) : t('ui.error.data');
   }

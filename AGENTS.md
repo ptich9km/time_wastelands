@@ -183,6 +183,29 @@ find client/js -name '*.js' -exec node --check {} \;
 - `sync.ts` logs `battle.log.loot_army_tag` (with `{mob}`) when `army_tag` is actually in rewards; key exists in both RU/EN dictionaries.
 - `specs/spec-10b.txt` is truncated mid-sentence after "3 команды до игры:" — implemented the remaining listed tasks from its title/README context; no literal 30-minute manual session was possible, replaced by HTTP smoke + full test suite.
 
+## v0.25 profession gates and battle labels
+
+- `data/professions.json` supports `minLevel` (default 1); `engineer` and
+  `psionik` are level 6. `chooseProfession`/`changeProfession` return `level`
+  when the character is too low, `GET /api/profession` exposes `level` and
+  per-card `minLevel`, and the client locks the card with an
+  `ui.profession.unlock_level` note. Existing characters keep an already chosen
+  profession; the gate applies to new choices and changes.
+- The character sheet shows a blue `.psi-bar` in `.char-vitals` for
+  `psionik`/`psi_awakened` instead of a plain text line.
+- In battle, melee weapons use `ui.battle.weapon_card.melee` /
+  `ui.battle.plan.melee` / `ui.inventory.detail.ap_melee`; do not label melee AP
+  as a shot.
+- The battle roster is expanded by default and is never `display:none` on short
+  screens; the player can collapse it with its toggle. A POI search result is
+  shown as a green floating `.scene-poi-found` label anchored to the searched
+  prop, not only in the action-panel footer.
+- On wide (32×16) fields `hex-render` sets `max-width: none` on
+  `.battle-map-view` and sizes `.battle-floating-layer` to the full field. A
+  media query that caps the view at 760–840px otherwise puts damage numbers for
+  the right half of the field outside the layer. Reset both inline styles on
+  narrow maps.
+
 ## v0.2-B1a (perk data, DB, formulas, API)
 - `data/perks.json`: 6 perks, 3 branches (`combat`/`survival`/`social`), tiers 1–2. Validated by `server/schemas/perks.ts`: `previousPerks` must exist, sit on a lower tier, and the graph must be acyclic.
 - DB: `characters.perk_points` (explicit `openDb()` migration for old DBs, like the other added columns) and `character_perks (character_id, perk_id)` in `schema.sql`.
@@ -453,10 +476,12 @@ find client/js -name '*.js' -exec node --check {} \;
   only `weapon`/`throwable`/`ammo`/`armor`/`consumable`/`backpack`; `misc` and
   `recipe` need a backpack. Backpack cells add to the five pockets.
 - `wake_up` grants `duffel_bag` and `claimQuest` auto-equips it when no backpack
-  is worn. The starter duffel is `bound`: `sellItem` and `POST
-  /api/inventory/drop` reject it, so the hide chain cannot be soft-locked.
-  Unequipping a backpack is blocked (`backpack_in_use`) when non-pocket rows or
-  more than five rows would remain.
+  is worn. Backpacks are not item-bound: a spare pack is ordinary loot and can
+  be sold or dropped. The last remaining backpack is protected by
+  `isLastBackpack` (`last_backpack`), so the hide/thread/rope chain cannot be
+  soft-locked. Unequipping a backpack is blocked (`backpack_in_use`) when
+  non-pocket rows exist or when the removed bag plus carried rows would exceed
+  five pockets (the bag takes one, leaving four for its contents).
 - Capacity checks live in `server/game/items/capacity.ts`: `canFitEntries` for
   batches, `canCarryWithoutBackpack` for unequip. Voluntary acquisitions
   (shop/craft/quest/mission/contract/caravan/bank/POI/dungeon) block with

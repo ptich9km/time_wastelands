@@ -33,6 +33,7 @@ import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/wei
 import {
   canCarryWithoutBackpack,
   getCapacityState,
+  isLastBackpack,
   POCKET_CELLS,
 } from '../game/items/capacity';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
@@ -364,6 +365,9 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const item = getItemById(app.gameData, row.itemId);
     if (item?.tags.includes('bound')) {
       return reply.status(400).send({ error: 'bound' });
+    }
+    if (isLastBackpack(app.db, app.gameData.items.items, inventoryId)) {
+      return reply.status(400).send({ error: 'last_backpack' });
     }
     const requested = body.qty === undefined ? row.qty : Number(body.qty);
     if (

@@ -623,12 +623,6 @@ body:has(.battle-screen) .battle-map-svg {
   }
 }
 
-@media (max-height: 800px) {
-  .battle-roster {
-    display: none;
-  }
-}
-
 @media (max-height: 760px) {
   .battle-quickbar,
   .battle-ws-status,

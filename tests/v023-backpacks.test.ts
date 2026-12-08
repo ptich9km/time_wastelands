@@ -18,6 +18,8 @@ import {
 } from '../server/game/items/capacity';
 import { carryCapacity, loadApPenalty } from '../server/game/items/weight';
 import { effectiveItemForDisplay } from '../server/game/items/display';
+import { getShop } from '../server/db/shop-repo';
+import { sellItem } from '../server/game/economy/shop';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -162,14 +164,46 @@ describe('v0.23 pocket and cell limits', () => {
     expect(canCarryWithoutBackpack(db, items)).toEqual({
       ok: false,
       error: 'backpack_in_use',
+      usedCells: 7,
+      maxCells: POCKET_CELLS,
     });
   });
 
-  it('allows unequipping when only pocket gear remains', () => {
+  it('counts the removed bag as one of the five pockets', () => {
     addPocketGear();
+    addItem(db, 'duffel_bag', 1, 'backpack');
+    expect(canCarryWithoutBackpack(db, items)).toEqual({
+      ok: false,
+      error: 'backpack_in_use',
+      usedCells: 6,
+      maxCells: POCKET_CELLS,
+    });
+  });
+
+  it('allows unequipping when four carried rows plus the bag fit', () => {
+    addItem(db, 'rusty_pipe', 1);
+    addItem(db, 'hunting_knife', 1);
+    addItem(db, 'leather_jacket', 1);
+    addItem(db, 'medkit', 1);
     addItem(db, 'duffel_bag', 1, 'backpack');
     const check = canCarryWithoutBackpack(db, items);
     expect(check.ok).toBe(true);
+    expect(check.usedCells).toBe(5);
+  });
+});
+
+describe('v0.23 backpack selling', () => {
+  it('sells a spare backpack but refuses the only one', () => {
+    const shop = getShop(gameData, 'zarya_shop')!;
+    const first = addItem(db, 'duffel_bag', 1);
+    expect(sellItem(db, gameData, shop.id, first.id)).toEqual({
+      ok: false,
+      error: 'last_backpack',
+    });
+
+    const spare = addItem(db, 'canvas_backpack', 1);
+    const result = sellItem(db, gameData, shop.id, spare.id);
+    expect(result.ok).toBe(true);
   });
 });
 

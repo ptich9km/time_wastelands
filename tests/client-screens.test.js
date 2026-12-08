@@ -36,6 +36,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getFeed: vi.fn(),
     getActivities: vi.fn(),
     joinActivity: vi.fn(),
+    searchPoi: vi.fn(),
     getProfession: vi.fn(),
     chooseProfession: vi.fn(),
     changeProfession: vi.fn(),
@@ -304,6 +305,36 @@ describe('character screen', () => {
     expect(rows[1].textContent).toContain(t('ui.skill.bonus.armor', { bonus: 10 }));
     expect(rows[2].textContent).toContain(t('ui.skill.max'));
     expect(rows[2].querySelector('.skill-fill').style.width).toBe('100%');
+  });
+
+  it('shows a blue psi bar for a Psionik character', () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    renderCharacter(
+      root,
+      {
+        ...CHARACTER,
+        level: 6,
+        profession: 'psionik',
+        psi_current: 60,
+        psi_max: 126,
+      },
+      {},
+    );
+
+    const bar = root.querySelector('.char-vitals .psi-bar');
+    expect(bar).toBeTruthy();
+    expect(bar.querySelector('.psi-bar-fill').style.width).toBe('48%');
+    expect(bar.textContent).toContain(
+      t('ui.character.psi', { cur: 60, max: 126 }),
+    );
+  });
+
+  it('hides the psi bar for a character without psi access', () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    renderCharacter(root, CHARACTER, {});
+    expect(root.querySelector('.psi-bar')).toBeNull();
   });
 
   it('shows the joined faction and its reputation under the profession', async () => {
@@ -2206,6 +2237,24 @@ describe('location arena entry', () => {
     }
     expect(Number.parseFloat(ruin.style.top)).toBeGreaterThan(50);
     expect(root.querySelector('.location-poi')).toBeNull();
+
+    api.searchPoi.mockResolvedValue({
+      status: 200,
+      data: {
+        outcome: 'loot',
+        loot: [{ nameKey: 'item.medkit.name', qty: 2 }],
+        character: { ...CHARACTER, location_id: 'old_crossing' },
+      },
+    });
+    ruin.click();
+    await settle();
+    const found = root.querySelector('.location-scene .scene-poi-found');
+    expect(found).toBeTruthy();
+    expect(found.textContent).toBe(
+      t('ui.location.poi.found', { loot: `${t('item.medkit.name')} ×2` }),
+    );
+    // The result stays at the object; the action-panel footer is not used.
+    expect(root.querySelector('.location-action-message')?.textContent).toBe('');
   });
 
   it('draws exit arrows from world coordinates', async () => {
@@ -2421,6 +2470,7 @@ describe('location arena entry', () => {
       status: 200,
       data: {
         current: 'stalker',
+        level: 2,
         changeCost: 300,
         changeError: null,
         available: [
@@ -2435,6 +2485,13 @@ describe('location arena entry', () => {
             nameKey: 'profession.medic.name',
             descriptionKey: 'profession.medic.desc',
             effects: [{ type: 'max_hp_flat', value: 10 }],
+          },
+          {
+            professionId: 'engineer',
+            nameKey: 'profession.engineer.name',
+            descriptionKey: 'profession.engineer.desc',
+            minLevel: 6,
+            effects: [{ type: 'ap_flat', value: 2 }],
           },
         ],
       },
@@ -2467,6 +2524,17 @@ describe('location arena entry', () => {
     const currentBtn = document.querySelector('.profession-card.current .profession-choose-btn');
     expect(currentBtn.textContent).toBe(t('ui.profession.current_card'));
     expect(currentBtn.disabled).toBe(true);
+
+    const engineerCard = [...document.querySelectorAll('.profession-card')].find(
+      (card) => card.textContent.includes(t('profession.engineer.name')),
+    );
+    expect(engineerCard.querySelector('.profession-card-lock').textContent).toBe(
+      t('ui.profession.unlock_level', { level: 6 }),
+    );
+    expect(engineerCard.querySelector('.profession-choose-btn').disabled).toBe(true);
+    expect(engineerCard.querySelector('.profession-choose-btn').textContent).toBe(
+      t('ui.profession.level_locked', { level: 6 }),
+    );
 
     const switchBtn = [...document.querySelectorAll('.profession-choose-btn')].find(
       (button) => button.textContent === t('ui.profession.change_confirm'),

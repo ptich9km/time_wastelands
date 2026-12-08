@@ -28,7 +28,7 @@ export interface ProfessionBonuses {
   dodgeBonusFlat: number;
 }
 
-export type ChooseProfessionError = 'already_chosen' | 'not_found';
+export type ChooseProfessionError = 'already_chosen' | 'not_found' | 'level';
 export type ChooseProfessionResult =
   | { ok: true }
   | { ok: false; error: ChooseProfessionError };
@@ -37,7 +37,8 @@ export type ChangeProfessionError =
   | 'not_chosen'
   | 'not_found'
   | 'same_profession'
-  | 'not_enough_money';
+  | 'not_enough_money'
+  | 'level';
 export type ChangeProfessionResult =
   | { ok: true }
   | { ok: false; error: ChangeProfessionError };
@@ -163,7 +164,7 @@ function applyProfession(
  */
 export function chooseProfession(
   db: Database.Database,
-  character: Pick<CharacterRow, 'profession'>,
+  character: Pick<CharacterRow, 'profession' | 'level'>,
   professionId: string,
   professions: Profession[],
   perks: Perk[] = [],
@@ -171,13 +172,24 @@ export function chooseProfession(
   if (character.profession !== null) {
     return { ok: false, error: 'already_chosen' };
   }
-  if (!getProfession(professionId, professions)) {
+  const profession = getProfession(professionId, professions);
+  if (!profession) {
     return { ok: false, error: 'not_found' };
+  }
+  if (character.level < profession.minLevel) {
+    return { ok: false, error: 'level' };
   }
   return db.transaction((): ChooseProfessionResult => {
     const fresh = getCharacterRow(db);
     if (fresh?.profession !== null) {
       return { ok: false, error: 'already_chosen' };
+    }
+    const freshProfession = getProfession(professionId, professions);
+    if (!fresh || !freshProfession) {
+      return { ok: false, error: 'not_found' };
+    }
+    if (fresh.level < freshProfession.minLevel) {
+      return { ok: false, error: 'level' };
     }
     applyProfession(db, professionId, professions, perks, 0);
     return { ok: true };
@@ -191,7 +203,7 @@ export function chooseProfession(
  */
 export function changeProfession(
   db: Database.Database,
-  character: Pick<CharacterRow, 'profession'>,
+  character: Pick<CharacterRow, 'profession' | 'level'>,
   professionId: string,
   professions: Profession[],
   perks: Perk[] = [],
@@ -203,8 +215,12 @@ export function changeProfession(
   if (character.profession === professionId) {
     return { ok: false, error: 'same_profession' };
   }
-  if (!getProfession(professionId, professions)) {
+  const profession = getProfession(professionId, professions);
+  if (!profession) {
     return { ok: false, error: 'not_found' };
+  }
+  if (character.level < profession.minLevel) {
+    return { ok: false, error: 'level' };
   }
   const fee = Math.max(0, Math.trunc(cost));
   return db.transaction((): ChangeProfessionResult => {
@@ -214,6 +230,13 @@ export function changeProfession(
     }
     if (fresh.profession === professionId) {
       return { ok: false, error: 'same_profession' };
+    }
+    const freshProfession = getProfession(professionId, professions);
+    if (!freshProfession) {
+      return { ok: false, error: 'not_found' };
+    }
+    if (fresh.level < freshProfession.minLevel) {
+      return { ok: false, error: 'level' };
     }
     if (fresh.money < fee) {
       return { ok: false, error: 'not_enough_money' };

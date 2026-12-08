@@ -1208,6 +1208,19 @@ export function renderLocation(root, locationId, options) {
     return variants[hash % variants.length];
   }
 
+  function showPoiFoundLabel(anchor, loot) {
+    if (!sceneEl) return;
+    const label = document.createElement('span');
+    label.className = 'scene-poi-found';
+    label.textContent = t('ui.location.poi.found', { loot });
+    label.style.left = anchor?.style.left || '50%';
+    label.style.top = anchor?.style.top || '70%';
+    sceneEl.append(label);
+    const remove = () => label.remove();
+    label.addEventListener('animationend', remove, { once: true });
+    window.setTimeout(remove, 2600);
+  }
+
   async function searchPoiFromScene(poi, button) {
     if (busy) return;
     busy = true;
@@ -1229,7 +1242,9 @@ export function renderLocation(root, locationId, options) {
       const loot = (res.data.loot ?? [])
         .map((entry) => `${t(entry.nameKey)} ×${entry.qty}`)
         .join(', ');
-      messageEl.textContent = t('ui.location.poi.found', { loot });
+      // Keep the result on the object the player clicked instead of moving
+      // their eyes to the action-panel footer.
+      showPoiFoundLabel(button, loot);
       renderActions();
       refreshScenePois();
       return;

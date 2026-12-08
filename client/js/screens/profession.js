@@ -45,10 +45,14 @@ function effectText(effect) {
   return t(`ui.profession.effect.${meta.key}`, { value });
 }
 
-function buildCard(profession, onChoose, currentId) {
+function buildCard(profession, onChoose, currentId, playerLevel) {
   const card = document.createElement('div');
   const isCurrent = Boolean(currentId) && profession.professionId === currentId;
-  card.className = `profession-card${isCurrent ? ' current' : ''}`;
+  const minLevel = profession.minLevel ?? 1;
+  const locked = playerLevel < minLevel;
+  card.className = `profession-card${isCurrent ? ' current' : ''}${
+    locked ? ' locked' : ''
+  }`;
 
   const head = document.createElement('div');
   head.className = 'profession-card-head';
@@ -61,6 +65,13 @@ function buildCard(profession, onChoose, currentId) {
   const desc = document.createElement('p');
   desc.className = 'profession-card-desc';
   desc.textContent = t(profession.descriptionKey);
+
+  const lockNote = document.createElement('p');
+  lockNote.className = 'profession-card-lock';
+  lockNote.textContent = locked
+    ? t('ui.profession.unlock_level', { level: minLevel })
+    : '';
+  lockNote.hidden = !locked;
 
   const effects = document.createElement('div');
   effects.className = 'profession-effects';
@@ -75,17 +86,20 @@ function buildCard(profession, onChoose, currentId) {
 
   const chooseBtn = document.createElement('button');
   chooseBtn.className = `btn profession-choose-btn${isCurrent ? ' is-current' : ''}`;
+  chooseBtn.dataset.locked = locked ? '1' : '0';
   chooseBtn.textContent = isCurrent
     ? t('ui.profession.current_card')
-    : currentId
-      ? t('ui.profession.change_confirm')
-      : t('ui.profession.choose_confirm');
-  chooseBtn.disabled = isCurrent;
-  if (!isCurrent) {
+    : locked
+      ? t('ui.profession.level_locked', { level: minLevel })
+      : currentId
+        ? t('ui.profession.change_confirm')
+        : t('ui.profession.choose_confirm');
+  chooseBtn.disabled = isCurrent || locked;
+  if (!isCurrent && !locked) {
     chooseBtn.addEventListener('click', () => onChoose(profession.professionId));
   }
 
-  card.append(head, desc, effects, chooseBtn);
+  card.append(head, desc, lockNote, effects, chooseBtn);
   return card;
 }
 
@@ -149,7 +163,10 @@ export function openProfessionModal(options = {}) {
     for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
       grid.querySelectorAll('.profession-choose-btn')
     )) {
-      btn.disabled = value || btn.classList.contains('is-current');
+      btn.disabled =
+        value ||
+        btn.classList.contains('is-current') ||
+        btn.dataset.locked === '1';
     }
     cancelBtn.disabled = value;
   }
@@ -164,6 +181,7 @@ export function openProfessionModal(options = {}) {
     'active_battle',
     'active_dungeon_run',
     'active_mission_run',
+    'level',
   ]);
 
   function errorText(code) {
@@ -219,8 +237,9 @@ export function openProfessionModal(options = {}) {
     warning.textContent = `⚠ ${currentId
       ? t('ui.profession.warning_change', { cost: data.changeCost ?? 0 })
       : t('ui.profession.warning_choose')}`;
+    const playerLevel = data.level ?? options.level ?? 1;
     for (const profession of data.available ?? []) {
-      grid.append(buildCard(profession, choose, currentId));
+      grid.append(buildCard(profession, choose, currentId, playerLevel));
     }
   })();
 

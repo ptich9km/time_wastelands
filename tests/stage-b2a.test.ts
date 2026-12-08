@@ -221,7 +221,7 @@ describe('professions: changeProfession', () => {
   beforeEach(() => { db = makeDb(); });
   afterEach(() => db.close());
 
-  it('medic → engineer removes the old +10 HP and adds +2 AP', () => {
+  it('medic → mercenary removes the old +10 HP and adds +3 AP', () => {
     const character = getCharacter(db)!;
     expect(chooseProfession(db, character, 'medic', PROFESSIONS, PERKS).ok).toBe(true);
     const medic = getCharacter(db)!;
@@ -234,17 +234,42 @@ describe('professions: changeProfession', () => {
     const result = changeProfession(
       db,
       getCharacter(db)!,
-      'engineer',
+      'mercenary',
       PROFESSIONS,
       PERKS,
       cost,
     );
     expect(result.ok).toBe(true);
     const changed = getCharacter(db)!;
-    expect(changed.profession).toBe('engineer');
+    expect(changed.profession).toBe('mercenary');
     expect(changed.hp_max).toBe(65);
-    expect(changed.ap_max).toBe(23);
+    expect(changed.ap_max).toBe(24);
     expect(changed.money).toBe(700);
+  });
+
+  it('late paths (engineer, psionik) require level 6', () => {
+    const levelOne = getCharacter(db)!;
+    expect(chooseProfession(db, levelOne, 'engineer', PROFESSIONS)).toEqual({
+      ok: false,
+      error: 'level',
+    });
+    expect(chooseProfession(db, levelOne, 'psionik', PROFESSIONS)).toEqual({
+      ok: false,
+      error: 'level',
+    });
+
+    updateCharacter(db, { id: 1, level: 6 });
+    const levelSix = getCharacter(db)!;
+    expect(chooseProfession(db, levelSix, 'engineer', PROFESSIONS).ok).toBe(true);
+  });
+
+  it('rejects a late-path change below level 6', () => {
+    const character = getCharacter(db)!;
+    expect(chooseProfession(db, character, 'stalker', PROFESSIONS).ok).toBe(true);
+    updateCharacter(db, { id: 1, money: 1000 });
+    expect(
+      changeProfession(db, getCharacter(db)!, 'psionik', PROFESSIONS, [], 300),
+    ).toEqual({ ok: false, error: 'level' });
   });
 
   it('rejects the current profession and unknown ids without charging', () => {
@@ -396,6 +421,26 @@ describe('professions REST API', () => {
     const body = res.json();
     expect(body.available).toHaveLength(7);
     expect(body.current).toBeNull();
+    expect(body.level).toBe(1);
+    expect(
+      body.available.find((entry: { professionId: string }) => entry.professionId === 'engineer')
+        .minLevel,
+    ).toBe(6);
+    expect(
+      body.available.find((entry: { professionId: string }) => entry.professionId === 'psionik')
+        .minLevel,
+    ).toBe(6);
+  });
+
+  it('POST /api/profession/choose: a level-6 path below level 6 → 400 level', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/profession/choose',
+      payload: { professionId: 'engineer' },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: 'level' });
+    expect(getCharacter(db)!.profession).toBeNull();
   });
 
   it('POST /api/profession/choose → 200, повторно → 400 already_chosen', async () => {

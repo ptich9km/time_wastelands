@@ -106,7 +106,14 @@ function detailStatNodes(item, baseItem = null) {
       );
     }
     if (item.pen !== undefined) push(t('ui.inventory.detail.pen', { pen: item.pen }));
-    if (item.apCost !== undefined) push(t('ui.inventory.detail.ap', { ap: item.apCost }));
+    if (item.apCost !== undefined) {
+      push(t(
+        item.weaponCategory === 'melee'
+          ? 'ui.inventory.detail.ap_melee'
+          : 'ui.inventory.detail.ap',
+        { ap: item.apCost },
+      ));
+    }
     if (item.ammoType) {
       push(t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
     }
