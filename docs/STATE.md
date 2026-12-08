@@ -2,7 +2,7 @@
 
 Updated: 2026-12-08
 Branch: `master`
-Last pushed commit: `2aa09d1` (`fix(game): clamp set HP to the persisted maximum`); docs commit on top.
+Last pushed commit: `4d31a4a` (`docs: record v0.22 navigation and HP fixes`).
 Pending commit: none; navigation v0.22 and the HP/history fixes are pushed. Next session starts with boss-tier abilities.
 
 ## Closed
