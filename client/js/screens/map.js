@@ -113,8 +113,10 @@ function routeDistanceMap(fromId, byId, locations) {
   return distances;
 }
 
-// options: { onCharacter(), onLocation(id), onTraveled(travelResult) }
+// options: { onCharacter(), onLocation(id), onTraveled(travelResult),
+//            focusLocationId?, initialState?, onStateChange(patch) }
 export function renderMap(root, options) {
+  const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
   wrap.className = 'map-screen';
 
@@ -159,6 +161,12 @@ export function renderMap(root, options) {
     option.textContent = t(`ui.map.filter.${key}`);
     filter.append(option);
   }
+  if (typeof initial.filter === 'string' && filter.querySelector(`option[value="${initial.filter}"]`)) {
+    filter.value = initial.filter;
+  }
+  if (typeof initial.search === 'string') search.value = initial.search;
+  filter.addEventListener('change', () => options.onStateChange?.({ filter: filter.value }));
+  search.addEventListener('input', () => options.onStateChange?.({ search: search.value }));
   sidebarHead.append(search, filter);
   const placeList = document.createElement('div');
   placeList.className = 'map-place-list';
@@ -298,8 +306,9 @@ export function renderMap(root, options) {
     let byId = new Map(data.locations.map((loc) => [loc.id, loc]));
     let current = byId.get(data.current);
     let adjacent = new Set((current?.connections ?? []).map((conn) => conn.to));
-    let selectedId = data.current;
-    let routePath = [data.current];
+    const focusId = options.focusLocationId;
+    let selectedId = focusId && byId.has(focusId) ? focusId : data.current;
+    let routePath = bfsPath(data.current, selectedId, byId) ?? [data.current];
     let traveling = false;
     let autoRunning = false;
 
@@ -505,12 +514,26 @@ export function renderMap(root, options) {
       panel.innerHTML = lines.join('');
       const actions = document.createElement('div');
       actions.className = 'map-panel-actions';
-      const open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'btn btn-secondary map-open-btn';
-      open.textContent = t('ui.map.button.open');
-      open.addEventListener('click', () => options.onLocation(loc.id));
-      actions.append(open);
+      if (isCurrent) {
+        const open = document.createElement('button');
+        open.type = 'button';
+        open.className = 'btn btn-secondary map-open-btn';
+        open.textContent = t('ui.map.button.open');
+        open.addEventListener('click', () => options.onLocation(loc.id));
+        actions.append(open);
+      } else {
+        // A foreign location is a preview, not a place the player stands in.
+        // The button shows the road instead of opening a dead-end screen.
+        const route = document.createElement('button');
+        route.type = 'button';
+        route.className = 'btn btn-secondary map-route-btn';
+        route.textContent = t('ui.map.button.route');
+        route.addEventListener('click', () => {
+          setSelected(loc.id);
+          panel.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+        });
+        actions.append(route);
+      }
       if (!isCurrent && isAdjacent) {
         const go = document.createElement('button');
         go.type = 'button';
@@ -831,7 +854,7 @@ export function renderMap(root, options) {
       markers.replaceChildren(frag);
     };
 
-    setSelected(data.current);
+    setSelected(selectedId);
     redrawMarkers();
   })();
 }

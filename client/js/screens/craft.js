@@ -108,6 +108,7 @@ function tabLabel(key) {
 
 // options: { onBack(), onCharacter(), onInventory(), onCharacterUpdated(character) }
 export function renderCraft(root, options = {}) {
+  const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
   wrap.className = 'craft-screen';
 
@@ -123,15 +124,11 @@ export function renderCraft(root, options = {}) {
   inventoryBtn.className = 'btn btn-secondary';
   inventoryBtn.textContent = t('ui.craft.button.inventory');
   inventoryBtn.addEventListener('click', () => options.onInventory?.());
-  const characterBtn = document.createElement('button');
-  characterBtn.className = 'btn btn-secondary';
-  characterBtn.textContent = t('ui.craft.button.character');
-  characterBtn.addEventListener('click', () => options.onCharacter?.());
   const backBtn = document.createElement('button');
   backBtn.className = 'btn btn-secondary';
   backBtn.textContent = t('ui.craft.button.back');
   backBtn.addEventListener('click', () => options.onBack?.());
-  buttons.append(inventoryBtn, characterBtn, backBtn);
+  buttons.append(inventoryBtn, backBtn);
   head.append(title, buttons);
 
   const moneyEl = document.createElement('p');
@@ -207,11 +204,11 @@ export function renderCraft(root, options = {}) {
   let activeJob = null;
   let jobTimer = null;
   let notice = '';
-  let activeTab = 'craft';
-  let activeFilter = 'all';
+  let activeTab = initial.tab === 'upgrades' ? 'upgrades' : 'craft';
+  let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
   // v0.8: recipe sort is category-first, then level; the button flips the
   // level direction so high-tier recipes can be reached without scrolling.
-  let levelDesc = false;
+  let levelDesc = Boolean(initial.levelDesc);
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
   const results = new Map();
   // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
@@ -222,7 +219,18 @@ export function renderCraft(root, options = {}) {
   let armorTiers = null;
   const armorSetsById = new Map();
   // v0.9: recipes are compact by default; only one is expanded at a time.
-  let expandedRecipeId = null;
+  let expandedRecipeId = typeof initial.expandedRecipeId === 'string'
+    ? initial.expandedRecipeId
+    : null;
+
+  function persistView() {
+    options.onStateChange?.({
+      tab: activeTab,
+      filter: activeFilter,
+      levelDesc,
+      expandedRecipeId,
+    });
+  }
 
   function countItem(itemId) {
     return inventory
@@ -479,6 +487,7 @@ export function renderCraft(root, options = {}) {
     activeTab = tab;
     notice = '';
     errorEl.textContent = '';
+    persistView();
     render();
   }
 
@@ -520,6 +529,7 @@ export function renderCraft(root, options = {}) {
     list.append(
       renderItemFilterBar(activeFilter, (filter) => {
         activeFilter = filter;
+        persistView();
         render();
       }, available),
     );
@@ -532,6 +542,7 @@ export function renderCraft(root, options = {}) {
     sortBtn.title = t('ui.craft.sort.hint');
     sortBtn.addEventListener('click', () => {
       levelDesc = !levelDesc;
+      persistView();
       render();
     });
     sortBar.append(sortBtn);
@@ -936,6 +947,7 @@ export function renderCraft(root, options = {}) {
     summary.append(icon, main, inputStrip, chevron);
     summary.addEventListener('click', () => {
       expandedRecipeId = expanded ? null : recipe.recipeId;
+      persistView();
       render();
     });
     card.append(summary);

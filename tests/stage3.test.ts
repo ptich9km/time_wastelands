@@ -15,9 +15,11 @@ import { characterRoutes } from '../server/api/character';
 import { worldRoutes } from '../server/api/world';
 import { loadGameData, type GameData } from '../server/schemas/loader';
 import type { WorldFile } from '../server/schemas/world';
+import { loadI18n, setI18n } from '../server/i18n';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
+setI18n(loadI18n(DATA_DIR));
 const world = gameData.world;
 
 // Tiny test world with an asymmetric connection (a → b exists, b → a does not).
@@ -184,6 +186,33 @@ describe('world API', () => {
     const neighbor = getWorldState(app.db, 'old_crossing');
     expect(neighbor).not.toBeNull();
     expect(neighbor!.lastVisitedAt).toBeNull();
+  });
+
+  it('rolls an encounter on a later auto-path step, not only on the final arrival', async () => {
+    await post('/api/character', { name: 'Странник' });
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0.999);
+    const first = await post('/api/travel', { to: 'ash_road' });
+    expect(first.status).toBe(200);
+    const firstData = await first.json();
+    expect(firstData.battle).toBeNull();
+    expect(firstData.toLocationId).toBe('ash_road');
+
+    // The auto-walk sends one /api/travel per adjacent step. The second step
+    // must use the same encounter roll as a manual step. Keep the mock cycling
+    // after the first call: a constant RNG makes rollObstacles loop forever.
+    let calls = 0;
+    random.mockImplementation(() => {
+      calls += 1;
+      return calls === 1 ? 0 : (calls * 0.37) % 1;
+    });
+    const second = await post('/api/travel', { to: 'old_crossing' });
+    random.mockRestore();
+    const secondData = await second.json();
+    expect(second.status).toBe(200);
+    expect(secondData.toLocationId).toBe('old_crossing');
+    expect(secondData.battle).toBeTruthy();
+    expect(secondData.battle.participants.some((p: { kind: string }) => p.kind === 'mob'))
+      .toBe(true);
   });
 
   it('POST /api/travel: не сосед → 400 not_adjacent, чужой id → 400 unknown_location', async () => {

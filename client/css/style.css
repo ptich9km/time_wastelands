@@ -5529,6 +5529,22 @@ img.faction-card-icon {
   color: var(--accent);
 }
 
+.nearby-title-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nearby-title-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.nearby-title-link:disabled {
+  cursor: default;
+}
+
 .nearby-brief {
   display: flex;
   flex-direction: column;
@@ -7288,5 +7304,84 @@ img.faction-card-icon {
 @media (max-width: 1100px) {
   .battle-layout {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* v0.22: persistent in-game navigation between the two old hubs. */
+.game-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 12px 0 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.game-nav[hidden] {
+  display: none;
+}
+
+.game-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.game-nav-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.game-nav-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(201, 162, 39, 0.08);
+  font-weight: 600;
+}
+
+.game-nav-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.game-nav-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.game-nav-icon[data-icon='character'] {
+  background-image: url('/assets/icons/ui/nav_character.png');
+}
+
+.game-nav-icon[data-icon='location'] {
+  background-image: url('/assets/icons/ui/battle_move.png');
+}
+
+.game-nav-icon[data-icon='map'] {
+  background-image: url('/assets/icons/ui/nav_map.png');
+}
+
+.game-nav-icon[data-icon='quests'] {
+  background-image: url('/assets/icons/ui/nav_quests.png');
+}
+
+/* The rail is 300px wide + 20px right margin. Reserve that strip so it cannot
+   cover panels on 1280–1920 layouts. */
+@media (min-width: 1280px) {
+  body:has(.right-rail) .screen {
+    max-width: min(1600px, calc(100vw - 360px));
+    margin-left: auto;
+    margin-right: 340px;
   }
 }

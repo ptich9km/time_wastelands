@@ -396,12 +396,18 @@ export function renderLocation(root, locationId, options) {
   mapBtn.textContent = t('ui.location.button.map');
   mapBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
   mapBtn.addEventListener('click', () => options.onMap());
+  const routeBtn = document.createElement('button');
+  routeBtn.className = 'btn btn-secondary location-route-btn';
+  routeBtn.textContent = t('ui.location.button.route');
+  routeBtn.prepend(spriteIcon(['/assets/icons/ui/battle_move.png'], '➜', 'ui-icon'));
+  routeBtn.hidden = true;
+  routeBtn.addEventListener('click', () => options.onMap(currentLoc?.id));
   const charBtn = document.createElement('button');
   charBtn.className = 'btn btn-secondary';
   charBtn.textContent = t('ui.location.button.character');
   charBtn.prepend(spriteIcon(['/assets/icons/ui/nav_character.png'], '👤', 'ui-icon'));
   charBtn.addEventListener('click', () => options.onCharacter());
-  buttons.append(mapBtn, charBtn);
+  buttons.append(mapBtn, routeBtn, charBtn);
   head.append(title, buttons);
 
   const body = document.createElement('div');
@@ -886,6 +892,7 @@ export function renderLocation(root, locationId, options) {
     dungeonCatalog = catalog;
 
     title.textContent = `${t(loc.nameKey)}${loc.isCurrent ? ` — ${t('ui.location.current')}` : ''}`;
+    routeBtn.hidden = loc.isCurrent;
 
     const meta = document.createElement('p');
     meta.className = 'location-meta';
@@ -1146,6 +1153,9 @@ export function renderLocation(root, locationId, options) {
     if (battleTitle && battleSection) body.append(battleTitle, battleSection);
     body.append(connTitle, connList);
     renderActions();
-    renderNearbyPanel(loc, { onBattle: options.onBattle });
+    renderNearbyPanel(loc, {
+      onBattle: options.onBattle,
+      onOpenLocation: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+    });
   })();
 }

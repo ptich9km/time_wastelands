@@ -16,7 +16,7 @@ export function renderFaction(root, options = {}) {
   title.textContent = t('ui.faction.title');
   const back = document.createElement('button');
   back.className = 'btn btn-secondary';
-  back.textContent = t('ui.inventory.button.close');
+  back.textContent = t('ui.location.button.character');
   back.addEventListener('click', () => options.onBack?.());
   head.append(title, back);
 

@@ -165,11 +165,7 @@ export async function renderDungeon(container, options = {}) {
   charBtn.className = 'btn btn-secondary';
   charBtn.textContent = t('ui.location.button.character');
   charBtn.addEventListener('click', () => options.onCharacter?.());
-  const invBtn = document.createElement('button');
-  invBtn.className = 'btn btn-secondary';
-  invBtn.textContent = t('ui.inventory.title');
-  invBtn.addEventListener('click', () => options.onInventory?.());
-  nav.append(charBtn, invBtn);
+  nav.append(charBtn);
   header.append(heading, nav);
 
   const bossAlert =

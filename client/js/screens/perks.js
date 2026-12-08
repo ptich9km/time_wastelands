@@ -360,6 +360,7 @@ function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
 
 // options: { onBack(), onCharacter(), onCharacterUpdated(character) }
 export function renderPerks(root, options = {}) {
+  const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
   wrap.className = 'perks-screen';
 
@@ -376,11 +377,7 @@ export function renderPerks(root, options = {}) {
   backBtn.className = 'btn btn-secondary';
   backBtn.textContent = t('ui.perks.button.back');
   backBtn.addEventListener('click', () => options.onBack?.());
-  const charBtn = document.createElement('button');
-  charBtn.className = 'btn btn-secondary';
-  charBtn.textContent = t('ui.location.button.character');
-  charBtn.addEventListener('click', () => (options.onCharacter ?? options.onBack)?.());
-  buttons.append(backBtn, charBtn);
+  buttons.append(backBtn);
   header.append(title, points, buttons);
 
   const errorEl = document.createElement('p');
@@ -401,7 +398,7 @@ export function renderPerks(root, options = {}) {
   points.textContent = t('ui.character.perk_points', { n: 0 });
 
   let state = null;
-  let activeBranch = 'combat';
+  let activeBranch = BRANCHES.includes(initial.branch) ? initial.branch : 'combat';
   let selectedId = null;
   let groups = [];
   let groupsById = new Map();
@@ -448,6 +445,7 @@ export function renderPerks(root, options = {}) {
         selectedId = null;
         renderTabs();
         renderTree();
+        options.onStateChange?.({ branch });
       });
       tabs.append(button);
     }

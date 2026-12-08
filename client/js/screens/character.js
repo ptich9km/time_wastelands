@@ -343,7 +343,7 @@ export function renderCharacter(root, character, options = {}) {
       const locationBtn = document.createElement('button');
       locationBtn.className = 'btn';
       locationBtn.textContent = t('ui.character.button.location');
-      locationBtn.prepend(spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'ui-icon'));
+      locationBtn.prepend(spriteIcon(['/assets/icons/ui/battle_move.png'], '➜', 'ui-icon'));
       locationBtn.addEventListener('click', () => options.onLocation());
       nav.append(locationBtn);
     }

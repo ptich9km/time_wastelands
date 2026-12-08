@@ -390,6 +390,17 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   const actions = document.createElement('div');
   actions.className = 'quest-actions';
 
+  const mapTarget = (quest.objectives ?? []).find(
+    (objective) => objective.targetLocationId,
+  )?.targetLocationId;
+  if (mapTarget && handlers.onShowOnMap) {
+    const mapBtn = document.createElement('button');
+    mapBtn.className = 'btn btn-secondary quest-map';
+    mapBtn.textContent = t('ui.quest.show_on_map');
+    mapBtn.addEventListener('click', () => handlers.onShowOnMap(mapTarget));
+    actions.append(mapBtn);
+  }
+
   if (quest.status === 'available') {
     if (quest.canStart) {
       const takeBtn = document.createElement('button');
@@ -416,9 +427,11 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
 }
 
 // options: { onBack(), onCharacter(), onCharacterUpdated(character),
-//            focusQuestId } — focusQuestId comes from a quest-tracker click and
-// opens the matching tab, highlights the card and scrolls to it once.
+//            focusQuestId, onShowOnMap(locationId), initialState,
+//            onStateChange(patch) } — focusQuestId comes from a quest-tracker
+// click and opens the matching tab, highlights the card and scrolls to it once.
 export function renderQuests(root, options = {}) {
+  const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
   wrap.className = 'quests-screen';
 
@@ -434,11 +447,7 @@ export function renderQuests(root, options = {}) {
   backBtn.className = 'btn btn-secondary';
   backBtn.textContent = t('ui.quest.button.back');
   backBtn.addEventListener('click', () => options.onBack?.());
-  const charBtn = document.createElement('button');
-  charBtn.className = 'btn btn-secondary';
-  charBtn.textContent = t('ui.quest.button.character');
-  charBtn.addEventListener('click', () => (options.onCharacter ?? options.onBack)?.());
-  buttons.append(backBtn, charBtn);
+  buttons.append(backBtn);
   header.append(title, buttons);
 
   const tabsEl = document.createElement('div');
@@ -458,15 +467,21 @@ export function renderQuests(root, options = {}) {
   root.replaceChildren(wrap);
 
   let state = null;
-  let activeTab = 'available';
+  let activeTab = TABS.includes(initial.tab) ? initial.tab : 'available';
   // v0.8: by default the quest log shows only offers the character can take.
   // The filter can also show locked offers or everything.
-  let availableFilter = 'can';
+  let availableFilter = ['can', 'cannot', 'all'].includes(initial.filter)
+    ? initial.filter
+    : 'can';
   // v0.8: after turning in a chain step, jump to the available tab and pin every
   // newly opened step to the top so the player never has to hunt through the
   // list. Some chains open several parallel steps (the workshop branch).
   let nextQuestIds = new Set();
   let focusQuestId = options.focusQuestId ?? null;
+
+  function persistView() {
+    options.onStateChange?.({ tab: activeTab, filter: availableFilter });
+  }
 
   // One-shot focus: select the tab that owns the quest, then highlight and
   // scroll to its card. Later renders (start/claim) must not jump again.
@@ -511,6 +526,7 @@ export function renderQuests(root, options = {}) {
         availableFilter = value;
         renderFilters();
         renderList();
+        persistView();
       });
       filterEl.append(btn);
     }
@@ -528,6 +544,7 @@ export function renderQuests(root, options = {}) {
         activeTab = tab;
         renderTabs();
         renderList();
+        persistView();
       });
       tabsEl.append(btn);
     }
@@ -583,7 +600,7 @@ export function renderQuests(root, options = {}) {
       listEl.append(
         buildCard(
           quest,
-          { onStart: start, onClaim: claim },
+          { onStart: start, onClaim: claim, onShowOnMap: options.onShowOnMap },
           chainInfo.get(quest.questId),
           nextQuestIds.has(quest.questId),
           all,
@@ -612,6 +629,7 @@ export function renderQuests(root, options = {}) {
       nextQuestIds = new Set();
       renderTabs();
       renderList();
+      persistView();
       options.onQuestsChanged?.();
       return;
     }
@@ -635,6 +653,7 @@ export function renderQuests(root, options = {}) {
       activeTab = next.length > 0 ? 'available' : 'turned_in';
       renderTabs();
       renderList();
+      persistView();
       options.onQuestsChanged?.();
       return;
     }
@@ -662,6 +681,7 @@ export function renderQuests(root, options = {}) {
       }
       renderTabs();
       renderList();
+      persistView();
       applyFocus();
     }
   })();

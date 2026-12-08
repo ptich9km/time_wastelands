@@ -338,9 +338,16 @@ export async function renderNearbyPanel(loc, options = {}) {
   panel.className = 'nearby-panel';
   panel.append(buildLocationBrief(loc));
 
-  const title = document.createElement('p');
-  title.className = 'nearby-title';
+  const title = document.createElement('button');
+  title.type = 'button';
+  title.className = 'nearby-title nearby-title-link';
   title.textContent = `${t('ui.location.players.title')} · ${players.length}`;
+  if (options.onOpenLocation) {
+    title.title = t('ui.nav.location');
+    title.addEventListener('click', () => options.onOpenLocation());
+  } else {
+    title.disabled = true;
+  }
 
   const list = document.createElement('div');
   list.className = 'nearby-list';

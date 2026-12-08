@@ -54,6 +54,17 @@ let screen = 'auth';
 let currentLocationId = null;
 let currentBattleId = null;
 let currentShopId = null;
+// v0.22: map focus comes from a quest objective or a foreign location preview.
+let currentMapFocusId = null;
+// Screen parameters are kept for the browser history entry and for restoring
+// the same view after Back/Forward.
+let currentParam = null;
+// In-memory view state survives screen switches but not a page reload. Screen
+// modules receive it as `initialState` and report changes through
+// `onStateChange`; direct screen tests therefore still start from defaults.
+const viewStates = new Map();
+const scrollPositions = new Map();
+let historyReady = false;
 // v0.9: the quest rail passes the clicked quest id into the quest log.
 let currentQuestId = null;
 // v0.5: the same craft screen can be opened as the Zarya workshop.
@@ -117,6 +128,83 @@ function openDefaultScreen() {
   if (!resumeScreen()) go('character');
 }
 
+function viewKey(name, param = null) {
+  if (name === 'location' || name === 'shop') return `${name}:${param ?? ''}`;
+  return name;
+}
+
+function getViewState(name) {
+  return viewStates.get(viewKey(name)) ?? {};
+}
+
+function setViewState(name, patch) {
+  viewStates.set(viewKey(name), { ...getViewState(name), ...patch });
+}
+
+function restoreScroll() {
+  const y = scrollPositions.get(viewKey(screen, currentParam));
+  if (!y) return;
+  const apply = () => window.scrollTo(0, y);
+  // Screens fetch their data asynchronously; retry after the first paint so a
+  // short list does not clamp the scroll before the real content arrives.
+  requestAnimationFrame(() => {
+    apply();
+    setTimeout(apply, 120);
+  });
+}
+
+function navGroupForScreen(name) {
+  if (name === 'map') return 'map';
+  if (name === 'quests') return 'quests';
+  if (
+    name === 'location' || name === 'shop' || name === 'bank'
+    || name === 'contracts' || name === 'craft' || name === 'dungeon'
+    || name === 'dungeon-result' || name === 'missions'
+  ) {
+    return 'location';
+  }
+  if (
+    name === 'character' || name === 'perks' || name === 'faction'
+    || name === 'inventory' || name === 'lobby'
+  ) {
+    return 'character';
+  }
+  return null;
+}
+
+function syncGameNav() {
+  const nav = document.getElementById('game-nav');
+  if (!nav) return;
+  const hidden = !character || tabLocked || RAIL_HIDDEN.has(screen);
+  nav.hidden = hidden;
+  if (hidden) return;
+  const active = navGroupForScreen(screen);
+  for (const btn of nav.querySelectorAll('[data-nav]')) {
+    const key = btn.getAttribute('data-nav');
+    btn.classList.toggle('active', key === active);
+    btn.setAttribute('aria-current', key === active ? 'page' : 'false');
+  }
+  const locationBtn = nav.querySelector('[data-nav="location"]');
+  if (locationBtn instanceof HTMLButtonElement) {
+    locationBtn.disabled = !character.location_id;
+  }
+}
+
+function navigateFromNav(key) {
+  if (!character) return;
+  if (key === 'character') {
+    if (screen !== 'character') go('character');
+  } else if (key === 'location' && character.location_id) {
+    if (screen !== 'location' || currentLocationId !== character.location_id) {
+      go('location', character.location_id);
+    }
+  } else if (key === 'map') {
+    if (screen !== 'map') go('map');
+  } else if (key === 'quests') {
+    if (screen !== 'quests') go('quests');
+  }
+}
+
 function syncUrl() {
   const url = new URL(window.location.href);
   if (screen === 'battle-map' && currentBattleId) {
@@ -124,23 +212,49 @@ function syncUrl() {
   } else {
     url.searchParams.delete('battle');
   }
-  window.history.replaceState(null, '', url);
+  window.history.replaceState(
+    { screen, param: currentParam },
+    '',
+    url,
+  );
 }
 
-function go(next, param = null) {
+function go(next, param = null, options = {}) {
+  const previousScreen = screen;
   // The lobby socket dies with the screen: the server treats a disconnect as
   // leaving the room, so keeping it open in the background would be a lie.
   if (screen === 'lobby' && next !== 'lobby') disposeLobbyScreen();
   if (screen === 'feed' && next !== 'feed') disposeFeedScreen();
+  if (screen) {
+    scrollPositions.set(viewKey(screen, currentParam), window.scrollY);
+  }
   screen = next;
+  currentParam = param;
   currentLocationId = next === 'location' ? param : null;
   currentBattleId = next === 'battle-map' ? param : null;
   currentShopId = next === 'shop' ? param : null;
+  currentMapFocusId = next === 'map' ? param : null;
   currentQuestId = next === 'quests' ? param : null;
   if (next !== 'dungeon-result') currentDungeonResult = null;
   rememberScreen(next, param);
-  syncUrl();
+
+  // v0.22: the browser Back button follows the in-game screens. The first
+  // render, both sides of a battle and same-screen parameter changes replace
+  // the current entry; a battle cannot be left through history (see the
+  // popstate guard in init()). Replacing on exit is what keeps a finished
+  // battle out of the Back stack.
+  if (options.history !== 'none') {
+    const replace = !historyReady
+      || next === 'battle-map'
+      || previousScreen === 'battle-map'
+      || next === previousScreen;
+    const state = { screen: next, param };
+    window.history[replace ? 'replaceState' : 'pushState'](state, '', window.location.href);
+    syncUrl();
+    historyReady = true;
+  }
   renderCurrent();
+  restoreScroll();
 }
 
 // v0.5 Arena: the old test battle is now the in-world first-fight trial.
@@ -249,7 +363,10 @@ async function refreshRightRail() {
     }
   }
   if (!loc || activeScreen !== screen || !character || RAIL_HIDDEN.has(screen)) return;
-  renderNearbyPanel(loc, { onBattle: (battleId) => go('battle-map', battleId) });
+  renderNearbyPanel(loc, {
+    onBattle: (battleId) => go('battle-map', battleId),
+    onOpenLocation: () => go('location', loc.id),
+  });
 }
 
 function syncLanguageButtons() {
@@ -268,6 +385,7 @@ function syncLanguageButtons() {
 function renderCurrent() {  // A blocked tab shows only the lock overlay; the first tab keeps the game.
   if (tabLocked) return;
   syncLanguageButtons();
+  syncGameNav();
   refreshTopbar();
   // The rail survives normal navigation. It is removed only when the player
   // leaves the game shell (login / character select / creation / battle).
@@ -339,10 +457,13 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onQuests: () => go('quests'),
       onQuestsChanged: () => { void refreshRightRail(); },
       onTraveled: (result) => handleTravelResult(result),
+      focusLocationId: currentMapFocusId,
+      initialState: getViewState('map'),
+      onStateChange: (patch) => setViewState('map', patch),
     });
   } else if (screen === 'location' && currentLocationId) {
     renderLocation(root, currentLocationId, {
-      onMap: () => go('map'),
+      onMap: (focusId) => go('map', focusId ?? null),
       onCharacter: () => go('character'),
       onQuests: () => go('quests'),
       onQuestsChanged: () => { void refreshRightRail(); },
@@ -370,6 +491,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
       onBack: () => go('location', character.location_id),
+      initialState: getViewState(`shop:${currentShopId}`),
+      onStateChange: (patch) => setViewState(`shop:${currentShopId}`, patch),
     });
   } else if (screen === 'bank') {
     renderBank(root, {
@@ -392,6 +515,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       titleKey: craftTitleKey,
+      initialState: getViewState('craft'),
+      onStateChange: (patch) => setViewState('craft', patch),
     });
   } else if (screen === 'faction') {
     renderFaction(root, {
@@ -405,6 +530,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onBack: () => go('character'),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
+      initialState: getViewState('perks'),
+      onStateChange: (patch) => setViewState('perks', patch),
     });
   } else if (screen === 'quests') {
     // C1b: claiming a quest grants XP/money/items, so the cached character is
@@ -415,6 +542,9 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       onQuestsChanged: () => { void refreshRightRail(); },
       focusQuestId: currentQuestId,
+      onShowOnMap: (locationId) => go('map', locationId),
+      initialState: getViewState('quests'),
+      onStateChange: (patch) => setViewState('quests', patch),
     });
     // The focus is one-shot: renderCurrent() can run again without the player
     // clicking another tracker row, and the log must not jump back.
@@ -609,6 +739,32 @@ function renderMusicButton() {
 
 async function init() {
   installThemedTooltips();
+  // Our own per-screen scroll memory replaces the browser's guess, which
+  // otherwise restores scroll before the async screen content exists.
+  if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('#game-nav [data-nav]')
+  )) {
+    btn.addEventListener('click', () => navigateFromNav(btn.dataset.nav ?? ''));
+  }
+  window.addEventListener('popstate', (event) => {
+    if (!historyReady) return;
+    if (screen === 'battle-map') {
+      // A fight owns the tab: restore the battle entry instead of leaving it.
+      const url = new URL(window.location.href);
+      if (currentBattleId) url.searchParams.set('battle', currentBattleId);
+      window.history.pushState(
+        { screen: 'battle-map', param: currentBattleId },
+        '',
+        url,
+      );
+      return;
+    }
+    const state = event.state;
+    if (!state || typeof state.screen !== 'string') return;
+    if (state.screen === screen && (state.param ?? null) === currentParam) return;
+    go(state.screen, state.param ?? null, { history: 'none' });
+  });
   for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
     document.querySelectorAll('.lang-btn[data-lang]')
   )) {

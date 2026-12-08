@@ -78,6 +78,7 @@ function ammoRounds(row) {
 
 // options: { onBack() }
 export function renderShop(root, shopId, options) {
+  const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
   wrap.className = 'shop-screen';
 
@@ -153,8 +154,17 @@ export function renderShop(root, shopId, options) {
   let shop = null;
   let character = null;
   let inventory = [];
-  let activeTab = 'buy';
-  let activeFilter = 'all';
+  let activeTab = initial.tab === 'sell' ? 'sell' : 'buy';
+  let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
+
+  if (activeTab === 'sell') {
+    buyTab.classList.remove('active');
+    sellTab.classList.add('active');
+  }
+
+  function persistView() {
+    options.onStateChange?.({ tab: activeTab, filter: activeFilter });
+  }
 
   // Balance updates always show the delta, so a trade never feels like the
   // number silently changed somewhere off-screen.
@@ -266,6 +276,7 @@ export function renderShop(root, shopId, options) {
       filterEl.replaceChildren(
         renderItemFilterBar(activeFilter, (next) => {
           activeFilter = next;
+          persistView();
           renderContent();
         }, available),
       );
@@ -623,12 +634,14 @@ export function renderShop(root, shopId, options) {
     activeTab = 'buy';
     buyTab.classList.add('active');
     sellTab.classList.remove('active');
+    persistView();
     renderContent();
   });
   sellTab.addEventListener('click', () => {
     activeTab = 'sell';
     sellTab.classList.add('active');
     buyTab.classList.remove('active');
+    persistView();
     renderContent();
   });
   refreshBtn.addEventListener('click', () => reload());

@@ -134,6 +134,32 @@ describe('quest log focus from the tracker', () => {
   });
 });
 
+describe('quest map shortcut', () => {
+  it('opens the map on the objective location', async () => {
+    const withTarget = quest('mine_scout', true);
+    withTarget.objectives = [{
+      type: 'explore',
+      targetId: 'mine_entrance',
+      count: 1,
+      descriptionKey: 'quest.mine_scout.obj',
+      targetNameKey: 'location.mine_entrance.name',
+      targetLocationId: 'mine_entrance',
+      targetLocationNameKey: 'location.mine_entrance.name',
+      targetHere: false,
+    }];
+    mocks.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [withTarget], active: [], completed: [] },
+    });
+    const onShowOnMap = vi.fn();
+    const root = document.getElementById('root');
+    renderQuests(root, { onShowOnMap });
+    await settle();
+    root.querySelector('.quest-map').click();
+    expect(onShowOnMap).toHaveBeenCalledWith('mine_entrance');
+  });
+});
+
 describe('quest target line', () => {
   it('renders the target location when the API supplies it', async () => {
     const withTarget = quest('mine_scout', true);

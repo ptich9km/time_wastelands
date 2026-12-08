@@ -122,7 +122,11 @@ function resetMocks() {
 
 describe('account entry routing', () => {
   beforeEach(() => {
-    document.body.innerHTML = '<div id="screen-root"></div><button class="lang-btn" data-lang="ru"></button><button class="lang-btn" data-lang="en"></button>';
+    document.body.innerHTML = '<div id="screen-root"></div>'
+      + '<nav id="game-nav" hidden>'
+      + '<button data-nav="character"></button><button data-nav="location"></button>'
+      + '<button data-nav="map"></button><button data-nav="quests"></button></nav>'
+      + '<button class="lang-btn" data-lang="ru"></button><button class="lang-btn" data-lang="en"></button>';
     window.history.replaceState(null, '', 'http://localhost:3000/');
     sessionStorage.clear();
     resetMocks();
@@ -147,6 +151,117 @@ describe('account entry routing', () => {
 
     expect(ru.hidden).toBe(true);
     expect(mocks.renderCharacter.mock.calls[0][2].onCharacterUpdated).toBeTypeOf('function');
+  });
+
+  it('shows the global nav and follows it without duplicating the active entry', async () => {
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [{ id: 1, name: 'First' }],
+        activeCharacterId: 1,
+      },
+    });
+    mocks.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { id: 1, location_id: 'zarya' } },
+    });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    const nav = document.getElementById('game-nav');
+    expect(nav.hidden).toBe(false);
+    expect(nav.querySelector('[data-nav="character"]').classList.contains('active')).toBe(true);
+
+    nav.querySelector('[data-nav="map"]').click();
+    await flush();
+    expect(mocks.renderMap).toHaveBeenCalledTimes(1);
+    expect(nav.querySelector('[data-nav="map"]').classList.contains('active')).toBe(true);
+
+    nav.querySelector('[data-nav="map"]').click();
+    await flush();
+    expect(mocks.renderMap).toHaveBeenCalledTimes(1);
+
+    nav.querySelector('[data-nav="location"]').click();
+    await flush();
+    expect(mocks.renderLocation).toHaveBeenCalledWith(
+      expect.anything(),
+      'zarya',
+      expect.any(Object),
+    );
+  });
+
+  it('blocks browser Back while a battle is active', async () => {
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [{ id: 1, name: 'First' }],
+        activeCharacterId: 1,
+      },
+    });
+    mocks.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { id: 1, location_id: 'zarya' } },
+    });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    const locationOptions = mocks.renderCharacter.mock.calls[0][2];
+    locationOptions.onLocation();
+    await flush();
+    const battleOptions = mocks.renderLocation.mock.calls[0][2];
+    battleOptions.onBattle('battle-1');
+    await flush();
+
+    window.dispatchEvent(new PopStateEvent('popstate', { state: { screen: 'character' } }));
+    await flush();
+
+    expect(mocks.renderBattleMap).toHaveBeenCalledTimes(1);
+    expect(window.history.state.screen).toBe('battle-map');
+    expect(window.location.search).toContain('battle=battle-1');
+  });
+
+  it('does not put a finished battle back into the Back stack', async () => {
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [{ id: 1, name: 'First' }],
+        activeCharacterId: 1,
+      },
+    });
+    mocks.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { id: 1, location_id: 'zarya' } },
+    });
+
+    const pushSpy = vi.spyOn(window.history, 'pushState');
+    const replaceSpy = vi.spyOn(window.history, 'replaceState');
+    await import('../client/js/main.js');
+    await flush();
+
+    mocks.renderCharacter.mock.calls[0][2].onLocation();
+    await flush();
+    mocks.renderLocation.mock.calls[0][2].onBattle('battle-1');
+    await flush();
+    expect(window.history.state.screen).toBe('battle-map');
+
+    await mocks.renderBattleMap.mock.calls[0][2].onAbandoned('zarya');
+    await flush();
+    expect(window.history.state.screen).toBe('location');
+    expect(mocks.renderBattleMap).toHaveBeenCalledTimes(1);
+
+    // Entering and leaving the battle must replace the current entry, not
+    // push another one, otherwise Back reopens the finished fight.
+    const pushedScreens = pushSpy.mock.calls.map(([state]) => state?.screen);
+    expect(pushedScreens.filter((name) => name === 'location')).toHaveLength(1);
+    expect(replaceSpy.mock.calls.some(([state]) => state?.screen === 'battle-map'))
+      .toBe(true);
+    expect(replaceSpy.mock.calls.some(([state]) => state?.screen === 'location'))
+      .toBe(true);
   });
 
   it('resumes the selected character on reload', async () => {

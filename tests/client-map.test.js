@@ -91,6 +91,40 @@ describe('world map 360×360', () => {
     expect(root.textContent).toContain('180,180');
   });
 
+  it('focuses a quest target and offers a route instead of a dead-end preview', async () => {
+    const onLocation = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, {
+      onCharacter: vi.fn(),
+      onLocation,
+      onTraveled: vi.fn(),
+      focusLocationId: 'ash_road',
+    });
+    await settle();
+
+    expect(root.querySelector('[data-location-id="ash_road"]').classList.contains('selected'))
+      .toBe(true);
+    const route = root.querySelector('.map-route-btn');
+    expect(route).not.toBeNull();
+    expect(route.textContent).toBe('ui.map.button.route');
+    expect(root.querySelector('.map-open-btn')).toBeNull();
+    route.click();
+    expect(onLocation).not.toHaveBeenCalled();
+  });
+
+  it('restores the map filter from the screen state', async () => {
+    const root = document.getElementById('root');
+    renderMap(root, {
+      onCharacter: vi.fn(),
+      onLocation: vi.fn(),
+      onTraveled: vi.fn(),
+      initialState: { filter: 'city' },
+    });
+    await settle();
+    expect(root.querySelector('.map-filter').value).toBe('city');
+    expect(root.querySelectorAll('.map-place')).toHaveLength(1);
+  });
+
   it('opens the current location without a travel request', async () => {
     const onLocation = vi.fn();
     const root = document.getElementById('root');
@@ -217,6 +251,56 @@ describe('world map 360×360', () => {
     ]);
     expect(onTraveled).toHaveBeenCalledTimes(1);
     expect(onTraveled.mock.calls[0][0].toLocationId).toBe('old_crossing');
+    TRAVEL_TIME_MS.road = oldRoad;
+  });
+
+  it('stops auto-travel on an encounter instead of walking past it', async () => {
+    const oldRoad = TRAVEL_TIME_MS.road;
+    TRAVEL_TIME_MS.road = 0;
+    mocks.travel.mockImplementation(async (to) => ({
+      status: 200,
+      data: {
+        toLocationId: to,
+        character: { location_id: to },
+        npcEncounter: to === 'old_crossing'
+          ? { npcId: 'patrol', factionId: 'soviet' }
+          : undefined,
+      },
+    }));
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'ash_road', 'old_crossing'],
+        locations: [
+          location('zarya', -100, -100, [{ to: 'ash_road', type: 'road' }], { type: 'city' }),
+          location('ash_road', 0, 0, [
+            { to: 'zarya', type: 'road' },
+            { to: 'old_crossing', type: 'road' },
+          ]),
+          location('old_crossing', 100, 100, [{ to: 'ash_road', type: 'road' }]),
+        ],
+      },
+    });
+    const onTraveled = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled });
+    await settle();
+    root.querySelector('[data-location-id="old_crossing"]').click();
+    root.querySelector('.map-auto-btn').click();
+    for (let i = 0; i < 150 && onTraveled.mock.calls.length === 0; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    await settle();
+
+    expect(mocks.travel.mock.calls.map((call) => call[0])).toEqual([
+      'ash_road',
+      'old_crossing',
+    ]);
+    expect(onTraveled).toHaveBeenCalledTimes(1);
+    expect(onTraveled.mock.calls[0][0].npcEncounter.npcId).toBe('patrol');
     TRAVEL_TIME_MS.road = oldRoad;
   });
 

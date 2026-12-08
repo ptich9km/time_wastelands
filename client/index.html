@@ -24,6 +24,24 @@
         <button class="lang-btn" data-lang="en" data-i18n="ui.lang.en">EN</button>
       </div>
     </header>
+    <nav class="game-nav" id="game-nav" aria-label="Game navigation" hidden>
+      <button class="game-nav-btn" type="button" data-nav="character">
+        <span class="game-nav-icon" data-icon="character"></span>
+        <span data-i18n="ui.nav.character">Персонаж</span>
+      </button>
+      <button class="game-nav-btn" type="button" data-nav="location">
+        <span class="game-nav-icon" data-icon="location"></span>
+        <span data-i18n="ui.nav.location">Локация</span>
+      </button>
+      <button class="game-nav-btn" type="button" data-nav="map">
+        <span class="game-nav-icon" data-icon="map"></span>
+        <span data-i18n="ui.nav.map">Карта</span>
+      </button>
+      <button class="game-nav-btn" type="button" data-nav="quests">
+        <span class="game-nav-icon" data-icon="quests"></span>
+        <span data-i18n="ui.nav.quests">Квесты</span>
+      </button>
+    </nav>
     <section class="panel" id="screen-root"></section>
   </main>
   <script type="module" src="/js/main.js"></script>
