@@ -139,7 +139,7 @@ describe('v0.6 armor sets', () => {
     expect(trained.has('craft_assault_vest')).toBe(true);
     expect(trained.has('craft_operator_helmet')).toBe(false);
     const scrolls = ITEMS.filter((entry) => entry.type === 'recipe');
-    expect(scrolls).toHaveLength(60);
+    expect(scrolls).toHaveLength(65);
     for (const scroll of scrolls) {
       if (scroll.type !== 'recipe') throw new Error('expected recipe');
       const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId)!;

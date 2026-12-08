@@ -3623,6 +3623,32 @@ img.profession-card-icon {
 /* v0.2-C6b: workbench screen. Large readable recipe cards, two per row. */
 .craft-screen {
   margin-top: 24px;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Art 31: painted workshop interior behind the recipe list. Two traps here:
+   `cover` on the tall recipe container scales the art to the page height (you
+   see one blurry crop), so the layer uses a viewport-anchored background; and
+   the source is dark, so it is brightened instead of only made transparent —
+   at opacity 0.3 the room vanished on the dark panel, at full brightness the
+   cards lost contrast. */
+.craft-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url('/assets/craft/workshop_bg.png') center / cover no-repeat;
+  background-attachment: fixed;
+  opacity: 0.42;
+  filter: brightness(1.25);
+  pointer-events: none;
+  border-radius: var(--radius);
+}
+
+.craft-screen > * {
+  position: relative;
+  z-index: 1;
 }
 
 .craft-screen .location-head {
@@ -3645,6 +3671,45 @@ img.profession-card-icon {
 .craft-recipes > .craft-job,
 .craft-recipes > .location-meta {
   grid-column: 1 / -1;
+}
+
+/* Level grouping (art 32 era): the list is one column of level sections, and
+   each section holds its own two-column card grid. */
+.craft-recipes.craft-levels {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+
+.craft-level-group {
+  display: grid;
+  gap: 10px;
+}
+
+.craft-level-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.craft-level-title {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.craft-level-gate {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.craft-level-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  align-items: stretch;
 }
 
 .craft-sort-bar {
@@ -3740,6 +3805,32 @@ img.profession-card-icon {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
   opacity: 0.75;
+}
+
+/* Armour class chip: the set's light/medium/heavy, the thing a recipe card could
+   not tell the player before. Tinted per class so the three read apart at a
+   glance without a legend. */
+.craft-summary-class,
+.craft-output-class {
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 9px;
+  font-size: 10px;
+  line-height: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.craft-class-light {
+  color: #7fb3c8;
+}
+
+.craft-class-medium {
+  color: #c9a227;
+}
+
+.craft-class-heavy {
+  color: #c0704a;
 }
 
 .craft-summary-inputs {
@@ -4164,6 +4255,11 @@ img.profession-card-icon {
 }
 
 .craft-upgrades {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Art 31: the training rows are a five-column grid and need the full width. */
+.craft-training-list {
   grid-template-columns: minmax(0, 1fr);
 }
 

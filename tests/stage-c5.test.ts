@@ -129,8 +129,8 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 388 предметов', () => {
-    expect(ITEMS.length).toBe(637);
+  it('валиден и содержит 658 предметов', () => {
+    expect(ITEMS.length).toBe(658);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 

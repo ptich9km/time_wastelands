@@ -19509,7 +19509,7 @@
       "icon": "🎒",
       "iconImage": "/assets/icons/equipment/hero_pack_platon.png",
       "price": 2800,
-      "weight": 4.0,
+      "weight": 4,
       "level": 10,
       "backpack": {
         "cells": 41,
@@ -19633,6 +19633,729 @@
       "tags": [
         "backpack",
         "gm"
+      ]
+    },
+    {
+      "id": "energy_pistol",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.energy_pistol.name",
+      "descriptionKey": "item.energy_pistol.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/energy_pistol.png",
+      "price": 1400,
+      "weight": 1.6,
+      "level": 2,
+      "damage": {
+        "min": 9,
+        "max": 15
+      },
+      "range": 3,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 8,
+      "reloadAp": 4,
+      "pen": 16,
+      "charges": 6,
+      "ammoType": "energy",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 3
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "plasma_carbine",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 1,
+      "nameKey": "item.plasma_carbine.name",
+      "descriptionKey": "item.plasma_carbine.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/plasma_carbine.png",
+      "price": 2600,
+      "weight": 4.5,
+      "level": 3,
+      "damage": {
+        "min": 15,
+        "max": 23
+      },
+      "range": 4,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 9,
+      "reloadAp": 4,
+      "pen": 26,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 11,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 120,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "energy_rifle",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 2,
+      "nameKey": "item.energy_rifle.name",
+      "descriptionKey": "item.energy_rifle.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/energy_rifle.png",
+      "price": 4200,
+      "weight": 5.5,
+      "level": 4,
+      "damage": {
+        "min": 20,
+        "max": 30
+      },
+      "range": 5,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 10,
+      "reloadAp": 5,
+      "pen": 32,
+      "charges": 10,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 13,
+        "str": 7
+      },
+      "rarity": "rare",
+      "durability": 150,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "plasma_repeater",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 2,
+      "nameKey": "item.plasma_repeater.name",
+      "descriptionKey": "item.plasma_repeater.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/plasma_repeater.png",
+      "price": 6000,
+      "weight": 6.5,
+      "level": 5,
+      "damage": {
+        "min": 17,
+        "max": 27
+      },
+      "range": 4,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 9,
+      "reloadAp": 5,
+      "pen": 30,
+      "charges": 12,
+      "ammoType": "energy",
+      "burst": 3,
+      "requirements": {
+        "level": 15,
+        "str": 8
+      },
+      "rarity": "epic",
+      "durability": 170,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "energy_marksman",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 2,
+      "nameKey": "item.energy_marksman.name",
+      "descriptionKey": "item.energy_marksman.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/energy_marksman.png",
+      "price": 11000,
+      "weight": 5,
+      "level": 6,
+      "damage": {
+        "min": 26,
+        "max": 38
+      },
+      "range": 7,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 11,
+      "reloadAp": 5,
+      "pen": 42,
+      "charges": 8,
+      "ammoType": "energy",
+      "burst": 1,
+      "requirements": {
+        "level": 17,
+        "str": 8,
+        "per": 7
+      },
+      "rarity": "epic",
+      "durability": 190,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "plasma_cannon",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 2,
+      "nameKey": "item.plasma_cannon.name",
+      "descriptionKey": "item.plasma_cannon.desc",
+      "icon": "🔫",
+      "iconImage": "/assets/icons/equipment/plasma_cannon.png",
+      "price": 38000,
+      "weight": 11,
+      "level": 8,
+      "damage": {
+        "min": 46,
+        "max": 70
+      },
+      "range": 5,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 13,
+      "reloadAp": 6,
+      "pen": 60,
+      "charges": 6,
+      "ammoType": "energy",
+      "burst": 2,
+      "requirements": {
+        "level": 22,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 230,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "fusion_lance",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "energy",
+      "handsRequired": 2,
+      "nameKey": "item.fusion_lance.name",
+      "descriptionKey": "item.fusion_lance.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/fusion_lance.png",
+      "price": 44000,
+      "weight": 8,
+      "level": 8,
+      "damage": {
+        "min": 55,
+        "max": 85
+      },
+      "range": 6,
+      "spread": 55,
+      "sniper": false,
+      "apCost": 12,
+      "reloadAp": 6,
+      "pen": 70,
+      "charges": 4,
+      "ammoType": "energy",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 11,
+        "per": 9
+      },
+      "rarity": "epic",
+      "durability": 210,
+      "tags": [
+        "energy",
+        "firearm",
+        "neon"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "gauss_scout",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.gauss_scout.name",
+      "descriptionKey": "item.gauss_scout.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/gauss_scout.png",
+      "price": 3000,
+      "weight": 7,
+      "level": 3,
+      "damage": {
+        "min": 22,
+        "max": 32
+      },
+      "range": 8,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 12,
+      "reloadAp": 6,
+      "pen": 36,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 9,
+        "str": 6
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "gauss",
+        "heavy"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "gauss_rifle",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.gauss_rifle.name",
+      "descriptionKey": "item.gauss_rifle.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/gauss_rifle.png",
+      "price": 5200,
+      "weight": 8.5,
+      "level": 4,
+      "damage": {
+        "min": 30,
+        "max": 42
+      },
+      "range": 9,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 14,
+      "reloadAp": 6,
+      "pen": 46,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 11,
+        "str": 7
+      },
+      "rarity": "rare",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "gauss",
+        "heavy"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "gauss_marksman",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.gauss_marksman.name",
+      "descriptionKey": "item.gauss_marksman.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/gauss_marksman.png",
+      "price": 8600,
+      "weight": 9,
+      "level": 5,
+      "damage": {
+        "min": 38,
+        "max": 54
+      },
+      "range": 10,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 56,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 8,
+        "per": 7
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "gauss",
+        "heavy"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "gauss_annihilator",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.gauss_annihilator.name",
+      "descriptionKey": "item.gauss_annihilator.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/gauss_annihilator.png",
+      "price": 42000,
+      "weight": 13,
+      "level": 8,
+      "damage": {
+        "min": 55,
+        "max": 80
+      },
+      "range": 12,
+      "spread": 70,
+      "sniper": true,
+      "apCost": 18,
+      "reloadAp": 8,
+      "pen": 75,
+      "charges": 3,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 11,
+        "per": 10
+      },
+      "rarity": "epic",
+      "durability": 140,
+      "tags": [
+        "firearm",
+        "gauss",
+        "heavy"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "rpg_light",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg_light.name",
+      "descriptionKey": "item.rpg_light.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg_light.png",
+      "price": 3400,
+      "weight": 6,
+      "level": 4,
+      "damage": {
+        "min": 40,
+        "max": 60
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 14,
+      "reloadAp": 8,
+      "pen": 60,
+      "charges": 1,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 12,
+        "str": 8
+      },
+      "rarity": "rare",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "rpg_standard",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg_standard.name",
+      "descriptionKey": "item.rpg_standard.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg_standard.png",
+      "price": 6800,
+      "weight": 9,
+      "level": 5,
+      "damage": {
+        "min": 52,
+        "max": 78
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 70,
+      "charges": 2,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 9
+      },
+      "rarity": "epic",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "rpg_heavy",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg_heavy.name",
+      "descriptionKey": "item.rpg_heavy.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg_heavy.png",
+      "price": 12000,
+      "weight": 12,
+      "level": 6,
+      "damage": {
+        "min": 66,
+        "max": 96
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 16,
+      "reloadAp": 9,
+      "pen": 78,
+      "charges": 3,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 10
+      },
+      "rarity": "epic",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "rocket_lance",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rocket_lance.name",
+      "descriptionKey": "item.rocket_lance.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rocket_lance.png",
+      "price": 26000,
+      "weight": 13,
+      "level": 7,
+      "damage": {
+        "min": 84,
+        "max": 120
+      },
+      "range": 7,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 17,
+      "reloadAp": 10,
+      "pen": 88,
+      "charges": 2,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "siege_launcher",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.siege_launcher.name",
+      "descriptionKey": "item.siege_launcher.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/siege_launcher.png",
+      "price": 46000,
+      "weight": 16,
+      "level": 8,
+      "damage": {
+        "min": 104,
+        "max": 150
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 18,
+      "reloadAp": 10,
+      "pen": 95,
+      "charges": 4,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 13
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "recipe_gauss_annihilator",
+      "type": "recipe",
+      "recipeId": "craft_gauss_annihilator",
+      "nameKey": "item.recipe_gauss_annihilator.name",
+      "descriptionKey": "item.recipe_gauss_annihilator.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_rocket_lance",
+      "type": "recipe",
+      "recipeId": "craft_rocket_lance",
+      "nameKey": "item.recipe_rocket_lance.name",
+      "descriptionKey": "item.recipe_rocket_lance.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_siege_launcher",
+      "type": "recipe",
+      "recipeId": "craft_siege_launcher",
+      "nameKey": "item.recipe_siege_launcher.name",
+      "descriptionKey": "item.recipe_siege_launcher.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_plasma_cannon",
+      "type": "recipe",
+      "recipeId": "craft_plasma_cannon",
+      "nameKey": "item.recipe_plasma_cannon.name",
+      "descriptionKey": "item.recipe_plasma_cannon.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ]
+    },
+    {
+      "id": "recipe_fusion_lance",
+      "type": "recipe",
+      "recipeId": "craft_fusion_lance",
+      "nameKey": "item.recipe_fusion_lance.name",
+      "descriptionKey": "item.recipe_fusion_lance.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
       ]
     }
   ]

@@ -112,11 +112,13 @@ describe('v0.28 weapon ladder', () => {
     // is the only tier-1 heavy, so the first bought heavy gun is a tier-4 MG
     // at character level 12.
     expect(Math.min(...nonPrehistoric('heavy').map((weapon) => gateOf(weapon)))).toBe(12);
-    // The energy branch is the pending art order: the shipped models start at
-    // tier 7 (character 20), the low tiers land with the Gauss/plasma set.
+    // The energy branch is gated by its own ladder (6/8/11/13/15/17/20/22). The
+    // Gauss/plasma set filled tiers 2-5, so the cheapest energy gun is now the
+    // tier-2 pistol at character level 8 instead of the old tier-7 plasma pistol.
     for (const weapon of byCategory('energy')) {
       expect(gateOf(weapon), weapon.id).toBeGreaterThanOrEqual(6);
     }
+    expect(Math.min(...byCategory('energy').map((weapon) => gateOf(weapon)))).toBe(8);
   });
 
   it('runs rifles to the level cap and melee to the last imported tier', () => {
@@ -148,7 +150,10 @@ describe('v0.28 recipes and tiers', () => {
   it('gives recipe scrolls the same gate as their recipe', () => {
     const recipes = new Map(gameData.recipes.recipes.map((recipe) => [recipe.id, recipe]));
     const scrolls = items.filter((item) => item.type === 'recipe');
-    expect(scrolls.length).toBe(60);
+    // 60 armour scrolls (tiers 5-8) plus five weapon scrolls for the event-only
+    // tiers 7-8 (Gauss annihilator, rocket lance, siege launcher, plasma cannon,
+    // fusion lance).
+    expect(scrolls.length).toBe(65);
     for (const scroll of scrolls) {
       const recipe = recipes.get(scroll.recipeId);
       expect(recipe, scroll.id).toBeDefined();

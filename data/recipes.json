@@ -5217,6 +5217,173 @@
         "qty": 1
       },
       "craftTime": 540
+    },
+    {
+      "id": "craft_gauss_annihilator",
+      "nameKey": "recipe.craft_gauss_annihilator.name",
+      "descriptionKey": "recipe.craft_gauss_annihilator.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 6
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "gauss_annihilator",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_rocket_lance",
+      "nameKey": "recipe.craft_rocket_lance.name",
+      "descriptionKey": "recipe.craft_rocket_lance.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 4
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rocket_lance",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_siege_launcher",
+      "nameKey": "recipe.craft_siege_launcher.name",
+      "descriptionKey": "recipe.craft_siege_launcher.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 10
+        },
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 6
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "siege_launcher",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_plasma_cannon",
+      "nameKey": "recipe.craft_plasma_cannon.name",
+      "descriptionKey": "recipe.craft_plasma_cannon.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 5
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "plasma_cannon",
+        "qty": 1
+      },
+      "craftTime": 240
+    },
+    {
+      "id": "craft_fusion_lance",
+      "nameKey": "recipe.craft_fusion_lance.name",
+      "descriptionKey": "recipe.craft_fusion_lance.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "rare_crystal",
+          "qty": 6
+        },
+        {
+          "itemId": "energy_cell",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fusion_lance",
+        "qty": 1
+      },
+      "craftTime": 240
     }
   ]
 }

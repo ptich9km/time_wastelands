@@ -43,9 +43,7 @@ cp import/backpack_icons/{duffel_bag,canvas_backpack,tactical_backpack,assault_b
 
 ## Нити и верёвка
 
-Атлас не содержал панелей для `thread` и `rope`. Временные 32×32 иконки
-сгенерированы процедурно в `client/assets/icons/loot/thread.png` и
-`client/assets/icons/loot/rope.png` (катушка и моток). Замена заказана в
-`30-textile-profession-icons.md`: один лист 4×2, где к нитям и верёвке
-добавлены три недостающие иконки профессий (`stalker`, `trader`,
-`scavenger`).
+Атлас не содержал панелей для `thread` и `rope`. Сначала там лежали
+процедурные 32×32 заглушки; 09.12.2026 они заменены настоящим артом из
+`30-textile-profession-icons.md` (тот же лист 4×2 дал и три недостающие
+иконки профессий `stalker`/`trader`/`scavenger`).

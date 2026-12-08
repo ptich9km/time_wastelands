@@ -497,10 +497,17 @@ find client/js -name '*.js' -exec node --check {} \;
   «Струна», «Платон», «Гиви», «Моторолла», «Зубр».
 - Art: `art_extraction/26-backpack-atlas.md` cuts `import/atlas_backpacks.png`
   (4×4, 9 used panels, 3 reserve) into `client/assets/icons/equipment/`.
-  Thread/rope icons are temporary procedural 32×32 files in `icons/loot/`;
-  `art_extraction/30-textile-profession-icons.md` is the pending art order
-  (thread + rope + the three missing profession icons `stalker`/`trader`/
-  `scavenger`, one 4×2 sheet).
+  Thread/rope icons come from `art_extraction/30-textile-profession-icons.md`
+  (`import/atlas_textile_professions.png`, 4×2: thread, rope, stalker, trader,
+  scavenger). Cut with `--figure-h 27` and check with `--edge-min 2
+  --height-jitter 20`; `--figure-h 28` pushes the margin to 1–2 px because the
+  source figures are width-limited. `thread`/`rope` land in `icons/loot/`
+  (paths in `items.json` unchanged), the three professions in
+  `icons/professions/`, and `client/js/profession-icons.js` now maps all seven
+  professions while keeping the emoji fallbacks. The dark `stalker` pair needs
+  one extra step after every re-cut: `icon_rim.py --alpha 140
+  client/assets/icons/professions/stalker.png` grows the silhouette by 1 px of
+  light outline, otherwise the binoculars disappear at 16 px in the nearby rail.
 - Test characters use `gm_backpack` (999 cells, service item) because the seed
   gives them the whole catalogue; a normal duffel would block every new pickup.
 - Tests: `tests/v023-backpacks.test.ts` covers the chain, cells, pockets,
@@ -539,6 +546,24 @@ find client/js -name '*.js' -exec node --check {} \;
 - `isEventOnlyItem` is `item.level >= 7`; `isVisibleBaseItem` maps the city band to tiers. Caravan escorts scale by tier (3/5/7/8).
 - The energy branch ships one model per high tier (`plasma_pistol` + imported), so the 6–16 character range only gets filled by the art order in `art_extraction/32-high-level-weapons.md` (Gauss, RPG/heavy, energy/plasma).
 - Tests: `tests/v028-level-stretch.test.ts` (gate table, imported fold, ladder bounds, recipe/scroll gates, event tier, city tier bands).
+
+## Art 32 (Gauss, rocket and energy branches) + workshop recipe grouping
+
+- Two atlases: `import/atlas_energy_plasma.png` (8 panels, in table order) and `import/atlas_gauss_heavy.png` (10 panels laid out 4+2+4, so it is cut in two passes). Runtime icons: `client/assets/icons/equipment/{energy_pistol,plasma_carbine,energy_rifle,plasma_repeater,energy_marksman,plasma_cannon,fusion_lance,plasma_pistol,gauss_scout,gauss_rifle,gauss_marksman,gauss_annihilator,rpg_light,rocket_lance,rpg_standard,rpg_heavy,siege_launcher}.png`.
+- The Gauss/energy art came back at 3.5–6:1 aspect; every shipped firearm icon is 1.3–1.7:1, so a plain cut yields 26×5…26×15 slivers. `art_extraction/tools/thicken_icons.py --max-aspect 1.6` stretches each figure to 26×16 (idempotent, crops to the alpha bbox first). This is a deliberate distortion of the supplied art — regenerate the sheets at ~2:1 and drop the step. `tests/v029-gauss-energy.test.ts` fails if any of these icons is thinner than 12 px.
+- Panel 9 of the Gauss sheet is a bare missile, not a launcher: it stays out of the game as `missile_reserve` (pinned by the same test). `gauss_magnum` was not drawn, so the Gauss line is 4 models, not 5.
+- Data: `scripts/add-gauss-energy-weapons.py` (idempotent) adds 16 weapons, 5 tier-7/8 scroll+recipe pairs, RU/EN keys and shop placement. Tier 1–6 sit on the base counter (`rusty_key` reaches tier 6; the cheap tiers are spread over Zarya/Pepel/caravan/soviet base), tiers 7–8 are one-use blueprints like armour. Recipe inputs are sized so `vendorSellValue(output) <= Σ input.price·qty`.
+- Gates follow the energy/sniper/heavy ladders: energy 8/11/13/15/17/22, sniper 9/11/14/22, heavy 12/14/16/19/22. The energy branch now starts at character level 8 (`v028` pins the new floor).
+- Counts updated for the new content: `stage-c5` 658 items, `v06-armor-sets`/`v028` 65 scrolls.
+- Workshop crafting screen: recipes are grouped into per-tier sections (`Уровень N` + the character gate, `19–20` when a section mixes gates) instead of one flat list, and set armour cards carry a light/medium/heavy chip (`.craft-summary-class`, `.craft-output-class`). Grouping comes from `levelGroups()` + `buildLevelGroup()`; the `Броня` filter keeps its set grouping. i18n: `ui.craft.level_group`, `ui.craft.level_group_any`, `ui.craft.req_level_range`.
+
+## Art 30/31 (icons for professions, workshop background and tabs)
+
+- `art_extraction/30-textile-profession-icons.md` replaced the procedural thread/rope icons and added `stalker`/`trader`/`scavenger`. `client/js/profession-icons.js` maps all seven professions; emoji fallbacks stay. `stalker` needs `art_extraction/tools/icon_rim.py --alpha 140` after every re-cut (dark binoculars vanish at 16 px). `tests/client-profession-icons.test.js` pins the seven 32×32 PNGs and both textile items.
+- `art_extraction/31-workshop-and-tabs.md` supplies `client/assets/craft/workshop_bg.png` (1920×1080, no alpha) and `client/assets/icons/ui/craft_tab_{craft,upgrades,training}.png` (32×32). The source background carried a baked Qwen logo over the drill base; `art_extraction/tools/clean_watermark.py` masks the grey corner pixels (`--box`, `--mask-preview`) and diffusion-fills them, so never ship `import/workshop_interior.png` without that step. `import/` keeps the untouched original.
+- CSS traps on `.craft-screen::before`: `background-size: cover` on a ~10 000 px tall container shows one blurred crop, so the layer uses `background-attachment: fixed`; the art is dark, so it needs `opacity: 0.42` + `filter: brightness(1.25)` (0.3 is invisible, full brightness kills card contrast).
+- The training tab renders into `craft-recipes craft-training-list` (one column). Its five-column row needs ~530 px; inside the default two-column grid the title collapsed to 0 px and the button left the row border.
+- Tests: `tests/client-workshop-art.test.js` pins the background size/colour type, the three icons and the CSS layer; `tests/client-screens.test.js` pins the tab icon paths and the single-column training list.
 
 ## v0.24 desktop UI shell
 

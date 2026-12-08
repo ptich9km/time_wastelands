@@ -17,6 +17,9 @@ export const PROFESSION_ICON_IMAGES = {
   medic: '/assets/icons/professions/medic.png',
   mercenary: '/assets/icons/professions/mercenary.png',
   psionik: '/assets/icons/professions/psionik.png',
+  stalker: '/assets/icons/professions/stalker.png',
+  trader: '/assets/icons/professions/trader.png',
+  scavenger: '/assets/icons/professions/scavenger.png',
 };
 
 export function professionIconElement(id, className = 'profession-icon') {

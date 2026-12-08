@@ -163,7 +163,7 @@ export function renderCraft(root, options = {}) {
   craftTabBtn.className = 'craft-tab craft-tab-craft';
   craftTabBtn.type = 'button';
   craftTabBtn.append(
-    tabIcon('/assets/icons/loot/broken_gear.png'),
+    tabIcon('/assets/icons/ui/craft_tab_craft.png'),
     tabLabel('ui.craft.tab.craft'),
   );
   craftTabBtn.addEventListener('click', () => setActiveTab('craft'));
@@ -171,7 +171,7 @@ export function renderCraft(root, options = {}) {
   upgradeTabBtn.className = 'craft-tab craft-tab-upgrades';
   upgradeTabBtn.type = 'button';
   upgradeTabBtn.append(
-    tabIcon('/assets/icons/equipment/category_medium.png'),
+    tabIcon('/assets/icons/ui/craft_tab_upgrades.png'),
     tabLabel('ui.craft.tab.upgrades'),
   );
   upgradeTabBtn.addEventListener('click', () => setActiveTab('upgrades'));
@@ -180,7 +180,7 @@ export function renderCraft(root, options = {}) {
   trainingTabBtn.className = 'craft-tab craft-tab-training';
   trainingTabBtn.type = 'button';
   trainingTabBtn.append(
-    tabIcon('/assets/icons/ui/nav_perks.png'),
+    tabIcon('/assets/icons/ui/craft_tab_training.png'),
     tabLabel('ui.craft.tab.training'),
   );
   trainingTabBtn.addEventListener('click', () => setActiveTab('training'));
@@ -423,6 +423,13 @@ export function renderCraft(root, options = {}) {
     return 'ui.craft.item_level';
   }
 
+  // Armour class (light/medium/heavy) lives on the set, not on the item row, so
+  // a piece can only be labelled when it belongs to a set. Uniques show no chip.
+  function armorClassOf(item) {
+    const set = item?.setId ? armorSetsById.get(item.setId) : null;
+    return set?.weightClass ?? null;
+  }
+
   function outputStatTexts(item) {
     const stats = [];
     if (item?.type === 'weapon' || item?.type === 'throwable') {
@@ -531,7 +538,15 @@ export function renderCraft(root, options = {}) {
     stopJobTimer();
     renderMoney();
     renderTabs();
-    list.className = activeTab === 'upgrades' ? 'craft-recipes craft-upgrades' : 'craft-recipes';
+    // Single-column tabs: the training rows need ~530 px for their five columns,
+    // so a half-width grid column (the default two-column recipe grid) squeezed
+    // the title and pushed the price/button outside the row border.
+    list.className =
+      activeTab === 'upgrades'
+        ? 'craft-recipes craft-upgrades'
+        : activeTab === 'training'
+          ? 'craft-recipes craft-training-list'
+          : 'craft-recipes craft-levels';
     list.replaceChildren();
     messageEl.textContent = notice;
 
@@ -601,9 +616,7 @@ export function renderCraft(root, options = {}) {
       for (const group of groupedArmorRecipes()) list.append(buildSetGroup(group));
       return;
     }
-    for (const recipe of shown) {
-      list.append(buildCard(recipe));
-    }
+    for (const group of levelGroups(shown)) list.append(buildLevelGroup(group));
   }
 
   function renderUpgrades() {
@@ -971,6 +984,13 @@ export function renderCraft(root, options = {}) {
       );
       meta.append(hands);
     }
+    const armorClass = armorClassOf(item);
+    if (armorClass) {
+      const chip = document.createElement('span');
+      chip.className = `craft-output-class craft-class-${armorClass}`;
+      chip.textContent = t(`ui.armor.class.${armorClass}`);
+      meta.append(chip);
+    }
     title.append(name, meta);
     head.append(icon, title);
     panel.append(head);
@@ -996,6 +1016,57 @@ export function renderCraft(root, options = {}) {
       panel.append(desc);
     }
     return panel;
+  }
+
+  // Recipes are browsed by item level: one section per tier, so a level-6 player
+  // is not scrolling past tier-8 gear. `shown` is already level-sorted, so the
+  // sections inherit the current sort direction.
+  function levelGroups(shown) {
+    const groups = new Map();
+    for (const recipe of shown) {
+      const level = outputItem(recipe).level ?? 0;
+      const group = groups.get(level) ?? { level, recipes: [] };
+      group.recipes.push(recipe);
+      groups.set(level, group);
+    }
+    return [...groups.values()];
+  }
+
+  function buildLevelGroup(group) {
+    const section = document.createElement('section');
+    section.className = 'craft-level-group';
+    const head = document.createElement('div');
+    head.className = 'craft-level-head';
+    const title = document.createElement('h3');
+    title.className = 'craft-level-title';
+    title.textContent = group.level
+      ? t('ui.craft.level_group', { level: group.level })
+      : t('ui.craft.level_group_any');
+    head.append(title);
+    const gates = [...new Set(
+      group.recipes
+        .map((recipe) => recipe.requirements?.level)
+        .filter((level) => level !== undefined),
+    )].sort((a, b) => a - b);
+    if (gates.length === 1) {
+      const gate = document.createElement('span');
+      gate.className = 'craft-level-gate';
+      gate.textContent = t('ui.craft.req_level', { level: gates[0] });
+      head.append(gate);
+    } else if (gates.length > 1) {
+      const gate = document.createElement('span');
+      gate.className = 'craft-level-gate';
+      gate.textContent = t('ui.craft.req_level_range', {
+        min: gates[0],
+        max: gates[gates.length - 1],
+      });
+      head.append(gate);
+    }
+    const grid = document.createElement('div');
+    grid.className = 'craft-level-grid';
+    for (const recipe of group.recipes) grid.append(buildCard(recipe));
+    section.append(head, grid);
+    return section;
   }
 
   function buildSetGroup(group) {
@@ -1077,6 +1148,13 @@ export function renderCraft(root, options = {}) {
         name: t(`armor_set.${item.setId}.name`),
       });
       meta.append(set);
+    }
+    const armorClass = armorClassOf(item);
+    if (armorClass) {
+      const chip = document.createElement('span');
+      chip.className = `craft-summary-class craft-class-${armorClass}`;
+      chip.textContent = t(`ui.armor.class.${armorClass}`);
+      meta.append(chip);
     }
     main.append(name, meta);
 

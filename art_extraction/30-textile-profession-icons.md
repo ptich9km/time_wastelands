@@ -119,12 +119,48 @@ python3 art_extraction/tools/sprite_tools.py cut-grid \
 python3 art_extraction/tools/sprite_tools.py check import/textile_prof_icons --expect 5
 ```
 
+> **Сделано (09.12.2026).** Лист пришёл с готовыми панелями, но фигуры в
+> ячейках шире, чем высоки, поэтому `--figure-h 28`/`30` упирается в
+> `max_w = canvas - 2*EDGE_MIN = 26` и оставляет 1–2 px до края кадра, а
+> `check` падает на `height jitter` (binoculars + нож у `stalker`
+> принципиально широкие). Рабочая нарезка:
+>
+> ```bash
+> python3 art_extraction/tools/sprite_tools.py cut-grid \
+>   import/atlas_textile_professions.png import/textile_prof_icons --cols 4 --rows 2 \
+>   --names thread,rope,stalker,trader,scavenger \
+>   --canvas-w 32 --canvas-h 32 --figure-h 27 --align center
+> python3 art_extraction/tools/sprite_tools.py check import/textile_prof_icons \
+>   --expect 5 --canvas-w 32 --canvas-h 32 --figure-h 27 --height-jitter 20 --edge-min 2
+> ```
+>
+> Итог: 19×27, 26×24, 26×17, 24×27, 25×27; `CHECK PASS: 5 frames`. Панель 8
+> занята подписью Qwen, но она не режется (берём только пять первых ячеек).
+>
+> `stalker` — единственная панель, которой нужен рим: чёрные бинокли на
+> фоне `#1a1614` пропадают уже в карточке профессии, а в панели «рядом»
+> (16 px) силуэт исчезает совсем. После копирования файлов:
+>
+> ```bash
+> python3 art_extraction/tools/icon_rim.py --alpha 140 client/assets/icons/professions/stalker.png
+> ```
+>
+> `icon_rim.py` растит силуэт на 1 px светлой обводкой внутри того же кадра
+> (26 → 28 px, запас 2 px сохраняется), как `gold_variant.py` для золотых
+> мобов. Повторная нарезка листа этот шаг сбрасывает — прогонять рим надо
+> после каждого `cp`.
+
 Разложить по рантайм-каталогам:
 
 ```bash
 cp import/textile_prof_icons/thread.png import/textile_prof_icons/rope.png client/assets/icons/loot/
 cp import/textile_prof_icons/stalker.png import/textile_prof_icons/trader.png import/textile_prof_icons/scavenger.png client/assets/icons/professions/
+python3 art_extraction/tools/icon_rim.py --alpha 140 client/assets/icons/professions/stalker.png
 ```
+
+Требования `items.json` для `thread`/`rope` уже совпадают с этими путями,
+а `tests/client-profession-icons.test.js` пиннит все семь PNG (32×32) и обе
+текстильные иконки — пропавший файл теперь ловится тестом.
 
 `cut-grid`, а не `cut-rows`: панели квадратные и стоят по сетке. Если модель
 съедет по сетке, лист перегенерировать, а не растягивать панели.
@@ -135,7 +171,8 @@ cp import/textile_prof_icons/stalker.png import/textile_prof_icons/trader.png im
 (`iconImage: /assets/icons/loot/thread.png` и `.../rope.png`), поэтому после
 копирования файлов менять данные не нужно — меняется только картинка.
 
-Для профессий нужна одна правка в `client/js/profession-icons.js`:
+Для профессий нужна одна правка в `client/js/profession-icons.js`
+(сделана):
 
 ```js
 export const PROFESSION_ICON_IMAGES = {

@@ -169,6 +169,18 @@ function seedInventory(
       continue;
     }
 
+    // A save seeded with an older data set may already wear a different piece
+    // in this slot (the "best" item changed after a rebalance). Inserting a
+    // second row with the same equipped slot hits the unique index, so treat
+    // an occupied slot as a tester choice and keep that piece equipped.
+
+
+    // A save seeded with an older data set may already wear a different piece
+    // in this slot (the "best" item changed after a rebalance). Inserting a
+    // second row with the same equipped slot hits the unique index, so treat
+    // an occupied slot as a tester choice and keep that piece equipped.
+    if (slot !== null && equippedSlots.has(slot)) slot = null;
+
     const qty =
       item.type === 'ammo'
         ? ALL_ROUNDS

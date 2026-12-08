@@ -1767,6 +1767,77 @@ describe('craft screen with real-time jobs', () => {
     expect(root.textContent).not.toContain(t('item.scarecrow_hood.name'));
   });
 
+  it('splits the recipe list into level sections and labels the armour class', async () => {
+    // Art 32 follow-up: one flat list made tier-1 gear and tier-3 gear look the
+    // same, and nothing on a set piece said which class it belongs to.
+    const weaponRecipe = {
+      ...CRAFT_AMMO,
+      recipeId: 'craft_bone_pistol',
+      requirements: { level: 1 },
+      output: { itemId: 'bone_pistol', qty: 1 },
+    };
+    const armorRecipe = {
+      ...CRAFT_AMMO,
+      recipeId: 'craft_bear_vest',
+      requirements: { level: 7 },
+      output: { itemId: 'bear_vest', qty: 1 },
+    };
+    mockCraftLoad({
+      recipes: [weaponRecipe, armorRecipe],
+      activeJob: null,
+      items: [
+        {
+          id: 'bone_pistol',
+          type: 'weapon',
+          weaponCategory: 'light',
+          level: 1,
+          damage: { min: 9, max: 15 },
+        },
+        {
+          id: 'bear_vest',
+          type: 'armor',
+          slot: 'torso',
+          level: 3,
+          armor: { head: 0, torso: 12, arms: 4, legs: 0 },
+          setId: 'bear',
+        },
+      ],
+      armorSets: {
+        tiers: { light: [], medium: [], heavy: [] },
+        sets: [
+          {
+            id: 'bear',
+            nameKey: 'armor_set.bear.name',
+            level: 3,
+            weightClass: 'heavy',
+            stat: 'end',
+            items: ['bear_vest'],
+          },
+        ],
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    const heads = [...root.querySelectorAll('.craft-level-title')].map(
+      (node) => node.textContent,
+    );
+    expect(heads).toEqual([
+      t('ui.craft.level_group', { level: 1 }),
+      t('ui.craft.level_group', { level: 3 }),
+    ]);
+    const groups = [...root.querySelectorAll('.craft-level-group')];
+    expect(groups[0].querySelectorAll('.craft-card')).toHaveLength(1);
+    expect(groups[1].querySelectorAll('.craft-card')).toHaveLength(1);
+    expect(groups[1].querySelector('.craft-level-gate').textContent).toBe(
+      t('ui.craft.req_level', { level: 7 }),
+    );
+    expect(groups[1].querySelector('.craft-summary-class').textContent).toBe(
+      t('ui.armor.class.heavy'),
+    );
+    expect(groups[0].querySelector('.craft-summary-class')).toBeNull();
+  });
+
   it('starts a timed job and shows the countdown panel', async () => {
     mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
     const job = jobFixture();
@@ -1901,6 +1972,18 @@ describe('craft screen with real-time jobs', () => {
       t('ui.set.tier', { pieces: 3, effect: `+1 ${t('ui.set.bonus.ap')}` }),
     );
     expect(tooltip.textContent).toContain(t('ui.craft.set_bonus.title'));
+  });
+
+  it('uses the workshop tab icons from the art 31 atlas', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    const iconSrc = (selector) =>
+      root.querySelector(`${selector} .craft-tab-icon`).getAttribute('src');
+    expect(iconSrc('.craft-tab-craft')).toBe('/assets/icons/ui/craft_tab_craft.png');
+    expect(iconSrc('.craft-tab-upgrades')).toBe('/assets/icons/ui/craft_tab_upgrades.png');
+    expect(iconSrc('.craft-tab-training')).toBe('/assets/icons/ui/craft_tab_training.png');
   });
 
   it('offers a level-direction sort toggle in the recipe grid', async () => {
@@ -2052,6 +2135,11 @@ describe('workshop training tab', () => {
     await settle();
 
     expect(root.querySelectorAll('.craft-training-row')).toHaveLength(2);
+    // The five-column training row needs the full width; inside the two-column
+    // recipe grid the title wrapped and the button left the row border.
+    expect(root.querySelector('.craft-recipes').classList.contains('craft-training-list')).toBe(
+      true,
+    );
     expect(root.textContent).toContain(t('ui.craft.training.free'));
     expect(root.textContent).toContain(t('ui.craft.training.known'));
     const learnBtn = root.querySelector('.craft-training-btn');

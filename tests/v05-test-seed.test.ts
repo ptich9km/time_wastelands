@@ -82,4 +82,46 @@ describe('test-world seed', () => {
     expect(reseeded).toEqual({ min: 100, max: 100 });
     db.close();
   });
+
+  it('reseeds a save that already wears gear the current data no longer picks', () => {
+    // A save seeded by an older data set can wear an armour piece that is no
+    // longer the "best" one for its slot. The seed used to insert the new best
+    // piece with the same equipped slot and crash on the unique index.
+    const db = openDb(':memory:');
+    const created = seedTestCharacters(db, data);
+    const characterId = created.characters[0].characterId;
+
+    const headRows = db
+      .prepare(
+        "SELECT id, item_id AS itemId FROM inventory WHERE character_id = ? AND equipped_slot = 'head'",
+      )
+      .all(characterId) as Array<{ id: number; itemId: string }>;
+    expect(headRows).toHaveLength(1);
+    // Move the head slot onto another head armour item and drop the best one, so
+    // the next seed has to re-insert it while the slot is taken.
+    const otherHeadIds = data.items.items
+      .filter(
+        (item) => item.type === 'armor' && item.slot === 'head' && item.id !== headRows[0].itemId,
+      )
+      .map((item) => item.id);
+    expect(otherHeadIds.length).toBeGreaterThan(0);
+    const spare = db
+      .prepare(
+        `SELECT id FROM inventory WHERE character_id = ? AND item_id IN (${otherHeadIds
+          .map(() => '?')
+          .join(',')}) LIMIT 1`,
+      )
+      .get(characterId, ...otherHeadIds) as { id: number };
+    db.prepare('DELETE FROM inventory WHERE id = ?').run(headRows[0].id);
+    db.prepare("UPDATE inventory SET equipped_slot = 'head' WHERE id = ?").run(spare.id);
+
+    expect(() => seedTestCharacters(db, data)).not.toThrow();
+    const stillOne = db
+      .prepare(
+        "SELECT COUNT(*) AS c FROM inventory WHERE character_id = ? AND equipped_slot = 'head'",
+      )
+      .get(characterId) as { c: number };
+    expect(stillOne.c).toBe(1);
+    db.close();
+  });
 });

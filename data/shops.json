@@ -1070,6 +1070,10 @@
         {
           "itemId": "stimulant",
           "baseQty": 2
+        },
+        {
+          "itemId": "energy_pistol",
+          "baseQty": 2
         }
       ]
     },
@@ -2305,6 +2309,10 @@
         },
         {
           "itemId": "stimulant",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_pistol",
           "baseQty": 2
         }
       ],
@@ -3595,6 +3603,50 @@
         {
           "itemId": "stimulant",
           "baseQty": 2
+        },
+        {
+          "itemId": "energy_pistol",
+          "baseQty": 2
+        },
+        {
+          "itemId": "plasma_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "gauss_scout",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_rifle",
+          "baseQty": 2
+        },
+        {
+          "itemId": "gauss_rifle",
+          "baseQty": 2
+        },
+        {
+          "itemId": "rpg_light",
+          "baseQty": 2
+        },
+        {
+          "itemId": "plasma_repeater",
+          "baseQty": 1
+        },
+        {
+          "itemId": "gauss_marksman",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpg_standard",
+          "baseQty": 1
+        },
+        {
+          "itemId": "energy_marksman",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpg_heavy",
+          "baseQty": 1
         }
       ],
       "starterWeaponId": "luger_p08"
@@ -4827,6 +4879,10 @@
         },
         {
           "itemId": "stimulant",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_pistol",
           "baseQty": 2
         }
       ],
@@ -6072,6 +6128,14 @@
         },
         {
           "itemId": "stimulant",
+          "baseQty": 2
+        },
+        {
+          "itemId": "plasma_carbine",
+          "baseQty": 2
+        },
+        {
+          "itemId": "gauss_scout",
           "baseQty": 2
         }
       ],
