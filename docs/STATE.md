@@ -2,8 +2,8 @@
 
 Updated: 2026-12-09
 Branch: `master`
-Last pushed commit: `f009a4e` (`feat(workshop): move recipe training into the workshop and stretch gear to 22 levels`).
-Pending commit: textile/profession icons (ATLAS 30) + workshop art (ATLAS 31) + Gauss/rocket/energy weapons (ATLAS 32) + workshop recipe grouping - uncommitted working tree.
+Last pushed commit: `24a3ae5` (`feat(art): wire textile, workshop and Gauss/plasma art, group recipes by level`).
+Pending commit: none.
 
 ## Closed
 
