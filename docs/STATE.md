@@ -2,7 +2,7 @@
 
 Updated: 2026-12-09
 Branch: `master`
-Last pushed commit: `4c43ac1` (`fix: correct professions, backpacks and battle feedback`).
+Last pushed commit: `f009a4e` (`feat(workshop): move recipe training into the workshop and stretch gear to 22 levels`).
 Pending commit: none.
 
 ## Closed
