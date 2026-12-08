@@ -2,8 +2,8 @@
 
 Updated: 2026-12-08
 Branch: `master`
-Last pushed commit: `4d31a4a` (`docs: record v0.22 navigation and HP fixes`).
-Pending commit: v0.23 backpacks plus the location overlay, POI, map and scene-activity UX pass (uncommitted).
+Last pushed commit: `9b63c3f` (`feat: add backpacks and overhaul location scene UX`).
+Pending commit: none.
 
 ## Closed
 
