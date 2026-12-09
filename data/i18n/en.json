@@ -3651,6 +3651,13 @@
   "ui.location.button.rest": "Rest",
   "ui.location.button.route": "Show route",
   "ui.location.button.shop": "Shop",
+  "ui.teleport.button": "Teleport",
+  "ui.teleport.title": "Teleport",
+  "ui.teleport.hint": "Paid jump to a faction zone. You arrive 3–5 steps from the city, not in the square.",
+  "ui.teleport.route": "{name} · {fee} tags",
+  "ui.teleport.not_enough_money": "Not enough tags for the teleport.",
+  "ui.teleport.not_at_teleport": "There is no teleport here.",
+  "ui.teleport.error": "Teleport is unavailable.",
   "ui.location.button.use_medkit": "Use medkit",
   "ui.location.scene.about": "About this place",
   "ui.location.scene.close": "Close",
@@ -5176,5 +5183,7 @@
   "item.ammo_rocket.name": "Rocket round",
   "item.ammo_rocket.desc": "A rocket for RPGs and bazookas. One pack is one shot; reload after firing.",
   "recipe.craft_ammo_rocket.name": "Rocket round",
-  "recipe.craft_ammo_rocket.desc": "Ammunition for RPGs and bazookas. One shot, then reload."
+  "recipe.craft_ammo_rocket.desc": "Ammunition for RPGs and bazookas. One shot, then reload.",
+  "ui.map.tooltip.teleport": "⚡ Teleport: paid jump to a faction zone",
+  "ui.map.legend.teleport": "Teleport"
 }

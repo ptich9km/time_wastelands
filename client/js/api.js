@@ -140,6 +140,22 @@ export async function searchPoi(poiId, lang) {
   return { status: res.status, data };
 }
 
+export async function getTeleports() {
+  const res = await fetch('/api/teleports');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function teleport(routeId) {
+  const res = await fetch('/api/teleport', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ routeId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function travel(to, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const res = await fetch(`/api/travel${query}`, {

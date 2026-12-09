@@ -22,6 +22,8 @@ import {
   searchPoi,
   getActivities,
   joinActivity,
+  getTeleports,
+  teleport,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
@@ -390,6 +392,7 @@ export function renderLocation(root, locationId, options) {
   let inventory = [];
   let activeDungeonRun = null;
   let dungeonCatalog = [];
+  let teleportRoutes = [];
   let busy = false;
   let canTravelFrom = false;
   let sceneLoreBody = null;
@@ -493,6 +496,85 @@ export function renderLocation(root, locationId, options) {
     }
     errorEl.textContent = dungeonErrorText(data?.error);
     renderActions();
+  }
+
+  // v0.38: paid teleport routes. Arrival is a POI 3-5 graph steps from the
+  // faction base, so the jump never drops the player into a city square.
+  function openTeleportModal() {
+    if (!teleportRoutes.length) return;
+    const overlay = document.createElement('div');
+    overlay.className = 'npc-dialog-overlay';
+    const dialog = document.createElement('div');
+    dialog.className = 'npc-dialog teleport-dialog';
+    const title = document.createElement('h3');
+    title.className = 'npc-dialog-title';
+    title.textContent = t('ui.teleport.title');
+    const hint = document.createElement('p');
+    hint.className = 'npc-dialog-line';
+    hint.textContent = t('ui.teleport.hint');
+    const list = document.createElement('div');
+    list.className = 'teleport-list';
+    const modalError = document.createElement('p');
+    modalError.className = 'inline-error';
+
+    const close = () => overlay.remove();
+    const routeButtons = [];
+    for (const route of teleportRoutes) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn btn-secondary teleport-route';
+      button.textContent = t('ui.teleport.route', {
+        name: t(route.nameKey),
+        fee: route.fee,
+      });
+      button.disabled = busy || !route.canAfford;
+      if (!route.canAfford) {
+        button.title = t('ui.teleport.not_enough_money');
+      }
+      button.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true;
+        modalError.textContent = '';
+        for (const entry of list.querySelectorAll('button')) entry.disabled = true;
+        const { status, data } = await teleport(route.id).catch(() => ({
+          status: 0,
+          data: null,
+        }));
+        busy = false;
+        if (status === 200 && data) {
+          close();
+          options.onTraveled?.({
+            character: data.character,
+            toLocationId: data.toLocationId,
+            fee: data.fee,
+          });
+          return;
+        }
+        const code = data?.error;
+        modalError.textContent = code === 'not_enough_money' || code === 'not_at_teleport'
+          ? t(`ui.teleport.${code}`)
+          : t('ui.teleport.error');
+        routeButtons.forEach((entry, index) => {
+          entry.disabled = Boolean(busy || !teleportRoutes[index]?.canAfford);
+        });
+      });
+      routeButtons.push(button);
+      list.append(button);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'npc-dialog-actions';
+    const back = document.createElement('button');
+    back.type = 'button';
+    back.className = 'btn btn-secondary';
+    back.textContent = t('ui.npc.button.close');
+    back.addEventListener('click', close);
+    actions.append(back);
+    dialog.append(title, hint, list, modalError, actions);
+    overlay.append(dialog);
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) close();
+    });
+    document.body.append(overlay);
   }
 
   function renderActions() {
@@ -661,6 +743,13 @@ export function renderLocation(root, locationId, options) {
         arenaBtn.classList.remove('btn-secondary');
         arenaBtn.classList.add('btn-danger', 'arena-open-btn');
         actionsEl.append(arenaBtn);
+      }
+
+      // v0.38: paid teleport, only at a pad location (data-driven routes).
+      if (currentLoc.isCurrent && teleportRoutes.length > 0) {
+        actionsEl.append(
+          makeButton(t('ui.teleport.button'), busy, () => openTeleportModal()),
+        );
       }
 
       // Stage 8: shop entry point.
@@ -1380,6 +1469,7 @@ export function renderLocation(root, locationId, options) {
       dungeonRes,
       catalog,
       questRes,
+      teleportRes,
     ] = await Promise.all([
       getLocation(locationId),
       getWorld(),
@@ -1388,6 +1478,7 @@ export function renderLocation(root, locationId, options) {
       getDungeonCurrent().catch(() => ({ status: 0, data: null })),
       loadDungeons(),
       getQuests().catch(() => ({ status: 0, data: null })),
+      getTeleports().catch(() => ({ status: 0, data: null })),
     ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
@@ -1423,6 +1514,10 @@ export function renderLocation(root, locationId, options) {
         ? dungeonRes.data.run
         : null;
     dungeonCatalog = catalog;
+    teleportRoutes =
+      teleportRes.status === 200 && Array.isArray(teleportRes.data?.routes)
+        ? teleportRes.data.routes
+        : [];
 
     title.textContent = `${t(loc.nameKey)}${loc.isCurrent ? ` — ${t('ui.location.current')}` : ''}`;
     routeBtn.hidden = loc.isCurrent;

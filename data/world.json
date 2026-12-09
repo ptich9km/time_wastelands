@@ -243,8 +243,8 @@
         "location.pepel.ambient.3"
       ],
       "coords": {
-        "x": -150,
-        "y": 25
+        "x": 165,
+        "y": -165
       },
       "dangerLevel": 0,
       "levelRange": [
@@ -467,8 +467,8 @@
         "location.quiet_domes.ambient.2"
       ],
       "coords": {
-        "x": 0,
-        "y": -75
+        "x": -105,
+        "y": -105
       },
       "dangerLevel": 35,
       "levelRange": [
@@ -546,8 +546,8 @@
         "location.rotten_hollow.ambient.2"
       ],
       "coords": {
-        "x": 50,
-        "y": -75
+        "x": -105,
+        "y": 105
       },
       "dangerLevel": 40,
       "levelRange": [
@@ -944,8 +944,8 @@
         "location.rusty_key.ambient.2"
       ],
       "coords": {
-        "x": 150,
-        "y": -125
+        "x": 165,
+        "y": 165
       },
       "dangerLevel": 0,
       "levelRange": [
@@ -1010,8 +1010,8 @@
         "location.ash_fields.ambient.2"
       ],
       "coords": {
-        "x": -100,
-        "y": 25
+        "x": -45,
+        "y": -45
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -1094,8 +1094,8 @@
         "location.bone_yard.ambient.2"
       ],
       "coords": {
-        "x": -50,
-        "y": -25
+        "x": 105,
+        "y": -105
       },
       "dangerLevel": 40,
       "levelRange": [
@@ -1185,8 +1185,8 @@
         "location.dead_forest.ambient.2"
       ],
       "coords": {
-        "x": 0,
-        "y": -25
+        "x": 105,
+        "y": 105
       },
       "dangerLevel": 45,
       "levelRange": [
@@ -1706,8 +1706,8 @@
         "location.caravan_stop.ambient.2"
       ],
       "coords": {
-        "x": 0,
-        "y": 25
+        "x": -165,
+        "y": 165
       },
       "dangerLevel": 15,
       "levelRange": [
@@ -1795,8 +1795,8 @@
         "location.soviet_base.ambient.2"
       ],
       "coords": {
-        "x": -100,
-        "y": -125
+        "x": -165,
+        "y": -165
       },
       "dangerLevel": 0,
       "levelRange": [

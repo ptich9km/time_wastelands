@@ -49,6 +49,8 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     dungeonExit: vi.fn(),
     dungeonRetreat: vi.fn(),
     getFactionState: vi.fn(),
+    getTeleports: vi.fn(),
+    teleport: vi.fn(),
     unequipItem: vi.fn(),
     equipItem: vi.fn(),
     dropItem: vi.fn(),
@@ -72,6 +74,7 @@ import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
 import { renderDungeon } from '../client/js/screens/dungeon.js';
 import { renderFeed, disposeFeedScreen } from '../client/js/screens/feed.js';
 import { renderWorldPanel, disposeWorldPanel } from '../client/js/screens/world-panel.js';
+import { disposeNearbyPanel, renderNearbyPanel } from '../client/js/screens/nearby-panel.js';
 import { resetRightRail } from '../client/js/screens/right-rail.js';
 import { showTravelEncounter } from '../client/js/screens/travel-encounter.js';
 
@@ -102,6 +105,7 @@ beforeEach(() => {
     data: { membership: null, factions: [], reputationMax: 100 },
   });
   api.getShopOrders.mockResolvedValue({ status: 200, data: { orders: [] } });
+  api.getTeleports.mockResolvedValue({ status: 200, data: { routes: [] } });
   api.getShopLots.mockResolvedValue({ status: 200, data: { lots: [] } });
   resetDungeonCatalog();
   document.body.innerHTML = '<section id="root"></section>';
@@ -109,6 +113,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  disposeNearbyPanel();
   document.body.innerHTML = '';
 });
 
@@ -2815,6 +2820,184 @@ describe('location arena entry', () => {
     ).toBe('/assets/icons/professions/mercenary.png');
     expect(rows[2].textContent).not.toContain(t('item.m1911a1.name'));
     expect(rows[2].querySelector('.actor-attack')).toBeTruthy();
+  });
+
+  it('marks humans green and advanced AI red in the nearby list', async () => {
+    mockLocationPage();
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: {
+        ...ZARYA,
+        player: {
+          id: 1,
+          name: CHARACTER.name,
+          factionId: 'soviet',
+          factionNameKey: 'faction.soviet.name',
+          icon: '☭',
+          level: CHARACTER.level,
+          hp: CHARACTER.hp_current,
+          hpMax: CHARACTER.hp_max,
+          profession: 'medic',
+          isPlayer: true,
+        },
+        lanPlayers: [
+          {
+            id: 2,
+            name: 'Лан-друг',
+            factionId: 'soviet',
+            factionNameKey: 'faction.soviet.name',
+            icon: '☭',
+            level: 4,
+            hp: 90,
+            hpMax: 90,
+            profession: 'engineer',
+            isLan: true,
+            isPlayer: false,
+          },
+        ],
+        agents: [
+          {
+            id: 'agent_12',
+            nameKey: 'agent.12.name',
+            factionId: 'europe',
+            factionNameKey: 'faction.europe.name',
+            icon: '★',
+            level: 12,
+            hp: 200,
+            hpMax: 200,
+            profession: 'killer',
+            isPlayer: false,
+            isLan: false,
+            isAgent: true,
+            advanced: true,
+          },
+          {
+            id: 'agent_3',
+            nameKey: 'agent.3.name',
+            factionId: 'soviet',
+            factionNameKey: 'faction.soviet.name',
+            icon: '☭',
+            level: 4,
+            hp: 80,
+            hpMax: 80,
+            profession: 'producer',
+            isPlayer: false,
+            isLan: false,
+            isAgent: true,
+            advanced: false,
+          },
+        ],
+        actors: [
+          {
+            id: 55,
+            nameKey: 'actor.name.1',
+            factionId: 'usa',
+            factionNameKey: 'faction.usa.name',
+            icon: '🦅',
+            level: 3,
+            hp: 80,
+            hpMax: 80,
+            profession: 'mercenary',
+            isPlayer: false,
+          },
+        ],
+      },
+    });
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+
+    const dots = [...document.querySelectorAll('.nearby-row .nearby-dot')].map(
+      (dot) => dot.className.replace('nearby-dot ', ''),
+    );
+    // self, LAN human → green; every simulated AI player → red (any level);
+    // static NPC → grey.
+    expect(dots).toEqual(['dot-online', 'dot-online', 'dot-advanced', 'dot-advanced', 'dot-npc']);
+  });
+
+  it('offers paid teleports and forwards the arrival to the shell', async () => {
+    mockLocationPage();
+    api.getTeleports.mockResolvedValue({
+      status: 200,
+      data: {
+        routes: [
+          {
+            id: 'neutral_soviet',
+            to: 'quiet_domes',
+            nameKey: 'location.quiet_domes.name',
+            factionId: 'soviet',
+            fee: 20,
+            canAfford: true,
+          },
+        ],
+      },
+    });
+    api.teleport.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, location_id: 'quiet_domes', money: 30 },
+        toLocationId: 'quiet_domes',
+        fee: 20,
+      },
+    });
+    const onTraveled = vi.fn();
+    renderLocation(root, 'zarya', {
+      onMap: vi.fn(),
+      onCharacter: vi.fn(),
+      onTraveled,
+    });
+    await settle();
+    const button = [...root.querySelectorAll('.location-actions .btn')].find((entry) =>
+      entry.textContent.includes(t('ui.teleport.button')),
+    );
+    expect(button).toBeTruthy();
+    button.click();
+    const route = document.querySelector('.teleport-route');
+    expect(route).toBeTruthy();
+    expect(route.textContent).toContain(t('ui.teleport.route', {
+      name: t('location.quiet_domes.name'),
+      fee: 20,
+    }));
+    route.click();
+    await settle();
+    expect(api.teleport).toHaveBeenCalledWith('neutral_soviet');
+    expect(onTraveled).toHaveBeenCalledWith(
+      expect.objectContaining({ toLocationId: 'quiet_domes', fee: 20 }),
+    );
+  });
+
+  it('auto-refreshes when a player walks into the location', async () => {
+    const base = { ...ZARYA };
+    await renderNearbyPanel(base, { refreshMs: 5 });
+    expect(document.querySelector('.nearby-row')).toBeNull();
+    expect(document.querySelector('.nearby-empty')).toBeTruthy();
+
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: {
+        ...base,
+        lanPlayers: [
+          {
+            id: 2,
+            name: 'Лан-гость',
+            factionId: 'soviet',
+            factionNameKey: 'faction.soviet.name',
+            icon: '☭',
+            level: 4,
+            hp: 90,
+            hpMax: 90,
+            profession: 'engineer',
+            isLan: true,
+            isPlayer: false,
+          },
+        ],
+      },
+    });
+    await new Promise((resolve) => setTimeout(resolve, 40));
+
+    const row = document.querySelector('.nearby-row');
+    expect(row?.textContent).toContain('Лан-гость');
+    expect(row?.querySelector('.nearby-dot')?.className).toContain('dot-online');
   });
 
   it('puts faction reputation in the actor tooltip without HP', async () => {

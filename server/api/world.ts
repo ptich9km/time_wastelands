@@ -102,6 +102,10 @@ function toMapLocation(
     factionBase: loc.factionBase ?? null,
     contractBoard: loc.contractBoard,
     radiation: loc.radiation ?? null,
+    // v0.38: this location hosts one or more paid teleport routes.
+    teleport: (app.gameData.teleports?.routes ?? []).some(
+      (route) => route.from === loc.id,
+    ),
     blockade: blockade
       ? {
           id: blockade.id,

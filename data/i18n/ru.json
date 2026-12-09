@@ -3651,6 +3651,13 @@
   "ui.location.button.rest": "Отдохнуть",
   "ui.location.button.route": "Показать маршрут",
   "ui.location.button.shop": "Магазин",
+  "ui.teleport.button": "Телепорт",
+  "ui.teleport.title": "Телепорт",
+  "ui.teleport.hint": "Платное перемещение в зону фракции. Прибытие — в 3–5 шагах от города, не на площади.",
+  "ui.teleport.route": "{name} · {fee} жетонов",
+  "ui.teleport.not_enough_money": "Не хватает жетонов на телепорт.",
+  "ui.teleport.not_at_teleport": "Здесь нет телепорта.",
+  "ui.teleport.error": "Телепорт недоступен.",
   "ui.location.button.use_medkit": "Использовать аптечку",
   "ui.location.scene.about": "О месте",
   "ui.location.scene.close": "Закрыть",
@@ -5176,5 +5183,7 @@
   "item.ammo_rocket.name": "Ракета для гранатомёта",
   "item.ammo_rocket.desc": "Реактивный снаряд для РПГ и базук. Одна упаковка — один выстрел; после выстрела нужна перезарядка.",
   "recipe.craft_ammo_rocket.name": "Ракета для гранатомёта",
-  "recipe.craft_ammo_rocket.desc": "Снаряжение для РПГ и базук. Один выстрел, затем перезарядка."
+  "recipe.craft_ammo_rocket.desc": "Снаряжение для РПГ и базук. Один выстрел, затем перезарядка.",
+  "ui.map.tooltip.teleport": "⚡ Телепорт: отсюда можно прыгнуть в зону фракции за плату",
+  "ui.map.legend.teleport": "Телепорт"
 }

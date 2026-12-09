@@ -1,0 +1,61 @@
+{
+  "version": "1.0",
+  "routes": [
+    {
+      "id": "neutral_soviet",
+      "from": "ash_fields",
+      "to": "quiet_domes",
+      "factionId": "soviet",
+      "fee": 20
+    },
+    {
+      "id": "neutral_usa",
+      "from": "ash_fields",
+      "to": "bone_yard",
+      "factionId": "usa",
+      "fee": 20
+    },
+    {
+      "id": "neutral_europe",
+      "from": "ash_fields",
+      "to": "dead_forest",
+      "factionId": "europe",
+      "fee": 25
+    },
+    {
+      "id": "neutral_china",
+      "from": "ash_fields",
+      "to": "rotten_hollow",
+      "factionId": "china",
+      "fee": 20
+    },
+    {
+      "id": "soviet_neutral",
+      "from": "quiet_domes",
+      "to": "ash_fields",
+      "factionId": "soviet",
+      "fee": 15
+    },
+    {
+      "id": "usa_neutral",
+      "from": "bone_yard",
+      "to": "ash_fields",
+      "factionId": "usa",
+      "fee": 15
+    },
+    {
+      "id": "europe_neutral",
+      "from": "dead_forest",
+      "to": "ash_fields",
+      "factionId": "europe",
+      "fee": 20
+    },
+    {
+      "id": "china_neutral",
+      "from": "rotten_hollow",
+      "to": "ash_fields",
+      "factionId": "china",
+      "fee": 15
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 import { getWorld, travel } from '../api.js';
 import { loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
+import { mapThumbUrl } from '../battle/backgrounds.js';
 
 export const TYPE_ICONS = {
   city: '🏙️',
@@ -182,6 +183,9 @@ export function renderMap(root, options) {
   center.className = 'map-center';
 
   let zoom = 1;
+  // v0.37: deep zoom lets dense mine fields split; mouse drag pans the field.
+  const MAX_ZOOM = 16;
+  let mapBounds = null;
   let redrawMarkers = () => {};
   const zoomBar = document.createElement('div');
   zoomBar.className = 'map-zoom';
@@ -203,13 +207,17 @@ export function renderMap(root, options) {
   zoomReset.className = 'btn btn-secondary map-zoom-reset';
   zoomReset.textContent = t('ui.map.zoom.reset');
   const setZoom = (next) => {
-    zoom = Math.max(1, Math.min(8, next));
+    const clamped = Math.max(1, Math.min(MAX_ZOOM, next));
+    if (clamped === zoom) return;
+    const center = captureViewCenter();
+    zoom = clamped;
     zoomLabel.textContent = `${zoom}×`;
     // At 1x let CSS cap the square by viewport height; percentages above 1x
     // intentionally overflow the scroll wrapper for zooming.
     worldEl.style.width = zoom === 1 ? '' : `${zoom * 100}%`;
-    worldEl.classList.toggle('show-labels', zoom >= 2);
+    gridWrap.classList.toggle('is-zoomed', zoom > 1);
     redrawMarkers();
+    restoreViewCenter(center);
   };
   zoomOut.addEventListener('click', () => setZoom(zoom - 1));
   zoomIn.addEventListener('click', () => setZoom(zoom + 1));
@@ -237,6 +245,78 @@ export function renderMap(root, options) {
   markers.className = 'map-world-locations';
   worldEl.append(svg, markers);
   gridWrap.append(worldEl);
+
+  // v0.37: keep the same world point under the cursor when zoom changes.
+  function captureViewCenter() {
+    if (!mapBounds) return null;
+    const wrapRect = gridWrap.getBoundingClientRect();
+    const worldRect = worldEl.getBoundingClientRect();
+    if (!worldRect.width || !worldRect.height) return null;
+    return {
+      fx: (wrapRect.left + wrapRect.width / 2 - worldRect.left) / worldRect.width,
+      fy: (wrapRect.top + wrapRect.height / 2 - worldRect.top) / worldRect.height,
+    };
+  }
+
+  function restoreViewCenter(point) {
+    if (!point) return;
+    const raf = typeof requestAnimationFrame === 'function'
+      ? requestAnimationFrame
+      : (callback) => setTimeout(callback, 0);
+    raf(() => {
+      const wrapRect = gridWrap.getBoundingClientRect();
+      const worldRect = worldEl.getBoundingClientRect();
+      if (!worldRect.width || !worldRect.height) return;
+      gridWrap.scrollLeft +=
+        worldRect.left + point.fx * worldRect.width - (wrapRect.left + wrapRect.width / 2);
+      gridWrap.scrollTop +=
+        worldRect.top + point.fy * worldRect.height - (wrapRect.top + wrapRect.height / 2);
+    });
+  }
+
+  // v0.37: mouse drag pans the zoomed field. A drag must not also select the
+  // marker it started on, hence the short click-suppression window.
+  let dragState = null;
+  let suppressClickUntil = 0;
+  gridWrap.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' || event.button !== 0) return;
+    if (!gridWrap.classList.contains('is-zoomed')) return;
+    dragState = {
+      x: event.clientX,
+      y: event.clientY,
+      left: gridWrap.scrollLeft,
+      top: gridWrap.scrollTop,
+      moved: false,
+    };
+    const onMove = (moveEvent) => {
+      if (!dragState) return;
+      const dx = moveEvent.clientX - dragState.x;
+      const dy = moveEvent.clientY - dragState.y;
+      if (!dragState.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+      dragState.moved = true;
+      moveEvent.preventDefault();
+      gridWrap.scrollLeft = dragState.left - dx;
+      gridWrap.scrollTop = dragState.top - dy;
+      gridWrap.classList.add('dragging');
+    };
+    const onEnd = () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onEnd);
+      window.removeEventListener('pointercancel', onEnd);
+      gridWrap.classList.remove('dragging');
+      if (dragState?.moved) suppressClickUntil = Date.now() + 300;
+      dragState = null;
+    };
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onEnd);
+    window.addEventListener('pointercancel', onEnd);
+  });
+  gridWrap.addEventListener('click', (event) => {
+    if (Date.now() >= suppressClickUntil) return;
+    suppressClickUntil = 0;
+    event.stopPropagation();
+    event.preventDefault();
+  }, true);
 
   center.append(errorEl, progressEl, gridWrap);
 
@@ -292,6 +372,7 @@ export function renderMap(root, options) {
       { icon: '🛠', label: t('ui.map.service.workshop') },
       { icon: '🎯', label: t('ui.map.service.arena') },
       { icon: '💀', label: t('ui.map.service.dungeon') },
+      { icon: '⚡', label: t('ui.map.legend.teleport') },
     ]),
   );
 
@@ -302,6 +383,7 @@ export function renderMap(root, options) {
       return;
     }
     const bounds = data.bounds ?? { minX: -179, minY: -179, maxX: 180, maxY: 180 };
+    mapBounds = bounds;
     const spanX = Math.max(1, bounds.maxX - bounds.minX);
     const spanY = Math.max(1, bounds.maxY - bounds.minY);
     const leftPct = (x) => ((x - bounds.minX) / spanX) * 100;
@@ -332,18 +414,7 @@ export function renderMap(root, options) {
       stop.setAttribute('stop-color', color);
       terrain.append(stop);
     }
-    const pattern = document.createElementNS(svgNS, 'pattern');
-    pattern.setAttribute('id', 'map-grid-pattern');
-    pattern.setAttribute('width', '30');
-    pattern.setAttribute('height', '30');
-    pattern.setAttribute('patternUnits', 'userSpaceOnUse');
-    const gridPath = document.createElementNS(svgNS, 'path');
-    gridPath.setAttribute('d', 'M 30 0 L 0 0 0 30');
-    gridPath.setAttribute('fill', 'none');
-    gridPath.setAttribute('stroke', 'rgba(196, 178, 146, 0.13)');
-    gridPath.setAttribute('stroke-width', '0.7');
-    pattern.append(gridPath);
-    defs.append(terrain, pattern);
+    defs.append(terrain);
 
     const bg = document.createElementNS(svgNS, 'rect');
     bg.setAttribute('x', String(bounds.minX));
@@ -352,13 +423,39 @@ export function renderMap(root, options) {
     bg.setAttribute('height', String(spanY));
     bg.setAttribute('class', 'map-world-bg');
     bg.setAttribute('fill', 'url(#map-terrain)');
-    const gridRect = document.createElementNS(svgNS, 'rect');
-    gridRect.setAttribute('x', String(bounds.minX));
-    gridRect.setAttribute('y', String(bounds.minY));
-    gridRect.setAttribute('width', String(spanX));
-    gridRect.setAttribute('height', String(spanY));
-    gridRect.setAttribute('fill', 'url(#map-grid-pattern)');
-    svg.append(defs, bg, gridRect);
+    svg.append(defs, bg);
+
+    // v0.38: TimeZero-style matrix of rectangular map cells. Until the biome
+    // atlas (art_extraction/37) lands, the four biomes are CSS fills; the
+    // future texture layer replaces `.map-cell[data-biome=...]` backgrounds.
+    const MAP_COLS = 12;
+    const MAP_ROWS = 12;
+    const cellW = spanX / MAP_COLS;
+    const cellH = spanY / MAP_ROWS;
+    function cellBiome(col, row) {
+      if (col <= 2 && row <= 2) return 'grass';
+      if (col >= 9 && row <= 5) return 'ash';
+      if (col >= 9 || row >= 9) return 'desert';
+      if (col <= 2 && row >= 9) return 'desert';
+      return (col * 3 + row * 5) % 5 === 0 ? 'ash' : 'dirt';
+    }
+    const cellsLayer = document.createElementNS(svgNS, 'g');
+    cellsLayer.setAttribute('class', 'map-cells');
+    for (let row = 0; row < MAP_ROWS; row += 1) {
+      for (let col = 0; col < MAP_COLS; col += 1) {
+        const cell = document.createElementNS(svgNS, 'rect');
+        cell.setAttribute('x', String(bounds.minX + col * cellW));
+        cell.setAttribute('y', String(bounds.minY + row * cellH));
+        cell.setAttribute('width', String(cellW));
+        cell.setAttribute('height', String(cellH));
+        cell.setAttribute('class', 'map-cell');
+        cell.setAttribute('data-biome', cellBiome(col, row));
+        cell.setAttribute('data-col', String(col));
+        cell.setAttribute('data-row', String(row));
+        cellsLayer.append(cell);
+      }
+    }
+    svg.append(cellsLayer);
 
     // Region tint blobs: broad visual anchors, not interactive areas.
     const regions = document.createElementNS(svgNS, 'g');
@@ -708,17 +805,35 @@ export function renderMap(root, options) {
     search.addEventListener('input', refreshList);
     filter.addEventListener('change', refreshList);
 
-    const makeMarker = (loc) => {
+    const makeMarker = (loc, at = loc.coords) => {
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = 'map-location visible';
       cell.dataset.locationId = loc.id;
       cell.dataset.type = loc.type;
-      cell.style.left = `${leftPct(loc.coords.x)}%`;
-      cell.style.top = `${topPct(loc.coords.y)}%`;
+      cell.style.left = `${leftPct(at.x)}%`;
+      cell.style.top = `${topPct(at.y)}%`;
       cell.dataset.faction = loc.controllingFaction ?? 'neutral';
       if (loc.freeCity) cell.dataset.freeCity = 'true';
-      cell.textContent = loc.freeCity ? '🏳' : TYPE_ICONS[loc.type] ?? '❓';
+      const iconText = loc.freeCity ? '🏳' : TYPE_ICONS[loc.type] ?? '❓';
+      const thumb = mapThumbUrl(loc.id);
+      if (thumb) {
+        // v0.38: a POI with art is a rectangular image tile on the matrix,
+        // matching the TZ world map; the type icon stays as a corner badge.
+        cell.classList.add('has-thumb');
+        const image = document.createElement('img');
+        image.className = 'map-location-thumb';
+        image.src = thumb;
+        image.alt = '';
+        image.loading = 'lazy';
+        image.draggable = false;
+        const typeBadge = document.createElement('span');
+        typeBadge.className = 'map-location-type';
+        typeBadge.textContent = iconText;
+        cell.append(image, typeBadge);
+      } else {
+        cell.textContent = iconText;
+      }
       const label = document.createElement('span');
       label.className = 'map-location-label';
       label.textContent = t(loc.nameKey);
@@ -761,6 +876,14 @@ export function renderMap(root, options) {
         badge.className = 'map-marker map-marker-radiation';
         badge.textContent = '☢';
         badge.title = t('ui.map.tooltip.radiation', { min: loc.radiation.min, max: loc.radiation.max });
+        cell.append(badge);
+      }
+      if (loc.teleport) {
+        lines.push(t('ui.map.tooltip.teleport'));
+        const badge = document.createElement('span');
+        badge.className = 'map-marker map-marker-teleport';
+        badge.textContent = '⚡';
+        badge.title = t('ui.map.tooltip.teleport');
         cell.append(badge);
       }
       if (loc.blockade) {
@@ -829,37 +952,141 @@ export function renderMap(root, options) {
       return cell;
     };
 
+    // v0.37: markers are clustered by real distance, not by grid cells. The
+    // old floor(x / cell) split neighbours that sat on opposite sides of a cell
+    // border (e.g. two mines one world unit apart), so their 36-100px markers
+    // landed on top of each other.
+    function clusterByDistance(locations, threshold) {
+      const parent = locations.map((_, index) => index);
+      const find = (index) => {
+        let root = index;
+        while (parent[root] !== root) root = parent[root];
+        while (parent[index] !== root) {
+          const next = parent[index];
+          parent[index] = root;
+          index = next;
+        }
+        return root;
+      };
+      for (let i = 0; i < locations.length; i += 1) {
+        for (let j = i + 1; j < locations.length; j += 1) {
+          const dx = locations[i].coords.x - locations[j].coords.x;
+          const dy = locations[i].coords.y - locations[j].coords.y;
+          if (Math.hypot(dx, dy) > threshold) continue;
+          const a = find(i);
+          const b = find(j);
+          if (a !== b) parent[b] = a;
+        }
+      }
+      const groups = new Map();
+      locations.forEach((loc, index) => {
+        const root = find(index);
+        const group = groups.get(root) ?? [];
+        group.push(loc);
+        groups.set(root, group);
+      });
+      return [...groups.values()];
+    }
+
+    // Pushes overlapping marker centres apart in world units. The current
+    // location stays pinned; everything else moves just enough for a gap.
+    function declutter(entries, widthPx) {
+      const worldPerPx = spanX / Math.max(1, widthPx);
+      const minPx = 58;
+      for (let pass = 0; pass < 3; pass += 1) {
+        for (let i = 0; i < entries.length; i += 1) {
+          for (let j = i + 1; j < entries.length; j += 1) {
+            const a = entries[i];
+            const b = entries[j];
+            const dxPx = (b.x - a.x) / worldPerPx;
+            const dyPx = (b.y - a.y) / worldPerPx;
+            const distancePx = Math.hypot(dxPx, dyPx);
+            if (distancePx >= minPx) continue;
+            if (a.fixed && b.fixed) continue;
+            const push = (minPx - distancePx + 0.5) * worldPerPx;
+            const ux = distancePx > 0.001 ? dxPx / distancePx : 1;
+            const uy = distancePx > 0.001 ? dyPx / distancePx : 0;
+            if (a.fixed) {
+              b.x += ux * push;
+              b.y += uy * push;
+            } else if (b.fixed) {
+              a.x -= ux * push;
+              a.y -= uy * push;
+            } else {
+              a.x -= (ux * push) / 2;
+              a.y -= (uy * push) / 2;
+              b.x += (ux * push) / 2;
+              b.y += (uy * push) / 2;
+            }
+          }
+        }
+      }
+    }
+
     redrawMarkers = () => {
       const frag = document.createDocumentFragment();
       const currentLoc = data.locations.find((loc) => loc.isVisible && loc.id === data.current);
       const pool = data.locations.filter((loc) => loc.isVisible && loc.id !== data.current);
-      const clusterSize = Math.max(1.2, 28 / zoom);
-      const groups = new Map();
-      for (const loc of pool) {
-        const key = `${Math.floor(loc.coords.x / clusterSize)}:${Math.floor(loc.coords.y / clusterSize)}`;
-        const group = groups.get(key) ?? [];
-        group.push(loc);
-        groups.set(key, group);
-      }
-      for (const group of groups.values()) {
-        if (group.length > 1) {
-          const avgX = group.reduce((sum, loc) => sum + loc.coords.x, 0) / group.length;
-          const avgY = group.reduce((sum, loc) => sum + loc.coords.y, 0) / group.length;
-          const cluster = document.createElement('button');
-          cluster.type = 'button';
-          cluster.className = 'map-cluster';
-          cluster.dataset.count = String(group.length);
-          cluster.style.left = `${leftPct(avgX)}%`;
-          cluster.style.top = `${topPct(avgY)}%`;
-          cluster.textContent = `⛏×${group.length}`;
-          cluster.title = `${t('ui.map.cluster', { n: group.length })}\n${t('ui.map.cluster.hint')}`;
-          cluster.addEventListener('click', () => setZoom(8));
-          frag.append(cluster);
-        } else {
-          frag.append(makeMarker(group[0]));
+      // One marker is 36px plus a small gap; convert that to world units for
+      // the current rendered width (clientWidth is 0 in jsdom, hence a zoom
+      // based fallback).
+      const widthPx = worldEl.clientWidth || 860 * zoom;
+      const worldPerPx = spanX / Math.max(1, widthPx);
+      const groups = clusterByDistance(pool, 38 * worldPerPx);
+      const atMaxZoom = zoom >= MAX_ZOOM;
+      const entries = [];
+      for (const group of groups) {
+        if (group.length === 1) {
+          const loc = group[0];
+          entries.push({ kind: 'loc', loc, x: loc.coords.x, y: loc.coords.y, fixed: false });
+          continue;
         }
+        const avgX = group.reduce((sum, loc) => sum + loc.coords.x, 0) / group.length;
+        const avgY = group.reduce((sum, loc) => sum + loc.coords.y, 0) / group.length;
+        if (!atMaxZoom) {
+          entries.push({ kind: 'cluster', group, x: avgX, y: avgY, fixed: false });
+          continue;
+        }
+        // At max zoom a cluster is fanned out instead of trapping the player:
+        // every member becomes a clickable marker around the group centre.
+        const radiusPx = Math.max(30, group.length * 13);
+        group.forEach((loc, index) => {
+          const angle = (index / group.length) * Math.PI * 2 - Math.PI / 2;
+          entries.push({
+            kind: 'loc',
+            loc,
+            x: avgX + Math.cos(angle) * radiusPx * worldPerPx,
+            y: avgY + Math.sin(angle) * radiusPx * worldPerPx,
+            fixed: false,
+          });
+        });
       }
-      if (currentLoc) frag.append(makeMarker(currentLoc));
+      if (currentLoc) {
+        entries.push({
+          kind: 'loc',
+          loc: currentLoc,
+          x: currentLoc.coords.x,
+          y: currentLoc.coords.y,
+          fixed: true,
+        });
+      }
+      declutter(entries, widthPx);
+      for (const entry of entries) {
+        if (entry.kind === 'loc') {
+          frag.append(makeMarker(entry.loc, { x: entry.x, y: entry.y }));
+          continue;
+        }
+        const cluster = document.createElement('button');
+        cluster.type = 'button';
+        cluster.className = 'map-cluster';
+        cluster.dataset.count = String(entry.group.length);
+        cluster.style.left = `${leftPct(entry.x)}%`;
+        cluster.style.top = `${topPct(entry.y)}%`;
+        cluster.textContent = `⛏×${entry.group.length}`;
+        cluster.title = `${t('ui.map.cluster', { n: entry.group.length })}\n${t('ui.map.cluster.hint')}`;
+        cluster.addEventListener('click', () => setZoom(zoom * 2));
+        frag.append(cluster);
+      }
       markers.replaceChildren(frag);
     };
 

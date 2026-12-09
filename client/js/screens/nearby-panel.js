@@ -2,7 +2,7 @@
 // Real LAN players can be helped if they are already fighting on the ally
 // side; generated stubs can be attacked from here.
 
-import { attackLocationActor, attackWorldAgent, buyAgentTrade, getAgentTrade, getFactionState, joinBattle } from '../api.js';
+import { attackLocationActor, attackWorldAgent, buyAgentTrade, getAgentTrade, getFactionState, getLocation, joinBattle } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
@@ -12,12 +12,97 @@ let panelEl = null;
 let tooltipEl = null;
 let generation = 0;
 
+// v0.37-fix: the panel refreshes itself so a simulated player or a real LAN
+// character that walks in appears without a screen change.
+export const NEARBY_REFRESH_MS = 10_000;
+let refreshTimer = null;
+let currentLocId = null;
+let currentOptions = {};
+let lastSignature = '';
+// Expanded state survives an automatic repaint; a new location resets it.
+let expanded = false;
+
 export function disposeNearbyPanel() {
   generation += 1;
+  stopNearbyRefresh();
+  currentLocId = null;
+  currentOptions = {};
+  lastSignature = '';
+  expanded = false;
   panelEl?.remove();
   panelEl = null;
   tooltipEl?.remove();
   tooltipEl = null;
+}
+
+function stopNearbyRefresh() {
+  if (refreshTimer !== null) {
+    clearInterval(refreshTimer);
+    refreshTimer = null;
+  }
+}
+
+/** Everything the panel shows, hashed cheaply so a poll can skip repaints. */
+function nearbySignature(loc) {
+  const people = [
+    loc.player,
+    ...(loc.lanPlayers ?? []),
+    ...(loc.agents ?? []),
+    ...(loc.actors ?? []),
+  ]
+    .filter(Boolean)
+    .map((actor) =>
+      [
+        actor.id,
+        actor.level ?? '',
+        actor.hp ?? '',
+        actor.hpMax ?? '',
+        actor.isPlayer ? 'p' : '',
+        actor.isLan ? 'l' : '',
+        actor.isAgent ? 'a' : '',
+        actor.advanced ? 'v' : '',
+        actor.factionId ?? '',
+      ].join(':'),
+    )
+    .join('|');
+  const battles = JSON.stringify(loc.activeBattles ?? loc.activeBattle ?? null);
+  const brief = JSON.stringify([
+    loc.controllingFaction ?? null,
+    loc.event?.id ?? null,
+    loc.caravan ?? null,
+    loc.activeMissionRun ?? null,
+    loc.mineBoss ?? null,
+  ]);
+  return `${people}#${battles}#${brief}`;
+}
+
+async function pollNearby(locId) {
+  if (typeof document === 'undefined' || document.hidden) return;
+  const res = await getLocation(locId).catch(() => ({ status: 0, data: null }));
+  if (locId !== currentLocId) return;
+  if (res.status !== 200 || !res.data) return;
+  const signature = nearbySignature(res.data);
+  if (signature === lastSignature && panelEl?.isConnected) return;
+  lastSignature = signature;
+  await paintNearbyPanel(res.data, currentOptions);
+}
+
+function startNearbyRefresh(locId) {
+  stopNearbyRefresh();
+  const delay = Number(currentOptions.refreshMs) > 0
+    ? Number(currentOptions.refreshMs)
+    : NEARBY_REFRESH_MS;
+  refreshTimer = setInterval(() => {
+    if (typeof document === 'undefined') {
+      stopNearbyRefresh();
+      return;
+    }
+    if (!panelEl?.isConnected) {
+      stopNearbyRefresh();
+      return;
+    }
+    void pollNearby(locId);
+  }, delay);
 }
 
 function hideTooltip() {
@@ -105,10 +190,16 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
 
   const name = document.createElement('div');
   name.className = 'actor-name nearby-name';
-  // v0.34: green = online player, red = advanced AI, grey = ordinary NPC.
+  // v0.34: green = human player (self or LAN), red = simulated AI player,
+  // grey = static NPC. v0.37-fix: every AI player is red at any level; the
+  // `advanced` flag only gates agent trade, not visibility in this list.
   const dot = document.createElement('span');
   dot.className = `nearby-dot ${
-    actor.isPlayer ? 'dot-online' : actor.advanced ? 'dot-advanced' : 'dot-npc'
+    actor.isPlayer || actor.isLan
+      ? 'dot-online'
+      : actor.isAgent
+        ? 'dot-advanced'
+        : 'dot-npc'
   }`;
   name.append(dot, document.createTextNode(displayName(actor)));
   if (actor.isPlayer) {
@@ -421,6 +512,19 @@ function actorRank(actor) {
 
 /** Renders the current location's people into the right rail. */
 export async function renderNearbyPanel(loc, options = {}) {
+  currentLocId = loc?.id ?? null;
+  currentOptions = options;
+  lastSignature = loc ? nearbySignature(loc) : '';
+  expanded = false;
+  if (!loc) {
+    stopNearbyRefresh();
+    return;
+  }
+  await paintNearbyPanel(loc, options);
+  if (currentLocId === loc.id) startNearbyRefresh(loc.id);
+}
+
+async function paintNearbyPanel(loc, options = {}) {
   const mine = ++generation;
   const { status: reputationStatus, data: reputationData } = await getFactionState()
     .catch(() => ({ status: 0, data: null }));
@@ -462,7 +566,6 @@ export async function renderNearbyPanel(loc, options = {}) {
   more.type = 'button';
   more.className = 'nearby-more';
   more.hidden = ordered.length <= MAX_COLLAPSED;
-  let expanded = false;
 
   const paintRows = () => {
     list.replaceChildren();

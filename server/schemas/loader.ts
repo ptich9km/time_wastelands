@@ -31,6 +31,7 @@ import {
   type ServerConfig,
 } from './server-config';
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
+import { TeleportsFileSchema, type TeleportsFile } from './teleports';
 import {
   ALL_FACTIONS,
   FACTION_IDS,
@@ -173,6 +174,8 @@ export type GameData = {
   // v0.6-LAN3: world/economy layer.
   contracts?: ContractsFile;
   worldEvents?: WorldEventsFile;
+  // v0.38: paid teleport network; optional for partial test fixtures.
+  teleports?: TeleportsFile;
   // v0.6: enlistment-office missions; optional for partial test fixtures.
   missions?: MissionsFile;
   // v0.6: scenario-master activity templates; optional for partial fixtures.
@@ -349,6 +352,9 @@ export function loadGameData(
   const worldEvents = WorldEventsFileSchema.parse(
     readJson(path.join(dataDir, 'world-events.json')),
   );
+  const teleports = TeleportsFileSchema.parse(
+    readJson(path.join(dataDir, 'teleports.json')),
+  );
   const quests = createQuestsFileSchema({
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -420,6 +426,7 @@ export function loadGameData(
     militaryRanks,
     contracts,
     worldEvents,
+    teleports,
     missions,
     serverConfig,
   });
@@ -450,9 +457,26 @@ export function loadGameData(
     militaryRanks,
     contracts,
     worldEvents,
+    teleports,
     missions,
     serverConfig,
   };
+}
+
+/** Graph hops between locations, used by the teleport-distance contract. */
+function locationDistances(world: WorldFile, fromId: string): Map<string, number> {
+  const distances = new Map<string, number>([[fromId, 0]]);
+  const queue = [fromId];
+  while (queue.length > 0) {
+    const current = queue.shift()!;
+    const location = world.locations.find((entry) => entry.id === current);
+    for (const connection of location?.connections ?? []) {
+      if (distances.has(connection.to)) continue;
+      distances.set(connection.to, (distances.get(current) ?? 0) + 1);
+      queue.push(connection.to);
+    }
+  }
+  return distances;
 }
 
 export function crossValidate(data: GameData): void {
@@ -460,6 +484,43 @@ export function crossValidate(data: GameData): void {
   const itemIds = new Set(data.items.items.map(i => i.id));
   const mobIds = new Set(data.mobs.mobs.map(m => m.id));
   const i18nLangs = Object.keys(data.i18n) as ('ru' | 'en')[];
+
+  // 0. Телепорты: оба конца существуют, не города, и оба «кольца» 3–5 шагов
+  // (от стартового/нейтрального города и от базы фракции).
+  if (data.teleports) {
+    const byId = new Map(data.world.locations.map((location) => [location.id, location]));
+    const fromStart = locationDistances(data.world, data.world.startLocationId);
+    for (const route of data.teleports.routes) {
+      const from = byId.get(route.from);
+      const to = byId.get(route.to);
+      if (!from) errors.push(`teleports.${route.id}: неизвестная локация ${route.from}`);
+      if (!to) errors.push(`teleports.${route.id}: неизвестная локация ${route.to}`);
+      if (from?.type === 'city' || to?.type === 'city') {
+        errors.push(`teleports.${route.id}: телепорт не должен вести в город`);
+      }
+      const faction = ALL_FACTIONS.find((entry) => entry.id === route.factionId);
+      if (!faction) {
+        errors.push(`teleports.${route.id}: неизвестная фракция ${route.factionId}`);
+        continue;
+      }
+      const fromBase = locationDistances(data.world, faction.baseLocationId);
+      const inRing = (distance: number | undefined) =>
+        distance !== undefined && distance >= 3 && distance <= 5;
+      const fromNearStart = inRing(fromStart.get(route.from));
+      const toNearStart = inRing(fromStart.get(route.to));
+      const fromNearBase = inRing(fromBase.get(route.from));
+      const toNearBase = inRing(fromBase.get(route.to));
+      // One end is the pad near the neutral city, the other is the landing
+      // near the faction base; the direction of the route does not matter.
+      const outbound = fromNearStart && toNearBase;
+      const inbound = fromNearBase && toNearStart;
+      if (!outbound && !inbound) {
+        errors.push(
+          `teleports.${route.id}: нужен конец в 3-5 шагах от нейтрального города и конец в 3-5 шагах от базы ${route.factionId}`,
+        );
+      }
+    }
+  }
 
   // 1. Спавн ссылается на существующих мобов
   for (const loc of data.world.locations) {

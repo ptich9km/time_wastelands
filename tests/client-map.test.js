@@ -81,8 +81,16 @@ describe('world map 360×360', () => {
       '-179 -179 359 359',
     );
     expect(root.querySelectorAll('.map-road')).toHaveLength(1);
+    // v0.38: the world is a 12x12 matrix of biome rectangles.
+    const cells = [...root.querySelectorAll('.map-cell')];
+    expect(cells).toHaveLength(144);
+    const biomes = new Set(cells.map((cell) => cell.getAttribute('data-biome')));
+    expect(biomes.size).toBeGreaterThan(1);
+    expect(biomes.has('grass') || biomes.has('desert') || biomes.has('dirt')).toBe(true);
     expect(root.querySelectorAll('.map-location')).toHaveLength(2);
     expect(root.querySelector('.map-location.current')).not.toBeNull();
+    // v0.38: locations with art become rectangular image tiles.
+    expect(root.querySelectorAll('.map-location-thumb')).toHaveLength(2);
     expect(root.querySelector('.map-sidebar .map-panel')).not.toBeNull();
     expect(root.querySelector('.map-sidebar .map-legend')).not.toBeNull();
     // The place panel is a selector: no description/type/level/danger meta line.
@@ -344,8 +352,66 @@ describe('world map 360×360', () => {
     const cluster = root.querySelector('.map-cluster');
     expect(cluster).not.toBeNull();
     expect(cluster.textContent).toContain('2');
-    cluster.click();
-    expect(root.querySelector('.map-world').style.width).toBe('800%');
-    expect(root.querySelectorAll('.map-location')).toHaveLength(3);
+    // Each cluster click doubles the zoom; dense mines can stay grouped until
+    // the field is far enough apart, then they fan out instead of overlapping.
+    for (let step = 0; step < 6 && root.querySelector('.map-cluster'); step += 1) {
+      root.querySelector('.map-cluster').click();
+    }
+    expect(root.querySelector('.map-world').style.width).toBe('1600%');
+    const markers = [...root.querySelectorAll('.map-location')];
+    expect(markers).toHaveLength(3);
+    const positions = new Set(markers.map((m) => `${m.style.left}/${m.style.top}`));
+    expect(positions.size).toBe(3);
+  });
+
+  it('marks teleport pads on the matrix', async () => {
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'ash_fields'],
+        locations: [
+          location('zarya', 0, 0, [{ to: 'ash_fields', type: 'road' }], { type: 'city' }),
+          location('ash_fields', -45, -45, [{ to: 'zarya', type: 'road' }], {
+            teleport: true,
+          }),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+    const badge = root.querySelector('.map-marker-teleport');
+    expect(badge).not.toBeNull();
+    expect(badge.textContent).toBe('⚡');
+  });
+
+  it('clusters neighbours that fall on opposite sides of a grid cell', async () => {
+    // 27.9 and 28.1 are one world unit apart but the old floor(x / 28) grid
+    // put them in different cells, so their markers covered each other.
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'mine_a', 'mine_b'],
+        locations: [
+          location('zarya', -100, -100),
+          location('mine_a', 27.9, 10, [], { type: 'mine' }),
+          location('mine_b', 28.1, 10, [], { type: 'mine' }),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    const cluster = root.querySelector('.map-cluster');
+    expect(cluster).not.toBeNull();
+    expect(cluster.textContent).toContain('2');
+    expect(root.querySelectorAll('.map-location')).toHaveLength(1); // current only
   });
 });

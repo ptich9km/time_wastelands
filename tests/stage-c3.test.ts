@@ -15,17 +15,19 @@ const SHOPS = gameData.shops.shops;
 const RU = gameData.i18n.ru;
 const EN = gameData.i18n.en;
 
-// v0.10: the 20×20 test grid was expanded onto the TimeZero 360×360 field
-// (scale 50, centre 8/7.5), preserving the relative layout of the old graph.
+// v0.10: the 20×20 test grid was expanded onto the TimeZero 360×360 field.
+// v0.38: faction cities moved to the four corners, the neutral city stayed at
+// the centre, and the teleport pads were placed near them; the graph is
+// unchanged, so these coordinates are presentation-only.
 const OLD_LOCATIONS: Record<string, [number, number]> = {
   zarya: [0, 0],
   ash_road: [-150, -75],
   old_crossing: [-150, -25],
-  pepel: [-150, 25],
+  pepel: [165, -165],
   pine_guard: [-100, -75],
   pine_forest: [-50, -75],
-  quiet_domes: [0, -75],
-  rotten_hollow: [50, -75],
+  quiet_domes: [-105, -105],
+  rotten_hollow: [-105, 105],
   institute_9: [100, -75],
   mine_entrance: [3, 3],
   deep_mine: [-4, -2],

@@ -3522,6 +3522,20 @@ img.profession-card-icon {
   gap: 10px;
 }
 
+/* v0.38: teleport route picker. */
+.teleport-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.teleport-route {
+  width: 100%;
+  justify-content: flex-start;
+  text-align: left;
+}
+
 .char-quests-counter {
   margin: 4px 0 0;
   font-family: 'JetBrains Mono', monospace;
@@ -5790,7 +5804,6 @@ img.faction-card-icon {
 /* v0.6-LAN3: informative world-map markers. */
 .map-grid-wrap {
   overflow: auto;
-  padding-bottom: 4px;
 }
 
 .map-zoom {
@@ -5931,6 +5944,12 @@ img.faction-card-icon {
 .map-location .map-marker-battle { top: -5px; right: -3px; color: #e09070; }
 .map-location .map-marker-radiation { bottom: -5px; left: -3px; color: #b8d94a; }
 .map-location .map-marker-blockade { bottom: -5px; right: -3px; color: #e0b060; }
+.map-location .map-marker-teleport {
+  top: -9px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #7cc7ff;
+}
 
 .map-cluster {
   position: absolute;
@@ -7399,6 +7418,31 @@ img.faction-card-icon {
   fill: url(#map-terrain);
 }
 
+/* v0.38: rectangular world matrix. Replace these fills with the biome atlas
+   tiles from art_extraction/37 when the PNGs land (background-image per
+   [data-biome] on the SVG rect or a pattern fill). */
+.map-cell {
+  stroke: rgba(16, 12, 9, 0.55);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.map-cell[data-biome='grass'] {
+  fill: #3c4a33;
+}
+
+.map-cell[data-biome='dirt'] {
+  fill: #43372a;
+}
+
+.map-cell[data-biome='desert'] {
+  fill: #5a4a33;
+}
+
+.map-cell[data-biome='ash'] {
+  fill: #302c27;
+}
+
 .map-regions {
   pointer-events: none;
 }
@@ -7432,9 +7476,48 @@ img.faction-card-icon {
   box-shadow: 0 0 0 2px rgba(120, 196, 122, 0.25), 0 2px 8px rgba(0, 0, 0, 0.55);
 }
 
+/* v0.38: POIs with generated art are rectangular image tiles; locations
+   without a background keep the round icon marker. */
+.map-location.has-thumb {
+  width: 54px;
+  height: 34px;
+  border-radius: 4px;
+  background: #14100d;
+}
+
+.map-location-thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.map-location .map-location-type {
+  position: absolute;
+  left: 2px;
+  bottom: 1px;
+  z-index: 2;
+  font-size: 11px;
+  line-height: 1;
+  pointer-events: none;
+  text-shadow: 0 1px 3px #000, 0 0 4px #000;
+}
+
+.map-location.has-thumb .map-location-label {
+  top: calc(100% + 2px);
+}
+
 .map-location.selected {
+  z-index: 4;
   border-color: var(--map-selected);
   box-shadow: 0 0 0 3px rgba(240, 199, 94, 0.28), 0 2px 8px rgba(0, 0, 0, 0.55);
+}
+
+.map-location.current {
+  z-index: 5;
 }
 
 .map-location.current {
@@ -7461,9 +7544,10 @@ img.faction-card-icon {
   text-shadow: 0 1px 2px #000;
 }
 
-.map-world.show-labels .map-location-label,
 .map-location.selected .map-location-label,
-.map-location.current .map-location-label {
+.map-location.current .map-location-label,
+.map-location:hover .map-location-label,
+.map-location:focus-visible .map-location-label {
   display: block;
 }
 
@@ -8523,6 +8607,22 @@ img.faction-card-icon {
   min-height: 0;
   max-height: calc(100vh - 234px);
   overflow: auto;
+  overscroll-behavior: contain;
+}
+
+/* At 1x the world is sized to fit exactly; a scrollbar here is always noise.
+   Panning and scrollbars appear only after zooming in. */
+.map-grid-wrap:not(.is-zoomed) {
+  overflow: hidden;
+}
+
+.map-grid-wrap.is-zoomed {
+  cursor: grab;
+}
+
+.map-grid-wrap.dragging {
+  cursor: grabbing;
+  user-select: none;
 }
 
 .map-world {
