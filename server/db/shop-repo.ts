@@ -7,6 +7,11 @@ import type { GameData } from '../schemas/loader';
 export interface ShopStateRow {
   itemId: string;
   stock: number;
+  // v0.31: units of `stock` that players sold to the shop. NPC restocks never
+  // touch this part, so player supply is permanent.
+  playerStock: number;
+  sellerId: number | null;
+  sellerName: string | null;
   inflation: number;
   trend: number;
   restockedAt: string;
@@ -18,6 +23,9 @@ export const RESTOCK_MS = 15 * 60 * 1000;
 interface Row {
   item_id: string;
   stock: number;
+  player_stock: number;
+  seller_id: number | null;
+  seller_name: string | null;
   inflation: number;
   trend: number;
   restocked_at: string;
@@ -33,6 +41,9 @@ function toRow(r: Row): ShopStateRow {
   return {
     itemId: r.item_id,
     stock: r.stock,
+    playerStock: r.player_stock,
+    sellerId: r.seller_id,
+    sellerName: r.seller_name,
     inflation: r.inflation,
     trend: r.trend,
     restockedAt: r.restocked_at,
@@ -42,13 +53,18 @@ function toRow(r: Row): ShopStateRow {
 export function getShopState(db: Database.Database, shopId: string): ShopStateRow[] {
   const rows = db
     .prepare(
-      `SELECT item_id, stock, inflation, trend, restocked_at
+      `SELECT item_id, stock, player_stock, seller_id, seller_name,
+              inflation, trend, restocked_at
        FROM shop_state WHERE shop_id = ?`,
     )
     .all(shopId) as Row[];
   return rows.map(toRow);
 }
 
+/**
+ * Writes the NPC side of a row. `player_stock` and the seller columns are left
+ * untouched on conflict: a restock must never erase what players brought in.
+ */
 export function upsertShopState(
   db: Database.Database,
   shopId: string,
@@ -64,6 +80,45 @@ export function upsertShopState(
        trend = excluded.trend,
        restocked_at = excluded.restocked_at`,
   ).run(shopId, itemId, state.stock, state.inflation, state.trend, state.restockedAt);
+}
+
+/**
+ * A player sold units to the shop: the row appears even for items the shop does
+ * not stock, `player_stock` grows and the last seller is remembered for the
+ * "sold by" label in the catalog.
+ */
+export function addPlayerStock(
+  db: Database.Database,
+  shopId: string,
+  itemId: string,
+  qty: number,
+  sellerId: number,
+  sellerName: string,
+  now: number = Date.now(),
+): void {
+  db.prepare(
+    `INSERT INTO shop_state
+       (shop_id, item_id, stock, player_stock, seller_id, seller_name, inflation, trend, restocked_at)
+     VALUES (?, ?, ?, ?, ?, ?, 0, 0, ?)
+     ON CONFLICT(shop_id, item_id) DO UPDATE SET
+       stock = shop_state.stock + excluded.stock,
+       player_stock = shop_state.player_stock + excluded.player_stock,
+       seller_id = excluded.seller_id,
+       seller_name = excluded.seller_name`,
+  ).run(shopId, itemId, qty, qty, sellerId, sellerName, new Date(now).toISOString());
+}
+
+/** Writes the total and the player part after a purchase or a stock change. */
+export function setShopStock(
+  db: Database.Database,
+  shopId: string,
+  itemId: string,
+  stock: number,
+  playerStock: number,
+): void {
+  db.prepare(
+    'UPDATE shop_state SET stock = ?, player_stock = ? WHERE shop_id = ? AND item_id = ?',
+  ).run(Math.max(0, stock), Math.max(0, Math.min(playerStock, stock)), shopId, itemId);
 }
 
 // The spec signature takes db, but shop definitions live in gameData —
@@ -100,9 +155,12 @@ export function restockIfNeeded(
 
   const trendIndex = shop.stock.length > 0 ? Math.floor(rng() * shop.stock.length) : -1;
   const restockedAt = new Date(now).toISOString();
+  const byItem = new Map(rows.map((row) => [row.itemId, row]));
   for (const [i, entry] of shop.stock.entries()) {
+    // v0.31: the NPC tops up only its own part; player supply stays forever.
+    const playerStock = byItem.get(entry.itemId)?.playerStock ?? 0;
     upsertShopState(db, shop.id, entry.itemId, {
-      stock: entry.baseQty,
+      stock: entry.baseQty + playerStock,
       inflation: 0,
       trend: i === trendIndex ? 1 : 0,
       restockedAt,

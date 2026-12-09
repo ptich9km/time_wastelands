@@ -14,6 +14,7 @@ import {
   getShopState,
   restockIfNeeded,
 } from '../server/db/shop-repo';
+import { listLots } from '../server/db/shop-lot-repo';
 import {
   getShopBuyContext,
   getShopBuyPrice,
@@ -70,17 +71,20 @@ describe('v0.6 shop supply and rank discount', () => {
     expect(discounted).toBeLessThan(base);
   });
 
-  it('selling increases local stock and cools purchase inflation', () => {
-    const before = getShopState(db, SHOP.id).find((entry) => entry.itemId === 'medkit')!;
+  it('selling creates a priced lot and cools purchase inflation', () => {
     db.prepare(
       `UPDATE shop_state SET inflation = 5 WHERE shop_id = ? AND item_id = 'medkit'`,
     ).run(SHOP.id);
+    const before = listLots(db, SHOP.id, 'medkit').length;
     const row = addItem(db, 'medkit', 1);
     const result = sellItem(db, gameData, SHOP.id, row.id);
     expect(result.ok).toBe(true);
 
+    // v0.34: the shop keeps the goods as a lot with its own price.
+    const lots = listLots(db, SHOP.id, 'medkit');
+    expect(lots.length).toBe(before + 1);
+    expect(lots[lots.length - 1]?.sellerId).toBe(1);
     const after = getShopState(db, SHOP.id).find((entry) => entry.itemId === 'medkit')!;
-    expect(after.stock).toBe(before.stock + 1);
     expect(after.inflation).toBe(4.5);
   });
 

@@ -153,7 +153,8 @@ describe('v0.28 recipes and tiers', () => {
     // 60 armour scrolls (tiers 5-8) plus five weapon scrolls for the event-only
     // tiers 7-8 (Gauss annihilator, rocket lance, siege launcher, plasma cannon,
     // fusion lance).
-    expect(scrolls.length).toBe(65);
+    // 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction blueprints.
+    expect(scrolls.length).toBe(196);
     for (const scroll of scrolls) {
       const recipe = recipes.get(scroll.recipeId);
       expect(recipe, scroll.id).toBeDefined();
@@ -174,20 +175,23 @@ describe('v0.28 shop tiers', () => {
     }
   });
 
-  it('maps a city level band onto the tier bands', () => {
-    // zarya 1-5 -> tiers 1-2, soviet_base 4-8 -> tiers 1-3, rusty_key 5-21 -> 1-6.
+  it('seeds only tier-1 gear on the NPC counter', () => {
+    // v0.31: tiers 2+ appear only as player supply, so the base counter is
+    // tier 1 regardless of the city band.
+    const tierOne = items.find((item) => item.type === 'armor' && item.level === 1)!;
     const tierTwo = items.find((item) => item.type === 'armor' && item.level === 2)!;
-    const tierThree = items.find((item) => item.type === 'armor' && item.level === 3)!;
     const tierFour = items.find((item) => item.type === 'armor' && item.level === 4)!;
-    const tierSeven = items.find((item) => item.type === 'armor' && item.level === 7)!;
-    const zarya = getShop(gameData, 'zarya_shop')!;
-    const soviet = getShop(gameData, 'soviet_base_shop')!;
-    const rusty = getShop(gameData, 'rusty_key_shop')!;
-    expect(isVisibleBaseItem(gameData, zarya, tierTwo)).toBe(true);
-    expect(isVisibleBaseItem(gameData, zarya, tierThree)).toBe(false);
-    expect(isVisibleBaseItem(gameData, soviet, tierThree)).toBe(true);
-    expect(isVisibleBaseItem(gameData, soviet, tierFour)).toBe(false);
-    expect(isVisibleBaseItem(gameData, rusty, tierFour)).toBe(true);
-    expect(isVisibleBaseItem(gameData, rusty, tierSeven)).toBe(false);
+    const weaponTierTwo = items.find((item) => item.type === 'weapon' && item.level === 2)!;
+    const consumable = items.find(
+      (item) => item.type === 'consumable' && tierOf(item) === 0,
+    )!;
+    for (const shopId of ['zarya_shop', 'pepel_shop', 'soviet_base_shop', 'rusty_key_shop']) {
+      const shop = getShop(gameData, shopId)!;
+      expect(isVisibleBaseItem(gameData, shop, tierOne), `${shopId}: tier 1`).toBe(true);
+      expect(isVisibleBaseItem(gameData, shop, tierTwo), `${shopId}: tier 2`).toBe(false);
+      expect(isVisibleBaseItem(gameData, shop, tierFour), `${shopId}: tier 4`).toBe(false);
+      expect(isVisibleBaseItem(gameData, shop, weaponTierTwo), `${shopId}: weapon`).toBe(false);
+      expect(isVisibleBaseItem(gameData, shop, consumable), `${shopId}: consumable`).toBe(true);
+    }
   });
 });

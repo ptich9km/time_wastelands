@@ -16,7 +16,59 @@ import {
   getPatrolMob,
 } from '../game/entities/faction';
 import { getCharacterQuestStatus, onJoinFaction } from '../game/entities/quest';
+import { addItem, getInventory } from '../db/inventory-repo';
+import { canFitEntries } from '../game/items/capacity';
+import {
+  getFrontTokens,
+  getHeat,
+  heatPackSize,
+  spendFrontTokens,
+} from '../game/entities/faction-front';
 import type { Lang } from '../i18n';
+
+/**
+ * v0.32: faction blueprints the character could buy. Every offer carries the
+ * reason it is locked so the screen never shows a dead button without a text.
+ */
+function serializeBlueprints(app: FastifyInstance): unknown[] {
+  const character = getCharacter(app.db);
+  if (!character) return [];
+  const tokens = getFrontTokens(app.db);
+  const reputation = new Map(
+    getFactionStates(app.db).map((faction) => [faction.id, faction.reputation]),
+  );
+  return (app.gameData.factionBlueprints?.offers ?? []).map((offer) => {
+    const faction = getFaction(offer.factionId);
+    const scroll = app.gameData.items.items.find((item) => item.id === offer.itemId);
+    const weapon = app.gameData.items.items.find((item) => item.id === offer.weaponId);
+    const owned = tokens[offer.factionId] ?? 0;
+    const standing = reputation.get(offer.factionId) ?? 0;
+    const atBase = Boolean(faction && character.location_id === faction.baseLocationId);
+
+    let reason: string | undefined;
+    if (!atBase) reason = 'not_at_base';
+    else if (standing < offer.reputation) reason = 'reputation';
+    else if (owned < offer.tokenPrice) reason = 'front_tokens';
+
+    return {
+      factionId: offer.factionId,
+      itemId: offer.itemId,
+      recipeId: offer.recipeId,
+      weaponId: offer.weaponId,
+      tier: offer.tier,
+      tokenPrice: offer.tokenPrice,
+      reputation: offer.reputation,
+      nameKey: scroll?.nameKey ?? `item.${offer.itemId}.name`,
+      weaponNameKey: weapon?.nameKey ?? `item.${offer.weaponId}.name`,
+      ...(scroll?.iconImage ? { iconImage: scroll.iconImage } : {}),
+      ownedTokens: owned,
+      standing,
+      atBase,
+      canBuy: reason === undefined,
+      ...(reason ? { reason } : {}),
+    };
+  });
+}
 
 export async function factionRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/faction', async (_req, reply) => {
@@ -26,6 +78,11 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
       membership: getMembership(app.db),
       factions: getFactionStates(app.db),
       reputationMax: REPUTATION_MAX,
+      // v0.31: front tokens are earned by killing the faction's enemy; heat is
+      // how hard that faction hunts the character.
+      frontTokens: getFrontTokens(app.db),
+      heat: getHeat(app.db),
+      blueprints: serializeBlueprints(app),
       available: FACTIONS.map((faction) => ({
         id: faction.id,
         kind: faction.kind,
@@ -79,6 +136,46 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
       reputationMax: REPUTATION_MAX,
     };
   });
+
+  // v0.32: buy a one-use faction blueprint for front tokens.
+  app.post<{ Body: unknown }>('/api/faction/blueprints/buy', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const body = (req.body ?? {}) as { itemId?: unknown };
+    const itemId = typeof body.itemId === 'string' ? body.itemId : '';
+    const offer = (app.gameData.factionBlueprints?.offers ?? []).find(
+      (entry) => entry.itemId === itemId,
+    );
+    if (!offer) return reply.status(404).send({ error: 'not_found' });
+
+    const faction = getFaction(offer.factionId);
+    if (!faction) return reply.status(404).send({ error: 'not_found' });
+    if (character.location_id !== faction.baseLocationId) {
+      return reply.status(400).send({ error: 'not_at_base' });
+    }
+    const standing =
+      getFactionStates(app.db).find((entry) => entry.id === offer.factionId)?.reputation ?? 0;
+    if (standing < offer.reputation) {
+      return reply.status(400).send({ error: 'reputation' });
+    }
+    const owned = getFrontTokens(app.db)[offer.factionId] ?? 0;
+    if (owned < offer.tokenPrice) {
+      return reply.status(400).send({ error: 'front_tokens' });
+    }
+    const fit = canFitEntries(app.db, [{ itemId, qty: 1 }], app.gameData.items.items);
+    if (!fit.ok) return reply.status(400).send({ error: fit.error });
+
+    const spent = spendFrontTokens(app.db, offer.factionId, offer.tokenPrice);
+    if (!spent) return reply.status(400).send({ error: 'front_tokens' });
+    addItem(app.db, itemId, 1, null, [], false);
+
+    return {
+      itemId,
+      frontTokens: getFrontTokens(app.db),
+      inventory: getInventory(app.db),
+      blueprints: serializeBlueprints(app),
+    };
+  });
   app.post<{ Body: unknown; Querystring: { lang?: string } }>(
     '/api/faction/attack',
     async (req, reply) => {
@@ -96,15 +193,26 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(409).send({ error: 'battle_already_active' });
       }
 
-      const mob = getPatrolMob(entry.npc.mobId);
+      // v0.35: the patrol matches the zone the character stands in.
+      const location = app.gameData.world.locations.find(
+        (row) => row.id === character.location_id,
+      );
+      const patrolLevel = location
+        ? Math.max(1, Math.min(22, location.levelRange[1]))
+        : undefined;
+      const mob = getPatrolMob(entry.npc.mobId, patrolLevel);
       if (!mob) return reply.status(404).send({ error: 'not_found' });
 
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      // v0.31: the harder the faction is hunting the character, the bigger the
+      // patrol that answers the fight.
+      const pack = heatPackSize(getHeat(app.db)[entry.faction.id] ?? 0);
+      const patrol = Array.from({ length: pack }, () => mob);
       const battle = buildBattleState(
         app.db,
         app.gameData.world,
         character,
-        [mob],
+        patrol,
         lang,
         app.gameData.items.items,
         [],
@@ -118,6 +226,7 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
       );
       // Reputation is settled by service.ts after a victory, not on start.
       battle.context.factionVictimId = entry.faction.id;
+      if (patrolLevel !== undefined) battle.context.patrolLevel = patrolLevel;
       createBattle(app.db, battle);
       return reply.status(201).send({
         battleId: battle.id,

@@ -1,0 +1,148 @@
+// v0.33: player-initiated attack on a simulated player (world agent).
+
+import type { FastifyInstance } from 'fastify';
+import { getCharacter } from '../game/entities/character';
+import { buildBattleState } from '../game/battle/start';
+import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
+import { getActiveMissionRun } from '../game/entities/mission';
+import { getAgent } from '../db/agent-repo';
+import {
+  ADVANCED_LEVEL,
+  agentToMob,
+  agentTradeOffers,
+  isAdvancedAgent,
+} from '../game/world/agents';
+import { addItem, getInventory } from '../db/inventory-repo';
+import { canFitEntries } from '../game/items/capacity';
+import { updateCharacter } from '../db/character-repo';
+import type { Lang } from '../i18n';
+
+export async function agentRoutes(app: FastifyInstance): Promise<void> {
+  app.post<{ Params: { id: string }; Body: unknown; Querystring: { lang?: string } }>(
+    '/api/agents/:id/attack',
+    async (req, reply) => {
+      const agentId = Number(req.params.id);
+      if (!Number.isInteger(agentId) || agentId <= 0) {
+        return reply.status(404).send({ error: 'not_found' });
+      }
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const agent = getAgent(app.db, agentId);
+      if (!agent || agent.deadAt) {
+        return reply.status(404).send({ error: 'not_found' });
+      }
+      if (agent.locationId !== character.location_id) {
+        return reply.status(400).send({ error: 'not_in_location' });
+      }
+      if (getActiveMissionRun(app.db)) {
+        return reply.status(400).send({ error: 'active_mission_run' });
+      }
+      if (getActiveBattleForParticipant(app.db, character.id)) {
+        return reply.status(409).send({ error: 'battle_already_active' });
+      }
+
+      const body = (req.body ?? {}) as { lang?: unknown };
+      const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const battle = buildBattleState(
+        app.db,
+        app.gameData.world,
+        character,
+        [agentToMob(agent, app.gameData.items.items)],
+        lang,
+        app.gameData.items.items,
+        [],
+        app.gameData.battleConfig,
+        getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets,
+      );
+      // Reputation and front tokens settle after a victory, like a patrol.
+      if (agent.factionId) battle.context.factionVictimId = agent.factionId;
+      createBattle(app.db, battle);
+      return reply.status(201).send({
+        battleId: battle.id,
+        agentId: agent.id,
+        factionId: agent.factionId,
+      });
+    },
+  );
+
+  // v0.34: advanced agents trade — four items at double the base price.
+  app.get<{ Params: { id: string } }>('/api/agents/:id/trade', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const agent = getAgent(app.db, Number(req.params.id));
+    if (!agent || agent.deadAt) return reply.status(404).send({ error: 'not_found' });
+    if (agent.locationId !== character.location_id) {
+      return reply.status(400).send({ error: 'not_in_location' });
+    }
+    if (!isAdvancedAgent(agent)) {
+      return reply.status(400).send({ error: 'not_advanced' });
+    }
+    const offers = agentTradeOffers(agent, app.gameData.items.items).map((offer) => {
+      const item = app.gameData.items.items.find((entry) => entry.id === offer.itemId);
+      return {
+        itemId: offer.itemId,
+        nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
+        ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
+        type: item?.type ?? 'misc',
+        price: offer.price,
+        canBuy: character.money >= offer.price,
+      };
+    });
+    return {
+      agentId: agent.id,
+      nameKey: agent.nameKey,
+      level: agent.level,
+      advancedFrom: ADVANCED_LEVEL,
+      offers,
+    };
+  });
+
+  app.post<{ Params: { id: string }; Body: unknown }>(
+    '/api/agents/:id/trade/buy',
+    async (req, reply) => {
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const agent = getAgent(app.db, Number(req.params.id));
+      if (!agent || agent.deadAt) return reply.status(404).send({ error: 'not_found' });
+      if (agent.locationId !== character.location_id) {
+        return reply.status(400).send({ error: 'not_in_location' });
+      }
+      if (!isAdvancedAgent(agent)) {
+        return reply.status(400).send({ error: 'not_advanced' });
+      }
+      const body = (req.body ?? {}) as { itemId?: unknown };
+      const itemId = typeof body.itemId === 'string' ? body.itemId : '';
+      const offer = agentTradeOffers(agent, app.gameData.items.items).find(
+        (entry) => entry.itemId === itemId,
+      );
+      if (!offer) return reply.status(404).send({ error: 'not_found' });
+      if (character.money < offer.price) {
+        return reply.status(400).send({ error: 'not_enough_money' });
+      }
+      const item = app.gameData.items.items.find((entry) => entry.id === itemId)!;
+      const fit = canFitEntries(app.db, [{ itemId, qty: 1 }], app.gameData.items.items);
+      if (!fit.ok) return reply.status(400).send({ error: fit.error });
+      updateCharacter(app.db, { id: character.id, money: character.money - offer.price });
+      addItem(
+        app.db,
+        itemId,
+        1,
+        null,
+        app.gameData.quests.quests,
+        item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
+      );
+      return {
+        character: getCharacter(app.db),
+        inventory: getInventory(app.db),
+        itemId,
+        price: offer.price,
+      };
+    },
+  );
+}

@@ -68,7 +68,8 @@ function findItemCycle(recipes: Recipe[]): string[] | null {
 describe('C6c: recipes content', () => {
   it('loads the C6c recipes and keeps the 4 original ones', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
-    expect(RECIPES.length).toBeLessThanOrEqual(200);
+    // v0.32: 131 faction blueprint recipes joined the table.
+    expect(RECIPES.length).toBeLessThanOrEqual(320);
     expect(NEW_RECIPES.length).toBeGreaterThanOrEqual(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);

@@ -354,6 +354,68 @@ export async function attackFactionNpc(npcId, lang) {
 }
 
 // v0.5: attack a generated location actor.
+// v0.34: advanced agent trade.
+export async function getAgentTrade(agentId) {
+  const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/trade`);
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function buyAgentTrade(agentId, itemId) {
+  const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/trade/buy`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.34: shop lots and buy orders.
+export async function getShopLots(shopId, itemId) {
+  const res = await fetch(
+    `/api/shop/${encodeURIComponent(shopId)}/lots?itemId=${encodeURIComponent(itemId)}`,
+  );
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function getShopOrders(shopId) {
+  const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/orders`);
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function createShopOrder(shopId, itemId, qty, price) {
+  const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/orders`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId, qty, price }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+export async function cancelShopOrder(shopId, orderId) {
+  const res = await fetch(
+    `/api/shop/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(orderId)}`,
+    { method: 'DELETE' },
+  );
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.33: attack a simulated player (world agent).
+export async function attackWorldAgent(agentId, lang) {
+  const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/attack`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function attackLocationActor(actorId, lang) {
   const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/attack`, {
     method: 'POST',
@@ -636,6 +698,17 @@ export async function joinFaction(factionId) {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ factionId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v0.32: buy a one-use faction blueprint for front tokens.
+export async function buyFactionBlueprint(itemId) {
+  const res = await fetch('/api/faction/blueprints/buy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

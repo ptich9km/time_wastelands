@@ -281,6 +281,23 @@ export function openDb(dbFile: string): Database.Database {
     db.exec("ALTER TABLE dungeon_runs ADD COLUMN boss_loot_json TEXT NOT NULL DEFAULT '[]'");
   }
 
+  // v0.31: the shop separates NPC stock from player supply and remembers who
+  // sold the last unit.
+  const shopColumns = new Set(
+    (db.prepare("PRAGMA table_info('shop_state')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (!shopColumns.has('player_stock')) {
+    db.exec('ALTER TABLE shop_state ADD COLUMN player_stock INTEGER NOT NULL DEFAULT 0');
+  }
+  if (!shopColumns.has('seller_id')) {
+    db.exec('ALTER TABLE shop_state ADD COLUMN seller_id INTEGER NULL');
+  }
+  if (!shopColumns.has('seller_name')) {
+    db.exec('ALTER TABLE shop_state ADD COLUMN seller_name TEXT NULL');
+  }
+
   // v0.26: a branching quest remembers the option picked on accept.
   const questColumns = new Set(
     (db.prepare("PRAGMA table_info('character_quests')").all() as { name: string }[]).map(

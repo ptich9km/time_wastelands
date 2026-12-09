@@ -1,7 +1,7 @@
 // Stage 8: shop screen — buy tab (live prices, stock, requirements) and
 // sell tab (inventory, 50% / 70% for the trend item).
 
-import { getShop, getCharacter, getInventory, buyItem, sellItem } from '../api.js';
+import { buyItem, cancelShopOrder, createShopOrder, getCharacter, getInventory, getShop, getShopLots, getShopOrders, sellItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemStatsText } from '../item-stats.js';
@@ -307,19 +307,158 @@ export function renderShop(root, shopId, options) {
       return;
     }
 
-    const supply = visible.filter((entry) => itemFaction(entry) === null);
+    // v0.34: one-use blueprints get their own section, they are not goods.
+    const blueprints = visible.filter((entry) => entry.type === 'recipe');
+    if (blueprints.length > 0) {
+      content.append(
+        renderDepartment(
+          { id: 'blueprints', nameKey: 'ui.shop.blueprints' },
+          blueprints,
+        ),
+      );
+    }
+    const supply = visible.filter(
+      (entry) => itemFaction(entry) === null && entry.type !== 'recipe',
+    );
 
     if (supply.length > 0) {
       content.append(renderDepartment({ id: 'supply', nameKey: 'ui.shop.supply' }, supply));
     }
 
     for (const department of shop.freeCity ? [] : DEPARTMENTS) {
-      const items = visible.filter((entry) => itemFaction(entry) === department.id);
+      const items = visible.filter(
+        (entry) => itemFaction(entry) === department.id && entry.type !== 'recipe',
+      );
       // With a category filter active, hide departments that have no matches;
       // in the default "all" view the empty counters remain visible.
       if (activeFilter === 'all' || items.length > 0) {
         content.append(renderDepartment(department, items));
       }
+    }
+    content.append(renderOrders(visible));
+  }
+
+  // v0.34: standing buy contracts for this shop.
+  function renderOrders(visible) {
+    const section = document.createElement('section');
+    section.className = 'shop-orders panel';
+    const title = document.createElement('h3');
+    title.textContent = t('ui.shop.orders.title');
+    const hint = document.createElement('p');
+    hint.className = 'location-meta';
+    hint.textContent = t('ui.shop.orders.hint');
+    section.append(title, hint);
+
+    const form = document.createElement('div');
+    form.className = 'shop-order-form';
+    const select = document.createElement('select');
+    select.className = 'shop-order-item';
+    for (const entry of visible.filter((row) => row.type !== 'recipe')) {
+      const option = document.createElement('option');
+      option.value = entry.itemId;
+      option.textContent = t(entry.nameKey);
+      select.append(option);
+    }
+    const qty = document.createElement('input');
+    qty.type = 'number';
+    qty.min = '1';
+    qty.value = '1';
+    qty.className = 'shop-order-qty';
+    qty.setAttribute('aria-label', t('ui.shop.orders.qty'));
+    const price = document.createElement('input');
+    price.type = 'number';
+    price.min = '1';
+    price.value = '1';
+    price.className = 'shop-order-price';
+    price.setAttribute('aria-label', t('ui.shop.orders.price'));
+    const create = document.createElement('button');
+    create.type = 'button';
+    create.className = 'btn shop-order-create';
+    create.textContent = t('ui.shop.orders.create');
+    create.addEventListener('click', async () => {
+      errorEl.textContent = '';
+      messageEl.textContent = '';
+      const res = await createShopOrder(
+        shop.id,
+        select.value,
+        Number(qty.value),
+        Number(price.value),
+      );
+      if (res.status === 200) {
+        messageEl.textContent = t('ui.shop.orders.created');
+        await reloadOrders(section);
+        await reload();
+        return;
+      }
+      errorEl.textContent = t('ui.shop.orders.error');
+    });
+    form.append(select, qty, price, create);
+    section.append(form);
+
+    const list = document.createElement('div');
+    list.className = 'shop-orders-list';
+    section.append(list);
+    reloadOrdersInto(list);
+    return section;
+  }
+
+  async function reloadOrders(section) {
+    const list = section.querySelector('.shop-orders-list');
+    if (list) await reloadOrdersInto(list);
+  }
+
+  async function reloadOrdersInto(list) {
+    const res = await getShopOrders(shop.id);
+    list.replaceChildren();
+    if (res.status !== 200 || !res.data) {
+      const error = document.createElement('p');
+      error.className = 'location-meta';
+      error.textContent = t('ui.shop.orders.error');
+      list.append(error);
+      return;
+    }
+    const orders = res.data.orders ?? [];
+    if (orders.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.shop.orders.empty');
+      list.append(empty);
+      return;
+    }
+    for (const order of orders) {
+      const row = document.createElement('div');
+      row.className = 'shop-order-row';
+      const name = document.createElement('span');
+      name.textContent = t(`item.${order.itemId}.name`);
+      const meta = document.createElement('span');
+      meta.className = 'shop-order-meta';
+      meta.textContent = `${order.remaining}/${order.qty} × ${order.price}`;
+      const buyer = document.createElement('span');
+      buyer.className = 'shop-order-buyer';
+      buyer.textContent = order.agent
+        ? t('ui.shop.orders.agent')
+        : t('ui.shop.orders.buyer', {
+            name: order.buyerName ?? '—',
+          });
+      row.append(name, meta, buyer);
+      if (order.mine) {
+        const cancel = document.createElement('button');
+        cancel.type = 'button';
+        cancel.className = 'btn btn-secondary shop-order-cancel';
+        cancel.textContent = t('ui.shop.orders.cancel');
+        cancel.addEventListener('click', async () => {
+          const res2 = await cancelShopOrder(shop.id, order.id);
+          if (res2.status === 200) {
+            messageEl.textContent = t('ui.shop.orders.cancelled');
+            await reloadOrdersInto(list);
+            await reload();
+          } else {
+            errorEl.textContent = t('ui.shop.orders.error');
+          }
+        });
+        row.append(cancel);
+      }
+      list.append(row);
     }
   }
 
@@ -462,7 +601,53 @@ export function renderShop(root, shopId, options) {
         line.textContent = stats;
         name.append(line);
       }
+      // v0.31: who put the unit on the counter — the shop or another player.
+      if (entry.type === 'weapon' || entry.type === 'armor' || entry.type === 'backpack') {
+        const made = document.createElement('span');
+        made.className =
+          entry.source === 'player' ? 'shop-made-by shop-made-by-player' : 'shop-made-by';
+        made.textContent =
+          entry.source === 'player'
+            ? t('ui.shop.made_by', {
+                name: entry.sellerName ?? t('ui.shop.made_by_unknown'),
+              })
+            : t('ui.shop.made_by_shop');
+        name.append(made);
+      }
 
+      // v0.34: best price is shown; lots can be expanded.
+      if (entry.lotQty > 0) {
+        const lotsBtn = document.createElement('button');
+        lotsBtn.type = 'button';
+        lotsBtn.className = 'btn btn-secondary shop-lots-btn';
+        lotsBtn.textContent = t('ui.shop.lots.button', { n: entry.lotQty });
+        lotsBtn.addEventListener('click', async () => {
+          const res = await getShopLots(shop.id, entry.itemId);
+          const box = document.createElement('div');
+          box.className = 'shop-lots-list';
+          if (res.status === 200 && res.data) {
+            for (const lot of res.data.lots ?? []) {
+              const line = document.createElement('div');
+              line.className = 'shop-lot-row';
+              line.textContent = `${lot.qty} × ${lot.price} · ${t('ui.shop.lots.seller', {
+                name: lot.sellerName ?? t('ui.shop.lots.shop'),
+              })}`;
+              box.append(line);
+            }
+          }
+          if (box.children.length === 0) {
+            box.textContent = t('ui.shop.lots.empty');
+          }
+          if (lotsBtn.dataset.open === '1') {
+            row.querySelector('.shop-lots-list')?.remove();
+            lotsBtn.dataset.open = '0';
+            return;
+          }
+          lotsBtn.dataset.open = '1';
+          row.append(box);
+        });
+        name.append(' ', lotsBtn);
+      }
       const price = document.createElement('span');
       price.className = 'shop-price';
       price.textContent = entry.price;

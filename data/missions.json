@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "missions": [
     {
       "id": "clear_warehouse",
@@ -9,7 +9,7 @@
       "battleLocationId": "ash_road",
       "factionId": "soviet",
       "minLevel": 1,
-      "maxLevel": 2,
+      "maxLevel": 3,
       "fee": 0,
       "kit": [],
       "rooms": [
@@ -49,11 +49,7 @@
             "qty": 2
           },
           {
-            "itemId": "shade_hood",
-            "qty": 1
-          },
-          {
-            "itemId": "recipe_operator_helmet",
+            "itemId": "fox_hood",
             "qty": 1
           }
         ]
@@ -66,9 +62,10 @@
       "officeLocationId": "soviet_base",
       "battleLocationId": "ash_road",
       "factionId": "soviet",
-      "minLevel": 2,
-      "maxLevel": 4,
-      "fee": 40,
+      "minLevel": 4,
+      "maxLevel": 6,
+      "minRank": 2,
+      "fee": 80,
       "kit": [
         {
           "itemId": "medkit",
@@ -79,25 +76,26 @@
         {
           "nameKey": "mission.clear_ash_road.room.1",
           "mobIds": [
-            "bandit_scout"
+            "bandit_brute"
           ]
         },
         {
           "nameKey": "mission.clear_ash_road.room.2",
           "mobIds": [
-            "bandit_scout",
-            "bandit_scout"
+            "bandit_brute",
+            "marauder"
           ]
         },
         {
           "nameKey": "mission.clear_ash_road.room.3",
           "mobIds": [
+            "marauder",
             "bandit_brute"
           ]
         }
       ],
       "rewards": {
-        "money": 280,
+        "money": 650,
         "reputation": 10,
         "perkPoints": 1,
         "items": [
@@ -110,11 +108,7 @@
             "qty": 2
           },
           {
-            "itemId": "soldier_vest",
-            "qty": 1
-          },
-          {
-            "itemId": "recipe_operator_vest",
+            "itemId": "caravaner_vest",
             "qty": 1
           }
         ]
@@ -127,9 +121,10 @@
       "officeLocationId": "soviet_base",
       "battleLocationId": "ash_fields",
       "factionId": "soviet",
-      "minLevel": 5,
-      "maxLevel": 7,
-      "fee": 90,
+      "minLevel": 7,
+      "maxLevel": 12,
+      "minRank": 3,
+      "fee": 200,
       "kit": [
         {
           "itemId": "medkit",
@@ -144,27 +139,27 @@
         {
           "nameKey": "mission.rescue_hostages.room.1",
           "mobIds": [
-            "marauder",
-            "bandit_scout"
+            "bandit_veteran",
+            "bandit_marksman"
           ]
         },
         {
           "nameKey": "mission.rescue_hostages.room.2",
           "mobIds": [
-            "bandit_shooter",
-            "bandit_brute"
+            "bandit_veteran",
+            "bandit_veteran"
           ]
         },
         {
           "nameKey": "mission.rescue_hostages.room.3",
           "mobIds": [
-            "marauder",
-            "bandit_brute"
+            "bandit_marksman",
+            "bandit_marksman"
           ]
         }
       ],
       "rewards": {
-        "money": 600,
+        "money": 1800,
         "reputation": 15,
         "perkPoints": 1,
         "items": [
@@ -174,7 +169,7 @@
           },
           {
             "itemId": "ammo_medium",
-            "qty": 2
+            "qty": 3
           },
           {
             "itemId": "stimpack",
@@ -185,7 +180,7 @@
             "qty": 1
           },
           {
-            "itemId": "recipe_pathfinder_hood",
+            "itemId": "recipe_operator_vest",
             "qty": 1
           },
           {
@@ -202,58 +197,59 @@
       "officeLocationId": "rusty_key",
       "battleLocationId": "institute_9",
       "factionId": "europe",
-      "minLevel": 8,
-      "maxLevel": 10,
-      "fee": 130,
+      "minLevel": 13,
+      "maxLevel": 22,
+      "minRank": 4,
+      "fee": 450,
       "kit": [
         {
           "itemId": "stimpack",
-          "qty": 1
+          "qty": 2
         },
         {
           "itemId": "ammo_heavy",
-          "qty": 1
+          "qty": 2
         }
       ],
       "rooms": [
         {
           "nameKey": "mission.purge_lab.room.1",
           "mobIds": [
-            "rot_walker",
-            "spore_shooter"
+            "spore_colossus",
+            "robot_war_machine"
           ]
         },
         {
           "nameKey": "mission.purge_lab.room.2",
           "mobIds": [
-            "spore_hound",
-            "spore_shooter"
+            "spore_colossus",
+            "spore_colossus"
           ]
         },
         {
           "nameKey": "mission.purge_lab.room.3",
           "mobIds": [
-            "spore_priest",
-            "rot_walker"
+            "spore_leviathan",
+            "robot_war_machine"
           ]
         }
       ],
       "rewards": {
-        "money": 1000,
+        "money": 5200,
         "reputation": 20,
-        "perkPoints": 1,
+        "perkPoints": 0,
         "items": [
           {
             "itemId": "medkit",
-            "qty": 3
+            "qty": 4
           },
           {
             "itemId": "ammo_heavy",
-            "qty": 2
+            "qty": 3
           },
           {
             "itemId": "stimpack",
-            "qty": 1
+            "qty": 2
           },
           {
             "itemId": "pathfinder_vest",
@@ -309,7 +305,7 @@
         }
       ],
       "rewards": {
-        "money": 220,
+        "money": 240,
         "reputation": 5,
         "perkPoints": 1,
         "items": [
@@ -322,11 +318,7 @@
             "qty": 2
           },
           {
-            "itemId": "scout_hood",
-            "qty": 1
-          },
-          {
-            "itemId": "recipe_operator_helmet",
+            "itemId": "drifter_cap",
             "qty": 1
           }
         ]
@@ -339,10 +331,10 @@
       "officeLocationId": "pepel",
       "battleLocationId": "south_road",
       "factionId": "usa",
-      "minLevel": 5,
-      "maxLevel": 7,
+      "minLevel": 7,
+      "maxLevel": 12,
       "minRank": 3,
-      "fee": 120,
+      "fee": 220,
       "kit": [
         {
           "itemId": "medkit",
@@ -357,27 +349,27 @@
         {
           "nameKey": "mission.pepel_convoy.room.1",
           "mobIds": [
-            "cultist",
-            "marauder"
+            "bandit_leader",
+            "bandit_veteran"
           ]
         },
         {
           "nameKey": "mission.pepel_convoy.room.2",
           "mobIds": [
-            "bandit_shooter",
-            "bandit_brute"
+            "bandit_marksman",
+            "bandit_veteran"
           ]
         },
         {
           "nameKey": "mission.pepel_convoy.room.3",
           "mobIds": [
             "bandit_leader",
-            "marauder"
+            "bandit_marksman"
           ]
         }
       ],
       "rewards": {
-        "money": 700,
+        "money": 2000,
         "reputation": 15,
         "perkPoints": 1,
         "items": [
@@ -398,7 +390,7 @@
             "qty": 1
           },
           {
-            "itemId": "recipe_raider_helmet",
+            "itemId": "recipe_ghillie_vest",
             "qty": 1
           },
           {
@@ -449,7 +441,7 @@
         }
       ],
       "rewards": {
-        "money": 200,
+        "money": 220,
         "reputation": 5,
         "perkPoints": 1,
         "items": [
@@ -462,11 +454,7 @@
             "qty": 2
           },
           {
-            "itemId": "caravaner_vest",
-            "qty": 1
-          },
-          {
-            "itemId": "recipe_operator_jacket",
+            "itemId": "leather_jacket",
             "qty": 1
           }
         ]
@@ -479,10 +467,10 @@
       "officeLocationId": "caravan_stop",
       "battleLocationId": "rotten_hollow",
       "factionId": "china",
-      "minLevel": 5,
-      "maxLevel": 8,
+      "minLevel": 7,
+      "maxLevel": 12,
       "minRank": 3,
-      "fee": 150,
+      "fee": 250,
       "kit": [
         {
           "itemId": "medkit",
@@ -497,29 +485,29 @@
         {
           "nameKey": "mission.caravan_long_road.room.1",
           "mobIds": [
-            "spore_hound",
-            "plague_hound"
+            "spore_horror",
+            "mutant_wolf"
           ]
         },
         {
           "nameKey": "mission.caravan_long_road.room.2",
           "mobIds": [
-            "cultist",
-            "marauder"
+            "spore_reaper",
+            "mutant_wolf"
           ]
         },
         {
           "nameKey": "mission.caravan_long_road.room.3",
           "mobIds": [
-            "bandit_leader",
-            "bandit_brute"
+            "spore_reaper",
+            "spore_horror"
           ]
         }
       ],
       "rewards": {
-        "money": 800,
+        "money": 2200,
         "reputation": 15,
-        "perkPoints": 1,
+        "perkPoints": 0,
         "items": [
           {
             "itemId": "medkit",
@@ -534,11 +522,11 @@
             "qty": 1
           },
           {
-            "itemId": "raider_vest",
+            "itemId": "assault_vest",
             "qty": 1
           },
           {
-            "itemId": "recipe_raider_vest",
+            "itemId": "recipe_operator_helmet",
             "qty": 1
           }
         ]
@@ -554,7 +542,7 @@
       "minLevel": 4,
       "maxLevel": 6,
       "minRank": 2,
-      "fee": 70,
+      "fee": 80,
       "kit": [
         {
           "itemId": "medkit",
@@ -569,27 +557,26 @@
         {
           "nameKey": "mission.rusty_factory_shift.room.1",
           "mobIds": [
-            "rust_digger",
-            "rust_digger"
+            "robot_arduino",
+            "robot_stm32"
           ]
         },
         {
           "nameKey": "mission.rusty_factory_shift.room.2",
           "mobIds": [
-            "bandit_scout",
-            "marauder"
+            "robot_repka_pi",
+            "bandit_brute"
           ]
         },
         {
           "nameKey": "mission.rusty_factory_shift.room.3",
           "mobIds": [
-            "bandit_brute",
-            "marauder"
+            "robot_integral"
           ]
         }
       ],
       "rewards": {
-        "money": 450,
+        "money": 650,
         "reputation": 10,
         "perkPoints": 0,
         "items": [
@@ -602,11 +589,7 @@
             "qty": 2
           },
           {
-            "itemId": "ironclad_vest",
-            "qty": 1
-          },
-          {
-            "itemId": "recipe_ironclad_helmet",
+            "itemId": "bear_vest",
             "qty": 1
           }
         ]
@@ -619,10 +602,10 @@
       "officeLocationId": "rusty_key",
       "battleLocationId": "rusty_factory",
       "factionId": "europe",
-      "minLevel": 6,
-      "maxLevel": 8,
-      "minRank": 3,
-      "fee": 140,
+      "minLevel": 13,
+      "maxLevel": 22,
+      "minRank": 4,
+      "fee": 500,
       "kit": [
         {
           "itemId": "medkit",
@@ -630,47 +613,47 @@
         },
         {
           "itemId": "ammo_heavy",
-          "qty": 1
+          "qty": 2
         }
       ],
       "rooms": [
         {
           "nameKey": "mission.rusty_silo.room.1",
           "mobIds": [
-            "spore_brute",
-            "spore_shaman"
+            "spore_colossus",
+            "bandit_warlord"
           ]
         },
         {
           "nameKey": "mission.rusty_silo.room.2",
           "mobIds": [
-            "spore_hound",
-            "cultist"
+            "spore_colossus",
+            "spore_colossus"
           ]
         },
         {
           "nameKey": "mission.rusty_silo.room.3",
           "mobIds": [
-            "rust_hulk"
+            "spore_leviathan"
           ]
         }
       ],
       "rewards": {
-        "money": 900,
-        "reputation": 15,
-        "perkPoints": 1,
+        "money": 5600,
+        "reputation": 20,
+        "perkPoints": 0,
         "items": [
           {
             "itemId": "medkit",
-            "qty": 3
+            "qty": 4
           },
           {
             "itemId": "ammo_heavy",
-            "qty": 2
+            "qty": 3
           },
           {
             "itemId": "stimpack",
-            "qty": 1
+            "qty": 2
           },
           {
             "itemId": "titan_vest",
@@ -697,7 +680,7 @@
       "minLevel": 4,
       "maxLevel": 6,
       "minRank": 2,
-      "fee": 80,
+      "fee": 90,
       "kit": [
         {
           "itemId": "medkit",
@@ -712,27 +695,27 @@
         {
           "nameKey": "mission.zarya_rail.room.1",
           "mobIds": [
-            "bandit_scout",
-            "bandit_scout"
+            "marauder",
+            "bandit_brute"
           ]
         },
         {
           "nameKey": "mission.zarya_rail.room.2",
           "mobIds": [
-            "bandit_shooter",
-            "marauder"
+            "marauder",
+            "cultist"
           ]
         },
         {
           "nameKey": "mission.zarya_rail.room.3",
           "mobIds": [
-            "bandit_brute",
-            "marauder"
+            "cultist",
+            "bandit_brute"
           ]
         }
       ],
       "rewards": {
-        "money": 480,
+        "money": 700,
         "reputation": 10,
         "perkPoints": 0,
         "items": [
@@ -745,11 +728,7 @@
             "qty": 2
           },
           {
-            "itemId": "assault_vest",
-            "qty": 1
-          },
-          {
-            "itemId": "recipe_operator_boots",
+            "itemId": "shade_vest",
             "qty": 1
           }
         ]
@@ -762,10 +741,10 @@
       "officeLocationId": "soviet_base",
       "battleLocationId": "ash_fields",
       "factionId": "soviet",
-      "minLevel": 6,
-      "maxLevel": 9,
-      "minRank": 3,
-      "fee": 160,
+      "minLevel": 13,
+      "maxLevel": 22,
+      "minRank": 4,
+      "fee": 600,
       "kit": [
         {
           "itemId": "medkit",
@@ -780,52 +759,298 @@
         {
           "nameKey": "mission.zarya_command.room.1",
           "mobIds": [
-            "marauder",
-            "bandit_shooter"
+            "bandit_warlord",
+            "robot_war_machine"
           ]
         },
         {
           "nameKey": "mission.zarya_command.room.2",
           "mobIds": [
-            "bandit_brute",
-            "marauder"
+            "bandit_overlord",
+            "bandit_warlord"
           ]
         },
         {
           "nameKey": "mission.zarya_command.room.3",
           "mobIds": [
-            "bandit_leader",
-            "bandit_brute"
+            "bandit_apex",
+            "bandit_overlord"
           ]
         }
       ],
       "rewards": {
-        "money": 950,
-        "reputation": 15,
+        "money": 8000,
+        "reputation": 25,
         "perkPoints": 1,
         "items": [
           {
             "itemId": "medkit",
-            "qty": 3
+            "qty": 4
           },
           {
             "itemId": "ammo_medium",
-            "qty": 3
+            "qty": 4
           },
           {
             "itemId": "stimpack",
-            "qty": 1
+            "qty": 2
           },
           {
             "itemId": "centurion_vest",
             "qty": 1
           },
           {
-            "itemId": "recipe_centurion_helmet",
+            "itemId": "recipe_centurion_vest",
             "qty": 1
           },
           {
             "itemId": "hero_pack_struna",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "start_engineer_repair",
+      "nameKey": "mission.start_engineer_repair.name",
+      "descriptionKey": "mission.start_engineer_repair.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "rusty_factory",
+      "factionId": "europe",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "fee": 20,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.start_engineer_repair.room.1",
+          "mobIds": [
+            "rust_digger",
+            "pipe_rat"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 150,
+        "reputation": 2,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "scrap_metal",
+            "qty": 2
+          },
+          {
+            "itemId": "bandage",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "start_medic_shift",
+      "nameKey": "mission.start_medic_shift.name",
+      "descriptionKey": "mission.start_medic_shift.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "fee": 20,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.start_medic_shift.room.1",
+          "mobIds": [
+            "pipe_rat",
+            "spore_youth"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 140,
+        "reputation": 2,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          },
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "start_mercenary_patrol",
+      "nameKey": "mission.start_mercenary_patrol.name",
+      "descriptionKey": "mission.start_mercenary_patrol.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "fee": 20,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.start_mercenary_patrol.room.1",
+          "mobIds": [
+            "bandit_scout",
+            "bandit_shooter"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 160,
+        "reputation": 2,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "start_scavenger_ruins",
+      "nameKey": "mission.start_scavenger_ruins.name",
+      "descriptionKey": "mission.start_scavenger_ruins.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "fee": 20,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.start_scavenger_ruins.room.1",
+          "mobIds": [
+            "pipe_rat",
+            "ash_dog"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 140,
+        "reputation": 2,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "scrap_metal",
+            "qty": 3
+          },
+          {
+            "itemId": "bandage",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "start_stalker_trail",
+      "nameKey": "mission.start_stalker_trail.name",
+      "descriptionKey": "mission.start_stalker_trail.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "fee": 20,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.start_stalker_trail.room.1",
+          "mobIds": [
+            "ash_dog",
+            "rat_elder"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 150,
+        "reputation": 2,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          },
+          {
+            "itemId": "bandage",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "start_trader_delivery",
+      "nameKey": "mission.start_trader_delivery.name",
+      "descriptionKey": "mission.start_trader_delivery.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_crossing",
+      "factionId": "china",
+      "minLevel": 1,
+      "maxLevel": 3,
+      "fee": 20,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.start_trader_delivery.room.1",
+          "mobIds": [
+            "bandit_scout",
+            "ash_dog"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 150,
+        "reputation": 2,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          },
+          {
+            "itemId": "bandage",
             "qty": 1
           }
         ]

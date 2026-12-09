@@ -88,7 +88,11 @@ describe('GET /api/feed', () => {
       }),
     ]);
     expect(body.bosses[0]).not.toHaveProperty('roomIndex');
-    expect(body.events[0]).toMatchObject({
+    // v0.33: simulated players write to the chronicle too, so the mine event is
+    // not necessarily the newest row.
+    expect(
+      body.events.find((event: { kind: string }) => event.kind === 'mine_boss_spawned'),
+    ).toMatchObject({
       kind: 'mine_boss_spawned',
       payload: { dungeonId: MINE.id },
     });

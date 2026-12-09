@@ -24,6 +24,13 @@ import {
   getFaction,
   rollRoadEncounter,
 } from '../game/entities/faction';
+import { getHeat } from '../game/entities/faction-front';
+import {
+  agentToMob,
+  ensureAgentTick,
+  getLocationAgents,
+  rollAgentAmbush,
+} from '../game/world/agents';
 import { getForcedEncounterFactionId } from '../game/economy/contracts';
 import {
   applyFactionSupport,
@@ -171,6 +178,8 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
+    // v0.33: lazy world tick for simulated players.
+    ensureAgentTick(app.db, app.gameData);
     const visible = getVisibleLocations(app.db, world, character.location_id);
     const visited = getVisitedLocations(app.db);
     // v0.11: looking at a revealed location reveals its blockade roster for
@@ -206,6 +215,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     if (!loc) {
       return reply.status(404).send({ error: 'unknown_location' });
     }
+    ensureAgentTick(app.db, app.gameData);
     const visible = getVisibleLocations(app.db, world, character.location_id);
     if (!visible.has(loc.id)) {
       return reply.status(403).send(notVisitedResponse());
@@ -238,6 +248,26 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         hpMax: actor.hpMax,
         isPlayer: false,
         isLan: false,
+      };
+    });
+    // v0.33: simulated players are part of the same nearby list.
+    const agents = getLocationAgents(app.db, loc.id).map((agent) => {
+      const faction = agent.factionId ? getFaction(agent.factionId) : null;
+      return {
+        id: agent.id,
+        nameKey: agent.nameKey,
+        factionId: agent.factionId ?? 'neutral',
+        factionNameKey: faction?.nameKey ?? 'ui.faction.neutral',
+        icon: faction?.icon ?? '•',
+        archetype: agent.archetype,
+        profession: agent.profession,
+        level: agent.level,
+        hp: agent.hp,
+        hpMax: agent.hpMax,
+        isPlayer: false,
+        isLan: false,
+        isAgent: true,
+        advanced: agent.level >= 10,
       };
     });
     // v0.5-fix: the current character is part of "Players nearby" as well. The
@@ -401,6 +431,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         guards: caravan.mobIds.length,
       })),
       actors,
+      agents,
       player,
       lanPlayers,
       activeBattle,
@@ -607,6 +638,41 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       };
     }
 
+    // v0.33: a hostile simulated killer may jump the player on arrival.
+    const agentAmbush = forcedEncounterFactionId ? null : rollAgentAmbush(app.db, targetId);
+    if (agentAmbush && !getActiveBattleForParticipant(app.db, character.id)) {
+      const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const battle = buildBattleState(
+        app.db,
+        world,
+        { ...character, location_id: targetId },
+        [agentToMob(agentAmbush, app.gameData.items.items)],
+        lang,
+        app.gameData.items.items,
+        [],
+        app.gameData.battleConfig,
+        getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets,
+      );
+      if (agentAmbush.factionId) battle.context.factionVictimId = agentAmbush.factionId;
+      createBattle(app.db, battle);
+      return {
+        character: updated,
+        fromLocationId: character.location_id,
+        toLocationId: targetId,
+        battle,
+        agentAmbush: {
+          agentId: agentAmbush.id,
+          nameKey: agentAmbush.nameKey,
+          factionId: agentAmbush.factionId,
+        },
+      };
+    }
+
     return {
       character: updated,
       fromLocationId: character.location_id,
@@ -614,7 +680,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       battle: null,
       npcEncounter: forcedEncounterFactionId
         ? forcedRoadEncounter(forcedEncounterFactionId)
-        : rollRoadEncounter(),
+        : rollRoadEncounter(Math.random, getHeat(app.db), target),
     };
   });
 }

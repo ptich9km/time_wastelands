@@ -83,6 +83,77 @@ function feedText(entry) {
         : t('ui.feed.unknown_player');
     return t('ui.feed.boss_killed', { mine, killer });
   }
+  if (entry.kind === 'agent_move') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const from = typeof payload.fromLocationNameKey === 'string'
+      ? t(payload.fromLocationNameKey)
+      : '';
+    const to = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name && to ? t('ui.feed.agent_move', { name, from, to }) : null;
+  }
+  if (entry.kind === 'agent_sale') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const item = typeof payload.itemNameKey === 'string' ? t(payload.itemNameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name && item ? t('ui.feed.agent_sale', { name, item, location }) : null;
+  }
+  if (entry.kind === 'agent_kill') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const target = typeof payload.targetNameKey === 'string' ? t(payload.targetNameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name && target ? t('ui.feed.agent_kill', { name, target, location }) : null;
+  }
+  if (entry.kind === 'agent_death') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name ? t('ui.feed.agent_death', { name, location }) : null;
+  }
+  if (entry.kind === 'agent_respawn') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name ? t('ui.feed.agent_respawn', { name, location }) : null;
+  }
+  if (entry.kind === 'agent_order') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const item = typeof payload.itemNameKey === 'string' ? t(payload.itemNameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name
+      ? t('ui.feed.agent_order', {
+          name,
+          item,
+          qty: payload.qty ?? 1,
+          price: payload.price ?? 0,
+          location,
+        })
+      : null;
+  }
+  if (entry.kind === 'agent_wipe') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name ? t('ui.feed.agent_wipe', { name, location }) : null;
+  }
+  if (entry.kind === 'agent_levelup') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const level = typeof payload.level === 'number' ? payload.level : 0;
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name ? t('ui.feed.agent_levelup', { name, level, location }) : null;
+  }
   if (entry.kind === 'activity_created') {
     const title = typeof payload.titleKey === 'string' ? t(payload.titleKey) : '';
     const location =

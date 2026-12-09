@@ -139,8 +139,18 @@ describe('v0.6 armor sets', () => {
     expect(trained.has('craft_assault_vest')).toBe(true);
     expect(trained.has('craft_operator_helmet')).toBe(false);
     const scrolls = ITEMS.filter((entry) => entry.type === 'recipe');
-    expect(scrolls).toHaveLength(65);
-    for (const scroll of scrolls) {
+    // v0.32: faction blueprints are scroll items too (65 + 131).
+    expect(scrolls).toHaveLength(196);
+    // This test is about the armour tier scrolls; faction blueprints live at
+    // lower character gates, so scope the level check to armour outputs.
+    const armorScrolls = scrolls.filter((scroll) => {
+      if (scroll.type !== 'recipe') return false;
+      const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId);
+      const output = ITEMS.find((entry) => entry.id === recipe?.output.itemId);
+      return output?.type === 'armor';
+    });
+    expect(armorScrolls).toHaveLength(60);
+    for (const scroll of armorScrolls) {
       if (scroll.type !== 'recipe') throw new Error('expected recipe');
       const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId)!;
       expect(recipe).toBeTruthy();

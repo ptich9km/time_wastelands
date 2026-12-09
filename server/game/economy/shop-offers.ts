@@ -40,30 +40,21 @@ export function isEventOnlyItem(item: Item): boolean {
  * the city's level band, so a tier-6 rifle is not sold in a level-5 town.
  * Tier 7-8 never enters the base stock (see isEventOnlyItem).
  */
+/**
+ * v0.31: the NPC counter seeds only consumables, ammo, materials and TIER-1
+ * gear. Everything above tier 1 reaches the shelf only when a player sells it
+ * (`shop_state.player_stock`), which the serializer checks separately.
+ */
 export function isVisibleBaseItem(
-  gameData: GameData,
-  shop: Shop,
+  _gameData: GameData,
+  _shop: Shop,
   item: Item,
 ): boolean {
   if (isEventOnlyItem(item)) return false;
-  if (item.type !== 'weapon' && item.type !== 'armor') return true;
-  const location = gameData.world.locations.find(
-    (entry) => entry.id === shop.locationId,
-  );
-  const factionTag = item.tags.find((tag) => tag.startsWith('faction:'));
-  if (factionTag) {
-    // v0.6 Spec-15: a free city has no faction department, and a faction base
-    // shows exactly its starter gun. The rest of the armory stays in stock as
-    // the hidden offer/caravan pool.
-    if (location?.freeCity) return false;
-    if (!shop.starterWeaponId) return false;
-    return item.id === shop.starterWeaponId;
+  if (item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack') {
+    return true;
   }
-  if (item.level <= 2) return true;
-  // v0.28: tiers are 1-8 while location.levelRange still speaks character
-  // levels; a tier is visible while the city's band reaches into it.
-  const maxTier = location ? Math.min(6, Math.ceil(location.levelRange[1] / 3)) : 6;
-  return item.level <= maxTier;
+  return item.level <= 1;
 }
 
 function metaGet(db: Database.Database, key: string): string | null {

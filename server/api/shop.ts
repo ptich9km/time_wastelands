@@ -20,6 +20,15 @@ import {
   isVisibleBaseItem,
 } from '../game/economy/shop-offers';
 import type { ShopOfferRow } from '../db/shop-offer-repo';
+import {
+  getOrder,
+  insertOrder,
+  listLots,
+  listOrders,
+  lotSummary,
+  removeOrder,
+} from '../db/shop-lot-repo';
+import { updateCharacter } from '../db/character-repo';
 import type { Shop } from '../schemas/shops';
 
 function serializeItem(
@@ -30,6 +39,7 @@ function serializeItem(
   offer: ShopOfferRow | undefined,
   reputation: Map<string, number>,
   buyContext: ShopBuyContext,
+  lots?: { qty: number; bestPrice: number; sellers: number; sellerName: string | null },
 ) {
   const item = app.gameData.items.items.find((i) => i.id === itemId);
   if (!item) return null;
@@ -50,8 +60,19 @@ function serializeItem(
     factionId: factionId ?? null,
     requiredRep,
     unlocked,
-    price: getShopBuyPrice(shop, item, state, buyContext),
-    stock: offer ? 1 : (state?.stock ?? 0),
+    // v0.34: the buyer sees the best available price: the cheapest lot or the
+    // NPC price. The full lot list is a separate endpoint.
+    price: Math.min(
+      getShopBuyPrice(shop, item, state, buyContext),
+      lots && lots.qty > 0 ? lots.bestPrice : Number.POSITIVE_INFINITY,
+    ),
+    stock: offer ? 1 : (state?.stock ?? 0) + (lots?.qty ?? 0),
+    source: lots && lots.qty > 0 ? 'player' : 'shop',
+    lotQty: lots?.qty ?? 0,
+    lotSellers: lots?.sellers ?? 0,
+    ...(lots && lots.qty > 0 && lots.sellerName
+      ? { sellerName: lots.sellerName }
+      : {}),
     inflation: Math.round((state?.inflation ?? 0) * 10) / 10,
     trend: state?.trend === 1,
     ...(offer ? { eventOffer: true, expiresAt: offer.expiresAt } : {}),
@@ -103,6 +124,20 @@ function serializeShop(
   const buyContext = getShopBuyContext(app.db, app.gameData, shop);
   const sellContext = getShopSellContext(app.db, app.gameData);
   const offerByItem = new Map(offers.map((offer) => [offer.itemId, offer]));
+  // v0.34: player/AI lots with their own prices.
+  const lotsByItem = lotSummary(app.db, shop.id);
+  const firstLotSeller = new Map<string, string | null>();
+  for (const lot of listLots(app.db, shop.id)) {
+    if (!firstLotSeller.has(lot.itemId)) firstLotSeller.set(lot.itemId, lot.sellerName);
+  }
+  const lotInfo = (itemId: string) => {
+    const summary = lotsByItem.get(itemId);
+    if (!summary) return undefined;
+    return {
+      ...summary,
+      sellerName: firstLotSeller.get(itemId) ?? null,
+    };
+  };
   // Exact quotes for stocked items (stock saturation + trend + perks), and a
   // shared multiplier for loot the shop does not list. The sell tab must not
   // keep its own hard-coded 50/70% table.
@@ -115,19 +150,23 @@ function serializeShop(
       ];
     }),
   );
-  const visibleIds = shop.stock
-    .map((entry) => entry.itemId)
-    .filter((itemId) => {
-      const item = app.gameData.items.items.find((i) => i.id === itemId)!;
-      if (offerByItem.has(itemId)) return true;
-      if (!isVisibleBaseItem(app.gameData, shop, item)) return false;
-      const state = byItem.get(itemId);
-      const isGear =
-        item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
-      // A rotating assortment hides unselected and sold-out gear; baseline
-      // level 1-2 and consumables still show an honest zero.
-      return !isGear || item.level <= 2 || (state?.stock ?? 0) > 0;
-    });
+  // v0.31: the catalog is the NPC list plus any row a player created by
+  // selling an item the shop never stocked.
+  const catalogIds = [
+    ...shop.stock.map((entry) => entry.itemId),
+    ...states.map((state) => state.itemId),
+    ...lotsByItem.keys(),
+  ];
+  const visibleIds = [...new Set(catalogIds)].filter((itemId) => {
+    const item = app.gameData.items.items.find((i) => i.id === itemId);
+    if (!item) return false;
+    if (offerByItem.has(itemId)) return true;
+    const state = byItem.get(itemId);
+    // Player supply (lots) is visible regardless of tier.
+    if ((lotsByItem.get(itemId)?.qty ?? 0) > 0) return true;
+    // The NPC counter seeds consumables, ammo, materials and tier 1 only.
+    return isVisibleBaseItem(app.gameData, shop, item);
+  });
   for (const offer of offers) {
     if (!visibleIds.includes(offer.itemId)) visibleIds.push(offer.itemId);
   }
@@ -160,6 +199,7 @@ function serializeShop(
           offerByItem.get(itemId),
           reputation,
           buyContext,
+          lotInfo(itemId),
         ),
       )
       .filter((item): item is NonNullable<typeof item> => Boolean(item)),
@@ -246,4 +286,134 @@ export async function shopRoutes(app: FastifyInstance): Promise<void> {
       };
     },
   );
+
+  // v0.34: every lot of one item, cheapest first. The catalog shows only the
+  // best price; this is the "show all lots" expansion.
+  app.get<{ Params: { shopId: string }; Querystring: { itemId?: string } }>(
+    '/api/shop/:shopId/lots',
+    async (req, reply) => {
+      const resolved = resolveShop(app, req.params.shopId);
+      if ('status' in resolved) {
+        return reply.status(resolved.status).send({ error: resolved.error });
+      }
+      const itemId = typeof req.query.itemId === 'string' ? req.query.itemId : '';
+      if (!itemId) return reply.status(400).send({ error: 'item_required' });
+      return {
+        itemId,
+        lots: listLots(app.db, resolved.shop.id, itemId).map((lot) => ({
+          id: lot.id,
+          qty: lot.qty,
+          price: lot.price,
+          sellerName: lot.sellerName,
+        })),
+      };
+    },
+  );
+
+  // v0.34: standing buy orders (contracts).
+  app.get<{ Params: { shopId: string } }>(
+    '/api/shop/:shopId/orders',
+    async (req, reply) => {
+      const resolved = resolveShop(app, req.params.shopId);
+      if ('status' in resolved) {
+        return reply.status(resolved.status).send({ error: resolved.error });
+      }
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const names = new Map(
+        (
+          app.db.prepare('SELECT id, name FROM characters').all() as {
+            id: number;
+            name: string;
+          }[]
+        ).map((row) => [row.id, row.name]),
+      );
+      return {
+        orders: listOrders(app.db, resolved.shop.id).map((order) => ({
+          id: order.id,
+          itemId: order.itemId,
+          qty: order.qty,
+          remaining: order.remaining,
+          price: order.price,
+          mine: order.buyerCharacterId === character.id,
+          buyerName:
+            order.buyerCharacterId !== null
+              ? (names.get(order.buyerCharacterId) ?? null)
+              : null,
+          agent: order.buyerAgentId !== null,
+        })),
+      };
+    },
+  );
+
+  app.post<{ Params: { shopId: string }; Body: unknown }>(
+    '/api/shop/:shopId/orders',
+    async (req, reply) => {
+      const resolved = resolveShop(app, req.params.shopId);
+      if ('status' in resolved) {
+        return reply.status(resolved.status).send({ error: resolved.error });
+      }
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const body = (req.body ?? {}) as { itemId?: unknown; qty?: unknown; price?: unknown };
+      const itemId = typeof body.itemId === 'string' ? body.itemId : '';
+      const qty = Number(body.qty);
+      const price = Number(body.price);
+      if (!app.gameData.items.items.some((item) => item.id === itemId)) {
+        return reply.status(404).send({ error: 'not_found' });
+      }
+      if (!Number.isInteger(qty) || qty < 1 || qty > 999) {
+        return reply.status(400).send({ error: 'invalid_qty' });
+      }
+      if (!Number.isInteger(price) || price < 1) {
+        return reply.status(400).send({ error: 'invalid_price' });
+      }
+      const total = qty * price;
+      if (character.money < total) {
+        return reply.status(400).send({ error: 'not_enough_money' });
+      }
+      const id = db_transaction(app, () => {
+        updateCharacter(app.db, { id: character.id, money: character.money - total });
+        return insertOrder(app.db, {
+          shopId: resolved.shop.id,
+          itemId,
+          buyerCharacterId: character.id,
+          buyerAgentId: null,
+          qty,
+          remaining: qty,
+          price,
+        });
+      });
+      return { orderId: id, character: getCharacter(app.db) };
+    },
+  );
+
+  app.delete<{ Params: { shopId: string; orderId: string } }>(
+    '/api/shop/:shopId/orders/:orderId',
+    async (req, reply) => {
+      const resolved = resolveShop(app, req.params.shopId);
+      if ('status' in resolved) {
+        return reply.status(resolved.status).send({ error: resolved.error });
+      }
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const orderId = Number(req.params.orderId);
+      if (!Number.isInteger(orderId)) return reply.status(404).send({ error: 'not_found' });
+      const order = getOrder(app.db, orderId);
+      if (!order) return reply.status(404).send({ error: 'not_found' });
+      if (order.buyerCharacterId !== character.id) {
+        return reply.status(400).send({ error: 'not_owner' });
+      }
+      const removed = removeOrder(app.db, orderId)!;
+      const refund = removed.remaining * removed.price;
+      updateCharacter(app.db, { id: character.id, money: character.money + refund });
+      return { character: getCharacter(app.db), refund };
+    },
+  );
+}
+
+// Small helper so the order creation stays atomic without importing the whole
+// transaction helper from the repo layer.
+function db_transaction<T>(app: FastifyInstance, fn: () => T): T {
+  return app.db.transaction(fn)();
 }

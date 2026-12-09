@@ -9,6 +9,7 @@ import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
 import { getShop, getShopState, RESTOCK_MS } from '../server/db/shop-repo';
+import { insertLot, listLots } from '../server/db/shop-lot-repo';
 import { addItem, equipItem, getInventory } from '../server/db/inventory-repo';
 import { addReputation } from '../server/db/faction-repo';
 import { getCharacter } from '../server/game/entities/character';
@@ -79,55 +80,49 @@ describe('v0.6 event shop offers and caravans', () => {
     expect(new Date(offers[0].expiresAt).getTime()).toBeGreaterThan(now.getTime());
   });
 
-  it('rotates a limited level 3-6 assortment instead of shelving every model', () => {
+  it('seeds only tier-1 gear on the NPC counter', () => {
     const now = Date.now();
     const states = prepareShopStock(db, gameData, SHOP, now);
-    const selected = states.filter((state) => state.stock > 0);
-    const level = (id: string) => {
-      const item = gameData.items.items.find((entry) => entry.id === id);
-      return item && (item.type === 'weapon' || item.type === 'armor') ? item.level : 0;
+    const gear = (state: { itemId: string }) => {
+      const item = gameData.items.items.find((entry) => entry.id === state.itemId)!;
+      return item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack'
+        ? item.level
+        : null;
     };
-    const threeToFive = selected.filter((state) => {
-      const lvl = level(state.itemId);
-      return lvl >= 3 && lvl <= 5;
-    });
-    const six = selected.filter((state) => level(state.itemId) === 6);
-    const eventOnly = states.filter((state) => level(state.itemId) >= 15);
-    const baseline = states.filter((state) => level(state.itemId) <= 2);
-
-    expect(threeToFive.length).toBeGreaterThan(2);
-    expect(threeToFive.length).toBeLessThan(
-      states.filter((state) => level(state.itemId) >= 3 && level(state.itemId) <= 5).length,
-    );
-    expect(six).toHaveLength(2);
-    expect(eventOnly.every((state) => state.stock === 0)).toBe(true);
-    expect(baseline.every((state) => state.stock > 0)).toBe(true);
-
-    const next = prepareShopStock(db, gameData, SHOP, now + RESTOCK_MS + 1000);
-    const nextSelected = new Set(
-      next.filter((state) => state.stock > 0).map((state) => state.itemId),
-    );
-    const currentSelected = new Set(selected.map((state) => state.itemId));
-    expect([...nextSelected].some((id) => !currentSelected.has(id))).toBe(true);
+    for (const state of states) {
+      const tier = gear(state);
+      if (tier === null) continue;
+      if (tier >= 2) {
+        expect(state.stock, `${state.itemId} tier ${tier}`).toBe(0);
+      }
+    }
+    const tierOne = states.filter((state) => gear(state) === 1);
+    expect(tierOne.length).toBeGreaterThan(10);
+    expect(tierOne.every((state) => state.stock > 0)).toBe(true);
   });
 
-  it('keeps hidden faction models out of the base counter', () => {
+  it('puts a player-supplied tier-3 gun on the counter', () => {
     const now = Date.now();
-    const states = prepareShopStock(db, gameData, SHOP, now);
-    const row = states.find((state) => {
-      const item = gameData.items.items.find((entry) => entry.id === state.itemId);
-      return (
-        state.stock > 0 &&
-        item?.type === 'weapon' &&
-        item.tags.some((tag) => tag.startsWith('faction:')) &&
-        item.id !== 'nagant_1895'
-      );
-    })!;
-    expect(row).toBeTruthy();
-    expect(buyItem(db, gameData, SHOP.id, row.itemId)).toEqual({
+    prepareShopStock(db, gameData, SHOP, now);
+    // v0.31: sawnoff is tier 3, so NPCs never stock it; a player sale creates
+    // the row and the shop resells it at its own price.
+    expect(buyItem(db, gameData, SHOP.id, 'sawnoff')).toEqual({
       ok: false,
       error: 'out_of_stock',
     });
+    insertLot(db, {
+      shopId: SHOP.id,
+      itemId: 'sawnoff',
+      sellerId: 1,
+      sellerName: 'Сталкер',
+      qty: 1,
+      // Cheapest source on purpose: the test must prove the lot is consumed.
+      price: 1,
+    });
+    expect(listLots(db, SHOP.id, 'sawnoff')).toHaveLength(1);
+    const bought = buyItem(db, gameData, SHOP.id, 'sawnoff');
+    expect(bought.ok).toBe(true);
+    expect(listLots(db, SHOP.id, 'sawnoff')).toHaveLength(0);
   });
 
   it('keeps level 1-2 everywhere and level 6 only inside the city band', () => {

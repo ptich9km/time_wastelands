@@ -4,6 +4,11 @@
 
 import type Database from 'better-sqlite3';
 import {
+  addFrontTokens,
+  addHeat,
+  heatEncounterChance,
+} from './faction-front';
+import {
   addReputation,
   getContract,
   getReputationMap,
@@ -40,8 +45,51 @@ export type {
   TerritorialFactionDef,
 };
 
-export function getPatrolMob(id: string): Mob | null {
-  return PATROL_MOBS[id] ?? null;
+/**
+ * v0.35: a road patrol scales with the location band. The base definitions are
+ * level 4; a level-22 zone sends a level-22 patrol with matching HP and damage.
+ */
+export function scalePatrolMob(mob: Mob, level: number): Mob {
+  const target = Math.max(1, Math.min(22, Math.round(level)));
+  if (target <= mob.level) return mob;
+  const mult = target / Math.max(1, mob.level);
+  return {
+    ...mob,
+    level: target,
+    hp: Math.round(mob.hp * Math.pow(mult, 1.15)),
+    stats: {
+      str: Math.round(mob.stats.str * mult),
+      agi: Math.round(mob.stats.agi * mult),
+      int: Math.round(mob.stats.int * mult),
+      end: Math.round(mob.stats.end * mult),
+      per: Math.round(mob.stats.per * mult),
+      intel: Math.round(mob.stats.intel * mult),
+    },
+    attack: {
+      ...mob.attack,
+      min: Math.round(mob.attack.min * Math.pow(mult, 0.9)),
+      max: Math.round(mob.attack.max * Math.pow(mult, 0.9)),
+      pen: Math.min(90, mob.attack.pen + Math.round((target - mob.level) * 1.5)),
+    },
+    loot: {
+      ...mob.loot,
+      guaranteed: [
+        {
+          itemId: 'army_tag',
+          weight: 1,
+          qty: [1 + Math.floor(target / 4), 3 + Math.floor(target / 2)],
+        },
+        ...mob.loot.guaranteed.filter((entry) => entry.itemId !== 'army_tag'),
+      ],
+    },
+    tags: [...mob.tags, 'scaled'],
+  };
+}
+
+export function getPatrolMob(id: string, level?: number): Mob | null {
+  const mob = PATROL_MOBS[id] ?? null;
+  if (!mob || level === undefined) return mob;
+  return scalePatrolMob(mob, level);
 }
 
 export function getPatrolMobs(): Mob[] {
@@ -148,6 +196,14 @@ export function recordFactionAttack(
   if (!victim) return { reputation: {}, completedContracts: [] };
 
   addReputation(db, victim.id, -victim.repPerAttack);
+  // v0.31: the victim now hunts the character harder, and every faction whose
+  // contract targets the victim earns a front token for the kill.
+  addHeat(db, victim.id, 1);
+  for (const faction of FACTIONS) {
+    if (faction.contract.targetFactionId === victim.id) {
+      addFrontTokens(db, faction.id, 1);
+    }
+  }
 
   const completedContracts: AttackResult['completedContracts'] = [];
   for (const faction of FACTIONS) {
@@ -179,6 +235,19 @@ export interface RoadEncounter {
   mobId: string;
 }
 
+function stalkerEncounter(): RoadEncounter {
+  const guild = getGuild('free_stalkers');
+  return {
+    factionId: guild?.id ?? 'free_stalkers',
+    factionNameKey: guild?.nameKey ?? 'faction.free_stalkers.name',
+    icon: guild?.icon ?? '🎯',
+    npcId: 'stalker_patrol',
+    nameKey: 'mob.stalker_patrol.name',
+    lineKey: 'ui.encounter.stalker.line',
+    mobId: 'stalker_patrol',
+  };
+}
+
 function toRoadEncounter(faction: TerritorialFactionDef): RoadEncounter {
   return {
     factionId: faction.id,
@@ -192,10 +261,31 @@ function toRoadEncounter(faction: TerritorialFactionDef): RoadEncounter {
 }
 
 /** Picks a random faction patrol for the road; null when the roll fails. */
-export function rollRoadEncounter(rng: () => number = Math.random): RoadEncounter | null {
-  if (rng() >= ROAD_ENCOUNTER_CHANCE) return null;
-  const faction = FACTIONS[Math.floor(rng() * FACTIONS.length)] ?? FACTIONS[0];
-  return toRoadEncounter(faction);
+export function rollRoadEncounter(
+  rng: () => number = Math.random,
+  heat: Record<string, number> = {},
+  location?: { levelRange: [number, number] },
+): RoadEncounter | null {
+  const totalHeat = FACTIONS.reduce((sum, faction) => sum + (heat[faction.id] ?? 0), 0);
+  // v0.31: heat raises the chance a patrol is waiting and weights the pick
+  // toward the faction that hunts the character hardest.
+  if (rng() >= heatEncounterChance(ROAD_ENCOUNTER_CHANCE, totalHeat)) return null;
+  // v0.35: deep zones are stalker country, not faction checkpoints.
+  if (location && location.levelRange[1] >= 13 && rng() < 0.35) {
+    return stalkerEncounter();
+  }
+  const weights = FACTIONS.map((faction) => 1 + (heat[faction.id] ?? 0));
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  let roll = rng() * total;
+  let index = FACTIONS.length - 1;
+  for (let i = 0; i < weights.length; i += 1) {
+    roll -= weights[i];
+    if (roll < 0) {
+      index = i;
+      break;
+    }
+  }
+  return toRoadEncounter(FACTIONS[index] ?? FACTIONS[0]);
 }
 
 /** Assassin contracts force the next road encounter onto their target. */
@@ -204,7 +294,22 @@ export function forcedRoadEncounter(factionId: string): RoadEncounter | null {
   return faction ? toRoadEncounter(faction) : null;
 }
 
-export function findRoadEncounterNpc(npcId: string): { faction: TerritorialFactionDef; npc: FactionNpc } | null {
+export function findRoadEncounterNpc(
+  npcId: string,
+): { faction: FactionDef; npc: FactionNpc } | null {
+  if (npcId === 'stalker_patrol') {
+    const guild = getGuild('free_stalkers');
+    if (!guild) return null;
+    return {
+      faction: guild,
+      npc: {
+        id: 'stalker_patrol',
+        nameKey: 'mob.stalker_patrol.name',
+        lineKey: 'ui.encounter.stalker.line',
+        mobId: 'stalker_patrol',
+      },
+    };
+  }
   for (const faction of FACTIONS) {
     if (faction.npc.id === npcId) return { faction, npc: faction.npc };
   }

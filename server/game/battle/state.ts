@@ -327,6 +327,9 @@ export const BattleContextSchema = z.object({
   blockadeId: z.string().optional(),
   // v0.5: faction rep is settled only after a won patrol/actor fight.
   factionVictimId: z.string().optional(),
+  // v0.35: road patrols scale to the location band; the engine and the loot
+  // sync resolve the patrol mobs at this level.
+  patrolLevel: z.number().int().min(1).max(22).optional(),
   // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit
   // both; single-player code treats the first player as the host.
   hostCharacterId: z.number().int().positive().optional(),

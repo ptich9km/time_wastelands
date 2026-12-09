@@ -1,7 +1,12 @@
 // v0.5: join one of the four factions or stay neutral. Membership gates the
 // faction quest chains and is shown next to the reputation counters.
 
-import { getFactionState, joinFaction, leaveFaction } from '../api.js';
+import {
+  buyFactionBlueprint,
+  getFactionState,
+  joinFaction,
+  leaveFaction,
+} from '../api.js';
 import { t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 
@@ -40,7 +45,11 @@ export function renderFaction(root, options = {}) {
   const grid = document.createElement('div');
   grid.className = 'faction-grid';
 
-  wrap.append(head, subtitle, message, error, neutral, grid);
+  // v0.32: one-use faction weapon blueprints paid in front tokens.
+  const blueprintsEl = document.createElement('section');
+  blueprintsEl.className = 'faction-blueprints panel';
+
+  wrap.append(head, subtitle, message, error, neutral, grid, blueprintsEl);
   root.replaceChildren(wrap);
 
   let state = null;
@@ -115,7 +124,15 @@ export function renderFaction(root, options = {}) {
         count: stats?.contract?.count ?? 0,
         reward: stats?.contract?.repReward ?? 0,
       });
-      card.append(icon, name, base, ally, rep, contract);
+      const tokens = document.createElement('p');
+      tokens.className = 'location-meta faction-tokens';
+      tokens.textContent = t('ui.faction.tokens', {
+        n: state.frontTokens?.[faction.id] ?? 0,
+      });
+      const heat = document.createElement('p');
+      heat.className = 'location-meta faction-heat';
+      heat.textContent = t('ui.faction.heat', { n: state.heat?.[faction.id] ?? 0 });
+      card.append(icon, name, base, ally, rep, contract, tokens, heat);
 
       if (member !== faction.id && faction.baseLocationId) {
         const joinHint = document.createElement('p');
@@ -173,6 +190,109 @@ export function renderFaction(root, options = {}) {
       rep.textContent = t('ui.faction.guild_rank', { rep: guild.reputation ?? 0 });
       card.append(icon, name, kind, rep);
       grid.append(card);
+    }
+
+    renderBlueprints();
+  }
+
+  function blueprintReason(code) {
+    const map = {
+      not_at_base: 'ui.faction.blueprints.error.not_at_base',
+      reputation: 'ui.faction.blueprints.error.reputation',
+      front_tokens: 'ui.faction.blueprints.error.front_tokens',
+      not_found: 'ui.faction.blueprints.error.not_found',
+      inventory_full: 'ui.inventory.error.inventory_full',
+      needs_backpack: 'ui.inventory.error.needs_backpack',
+    };
+    return t(map[code] ?? 'ui.error.data');
+  }
+
+  function buildBlueprintRow(offer) {
+    const row = document.createElement('div');
+    row.className = `faction-blueprint-row${offer.canBuy ? '' : ' locked'}`;
+    const icon = spriteIcon(
+      offer.iconImage ? [offer.iconImage] : [],
+      '📜',
+      'faction-blueprint-icon',
+    );
+    const body = document.createElement('div');
+    body.className = 'faction-blueprint-body';
+    const name = document.createElement('span');
+    name.className = 'faction-blueprint-name';
+    name.textContent = t(offer.weaponNameKey);
+    const meta = document.createElement('span');
+    meta.className = 'faction-blueprint-meta';
+    meta.textContent = [
+      t('ui.faction.blueprints.tier', { tier: offer.tier }),
+      t('ui.faction.blueprints.price', { n: offer.tokenPrice }),
+      t('ui.faction.blueprints.rep', { n: offer.reputation }),
+    ].join(' · ');
+    body.append(name, meta);
+
+    const buy = document.createElement('button');
+    buy.className = 'btn faction-blueprint-buy';
+    buy.type = 'button';
+    buy.textContent = t('ui.faction.blueprints.buy');
+    buy.disabled = !offer.canBuy;
+    if (!offer.canBuy) buy.title = blueprintReason(offer.reason);
+    buy.addEventListener('click', async () => {
+      error.textContent = '';
+      message.textContent = '';
+      const res = await buyFactionBlueprint(offer.itemId);
+      if (res.status === 200 && res.data) {
+        state = {
+          ...state,
+          frontTokens: res.data.frontTokens,
+          blueprints: res.data.blueprints,
+        };
+        message.textContent = t('ui.faction.blueprints.bought', {
+          name: t(offer.weaponNameKey),
+        });
+        render();
+        return;
+      }
+      error.textContent = blueprintReason(res.data?.error);
+    });
+
+    row.append(icon, body, buy);
+    return row;
+  }
+
+  function renderBlueprints() {
+    blueprintsEl.replaceChildren();
+    const title = document.createElement('h3');
+    title.textContent = t('ui.faction.blueprints.title');
+    const hint = document.createElement('p');
+    hint.className = 'location-meta';
+    hint.textContent = t('ui.faction.blueprints.hint');
+    blueprintsEl.append(title, hint);
+
+    const offers = state.blueprints ?? [];
+    if (offers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta';
+      empty.textContent = t('ui.faction.blueprints.empty');
+      blueprintsEl.append(empty);
+      return;
+    }
+    for (const faction of state.available.filter(
+      (entry) => entry.kind === 'territorial',
+    )) {
+      const list = offers.filter((offer) => offer.factionId === faction.id);
+      if (list.length === 0) continue;
+      const head = document.createElement('div');
+      head.className = 'faction-blueprints-head';
+      const name = document.createElement('span');
+      name.className = 'faction-blueprints-name';
+      name.textContent = t(faction.nameKey);
+      const tokens = document.createElement('span');
+      tokens.className = 'faction-blueprints-tokens';
+      tokens.textContent = t('ui.faction.tokens', {
+        n: state.frontTokens?.[faction.id] ?? 0,
+      });
+      head.append(name, tokens);
+      blueprintsEl.append(head);
+      for (const offer of list) blueprintsEl.append(buildBlueprintRow(offer));
     }
   }
 

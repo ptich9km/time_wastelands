@@ -161,6 +161,12 @@ CREATE TABLE IF NOT EXISTS shop_state (
   shop_id TEXT NOT NULL,
   item_id TEXT NOT NULL,
   stock INTEGER NOT NULL DEFAULT 0 CHECK (stock >= 0),
+  -- v0.31: how many units of `stock` were sold to the shop by players. NPC
+  -- restocks top up only the rest, so player supply survives forever.
+  player_stock INTEGER NOT NULL DEFAULT 0 CHECK (player_stock >= 0),
+  -- Who supplied the last player unit (shop rows keep NULL).
+  seller_id INTEGER NULL,
+  seller_name TEXT NULL,
   inflation REAL NOT NULL DEFAULT 0,   -- 0..50, accumulates from purchases
   trend INTEGER NOT NULL DEFAULT 0,    -- 1 = "trend of the day" (sell 70%), 0 = normal (50%)
   restocked_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -170,6 +176,35 @@ CREATE INDEX IF NOT EXISTS idx_shop_state_shop ON shop_state(shop_id);
 
 -- v0.6: high-tier stock is event-driven. Level 7-10 weapons/armor are not
 -- part of the permanent catalog; an offer has one unit and a short shelf life.
+-- v0.34: player/AI supplied goods live in individual lots with their own price.
+-- The buyer sees the best-price lot and can expand the full list.
+CREATE TABLE IF NOT EXISTS shop_lots (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_id TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  seller_id INTEGER NULL,
+  seller_name TEXT NULL,
+  qty INTEGER NOT NULL CHECK (qty > 0),
+  price INTEGER NOT NULL CHECK (price > 0),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shop_lots_lookup ON shop_lots(shop_id, item_id, price);
+
+-- v0.34: standing buy orders. A seller who brings the item fills the best
+-- order instead of putting the goods on the shelf.
+CREATE TABLE IF NOT EXISTS shop_buy_orders (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  shop_id TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  buyer_character_id INTEGER NULL,
+  buyer_agent_id INTEGER NULL,
+  qty INTEGER NOT NULL CHECK (qty > 0),
+  remaining INTEGER NOT NULL CHECK (remaining >= 0),
+  price INTEGER NOT NULL CHECK (price > 0),
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_shop_orders_lookup ON shop_buy_orders(shop_id, item_id, price);
+
 CREATE TABLE IF NOT EXISTS shop_offers (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   shop_id TEXT NOT NULL,
@@ -303,8 +338,55 @@ CREATE TABLE IF NOT EXISTS character_faction_contracts (
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 
+-- v0.31: front tokens are earned by killing a faction's patrol and are the only
+-- currency for faction one-shot weapon blueprints above tier 2.
+CREATE TABLE IF NOT EXISTS character_front_tokens (
+  character_id INTEGER NOT NULL,
+  faction_id TEXT NOT NULL,
+  amount INTEGER NOT NULL DEFAULT 0 CHECK (amount >= 0),
+  PRIMARY KEY (character_id, faction_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+-- v0.31: how hard a faction hunts this character. Heat grows per won patrol
+-- kill, scales road encounters, and decays one point per game day.
+CREATE TABLE IF NOT EXISTS character_faction_heat (
+  character_id INTEGER NOT NULL,
+  faction_id TEXT NOT NULL,
+  heat INTEGER NOT NULL DEFAULT 0 CHECK (heat >= 0),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (character_id, faction_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
 -- v0.5: generated "stub players" per location. They are seeded once per
 -- character from a deterministic PRNG, so a save always gets the same cast.
+-- v0.33: persistent simulated players. Unlike location_actors (regenerated from
+-- a per-character PRNG) these are world entities with memory: they move, fight,
+-- level up, sell to shops and die.
+CREATE TABLE IF NOT EXISTS world_agents (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name_key TEXT NOT NULL,
+  profession TEXT NOT NULL,
+  archetype TEXT NOT NULL CHECK (archetype IN ('producer', 'miner', 'killer')),
+  level INTEGER NOT NULL DEFAULT 1,
+  xp INTEGER NOT NULL DEFAULT 0,
+  hp INTEGER NOT NULL DEFAULT 50,
+  hp_max INTEGER NOT NULL DEFAULT 50,
+  location_id TEXT NOT NULL,
+  home_id TEXT NOT NULL,
+  faction_id TEXT NULL,
+  wealth INTEGER NOT NULL DEFAULT 0,
+  gear_tier INTEGER NOT NULL DEFAULT 1,
+  aggression INTEGER NOT NULL DEFAULT 0,
+  stamina INTEGER NOT NULL DEFAULT 100,
+  dead_at TEXT NULL,
+  respawn_at TEXT NULL,
+  last_tick_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_world_agents_location ON world_agents(location_id);
+CREATE INDEX IF NOT EXISTS idx_world_agents_dead ON world_agents(dead_at);
+
 CREATE TABLE IF NOT EXISTS location_actors (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   character_id INTEGER NOT NULL,

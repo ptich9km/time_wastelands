@@ -2,7 +2,7 @@
 // Real LAN players can be helped if they are already fighting on the ally
 // side; generated stubs can be attacked from here.
 
-import { attackLocationActor, getFactionState, joinBattle } from '../api.js';
+import { attackLocationActor, attackWorldAgent, buyAgentTrade, getAgentTrade, getFactionState, joinBattle } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
@@ -105,7 +105,12 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
 
   const name = document.createElement('div');
   name.className = 'actor-name nearby-name';
-  name.textContent = displayName(actor);
+  // v0.34: green = online player, red = advanced AI, grey = ordinary NPC.
+  const dot = document.createElement('span');
+  dot.className = `nearby-dot ${
+    actor.isPlayer ? 'dot-online' : actor.advanced ? 'dot-advanced' : 'dot-npc'
+  }`;
+  name.append(dot, document.createTextNode(displayName(actor)));
   if (actor.isPlayer) {
     const you = document.createElement('span');
     you.className = 'actor-you';
@@ -116,6 +121,11 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     lan.className = 'actor-lan';
     lan.textContent = ` ${t('ui.location.players.lan')}`;
     name.append(lan);
+  } else if (actor.isAgent) {
+    const ai = document.createElement('span');
+    ai.className = 'actor-agent';
+    ai.textContent = ` ${t('ui.location.players.agent')}`;
+    name.append(ai);
   }
 
   const meta = document.createElement('div');
@@ -186,6 +196,14 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       }
     }
   } else if (!actor.isPlayer) {
+    if (actor.isAgent && actor.advanced) {
+      const trade = document.createElement('button');
+      trade.type = 'button';
+      trade.className = 'btn btn-secondary nearby-trade';
+      trade.textContent = t('ui.location.players.trade');
+      trade.addEventListener('click', () => openAgentTrade(actor, options, errorEl));
+      action.append(trade);
+    }
     const attack = document.createElement('button');
     attack.type = 'button';
     attack.className = 'nearby-icon-btn actor-attack nearby-attack';
@@ -227,7 +245,9 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       go.disabled = true;
       cancel.disabled = true;
       errorEl.textContent = '';
-      const res = await attackLocationActor(actor.id, getLang());
+      const res = actor.isAgent
+        ? await attackWorldAgent(actor.id, getLang())
+        : await attackLocationActor(actor.id, getLang());
       if (res.status === 201 && res.data?.battleId) {
         options.onBattle?.(res.data.battleId);
         return;
@@ -244,6 +264,88 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
 
   row.append(badge, body, profession, action);
   return row;
+}
+
+// v0.34: advanced agents sell four items at double the base price.
+async function openAgentTrade(agent, options, errorEl) {
+  errorEl.textContent = '';
+  const res = await getAgentTrade(agent.id);
+  if (res.status !== 200 || !res.data) {
+    errorEl.textContent = t(`ui.location.players.trade_error`);
+    return;
+  }
+  const overlay = document.createElement('div');
+  overlay.className = 'npc-overlay trade-overlay';
+  const dialog = document.createElement('div');
+  dialog.className = 'npc-dialog trade-dialog';
+
+  const title = document.createElement('h3');
+  title.className = 'npc-name';
+  title.textContent = `${t('ui.location.players.trade_title', {
+    name: t(res.data.nameKey),
+    level: res.data.level,
+  })}`;
+  dialog.append(title);
+
+  const list = document.createElement('div');
+  list.className = 'trade-list';
+  const message = document.createElement('p');
+  message.className = 'trade-message';
+  dialog.append(list, message);
+
+  const paint = (offers) => {
+    list.replaceChildren();
+    for (const offer of offers) {
+      const row = document.createElement('div');
+      row.className = 'trade-row';
+      const icon = spriteIcon(
+        offer.iconImage ? [offer.iconImage] : [],
+        offer.type === 'consumable' ? '🧪' : '📦',
+        'trade-icon',
+      );
+      const name = document.createElement('span');
+      name.className = 'trade-name';
+      name.textContent = t(offer.nameKey);
+      const price = document.createElement('span');
+      price.className = 'trade-price';
+      price.textContent = t('ui.location.players.trade_price', { price: offer.price });
+      const buy = document.createElement('button');
+      buy.type = 'button';
+      buy.className = 'btn trade-buy';
+      buy.textContent = t('ui.location.players.trade_buy');
+      buy.disabled = !offer.canBuy;
+      buy.addEventListener('click', async () => {
+        buy.disabled = true;
+        const bought = await buyAgentTrade(agent.id, offer.itemId);
+        if (bought.status === 200 && bought.data) {
+          options.onCharacterUpdated?.(bought.data.character);
+          message.textContent = t('ui.location.players.trade_done', {
+            name: t(offer.nameKey),
+          });
+          const again = await getAgentTrade(agent.id);
+          if (again.status === 200 && again.data) paint(again.data.offers);
+          return;
+        }
+        buy.disabled = false;
+        message.textContent = t(`ui.location.players.trade_error`);
+      });
+      row.append(icon, name, price, buy);
+      list.append(row);
+    }
+  };
+  paint(res.data.offers ?? []);
+
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'btn btn-secondary';
+  close.textContent = t('ui.location.players.trade_close');
+  close.addEventListener('click', () => overlay.remove());
+  dialog.append(close);
+  overlay.append(dialog);
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) overlay.remove();
+  });
+  document.body.append(overlay);
 }
 
 const MAX_COLLAPSED = 12;
@@ -329,8 +431,8 @@ export async function renderNearbyPanel(loc, options = {}) {
   );
 
   const players = loc.player
-    ? [loc.player, ...(loc.lanPlayers ?? []), ...(loc.actors ?? [])]
-    : [...(loc.lanPlayers ?? []), ...(loc.actors ?? [])];
+    ? [loc.player, ...(loc.lanPlayers ?? []), ...(loc.agents ?? []), ...(loc.actors ?? [])]
+    : [...(loc.lanPlayers ?? []), ...(loc.agents ?? []), ...(loc.actors ?? [])];
   const ordered = [...players].sort((a, b) => actorRank(a) - actorRank(b));
 
   const rail = ensureRightRail();

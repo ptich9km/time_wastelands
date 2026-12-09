@@ -47,6 +47,7 @@ import {
 } from '../entities/dungeon';
 import { clearMineBoss, getMineBoss } from '../../db/mine-boss-repo';
 import { addFeedEvent } from '../../db/feed-repo';
+import { getAgent, saveAgent } from '../../db/agent-repo';
 import type { Dungeon } from '../../schemas/dungeons';
 import type { Mission } from '../../schemas/missions';
 import type { MilitaryRank } from '../../schemas/military-ranks';
@@ -1048,6 +1049,20 @@ function syncAfterBattleInternal(
       // v0.6: death costs a share of the common resources; Thrifty person
       // keeps part of the loss.
       const lostResources = loseResourcesOnDeath(db, perkBonuses.deathKeepRatio);
+      // v0.34: an advanced agent that killed the player takes a share of the
+      // lost resources as wealth (the player already lost the stacks above).
+      const lostValue = lostResources.reduce((sum, entry) => {
+        const item = items.find((candidate) => candidate.id === entry.itemId);
+        return sum + entry.qty * (item?.price ?? 0);
+      }, 0);
+      for (const participant of state.participants) {
+        if (!participant.refId?.startsWith('agent_') || participant.hp <= 0) continue;
+        const agent = getAgent(db, Number(participant.refId.slice('agent_'.length)));
+        if (!agent) continue;
+        agent.wealth += Math.floor(lostValue * 0.5);
+        agent.aggression = Math.min(100, agent.aggression + 10);
+        saveAgent(db, agent);
+      }
       if (lostResources.length > 0) {
         log(
           t('battle.log.death_resources_lost', lang, {

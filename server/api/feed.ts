@@ -6,6 +6,7 @@ import { getCharacter } from '../game/entities/character';
 import { getVisibleLocations } from '../db/world-repo';
 import { listMineBosses } from '../db/mine-boss-repo';
 import { ensureMineBossTick } from '../game/world/mine-boss-tick';
+import { ensureAgentTick } from '../game/world/agents';
 import { listFeedEvents } from '../db/feed-repo';
 import { listActiveBattles } from '../db/battle-repo';
 import { getWorldEvent } from '../game/world/events';
@@ -40,6 +41,7 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
     }
 
     ensureMineBossTick(app.db, dungeons);
+    ensureAgentTick(app.db, app.gameData);
     const bosses = listMineBosses(app.db)
       .map((boss) => {
         const dungeon = dungeons.find((entry) => entry.id === boss.dungeonId);

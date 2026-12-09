@@ -12,6 +12,10 @@ import { LevelTableSchema, type LevelTable } from './level_table';
 import { ShopsFileSchema, type ShopsFile } from './shops';
 import { NpcsFileSchema, type NpcsFile } from './npcs';
 import { TrainingFileSchema, type TrainingFile } from './training';
+import {
+  FactionBlueprintsFileSchema,
+  type FactionBlueprintsFile,
+} from './faction-blueprints';
 import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
@@ -151,6 +155,8 @@ export type GameData = {
   npcs: NpcsFile;
   // v0.26: workshop training catalog; optional for partial test fixtures.
   training?: TrainingFile;
+  // v0.32: faction blueprints sold for front tokens; optional for fixtures.
+  factionBlueprints?: FactionBlueprintsFile;
   perks: PerksFile;
   professions: ProfessionsFile;
   // v0.6 Spec-15: shared profession rank ladder.
@@ -321,6 +327,9 @@ export function loadGameData(
   const shops = ShopsFileSchema.parse(readJson(path.join(dataDir, 'shops.json')));
   const npcs = NpcsFileSchema.parse(readJson(path.join(dataDir, 'npcs.json')));
   const training = TrainingFileSchema.parse(readJson(path.join(dataDir, 'training.json')));
+  const factionBlueprints = FactionBlueprintsFileSchema.parse(
+    readJson(path.join(dataDir, 'faction-blueprints.json')),
+  );
   const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
   const professions = ProfessionsFileSchema.parse(
     readJson(path.join(dataDir, 'professions.json')),
@@ -396,6 +405,7 @@ export function loadGameData(
     shops,
     npcs,
     training,
+    factionBlueprints,
     perks,
     professions,
     professionRanks,
@@ -425,6 +435,7 @@ export function loadGameData(
     shops,
     npcs,
     training,
+    factionBlueprints,
     perks,
     professions,
     professionRanks,
@@ -882,6 +893,49 @@ export function crossValidate(data: GameData): void {
   for (const offer of data.training?.offers ?? []) {
     if (!recipeIds.has(offer.recipeId)) {
       errors.push(`training: неизвестный recipeId ${offer.recipeId}`);
+    }
+  }
+
+  // v0.32: faction blueprints must point at a real scroll, recipe, weapon and
+  // faction, and the scroll must carry that recipe.
+  const blueprintItemById = new Map(data.items.items.map((item) => [item.id, item]));
+  const recipeById = new Map(data.recipes.recipes.map((recipe) => [recipe.id, recipe]));
+  for (const offer of data.factionBlueprints?.offers ?? []) {
+    if (!FACTION_IDS.includes(offer.factionId)) {
+      errors.push(`blueprints.${offer.itemId}: неизвестная фракция ${offer.factionId}`);
+    }
+    const scroll = blueprintItemById.get(offer.itemId);
+    if (!scroll) {
+      errors.push(`blueprints.${offer.itemId}: неизвестный предмет`);
+    } else {
+      if (scroll.type !== 'recipe') {
+        errors.push(`blueprints.${offer.itemId}: предмет не type=recipe`);
+      }
+      const scrollRecipeId = (scroll as { recipeId?: string }).recipeId;
+      if (scrollRecipeId !== offer.recipeId) {
+        errors.push(`blueprints.${offer.itemId}: recipeId ${scrollRecipeId} != ${offer.recipeId}`);
+      }
+    }
+    const recipe = recipeById.get(offer.recipeId);
+    if (!recipe) {
+      errors.push(`blueprints.${offer.itemId}: неизвестный рецепт ${offer.recipeId}`);
+    } else if (recipe.output.itemId !== offer.weaponId) {
+      errors.push(`blueprints.${offer.itemId}: рецепт собирает ${recipe.output.itemId}`);
+    }
+    const weapon = blueprintItemById.get(offer.weaponId);
+    if (!weapon) {
+      errors.push(`blueprints.${offer.itemId}: неизвестное оружие ${offer.weaponId}`);
+    } else {
+      if (weapon.type !== 'weapon') {
+        errors.push(`blueprints.${offer.itemId}: ${offer.weaponId} не оружие`);
+      }
+      const weaponLevel = (weapon as { level?: number }).level;
+      if (weaponLevel !== offer.tier) {
+        errors.push(`blueprints.${offer.itemId}: тир ${offer.tier} != ${weaponLevel}`);
+      }
+      if (!(weapon.tags ?? []).includes(`faction:${offer.factionId}`)) {
+        errors.push(`blueprints.${offer.itemId}: ${offer.weaponId} не фракции ${offer.factionId}`);
+      }
     }
   }
 

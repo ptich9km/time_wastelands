@@ -223,6 +223,15 @@ export const PATROL_MOBS: Record<string, Mob> = {
   china_patrol: patrolMob(
     'china_patrol', 'mob.china_patrol.name', 'mob.china_patrol.desc', 18,
   ),
+  // v0.35: high-level road stalkers. Free stalkers are not a territorial
+  // faction: attacking them costs no reputation.
+  stalker_patrol: {
+    ...patrolMob(
+      'stalker_patrol', 'mob.stalker_patrol.name', 'mob.stalker_patrol.desc', 24,
+    ),
+    ai: 'skirmisher',
+    tags: ['human', 'faction_npc', 'patrol', 'stalker'],
+  },
 };
 
 export const PATROL_MOB_IDS = Object.keys(PATROL_MOBS);

@@ -20357,6 +20357,2626 @@
         "recipe",
         "one_shot"
       ]
+    },
+    {
+      "id": "recipe_pm_pistol",
+      "type": "recipe",
+      "recipeId": "craft_pm_pistol",
+      "nameKey": "item.recipe_pm_pistol.name",
+      "descriptionKey": "item.recipe_pm_pistol.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_psm_pistol",
+      "type": "recipe",
+      "recipeId": "craft_psm_pistol",
+      "nameKey": "item.recipe_psm_pistol.name",
+      "descriptionKey": "item.recipe_psm_pistol.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_aps_pistol",
+      "type": "recipe",
+      "recipeId": "craft_aps_pistol",
+      "nameKey": "item.recipe_aps_pistol.name",
+      "descriptionKey": "item.recipe_aps_pistol.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_gsh18",
+      "type": "recipe",
+      "recipeId": "craft_gsh18",
+      "nameKey": "item.recipe_gsh18.name",
+      "descriptionKey": "item.recipe_gsh18.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 4
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_pya",
+      "type": "recipe",
+      "recipeId": "craft_pya",
+      "nameKey": "item.recipe_pya.name",
+      "descriptionKey": "item.recipe_pya.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 4
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_lebedev_pl15",
+      "type": "recipe",
+      "recipeId": "craft_lebedev_pl15",
+      "nameKey": "item.recipe_lebedev_pl15.name",
+      "descriptionKey": "item.recipe_lebedev_pl15.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_ppsh41",
+      "type": "recipe",
+      "recipeId": "craft_ppsh41",
+      "nameKey": "item.recipe_ppsh41.name",
+      "descriptionKey": "item.recipe_ppsh41.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_pps43",
+      "type": "recipe",
+      "recipeId": "craft_pps43",
+      "nameKey": "item.recipe_pps43.name",
+      "descriptionKey": "item.recipe_pps43.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_bizon",
+      "type": "recipe",
+      "recipeId": "craft_bizon",
+      "nameKey": "item.recipe_bizon.name",
+      "descriptionKey": "item.recipe_bizon.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_pp2000",
+      "type": "recipe",
+      "recipeId": "craft_pp2000",
+      "nameKey": "item.recipe_pp2000.name",
+      "descriptionKey": "item.recipe_pp2000.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_sr2m",
+      "type": "recipe",
+      "recipeId": "craft_sr2m",
+      "nameKey": "item.recipe_sr2m.name",
+      "descriptionKey": "item.recipe_sr2m.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_ak47",
+      "type": "recipe",
+      "recipeId": "craft_ak47",
+      "nameKey": "item.recipe_ak47.name",
+      "descriptionKey": "item.recipe_ak47.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_akm",
+      "type": "recipe",
+      "recipeId": "craft_akm",
+      "nameKey": "item.recipe_akm.name",
+      "descriptionKey": "item.recipe_akm.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_ak74",
+      "type": "recipe",
+      "recipeId": "craft_ak74",
+      "nameKey": "item.recipe_ak74.name",
+      "descriptionKey": "item.recipe_ak74.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_aks74u",
+      "type": "recipe",
+      "recipeId": "craft_aks74u",
+      "nameKey": "item.recipe_aks74u.name",
+      "descriptionKey": "item.recipe_aks74u.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_sks",
+      "type": "recipe",
+      "recipeId": "craft_sks",
+      "nameKey": "item.recipe_sks.name",
+      "descriptionKey": "item.recipe_sks.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_svt40",
+      "type": "recipe",
+      "recipeId": "craft_svt40",
+      "nameKey": "item.recipe_svt40.name",
+      "descriptionKey": "item.recipe_svt40.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_an94",
+      "type": "recipe",
+      "recipeId": "craft_an94",
+      "nameKey": "item.recipe_an94.name",
+      "descriptionKey": "item.recipe_an94.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_aek971",
+      "type": "recipe",
+      "recipeId": "craft_aek971",
+      "nameKey": "item.recipe_aek971.name",
+      "descriptionKey": "item.recipe_aek971.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_ak12",
+      "type": "recipe",
+      "recipeId": "craft_ak12",
+      "nameKey": "item.recipe_ak12.name",
+      "descriptionKey": "item.recipe_ak12.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_a545",
+      "type": "recipe",
+      "recipeId": "craft_a545",
+      "nameKey": "item.recipe_a545.name",
+      "descriptionKey": "item.recipe_a545.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_svd",
+      "type": "recipe",
+      "recipeId": "craft_svd",
+      "nameKey": "item.recipe_svd.name",
+      "descriptionKey": "item.recipe_svd.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_svds",
+      "type": "recipe",
+      "recipeId": "craft_svds",
+      "nameKey": "item.recipe_svds.name",
+      "descriptionKey": "item.recipe_svds.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_vss",
+      "type": "recipe",
+      "recipeId": "craft_vss",
+      "nameKey": "item.recipe_vss.name",
+      "descriptionKey": "item.recipe_vss.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_osv96",
+      "type": "recipe",
+      "recipeId": "craft_osv96",
+      "nameKey": "item.recipe_osv96.name",
+      "descriptionKey": "item.recipe_osv96.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_rpk",
+      "type": "recipe",
+      "recipeId": "craft_rpk",
+      "nameKey": "item.recipe_rpk.name",
+      "descriptionKey": "item.recipe_rpk.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_pkm",
+      "type": "recipe",
+      "recipeId": "craft_pkm",
+      "nameKey": "item.recipe_pkm.name",
+      "descriptionKey": "item.recipe_pkm.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_pecheneg",
+      "type": "recipe",
+      "recipeId": "craft_pecheneg",
+      "nameKey": "item.recipe_pecheneg.name",
+      "descriptionKey": "item.recipe_pecheneg.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_kord",
+      "type": "recipe",
+      "recipeId": "craft_kord",
+      "nameKey": "item.recipe_kord.name",
+      "descriptionKey": "item.recipe_kord.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_nsv",
+      "type": "recipe",
+      "recipeId": "craft_nsv",
+      "nameKey": "item.recipe_nsv.name",
+      "descriptionKey": "item.recipe_nsv.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_saiga12",
+      "type": "recipe",
+      "recipeId": "craft_saiga12",
+      "nameKey": "item.recipe_saiga12.name",
+      "descriptionKey": "item.recipe_saiga12.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_vepr12",
+      "type": "recipe",
+      "recipeId": "craft_vepr12",
+      "nameKey": "item.recipe_vepr12.name",
+      "descriptionKey": "item.recipe_vepr12.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ]
+    },
+    {
+      "id": "recipe_m17",
+      "type": "recipe",
+      "recipeId": "craft_m17",
+      "nameKey": "item.recipe_m17.name",
+      "descriptionKey": "item.recipe_m17.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m45a1",
+      "type": "recipe",
+      "recipeId": "craft_m45a1",
+      "nameKey": "item.recipe_m45a1.name",
+      "descriptionKey": "item.recipe_m45a1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_sw_model10",
+      "type": "recipe",
+      "recipeId": "craft_sw_model10",
+      "nameKey": "item.recipe_sw_model10.name",
+      "descriptionKey": "item.recipe_sw_model10.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 4
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_colt_python",
+      "type": "recipe",
+      "recipeId": "craft_colt_python",
+      "nameKey": "item.recipe_colt_python.name",
+      "descriptionKey": "item.recipe_colt_python.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_desert_eagle",
+      "type": "recipe",
+      "recipeId": "craft_desert_eagle",
+      "nameKey": "item.recipe_desert_eagle.name",
+      "descriptionKey": "item.recipe_desert_eagle.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_mk23",
+      "type": "recipe",
+      "recipeId": "craft_mk23",
+      "nameKey": "item.recipe_mk23.name",
+      "descriptionKey": "item.recipe_mk23.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_thompson",
+      "type": "recipe",
+      "recipeId": "craft_thompson",
+      "nameKey": "item.recipe_thompson.name",
+      "descriptionKey": "item.recipe_thompson.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m3_grease",
+      "type": "recipe",
+      "recipeId": "craft_m3_grease",
+      "nameKey": "item.recipe_m3_grease.name",
+      "descriptionKey": "item.recipe_m3_grease.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_mac10",
+      "type": "recipe",
+      "recipeId": "craft_mac10",
+      "nameKey": "item.recipe_mac10.name",
+      "descriptionKey": "item.recipe_mac10.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_ro635",
+      "type": "recipe",
+      "recipeId": "craft_ro635",
+      "nameKey": "item.recipe_ro635.name",
+      "descriptionKey": "item.recipe_ro635.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_vector",
+      "type": "recipe",
+      "recipeId": "craft_vector",
+      "nameKey": "item.recipe_vector.name",
+      "descriptionKey": "item.recipe_vector.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m1_garand",
+      "type": "recipe",
+      "recipeId": "craft_m1_garand",
+      "nameKey": "item.recipe_m1_garand.name",
+      "descriptionKey": "item.recipe_m1_garand.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m1_carbine",
+      "type": "recipe",
+      "recipeId": "craft_m1_carbine",
+      "nameKey": "item.recipe_m1_carbine.name",
+      "descriptionKey": "item.recipe_m1_carbine.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m14",
+      "type": "recipe",
+      "recipeId": "craft_m14",
+      "nameKey": "item.recipe_m14.name",
+      "descriptionKey": "item.recipe_m14.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m16a1",
+      "type": "recipe",
+      "recipeId": "craft_m16a1",
+      "nameKey": "item.recipe_m16a1.name",
+      "descriptionKey": "item.recipe_m16a1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m16a4",
+      "type": "recipe",
+      "recipeId": "craft_m16a4",
+      "nameKey": "item.recipe_m16a4.name",
+      "descriptionKey": "item.recipe_m16a4.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m4a1",
+      "type": "recipe",
+      "recipeId": "craft_m4a1",
+      "nameKey": "item.recipe_m4a1.name",
+      "descriptionKey": "item.recipe_m4a1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_mk18",
+      "type": "recipe",
+      "recipeId": "craft_mk18",
+      "nameKey": "item.recipe_mk18.name",
+      "descriptionKey": "item.recipe_mk18.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_mk12",
+      "type": "recipe",
+      "recipeId": "craft_mk12",
+      "nameKey": "item.recipe_mk12.name",
+      "descriptionKey": "item.recipe_mk12.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_acr",
+      "type": "recipe",
+      "recipeId": "craft_acr",
+      "nameKey": "item.recipe_acr.name",
+      "descriptionKey": "item.recipe_acr.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m14_ebr",
+      "type": "recipe",
+      "recipeId": "craft_m14_ebr",
+      "nameKey": "item.recipe_m14_ebr.name",
+      "descriptionKey": "item.recipe_m14_ebr.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m1903a4",
+      "type": "recipe",
+      "recipeId": "craft_m1903a4",
+      "nameKey": "item.recipe_m1903a4.name",
+      "descriptionKey": "item.recipe_m1903a4.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m21",
+      "type": "recipe",
+      "recipeId": "craft_m21",
+      "nameKey": "item.recipe_m21.name",
+      "descriptionKey": "item.recipe_m21.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m24",
+      "type": "recipe",
+      "recipeId": "craft_m24",
+      "nameKey": "item.recipe_m24.name",
+      "descriptionKey": "item.recipe_m24.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m110",
+      "type": "recipe",
+      "recipeId": "craft_m110",
+      "nameKey": "item.recipe_m110.name",
+      "descriptionKey": "item.recipe_m110.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m82a1",
+      "type": "recipe",
+      "recipeId": "craft_m82a1",
+      "nameKey": "item.recipe_m82a1.name",
+      "descriptionKey": "item.recipe_m82a1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_bar",
+      "type": "recipe",
+      "recipeId": "craft_bar",
+      "nameKey": "item.recipe_bar.name",
+      "descriptionKey": "item.recipe_bar.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m60",
+      "type": "recipe",
+      "recipeId": "craft_m60",
+      "nameKey": "item.recipe_m60.name",
+      "descriptionKey": "item.recipe_m60.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m249",
+      "type": "recipe",
+      "recipeId": "craft_m249",
+      "nameKey": "item.recipe_m249.name",
+      "descriptionKey": "item.recipe_m249.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m240",
+      "type": "recipe",
+      "recipeId": "craft_m240",
+      "nameKey": "item.recipe_m240.name",
+      "descriptionKey": "item.recipe_m240.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_m2",
+      "type": "recipe",
+      "recipeId": "craft_m2",
+      "nameKey": "item.recipe_m2.name",
+      "descriptionKey": "item.recipe_m2.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_remington870",
+      "type": "recipe",
+      "recipeId": "craft_remington870",
+      "nameKey": "item.recipe_remington870.name",
+      "descriptionKey": "item.recipe_remington870.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_mossberg590",
+      "type": "recipe",
+      "recipeId": "craft_mossberg590",
+      "nameKey": "item.recipe_mossberg590.name",
+      "descriptionKey": "item.recipe_mossberg590.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ]
+    },
+    {
+      "id": "recipe_ppk",
+      "type": "recipe",
+      "recipeId": "craft_ppk",
+      "nameKey": "item.recipe_ppk.name",
+      "descriptionKey": "item.recipe_ppk.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_hi_power",
+      "type": "recipe",
+      "recipeId": "craft_hi_power",
+      "nameKey": "item.recipe_hi_power.name",
+      "descriptionKey": "item.recipe_hi_power.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_cz75",
+      "type": "recipe",
+      "recipeId": "craft_cz75",
+      "nameKey": "item.recipe_cz75.name",
+      "descriptionKey": "item.recipe_cz75.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 4
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_glock17",
+      "type": "recipe",
+      "recipeId": "craft_glock17",
+      "nameKey": "item.recipe_glock17.name",
+      "descriptionKey": "item.recipe_glock17.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_m92fs",
+      "type": "recipe",
+      "recipeId": "craft_m92fs",
+      "nameKey": "item.recipe_m92fs.name",
+      "descriptionKey": "item.recipe_m92fs.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_p226",
+      "type": "recipe",
+      "recipeId": "craft_p226",
+      "nameKey": "item.recipe_p226.name",
+      "descriptionKey": "item.recipe_p226.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_mp40",
+      "type": "recipe",
+      "recipeId": "craft_mp40",
+      "nameKey": "item.recipe_mp40.name",
+      "descriptionKey": "item.recipe_mp40.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_sten",
+      "type": "recipe",
+      "recipeId": "craft_sten",
+      "nameKey": "item.recipe_sten.name",
+      "descriptionKey": "item.recipe_sten.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_mp5",
+      "type": "recipe",
+      "recipeId": "craft_mp5",
+      "nameKey": "item.recipe_mp5.name",
+      "descriptionKey": "item.recipe_mp5.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_scorpion_evo",
+      "type": "recipe",
+      "recipeId": "craft_scorpion_evo",
+      "nameKey": "item.recipe_scorpion_evo.name",
+      "descriptionKey": "item.recipe_scorpion_evo.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_p90",
+      "type": "recipe",
+      "recipeId": "craft_p90",
+      "nameKey": "item.recipe_p90.name",
+      "descriptionKey": "item.recipe_p90.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_kar98k",
+      "type": "recipe",
+      "recipeId": "craft_kar98k",
+      "nameKey": "item.recipe_kar98k.name",
+      "descriptionKey": "item.recipe_kar98k.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_lee_enfield",
+      "type": "recipe",
+      "recipeId": "craft_lee_enfield",
+      "nameKey": "item.recipe_lee_enfield.name",
+      "descriptionKey": "item.recipe_lee_enfield.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_stg44",
+      "type": "recipe",
+      "recipeId": "craft_stg44",
+      "nameKey": "item.recipe_stg44.name",
+      "descriptionKey": "item.recipe_stg44.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_fn_fal",
+      "type": "recipe",
+      "recipeId": "craft_fn_fal",
+      "nameKey": "item.recipe_fn_fal.name",
+      "descriptionKey": "item.recipe_fn_fal.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_g3",
+      "type": "recipe",
+      "recipeId": "craft_g3",
+      "nameKey": "item.recipe_g3.name",
+      "descriptionKey": "item.recipe_g3.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_famas",
+      "type": "recipe",
+      "recipeId": "craft_famas",
+      "nameKey": "item.recipe_famas.name",
+      "descriptionKey": "item.recipe_famas.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_aug",
+      "type": "recipe",
+      "recipeId": "craft_aug",
+      "nameKey": "item.recipe_aug.name",
+      "descriptionKey": "item.recipe_aug.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_sg550",
+      "type": "recipe",
+      "recipeId": "craft_sg550",
+      "nameKey": "item.recipe_sg550.name",
+      "descriptionKey": "item.recipe_sg550.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_hk416",
+      "type": "recipe",
+      "recipeId": "craft_hk416",
+      "nameKey": "item.recipe_hk416.name",
+      "descriptionKey": "item.recipe_hk416.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_bren2",
+      "type": "recipe",
+      "recipeId": "craft_bren2",
+      "nameKey": "item.recipe_bren2.name",
+      "descriptionKey": "item.recipe_bren2.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_lee_enfield_t",
+      "type": "recipe",
+      "recipeId": "craft_lee_enfield_t",
+      "nameKey": "item.recipe_lee_enfield_t.name",
+      "descriptionKey": "item.recipe_lee_enfield_t.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_fr_f2",
+      "type": "recipe",
+      "recipeId": "craft_fr_f2",
+      "nameKey": "item.recipe_fr_f2.name",
+      "descriptionKey": "item.recipe_fr_f2.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_psg1",
+      "type": "recipe",
+      "recipeId": "craft_psg1",
+      "nameKey": "item.recipe_psg1.name",
+      "descriptionKey": "item.recipe_psg1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_trg42",
+      "type": "recipe",
+      "recipeId": "craft_trg42",
+      "nameKey": "item.recipe_trg42.name",
+      "descriptionKey": "item.recipe_trg42.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_awm",
+      "type": "recipe",
+      "recipeId": "craft_awm",
+      "nameKey": "item.recipe_awm.name",
+      "descriptionKey": "item.recipe_awm.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_mg42",
+      "type": "recipe",
+      "recipeId": "craft_mg42",
+      "nameKey": "item.recipe_mg42.name",
+      "descriptionKey": "item.recipe_mg42.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_mg3",
+      "type": "recipe",
+      "recipeId": "craft_mg3",
+      "nameKey": "item.recipe_mg3.name",
+      "descriptionKey": "item.recipe_mg3.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_fn_mag",
+      "type": "recipe",
+      "recipeId": "craft_fn_mag",
+      "nameKey": "item.recipe_fn_mag.name",
+      "descriptionKey": "item.recipe_fn_mag.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_minimi",
+      "type": "recipe",
+      "recipeId": "craft_minimi",
+      "nameKey": "item.recipe_minimi.name",
+      "descriptionKey": "item.recipe_minimi.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_ameli",
+      "type": "recipe",
+      "recipeId": "craft_ameli",
+      "nameKey": "item.recipe_ameli.name",
+      "descriptionKey": "item.recipe_ameli.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_spas12",
+      "type": "recipe",
+      "recipeId": "craft_spas12",
+      "nameKey": "item.recipe_spas12.name",
+      "descriptionKey": "item.recipe_spas12.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_m4_benelli",
+      "type": "recipe",
+      "recipeId": "craft_m4_benelli",
+      "nameKey": "item.recipe_m4_benelli.name",
+      "descriptionKey": "item.recipe_m4_benelli.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ]
+    },
+    {
+      "id": "recipe_type64_pistol",
+      "type": "recipe",
+      "recipeId": "craft_type64_pistol",
+      "nameKey": "item.recipe_type64_pistol.name",
+      "descriptionKey": "item.recipe_type64_pistol.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type77",
+      "type": "recipe",
+      "recipeId": "craft_type77",
+      "nameKey": "item.recipe_type77.name",
+      "descriptionKey": "item.recipe_type77.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 3
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qsz92",
+      "type": "recipe",
+      "recipeId": "craft_qsz92",
+      "nameKey": "item.recipe_qsz92.name",
+      "descriptionKey": "item.recipe_qsz92.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 4
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qsz92g",
+      "type": "recipe",
+      "recipeId": "craft_qsz92g",
+      "nameKey": "item.recipe_qsz92g.name",
+      "descriptionKey": "item.recipe_qsz92g.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type80",
+      "type": "recipe",
+      "recipeId": "craft_type80",
+      "nameKey": "item.recipe_type80.name",
+      "descriptionKey": "item.recipe_type80.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 5
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_np22",
+      "type": "recipe",
+      "recipeId": "craft_np22",
+      "nameKey": "item.recipe_np22.name",
+      "descriptionKey": "item.recipe_np22.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 6
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type64_smg",
+      "type": "recipe",
+      "recipeId": "craft_type64_smg",
+      "nameKey": "item.recipe_type64_smg.name",
+      "descriptionKey": "item.recipe_type64_smg.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type79_smg",
+      "type": "recipe",
+      "recipeId": "craft_type79_smg",
+      "nameKey": "item.recipe_type79_smg.name",
+      "descriptionKey": "item.recipe_type79_smg.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type85_smg",
+      "type": "recipe",
+      "recipeId": "craft_type85_smg",
+      "nameKey": "item.recipe_type85_smg.name",
+      "descriptionKey": "item.recipe_type85_smg.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type05",
+      "type": "recipe",
+      "recipeId": "craft_type05",
+      "nameKey": "item.recipe_type05.name",
+      "descriptionKey": "item.recipe_type05.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_csls2",
+      "type": "recipe",
+      "recipeId": "craft_csls2",
+      "nameKey": "item.recipe_csls2.name",
+      "descriptionKey": "item.recipe_csls2.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type56",
+      "type": "recipe",
+      "recipeId": "craft_type56",
+      "nameKey": "item.recipe_type56.name",
+      "descriptionKey": "item.recipe_type56.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type56_1",
+      "type": "recipe",
+      "recipeId": "craft_type56_1",
+      "nameKey": "item.recipe_type56_1.name",
+      "descriptionKey": "item.recipe_type56_1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type56_2",
+      "type": "recipe",
+      "recipeId": "craft_type56_2",
+      "nameKey": "item.recipe_type56_2.name",
+      "descriptionKey": "item.recipe_type56_2.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type63",
+      "type": "recipe",
+      "recipeId": "craft_type63",
+      "nameKey": "item.recipe_type63.name",
+      "descriptionKey": "item.recipe_type63.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type81",
+      "type": "recipe",
+      "recipeId": "craft_type81",
+      "nameKey": "item.recipe_type81.name",
+      "descriptionKey": "item.recipe_type81.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qbz95",
+      "type": "recipe",
+      "recipeId": "craft_qbz95",
+      "nameKey": "item.recipe_qbz95.name",
+      "descriptionKey": "item.recipe_qbz95.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qbz95_1",
+      "type": "recipe",
+      "recipeId": "craft_qbz95_1",
+      "nameKey": "item.recipe_qbz95_1.name",
+      "descriptionKey": "item.recipe_qbz95_1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qbz03",
+      "type": "recipe",
+      "recipeId": "craft_qbz03",
+      "nameKey": "item.recipe_qbz03.name",
+      "descriptionKey": "item.recipe_qbz03.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qbz191",
+      "type": "recipe",
+      "recipeId": "craft_qbz191",
+      "nameKey": "item.recipe_qbz191.name",
+      "descriptionKey": "item.recipe_qbz191.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type97",
+      "type": "recipe",
+      "recipeId": "craft_type97",
+      "nameKey": "item.recipe_type97.name",
+      "descriptionKey": "item.recipe_type97.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type79_sniper",
+      "type": "recipe",
+      "recipeId": "craft_type79_sniper",
+      "nameKey": "item.recipe_type79_sniper.name",
+      "descriptionKey": "item.recipe_type79_sniper.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type85_sniper",
+      "type": "recipe",
+      "recipeId": "craft_type85_sniper",
+      "nameKey": "item.recipe_type85_sniper.name",
+      "descriptionKey": "item.recipe_type85_sniper.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qbu88",
+      "type": "recipe",
+      "recipeId": "craft_qbu88",
+      "nameKey": "item.recipe_qbu88.name",
+      "descriptionKey": "item.recipe_qbu88.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qbu10",
+      "type": "recipe",
+      "recipeId": "craft_qbu10",
+      "nameKey": "item.recipe_qbu10.name",
+      "descriptionKey": "item.recipe_qbu10.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_cslr4",
+      "type": "recipe",
+      "recipeId": "craft_cslr4",
+      "nameKey": "item.recipe_cslr4.name",
+      "descriptionKey": "item.recipe_cslr4.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type53",
+      "type": "recipe",
+      "recipeId": "craft_type53",
+      "nameKey": "item.recipe_type53.name",
+      "descriptionKey": "item.recipe_type53.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type56_lmg",
+      "type": "recipe",
+      "recipeId": "craft_type56_lmg",
+      "nameKey": "item.recipe_type56_lmg.name",
+      "descriptionKey": "item.recipe_type56_lmg.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type67",
+      "type": "recipe",
+      "recipeId": "craft_type67",
+      "nameKey": "item.recipe_type67.name",
+      "descriptionKey": "item.recipe_type67.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type80_mg",
+      "type": "recipe",
+      "recipeId": "craft_type80_mg",
+      "nameKey": "item.recipe_type80_mg.name",
+      "descriptionKey": "item.recipe_type80_mg.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_qjy88",
+      "type": "recipe",
+      "recipeId": "craft_qjy88",
+      "nameKey": "item.recipe_qjy88.name",
+      "descriptionKey": "item.recipe_qjy88.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_hp9",
+      "type": "recipe",
+      "recipeId": "craft_hp9",
+      "nameKey": "item.recipe_hp9.name",
+      "descriptionKey": "item.recipe_hp9.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 7
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
+    },
+    {
+      "id": "recipe_type97_2",
+      "type": "recipe",
+      "recipeId": "craft_type97_2",
+      "nameKey": "item.recipe_type97_2.name",
+      "descriptionKey": "item.recipe_type97_2.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ]
     }
   ]
 }

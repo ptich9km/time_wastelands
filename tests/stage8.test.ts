@@ -6,7 +6,9 @@ import { characterRoutes } from '../server/api/character';
 import { worldRoutes } from '../server/api/world';
 import { shopRoutes } from '../server/api/shop';
 import { npcRoutes } from '../server/api/npc';
+import { insertLot } from '../server/db/shop-lot-repo';
 import {
+  addPlayerStock,
   getPrice,
   getSellPrice,
   getShopState,
@@ -174,6 +176,16 @@ describe('buyItem / sellItem', () => {
     const db = makeDb(); // str 3 < fire_axe str 7
     updateCharacter(db, { id: 1, money: 1000 }); // money is checked first
     freshState(db, PEPEL_SHOP.id, 'fire_axe', { stock: 1 });
+    // v0.34: NPCs only seed tier 1, so the axe has to be a player lot to be
+    // on the counter at all.
+    insertLot(db, {
+      shopId: PEPEL_SHOP.id,
+      itemId: 'fire_axe',
+      sellerId: 1,
+      sellerName: 'Тестер',
+      qty: 1,
+      price: 100,
+    });
     const result = buyItem(db, shopData, PEPEL_SHOP.id, 'fire_axe');
     expect(result).toEqual({ ok: false, error: 'requirements_not_met' });
     db.close();

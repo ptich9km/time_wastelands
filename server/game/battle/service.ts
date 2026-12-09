@@ -29,8 +29,9 @@ import {
 import type { WeaponCategory } from '../entities/skills';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
-import { getPatrolMobs } from '../entities/faction';
+import { getPatrolMobs, scalePatrolMob } from '../entities/faction';
 import { getActorMobs, markActorsDeadForBattle } from '../entities/location-actor';
+import { getAgentMobs, markAgentsDeadForBattle } from '../world/agents';
 import { isDungeonBattle } from '../entities/dungeon';
 import { buildBattleState, FIELD_MAP_SIZE } from './start';
 import type { Character } from '../entities/character';
@@ -42,6 +43,12 @@ import { syncAfterBattle, type BattleRewards } from './sync';
 // Elite and golden participants keep their boosted attack out of the engine's
 // reach (it looks mobs up by refId), so the engine gets adjusted definitions.
 // The engine itself stays untouched.
+/** v0.35: patrol definitions at the battle's zone level. */
+function patrolDefs(state: BattleState): Mob[] {
+  const level = state.context.patrolLevel;
+  return getPatrolMobs().map((mob) => (level ? scalePatrolMob(mob, level) : mob));
+}
+
 function mobsForEngine(
   state: BattleState,
   mobs: Mob[],
@@ -247,7 +254,12 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
 
   const engineMobs = mobsForEngine(
     state,
-    [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
+    [
+      ...gameData.mobs.mobs,
+      ...patrolDefs(state),
+      ...getActorMobs(db, gameData.items.items),
+      ...getAgentMobs(db, gameData.items.items),
+    ],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
   // Stage 9 / v0.5-fix: the weapon skill adds accuracy and damage. Both scale
@@ -361,7 +373,12 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       db,
       state: finalState,
       items: gameData.items.items,
-      mobs: [...gameData.mobs.mobs, ...getPatrolMobs(), ...getActorMobs(db, gameData.items.items)],
+      mobs: [
+        ...gameData.mobs.mobs,
+        ...patrolDefs(finalState),
+        ...getActorMobs(db, gameData.items.items),
+        ...getAgentMobs(db, gameData.items.items),
+      ],
       config: gameData.battleConfig,
       levelTable: gameData.levelTable,
       world: gameData.world,
@@ -388,6 +405,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
         .filter((participant) => participant.kind === 'mob')
         .map((participant) => participant.refId),
     );
+    // v0.33: a simulated player killed in a real battle leaves the world for a
+    // few hours and comes back weaker.
+    markAgentsDeadForBattle(db, finalState, rng);
     // Stage 7: the battle location respawns its mobs after the fight.
     // v0.2-C2b-fix: only a real dungeon battle skips the respawn timer; an
     // overworld encounter at a dungeon entrance is a normal fight.

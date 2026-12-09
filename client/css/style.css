@@ -2241,6 +2241,18 @@ body[data-screen='select'] .screen {
 .shop-requirements.unmet {
   color: #a83232;
 }
+.shop-made-by {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.2px;
+  color: #8d8271;
+}
+
+.shop-made-by-player {
+  color: #9aae72;
+}
+
 .shop-trend {
   color: #c9a227;
   font-size: 12px;
@@ -5176,6 +5188,76 @@ img.profession-card-icon {
   margin-top: 24px;
 }
 
+.faction-blueprints {
+  margin-top: 18px;
+  padding: 14px 16px;
+}
+
+.faction-blueprints-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 14px 0 6px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.22);
+  color: #e8dcc8;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.faction-blueprints-tokens {
+  color: #d9b95c;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.faction-blueprint-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 120px;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+}
+
+.faction-blueprint-row.locked {
+  opacity: 0.6;
+}
+
+.faction-blueprint-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.faction-blueprint-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.faction-blueprint-name {
+  color: #f0e2c6;
+  font-size: 13px;
+}
+
+.faction-blueprint-meta {
+  color: #9c8f7b;
+  font-size: 11px;
+}
+
+.faction-blueprint-buy {
+  min-width: 110px;
+}
+
+.faction-tokens {
+  color: #d9b95c;
+}
+
+.faction-heat {
+  color: #c96a58;
+}
+
 .faction-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -5898,6 +5980,82 @@ img.faction-card-icon {
 
 .nearby-brief-event {
   color: #d4a62a;
+}
+
+.nearby-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  vertical-align: middle;
+  box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+.dot-online {
+  background: #5fbf5f;
+  box-shadow: 0 0 6px rgba(95, 191, 95, 0.7);
+}
+
+.dot-advanced {
+  background: #d0483a;
+  box-shadow: 0 0 6px rgba(208, 72, 58, 0.7);
+}
+
+.dot-npc {
+  background: #8d8271;
+}
+
+.trade-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 50;
+}
+
+.trade-dialog {
+  min-width: 360px;
+  max-width: 520px;
+}
+
+.trade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.trade-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) 110px 110px;
+  align-items: center;
+  gap: 10px;
+}
+
+.trade-icon {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.trade-name {
+  color: #f0e2c6;
+  font-size: 13px;
+}
+
+.trade-price {
+  color: #d9b95c;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-message {
+  min-height: 18px;
+  color: #9aae72;
+  font-size: 12px;
 }
 
 .nearby-list {

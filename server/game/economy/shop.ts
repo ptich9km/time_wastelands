@@ -8,6 +8,15 @@ import { getCharacter, updateCharacter, type CharacterRow } from '../../db/chara
 import { activeCharacterId } from '../../db/context';
 import { addItem, getInventory, getItemById, removeItem, type InventoryRow } from '../../db/inventory-repo';
 import {
+  bestOrder,
+  insertLot,
+  listLots,
+  takeFromLot,
+  takeFromOrder,
+} from '../../db/shop-lot-repo';
+import { runWithCharacter } from '../../db/context';
+import {
+  addPlayerStock,
   getShop,
   getShopState,
   getPrice,
@@ -15,6 +24,7 @@ import {
   increaseInflation,
   needsRestock,
   restockIfNeeded,
+  setShopStock,
   upsertShopState,
   type ShopStateRow,
 } from '../../db/shop-repo';
@@ -161,48 +171,21 @@ function applyAssortment(
 ): void {
   const states = getShopState(db, shop.id);
   if (states.length === 0) return;
-  const stamp = states[0].restockedAt;
-  const levelSix: ShopStateRow[] = [];
   const apply = db.transaction(() => {
     for (const state of states) {
       const item = gameData.items.items.find((entry) => entry.id === state.itemId);
-      if (!item || (item.type !== 'weapon' && item.type !== 'armor')) continue;
-      if (item.level <= 2) continue;
-      if (item.level >= 7) {
-        upsertShopState(db, shop.id, item.id, {
-          stock: 0,
-          inflation: state.inflation,
-          trend: state.trend,
-          restockedAt: state.restockedAt,
-        });
+      if (!item) continue;
+      if (
+        item.type !== 'weapon' &&
+        item.type !== 'armor' &&
+        item.type !== 'backpack'
+      ) {
         continue;
       }
-      if (item.level === 6) {
-        levelSix.push(state);
-        continue;
-      }
-      const selected = hashAssortment(`${shop.id}:${stamp}:${item.id}`) % 100 < 35;
-      upsertShopState(db, shop.id, item.id, {
-        stock: selected ? (item.level <= 4 ? 2 : 1) : 0,
-        inflation: state.inflation,
-        trend: state.trend,
-        restockedAt: state.restockedAt,
-      });
-    }
-    const chosen = [...levelSix]
-      .sort(
-        (a, b) =>
-          hashAssortment(`${shop.id}:${stamp}:${a.itemId}`) -
-          hashAssortment(`${shop.id}:${stamp}:${b.itemId}`),
-      )
-      .slice(0, 2);
-    for (const state of levelSix) {
-      upsertShopState(db, shop.id, state.itemId, {
-        stock: chosen.some((entry) => entry.itemId === state.itemId) ? 1 : 0,
-        inflation: state.inflation,
-        trend: state.trend,
-        restockedAt: state.restockedAt,
-      });
+      // v0.31: NPCs seed only tier 1. Higher tiers exist on the counter only as
+      // player supply, so the NPC part is zeroed and `player_stock` survives.
+      if (item.level <= 1) continue;
+      setShopStock(db, shop.id, item.id, state.playerStock, state.playerStock);
     }
   });
   apply();
@@ -457,22 +440,28 @@ export function buyItem(
   if (!character) return { ok: false, error: 'no_character' };
 
   const offer = getOfferForPurchase(db, shopId, itemId);
+  const states = prepareShopStock(db, gameData, shop);
+  const state = states.find((s) => s.itemId === itemId);
+  // v0.34: the counter is NPC stock plus player/AI lots.
+  const lots = listLots(db, shopId, itemId);
+  const lotQty = lots.reduce((sum, lot) => sum + lot.qty, 0);
   if (
     (isEventOnlyItem(item) || !isVisibleBaseItem(gameData, shop, item)) &&
-    !offer
+    !offer &&
+    lotQty <= 0
   ) {
     return { ok: false, error: 'out_of_stock' };
   }
   if (offer && qty > 1) return { ok: false, error: 'out_of_stock' };
-
-  const states = prepareShopStock(db, gameData, shop);
-  const state = states.find((s) => s.itemId === itemId);
   const effectiveState =
     state ??
     (offer
       ? {
           itemId,
           stock: 1,
+          playerStock: 0,
+          sellerId: null,
+          sellerName: null,
           inflation: 0,
           trend: 0,
           restockedAt: offer.createdAt,
@@ -485,16 +474,37 @@ export function buyItem(
     return { ok: false, error: 'reputation_not_met' };
   }
   const priceContext = getShopBuyContext(db, gameData, shop);
-  const price = getShopBuyPrice(shop, item, state, priceContext);
-  const stock = offer ? 1 : effectiveState.stock;
+  const npcPrice = getShopBuyPrice(shop, item, state, priceContext);
+  const npcStock = offer ? 0 : (state?.stock ?? 0);
 
-  const check = canBuy(character, item, { ...effectiveState, stock }, price * qty);
+  // v0.34: buy the cheapest units first, lots and NPC stock together.
+  const sources = [
+    ...lots.map((lot) => ({ kind: 'lot' as const, id: lot.id, price: lot.price, qty: lot.qty })),
+    ...(npcStock > 0
+      ? [{ kind: 'npc' as const, id: 0, price: npcPrice, qty: npcStock }]
+      : []),
+    ...(offer ? [{ kind: 'offer' as const, id: offer.id, price: npcPrice, qty: 1 }] : []),
+  ].sort((a, b) => a.price - b.price);
+
+  let need = qty;
+  let total = 0;
+  let npcTake = 0;
+  const lotPlan: { id: number; qty: number }[] = [];
+  for (const source of sources) {
+    if (need <= 0) break;
+    const take = Math.min(need, source.qty);
+    total += take * source.price;
+    if (source.kind === 'lot') lotPlan.push({ id: source.id, qty: take });
+    else if (source.kind === 'npc') npcTake += take;
+    need -= take;
+  }
+  if (need > 0) return { ok: false, error: 'out_of_stock' };
+  // Reuse the shared buy guard so stat/level requirements keep applying.
+  const check = canBuy(character, item, { ...effectiveState, stock: qty }, total);
   if (!check.ok) return { ok: false, error: check.reason };
-  if (stock < qty) return { ok: false, error: 'out_of_stock' };
+
   const fit = canFitEntries(db, [{ itemId, qty }], gameData.items.items);
   if (!fit.ok) return { ok: false, error: fit.error };
-
-  const total = price * qty;
   const apply = db.transaction(() => {
     updateCharacter(db, { id: character.id, money: character.money - total });
     addItem(
@@ -505,16 +515,12 @@ export function buyItem(
       gameData.quests.quests,
       item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
     );
+    for (const plan of lotPlan) takeFromLot(db, plan.id, plan.qty);
     if (offer) {
       markOffer(db, offer.id, 'sold');
     } else if (state) {
-      upsertShopState(db, shopId, itemId, {
-        stock: state.stock - qty,
-        inflation: state.inflation,
-        trend: state.trend,
-        restockedAt: state.restockedAt,
-      });
-      increaseInflation(db, shopId, itemId, 0.5 * qty);
+      setShopStock(db, shopId, itemId, Math.max(0, state.stock - npcTake), 0);
+      if (npcTake > 0) increaseInflation(db, shopId, itemId, 0.5 * npcTake);
     }
   });
   apply();
@@ -592,24 +598,55 @@ export function sellItem(
       ? Math.max(1, Math.floor((safePackPrice * roundsHeld) / item.charges))
       : safePackPrice;
 
+  // v0.34: a standing buy order beats the shelf when it pays at least as much.
+  const order = bestOrder(db, shopId, item.id, character.id);
+  const contract = order && order.price >= price ? order : null;
+  const payout = contract ? contract.price : price;
+
   const apply = db.transaction(() => {
     // A whole pack is one unit; a partial pack is the only row left, so sell
     // the row itself to avoid leaving orphaned loose rounds behind.
     removeItem(db, inventoryId, partialPack ? row.qty : 1);
-    updateCharacter(db, { id: character.id, money: character.money + price });
-    // v0.6 economy: the shop keeps what it buys. Stock rises and purchase-led
-    // inflation cools, so dumping the same loot repeatedly is less profitable.
-    const shopEntry = shop.stock.find((entry) => entry.itemId === item.id);
-    if (shopEntry && state) {
-      upsertShopState(db, shopId, item.id, {
-        stock: state.stock + 1,
-        inflation: Math.max(0, state.inflation - 0.5),
-        trend: state.trend,
-        restockedAt: state.restockedAt,
+    updateCharacter(db, { id: character.id, money: character.money + payout });
+    if (contract) {
+      // The buyer receives the goods. An AI buyer is abstract; a character
+      // buyer gets the row in their own context when it fits.
+      if (contract.buyerCharacterId !== null) {
+        const fit = canFitEntries(db, [{ itemId: item.id, qty: 1 }], gameData.items.items);
+        if (fit.ok) {
+          runWithCharacter(contract.buyerCharacterId, () => {
+            addItem(
+              db,
+              item.id,
+              1,
+              null,
+              gameData.quests.quests,
+              item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
+            );
+          });
+          takeFromOrder(db, contract.id, 1);
+        }
+      } else {
+        takeFromOrder(db, contract.id, 1);
+      }
+    } else {
+      // No order: the goods go on the shelf as a priced lot.
+      insertLot(db, {
+        shopId,
+        itemId: item.id,
+        sellerId: character.id,
+        sellerName: character.name,
+        qty: 1,
+        price: getShopBuyPrice(shop, item, state, getShopBuyContext(db, gameData, shop)),
       });
     }
+    db.prepare(
+      `UPDATE shop_state SET inflation = MAX(0, inflation - 0.5)
+       WHERE shop_id = ? AND item_id = ?`,
+    ).run(shopId, item.id);
   });
   apply();
 
-  return { ok: true, character: getCharacter(db)!, inventory: getInventory(db), price };
+  // The seller sees what was actually paid (a contract can beat the shelf).
+  return { ok: true, character: getCharacter(db)!, inventory: getInventory(db), price: payout };
 }

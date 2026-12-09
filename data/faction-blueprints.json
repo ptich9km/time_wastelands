@@ -1,0 +1,1184 @@
+{
+  "version": "1.0",
+  "offers": [
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_pm_pistol",
+      "recipeId": "craft_pm_pistol",
+      "weaponId": "pm_pistol",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_pps43",
+      "recipeId": "craft_pps43",
+      "weaponId": "pps43",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_ppsh41",
+      "recipeId": "craft_ppsh41",
+      "weaponId": "ppsh41",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_psm_pistol",
+      "recipeId": "craft_psm_pistol",
+      "weaponId": "psm_pistol",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_sks",
+      "recipeId": "craft_sks",
+      "weaponId": "sks",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_aks74u",
+      "recipeId": "craft_aks74u",
+      "weaponId": "aks74u",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_aps_pistol",
+      "recipeId": "craft_aps_pistol",
+      "weaponId": "aps_pistol",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_bizon",
+      "recipeId": "craft_bizon",
+      "weaponId": "bizon",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_rpk",
+      "recipeId": "craft_rpk",
+      "weaponId": "rpk",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_saiga12",
+      "recipeId": "craft_saiga12",
+      "weaponId": "saiga12",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_svt40",
+      "recipeId": "craft_svt40",
+      "weaponId": "svt40",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_ak47",
+      "recipeId": "craft_ak47",
+      "weaponId": "ak47",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_akm",
+      "recipeId": "craft_akm",
+      "weaponId": "akm",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_gsh18",
+      "recipeId": "craft_gsh18",
+      "weaponId": "gsh18",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_pkm",
+      "recipeId": "craft_pkm",
+      "weaponId": "pkm",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_pp2000",
+      "recipeId": "craft_pp2000",
+      "weaponId": "pp2000",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_pya",
+      "recipeId": "craft_pya",
+      "weaponId": "pya",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_svd",
+      "recipeId": "craft_svd",
+      "weaponId": "svd",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_vepr12",
+      "recipeId": "craft_vepr12",
+      "weaponId": "vepr12",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_ak74",
+      "recipeId": "craft_ak74",
+      "weaponId": "ak74",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_lebedev_pl15",
+      "recipeId": "craft_lebedev_pl15",
+      "weaponId": "lebedev_pl15",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_pecheneg",
+      "recipeId": "craft_pecheneg",
+      "weaponId": "pecheneg",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_sr2m",
+      "recipeId": "craft_sr2m",
+      "weaponId": "sr2m",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_svds",
+      "recipeId": "craft_svds",
+      "weaponId": "svds",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_vss",
+      "recipeId": "craft_vss",
+      "weaponId": "vss",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_aek971",
+      "recipeId": "craft_aek971",
+      "weaponId": "aek971",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_ak12",
+      "recipeId": "craft_ak12",
+      "weaponId": "ak12",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_an94",
+      "recipeId": "craft_an94",
+      "weaponId": "an94",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_kord",
+      "recipeId": "craft_kord",
+      "weaponId": "kord",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_nsv",
+      "recipeId": "craft_nsv",
+      "weaponId": "nsv",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_a545",
+      "recipeId": "craft_a545",
+      "weaponId": "a545",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "soviet",
+      "itemId": "recipe_osv96",
+      "recipeId": "craft_osv96",
+      "weaponId": "osv96",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m17",
+      "recipeId": "craft_m17",
+      "weaponId": "m17",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m1_carbine",
+      "recipeId": "craft_m1_carbine",
+      "weaponId": "m1_carbine",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m3_grease",
+      "recipeId": "craft_m3_grease",
+      "weaponId": "m3_grease",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_remington870",
+      "recipeId": "craft_remington870",
+      "weaponId": "remington870",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_thompson",
+      "recipeId": "craft_thompson",
+      "weaponId": "thompson",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_bar",
+      "recipeId": "craft_bar",
+      "weaponId": "bar",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m14",
+      "recipeId": "craft_m14",
+      "weaponId": "m14",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m1_garand",
+      "recipeId": "craft_m1_garand",
+      "weaponId": "m1_garand",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m45a1",
+      "recipeId": "craft_m45a1",
+      "weaponId": "m45a1",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_mac10",
+      "recipeId": "craft_mac10",
+      "weaponId": "mac10",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_mossberg590",
+      "recipeId": "craft_mossberg590",
+      "weaponId": "mossberg590",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m16a1",
+      "recipeId": "craft_m16a1",
+      "weaponId": "m16a1",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m16a4",
+      "recipeId": "craft_m16a4",
+      "weaponId": "m16a4",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m1903a4",
+      "recipeId": "craft_m1903a4",
+      "weaponId": "m1903a4",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m249",
+      "recipeId": "craft_m249",
+      "weaponId": "m249",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m60",
+      "recipeId": "craft_m60",
+      "weaponId": "m60",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_ro635",
+      "recipeId": "craft_ro635",
+      "weaponId": "ro635",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_sw_model10",
+      "recipeId": "craft_sw_model10",
+      "weaponId": "sw_model10",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_colt_python",
+      "recipeId": "craft_colt_python",
+      "weaponId": "colt_python",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m21",
+      "recipeId": "craft_m21",
+      "weaponId": "m21",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m24",
+      "recipeId": "craft_m24",
+      "weaponId": "m24",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m240",
+      "recipeId": "craft_m240",
+      "weaponId": "m240",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m4a1",
+      "recipeId": "craft_m4a1",
+      "weaponId": "m4a1",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_mk18",
+      "recipeId": "craft_mk18",
+      "weaponId": "mk18",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_vector",
+      "recipeId": "craft_vector",
+      "weaponId": "vector",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_acr",
+      "recipeId": "craft_acr",
+      "weaponId": "acr",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_desert_eagle",
+      "recipeId": "craft_desert_eagle",
+      "weaponId": "desert_eagle",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m110",
+      "recipeId": "craft_m110",
+      "weaponId": "m110",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_mk12",
+      "recipeId": "craft_mk12",
+      "weaponId": "mk12",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m14_ebr",
+      "recipeId": "craft_m14_ebr",
+      "weaponId": "m14_ebr",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m2",
+      "recipeId": "craft_m2",
+      "weaponId": "m2",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_m82a1",
+      "recipeId": "craft_m82a1",
+      "weaponId": "m82a1",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "usa",
+      "itemId": "recipe_mk23",
+      "recipeId": "craft_mk23",
+      "weaponId": "mk23",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_lee_enfield",
+      "recipeId": "craft_lee_enfield",
+      "weaponId": "lee_enfield",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_mp40",
+      "recipeId": "craft_mp40",
+      "weaponId": "mp40",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_ppk",
+      "recipeId": "craft_ppk",
+      "weaponId": "ppk",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_spas12",
+      "recipeId": "craft_spas12",
+      "weaponId": "spas12",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_sten",
+      "recipeId": "craft_sten",
+      "weaponId": "sten",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_hi_power",
+      "recipeId": "craft_hi_power",
+      "weaponId": "hi_power",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_kar98k",
+      "recipeId": "craft_kar98k",
+      "weaponId": "kar98k",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_m4_benelli",
+      "recipeId": "craft_m4_benelli",
+      "weaponId": "m4_benelli",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_mg42",
+      "recipeId": "craft_mg42",
+      "weaponId": "mg42",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_mp5",
+      "recipeId": "craft_mp5",
+      "weaponId": "mp5",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_stg44",
+      "recipeId": "craft_stg44",
+      "weaponId": "stg44",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_cz75",
+      "recipeId": "craft_cz75",
+      "weaponId": "cz75",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_fn_fal",
+      "recipeId": "craft_fn_fal",
+      "weaponId": "fn_fal",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_fn_mag",
+      "recipeId": "craft_fn_mag",
+      "weaponId": "fn_mag",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_g3",
+      "recipeId": "craft_g3",
+      "weaponId": "g3",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_lee_enfield_t",
+      "recipeId": "craft_lee_enfield_t",
+      "weaponId": "lee_enfield_t",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_mg3",
+      "recipeId": "craft_mg3",
+      "weaponId": "mg3",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_scorpion_evo",
+      "recipeId": "craft_scorpion_evo",
+      "weaponId": "scorpion_evo",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_aug",
+      "recipeId": "craft_aug",
+      "weaponId": "aug",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_famas",
+      "recipeId": "craft_famas",
+      "weaponId": "famas",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_fr_f2",
+      "recipeId": "craft_fr_f2",
+      "weaponId": "fr_f2",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_glock17",
+      "recipeId": "craft_glock17",
+      "weaponId": "glock17",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_minimi",
+      "recipeId": "craft_minimi",
+      "weaponId": "minimi",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_p90",
+      "recipeId": "craft_p90",
+      "weaponId": "p90",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_psg1",
+      "recipeId": "craft_psg1",
+      "weaponId": "psg1",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_hk416",
+      "recipeId": "craft_hk416",
+      "weaponId": "hk416",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_m92fs",
+      "recipeId": "craft_m92fs",
+      "weaponId": "m92fs",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_sg550",
+      "recipeId": "craft_sg550",
+      "weaponId": "sg550",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_trg42",
+      "recipeId": "craft_trg42",
+      "weaponId": "trg42",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_ameli",
+      "recipeId": "craft_ameli",
+      "weaponId": "ameli",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_awm",
+      "recipeId": "craft_awm",
+      "weaponId": "awm",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_bren2",
+      "recipeId": "craft_bren2",
+      "weaponId": "bren2",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "europe",
+      "itemId": "recipe_p226",
+      "recipeId": "craft_p226",
+      "weaponId": "p226",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_hp9",
+      "recipeId": "craft_hp9",
+      "weaponId": "hp9",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type56_1",
+      "recipeId": "craft_type56_1",
+      "weaponId": "type56_1",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type64_pistol",
+      "recipeId": "craft_type64_pistol",
+      "weaponId": "type64_pistol",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type64_smg",
+      "recipeId": "craft_type64_smg",
+      "weaponId": "type64_smg",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type79_smg",
+      "recipeId": "craft_type79_smg",
+      "weaponId": "type79_smg",
+      "tier": 3,
+      "tokenPrice": 3,
+      "reputation": 0
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type53",
+      "recipeId": "craft_type53",
+      "weaponId": "type53",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type56",
+      "recipeId": "craft_type56",
+      "weaponId": "type56",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type56_2",
+      "recipeId": "craft_type56_2",
+      "weaponId": "type56_2",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type77",
+      "recipeId": "craft_type77",
+      "weaponId": "type77",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type85_smg",
+      "recipeId": "craft_type85_smg",
+      "weaponId": "type85_smg",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type97_2",
+      "recipeId": "craft_type97_2",
+      "weaponId": "type97_2",
+      "tier": 4,
+      "tokenPrice": 5,
+      "reputation": 10
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qsz92",
+      "recipeId": "craft_qsz92",
+      "weaponId": "qsz92",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type05",
+      "recipeId": "craft_type05",
+      "weaponId": "type05",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type56_lmg",
+      "recipeId": "craft_type56_lmg",
+      "weaponId": "type56_lmg",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type63",
+      "recipeId": "craft_type63",
+      "weaponId": "type63",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type67",
+      "recipeId": "craft_type67",
+      "weaponId": "type67",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type79_sniper",
+      "recipeId": "craft_type79_sniper",
+      "weaponId": "type79_sniper",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type81",
+      "recipeId": "craft_type81",
+      "weaponId": "type81",
+      "tier": 5,
+      "tokenPrice": 8,
+      "reputation": 20
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_csls2",
+      "recipeId": "craft_csls2",
+      "weaponId": "csls2",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qbu88",
+      "recipeId": "craft_qbu88",
+      "weaponId": "qbu88",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qbz95",
+      "recipeId": "craft_qbz95",
+      "weaponId": "qbz95",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qbz95_1",
+      "recipeId": "craft_qbz95_1",
+      "weaponId": "qbz95_1",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qsz92g",
+      "recipeId": "craft_qsz92g",
+      "weaponId": "qsz92g",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type80_mg",
+      "recipeId": "craft_type80_mg",
+      "weaponId": "type80_mg",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type85_sniper",
+      "recipeId": "craft_type85_sniper",
+      "weaponId": "type85_sniper",
+      "tier": 6,
+      "tokenPrice": 12,
+      "reputation": 35
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qbu10",
+      "recipeId": "craft_qbu10",
+      "weaponId": "qbu10",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qbz03",
+      "recipeId": "craft_qbz03",
+      "weaponId": "qbz03",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qbz191",
+      "recipeId": "craft_qbz191",
+      "weaponId": "qbz191",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type80",
+      "recipeId": "craft_type80",
+      "weaponId": "type80",
+      "tier": 7,
+      "tokenPrice": 18,
+      "reputation": 50
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_cslr4",
+      "recipeId": "craft_cslr4",
+      "weaponId": "cslr4",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_np22",
+      "recipeId": "craft_np22",
+      "weaponId": "np22",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_qjy88",
+      "recipeId": "craft_qjy88",
+      "weaponId": "qjy88",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    },
+    {
+      "factionId": "china",
+      "itemId": "recipe_type97",
+      "recipeId": "craft_type97",
+      "weaponId": "type97",
+      "tier": 8,
+      "tokenPrice": 25,
+      "reputation": 70
+    }
+  ]
+}

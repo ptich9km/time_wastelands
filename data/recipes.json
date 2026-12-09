@@ -5384,6 +5384,3363 @@
         "qty": 1
       },
       "craftTime": 240
+    },
+    {
+      "id": "craft_pm_pistol",
+      "nameKey": "recipe.craft_pm_pistol.name",
+      "descriptionKey": "recipe.craft_pm_pistol.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pm_pistol",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_psm_pistol",
+      "nameKey": "recipe.craft_psm_pistol.name",
+      "descriptionKey": "recipe.craft_psm_pistol.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "psm_pistol",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_aps_pistol",
+      "nameKey": "recipe.craft_aps_pistol.name",
+      "descriptionKey": "recipe.craft_aps_pistol.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "aps_pistol",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_gsh18",
+      "nameKey": "recipe.craft_gsh18.name",
+      "descriptionKey": "recipe.craft_gsh18.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "gsh18",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pya",
+      "nameKey": "recipe.craft_pya.name",
+      "descriptionKey": "recipe.craft_pya.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pya",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_lebedev_pl15",
+      "nameKey": "recipe.craft_lebedev_pl15.name",
+      "descriptionKey": "recipe.craft_lebedev_pl15.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "lebedev_pl15",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ppsh41",
+      "nameKey": "recipe.craft_ppsh41.name",
+      "descriptionKey": "recipe.craft_ppsh41.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ppsh41",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pps43",
+      "nameKey": "recipe.craft_pps43.name",
+      "descriptionKey": "recipe.craft_pps43.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pps43",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_bizon",
+      "nameKey": "recipe.craft_bizon.name",
+      "descriptionKey": "recipe.craft_bizon.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bizon",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pp2000",
+      "nameKey": "recipe.craft_pp2000.name",
+      "descriptionKey": "recipe.craft_pp2000.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pp2000",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_sr2m",
+      "nameKey": "recipe.craft_sr2m.name",
+      "descriptionKey": "recipe.craft_sr2m.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "sr2m",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ak47",
+      "nameKey": "recipe.craft_ak47.name",
+      "descriptionKey": "recipe.craft_ak47.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ak47",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_akm",
+      "nameKey": "recipe.craft_akm.name",
+      "descriptionKey": "recipe.craft_akm.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "akm",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ak74",
+      "nameKey": "recipe.craft_ak74.name",
+      "descriptionKey": "recipe.craft_ak74.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ak74",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_aks74u",
+      "nameKey": "recipe.craft_aks74u.name",
+      "descriptionKey": "recipe.craft_aks74u.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "aks74u",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_sks",
+      "nameKey": "recipe.craft_sks.name",
+      "descriptionKey": "recipe.craft_sks.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "sks",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_svt40",
+      "nameKey": "recipe.craft_svt40.name",
+      "descriptionKey": "recipe.craft_svt40.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "svt40",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_an94",
+      "nameKey": "recipe.craft_an94.name",
+      "descriptionKey": "recipe.craft_an94.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "an94",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_aek971",
+      "nameKey": "recipe.craft_aek971.name",
+      "descriptionKey": "recipe.craft_aek971.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "aek971",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ak12",
+      "nameKey": "recipe.craft_ak12.name",
+      "descriptionKey": "recipe.craft_ak12.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ak12",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_a545",
+      "nameKey": "recipe.craft_a545.name",
+      "descriptionKey": "recipe.craft_a545.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "a545",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_svd",
+      "nameKey": "recipe.craft_svd.name",
+      "descriptionKey": "recipe.craft_svd.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "svd",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_svds",
+      "nameKey": "recipe.craft_svds.name",
+      "descriptionKey": "recipe.craft_svds.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "svds",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_vss",
+      "nameKey": "recipe.craft_vss.name",
+      "descriptionKey": "recipe.craft_vss.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "vss",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_osv96",
+      "nameKey": "recipe.craft_osv96.name",
+      "descriptionKey": "recipe.craft_osv96.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "osv96",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpk",
+      "nameKey": "recipe.craft_rpk.name",
+      "descriptionKey": "recipe.craft_rpk.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpk",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pkm",
+      "nameKey": "recipe.craft_pkm.name",
+      "descriptionKey": "recipe.craft_pkm.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pkm",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pecheneg",
+      "nameKey": "recipe.craft_pecheneg.name",
+      "descriptionKey": "recipe.craft_pecheneg.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pecheneg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_kord",
+      "nameKey": "recipe.craft_kord.name",
+      "descriptionKey": "recipe.craft_kord.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "kord",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_nsv",
+      "nameKey": "recipe.craft_nsv.name",
+      "descriptionKey": "recipe.craft_nsv.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "nsv",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_saiga12",
+      "nameKey": "recipe.craft_saiga12.name",
+      "descriptionKey": "recipe.craft_saiga12.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "saiga12",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_vepr12",
+      "nameKey": "recipe.craft_vepr12.name",
+      "descriptionKey": "recipe.craft_vepr12.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "vepr12",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m17",
+      "nameKey": "recipe.craft_m17.name",
+      "descriptionKey": "recipe.craft_m17.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m17",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m45a1",
+      "nameKey": "recipe.craft_m45a1.name",
+      "descriptionKey": "recipe.craft_m45a1.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m45a1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_sw_model10",
+      "nameKey": "recipe.craft_sw_model10.name",
+      "descriptionKey": "recipe.craft_sw_model10.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "sw_model10",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_colt_python",
+      "nameKey": "recipe.craft_colt_python.name",
+      "descriptionKey": "recipe.craft_colt_python.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "colt_python",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_desert_eagle",
+      "nameKey": "recipe.craft_desert_eagle.name",
+      "descriptionKey": "recipe.craft_desert_eagle.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "desert_eagle",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mk23",
+      "nameKey": "recipe.craft_mk23.name",
+      "descriptionKey": "recipe.craft_mk23.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mk23",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_thompson",
+      "nameKey": "recipe.craft_thompson.name",
+      "descriptionKey": "recipe.craft_thompson.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "thompson",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m3_grease",
+      "nameKey": "recipe.craft_m3_grease.name",
+      "descriptionKey": "recipe.craft_m3_grease.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m3_grease",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mac10",
+      "nameKey": "recipe.craft_mac10.name",
+      "descriptionKey": "recipe.craft_mac10.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mac10",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ro635",
+      "nameKey": "recipe.craft_ro635.name",
+      "descriptionKey": "recipe.craft_ro635.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ro635",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_vector",
+      "nameKey": "recipe.craft_vector.name",
+      "descriptionKey": "recipe.craft_vector.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "vector",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m1_garand",
+      "nameKey": "recipe.craft_m1_garand.name",
+      "descriptionKey": "recipe.craft_m1_garand.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m1_garand",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m1_carbine",
+      "nameKey": "recipe.craft_m1_carbine.name",
+      "descriptionKey": "recipe.craft_m1_carbine.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m1_carbine",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m14",
+      "nameKey": "recipe.craft_m14.name",
+      "descriptionKey": "recipe.craft_m14.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m14",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m16a1",
+      "nameKey": "recipe.craft_m16a1.name",
+      "descriptionKey": "recipe.craft_m16a1.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m16a1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m16a4",
+      "nameKey": "recipe.craft_m16a4.name",
+      "descriptionKey": "recipe.craft_m16a4.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m16a4",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m4a1",
+      "nameKey": "recipe.craft_m4a1.name",
+      "descriptionKey": "recipe.craft_m4a1.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m4a1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mk18",
+      "nameKey": "recipe.craft_mk18.name",
+      "descriptionKey": "recipe.craft_mk18.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mk18",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mk12",
+      "nameKey": "recipe.craft_mk12.name",
+      "descriptionKey": "recipe.craft_mk12.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mk12",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_acr",
+      "nameKey": "recipe.craft_acr.name",
+      "descriptionKey": "recipe.craft_acr.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "acr",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m14_ebr",
+      "nameKey": "recipe.craft_m14_ebr.name",
+      "descriptionKey": "recipe.craft_m14_ebr.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m14_ebr",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m1903a4",
+      "nameKey": "recipe.craft_m1903a4.name",
+      "descriptionKey": "recipe.craft_m1903a4.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m1903a4",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m21",
+      "nameKey": "recipe.craft_m21.name",
+      "descriptionKey": "recipe.craft_m21.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m21",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m24",
+      "nameKey": "recipe.craft_m24.name",
+      "descriptionKey": "recipe.craft_m24.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m24",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m110",
+      "nameKey": "recipe.craft_m110.name",
+      "descriptionKey": "recipe.craft_m110.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m110",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m82a1",
+      "nameKey": "recipe.craft_m82a1.name",
+      "descriptionKey": "recipe.craft_m82a1.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m82a1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_bar",
+      "nameKey": "recipe.craft_bar.name",
+      "descriptionKey": "recipe.craft_bar.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bar",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m60",
+      "nameKey": "recipe.craft_m60.name",
+      "descriptionKey": "recipe.craft_m60.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m60",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m249",
+      "nameKey": "recipe.craft_m249.name",
+      "descriptionKey": "recipe.craft_m249.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m249",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m240",
+      "nameKey": "recipe.craft_m240.name",
+      "descriptionKey": "recipe.craft_m240.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m240",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m2",
+      "nameKey": "recipe.craft_m2.name",
+      "descriptionKey": "recipe.craft_m2.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m2",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_remington870",
+      "nameKey": "recipe.craft_remington870.name",
+      "descriptionKey": "recipe.craft_remington870.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "remington870",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mossberg590",
+      "nameKey": "recipe.craft_mossberg590.name",
+      "descriptionKey": "recipe.craft_mossberg590.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mossberg590",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ppk",
+      "nameKey": "recipe.craft_ppk.name",
+      "descriptionKey": "recipe.craft_ppk.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ppk",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_hi_power",
+      "nameKey": "recipe.craft_hi_power.name",
+      "descriptionKey": "recipe.craft_hi_power.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "hi_power",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_cz75",
+      "nameKey": "recipe.craft_cz75.name",
+      "descriptionKey": "recipe.craft_cz75.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "cz75",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_glock17",
+      "nameKey": "recipe.craft_glock17.name",
+      "descriptionKey": "recipe.craft_glock17.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "glock17",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m92fs",
+      "nameKey": "recipe.craft_m92fs.name",
+      "descriptionKey": "recipe.craft_m92fs.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m92fs",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_p226",
+      "nameKey": "recipe.craft_p226.name",
+      "descriptionKey": "recipe.craft_p226.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "p226",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mp40",
+      "nameKey": "recipe.craft_mp40.name",
+      "descriptionKey": "recipe.craft_mp40.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mp40",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_sten",
+      "nameKey": "recipe.craft_sten.name",
+      "descriptionKey": "recipe.craft_sten.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "sten",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mp5",
+      "nameKey": "recipe.craft_mp5.name",
+      "descriptionKey": "recipe.craft_mp5.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mp5",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_scorpion_evo",
+      "nameKey": "recipe.craft_scorpion_evo.name",
+      "descriptionKey": "recipe.craft_scorpion_evo.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "scorpion_evo",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_p90",
+      "nameKey": "recipe.craft_p90.name",
+      "descriptionKey": "recipe.craft_p90.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "p90",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_kar98k",
+      "nameKey": "recipe.craft_kar98k.name",
+      "descriptionKey": "recipe.craft_kar98k.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "kar98k",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_lee_enfield",
+      "nameKey": "recipe.craft_lee_enfield.name",
+      "descriptionKey": "recipe.craft_lee_enfield.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "lee_enfield",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_stg44",
+      "nameKey": "recipe.craft_stg44.name",
+      "descriptionKey": "recipe.craft_stg44.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "stg44",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_fn_fal",
+      "nameKey": "recipe.craft_fn_fal.name",
+      "descriptionKey": "recipe.craft_fn_fal.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fn_fal",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_g3",
+      "nameKey": "recipe.craft_g3.name",
+      "descriptionKey": "recipe.craft_g3.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "g3",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_famas",
+      "nameKey": "recipe.craft_famas.name",
+      "descriptionKey": "recipe.craft_famas.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "famas",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_aug",
+      "nameKey": "recipe.craft_aug.name",
+      "descriptionKey": "recipe.craft_aug.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "aug",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_sg550",
+      "nameKey": "recipe.craft_sg550.name",
+      "descriptionKey": "recipe.craft_sg550.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "sg550",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_hk416",
+      "nameKey": "recipe.craft_hk416.name",
+      "descriptionKey": "recipe.craft_hk416.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "hk416",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_bren2",
+      "nameKey": "recipe.craft_bren2.name",
+      "descriptionKey": "recipe.craft_bren2.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "bren2",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_lee_enfield_t",
+      "nameKey": "recipe.craft_lee_enfield_t.name",
+      "descriptionKey": "recipe.craft_lee_enfield_t.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "lee_enfield_t",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_fr_f2",
+      "nameKey": "recipe.craft_fr_f2.name",
+      "descriptionKey": "recipe.craft_fr_f2.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fr_f2",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_psg1",
+      "nameKey": "recipe.craft_psg1.name",
+      "descriptionKey": "recipe.craft_psg1.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "psg1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_trg42",
+      "nameKey": "recipe.craft_trg42.name",
+      "descriptionKey": "recipe.craft_trg42.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "trg42",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_awm",
+      "nameKey": "recipe.craft_awm.name",
+      "descriptionKey": "recipe.craft_awm.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "awm",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mg42",
+      "nameKey": "recipe.craft_mg42.name",
+      "descriptionKey": "recipe.craft_mg42.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mg42",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_mg3",
+      "nameKey": "recipe.craft_mg3.name",
+      "descriptionKey": "recipe.craft_mg3.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "mg3",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_fn_mag",
+      "nameKey": "recipe.craft_fn_mag.name",
+      "descriptionKey": "recipe.craft_fn_mag.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "fn_mag",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_minimi",
+      "nameKey": "recipe.craft_minimi.name",
+      "descriptionKey": "recipe.craft_minimi.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "minimi",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_ameli",
+      "nameKey": "recipe.craft_ameli.name",
+      "descriptionKey": "recipe.craft_ameli.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ameli",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_spas12",
+      "nameKey": "recipe.craft_spas12.name",
+      "descriptionKey": "recipe.craft_spas12.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "spas12",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m4_benelli",
+      "nameKey": "recipe.craft_m4_benelli.name",
+      "descriptionKey": "recipe.craft_m4_benelli.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m4_benelli",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type64_pistol",
+      "nameKey": "recipe.craft_type64_pistol.name",
+      "descriptionKey": "recipe.craft_type64_pistol.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type64_pistol",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type77",
+      "nameKey": "recipe.craft_type77.name",
+      "descriptionKey": "recipe.craft_type77.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type77",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qsz92",
+      "nameKey": "recipe.craft_qsz92.name",
+      "descriptionKey": "recipe.craft_qsz92.desc",
+      "requirements": {
+        "level": 4
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qsz92",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qsz92g",
+      "nameKey": "recipe.craft_qsz92g.name",
+      "descriptionKey": "recipe.craft_qsz92g.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qsz92g",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type80",
+      "nameKey": "recipe.craft_type80.name",
+      "descriptionKey": "recipe.craft_type80.desc",
+      "requirements": {
+        "level": 5
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type80",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_np22",
+      "nameKey": "recipe.craft_np22.name",
+      "descriptionKey": "recipe.craft_np22.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "np22",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type64_smg",
+      "nameKey": "recipe.craft_type64_smg.name",
+      "descriptionKey": "recipe.craft_type64_smg.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type64_smg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type79_smg",
+      "nameKey": "recipe.craft_type79_smg.name",
+      "descriptionKey": "recipe.craft_type79_smg.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type79_smg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type85_smg",
+      "nameKey": "recipe.craft_type85_smg.name",
+      "descriptionKey": "recipe.craft_type85_smg.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type85_smg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type05",
+      "nameKey": "recipe.craft_type05.name",
+      "descriptionKey": "recipe.craft_type05.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type05",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_csls2",
+      "nameKey": "recipe.craft_csls2.name",
+      "descriptionKey": "recipe.craft_csls2.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "csls2",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type56",
+      "nameKey": "recipe.craft_type56.name",
+      "descriptionKey": "recipe.craft_type56.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type56",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type56_1",
+      "nameKey": "recipe.craft_type56_1.name",
+      "descriptionKey": "recipe.craft_type56_1.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type56_1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type56_2",
+      "nameKey": "recipe.craft_type56_2.name",
+      "descriptionKey": "recipe.craft_type56_2.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type56_2",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type63",
+      "nameKey": "recipe.craft_type63.name",
+      "descriptionKey": "recipe.craft_type63.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type63",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type81",
+      "nameKey": "recipe.craft_type81.name",
+      "descriptionKey": "recipe.craft_type81.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type81",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qbz95",
+      "nameKey": "recipe.craft_qbz95.name",
+      "descriptionKey": "recipe.craft_qbz95.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qbz95",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qbz95_1",
+      "nameKey": "recipe.craft_qbz95_1.name",
+      "descriptionKey": "recipe.craft_qbz95_1.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qbz95_1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qbz03",
+      "nameKey": "recipe.craft_qbz03.name",
+      "descriptionKey": "recipe.craft_qbz03.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qbz03",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qbz191",
+      "nameKey": "recipe.craft_qbz191.name",
+      "descriptionKey": "recipe.craft_qbz191.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qbz191",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type97",
+      "nameKey": "recipe.craft_type97.name",
+      "descriptionKey": "recipe.craft_type97.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type97",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type79_sniper",
+      "nameKey": "recipe.craft_type79_sniper.name",
+      "descriptionKey": "recipe.craft_type79_sniper.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type79_sniper",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type85_sniper",
+      "nameKey": "recipe.craft_type85_sniper.name",
+      "descriptionKey": "recipe.craft_type85_sniper.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type85_sniper",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qbu88",
+      "nameKey": "recipe.craft_qbu88.name",
+      "descriptionKey": "recipe.craft_qbu88.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qbu88",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qbu10",
+      "nameKey": "recipe.craft_qbu10.name",
+      "descriptionKey": "recipe.craft_qbu10.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qbu10",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_cslr4",
+      "nameKey": "recipe.craft_cslr4.name",
+      "descriptionKey": "recipe.craft_cslr4.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 8
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "cslr4",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type53",
+      "nameKey": "recipe.craft_type53.name",
+      "descriptionKey": "recipe.craft_type53.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type53",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type56_lmg",
+      "nameKey": "recipe.craft_type56_lmg.name",
+      "descriptionKey": "recipe.craft_type56_lmg.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type56_lmg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type67",
+      "nameKey": "recipe.craft_type67.name",
+      "descriptionKey": "recipe.craft_type67.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 5
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type67",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type80_mg",
+      "nameKey": "recipe.craft_type80_mg.name",
+      "descriptionKey": "recipe.craft_type80_mg.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type80_mg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_qjy88",
+      "nameKey": "recipe.craft_qjy88.name",
+      "descriptionKey": "recipe.craft_qjy88.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "qjy88",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_hp9",
+      "nameKey": "recipe.craft_hp9.name",
+      "descriptionKey": "recipe.craft_hp9.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "hp9",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type97_2",
+      "nameKey": "recipe.craft_type97_2.name",
+      "descriptionKey": "recipe.craft_type97_2.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "polymer",
+          "qty": 4
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type97_2",
+        "qty": 1
+      },
+      "craftTime": 60
     }
   ]
 }
