@@ -171,6 +171,17 @@ Grid sheet with exactly 6 elite creature icons, one per cell, in 4 columns and 2
 
 Закрывает предметы из `data/recipes.json` версии 1.2, у которых нет `iconImage`. Запасных ячеек здесь нет: 4 колонки × 5 рядов = ровно 20.
 
+> **Сделано 10.12.2026:** лист `import/game_item_icons_2048x2560.png`
+> перерезан заново в **96×96** (`scripts/recut-item-icons.py`, `--figure-h 88`,
+> `--align center --despill`). Девять панелей — экипировка (`combat_shotgun`,
+> `assault_rifle`, `hunting_rifle`, `minigun`, `katana`, `combat_helmet`,
+> `reinforced_pants`, `titan_armor`, `stalker_cloak`), десять — лут
+> (`large_medkit`, `super_stimpack`, `universal_antidote`, `combat_stim`,
+> `electronics`, `chemicals`, `rare_crystal`, `energy_cell`, `ammo_energy`,
+> `ammo_ap`). Панель 4 (`plasma_pistol`) пропущена: у неё теперь арт из
+> `atlas_energy_plasma.png`.
+
+
 ```text
 Grid sheet with exactly 20 game item icons, one per cell, in 4 columns and 5 rows, reading order left to right then top to bottom: 1 combat shotgun - broad pump shotgun with a fat receiver and a short thick barrel; 2 assault rifle - chunky rifle with a wide curved magazine; 3 hunting rifle - bolt rifle with a fat wooden stock and a short scope; 4 plasma pistol - bulky pistol with a wide glowing coil chamber; 5 minigun - very thick multi-barrel gun with a large drum body; 6 katana - broad single-edged blade in a thick lacquered scabbard with a wide guard; 7 combat helmet - heavy helmet with a wide visor plate and a thick chin strap; 8 reinforced pants - bulky trousers with wide stitched knee plates; 9 titan armor - massive chest plate with broad shoulder blocks and thick orange straps; 10 stalker cloak - heavy hooded cloak in dull olive with wide wraps; 11 large medkit - wide hard case with two big latches and a bold red cross; 12 super stimpack - fat double-chamber syringe with bright orange fluid; 13 universal antidote - squat bottle with a broad green cap and a thick label plate; 14 energy ammo - two fat glowing cells with wide contacts; 15 armor-piercing ammo - three heavy rounds with black tips and thick belt links; 16 electronics - chunky circuit board block with one big capacitor; 17 chemicals - squat canister with a broad warning band; 18 rare crystal - big faceted crystal, thick and opaque, not a thin shard; 19 energy cell - wide battery block with a bold gauge; 20 combat stim - wide injector pod with an orange band. Style for every icon: chunky cel-shaded 2D game item icon, three-quarter view, thick dark outline, rust brown and steel grey palette with muted orange accents, light from the upper left, one object per cell, object fully inside its cell, flat solid magenta #FF00FF background everywhere, no ground, no cast shadow, no scenery, no grid lines, no text, no labels, no numbers, no frames. IMPORTANT: no thin blades, no thin scopes, no hairline wires, no tiny loose rounds, every item must read as one chunky mass at 32x32 pixels.
 ```

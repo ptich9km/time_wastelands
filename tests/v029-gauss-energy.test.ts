@@ -128,17 +128,18 @@ describe('v0.29 gauss/rocket/energy families', () => {
     }
   });
 
-  it('cuts a readable 32x32 icon for every weapon', () => {
+  it('cuts a readable 96x96 icon for every weapon', () => {
     for (const id of Object.keys(EXPECTED)) {
       const file = path.join(ROOT, 'client/assets/icons/equipment', `${id}.png`);
       expect(fs.existsSync(file), id).toBe(true);
       const png = fs.readFileSync(file);
-      expect(pngHeader(png), id).toEqual({ width: 32, height: 32 });
+      expect(pngHeader(png), id).toEqual({ width: 96, height: 96 });
       const box = figureBox(png);
       // The atlases came back 3.5-6:1; thicken_icons.py normalises them to 1.6:1.
-      // A 5 px sliver is the regression this guard exists for.
-      expect(box.height, `${id} figure height`).toBeGreaterThanOrEqual(12);
-      expect(box.width, `${id} figure width`).toBeGreaterThanOrEqual(18);
+      // A sliver is the regression this guard exists for: at 96 px the figure is
+      // at least 52 px tall, so 48 keeps the guard tight without brittleness.
+      expect(box.height, `${id} figure height`).toBeGreaterThanOrEqual(48);
+      expect(box.width, `${id} figure width`).toBeGreaterThanOrEqual(54);
     }
   });
 

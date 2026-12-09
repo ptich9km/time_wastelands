@@ -87,6 +87,18 @@ describe('world map 360×360', () => {
     const biomes = new Set(cells.map((cell) => cell.getAttribute('data-biome')));
     expect(biomes.size).toBeGreaterThan(1);
     expect(biomes.has('grass') || biomes.has('desert') || biomes.has('dirt')).toBe(true);
+    // v0.39: each biome is painted by an SVG pattern holding the ground tile.
+    const patterns = [...root.querySelectorAll('pattern[id^="map-biome-"]')];
+    expect(patterns.map((node) => node.id)).toEqual([
+      'map-biome-grass',
+      'map-biome-dirt',
+      'map-biome-desert',
+      'map-biome-ash',
+    ]);
+    for (const pattern of patterns) {
+      const image = pattern.querySelector('image');
+      expect(image.getAttribute('href')).toMatch(/^\/assets\/textures\/map\/biome_\w+\.png$/);
+    }
     expect(root.querySelectorAll('.map-location')).toHaveLength(2);
     expect(root.querySelector('.map-location.current')).not.toBeNull();
     // v0.38: locations with art become rectangular image tiles.

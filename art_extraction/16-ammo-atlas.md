@@ -38,6 +38,10 @@
 Рантайм: `client/assets/icons/loot/`.
 Сетка: **3 колонки × 1 строка**, 2048×2048. Ячейка 682×2048, объект по центру.
 
+> **Сделано 10.12.2026:** иконки перерезаны заново в **96×96**
+> (`scripts/recut-item-icons.py`), старые 32×32 заменены.
+
+
 ```text
 Grid sheet with exactly 3 ammunition icons, one per cell, in 3 columns and 1 row, reading order left to right. Each icon shows a small cluster of 2-3 thick cartridges, three-quarter side view, standing upright, light from the upper left, thick dark outline, chunky readable silhouette, worn steel/brass/copper post-apocalyptic palette, flat solid magenta #FF00FF background everywhere, no floor, no cast shadow, no scenery, no text, no labels, no numbers, no headstamps, no hands, no people, no frames.
 

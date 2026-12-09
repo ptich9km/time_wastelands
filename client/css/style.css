@@ -1370,8 +1370,8 @@ body[data-screen='select'] .screen {
 
 .char-doll {
   display: grid;
-  flex: 0 0 392px;
-  grid-template-columns: 76px minmax(200px, 236px) 76px;
+  flex: 0 0 448px;
+  grid-template-columns: 104px minmax(200px, 236px) 104px;
   grid-template-areas:
     "head figure backpack"
     "army_tag figure torso"
@@ -1471,14 +1471,16 @@ body[data-screen='select'] .screen {
   display: none;
 }
 
+/* The 8px button-texture border is part of the slot: a 104px slot paints a
+   88px icon, which is a downscale of the 96x96 source instead of an upscale. */
 .char-doll-slot {
   position: relative;
   align-self: start;
   align-items: center;
   justify-content: center;
-  width: 76px;
-  height: 76px;
-  min-height: 76px;
+  width: 104px;
+  height: 104px;
+  min-height: 104px;
   padding: 0;
   gap: 0;
   text-align: center;
@@ -1490,8 +1492,8 @@ body[data-screen='select'] .screen {
 .char-doll-slot[data-slot='backpack'] {
   justify-self: stretch;
   align-self: start;
-  width: 76px;
-  min-height: 76px;
+  width: 104px;
+  min-height: 104px;
 }
 
 /* The slot is the art, not a picture with a caption. The label/name/stats stay
@@ -1534,12 +1536,16 @@ body[data-screen='select'] .screen {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  image-rendering: pixelated;
+  /* v0.39: the icons are cut at 96x96 now, so the slot downscales instead of
+     blowing a 32 px sprite up 3x. Painted art, not pixel art: smooth wins. */
+  image-rendering: auto;
 }
 
-.char-doll-slot[data-item-type='weapon'] .equip-slot-icon,
-.char-doll-slot[data-item-type='throwable'] .equip-slot-icon {
-  transform: scale(1.08);
+/* The currency slot is still a 32 px loot icon rather than equipment art; at
+   the full slot width it would be a 3x upscale next to 96 px gear. */
+.char-doll-slot[data-slot='army_tag'] .equip-slot-icon {
+  width: 64px;
+  height: 64px;
 }
 
 .char-doll-slot.empty {
@@ -1690,7 +1696,7 @@ body[data-screen='select'] .screen {
 
 .inv-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, 66px);
+  grid-template-columns: repeat(auto-fill, 92px);
   gap: 6px;
   align-content: start;
   justify-content: start;
@@ -1708,40 +1714,23 @@ body[data-screen='select'] .screen {
   align-items: center;
   justify-content: center;
   gap: 0;
-  width: 66px;
-  min-height: 66px;
+  width: 92px;
+  min-height: 92px;
   padding: 2px;
   text-align: center;
 }
 
+/* 92px cell - 8px texture border per side - 2px padding = 72px of content. */
 .inv-item .inv-item-icon-wrap {
-  width: 54px;
-  height: 54px;
+  width: 72px;
+  height: 72px;
 }
 
 .inv-item .inv-item-icon {
-  width: 44px;
-  height: 44px;
+  width: 68px;
+  height: 68px;
   object-fit: contain;
-  image-rendering: pixelated;
-}
-
-/* Firearms are cut with a lot of horizontal transparent margin, so a 64px box
-   still shows a small gun. Scale the sprite up in the box; the art stays
-   inside the 76px frame for every current icon. */
-[data-item-type='weapon'] .equip-slot-icon,
-[data-item-type='weapon'] .inv-item-icon,
-[data-item-type='throwable'] .equip-slot-icon,
-[data-item-type='throwable'] .inv-item-icon {
-  transform: scale(1.22);
-}
-
-/* The smaller inventory frame no longer needs the old 1.22 upscale: the
-   transparent margins were the reason for it, and at 44px the extra stretch
-   reads as blur. */
-.inv-item[data-item-type='weapon'] .inv-item-icon,
-.inv-item[data-item-type='throwable'] .inv-item-icon {
-  transform: scale(1.04);
+  image-rendering: auto;
 }
 
 .inv-item .inv-item-name {
@@ -1769,15 +1758,15 @@ body[data-screen='select'] .screen {
 
 @media (max-width: 1100px) {
   .char-doll {
-    flex-basis: 360px;
-    grid-template-columns: 70px minmax(180px, 200px) 70px;
+    flex-basis: 408px;
+    grid-template-columns: 96px minmax(180px, 200px) 96px;
   }
 
   .char-doll-slot,
   .char-doll-slot[data-slot='backpack'] {
-    width: 70px;
-    height: 70px;
-    min-height: 70px;
+    width: 96px;
+    height: 96px;
+    min-height: 96px;
   }
 
   .char-doll-figure {
@@ -1793,7 +1782,7 @@ body[data-screen='select'] .screen {
   .char-doll {
     flex: 0 0 auto;
     width: 100%;
-    grid-template-columns: 76px minmax(0, 1fr) 76px;
+    grid-template-columns: 96px minmax(0, 1fr) 96px;
   }
 
   .char-gear-side {
@@ -5644,35 +5633,106 @@ img.faction-card-icon {
   line-height: 1.5;
 }
 
-/* v0.6-LAN3: city bank and contract board. */
-.bank-columns {
+/* v0.40: the bank is two cell grids (bank over carried goods) plus one detail
+   card. The old two-column row list gave each side half the width, so the name,
+   meta and controls collided; cells match the inventory screen instead. */
+.bank-screen {
+  padding: 0 0 16px;
+}
+
+.bank-layout {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-}
-
-.bank-panel {
-  min-height: 220px;
-  padding: 14px;
-}
-
-.bank-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) 280px;
   gap: 10px;
-  padding: 8px 0;
+  align-items: start;
+}
+
+.bank-main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.bank-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0 2px 6px;
   border-bottom: 1px solid var(--border);
 }
 
-.bank-row-controls {
+.bank-section-title {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+}
+
+.bank-section-count {
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.bank-grid {
+  margin-top: 8px;
+  padding: 2px;
+  max-height: 290px;
+  overflow-y: auto;
+}
+
+.inv-item.is-selected {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.bank-detail {
+  position: sticky;
+  top: 8px;
+  min-height: 120px;
+  margin-top: 0;
+  padding: 10px;
+}
+
+.bank-hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.bank-detail-head {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 10px;
+}
+
+.bank-detail-icon {
+  width: 56px;
+  height: 56px;
+  flex: none;
+}
+
+.bank-detail-title {
+  min-width: 0;
+}
+
+.bank-detail-name {
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.bank-detail-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
 }
 
 .bank-qty {
-  width: 58px;
+  width: 72px;
   padding: 4px 6px;
   border: 1px solid var(--border);
   border-radius: 3px;
@@ -5681,23 +5741,21 @@ img.faction-card-icon {
   font-family: 'JetBrains Mono', monospace;
 }
 
-.bank-row-main {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.bank-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .bank-meta {
+  margin: 2px 0 0;
   color: var(--muted);
   font-family: 'JetBrains Mono', monospace;
   font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .bank-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .bank-detail {
+    position: static;
+  }
 }
 
 .contract-list {
@@ -5798,7 +5856,9 @@ img.faction-card-icon {
 }
 
 @media (max-width: 760px) {
-  .bank-columns { grid-template-columns: 1fr; }
+  .bank-grid {
+    max-height: none;
+  }
 }
 
 /* v0.6-LAN3: informative world-map markers. */
@@ -7418,9 +7478,9 @@ img.faction-card-icon {
   fill: url(#map-terrain);
 }
 
-/* v0.38: rectangular world matrix. Replace these fills with the biome atlas
-   tiles from art_extraction/37 when the PNGs land (background-image per
-   [data-biome] on the SVG rect or a pattern fill). */
+/* v0.39: the cells are filled with the seamless biome textures from art 37,
+   wired as SVG patterns in map.js. The flat colours stay as the fallback for a
+   missing texture: an unresolved pattern paints nothing, so the gradient shows. */
 .map-cell {
   stroke: rgba(16, 12, 9, 0.55);
   stroke-width: 0.7;
@@ -7428,19 +7488,26 @@ img.faction-card-icon {
 }
 
 .map-cell[data-biome='grass'] {
-  fill: #3c4a33;
+  fill: url(#map-biome-grass);
 }
 
 .map-cell[data-biome='dirt'] {
-  fill: #43372a;
+  fill: url(#map-biome-dirt);
 }
 
 .map-cell[data-biome='desert'] {
-  fill: #5a4a33;
+  fill: url(#map-biome-desert);
 }
 
 .map-cell[data-biome='ash'] {
-  fill: #302c27;
+  fill: url(#map-biome-ash);
+}
+
+/* The textures are photographic compared with the old flat fills; dim and
+   desaturate them so roads, markers and labels keep their contrast. */
+.map-cells {
+  opacity: 0.9;
+  filter: saturate(0.62) brightness(0.78) contrast(0.95);
 }
 
 .map-regions {

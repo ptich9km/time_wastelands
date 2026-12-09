@@ -226,6 +226,69 @@ function meetsPreviousQuests(
   );
 }
 
+/** Held quantity per item id across the whole inventory. */
+function inventoryTotals(db: Database.Database): Map<string, number> {
+  const totals = new Map<string, number>();
+  for (const row of getInventory(db)) {
+    totals.set(row.itemId, (totals.get(row.itemId) ?? 0) + row.qty);
+  }
+  return totals;
+}
+
+/**
+ * v0.40: a `fetch` objective is "hold N of X", not a counter of pickup events.
+ *
+ * The old model only advanced on `onItemAdded`, which fires for a handful of
+ * sources (shop, craft, quest rewards); loot, bank withdrawals, dungeon crates,
+ * contracts and pre-owned stacks were invisible. The player could stand with
+ * six medkits and a "hand in five" quest stuck at 0/5.
+ *
+ * Progress is recomputed from the inventory (the current holdings), so the
+ * journal and the hand-in agree with the backpack. Non-fetch objectives keep
+ * their recorded progress.
+ */
+function applyFetchProgress(
+  objectives: QuestObjective[],
+  totals: Map<string, number>,
+  stored: Record<number, number>,
+): Record<number, number> {
+  const progress: Record<number, number> = { ...stored };
+  for (const [index, objective] of objectives.entries()) {
+    if (objective.type !== 'fetch') continue;
+    progress[index] = Math.min(objective.count, totals.get(objective.targetId) ?? 0);
+  }
+  return progress;
+}
+
+function objectivesMet(
+  objectives: QuestObjective[],
+  progress: Record<number, number>,
+): boolean {
+  return objectives.every(
+    (objective, index) => (progress[index] ?? 0) >= objective.count,
+  );
+}
+
+/** Persists a recomputed fetch state for one quest row. */
+function writeQuestProgress(
+  db: Database.Database,
+  questId: string,
+  progress: Record<number, number>,
+  completed: boolean,
+): void {
+  db.prepare(
+    `UPDATE character_quests
+        SET status = ?, progress_json = ?, completed_at = ?
+      WHERE character_id = ? AND quest_id = ?`,
+  ).run(
+    completed ? 'completed' : 'active',
+    JSON.stringify(progress),
+    completed ? new Date().toISOString() : null,
+    activeCharacterId(db),
+    questId,
+  );
+}
+
 /**
  * Every quest with its per-character state. Locked quests stay in the list
  * with `canStart: false` and a reason so the UI can show them greyed out.
@@ -238,6 +301,13 @@ export function getAvailableQuests(
   _world: unknown = null,
 ): AvailableQuest[] {
   const rows = new Map(getCharacterQuests(db).map((row) => [row.questId, row]));
+  // v0.40: fetch objectives are recomputed from the inventory on every read.
+  // The delta hook only fires for items added through the hooked paths, so a
+  // shop/bank/loot/quest item could leave a "hand in 5 medkits" quest stuck at
+  // 0/5 while the backpack held six. Counted lazily: only if a row is active.
+  const totals = [...rows.values()].some((row) => row.status === 'active')
+    ? inventoryTotals(db)
+    : null;
 
   // v0.8: a faction member must not see open quests of other factions. Keep
   // already taken / completed rows visible so an old quest cannot silently
@@ -252,11 +322,19 @@ export function getAvailableQuests(
   return visibleQuests.map((quest) => {
     const row = rows.get(quest.id);
     if (row) {
-      const status: QuestAvailabilityStatus = row.status;
+      let status: QuestAvailabilityStatus = row.status;
+      let progress = row.progress;
+      if (row.status === 'active' && totals) {
+        const objectives = resolvedObjectives(quest, row.choiceId);
+        if (objectives.some((objective) => objective.type === 'fetch')) {
+          progress = applyFetchProgress(objectives, totals, row.progress);
+          if (objectivesMet(objectives, progress)) status = 'completed';
+        }
+      }
       return {
         quest,
         status,
-        progress: row.progress,
+        progress,
         choiceId: row.choiceId,
         canStart: false,
         reason: row.status === 'active' ? 'already_taken' : 'already_completed',
@@ -448,8 +526,24 @@ export function claimQuest(
   if (!quest) return { ok: false, error: 'not_found' };
 
   const apply = db.transaction((): ClaimQuestResult => {
-    const row = getCharacterQuest(db, questId);
-    if (!row || row.status !== 'completed') return { ok: false, error: 'not_completed' };
+    let row = getCharacterQuest(db, questId);
+    if (!row) return { ok: false, error: 'not_completed' };
+    // v0.40: recompute the holding requirement at hand-in time, so the quest
+    // works even if the inventory changed after the last journal read. Spending
+    // the goods before turning them in cancels the readiness on purpose.
+    if (row.status !== 'turned_in') {
+      const objectives = resolvedObjectives(quest, row.choiceId);
+      if (objectives.some((objective) => objective.type === 'fetch')) {
+        const progress = applyFetchProgress(objectives, inventoryTotals(db), row.progress);
+        const completed = objectivesMet(objectives, progress);
+        if (completed !== (row.status === 'completed') ||
+            JSON.stringify(progress) !== JSON.stringify(row.progress)) {
+          writeQuestProgress(db, questId, progress, completed);
+          row = { ...row, status: completed ? 'completed' : 'active', progress };
+        }
+      }
+    }
+    if (row.status !== 'completed') return { ok: false, error: 'not_completed' };
 
     const current = getCharacter(db);
     if (!current) return { ok: false, error: 'not_completed' };
@@ -600,12 +694,26 @@ export function onKill(
 
 export function onItemAdded(
   db: Database.Database,
-  itemId: string,
-  qty: number,
+  _itemId: string,
+  _qty: number,
   quests: Quest[],
 ): void {
+  // v0.40: fetch objectives are derived from holdings, so a new stack is just a
+  // reason to recount. The old delta model double-counted (add five, spend five,
+  // add five again → 10/5) and missed every unhooked source.
   try {
-    progressByObjective(db, 'fetch', itemId, qty, quests);
+    const totals = inventoryTotals(db);
+    for (const row of getCharacterQuests(db)) {
+      if (row.status !== 'active') continue;
+      const quest = getQuest(row.questId, quests);
+      if (!quest) continue;
+      const objectives = resolvedObjectives(quest, row.choiceId);
+      if (!objectives.some((objective) => objective.type === 'fetch')) continue;
+      const progress = applyFetchProgress(objectives, totals, row.progress);
+      const completed = objectivesMet(objectives, progress);
+      if (JSON.stringify(progress) === JSON.stringify(row.progress)) continue;
+      writeQuestProgress(db, row.questId, progress, completed);
+    }
   } catch (err) {
     warnHook('fetch', err);
   }

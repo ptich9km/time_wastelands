@@ -1,11 +1,19 @@
 # Current state
 
-Updated: 2026-12-09
+Updated: 2026-12-10
 Branch: `master`
-Last pushed commit: `2b5c18a` (`feat(v0.37): real launchers, projectile VFX and compact gear`).
-Pending commit: nearby-panel rework, world-map matrix/factions/teleports, map scroll-drag-overlap fixes and the two art orders (docs 37–38) are in the working tree, verified but not committed. The audit fixes were pushed as `109758d`/`5823cd4`.
+Last pushed commit: `0823843` (`docs: record map and teleport push`).
+Pending commit: 96×96 equipment icons (v0.39), the loot/consumable re-cuts, map biome textures (art 37), the 13 shared location backdrops (art 38), the v0.40 bank rebuild, the holding-based fetch quests and the layered-armor sum are in the working tree, verified but not committed.
 
 ## Closed
+
+- Bank, fetch quests and armor layers (v0.40, 2026-12-10): the bank screen is two cell grids («Банк» over «Инвентарь», same `.inv-item` markup as the inventory) with one detail card for the quantity and the deposit/withdraw action; the nested `.screen` class that pulled the right-rail margin into the bank and contract screens is gone, so both use the full width. `fetch` quests are now a holding requirement — progress is recomputed from the inventory on read and at hand-in, so the 5-medkit quest completes with 6 in the backpack regardless of where they came from. Armor layers add up: `equipment.armorValue` sums every covering piece (quality + condition applied), the engine uses it for all damage paths, the doll sums the same values, and every contributing row wears after the fight. Drifter coat + vest now shows torso 25.
+
+- Loot and consumable icons (2026-12-10): 17 icons in `client/assets/icons/loot/` are now true 96×96 re-cuts — ammo classes, `ammo_flare`, `ammo_energy`, `ammo_ap`, `ammo_rocket` (the real rocket round from `atlas_throwing_weapons.png` 5:2 instead of the placeholder arrow), `large_medkit`, `super_stimpack`, `universal_antidote`, `combat_stim`, `electronics`, `chemicals`, `rare_crystal`, `energy_cell`, `thread`, `rope`. The same `game_item_icons_2048x2560` sheet upgraded nine equipment icons that were 32 px upscales (`combat_shotgun`, `assault_rifle`, `hunting_rifle`, `minigun`, `katana`, `combat_helmet`, `reinforced_pants`, `titan_armor`, `stalker_cloak`). The remaining 32 icons (medkit, bandage, stims, resources, tags, pelts) have no sheet left in `import/` and stay at 32 px.
+
+- Map biomes and shared backdrops (2026-12-10): the world map paints the four seamless 512×512 ground textures from `atlas_map_biomes.png` through SVG patterns (two cells across, so the field is continuous), and 33 mines plus the four high-level zones got the 13 family backdrops from art 38. `scripts/cut-map-biomes.py` removes the generator watermark with a patch copy and makes each panel seamless by cross-fading it with a half-rolled copy; `scripts/cut-location-backdrops.py` crops the top 2048×820 slice from the square sources. Mines resolve their scene, battle terrain and map thumbnail through `LOCATION_BACKDROP_FAMILY` / `backdropKey()` in `client/js/battle/backgrounds.js`. Thumbnails are rebuilt by `scripts/gen-map-thumbs.py` (Pillow; the ffmpeg `.sh` is gone).
+
+- Equipment icons at 96×96 (v0.39, 2026-12-09): all 596 `client/assets/icons/equipment/` sprites are on the 96 px gear canvas, the doll slot is 104 px (88 px of art inside the 8 px texture border) and the inventory cell is 92 px with a 68 px icon, so both are downscales instead of 2.4–3× upscales. `scripts/recut-item-icons.py` re-cuts the 162 icons whose atlases are still in `import/` and upscales the 434 whose sheets were deleted (armour, launchers, `gauss_magnum`, legacy/prehistoric guns, backpacks). Art contract and the restore path: `art_extraction/39-equipment-icon-scale.md`.
 
 - Map matrix and teleports (v0.38, 2026-12-09): the world field is a 12×12 matrix of biome rectangles; faction bases sit in the four corners, the neutral city stays at the centre, and coordinates remain presentation-only. Eight paid teleport routes (`data/teleports.json`, `GET /api/teleports`, `POST /api/teleport`) connect a pad 3 hops from the neutral city with landings 3–5 hops from each faction base (never inside a city), fees 15–25 tags, blocked during dungeon/mission/battle.
 
@@ -85,9 +93,9 @@ Pending commit: nearby-panel rework, world-map matrix/factions/teleports, map sc
 
 ## Next
 
-1. Dedicated `ammo_rocket` type for the launchers. Today every RPG fires `ammo_heavy` (machine-gun rounds); this needs an ammo item, recipe, shop stock, loot entry and a 4-panel rocket-round icon.
-2. Regenerate the launcher and Gauss/energy sheets at **1.6:1** so `thicken_icons.py` can be dropped; the current art is 2.2–6.5:1 and is stretched vertically.
-3. Native 64×64 item icons: the gear screen upscales the 32×32 runtime PNGs (pixelated). Re-cut the equipment atlases at 64×64 if the large slots should show native detail.
+1. Armour and launcher icon sheets: the user brings `armor_l1…l8_v0.3.0.png` and `atlas_launchers_*.png` back on 2026-12-11. Then run `python scripts/recut-item-icons.py --only recut` — 434 icons currently ride the 32→96 upscale and will become true re-cuts; the 120 armour names are already in `ARMOR_SETS`.
+2. Loot/consumable sheet (art 05 §2, 25 icons: medkit, bandage, stims, antidote, water flask, tags, coins, bolts, gear, skull, bone, rags, spore sac, filter, resources). It is missing from `import/`, so 32 loot icons stay at 32 px. Ordering that sheet again would finish the inventory grid; add its names to `scripts/recut-item-icons.py` when it lands.
+3. Regenerate the launcher and Gauss/energy sheets at **1.6:1** so `thicken_icons.py` can be dropped; the current art is 2.2–6.5:1 and is stretched vertically.
 4. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
 5. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
 6. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.

@@ -11,7 +11,7 @@ import { spriteIcon } from '../icons.js';
 
 export async function renderContracts(root, options = {}) {
   const wrap = document.createElement('div');
-  wrap.className = 'screen contracts-screen';
+  wrap.className = 'contracts-screen';
   const head = document.createElement('div');
   head.className = 'location-head';
   const title = document.createElement('h2');

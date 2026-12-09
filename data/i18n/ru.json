@@ -5185,5 +5185,8 @@
   "recipe.craft_ammo_rocket.name": "Ракета для гранатомёта",
   "recipe.craft_ammo_rocket.desc": "Снаряжение для РПГ и базук. Один выстрел, затем перезарядка.",
   "ui.map.tooltip.teleport": "⚡ Телепорт: отсюда можно прыгнуть в зону фракции за плату",
-  "ui.map.legend.teleport": "Телепорт"
+  "ui.map.legend.teleport": "Телепорт",
+  "ui.bank.section.bank": "Банк",
+  "ui.bank.section.inventory": "Инвентарь",
+  "ui.bank.hint": "Выберите предмет, чтобы сдать его в банк или забрать."
 }

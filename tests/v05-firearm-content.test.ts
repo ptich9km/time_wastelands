@@ -31,7 +31,7 @@ function weapon(id: string): WeaponItem {
 }
 
 describe('v0.5 firearms content', () => {
-  it('ships a 32x32 icon for every firearm and points iconImage at it', () => {
+  it('ships a 96x96 icon for every firearm and points iconImage at it', () => {
     for (const id of FIREARMS) {
       const firearm = item(id);
       expect(firearm.iconImage, id).toBe(`/assets/icons/equipment/${id}.png`);
@@ -39,8 +39,8 @@ describe('v0.5 firearms content', () => {
       expect(fs.existsSync(file), file).toBe(true);
       const png = fs.readFileSync(file);
       expect(png.subarray(1, 4).toString(), id).toBe('PNG');
-      expect(png.readUInt32BE(16), id).toBe(32);
-      expect(png.readUInt32BE(20), id).toBe(32);
+      expect(png.readUInt32BE(16), id).toBe(96);
+      expect(png.readUInt32BE(20), id).toBe(96);
     }
   });
 

@@ -21,6 +21,7 @@ import {
   addItem,
   consumeItem,
   countItem,
+  getInventory,
   setItemCondition,
 } from '../../db/inventory-repo';
 import { settleAmmoAfterBattle } from './ammo-settlement';
@@ -214,12 +215,23 @@ function applyWear(
     setItemCondition(db, weaponRowId, current, player.weaponCondition.max);
   }
   for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
-    const condition = player.armorCondition?.[zone];
-    const id = player.equipment.armorInventoryIds?.[zone];
     const hits = player.armorHits?.[zone] ?? 0;
-    if (!condition || !id || hits <= 0) continue;
-    const current = Math.max(0, condition.current - hits * cfg.armorWearPerHit);
-    setItemCondition(db, id, current, condition.max);
+    if (hits <= 0) continue;
+    // v0.40: every layer that covered the zone wears, not just the top piece.
+    // Each row keeps its own max durability (the top piece's max is not shared).
+    const ids = player.equipment.armorInventoryIdsByZone?.[zone] ??
+      (player.equipment.armorInventoryIds?.[zone]
+        ? [player.equipment.armorInventoryIds[zone]!]
+        : []);
+    for (const id of ids) {
+      const row = getInventory(db).find((entry) => entry.id === id);
+      if (!row) continue;
+      const item = items.find((entry) => entry.id === row.itemId);
+      const max = row.durabilityMax ?? (item?.type === 'armor' ? item.durability : undefined);
+      if (max === undefined) continue;
+      const current = Math.max(0, (row.durability ?? max) - hits * cfg.armorWearPerHit);
+      setItemCondition(db, id, current, max);
+    }
   }
 }
 

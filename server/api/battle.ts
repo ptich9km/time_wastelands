@@ -249,6 +249,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
             app.db,
             app.gameData.professions.professions,
           ).armorBonusFlat,
+        config: app.gameData.battleConfig,
       },
       app.gameData.armorSets,
     );

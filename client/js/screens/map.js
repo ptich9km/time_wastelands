@@ -6,6 +6,7 @@ import { getWorld, travel } from '../api.js';
 import { loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
 import { mapThumbUrl } from '../battle/backgrounds.js';
+import { BIOME_TILES } from '../map-biomes.js';
 
 export const TYPE_ICONS = {
   city: '🏙️',
@@ -398,8 +399,7 @@ export function renderMap(root, options) {
     let autoRunning = false;
 
     // Build the map defs: a warm terrain wash instead of a black rectangle.
-    const defs = document.createElementNS(svgNS, 'defs');
-    const terrain = document.createElementNS(svgNS, 'radialGradient');
+    const defs = document.createElementNS(svgNS, 'defs');    const terrain = document.createElementNS(svgNS, 'radialGradient');
     terrain.setAttribute('id', 'map-terrain');
     terrain.setAttribute('cx', '38%');
     terrain.setAttribute('cy', '34%');
@@ -425,13 +425,30 @@ export function renderMap(root, options) {
     bg.setAttribute('fill', 'url(#map-terrain)');
     svg.append(defs, bg);
 
-    // v0.38: TimeZero-style matrix of rectangular map cells. Until the biome
-    // atlas (art_extraction/37) lands, the four biomes are CSS fills; the
-    // future texture layer replaces `.map-cell[data-biome=...]` backgrounds.
+    // v0.38: TimeZero-style matrix of rectangular map cells. v0.39 replaced the
+    // flat biome fills with the seamless textures from art 37: one <pattern> per
+    // biome, keyed in user space (two cells across) so the ground is a single
+    // continuous field instead of restarting at every cell border.
     const MAP_COLS = 12;
     const MAP_ROWS = 12;
     const cellW = spanX / MAP_COLS;
     const cellH = spanY / MAP_ROWS;
+    const patternW = cellW * 2;
+    const patternH = cellH * 2;
+    for (const [biome, url] of Object.entries(BIOME_TILES)) {
+      const pattern = document.createElementNS(svgNS, 'pattern');
+      pattern.setAttribute('id', `map-biome-${biome}`);
+      pattern.setAttribute('patternUnits', 'userSpaceOnUse');
+      pattern.setAttribute('width', String(patternW));
+      pattern.setAttribute('height', String(patternH));
+      const image = document.createElementNS(svgNS, 'image');
+      image.setAttribute('href', url);
+      image.setAttribute('width', String(patternW));
+      image.setAttribute('height', String(patternH));
+      image.setAttribute('preserveAspectRatio', 'none');
+      pattern.append(image);
+      defs.append(pattern);
+    }
     function cellBiome(col, row) {
       if (col <= 2 && row <= 2) return 'grass';
       if (col >= 9 && row <= 5) return 'ash';

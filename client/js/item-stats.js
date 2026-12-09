@@ -126,13 +126,18 @@ export function statDebuffed(item, baseItem) {
   return false;
 }
 
-/** Best equipped armor value per hit zone (layers overlap, they do not add). */
+/**
+ * v0.40: armor layers add up. A coat over a vest protects with both, matching
+ * the engine (`zoneArmorValue` sums the same effective values) and TimeZero:
+ * every piece that covers a zone contributes, instead of the old best-piece
+ * model where four of the five slots were cosmetic.
+ */
 export function armorTotals(items) {
   const totals = { head: 0, torso: 0, arms: 0, legs: 0 };
   for (const item of items) {
     if (item?.type !== 'armor' || !item.armor) continue;
     for (const zone of ARMOR_ZONES) {
-      totals[zone] = Math.max(totals[zone], item.armor[zone] ?? 0);
+      totals[zone] += item.armor[zone] ?? 0;
     }
   }
   return totals;

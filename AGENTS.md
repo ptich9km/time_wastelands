@@ -273,7 +273,7 @@ find client/js -name '*.js' -exec node --check {} \;
 ## v0.5 item condition, ammo and arsenal
 - `inventory` rows now carry `durability`, `durability_max`, `upgrade_accuracy`, `upgrade_magazine`, `upgrade_range`; `openDb()` has explicit migrations for old saves. Weapons/armor are inserted with `addItem(..., unique=true)` (starter/shop/loot/craft do this) so two copies cannot share one condition.
 - `server/game/items/condition.ts` is the single source for rating: `conditionRatio` uses `current / base` (not `max`), `effectiveWeapon` applies critical damage/spread/range penalties and upgrade bonuses, `repairedMaxDurability` lowers the permanent max by `battle.json itemCondition.repairMaxLoss` and floors it at `repairFloorRatio`. Ten repairs leave it at 10% (critical), not 0.
-- Battle state carries `weaponCondition`, `armorCondition`, `ammoReserve`, `ammoTotal`, `weaponShots`, `weaponHits`, `armorHits`. The engine uses effective weapon stats and jams at `criticalJamChance`; wear is applied to inventory rows in `sync.ts`. `playerEquipment()` in `start.ts` now picks the best equipped armor piece per hit zone across all five clothing slots, so jacket/boots and the `arms` zone are no longer dead; keep the UI total in `item-stats.js` aligned with that rule.
+- Battle state carries `weaponCondition`, `armorCondition`, `ammoReserve`, `ammoTotal`, `weaponShots`, `weaponHits`, `armorHits`. The engine uses effective weapon stats and jams at `criticalJamChance`; wear is applied to inventory rows in `sync.ts`. `playerEquipment()` in `start.ts` builds `equipment.armorValue` (v0.40): every worn piece that covers a zone adds its effective value, so a coat over a vest is 11 + 14 = 25 on the torso. `equipment.armor` still holds the top piece per zone for the slot icon, and `equipment.armorInventoryIdsByZone` lists every contributor so the wear pass hits all of them. `item-stats.js armorTotals()` must stay on the same sum.
 - Honest ammo: `start.ts` loads the magazine from loose rounds of the matching `ammoType`; `ammoReserve` is the spare pool. `reload` moves rounds from the reserve, not from thin air. Manual fixture states without `ammoReserve` keep legacy behavior.
 - v0.5-fix ammo visibility: `inventory.rounds` (explicit `openDb()` migration) stores the rounds left in the opened ammo pack; `qty` stays packs and `rounds: 0` means the last pack is full. `server/game/items/ammo.ts` (`ammoRoundCount` / `splitAmmoRounds`) is the only conversion, used by `start.ts`, `engine.ts` loadout and `ammo-settlement.ts`. The old `sync.ts` code deleted a whole pack as soon as one round was fired, so a 10-round purchase vanished after a short fight; `settleAmmoAfterBattle` writes the exact remaining rounds back. The inventory card/detail show the total round count, and shop sell only accepts a whole pack (a partial pack is filtered from the sell tab). All six ammo recipes are `craftTime: 0`: ammo appears in the backpack immediately instead of turning into an easy-to-miss craft job. The job tests use `craft_spore_antidote` for a timed recipe.
 - City services: `POST /api/inventory/repair` and `POST /api/inventory/upgrade` (accuracy/magazine/range). The inventory screen shows condition and current upgrade levels, but upgrade buttons live in the workshop screen's `Улучшения` tab; `GET /api/inventory` supplies server-computed `upgradeOptions` (stat, level, maxLevel, price, perLevel, unit). The server re-checks city and money. `weaponAccuracyBonus` multiplies the accuracy level by `battle.json itemCondition.upgrades.accuracyPerLevel`, so the UI's `+2%` per level matches the engine.
@@ -289,7 +289,7 @@ find client/js -name '*.js' -exec node --check {} \;
 - Location actors / stub players (v0.6): `location_actors` is seeded once per character by `ensureLocationActors()` from a deterministic PRNG (character id + name), so tests do not consume `Math.random` and a save always gets the same cast. Every location gets **1–10** people, always **1–3 faction members**, the rest are `neutral` or `corsair`; each has a profession, level-scaled weapon, head/torso/arms/legs armour, guaranteed ammo and medkits. v0.7: the cast size is configurable via `server.conf [actors]` (`total` world-wide or `countMin/countMax` per location; `reseed = true` regenerates an existing save). The right-rail `nearby-panel.js` owns “Players nearby” (self → LAN → stubs), with stub attack and ally-side `Help`; rail order is nearby → world → quest. Do not move the list back into the location body. v0.7 panel also shows a compact location brief (control/danger/services/event/battle/caravan), a shared custom tooltip with faction reputation/profession/status but no HP, and collapses more than 12 actors behind “Show all”; reputation comes from `getFactionState()`. One tooltip element is reused via list event delegation — do not add per-row tooltip nodes. `GET /api/location/:id` returns `actors` plus `player` (self) and `lanPlayers` (recently active sessions in the same location, `server/db/presence-repo.ts`, 10-minute TTL); the location screen merges self → LAN players → stubs, shows profession and level, never the weapon, and only stubs have an attack button. `POST /api/actors/:id/attack` starts a battle; a faction victim can pull 1–2 same-faction mates from the location (`rollActorHelpers()`). `rollActorAmbush()` is weighted: neutral/corsair actors ambush most, faction actors almost never, and corsairs are much more likely at farm locations (`dangerLevel >= 30`, mines, ruins). Actor battle mobs are `actor_<id>` built by `actorToMob()`; `service.ts` merges `getActorMobs(db)` into the engine/sync mob list and `markActorsDeadForBattle()` sets a random 10–30 minute `respawn_at`; `refreshLocationActors()` revives due actors with a fresh identity. If you add a new actor source, keep this merge or the engine/loot lookup fails.
 - Faction art (v0.5): `import/firearms_icons_us_v0.3.0.png`, `..._eu_...`, `..._cn_...` were cut into `client/assets/icons/equipment/` (36 each); all 105 non-default icons now have item entries, i18n keys, `factionRep` and shop stock. v0.36 added eight real launchers per faction (44 weapons each).
 - `repair_discount` from the engineer profession is now consumed by the repair endpoint.
-- Full four-faction arsenal (v0.5, widened v0.36): 44 weapons per `faction:soviet|usa|europe|china` (36 firearms + 8 launchers), all with 32×32 icons, RU/EN keys, `factionRep` gates and shop stock. Each city carries one full faction set (`zarya` Soviet, `pepel` USA, `rusty_key` Europe, `caravan_stop` China); the other factions keep their free starter pistol in every shop.
+- Full four-faction arsenal (v0.5, widened v0.36): 44 weapons per `faction:soviet|usa|europe|china` (36 firearms + 8 launchers), all with 96×96 icons (32×32 before v0.39), RU/EN keys, `factionRep` gates and shop stock. Each city carries one full faction set (`zarya` Soviet, `pepel` USA, `rusty_key` Europe, `caravan_stop` China); the other factions keep their free starter pistol in every shop.
 - NPC gear/drop (v0.5): `location_actors.equipment_json` stores a deterministic random weapon and armor set generated from the faction armory by actor level. Gear selection is capped by `200 + level × 200` tags so a level-1 actor cannot guarantee a 12k rifle. `actorToMob(actor, items)` uses the real weapon damage/range/pen, folds visible armor into effective HP (the engine has no mob armor model) and puts the weapon, armor and matching ammo into guaranteed loot, so killing an actor drops the gear they visibly carry.
 - Faction membership (v0.5): `characters.faction_id` is nullable (neutral). `GET /api/faction`, `POST /api/faction/join`, `POST /api/faction/leave`; the client screen is `client/js/screens/faction.js` and the character screen has the entry button. Joining gates faction quests and unlocks the faction shop department through the existing reputation model. `REPUTATION_MIN/MAX` (repo `faction-repo.ts`) clamp standing to -100..100 and `GET /api/faction` exposes `reputationMax`; the character sheet shows the joined faction and current/max reputation under the profession. `GET /api/location/:id` also returns a display-only `player` row; the client puts it first in "Players nearby" with no attack button.
 - Faction quests (v0.5): 12 quests (3 per faction) in `data/quests.json` with `factionId`, given by `*_quartermaster` NPCs in the four faction cities. `getAvailableQuests` reports reason `faction` for non-members; claiming a faction quest adds its `rewards.reputation` to the matching faction. Four new NPCs are added to `data/npcs.json` and the matching `world.json` locations. Each envoy also gives a follow-up `faction_oath_*` quest after the intro; its objective type is `join_faction`, `POST /api/faction/join` calls `onJoinFaction`, and `startQuest` pre-completes it if the character already joined. The faction screen shows the base hint from `ui.faction.join_at_base` so membership is not confused with reputation.
@@ -659,7 +659,8 @@ find client/js -name '*.js' -exec node --check {} \;
   `head | figure | backpack`, `army_tag | figure | torso`,
   `jacket | figure | weapon`, `legs | figure | boots`; the backpack is above the
   torso and the army-tag currency slot is between head and jacket. Slots are
-  76×76px, gap 2px, no labels and no item captions: the art fills the slot.
+  104×104px (v0.39: 8 px texture border leaves 88 px of art), gap 2px, no labels
+  and no item captions: the art fills the slot.
   Item name/stats stay in the DOM for accessibility/tests but are visually
   clipped because the hover tooltip owns that information.
 - The character name is a caption above the figure (`char-doll-caption-name`),
@@ -675,14 +676,13 @@ find client/js -name '*.js' -exec node --check {} \;
   and `.char-inventory` are 1040px, and the detail column is 280px. The
   character-sheet top margin/padding is zero so the tabs sit directly under the
   nav. Do not restore the 19mm gap or make the inventory narrower than the doll.
-- `.inv-grid` is a fixed 66px icon grid (`repeat(auto-fill, 66px)`, 44px
-  icons), not the old vertical rows. Inventory weapon/throwable icons only get
-  `scale(1.04)`; the old 1.22 upscale made the smaller frames look blurry. Cards
-  carry `data-item-tooltip`; `bindInventoryTooltips` uses the shared tooltip
-  manager. The item name is clipped visually (not removed from the DOM) so the
-  grid stays icon-first; do not switch back to labelled cards or drop the
-  tooltip attribute. The "Инвентарь" heading and its panel padding are
-  intentionally removed.
+- `.inv-grid` is a fixed 92px icon grid (`repeat(auto-fill, 92px)`, 68px icons);
+  v0.39 raised it from 66/44 along with the icon canvas. Do not reintroduce the
+  old fixed-width rows. Cards carry `data-item-tooltip`; `bindInventoryTooltips`
+  uses the shared tooltip manager. The item name is clipped visually (not removed
+  from the DOM) so the grid stays icon-first; do not switch back to labelled
+  cards or drop the tooltip attribute. The "Инвентарь" heading and its panel
+  padding are intentionally removed.
 - Tooltips are centralized in `client/js/tooltip.js`: native `[title]`, stat
   rows and inventory cards all schedule/hide the same `.game-tooltip` node.
   `scheduleGameTooltip` replaces the previous target and `hideGameTooltip(target)`
@@ -698,6 +698,45 @@ find client/js -name '*.js' -exec node --check {} \;
   `tests/v05-test-seed.test.ts`.
 - Tests: `tests/client-screens.test.js` pins the three tabs, the merged gear
   tab, the large icon frames and the inventory hover tooltip.
+
+## v0.39 equipment icons at 96×96
+
+- Every `client/assets/icons/equipment/*.png` is 96×96 RGBA (596 files, ~5.9 MB).
+  The gear screen paints them into an 88 px doll slot and a 68 px inventory
+  icon, so it is a downscale; do not re-add 32 px icons there — the guard
+  `tests/v04-assets.test.ts` fails on any other canvas.
+- Loot icons are mixed on purpose: 17 are true 96 px re-cuts (ammo classes,
+  `ammo_flare`, `ammo_energy`, `ammo_ap`, `ammo_rocket`, `large_medkit`,
+  `super_stimpack`, `universal_antidote`, `combat_stim`, `electronics`,
+  `chemicals`, `rare_crystal`, `energy_cell`, `thread`, `rope`) and the rest
+  stay at 32 px because their sheets (`atlas_loot`, doc 05 §2;
+  `resource_icons_v0.3.0.png`) are gone from `import/`. `ammo_rocket` is the
+  rocket round from `atlas_throwing_weapons.png` panel 5:2 — the old file was a
+  placeholder arrow.
+- `scripts/recut-item-icons.py` is the only source of those two directories
+  (destination is picked by whether `<name>.png` already lives in `loot/`). It
+  re-cuts the sheets still in `import/` (four faction firearm sheets,
+  `atlas_energy_plasma`, `atlas_gauss_heavy`, `atlas_flare_guns`,
+  `atlas_throwing_weapons`, `game_item_icons_2048x2560`, `atlas_ammo_classes`,
+  `atlas_textile_professions` = 188 real re-cuts) and upscales 32 → 96
+  (Lanczos + unsharp) for the equipment whose sheet is gone (434 icons: armour,
+  launchers, `gauss_magnum`, legacy and prehistoric guns, backpacks). The pass
+  is idempotent; `--report` prints sizes for both directories.
+- **The source sheets for armour (`armor_l1..l8_v0.3.0.png`) and launchers
+  (`atlas_launchers_*`) are no longer in `import/`.** Those icons are 3×
+  upscales, not re-cuts. `ARMOR_SETS` in the script already maps the 120 armour
+  names, so restoring the sheets and running `--only recut` upgrades them. Do not
+  claim the armour art was re-cut until that happens.
+- Gauss/energy stay on `art_extraction/tools/thicken_icons.py --max-aspect 1.6`;
+  the tool now takes the canvas from the input file (32 or 96), so it needs no
+  `--canvas` flag.
+- CSS: `.char-doll-slot` 104 px, `.inv-grid` 92 px, `.inv-item .inv-item-icon`
+  68 px, the army-tag slot 64 px (it is a 32 px loot icon). Equipment icons paint
+  with `image-rendering: auto` — the art is painted, not pixel art; player
+  sprites, UI icons, portraits and profession icons stay `pixelated`.
+- Tests: `tests/client-gear-icons.test.js` pins the canvas, the CSS numbers and
+  the rendering mode; `v04-assets`, `v029` and `v036` moved their size and
+  figure-thickness floors to 96 px.
 
 ## v0.37 battle projectiles and impacts
 
@@ -764,8 +803,15 @@ find client/js -name '*.js' -exec node --check {} \;
   is sized to fit, so a scrollbar there is only noise; scrolling and grab
   cursors appear after zooming (`.is-zoomed`).
 - v0.38 layout and teleports: the map field is a 12×12 matrix of `.map-cell`
-  rectangles (`data-biome` = grass/dirt/desert/ash; fills until art doc 37
-  lands). Faction bases sit in the four corners of the 360×360 field
+  rectangles (`data-biome` = grass/dirt/desert/ash). v0.39 replaced the flat fills
+  with the seamless textures from art 37: four `<pattern id="map-biome-*">`
+  elements in `map.js`, keyed in world units at two cells across, so the ground is
+  one continuous field. `client/js/map-biomes.js` is the explicit tile list; the
+  tiles are 512×512 RGB in `client/assets/textures/map/`, cut by
+  `scripts/cut-map-biomes.py` (removes the generator watermark by patch copy and
+  cross-fades each panel with a half-rolled copy to make it seamless). `.map-cells`
+  is dimmed/saturated down in CSS or the photographic texture swallows the
+  markers. Faction bases sit in the four corners of the 360×360 field
   (`soviet_base` NW, `pepel` NE, `rusty_key` SE, `caravan_stop` SW), the
   neutral city `zarya` stays at the centre. Coordinates are presentation-only;
   travel is still the graph. `data/teleports.json` defines 8 paid routes
@@ -781,13 +827,56 @@ find client/js -name '*.js' -exec node --check {} \;
   thumbnail (`.map-location.has-thumb`, `mapThumbUrl`) instead of the round
   emoji marker; locations without art keep the icon. Thumbnails are 160×90
   JPEGs in `client/assets/map-thumbs/`, regenerated with
-  `scripts/gen-map-thumbs.sh` (ffmpeg, ~120 KB total), never the full
-  2048×820 PNGs. The 37 backdrops pending in art doc 38 get tiles when they land.
-- Art orders to close the visual gaps: `art_extraction/37-map-biome-atlas.md`
-  (seamless 2×2 atlas of grass/dirt/desert/ash tiles for the map field) and
-  `art_extraction/38-missing-location-backdrops.md` (13 family backdrops for the
-  33 mines and four high-level zones that have no `battle-bg` image, with a
-  family map so the 2.4MB PNGs are not duplicated per location).
+  `scripts/gen-map-thumbs.py` (Pillow; the old `.sh` needed ffmpeg, which the
+  project does not ship, ~130 KB total), never the full 2048×820 PNGs.
+- v0.39 shared backdrops (art 38): 13 family images live in
+  `client/assets/battle-bg/` and 33 mines point at them through
+  `LOCATION_BACKDROP_FAMILY` in `client/js/battle/backgrounds.js`;
+  `backdropKey()` is the only resolver, and both `battleBackgroundUrl` and
+  `mapThumbUrl` go through it, so a mine gets its battle terrain, its location
+  scene and its map thumbnail without a file per mine. The 13 PNGs arrived as
+  2048×2048 squares with the horizon in the top band; `scripts/cut-location-backdrops.py`
+  crops the top 2048×820 slice (watermark falls below the crop). Adding a unique
+  variant for one mine means adding its id to `BATTLE_BACKGROUNDS` with its own
+  file — the family entry is then bypassed automatically. Do not copy a family
+  PNG per location.
+- Tests: `tests/v039-map-and-backdrops.test.js` (tile format/seams, every mine
+  resolves, family/existing-location consistency, thumbnails) and
+  `tests/client-map.test.js` (the four biome patterns and their `href`).
+
+## v0.40 bank grids, holding quests and layered armor
+
+- **Bank screen** (`client/js/screens/bank.js`): two cell grids — «Банк» on top,
+  «Инвентарь» below — built from the same `.inv-item` markup as the inventory
+  screen, plus one sticky detail card (`.bank-detail`) with the quantity input
+  and the deposit/withdraw button. The old two-column `.bank-row` list split the
+  width in half and its name/meta/controls collided; those classes are gone.
+  Both grids scroll at 290 px (`.bank-grid`), the screen has no extra padding,
+  and the wrap no longer carries `.screen` — that class picks up the right-rail
+  margin (`body:has(.right-rail) .screen`), which squeezed nested screens to
+  ~620 px. `contracts.js` had the same `.screen` mistake and was fixed with it.
+  Tests: `tests/client-screens.test.js` ("bank partial stacks") pins the two
+  sections, the cell markup and the deposit quantity.
+- **Fetch quests are a holding requirement** (`server/game/entities/quest.ts`):
+  progress is recomputed from the inventory in `getAvailableQuests` (in memory)
+  and at `claimQuest` (persisted), instead of only advancing through
+  `onItemAdded`, which was wired to shop/craft/rewards. Loot, bank withdrawals,
+  dungeon crates, contracts and stacks owned before the quest started now count;
+  spending the goods before hand-in cancels readiness on purpose. `onItemAdded`
+  recounts rather than adding a delta. Guards:
+  `tests/v040-quest-fetch.test.ts`; `tests/stage-c1a.test.ts` moved to the new
+  hook semantics.
+- **Armor layers add up**: `equipment.armorValue` (summed effective value per
+  zone, quality + condition applied) is built by `playerEquipment()` and used by
+  `zoneArmorValue()` in the engine for shots, explosions, abilities and the mob
+  AI preview; `item-stats.js armorTotals()` sums the same per-piece values for
+  the doll. The paper doll therefore shows a drifter coat over a vest as torso
+  25, not 14. `equipment.armor` still names the top piece per zone (slot icon,
+  condition record) and `armorInventoryIdsByZone` lets `sync.ts` wear every
+  contributor. Tests: `tests/v040-armor-layers.test.ts` (server values),
+  `tests/client-armor-totals.test.js` (doll sums). Balance note: stacked layers
+  raise absorb noticeably; the `armor.diminishingAfter` curve still caps it.
+
 
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.

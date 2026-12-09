@@ -3368,7 +3368,7 @@ describe('mine map', () => {
 
 
 describe('bank partial stacks', () => {
-  it('renders a quantity control and passes it to deposit', async () => {
+  it('renders bank and inventory cell grids and passes the quantity to deposit', async () => {
     api.getBank.mockResolvedValue({ status: 200, data: { bank: [], character: CHARACTER } });
     api.getInventory.mockResolvedValue({
       status: 200,
@@ -3388,11 +3388,29 @@ describe('bank partial stacks', () => {
     api.depositBankItem.mockResolvedValue({ status: 400, data: { error: 'invalid_qty' } });
     renderBank(root, { onBack: vi.fn(), onCharacter: vi.fn() });
     await settle();
+
+    const sections = [...root.querySelectorAll('.bank-section')];
+    expect(sections).toHaveLength(2);
+    expect(sections[0].querySelector('.bank-section-title').textContent).toBe(
+      t('ui.bank.section.bank'),
+    );
+    expect(sections[1].querySelector('.bank-section-title').textContent).toBe(
+      t('ui.bank.section.inventory'),
+    );
+    // Cells are the shared inventory cells, not a row list.
+    const cell = sections[1].querySelector('.inv-item');
+    expect(cell).toBeTruthy();
+    expect(sections[1].querySelector('.bank-row')).toBeNull();
+    // Nothing is selected yet: the detail panel shows the hint.
+    expect(root.querySelector('.bank-hint')).toBeTruthy();
+
+    cell.click();
+    await settle();
     const input = root.querySelector('.bank-qty');
     expect(input).toBeTruthy();
     expect(input.value).toBe('5');
     input.value = '2';
-    root.querySelector('.bank-row button').click();
+    root.querySelector('.bank-action').click();
     await settle();
     expect(api.depositBankItem).toHaveBeenCalledWith(42, 2);
   });

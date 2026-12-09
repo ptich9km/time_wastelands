@@ -1,4 +1,8 @@
 // v0.6-LAN3: city bank storage screen.
+// v0.40: rebuilt as two cell grids (bank on top, carried goods below) with a
+// single detail card. The old two-column row list squeezed the name, stats and
+// controls into 50% width each, so labels overlapped; the grids use the same
+// `inv-item` cells as the inventory screen.
 
 import { getBank, getInventory, depositBankItem, withdrawBankItem } from '../api.js';
 import { t } from '../i18n.js';
@@ -24,9 +28,15 @@ function conditionText(entry) {
   return ` · ${c.current}/${c.max}`;
 }
 
+function ammoRounds(entry) {
+  if (entry.item?.type !== 'ammo') return null;
+  const perPack = Math.max(1, entry.item?.charges ?? 1);
+  return entry.rounds > 0 ? (entry.qty - 1) * perPack + entry.rounds : entry.qty * perPack;
+}
+
 export async function renderBank(root, options = {}) {
   const wrap = document.createElement('div');
-  wrap.className = 'screen bank-screen';
+  wrap.className = 'bank-screen';
   const head = document.createElement('div');
   head.className = 'location-head';
   const title = document.createElement('h2');
@@ -47,18 +57,22 @@ export async function renderBank(root, options = {}) {
 
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
-  const columns = document.createElement('div');
-  columns.className = 'bank-columns';
-  const inventoryCol = document.createElement('div');
-  inventoryCol.className = 'panel bank-panel';
-  const bankCol = document.createElement('div');
-  bankCol.className = 'panel bank-panel';
-  columns.append(inventoryCol, bankCol);
-  wrap.append(head, errorEl, columns);
+
+  const layout = document.createElement('div');
+  layout.className = 'bank-layout';
+  const main = document.createElement('div');
+  main.className = 'bank-main';
+  const detail = document.createElement('aside');
+  detail.className = 'bank-detail panel';
+  layout.append(main, detail);
+
+  wrap.append(head, errorEl, layout);
   root.replaceChildren(wrap);
 
   let bank = [];
   let inventory = [];
+  /** @type {{ side: 'bank' | 'inventory', entry: any } | null} */
+  let selected = null;
 
   async function load() {
     const [bankRes, invRes] = await Promise.all([getBank(), getInventory()]);
@@ -69,6 +83,15 @@ export async function renderBank(root, options = {}) {
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     bank = bankRes.data.bank ?? [];
     if (bankRes.data.character) options.onCharacterUpdated?.(bankRes.data.character);
+    // Keep the selection alive across a reload, drop it when the row is gone.
+    if (selected?.side === 'bank') {
+      selected = bank.find((entry) => entry.bankId === selected.entry.bankId)
+        ? { side: 'bank', entry: bank.find((entry) => entry.bankId === selected.entry.bankId) }
+        : null;
+    } else if (selected?.side === 'inventory') {
+      const row = inventory.find((entry) => entry.inventoryId === selected.entry.inventoryId);
+      selected = row ? { side: 'inventory', entry: row } : null;
+    }
     render();
   }
 
@@ -83,25 +106,108 @@ export async function renderBank(root, options = {}) {
     await load();
   }
 
-  function row(entry, side) {
-    const el = document.createElement('div');
-    el.className = 'bank-row';
-    const icon = document.createElement('span');
-    icon.className = 'bank-icon';
-    icon.append(itemIcon(entry.item, entry.itemId));
+  /** One grid cell, same markup as the inventory screen. */
+  function cell(entry, side) {
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'inv-item';
+    if (entry.quality) el.dataset.quality = entry.quality;
+    if (entry.item?.type) el.dataset.itemType = entry.item.type;
+    el.setAttribute('aria-label', itemLabel(entry));
+    if (selected?.side === side &&
+        (side === 'bank' ? selected.entry.bankId === entry.bankId
+                         : selected.entry.inventoryId === entry.inventoryId)) {
+      el.classList.add('is-selected');
+    }
+    const iconWrap = document.createElement('span');
+    iconWrap.className = 'inv-item-icon-wrap';
+    iconWrap.append(itemIcon(entry.item, '❓', 'inv-item-icon item-icon'));
     const name = document.createElement('span');
-    name.className = 'bank-name';
+    name.className = 'inv-item-name';
     name.textContent = itemLabel(entry);
     name.style.color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
-    const meta = document.createElement('span');
+    el.append(iconWrap, name);
+    const rounds = ammoRounds(entry);
+    const badge = rounds !== null ? t('ui.inventory.ammo_count', { n: rounds })
+      : entry.qty > 1 ? `×${entry.qty}` : '';
+    if (badge) {
+      const qty = document.createElement('span');
+      qty.className = 'inv-item-qty';
+      qty.textContent = badge;
+      el.append(qty);
+    }
+    el.addEventListener('click', () => {
+      selected = { side, entry };
+      render();
+    });
+    return el;
+  }
+
+  function section(nameKey, entries, side) {
+    const sectionEl = document.createElement('section');
+    sectionEl.className = 'bank-section';
+    const headEl = document.createElement('header');
+    headEl.className = 'bank-section-head';
+    const sectionTitle = document.createElement('h3');
+    sectionTitle.className = 'bank-section-title';
+    sectionTitle.textContent = t(nameKey);
+    const count = document.createElement('span');
+    count.className = 'bank-section-count';
+    count.textContent = String(entries.length);
+    headEl.append(sectionTitle, count);
+    sectionEl.append(headEl);
+    if (entries.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'inv-empty';
+      empty.textContent = t('ui.bank.empty');
+      sectionEl.append(empty);
+    } else {
+      const grid = document.createElement('div');
+      grid.className = 'inv-grid bank-grid';
+      for (const entry of entries) grid.append(cell(entry, side));
+      sectionEl.append(grid);
+    }
+    return sectionEl;
+  }
+
+  function renderDetail() {
+    detail.replaceChildren();
+    if (!selected) {
+      const hint = document.createElement('p');
+      hint.className = 'bank-hint';
+      hint.textContent = t('ui.bank.hint');
+      detail.append(hint);
+      return;
+    }
+    const { entry, side } = selected;
+    const headEl = document.createElement('div');
+    headEl.className = 'bank-detail-head';
+    const icon = itemIcon(entry.item, '❓', 'bank-detail-icon item-icon');
+    const titleEl = document.createElement('div');
+    titleEl.className = 'bank-detail-title';
+    const name = document.createElement('p');
+    name.className = 'bank-detail-name';
+    name.textContent = itemLabel(entry);
+    name.style.color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+    const meta = document.createElement('p');
     meta.className = 'bank-meta';
-    const perPack = Math.max(1, entry.item?.charges ?? 1);
-    const rounds = entry.item?.type === 'ammo'
-      ? ` · ${entry.rounds > 0 ? (entry.qty - 1) * perPack + entry.rounds : entry.qty * perPack}`
-      : '';
-    meta.textContent = `×${entry.qty}${rounds}${conditionText(entry)}`;
+    meta.textContent = `${t('ui.bank.qty')}: ${entry.qty}${conditionText(entry)}`;
+    titleEl.append(name, meta);
+    headEl.append(icon, titleEl);
+    detail.append(headEl);
+
+    const stats = itemStatsText(entry.item, entry.baseItem);
+    if (stats) {
+      const statsEl = document.createElement('p');
+      statsEl.className = 'bank-meta bank-stats';
+      if (statBuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-buffed');
+      else if (statDebuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-debuffed');
+      statsEl.textContent = stats;
+      detail.append(statsEl);
+    }
+
     const controls = document.createElement('div');
-    controls.className = 'bank-row-controls';
+    controls.className = 'bank-detail-controls';
     let qtyInput = null;
     if (entry.qty > 1) {
       qtyInput = document.createElement('input');
@@ -114,7 +220,7 @@ export async function renderBank(root, options = {}) {
       controls.append(qtyInput);
     }
     const btn = document.createElement('button');
-    btn.className = 'btn';
+    btn.className = 'btn bank-action';
     if (side === 'inventory') {
       btn.textContent = t('ui.bank.button.deposit');
       btn.disabled = entry.equippedSlot !== null;
@@ -130,53 +236,15 @@ export async function renderBank(root, options = {}) {
       });
     }
     controls.append(btn);
-    const main = document.createElement('div');
-    main.className = 'bank-row-main';
-    main.append(icon, name, meta);
-    // v0.21: stored guns keep their upgrades; show the effective range and
-    // magazine instead of only the item name.
-    const stats = itemStatsText(entry.item, entry.baseItem);
-    if (stats) {
-      const statsEl = document.createElement('span');
-      statsEl.className = 'bank-meta bank-stats';
-      if (statBuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-buffed');
-      else if (statDebuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-debuffed');
-      statsEl.textContent = stats;
-      main.append(statsEl);
-    }
-    el.append(main, controls);
-    return el;
+    detail.append(controls);
   }
 
   function render() {
-    inventoryCol.replaceChildren();
-    const invTitle = document.createElement('h3');
-    invTitle.className = 'panel-title';
-    invTitle.textContent = t('ui.bank.inventory');
-    inventoryCol.append(invTitle);
-    for (const entry of inventory) {
-      if (entry.equippedSlot) continue;
-      inventoryCol.append(row(entry, 'inventory'));
-    }
-    if (inventoryCol.childElementCount === 1) {
-      const empty = document.createElement('p');
-      empty.className = 'location-meta';
-      empty.textContent = t('ui.bank.empty');
-      inventoryCol.append(empty);
-    }
-
-    bankCol.replaceChildren();
-    const bankTitle = document.createElement('h3');
-    bankTitle.className = 'panel-title';
-    bankTitle.textContent = t('ui.bank.storage');
-    bankCol.append(bankTitle);
-    for (const entry of bank) bankCol.append(row(entry, 'bank'));
-    if (bankCol.childElementCount === 1) {
-      const empty = document.createElement('p');
-      empty.className = 'location-meta';
-      empty.textContent = t('ui.bank.empty');
-      bankCol.append(empty);
-    }
+    main.replaceChildren(
+      section('ui.bank.section.bank', bank, 'bank'),
+      section('ui.bank.section.inventory', inventory.filter((entry) => !entry.equippedSlot), 'inventory'),
+    );
+    renderDetail();
   }
 
   await load();

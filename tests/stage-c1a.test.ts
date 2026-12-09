@@ -238,9 +238,13 @@ describe('quests: updateProgress / hooks', () => {
     expect(getCharacterQuests(db)[0].status).toBe('active');
   });
 
-  it('fetch hook: addItem medkit ×3 → прогресс +3', () => {
+  it('fetch hook: addItem medkit ×3 → пересчёт по рюкзаку', () => {
     db.prepare("DELETE FROM inventory WHERE item_id = 'medkit'").run();
     startQuest(db, getCharacter(db)!, 'medkit_for_vera', QUESTS);
+    // v0.40: the hook no longer adds a delta, it recounts the holdings.
+    onItemAdded(db, 'medkit', 3, QUESTS);
+    expect(getQuestProgress(db, 'medkit_for_vera')[0] ?? 0).toBe(0);
+    addItem(db, 'medkit', 3);
     onItemAdded(db, 'medkit', 3, QUESTS);
     expect(getQuestProgress(db, 'medkit_for_vera')[0]).toBe(3);
   });
@@ -296,6 +300,8 @@ describe('quests: claimQuest', () => {
   it('levelup при начислении XP: 590 + 30 → level 2', () => {
     updateCharacter(db, { id: 1, xp: 590 });
     startQuest(db, getCharacter(db)!, 'medkit_for_vera', QUESTS);
+    // v0.40: the fetch objective reads the backpack, so the goods must exist.
+    addItem(db, 'medkit', 3);
     onItemAdded(db, 'medkit', 3, QUESTS);
 
     const result = claimQuest(db, getCharacter(db)!, 'medkit_for_vera', QUESTS, {

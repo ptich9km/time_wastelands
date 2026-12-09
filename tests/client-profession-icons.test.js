@@ -53,7 +53,8 @@ describe('profession icons', () => {
       expect(item, id).toBeTruthy();
       const file = clientFile(item.iconImage);
       expect(fs.existsSync(file), `${id} png`).toBe(true);
-      expect(pngSize(fs.readFileSync(file)), id).toEqual([32, 32]);
+      // v0.39: re-cut from the same textile sheet at the 96 px gear canvas.
+      expect(pngSize(fs.readFileSync(file)), id).toEqual([96, 96]);
     }
   });
 });

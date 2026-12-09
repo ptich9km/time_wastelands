@@ -375,6 +375,33 @@ function targetArmorFlat(target: Participant, fallback = 0): number {
   return (target.armorBonusFlat ?? fallback) + (target.setArmorFlat ?? 0);
 }
 
+/**
+ * v0.40: effective armor for a hit zone. The player participant carries the
+ * summed value of every worn layer (`equipment.armorValue`), so a coat over a
+ * vest protects with both; mobs and legacy states fall back to the single best
+ * piece stored in `equipment.armor`.
+ */
+function zoneArmorValue(
+  target: Participant,
+  zone: 'head' | 'torso' | 'arms' | 'legs',
+  items: Item[],
+  config: BattleConfig,
+): number {
+  const summed = target.equipment.armorValue?.[zone];
+  if (summed !== undefined) return summed;
+  const armorId = target.equipment.armor[zone];
+  const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
+  return armorItem && armorItem.type === 'armor'
+    ? armorConditionValue(
+        armorItem,
+        zone,
+        target.armorCondition?.[zone],
+        config.itemCondition,
+        target.kind === 'player' ? target.armorQuality?.[zone] : undefined,
+      )
+    : 0;
+}
+
 /** Human-readable token name for the battle log. */
 function participantLabel(participant: Participant, lang: Lang): string {
   if (participant.kind === 'player') return participant.characterName ?? 'player';
@@ -541,20 +568,7 @@ function applyExplosionDamage(params: {
     targetHex: target.hex,
     targetFacing: target.facing,
   });
-  const armorId = target.equipment.armor.torso;
-  const armorItem = armorId
-    ? params.items.find((entry) => entry.type === 'armor' && entry.id === armorId)
-    : undefined;
-  const armorValue =
-    armorItem && armorItem.type === 'armor'
-      ? armorConditionValue(
-          armorItem,
-          'torso',
-          target.armorCondition?.torso,
-          params.config.itemCondition,
-          target.kind === 'player' ? target.armorQuality?.torso : undefined,
-        )
-      : 0;
+  const armorValue = zoneArmorValue(target, 'torso', params.items, params.config);
   const absorb = armorAbsorb({
     armorValue,
     weaponLevel: params.item.level,
@@ -580,7 +594,7 @@ function applyExplosionDamage(params: {
     rng: params.rng,
   });
   Object.assign(target, zoneResult.newParticipant);
-  if (armorId && target.armorCondition?.torso) {
+  if (armorValue > 0 && target.armorCondition?.torso) {
     target.armorHits = {
       head: target.armorHits?.head ?? 0,
       torso: (target.armorHits?.torso ?? 0) + 1,
@@ -1452,16 +1466,7 @@ export function applyAction(params: {
 
         const armorId = target.equipment.armor[zone];
         const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
-        const armorValue =
-          armorItem && armorItem.type === 'armor'
-            ? armorConditionValue(
-                armorItem,
-                zone,
-                target.armorCondition?.[zone],
-                config.itemCondition,
-                target.kind === 'player' ? target.armorQuality?.[zone] : undefined,
-              )
-            : 0;
+        const armorValue = zoneArmorValue(target, zone, items, config);
         const absorb = armorAbsorb({
           armorValue,
           weaponLevel: weapon.level,
@@ -2282,17 +2287,7 @@ export function runEnemyTurn(params: {
       ammoBonus: 0,
       rng,
     });
-    const armorId = target.equipment.armor.torso;
-    const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
-    const armorValue = armorItem && armorItem.type === 'armor'
-      ? armorConditionValue(
-          armorItem,
-          'torso',
-          target.armorCondition?.torso,
-          config.itemCondition,
-          target.kind === 'player' ? target.armorQuality?.torso : undefined,
-        )
-      : 0;
+    const armorValue = zoneArmorValue(target, 'torso', items, config);
     const absorb = armorAbsorb({
       armorValue,
       weaponLevel: mob.mobLevel ?? def.level,
@@ -2577,18 +2572,7 @@ export function runEnemyTurn(params: {
         if (crit) damage = applyCrit(damage, config.damage);
         damage = meleeDamage(mob, def.attack.range, damage);
 
-        const armorId = target.equipment.armor[decision.zone];
-        const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
-        const armorValue =
-          armorItem && armorItem.type === 'armor'
-            ? armorConditionValue(
-                armorItem,
-                decision.zone,
-                target.armorCondition?.[decision.zone],
-                config.itemCondition,
-                target.kind === 'player' ? target.armorQuality?.[decision.zone] : undefined,
-              )
-            : 0;
+        const armorValue = zoneArmorValue(target, decision.zone, items, config);
         if (armorValue > 0 && target.armorCondition?.[decision.zone]) {
           target.armorHits = {
             head: 0,

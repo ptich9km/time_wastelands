@@ -1,7 +1,8 @@
 // v0.4: asset contract. Every mob needs a base and a golden sprite (golden rolls
 // on any mob), every elite-capable mob needs an elite sprite, and every item
-// that declares `iconImage` must point at a real 32x32 PNG. A typo here is
-// invisible in the game: the client silently falls back to an emoji.
+// that declares `iconImage` must point at a real PNG: 96x96 for equipment art
+// (v0.39) and 32x32 for loot/UI art. A typo here is invisible in the game: the
+// client silently falls back to an emoji.
 
 import { describe, expect, it } from 'vitest';
 import fs from 'node:fs';
@@ -79,7 +80,7 @@ describe('v0.4 sprite assets', () => {
     }
   });
 
-  it('every item iconImage is a real 32x32 PNG named after the item', () => {
+  it('every item iconImage is a real PNG named after the item', () => {
     for (const item of data.items.items) {
       if (!item.iconImage) continue;
       expect(item.iconImage.startsWith('/assets/icons/'), item.id).toBe(true);
@@ -92,7 +93,59 @@ describe('v0.4 sprite assets', () => {
       }
       const file = clientFile(item.iconImage);
       expect(fs.existsSync(file), `missing icon for ${item.id}`).toBe(true);
-      expect(pngSize(file), item.id).toEqual({ width: 32, height: 32 });
+      // v0.39: equipment art is cut at 96x96 because the gear screen renders it
+      // into a 96 px doll slot. Loot art is either a true 96 px re-cut (its
+      // source atlas is still in import/) or the original 32 px icon; UI art
+      // stays on the old 32 px contract.
+      const size = pngSize(file);
+      if (item.iconImage.startsWith('/assets/icons/equipment/')) {
+        expect(size, item.id).toEqual({ width: 96, height: 96 });
+      } else if (item.iconImage.startsWith('/assets/icons/loot/')) {
+        expect([32, 96], item.id).toContain(size.width);
+        expect(size.width, item.id).toBe(size.height);
+      } else {
+        expect(size, item.id).toEqual({ width: 32, height: 32 });
+      }
+    }
+  });
+
+  it('re-cuts the loot icons whose atlases survived in import/', () => {
+    // Ammo classes, the craft-item sheet, flare ammo, the rocket round from the
+    // throwing atlas and the textile chain. The rest (medkit, bandage, stims,
+    // resources, tags, pelts) has no source sheet left and stays at 32 px.
+    const highRes = [
+      'ammo_light',
+      'ammo_medium',
+      'ammo_heavy',
+      'ammo_flare',
+      'ammo_energy',
+      'ammo_ap',
+      'ammo_rocket',
+      'large_medkit',
+      'super_stimpack',
+      'universal_antidote',
+      'combat_stim',
+      'electronics',
+      'chemicals',
+      'rare_crystal',
+      'energy_cell',
+      'thread',
+      'rope',
+    ];
+    for (const id of highRes) {
+      const file = clientFile(`/assets/icons/loot/${id}.png`);
+      expect(pngSize(file), id).toEqual({ width: 96, height: 96 });
+    }
+  });
+
+  it('keeps every equipment icon on the 96x96 gear canvas', () => {
+    // v0.39: the gear screen paints these into 96 px slots, so a 32 px leftover
+    // (a new item shipped without a re-cut) would be a 3x upscale in a slot.
+    const dir = path.join(CLIENT, 'assets/icons/equipment');
+    const files = fs.readdirSync(dir).filter((name) => name.endsWith('.png'));
+    expect(files.length).toBeGreaterThan(500);
+    for (const name of files) {
+      expect(pngSize(path.join(dir, name)), name).toEqual({ width: 96, height: 96 });
     }
   });
 

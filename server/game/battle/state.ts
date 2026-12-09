@@ -71,6 +71,22 @@ export const EquipmentSchema = z.object({
     arms: z.number().int().positive().nullable(),
     legs: z.number().int().positive().nullable(),
   }).optional(),
+  // v0.40: armor layers add up. Every worn piece covering a zone contributes
+  // its effective (quality + condition) value, so the doll total and the damage
+  // formula use the same number. `armor` above stays as the top piece per zone
+  // for wear and the icon display.
+  armorValue: z.object({
+    head: z.number().min(0),
+    torso: z.number().min(0),
+    arms: z.number().min(0),
+    legs: z.number().min(0),
+  }).optional(),
+  armorInventoryIdsByZone: z.object({
+    head: z.array(z.number().int().positive()),
+    torso: z.array(z.number().int().positive()),
+    arms: z.array(z.number().int().positive()),
+    legs: z.array(z.number().int().positive()),
+  }).optional(),
 });
 export type Equipment = z.infer<typeof EquipmentSchema>;
 

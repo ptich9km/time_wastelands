@@ -20,6 +20,7 @@ import { applyElite, applyGolden } from '../world/spawn';
 import { hexNeighbors } from './hex';
 import { ammoRoundCount } from '../items/ammo';
 import { qualityArmor, type ItemQuality } from '../items/quality';
+import { armorConditionValue } from '../items/condition';
 import { resolveArmorClass, getArmorSetBonuses, type ArmorSetBonuses } from '../entities/armor-set';
 import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../items/weight';
@@ -271,6 +272,9 @@ interface PlayerEquipmentState {
   }>;
   ammoStart: Array<{ inventoryId: number; itemId: string; rounds: number }>;
   armorQuality: Partial<Record<'head' | 'torso' | 'arms' | 'legs', ItemQuality>>;
+  // v0.40: summed effective armor per zone and every row that contributed.
+  armorValue: Record<'head' | 'torso' | 'arms' | 'legs', number>;
+  armorInventoryIdsByZone: Record<'head' | 'torso' | 'arms' | 'legs', number[]>;
 }
 
 function rowCondition(
@@ -294,6 +298,7 @@ function rowCondition(
 function playerEquipment(
   db: Database.Database,
   items: Item[],
+  config: BattleConfig,
 ): PlayerEquipmentState {
   const equipped = getEquipped(db);
   const bySlot = new Map(equipped.map((e) => [e.slot, e]));
@@ -302,18 +307,33 @@ function playerEquipment(
   const weapon = weaponRow ? itemById.get(weaponRow.itemId) : undefined;
   const weaponCondition = weaponRow ? rowCondition(weaponRow, weapon) : undefined;
 
+  // v0.40: layers add up. A coat over a vest is 11 + 14 = 25 on the torso, not
+  // the 14 the old "best piece" model showed; the doll and the engine now sum
+  // the same effective values. `armorBest` stays for wear and the slot icons.
   const armorEntries = equipped.filter((entry) => entry.slot !== 'weapon');
   const armorBest = new Map<string, { entry: EquippedEntry; item: Item; value: number }>();
+  const armorValue = { head: 0, torso: 0, arms: 0, legs: 0 };
+  const armorInventoryIdsByZone = { head: [] as number[], torso: [] as number[], arms: [] as number[], legs: [] as number[] };
   for (const entry of armorEntries) {
     const item = itemById.get(entry.itemId);
     if (!item || item.type !== 'armor') continue;
     const armor = qualityArmor(item.armor, entry.quality);
+    const condition = rowCondition(entry, item);
     for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
       const value = armor[zone];
+      if (value <= 0) continue;
       const current = armorBest.get(zone);
       if (value > (current?.value ?? -1)) {
         armorBest.set(zone, { entry, item, value });
       }
+      armorValue[zone] += armorConditionValue(
+        item,
+        zone,
+        condition,
+        config.itemCondition,
+        entry.quality,
+      );
+      armorInventoryIdsByZone[zone].push(entry.inventoryId);
     }
   }
   const armorRows = {
@@ -417,6 +437,8 @@ function playerEquipment(
       },
       weaponInventoryId: weaponRow?.inventoryId ?? null,
       armorInventoryIds,
+      armorValue,
+      armorInventoryIdsByZone,
     },
     weaponCondition,
     armorCondition,
@@ -431,6 +453,8 @@ function playerEquipment(
     ammoChoices,
     ammoStart,
     armorQuality,
+    armorValue,
+    armorInventoryIdsByZone,
   };
 }
 
@@ -442,6 +466,8 @@ export interface PlayerParticipantOptions {
   carryCapacityMult?: number;
   // v0.37-fix: this character's own perk + profession flat armor.
   armorBonusFlat?: number;
+  // v0.40: the resolved battle config, needed to value armor condition.
+  config?: BattleConfig;
 }
 
 /**
@@ -457,7 +483,11 @@ export function buildPlayerParticipant(
   options: PlayerParticipantOptions,
   armorSets?: ArmorSetsFile,
 ): Participant {
-  const equippedState = playerEquipment(db, items);
+  const equippedState = playerEquipment(
+    db,
+    items,
+    options.config ?? loadGameData(path.resolve('data')).battleConfig,
+  );
   const equipment = equippedState.equipment;
   // v0.6: a completed set adds small stat bonuses. END is special because it
   // raises HP/AP: apply the delta on top of the persisted perk/profession max.
@@ -645,6 +675,9 @@ export function buildBattleState(
   const now = new Date().toISOString();
   const battleLocationId = locationIdOverride ?? character.location_id;
   const location = world.locations.find((l) => l.id === battleLocationId);
+  // v0.4: golden wins over elite if both flags somehow arrive from a caller.
+  // The config is resolved once: loadGameData() reads every data file.
+  const effectiveConfig = battleConfig ?? loadGameData(path.resolve('data')).battleConfig;
   const player = buildPlayerParticipant(db, character, items, {
     id: 'player',
     side: 'player',
@@ -652,14 +685,11 @@ export function buildBattleState(
     initiativeBonusFlat,
     carryCapacityMult,
     armorBonusFlat: playerArmorBonusFlat,
+    config: effectiveConfig,
   }, armorSets);
   const allyParticipants: Participant[] = allies.map((mob, i) =>
     buildAllyParticipant(mob, `ally_${i + 1}`, allySpawns[i]),
   );
-
-  // v0.4: golden wins over elite if both flags somehow arrive from a caller.
-  // The config is resolved once: loadGameData() reads every data file.
-  const effectiveConfig = battleConfig ?? loadGameData(path.resolve('data')).battleConfig;
   const goldenCfg = spawnConfigGolden(effectiveConfig.spawn);
   const isGoldenFinal = mobs.map((_, i) => isGolden[i] === true);
   const isEliteFinal = mobs.map((_, i) => isElite[i] === true && !isGoldenFinal[i]);

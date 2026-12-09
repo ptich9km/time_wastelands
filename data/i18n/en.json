@@ -5185,5 +5185,8 @@
   "recipe.craft_ammo_rocket.name": "Rocket round",
   "recipe.craft_ammo_rocket.desc": "Ammunition for RPGs and bazookas. One shot, then reload.",
   "ui.map.tooltip.teleport": "⚡ Teleport: paid jump to a faction zone",
-  "ui.map.legend.teleport": "Teleport"
+  "ui.map.legend.teleport": "Teleport",
+  "ui.bank.section.bank": "Bank",
+  "ui.bank.section.inventory": "Inventory",
+  "ui.bank.hint": "Pick an item to deposit it into the bank or take it back."
 }

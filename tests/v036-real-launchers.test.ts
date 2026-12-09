@@ -157,16 +157,18 @@ describe('v0.36 real launcher roster', () => {
     }
   });
 
-  it('cuts a readable 32x32 icon for every launcher', () => {
+  it('cuts a readable 96x96 icon for every launcher', () => {
     for (const ids of Object.values(ROSTER)) {
       for (const id of ids) {
         const file = path.join(ROOT, 'client/assets/icons/equipment', `${id}.png`);
         expect(fs.existsSync(file), id).toBe(true);
         const png = fs.readFileSync(file);
-        expect(pngHeader(png), id).toEqual({ width: 32, height: 32 });
+        expect(pngHeader(png), id).toEqual({ width: 96, height: 96 });
         const box = figureBox(png);
-        expect(box.height, `${id} figure height`).toBeGreaterThanOrEqual(12);
-        expect(box.width, `${id} figure width`).toBeGreaterThanOrEqual(18);
+        // v0.39: the launcher sheets are gone from import/, so these icons are
+        // 3x upscales of the 32 px cuts; the old 12/18 px floors scale with them.
+        expect(box.height, `${id} figure height`).toBeGreaterThanOrEqual(36);
+        expect(box.width, `${id} figure width`).toBeGreaterThanOrEqual(54);
       }
     }
   });
@@ -213,6 +215,7 @@ describe('v0.36 real launcher roster', () => {
     expect(magnum!.requirements?.level).toBe(16);
     const file = path.join(ROOT, 'client/assets/icons/equipment/gauss_magnum.png');
     expect(fs.existsSync(file)).toBe(true);
-    expect(pngHeader(fs.readFileSync(file))).toEqual({ width: 32, height: 32 });
+    // v0.39: the sheet for this one is gone too, so it rides the upscale pass.
+    expect(pngHeader(fs.readFileSync(file))).toEqual({ width: 96, height: 96 });
   });
 });
