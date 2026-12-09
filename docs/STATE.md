@@ -3,9 +3,13 @@
 Updated: 2026-12-09
 Branch: `master`
 Last pushed commit: `2b5c18a` (`feat(v0.37): real launchers, projectile VFX and compact gear`).
-Pending commit: audit fixes (duplicate ammo settlement, aim clamp, rocket blast modifiers, per-participant armor, buy-order fill guard) are in the working tree, verified but not committed.
+Pending commit: nearby-panel rework, world-map matrix/factions/teleports, map scroll-drag-overlap fixes and the two art orders (docs 37–38) are in the working tree, verified but not committed. The audit fixes were pushed as `109758d`/`5823cd4`.
 
 ## Closed
+
+- Map matrix and teleports (v0.38, 2026-12-09): the world field is a 12×12 matrix of biome rectangles; faction bases sit in the four corners, the neutral city stays at the centre, and coordinates remain presentation-only. Eight paid teleport routes (`data/teleports.json`, `GET /api/teleports`, `POST /api/teleport`) connect a pad 3 hops from the neutral city with landings 3–5 hops from each faction base (never inside a city), fees 15–25 tags, blocked during dungeon/mission/battle.
+
+- World map + art orders (2026-12-09): markers are clustered by real distance and decluttered so the current city is never buried under a mine cluster; max zoom 16 splits dense fields, cluster clicks double the zoom, labels show only for current/selected/hover. Mouse drag pans the zoomed field and 1× no longer has a pointless scrollbar. Art orders `37` (map biome atlas) and `38` (13 family backdrops for 33 mines + 4 high-level zones).
 
 - Audit fixes (2026-12-09, `docs/journal/audit09122026.txt`): victory now settles ammo once; aim cannot exceed the 95 % ceiling; rocket blasts inherit the shooter's damage multipliers; flat perk/profession armor belongs to the participant being hit (PvP and co-op use the right character); a buy order is only filled when the buyer can store the goods, otherwise the sale falls back to a shelf lot (it used to pay out money the buyer could refund). Rejected findings and reasoning are in the journal entry. Tests: `tests/v037-audit-fixes.test.ts`, `tests/v034-market.test.ts`.
 - Battle projectiles v0.37: every shot has a projectile/tracer profile, a muzzle flash, a persistent ground mark and a delayed impact. Painted atlas frames from `import/VFX-atlas.png` now drive rockets, lasers, plasma and railgun/Gauss (`client/js/battle/vfx-sprites.js`, `client/assets/fx/projectiles/*.png`); bullets, thrown grenades, flares and melee stay procedural. Rockets explode in a one-hex radius around the direct target or ground hex; grenades and flares expose `meta.blast`. All 32 launchers have `charges: 1` / `burst: 1` and use dedicated `ammo_rocket` (shop stock, `craft_ammo_rocket`, training offer). The «Амуниция» filter includes all throwables as well as ammo. Rocket, laser, plasma, Gauss and flare use synthesized fire/impact/explosion sounds. Contract: `art_extraction/35-battle-projectiles-and-impacts.md` and `36-vfx-projectile-atlas.md`.

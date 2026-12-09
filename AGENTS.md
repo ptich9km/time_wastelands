@@ -560,7 +560,7 @@ find client/js -name '*.js' -exec node --check {} \;
 - **Lots.** `shop_lots` (schema + `server/db/shop-lot-repo.ts`) holds every player/AI-supplied unit with its own price; NPC stock stays in `shop_state`. `buyItem` merges lots and NPC stock and buys the **cheapest unit first** (requirements still go through `canBuy`). The catalog shows `price` = min(NPC, best lot), `stock` = NPC + lots, `lotQty`/`lotSellers`; `GET /api/shop/:shopId/lots?itemId=` returns every lot for the "show all lots" expansion. Selling creates a lot priced at the shop's resale price (`insertLot`), never a `shop_state` row.
 - **Buy contracts.** `shop_buy_orders` stores standing orders (`buyer_character_id` or `buyer_agent_id`, `qty`, `remaining`, `price`). `POST /api/shop/:shopId/orders { itemId, qty, price }` charges the buyer immediately, `DELETE /api/shop/:shopId/orders/:orderId` refunds the remainder. `sellItem` fills the best order (highest price, never the seller's own) and pays the seller the contract price; a character buyer receives the row in their own context via `runWithCharacter`, an AI buyer is abstract. Only when no order matches does the goods become a lot.
 - **AI market use.** Advanced producers (level ≥ 10) post resource contracts at 1.5× base price (`postAgentOrder`, `agent_order` feed event); all producers fill standing orders before shelving. The bot market is tier-capped at 4 so high-tier gear stays player/loot-driven.
-- **Advanced agents.** `ADVANCED_LEVEL = 10`; `GET /api/location/:id` marks them `advanced`, the nearby panel shows a red dot (green for the player, grey for ordinary NPCs). `GET /api/agents/:id/trade` / `POST /api/agents/:id/trade/buy` sell four deterministic items at **double** the base price. A killer that defeats the player is credited with half the value of the lost resources (the player already loses stacks through `loseResourcesOnDeath`). At `AGENT_LEVEL_CAP = 20` the agent is wiped to level 1/tier 1/zero wealth (`agent_wipe` feed event).
+- **Advanced agents.** `ADVANCED_LEVEL = 10`; `GET /api/location/:id` marks them `advanced` for the trade gate. In the nearby panel every simulated player (`isAgent`) is red at any level, human characters (self and LAN) are green, and static NPCs are grey; the panel re-polls `GET /api/location/:id` every 10 s so newcomers appear without a screen change. `GET /api/agents/:id/trade` / `POST /api/agents/:id/trade/buy` sell four deterministic items at **double** the base price. A killer that defeats the player is credited with half the value of the lost resources (the player already loses stacks through `loseResourcesOnDeath`). At `AGENT_LEVEL_CAP = 20` the agent is wiped to level 1/tier 1/zero wealth (`agent_wipe` feed event).
 - **Shop UI.** One-use blueprints get their own «Чертежи (1 прогон)» section in the buy tab (they are ordinary sellable items in the sell tab), lots expand inline, and the buy tab carries a «Контракты на покупку» form plus the open-order list with cancel for own orders.
 - Tests: `tests/v034-market.test.ts` (cheapest-lot order, lots endpoint, contract charge/fill/refund, AI order posting and filling, advanced trade, level-cap wipe).
 
@@ -744,6 +744,50 @@ find client/js -name '*.js' -exec node --check {} \;
   `client-audio-weapons.test.js`, the rocket cases in
   `tests/v05-special-weapons.test.ts`, and the `charges: 1` case in
   `tests/v036-real-launchers.test.ts`.
+
+## World-map UI and pending art (2026-12-09)
+
+- `client/js/screens/map.js` clusters markers by real distance (union-find,
+  38px threshold converted to world units from the rendered width), never by
+  `floor(x / cell)` grid cells: the grid split neighbours that sat on opposite
+  sides of a cell border and their 36px markers overlapped. The current location
+  is pinned and a pixel-space `declutter` pass pushes every other marker/cluster
+  42px apart without moving the player marker. At `MAX_ZOOM = 16` clusters are
+  not drawn: their members fan out on a circle around the group centre so dense
+  mine fields stay clickable. Cluster clicks double the zoom; labels are shown
+  only for current/selected/hover (the old `show-labels` at ≥2× produced
+  overlapping captions).
+- Zoom keeps the world point at the viewport centre (`captureViewCenter` /
+  `restoreViewCenter`). Mouse drag pans the zoomed field (pointer events,
+  5px threshold, a 300ms click-suppression window so a drag does not select the
+  marker it started on). At 1× `.map-grid-wrap` is `overflow: hidden`: the world
+  is sized to fit, so a scrollbar there is only noise; scrolling and grab
+  cursors appear after zooming (`.is-zoomed`).
+- v0.38 layout and teleports: the map field is a 12×12 matrix of `.map-cell`
+  rectangles (`data-biome` = grass/dirt/desert/ash; fills until art doc 37
+  lands). Faction bases sit in the four corners of the 360×360 field
+  (`soviet_base` NW, `pepel` NE, `rusty_key` SE, `caravan_stop` SW), the
+  neutral city `zarya` stays at the centre. Coordinates are presentation-only;
+  travel is still the graph. `data/teleports.json` defines 8 paid routes
+  (`GET /api/teleports`, `POST /api/teleport`): the pad is `ash_fields` (3 hops
+  from zarya), landings are `quiet_domes`/`bone_yard`/`dead_forest`/
+  `rotten_hollow` (3-5 hops from the matching faction base, never a city), the
+  return route exists for each, fees 15-25 tags. The loader rejects a route
+  unless one end is 3-5 hops from `startLocationId` and the other is 3-5 hops
+  from the faction base; the API blocks dungeon/mission/battle and charges
+  `characters.money`. The location screen shows a «Телепорт» modal, the map
+  draws a ⚡ badge. Teleport does not roll an arrival encounter on purpose.
+- Map POI tiles: locations with a battle background show a 54×34 rectangular
+  thumbnail (`.map-location.has-thumb`, `mapThumbUrl`) instead of the round
+  emoji marker; locations without art keep the icon. Thumbnails are 160×90
+  JPEGs in `client/assets/map-thumbs/`, regenerated with
+  `scripts/gen-map-thumbs.sh` (ffmpeg, ~120 KB total), never the full
+  2048×820 PNGs. The 37 backdrops pending in art doc 38 get tiles when they land.
+- Art orders to close the visual gaps: `art_extraction/37-map-biome-atlas.md`
+  (seamless 2×2 atlas of grass/dirt/desert/ash tiles for the map field) and
+  `art_extraction/38-missing-location-backdrops.md` (13 family backdrops for the
+  33 mines and four high-level zones that have no `battle-bg` image, with a
+  family map so the 2.4MB PNGs are not duplicated per location).
 
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.
