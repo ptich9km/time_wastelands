@@ -912,16 +912,9 @@ function syncAfterBattleInternal(
         if (!goldenMob) continue;
         log(t('battle.log.loot_golden', lang, { mob: t(goldenMob.nameKey, lang) }));
       }
-      // v0.5-fix: settle ammo before adding loot. The starting-row snapshot
-      // cannot distinguish merged loot of the same caliber, so the write-back
-      // must happen while the inventory still holds only the starting rows.
-      {
-        const weaponId = player?.equipment.weaponId;
-        const weapon = weaponId ? items.find((i) => i.id === weaponId) : undefined;
-        const settlement = settleAmmoAfterBattle(db, player, weapon, items);
-        if (settlement.drained) log(t('battle.log.ammo_empty', lang, {}));
-      }
-
+      // Ammo was already settled right after the sync short-circuits (the
+      // shared block above the outcome branch); settling again here duplicated
+      // the `ammo_empty` log and re-ran the legacy whole-pack removal path.
       {
         const result = grantLoot(db, rewards.loot, items, params.quests ?? []);
         rewards.loot = result.granted;

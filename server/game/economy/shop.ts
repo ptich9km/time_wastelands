@@ -599,8 +599,19 @@ export function sellItem(
       : safePackPrice;
 
   // v0.34: a standing buy order beats the shelf when it pays at least as much.
+  // v0.37-fix: a character buyer must actually have room for the goods. The
+  // old code checked the SELLER's capacity and, when that failed, still paid
+  // the contract price without consuming the order — the buyer could then
+  // cancel the untouched order and refund money that had already been paid
+  // out. A contract the buyer cannot receive now falls back to the shelf.
   const order = bestOrder(db, shopId, item.id, character.id);
-  const contract = order && order.price >= price ? order : null;
+  const buyerHasRoom =
+    !order ||
+    order.buyerCharacterId === null ||
+    runWithCharacter(order.buyerCharacterId, () =>
+      canFitEntries(db, [{ itemId: item.id, qty: 1 }], gameData.items.items).ok,
+    );
+  const contract = order && order.price >= price && buyerHasRoom ? order : null;
   const payout = contract ? contract.price : price;
 
   const apply = db.transaction(() => {
@@ -610,22 +621,19 @@ export function sellItem(
     updateCharacter(db, { id: character.id, money: character.money + payout });
     if (contract) {
       // The buyer receives the goods. An AI buyer is abstract; a character
-      // buyer gets the row in their own context when it fits.
+      // buyer gets the row in their own context (capacity was checked above).
       if (contract.buyerCharacterId !== null) {
-        const fit = canFitEntries(db, [{ itemId: item.id, qty: 1 }], gameData.items.items);
-        if (fit.ok) {
-          runWithCharacter(contract.buyerCharacterId, () => {
-            addItem(
-              db,
-              item.id,
-              1,
-              null,
-              gameData.quests.quests,
-              item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
-            );
-          });
-          takeFromOrder(db, contract.id, 1);
-        }
+        runWithCharacter(contract.buyerCharacterId, () => {
+          addItem(
+            db,
+            item.id,
+            1,
+            null,
+            gameData.quests.quests,
+            item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
+          );
+        });
+        takeFromOrder(db, contract.id, 1);
       } else {
         takeFromOrder(db, contract.id, 1);
       }

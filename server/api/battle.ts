@@ -243,6 +243,12 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
           app.db,
           app.gameData.professions.professions,
         ).carryCapacityMult,
+        armorBonusFlat:
+          getCharacterPerkBonuses(app.db, app.gameData.perks.perks).armorBonusFlat +
+          getCharacterProfessionBonuses(
+            app.db,
+            app.gameData.professions.professions,
+          ).armorBonusFlat,
       },
       app.gameData.armorSets,
     );

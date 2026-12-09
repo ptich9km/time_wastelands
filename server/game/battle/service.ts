@@ -126,6 +126,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     db,
     gameData.professions?.professions ?? [],
   );
+  const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
 
   if (mobIds.length < 1 || mobIds.length > maxMobs) {
     return { ok: false, error: 'invalid_mob_ids' };
@@ -175,7 +176,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     gameData.items.items,
     isElite,
     gameData.battleConfig,
-    getCharacterPerkBonuses(db, gameData.perks.perks).initiativeBonusFlat,
+    perkBonuses.initiativeBonusFlat,
     isGolden,
     battleLocation,
     params.mine,
@@ -185,6 +186,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     undefined,
     params.mapSize ?? FIELD_MAP_SIZE,
     allies.filter((mob): mob is Mob => Boolean(mob)),
+    perkBonuses.armorBonusFlat + professionBonuses.armorBonusFlat,
   );
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;

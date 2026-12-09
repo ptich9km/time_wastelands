@@ -30,6 +30,8 @@ import {
 import { listAgents, saveAgent } from '../server/db/agent-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
+import { runWithCharacter } from '../server/db/context';
+import { registerAccount } from '../server/auth/accounts';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -106,6 +108,41 @@ describe('v0.34 buy contracts', () => {
     expect(order.remaining).toBe(1);
     // The contract took the unit, so no lot was created.
     expect(listLots(db, SHOP.id, 'medkit')).toHaveLength(0);
+  });
+
+  it('falls back to the shelf when the character buyer has no room', () => {
+    const buyerAccount = registerAccount(db, 'buyer', 'secret1');
+    if (!buyerAccount.ok) throw new Error('account');
+    const buyer = createCharacter(db, {
+      name: 'Покупатель',
+      startLocationId: 'zarya',
+      accountId: buyerAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+    // Fill the buyer's pockets with unique gear so a medkit cannot be added.
+    runWithCharacter(buyer.id, () => {
+      const weapons = gameData.items.items.filter((item) => item.type === 'weapon').slice(0, 20);
+      for (const weapon of weapons) addItem(db, weapon.id, 1, null, [], true);
+    });
+    updateCharacter(db, { id: 1, money: 1000 });
+    const orderId = insertOrder(db, {
+      shopId: SHOP.id,
+      itemId: 'medkit',
+      buyerCharacterId: buyer.id,
+      buyerAgentId: null,
+      qty: 1,
+      remaining: 1,
+      price: 500,
+    });
+    const row = addItem(db, 'medkit', 1);
+    const sold = sellItem(db, gameData, SHOP.id, row.id);
+    expect(sold.ok).toBe(true);
+    // The contract was not filled, so the unit goes on the shelf at the
+    // normal sell price instead of paying out money the buyer can refund.
+    expect(getOrder(db, orderId)?.remaining).toBe(1);
+    expect(listLots(db, SHOP.id, 'medkit')).toHaveLength(1);
+    if (sold.ok) expect(sold.price).toBeLessThan(500);
   });
 
   it('creates and cancels a contract through the API with a refund', async () => {

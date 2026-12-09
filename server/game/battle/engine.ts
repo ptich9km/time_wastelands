@@ -350,7 +350,12 @@ export function shootChance(params: {
     targetBonuses: params.targetBonuses,
     professionBonuses: params.professionBonuses,
   });
-  return clamp(base.chance + aimBonusFor(player.effects), 0, 100);
+  // Aiming raises a low chance but must not bypass the design accuracy
+  // ceiling (`hit.clampMax`), which already caps the base formula at 95.
+  return Math.min(
+    config.hit.clampMax,
+    Math.max(config.hit.clampMin, base.chance + aimBonusFor(player.effects)),
+  );
 }
 
 // Cover needs an adjacent obstacle (wall/rock/tree/crate).
@@ -358,6 +363,16 @@ function hasAdjacentCover(state: BattleState, hex: HexCoord): boolean {
   return state.map.obstacles.some(
     (o) => (o.blocksLos || o.blocksMove) && hexDistance(o.hex, hex) === 1,
   );
+}
+
+/**
+ * v0.37-fix: flat armor of the participant being hit. Player participants
+ * carry their own perk + profession armor; the legacy fallback keeps hand-built
+ * states (and fixtures without the field) working with the host's bonuses.
+ */
+function targetArmorFlat(target: Participant, fallback = 0): number {
+  if (target.kind !== 'player') return 0;
+  return (target.armorBonusFlat ?? fallback) + (target.setArmorFlat ?? 0);
 }
 
 /** Human-readable token name for the battle log. */
@@ -487,6 +502,10 @@ function applyExplosionDamage(params: {
   professionBonuses?: Partial<ProfessionBonuses>;
   armorSkillBonus?: number;
   ignoreLos?: boolean;
+  // v0.37-fix: rocket blasts inherit the shooter's damage perks/skill exactly
+  // like the direct hit. Grenades and flares leave this at 1.
+  attackerDamageMult?: number;
+  monsterDamageMult?: number;
   // A flare reuses the blast damage math but must not claim it was a grenade.
   logHitKey?: string;
   logDeathKey?: string;
@@ -509,7 +528,12 @@ function applyExplosionDamage(params: {
     return 0;
   }
 
-  const damage = Math.floor(baseDamage * damageMult);
+  const damage = Math.floor(
+    baseDamage *
+      damageMult *
+      (params.attackerDamageMult ?? 1) *
+      (target.kind === 'mob' ? (params.monsterDamageMult ?? 1) : 1),
+  );
   if (damage <= 0) return 0;
 
   const angle = getArmorAngle({
@@ -536,12 +560,11 @@ function applyExplosionDamage(params: {
     weaponLevel: params.item.level,
     angle,
     config: params.config.armor,
-    armorBonusFlat:
-      target.kind === 'player'
-        ? (params.playerBonuses?.armorBonusFlat ?? 0) +
-          (params.professionBonuses?.armorBonusFlat ?? 0) +
-          (target.setArmorFlat ?? 0)
-        : 0,
+    armorBonusFlat: targetArmorFlat(
+      target,
+      (params.playerBonuses?.armorBonusFlat ?? 0) +
+        (params.professionBonuses?.armorBonusFlat ?? 0),
+    ),
     armorSkillBonus: target.kind === 'player' ? (params.armorSkillBonus ?? 0) : 0,
   });
   const penetrated = rollPenetration({ pen: params.item.pen, rng: params.rng });
@@ -588,6 +611,44 @@ function applyExplosionDamage(params: {
 }
 
 /**
+ * v0.37-fix: a rocket's blast is the same weapon damage roll as the direct
+ * hit, so it must carry the shooter's flat perk damage and damage multipliers
+ * (perk, profession, firearm, weapon skill, monster bonus). Grenades and
+ * flares keep using their own base damage.
+ */
+function rocketBlastProfile(params: {
+  player: Participant;
+  weapon: { damage: { min: number; max: number }; weaponCategory: string };
+  playerBonuses?: PerkBonuses;
+  professionBonuses?: Partial<ProfessionBonuses>;
+  weaponSkillDamageMult?: number;
+  rng: () => number;
+}): { baseDamage: number; attackerDamageMult: number; monsterDamageMult: number } {
+  const { player, weapon } = params;
+  let baseDamage = rollDamage({
+    weaponDamage: weapon.damage,
+    ammoBonus: player.ammoBonus ?? 0,
+    rng: params.rng,
+  });
+  const perkMin = params.playerBonuses?.weaponDamageMin?.[weapon.weaponCategory] ?? 0;
+  const perkMax = params.playerBonuses?.weaponDamageMax?.[weapon.weaponCategory] ?? 0;
+  if (perkMax > 0) baseDamage += randomBetween(perkMin, perkMax, params.rng);
+  const firearmMult =
+    weapon.weaponCategory === 'melee'
+      ? 1
+      : (params.playerBonuses?.firearmDamageMult ?? 1);
+  return {
+    baseDamage,
+    attackerDamageMult:
+      (params.playerBonuses?.damageMult ?? 1) *
+      (params.professionBonuses?.damageMult ?? 1) *
+      firearmMult *
+      (params.weaponSkillDamageMult ?? 1),
+    monsterDamageMult: params.playerBonuses?.monsterDamageMult ?? 1,
+  };
+}
+
+/**
  * v0.37: rockets are area weapons. The direct hit uses the normal shot path;
  * this helper damages everyone else within `specialWeapons.rocketBlast.radius`
  * (one hex by default). `includeCenter` is true for a ground shot, where the
@@ -613,6 +674,9 @@ function applyRocketBlast(params: {
   armorSkillBonus?: number;
   skipId?: string;
   includeCenter: boolean;
+  // v0.37-fix: blast damage uses the same shooter multipliers as the shot.
+  attackerDamageMult?: number;
+  monsterDamageMult?: number;
 }): void {
   const blast = params.config.specialWeapons.rocketBlast;
   for (const target of params.state.participants) {
@@ -635,6 +699,8 @@ function applyRocketBlast(params: {
       playerBonuses: params.playerBonuses,
       professionBonuses: params.professionBonuses,
       armorSkillBonus: params.armorSkillBonus,
+      attackerDamageMult: params.attackerDamageMult,
+      monsterDamageMult: params.monsterDamageMult,
     });
   }
 }
@@ -1153,13 +1219,16 @@ export function applyAction(params: {
           }
           consumeAmmoRounds(player, weapon.ammoType, 1);
         }
-        const groundBlastBase = rocket
-          ? rollDamage({
-              weaponDamage: weapon.damage,
-              ammoBonus: player.ammoBonus ?? 0,
+        const groundBlast = rocket
+          ? rocketBlastProfile({
+              player,
+              weapon,
+              playerBonuses: params.playerBonuses,
+              professionBonuses: params.professionBonuses,
+              weaponSkillDamageMult: params.weaponSkillDamageMult,
               rng,
             })
-          : 0;
+          : { baseDamage: 0, attackerDamageMult: 1, monsterDamageMult: 1 };
         push(
           'info',
           t('battle.log.shoot_ground', lang, {
@@ -1186,11 +1255,13 @@ export function applyAction(params: {
           applyRocketBlast({
             state: next,
             center: groundTo,
-            baseDamage: groundBlastBase,
+            baseDamage: groundBlast.baseDamage,
             item: { level: weapon.level, pen: weapon.pen },
             items,
             config,
             rng,
+            attackerDamageMult: groundBlast.attackerDamageMult,
+            monsterDamageMult: groundBlast.monsterDamageMult,
             lang,
             push,
             playerBonuses: params.playerBonuses,
@@ -1398,7 +1469,9 @@ export function applyAction(params: {
           config: config.armor,
           // v0.21: a player target carries its own set/perk armour. Mobs still
           // have no perks, so the shooter's own bonuses must never shield them.
-          armorBonusFlat: target.kind === 'player' ? (target.setArmorFlat ?? 0) : 0,
+          // v0.37-fix: the flat value now comes from the target participant,
+          // which is the only source that is correct in PvP/co-op.
+          armorBonusFlat: targetArmorFlat(target),
           // v0.2-B3: mobs have no armor skill either.
           armorSkillBonus: 0,
         });
@@ -1488,15 +1561,18 @@ export function applyAction(params: {
       // adds the surrounding one-hex blast. A miss leaves a ground impact and
       // no area damage (the client still draws the impact mark).
       if (rocket && hits > 0) {
-        const rocketBase = rollDamage({
-          weaponDamage: weapon.damage,
-          ammoBonus: player.ammoBonus ?? 0,
+        const rocketBlastDamage = rocketBlastProfile({
+          player,
+          weapon,
+          playerBonuses: params.playerBonuses,
+          professionBonuses: params.professionBonuses,
+          weaponSkillDamageMult: params.weaponSkillDamageMult,
           rng,
         });
         applyRocketBlast({
           state: next,
           center: target.hex,
-          baseDamage: rocketBase,
+          baseDamage: rocketBlastDamage.baseDamage,
           item: { level: weapon.level, pen: weapon.pen },
           items,
           config,
@@ -1505,6 +1581,8 @@ export function applyAction(params: {
           push,
           playerBonuses: params.playerBonuses,
           professionBonuses: params.professionBonuses,
+          attackerDamageMult: rocketBlastDamage.attackerDamageMult,
+          monsterDamageMult: rocketBlastDamage.monsterDamageMult,
           armorSkillBonus: params.armorSkillBonus,
           skipId: target.id,
           includeCenter: false,
@@ -2220,9 +2298,11 @@ export function runEnemyTurn(params: {
       weaponLevel: mob.mobLevel ?? def.level,
       angle: 'front',
       config: config.armor,
-      armorBonusFlat:
-        (params.playerBonuses?.armorBonusFlat ?? 0) + (target.setArmorFlat ?? 0),
-      professionBonuses: params.professionBonuses,
+      armorBonusFlat: targetArmorFlat(
+        target,
+        (params.playerBonuses?.armorBonusFlat ?? 0) +
+          (params.professionBonuses?.armorBonusFlat ?? 0),
+      ),
       armorSkillBonus: params.armorSkillBonus ?? 0,
     });
     const penetrated = rollPenetration({ pen: def.attack.pen, rng });
@@ -2526,9 +2606,13 @@ export function runEnemyTurn(params: {
           config: config.armor,
           // v0.2-B1c-fix: mobs shoot the target, so the target's flat armor
           // perks apply here. Mobs have no perks of their own.
-          armorBonusFlat:
-            (params.playerBonuses?.armorBonusFlat ?? 0) + (target.setArmorFlat ?? 0),
-          professionBonuses: params.professionBonuses,
+          // v0.37-fix: the target participant owns the perk + profession flat;
+          // the host bonus is only a fallback for hand-built states.
+          armorBonusFlat: targetArmorFlat(
+            target,
+            (params.playerBonuses?.armorBonusFlat ?? 0) +
+              (params.professionBonuses?.armorBonusFlat ?? 0),
+          ),
           // v0.2-B3: armor skill (already scaled by skills.armor.bonusPerLevel).
           armorSkillBonus: params.armorSkillBonus ?? 0,
         });

@@ -1,0 +1,257 @@
+Time Wastelands — Аудит игровых систем (master @ b3c9869)
+1. Краткий итог
+Проверено: formulas.ts (полностью), character.ts, skills.ts, perk.ts, profession.ts, regeneration.ts, quality.ts, condition.ts, weight.ts, capacity.ts, vendor.ts, shop-repo.ts, shop.ts, shop-lot-repo.ts, bank-repo.ts, api/bank.ts, api/shop.ts (orders), battle/engine.ts (ключевые участки: shoot, mob turn, explosion, ability resolve, DoT-тики), battle/ai.ts (полностью), battle/start.ts (построение участника), battle/sync.ts (host/joined pipeline), schema.sql (characters). Тесты запускались не мной — статус «зелёные» принят как данность, но не как доказательство корректности.
+Итог по находкам (по уверенности): P0 — 2 (high) + 2 (medium); P1 — 9; P2 — 5+. Общий вердикт: боевые формулы в целом аккуратно клампятся и детерминированы (RNG инжектится, AI имеет hard cap 5 решений), но найдены два независимых двойных списания боеприпасов, дыра в привязке HP к потолку БД при экипировке сетов, неклампнутое восстановление HP при level-up и несколько мёртвых/проигнорированных конфиг-полей. Экономика защищена от buy→sell-арбитража на витрине, но не на рынке лотов/бай-ордеров.
+2. P0-находки
+P0-1. Двойное удержание патронов из запаса при victory-sync
+Файл: server/game/battle/sync.ts:804 и server/game/battle/sync.ts:921
+Сценарий: в syncAfterBattleInternal блок victory вызывает settleAmmoAfterBattle(db, player, weapon, items) дважды с одним и тем же player-участником (state между вызовами не мутируется, participant.weaponCharges/ammoReserve не обнуляются). Первый комментарий («settle ammo before any loot», строка ~800) и второй («v0.5-fix: settle ammo before adding loot», строка ~917) — дублирующие друг друга вставки одной правки.
+Последствия: при каждой победе боезапас из inventory списывается повторно (вплоть до полного обнуления остатка / ложного ammo_empty). Прямой经济损失 и рассинхрон с клиентом, который показывал один settlement.
+Исправление: удалить один из двух вызовов (или сделать settlement идемпотентным по маркеру в state).
+Уверенность: high (оба вызова видны в коде одного пути victory). Аналогичный риск: defeat-ветка тоже вызывает settlement (~строка 720), и если бой закончен победой после reconnect — нужно проверить, что markSynced короткое замыкает повтор; он короткое замыкает (saved?.syncedAt), так что дубль именно внутри одного вызова.
+P0-2. hp_current может превысить персистентный hp_max через gear/set-бонусы → CHECK constraint ломает сохранение
+Файлы: server/api/character.ts:149-150, server/game/battle/start.ts:474-478, server/db/schema.sql:79 (CHECK (hp_current >= 0 AND hp_current <= hp_max))
+Сценарий: при экипировке предметов, дающих +end или set hpFlat, сервер пишет hp_current = min(hp_current + max(0, hpDelta + setBonuses.hpFlat), …) против повышенного локального hpMax, тогда как персистентный characters.hp_max остаётся базовым (комментарий v0.22 в sync.ts:637 прямо признаёт: «set/gear HP can exceed the persisted ceiling»). Если этот повышенный hp_current попадает в updateCharacter без clamp по DB-ceilng (например, путь equip в api/character.ts, где clamp идёт по локальному hpMax, а не по character.hp_max), любой последующий UPDATE/транзакция по персонажу упадёт на SQLite CHECK, либо запись будет молча отклонена — состояние боя/сохранения расходится.
+Последствия: ошибка сохранения/крах транзакции после смены экипировки; потенциально блокировка входа (повторный вход выполняет записи по characters).
+Исправление: единый инвариант: писать только min(hp_current, character.hp_max) во всех путях (как сделано в sync v0.22) и добавить регрессионный тест «equip +end gear at full HP → GET /api/character → reload».
+Уверенность: medium — я видел clamp в sync и локальный clamp в api/character; точный воспроизводящий запрос к БД я не выполнял (квота вызовов не хватила). Требует проверки запуском.
+P0-3. Level-up полностью восстанавливает HP без clamp по persisted hp_max
+Файл: server/game/battle/formulas.ts (applyLevelUp: hp: derived.hp_max), consumer sync.ts:~770-830
+Сценарий: applyLevelUp вычисляет derived.hp_max из голого end (recalcDerivedStats({end: stats.end, …})) и ставит hp = derived.hp_max. В sync результат кладётся в hp_current: levelable.hp без повторного Math.min(participant.hp, character.hp_max) (clamp применён только к исходному hp до levelling). Если у персонажа есть временные/экипировочные HP, которых нет в DB-ceilng — здесь всё наоборот: derived.hp_max может быть меньше фактического максимума с сетами, и level-up урезает максимум до base+perks, теряя set-bonuses (они в start.ts, а не в characters.hp_max). Это согласовано с v0.22, но побочный эффект: level-up из боя, где participant.hp был поднят gear-HP, записывает hp_current меньше допустимого — лечебный «вред» игроку; и наоборот, ветка joined (syncJoinedParticipant) использует тот же паттерн.
+Последствия: непредсказуемое поведение полоски HP после level-up в бою с полной экипировкой; расхождение клиента/сервера (клиент рисует set-HP).
+Исправление: явно определить семантику: либо persisted hp_max включает gear (и тогда recalc должен принимать bonuses), либо level-up обязан брать max(derived.hp_max, character.hp_max) для current.
+Уверенность: medium.
+P0-4. Бай-ордер: депозит возвращается, но товар уходит по цене ниже рынка — мягкий money-print через lot-перепродажу
+Файлы: server/api/shop.ts:350-389 (order create, qty ≤ 999, price ≥ 1, полный преддепозит), server/game/economy/shop.ts:sellItem (contract payout), takeFromOrder (shop-lot-repo.ts:222)
+Сценарий: игрок A создаёт ордер на 999 × item по завышенной цене X (депозит 999X замораживается). Игрок B (тот же аккаунт/сговор) продаёт 999 штук — получает 999X живыми деньгами, товар уходит в инвентарь A (если влезает) или исчезает при fit.ok=false для character-buyer?? — в коде при !fit.ok у character-buyer деньги B всё равно выплачены, а takeFromOrder НЕ вызван (вызов внутри if (fit.ok)), т.е. ордер остаётся исполнимым снова. Но для AI-buyer (buyerCharacterId === null) takeFromOrder выполняется всегда. Комбинация: B покупает item дёшево у NPC, продаёт своему же оверпрайс-ордеру, затем DELETE ордера возвращает A неисполненный остаток депозита. При частичном исполнении (remaining>0) возврат = remaining × price — корректно; дыра в том, что лимита цены относительно рыночной нет, и один и тот же item можно гонять B→A без риска, кроме комиссии времени. Это не print денег из воздуха (A платит), но это обход vendor sell cap и 16%-правила: эффективная продажа в 6 раз дороже вендорной, а A конвертирует замороженные деньги обратно ликвидностью. Хуже вариант: A сам продаёт себе чужой… нет, bestOrder исключает своего покупателя (excludeCharacterId) — self-fill закрыт. Остаётся сговор двух персонажей одного аккаунта (до 6 персонажей!) — full loop: один игрок контролирует обе стороны.
+Последствия: обход safePackPrice = min(sell, buy) арбитражного guard'а через собственный ордера на другом персонаже того же аккаунта.
+Исправление: запретить исполнение ордеров продавца, состоящего в том же account_id, что и buyer_character_id; или лимит цены ордера (≤ N × текущей buy-цены).
+Уверенность: medium (logика bestOrder/exclude проверена; multi-character same-account path не проверялся запуском).
+3. P1-находки
+P1-1. Все шесть AI-профилей идентичны, кроме skirmisher(head)
+data/config/battle.json:"ai": aggressive/coward/brute/pack/support имеют одинаковые approach:true, stopAtRange:"weapon", preferZone:"torso". Поле stopAtRange нигде не читается (в ai.ts расстояние сравнивается только с weaponRange; grep по stopAtRange вне schema/config не найден — помечаю как мёртвое поле, confidence high для preferZone, medium для stopAtRange без полного grep). Кобард не убегает, brute не отличается — механика профилей фактически отсутствует; заявленное разнообразие ботов не работает.
+P1-2. coverBonus = -30 применяется как модификатор ШАНСА СЕРВЕРА, а не как штраф цели, и суммируется с positionMods.cover.enemyPenalty = -30
+formulas.ts:144 coverMod = params.coverTarget ? 1 + config.hit.coverBonus/100 : 1 — цели в cover получают и positionMod (−30% мультипликативно), и coverMod (−30%). Для smokeCover (engine.ts:shootChance: coverTarget = target.position==='cover' || smoke || effect) цель одновременно в cover-позиции и в дыму получает −51% составной штраф; это может быть задумано, но тогда coverBonus и positionMods.cover.enemyPenalty — двойной учёт одного и того же понятия. Клиентские tooltip'ы (formulas.ts ↔ client/js) должны копировать эту композицию — не верифицировано.
+P1-3. Aim-бонус выходит за clamp 5..95
+engine.ts:shootChance: return clamp(base.chance + aimBonusFor(player.effects), 0, 100) — после внутреннего clamp hitChance к [5,95] прибавляется +15 за прицеливание и ре-клампится уже к [0,100]. Итог: прицеливание даёт шанс до 110→100%, минуя проектный потолок 95. Несогласованность порядка клампа (формула клэмит «шанс попадания», движок расширяет диапазон). Мобы так не умеют — только игрок; баланс 95%-потолка сломан.
+P1-4. Взрыв/rocket-урон игнорирует distanceOutsideRange, quality оружия стрелявшего и skill-множитель, а applyExplosionDamage хардкодит zone 'torso' и breakChance 0
+engine.ts:515-560: взрывной уон = floor(baseDamage * damageMult) без crit, без weaponSkillDamageMult, без firearmDamageMult/perk damage. Это, вероятно, осознанно, но applyRocketBlast для прямой цели использует ПОВТОРНЫЙ rollDamage (строка ~1491) — новый ролл вместо фактического нанесённого урона; уронArea некоррелирован с прямым попаданием. Также armorAbsorb в explode-pass принимает params.playerBonuses (бонусы атакующего!) для защиты цели при target.kind==='player' — если враждебный моб стреляет ракетой в игрока, params.playerBonuses — бонусы этого игрока, ок; но в mob ability resolve (2224) та же схема (params.playerBonuses?.armorBonusFlat ?? 0) + target.setArmorFlat смешивает source-of-truth: при ally-NPC, стреляющем по вражескому игроку (PvP-coop), params.playerBonuses — бонусы хоста, а не цели. Рассинхрон защиты в co-op.
+P1-5. profession/perk apFlat входит в ap_max БД с floor 15, но в бою AP ещё раз уменьшается весом и увеличивается initiative — порядок множителей не документирован и не протестирован на отрицательных значениях
+start.ts:495-500: apMax = max(1, character.ap_max + apDelta + setBonuses.apFlat + initiativeBonusFlat − loadPenalty). apDelta повторно добавляет разницу calcApMax(stats.end_with_gear) − calcApMax(character.end), хотя character.ap_max уже содержит perk/profession flats — сами flats не теряются, но Math.max(15, …) в recalcDerivedStats означает: профессия с отрицательным ap_flat (перки допускают отрицательные значения по схеме) тихо съедается floor'ом 15 в БД, а в бою apDelta (без floor) может уйти в минус и max(1,…) даст 1 AP. Отрицательные AP-модификаторы перков дают разный результат вне боя и в бою.
+P1-6. loadApPenalty не масштабируется уровнем и почти никогда не активен
+weight.ts: penalty ∈ [1..10] при ratio > 0.5. На END=3 capacity=32 кг; backpack duffel добавляет kg. Максимальный штраф 10 AP из ~21 — жёсткий cliff, но функция насыщается на 10 и не растёт дальше (перегруз beyond 150% не наказан). Также штраф применяется один раз при старте боя и не пересчитывается при pickup/drop в бою (useItem/openCrate меняют вес?) — не проверено; помечаю как вопрос.
+P1-7. getShopBuyContext применяет faction/reputation discount к ЛЮБОЙ локации с controllingFaction, включая враждебную игроку фракцию — знак репутации даёт скидку обеим сторонам?
+shop.ts:290-296: 1 − rep × 0.0015, кламп [0.85, 1.15]. Репутация отрицательная → цена выше (ок). Но скидка зависит от репутации к фракции-контроллеру независимо от профессии/фракции игрока; плюс rankMult (military) перемножается с worldEvent.shopPriceMult в одном множителе — при stacked event 0.5 × faction 0.85 × import 0.7 × rank 0.9 ≈ 0.27 от базы. applyMult даёт floor 1, так что нулевой цены нет (инвариант выполнен), но цена 1 за дорогое оружие возможна → buy-cheap exploit через импорт-события + максимальная репутация: купить за 1, продать по min(sell, buy) — нет, sell capped by buy. OK, arbitrage закрыт; но event offer items продаются по npcPrice с теми же множителями и могут быть перепроданы через лоты по цене getShopBuyPrice (insertLot price = buy price!), т.е. купил за 1 → выставил лотом за полную цену → другой персонаж покупает лот по полной. Это полноценный арбитраж через shop_lots: sellItem при отсутствии ордера делает insertLot(price = getShopBuyPrice(...)) — лот выставляется ПО ЦЕНЕ ПОКУПКИ, а не продажи; покупатель лота платит lot.price, продавец получил price = min(packPrice, buyPrice) ≤ buyPrice. Само по себе не print, но при событии shopPriceMult<1: купил у NPC за 0.27×base → проданный лот создаётся по текущей (post-event!) buyPrice… лот создаётся ценой на момент продажи; если событие кончилось, лот по полной цене, и автор лота покупает свой же лот? exclude нет. Средний риск — P1: события-распродажи + лоты = легальный resell выше цены покупки, обход min(sell,buy) guard.
+P1-8. takeFromLot теряет единицы при гонке/частичном take
+shop-lot-repo.ts:122-130: сначала UPDATE ... WHERE id=? AND qty>?, затем DELETE ... WHERE qty<=?. Если UPDATE не сработал (qty ≤ take — lot меньше запрошенного, возможно из-за параллельной покупки между listLots и планом), DELETE тоже ничего не удалит, но buyItem уже включил этот lot в план и спишет деньги: total += take * source.price, где take = Math.min(need, lot.qty) считается по снимку listLots до транзакции; внутри транзакции lot мог уменьшиться → UPDATE no-op, деньги списаны, товар выдан через addItem (он unconditional) — инвентарь растёт без покрытия stock. Нет проверки affected rows. Последствия: дюп предметов через конкурентные покупки лота (два клиента, два WS-подключения). Уверенность medium (better-sqlite3 синхронный в одном процессе — race маловероятен в single-process, но REST+WS оба идут в одну db… синхронные транзакции не пересекаются; риск низкий в MVP, реальный при cluster). Снижаю до P1.
+P1-9. Навыки: рост запрещён в миссиях, но armor-трен проходит в quest-free dungeon run; Swift Learner делит стоимость, но need считается от stored value ДО роста — при growthMult>1 округление вниз даёт неравномерную кривую; skillCap(level≥1) корректен, но incrementSkill позволяет stored > cap (quest rewards) и тогда uses копятся вечно без прогресса (maxed=true рано не срабатывает: stored >= cap → maxed, ок). Реальная дыра: medicine skill нигде не инкрементится боевым pipeline (grep incrementSkill('medicine') в sync не виден) — навык medicine мёртв кроме ручного обучения; bonusPerPoint 0.2 для heal используется в api/inventory.ts:497+ — частично проверено, отмечу как «не проверено полностью».
+4. Таблица формул (сокращённый реестр)
+Параметр
+Формула / конфиг
+Источник
+Использование
+Тест
+Вердикт
+hp_max
+50+5×END + perk.maxHpFlat + prof.maxHpFlat
+character.ts:calcHpMax
+sheet, battle start
+есть
+OK, но gear/set HP не в БД (см. P0-2)
+hp_current cap
+min(cur, hp_max)
+recalcDerivedStats
+perk/prof paths
+частично
+Уязвим на equip-path
+ap_max
+max(15, 15+2×END + flats)
+character.ts
+sheet
+есть
+Floor 15 глушит отрицательные flats (P1-5)
+Боевой AP
+ap_max + apDelta + setApFlat + init − loadPenalty, min 1
+start.ts:495
+battle
+есть
+Порядок не документирован
+rollDamage
+min + floor(rng×(max−min+1)) + ammoBonus
+formulas.ts
+везде
+есть
+OK
+Crit
+5 + 0.5×INT (+critChanceFlat), ×1.5
+battle.json.damage
+engine
+есть
+OK
+Hit
+100·max(PER/max(AGI,1),0.2)·zone·dist·pos·cover + skill + effects + perks, clamp 5..95
+formulas.ts:hitChance
+engine, ai
+есть
+OK, но aim поверх clamp (P1-3)
+Back hit
+AGI:=0, dodge flat:=0
+angle==='back'
+both sides
+есть
+OK
+Point-blank comfort
+dist≤1, stand/crouch vs stand/crouch, no cover → ratio=1,distMod=1
+hitChance
+engine
+есть
+Обходит zoneMods — штраф зоны сохраняется (верно), distanceMod обнуляется — замысел ok
+Armor absorb
+≤6 lvl: a·50/80; >6: a·50/(20L−80); dim>50 → 50+(a−50)·0.5; angleMult front/side/back 1/.8/.6; clamp 0..80
+formulas.ts:armorAbsorb
+shoot, explosion, mob, ability
+есть
+denom≤0 → maxAbsorb OK
+Penetration
+rng < pen/100; pen=min(100, weapon.pen+ammoPenBonus)
+engine:1404
+—
+есть
+OK
+Pen dmg
+absorb<40 → full; 40–70 linear; >70 ordinary
+config.penetration
+—
+есть
+OK
+Order armor↔pen
+penetration REPLACES ordinary within band, не аддитивно
+damageWithPenetration
+—
+есть
+OK
+Quality armor
+×1/1.15/1.3/1.5 (round per zone)
+quality.ts
+armorConditionValue
+есть
+OK
+Condition armor
+critical (<25%) → ×0.55
+condition.ts
+armorConditionValue
+есть
+OK
+Weapon upgrades
+range+=cond.range (cap lvl2), charges+=magazine, accuracy+=lvl×2
+effectiveWeapon
+start/engine
+есть
+OK
+Skill bonus
+round(maxBonus × value/(level×10))
+skills.ts
+weaponSkillBonus
+есть
+OK
+Skill growth
+need = round((1+floor(v/4))/growthMult)
+incrementSkill
+post-battle
+есть
+medicine не тренируется (P1-9)
+XP kill
+floor(mobHp × 1 × clamp(1+0.1·diff,0.1,5) × xpMult)
+xpForKill
+victory
+есть
+OK; «нет XP за своих» — sideOf==='enemy' фильтр в battleVictoryXp (не перечитан целиком — частично проверено)
+XP table
+row.xp else 600×level, max level 22
+level_table.json
+sync while-loop
+есть
+while bounded by maxLevel — OK
+Level-up
+free 5 stat pts, perk delta, full heal
+applyLevelUp
+sync
+есть
+P0-3
+Carry
+round((20+4STR)×mult + backpackKg)
+weight.ts
+sheet/battle
+есть
+OK
+Load penalty
+ceil((ratio−0.5)×10) clamp 1..10, backpack reduction先
+weight.ts
+start
+есть
+Cliff, no in-battle recompute (P1-6)
+Regen
+online-only, tick≥60s, gap>120s skip, 4×level×regenMult, not in battle, not at 0 HP, cap DB hp_max
+regeneration.ts
+GET /character
+есть
+OK, хорошо защищён
+Heal item
+healLimit 1.2 + 0.2/round, medicine 0.2/pt, profession healMult
+api/inventory.ts
+—
+частично
+Не перечитан полностью — не проверено
+Sell price
+floor(base×(trend?0.7:0.5)×saturation[0.75–1.15]) ×0.16 weapons → ×perk×prof, min via applyMult ≥1, capped by buy
+shop.ts/getSellPrice
+sell
+есть
+OK для витрины; лоты обходят (P1-7)
+Buy price
+round(round(round(price×shopMult×(1+infl/100))×perk)×prof)×eventFaction, ≥1
+getShopBuyPrice
+catalog+charge
+есть
+Единый путь соблюдён ✔
+Respec cost
+trunc(200 + 100×max(1,level)), ≥0
+profession.ts
+api
+есть
+OK
+Repair
+max(10, price×0.35×missing/max × (1−disc≤0.9))
+condition.ts
+api
+есть
+OK
+Vendor audit
+sell ≤ buy инвариант
+test economy-audit
+тест есть
+✔
+5. Механики
+Проверено выборочно: ход боя (turnOrder, enemy loop с cap 5 решений — бесконечных циклов нет), stun-skip с очисткой pendingAbility (прерывание телеграфа — реализовано), DoT-тики в начале enemy phase с checkBattleEnd, rocket blast radius 1 + LOS-check + friendly-fire через участников обеих сторон (applyRocketBlast фильтрует по состоянию, центр ground-shot обработан), zone-damage hybrid (torso == life bar — консистентно), jam при критическом состоянии (AP списывается — по замыслу), two-handed broken arm: melee ×0.5 + range ×0.5, но запрета стрельбы двумя руками со сломанной рукой не найдено (ARM_BROKEN только модификаторы) — не проверено против спека.
+Проблемы: P0-1, P0-2, P0-3, P1-3, P1-4; initialZoneHp: head=0.6·hpMax, limbs=0.4·hpMax, torso=hp — сумма зон ≠ hp (по замыслу гибрид), но при этом попадание в ногу списывает И life HP, И leg zone — смерть возможна от фарма ног раньше самого бара? Нет: nextLife общий, всё сходится.
+Клиент/сервер: client/js/hex.js, item-stats.js, battle-map.js, formulas.ts не сверялись построчно (квота) — не проверено; риск дублирования формул высокий (просмотренные комментарии указывают на зеркальные реализации).
+6. Боты/AI
+Проверено decideMobAction полностью: kiting-gate ap >= moveCost+attackCost есть; retreat требует LOS и не выходит за weaponRange (правильно); pack flank только melee; focus = ближайший enemy-side; targetSide в engine передаётся корректно (ally NPC → 'enemy'); мобы бьют только не-свою сторону; wait при отсутствии целей; division-by-zero нет (max(dodgeTarget,1), mapWidth guards). findBestMoveHex игнорирует occupiedHexes (void) — бот может выбрать hex, занятый другим мобом в пределах reachable? reachableHexes строился с occupiedHexes, так что нет; но firstStepToward может вести через занятое соседнее поле к цели — шаг туда отвергается occupied-guard'ом, best-сосед выбирается среди свободных — ок.
+Проблемы: профили идентичны (P1-1); hpPct > belowHpPct continue — способности с belowHpPct=100 готовы всегда, support-ability gated только cooldown'ом; harmless support telegraph не атакует — ок; fixed targetHex в телеграфе = позиция цели на момент решения (можно выйти из радиуса — реализовано через caught-check, ок). World agents/локации/караваны — код не читался (agents.ts 1008 строк, caravan.ts) — не проверено.
+7. Экономика
+Инварианты подтверждены: sell ≤ buy на витрине (safePackPrice), цены ≥1 (applyMult), частичные пачки пропорциональны, bank deposit/withdraw в транзакциях с merge-стеками (дюпа не видно), restock сохраняет player_stock, inflation 0..50, saturation узкая. Дыры: P0-4 (same-account order wash), P1-7 (lot resale при событиях), P1-8 (lot race). Арбитраж craft→vendor: тест audit существует; mission kit fee — не проверялось.
+8. Пробелы в тестах (конкретные кейсы)
+Victory-sync: ровно одно списание ammoReserve за бой (ловит P0-1).
+Equip +END gear при полном HP → перезагрузка персонажа → hp_current ≤ hp_max в БД (P0-2).
+Level-up в бою с полным комплектом сетов → сравнить hp_current до/после (P0-3).
+Aim при chance=95 → ожидание ≤95 (фиксирует политику clamp, ловит P1-3).
+Ордер, исполненный продавцу того же аккаунта (P0-4).
+Профиль coward против melee-игрока: ожидание отступления (упадёт сегодня — ловит P1-1).
+Mob rocket по второму coop-игроку: armorBonusFlat цели, а не стрелка (P1-4).
+ap_flat: -5 перк: ap_max и боевой AP (P1-5).
+9. Не проверено / вопросы автору
+Клиентские зеркала формул (hex.js, formulas.ts, item-stats.js, battle-map.js) — сверка чисел не выполнена.
+psi/heal/radiation пути, activity/quest выдача, world agents (seeding, PRNG, respawn), dungeons scaling, crate overflow, army_tag-vs-money UI — код не читался в этой сессии.
+energyOverheatShots/ForcedReloadShots применяются ли в engine — grep не выполнялся.
+Вопрос: двойной вызов settleAmmo в victory — легаси или активный баг (есть ли защитный флаг внутри settleAmmoAfterBattle в ammo-settlement.ts)? Файл прочесть не успел.
+Вопрос: stopAtRange и specialWeapons.throwAccuracy/throwScatterChance — читаются ли вообще (подозрение на мёртвые поля)?

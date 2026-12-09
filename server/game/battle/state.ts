@@ -165,6 +165,10 @@ export const ParticipantSchema = z.object({
   setPoisonResist: z.number().int().min(0).optional(),
   // v0.9: flat dodge from a 3/4/5-piece armor set; mob attacks subtract it.
   setDodgeFlat: z.number().int().min(0).optional(),
+  // v0.37-fix: perk + profession flat armor of THIS participant. The engine
+  // used the host's perk bonuses for every player target, so a joined player
+  // (or a PvP defender) was defended by the wrong character's perks.
+  armorBonusFlat: z.number().int().min(0).optional(),
   // v0.6: equipped armor weight, used by the light/medium/heavy player atlases.
   armorClass: z.enum(['light', 'medium', 'heavy']).optional(),
   armorQuality: z

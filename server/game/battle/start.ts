@@ -440,6 +440,8 @@ export interface PlayerParticipantOptions {
   hex: HexCoord;
   initiativeBonusFlat?: number;
   carryCapacityMult?: number;
+  // v0.37-fix: this character's own perk + profession flat armor.
+  armorBonusFlat?: number;
 }
 
 /**
@@ -514,6 +516,7 @@ export function buildPlayerParticipant(
     setArmorFlat: setBonuses.armorFlat || undefined,
     setPoisonResist: setBonuses.poisonResist || undefined,
     setDodgeFlat: setBonuses.dodgeFlat || undefined,
+    armorBonusFlat: options.armorBonusFlat || undefined,
     armorQuality: equippedState.armorQuality,
     armorClass: resolveArmorClass(getEquipped(db), items, setBonuses) ?? undefined,
     hex: { ...options.hex },
@@ -624,6 +627,9 @@ export function buildBattleState(
   // v0.21: friendly NPCs appended after the map size so old positional callers
   // keep working. They are placed next to the player and are not loot targets.
   allies: Mob[] = [],
+  // v0.37-fix: the host character's perk + profession flat armor, stored on the
+  // participant so the engine defends the right character.
+  playerArmorBonusFlat = 0,
 ): BattleState {
   const mobSpawns =
     mapSize.width > ARENA_MAP_SIZE.width
@@ -645,6 +651,7 @@ export function buildBattleState(
     hex: playerSpawn,
     initiativeBonusFlat,
     carryCapacityMult,
+    armorBonusFlat: playerArmorBonusFlat,
   }, armorSets);
   const allyParticipants: Participant[] = allies.map((mob, i) =>
     buildAllyParticipant(mob, `ally_${i + 1}`, allySpawns[i]),
