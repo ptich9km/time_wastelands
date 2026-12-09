@@ -2,7 +2,7 @@
 
 Updated: 2026-12-09
 Branch: `master`
-Last pushed commit: `24a3ae5` (`feat(art): wire textile, workshop and Gauss/plasma art, group recipes by level`).
+Last pushed commit: `fcd4310` (`feat(economy): player supply, faction blueprints, world agents and market depth`).
 Pending commit: none.
 
 ## Closed
