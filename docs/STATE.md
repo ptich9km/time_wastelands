@@ -2,8 +2,8 @@
 
 Updated: 2026-12-09
 Branch: `master`
-Last pushed commit: `f8bc0f9` (`docs: record economy, agents and patrols push`).
-Pending commit: v0.36 real launchers, Gauss/energy re-cut, scroll icons, exit arrows, caravan icon, plus v0.37 compact gear screen, painted VFX projectile atlas, battle projectile/impact effects, rocket ammo and the expanded «Амуниция» filter — uncommitted, tests green.
+Last pushed commit: `2b5c18a` (`feat(v0.37): real launchers, projectile VFX and compact gear`).
+Pending commit: none — the v0.36/v0.37 batch is pushed; working tree clean.
 
 ## Closed
 
