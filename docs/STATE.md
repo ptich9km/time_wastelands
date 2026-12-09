@@ -2,8 +2,8 @@
 
 Updated: 2026-12-10
 Branch: `master`
-Last pushed commit: `0823843` (`docs: record map and teleport push`).
-Pending commit: 96×96 equipment icons (v0.39), the loot/consumable re-cuts, map biome textures (art 37), the 13 shared location backdrops (art 38), the v0.40 bank rebuild, the holding-based fetch quests and the layered-armor sum are in the working tree, verified but not committed.
+Last pushed commit: `a24e2a3` (`feat(ui,art): bigger item icons, map biomes, family backdrops, bank grids, holding quests and layered armor`).
+Pending commit: none.
 
 ## Closed
 
