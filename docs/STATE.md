@@ -2,11 +2,14 @@
 
 Updated: 2026-12-09
 Branch: `master`
-Last pushed commit: `fcd4310` (`feat(economy): player supply, faction blueprints, world agents and market depth`).
-Pending commit: none.
+Last pushed commit: `f8bc0f9` (`docs: record economy, agents and patrols push`).
+Pending commit: v0.36 real launchers, Gauss/energy re-cut, scroll icons, exit arrows, caravan icon, plus v0.37 compact gear screen, painted VFX projectile atlas, battle projectile/impact effects, rocket ammo and the expanded «Амуниция» filter — uncommitted, tests green.
 
 ## Closed
 
+- Battle projectiles v0.37: every shot has a projectile/tracer profile, a muzzle flash, a persistent ground mark and a delayed impact. Painted atlas frames from `import/VFX-atlas.png` now drive rockets, lasers, plasma and railgun/Gauss (`client/js/battle/vfx-sprites.js`, `client/assets/fx/projectiles/*.png`); bullets, thrown grenades, flares and melee stay procedural. Rockets explode in a one-hex radius around the direct target or ground hex; grenades and flares expose `meta.blast`. All 32 launchers have `charges: 1` / `burst: 1` and use dedicated `ammo_rocket` (shop stock, `craft_ammo_rocket`, training offer). The «Амуниция» filter includes all throwables as well as ammo. Rocket, laser, plasma, Gauss and flare use synthesized fire/impact/explosion sounds. Contract: `art_extraction/35-battle-projectiles-and-impacts.md` and `36-vfx-projectile-atlas.md`.
+- Character gear screen v0.37: two tabs (overview / equipment); skills moved into the equipment tab's right column instead of a third tab. The compact doll uses 76px art-only slots (no labels/captions), a 220px figure, a backpack slot above the torso and a named army-tag placeholder between head and jacket (no money counter). The character name/level/HP caption sits above the figure; the old one-line `char-sheet-head` was removed. The right column holds «Защита по зонам» and the two-column skill summary with a plain 1px border. Both equipment and inventory are 1040px, detail 280px; the «Экипировка»/«Инвентарь» headings and panel padding are gone. Inventory is a fixed 66px grid with 44px icons (not the old 78/52 pair) and weapon sprites at 1.04. Tooltips are centralized in `client/js/tooltip.js`, fixing stale cards on fast sweeps. The «Гранатомёты» tag filter remains. The `preview` account (`preview` / `preview123`, `Тест-Гранатомёты`, level 22) is the human art-check fixture; the seed keeps a launcher equipped.
+- Real launchers v0.36: the five invented rocket launchers are replaced by 32 real models (8 per faction, 1944–2021) on heavy tiers 1–8. Tiers 1–2 are faction-shop stock, tier 2 also has a workshop recipe, tiers 3–8 are one-use front-token blueprints (155 offers total). `gauss_magnum` finally exists (tier 6, gate 16) with a `rusty_key` row and a workshop recipe. Four shared scroll icons replace the `📜` fallback on all 218 recipe items, the eight exit arrows are PNGs instead of text glyphs, and `service_caravan.png` is regenerated without the Qwen watermark. Art docs 32–34 updated; tests `v036` and the touched counts are green.
 - High-level patrols v0.35: road patrols scale to the location band (a level-22 zone sends a level-22 patrol), the battle stores `patrolLevel` and the engine/loot sync rebuild scaled definitions, and zones with `levelRange[1] >= 13` can send free stalkers instead of a faction checkpoint.
 - Market v0.34: player/AI goods live in priced `shop_lots` (cheapest-first buying, expandable lot list, blueprint section), standing `shop_buy_orders` with deposit/refund and automatic fill on sale, AI producers posting resource contracts, advanced agents (level 10+) with red/green status dots, double-price trade, death-resource credit and a level-20 wipe.
 - Simulated players v0.33: 16 persistent world agents (producers/miners/killers) with a lazy 60 s tick on a private PRNG, simulated fights, levels, death/respawn, shop supply through `player_stock`, chronicle events, nearby-panel rows, real battles via `POST /api/agents/:id/attack` and a heat/reputation ambush on travel.
@@ -77,17 +80,17 @@ Pending commit: none.
 
 ## Next
 
-1. Add high-level stalker/patrol encounters to the 13–22 zones and heat-weighted road packs (heat scaling exists, the zone roster does not).
-2. ~~Gauss/rocket/energy weapons~~ - art cut and wired 2026-12-09, see Closed. Open follow-up: the sheets are drawn at 3.5-6:1 and are normalised by `thicken_icons.py`; regenerate them at ~2:1 (plus the missing `gauss_magnum`) and drop the step.
-3. ~~Workshop background + tab icons~~ — done 2026-12-09, see Closed.
-4. ~~Textile/profession icons~~ — done 2026-12-09, see Closed.
-5. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
-6. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
-7. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
-8. Non-city interactive hotspots.
-9. Client `strict` / JSDoc backlog.
-10. Lint/CI and HTTPS git credentials.
-11. Recalculate old saved characters after profession HP changes if needed.
+1. Dedicated `ammo_rocket` type for the launchers. Today every RPG fires `ammo_heavy` (machine-gun rounds); this needs an ammo item, recipe, shop stock, loot entry and a 4-panel rocket-round icon.
+2. Regenerate the launcher and Gauss/energy sheets at **1.6:1** so `thicken_icons.py` can be dropped; the current art is 2.2–6.5:1 and is stretched vertically.
+3. Native 64×64 item icons: the gear screen upscales the 32×32 runtime PNGs (pixelated). Re-cut the equipment atlases at 64×64 if the large slots should show native detail.
+4. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
+5. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
+6. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
+7. Non-city interactive hotspots.
+8. Client `strict` / JSDoc backlog.
+9. Lint/CI and HTTPS git credentials.
+10. Recalculate old saved characters after profession HP changes if needed.
+11. Mob launchers: `runEnemyTurn` still uses the normal single-target shot path, so an enemy carrying a rocket launcher does not call `applyRocketBlast` yet.
 
 ## Known issues
 
@@ -98,3 +101,8 @@ Pending commit: none.
 - Set HP/AP and dodge live in the `GET /api/character` reply and the battle participant; they do not rewrite `characters.hp_max/ap_max`, so out-of-battle rest and regeneration still cap at the persisted maximum. Set dodge applies to mob attacks, not PvP shots.
 - Online regeneration needs a live client poll: closing the tab or hiding it for more than two minutes stops the ticks, and battle time never pays regeneration.
 - `README.md` is a high-level overview, not an exhaustive spec; executable code and tests win.
+- Launchers have no dedicated rocket ammo: `ammoType: heavy` is an abstraction, not a ballistic model.
+- Mob shots draw the generic bullet tracer because the battle participant does not carry weapon tags; only the player's inventory knows whether a mob would use a rocket/laser. Player effects are fully profiled.
+- `thicken_icons.py` is still required for Gauss, energy and the 32 launchers (source art 2.2–6.5:1); a future re-cut must ask for 1.6:1.
+- Item icons are still 32×32 runtime PNGs. The gear screen shows them at 64px (weapons 84px after the 1.32 scale), so the large slots are an upscale, not native 64×64 art.
+- Recipe scrolls share four icons; a per-item scroll icon does not exist by design.

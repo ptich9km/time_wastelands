@@ -199,7 +199,7 @@ function seedInventory(
   }
 }
 
-function seedCharacterRows(
+export function seedCharacterRows(
   db: Database.Database,
   data: GameData,
   characterId: number,

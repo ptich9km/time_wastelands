@@ -62,7 +62,7 @@ describe('v0.5 non-Soviet weapon balance', () => {
       const weapons = gameData.items.items.filter(
         (item) => item.type === 'weapon' && item.tags.includes(`faction:${faction}`),
       );
-      expect(weapons, faction).toHaveLength(36);
+      expect(weapons, faction).toHaveLength(44);
       for (const item of weapons) {
         if (item.type !== 'weapon') continue;
         expect(item.damage.min, item.id).toBeGreaterThan(0);

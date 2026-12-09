@@ -83,7 +83,13 @@ describe('v0.4 sprite assets', () => {
     for (const item of data.items.items) {
       if (!item.iconImage) continue;
       expect(item.iconImage.startsWith('/assets/icons/'), item.id).toBe(true);
-      expect(item.iconImage.endsWith(`/${item.id}.png`), item.iconImage).toBe(true);
+      if (item.type === 'recipe') {
+        // v0.36: recipe scrolls share four rarity icons instead of one PNG per
+        // scroll; the item still needs a real sprite, but not a per-id name.
+        expect(item.iconImage.startsWith('/assets/icons/loot/scroll_'), item.iconImage).toBe(true);
+      } else {
+        expect(item.iconImage.endsWith(`/${item.id}.png`), item.iconImage).toBe(true);
+      }
       const file = clientFile(item.iconImage);
       expect(fs.existsSync(file), `missing icon for ${item.id}`).toBe(true);
       expect(pngSize(file), item.id).toEqual({ width: 32, height: 32 });

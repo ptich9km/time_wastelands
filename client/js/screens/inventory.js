@@ -3,8 +3,16 @@
 import { getInventory, equipItem, unequipItem, repairItem, dropItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
-import { armorCoverageText, damageDeltaText, statBuffed, statDebuffed, statDelta } from '../item-stats.js';
+import {
+  armorCoverageText,
+  damageDeltaText,
+  itemStatsText,
+  statBuffed,
+  statDebuffed,
+  statDelta,
+} from '../item-stats.js';
 import { setById, setPreviewLines } from '../armor-set-lines.js';
+import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
 const RARITY_COLORS = {
@@ -23,6 +31,22 @@ const QUALITY_COLORS = {
 };
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
+
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+function entryColor(entry) {
+  return (
+    QUALITY_COLORS[entry.quality] ??
+    RARITY_COLORS[entry.item?.rarity] ??
+    RARITY_COLORS.common
+  );
+}
 
 // v0.5-fix: ammo rows store packs in `qty` and the rounds left in the opened
 // pack in `rounds` (0 = the last pack is full). Both the grid and the detail
@@ -179,6 +203,109 @@ function conditionLines(entry) {
   return lines;
 }
 
+/** Rich hover card for an inventory cell; mirrors the doll slot tooltip. */
+function itemTooltipHtml(entry, state) {
+  const item = entry.item ?? {};
+  const parts = [];
+  const color = entryColor(entry);
+  parts.push(
+    `<div class="tooltip-title" style="color:${color}">${escapeHtml(
+      t(item.nameKey ?? entry.itemId ?? ''),
+    )}</div>`,
+  );
+  if (entry.quality && entry.quality !== 'common') {
+    parts.push(
+      `<div class="tooltip-line" style="color:${color}">${escapeHtml(
+        t(`ui.quality.${entry.quality}`),
+      )}</div>`,
+    );
+  }
+  if (item.descriptionKey) {
+    parts.push(`<div class="tooltip-desc">${escapeHtml(t(item.descriptionKey))}</div>`);
+  }
+  if (item.type === 'ammo') {
+    parts.push(
+      `<div class="tooltip-line">${escapeHtml(
+        t('ui.inventory.detail.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }),
+      )}</div>`,
+      `<div class="tooltip-line">${escapeHtml(
+        t('ui.inventory.detail.pack', { n: item.charges }),
+      )}</div>`,
+    );
+  }
+  const stats = itemStatsText(item, entry.baseItem ?? null);
+  if (stats) {
+    const tone = statBuffed(item, entry.baseItem)
+      ? ' stat-buffed'
+      : statDebuffed(item, entry.baseItem)
+        ? ' stat-debuffed'
+        : '';
+    parts.push(`<div class="tooltip-line${tone}">${escapeHtml(stats)}</div>`);
+  }
+  const rounds = ammoRounds(entry);
+  if (rounds !== null) {
+    parts.push(
+      `<div class="tooltip-line">${escapeHtml(
+        t('ui.inventory.detail.ammo_rounds', { n: rounds }),
+      )}</div>`,
+    );
+  }
+  for (const line of conditionLines(entry)) {
+    parts.push(`<div class="tooltip-line">${escapeHtml(line)}</div>`);
+  }
+  if (item.setId) {
+    const set = setById(state?.armorSets, item.setId);
+    if (set) {
+      const equippedPieces =
+        state?.items?.filter((row) => row.equippedSlot && row.item?.setId === item.setId)
+          .length ?? 0;
+      for (const line of setPreviewLines(
+        set,
+        state?.armorSets,
+        equippedPieces,
+        set.items?.length ?? 5,
+      )) {
+        parts.push(`<div class="tooltip-set">${escapeHtml(line)}</div>`);
+      }
+    }
+  }
+  parts.push(
+    `<div class="tooltip-price">${escapeHtml(
+      t('ui.inventory.detail.price', { price: item.price }),
+    )}</div>`,
+  );
+  return parts.join('');
+}
+
+/**
+ * Inventory cells are icon-first, so the full stat block lives in a hover card.
+ * The character sheet has its own binder for `data-tooltip*`; this one uses a
+ * distinct attribute so the two never create duplicate tooltips.
+ */
+function bindInventoryTooltips(host) {
+  host.addEventListener('mouseover', (event) => {
+    const card = event.target instanceof Element
+      ? event.target.closest('.inv-item[data-item-tooltip]')
+      : null;
+    const html = card?.dataset?.itemTooltip;
+    if (!card || !html) return;
+    scheduleGameTooltip(card, { html, placement: 'right' }, 220);
+  });
+  host.addEventListener('mouseout', (event) => {
+    const card = event.target instanceof Element
+      ? event.target.closest('.inv-item[data-item-tooltip]')
+      : null;
+    if (!card) return;
+    const next = event.relatedTarget instanceof Element
+      ? event.relatedTarget.closest('.inv-item[data-item-tooltip]')
+      : null;
+    if (next && next === card) return;
+    hideGameTooltip(card);
+  });
+  host.addEventListener('scroll', () => hideGameTooltip(), true);
+  host.addEventListener('click', () => hideGameTooltip(), true);
+}
+
 // options: { onCharacter(), onChanged(state) }
 // The same panel is used both by the legacy standalone route and inside the
 // character sheet. `embedded` hides the duplicate equipment strip because the
@@ -208,6 +335,7 @@ function mountInventory(host, options, embedded) {
   wrap.className = embedded ? 'inventory-embedded' : '';
   wrap.append(errorEl, layout);
   host.replaceChildren(wrap);
+  bindInventoryTooltips(wrap);
 
   let state = null;
   let activeFilter = 'all';
@@ -492,15 +620,22 @@ function mountInventory(host, options, embedded) {
       const card = document.createElement('div');
       card.className = 'inv-item';
       if (entry.equippedSlot) card.classList.add('equipped');
-      const icon = itemIcon(entry.item, '❓', 'inv-item-icon item-icon');
+      if (entry.quality) card.dataset.quality = entry.quality;
+      if (entry.item?.type) card.dataset.itemType = entry.item.type;
+      card.dataset.inventoryId = String(entry.inventoryId);
+      card.dataset.itemTooltip = itemTooltipHtml(entry, state);
+      const iconWrap = document.createElement('span');
+      iconWrap.className = 'inv-item-icon-wrap';
+      iconWrap.append(itemIcon(entry.item, '❓', 'inv-item-icon item-icon'));
+      // The hover tooltip already owns the name/description. Keep the name in
+      // the DOM for accessibility/tests, but the CSS clips it visually so the
+      // grid stays icon-first instead of rows of small paintings.
+      card.setAttribute('aria-label', t(entry.item?.nameKey ?? entry.itemId));
       const name = document.createElement('span');
       name.className = 'inv-item-name';
       name.textContent = t(entry.item?.nameKey ?? entry.itemId);
-      name.style.color =
-        QUALITY_COLORS[entry.quality] ??
-        RARITY_COLORS[entry.item?.rarity] ??
-        RARITY_COLORS.common;
-      card.append(icon, name);
+      name.style.color = entryColor(entry);
+      card.append(iconWrap, name);
       const rounds = ammoRounds(entry);
       if (rounds !== null) {
         const qty = document.createElement('span');

@@ -148,6 +148,75 @@ describe('v0.5 spec-12 special weapons', () => {
     expect(result.logEntries.some((entry) => entry.text.includes('Взрыв'))).toBe(true);
   });
 
+  it('explodes a rocket in a one-hex radius and needs a reload after one shot', () => {
+    const shooter = player({
+      equipment: {
+        weaponId: 'rpg7',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+      weaponCharges: 1,
+      ammoPools: { heavy: 5 },
+    });
+    const state = makeState([
+      shooter,
+      mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
+      mob('mob_2', 'rust_hulk', { q: 3, r: 3 }),
+      mob('mob_3', 'rust_hulk', { q: 4, r: 3 }),
+    ]);
+    const result = act(
+      state,
+      { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
+      Array(20).fill(0),
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const direct = result.newState.participants.find((entry) => entry.id === 'mob_1')!;
+    const neighbour = result.newState.participants.find((entry) => entry.id === 'mob_2')!;
+    const far = result.newState.participants.find((entry) => entry.id === 'mob_3')!;
+    expect(direct.hp).toBeLessThan(90);
+    expect(neighbour.hp).toBeLessThan(90);
+    expect(far.hp).toBe(90);
+    expect(result.newState.participants.find((entry) => entry.id === 'player')!.weaponCharges).toBe(0);
+    expect(
+      result.logEntries.some((entry) => (entry.meta as { blast?: { kind?: string } } | undefined)?.blast?.kind === 'rocket'),
+    ).toBe(true);
+
+    const reloadNeeded = act(
+      result.newState,
+      { type: 'shoot', targetId: 'mob_1', zone: 'torso' },
+      [0],
+    );
+    expect(reloadNeeded).toMatchObject({ ok: false, error: 'no_ammo' });
+  });
+
+  it('explodes a rocket ground shot at the impact hex', () => {
+    const shooter = player({
+      equipment: {
+        weaponId: 'rpg7',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+      weaponCharges: 1,
+      ammoPools: { heavy: 5 },
+    });
+    const state = makeState([
+      shooter,
+      mob('mob_1', 'rust_hulk', { q: 3, r: 3 }),
+    ]);
+    const result = act(
+      state,
+      { type: 'shoot', to: { q: 2, r: 3 } },
+      Array(20).fill(0),
+    );
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(
+      result.newState.participants.find((entry) => entry.id === 'mob_1')!.hp,
+    ).toBeLessThan(90);
+    expect(
+      result.logEntries.some((entry) => (entry.meta as { blast?: { kind?: string } } | undefined)?.blast?.kind === 'rocket'),
+    ).toBe(true);
+  });
+
   it('allows friendly fire when the blast catches the player', () => {
     const state = makeState([player(), mob('mob_1', 'rust_hulk', { q: 5, r: 3 })]);
     const result = act(

@@ -265,6 +265,15 @@ export const SpecialWeaponsConfigSchema = z
     energyOverheatPenalty: z.number().int().min(0),
     flashHitPenalty: z.number().int().min(0),
     burnDamagePerRound: z.number().int().min(0),
+    // v0.37: a rocket is an area weapon even on a direct hit. The direct
+    // target takes normal shot damage; every other participant within the
+    // radius takes the neighbour share.
+    rocketBlast: z
+      .object({
+        radius: z.number().int().min(0).max(2).default(1),
+        neighborDamageMult: z.number().min(0).max(1).default(0.5),
+      })
+      .default({ radius: 1, neighborDamageMult: 0.5 }),
   })
   .superRefine((cfg, ctx) => {
     // A forced reload at or before the overheat threshold would make the

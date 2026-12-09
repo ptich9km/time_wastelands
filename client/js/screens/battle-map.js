@@ -22,6 +22,8 @@ import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
 import { bossArt, bossClipFromEntry, bossClipPriority } from '../battle/boss-sprites.js';
 import { robotArt } from '../battle/robot-sprites.js';
 import { mobArt, mobClipFromEntry } from '../battle/mob-sprites.js';
+import { effectProfile, weaponEffectKind } from '../battle/weapon-effects.js';
+import { preloadVfxSprites } from '../battle/vfx-sprites.js';
 import {
   ARMOR_ANGLE_MULT,
   buildPath,
@@ -35,9 +37,10 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
 const RECONNECT_DELAY_MS = 2000;
 const MAX_RECONNECTS = 5;
 const ACTION_TIMEOUT_MS = 10_000;
-// Let the last hit / death animation and HP bar transition play before the
-// full-screen result overlay covers the map.
-const RESULT_DELAY_MS = 900;
+// Let the last hit / death animation, projectile flight and blast ring play
+// before the full-screen result overlay covers the map. A rocket needs ~430 ms
+// of flight plus a ~750 ms blast, so 900 ms cut the explosion in half.
+const RESULT_DELAY_MS = 1400;
 const LOG_LIMIT = 20;
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
@@ -282,7 +285,7 @@ function targetOfEntry(entry, participants) {
 
 // Compare the last rendered state with the broadcast one. Only fresh log
 // entries and HP/position deltas produce effects, so reconnects stay silent.
-export function detectEffects(previous, next) {
+export function detectEffects(previous, next, options = {}) {
   const effects = {
     hits: [],
     misses: [],
@@ -290,6 +293,11 @@ export function detectEffects(previous, next) {
     heals: [],
     stances: [],
     moves: [],
+    // v0.37: every shot becomes a projectile/tracer; every blast becomes an
+    // area overlay. Kept separate from `hits` because one shot can hit several
+    // participants (explosions) or none (ground fire).
+    shots: [],
+    blasts: [],
     playerAttack: null,
     playerFire: false,
     reload: false,
@@ -414,6 +422,49 @@ export function detectEffects(previous, next) {
   if (oldPlayer && player && player.weaponCharges > oldPlayer.weaponCharges) {
     effects.reload = true;
   }
+  const weaponKindFor =
+    typeof options.weaponKindFor === 'function'
+      ? options.weaponKindFor
+      : () => 'bullet';
+  const seenBlasts = new Set();
+  for (const entry of fresh) {
+    const meta = entry.meta;
+    if (!meta) continue;
+    if (meta.shot || meta.throw) {
+      const shooter = next.participants.find((p) => p.id === entry.actor) ?? null;
+      const target = meta.targetId
+        ? next.participants.find((p) => p.id === meta.targetId)
+        : null;
+      const to = meta.to ?? target?.hex ?? null;
+      if (shooter && to) {
+        const kind = meta.throw
+          ? 'grenade'
+          : meta.flare
+            ? 'flare'
+            : weaponKindFor(shooter) || 'bullet';
+        effects.shots.push({
+          from: shooter.hex,
+          to,
+          kind,
+          explode: Boolean(meta.blast),
+          actor: shooter.id,
+          targetId: meta.targetId ?? null,
+        });
+      }
+    }
+    const blast = meta.blast;
+    if (blast?.center) {
+      const key = `${blast.center.q},${blast.center.r}`;
+      if (!seenBlasts.has(key)) {
+        seenBlasts.add(key);
+        effects.blasts.push({
+          center: blast.center,
+          radius: blast.radius ?? 1,
+          kind: blast.kind ?? 'explosion',
+        });
+      }
+    }
+  }
   return effects;
 }
 
@@ -475,6 +526,7 @@ function renderLog(logEl, logButton, log, participants, view) {
 }
 
 export async function renderBattleMap(container, battleId, options = {}) {
+  preloadVfxSprites();
   const el = document.createElement('div');
   el.className = 'battle-screen';
   const BUTTON_ICONS = {
@@ -1644,6 +1696,63 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       audio.playWeaponFire(weaponInfoFor(player));
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
+    // Projectiles and tracers are drawn first; the renderer delays the impact
+    // mark and blast until the projectile reaches the target hex.
+    const shotKeys = new Set();
+    for (const shot of effects.shots) {
+      const duration =
+        ui.mapView?.tracer(shot.from, shot.to, shot.kind, {
+          explode: shot.explode,
+        }) ?? effectProfile(shot.kind).duration;
+      shotKeys.add(`${shot.to.q},${shot.to.r}`);
+      if (shot.explode) {
+        const impactSound =
+          shot.kind === 'flare'
+            ? () => audio.playFlareBurst()
+            : () => audio.playExplosion();
+        setTimeout(() => {
+          if (ui.mapView) impactSound();
+        }, duration);
+      } else if (
+        shot.kind === 'laser' ||
+        shot.kind === 'plasma' ||
+        shot.kind === 'gauss'
+      ) {
+        setTimeout(() => {
+          if (ui.mapView) audio.playImpact(shot.kind);
+        }, duration);
+      }
+    }
+    for (const blast of effects.blasts) {
+      const key = `${blast.center.q},${blast.center.r}`;
+      // A shot's own tracer already draws its blast at landing time.
+      if (shotKeys.has(key)) continue;
+      ui.mapView?.blast(blast.center, blast.radius, blast.kind);
+      audio.playExplosion();
+    }
+    // A rocket/grenade should not show its damage number before it lands.
+    // Shots carry the target hex; explosion hits within one hex inherit the
+    // same flight delay.
+    const delayForHex = (hex) => {
+      let delay = 0;
+      for (const shot of effects.shots) {
+        const duration = effectProfile(shot.kind).duration;
+        if (hex.q === shot.to.q && hex.r === shot.to.r) return duration;
+        if (shot.explode && hexDistance(hex, shot.to) <= 1) {
+          delay = Math.max(delay, duration);
+        }
+      }
+      return delay;
+    };
+    const later = (delay, fn) => {
+      if (delay <= 0) {
+        fn();
+        return;
+      }
+      setTimeout(() => {
+        if (ui.mapView) fn();
+      }, delay);
+    };
     for (const hit of effects.hits) {
       const hitClass = hit.burn
         ? 'anim-burn-tick'
@@ -1654,25 +1763,32 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
             : hit.crit
               ? 'anim-crit'
               : 'anim-hit';
-      ui.mapView?.animateHex(hit.participant.hex, hitClass);
-      if (hit.damage !== null) {
-        ui.mapView?.floatingLabel(hit.participant.hex, String(hit.damage), 'damage-number');
-      }
-      if (hit.crit) {
-        ui.mapView?.floatingLabel(hit.participant.hex, t('ui.battle.label.crit'), 'crit-label');
-        audio.playCrit();
-      } else {
-        audio.playHit();
-      }
+      later(hit.burn ? 0 : delayForHex(hit.participant.hex), () => {
+        ui.mapView?.animateHex(hit.participant.hex, hitClass);
+        if (hit.damage !== null) {
+          ui.mapView?.floatingLabel(hit.participant.hex, String(hit.damage), 'damage-number');
+        }
+        if (hit.crit) {
+          ui.mapView?.floatingLabel(hit.participant.hex, t('ui.battle.label.crit'), 'crit-label');
+          audio.playCrit();
+        } else if (!hit.explosion && !hit.flare) {
+          // The delayed blast sound owns explosive hits.
+          audio.playHit();
+        }
+      });
     }
     for (const target of effects.misses) {
-      ui.mapView?.animateHex(target.hex, 'anim-miss');
-      ui.mapView?.floatingLabel(target.hex, t('ui.battle.label.miss'), 'miss-label');
-      audio.playMiss();
+      later(delayForHex(target.hex), () => {
+        ui.mapView?.animateHex(target.hex, 'anim-miss');
+        ui.mapView?.floatingLabel(target.hex, t('ui.battle.label.miss'), 'miss-label');
+        audio.playMiss();
+      });
     }
     for (const dead of effects.deaths) {
-      ui.mapView?.animateHex(dead.hex, 'anim-death');
-      audio.playDeath();
+      later(delayForHex(dead.hex), () => {
+        ui.mapView?.animateHex(dead.hex, 'anim-death');
+        audio.playDeath();
+      });
     }
     for (const healed of effects.heals) {
       flashHeal(healed.id);
@@ -1690,7 +1806,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   }
 
   function handleStateMessage(state, animate = true) {
-    const effects = animate ? detectEffects(ui.state, state) : null;
+    const effects = animate
+      ? detectEffects(ui.state, state, {
+          weaponKindFor: (participant) =>
+            weaponEffectKind(weaponInfoFor(participant)),
+        })
+      : null;
     applyState(state);
     if (effects) playEffects(effects);
   }

@@ -25,7 +25,8 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 export SEED_TEST_CHARACTERS=1
 
 printf '\n  Тестовый аккаунт: tester / tester123\n'
-printf '  Персонажи: Арсенал, Спецоружие, Крафт, Торговля, Броня, Фракции\n\n'
+printf '  Персонажи: Арсенал, Спецоружие, Крафт, Торговля, Броня, Фракции\n'
+printf '  Превью 22 уровня: preview / preview123 → Тест-Гранатомёты\n\n'
 
 # Seed before the launcher: this also works when the main server is already
 # running (SQLite WAL allows a second writer), so the user does not have to
@@ -34,6 +35,9 @@ if [[ -x "$ROOT/.tools/node/bin/node" ]]; then
   GAME_DB="${GAME_DB:-$ROOT/game.db}" \
     "$ROOT/.tools/node/bin/node" "$ROOT/node_modules/tsx/dist/cli.mjs" \
     "$ROOT/server/scripts/seed-test-character.ts" || true
+  GAME_DB="${GAME_DB:-$ROOT/game.db}" \
+    "$ROOT/.tools/node/bin/node" "$ROOT/node_modules/tsx/dist/cli.mjs" \
+    "$ROOT/server/scripts/seed-preview-character.ts" || true
 fi
 
 exec "$ROOT/start-game.sh" "$@"

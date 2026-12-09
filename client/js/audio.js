@@ -30,6 +30,14 @@ export function weaponFireSound(info) {
   if (!info) return null;
   const tags = Array.isArray(info.tags) ? info.tags : [];
   const category = info.category ?? '';
+  // v0.37: launchers, Gauss and energy weapons have their own synthesized
+  // profiles. They used to fall through to the machine-gun sample.
+  if (tags.includes('launcher') || tags.includes('rocket')) return 'rocket';
+  if (tags.includes('gauss')) return 'gauss';
+  if (category === 'flare' || tags.includes('flare')) return 'flare';
+  if (category === 'energy' || tags.includes('energy')) {
+    return /plasma/i.test(info.id ?? '') ? 'plasma' : 'laser';
+  }
   if (tags.includes('shotgun')) return 'shotgun';
   if (category === 'sniper' || tags.includes('sniper')) return 'sniper';
   if (category === 'heavy' || tags.includes('machine_gun')) return 'mg';
@@ -55,6 +63,15 @@ export function weaponReloadSound(info) {
   if (!info) return null;
   const tags = Array.isArray(info.tags) ? info.tags : [];
   const category = info.category ?? '';
+  if (
+    tags.includes('launcher') ||
+    tags.includes('rocket') ||
+    tags.includes('gauss') ||
+    tags.includes('energy') ||
+    category === 'energy'
+  ) {
+    return 'reload_rifle';
+  }
   if (tags.includes('shotgun')) return 'reload_shotgun';
   if (category === 'light' || tags.includes('pistol')) return 'reload_pistol';
   if (
@@ -243,8 +260,67 @@ export class AudioSynth {
     const name = weaponFireSound(info);
     if (this.playSfx(name, 0.75)) return;
     if (!this.ready()) return;
-    this.noise({ duration: 0.12, freq: 1400, filterType: 'lowpass', gain: 0.22 });
-    this.tone({ wave: 'square', from: 160, to: 70, duration: 0.08, gain: 0.12 });
+    switch (name) {
+      case 'rocket':
+        // Launch thump plus a short exhaust whoosh; the boom is played when
+        // the projectile lands.
+        this.tone({ wave: 'sawtooth', from: 110, to: 45, duration: 0.2, gain: 0.24 });
+        this.noise({ duration: 0.32, freq: 650, filterType: 'lowpass', gain: 0.2 });
+        break;
+      case 'laser':
+        this.tone({ wave: 'sawtooth', from: 1800, to: 420, duration: 0.12, gain: 0.14 });
+        this.tone({ wave: 'square', from: 900, to: 300, duration: 0.08, gain: 0.08 });
+        break;
+      case 'plasma':
+        this.tone({ wave: 'sine', from: 320, to: 980, duration: 0.14, gain: 0.14 });
+        this.noise({ duration: 0.16, freq: 1200, filterType: 'bandpass', gain: 0.1 });
+        break;
+      case 'gauss':
+        this.noise({ duration: 0.07, freq: 3200, filterType: 'highpass', gain: 0.2 });
+        this.tone({ wave: 'square', from: 1400, to: 220, duration: 0.08, gain: 0.12 });
+        break;
+      case 'flare':
+        this.noise({ duration: 0.18, freq: 900, filterType: 'bandpass', gain: 0.16 });
+        this.tone({ from: 420, to: 180, duration: 0.16, gain: 0.1 });
+        break;
+      default:
+        this.noise({ duration: 0.12, freq: 1400, filterType: 'lowpass', gain: 0.22 });
+        this.tone({ wave: 'square', from: 160, to: 70, duration: 0.08, gain: 0.12 });
+        break;
+    }
+  }
+
+  /** Rocket/grenade impact. The caller delays this until the projectile lands. */
+  playExplosion() {
+    if (!this.ready()) return;
+    this.noise({ duration: 0.6, freq: 180, filterType: 'lowpass', gain: 0.42 });
+    this.tone({ from: 78, to: 28, duration: 0.5, gain: 0.3 });
+    this.tone({ wave: 'square', from: 140, to: 40, duration: 0.16, gain: 0.14 });
+    this.noise({ duration: 0.22, freq: 2400, filterType: 'highpass', gain: 0.08 });
+  }
+
+  /** Flare pop: bright crack plus a short sizzle, not a rocket boom. */
+  playFlareBurst() {
+    if (!this.ready()) return;
+    this.noise({ duration: 0.16, freq: 2600, filterType: 'highpass', gain: 0.18 });
+    this.tone({ from: 900, to: 320, duration: 0.2, gain: 0.12 });
+    this.noise({ duration: 0.35, freq: 700, filterType: 'bandpass', gain: 0.08 });
+  }
+
+  /** Small impact tick for a laser/plasma/Gauss hit on the ground. */
+  playImpact(kind = 'bullet') {
+    if (!this.ready()) return;
+    if (kind === 'laser') {
+      this.noise({ duration: 0.1, freq: 3000, filterType: 'highpass', gain: 0.12 });
+      this.tone({ from: 1200, to: 300, duration: 0.08, gain: 0.08 });
+    } else if (kind === 'plasma') {
+      this.tone({ from: 220, to: 90, duration: 0.12, gain: 0.12 });
+      this.noise({ duration: 0.14, freq: 1400, filterType: 'bandpass', gain: 0.1 });
+    } else if (kind === 'gauss') {
+      this.noise({ duration: 0.06, freq: 3600, filterType: 'highpass', gain: 0.14 });
+    } else {
+      this.noise({ duration: 0.05, freq: 1800, filterType: 'highpass', gain: 0.06 });
+    }
   }
 
   /** Reload foley by weapon class, with the synthesized clicks as fallback. */

@@ -139,8 +139,9 @@ describe('v0.6 armor sets', () => {
     expect(trained.has('craft_assault_vest')).toBe(true);
     expect(trained.has('craft_operator_helmet')).toBe(false);
     const scrolls = ITEMS.filter((entry) => entry.type === 'recipe');
-    // v0.32: faction blueprints are scroll items too (65 + 131).
-    expect(scrolls).toHaveLength(196);
+    // v0.36: 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction
+    // gun blueprints + 24 faction launcher blueprints.
+    expect(scrolls).toHaveLength(218);
     // This test is about the armour tier scrolls; faction blueprints live at
     // lower character gates, so scope the level check to armour outputs.
     const armorScrolls = scrolls.filter((scroll) => {

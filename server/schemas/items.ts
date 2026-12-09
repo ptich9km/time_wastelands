@@ -11,7 +11,7 @@ export const WeaponCategorySchema = z.enum([
   'light', 'medium', 'heavy', 'sniper', 'melee', 'flare', 'energy',
 ]);
 // v0.2-C5: "energy" added for plasma weapons. v0.5: flare cartridges.
-export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy', 'flare']);
+export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy', 'flare', 'rocket']);
 export const ArmorSlotSchema = z.enum(['head', 'torso', 'jacket', 'legs', 'boots']);
 export const EffectKindSchema = z.enum(['poison', 'bleed', 'stun', 'burn', 'smoke', 'flash']);
 

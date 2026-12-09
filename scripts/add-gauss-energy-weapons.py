@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Art 32: the Gauss, rocket and energy weapon families.
+"""Art 32: the Gauss and energy weapon families (v0.36 split the rocket launchers into add-real-launchers.py).
 
 `art_extraction/32-high-level-weapons.md` ordered two atlases and a table of
 items. This script materialises that table: it adds the weapons, their recipes
@@ -289,129 +289,12 @@ WEAPONS = [
         "req": {"str": 11, "per": 10},
         "icon": "🔭",
     },
-    # --- rocket launchers (ammo: heavy) --------------------------------------
-    {
-        "id": "rpg_light",
-        "name": "Реактивная труба",
-        "name_en": "Light rocket tube",
-        "desc": "Одноразовая труба с одной ракетой: дешёвый тяжёлый аргумент.",
-        "desc_en": "A single-shot tube: the cheap heavy argument.",
-        "level": 4,
-        "gate": 12,
-        "category": "heavy",
-        "damage": (40, 60),
-        "range": 5,
-        "pen": 60,
-        "charges": 1,
-        "burst": 1,
-        "ap": 14,
-        "reload_ap": 8,
-        "price": 3400,
-        "weight": 6.0,
-        "durability": 90,
-        "rarity": "rare",
-        "req": {"str": 8},
-        "icon": "🚀",
-    },
-    {
-        "id": "rpg_standard",
-        "name": "Реактивный гранатомёт",
-        "name_en": "Rocket launcher",
-        "desc": "Перезаряжаемый гранатомёт с магазином на две ракеты.",
-        "desc_en": "A reloadable launcher with a two-rocket magazine.",
-        "level": 5,
-        "gate": 14,
-        "category": "heavy",
-        "damage": (52, 78),
-        "range": 6,
-        "pen": 70,
-        "charges": 2,
-        "burst": 1,
-        "ap": 15,
-        "reload_ap": 9,
-        "price": 6800,
-        "weight": 9.0,
-        "durability": 100,
-        "rarity": "epic",
-        "req": {"str": 9},
-        "icon": "🚀",
-    },
-    {
-        "id": "rpg_heavy",
-        "name": "Тяжёлый гранатомёт",
-        "name_en": "Heavy rocket launcher",
-        "desc": "Широкая труба и два подвесных заряда: тяжёлый залп по площади.",
-        "desc_en": "A wide tube with two slung rockets: a heavy area salvo.",
-        "level": 6,
-        "gate": 16,
-        "category": "heavy",
-        "damage": (66, 96),
-        "range": 6,
-        "pen": 78,
-        "charges": 3,
-        "burst": 1,
-        "ap": 16,
-        "reload_ap": 9,
-        "price": 12000,
-        "weight": 12.0,
-        "durability": 110,
-        "rarity": "epic",
-        "req": {"str": 10},
-        "icon": "🚀",
-    },
-    {
-        "id": "rocket_lance",
-        "name": "Ракетное копьё",
-        "name_en": "Rocket lance",
-        "desc": "Бронебойная ракета с заострённым наконечником: пробивает тяжёлую броню.",
-        "desc_en": "An armour-piercing rocket with a pointed head: punches through heavy plates.",
-        "level": 7,
-        "gate": 19,
-        "category": "heavy",
-        "damage": (84, 120),
-        "range": 7,
-        "pen": 88,
-        "charges": 2,
-        "burst": 1,
-        "ap": 17,
-        "reload_ap": 10,
-        "price": 26000,
-        "weight": 13.0,
-        "durability": 120,
-        "rarity": "epic",
-        "req": {"str": 12},
-        "icon": "🚀",
-    },
-    {
-        "id": "siege_launcher",
-        "name": "Осадный гранатомёт",
-        "name_en": "Siege launcher",
-        "desc": "Квадратный раструб и сошки: осадный залп на четыре заряда.",
-        "desc_en": "A square muzzle and a bipod: a four-round siege salvo.",
-        "level": 8,
-        "gate": 22,
-        "category": "heavy",
-        "damage": (104, 150),
-        "range": 6,
-        "pen": 95,
-        "charges": 4,
-        "burst": 1,
-        "ap": 18,
-        "reload_ap": 10,
-        "price": 46000,
-        "weight": 16.0,
-        "durability": 130,
-        "rarity": "epic",
-        "req": {"str": 13},
-        "icon": "🚀",
-    },
+
 ]
 
 # Tier 7-8 guns are event-only stock, so they come as one-use recipe scrolls.
 SCROLL_TIERS = {
     "gauss_annihilator": 8,
-    "rocket_lance": 7,
-    "siege_launcher": 8,
     "plasma_cannon": 8,
     "fusion_lance": 8,
 }
@@ -430,12 +313,9 @@ SHOP_STOCK = {
         "gauss_scout",
         "energy_rifle",
         "gauss_rifle",
-        "rpg_light",
         "plasma_repeater",
         "gauss_marksman",
-        "rpg_standard",
         "energy_marksman",
-        "rpg_heavy",
     ],
 }
 
@@ -445,12 +325,6 @@ SHOP_STOCK = {
 # its price. Tier-7/8 guns are expensive, so the rare-crystal count carries most
 # of the value.
 RECIPE_INPUTS = {
-    "rocket_lance": [
-        {"itemId": "scrap_metal", "qty": 6},
-        {"itemId": "electronics", "qty": 4},
-        {"itemId": "rare_crystal", "qty": 4},
-        {"itemId": "energy_cell", "qty": 2},
-    ],
     "gauss_annihilator": [
         {"itemId": "scrap_metal", "qty": 8},
         {"itemId": "electronics", "qty": 6},
@@ -470,13 +344,6 @@ RECIPE_INPUTS = {
         {"itemId": "rare_crystal", "qty": 6},
         {"itemId": "energy_cell", "qty": 4},
         {"itemId": "polymer", "qty": 2},
-    ],
-    "siege_launcher": [
-        {"itemId": "scrap_metal", "qty": 10},
-        {"itemId": "electronics", "qty": 8},
-        {"itemId": "rare_crystal", "qty": 6},
-        {"itemId": "energy_cell", "qty": 4},
-        {"itemId": "polymer", "qty": 3},
     ],
 }
 
@@ -520,9 +387,7 @@ def weapon_entry(spec: dict) -> dict:
         "durability": spec["durability"],
         "tags": sorted({
             "firearm",
-            "energy" if spec["category"] == "energy" else "rocket"
-            if spec["category"] == "heavy"
-            else "gauss",
+            "energy" if spec["category"] == "energy" else "gauss",
             "neon" if spec["category"] == "energy" else "heavy",
         }),
         "factionRep": 0,

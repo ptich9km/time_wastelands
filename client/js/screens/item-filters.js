@@ -4,17 +4,22 @@
 
 import { t } from '../i18n.js';
 
-export const ITEM_FILTERS = ['all', 'armor', 'weapon', 'ammo', 'backpack', 'items'];
+export const ITEM_FILTERS = ['all', 'armor', 'weapon', 'launcher', 'ammo', 'backpack', 'items'];
 
-/** Maps an item definition to one of the four UI categories. */
+/** Maps an item definition to one of the UI categories. */
 export function itemCategory(item) {
+  // Launchers are weapons with the `launcher` tag; the separate filter keeps
+  // the 32 RPGs from being buried among a hundred ordinary firearms.
+  if (item?.tags?.includes('launcher')) return 'launcher';
   switch (item?.type) {
     case 'armor':
       return 'armor';
     case 'weapon':
-    case 'throwable':
       return 'weapon';
     case 'ammo':
+    case 'throwable':
+      // Grenades, molotovs, flares and throwing knives are consumable
+      // ammunition in the UI, not firearms.
       return 'ammo';
     case 'backpack':
       return 'backpack';

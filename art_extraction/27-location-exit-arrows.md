@@ -11,6 +11,8 @@
 
 - Источник: `import/atlas_location_exit_arrows.png`
 - Сетка: **4×2**, 8 панелей, 2048×1024 (каждая ячейка 512×512)
+  - **Факт (09.12.2026):** лист пришёл 2048×2048 с раскладкой 4×3
+    (8 панелей в двух верхних рядах); режется `--cols 4 --rows 3`.
 - Фон: плоская маджента `#FF00FF`, без градиента и теней
 - Runtime: `client/assets/icons/ui/exit_<dir>.png`, 48×48
 - Порядок панелей:
@@ -53,10 +55,24 @@ python3 art_extraction/tools/sprite_tools.py check client/assets/icons/ui --expe
 
 ## Подключение в клиенте
 
-Пока используется текстовый fallback (`↑ ↗ → ↘ ↓ ↙ ← ↖`) в
-`.scene-exit`. После нарезки:
+**Сделано (09.12.2026).** Текстовый fallback убран; `location.js` больше не
+пишет `↑ ↗ →`, а CSS рисует PNG:
 
-- добавить `background-image: url('/assets/icons/ui/exit_n.png')` и т.д. для
-  классов `.scene-exit-N` … `.scene-exit-NW`;
-- оставить `aria-label` и `data-tooltip` без изменений;
-- проверить читаемость на 32–34px (текущий размер кнопки) и на 1092×614.
+- `.scene-exit` получил `background-repeat: no-repeat`,
+  `background-position: center`, `background-size: 26px 26px`;
+- каждый `.scene-exit-N` … `.scene-exit-NW` несёт
+  `background-image: url('/assets/icons/ui/exit_<dir>.png')`;
+- `aria-label` и `data-tooltip` остались без изменений.
+
+Нарезка:
+
+```bash
+python3 art_extraction/tools/sprite_tools.py cut-grid \
+  import/atlas_location_exit_arrows.png \
+  --out client/assets/icons/ui \
+  --cols 4 --rows 3 \
+  --names exit_n,exit_ne,exit_e,exit_se,exit_s,exit_sw,exit_w,exit_nw \
+  --canvas-w 48 --canvas-h 48 --figure-h 40 --align center
+```
+
+Проверить читаемость на 32–34px (текущий размер кнопки) и на 1092×614.

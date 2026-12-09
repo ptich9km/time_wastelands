@@ -587,6 +587,58 @@ function applyExplosionDamage(params: {
   return finalDamage;
 }
 
+/**
+ * v0.37: rockets are area weapons. The direct hit uses the normal shot path;
+ * this helper damages everyone else within `specialWeapons.rocketBlast.radius`
+ * (one hex by default). `includeCenter` is true for a ground shot, where the
+ * impact hex itself is the epicentre and nobody took direct damage yet.
+ */
+function applyRocketBlast(params: {
+  state: BattleState;
+  center: HexCoord;
+  baseDamage: number;
+  item: { level: number; pen: number };
+  items: Item[];
+  config: BattleConfig;
+  rng: () => number;
+  lang: Lang;
+  push: (
+    type: BattleLogType,
+    text: string,
+    actor?: string,
+    meta?: Record<string, unknown>,
+  ) => void;
+  playerBonuses?: PerkBonuses;
+  professionBonuses?: Partial<ProfessionBonuses>;
+  armorSkillBonus?: number;
+  skipId?: string;
+  includeCenter: boolean;
+}): void {
+  const blast = params.config.specialWeapons.rocketBlast;
+  for (const target of params.state.participants) {
+    if (target.hp <= 0 || target.id === params.skipId) continue;
+    const distance = hexDistance(params.center, target.hex);
+    if (distance > blast.radius) continue;
+    if (distance === 0 && !params.includeCenter) continue;
+    applyExplosionDamage({
+      state: params.state,
+      target,
+      center: params.center,
+      baseDamage: params.baseDamage,
+      damageMult: distance === 0 ? 1 : blast.neighborDamageMult,
+      item: params.item,
+      items: params.items,
+      config: params.config,
+      rng: params.rng,
+      lang: params.lang,
+      push: params.push,
+      playerBonuses: params.playerBonuses,
+      professionBonuses: params.professionBonuses,
+      armorSkillBonus: params.armorSkillBonus,
+    });
+  }
+}
+
 function randomScatterHex(
   state: BattleState,
   target: HexCoord,
@@ -779,6 +831,13 @@ export function applyAction(params: {
           q: center.q,
           r: center.r,
         }),
+        actorId,
+        {
+          throw: true,
+          from: { ...player.hex },
+          to: { ...center },
+          blast: { center: { ...center }, radius: 1, kind: 'grenade' },
+        },
       );
 
       const baseDamage = rollDamage({ weaponDamage: item.damage, ammoBonus: 0, rng });
@@ -1009,6 +1068,13 @@ export function applyAction(params: {
           q: to.q,
           r: to.r,
         }),
+        actorId,
+        {
+          shot: true,
+          to: { ...to },
+          flare: true,
+          blast: { center: { ...to }, radius: 1, kind: 'flare' },
+        },
       );
       break;
     }
@@ -1036,6 +1102,12 @@ export function applyAction(params: {
       const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
       const zone = action.zone ?? 'torso';
       const groundTo = action.to && !action.targetId ? action.to : null;
+      // v0.37: launchers explode in a one-hex radius. The tag is the contract;
+      // the heavy category alone also contains machine guns.
+      const rocket =
+        weapon.tags?.includes('launcher') === true ||
+        weapon.tags?.includes('rocket') === true;
+      const rocketBlast = config.specialWeapons.rocketBlast;
 
       let target = action.targetId
         ? next.participants.find((p) => p.id === action.targetId)
@@ -1081,6 +1153,13 @@ export function applyAction(params: {
           }
           consumeAmmoRounds(player, weapon.ammoType, 1);
         }
+        const groundBlastBase = rocket
+          ? rollDamage({
+              weaponDamage: weapon.damage,
+              ammoBonus: player.ammoBonus ?? 0,
+              rng,
+            })
+          : 0;
         push(
           'info',
           t('battle.log.shoot_ground', lang, {
@@ -1089,8 +1168,37 @@ export function applyAction(params: {
             r: groundTo.r,
           }),
           actorId,
-          { to: { ...groundTo }, shot: true },
+          {
+            to: { ...groundTo },
+            shot: true,
+            ...(rocket
+              ? {
+                  blast: {
+                    center: { ...groundTo },
+                    radius: rocketBlast.radius,
+                    kind: 'rocket',
+                  },
+                }
+              : {}),
+          },
         );
+        if (rocket) {
+          applyRocketBlast({
+            state: next,
+            center: groundTo,
+            baseDamage: groundBlastBase,
+            item: { level: weapon.level, pen: weapon.pen },
+            items,
+            config,
+            rng,
+            lang,
+            push,
+            playerBonuses: params.playerBonuses,
+            professionBonuses: params.professionBonuses,
+            armorSkillBonus: params.armorSkillBonus,
+            includeCenter: true,
+          });
+        }
         break;
       }
 
@@ -1323,7 +1431,20 @@ export function applyAction(params: {
             zone: zoneName,
           }),
           actorId,
-          { shot: true, targetId: target.id, damage: finalDamage },
+          {
+            shot: true,
+            targetId: target.id,
+            damage: finalDamage,
+            ...(rocket
+              ? {
+                  blast: {
+                    center: { ...target.hex },
+                    radius: rocketBlast.radius,
+                    kind: 'rocket',
+                  },
+                }
+              : {}),
+          },
         );
         if (angle === 'back') {
           // v0.2-A3: report the disabled dodge when the target actually had
@@ -1362,6 +1483,32 @@ export function applyAction(params: {
           'info',
           t('battle.log.burst_end', lang, { hits, total: shotsFired }),
         );
+      }
+      // The direct target already took shot damage; the rocket warhead only
+      // adds the surrounding one-hex blast. A miss leaves a ground impact and
+      // no area damage (the client still draws the impact mark).
+      if (rocket && hits > 0) {
+        const rocketBase = rollDamage({
+          weaponDamage: weapon.damage,
+          ammoBonus: player.ammoBonus ?? 0,
+          rng,
+        });
+        applyRocketBlast({
+          state: next,
+          center: target.hex,
+          baseDamage: rocketBase,
+          item: { level: weapon.level, pen: weapon.pen },
+          items,
+          config,
+          rng,
+          lang,
+          push,
+          playerBonuses: params.playerBonuses,
+          professionBonuses: params.professionBonuses,
+          armorSkillBonus: params.armorSkillBonus,
+          skipId: target.id,
+          includeCenter: false,
+        });
       }
       consumeAmmoRounds(player, weapon.ammoType, shotsFired);
       if (weapon.weaponCategory === 'energy' && shotsFired > 0) {
@@ -2334,7 +2481,10 @@ export function runEnemyTurn(params: {
         });
 
         if (rng() * 100 >= chance.chance) {
-          push('miss', t('battle.log.mob_shoot_miss', lang, { mob: mobLabel }), mob.id);
+          push('miss', t('battle.log.mob_shoot_miss', lang, { mob: mobLabel }), mob.id, {
+            shot: true,
+            targetId: target.id,
+          });
           continue;
         }
 
@@ -2404,6 +2554,7 @@ export function runEnemyTurn(params: {
             dmg: finalDamage,
           }),
           mob.id,
+          { shot: true, targetId: target.id, damage: finalDamage },
         );
         const targetName = target.characterName ?? target.id;
         const zoneName = t(`ui.battle.zone_hp.${decision.zone}`, lang);

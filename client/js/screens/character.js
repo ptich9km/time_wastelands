@@ -15,14 +15,26 @@ import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 import { setById, setPreviewLines } from '../armor-set-lines.js';
+import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
 
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots', 'backpack'];
+// Emoji fallbacks make an empty doll slot readable without generating another
+// icon atlas. Equipped items always use their real 32x32 sprite.
+const SLOT_GLYPHS = {
+  weapon: '🔫',
+  head: '🪖',
+  torso: '🦺',
+  jacket: '🧥',
+  legs: '👖',
+  boots: '🥾',
+  backpack: '🎒',
+};
+// v0.37: Equipment and inventory are one screen. The inventory tab is gone;
+// the doll owns the top of the tab and the item grid sits below it.
 const CHARACTER_TABS = [
   { id: 'overview', labelKey: 'ui.character.tab.overview' },
   { id: 'equipment', labelKey: 'ui.character.tab.equipment' },
-  { id: 'inventory', labelKey: 'ui.character.tab.inventory' },
-  { id: 'skills', labelKey: 'ui.character.tab.skills' },
 ];
 const QUALITY_COLORS = {
   common: '#d4c9b8',
@@ -56,55 +68,26 @@ function statBreakdownText(breakdown) {
 }
 
 function bindStatTooltips(host) {
-  let tooltip = null;
-  let timer = null;
-  let active = null;
-  const hide = () => {
-    if (timer) clearTimeout(timer);
-    timer = null;
-    active = null;
-    tooltip?.classList.remove('visible');
-  };
-  const show = (row) => {
-    const text = row?.dataset?.tooltip;
-    const html = row?.dataset?.tooltipHtml;
-    if (!text && !html) return;
-    if (!tooltip) {
-      tooltip = document.createElement('div');
-      tooltip.className = 'char-stat-tooltip';
-      document.body.append(tooltip);
-    }
-    if (html) tooltip.innerHTML = html;
-    else tooltip.textContent = text;
-    tooltip.classList.add('visible');
-    const rect = row.getBoundingClientRect();
-    const width = tooltip.offsetWidth || 220;
-    const height = tooltip.offsetHeight || 80;
-    const left = Math.max(8, Math.min(window.innerWidth - width - 8, rect.left - width - 10));
-    const top = rect.top + height > window.innerHeight - 8
-      ? Math.max(8, window.innerHeight - height - 8)
-      : rect.top;
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
-  };
   host.addEventListener('mouseover', (event) => {
     const row = event.target instanceof Element
       ? event.target.closest('[data-tooltip], [data-tooltip-html]')
       : null;
-    if (!row || row === active) return;
-    hide();
-    active = row;
-    timer = setTimeout(() => {
-      timer = null;
-      if (active === row) show(row);
-    }, 280);
+    if (!row) return;
+    const text = row.dataset.tooltip;
+    const html = row.dataset.tooltipHtml;
+    if (!text && !html) return;
+    scheduleGameTooltip(row, { text, html, placement: 'left' }, 280);
   });
   host.addEventListener('mouseout', (event) => {
+    const row = event.target instanceof Element
+      ? event.target.closest('[data-tooltip], [data-tooltip-html]')
+      : null;
+    if (!row) return;
     const next = event.relatedTarget instanceof Element
       ? event.relatedTarget.closest('[data-tooltip], [data-tooltip-html]')
       : null;
-    if (next && next === active) return;
-    hide();
+    if (next && next === row) return;
+    hideGameTooltip(row);
   });
 }
 
@@ -258,13 +241,6 @@ export function renderCharacter(root, character, options = {}) {
   el.className = 'char-sheet';
   el.dataset.activeTab = activeTab;
   el.innerHTML = `
-    <div class="char-sheet-head">
-      <span class="char-sheet-name">${character.name}</span>
-      <span>${t('ui.character.level', { level: character.level })}</span>
-      <span class="char-sheet-hp">${t('ui.character.hp', { cur: character.hp_current, max: hpTotal })}</span>
-      <span class="char-sheet-money">🪖 ${t('ui.character.money', { money: character.money })}</span>
-      <span class="char-sheet-location">${locationName}</span>
-    </div>
     <div class="char-tabs" role="tablist" aria-label="${t('ui.character.tabs')}">
       ${CHARACTER_TABS.map((tab) => `
         <button type="button" class="char-tab" id="char-tab-${tab.id}" data-char-tab="${tab.id}" role="tab" aria-controls="char-panel-${tab.id}" aria-selected="false" tabindex="-1">
@@ -367,14 +343,9 @@ export function renderCharacter(root, character, options = {}) {
       </div>
     </div>
     <div class="char-tab-panel" id="char-panel-equipment" data-tab-panel="equipment" role="tabpanel" aria-labelledby="char-tab-equipment"></div>
-    <div class="char-tab-panel" id="char-panel-inventory" data-tab-panel="inventory" role="tabpanel" aria-labelledby="char-tab-inventory"></div>
-    <div class="char-tab-panel" id="char-panel-skills" data-tab-panel="skills" role="tabpanel" aria-labelledby="char-tab-skills">
-      ${skillsPanel(character.skills)}
-    </div>
   `;
   const overviewPanel = el.querySelector('[data-tab-panel="overview"]');
   const equipmentTab = el.querySelector('[data-tab-panel="equipment"]');
-  const inventoryTab = el.querySelector('[data-tab-panel="inventory"]');
   // Duplicated Location/Quests/Map shortcuts are gone: the persistent game nav
   // owns them. Faction, perks and the optional lobby entry stay here.
   if (options.onOpenPerks || options.onOpenFaction || options.onOpenLobby) {
@@ -416,19 +387,22 @@ export function renderCharacter(root, character, options = {}) {
     overviewPanel?.append(nav);
   }
 
-  // Equipment block (loaded async — inventory may not exist yet).
+  // Equipment block (loaded async — inventory may not exist yet). The doll and
+  // the item grid share one tab: a player should see the equipped weapon and
+  // the backpack contents without switching screens.
   const equipPanel = document.createElement('div');
   equipPanel.className = 'panel char-equipment';
+  const equipBody = document.createElement('div');
+  equipBody.className = 'char-equipment-body';
   const inventoryPanel = document.createElement('div');
   inventoryPanel.className = 'panel char-inventory';
-  const inventoryTitle = document.createElement('p');
-  inventoryTitle.className = 'equip-title';
-  inventoryTitle.textContent = t('ui.inventory.title');
   const inventoryBody = document.createElement('div');
   inventoryBody.className = 'char-inventory-body';
-  inventoryPanel.append(inventoryTitle, inventoryBody);
-  equipmentTab?.append(equipPanel);
-  inventoryTab?.append(inventoryPanel);
+  inventoryPanel.append(inventoryBody);
+  const gearStage = document.createElement('div');
+  gearStage.className = 'char-gear-stage';
+  gearStage.append(equipPanel, inventoryPanel);
+  equipmentTab?.append(gearStage);
 
   async function unequipFromDoll(entry) {
     const res = await unequipItem(entry.inventoryId);
@@ -464,16 +438,11 @@ export function renderCharacter(root, character, options = {}) {
   function renderDoll(data) {
     inventoryData = { ...(inventoryData ?? {}), ...data };
     const armorSets = inventoryData.armorSets;
-    equipPanel.replaceChildren();
-    const title = document.createElement('p');
-    title.className = 'equip-title';
-    title.textContent = t('ui.inventory.slot.title');
-    equipPanel.append(title);
 
     const equippedItems = [];
     const entriesBySlot = new Map();
     for (const slot of SLOT_ORDER) {
-      const eq = data.equipped[slot];
+      const eq = data.equipped?.[slot];
       const entry = eq ? data.items.find((i) => i.inventoryId === eq.inventoryId) : null;
       if (entry) {
         entriesBySlot.set(slot, entry);
@@ -481,16 +450,87 @@ export function renderCharacter(root, character, options = {}) {
       }
     }
 
+    // One tooltip builder for the doll slots; the inventory grid has its own
+    // richer hover card.
+    function itemTip(entry) {
+      const tip = [];
+      const color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+      tip.push(
+        `<div class="tooltip-title" style="color:${color}">${escapeAttr(
+          t(entry.item.nameKey),
+        )}</div>`,
+      );
+      if (entry.item.descriptionKey) {
+        tip.push(
+          `<div class="tooltip-desc">${escapeAttr(t(entry.item.descriptionKey))}</div>`,
+        );
+      }
+      const stats = itemStatsText(entry.item, entry.baseItem);
+      if (stats) {
+        const tone = statBuffed(entry.item, entry.baseItem)
+          ? ' stat-buffed'
+          : statDebuffed(entry.item, entry.baseItem)
+            ? ' stat-debuffed'
+            : '';
+        tip.push(`<div class="tooltip-line${tone}">${escapeAttr(stats)}</div>`);
+      }
+      if (entry.condition) {
+        tip.push(
+          `<div class="tooltip-line">${escapeAttr(
+            t('ui.inventory.detail.durability', {
+              cur: entry.condition.current,
+              max: entry.condition.max,
+              base: entry.condition.base,
+            }),
+          )}</div>`,
+        );
+      }
+      const set = setById(armorSets, entry.item.setId);
+      if (set) {
+        const pieces = equippedItems.filter(
+          (piece) => piece.setId === entry.item.setId,
+        ).length;
+        for (const line of setPreviewLines(
+          set,
+          armorSets,
+          pieces,
+          set.items?.length ?? 5,
+        )) {
+          tip.push(`<div class="tooltip-set">${escapeAttr(line)}</div>`);
+        }
+      }
+      tip.push(
+        `<div class="tooltip-price">${escapeAttr(
+          t('ui.inventory.detail.price', { price: entry.item.price }),
+        )}</div>`,
+      );
+      return tip.join('');
+    }
+
     const doll = document.createElement('div');
     doll.className = 'char-doll';
 
     const figure = document.createElement('div');
     figure.className = 'char-doll-figure-wrap';
+    const caption = document.createElement('div');
+    caption.className = 'char-doll-caption';
+    const captionName = document.createElement('span');
+    captionName.className = 'char-doll-caption-name';
+    captionName.textContent = character.name;
+    const captionMeta = document.createElement('span');
+    captionMeta.className = 'char-doll-caption-meta';
+    captionMeta.textContent = `${t('ui.character.level', {
+      level: character.level,
+    })} · ${t('ui.character.hp', {
+      cur: character.hp_current,
+      max: hpTotal,
+    })}`;
+    caption.append(captionName, captionMeta);
     const img = document.createElement('img');
     img.className = 'char-doll-figure';
     img.src = playerFrameUrl('idle', 0, playerSpriteDir(character.gender, character.armorClass));
     img.alt = t('ui.character.doll.alt');
-    figure.append(img);
+    figure.append(caption, img);
 
     const totals = armorTotals(equippedItems);
     const setFlat = character.armorBreakdown?.setFlat ?? 0;
@@ -524,11 +564,18 @@ export function renderCharacter(root, character, options = {}) {
       row.append(label, value);
       totalsEl.append(row);
     }
-    const hint = document.createElement('p');
-    hint.className = 'char-doll-hint';
-    hint.textContent = t('ui.character.doll.hint');
-    totalsEl.append(hint);
-    figure.append(totalsEl);
+    const side = document.createElement('div');
+    side.className = 'char-gear-side';
+    side.append(totalsEl);
+    // The right half of the old centered doll was dead space. Put the skill
+    // summary there instead of forcing a tab switch for the same numbers.
+    const skills = document.createElement('div');
+    skills.className = 'char-gear-skills';
+    skills.innerHTML = skillsPanel(character.skills);
+    side.append(skills);
+    const error = document.createElement('p');
+    error.className = 'char-doll-hint';
+    side.append(error);
 
     doll.append(figure);
 
@@ -537,6 +584,7 @@ export function renderCharacter(root, character, options = {}) {
       const cell = document.createElement('div');
       cell.className = 'equip-slot char-doll-slot';
       cell.style.gridArea = slot;
+      cell.dataset.slot = slot;
 
       const label = document.createElement('span');
       label.className = 'equip-slot-label';
@@ -544,13 +592,20 @@ export function renderCharacter(root, character, options = {}) {
       cell.append(label);
 
       if (entry) {
-        const icon = itemIcon(entry.item, '❓', 'equip-slot-icon item-icon');
+        cell.classList.add('filled');
+        if (entry.quality) cell.dataset.quality = entry.quality;
+        if (entry.item?.type) cell.dataset.itemType = entry.item.type;
+        const iconWrap = document.createElement('span');
+        iconWrap.className = 'equip-slot-icon-wrap';
+        iconWrap.append(
+          itemIcon(entry.item, SLOT_GLYPHS[slot] ?? '❓', 'equip-slot-icon item-icon'),
+        );
         const name = document.createElement('span');
         name.className = 'equip-slot-name';
         name.textContent = t(entry.item.nameKey);
         name.style.color =
           QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
-        cell.append(icon, name);
+        cell.append(iconWrap, name);
 
         const stats = itemStatsText(entry.item, entry.baseItem);
         if (stats) {
@@ -562,72 +617,47 @@ export function renderCharacter(root, character, options = {}) {
           cell.append(statsEl);
         }
 
-        const tip = [];
-        const color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
-        tip.push(
-          `<div class="tooltip-title" style="color:${color}">${escapeAttr(
-            t(entry.item.nameKey),
-          )}</div>`,
-        );
-        if (entry.item.descriptionKey) {
-          tip.push(
-            `<div class="tooltip-desc">${escapeAttr(t(entry.item.descriptionKey))}</div>`,
-          );
-        }
-        if (stats) {
-          const tone = statBuffed(entry.item, entry.baseItem)
-            ? ' stat-buffed'
-            : statDebuffed(entry.item, entry.baseItem)
-              ? ' stat-debuffed'
-              : '';
-          tip.push(`<div class="tooltip-line${tone}">${escapeAttr(stats)}</div>`);
-        }
-        if (entry.condition) {
-          tip.push(
-            `<div class="tooltip-line">${escapeAttr(
-              t('ui.inventory.detail.durability', {
-                cur: entry.condition.current,
-                max: entry.condition.max,
-                base: entry.condition.base,
-              }),
-            )}</div>`,
-          );
-        }
-        const set = setById(armorSets, entry.item.setId);
-        if (set) {
-          const pieces = equippedItems.filter(
-            (piece) => piece.setId === entry.item.setId,
-          ).length;
-          for (const line of setPreviewLines(
-            set,
-            armorSets,
-            pieces,
-            set.items?.length ?? 5,
-          )) {
-            tip.push(`<div class="tooltip-set">${escapeAttr(line)}</div>`);
-          }
-        }
-        tip.push(
-          `<div class="tooltip-price">${escapeAttr(
-            t('ui.inventory.detail.price', { price: entry.item.price }),
-          )}</div>`,
-        );
-        cell.dataset.tooltipHtml = tip.join('');
+        cell.dataset.tooltipHtml = itemTip(entry);
         cell.classList.add('clickable');
         cell.addEventListener('click', () => {
           void unequipFromDoll(entry);
         });
       } else {
         cell.classList.add('empty');
+        const glyph = document.createElement('span');
+        glyph.className = 'equip-slot-glyph';
+        glyph.textContent = SLOT_GLYPHS[slot] ?? '·';
         const empty = document.createElement('span');
         empty.className = 'equip-slot-empty';
         empty.textContent = t('ui.inventory.slot.empty');
-        cell.append(empty);
+        cell.append(glyph, empty);
       }
       doll.append(cell);
     }
 
-    equipPanel.append(doll);
+    // The left stack gets a currency slot opposite the backpack: army tags are
+    // the UI currency (`characters.money`), but they deserve the same art slot.
+    const tag = document.createElement('div');
+    tag.className = 'equip-slot char-doll-slot char-doll-tag';
+    tag.style.gridArea = 'army_tag';
+    tag.dataset.slot = 'army_tag';
+    const tagIcon = document.createElement('span');
+    tagIcon.className = 'equip-slot-icon-wrap';
+    tagIcon.append(
+      itemIcon(
+        { icon: '🪖', iconImage: '/assets/icons/loot/army_tag.png' },
+        '🪖',
+        'equip-slot-icon item-icon',
+      ),
+    );
+    tag.append(tagIcon);
+    // The tag is a named placeholder, not a second money counter. The amount
+    // belongs to the inventory/shop UI; this slot only carries the character.
+    tag.dataset.tooltip = t('ui.character.dog_tag', { name: character.name });
+    doll.append(tag);
+
+    if (!equipBody.isConnected) equipPanel.append(equipBody);
+    equipBody.replaceChildren(doll, side);
   }
 
   (async () => {

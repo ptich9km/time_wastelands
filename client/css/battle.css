@@ -233,6 +233,278 @@ body:has(.battle-screen) .battle-map-svg {
   pointer-events: none;
 }
 
+/* v0.37: projectiles, tracers, blasts and ground scorch. The layer sits above
+   the map SVG but below the floating damage labels and survives `draw()`. */
+.battle-fx-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fx-tracer-line {
+  stroke-linecap: round;
+  opacity: 0;
+  animation: tracer-fade linear forwards;
+}
+
+.fx-tracer-line-bullet {
+  stroke: #ffd27a;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 3px #ffb84a);
+}
+
+.fx-tracer-line-shotgun {
+  stroke: #ffb45a;
+  stroke-width: 1.4;
+  opacity: 0.8;
+}
+
+.fx-tracer-line-sniper {
+  stroke: #ffe8a3;
+  stroke-width: 2.6;
+  filter: drop-shadow(0 0 5px #ffcf66);
+}
+
+.fx-tracer-line-gauss {
+  stroke: #9fe8ff;
+  stroke-width: 3.2;
+  filter: drop-shadow(0 0 7px #4ecbff);
+}
+
+.fx-tracer-line-laser {
+  stroke: #ff5a3c;
+  stroke-width: 3.4;
+  filter: drop-shadow(0 0 8px #ff2a12);
+}
+
+.fx-tracer-line-plasma {
+  stroke: #7dffb0;
+  stroke-width: 3;
+  filter: drop-shadow(0 0 8px #25ff7a);
+}
+
+.fx-tracer-line-flare {
+  stroke: #ff9a3c;
+  stroke-width: 2.2;
+  filter: drop-shadow(0 0 7px #ff6a1a);
+}
+
+.fx-tracer-line-rocket {
+  stroke: #d8b48a;
+  stroke-width: 1.6;
+  stroke-dasharray: 4 6;
+  opacity: 0.75;
+}
+
+.fx-tracer-line-grenade {
+  stroke: #b8c46a;
+  stroke-width: 1.4;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+}
+
+.fx-muzzle {
+  fill: #ffe6a8;
+  filter: drop-shadow(0 0 8px #ffb347);
+  animation: muzzle-flash 160ms ease-out forwards;
+}
+
+.fx-projectile {
+  filter: drop-shadow(0 0 5px rgba(255, 180, 80, 0.8));
+}
+
+.fx-projectile-sprite {
+  image-rendering: auto;
+  filter: drop-shadow(0 0 6px rgba(255, 170, 70, 0.55));
+}
+
+.fx-glow-orb {
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+.fx-impact {
+  animation: impact-in 180ms ease-out;
+}
+
+.fx-scorch {
+  fill: #120b07;
+  opacity: 0.38;
+}
+
+.fx-scorch-core {
+  fill: #2b160b;
+  opacity: 0.34;
+}
+
+.fx-soot {
+  fill: #1a100a;
+  opacity: 0.22;
+}
+
+.fx-debris {
+  stroke: #3a2416;
+  stroke-width: 1.2;
+  opacity: 0.5;
+}
+
+.fx-rocket-exhaust {
+  fill: #ffb35a;
+  opacity: 0.8;
+  filter: drop-shadow(0 0 5px #ff7a1a);
+}
+
+.fx-burn-spot {
+  fill: #ff6a2a;
+  opacity: 0.72;
+  filter: drop-shadow(0 0 6px #ff4d1a);
+}
+
+.fx-burn-ring {
+  fill: none;
+  stroke: #ff8a3c;
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.fx-impact-laser .fx-burn-spot {
+  fill: #ff4d1a;
+  filter: drop-shadow(0 0 7px #ff2a12);
+}
+
+.fx-impact-laser .fx-burn-ring {
+  stroke: #ff7a4a;
+}
+
+.fx-impact-plasma .fx-burn-spot {
+  fill: #39ff88;
+  filter: drop-shadow(0 0 7px #1aff70);
+}
+
+.fx-impact-plasma .fx-burn-ring {
+  stroke: #8dffc0;
+}
+
+.fx-impact-gauss .fx-burn-spot {
+  fill: #7fdcff;
+  filter: drop-shadow(0 0 7px #38c8ff);
+}
+
+.fx-impact-gauss .fx-burn-ring {
+  stroke: #b8edff;
+}
+
+.fx-impact-flare .fx-burn-spot {
+  fill: #ffcf5a;
+  filter: drop-shadow(0 0 8px #ff9a1a);
+}
+
+.fx-bullet-hole {
+  fill: #1a1410;
+  opacity: 0.85;
+}
+
+.fx-bullet-ring {
+  fill: none;
+  stroke: #5a4a3a;
+  stroke-width: 1;
+  opacity: 0.5;
+}
+
+.fx-slash-mark {
+  fill: none;
+  stroke: #d8c9b0;
+  stroke-width: 2;
+  opacity: 0.5;
+}
+
+.fx-blast-cell {
+  fill: rgba(255, 120, 40, 0.55);
+  stroke: #ff9a3c;
+  stroke-width: 3;
+  animation: blast-cell 750ms ease-out forwards;
+}
+
+.fx-blast-flare .fx-blast-cell {
+  fill: rgba(255, 240, 160, 0.35);
+  stroke: #ffe6a0;
+}
+
+.fx-blast-grenade .fx-blast-cell {
+  fill: rgba(255, 80, 30, 0.3);
+  stroke: #ff6a2a;
+}
+
+.fx-blast-ring {
+  fill: none;
+  stroke: #ffd27a;
+  stroke-width: 4;
+  opacity: 0.95;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blast-ring 750ms ease-out forwards;
+}
+
+.fx-blast-core {
+  fill: #fff2c0;
+  opacity: 0.95;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blast-core 450ms ease-out forwards;
+}
+
+.fx-melee-slash {
+  fill: none;
+  stroke: #f0e0c0;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 60;
+  filter: drop-shadow(0 0 4px #c9a227);
+  animation: melee-slash 200ms ease-out forwards;
+}
+
+@keyframes tracer-fade {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes muzzle-flash {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes impact-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes blast-cell {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0; }
+}
+
+@keyframes blast-ring {
+  0% { opacity: 1; transform: scale(0.2); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+@keyframes blast-core {
+  0% { opacity: 1; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+@keyframes melee-slash {
+  0% { opacity: 0; stroke-dashoffset: 60; }
+  20% { opacity: 1; }
+  100% { opacity: 0; stroke-dashoffset: 0; }
+}
+
 .damage-number,
 .miss-label,
 .crit-label {

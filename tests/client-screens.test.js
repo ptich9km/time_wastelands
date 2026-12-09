@@ -17,6 +17,10 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getPerks: vi.fn(),
     takePerk: vi.fn(),
     getShop: vi.fn(),
+    getShopLots: vi.fn(),
+    getShopOrders: vi.fn(),
+    createShopOrder: vi.fn(),
+    cancelShopOrder: vi.fn(),
     getCharacter: vi.fn(),
     buyItem: vi.fn(),
     sellItem: vi.fn(),
@@ -97,6 +101,8 @@ beforeEach(() => {
     status: 200,
     data: { membership: null, factions: [], reputationMax: 100 },
   });
+  api.getShopOrders.mockResolvedValue({ status: 200, data: { orders: [] } });
+  api.getShopLots.mockResolvedValue({ status: 200, data: { lots: [] } });
   resetDungeonCatalog();
   document.body.innerHTML = '<section id="root"></section>';
   root = document.getElementById('root');
@@ -172,12 +178,19 @@ describe('character screen', () => {
     root.querySelector('[data-char-tab="overview"]').click();
     expect(root.querySelector('[data-tab-panel="overview"]').hidden).toBe(false);
     expect(root.querySelector('[data-tab-panel="equipment"]').hidden).toBe(true);
-    expect(root.querySelector('.char-sheet-head').hidden).toBe(false);
+    expect(root.querySelector('.char-sheet-head')).toBeNull();
     expect(onStateChange).toHaveBeenCalledWith({ tab: 'overview' });
 
-    root.querySelector('[data-char-tab="inventory"]').click();
-    expect(root.querySelector('[data-tab-panel="inventory"]').hidden).toBe(false);
-    expect(root.querySelector('.char-sheet-head').hidden).toBe(false);
+    // v0.37: the separate inventory tab is gone; the gear tab owns both the
+    // paper doll and the item grid.
+    expect(root.querySelector('[data-char-tab="inventory"]')).toBeNull();
+    expect(
+      root.querySelector('[data-tab-panel="equipment"] .char-equipment'),
+    ).toBeTruthy();
+    expect(
+      root.querySelector('[data-tab-panel="equipment"] .char-inventory'),
+    ).toBeTruthy();
+    expect(root.querySelector('.char-sheet-head')).toBeNull();
   });
 
   it('renders stats, buttons and async equipment/quest counter', async () => {
@@ -209,9 +222,9 @@ describe('character screen', () => {
     expect(root.querySelector('.char-equipment').textContent).toContain(
       t('item.rusty_pipe.name'),
     );
-    // Seven fixed slots: weapon, head, torso, jacket, legs, boots, backpack.
-    // The old equipment rows could visually spill outside the panel.
-    expect(root.querySelectorAll('.char-equipment .equip-slot')).toHaveLength(7);
+    // Eight fixed slots: weapon, head, torso, jacket, legs, boots, backpack,
+    // plus the army-tag currency slot.
+    expect(root.querySelectorAll('.char-equipment .equip-slot')).toHaveLength(8);
     const counter = root.querySelector('.char-quests-counter');
     expect(counter.hidden).toBe(false);
     expect(counter.textContent).toContain('2');
@@ -281,12 +294,13 @@ describe('character screen', () => {
       },
       {},
     );
+    await settle();
 
     const rows = root.querySelectorAll('.char-skills .skill-row');
     expect(rows).toHaveLength(3);
-    // Skills live in their own tab instead of pushing the paper doll down.
-    expect(root.querySelector('[data-tab-panel="skills"] .char-skills')).toBeTruthy();
-    expect(root.querySelector('[data-tab-panel="equipment"] .char-skills')).toBeNull();
+    // Skills live in the free right half of the equipment tab, not a third tab.
+    expect(root.querySelector('[data-tab-panel="equipment"] .char-skills')).toBeTruthy();
+    expect(root.querySelector('[data-tab-panel="skills"]')).toBeNull();
     expect(root.querySelector('.char-skills .skill-hint').textContent).toBe(
       t('ui.skills.cap_hint'),
     );
@@ -439,7 +453,7 @@ describe('character screen', () => {
     renderCharacter(root, CHARACTER, { onOpenMap: vi.fn() });
     await settle();
 
-    expect(root.querySelectorAll('.char-doll .char-doll-slot')).toHaveLength(7);
+    expect(root.querySelectorAll('.char-doll .char-doll-slot')).toHaveLength(8);
     const figure = root.querySelector('.char-doll-figure');
     expect(figure.getAttribute('src')).toContain('/assets/player/');
     const totals = [...root.querySelectorAll('.char-doll-total-row')]
@@ -667,6 +681,53 @@ describe('inventory filters', () => {
     expect(root.querySelectorAll('.inv-item')).toHaveLength(3);
   });
 
+  it('separates tagged launchers from ordinary weapons', async () => {
+    const response = inventoryFilterResponse();
+    response.data.items.push({
+      inventoryId: 5,
+      qty: 1,
+      equippedSlot: null,
+      item: {
+        id: 'rpg32',
+        type: 'weapon',
+        tags: ['launcher'],
+        nameKey: 'item.rpg32.name',
+        icon: '🚀',
+      },
+    });
+    api.getInventory.mockResolvedValue(response);
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(5);
+
+    const launcherFilter = [...root.querySelectorAll('.item-filter-btn')].find(
+      (btn) => btn.textContent === t('ui.filter.launcher'),
+    );
+    expect(launcherFilter).toBeTruthy();
+    launcherFilter.click();
+    await settle();
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(1);
+    expect(root.querySelector('.inv-item').textContent).toContain(
+      t('item.rpg32.name'),
+    );
+  });
+
+  it('gives every inventory cell a large icon frame and a hover tooltip', async () => {
+    api.getInventory.mockResolvedValue(inventoryFilterResponse());
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const card = [...root.querySelectorAll('.inv-item')].find((entry) =>
+      entry.textContent.includes(t('item.army_vest.name')),
+    );
+    expect(card).toBeTruthy();
+    expect(card.querySelector('.inv-item-icon-wrap')).toBeTruthy();
+    expect(card.dataset.itemTooltip).toContain(t('item.army_vest.name'));
+    expect(card.dataset.itemTooltip).toContain(
+      t('ui.inventory.detail.price', { price: 280 }),
+    );
+  });
+
   it('opens the first visible item description instead of leaving an empty frame', async () => {
     api.getInventory.mockResolvedValue(inventoryFilterResponse());
     renderInventory(root, { onCharacter: vi.fn() });
@@ -789,6 +850,34 @@ describe('inventory filters', () => {
 
     click(t('ui.filter.all'));
     expect(root.querySelectorAll('.inv-item')).toHaveLength(4);
+  });
+
+  it('includes thrown weapons in the ammunition filter', async () => {
+    const response = inventoryFilterResponse();
+    response.data.items.push({
+      inventoryId: 6,
+      qty: 2,
+      equippedSlot: null,
+      item: {
+        id: 'grenade_f1',
+        type: 'throwable',
+        nameKey: 'item.grenade_f1.name',
+        rarity: 'common',
+        icon: '💣',
+      },
+    });
+    api.getInventory.mockResolvedValue(response);
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const ammo = [...root.querySelectorAll('.item-filter-btn')].find(
+      (btn) => btn.textContent === t('ui.filter.ammo'),
+    );
+    ammo.click();
+    await settle();
+    expect(root.querySelectorAll('.inv-item')).toHaveLength(2);
+    expect(root.textContent).toContain(t('item.ammo_medium.name'));
+    expect(root.textContent).toContain(t('item.grenade_f1.name'));
   });
 
   it('marks upgraded instance stats in green and shows the delta', async () => {

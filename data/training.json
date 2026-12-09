@@ -34,6 +34,10 @@
       "price": 45
     },
     {
+      "recipeId": "craft_ammo_rocket",
+      "price": 260
+    },
+    {
       "recipeId": "craft_spore_antidote",
       "price": 45
     },
@@ -311,6 +315,26 @@
     },
     {
       "recipeId": "craft_hero_pack_zubr",
+      "price": 2000
+    },
+    {
+      "recipeId": "craft_rpg7",
+      "price": 400
+    },
+    {
+      "recipeId": "craft_m20",
+      "price": 400
+    },
+    {
+      "recipeId": "craft_pf44",
+      "price": 400
+    },
+    {
+      "recipeId": "craft_type69_rpg",
+      "price": 400
+    },
+    {
+      "recipeId": "craft_gauss_magnum",
       "price": 2000
     }
   ]

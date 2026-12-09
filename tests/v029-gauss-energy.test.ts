@@ -1,8 +1,10 @@
-// Art 32 / v0.29: the Gauss, rocket and energy families.
+// Art 32 / v0.29: the Gauss and energy families.
 //
-// Two atlases (`atlas_energy_plasma`, `atlas_gauss_heavy`) were cut into 16
-// weapon icons. The data side is pinned here: tier/gate table, ammo family,
-// icon readability, the tier 7-8 scroll path and shop placement.
+// v0.36 replaced the five invented rocket launchers with real models (see
+// `v036-real-launchers.test.ts`), so this file now covers Gauss and energy only.
+// Two sheets (`atlas_gauss`, `atlas_energy_plasma`) are cut into 13 icons; the
+// data side is pinned here: tier/gate table, ammo family, icon readability, the
+// tier 7-8 scroll path and shop placement.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,15 +30,11 @@ const EXPECTED = {
   gauss_scout: [3, 9, 'sniper'],
   gauss_rifle: [4, 11, 'sniper'],
   gauss_marksman: [5, 14, 'sniper'],
+  gauss_magnum: [6, 16, 'sniper'],
   gauss_annihilator: [8, 22, 'sniper'],
-  rpg_light: [4, 12, 'heavy'],
-  rpg_standard: [5, 14, 'heavy'],
-  rpg_heavy: [6, 16, 'heavy'],
-  rocket_lance: [7, 19, 'heavy'],
-  siege_launcher: [8, 22, 'heavy'],
 } as const;
 
-const EVENT_ONLY = ['gauss_annihilator', 'rocket_lance', 'siege_launcher', 'plasma_cannon', 'fusion_lance'];
+const EVENT_ONLY = ['gauss_annihilator', 'plasma_cannon', 'fusion_lance'];
 
 function pngHeader(png: Buffer) {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
@@ -145,8 +143,8 @@ describe('v0.29 gauss/rocket/energy families', () => {
   });
 
   it('keeps the bare missile panel out of the game', () => {
-    // Panel 9 of atlas_gauss_heavy is a loose missile, not a launcher; it stays in
-    // import/ as reserve so no item points at it.
+    // The retired atlas_gauss_heavy had a loose missile in panel 9; no item may
+    // point at `missile_reserve` even though the sheet is out of use.
     for (const item of items) {
       expect(item.iconImage ?? '', item.id).not.toContain('missile_reserve');
     }

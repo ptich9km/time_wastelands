@@ -287,9 +287,9 @@ find client/js -name '*.js' -exec node --check {} \;
 - Faction reputation (v0.5): every weapon has `factionRep` (default 0). Exactly one weapon per faction is free; for the Soviets that is `nagant_1895` (0), and all four shops stock it so each department has one buyable gun. `character_reputation` and `character_faction_contracts` live in `schema.sql`; `server/game/entities/faction.ts` is the source of factions, allies, icons, patrol mobs and contracts (Soviet→USA, USA→Soviet, Europe→China, China→Europe; allies Soviet↔China, USA↔Europe). Attacking a patrol costs 15 rep with the victim (floor -100) and advances the enemy contract by one; 3 attacks pay +20 rep. Reputation is settled only after a won battle (`context.factionVictimId`), so attack/retreat does not farm contracts. Patrol mobs are **not** in `data/mobs.json` (that would break the 24-mob/content and sprite tests): they are built by `patrolMob()` in `faction.ts`, and `service.ts` merges `getPatrolMobs()` into `mobsForEngine` and `syncBattle` so the engine and loot can resolve them.
 - Road patrol encounters (v0.5): `POST /api/travel` returns `npcEncounter` (22% chance, only when no mob battle) from `rollRoadEncounter`; the client shows `client/js/screens/travel-encounter.js` — faction icon next to the NPC name, click opens the attack confirmation, then `POST /api/faction/attack { npcId, lang }` starts a normal battle via `buildBattleState` and settles reputation. `client/js/main.js` routes both map and location travel through `handleTravelResult`. `ui.encounter.*` strings are in both dictionaries.
 - Location actors / stub players (v0.6): `location_actors` is seeded once per character by `ensureLocationActors()` from a deterministic PRNG (character id + name), so tests do not consume `Math.random` and a save always gets the same cast. Every location gets **1–10** people, always **1–3 faction members**, the rest are `neutral` or `corsair`; each has a profession, level-scaled weapon, head/torso/arms/legs armour, guaranteed ammo and medkits. v0.7: the cast size is configurable via `server.conf [actors]` (`total` world-wide or `countMin/countMax` per location; `reseed = true` regenerates an existing save). The right-rail `nearby-panel.js` owns “Players nearby” (self → LAN → stubs), with stub attack and ally-side `Help`; rail order is nearby → world → quest. Do not move the list back into the location body. v0.7 panel also shows a compact location brief (control/danger/services/event/battle/caravan), a shared custom tooltip with faction reputation/profession/status but no HP, and collapses more than 12 actors behind “Show all”; reputation comes from `getFactionState()`. One tooltip element is reused via list event delegation — do not add per-row tooltip nodes. `GET /api/location/:id` returns `actors` plus `player` (self) and `lanPlayers` (recently active sessions in the same location, `server/db/presence-repo.ts`, 10-minute TTL); the location screen merges self → LAN players → stubs, shows profession and level, never the weapon, and only stubs have an attack button. `POST /api/actors/:id/attack` starts a battle; a faction victim can pull 1–2 same-faction mates from the location (`rollActorHelpers()`). `rollActorAmbush()` is weighted: neutral/corsair actors ambush most, faction actors almost never, and corsairs are much more likely at farm locations (`dangerLevel >= 30`, mines, ruins). Actor battle mobs are `actor_<id>` built by `actorToMob()`; `service.ts` merges `getActorMobs(db)` into the engine/sync mob list and `markActorsDeadForBattle()` sets a random 10–30 minute `respawn_at`; `refreshLocationActors()` revives due actors with a fresh identity. If you add a new actor source, keep this merge or the engine/loot lookup fails.
-- Faction art (v0.5): `import/firearms_icons_us_v0.3.0.png`, `..._eu_...`, `..._cn_...` were cut into `client/assets/icons/equipment/` (36 each); all 105 non-default icons now have item entries, i18n keys, `factionRep` and shop stock.
+- Faction art (v0.5): `import/firearms_icons_us_v0.3.0.png`, `..._eu_...`, `..._cn_...` were cut into `client/assets/icons/equipment/` (36 each); all 105 non-default icons now have item entries, i18n keys, `factionRep` and shop stock. v0.36 added eight real launchers per faction (44 weapons each).
 - `repair_discount` from the engineer profession is now consumed by the repair endpoint.
-- Full four-faction arsenal (v0.5): 36 weapons per `faction:soviet|usa|europe|china`, all with 32×32 icons, RU/EN keys, `factionRep` gates and shop stock. Each city carries one full faction set (`zarya` Soviet, `pepel` USA, `rusty_key` Europe, `caravan_stop` China); the other factions keep their free starter pistol in every shop.
+- Full four-faction arsenal (v0.5, widened v0.36): 44 weapons per `faction:soviet|usa|europe|china` (36 firearms + 8 launchers), all with 32×32 icons, RU/EN keys, `factionRep` gates and shop stock. Each city carries one full faction set (`zarya` Soviet, `pepel` USA, `rusty_key` Europe, `caravan_stop` China); the other factions keep their free starter pistol in every shop.
 - NPC gear/drop (v0.5): `location_actors.equipment_json` stores a deterministic random weapon and armor set generated from the faction armory by actor level. Gear selection is capped by `200 + level × 200` tags so a level-1 actor cannot guarantee a 12k rifle. `actorToMob(actor, items)` uses the real weapon damage/range/pen, folds visible armor into effective HP (the engine has no mob armor model) and puts the weapon, armor and matching ammo into guaranteed loot, so killing an actor drops the gear they visibly carry.
 - Faction membership (v0.5): `characters.faction_id` is nullable (neutral). `GET /api/faction`, `POST /api/faction/join`, `POST /api/faction/leave`; the client screen is `client/js/screens/faction.js` and the character screen has the entry button. Joining gates faction quests and unlocks the faction shop department through the existing reputation model. `REPUTATION_MIN/MAX` (repo `faction-repo.ts`) clamp standing to -100..100 and `GET /api/faction` exposes `reputationMax`; the character sheet shows the joined faction and current/max reputation under the profession. `GET /api/location/:id` also returns a display-only `player` row; the client puts it first in "Players nearby" with no attack button.
 - Faction quests (v0.5): 12 quests (3 per faction) in `data/quests.json` with `factionId`, given by `*_quartermaster` NPCs in the four faction cities. `getAvailableQuests` reports reason `faction` for non-members; claiming a faction quest adds its `rewards.reputation` to the matching faction. Four new NPCs are added to `data/npcs.json` and the matching `world.json` locations. Each envoy also gives a follow-up `faction_oath_*` quest after the intro; its objective type is `join_faction`, `POST /api/faction/join` calls `onJoinFaction`, and `startQuest` pre-completes it if the character already joined. The faction screen shows the base hint from `ui.faction.join_at_base` so membership is not confused with reputation.
@@ -535,6 +535,19 @@ find client/js -name '*.js' -exec node --check {} \;
 - `psi_kit_perfect` gets `craft_psi_kit_perfect` (L18: 2 refined kits + 2 rare crystals + electronics), granted by `psi_awakening` together with the other two kits.
 - Recipe scrolls (armour tiers 5–8) are drop-only; v0.28 reworked the pool to mob-level proximity and added ordinary-mob drops (see the v0.28 section). Any new `type: "recipe"` item joins that pool automatically.
 
+## v0.36 real launchers, scroll icons and exit arrows
+
+- **Real launchers.** The five invented models (`rpg_light`, `rpg_standard`, `rpg_heavy`, `rocket_lance`, `siege_launcher`) are removed from items/recipes/shops/i18n. In their place: 32 real models, eight per faction, tiers 1–8 — USSR/RF `rpg2 rpg7 rpg18 rpg22 rpg26 rpg29 rpg30 rpg32`, USA `m9a1 m20 m72 m67 m202 smaw javelin m3maaws`, Europe `cgm1 pf44 armbrust lracf1 apilas pf3 eryx nlaw`, China `type56_rpg type69_rpg type65_rr pf89 pf98 hj73 hj8 hj12`. All are `weaponCategory: heavy`, `ammoType: heavy`, `charges` 2–3, AP 15, gates 6/8/10/12/14/16/19/22.
+- Tier 1–2 sit in the owning faction shop (`zarya`/`soviet_base`, `pepel`, `rusty_key`, `caravan`); the v0.31 NPC seed zeroes tier 2, so tier-2 launchers also get a workshop recipe (`craft_rpg7`, `craft_m20`, `craft_pf44`, `craft_type69_rpg`, training price 400). Tiers 3–8 are one-use front-token blueprints generated by `scripts/add-faction-blueprints.py` (24 new offers; total 155).
+- `scripts/add-real-launchers.py` is the idempotent source: removes the five fictional rows and their two scrolls, adds the 32 items with RU/EN names/descriptions, shop stock, tier-2 recipes/training offers. `scripts/add-faction-blueprints.py` must run after it.
+- **Art.** Four sheets `import/atlas_launchers_{ussr,usa,europe,china}.png` (2048²); actual grids USSR/Europe/China 4×3, USA 3×3. Figures came 4–6.5:1 and left-facing: cut with `cut-grid` + `despill`, `thicken_icons.py --max-aspect 1.6`, then mirrored to face right. Details and prompts: `art_extraction/33-real-launchers.md`.
+- **`gauss_magnum`** is now a real item (tier 6, gate 16, sniper, 46–66 damage) with the fifth Gauss icon; shop row + workshop recipe.
+- **Scroll icons.** All 218 `type: "recipe"` items now carry one of four shared 32×32 icons (`scroll_uncommon/rare/epic/blueprint`) instead of the `📜` emoji; faction-tagged scrolls get the blueprint icon. `scripts/add-recipe-icons.py` is idempotent. `tests/v04-assets.test.ts` exempts recipe items from the per-id filename rule.
+- **Exit arrows.** `client/assets/icons/ui/exit_{n,ne,e,se,s,sw,w,nw}.png` (48×48, cut 4×3 from `import/atlas_location_exit_arrows.png`) replace the text `↑ ↗ →` in `location.js`. Each `.scene-exit-<DIR>` has a `background-image`; keep the `aria-label`/`data-tooltip`.
+- **Caravan icon.** `client/assets/icons/ui/service_caravan.png` regenerated (26×21 inside 32×32), no Qwen watermark. Prompt/cut: `art_extraction/34-recipe-scrolls-and-caravan.md`.
+- Tests: `tests/v036-real-launchers.test.ts` (roster, gates, icons, shop/blueprint split, `gauss_magnum`), `v029` narrowed to Gauss/energy, `v028` heavy floor now 6, `v05-*` 44 weapons per faction, counts in `stage-c5`/`stage-c6c`/`v03-craft-jobs`/`v026`/`v06-armor-sets`.
+- Open debt: launchers still use `ammo_heavy` (machine-gun rounds); a dedicated `ammo_rocket` type and icon are not implemented.
+
 ## v0.35 high-level road patrols
 
 - `scalePatrolMob(mob, level)` (in `server/game/entities/faction.ts`) scales the code-level patrol definitions: HP by `(level/base)^1.15`, stats linearly, damage by `^0.9`, penetration `+1.5` per level above the base (capped 90), army-tag loot scales with the level. `getPatrolMob(id, level?)` returns the scaled clone; a lower level never downgrades a patrol and the level is clamped to 22.
@@ -563,7 +576,7 @@ find client/js -name '*.js' -exec node --check {} \;
 
 ## v0.32 faction blueprints for front tokens
 
-- `data/faction-blueprints.json` (131 offers) is the only way to obtain a faction weapon above tier 2: one scroll + one recipe per weapon, sold at the faction base for front tokens. `server/schemas/faction-blueprints.ts` validates the file; `server/schemas/loader.ts` cross-checks the faction, the scroll (`type: "recipe"` + matching `recipeId`), the recipe output and the weapon's faction tag/tier.
+- `data/faction-blueprints.json` (155 offers: 131 firearms + 24 launchers) is the only way to obtain a faction weapon above tier 2: one scroll + one recipe per weapon, sold at the faction base for front tokens. `server/schemas/faction-blueprints.ts` validates the file; `server/schemas/loader.ts` cross-checks the faction, the scroll (`type: "recipe"` + matching `recipeId`), the recipe output and the weapon's faction tag/tier.
 - Prices are tier-based: tokens `3/5/8/12/18/25` and reputation gates `0/10/20/35/50/70` for tiers 3–8. Tier 1–2 faction guns stay on the normal shop counter (starter pistol is free at rep 0).
 - `scripts/add-faction-blueprints.py` generates the offers, recipes, scrolls and RU/EN keys. It sizes recipe inputs from `price * 0.08` so `v06-craft-arbitrage` stays green (worst slack 8); recipe gates equal the weapon character gate, and the scroll copies that gate.
 - `POST /api/faction/blueprints/buy { itemId }` requires standing at the faction base (`not_at_base`), the reputation gate (`reputation`), the tokens (`front_tokens`) and inventory space (`inventory_full`/`needs_backpack`). `GET /api/faction` returns `blueprints[]` with `canBuy`/`reason`, `ownedTokens` and `standing`; the faction screen shows tokens, heat and a «Чертежи фронта» section.
@@ -592,14 +605,13 @@ find client/js -name '*.js' -exec node --check {} \;
 - The energy branch ships one model per high tier (`plasma_pistol` + imported), so the 6–16 character range only gets filled by the art order in `art_extraction/32-high-level-weapons.md` (Gauss, RPG/heavy, energy/plasma).
 - Tests: `tests/v028-level-stretch.test.ts` (gate table, imported fold, ladder bounds, recipe/scroll gates, event tier, city tier bands).
 
-## Art 32 (Gauss, rocket and energy branches) + workshop recipe grouping
+## Art 32 (Gauss and energy branches) + workshop recipe grouping
 
-- Two atlases: `import/atlas_energy_plasma.png` (8 panels, in table order) and `import/atlas_gauss_heavy.png` (10 panels laid out 4+2+4, so it is cut in two passes). Runtime icons: `client/assets/icons/equipment/{energy_pistol,plasma_carbine,energy_rifle,plasma_repeater,energy_marksman,plasma_cannon,fusion_lance,plasma_pistol,gauss_scout,gauss_rifle,gauss_marksman,gauss_annihilator,rpg_light,rocket_lance,rpg_standard,rpg_heavy,siege_launcher}.png`.
-- The Gauss/energy art came back at 3.5–6:1 aspect; every shipped firearm icon is 1.3–1.7:1, so a plain cut yields 26×5…26×15 slivers. `art_extraction/tools/thicken_icons.py --max-aspect 1.6` stretches each figure to 26×16 (idempotent, crops to the alpha bbox first). This is a deliberate distortion of the supplied art — regenerate the sheets at ~2:1 and drop the step. `tests/v029-gauss-energy.test.ts` fails if any of these icons is thinner than 12 px.
-- Panel 9 of the Gauss sheet is a bare missile, not a launcher: it stays out of the game as `missile_reserve` (pinned by the same test). `gauss_magnum` was not drawn, so the Gauss line is 4 models, not 5.
-- Data: `scripts/add-gauss-energy-weapons.py` (idempotent) adds 16 weapons, 5 tier-7/8 scroll+recipe pairs, RU/EN keys and shop placement. Tier 1–6 sit on the base counter (`rusty_key` reaches tier 6; the cheap tiers are spread over Zarya/Pepel/caravan/soviet base), tiers 7–8 are one-use blueprints like armour. Recipe inputs are sized so `vendorSellValue(output) <= Σ input.price·qty`.
-- Gates follow the energy/sniper/heavy ladders: energy 8/11/13/15/17/22, sniper 9/11/14/22, heavy 12/14/16/19/22. The energy branch now starts at character level 8 (`v028` pins the new floor).
-- Counts updated for the new content: `stage-c5` 658 items, `v06-armor-sets`/`v028` 65 scrolls.
+- v0.36 split the old order: the five fictional rocket launchers are gone (see the v0.36 section and `art_extraction/33-real-launchers.md`). Two sheets remain: `import/atlas_gauss.png` (5 panels: scout, rifle, marksman, **magnum**, annihilator) and `import/atlas_energy_plasma.png` (8 panels). `atlas_gauss_heavy.png` is retired; `import/atlas_gauss.png` is cut 4×4 with five names.
+- Both sheets still come back 2.2–2.8:1, so `art_extraction/tools/thicken_icons.py --max-aspect 1.6` remains mandatory (26×9…26×13 → 26×16). Every shipped firearm icon is 1.3–1.7:1. This is a deliberate distortion: the next order must ask for 1.6:1, not 2:1. `tests/v029-gauss-energy.test.ts` fails if any icon is thinner than 12 px.
+- Data: `scripts/add-gauss-energy-weapons.py` (idempotent) now adds **13** weapons (8 energy + 5 Gauss), 3 tier-7/8 scroll+recipe pairs, RU/EN keys and shop placement. `gauss_magnum` (tier 6, gate 16) is added by `scripts/add-real-launchers.py` with a `rusty_key` stock row and a workshop recipe, because v0.31 zeroes NPC stock above tier 1. Recipe inputs keep `vendorSellValue(output) <= Σ input.price·qty`.
+- Gates follow the ladders: energy 8/11/13/15/17/20/22, sniper 9/11/14/16/22.
+- Counts: `stage-c5` 840 items, `v06-armor-sets`/`v028` 218 recipe scrolls, `v03-craft-jobs`/`v026` 84 training offers, `stage-c6c` 327 recipes.
 - Workshop crafting screen: recipes are grouped into per-tier sections (`Уровень N` + the character gate, `19–20` when a section mixes gates) instead of one flat list, and set armour cards carry a light/medium/heavy chip (`.craft-summary-class`, `.craft-output-class`). Grouping comes from `levelGroups()` + `buildLevelGroup()`; the `Броня` filter keeps its set grouping. i18n: `ui.craft.level_group`, `ui.craft.level_group_any`, `ui.craft.req_level_range`.
 
 ## Art 30/31 (icons for professions, workshop background and tabs)
@@ -635,6 +647,103 @@ find client/js -name '*.js' -exec node --check {} \;
   `body:has(.battle-screen) ...` specificity.
 - Tests: `tests/client-battle-attack-ux.test.js` pins the short-viewport
   collapsed roster and the toggle.
+
+## v0.37 character gear screen
+
+- `character.js` has two tabs: overview / equipment. The skills tab was removed
+  when the skill summary moved into the equipment tab's right column. The
+  equipment tab contains `.char-gear-stage` with `.char-equipment` (paper doll
+  plus side column) above `.char-inventory` (item grid). Do not reintroduce a
+  third tab: the player must see gear, zone protection and skills together.
+- The doll is a compact two-column slot stack around a 220px figure. Grid:
+  `head | figure | backpack`, `army_tag | figure | torso`,
+  `jacket | figure | weapon`, `legs | figure | boots`; the backpack is above the
+  torso and the army-tag currency slot is between head and jacket. Slots are
+  76×76px, gap 2px, no labels and no item captions: the art fills the slot.
+  Item name/stats stay in the DOM for accessibility/tests but are visually
+  clipped because the hover tooltip owns that information.
+- The character name is a caption above the figure (`char-doll-caption-name`),
+  with level and HP/max on the next line. The old one-line `char-sheet-head`
+  (name/level/HP/money/location) was removed; money is shown by the army-tag slot
+  and location by the right rail.
+- The right column `.char-gear-side` holds "Защита по зонам" plus a two-column
+  `.char-skills` summary. The skills block uses the plain 1px border/background
+  of the totals panel, not the 16px panel texture. The old floating weapon
+  preview next to the hand is gone; the weapon slot is the only weapon
+  affordance and the character sprite already holds the art in its idle frame.
+- `.char-gear-stage` is capped at 1180px and centered; both `.char-equipment`
+  and `.char-inventory` are 1040px, and the detail column is 280px. The
+  character-sheet top margin/padding is zero so the tabs sit directly under the
+  nav. Do not restore the 19mm gap or make the inventory narrower than the doll.
+- `.inv-grid` is a fixed 66px icon grid (`repeat(auto-fill, 66px)`, 44px
+  icons), not the old vertical rows. Inventory weapon/throwable icons only get
+  `scale(1.04)`; the old 1.22 upscale made the smaller frames look blurry. Cards
+  carry `data-item-tooltip`; `bindInventoryTooltips` uses the shared tooltip
+  manager. The item name is clipped visually (not removed from the DOM) so the
+  grid stays icon-first; do not switch back to labelled cards or drop the
+  tooltip attribute. The "Инвентарь" heading and its panel padding are
+  intentionally removed.
+- Tooltips are centralized in `client/js/tooltip.js`: native `[title]`, stat
+  rows and inventory cards all schedule/hide the same `.game-tooltip` node.
+  `scheduleGameTooltip` replaces the previous target and `hideGameTooltip(target)`
+  ignores a late mouseout from the old card. Do not reintroduce per-list tooltip
+  elements; that was the fast-sweep “stuck tooltip” bug.
+- `item-filters.js` checks the `launcher` tag before the generic `weapon` type,
+  so the 32 RPGs have their own «Гранатомёты» filter (`ui.filter.launcher`).
+  Keep that order: checking `type` first buries them among all firearms.
+- The `preview` / `preview123` account (`Тест-Гранатомёты`, level 22, every
+  item) exists for human art checks. `server/scripts/seed-preview-character.ts`
+  keeps a launcher equipped (RPG-32 unless another launcher is already held);
+  the six `tester` characters stay level 10 and are pinned by
+  `tests/v05-test-seed.test.ts`.
+- Tests: `tests/client-screens.test.js` pins the three tabs, the merged gear
+  tab, the large icon frames and the inventory hover tooltip.
+
+## v0.37 battle projectiles and impacts
+
+- `client/js/battle/weapon-effects.js` is the single weapon→effect mapping
+  (`bullet`, `shotgun`, `sniper`, `gauss`, `laser`, `plasma`, `flare`, `rocket`,
+  `grenade`, `melee`). Each profile owns duration, arc, colour and `explosive`.
+  Add a new family there, not as an if-chain in `battle-map.js`.
+- `hex-render.js` owns a separate `.battle-fx-layer` SVG. Do not append tracers
+  or scorch to the map SVG: `draw()` calls `svg.replaceChildren()` on every WS
+  update and would erase a projectile in flight.
+  `tracer(from, to, kind, { explode })` returns the flight duration;
+  `impact(hex, kind)` adds a persistent ground mark; `blast(center, radius,
+  kind)` draws the one-hex area, ring and soot.
+- `client/js/battle/vfx-sprites.js` maps `import/VFX-atlas.png` to painted
+  projectile frames: `rocket`, `laser`, `plasma`, and `gauss` (railgun row).
+  The cut files are `client/assets/fx/projectiles/*.png` (192×96, transparent).
+  `hex-render` uses `<image>` for those kinds and keeps the procedural flight,
+  impact and blast; bullets, thrown grenades, flares and melee stay procedural.
+  Re-cut with `scripts/cut-vfx-atlas.py`; the script fills the Qwen watermark
+  strip below the last railgun frame. Details: `art_extraction/36-vfx-projectile-atlas.md`.
+- The client reads `meta.shot`, `meta.throw`, `meta.flare` and
+  `meta.blast { center, radius, kind }` from the battle log. Never infer an
+  explosion by matching translated log text.
+- Server: a rocket is a weapon with the `launcher` or `rocket` tag, not merely
+  `weaponCategory: heavy` (machine guns are heavy). A direct hit keeps normal
+  shot damage and `applyRocketBlast` damages the surrounding radius
+  (`specialWeapons.rocketBlast`, default radius 1 / neighbour 0.5). A ground
+  shot includes the centre; a miss deals no blast damage but still gets a
+  projectile and impact mark. Grenades/flares write `meta.blast` too.
+- All 32 launchers have `charges: 1` and `burst: 1`: one rocket per magazine,
+  then the normal reload. `scripts/add-real-launchers.py` keeps that in sync.
+- Launchers use dedicated `ammo_rocket` (`ammoType: "rocket"`), not
+  `ammo_heavy`. `scripts/add-rocket-ammo.py` adds the item, seeds it in all
+  shops, and writes the craft/training offer. `item-filters.js` maps both
+  `ammo` and `throwable` to the «Амуниция» filter, so grenades, molotovs,
+  flares and throwing knives appear there. The rocket icon is
+  `client/assets/icons/loot/ammo_rocket.png`.
+- `audio.js` maps the same profile names to synthesized sounds; `launcher` must
+  never fall through to the `mg` sample. `playExplosion` is scheduled at flight
+  duration, not at the trigger pull.
+- Hit numbers, hit flashes and impact sounds are delayed by the projectile
+  flight; the result overlay delay is 1400 ms so a rocket blast is not cut off.
+- Tests: `tests/client-weapon-effects.test.js`, `client-battle-effects.test.js`,
+  `client-audio-weapons.test.js`, the rocket cases in
+  `tests/v05-special-weapons.test.ts`, and the `charges: 1` case in
+  `tests/v036-real-launchers.test.ts`.
 
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.

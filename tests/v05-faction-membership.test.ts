@@ -53,12 +53,12 @@ function readyToJoin(): void {
 }
 
 describe('v0.5 faction membership', () => {
-  it('ships 36 weapons and an icon for each of the four factions', () => {
+  it('ships 44 weapons (36 firearms + 8 launchers) and an icon for each faction', () => {
     for (const faction of ['soviet', 'usa', 'europe', 'china']) {
       const weapons = gameData.items.items.filter(
         (item) => item.type === 'weapon' && item.tags.includes(`faction:${faction}`),
       );
-      expect(weapons, faction).toHaveLength(36);
+      expect(weapons, faction).toHaveLength(44);
       expect(
         weapons.filter((weapon) => weapon.type === 'weapon' && weapon.factionRep === 0),
         faction,

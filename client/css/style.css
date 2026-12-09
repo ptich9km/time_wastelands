@@ -252,7 +252,7 @@ body[data-screen='select'] .screen {
 }
 
 .char-sheet {
-  margin-top: 24px;
+  margin-top: 0;
 }
 
 .char-sheet .panel {
@@ -1352,47 +1352,89 @@ body[data-screen='select'] .screen {
   margin-bottom: 0;
 }
 
-/* v0.5-fix: WoW-like paper doll. Five clothing slots plus the weapon sit
-   around a full-body idle sprite; the center block shows the summed armor
-   values per hit zone. */
+/* v0.37: WoW/TZ-style gear screen. Equipment slots are large square cards
+   around the figure; the weapon also floats next to the hand. The inventory
+   grid follows below, and both use the shared parchment tooltip. */
+.char-gear-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.char-gear-stage > .panel {
+  margin-top: 0;
+}
+
 .char-doll {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 210px minmax(0, 1fr);
+  flex: 0 0 392px;
+  grid-template-columns: 76px minmax(200px, 236px) 76px;
   grid-template-areas:
-    "weapon figure head"
-    "jacket figure torso"
-    "legs figure boots"
-    "backpack backpack backpack";
-  gap: 8px;
-  align-items: stretch;
+    "head figure backpack"
+    "army_tag figure torso"
+    "jacket figure weapon"
+    "legs figure boots";
+  gap: 2px;
+  align-items: start;
+  max-width: none;
+  margin: 0;
 }
 
 .char-doll-figure-wrap {
   grid-area: figure;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 230px;
-  background: rgba(0, 0, 0, 0.16);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 8px;
+  align-self: center;
+  gap: 4px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.char-doll-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  width: 100%;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.char-doll-caption-name {
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.char-doll-caption-meta {
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
 }
 
 .char-doll-figure {
-  width: 128px;
-  height: 128px;
+  width: min(220px, 100%);
+  height: auto;
+  aspect-ratio: 1;
   object-fit: contain;
   image-rendering: pixelated;
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.65));
 }
 
 .char-doll-totals {
   width: 100%;
-  padding: 6px 8px;
-  background: rgba(0, 0, 0, 0.18);
+  padding: 5px 8px;
+  background: rgba(0, 0, 0, 0.24);
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
@@ -1425,12 +1467,92 @@ body[data-screen='select'] .screen {
   line-height: 1.35;
 }
 
+.char-doll-hint:empty {
+  display: none;
+}
+
 .char-doll-slot {
-  flex-direction: column;
-  align-items: flex-start;
+  position: relative;
+  align-self: start;
+  align-items: center;
   justify-content: center;
-  min-height: 72px;
-  gap: 4px;
+  width: 76px;
+  height: 76px;
+  min-height: 76px;
+  padding: 0;
+  gap: 0;
+  text-align: center;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.char-doll-slot[data-slot='backpack'] {
+  justify-self: stretch;
+  align-self: start;
+  width: 76px;
+  min-height: 76px;
+}
+
+/* The slot is the art, not a picture with a caption. The label/name/stats stay
+   in the DOM for accessibility and tests but are never painted. */
+.char-doll-slot .equip-slot-label,
+.char-doll-slot .equip-slot-name,
+.char-doll-slot .equip-slot-stats,
+.char-doll-slot .equip-slot-empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.equip-slot-icon-wrap,
+.inv-item-icon-wrap {
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border: 1px solid rgba(201, 162, 39, 0.24);
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.char-doll-slot .equip-slot-icon-wrap {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.char-doll-slot .equip-slot-icon {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.char-doll-slot[data-item-type='weapon'] .equip-slot-icon,
+.char-doll-slot[data-item-type='throwable'] .equip-slot-icon {
+  transform: scale(1.08);
+}
+
+.char-doll-slot.empty {
+  justify-content: center;
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.equip-slot-glyph {
+  font-size: 30px;
+  line-height: 1;
+  opacity: 0.45;
+  filter: grayscale(0.4);
 }
 
 .char-doll-slot.clickable {
@@ -1441,6 +1563,24 @@ body[data-screen='select'] .screen {
   border-color: var(--accent);
 }
 
+.char-doll-slot[data-quality='blue'],
+.inv-item[data-quality='blue'] {
+  border-color: #4a9eff;
+  box-shadow: inset 0 0 14px rgba(74, 158, 255, 0.16);
+}
+
+.char-doll-slot[data-quality='yellow'],
+.inv-item[data-quality='yellow'] {
+  border-color: #e0c341;
+  box-shadow: inset 0 0 14px rgba(224, 195, 65, 0.16);
+}
+
+.char-doll-slot[data-quality='purple'],
+.inv-item[data-quality='purple'] {
+  border-color: #b56cff;
+  box-shadow: inset 0 0 14px rgba(181, 108, 255, 0.18);
+}
+
 .equip-slot-stats {
   color: #c9c0b2;
   font-family: 'JetBrains Mono', monospace;
@@ -1448,10 +1588,77 @@ body[data-screen='select'] .screen {
   line-height: 1.3;
 }
 
-/* v0.5-fix: inventory lives on the character sheet; the header/equipment strip
-   is gone, and the item grid + detail scroll inside one panel. */
+/* v0.37: inventory is part of the gear tab. The grid is icon-first; the
+   detail panel keeps the actions and the sticky comparison. */
+#screen-root .char-equipment,
+#screen-root .char-inventory {
+  /* The shared panel texture is a 16px border; the gear screen is deliberately
+     tighter than a normal page panel. */
+  border-width: 8px;
+}
+
+.char-equipment {
+  width: 100%;
+  max-width: 1040px;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 4px 6px;
+}
+
+.char-equipment-body {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.char-gear-side {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 280px;
+}
+
+.char-gear-side .char-doll-totals {
+  width: 100%;
+}
+
+.char-gear-side .char-skills {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 0;
+  padding: 5px 8px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid var(--border);
+  border-image: none;
+  border-radius: var(--radius);
+}
+
+.char-gear-side .skill-hint {
+  display: none;
+}
+
+.char-gear-side .skill-head {
+  flex-wrap: wrap;
+  gap: 2px 6px;
+}
+
+.char-gear-side .skill-meta {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+}
+
+.char-gear-side .skill-bonus {
+  white-space: normal;
+}
+
 .char-inventory {
-  margin-top: 16px;
+  width: 100%;
+  max-width: 1040px;
+  margin-top: 0;
+  margin-left: auto;
+  margin-right: auto;
+  padding: 0;
 }
 
 .char-inventory .equip-title {
@@ -1461,17 +1668,18 @@ body[data-screen='select'] .screen {
 }
 
 .char-inventory-body {
-  max-height: 620px;
+  max-height: min(72vh, 760px);
   overflow-y: auto;
   padding-right: 6px;
 }
 
 .char-inventory .inventory-layout {
   margin-top: 0;
-  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) 280px;
 }
 
-/* The item list can be much taller than the panel. Keep the selected item's
+/* The item grid can be much taller than the panel. Keep the selected item's
    details and action buttons in view while the list scrolls. */
 .char-inventory .inv-detail {
   position: sticky;
@@ -1480,15 +1688,117 @@ body[data-screen='select'] .screen {
   overflow-y: auto;
 }
 
-@media (max-width: 900px) {
+.inv-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 66px);
+  gap: 6px;
+  align-content: start;
+  justify-content: start;
+}
+
+.inv-grid .inv-capacity,
+.inv-grid .inv-empty {
+  grid-column: 1 / -1;
+}
+
+.inv-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  width: 66px;
+  min-height: 66px;
+  padding: 2px;
+  text-align: center;
+}
+
+.inv-item .inv-item-icon-wrap {
+  width: 54px;
+  height: 54px;
+}
+
+.inv-item .inv-item-icon {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+/* Firearms are cut with a lot of horizontal transparent margin, so a 64px box
+   still shows a small gun. Scale the sprite up in the box; the art stays
+   inside the 76px frame for every current icon. */
+[data-item-type='weapon'] .equip-slot-icon,
+[data-item-type='weapon'] .inv-item-icon,
+[data-item-type='throwable'] .equip-slot-icon,
+[data-item-type='throwable'] .inv-item-icon {
+  transform: scale(1.22);
+}
+
+/* The smaller inventory frame no longer needs the old 1.22 upscale: the
+   transparent margins were the reason for it, and at 44px the extra stretch
+   reads as blur. */
+.inv-item[data-item-type='weapon'] .inv-item-icon,
+.inv-item[data-item-type='throwable'] .inv-item-icon {
+  transform: scale(1.04);
+}
+
+.inv-item .inv-item-name {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.inv-item .inv-item-qty {
+  position: absolute;
+  top: 2px;
+  right: 3px;
+  padding: 0 3px;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.78);
+  font-size: 9px;
+  line-height: 1.25;
+}
+
+@media (max-width: 1100px) {
   .char-doll {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-areas:
-      "figure figure"
-      "weapon head"
-      "jacket torso"
-      "legs boots"
-      "backpack backpack";
+    flex-basis: 360px;
+    grid-template-columns: 70px minmax(180px, 200px) 70px;
+  }
+
+  .char-doll-slot,
+  .char-doll-slot[data-slot='backpack'] {
+    width: 70px;
+    height: 70px;
+    min-height: 70px;
+  }
+
+  .char-doll-figure {
+    width: min(200px, 100%);
+  }
+}
+
+@media (max-width: 900px) {
+  .char-equipment-body {
+    flex-direction: column;
+  }
+
+  .char-doll {
+    flex: 0 0 auto;
+    width: 100%;
+    grid-template-columns: 76px minmax(0, 1fr) 76px;
+  }
+
+  .char-gear-side {
+    width: 100%;
+    min-width: 0;
   }
 
   .char-inventory .inventory-layout {
@@ -8115,24 +8425,33 @@ img.faction-card-icon {
 /* The inventory owns its own scroll inside its tab; the page no longer scrolls
    together with a 620px inner list. */
 .char-inventory-body {
-  max-height: calc(100vh - 300px);
-  min-height: 180px;
+  max-height: min(72vh, 760px);
+  min-height: 220px;
   overflow-y: auto;
-  padding-right: 6px;
+  padding-right: 0;
 }
 
 @media (max-height: 700px) {
-  .char-doll-slot {
-    min-height: 58px;
-  }
-
-  .char-doll-figure-wrap {
-    min-height: 190px;
+  .char-doll-slot,
+  .char-doll-slot[data-slot='backpack'] {
+    width: 70px;
+    height: 70px;
+    min-height: 70px;
   }
 
   .char-doll-figure {
-    width: 112px;
-    height: 112px;
+    width: min(190px, 100%);
+    height: auto;
+  }
+
+  .inv-item-icon-wrap {
+    width: 54px;
+    height: 54px;
+  }
+
+  .inv-item .inv-item-icon {
+    width: 46px;
+    height: 46px;
   }
 }
 
@@ -8263,6 +8582,10 @@ img.faction-card-icon {
    fit. Other screens keep their normal breathing room. */
 #screen-root:has(.map-screen),
 #screen-root:has(.char-sheet) {
+  /* The shared panel texture uses a 16px border. Keep the other three sides,
+     but do not let the top frame add a visible band above the character name. */
+  border-top-width: 4px;
+  padding-top: 0;
   padding-bottom: 0;
 }
 
@@ -8275,6 +8598,13 @@ img.faction-card-icon {
   .char-tab-panel[data-tab-panel='equipment'] {
     max-height: calc(100vh - 225px);
     overflow-y: auto;
+  }
+
+  /* One scrollbar, not two: on short screens the whole gear tab scrolls and
+     the inner inventory list grows naturally. */
+  .char-tab-panel[data-tab-panel='equipment'] .char-inventory-body {
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -8465,7 +8795,10 @@ img.faction-card-icon {
   padding: 0;
   border: 1px solid rgba(212, 201, 184, 0.55);
   border-radius: 50%;
-  background: rgba(24, 20, 16, 0.86);
+  background-color: rgba(24, 20, 16, 0.86);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 26px 26px;
   color: var(--accent);
   font-size: 18px;
   line-height: 1;
@@ -8476,52 +8809,60 @@ img.faction-card-icon {
 .scene-exit:hover,
 .scene-exit:focus-visible {
   border-color: var(--accent);
-  background: rgba(42, 36, 32, 0.98);
+  background-color: rgba(42, 36, 32, 0.98);
 }
 
 .scene-exit-N {
+  background-image: url('/assets/icons/ui/exit_n.png');
   top: 8px;
   left: 50%;
   transform: translateX(calc(-50% + var(--slot, 0) * 34px));
 }
 
 .scene-exit-S {
+  background-image: url('/assets/icons/ui/exit_s.png');
   bottom: 70px;
   left: 50%;
   transform: translateX(calc(-50% + var(--slot, 0) * 34px));
 }
 
 .scene-exit-E {
+  background-image: url('/assets/icons/ui/exit_e.png');
   right: 8px;
   top: 50%;
   transform: translateY(calc(-50% + var(--slot, 0) * 34px));
 }
 
 .scene-exit-W {
+  background-image: url('/assets/icons/ui/exit_w.png');
   left: 8px;
   top: 50%;
   transform: translateY(calc(-50% + var(--slot, 0) * 34px));
 }
 
 .scene-exit-NE {
+  background-image: url('/assets/icons/ui/exit_ne.png');
   top: 38%;
   right: 10px;
   transform: translateY(calc(var(--slot, 0) * 34px));
 }
 
 .scene-exit-NW {
+  background-image: url('/assets/icons/ui/exit_nw.png');
   top: 38%;
   left: 10px;
   transform: translateY(calc(var(--slot, 0) * 34px));
 }
 
 .scene-exit-SE {
+  background-image: url('/assets/icons/ui/exit_se.png');
   right: 10px;
   bottom: 70px;
   transform: translateY(calc(var(--slot, 0) * -34px));
 }
 
 .scene-exit-SW {
+  background-image: url('/assets/icons/ui/exit_sw.png');
   left: 10px;
   bottom: 70px;
   transform: translateY(calc(var(--slot, 0) * -34px));

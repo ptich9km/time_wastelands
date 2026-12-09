@@ -120,7 +120,8 @@
     "energyForcedReloadShots": 5,
     "energyOverheatPenalty": 10,
     "flashHitPenalty": 20,
-    "burnDamagePerRound": 3
+    "burnDamagePerRound": 3,
+    "rocketBlast": { "radius": 1, "neighborDamageMult": 0.5 }
   },
   "ai": {
     "aggressive": {

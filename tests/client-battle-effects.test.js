@@ -210,4 +210,44 @@ describe('procedural battle effect layer', () => {
     expect(container.querySelectorAll('.hex.ability-danger')).toHaveLength(0);
     view.destroy();
   });
+
+  it('draws projectiles, ground marks and one-hex blast overlays', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const view = hexRender(container, {
+      map: { width: 6, height: 4, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'projectile-test',
+      location: { id: 'zarya', type: 'waste' },
+    });
+
+    const layer = container.querySelector('.battle-fx-layer');
+    expect(layer).toBeTruthy();
+    view.tracer({ q: 0, r: 1 }, { q: 4, r: 1 }, 'rocket');
+    expect(layer.querySelector('.fx-tracer.fx-tracer-rocket')).toBeTruthy();
+    expect(layer.querySelector('.fx-projectile')).toBeTruthy();
+    expect(layer.querySelector('.fx-projectile-sprite')?.getAttribute('href')).toContain(
+      '/assets/fx/projectiles/rocket_1.png',
+    );
+
+    view.impact({ q: 4, r: 1 }, 'rocket');
+    expect(layer.querySelector('.fx-impact.fx-impact-rocket .fx-scorch')).toBeTruthy();
+
+    view.blast({ q: 4, r: 1 }, 1, 'rocket');
+    expect(layer.querySelectorAll('.fx-blast-cell').length).toBeGreaterThan(1);
+    expect(layer.querySelector('.fx-blast-ring')).toBeTruthy();
+    view.destroy();
+  });
 });

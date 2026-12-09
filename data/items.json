@@ -1,5 +1,5 @@
 {
-  "version": "3.2",
+  "version": "3.3",
   "items": [
     {
       "id": "rusty_pipe",
@@ -656,6 +656,24 @@
       "rarity": "uncommon",
       "durability": 1,
       "tags": []
+    },
+    {
+      "id": "ammo_rocket",
+      "type": "ammo",
+      "nameKey": "item.ammo_rocket.name",
+      "descriptionKey": "item.ammo_rocket.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/loot/ammo_rocket.png",
+      "price": 200,
+      "weight": 0.5,
+      "ammoType": "rocket",
+      "charges": 1,
+      "damageBonus": 0,
+      "requirements": {},
+      "rarity": "uncommon",
+      "tags": [
+        "rocket"
+      ]
     },
     {
       "id": "scrap_metal",
@@ -10820,7 +10838,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ghillie_vest",
@@ -10839,7 +10858,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ghillie_cloak",
@@ -10858,7 +10878,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ghillie_trousers",
@@ -10877,7 +10898,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ghillie_boots",
@@ -10896,7 +10918,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_operator_helmet",
@@ -10915,7 +10938,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_operator_vest",
@@ -10934,7 +10958,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_operator_jacket",
@@ -10953,7 +10978,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_operator_trousers",
@@ -10972,7 +10998,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_operator_boots",
@@ -10991,7 +11018,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ironclad_helmet",
@@ -11010,7 +11038,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ironclad_vest",
@@ -11029,7 +11058,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ironclad_coat",
@@ -11048,7 +11078,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ironclad_trousers",
@@ -11067,7 +11098,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_ironclad_boots",
@@ -11086,7 +11118,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
     },
     {
       "id": "recipe_pathfinder_hood",
@@ -11105,7 +11138,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_pathfinder_vest",
@@ -11124,7 +11158,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_pathfinder_cloak",
@@ -11143,7 +11178,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_pathfinder_trousers",
@@ -11162,7 +11198,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_pathfinder_boots",
@@ -11181,7 +11218,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_raider_helmet",
@@ -11200,7 +11238,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_raider_vest",
@@ -11219,7 +11258,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_raider_coat",
@@ -11238,7 +11278,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_raider_trousers",
@@ -11257,7 +11298,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_raider_boots",
@@ -11276,7 +11318,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_titan_helmet",
@@ -11295,7 +11338,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_titan_vest",
@@ -11314,7 +11358,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_titan_cuirass",
@@ -11333,7 +11378,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_titan_trousers",
@@ -11352,7 +11398,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_titan_boots",
@@ -11371,7 +11418,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rare.png"
     },
     {
       "id": "recipe_ghost_hood",
@@ -11390,7 +11438,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_ghost_vest",
@@ -11409,7 +11458,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_ghost_cloak",
@@ -11428,7 +11478,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_ghost_trousers",
@@ -11447,7 +11498,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_ghost_boots",
@@ -11466,7 +11518,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_centurion_helmet",
@@ -11485,7 +11538,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_centurion_vest",
@@ -11504,7 +11558,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_centurion_coat",
@@ -11523,7 +11578,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_centurion_trousers",
@@ -11542,7 +11598,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_centurion_boots",
@@ -11561,7 +11618,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_fortress_helmet",
@@ -11580,7 +11638,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_fortress_vest",
@@ -11599,7 +11658,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_fortress_coat",
@@ -11618,7 +11678,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_fortress_trousers",
@@ -11637,7 +11698,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_fortress_boots",
@@ -11656,7 +11718,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_phantom_hood",
@@ -11675,7 +11738,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_phantom_vest",
@@ -11694,7 +11758,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_phantom_cloak",
@@ -11713,7 +11778,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_phantom_trousers",
@@ -11732,7 +11798,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_phantom_boots",
@@ -11751,7 +11818,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_prototype_helmet",
@@ -11770,7 +11838,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_prototype_vest",
@@ -11789,7 +11858,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_prototype_coat",
@@ -11808,7 +11878,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_prototype_trousers",
@@ -11827,7 +11898,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_prototype_boots",
@@ -11846,7 +11918,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_colossus_helmet",
@@ -11865,7 +11938,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_colossus_vest",
@@ -11884,7 +11958,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_colossus_armor",
@@ -11903,7 +11978,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_colossus_trousers",
@@ -11922,7 +11998,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_colossus_boots",
@@ -11941,7 +12018,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "tz_l9_sense_head",
@@ -20069,201 +20147,6 @@
       "factionRep": 0
     },
     {
-      "id": "rpg_light",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "heavy",
-      "handsRequired": 2,
-      "nameKey": "item.rpg_light.name",
-      "descriptionKey": "item.rpg_light.desc",
-      "icon": "🚀",
-      "iconImage": "/assets/icons/equipment/rpg_light.png",
-      "price": 3400,
-      "weight": 6,
-      "level": 4,
-      "damage": {
-        "min": 40,
-        "max": 60
-      },
-      "range": 5,
-      "spread": 45,
-      "sniper": false,
-      "apCost": 14,
-      "reloadAp": 8,
-      "pen": 60,
-      "charges": 1,
-      "ammoType": "heavy",
-      "burst": 1,
-      "requirements": {
-        "level": 12,
-        "str": 8
-      },
-      "rarity": "rare",
-      "durability": 90,
-      "tags": [
-        "firearm",
-        "heavy",
-        "rocket"
-      ],
-      "factionRep": 0
-    },
-    {
-      "id": "rpg_standard",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "heavy",
-      "handsRequired": 2,
-      "nameKey": "item.rpg_standard.name",
-      "descriptionKey": "item.rpg_standard.desc",
-      "icon": "🚀",
-      "iconImage": "/assets/icons/equipment/rpg_standard.png",
-      "price": 6800,
-      "weight": 9,
-      "level": 5,
-      "damage": {
-        "min": 52,
-        "max": 78
-      },
-      "range": 6,
-      "spread": 45,
-      "sniper": false,
-      "apCost": 15,
-      "reloadAp": 9,
-      "pen": 70,
-      "charges": 2,
-      "ammoType": "heavy",
-      "burst": 1,
-      "requirements": {
-        "level": 14,
-        "str": 9
-      },
-      "rarity": "epic",
-      "durability": 100,
-      "tags": [
-        "firearm",
-        "heavy",
-        "rocket"
-      ],
-      "factionRep": 0
-    },
-    {
-      "id": "rpg_heavy",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "heavy",
-      "handsRequired": 2,
-      "nameKey": "item.rpg_heavy.name",
-      "descriptionKey": "item.rpg_heavy.desc",
-      "icon": "🚀",
-      "iconImage": "/assets/icons/equipment/rpg_heavy.png",
-      "price": 12000,
-      "weight": 12,
-      "level": 6,
-      "damage": {
-        "min": 66,
-        "max": 96
-      },
-      "range": 6,
-      "spread": 45,
-      "sniper": false,
-      "apCost": 16,
-      "reloadAp": 9,
-      "pen": 78,
-      "charges": 3,
-      "ammoType": "heavy",
-      "burst": 1,
-      "requirements": {
-        "level": 16,
-        "str": 10
-      },
-      "rarity": "epic",
-      "durability": 110,
-      "tags": [
-        "firearm",
-        "heavy",
-        "rocket"
-      ],
-      "factionRep": 0
-    },
-    {
-      "id": "rocket_lance",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "heavy",
-      "handsRequired": 2,
-      "nameKey": "item.rocket_lance.name",
-      "descriptionKey": "item.rocket_lance.desc",
-      "icon": "🚀",
-      "iconImage": "/assets/icons/equipment/rocket_lance.png",
-      "price": 26000,
-      "weight": 13,
-      "level": 7,
-      "damage": {
-        "min": 84,
-        "max": 120
-      },
-      "range": 7,
-      "spread": 45,
-      "sniper": false,
-      "apCost": 17,
-      "reloadAp": 10,
-      "pen": 88,
-      "charges": 2,
-      "ammoType": "heavy",
-      "burst": 1,
-      "requirements": {
-        "level": 19,
-        "str": 12
-      },
-      "rarity": "epic",
-      "durability": 120,
-      "tags": [
-        "firearm",
-        "heavy",
-        "rocket"
-      ],
-      "factionRep": 0
-    },
-    {
-      "id": "siege_launcher",
-      "type": "weapon",
-      "slot": "weapon",
-      "weaponCategory": "heavy",
-      "handsRequired": 2,
-      "nameKey": "item.siege_launcher.name",
-      "descriptionKey": "item.siege_launcher.desc",
-      "icon": "🚀",
-      "iconImage": "/assets/icons/equipment/siege_launcher.png",
-      "price": 46000,
-      "weight": 16,
-      "level": 8,
-      "damage": {
-        "min": 104,
-        "max": 150
-      },
-      "range": 6,
-      "spread": 45,
-      "sniper": false,
-      "apCost": 18,
-      "reloadAp": 10,
-      "pen": 95,
-      "charges": 4,
-      "ammoType": "heavy",
-      "burst": 1,
-      "requirements": {
-        "level": 22,
-        "str": 13
-      },
-      "rarity": "epic",
-      "durability": 130,
-      "tags": [
-        "firearm",
-        "heavy",
-        "rocket"
-      ],
-      "factionRep": 0
-    },
-    {
       "id": "recipe_gauss_annihilator",
       "type": "recipe",
       "recipeId": "craft_gauss_annihilator",
@@ -20280,45 +20163,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
-    },
-    {
-      "id": "recipe_rocket_lance",
-      "type": "recipe",
-      "recipeId": "craft_rocket_lance",
-      "nameKey": "item.recipe_rocket_lance.name",
-      "descriptionKey": "item.recipe_rocket_lance.desc",
-      "icon": "📜",
-      "price": 1,
-      "weight": 0.1,
-      "rarity": "epic",
-      "requirements": {
-        "level": 19
-      },
-      "durability": 1,
-      "tags": [
-        "recipe",
-        "one_shot"
-      ]
-    },
-    {
-      "id": "recipe_siege_launcher",
-      "type": "recipe",
-      "recipeId": "craft_siege_launcher",
-      "nameKey": "item.recipe_siege_launcher.name",
-      "descriptionKey": "item.recipe_siege_launcher.desc",
-      "icon": "📜",
-      "price": 1,
-      "weight": 0.1,
-      "rarity": "epic",
-      "requirements": {
-        "level": 22
-      },
-      "durability": 1,
-      "tags": [
-        "recipe",
-        "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_plasma_cannon",
@@ -20337,7 +20183,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_fusion_lance",
@@ -20356,7 +20203,8 @@
       "tags": [
         "recipe",
         "one_shot"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_epic.png"
     },
     {
       "id": "recipe_pm_pistol",
@@ -20376,7 +20224,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_psm_pistol",
@@ -20396,7 +20245,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_aps_pistol",
@@ -20416,7 +20266,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_gsh18",
@@ -20436,7 +20287,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_pya",
@@ -20456,7 +20308,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_lebedev_pl15",
@@ -20476,7 +20329,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ppsh41",
@@ -20496,7 +20350,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_pps43",
@@ -20516,7 +20371,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_bizon",
@@ -20536,7 +20392,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_pp2000",
@@ -20556,7 +20413,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_sr2m",
@@ -20576,7 +20434,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ak47",
@@ -20596,7 +20455,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_akm",
@@ -20616,7 +20476,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ak74",
@@ -20636,7 +20497,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_aks74u",
@@ -20656,7 +20518,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_sks",
@@ -20676,7 +20539,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_svt40",
@@ -20696,7 +20560,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_an94",
@@ -20716,7 +20581,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_aek971",
@@ -20736,7 +20602,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ak12",
@@ -20756,7 +20623,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_a545",
@@ -20776,7 +20644,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_svd",
@@ -20796,7 +20665,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_svds",
@@ -20816,7 +20686,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_vss",
@@ -20836,7 +20707,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_osv96",
@@ -20856,7 +20728,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_rpk",
@@ -20876,7 +20749,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_pkm",
@@ -20896,7 +20770,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_pecheneg",
@@ -20916,7 +20791,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_kord",
@@ -20936,7 +20812,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_nsv",
@@ -20956,7 +20833,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_saiga12",
@@ -20976,7 +20854,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_vepr12",
@@ -20996,7 +20875,8 @@
         "recipe",
         "one_shot",
         "faction:soviet"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m17",
@@ -21016,7 +20896,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m45a1",
@@ -21036,7 +20917,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_sw_model10",
@@ -21056,7 +20938,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_colt_python",
@@ -21076,7 +20959,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_desert_eagle",
@@ -21096,7 +20980,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mk23",
@@ -21116,7 +21001,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_thompson",
@@ -21136,7 +21022,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m3_grease",
@@ -21156,7 +21043,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mac10",
@@ -21176,7 +21064,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ro635",
@@ -21196,7 +21085,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_vector",
@@ -21216,7 +21106,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m1_garand",
@@ -21236,7 +21127,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m1_carbine",
@@ -21256,7 +21148,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m14",
@@ -21276,7 +21169,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m16a1",
@@ -21296,7 +21190,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m16a4",
@@ -21316,7 +21211,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m4a1",
@@ -21336,7 +21232,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mk18",
@@ -21356,7 +21253,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mk12",
@@ -21376,7 +21274,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_acr",
@@ -21396,7 +21295,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m14_ebr",
@@ -21416,7 +21316,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m1903a4",
@@ -21436,7 +21337,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m21",
@@ -21456,7 +21358,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m24",
@@ -21476,7 +21379,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m110",
@@ -21496,7 +21400,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m82a1",
@@ -21516,7 +21421,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_bar",
@@ -21536,7 +21442,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m60",
@@ -21556,7 +21463,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m249",
@@ -21576,7 +21484,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m240",
@@ -21596,7 +21505,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m2",
@@ -21616,7 +21526,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_remington870",
@@ -21636,7 +21547,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mossberg590",
@@ -21656,7 +21568,8 @@
         "recipe",
         "one_shot",
         "faction:usa"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ppk",
@@ -21676,7 +21589,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_hi_power",
@@ -21696,7 +21610,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_cz75",
@@ -21716,7 +21631,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_glock17",
@@ -21736,7 +21652,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m92fs",
@@ -21756,7 +21673,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_p226",
@@ -21776,7 +21694,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mp40",
@@ -21796,7 +21715,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_sten",
@@ -21816,7 +21736,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mp5",
@@ -21836,7 +21757,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_scorpion_evo",
@@ -21856,7 +21778,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_p90",
@@ -21876,7 +21799,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_kar98k",
@@ -21896,7 +21820,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_lee_enfield",
@@ -21916,7 +21841,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_stg44",
@@ -21936,7 +21862,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_fn_fal",
@@ -21956,7 +21883,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_g3",
@@ -21976,7 +21904,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_famas",
@@ -21996,7 +21925,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_aug",
@@ -22016,7 +21946,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_sg550",
@@ -22036,7 +21967,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_hk416",
@@ -22056,7 +21988,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_bren2",
@@ -22076,7 +22009,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_lee_enfield_t",
@@ -22096,7 +22030,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_fr_f2",
@@ -22116,7 +22051,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_psg1",
@@ -22136,7 +22072,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_trg42",
@@ -22156,7 +22093,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_awm",
@@ -22176,7 +22114,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mg42",
@@ -22196,7 +22135,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_mg3",
@@ -22216,7 +22156,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_fn_mag",
@@ -22236,7 +22177,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_minimi",
@@ -22256,7 +22198,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_ameli",
@@ -22276,7 +22219,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_spas12",
@@ -22296,7 +22240,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_m4_benelli",
@@ -22316,7 +22261,8 @@
         "recipe",
         "one_shot",
         "faction:europe"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type64_pistol",
@@ -22336,7 +22282,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type77",
@@ -22356,7 +22303,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qsz92",
@@ -22376,7 +22324,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qsz92g",
@@ -22396,7 +22345,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type80",
@@ -22416,7 +22366,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_np22",
@@ -22436,7 +22387,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type64_smg",
@@ -22456,7 +22408,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type79_smg",
@@ -22476,7 +22429,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type85_smg",
@@ -22496,7 +22450,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type05",
@@ -22516,7 +22471,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_csls2",
@@ -22536,7 +22492,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type56",
@@ -22556,7 +22513,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type56_1",
@@ -22576,7 +22534,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type56_2",
@@ -22596,7 +22555,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type63",
@@ -22616,7 +22576,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type81",
@@ -22636,7 +22597,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qbz95",
@@ -22656,7 +22618,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qbz95_1",
@@ -22676,7 +22639,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qbz03",
@@ -22696,7 +22660,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qbz191",
@@ -22716,7 +22681,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type97",
@@ -22736,7 +22702,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type79_sniper",
@@ -22756,7 +22723,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type85_sniper",
@@ -22776,7 +22744,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qbu88",
@@ -22796,7 +22765,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qbu10",
@@ -22816,7 +22786,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_cslr4",
@@ -22836,7 +22807,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type53",
@@ -22856,7 +22828,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type56_lmg",
@@ -22876,7 +22849,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type67",
@@ -22896,7 +22870,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type80_mg",
@@ -22916,7 +22891,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_qjy88",
@@ -22936,7 +22912,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_hp9",
@@ -22956,7 +22933,8 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     },
     {
       "id": "recipe_type97_2",
@@ -22976,7 +22954,1864 @@
         "recipe",
         "one_shot",
         "faction:china"
-      ]
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "rpg2",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg2.name",
+      "descriptionKey": "item.rpg2.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg2.png",
+      "price": 1800,
+      "weight": 6.0,
+      "level": 1,
+      "damage": {
+        "min": 24,
+        "max": 36
+      },
+      "range": 4,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 30,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "str": 6
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 5
+    },
+    {
+      "id": "rpg7",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg7.name",
+      "descriptionKey": "item.rpg7.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg7.png",
+      "price": 2600,
+      "weight": 6.5,
+      "level": 2,
+      "damage": {
+        "min": 30,
+        "max": 45
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "rpg18",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg18.name",
+      "descriptionKey": "item.rpg18.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg18.png",
+      "price": 3400,
+      "weight": 7.0,
+      "level": 3,
+      "damage": {
+        "min": 36,
+        "max": 54
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 50,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 10,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "rpg22",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg22.name",
+      "descriptionKey": "item.rpg22.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg22.png",
+      "price": 4800,
+      "weight": 8.0,
+      "level": 4,
+      "damage": {
+        "min": 40,
+        "max": 60
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 60,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 12,
+        "str": 8
+      },
+      "rarity": "uncommon",
+      "durability": 105,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 20
+    },
+    {
+      "id": "rpg26",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg26.name",
+      "descriptionKey": "item.rpg26.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg26.png",
+      "price": 6800,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 52,
+        "max": 78
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 68,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 35
+    },
+    {
+      "id": "rpg29",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg29.name",
+      "descriptionKey": "item.rpg29.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg29.png",
+      "price": 12000,
+      "weight": 10.0,
+      "level": 6,
+      "damage": {
+        "min": 66,
+        "max": 96
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 78,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 115,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 50
+    },
+    {
+      "id": "rpg30",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg30.name",
+      "descriptionKey": "item.rpg30.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg30.png",
+      "price": 26000,
+      "weight": 11.0,
+      "level": 7,
+      "damage": {
+        "min": 84,
+        "max": 120
+      },
+      "range": 7,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 85,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 65
+    },
+    {
+      "id": "rpg32",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg32.name",
+      "descriptionKey": "item.rpg32.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg32.png",
+      "price": 46000,
+      "weight": 12.0,
+      "level": 8,
+      "damage": {
+        "min": 104,
+        "max": 150
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 10,
+      "pen": 90,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:soviet"
+      ],
+      "factionRep": 80
+    },
+    {
+      "id": "m9a1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m9a1.name",
+      "descriptionKey": "item.m9a1.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/m9a1.png",
+      "price": 1800,
+      "weight": 6.0,
+      "level": 1,
+      "damage": {
+        "min": 24,
+        "max": 36
+      },
+      "range": 4,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 30,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "str": 6
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 5
+    },
+    {
+      "id": "m20",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m20.name",
+      "descriptionKey": "item.m20.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/m20.png",
+      "price": 2600,
+      "weight": 6.5,
+      "level": 2,
+      "damage": {
+        "min": 30,
+        "max": 45
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "m72",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m72.name",
+      "descriptionKey": "item.m72.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/m72.png",
+      "price": 3400,
+      "weight": 7.0,
+      "level": 3,
+      "damage": {
+        "min": 36,
+        "max": 54
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 50,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 10,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "m67",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m67.name",
+      "descriptionKey": "item.m67.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/m67.png",
+      "price": 4800,
+      "weight": 8.0,
+      "level": 4,
+      "damage": {
+        "min": 40,
+        "max": 60
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 60,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 12,
+        "str": 8
+      },
+      "rarity": "uncommon",
+      "durability": 105,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 20
+    },
+    {
+      "id": "m202",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m202.name",
+      "descriptionKey": "item.m202.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/m202.png",
+      "price": 6800,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 52,
+        "max": 78
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 68,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 35
+    },
+    {
+      "id": "smaw",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.smaw.name",
+      "descriptionKey": "item.smaw.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/smaw.png",
+      "price": 12000,
+      "weight": 10.0,
+      "level": 6,
+      "damage": {
+        "min": 66,
+        "max": 96
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 78,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 115,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 50
+    },
+    {
+      "id": "javelin",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.javelin.name",
+      "descriptionKey": "item.javelin.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/javelin.png",
+      "price": 26000,
+      "weight": 11.0,
+      "level": 7,
+      "damage": {
+        "min": 84,
+        "max": 120
+      },
+      "range": 7,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 85,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 65
+    },
+    {
+      "id": "m3maaws",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.m3maaws.name",
+      "descriptionKey": "item.m3maaws.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/m3maaws.png",
+      "price": 46000,
+      "weight": 12.0,
+      "level": 8,
+      "damage": {
+        "min": 104,
+        "max": 150
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 10,
+      "pen": 90,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:usa"
+      ],
+      "factionRep": 80
+    },
+    {
+      "id": "cgm1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.cgm1.name",
+      "descriptionKey": "item.cgm1.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/cgm1.png",
+      "price": 1800,
+      "weight": 6.0,
+      "level": 1,
+      "damage": {
+        "min": 24,
+        "max": 36
+      },
+      "range": 4,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 30,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "str": 6
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 5
+    },
+    {
+      "id": "pf44",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.pf44.name",
+      "descriptionKey": "item.pf44.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/pf44.png",
+      "price": 2600,
+      "weight": 6.5,
+      "level": 2,
+      "damage": {
+        "min": 30,
+        "max": 45
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "armbrust",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.armbrust.name",
+      "descriptionKey": "item.armbrust.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/armbrust.png",
+      "price": 3400,
+      "weight": 7.0,
+      "level": 3,
+      "damage": {
+        "min": 36,
+        "max": 54
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 50,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 10,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "lracf1",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.lracf1.name",
+      "descriptionKey": "item.lracf1.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/lracf1.png",
+      "price": 4800,
+      "weight": 8.0,
+      "level": 4,
+      "damage": {
+        "min": 40,
+        "max": 60
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 60,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 12,
+        "str": 8
+      },
+      "rarity": "uncommon",
+      "durability": 105,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 20
+    },
+    {
+      "id": "apilas",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.apilas.name",
+      "descriptionKey": "item.apilas.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/apilas.png",
+      "price": 6800,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 52,
+        "max": 78
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 68,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 35
+    },
+    {
+      "id": "pf3",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.pf3.name",
+      "descriptionKey": "item.pf3.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/pf3.png",
+      "price": 12000,
+      "weight": 10.0,
+      "level": 6,
+      "damage": {
+        "min": 66,
+        "max": 96
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 78,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 115,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 50
+    },
+    {
+      "id": "eryx",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.eryx.name",
+      "descriptionKey": "item.eryx.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/eryx.png",
+      "price": 26000,
+      "weight": 11.0,
+      "level": 7,
+      "damage": {
+        "min": 84,
+        "max": 120
+      },
+      "range": 7,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 85,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 65
+    },
+    {
+      "id": "nlaw",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.nlaw.name",
+      "descriptionKey": "item.nlaw.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/nlaw.png",
+      "price": 46000,
+      "weight": 12.0,
+      "level": 8,
+      "damage": {
+        "min": 104,
+        "max": 150
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 10,
+      "pen": 90,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:europe"
+      ],
+      "factionRep": 80
+    },
+    {
+      "id": "type56_rpg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type56_rpg.name",
+      "descriptionKey": "item.type56_rpg.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/type56_rpg.png",
+      "price": 1800,
+      "weight": 6.0,
+      "level": 1,
+      "damage": {
+        "min": 24,
+        "max": 36
+      },
+      "range": 4,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 30,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 6,
+        "str": 6
+      },
+      "rarity": "uncommon",
+      "durability": 90,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 5
+    },
+    {
+      "id": "type69_rpg",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type69_rpg.name",
+      "descriptionKey": "item.type69_rpg.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/type69_rpg.png",
+      "price": 2600,
+      "weight": 6.5,
+      "level": 2,
+      "damage": {
+        "min": 30,
+        "max": 45
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "type65_rr",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.type65_rr.name",
+      "descriptionKey": "item.type65_rr.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/type65_rr.png",
+      "price": 3400,
+      "weight": 7.0,
+      "level": 3,
+      "damage": {
+        "min": 36,
+        "max": 54
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 50,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 10,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 10
+    },
+    {
+      "id": "pf89",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.pf89.name",
+      "descriptionKey": "item.pf89.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/pf89.png",
+      "price": 4800,
+      "weight": 8.0,
+      "level": 4,
+      "damage": {
+        "min": 40,
+        "max": 60
+      },
+      "range": 5,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 60,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 12,
+        "str": 8
+      },
+      "rarity": "uncommon",
+      "durability": 105,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 20
+    },
+    {
+      "id": "pf98",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.pf98.name",
+      "descriptionKey": "item.pf98.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/pf98.png",
+      "price": 6800,
+      "weight": 9.0,
+      "level": 5,
+      "damage": {
+        "min": 52,
+        "max": 78
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 8,
+      "pen": 68,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 14,
+        "str": 9
+      },
+      "rarity": "rare",
+      "durability": 110,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 35
+    },
+    {
+      "id": "hj73",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.hj73.name",
+      "descriptionKey": "item.hj73.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/hj73.png",
+      "price": 12000,
+      "weight": 10.0,
+      "level": 6,
+      "damage": {
+        "min": 66,
+        "max": 96
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 78,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 10
+      },
+      "rarity": "rare",
+      "durability": 115,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 50
+    },
+    {
+      "id": "hj8",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.hj8.name",
+      "descriptionKey": "item.hj8.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/hj8.png",
+      "price": 26000,
+      "weight": 11.0,
+      "level": 7,
+      "damage": {
+        "min": 84,
+        "max": 120
+      },
+      "range": 7,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 9,
+      "pen": 85,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 65
+    },
+    {
+      "id": "hj12",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.hj12.name",
+      "descriptionKey": "item.hj12.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/hj12.png",
+      "price": 46000,
+      "weight": 12.0,
+      "level": 8,
+      "damage": {
+        "min": 104,
+        "max": 150
+      },
+      "range": 6,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 10,
+      "pen": 90,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 22,
+        "str": 12
+      },
+      "rarity": "epic",
+      "durability": 130,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "faction:china"
+      ],
+      "factionRep": 80
+    },
+    {
+      "id": "gauss_magnum",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "sniper",
+      "handsRequired": 2,
+      "nameKey": "item.gauss_magnum.name",
+      "descriptionKey": "item.gauss_magnum.desc",
+      "icon": "🔭",
+      "iconImage": "/assets/icons/equipment/gauss_magnum.png",
+      "price": 16000,
+      "weight": 10,
+      "level": 6,
+      "damage": {
+        "min": 46,
+        "max": 66
+      },
+      "range": 11,
+      "spread": 65,
+      "sniper": true,
+      "apCost": 16,
+      "reloadAp": 7,
+      "pen": 64,
+      "charges": 5,
+      "ammoType": "heavy",
+      "burst": 1,
+      "requirements": {
+        "level": 16,
+        "str": 9,
+        "per": 8
+      },
+      "rarity": "epic",
+      "durability": 135,
+      "tags": [
+        "firearm",
+        "gauss",
+        "heavy"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "recipe_rpg18",
+      "type": "recipe",
+      "recipeId": "craft_rpg18",
+      "nameKey": "item.recipe_rpg18.name",
+      "descriptionKey": "item.recipe_rpg18.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_rpg22",
+      "type": "recipe",
+      "recipeId": "craft_rpg22",
+      "nameKey": "item.recipe_rpg22.name",
+      "descriptionKey": "item.recipe_rpg22.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_rpg26",
+      "type": "recipe",
+      "recipeId": "craft_rpg26",
+      "nameKey": "item.recipe_rpg26.name",
+      "descriptionKey": "item.recipe_rpg26.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_rpg29",
+      "type": "recipe",
+      "recipeId": "craft_rpg29",
+      "nameKey": "item.recipe_rpg29.name",
+      "descriptionKey": "item.recipe_rpg29.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_rpg30",
+      "type": "recipe",
+      "recipeId": "craft_rpg30",
+      "nameKey": "item.recipe_rpg30.name",
+      "descriptionKey": "item.recipe_rpg30.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_rpg32",
+      "type": "recipe",
+      "recipeId": "craft_rpg32",
+      "nameKey": "item.recipe_rpg32.name",
+      "descriptionKey": "item.recipe_rpg32.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:soviet"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_m72",
+      "type": "recipe",
+      "recipeId": "craft_m72",
+      "nameKey": "item.recipe_m72.name",
+      "descriptionKey": "item.recipe_m72.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_m67",
+      "type": "recipe",
+      "recipeId": "craft_m67",
+      "nameKey": "item.recipe_m67.name",
+      "descriptionKey": "item.recipe_m67.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_m202",
+      "type": "recipe",
+      "recipeId": "craft_m202",
+      "nameKey": "item.recipe_m202.name",
+      "descriptionKey": "item.recipe_m202.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_smaw",
+      "type": "recipe",
+      "recipeId": "craft_smaw",
+      "nameKey": "item.recipe_smaw.name",
+      "descriptionKey": "item.recipe_smaw.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_javelin",
+      "type": "recipe",
+      "recipeId": "craft_javelin",
+      "nameKey": "item.recipe_javelin.name",
+      "descriptionKey": "item.recipe_javelin.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_m3maaws",
+      "type": "recipe",
+      "recipeId": "craft_m3maaws",
+      "nameKey": "item.recipe_m3maaws.name",
+      "descriptionKey": "item.recipe_m3maaws.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:usa"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_armbrust",
+      "type": "recipe",
+      "recipeId": "craft_armbrust",
+      "nameKey": "item.recipe_armbrust.name",
+      "descriptionKey": "item.recipe_armbrust.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_lracf1",
+      "type": "recipe",
+      "recipeId": "craft_lracf1",
+      "nameKey": "item.recipe_lracf1.name",
+      "descriptionKey": "item.recipe_lracf1.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_apilas",
+      "type": "recipe",
+      "recipeId": "craft_apilas",
+      "nameKey": "item.recipe_apilas.name",
+      "descriptionKey": "item.recipe_apilas.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_pf3",
+      "type": "recipe",
+      "recipeId": "craft_pf3",
+      "nameKey": "item.recipe_pf3.name",
+      "descriptionKey": "item.recipe_pf3.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_eryx",
+      "type": "recipe",
+      "recipeId": "craft_eryx",
+      "nameKey": "item.recipe_eryx.name",
+      "descriptionKey": "item.recipe_eryx.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_nlaw",
+      "type": "recipe",
+      "recipeId": "craft_nlaw",
+      "nameKey": "item.recipe_nlaw.name",
+      "descriptionKey": "item.recipe_nlaw.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:europe"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_type65_rr",
+      "type": "recipe",
+      "recipeId": "craft_type65_rr",
+      "nameKey": "item.recipe_type65_rr.name",
+      "descriptionKey": "item.recipe_type65_rr.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 10
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_pf89",
+      "type": "recipe",
+      "recipeId": "craft_pf89",
+      "nameKey": "item.recipe_pf89.name",
+      "descriptionKey": "item.recipe_pf89.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 12
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_pf98",
+      "type": "recipe",
+      "recipeId": "craft_pf98",
+      "nameKey": "item.recipe_pf98.name",
+      "descriptionKey": "item.recipe_pf98.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_hj73",
+      "type": "recipe",
+      "recipeId": "craft_hj73",
+      "nameKey": "item.recipe_hj73.name",
+      "descriptionKey": "item.recipe_hj73.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_hj8",
+      "type": "recipe",
+      "recipeId": "craft_hj8",
+      "nameKey": "item.recipe_hj8.name",
+      "descriptionKey": "item.recipe_hj8.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+    },
+    {
+      "id": "recipe_hj12",
+      "type": "recipe",
+      "recipeId": "craft_hj12",
+      "nameKey": "item.recipe_hj12.name",
+      "descriptionKey": "item.recipe_hj12.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 22
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "faction:china"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
     }
   ]
 }

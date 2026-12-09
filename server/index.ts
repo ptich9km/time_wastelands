@@ -36,6 +36,7 @@ import { testingRoutes } from './api/testing';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
 import { seedTestCharacters } from './scripts/seed-test-character';
+import { seedPreviewCharacter } from './scripts/seed-preview-character';
 
 const VERSION = '0.1.0';
 const serverConfig = loadServerConfig(path.resolve('data'));
@@ -87,6 +88,9 @@ if (process.env.SEED_TEST_CHARACTERS === '1') {
     `Тестовые персонажи: ${seeded.characters.map((c) => c.name).join(', ')} ` +
       `(${seeded.login} / ${seeded.password}); создано: ${created.length}`,
   );
+  // Human preview of late-game gear: level 22, all items, RPG-32 equipped.
+  seedPreviewCharacter(db, data);
+  app.log.info('Превью-персонаж: Тест-Гранатомёты (preview / preview123)');
 }
 
 app.get('/health', async () => ({

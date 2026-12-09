@@ -108,10 +108,9 @@ describe('v0.28 weapon ladder', () => {
     // The ladder floor is 4, but the only tier-1 sniper is the improvised bone
     // rifle, so the first bought sniper (mosin, tier 2) lands at 6.
     expect(Math.min(...nonPrehistoric('sniper').map((weapon) => gateOf(weapon)))).toBe(6);
-    // Same story for heavy: the ladder floor is 6, the improvised hand cannon
-    // is the only tier-1 heavy, so the first bought heavy gun is a tier-4 MG
-    // at character level 12.
-    expect(Math.min(...nonPrehistoric('heavy').map((weapon) => gateOf(weapon)))).toBe(12);
+    // v0.36 fills the heavy ladder with real tier-1 launchers, so the first
+    // bought heavy weapon is the RPG-2 at character level 6.
+    expect(Math.min(...nonPrehistoric('heavy').map((weapon) => gateOf(weapon)))).toBe(6);
     // The energy branch is gated by its own ladder (6/8/11/13/15/17/20/22). The
     // Gauss/plasma set filled tiers 2-5, so the cheapest energy gun is now the
     // tier-2 pistol at character level 8 instead of the old tier-7 plasma pistol.
@@ -150,11 +149,9 @@ describe('v0.28 recipes and tiers', () => {
   it('gives recipe scrolls the same gate as their recipe', () => {
     const recipes = new Map(gameData.recipes.recipes.map((recipe) => [recipe.id, recipe]));
     const scrolls = items.filter((item) => item.type === 'recipe');
-    // 60 armour scrolls (tiers 5-8) plus five weapon scrolls for the event-only
-    // tiers 7-8 (Gauss annihilator, rocket lance, siege launcher, plasma cannon,
-    // fusion lance).
-    // 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction blueprints.
-    expect(scrolls.length).toBe(196);
+    // 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction gun
+    // blueprints + 24 faction launcher blueprints (v0.36).
+    expect(scrolls.length).toBe(218);
     for (const scroll of scrolls) {
       const recipe = recipes.get(scroll.recipeId);
       expect(recipe, scroll.id).toBeDefined();

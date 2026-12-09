@@ -8,6 +8,10 @@
       "multiplier": 1,
       "stock": [
         {
+          "itemId": "ammo_rocket",
+          "baseQty": 3
+        },
+        {
           "itemId": "hunting_knife",
           "baseQty": 2
         },
@@ -1074,6 +1078,14 @@
         {
           "itemId": "energy_pistol",
           "baseQty": 2
+        },
+        {
+          "itemId": "rpg2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpg7",
+          "baseQty": 1
         }
       ]
     },
@@ -1083,6 +1095,10 @@
       "locationId": "pepel",
       "multiplier": 0.9,
       "stock": [
+        {
+          "itemId": "ammo_rocket",
+          "baseQty": 3
+        },
         {
           "itemId": "fire_axe",
           "baseQty": 1
@@ -2314,6 +2330,14 @@
         {
           "itemId": "energy_pistol",
           "baseQty": 2
+        },
+        {
+          "itemId": "m9a1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "m20",
+          "baseQty": 1
         }
       ],
       "starterWeaponId": "m1911a1"
@@ -2324,6 +2348,10 @@
       "locationId": "rusty_key",
       "multiplier": 1.1,
       "stock": [
+        {
+          "itemId": "ammo_rocket",
+          "baseQty": 3
+        },
         {
           "itemId": "medkit",
           "baseQty": 4
@@ -3625,10 +3653,6 @@
           "baseQty": 2
         },
         {
-          "itemId": "rpg_light",
-          "baseQty": 2
-        },
-        {
           "itemId": "plasma_repeater",
           "baseQty": 1
         },
@@ -3637,15 +3661,19 @@
           "baseQty": 1
         },
         {
-          "itemId": "rpg_standard",
-          "baseQty": 1
-        },
-        {
           "itemId": "energy_marksman",
           "baseQty": 1
         },
         {
-          "itemId": "rpg_heavy",
+          "itemId": "cgm1",
+          "baseQty": 1
+        },
+        {
+          "itemId": "pf44",
+          "baseQty": 1
+        },
+        {
+          "itemId": "gauss_magnum",
           "baseQty": 1
         }
       ],
@@ -3657,6 +3685,10 @@
       "locationId": "caravan_stop",
       "multiplier": 1,
       "stock": [
+        {
+          "itemId": "ammo_rocket",
+          "baseQty": 3
+        },
         {
           "itemId": "medkit",
           "baseQty": 3
@@ -4884,6 +4916,14 @@
         {
           "itemId": "energy_pistol",
           "baseQty": 2
+        },
+        {
+          "itemId": "type56_rpg",
+          "baseQty": 1
+        },
+        {
+          "itemId": "type69_rpg",
+          "baseQty": 1
         }
       ],
       "starterWeaponId": "type54"
@@ -4894,6 +4934,10 @@
       "locationId": "soviet_base",
       "multiplier": 1,
       "stock": [
+        {
+          "itemId": "ammo_rocket",
+          "baseQty": 3
+        },
         {
           "itemId": "hunting_knife",
           "baseQty": 2
@@ -6137,6 +6181,14 @@
         {
           "itemId": "gauss_scout",
           "baseQty": 2
+        },
+        {
+          "itemId": "rpg2",
+          "baseQty": 1
+        },
+        {
+          "itemId": "rpg7",
+          "baseQty": 1
         }
       ],
       "starterWeaponId": "nagant_1895"

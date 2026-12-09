@@ -1,7 +1,9 @@
 // Stage 6b: SVG hex map renderer with highlight and animation hooks.
 
-import { hexToPixel, hexCorners, hexKey, hexDistance } from './hex.js';
+import { hexToPixel, hexCorners, hexKey, hexDistance, hexNeighbors } from './hex.js';
 import { colorForHex, makePatternMarks, terrainPalette } from './terrain.js';
+import { effectProfile } from './weapon-effects.js';
+import { vfxFrameAt, vfxFrames } from './vfx-sprites.js';
 import {
   PLAYER_MOVE_MS,
   basePlayerClip,
@@ -327,9 +329,13 @@ export function hexRender(container, params) {
   const view = document.createElement('div');
   view.className = 'battle-map-view';
   const svg = svgEl('svg', { class: 'battle-map-svg', role: 'img' });
+  // v0.37: projectiles, tracers, blasts and ground scorch live in a separate
+  // SVG overlay. `draw()` rebuilds the map SVG, so effects must not be children
+  // of it or every WS update would erase a rocket in flight.
+  const fxSvg = svgEl('svg', { class: 'battle-fx-layer', 'aria-hidden': 'true' });
   const floatingLayer = document.createElement('div');
   floatingLayer.className = 'battle-floating-layer';
-  view.append(svg, floatingLayer);
+  view.append(svg, fxSvg, floatingLayer);
   container.replaceChildren(view);
   // key → polygon, for direct hover toggling without a full redraw
   // (rebuilding the SVG under the cursor would retrigger mouseover in a loop).
@@ -983,6 +989,7 @@ export function hexRender(container, params) {
     const height = maxY - minY + 2 * PADDING;
     bounds = { left, top, width, height };
     svg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
+    fxSvg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
     const wide = map.width > 20;
     svg.classList.toggle('battle-map-wide', wide);
     // v0.21-fix: the floating damage layer must span the whole wide field, not
@@ -1535,6 +1542,278 @@ export function hexRender(container, params) {
     });
   }
 
+  function appendImpactMark(hex, kind) {
+    if (!fxSvg.isConnected) return;
+    const profile = effectProfile(kind);
+    const center = pixelOf(hex, currentHexSize);
+    const g = svgEl('g', {
+      class: `fx-impact fx-impact-${kind}`,
+      transform: `translate(${center.x},${center.y})`,
+    });
+    const r = currentHexSize;
+    if (kind === 'rocket' || kind === 'grenade') {
+      // A crater, not a black hex. The transient `.fx-blast-cell` shows the
+      // radius; this persistent mark only bakes the impact point into the
+      // ground so a long fight accumulates soot instead of black blobs.
+      g.append(svgEl('circle', { r: r * 0.42, class: 'fx-scorch' }));
+      g.append(svgEl('circle', { r: r * 0.2, class: 'fx-scorch-core' }));
+      for (let i = 0; i < 6; i += 1) {
+        const angle = (i / 6) * Math.PI * 2;
+        g.append(
+          svgEl('line', {
+            x1: Math.cos(angle) * r * 0.22,
+            y1: Math.sin(angle) * r * 0.22,
+            x2: Math.cos(angle) * r * 0.56,
+            y2: Math.sin(angle) * r * 0.56,
+            class: 'fx-debris',
+          }),
+        );
+      }
+    } else if (
+      kind === 'laser' ||
+      kind === 'plasma' ||
+      kind === 'gauss' ||
+      kind === 'flare'
+    ) {
+      g.append(svgEl('circle', { r: r * 0.22, class: 'fx-burn-spot' }));
+      g.append(svgEl('circle', { r: r * 0.4, class: 'fx-burn-ring' }));
+    } else if (kind === 'melee') {
+      g.append(
+        svgEl('path', {
+          d: `M ${-r * 0.5} ${r * 0.18} Q 0 ${-r * 0.48} ${r * 0.5} ${r * 0.18}`,
+          class: 'fx-slash-mark',
+        }),
+      );
+    } else if (kind === 'shotgun') {
+      for (const [dx, dy] of [[-0.18, 0.05], [0.1, -0.08], [0.2, 0.16]]) {
+        g.append(
+          svgEl('circle', {
+            cx: r * dx,
+            cy: r * dy,
+            r: r * 0.055,
+            class: 'fx-bullet-hole',
+          }),
+        );
+      }
+    } else {
+      g.append(svgEl('circle', { r: r * 0.075, class: 'fx-bullet-hole' }));
+      g.append(svgEl('circle', { r: r * 0.16, class: 'fx-bullet-ring' }));
+    }
+    g.dataset.kind = kind;
+    g.dataset.color = profile.color;
+    fxSvg.append(g);
+    // Persistent marks are cheap, but a long fight should not grow the DOM
+    // forever. Keep the newest 80; older bullet holes fade out of the cap.
+    const marks = fxSvg.querySelectorAll('.fx-impact');
+    if (marks.length > 80) marks[0].remove();
+  }
+
+  function blastCells(center, radius) {
+    const cells = [];
+    const seen = new Set();
+    const queue = [center];
+    while (queue.length > 0) {
+      const hex = queue.shift();
+      const key = hexKey(hex);
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (hexDistance(center, hex) > radius) continue;
+      if (
+        hex.q < 0 ||
+        hex.r < 0 ||
+        hex.q >= current.map.width ||
+        hex.r >= current.map.height
+      ) {
+        continue;
+      }
+      cells.push(hex);
+      for (const next of hexNeighbors(hex)) queue.push(next);
+    }
+    return cells;
+  }
+
+  function addBlast(centerHex, radius = 1, kind = 'rocket') {
+    if (!fxSvg.isConnected) return;
+    const center = pixelOf(centerHex, currentHexSize);
+    const g = svgEl('g', { class: `fx-blast fx-blast-${kind}` });
+    for (const hex of blastCells(centerHex, radius)) {
+      const c = pixelOf(hex, currentHexSize);
+      const points = cornersOf(c, currentHexSize)
+        .map((point) => `${point.x},${point.y}`)
+        .join(' ');
+      g.append(svgEl('polygon', { points, class: 'fx-blast-cell' }));
+      // The tracer already marked the centre. Neighbours get a faint soot dot
+      // instead of a full crater; seven overlapping craters read as one black
+      // blob and hide the battlefield.
+      if (hex.q !== centerHex.q || hex.r !== centerHex.r) {
+        g.append(
+          svgEl('circle', {
+            cx: c.x,
+            cy: c.y,
+            r: currentHexSize * 0.13,
+            class: 'fx-soot',
+          }),
+        );
+      }
+    }
+    g.append(
+      svgEl('circle', {
+        cx: center.x,
+        cy: center.y,
+        r: currentHexSize * 0.9,
+        class: 'fx-blast-ring',
+      }),
+    );
+    g.append(
+      svgEl('circle', {
+        cx: center.x,
+        cy: center.y,
+        r: currentHexSize * 0.35,
+        class: 'fx-blast-core',
+      }),
+    );
+    fxSvg.append(g);
+    setTimeout(() => g.remove(), 950);
+  }
+
+  function projectileShape(kind, color) {
+    const g = svgEl('g', { class: `fx-projectile fx-projectile-${kind}` });
+    if (kind === 'rocket') {
+      g.append(svgEl('rect', { x: -12, y: -4, width: 18, height: 8, rx: 2, fill: color }));
+      g.append(svgEl('polygon', { points: '6,-4 15,0 6,4', fill: '#ffe0a0' }));
+      g.append(svgEl('rect', { x: -17, y: -3, width: 5, height: 6, fill: '#5a4a3a' }));
+      g.append(svgEl('circle', { cx: -17, cy: 0, r: 3, class: 'fx-rocket-exhaust' }));
+    } else if (kind === 'grenade') {
+      g.append(svgEl('circle', { r: 4, fill: color, stroke: '#3b4a25', 'stroke-width': 1 }));
+      g.append(svgEl('rect', { x: -1.5, y: -7, width: 3, height: 4, fill: '#8a7a55' }));
+    } else if (kind === 'plasma' || kind === 'flare') {
+      g.append(svgEl('circle', { r: 5, fill: color, class: 'fx-glow-orb' }));
+      g.append(svgEl('circle', { r: 2.5, fill: '#fff6d8' }));
+    } else if (kind === 'laser' || kind === 'gauss') {
+      g.append(svgEl('circle', { r: 2.4, fill: color, class: 'fx-glow-orb' }));
+    } else {
+      g.append(svgEl('circle', { r: 2.2, fill: color, class: 'fx-glow-orb' }));
+    }
+    return g;
+  }
+
+  /**
+   * Animate one shot from `fromHex` to `toHex`. Returns the flight duration in
+   * ms so the caller can schedule the impact sound. The impact mark and (for
+   * explosive profiles) the blast appear when the projectile actually lands.
+   */
+  function tracer(fromHex, toHex, kind = 'bullet', options = {}) {
+    if (!bounds) return 0;
+    const profile = effectProfile(kind);
+    const from = pixelOf(fromHex, currentHexSize);
+    const to = pixelOf(toHex, currentHexSize);
+    const explode = options.explode ?? profile.explosive;
+    const g = svgEl('g', { class: `fx-tracer fx-tracer-${kind}` });
+    if (kind !== 'melee') {
+      const line = svgEl('line', {
+        x1: from.x,
+        y1: from.y,
+        x2: to.x,
+        y2: to.y,
+        class: `fx-tracer-line fx-tracer-line-${kind}`,
+      });
+      line.style.animationDuration = `${profile.duration}ms`;
+      g.append(line);
+      if (kind === 'shotgun') {
+        for (const offset of [-6, 6]) {
+          const spread = svgEl('line', {
+            x1: from.x,
+            y1: from.y + offset * 0.3,
+            x2: to.x,
+            y2: to.y + offset,
+            class: 'fx-tracer-line fx-tracer-line-shotgun',
+          });
+          spread.style.animationDuration = `${profile.duration}ms`;
+          g.append(spread);
+        }
+      }
+    }
+    if (kind === 'melee') {
+      const mid = { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 };
+      g.append(
+        svgEl('path', {
+          d: `M ${mid.x - 18} ${mid.y + 10} Q ${mid.x} ${mid.y - 22} ${mid.x + 18} ${mid.y + 10}`,
+          class: 'fx-melee-slash',
+        }),
+      );
+    } else {
+      g.append(
+        svgEl('circle', {
+          cx: from.x,
+          cy: from.y,
+          r: currentHexSize * 0.2,
+          class: 'fx-muzzle',
+        }),
+      );
+      const frames = vfxFrames(kind);
+      if (frames) {
+        // Painted atlas frame. The source art faces right with the exhaust/trail
+        // behind the body; anchor the nose slightly ahead of the token centre.
+        const spriteWidth = currentHexSize * 3.6;
+        const spriteHeight = spriteWidth * 0.5;
+        const sprite = svgEl('g', { class: 'fx-projectile fx-projectile-painted' });
+        sprite.append(
+          svgEl('image', {
+            class: 'fx-projectile-sprite',
+            href: frames[0],
+            x: -spriteWidth * 0.82,
+            y: -spriteHeight / 2,
+            width: spriteWidth,
+            height: spriteHeight,
+            preserveAspectRatio: 'xMidYMid meet',
+          }),
+        );
+        sprite.setAttribute('transform', `translate(${from.x},${from.y})`);
+        g.append(sprite);
+      } else {
+        const projectile = projectileShape(kind, profile.color);
+        projectile.setAttribute('transform', `translate(${from.x},${from.y})`);
+        g.append(projectile);
+      }
+    }
+    fxSvg.append(g);
+    const distance = Math.hypot(to.x - from.x, to.y - from.y);
+    const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+    const arc = profile.arc * distance;
+    const start = performance.now();
+    const step = (now) => {
+      if (!g.isConnected) return;
+      const t = Math.min(1, (now - start) / profile.duration);
+      const x = from.x + (to.x - from.x) * t;
+      const y = from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * arc;
+      const projectile = g.querySelector('.fx-projectile');
+      if (projectile) {
+        const spin = kind === 'grenade' ? t * 720 : 0;
+        projectile.setAttribute(
+          'transform',
+          `translate(${x},${y}) rotate(${angle + spin})`,
+        );
+        const image = projectile.querySelector('.fx-projectile-sprite');
+        const frames = vfxFrames(kind);
+        if (image && frames) {
+          const frame = vfxFrameAt(frames, t);
+          if (frame && image.getAttribute('href') !== frame) {
+            image.setAttribute('href', frame);
+          }
+        }
+      }
+      if (t < 1) {
+        requestAnimationFrame(step);
+      } else {
+        g.remove();
+        appendImpactMark(toHex, kind);
+        if (explode) addBlast(toHex, 1, kind);
+      }
+    };
+    requestAnimationFrame(step);
+    return profile.duration;
+  }
+
   draw();
 
   return {
@@ -1602,6 +1881,21 @@ export function hexRender(container, params) {
       label.style.top = `${((center.y - bounds.top) / bounds.height) * 100}%`;
       floatingLayer.append(label);
       label.addEventListener('animationend', () => label.remove(), { once: true });
+    },
+    /**
+     * Projectile/tracer from one hex to another. Returns the flight time so the
+     * caller can line up the impact sound with the visual.
+     */
+    tracer(fromHex, toHex, kind = 'bullet', options = {}) {
+      return tracer(fromHex, toHex, kind, options);
+    },
+    /** Persistent ground mark (bullet hole, laser burn, rocket scorch). */
+    impact(hex, kind = 'bullet') {
+      appendImpactMark(hex, kind);
+    },
+    /** Transient one-hex-radius blast area plus persistent scorch marks. */
+    blast(centerHex, radius = 1, kind = 'rocket') {
+      addBlast(centerHex, radius, kind);
     },
     destroy() {
       if (animTimer !== null) {

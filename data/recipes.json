@@ -638,6 +638,33 @@
       "craftTime": 0
     },
     {
+      "id": "craft_ammo_rocket",
+      "nameKey": "recipe.craft_ammo_rocket.name",
+      "descriptionKey": "recipe.craft_ammo_rocket.desc",
+      "requirements": {
+        "level": 6
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "sulfur",
+          "qty": 2
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "ammo_rocket",
+        "qty": 1
+      },
+      "craftTime": 0
+    },
+    {
       "id": "craft_ammo_energy",
       "nameKey": "recipe.craft_ammo_energy.name",
       "descriptionKey": "recipe.craft_ammo_energy.desc",
@@ -5254,72 +5281,6 @@
       "craftTime": 240
     },
     {
-      "id": "craft_rocket_lance",
-      "nameKey": "recipe.craft_rocket_lance.name",
-      "descriptionKey": "recipe.craft_rocket_lance.desc",
-      "requirements": {
-        "level": 19
-      },
-      "inputs": [
-        {
-          "itemId": "scrap_metal",
-          "qty": 6
-        },
-        {
-          "itemId": "electronics",
-          "qty": 4
-        },
-        {
-          "itemId": "rare_crystal",
-          "qty": 4
-        },
-        {
-          "itemId": "energy_cell",
-          "qty": 2
-        }
-      ],
-      "output": {
-        "itemId": "rocket_lance",
-        "qty": 1
-      },
-      "craftTime": 240
-    },
-    {
-      "id": "craft_siege_launcher",
-      "nameKey": "recipe.craft_siege_launcher.name",
-      "descriptionKey": "recipe.craft_siege_launcher.desc",
-      "requirements": {
-        "level": 22
-      },
-      "inputs": [
-        {
-          "itemId": "scrap_metal",
-          "qty": 10
-        },
-        {
-          "itemId": "electronics",
-          "qty": 8
-        },
-        {
-          "itemId": "rare_crystal",
-          "qty": 6
-        },
-        {
-          "itemId": "energy_cell",
-          "qty": 4
-        },
-        {
-          "itemId": "polymer",
-          "qty": 3
-        }
-      ],
-      "output": {
-        "itemId": "siege_launcher",
-        "qty": 1
-      },
-      "craftTime": 240
-    },
-    {
       "id": "craft_plasma_cannon",
       "nameKey": "recipe.craft_plasma_cannon.name",
       "descriptionKey": "recipe.craft_plasma_cannon.desc",
@@ -8738,6 +8699,825 @@
       ],
       "output": {
         "itemId": "type97_2",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg18",
+      "nameKey": "recipe.craft_rpg18.name",
+      "descriptionKey": "recipe.craft_rpg18.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg18",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg22",
+      "nameKey": "recipe.craft_rpg22.name",
+      "descriptionKey": "recipe.craft_rpg22.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg22",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg26",
+      "nameKey": "recipe.craft_rpg26.name",
+      "descriptionKey": "recipe.craft_rpg26.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg26",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg29",
+      "nameKey": "recipe.craft_rpg29.name",
+      "descriptionKey": "recipe.craft_rpg29.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg29",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg30",
+      "nameKey": "recipe.craft_rpg30.name",
+      "descriptionKey": "recipe.craft_rpg30.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg30",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg32",
+      "nameKey": "recipe.craft_rpg32.name",
+      "descriptionKey": "recipe.craft_rpg32.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg32",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m72",
+      "nameKey": "recipe.craft_m72.name",
+      "descriptionKey": "recipe.craft_m72.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m72",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m67",
+      "nameKey": "recipe.craft_m67.name",
+      "descriptionKey": "recipe.craft_m67.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m67",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m202",
+      "nameKey": "recipe.craft_m202.name",
+      "descriptionKey": "recipe.craft_m202.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m202",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_smaw",
+      "nameKey": "recipe.craft_smaw.name",
+      "descriptionKey": "recipe.craft_smaw.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "smaw",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_javelin",
+      "nameKey": "recipe.craft_javelin.name",
+      "descriptionKey": "recipe.craft_javelin.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "javelin",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m3maaws",
+      "nameKey": "recipe.craft_m3maaws.name",
+      "descriptionKey": "recipe.craft_m3maaws.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m3maaws",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_armbrust",
+      "nameKey": "recipe.craft_armbrust.name",
+      "descriptionKey": "recipe.craft_armbrust.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "armbrust",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_lracf1",
+      "nameKey": "recipe.craft_lracf1.name",
+      "descriptionKey": "recipe.craft_lracf1.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "lracf1",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_apilas",
+      "nameKey": "recipe.craft_apilas.name",
+      "descriptionKey": "recipe.craft_apilas.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "apilas",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pf3",
+      "nameKey": "recipe.craft_pf3.name",
+      "descriptionKey": "recipe.craft_pf3.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pf3",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_eryx",
+      "nameKey": "recipe.craft_eryx.name",
+      "descriptionKey": "recipe.craft_eryx.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "eryx",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_nlaw",
+      "nameKey": "recipe.craft_nlaw.name",
+      "descriptionKey": "recipe.craft_nlaw.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "nlaw",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type65_rr",
+      "nameKey": "recipe.craft_type65_rr.name",
+      "descriptionKey": "recipe.craft_type65_rr.desc",
+      "requirements": {
+        "level": 10
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type65_rr",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pf89",
+      "nameKey": "recipe.craft_pf89.name",
+      "descriptionKey": "recipe.craft_pf89.desc",
+      "requirements": {
+        "level": 12
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 6
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pf89",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pf98",
+      "nameKey": "recipe.craft_pf98.name",
+      "descriptionKey": "recipe.craft_pf98.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pf98",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_hj73",
+      "nameKey": "recipe.craft_hj73.name",
+      "descriptionKey": "recipe.craft_hj73.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 7
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "hj73",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_hj8",
+      "nameKey": "recipe.craft_hj8.name",
+      "descriptionKey": "recipe.craft_hj8.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "hj8",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_hj12",
+      "nameKey": "recipe.craft_hj12.name",
+      "descriptionKey": "recipe.craft_hj12.desc",
+      "requirements": {
+        "level": 22
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 7
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "hj12",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_rpg7",
+      "nameKey": "recipe.craft_rpg7.name",
+      "descriptionKey": "recipe.craft_rpg7.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg7",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_m20",
+      "nameKey": "recipe.craft_m20.name",
+      "descriptionKey": "recipe.craft_m20.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "m20",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_pf44",
+      "nameKey": "recipe.craft_pf44.name",
+      "descriptionKey": "recipe.craft_pf44.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "pf44",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_type69_rpg",
+      "nameKey": "recipe.craft_type69_rpg.name",
+      "descriptionKey": "recipe.craft_type69_rpg.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "type69_rpg",
+        "qty": 1
+      },
+      "craftTime": 60
+    },
+    {
+      "id": "craft_gauss_magnum",
+      "nameKey": "recipe.craft_gauss_magnum.name",
+      "descriptionKey": "recipe.craft_gauss_magnum.desc",
+      "requirements": {
+        "level": 16
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "polymer",
+          "qty": 3
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "gauss_magnum",
         "qty": 1
       },
       "craftTime": 60

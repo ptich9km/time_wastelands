@@ -14,10 +14,15 @@ describe('weapon SFX mapping', () => {
     expect(weaponFireSound({ category: 'heavy', tags: ['machine_gun'] })).toBe('mg');
   });
 
-  it('has no sample for melee, flare or energy weapons', () => {
+  it('maps special weapons to their own synth profiles', () => {
+    expect(weaponFireSound({ category: 'heavy', tags: ['launcher'] })).toBe('rocket');
+    expect(weaponFireSound({ category: 'sniper', tags: ['gauss'] })).toBe('gauss');
+    expect(weaponFireSound({ category: 'flare', tags: ['flare'] })).toBe('flare');
+    expect(weaponFireSound({ category: 'energy', tags: ['energy'] })).toBe('laser');
+    expect(
+      weaponFireSound({ category: 'energy', tags: ['energy'], id: 'plasma_pistol' }),
+    ).toBe('plasma');
     expect(weaponFireSound({ category: 'melee', tags: [] })).toBeNull();
-    expect(weaponFireSound({ category: 'flare', tags: [] })).toBeNull();
-    expect(weaponFireSound({ category: 'energy', tags: [] })).toBeNull();
     expect(weaponFireSound(null)).toBeNull();
   });
 
@@ -26,6 +31,8 @@ describe('weapon SFX mapping', () => {
     expect(weaponReloadSound({ category: 'medium', tags: ['rifle'] })).toBe('reload_rifle');
     expect(weaponReloadSound({ category: 'sniper', tags: ['sniper'] })).toBe('reload_rifle');
     expect(weaponReloadSound({ category: 'medium', tags: ['shotgun'] })).toBe('reload_shotgun');
+    expect(weaponReloadSound({ category: 'heavy', tags: ['launcher'] })).toBe('reload_rifle');
+    expect(weaponReloadSound({ category: 'energy', tags: ['energy'] })).toBe('reload_rifle');
     expect(weaponReloadSound({ category: 'melee', tags: [] })).toBeNull();
   });
 });

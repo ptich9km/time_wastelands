@@ -890,16 +890,6 @@ export function renderLocation(root, locationId, options) {
     return scene;
   }
 
-  const SCENE_ARROWS = {
-    N: '↑',
-    NE: '↗',
-    E: '→',
-    SE: '↘',
-    S: '↓',
-    SW: '↙',
-    W: '←',
-    NW: '↖',
-  };
   const SCENE_DIRECTIONS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
 
   function directionFor(dx, dy) {
@@ -1073,7 +1063,6 @@ export function renderLocation(root, locationId, options) {
         btn.type = 'button';
         btn.className = `scene-exit scene-exit-${dir}`;
         btn.style.setProperty('--slot', String(slot));
-        btn.textContent = SCENE_ARROWS[dir];
         const tip = type ? `${t(conn.nameKey)} · ${type}` : t(conn.nameKey);
         btn.dataset.tooltip = tip;
         btn.title = tip;

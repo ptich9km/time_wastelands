@@ -129,9 +129,9 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 789 предметов', () => {
+  it('валиден и содержит 840 предметов', () => {
     // v0.32: +131 faction blueprint scrolls.
-    expect(ITEMS.length).toBe(789);
+    expect(ITEMS.length).toBe(840);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 
