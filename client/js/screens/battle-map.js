@@ -3038,6 +3038,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (!ui.state || ui.state.status !== 'active') return;
     const player = playerOf(ui.state);
     if (!player || ui.state.currentActorId !== player.id) return;
+    // Hotkeys are physical keys: `event.key` is Cyrillic on a Russian layout
+    // ('у', 'к', 'г'), so letter shortcuts must also read `event.code`.
+    const code = event.code || '';
+    const key = (event.key || '').toLowerCase();
+    const isLetter = (letter) =>
+      code === `Key${letter.toUpperCase()}` || key === letter;
     if (event.key === 'Escape') {
       if (!modalEl.hidden) {
         modalEl.hidden = true;
@@ -3049,23 +3055,26 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       }
       return;
     }
-    if (event.key === 'e' || event.key === 'E') {
+    if (isLetter('e')) {
       event.preventDefault();
       void doAction({ type: 'endTurn' });
       return;
     }
-    if (event.key === 'r' || event.key === 'R') {
+    if (isLetter('r')) {
       event.preventDefault();
       void doAction({ type: 'reload' });
       return;
     }
-    if (/^[1-6]$/.test(event.key)) {
+    const digitMatch = /^[1-6]$/.test(event.key)
+      ? event.key
+      : /^(?:Digit|Numpad)([1-6])$/.exec(code)?.[1];
+    if (digitMatch) {
       event.preventDefault();
-      activateQuickSlot(Number(event.key));
+      activateQuickSlot(Number(digitMatch));
       return;
     }
     if (!ui.tactical) return;
-    if (event.key === 'u' || event.key === 'U' || event.key === 'Backspace') {
+    if (isLetter('u') || event.key === 'Backspace') {
       event.preventDefault();
       removeLastPlanned();
       return;

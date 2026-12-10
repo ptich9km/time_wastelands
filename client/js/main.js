@@ -425,6 +425,10 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       },
       onCharactersChanged: (list) => {
         characters = list;
+        if (character && !list.some((c) => c.id === character.id)) {
+          character = null;
+          stopRegenPoll();
+        }
       },
       onLogout: () => {
         account = null;
@@ -439,9 +443,18 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   if (screen === 'create') {
     renderCharacterCreate(root, {
       onBack: () => go('select'),
-      onCreated: async (_created, list) => {
+      onCreated: async (created, list) => {
         if (Array.isArray(list)) characters = list;
-        await loadCharacter().catch(() => null);
+        try {
+          await loadCharacter();
+        } catch (_err) {
+          // The API already selected the new character; use the create payload
+          // as a fallback so a transient reload does not resurrect a stale one.
+          if (created) {
+            character = created;
+            startRegenPoll();
+          }
+        }
         go('character');
       },
     });

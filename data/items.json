@@ -20644,6 +20644,40 @@
         "profession:engineer"
       ],
       "recipeId": "craft_eng_l21_architect_boots"
+    },
+    {
+      "id": "plant_fiber",
+      "type": "misc",
+      "nameKey": "item.plant_fiber.name",
+      "descriptionKey": "item.plant_fiber.desc",
+      "icon": "🌿",
+      "price": 6,
+      "weight": 0.2,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting"
+      ],
+      "iconImage": "/assets/icons/loot/plant_fiber.png"
+    },
+    {
+      "id": "leather",
+      "type": "misc",
+      "nameKey": "item.leather.name",
+      "descriptionKey": "item.leather.desc",
+      "icon": "🟫",
+      "price": 12,
+      "weight": 0.3,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting"
+      ],
+      "iconImage": "/assets/icons/loot/leather.png"
     }
   ]
 }

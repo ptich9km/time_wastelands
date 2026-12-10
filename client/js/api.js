@@ -301,6 +301,16 @@ export async function dropItem(inventoryId, qty) {
   return { status: res.status, data };
 }
 
+export async function dismantleItem(inventoryId) {
+  const res = await fetch('/api/inventory/dismantle', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function repairItem(inventoryId) {
   const res = await fetch('/api/inventory/repair', {
     method: 'POST',

@@ -2,14 +2,18 @@
 
 Updated: 2026-12-10
 Branch: `master`
-Last pushed commit: `f177eb4` (`docs: record variant sources and work-PC icon re-cut`).
+Last pushed commit: `ef0fddf` (`feat: add material salvage, fix NPC combat and refresh UI`).
+- Materials (2026-12-10): `plant_fiber` is the fifth mandatory resource; `plant_fiber -> thread` and `rat_pelt -> leather` (`craft_leather`, free training offer, taught by `workshop_basics`); leather is used in the jacket and nine backpacks. Workshop dismantle is live (`POST /api/inventory/dismantle`, fixed 50% salvage, guard list). Material icons are 96×96 except `sulfur`.
+- UI (2026-12-10): map title removed, field/controls pinned to the top with 5px outer insets; inventory action icons 32px, flat buttons, no close button, readable notes; auth/select frames wrap content (select = 3 cards × 2 rows); topbar and nav share one flat button style; Russian-layout battle hotkeys read `event.code`.
+- Combat (2026-12-10): actor/travel/patrol/agent battles now use `FIELD_MAP_SIZE` (32×16); NPCs use the real weapon burst; ranged mobs step back when they cannot afford a shot; actor gear generation checks `requirements.level` (not only tier) and repairs over-level gear once per save.
+- Agents (2026-12-10): bot producers/buyers never touch `gm` service items; stale `gm_backpack` lots are deleted on the next tick.
 - Art rules (2026-12-10): `import/` is human-owned and must never be deleted or cleaned by an agent; all art-generation requests are square 1:1 (2048×2048).
 - Loot icons (2026-12-10): `import/atlas_loot_96.png` cut into 14 icons, so every item icon referenced by `data/items.json` is now 96×96. The three psi kits were re-cut without `--despill` because that pass deleted the violet liquid; only the semi-transparent fringe is cleared. The 10 unreferenced leftovers stay as they are.
 - Armor art (2026-12-10): level-1 sheet filename had a double dot, so drifter/scrapper were never re-cut; renamed and re-cut all armor. The 195 `tz_l*` variant icons were stale 32→96 upscales and were refreshed from the tier-8 templates — sharp now, but still identical within each class; unique art for the 39 variant sets is open debt.
 - Profession armor (implemented, 2026-12-10): from level 6, one psi set and one engineer set per 3-level band (gates 6/9/12/15/18/21) = 12 sets / 60 items, weaker than combat but with profession bonuses and a `requirements.profession` gate. Contract: `docs/profession-armor-sets.md`; 12 atlas prompts: `art_extraction/40-profession-armor-atlases.md`. Implemented: 12 sets / 60 items / 60 recipes / 60 part blueprints (one per item), profession gate, set bonuses and drop lists. See `docs/profession-armor-sets.md`; art is installed.
 - Set art (2026-12-10): `SCRAPPER_set.png`, `DRIFTER_set.png`, `SENSE_set.png`, `STRIKER_set.png` cut and installed; those four sets now have unique icons.
 - Starter icons (2026-12-10): all 16 early items are re-cut at 96×96 — 12 from `import/legacy-item-atlas.png` and four (`army_pistol`, `rusty_pipe`, `hunting_knife`, `fire_axe`) from `import/legacy-item-atlas_add.png`.
-Pending commit: the v0.41 double-click equip/bank UI is in the working tree, verified but not committed.
+Pending commit: none. The material/dismantle/market/UI/combat batch above is included in the current commit.
 
 ## Closed
 

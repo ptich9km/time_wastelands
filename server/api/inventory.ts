@@ -32,6 +32,7 @@ import {
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../game/items/weight';
 import {
   canCarryWithoutBackpack,
+  canFitEntries,
   getCapacityState,
   isLastBackpack,
   POCKET_CELLS,
@@ -40,6 +41,9 @@ import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { normalizeQuality } from '../game/items/quality';
 import { effectiveItemForDisplay } from '../game/items/display';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
+import { isWorkshopLocation } from '../game/entities/craft';
+import { canDismantleItem, dismantleYield } from '../game/items/dismantle';
+import { addItem } from '../db/inventory-repo';
 
 function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition | null {
   if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
@@ -182,6 +186,7 @@ function buildState(app: FastifyInstance) {
   const character = getCharacter(app.db)!;
   const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
   const city = location?.type === 'city';
+  const workshop = isWorkshopLocation(app.gameData.world, character.location_id);
   const professionBonuses = getCharacterProfessionBonuses(
     app.db,
     app.gameData.professions?.professions ?? [],
@@ -221,6 +226,7 @@ function buildState(app: FastifyInstance) {
     // buttons outside a city but the server re-checks on every write.
     workshop: {
       available: city,
+      canDismantle: workshop,
       locationId: character.location_id,
       repairResources: app.gameData.battleConfig.itemCondition.repairResources.map((cost) => ({
         ...cost,
@@ -396,6 +402,70 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       capacity: state.capacity,
       setBonuses: state.setBonuses,
       dropped: { itemId: row.itemId, qty: requested },
+    };
+  });
+
+  // Dismantle an item into fixed salvage materials (50% of resource value,
+  // never zero). Workshop-only; the source item is consumed atomically.
+  app.post<{ Body: unknown }>('/api/inventory/dismantle', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const workshop = isWorkshopLocation(app.gameData.world, character.location_id);
+    if (!workshop) return reply.status(400).send({ error: 'not_in_workshop' });
+    const body = (req.body ?? {}) as { inventoryId?: unknown };
+    const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const row = getInventory(app.db).find((entry) => entry.id === inventoryId);
+    if (!row) return reply.status(400).send({ error: 'not_found' });
+    const item = getItemById(app.gameData, row.itemId);
+    if (!item) return reply.status(400).send({ error: 'not_found' });
+    const check = canDismantleItem(row, item, isLastBackpack(app.db, app.gameData.items.items, inventoryId));
+    if (!check.ok) return reply.status(400).send({ error: check.error });
+
+    // Dismantle one unit from a stack (or the whole non-stacked row).
+    const takeQty = 1;
+    if (row.qty < takeQty) return reply.status(400).send({ error: 'not_found' });
+
+    const yieldItems = dismantleYield(item);
+
+    try {
+      app.db.transaction(() => {
+        // Remove source first: it may free a cell for the yielded materials.
+        removeItem(app.db, inventoryId, takeQty);
+        const fitAfter = canFitEntries(
+          app.db,
+          yieldItems.map((entry) => ({ itemId: entry.itemId, qty: entry.qty })),
+          app.gameData.items.items,
+        );
+        if (!fitAfter.ok) throw new Error(fitAfter.error);
+        for (const entry of yieldItems) {
+          addItem(app.db, entry.itemId, entry.qty);
+        }
+      })();
+    } catch (err) {
+      const code = err instanceof Error ? err.message : 'inventory_full';
+      if (code === 'inventory_full' || code === 'needs_backpack') {
+        return reply.status(400).send({ error: code });
+      }
+      throw err;
+    }
+
+    const state = buildState(app);
+    return {
+      inventory: state.items,
+      equipped: state.equipped,
+      capacity: state.capacity,
+      setBonuses: state.setBonuses,
+      dismantled: { itemId: row.itemId, qty: takeQty },
+      yield: yieldItems.map((entry) => {
+        const def = getItemById(app.gameData, entry.itemId);
+        return {
+          itemId: entry.itemId,
+          qty: entry.qty,
+          nameKey: def?.nameKey ?? null,
+          icon: def?.icon ?? null,
+          iconImage: def?.iconImage ?? null,
+        };
+      }),
     };
   });
 

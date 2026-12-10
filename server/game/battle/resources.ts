@@ -1,10 +1,16 @@
-// v0.5: four common wasteland resources. Every defeated mob rolls each type
+// v0.5: common wasteland resources. Every defeated mob rolls each type
 // independently; the quantity grows with mob level and danger (bosses/elites/
 // ranged/human/spore tags), not with a fixed loot table.
 
 import type { Mob } from '../../schemas/mobs';
 
-export const RESOURCE_IDS = ['scrap_metal', 'polymer', 'wood', 'sulfur'] as const;
+export const RESOURCE_IDS = [
+  'scrap_metal',
+  'polymer',
+  'wood',
+  'sulfur',
+  'plant_fiber',
+] as const;
 export type ResourceId = (typeof RESOURCE_IDS)[number];
 
 export interface ResourceDrop {
@@ -32,6 +38,7 @@ export function emptyResourceStreaks(): ResourceStreaks {
     polymer: 0,
     wood: 0,
     sulfur: 0,
+    plant_fiber: 0,
   };
 }
 
@@ -59,6 +66,9 @@ function biasFor(id: ResourceId, mob: Mob): number {
       return tags.includes('animal') || tags.includes('human') ? 0.06 : 0.01;
     case 'sulfur':
       return tags.includes('spore') ? 0.12 : 0.01;
+    case 'plant_fiber':
+      // Common weeds and cloth scraps show up around animals and humans.
+      return tags.includes('animal') || tags.includes('human') ? 0.1 : 0.03;
   }
 }
 
@@ -77,10 +87,10 @@ function pickWeightedResource(mob: Mob, rng: () => number): ResourceId {
 }
 
 /**
- * Rolls resource drops for one defeated mob. Each of the four resources is an
- * independent roll; the same mob can drop none, one, or several types. If all
- * four rolls fail, the mob still yields one random resource — Arena rats and
- * patrol NPCs must not be pelt-only dead ends.
+ * Rolls resource drops for one defeated mob. Each resource is an independent
+ * roll; the same mob can drop none, one, or several types. If every roll fails,
+ * the mob still yields one random resource — Arena rats and patrol NPCs must
+ * not be pelt-only dead ends.
  */
 export function rollResourceDrops(
   mob: Mob,

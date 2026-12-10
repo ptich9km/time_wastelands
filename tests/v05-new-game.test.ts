@@ -105,7 +105,7 @@ describe('v0.5 prehistoric workshop chain', () => {
 
     // v0.26: the basics quest teaches the textile chain the rope objective needs.
     expect(startQuest(db, getCharacter(db)!, 'workshop_basics', quests).ok).toBe(true);
-    addItem(db, 'rat_pelt', 1);
+    addItem(db, 'plant_fiber', 1);
     expect(
       craft(db, getCharacter(db)!, 'craft_thread', gameData.recipes.recipes, {
         world: gameData.world,

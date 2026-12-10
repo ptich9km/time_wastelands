@@ -4,7 +4,7 @@
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { REPUTATION_MAX, getMembership, setMembership } from '../db/faction-repo';
-import { buildBattleState } from '../game/battle/start';
+import { buildBattleState, FIELD_MAP_SIZE } from '../game/battle/start';
 import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActiveMissionRun } from '../game/entities/mission';
@@ -223,6 +223,9 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         app.gameData.armorSets,
+        undefined,
+        undefined,
+        FIELD_MAP_SIZE,
       );
       // Reputation is settled by service.ts after a victory, not on start.
       battle.context.factionVictimId = entry.faction.id;

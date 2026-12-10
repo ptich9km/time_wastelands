@@ -1,4 +1,4 @@
-// v0.5: every mob can drop the four common resources; amount scales with
+// v0.5+: every mob can drop the common resources; amount scales with
 // mob level and danger.
 
 import { describe, it, expect } from 'vitest';
@@ -18,7 +18,7 @@ const gameData = loadGameData(path.resolve(__dirname, '..', 'data'));
 const mob = (id: string) => gameData.mobs.mobs.find((entry) => entry.id === id)!;
 
 describe('v0.5 resource drops', () => {
-  it('ships all four resources as misc items', () => {
+  it('ships all common resources as misc items', () => {
     for (const id of RESOURCE_IDS) {
       const item = gameData.items.items.find((entry) => entry.id === id);
       expect(item?.type, id).toBe('misc');

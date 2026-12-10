@@ -78,6 +78,7 @@
       },
       "startRecipes": [
         "craft_thread",
+        "craft_leather",
         "craft_rope",
         "craft_leather_jacket",
         "craft_bandage",

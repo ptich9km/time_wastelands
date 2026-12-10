@@ -7,6 +7,7 @@ import { loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
 import { mapThumbUrl } from '../battle/backgrounds.js';
 import { BIOME_TILES } from '../map-biomes.js';
+import { panelIcon } from '../icons.js';
 
 export const TYPE_ICONS = {
   city: '🏙️',
@@ -122,22 +123,6 @@ export function renderMap(root, options) {
   const wrap = document.createElement('div');
   wrap.className = 'map-screen';
 
-  const head = document.createElement('div');
-  head.className = 'map-head';
-  const title = document.createElement('h2');
-  title.className = 'map-title';
-  title.textContent = t('ui.map.title');
-  const buttons = document.createElement('div');
-  buttons.className = 'screen-buttons';
-  const refreshBtn = document.createElement('button');
-  refreshBtn.className = 'btn btn-secondary';
-  refreshBtn.textContent = t('ui.map.button.refresh');
-  refreshBtn.addEventListener('click', () => renderMap(root, options));
-  // Character and current-location shortcuts live in the persistent game nav;
-  // repeating them here only added noise above the map.
-  buttons.append(refreshBtn);
-  head.append(title, buttons);
-
   const layout = document.createElement('div');
   layout.className = 'map-layout';
 
@@ -192,25 +177,41 @@ export function renderMap(root, options) {
   zoomBar.className = 'map-zoom';
   const zoomOut = document.createElement('button');
   zoomOut.type = 'button';
-  zoomOut.className = 'btn btn-secondary map-zoom-btn';
-  zoomOut.textContent = '−';
+  zoomOut.className = 'icon-btn map-zoom-btn';
   zoomOut.title = t('ui.map.zoom.out');
+  zoomOut.setAttribute('aria-label', t('ui.map.zoom.out'));
+  zoomOut.append(panelIcon('action_zoom_out', '−', 'ui-icon map-ctrl-icon'));
+
   const zoomLabel = document.createElement('span');
   zoomLabel.className = 'map-zoom-label';
   zoomLabel.textContent = '1×';
+
   const zoomIn = document.createElement('button');
   zoomIn.type = 'button';
-  zoomIn.className = 'btn btn-secondary map-zoom-btn';
-  zoomIn.textContent = '+';
+  zoomIn.className = 'icon-btn map-zoom-btn';
   zoomIn.title = t('ui.map.zoom.in');
+  zoomIn.setAttribute('aria-label', t('ui.map.zoom.in'));
+  zoomIn.append(panelIcon('action_zoom_in', '+', 'ui-icon map-ctrl-icon'));
+
   const zoomReset = document.createElement('button');
   zoomReset.type = 'button';
-  zoomReset.className = 'btn btn-secondary map-zoom-reset';
-  zoomReset.textContent = t('ui.map.zoom.reset');
+  zoomReset.className = 'icon-btn map-zoom-reset';
+  zoomReset.title = t('ui.map.zoom.reset');
+  zoomReset.setAttribute('aria-label', t('ui.map.zoom.reset'));
+  zoomReset.append(panelIcon('action_zoom_reset', '1×', 'ui-icon map-ctrl-icon'));
+
+  const refreshBtn = document.createElement('button');
+  refreshBtn.type = 'button';
+  refreshBtn.className = 'icon-btn map-zoom-reset map-refresh-btn';
+  refreshBtn.title = t('ui.map.button.refresh');
+  refreshBtn.setAttribute('aria-label', t('ui.map.button.refresh'));
+  refreshBtn.append(panelIcon('action_refresh', t('ui.map.button.refresh'), 'ui-icon map-ctrl-icon'));
+  refreshBtn.addEventListener('click', () => renderMap(root, options));
+
   const setZoom = (next) => {
     const clamped = Math.max(1, Math.min(MAX_ZOOM, next));
     if (clamped === zoom) return;
-    const center = captureViewCenter();
+    const viewCenter = captureViewCenter();
     zoom = clamped;
     zoomLabel.textContent = `${zoom}×`;
     // At 1x let CSS cap the square by viewport height; percentages above 1x
@@ -218,12 +219,12 @@ export function renderMap(root, options) {
     worldEl.style.width = zoom === 1 ? '' : `${zoom * 100}%`;
     gridWrap.classList.toggle('is-zoomed', zoom > 1);
     redrawMarkers();
-    restoreViewCenter(center);
+    restoreViewCenter(viewCenter);
   };
   zoomOut.addEventListener('click', () => setZoom(zoom - 1));
   zoomIn.addEventListener('click', () => setZoom(zoom + 1));
   zoomReset.addEventListener('click', () => setZoom(1));
-  zoomBar.append(zoomOut, zoomLabel, zoomIn, zoomReset);
+  zoomBar.append(zoomOut, zoomLabel, zoomIn, zoomReset, refreshBtn);
   center.append(zoomBar);
 
   const errorEl = document.createElement('p');
@@ -322,7 +323,7 @@ export function renderMap(root, options) {
   center.append(errorEl, progressEl, gridWrap);
 
   layout.append(sidebar, center);
-  wrap.append(head, layout);
+  wrap.append(layout);
   root.replaceChildren(wrap);
 
   function legendGroup(titleKey, entries) {
@@ -660,8 +661,11 @@ export function renderMap(root, options) {
         go.type = 'button';
         go.className = 'btn map-travel-btn';
         go.textContent = t('ui.map.button.travel');
-        go.addEventListener('click', () => {
-          if (!traveling) void travelStep(loc.id, false);
+        go.addEventListener('click', async () => {
+          if (traveling || autoRunning) return;
+          const result = await travelStep(loc.id, false);
+          if (!result || result.status !== 200) return;
+          options.onTraveled(result.data);
         });
         actions.append(go);
       }

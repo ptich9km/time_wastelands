@@ -11,7 +11,7 @@ import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
-import { listLots } from '../server/db/shop-lot-repo';
+import { listLots, insertLot } from '../server/db/shop-lot-repo';
 import { addReputation } from '../server/db/faction-repo';
 import { listAgents, getAgent, saveAgent } from '../server/db/agent-repo';
 import {
@@ -83,8 +83,28 @@ describe('v0.33 simulated economy', () => {
     expect(supplied.length).toBeGreaterThan(0);
   });
 
-  it('levels a winning miner up and keeps its tier in sync', () => {
-    ensureAgentTick(db, gameData, 1_000, steady);
+  it('never leaks GM service items into the bot market and clears stale lots', () => {
+    ensureAgentTick(db, gameData, 1_000, () => 0.01);
+    const producer = listAgents(db).find((agent) => agent.archetype === 'producer')!;
+    const shop = gameData.shops.shops.find((entry) => entry.locationId === producer.homeId)!;
+    // An older build could produce this lot; the next tick must remove it.
+    insertLot(db, {
+      shopId: shop.id,
+      itemId: 'gm_backpack',
+      sellerId: -1,
+      sellerName: 'Гром',
+      qty: 1,
+      price: 1,
+    });
+    ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, () => 0.01);
+    const gmTagged = listLots(db, shop.id).filter((lot) => {
+      const item = gameData.items.items.find((entry) => entry.id === lot.itemId);
+      return item?.tags?.includes('gm') || lot.itemId.startsWith('gm_');
+    });
+    expect(gmTagged).toEqual([]);
+  });
+
+  it('levels a winning miner up and keeps its tier in sync', () => {    ensureAgentTick(db, gameData, 1_000, steady);
     const miner = listAgents(db).find((agent) => agent.archetype === 'miner')!;
     // Give the miner enough XP for the next level and run one tick.
     miner.xp = 600 * miner.level;

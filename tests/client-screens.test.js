@@ -747,14 +747,11 @@ describe('inventory filters', () => {
     expect(detail.textContent).toContain(t('item.army_vest.name'));
     expect(detail.querySelector('h3')).toBeTruthy();
 
-    // Closing the card re-selects the first visible row, not a blank panel.
+    // v0.44: the detail no longer carries a close button.
     const close = [...detail.querySelectorAll('button')].find(
       (btn) => btn.textContent === t('ui.inventory.button.close'),
     );
-    close.click();
-    expect(root.querySelector('.inv-detail').textContent).toContain(
-      t('item.army_vest.name'),
-    );
+    expect(close).toBeUndefined();
   });
 
   it('previews 3/4/5 set tiers in the inventory detail', async () => {
@@ -985,7 +982,7 @@ describe('inventory filters', () => {
 
     const qtyInput = root.querySelector('.inv-qty');
     qtyInput.value = '2';
-    const dropBtn = [...root.querySelectorAll('.inv-detail .btn')]
+    const dropBtn = [...root.querySelectorAll('.inv-detail .screen-buttons button')]
       .find((button) => button.textContent === t('ui.inventory.button.drop'));
     dropBtn.click();
     await settle();

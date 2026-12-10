@@ -203,12 +203,12 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 2
         }
       ],
       "output": {
@@ -4930,13 +4930,32 @@
       },
       "inputs": [
         {
-          "itemId": "rat_pelt",
+          "itemId": "plant_fiber",
           "qty": 1
         }
       ],
       "output": {
         "itemId": "thread",
         "qty": 2
+      },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_leather",
+      "nameKey": "recipe.craft_leather.name",
+      "descriptionKey": "recipe.craft_leather.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "rat_pelt",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "leather",
+        "qty": 1
       },
       "craftTime": 0
     },
@@ -4991,7 +5010,7 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 1
         }
       ],
@@ -5014,7 +5033,7 @@
           "qty": 6
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 2
         },
         {
@@ -5041,7 +5060,7 @@
           "qty": 8
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 3
         },
         {
@@ -5072,7 +5091,7 @@
           "qty": 10
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 4
         },
         {
@@ -5103,7 +5122,7 @@
           "qty": 12
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 5
         },
         {
@@ -5134,7 +5153,7 @@
           "qty": 14
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 6
         },
         {
@@ -5165,7 +5184,7 @@
           "qty": 16
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 7
         },
         {
@@ -5196,7 +5215,7 @@
           "qty": 18
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 8
         },
         {
@@ -5227,7 +5246,7 @@
           "qty": 20
         },
         {
-          "itemId": "rope",
+          "itemId": "leather",
           "qty": 9
         },
         {

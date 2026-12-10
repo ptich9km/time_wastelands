@@ -45,7 +45,7 @@ import {
 } from '../game/entities/location-actor';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { listCaravansAt } from '../game/economy/caravans';
-import { buildBattleState } from '../game/battle/start';
+import { buildBattleState, FIELD_MAP_SIZE } from '../game/battle/start';
 import {
   blockadeForLocation,
   getBlockadeStatus,
@@ -496,6 +496,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         app.gameData.armorSets,
         1,
         blockade.id,
+        FIELD_MAP_SIZE,
       );
       ensureLocationActors(
         app.db,
@@ -564,6 +565,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         app.gameData.armorSets,
+        undefined,
+        undefined,
+        FIELD_MAP_SIZE,
       );
       ensureLocationActors(
         app.db,
@@ -622,6 +626,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         app.gameData.armorSets,
+        undefined,
+        undefined,
+        FIELD_MAP_SIZE,
       );
       const support = resolveFactionSupport(app.db, character, {
         locationId: targetId,
@@ -661,6 +668,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         app.gameData.armorSets,
+        undefined,
+        undefined,
+        FIELD_MAP_SIZE,
       );
       if (agentAmbush.factionId) battle.context.factionVictimId = agentAmbush.factionId;
       createBattle(app.db, battle);

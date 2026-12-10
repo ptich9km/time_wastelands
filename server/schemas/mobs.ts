@@ -28,6 +28,8 @@ export const MobAttackSchema = z.object({
   max: z.number().int().min(0),
   pen: z.number().int().min(0).max(100),  // armor penetration %
   range: z.number().int().min(1),         // hexes; 1 = melee
+  // v0.44: human NPCs inherit the burst count of their actual weapon.
+  burst: z.number().int().min(1).max(10).optional(),
 }).refine(a => a.max >= a.min, 'attack.max >= attack.min');
 
 export const MobLootSchema = z.object({

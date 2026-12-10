@@ -105,6 +105,27 @@ function normalizeArchetype(value: string | null, factionId: string): ActorArche
   return factionId === 'neutral' ? 'neutral' : 'faction';
 }
 
+/** v0.44: gear generated before the requirements-level gate was applied. */
+function equipmentFitsActor(
+  equipment: ActorEquipment,
+  level: number,
+  items: Item[],
+): boolean {
+  const ids = [
+    equipment.weaponId,
+    equipment.armor.head,
+    equipment.armor.torso,
+    equipment.armor.arms,
+    equipment.armor.legs,
+  ].filter((id): id is string => Boolean(id));
+  for (const id of ids) {
+    const item = items.find((entry) => entry.id === id);
+    if (!item) return false;
+    if ((item.requirements.level ?? 1) > level) return false;
+  }
+  return true;
+}
+
 function toActor(row: ActorRow): LocationActor {
   const equipment = parseEquipment(row.equipment_json, row.weapon_id);
   return {
@@ -189,18 +210,22 @@ function pickActorEquipment(
   // v0.5-fix: a level-1 scavenger cannot carry a 12k-tag rifle. The price cap
   // keeps the guaranteed loot roughly proportional to the actor's level.
   const priceCap = 200 + level * 200;
+  // v0.28 separates `item.level` (tier) from `requirements.level` (the
+  // character level gate). An actor must satisfy both, otherwise a level-4
+  // NPC could wear tier-4 gear gated to level 10+.
+  const fitsActor = (item: Item): boolean =>
+    item.price <= priceCap &&
+    ((item as { level?: number }).level ?? 1) <= level &&
+    (item.requirements.level ?? 1) <= level;
   const affordableWeapons = items.filter(
-    (item) =>
-      item.type === 'weapon' &&
-      item.level <= level &&
-      item.price <= priceCap,
+    (item) => item.type === 'weapon' && fitsActor(item),
   );
   const factionWeapons = factionId === 'neutral'
     ? []
     : affordableWeapons.filter((item) => item.tags.includes(`faction:${factionId}`));
   const weaponPool = factionWeapons.length > 0 ? factionWeapons : affordableWeapons;
   const fallback = items.find(
-    (item) => item.type === 'weapon' && item.price <= priceCap,
+    (item) => item.type === 'weapon' && fitsActor(item),
   );
   const weapon = weaponPool.length > 0
     ? weaponPool[Math.floor(rng() * weaponPool.length)]
@@ -213,8 +238,7 @@ function pickActorEquipment(
     const candidates = items.filter(
       (item) =>
         item.type === 'armor' &&
-        item.level <= level &&
-        item.price <= priceCap &&
+        fitsActor(item) &&
         (item.armor?.[zone] ?? 0) > 0 &&
         !used.has(item.id),
     );
@@ -229,8 +253,7 @@ function pickActorEquipment(
     const torso = items.find(
       (item) =>
         item.type === 'armor' &&
-        item.level <= level &&
-        item.price <= priceCap &&
+        fitsActor(item) &&
         (item.armor?.torso ?? 0) > 0 &&
         !used.has(item.id),
     );
@@ -415,6 +438,42 @@ export function ensureLocationActors(
       });
       run();
     }
+    // v0.44: repair cast gear generated with the tier-only filter. One-time,
+    // deterministic per actor, and only for pieces above the actor's level.
+    const gearFlagKey = `actor_gear_req_v044:${characterId}`;
+    const gearFixed = db
+      .prepare('SELECT value FROM meta WHERE key = ?')
+      .get(gearFlagKey) as { value: string } | undefined;
+    if (items.length > 0 && !gearFixed) {
+      const rows = db
+        .prepare(
+          `SELECT id, name_key, faction_id, level, weapon_id, equipment_json
+           FROM location_actors WHERE character_id = ?`,
+        )
+        .all(characterId) as Array<{
+          id: number;
+          name_key: string;
+          faction_id: string;
+          level: number;
+          weapon_id: string | null;
+          equipment_json: string | null;
+        }>;
+      const update = db.prepare(
+        'UPDATE location_actors SET weapon_id = ?, equipment_json = ? WHERE id = ?',
+      );
+      const run = db.transaction(() => {
+        for (const row of rows) {
+          const current = parseEquipment(row.equipment_json, row.weapon_id);
+          if (equipmentFitsActor(current, row.level, items)) continue;
+          const rng = seededRandom(hashString(`actor-gear:${row.id}:${row.name_key}`));
+          const equipment = pickActorEquipment(rng, row.faction_id, row.level, items);
+          update.run(equipment.weaponId, JSON.stringify(equipment), row.id);
+        }
+        db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)')
+          .run(gearFlagKey, '1');
+      });
+      run();
+    }
     refreshLocationActors(db, world, items, random);
     return;
   }
@@ -584,6 +643,7 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
       max: weaponDamage.max,
       pen: weaponPen,
       range: weaponRange,
+      burst: weapon && weapon.type === 'weapon' ? Math.max(1, weapon.burst ?? 1) : 1,
     },
     moveAp: 4,
     attackAp: 10,

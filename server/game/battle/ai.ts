@@ -284,7 +284,29 @@ export function decideMobAction(params: {
 
   // 3. Normal behaviour: shoot if already in range with LOS (melee needs no LOS).
   if (distance <= weaponRange && (!isRanged || hasLos)) {
-    if (mob.ap < attackCost) return { type: 'wait' };
+    if (mob.ap < attackCost) {
+      // v0.44: no AP left to fire, but a ranged unit can still spend the
+      // remainder on opening the distance instead of idling in melee.
+      if (
+        isRanged &&
+        profile.approach &&
+        distance < weaponRange &&
+        mob.ap >= moveCost
+      ) {
+        const retreat = findRetreatStep({
+          from: mob.hex,
+          targetHex: player.hex,
+          distance,
+          weaponRange,
+          obstacles,
+          occupiedHexes,
+          mapWidth,
+          mapHeight,
+        });
+        if (retreat) return { type: 'move', to: retreat };
+      }
+      return { type: 'wait' };
+    }
     return { type: 'shoot', targetId: player.id, zone: profile.preferZone };
   }
 

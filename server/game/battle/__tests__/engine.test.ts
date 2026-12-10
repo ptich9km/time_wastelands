@@ -11,6 +11,7 @@ import {
 import type { BattleState, Participant } from '../state';
 import type { Action } from '../actions';
 import { initialZoneHp, xpToNextLevel } from '../formulas';
+import { decideMobAction } from '../ai';
 import { loadGameData } from '../../../schemas/loader';
 import { loadI18n, setI18n } from '../../../i18n';
 import { getPerkBonuses } from '../../entities/perk';
@@ -125,8 +126,72 @@ function act(s: BattleState, action: Action, rngValues: number[] = [0]) {
   return applyAction({ state: s, action, config, items, mobs, rng, lang: 'ru' });
 }
 
-describe('runEnemyTurn: movement trail', () => {
-  it('records the start hex and each step, then increments moveSeq', () => {
+describe('decideMobAction: ranged retreat', () => {
+  it('steps back when only move AP is left instead of waiting', () => {
+    const base = mobs.find((m) => m.id === 'pipe_rat')!;
+    const ranged = {
+      ...base,
+      ai: 'skirmisher' as const,
+      attackAp: 10,
+      moveAp: 4,
+      attack: { ...base.attack, range: 4 },
+    };
+    const s = state((st) => {
+      st.phase = 'enemy_turn';
+      st.currentActorId = 'mob_1';
+      mob(st).hex = { q: 3, r: 3 };
+      mob(st).ap = 4;
+      mob(st).apMax = 4;
+    });
+    const decision = decideMobAction({
+      mob: mob(s),
+      state: s,
+      items,
+      mobs: [ranged],
+      config,
+      rng: () => 0.5,
+      targetSide: 'player',
+    });
+    expect(decision.type).toBe('move');
+    if (decision.type === 'move') {
+      expect(decision.to).toEqual({ q: 4, r: 3 });
+    }
+  });
+});
+
+describe('runEnemyTurn: NPC burst fire', () => {
+  it('fires every round of a burst weapon, not a single shot', () => {
+    const base = mobs.find((m) => m.id === 'pipe_rat')!;
+    const burstDef = {
+      ...base,
+      ai: 'skirmisher' as const,
+      attackAp: 10,
+      attack: { min: 1, max: 2, pen: 0, range: 4, burst: 3 },
+    };
+    const s = state((st) => {
+      st.phase = 'enemy_turn';
+      st.currentActorId = 'mob_1';
+      mob(st).hex = { q: 3, r: 3 };
+      mob(st).ap = 10;
+      mob(st).apMax = 10;
+    });
+    const result = runEnemyTurn({
+      state: s,
+      config,
+      items,
+      mobs: [burstDef],
+      rng: () => 0,
+      lang: 'ru',
+    });
+    const shots = result.logEntries.filter(
+      (entry) =>
+        entry.actor === 'mob_1' && (entry.type === 'hit' || entry.type === 'crit'),
+    );
+    expect(shots).toHaveLength(3);
+  });
+});
+
+describe('runEnemyTurn: movement trail', () => {  it('records the start hex and each step, then increments moveSeq', () => {
     const s = state((st) => {
       st.phase = 'enemy_turn';
       st.currentActorId = 'mob_1';

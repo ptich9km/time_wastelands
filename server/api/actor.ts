@@ -2,7 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { buildBattleState } from '../game/battle/start';
+import { buildBattleState, FIELD_MAP_SIZE } from '../game/battle/start';
 import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActor, actorToMob, rollActorHelpers } from '../game/entities/location-actor';
@@ -56,6 +56,9 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         undefined,
         app.gameData.armorSets,
+        undefined,
+        undefined,
+        FIELD_MAP_SIZE,
       );
       const support = resolveFactionSupport(app.db, character, {
         locationId: actor.locationId,

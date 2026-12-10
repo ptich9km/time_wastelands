@@ -85,6 +85,14 @@ describe('v0.5 location actors', () => {
       if (actor.equipment.weaponId) {
         const weapon = gameData.items.items.find((item) => item.id === actor.equipment.weaponId)!;
         expect(weapon.price, actor.equipment.weaponId).toBeLessThanOrEqual(200 + actor.level * 200);
+        // v0.28: the character-level gate, not only the tier, must hold.
+        expect(weapon.requirements.level ?? 1, actor.equipment.weaponId)
+          .toBeLessThanOrEqual(actor.level);
+      }
+      for (const armorId of Object.values(actor.equipment.armor)) {
+        if (!armorId) continue;
+        const armor = gameData.items.items.find((item) => item.id === armorId)!;
+        expect(armor.requirements.level ?? 1, armorId).toBeLessThanOrEqual(actor.level);
       }
       const mob = actorToMob(actor, gameData.items.items);
       // Armour no longer inflates HP: the engine gets the actual pieces.
@@ -96,6 +104,44 @@ describe('v0.5 location actors', () => {
         legs: actor.equipment.armor.legs,
       });
     }
+  });
+
+  it('carries the real burst count of the actor weapon', () => {
+    const actor = getLocationActors(db, 'zarya')[0];
+    const smg = gameData.items.items.find((item) => item.id === 'type64_smg')!;
+    expect(smg.type).toBe('weapon');
+    if (smg.type !== 'weapon') return;
+    const mob = actorToMob(
+      { ...actor, equipment: { ...actor.equipment, weaponId: smg.id } },
+      gameData.items.items,
+    );
+    expect(mob.attack.burst).toBe(smg.burst);
+  });
+
+  it('repairs over-level cast gear once on the next ensure', () => {
+    const actor = getLocationActors(db, 'zarya')[0];
+    const overLevel = gameData.items.items.find(
+      (item) =>
+        item.type === 'weapon' &&
+        (item.requirements.level ?? 1) > actor.level,
+    );
+    expect(overLevel).toBeTruthy();
+    if (!overLevel) return;
+    db.prepare('UPDATE location_actors SET equipment_json = ? WHERE id = ?').run(
+      JSON.stringify({ ...actor.equipment, weaponId: overLevel.id }),
+      actor.id,
+    );
+    ensureLocationActors(
+      db,
+      gameData.world,
+      { id: 1, name: 'Странник', level: 1 } as never,
+      gameData.items.items,
+    );
+    const fixed = getLocationActors(db, 'zarya').find((entry) => entry.id === actor.id)!;
+    const weapon = gameData.items.items.find(
+      (item) => item.id === fixed.equipment.weaponId,
+    );
+    expect(weapon!.requirements.level ?? 1).toBeLessThanOrEqual(fixed.level);
   });
 
   it('maps an actor to a battle mob with its own name', () => {
@@ -159,6 +205,9 @@ describe('v0.5 location actors', () => {
     expect(body.battleId).toEqual(expect.any(String));
     const battle = getActiveBattleForCharacter(db)!;
     expect(battle.participants.some((p) => p.refId === `actor_${target.id}`)).toBe(true);
+    // v0.44: actor fights use the wide field, not the Arena board.
+    expect(battle.map.width).toBe(32);
+    expect(battle.map.height).toBe(16);
     if (target.factionId !== 'neutral') {
       expect(battle.context.factionVictimId).toBe(target.factionId);
       // Starting a fight must not cost reputation; victory settles it.

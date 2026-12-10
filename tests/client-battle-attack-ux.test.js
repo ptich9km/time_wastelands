@@ -413,6 +413,26 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-items').hidden).toBe(false);
   });
 
+  it('ends the turn with the physical E key on a Russian layout', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'у', code: 'KeyE' }),
+    );
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const calls = api.postBattleActions.mock.calls;
+    const last = calls[calls.length - 1];
+    expect(last[0]).toBe('battle-1');
+    expect(last[1].some((action) => action.type === 'endTurn')).toBe(true);
+  });
+
   it('opens the throw menu and sends a throw action for the selected item', async () => {
     const api = await import('../client/js/api.js');
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');

@@ -1,8 +1,8 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem, repairItem, dropItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem, dropItem, dismantleItem } from '../api.js';
 import { t } from '../i18n.js';
-import { itemIcon } from '../icons.js';
+import { itemIcon, panelIcon } from '../icons.js';
 import {
   armorCoverageText,
   damageDeltaText,
@@ -430,6 +430,11 @@ function mountInventory(host, options, embedded) {
     const desc = document.createElement('p');
     desc.textContent = t(item.descriptionKey);
 
+    detailEl.append(h, desc);
+    const actionsMount = document.createElement('div');
+    actionsMount.className = 'inv-detail-actions';
+    detailEl.append(actionsMount);
+
     const reqs = requirementLines(item);
     if (reqs.length > 0) {
       const reqTitle = document.createElement('p');
@@ -503,14 +508,14 @@ function mountInventory(host, options, embedded) {
       }
       if (entry.condition.current < entry.condition.max) {
         const repairBtn = document.createElement('button');
-        repairBtn.className = 'btn';
+        repairBtn.className = 'clean-btn';
         repairBtn.textContent = t('ui.inventory.button.repair');
         repairBtn.disabled = state.character.money < 10;
         repairBtn.addEventListener('click', () => applyItemAction(() => repairItem(entry.inventoryId)));
         serviceRow.append(repairBtn);
       }
     }
-    if (serviceRow.childElementCount > 0) detailEl.append(serviceRow);
+    if (serviceRow.childElementCount > 0) actionsMount.append(serviceRow);
 
     const isEquipped = entry.equippedSlot !== null;
     const isEquippable =
@@ -520,7 +525,7 @@ function mountInventory(host, options, embedded) {
     let equipBtn = null;
     if (isEquipped) {
       equipBtn = document.createElement('button');
-      equipBtn.className = 'btn';
+      equipBtn.className = 'clean-btn';
       equipBtn.textContent = t('ui.inventory.button.unequip');
       equipBtn.addEventListener('click', async () => {
         errorEl.textContent = '';
@@ -540,15 +545,6 @@ function mountInventory(host, options, embedded) {
       });
     }
 
-    const closeBtn = document.createElement('button');
-    closeBtn.className = 'btn btn-secondary';
-    closeBtn.textContent = t('ui.inventory.button.close');
-    closeBtn.addEventListener('click', () => {
-      selectedInventoryId = null;
-      detailEl.replaceChildren();
-      renderAll();
-    });
-
     // v0.22: discard must be deliberate. The quantity defaults to one item,
     // and equipped gear has to be removed before it can be thrown away.
     const dropQty = document.createElement('input');
@@ -559,12 +555,18 @@ function mountInventory(host, options, embedded) {
     dropQty.value = '1';
     dropQty.setAttribute('aria-label', t('ui.inventory.drop.qty'));
     const dropBtn = document.createElement('button');
-    dropBtn.className = 'btn btn-secondary';
-    dropBtn.textContent = t('ui.inventory.button.drop');
+    dropBtn.className = 'icon-btn btn-icon-action';
+    dropBtn.setAttribute('aria-label', t('ui.inventory.button.drop'));
+    dropBtn.append(panelIcon('action_delete', '🗑', 'ui-icon inv-action-icon'));
+    const dropLabel = document.createElement('span');
+    dropLabel.className = 'sr-only';
+    dropLabel.textContent = t('ui.inventory.button.drop');
+    dropBtn.append(dropLabel);
     const bound = item.tags?.includes('bound') === true;
     dropBtn.disabled = isEquipped || bound;
     if (isEquipped) dropBtn.title = t('ui.inventory.error.equipped');
     else if (bound) dropBtn.title = t('ui.inventory.error.bound');
+    else dropBtn.title = t('ui.inventory.button.drop');
     dropBtn.addEventListener('click', () => {
       const qty = entry.qty > 1 ? Number(dropQty.value) : entry.qty;
       void applyItemAction(() => dropItem(entry.inventoryId, qty));
@@ -574,19 +576,63 @@ function mountInventory(host, options, embedded) {
     if (entry.qty > 1) dropRow.append(dropQty);
     dropRow.append(dropBtn);
 
+    const salvageMaterials = new Set(['scrap_metal', 'polymer', 'leather', 'thread', 'sulfur', 'rope']);
+    const canDismantle =
+      !isEquipped &&
+      !bound &&
+      item.type !== 'recipe' &&
+      !item.tags?.includes('resource') &&
+      !item.tags?.includes('currency') &&
+      !salvageMaterials.has(item.id);
+    const dismantleBtn = document.createElement('button');
+    dismantleBtn.className = 'icon-btn btn-icon-action';
+    dismantleBtn.setAttribute('aria-label', t('ui.inventory.button.dismantle'));
+    dismantleBtn.append(panelIcon('action_dismantle', '⚙', 'ui-icon inv-action-icon'));
+    const dismantleLabel = document.createElement('span');
+    dismantleLabel.className = 'sr-only';
+    dismantleLabel.textContent = t('ui.inventory.button.dismantle');
+    dismantleBtn.append(dismantleLabel);
+    const inWorkshop = state.workshop?.canDismantle === true;
+    dismantleBtn.disabled = !inWorkshop || !canDismantle;
+    if (!inWorkshop) dismantleBtn.title = t('ui.inventory.error.not_in_workshop');
+    else if (!canDismantle) dismantleBtn.title = t('ui.inventory.error.not_dismantlable');
+    else dismantleBtn.title = t('ui.inventory.button.dismantle');
+    dismantleBtn.addEventListener('click', async () => {
+      errorEl.textContent = '';
+      const res = await dismantleItem(entry.inventoryId);
+      if (res.status === 200) {
+        state = {
+          ...state,
+          items: res.data.inventory,
+          equipped: res.data.equipped ?? state.equipped,
+          character: res.data.character ?? state.character,
+          capacity: res.data.capacity ?? state.capacity,
+          setBonuses: res.data.setBonuses ?? state.setBonuses,
+        };
+        options.onChanged?.(state);
+        renderAll();
+        const names = (res.data.yield ?? [])
+          .map((y) => `${t(y.nameKey ?? y.itemId)} ×${y.qty}`)
+          .join(', ');
+        errorEl.textContent = t('ui.inventory.dismantle.result', { items: names });
+      } else {
+        const code = res.data?.error ?? 'not_found';
+        errorEl.textContent = t(`ui.inventory.error.${code}`);
+      }
+    });
+
     if (!isEquipped && isEquippable) {
       const hint = document.createElement('p');
       hint.className = 'inv-detail-note';
       hint.textContent = t('ui.inventory.hint.double_click_equip');
-      detailEl.append(hint);
+      actionsMount.append(hint);
     }
 
     const btnRow = document.createElement('div');
     btnRow.className = 'screen-buttons';
     if (equipBtn) btnRow.append(equipBtn);
-    btnRow.append(dropRow, closeBtn);
-    detailEl.prepend(h, desc);
-    detailEl.append(btnRow);
+    btnRow.append(dropRow, dismantleBtn);
+    actionsMount.append(btnRow);
   }
 
   function renderAll() {

@@ -21,7 +21,7 @@ import {
   type AgentArchetype,
   type WorldAgent,
 } from '../../db/agent-repo';
-import { bestOrder, insertLot, insertOrder, takeFromOrder } from '../../db/shop-lot-repo';
+import { bestOrder, insertLot, insertOrder, takeFromLot, takeFromOrder } from '../../db/shop-lot-repo';
 import { addItem } from '../../db/inventory-repo';
 import { runWithCharacter } from '../../db/context';
 import { addFeedEvent } from '../../db/feed-repo';
@@ -180,7 +180,10 @@ function sellProduced(
   const candidates = gameData.items.items.filter(
     (item) =>
       (item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack') &&
-      (item as { level?: number }).level === tier,
+      (item as { level?: number }).level === tier &&
+      // Service/GM goods must never enter the simulated market.
+      !item.tags?.includes('gm') &&
+      !item.id.startsWith('gm_'),
   );
   if (candidates.length === 0) return false;
   const item = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0];
@@ -217,6 +220,61 @@ function sellProduced(
 }
 
 /** v0.34: an advanced producer posts a buy contract for a crafting resource. */
+function buyCheapLots(
+  db: Database.Database,
+  gameData: GameData,
+  agent: WorldAgent,
+): boolean {
+  const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.locationId);
+  if (!shop) return false;
+  // Budget-limited: keep a reserve and never clear the whole shelf in one tick.
+  const budget = Math.min(200, Math.floor(agent.wealth * 0.1));
+  if (budget < 10) return false;
+
+  const rows = db
+    .prepare(
+      `SELECT id, item_id, qty, price, seller_agent_id FROM shop_lots
+       WHERE shop_id = ? ORDER BY price ASC, qty DESC, id ASC`,
+    )
+    .all(shop.id) as {
+    id: number;
+    item_id: string;
+    qty: number;
+    price: number;
+    seller_agent_id: number | null;
+  }[];
+
+  const totals = new Map<string, number>();
+  for (const row of rows) totals.set(row.item_id, (totals.get(row.item_id) ?? 0) + row.qty);
+
+  let spent = 0;
+  let bought = 0;
+  for (const row of rows) {
+    if (bought >= 3 || spent >= budget) break;
+    if (row.seller_agent_id === agent.id) continue;
+    const item = gameData.items.items.find((entry) => entry.id === row.item_id);
+    if (!item) continue;
+    // Never let bots absorb service/GM goods, even if a save listed one.
+    if (item.tags?.includes('gm') || item.id.startsWith('gm_')) continue;
+    const total = totals.get(row.item_id) ?? 0;
+    const cheap = row.price <= Math.ceil(item.price * 0.7);
+    const overfilled = total >= 5;
+    if (!cheap && !overfilled) continue;
+    if (spent + row.price > budget) continue;
+    if (agent.wealth < row.price) break;
+
+    takeFromLot(db, row.id, 1);
+    agent.wealth -= row.price;
+    // Convert the bought lot to bot currency immediately (liquidation), so the
+    // lot leaves circulation instead of being re-listed.
+    agent.wealth += Math.max(1, Math.floor(item.price * 0.5));
+    spent += row.price;
+    bought += 1;
+    totals.set(row.item_id, Math.max(0, total - 1));
+  }
+  return bought > 0;
+}
+
 export function postAgentOrder(
   db: Database.Database,
   gameData: GameData,
@@ -356,6 +414,10 @@ function tickAgent(
   if (agent.archetype === 'producer' && inCity) {
     // Not every minute: a producer restocks its counter now and then.
     if (rng() < 0.08) sellProduced(db, gameData, agent, rng);
+    // Advanced producers clean up cheap/overfilled lots and liquidate them.
+    else if (isAdvancedAgent(agent) && rng() < 0.08) {
+      buyCheapLots(db, gameData, agent);
+    }
     // Advanced producers also buy resources through contracts.
     else if (isAdvancedAgent(agent) && rng() < 0.05) {
       postAgentOrder(db, gameData, agent, rng);
@@ -425,6 +487,9 @@ export function ensureAgentTick(
   const last = Number(metaGet(db, META_KEY) ?? 0);
   if (Number.isFinite(last) && last > 0 && now - last < AGENT_TICK_MS) return;
   const apply = db.transaction(() => {
+    // Cleanup: older ticks could leak the service `gm_backpack` into a shop as
+    // a producer lot. Service items are not part of the simulated economy.
+    db.prepare("DELETE FROM shop_lots WHERE item_id = 'gm_backpack'").run();
     for (const agent of listAgents(db)) tickAgent(db, gameData, agent, now, random);
     metaSet(db, META_KEY, String(now));
   });

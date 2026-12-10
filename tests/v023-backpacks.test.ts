@@ -57,12 +57,15 @@ function addPocketGear(): void {
 
 describe('v0.23 backpack data', () => {
   // v0.26: the chain is taught by the workshop_basics quest, not for free.
-  it('defines the hide processing chain recipes', () => {
+  it('defines the textile and hide processing chain recipes', () => {
     const thread = recipes.find((recipe) => recipe.id === 'craft_thread')!;
     const rope = recipes.find((recipe) => recipe.id === 'craft_rope')!;
-    expect(thread.inputs).toEqual([{ itemId: 'rat_pelt', qty: 1 }]);
+    const leather = recipes.find((recipe) => recipe.id === 'craft_leather')!;
+    expect(thread.inputs).toEqual([{ itemId: 'plant_fiber', qty: 1 }]);
     expect(thread.output).toEqual({ itemId: 'thread', qty: 2 });
     expect(thread.starter).toBe(false);
+    expect(leather.inputs).toEqual([{ itemId: 'rat_pelt', qty: 1 }]);
+    expect(leather.output).toEqual({ itemId: 'leather', qty: 1 });
     expect(rope.inputs).toEqual([{ itemId: 'thread', qty: 2 }]);
     expect(rope.output).toEqual({ itemId: 'rope', qty: 1 });
     expect(rope.starter).toBe(false);
@@ -70,7 +73,7 @@ describe('v0.23 backpack data', () => {
       (quest) => quest.id === 'workshop_basics',
     )!;
     expect(basics.startRecipes).toEqual(
-      expect.arrayContaining(['craft_thread', 'craft_rope', 'craft_bandage']),
+      expect.arrayContaining(['craft_thread', 'craft_leather', 'craft_rope', 'craft_bandage']),
     );
   });
 
@@ -84,11 +87,11 @@ describe('v0.23 backpack data', () => {
       expect(ids, recipe.id).toContain('thread');
       expect(ids, recipe.id).not.toContain('rat_pelt');
     }
-    // Hides are now only a processing input.
+    // Hides are now only a processing input (tanned into leather).
     const peltRecipes = recipes.filter((recipe) =>
       recipe.inputs.some((input) => input.itemId === 'rat_pelt'),
     );
-    expect(peltRecipes.map((recipe) => recipe.id)).toEqual(['craft_thread']);
+    expect(peltRecipes.map((recipe) => recipe.id)).toEqual(['craft_leather']);
   });
 
   it('defines nine backpacks with icons and no armor fields', () => {
@@ -250,18 +253,18 @@ describe('v0.23 backpack weight and quality', () => {
 });
 
 describe('v0.23 crafting the chain', () => {
-  it('turns a hide into threads and threads into rope', () => {
+  it('turns plant fiber into thread and thread into rope', () => {
     addItem(db, 'duffel_bag', 1, 'backpack');
     insertKnownRecipe(db, 'craft_thread');
     insertKnownRecipe(db, 'craft_rope');
-    addItem(db, 'rat_pelt', 1);
+    addItem(db, 'plant_fiber', 1);
     const threadResult = craft(db, character, 'craft_thread', recipes, {
       world: gameData.world,
       items,
     });
     expect(threadResult.ok).toBe(true);
     expect(getInventory(db).find((row) => row.itemId === 'thread')?.qty).toBe(2);
-    expect(getInventory(db).some((row) => row.itemId === 'rat_pelt')).toBe(false);
+    expect(getInventory(db).some((row) => row.itemId === 'plant_fiber')).toBe(false);
 
     const ropeResult = craft(db, character, 'craft_rope', recipes, {
       world: gameData.world,
@@ -269,5 +272,18 @@ describe('v0.23 crafting the chain', () => {
     });
     expect(ropeResult.ok).toBe(true);
     expect(getInventory(db).find((row) => row.itemId === 'rope')?.qty).toBe(1);
+  });
+
+  it('turns a rat pelt into leather', () => {
+    addItem(db, 'duffel_bag', 1, 'backpack');
+    insertKnownRecipe(db, 'craft_leather');
+    addItem(db, 'rat_pelt', 1);
+    const result = craft(db, character, 'craft_leather', recipes, {
+      world: gameData.world,
+      items,
+    });
+    expect(result.ok).toBe(true);
+    expect(getInventory(db).find((row) => row.itemId === 'leather')?.qty).toBe(1);
+    expect(getInventory(db).some((row) => row.itemId === 'rat_pelt')).toBe(false);
   });
 });

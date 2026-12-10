@@ -2,6 +2,10 @@
   "version": "1.0",
   "offers": [
     {
+      "recipeId": "craft_leather",
+      "price": 0
+    },
+    {
       "recipeId": "craft_bone_pistol",
       "price": 0
     },

@@ -2538,36 +2538,43 @@ export function runEnemyTurn(params: {
           targetHex: target.hex,
           targetFacing: target.facing,
         });
-        const chance = hitChance({
-          perAttacker: mob.stats.per,
-          agiTarget: target.stats.agi,
-          zone: decision.zone,
-          distanceHexes: distance,
-          // Mob attacks have no spread modifier: 100 keeps the distance mod at 1.
-          weapon: {
-            range: effectiveWeaponRange(mob, def.attack.range),
-            spread: 100,
-            sniper: false,
-          },
-          positionAttacker: mob.position,
-          positionTarget: target.position,
-          coverTarget:
-            target.position === 'cover' ||
-            inArea(next, target.hex, 'smoke') ||
-            target.effects.some((e) => e.kind === 'smoke'),
-          config: config.hit,
-          perConfig: config.per,
-          sniperConfig: config.distance.sniper,
-          attackerHitPenalty: effectNumber(mob.effects, 'hitPenalty'),
-          targetDodgePenalty: effectNumber(target.effects, 'dodgePenalty'),
-          angle,
-          targetBonuses: {
-            dodgeBonusFlat:
-              (params.playerBonuses?.dodgeBonusFlat ?? 0) +
-              (params.professionBonuses?.dodgeBonusFlat ?? 0) +
-              (target.setDodgeFlat ?? 0),
-          },
-        });
+        const burst = Math.max(1, def.attack.burst ?? 1);
+        let battleEnded = false;
+        for (let shot = 0; shot < burst; shot++) {
+          // The rest of the burst is not spent on a corpse.
+          if (target.hp <= 0) break;
+
+          const penalty = burstAccuracyPenalty(shot, config.burst);
+          const chance = hitChance({
+            perAttacker: mob.stats.per,
+            agiTarget: target.stats.agi,
+            zone: decision.zone,
+            distanceHexes: distance,
+            // Mob attacks have no spread modifier: 100 keeps the distance mod at 1.
+            weapon: {
+              range: effectiveWeaponRange(mob, def.attack.range),
+              spread: 100,
+              sniper: false,
+            },
+            positionAttacker: mob.position,
+            positionTarget: target.position,
+            coverTarget:
+              target.position === 'cover' ||
+              inArea(next, target.hex, 'smoke') ||
+              target.effects.some((e) => e.kind === 'smoke'),
+            config: config.hit,
+            perConfig: config.per,
+            sniperConfig: config.distance.sniper,
+            attackerHitPenalty: effectNumber(mob.effects, 'hitPenalty') + penalty,
+            targetDodgePenalty: effectNumber(target.effects, 'dodgePenalty'),
+            angle,
+            targetBonuses: {
+              dodgeBonusFlat:
+                (params.playerBonuses?.dodgeBonusFlat ?? 0) +
+                (params.professionBonuses?.dodgeBonusFlat ?? 0) +
+                (target.setDodgeFlat ?? 0),
+            },
+          });
 
         if (rng() * 100 >= chance.chance) {
           push('miss', t('battle.log.mob_shoot_miss', lang, { mob: mobLabel }), mob.id, {
@@ -2663,8 +2670,13 @@ export function runEnemyTurn(params: {
         if (target.hp === 0) {
           push('death', t('battle.log.player_died', lang), 'system');
           checkBattleEnd(next, push, lang);
-          if (next.status !== 'active') break;
+          if (next.status !== 'active') {
+            battleEnded = true;
+            break;
+          }
         }
+        }
+        if (battleEnded) break;
         continue;
       }
 

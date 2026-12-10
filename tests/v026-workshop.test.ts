@@ -79,7 +79,7 @@ function finishPrologue(): void {
 function finishBasics(): void {
   finishPrologue();
   startQuest(db, character(), 'workshop_basics', QUESTS);
-  addItem(db, 'rat_pelt', 1);
+  addItem(db, 'plant_fiber', 1);
   craft(db, character(), 'craft_thread', gameData.recipes.recipes, {
     world: gameData.world,
     items: gameData.items.items,
@@ -110,6 +110,7 @@ describe('v0.26 no starter recipes', () => {
     const known = getKnownRecipeIds(db);
     for (const recipeId of [
       'craft_thread',
+      'craft_leather',
       'craft_rope',
       'craft_bandage',
       'craft_medkit',
@@ -261,7 +262,7 @@ describe('v0.26 workshop training tab', () => {
       expect(res.statusCode, locationId).toBe(200);
       const training = res.json().training;
       // v0.27: 71 offers + the seven backpack recipes that had no source.
-      expect(training.length, locationId).toBe(84);
+      expect(training.length, locationId).toBe(85);
       expect(
         training.find((entry: { recipeId: string }) => entry.recipeId === 'craft_bone_pistol')
           ?.price,

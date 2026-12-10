@@ -285,7 +285,7 @@ describe('craft and trainer REST API', () => {
     expect(list.statusCode).toBe(200);
     const training = list.json().training;
     // v0.26 shipped 71 offers; v0.27 added the seven backpack recipes.
-    expect(training).toHaveLength(84);
+    expect(training).toHaveLength(85);
     const ammoEntry = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light',
     );
