@@ -2,7 +2,7 @@
 
 Updated: 2026-12-10
 Branch: `master`
-Last pushed commit: `0752888` (`feat: add material salvage, fix NPC combat and refresh UI`).
+Last pushed commit: `a008a24` (`feat: add interactive server admin console`).
 - Materials (2026-12-10): `plant_fiber` is the fifth mandatory resource; `plant_fiber -> thread` and `rat_pelt -> leather` (`craft_leather`, free training offer, taught by `workshop_basics`); leather is used in the jacket and nine backpacks. Workshop dismantle is live (`POST /api/inventory/dismantle`, fixed 50% salvage, guard list). Material icons are 96×96 except `sulfur`.
 - UI (2026-12-10): map title removed, field/controls pinned to the top with 5px outer insets; inventory action icons 32px, flat buttons, no close button, readable notes; auth/select frames wrap content (select = 3 cards × 2 rows); topbar and nav share one flat button style; Russian-layout battle hotkeys read `event.code`.
 - Combat (2026-12-10): actor/travel/patrol/agent battles now use `FIELD_MAP_SIZE` (32×16); NPCs use the real weapon burst; ranged mobs step back when they cannot afford a shot; actor gear generation checks `requirements.level` (not only tier) and repairs over-level gear once per save.
