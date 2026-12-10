@@ -90,10 +90,19 @@ const UPGRADE_ERRORS = new Set([
   'max_level',
   'invalid_upgrade',
   'not_enough_money',
+  'missing_resources',
 ]);
 
-function upgradeErrorText(code) {
+function upgradeErrorText(code, data) {
   if (code === 'no_character') return t('ui.craft.error.no_character');
+  if (code === 'missing_resources') {
+    const resources = Object.keys(data?.missing ?? {})
+      .map((itemId) => t(`item.${itemId}.name`))
+      .join(', ');
+    return t('ui.inventory.error.missing_resources', {
+      resources: resources || t('ui.craft.upgrade.resources_unknown'),
+    });
+  }
   return UPGRADE_ERRORS.has(code) ? t(`ui.inventory.error.${code}`) : t('ui.error.data');
 }
 
@@ -801,6 +810,12 @@ export function renderCraft(root, options = {}) {
     const maxed = option.level >= option.maxLevel;
     const money = character?.money ?? 0;
     const missing = Math.max(0, option.price - money);
+    const missingResources = (option.resources ?? []).filter(
+      (resource) => resource.have < resource.need,
+    );
+    const resourceText = missingResources
+      .map((resource) => `${t(`item.${resource.itemId}.name`)} ${resource.have}/${resource.need}`)
+      .join(', ');
 
     const row = document.createElement('div');
     row.className = 'upgrade-row';
@@ -829,7 +844,12 @@ export function renderCraft(root, options = {}) {
     if (!maxed) {
       const price = document.createElement('span');
       price.className = 'upgrade-cost';
-      if (missing > 0) {
+      if (missingResources.length > 0) {
+        price.classList.add('missing');
+        price.textContent = t('ui.craft.upgrade.cost_resources', {
+          resources: resourceText,
+        });
+      } else if (missing > 0) {
         price.classList.add('missing');
         price.textContent = t('ui.craft.upgrade.cost_missing', {
           price: option.price,
@@ -853,9 +873,13 @@ export function renderCraft(root, options = {}) {
     const btn = document.createElement('button');
     btn.className = 'btn craft-btn upgrade-btn';
     btn.textContent = t('ui.craft.upgrade.button');
-    btn.disabled = busy || !inCity || missing > 0;
+    btn.disabled = busy || !inCity || missing > 0 || missingResources.length > 0;
     if (!inCity) btn.title = t('ui.craft.upgrade.city_only');
-    else if (missing > 0) btn.title = t('ui.craft.upgrade.not_enough');
+    else if (missingResources.length > 0) {
+      btn.title = t('ui.craft.upgrade.missing_resources_title', {
+        resources: resourceText,
+      });
+    } else if (missing > 0) btn.title = t('ui.craft.upgrade.not_enough');
     btn.addEventListener('click', () => {
       void applyUpgrade(entry, option);
     });
@@ -887,7 +911,7 @@ export function renderCraft(root, options = {}) {
         value: formatUpgradeValue(option, data.level ?? option.level + 1),
       });
     } else {
-      errorEl.textContent = upgradeErrorText(data?.error);
+      errorEl.textContent = upgradeErrorText(data?.error, data);
     }
     busy = false;
     render();

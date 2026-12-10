@@ -66,6 +66,8 @@ interface UpgradeOption {
   price: number;
   perLevel: number;
   unit: 'percent' | 'flat';
+  resources: Array<{ itemId: string; need: number; have: number }>;
+  canUpgrade: boolean;
 }
 
 interface UpgradeConfig {
@@ -81,8 +83,16 @@ function upgradeOptionsFor(
   item: Item | undefined,
   cfg: UpgradeConfig,
   discount = 0,
+  resourceCosts: Array<{ itemId: string; qty: number }> = [],
+  resourceHave: Map<string, number> = new Map(),
 ): UpgradeOption[] {
   if (!item || item.type !== 'weapon') return [];
+  const resources = resourceCosts.map((cost) => ({
+    itemId: cost.itemId,
+    need: cost.qty,
+    have: resourceHave.get(cost.itemId) ?? 0,
+  }));
+  const canUpgrade = resources.every((resource) => resource.have >= resource.need);
   const options: UpgradeOption[] = [
     {
       stat: 'accuracy',
@@ -91,6 +101,8 @@ function upgradeOptionsFor(
       price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeAccuracy) * (1 - discount))),
       perLevel: cfg.accuracyPerLevel,
       unit: 'percent',
+      resources,
+      canUpgrade,
     },
   ];
   // Melee weapons only take accuracy upgrades, matching the POST validator.
@@ -103,6 +115,8 @@ function upgradeOptionsFor(
         price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeMagazine) * (1 - discount))),
         perLevel: cfg.magazinePerLevel,
         unit: 'flat',
+        resources,
+        canUpgrade,
       },
       {
         stat: 'range',
@@ -111,6 +125,8 @@ function upgradeOptionsFor(
         price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeRange) * (1 - discount))),
         perLevel: cfg.rangePerLevel,
         unit: 'flat',
+        resources,
+        canUpgrade,
       },
     );
   }
@@ -120,6 +136,11 @@ function upgradeOptionsFor(
 function buildState(app: FastifyInstance) {
   const rows = getInventory(app.db);
   const upgradeCfg = app.gameData.battleConfig.itemCondition.upgrades;
+  const upgradeResourceCosts =
+    app.gameData.battleConfig.itemCondition.upgradeResources;
+  const upgradeResourceHave = new Map(
+    upgradeResourceCosts.map((cost) => [cost.itemId, countItem(app.db, cost.itemId)]),
+  );
   // v0.21: the equipped weapon shows the same category bonuses the battle
   // engine applies (Eagle Eye range, Billy Kid damage, ...). Unequipped rows
   // stay at their own instance stats so comparing loot is still honest.
@@ -172,7 +193,16 @@ function buildState(app: FastifyInstance) {
       equippedSlot: row.equippedSlot,
       condition,
       ...(item?.type === 'weapon'
-        ? { upgradeOptions: upgradeOptionsFor(row, item, upgradeCfg, upgradeDiscount(app)) }
+        ? {
+            upgradeOptions: upgradeOptionsFor(
+              row,
+              item,
+              upgradeCfg,
+              upgradeDiscount(app),
+              upgradeResourceCosts,
+              upgradeResourceHave,
+            ),
+          }
         : {}),
       ...(combatBonuses ? { combatBonuses } : {}),
       item: shownItem,

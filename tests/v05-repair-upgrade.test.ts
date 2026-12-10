@@ -117,6 +117,51 @@ describe('v0.5 repair and upgrade API', () => {
     expect(item.upgradeMagazine).toBe(1);
   });
 
+  it('reports missing upgrade materials instead of a generic client error', async () => {
+    app.db
+      .prepare("DELETE FROM inventory WHERE item_id IN ('scrap_metal', 'polymer')")
+      .run();
+    app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
+    const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
+    const before = await fetch(`${baseUrl}/api/inventory`);
+    const beforeData = (await before.json()) as {
+      items: Array<{
+        inventoryId: number;
+        upgradeOptions: Array<{
+          canUpgrade: boolean;
+          resources: Array<{ itemId: string; need: number; have: number }>;
+        }>;
+      }>;
+    };
+    const option = beforeData.items.find((i) => i.inventoryId === row.id)!.upgradeOptions[0]!;
+    expect(option.canUpgrade).toBe(false);
+    expect(option.resources).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ itemId: 'scrap_metal', need: 1, have: 0 }),
+        expect.objectContaining({ itemId: 'polymer', need: 1, have: 0 }),
+      ]),
+    );
+    const rejected = await post('/api/inventory/upgrade', {
+      inventoryId: row.id,
+      stat: 'accuracy',
+    });
+    expect(rejected.status).toBe(400);
+    const rejectedData = (await rejected.json()) as {
+      error: string;
+      missing: Record<string, { need: number; have: number }>;
+    };
+    expect(rejectedData.error).toBe('missing_resources');
+    expect(rejectedData.missing.scrap_metal).toEqual({ need: 1, have: 0 });
+
+    addItem(app.db, 'scrap_metal', 1);
+    addItem(app.db, 'polymer', 1);
+    const accepted = await post('/api/inventory/upgrade', {
+      inventoryId: row.id,
+      stat: 'accuracy',
+    });
+    expect(accepted.status).toBe(200);
+  });
+
   it('rejects repairs outside a city', async () => {
     app.db.prepare("UPDATE inventory SET equipped_slot = NULL WHERE equipped_slot = 'weapon'").run();
     const row = addItem(app.db, 'ak74', 1, 'weapon', [], true);
