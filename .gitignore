@@ -11,3 +11,4 @@ game.db.test-wal
 __pycache__/
 *.pyc
 art_extraction/tools/_selftest*
+backups/

@@ -234,6 +234,13 @@ $tsxArgs += 'server\index.ts'
 
 & $nodeExe @tsxArgs
 $exitCode = $LASTEXITCODE
+while ($exitCode -eq 75) {
+  Write-Host '  Перезапуск по команде консоли...' -ForegroundColor DarkGray
+  & $nodeExe @tsxArgs
+  $exitCode = $LASTEXITCODE
+}
+exit $exitCode
+$exitCode = $LASTEXITCODE
 
 Write-Host ''
 if ($exitCode -ne 0 -and $exitCode -ne -1 -and $exitCode -ne 255 -and $exitCode -ne -1073741510 -and $exitCode -ne 3221225786) {

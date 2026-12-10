@@ -38,6 +38,7 @@ import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
 import { seedTestCharacters } from './scripts/seed-test-character';
 import { seedPreviewCharacter } from './scripts/seed-preview-character';
+import { startAdminConsole } from './admin/console';
 
 const VERSION = '0.1.0';
 const serverConfig = loadServerConfig(path.resolve('data'));
@@ -72,7 +73,8 @@ try {
 const dicts = loadI18n(path.resolve('data'));
 setI18n(dicts);
 
-const db = openDb(process.env.GAME_DB ? path.resolve(process.env.GAME_DB) : path.resolve('game.db'));
+const dbPath = process.env.GAME_DB ? path.resolve(process.env.GAME_DB) : path.resolve('game.db');
+const db = openDb(dbPath);
 app.decorate('db', db);
 app.log.info(`База данных открыта: ${process.env.GAME_DB ?? 'game.db'} (WAL, busy_timeout=5000)`);
 const removed = cleanupWorldState(db, data.world);
@@ -160,3 +162,4 @@ await app.register(fastifyStatic, {
 
 await app.listen({ port: PORT, host: HOST });
 app.log.info(`Игра доступна на http://${HOST}:${PORT}`);
+startAdminConsole({ db, server: app, dbPath });

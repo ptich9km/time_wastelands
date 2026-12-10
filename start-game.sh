@@ -385,8 +385,17 @@ tsx_args=("$tsx_cli")
 [[ "$NO_WATCH" -eq 1 ]] || tsx_args+=(watch)
 tsx_args+=(server/index.ts)
 
-"$node_exe" "${tsx_args[@]}"
-exit_code=$?
+while :; do
+  "$node_exe" "${tsx_args[@]}"
+  exit_code=$?
+
+  # 75 is the admin-console restart request; every other code is a real stop.
+  if [[ "$exit_code" -eq 75 ]]; then
+    printf '\n  %sПерезапуск по команде консоли...%s\n' "$C_GRAY" "$C_RESET"
+    continue
+  fi
+  break
+done
 
 printf '\n'
 if [[ "$exit_code" -ne 0 ]]; then
