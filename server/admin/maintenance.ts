@@ -36,6 +36,7 @@ export const ECONOMY_TABLES = [
   'shop_offers',
   'caravans',
   'world_agents',
+  'agent_items',
   'location_actors',
   'world_state',
   'blockade_intel',
@@ -43,6 +44,9 @@ export const ECONOMY_TABLES = [
   'world_activities',
   'location_pois',
   'mine_bosses',
+  'faction_strategy',
+  'location_strategy',
+  'faction_relations',
 ];
 
 const ECONOMY_META_LIKES = [
@@ -171,7 +175,7 @@ export function wipeEconomy(db: Database.Database): void {
       db.prepare('DELETE FROM meta WHERE key LIKE ?').run(like);
     }
     db.prepare(
-      "DELETE FROM meta WHERE key IN ('world_agents_tick_at', 'mine_boss_last_spawn_at')",
+      "DELETE FROM meta WHERE key IN ('world_agents_tick_at', 'mine_boss_last_spawn_at', 'strategy_tick_at')",
     ).run();
   });
   run();

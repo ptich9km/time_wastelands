@@ -73,7 +73,7 @@ describe('GET /api/feed', () => {
     });
 
     const res = await app.inject({ method: 'GET', url: '/api/feed' });
-    expect(res.statusCode).toBe(200);
+    expect(res.statusCode, res.body).toBe(200);
     const body = res.json();
     expect(body.now).toBeTruthy();
     expect(body.world.length).toBeGreaterThan(0);

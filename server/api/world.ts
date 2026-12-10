@@ -31,6 +31,12 @@ import {
   getLocationAgents,
   rollAgentAmbush,
 } from '../game/world/agents';
+import {
+  bubbleForLocation,
+  ensureStrategyTick,
+  getStrategySnapshot,
+} from '../game/world/strategy';
+import { getLocationStrategy } from '../db/strategy-repo';
 import { getForcedEncounterFactionId } from '../game/economy/contracts';
 import {
   applyFactionSupport,
@@ -184,6 +190,14 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     }
     // v0.33: lazy world tick for simulated players.
     ensureAgentTick(app.db, app.gameData);
+    // v0.46: strategic OOS tick; the player's bubble is excluded from captures.
+    ensureStrategyTick(
+      app.db,
+      app.gameData,
+      Date.now(),
+      undefined,
+      bubbleForLocation(app.gameData, character.location_id),
+    );
     const visible = getVisibleLocations(app.db, world, character.location_id);
     const visited = getVisitedLocations(app.db);
     // v0.11: looking at a revealed location reveals its blockade roster for
@@ -207,6 +221,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       ),
       visible: [...visible],
       current: character.location_id,
+      strategy: getStrategySnapshot(app.db, app.gameData, visible),
     };
   });
 
@@ -220,6 +235,13 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(404).send({ error: 'unknown_location' });
     }
     ensureAgentTick(app.db, app.gameData);
+    ensureStrategyTick(
+      app.db,
+      app.gameData,
+      Date.now(),
+      undefined,
+      bubbleForLocation(app.gameData, character.location_id),
+    );
     const visible = getVisibleLocations(app.db, world, character.location_id);
     if (!visible.has(loc.id)) {
       return reply.status(403).send(notVisitedResponse());
@@ -440,6 +462,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       lanPlayers,
       activeBattle,
       activeBattles,
+      strategy: getLocationStrategy(app.db, loc.id),
     };
   });
 
@@ -650,7 +673,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     }
 
     // v0.33: a hostile simulated killer may jump the player on arrival.
-    const agentAmbush = forcedEncounterFactionId ? null : rollAgentAmbush(app.db, targetId);
+    const agentAmbush = forcedEncounterFactionId ? null : rollAgentAmbush(app.db, targetId, Math.random, character.id);
     if (agentAmbush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const battle = buildBattleState(

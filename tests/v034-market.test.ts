@@ -27,7 +27,8 @@ import {
   postAgentOrder,
   wipeAgentIfCapped,
 } from '../server/game/world/agents';
-import { listAgents, saveAgent } from '../server/db/agent-repo';
+import { addAgentItem, getAgentItemQty } from '../server/db/agent-item-repo';
+import { getAgent, listAgents, saveAgent } from '../server/db/agent-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { runWithCharacter } from '../server/db/context';
@@ -201,7 +202,7 @@ describe('v0.34 advanced agents', () => {
     expect(isAdvancedAgent({ level: 10 })).toBe(true);
     ensureAgentTick(db, gameData, 1_000, () => 0.9);
     const agent = listAgents(db)[0];
-    agent.level = 20;
+    agent.level = 22;
     agent.xp = 999999;
     expect(wipeAgentIfCapped(agent)).toBe(true);
     expect(agent.level).toBe(1);
@@ -209,23 +210,35 @@ describe('v0.34 advanced agents', () => {
     expect(agent.wealth).toBe(0);
   });
 
-  it('offers four items at double the base price', () => {
-    ensureAgentTick(db, gameData, 1_000, () => 0.9);
-    const agent = listAgents(db)[0];
-    const offers = agentTradeOffers(agent, gameData.items.items);
-    expect(offers).toHaveLength(4);
-    for (const offer of offers) {
-      const item = gameData.items.items.find((entry) => entry.id === offer.itemId)!;
-      expect(offer.price).toBe(item.price * 2);
-    }
-  });
-
-  it('sells through the API to a nearby character', async () => {
+  it('offers only real stock at double the base price', () => {
     ensureAgentTick(db, gameData, 1_000, () => 0.9);
     const agent = listAgents(db)[0];
     agent.level = 12;
     agent.gearTier = 4;
     saveAgent(db, agent);
+    // The producer already has a medkit; add three more legal units.
+    addAgentItem(db, agent.id, 'bandage', 2);
+    addAgentItem(db, agent.id, 'ammo_light', 2);
+    addAgentItem(db, agent.id, 'ammo_medium', 2);
+    const offers = agentTradeOffers(db, agent, gameData.items.items);
+    expect(offers).toHaveLength(4);
+    for (const offer of offers) {
+      const item = gameData.items.items.find((entry) => entry.id === offer.itemId)!;
+      expect(offer.price).toBe(item.price * 2);
+      expect(offer.qty).toBeGreaterThan(0);
+    }
+  });
+
+  it('sells through the API, transfers money and depletes stock', async () => {
+    ensureAgentTick(db, gameData, 1_000, () => 0.9);
+    const agent = listAgents(db)[0];
+    agent.level = 12;
+    agent.gearTier = 4;
+    agent.wealth = 0;
+    saveAgent(db, agent);
+    addAgentItem(db, agent.id, 'bandage', 2);
+    addAgentItem(db, agent.id, 'ammo_light', 2);
+    addAgentItem(db, agent.id, 'ammo_medium', 2);
     updateCharacter(db, {
       id: 1,
       location_id: agent.locationId,
@@ -242,6 +255,7 @@ describe('v0.34 advanced agents', () => {
     expect(trade.statusCode).toBe(200);
     expect(trade.json().offers).toHaveLength(4);
     const offer = trade.json().offers[0];
+    const stockBefore = getAgentItemQty(db, agent.id, offer.itemId);
     const bought = await app.inject({
       method: 'POST',
       url: `/api/agents/${agent.id}/trade/buy`,
@@ -249,6 +263,8 @@ describe('v0.34 advanced agents', () => {
     });
     expect(bought.statusCode).toBe(200);
     expect(bought.json().character.money).toBe(50000 - offer.price);
+    expect(getAgentItemQty(db, agent.id, offer.itemId)).toBe(stockBefore - 1);
+    expect(getAgent(db, agent.id)!.wealth).toBe(offer.price);
     await app.close();
   });
 });

@@ -154,6 +154,40 @@ function feedText(entry) {
       : '';
     return name ? t('ui.feed.agent_levelup', { name, level, location }) : null;
   }
+  if (entry.kind === 'faction_capture') {
+    const faction = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return faction && location
+      ? t('ui.feed.faction_capture', { faction, location })
+      : null;
+  }
+  if (entry.kind === 'faction_repelled') {
+    const faction = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return faction && location
+      ? t('ui.feed.faction_repelled', { faction, location })
+      : null;
+  }
+  if (
+    entry.kind === 'faction_truce' ||
+    entry.kind === 'faction_peace' ||
+    entry.kind === 'faction_war'
+  ) {
+    const a = typeof payload.nameKeyA === 'string' ? t(payload.nameKeyA) : '';
+    const b = typeof payload.nameKeyB === 'string' ? t(payload.nameKeyB) : '';
+    if (!a || !b) return null;
+    const key =
+      entry.kind === 'faction_truce'
+        ? 'ui.feed.faction_truce'
+        : entry.kind === 'faction_peace'
+          ? 'ui.feed.faction_peace'
+          : 'ui.feed.faction_war';
+    return t(key, { a, b });
+  }
   if (entry.kind === 'activity_created') {
     const title = typeof payload.titleKey === 'string' ? t(payload.titleKey) : '';
     const location =
@@ -197,6 +231,48 @@ function paint(body, data) {
     );
   }
   if (world.body.childElementCount === 0) world.body.append(world.empty);
+
+  const strategy = data.strategy;
+  let strategyBlock = null;
+  if (strategy && (strategy.factions ?? []).length > 0) {
+    const factions = section(t('ui.feed.factions'), 'ui.feed.empty.factions');
+    const names = new Map();
+    const control = new Map();
+    for (const faction of strategy.factions) {
+      names.set(faction.factionId, faction.nameKey);
+    }
+    for (const location of strategy.locations ?? []) {
+      if (location.controllerId) {
+        control.set(location.controllerId, (control.get(location.controllerId) ?? 0) + 1);
+      }
+    }
+    for (const faction of strategy.factions) {
+      addRow(
+        factions.body,
+        'tone-mystery',
+        `${t('ui.feed.faction_owned', { count: control.get(faction.factionId) ?? 0 })} ${t(faction.nameKey)}`,
+        t('ui.feed.faction_line', {
+          supplies: faction.supplies,
+          scrap: faction.scrap,
+          polymer: faction.polymer,
+          military: faction.military,
+        }),
+      );
+    }
+    for (const relation of strategy.relations ?? []) {
+      if (relation.state !== 'war' && relation.state !== 'alliance') continue;
+      const a = t(names.get(relation.factionA) ?? `faction.${relation.factionA}.name`);
+      const b = t(names.get(relation.factionB) ?? `faction.${relation.factionB}.name`);
+      addRow(
+        factions.body,
+        relation.state === 'war' ? 'tone-danger' : 'tone-loot',
+        t(`ui.feed.relation.${relation.state}`, { a, b }),
+        '',
+      );
+    }
+    if (factions.body.childElementCount === 0) factions.body.append(factions.empty);
+    strategyBlock = factions.block;
+  }
 
   const bosses = section(t('ui.feed.bosses'), 'ui.feed.empty.bosses');
   for (const boss of data.bosses ?? []) {
@@ -262,6 +338,7 @@ function paint(body, data) {
 
   body.append(
     world.block,
+    ...(strategyBlock ? [strategyBlock] : []),
     bosses.block,
     caravans.block,
     battles.block,

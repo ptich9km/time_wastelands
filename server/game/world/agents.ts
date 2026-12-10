@@ -23,22 +23,39 @@ import {
 } from '../../db/agent-repo';
 import { bestOrder, insertLot, insertOrder, takeFromLot, takeFromOrder } from '../../db/shop-lot-repo';
 import { addItem } from '../../db/inventory-repo';
+import {
+  addAgentItem,
+  countAgentItems,
+  getAgentItemQty,
+  listAgentItems,
+  takeAgentItem,
+} from '../../db/agent-item-repo';
 import { runWithCharacter } from '../../db/context';
 import { addFeedEvent } from '../../db/feed-repo';
 import { getReputation } from '../../db/faction-repo';
+import { isEventOnlyItem } from '../economy/shop-offers';
 import { t } from '../../i18n';
 
 export const AGENT_TICK_MS = 60_000;
 // v0.34: an agent above this level counts as "advanced" — red dot in the nearby
 // panel, trade offers, and a wipe at the level cap.
 export const ADVANCED_LEVEL = 10;
-export const AGENT_LEVEL_CAP = 20;
+// v0.45: levelUp already allows level 22; the old cap of 20 made 21-22 dead.
+export const AGENT_LEVEL_CAP = 22;
 export const AGENT_COUNT = 16;
 const META_KEY = 'world_agents_tick_at';
 const DEATH_MIN_MS = 60 * 60 * 1000;
 const DEATH_MAX_MS = 6 * 60 * 60 * 1000;
 const HOSTILE_REPUTATION = -20;
 const AMBUSH_CHANCE = 0.35;
+const AMBUSH_COOLDOWN_MS = 30 * 60 * 1000;
+const KILLER_AGGRESSION_THRESHOLD = 50;
+const AGENT_STOCK_LIMIT = 60;
+const PRODUCTION_COST = [
+  { itemId: 'scrap_metal', qty: 2 },
+  { itemId: 'polymer', qty: 1 },
+];
+const RESOURCE_IDS = ['scrap_metal', 'polymer', 'wood', 'sulfur'];
 
 const NAME_KEYS = Array.from({ length: AGENT_COUNT }, (_, i) => `agent.${i}.name`);
 const PROFESSIONS = ['scavenger', 'mercenary', 'stalker', 'medic', 'engineer', 'trader'];
@@ -82,6 +99,72 @@ export function agentPower(agent: Pick<WorldAgent, 'level' | 'gearTier' | 'arche
   return agent.level * 10 + agent.gearTier * 8 + (agent.archetype === 'killer' ? 12 : 0);
 }
 
+/**
+ * v0.45: the item pool available to simulated players. They must not use GM
+ * service goods, faction blueprint gear or event-only tiers; those are player
+ * progression layers. Character-level requirements are enforced as well.
+ */
+export function agentCanOwnItem(agent: WorldAgent, item: Item): boolean {
+  if (item.tags.includes('gm') || item.id.startsWith('gm_')) return false;
+  if (item.tags.some((tag) => tag.startsWith('faction:'))) return false;
+  if (isEventOnlyItem(item)) return false;
+  const requirements = item.requirements as Record<string, number | string | undefined>;
+  if (typeof requirements.level === 'number' && requirements.level > agent.level) {
+    return false;
+  }
+  if (
+    typeof requirements.profession === 'string' &&
+    requirements.profession !== agent.profession
+  ) {
+    return false;
+  }
+  return true;
+}
+
+/** Faction members do not attack their own; neutrals may still fight neutrals. */
+export function canAgentAttackAgent(attacker: WorldAgent, target: WorldAgent): boolean {
+  if (attacker.id === target.id) return false;
+  if (attacker.factionId !== null && target.factionId === attacker.factionId) {
+    return false;
+  }
+  return true;
+}
+
+function seedAgentStock(
+  db: Database.Database,
+  agentId: number,
+  archetype: AgentArchetype,
+): void {
+  // Everyone carries one medkit so a lost fight is not an automatic death
+  // sentence. Producers start with a small crafting batch.
+  addAgentItem(db, agentId, 'medkit', 1);
+  if (archetype === 'producer') {
+    addAgentItem(db, agentId, 'scrap_metal', 8);
+    addAgentItem(db, agentId, 'polymer', 4);
+    addAgentItem(db, agentId, 'sulfur', 2);
+  }
+}
+
+function hasProductionInputs(db: Database.Database, agentId: number): boolean {
+  return PRODUCTION_COST.every(
+    (entry) => getAgentItemQty(db, agentId, entry.itemId) >= entry.qty,
+  );
+}
+
+function ambushCooldownKey(agentId: number, characterId?: number): string {
+  return `agent_ambush:${agentId}:${characterId ?? 0}`;
+}
+
+function ambushOnCooldown(
+  db: Database.Database,
+  agentId: number,
+  characterId: number | undefined,
+  now: number,
+): boolean {
+  const last = Number(metaGet(db, ambushCooldownKey(agentId, characterId)) ?? 0);
+  return Number.isFinite(last) && last > 0 && now - last < AMBUSH_COOLDOWN_MS;
+}
+
 function metaGet(db: Database.Database, key: string): string | null {
   const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as
     | { value: string }
@@ -108,7 +191,11 @@ export function ensureAgents(
       const [min, max] = home.levelRange;
       const level = Math.max(1, Math.min(22, min + Math.floor(rng() * Math.max(1, max - min + 1))));
       const archetype = ARCHETYPES[i % ARCHETYPES.length];
-      insertAgent(db, {
+      // v0.46: some killers are outlaws (no faction). They ignore the player's
+      // level and reputation, like TZ corsairs; faction killers still need a
+      // hostile standing.
+      const outlaw = archetype === 'killer' && i % 2 === 0;
+      const agentId = insertAgent(db, {
         nameKey: NAME_KEYS[i],
         profession: PROFESSIONS[i % PROFESSIONS.length],
         archetype,
@@ -118,15 +205,16 @@ export function ensureAgents(
         hpMax: hpFor(level),
         locationId: home.id,
         homeId: home.id,
-        factionId: home.controllingFaction ?? null,
+        factionId: outlaw ? null : home.controllingFaction ?? null,
         wealth: level * 40,
         gearTier: Math.min(8, Math.max(1, Math.ceil(level / 3))),
-        aggression: archetype === 'killer' ? 40 : 5,
+        aggression: outlaw ? 70 : archetype === 'killer' ? 40 : 5,
         stamina: 100,
         deadAt: null,
         respawnAt: null,
         lastTickAt: null,
       });
+      seedAgentStock(db, agentId, archetype);
     }
   });
   apply();
@@ -174,6 +262,8 @@ function sellProduced(
 ): boolean {
   const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
   if (!shop) return false;
+  if (countAgentItems(db, agent.id) >= AGENT_STOCK_LIMIT) return false;
+  if (!hasProductionInputs(db, agent.id)) return false;
   // The bot market is deliberately low/mid tier: high-tier gear must stay
   // player- and loot-driven, otherwise agents undercut the crafting loop.
   const tier = Math.min(4, agent.gearTier);
@@ -181,15 +271,20 @@ function sellProduced(
     (item) =>
       (item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack') &&
       (item as { level?: number }).level === tier &&
-      // Service/GM goods must never enter the simulated market.
-      !item.tags?.includes('gm') &&
-      !item.id.startsWith('gm_'),
+      agentCanOwnItem(agent, item),
   );
   if (candidates.length === 0) return false;
   const item = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0];
-  // v0.34: a standing buy order wins; otherwise the goods go on the shelf as a
-  // priced lot. AI buyers are abstract, character buyers get the row.
+  // v0.45: production consumes real inputs, so a producer cannot mint goods
+  // forever. A batch of two leaves one unit in stock for direct trade.
+  for (const entry of PRODUCTION_COST) {
+    takeAgentItem(db, agent.id, entry.itemId, entry.qty);
+  }
+  addAgentItem(db, agent.id, item.id, 2);
+  // v0.34: a standing buy order wins; otherwise one unit goes on the shelf as
+  // a priced lot. The second unit stays in the agent's stock.
   const order = bestOrder(db, shop.id, item.id);
+  takeAgentItem(db, agent.id, item.id, 1);
   if (order) {
     if (order.buyerCharacterId !== null) {
       runWithCharacter(order.buyerCharacterId, () => {
@@ -233,7 +328,7 @@ function buyCheapLots(
 
   const rows = db
     .prepare(
-      `SELECT id, item_id, qty, price, seller_agent_id FROM shop_lots
+      `SELECT id, item_id, qty, price FROM shop_lots
        WHERE shop_id = ? ORDER BY price ASC, qty DESC, id ASC`,
     )
     .all(shop.id) as {
@@ -241,7 +336,6 @@ function buyCheapLots(
     item_id: string;
     qty: number;
     price: number;
-    seller_agent_id: number | null;
   }[];
 
   const totals = new Map<string, number>();
@@ -251,11 +345,11 @@ function buyCheapLots(
   let bought = 0;
   for (const row of rows) {
     if (bought >= 3 || spent >= budget) break;
-    if (row.seller_agent_id === agent.id) continue;
     const item = gameData.items.items.find((entry) => entry.id === row.item_id);
     if (!item) continue;
-    // Never let bots absorb service/GM goods, even if a save listed one.
-    if (item.tags?.includes('gm') || item.id.startsWith('gm_')) continue;
+    // Never let bots absorb service/GM, faction or event goods.
+    if (!agentCanOwnItem(agent, item)) continue;
+    if (countAgentItems(db, agent.id) >= AGENT_STOCK_LIMIT) break;
     const total = totals.get(row.item_id) ?? 0;
     const cheap = row.price <= Math.ceil(item.price * 0.7);
     const overfilled = total >= 5;
@@ -265,9 +359,8 @@ function buyCheapLots(
 
     takeFromLot(db, row.id, 1);
     agent.wealth -= row.price;
-    // Convert the bought lot to bot currency immediately (liquidation), so the
-    // lot leaves circulation instead of being re-listed.
-    agent.wealth += Math.max(1, Math.floor(item.price * 0.5));
+    // v0.45: bought goods become real stock instead of being liquidated.
+    addAgentItem(db, agent.id, item.id, 1);
     spent += row.price;
     bought += 1;
     totals.set(row.item_id, Math.max(0, total - 1));
@@ -328,6 +421,13 @@ function simulateFight(
   if (rng() < p) {
     agent.xp += mob.level * 20;
     agent.wealth += 10 + mob.level * 3;
+    if (agent.archetype === 'miner') {
+      // v0.45: mining is the explicit resource faucet for the bot economy.
+      if (countAgentItems(db, agent.id) < AGENT_STOCK_LIMIT) {
+        const resource = RESOURCE_IDS[Math.floor(rng() * RESOURCE_IDS.length)] ?? RESOURCE_IDS[0];
+        addAgentItem(db, agent.id, resource, 1 + Math.floor(rng() * 2));
+      }
+    }
     if (agent.archetype === 'killer') agent.aggression = Math.min(100, agent.aggression + 3);
     if (levelUp(agent)) {
       addFeedEvent(db, 'agent_levelup', {
@@ -371,6 +471,28 @@ function moveAgent(
   });
 }
 
+/** v0.45: a killer takes up to two real units from the victim's stock. */
+function lootAgentStock(
+  db: Database.Database,
+  gameData: GameData,
+  killer: WorldAgent,
+  victim: WorldAgent,
+  rng: () => number,
+): void {
+  const rows = listAgentItems(db, victim.id);
+  if (rows.length === 0) return;
+  for (let i = 0; i < 2; i += 1) {
+    if (countAgentItems(db, killer.id) >= AGENT_STOCK_LIMIT) return;
+    const row = rows[Math.floor(rng() * rows.length)];
+    if (!row || row.qty <= 0) continue;
+    const item = gameData.items.items.find((entry) => entry.id === row.itemId);
+    if (!item || !agentCanOwnItem(killer, item)) continue;
+    if (takeAgentItem(db, victim.id, row.itemId, 1) > 0) {
+      addAgentItem(db, killer.id, row.itemId, 1);
+    }
+  }
+}
+
 function tickAgent(
   db: Database.Database,
   gameData: GameData,
@@ -396,6 +518,25 @@ function tickAgent(
   const inCity = location.type === 'city';
   agent.stamina = Math.max(0, Math.min(100, agent.stamina + (inCity ? 25 : -12)));
 
+  // v0.45: city rest and medkits keep a wounded agent from being farmed while
+  // it stands at 5% HP forever.
+  if (inCity && agent.hp < agent.hpMax) {
+    agent.hp = Math.min(
+      agent.hpMax,
+      agent.hp + Math.max(1, Math.floor(agent.hpMax * 0.1)),
+    );
+  }
+  if (
+    agent.hp < Math.floor(agent.hpMax * 0.5) &&
+    getAgentItemQty(db, agent.id, 'medkit') > 0
+  ) {
+    takeAgentItem(db, agent.id, 'medkit', 1);
+    agent.hp = Math.min(
+      agent.hpMax,
+      agent.hp + Math.max(1, Math.floor(agent.hpMax * 0.3)),
+    );
+  }
+
   // A tired agent walks home instead of acting.
   if (agent.stamina < 15 && agent.locationId !== agent.homeId) {
     agent.locationId = agent.homeId;
@@ -414,7 +555,7 @@ function tickAgent(
   if (agent.archetype === 'producer' && inCity) {
     // Not every minute: a producer restocks its counter now and then.
     if (rng() < 0.08) sellProduced(db, gameData, agent, rng);
-    // Advanced producers clean up cheap/overfilled lots and liquidate them.
+    // Advanced producers buy cheap/overfilled lots into real stock.
     else if (isAdvancedAgent(agent) && rng() < 0.08) {
       buyCheapLots(db, gameData, agent);
     }
@@ -425,17 +566,24 @@ function tickAgent(
   } else if (agent.archetype === 'miner') {
     simulateFight(db, gameData, agent, location, now, rng);
   } else if (agent.archetype === 'killer') {
-    const victims = listAliveAgentsInLocation(db, agent.locationId).filter(
-      (entry) => entry.id !== agent.id,
+    const victims = listAliveAgentsInLocation(db, agent.locationId).filter((entry) =>
+      canAgentAttackAgent(agent, entry),
     );
-    if (victims.length > 0 && rng() < 0.5) {
+    if (
+      agent.aggression >= KILLER_AGGRESSION_THRESHOLD &&
+      victims.length > 0 &&
+      rng() < 0.5
+    ) {
       const victim = victims[Math.floor(rng() * victims.length)];
       const total = agentPower(agent) + agentPower(victim);
       if (rng() < agentPower(agent) / total) {
         victim.hp -= Math.max(5, Math.floor(victim.hp * 0.6));
+        lootAgentStock(db, gameData, agent, victim, rng);
+        const stolen = Math.floor(victim.wealth * 0.3);
+        victim.wealth -= stolen;
         if (victim.hp <= 0) killAgent(victim, now, rng);
         agent.xp += victim.level * 15;
-        agent.wealth += Math.floor(victim.wealth * 0.3);
+        agent.wealth += stolen;
         agent.aggression = Math.min(100, agent.aggression + 5);
         addFeedEvent(db, 'agent_kill', {
           nameKey: agent.nameKey,
@@ -490,6 +638,9 @@ export function ensureAgentTick(
     // Cleanup: older ticks could leak the service `gm_backpack` into a shop as
     // a producer lot. Service items are not part of the simulated economy.
     db.prepare("DELETE FROM shop_lots WHERE item_id = 'gm_backpack'").run();
+    db.prepare(
+      'DELETE FROM agent_items WHERE agent_id NOT IN (SELECT id FROM world_agents)',
+    ).run();
     for (const agent of listAgents(db)) tickAgent(db, gameData, agent, now, random);
     metaSet(db, META_KEY, String(now));
   });
@@ -504,14 +655,22 @@ export function getLocationAgents(
 }
 
 function agentWeapon(agent: WorldAgent, items: Item[]): Item | null {
-  return (
-    items.find(
-      (item) =>
-        item.type === 'weapon' &&
-        (item as { level?: number }).level === agent.gearTier &&
-        !item.tags.some((tag) => tag.startsWith('faction:') || tag === 'prehistoric'),
-    ) ?? null
+  const candidates = items.filter(
+    (item) =>
+      item.type === 'weapon' &&
+      ((item as { level?: number }).level ?? 1) <= agent.gearTier &&
+      !item.tags.some((tag) => tag.startsWith('faction:') || tag === 'prehistoric') &&
+      agentCanOwnItem(agent, item),
   );
+  if (candidates.length === 0) return null;
+  // Deterministic best allowed weapon: prefer the highest tier, then damage.
+  return [...candidates].sort((a, b) => {
+    const tierA = (a as { level?: number }).level ?? 1;
+    const tierB = (b as { level?: number }).level ?? 1;
+    const damageA = a.type === 'weapon' ? a.damage.min + a.damage.max : 0;
+    const damageB = b.type === 'weapon' ? b.damage.min + b.damage.max : 0;
+    return tierB - tierA || damageB - damageA || a.id.localeCompare(b.id);
+  })[0]!;
 }
 
 /** Battle definition for an agent. The engine resolves mobs by `refId`. */
@@ -588,32 +747,29 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
 }
 
 /**
- * v0.34: what an advanced agent offers for trade. Deterministic per agent id,
- * four items of its tier or below at double the base price.
+ * v0.45: what an advanced agent actually has in stock. The old version
+ * generated four deterministic catalogue items and never depleted them, which
+ * let a level-10 agent sell infinite faction/event gear. Now every offer is a
+ * real `agent_items` row at double the base price.
  */
 export function agentTradeOffers(
+  db: Database.Database,
   agent: WorldAgent,
   items: Item[],
-): { itemId: string; price: number }[] {
-  const pool = items.filter(
-    (item) =>
-      (item.type === 'weapon' ||
-        item.type === 'armor' ||
-        item.type === 'consumable' ||
-        item.type === 'ammo') &&
-      ((item as { level?: number }).level ?? 1) <= agent.gearTier,
-  );
-  if (pool.length === 0) return [];
-  const random = tickRng(agent.id * 7919 + 17);
-  const picked = new Map<string, number>();
-  let guard = 0;
-  while (picked.size < 4 && guard < 40) {
-    guard += 1;
-    const item = pool[Math.floor(random() * pool.length)];
-    if (!item || picked.has(item.id)) continue;
-    picked.set(item.id, item.price * 2);
+): { itemId: string; price: number; qty: number }[] {
+  const offers: { itemId: string; price: number; qty: number }[] = [];
+  for (const row of listAgentItems(db, agent.id)) {
+    if (offers.length >= 4) break;
+    const item = items.find((entry) => entry.id === row.itemId);
+    if (!item) continue;
+    if (item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'consumable' && item.type !== 'ammo' && item.type !== 'backpack') {
+      continue;
+    }
+    if (((item as { level?: number }).level ?? 1) > agent.gearTier) continue;
+    if (!agentCanOwnItem(agent, item)) continue;
+    offers.push({ itemId: item.id, price: item.price * 2, qty: row.qty });
   }
-  return [...picked].map(([itemId, price]) => ({ itemId, price }));
+  return offers;
 }
 
 /** The level cap: an agent that reaches it is wiped back to level 1. */
@@ -659,19 +815,29 @@ export function markAgentsDeadForBattle(
   }
 }
 
-/** A hostile killer may jump the player on arrival at a location. */
+/**
+ * A hostile killer may jump the player on arrival at a location. v0.45 keeps
+ * only the per-agent/per-character cooldown: like TZ and X4, a corsair does not
+ * check the player's level, so a level 1 character can meet a level 20 hunter.
+ */
 export function rollAgentAmbush(
   db: Database.Database,
   locationId: string,
   rng: () => number = Math.random,
+  characterId?: number,
 ): WorldAgent | null {
-  const killers = listAliveAgentsInLocation(db, locationId).filter(
-    (agent) =>
-      agent.archetype === 'killer' &&
-      agent.factionId !== null &&
-      getReputation(db, agent.factionId) < HOSTILE_REPUTATION,
-  );
+  const now = Date.now();
+  const killers = listAliveAgentsInLocation(db, locationId).filter((agent) => {
+    if (agent.archetype !== 'killer') return false;
+    const hostile =
+      agent.factionId === null
+        ? agent.aggression >= KILLER_AGGRESSION_THRESHOLD
+        : getReputation(db, agent.factionId) < HOSTILE_REPUTATION;
+    return hostile && !ambushOnCooldown(db, agent.id, characterId, now);
+  });
   if (killers.length === 0) return null;
   if (rng() >= AMBUSH_CHANCE) return null;
-  return killers[Math.floor(rng() * killers.length)] ?? killers[0];
+  const picked = killers[Math.floor(rng() * killers.length)] ?? killers[0];
+  metaSet(db, ambushCooldownKey(picked.id, characterId), String(now));
+  return picked;
 }

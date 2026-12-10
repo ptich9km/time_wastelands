@@ -168,6 +168,17 @@ describe('v0.33 hostile agents', () => {
     const killer = listAgents(db).find(
       (agent) => agent.archetype === 'killer' && agent.factionId !== null,
     )!;
+    // Keep outlaws out of this assertion: they ignore reputation by design.
+    for (const other of listAgents(db)) {
+      if (
+        other.archetype === 'killer' &&
+        other.id !== killer.id &&
+        other.locationId === killer.locationId
+      ) {
+        other.deadAt = new Date().toISOString();
+        saveAgent(db, other);
+      }
+    }
     expect(rollAgentAmbush(db, killer.locationId, () => 0)).toBeNull();
     addReputation(db, killer.factionId!, -40);
     const ambush = rollAgentAmbush(db, killer.locationId, () => 0);

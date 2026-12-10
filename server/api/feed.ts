@@ -7,6 +7,11 @@ import { getVisibleLocations } from '../db/world-repo';
 import { listMineBosses } from '../db/mine-boss-repo';
 import { ensureMineBossTick } from '../game/world/mine-boss-tick';
 import { ensureAgentTick } from '../game/world/agents';
+import {
+  bubbleForLocation,
+  ensureStrategyTick,
+  getStrategySnapshot,
+} from '../game/world/strategy';
 import { listFeedEvents } from '../db/feed-repo';
 import { listActiveBattles } from '../db/battle-repo';
 import { getWorldEvent } from '../game/world/events';
@@ -42,6 +47,13 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
 
     ensureMineBossTick(app.db, dungeons);
     ensureAgentTick(app.db, app.gameData);
+    ensureStrategyTick(
+      app.db,
+      app.gameData,
+      Date.now(),
+      undefined,
+      bubbleForLocation(app.gameData, character.location_id),
+    );
     const bosses = listMineBosses(app.db)
       .map((boss) => {
         const dungeon = dungeons.find((entry) => entry.id === boss.dungeonId);
@@ -115,6 +127,7 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
       caravans,
       battles,
       events: listFeedEvents(app.db, 40),
+      strategy: getStrategySnapshot(app.db, app.gameData, visible),
     };
   });
 }

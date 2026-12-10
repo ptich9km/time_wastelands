@@ -387,6 +387,49 @@ CREATE TABLE IF NOT EXISTS world_agents (
 CREATE INDEX IF NOT EXISTS idx_world_agents_location ON world_agents(location_id);
 CREATE INDEX IF NOT EXISTS idx_world_agents_dead ON world_agents(dead_at);
 
+-- v0.45: real stock owned by a simulated player. Production consumes inputs,
+-- trade removes units, death loot can transfer them; the counter must never
+-- generate a unit from the item catalogue.
+CREATE TABLE IF NOT EXISTS agent_items (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  agent_id INTEGER NOT NULL,
+  item_id TEXT NOT NULL,
+  qty INTEGER NOT NULL DEFAULT 1 CHECK (qty > 0),
+  UNIQUE(agent_id, item_id)
+);
+CREATE INDEX IF NOT EXISTS idx_agent_items_agent ON agent_items(agent_id);
+
+-- v0.46: two-level world simulation. The strategic layer owns faction
+-- resources, location control and diplomacy; the local layer materializes
+-- only the player's bubble. Values are aggregates, not individual units.
+CREATE TABLE IF NOT EXISTS faction_strategy (
+  faction_id TEXT PRIMARY KEY,
+  supplies INTEGER NOT NULL DEFAULT 0,
+  scrap INTEGER NOT NULL DEFAULT 0,
+  polymer INTEGER NOT NULL DEFAULT 0,
+  military INTEGER NOT NULL DEFAULT 0,
+  morale INTEGER NOT NULL DEFAULT 50,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS location_strategy (
+  location_id TEXT PRIMARY KEY,
+  controller_id TEXT NULL,
+  garrison INTEGER NOT NULL DEFAULT 0,
+  unrest INTEGER NOT NULL DEFAULT 0,
+  resource_kind TEXT NULL,
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS faction_relations (
+  faction_a TEXT NOT NULL,
+  faction_b TEXT NOT NULL,
+  relation INTEGER NOT NULL DEFAULT 0,
+  state TEXT NOT NULL DEFAULT 'peace' CHECK (state IN ('war', 'peace', 'alliance', 'truce')),
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (faction_a, faction_b)
+);
+
 CREATE TABLE IF NOT EXISTS location_actors (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   character_id INTEGER NOT NULL,
