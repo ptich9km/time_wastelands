@@ -44,7 +44,7 @@ function pngHeader(file) {
 describe('v0.39 gear icon sizes', () => {
   it('cuts every equipment sprite at the 96x96 gear canvas', () => {
     const files = fs.readdirSync(ICON_DIR).filter((name) => name.endsWith('.png'));
-    expect(files.length).toBeGreaterThan(500);
+    expect(files.length).toBeGreaterThan(400);
     for (const name of files) {
       expect(pngHeader(path.join(ICON_DIR, name)), name).toEqual({
         width: CANVAS,

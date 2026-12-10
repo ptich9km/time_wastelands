@@ -107,15 +107,18 @@ describe('v0.12 high-level content', () => {
     expect(high.some((loc) => loc.levelRange[1] >= 25)).toBe(true);
   });
 
-  it('folds high-level content into 8 tiers stretched over 22 levels', () => {
+  it('keeps the core armor sets on 8 tiers stretched over 22 levels', () => {
     const sets = gameData.armorSets?.sets ?? [];
     expect(sets.every((set) => set.items.length === 5)).toBe(true);
     const tiers = [...new Set(sets.map((set) => set.level))].sort((a, b) => a - b);
     expect(tiers).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    // v0.28: the imported 9-21 sets became alternative models of tiers 6-8.
+    // v0.43: the generated tz_* alternatives were removed; every tier still
+    // has its one core heavy set.
     for (const tier of [6, 7, 8]) {
-      const heavy = sets.filter((set) => set.level === tier && set.weightClass === 'heavy');
-      expect(heavy.length, `tier ${tier}`).toBeGreaterThan(1);
+      const heavy = sets.filter(
+        (set) => set.level === tier && set.weightClass === 'heavy' && !set.profession,
+      );
+      expect(heavy.length, `tier ${tier}`).toBe(1);
     }
     const weapons = gameData.items.items.filter((item) => item.type === 'weapon');
     expect(

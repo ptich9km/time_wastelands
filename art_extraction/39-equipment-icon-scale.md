@@ -93,7 +93,33 @@ psi kits и т.п.).
 `titan_armor`, `stalker_cloak` (панель 4, старый `plasma_pistol`, пропущена —
 она перекрыта свежим артом из `atlas_energy_plasma`).
 
-**Чего нет:** `medkit`, `bandage`, `stimpack`, `stimulant`, `big_medkit`,
+**TZ-контент удалён (10.12.2026):** все 234 `tz_*` предмета и их иконки
+удалены; `tz_l9_sense`/`tz_l9_striker` тоже, исходники остались в `import/`.
+Осталось 36 сетов (24 боевых + 12 профессионых) и 422 иконки экипировки.
+
+**Четыре сета перерисованы (10.12.2026):** `import/SCRAPPER_set.png`,
+`DRIFTER_set.png`, `SENSE_set.png`, `STRIKER_set.png` нарезаны 3×2 по 5
+панелей в `client/assets/icons/equipment/`: `scrapper_*`, `drifter_*`,
+`tz_l9_sense_*`, `tz_l9_striker_*`. Это уникальный арт, а не копии шаблонов;
+остальные 35 вариантов `tz_*` всё ещё делят иконки трёх шаблонов.
+
+**Лут готов (10.12.2026):** `import/atlas_loot_96.png` (4×4, 2048×2048)
+нарезан в 14 иконок: `medkit`, `bandage`, `spore_antidote`, `stimpack`,
+`big_medkit`, `stimulant`, `rat_pelt`, `spore_sample`, `old_coin`,
+`military_flashlight`, `army_tag`, `psi_kit_crude/fine/perfect`. Теперь все
+иконки предметов из `data/items.json` — 96×96. Десять неиспользуемых файлов
+в `icons/loot/` остались 32×32.
+
+**Ловушка `--despill`:** фиолетовая жидкость пси-наборов попадает под правило
+«R и B выше G» и вырезается вместе с фоном — банки выглядят пустыми. Такие листы режутся с `--despill-fringe` (чистит только `alpha < 0.5`) или
+вовсе без despill. Та же ловушка была у плазменных/энергетических стволов:
+`plasma_carbine`, `plasma_cannon`, `plasma_repeater`, `energy_rifle`,
+`energy_marksman`, `fusion_lance`, `plasma_pistol` перерезаны с
+`--despill-fringe`, ядра видны. В `sheet_alpha` детектор `dark_magenta`
+теперь требует `R` не сильно ниже `B`, иначе фиолетовое ядро соединяется с
+фоном и вырезается.
+
+**Чего нет (историческая справка, уже неактуально для лута):** `medkit`, `bandage`, `stimpack`, `stimulant`, `big_medkit`,
 `spore_antidote`, `universal_antidote`-соседи, `water_flask`, `army_tag`,
 `old_coin`, `bolt_pile`, `broken_gear`, `rat_skull`, `bone_fragment`,
 `rag_bundle`, `spore_sac`, `filter_cartridge`, `military_flashlight`,

@@ -53,6 +53,11 @@ CANVAS = 96
 FIGURE_H = 88
 MAX_ASPECT = 1.6
 
+# Atlases whose sprites contain opaque violet/plasma cores. A full --despill
+# pass punches holes through those cores, so only the semi-transparent fringe
+# may be cleared.
+FRINGE_DESPILL = {"energy/plasma"}
+
 # The five 6x6 faction firearm sheets, in the order documented in
 # art_extraction/07, 09, 10 and 11.
 SOVIET = (
@@ -399,7 +404,7 @@ def recut(dry_run: bool) -> list[str]:
                     str(FIGURE_H),
                     "--align",
                     "center",
-                    "--despill",
+                    "--despill-fringe" if label in FRINGE_DESPILL else "--despill",
                 ]
             )
             if code != 0:

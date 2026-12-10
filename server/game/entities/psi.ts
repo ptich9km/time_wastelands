@@ -11,13 +11,13 @@ export interface PsiCharacter {
   psi_awakened?: number | boolean;
 }
 
-export function psiMaxFor(character: PsiCharacter): number {
+export function psiMaxFor(character: PsiCharacter, extra = 0): number {
   const perLevel = character.profession === 'psionik'
     ? PSIONIK_PSI_PER_LEVEL
     : PSI_PER_LEVEL;
-  return Math.max(0, character.level * perLevel);
+  return Math.max(0, character.level * perLevel + extra);
 }
 
-export function clampPsi(current: number, character: PsiCharacter): number {
-  return Math.max(0, Math.min(psiMaxFor(character), Math.trunc(current)));
+export function clampPsi(current: number, character: PsiCharacter, extra = 0): number {
+  return Math.max(0, Math.min(psiMaxFor(character, extra), Math.trunc(current)));
 }

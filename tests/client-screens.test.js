@@ -588,13 +588,18 @@ describe('character screen', () => {
     );
     expect(hoodCard).toBeTruthy();
     hoodCard.click();
-    const equipBtn = [...root.querySelectorAll('button')].find(
-      (button) => button.textContent === t('ui.inventory.button.equip'),
-    );
-    expect(equipBtn).toBeTruthy();
-    equipBtn.click();
+    // v0.41: the detail no longer has an «Надеть» button; a double-click on
+    // the grid card equips it.
+    expect(
+      [...root.querySelectorAll('button')].some(
+        (button) => button.textContent === t('ui.inventory.button.equip'),
+      ),
+    ).toBe(false);
+    hoodCard.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await settle();
     await settle();
+
+    expect(api.equipItem).toHaveBeenCalledWith(20);
 
     expect(api.getCharacter).toHaveBeenCalled();
     expect(onCharacterUpdated).toHaveBeenCalled();
@@ -1563,7 +1568,7 @@ describe('shop screen', () => {
 
     const stats = root.querySelector('.shop-item-stats').textContent;
     expect(stats).toBe(
-      `${t('ui.item.level', { level: 2 })} · ${t('ui.item.armor_coverage', {
+      `${t('ui.item.level', { level: 1 })} · ${t('ui.item.armor_coverage', {
         head: 4, torso: 0, arms: 0, legs: 0,
       })}`,
     );
@@ -3369,7 +3374,21 @@ describe('mine map', () => {
 
 describe('bank partial stacks', () => {
   it('renders bank and inventory cell grids and passes the quantity to deposit', async () => {
-    api.getBank.mockResolvedValue({ status: 200, data: { bank: [], character: CHARACTER } });
+    api.getBank.mockResolvedValue({
+      status: 200,
+      data: {
+        bank: [
+          {
+            bankId: 7,
+            itemId: 'medkit',
+            qty: 3,
+            quality: 'common',
+            item: { id: 'medkit', nameKey: 'item.medkit.name', icon: '🩹' },
+          },
+        ],
+        character: CHARACTER,
+      },
+    });
     api.getInventory.mockResolvedValue({
       status: 200,
       data: {
@@ -3413,5 +3432,17 @@ describe('bank partial stacks', () => {
     root.querySelector('.bank-action').click();
     await settle();
     expect(api.depositBankItem).toHaveBeenCalledWith(42, 2);
+
+    // v0.41: double-click deposits one unit without opening the quantity field.
+    cell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await settle();
+    expect(api.depositBankItem).toHaveBeenLastCalledWith(42, 1);
+
+    // ...and the same gesture withdraws one unit from the bank grid.
+    api.withdrawBankItem.mockResolvedValue({ status: 400, data: { error: 'invalid_qty' } });
+    const bankCell = sections[0].querySelector('.inv-item');
+    bankCell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+    await settle();
+    expect(api.withdrawBankItem).toHaveBeenCalledWith(7, 1);
   });
 });

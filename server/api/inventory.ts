@@ -76,6 +76,7 @@ function upgradeOptionsFor(
   row: InventoryRow,
   item: Item | undefined,
   cfg: UpgradeConfig,
+  discount = 0,
 ): UpgradeOption[] {
   if (!item || item.type !== 'weapon') return [];
   const options: UpgradeOption[] = [
@@ -83,7 +84,7 @@ function upgradeOptionsFor(
       stat: 'accuracy',
       level: row.upgradeAccuracy,
       maxLevel: cfg.maxLevel,
-      price: upgradeCost(item, row.upgradeAccuracy),
+      price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeAccuracy) * (1 - discount))),
       perLevel: cfg.accuracyPerLevel,
       unit: 'percent',
     },
@@ -95,7 +96,7 @@ function upgradeOptionsFor(
         stat: 'magazine',
         level: row.upgradeMagazine,
         maxLevel: cfg.maxLevel,
-        price: upgradeCost(item, row.upgradeMagazine),
+        price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeMagazine) * (1 - discount))),
         perLevel: cfg.magazinePerLevel,
         unit: 'flat',
       },
@@ -103,7 +104,7 @@ function upgradeOptionsFor(
         stat: 'range',
         level: row.upgradeRange,
         maxLevel: cfg.rangeMaxLevel,
-        price: upgradeCost(item, row.upgradeRange),
+        price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeRange) * (1 - discount))),
         perLevel: cfg.rangePerLevel,
         unit: 'flat',
       },
@@ -167,7 +168,7 @@ function buildState(app: FastifyInstance) {
       equippedSlot: row.equippedSlot,
       condition,
       ...(item?.type === 'weapon'
-        ? { upgradeOptions: upgradeOptionsFor(row, item, upgradeCfg) }
+        ? { upgradeOptions: upgradeOptionsFor(row, item, upgradeCfg, upgradeDiscount(app)) }
         : {}),
       ...(combatBonuses ? { combatBonuses } : {}),
       item: shownItem,
@@ -259,10 +260,20 @@ function findInventoryItem(app: FastifyInstance, inventoryId: number): {
 }
 
 function cityDiscount(app: FastifyInstance): number {
-  return getCharacterProfessionBonuses(
+  const profession = getCharacterProfessionBonuses(
     app.db,
     app.gameData.professions?.professions ?? [],
   ).repairDiscount;
+  const set = getArmorSetBonuses(app.db, app.gameData.armorSets).repairDiscount;
+  return Math.min(0.9, profession + set);
+}
+
+function upgradeDiscount(app: FastifyInstance): number {
+  return getArmorSetBonuses(app.db, app.gameData.armorSets).upgradeDiscount;
+}
+
+function discountedUpgradeCost(item: Item, level: number, app: FastifyInstance): number {
+  return Math.max(1, Math.floor(upgradeCost(item, level) * (1 - upgradeDiscount(app))));
 }
 
 function missingResources(
@@ -450,7 +461,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       stat === 'accuracy' ? row.upgradeAccuracy : stat === 'magazine' ? row.upgradeMagazine : row.upgradeRange;
     const maxLevel = stat === 'range' ? cfg.rangeMaxLevel : cfg.maxLevel;
     if (currentLevel >= maxLevel) return reply.status(400).send({ error: 'max_level' });
-    const price = upgradeCost(item, currentLevel);
+    const price = discountedUpgradeCost(item, currentLevel, app);
     if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
     const resourceCosts = app.gameData.battleConfig.itemCondition.upgradeResources;
     const missing = missingResources(app, resourceCosts);
@@ -491,7 +502,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (healAmount <= 0 && psiRestore <= 0) {
       return reply.status(400).send({ error: 'no_heal_effect' });
     }
-    const psiMax = psiMaxFor(character);
+    const psiMax = psiMaxFor(character, getArmorSetBonuses(app.db, app.gameData.armorSets).psiMaxFlat);
     // v0.22 fix: set/gear HP is battle-only; the persisted row is the ceiling.
     const hpMax = character.hp_max;
     if (healAmount > 0 && character.hp_current >= hpMax && psiRestore <= 0) {

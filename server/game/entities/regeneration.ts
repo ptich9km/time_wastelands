@@ -48,6 +48,7 @@ export interface OnlineRegenResult {
 export interface OnlinePulseOptions {
   radiation?: RadiationRange;
   radiationProtection?: number;
+  psiMaxFlat?: number;
   rng?: () => number;
 }
 
@@ -74,7 +75,7 @@ export function applyOnlineRegen(
   const stamp = new Date(now).toISOString();
   const radiationProtection = Math.max(0, Math.min(100, options.radiationProtection ?? 0));
   const psiMax = (character.profession === 'psionik' || character.psi_awakened === 1)
-    ? psiMaxFor(character)
+    ? psiMaxFor(character, options.psiMaxFlat ?? 0)
     : 0;
   const psiPerMinute = psiMax > 0 ? psiRegenPerMinute(psiMax) : 0;
   const empty = {
@@ -138,7 +139,7 @@ export function applyOnlineRegen(
   const updated = updateCharacter(db, {
     id: character.id,
     hp_current: nextHp,
-    psi_current: clampPsi(character.psi_current + psiRestored, character),
+    psi_current: clampPsi(character.psi_current + psiRestored, character, options.psiMaxFlat ?? 0),
     last_regen_at: stamp,
   });
   return {

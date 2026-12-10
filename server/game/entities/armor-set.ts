@@ -45,6 +45,12 @@ export interface ArmorSetBonuses {
   hpFlat: number;
   apFlat: number;
   dodgeFlat: number;
+  // v0.42 profession sets. Multipliers default to 1, discounts to 0.
+  psiMaxFlat: number;
+  psiDamageMult: number;
+  psiHealMult: number;
+  repairDiscount: number;
+  upgradeDiscount: number;
 }
 
 export function emptyArmorSetBonuses(): ArmorSetBonuses {
@@ -56,6 +62,11 @@ export function emptyArmorSetBonuses(): ArmorSetBonuses {
     hpFlat: 0,
     apFlat: 0,
     dodgeFlat: 0,
+    psiMaxFlat: 0,
+    psiDamageMult: 1,
+    psiHealMult: 1,
+    repairDiscount: 0,
+    upgradeDiscount: 0,
   };
 }
 
@@ -105,7 +116,7 @@ export function getArmorSetBonuses(
       const q = normalizeQuality(row.quality);
       return QUALITY_RANK[q] < QUALITY_RANK[lowest] ? q : lowest;
     }, 'purple');
-    const template = data.tiers[set.weightClass];
+    const template = set.tiers ?? data.tiers[set.weightClass];
     const tiers: ActiveArmorSetTier[] = [];
     for (const tier of template) {
       if (tier.pieces > rows.length) continue;
@@ -126,6 +137,16 @@ export function getArmorSetBonuses(
         result.apFlat += value;
       } else if (tier.type === 'dodge') {
         result.dodgeFlat += value;
+      } else if (tier.type === 'psi_max_flat') {
+        result.psiMaxFlat += value;
+      } else if (tier.type === 'psi_damage_mult') {
+        result.psiDamageMult *= value;
+      } else if (tier.type === 'psi_heal_mult') {
+        result.psiHealMult *= value;
+      } else if (tier.type === 'repair_discount') {
+        result.repairDiscount += value;
+      } else if (tier.type === 'upgrade_discount') {
+        result.upgradeDiscount += value;
       }
     }
     result.active.push({

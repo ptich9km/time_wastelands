@@ -7,6 +7,7 @@ import {
   armorCoverageText,
   damageDeltaText,
   itemStatsText,
+  requiredLevel,
   statBuffed,
   statDebuffed,
   statDelta,
@@ -68,13 +69,23 @@ function requirementLines(item) {
       lines.push(`${t(`ui.stat.${key}`)}: ${req[key]}`);
     }
   }
+  if (req.profession) {
+    lines.push(t('ui.inventory.need_profession', {
+      profession: t(`profession.${req.profession}.name`),
+    }));
+  }
   return lines;
 }
 
-function missingText(missing) {
+function missingText(missing, item = null) {
   const parts = [];
   for (const [key, value] of Object.entries(missing)) {
-    if (value && typeof value === 'object') {
+    if (key === 'profession') {
+      const profession = item?.requirements?.profession;
+      parts.push(t('ui.inventory.need_profession', {
+        profession: profession ? t(`profession.${profession}.name`) : '',
+      }));
+    } else if (value && typeof value === 'object') {
       parts.push(`${t(`ui.stat.${key}`)} ${value.need} (${t('ui.inventory.have', { have: value.have })})`);
     }
   }
@@ -158,7 +169,7 @@ function detailStatNodes(item, baseItem = null) {
     if (item.apCost !== undefined) push(t('ui.inventory.detail.ap', { ap: item.apCost }));
   }
   if (item.type === 'armor') {
-    push(t('ui.inventory.detail.armor_level', { level: item.level }));
+    push(t('ui.inventory.detail.armor_level', { level: requiredLevel(item) }));
     push(
       armorCoverageText(item.armor, baseItem?.armor),
       statBuffed(item, baseItem) ? 1 : statDebuffed(item, baseItem) ? -1 : 0,
@@ -347,6 +358,32 @@ function mountInventory(host, options, embedded) {
     return state?.items.find((i) => i.inventoryId === id) ?? null;
   }
 
+  // v0.41: the grid card owns equipping now; the detail panel keeps only the
+  // non-equipped actions (drop, repair) and an unequip fallback.
+  async function equipFromGrid(entry) {
+    if (!entry || entry.equippedSlot) return;
+    const item = entry.item;
+    if (!item || !['weapon', 'armor', 'backpack'].includes(item.type)) return;
+    errorEl.textContent = '';
+    const res = await equipItem(entry.inventoryId);
+    if (res.status === 200) {
+      state = {
+        ...state,
+        equipped: res.data.equipped ?? state.equipped,
+        items: res.data.inventory ?? state.items,
+      };
+      options.onChanged?.(state);
+      renderAll();
+      return;
+    }
+    const code = res.data?.error ?? 'not_found';
+    errorEl.textContent = code === 'requirements_not_met'
+      ? t('ui.inventory.error.requirements_not_met', {
+          missing: missingText(res.data.missing ?? {}, entry.item),
+        })
+      : t(`ui.inventory.error.${code}`);
+  }
+
   function renderDetail(entry) {
     detailEl.replaceChildren();
     detailEl.scrollTop = 0;
@@ -478,39 +515,30 @@ function mountInventory(host, options, embedded) {
     const isEquipped = entry.equippedSlot !== null;
     const isEquippable =
       item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
-    const equipBtn = document.createElement('button');
-    equipBtn.className = 'btn';
-    equipBtn.textContent = isEquipped
-      ? t('ui.inventory.button.unequip')
-      : t('ui.inventory.button.equip');
-    if (!isEquipped && !isEquippable) {
-      equipBtn.disabled = true;
-      equipBtn.title = t('ui.inventory.error.not_equippable');
-    }
-    equipBtn.addEventListener('click', async () => {
-      errorEl.textContent = '';
-      const res = isEquipped
-        ? await unequipItem(entry.inventoryId)
-        : await equipItem(entry.inventoryId);
-      if (res.status === 200) {
-        state = {
-          ...state,
-          equipped: res.data.equipped,
-          items: res.data.inventory,
-        };
-        options.onChanged?.(state);
-        renderAll();
-      } else {
-        const code = res.data?.error ?? 'not_found';
-        if (code === 'requirements_not_met') {
-          errorEl.textContent = t('ui.inventory.error.requirements_not_met', {
-            missing: missingText(res.data.missing ?? {}),
-          });
+    // v0.41: equipping is a double-click on the grid card. The detail keeps an
+    // unequip action only for the rare case an equipped row is selected.
+    let equipBtn = null;
+    if (isEquipped) {
+      equipBtn = document.createElement('button');
+      equipBtn.className = 'btn';
+      equipBtn.textContent = t('ui.inventory.button.unequip');
+      equipBtn.addEventListener('click', async () => {
+        errorEl.textContent = '';
+        const res = await unequipItem(entry.inventoryId);
+        if (res.status === 200) {
+          state = {
+            ...state,
+            equipped: res.data.equipped,
+            items: res.data.inventory,
+          };
+          options.onChanged?.(state);
+          renderAll();
         } else {
+          const code = res.data?.error ?? 'not_found';
           errorEl.textContent = t(`ui.inventory.error.${code}`);
         }
-      }
-    });
+      });
+    }
 
     const closeBtn = document.createElement('button');
     closeBtn.className = 'btn btn-secondary';
@@ -546,9 +574,17 @@ function mountInventory(host, options, embedded) {
     if (entry.qty > 1) dropRow.append(dropQty);
     dropRow.append(dropBtn);
 
+    if (!isEquipped && isEquippable) {
+      const hint = document.createElement('p');
+      hint.className = 'inv-detail-note';
+      hint.textContent = t('ui.inventory.hint.double_click_equip');
+      detailEl.append(hint);
+    }
+
     const btnRow = document.createElement('div');
     btnRow.className = 'screen-buttons';
-    btnRow.append(equipBtn, dropRow, closeBtn);
+    if (equipBtn) btnRow.append(equipBtn);
+    btnRow.append(dropRow, closeBtn);
     detailEl.prepend(h, desc);
     detailEl.append(btnRow);
   }
@@ -651,6 +687,9 @@ function mountInventory(host, options, embedded) {
       card.addEventListener('click', () => {
         selectedInventoryId = entry.inventoryId;
         renderDetail(entry);
+      });
+      card.addEventListener('dblclick', () => {
+        void equipFromGrid(entry);
       });
       grid.append(card);
     }

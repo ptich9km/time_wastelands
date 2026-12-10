@@ -218,13 +218,17 @@ export function canEquip(character: Character, item: Item): EquipCheck {
   if (item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack') {
     return { ok: false, missing: { not_equippable: true } };
   }
-  const missing: Record<string, { need: number; have: number }> = {};
-  const req = item.requirements as Record<string, number | undefined>;
+  const missing: Record<string, { need: number; have: number } | true> = {};
+  const req = item.requirements as Record<string, number | string | undefined>;
   for (const key of ['level', 'str', 'agi', 'int', 'end', 'per', 'intel']) {
     const need = req[key];
-    if (need === undefined) continue;
+    if (typeof need !== 'number') continue;
     const have = (character as unknown as Record<string, number>)[key];
     if (have < need) missing[key] = { need, have };
+  }
+  const profession = req.profession;
+  if (typeof profession === 'string' && character.profession !== profession) {
+    missing.profession = true;
   }
   return Object.keys(missing).length > 0 ? { ok: false, missing } : { ok: true };
 }

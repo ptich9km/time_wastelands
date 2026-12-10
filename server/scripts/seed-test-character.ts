@@ -106,10 +106,13 @@ function accountIdForLogin(db: Database.Database): number | null {
   return row?.id ?? null;
 }
 
-function bestArmorPerSlot(items: Item[]): Map<string, ArmorItem> {
+function bestArmorPerSlot(items: Item[], profession: string): Map<string, ArmorItem> {
   const best = new Map<string, ArmorItem>();
   for (const item of items) {
     if (item.type !== 'armor') continue;
+    // Profession sets are carried but never auto-equipped on a different path.
+    const required = item.requirements.profession;
+    if (required !== undefined && required !== profession) continue;
     const slot = item.slot as EquipSlot;
     if (!EQUIP_SLOTS.includes(slot) || slot === 'weapon') continue;
     // `jacket` and `torso` are separate equip slots in the UI and DB, so both
@@ -128,8 +131,17 @@ function seedInventory(
   db: Database.Database,
   items: Item[],
   equippedWeaponId: string,
+  profession: string,
 ): void {
-  const equippedArmor = bestArmorPerSlot(items);
+  const valid = new Set(items.map((item) => item.id));
+  // Drop rows left over from removed content (the v0.43 tz_* cleanup); an old
+  // save must not keep unknown item ids in the backpack.
+  for (const row of getInventory(db)) {
+    if (!valid.has(row.itemId)) {
+      db.prepare('DELETE FROM inventory WHERE id = ?').run(row.id);
+    }
+  }
+  const equippedArmor = bestArmorPerSlot(items, profession);
   // Test characters carry the whole catalogue. A normal 13-cell duffel would
   // block every new acquisition, so the seed uses the GM pack instead.
   if (items.some((item) => item.id === 'gm_backpack')) {
@@ -206,7 +218,7 @@ export function seedCharacterRows(
   spec: TestCharacterSpec,
 ): void {
   runWithCharacter(characterId, () => {
-    seedInventory(db, data.items.items, spec.weaponId);
+    seedInventory(db, data.items.items, spec.weaponId, spec.profession);
 
     // All skills at maximum: every weapon branch, armor and medicine.
     initSkills(db);

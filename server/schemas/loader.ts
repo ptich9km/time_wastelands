@@ -545,6 +545,9 @@ export function crossValidate(data: GameData): void {
   // from every set item back to its set.
   const itemById = new Map(data.items.items.map((item) => [item.id, item]));
   const setIds = new Set((data.armorSets?.sets ?? []).map((set) => set.id));
+  const setProfessionIds = new Set(
+    data.professions.professions.map((profession) => profession.id),
+  );
   for (const set of data.armorSets?.sets ?? []) {
     const slots = new Set<string>();
     for (const itemId of set.items) {
@@ -562,6 +565,16 @@ export function crossValidate(data: GameData): void {
       }
       if (item.level !== set.level) {
         errors.push(`armorSets.${set.id}: ${itemId} level ${item.level} != ${set.level}`);
+      }
+      if (set.profession !== undefined) {
+        if (!setProfessionIds.has(set.profession)) {
+          errors.push(`armorSets.${set.id}: неизвестная профессия ${set.profession}`);
+        }
+        if (item.requirements.profession !== set.profession) {
+          errors.push(
+            `armorSets.${set.id}: у ${itemId} profession=${item.requirements.profession ?? '(none)'} != ${set.profession}`,
+          );
+        }
       }
       if (slots.has(item.slot)) {
         errors.push(`armorSets.${set.id}: два предмета в слоте ${item.slot}`);
@@ -944,6 +957,16 @@ export function crossValidate(data: GameData): void {
   }
 
   // 10. v0.3: trainer NPCs sell existing recipes and stand in a city.
+  const professionIdsForItems = new Set(
+    (data.professions?.professions ?? []).map((profession) => profession.id),
+  );
+  for (const item of data.items.items) {
+    const required = item.requirements?.profession;
+    if (required !== undefined && !professionIdsForItems.has(required)) {
+      errors.push(`items.${item.id}: неизвестная requirements.profession ${required}`);
+    }
+  }
+  // 10b. v0.42: profession set items and their set entry must agree.
   const recipeIds = new Set(data.recipes.recipes.map((recipe) => recipe.id));
   for (const item of data.items.items) {
     if (item.type === 'recipe' && !recipeIds.has(item.recipeId)) {

@@ -110,6 +110,22 @@
           {
             "itemId": "caravaner_vest",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l6_acolyte_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l6_acolyte_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l6_mechanic_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l6_mechanic_boots",
+            "qty": 1
           }
         ]
       }
@@ -186,6 +202,38 @@
           {
             "itemId": "hero_pack_givi",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l9_medium_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l9_medium_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l12_oracle_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l12_oracle_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l9_repairman_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l9_repairman_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l12_technician_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l12_technician_boots",
+            "qty": 1
           }
         ]
       }
@@ -261,6 +309,54 @@
           },
           {
             "itemId": "hero_pack_zubr",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l15_seer_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l15_seer_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l18_visionary_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l18_visionary_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l21_avatar_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l21_avatar_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l15_constructor_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l15_constructor_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l18_master_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l18_master_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l21_architect_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l21_architect_boots",
             "qty": 1
           }
         ]
@@ -396,6 +492,30 @@
           {
             "itemId": "hero_pack_motorola",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l9_medium_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l9_medium_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l12_oracle_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l12_oracle_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l9_repairman_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l12_technician_jacket",
+            "qty": 1
           }
         ]
       }
@@ -528,6 +648,30 @@
           {
             "itemId": "recipe_operator_helmet",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l9_medium_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l12_oracle_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l9_repairman_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l9_repairman_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l12_technician_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l12_technician_legs",
+            "qty": 1
           }
         ]
       }
@@ -590,6 +734,18 @@
           },
           {
             "itemId": "bear_vest",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l6_acolyte_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l6_acolyte_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l6_mechanic_jacket",
             "qty": 1
           }
         ]
@@ -666,6 +822,42 @@
           {
             "itemId": "hero_pack_platon",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l15_seer_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l15_seer_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l18_visionary_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l18_visionary_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l21_avatar_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l21_avatar_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l15_constructor_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l18_master_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l21_architect_jacket",
+            "qty": 1
           }
         ]
       }
@@ -729,6 +921,18 @@
           },
           {
             "itemId": "shade_vest",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l6_acolyte_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l6_mechanic_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l6_mechanic_legs",
             "qty": 1
           }
         ]
@@ -805,6 +1009,42 @@
           },
           {
             "itemId": "hero_pack_struna",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l15_seer_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l18_visionary_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_psi_l21_avatar_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l15_constructor_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l15_constructor_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l18_master_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l18_master_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l21_architect_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_eng_l21_architect_legs",
             "qty": 1
           }
         ]

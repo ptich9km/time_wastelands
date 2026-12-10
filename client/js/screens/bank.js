@@ -140,6 +140,16 @@ export async function renderBank(root, options = {}) {
       selected = { side, entry };
       render();
     });
+    // v0.41: double-click transfers one unit in either direction; the detail
+    // card remains the place for a custom quantity.
+    el.addEventListener('dblclick', () => {
+      if (side === 'inventory') {
+        if (entry.equippedSlot !== null) return;
+        void act(() => depositBankItem(entry.inventoryId, 1));
+      } else {
+        void act(() => withdrawBankItem(entry.bankId, 1));
+      }
+    });
     return el;
   }
 
@@ -240,7 +250,11 @@ export async function renderBank(root, options = {}) {
   }
 
   function render() {
+    const hint = document.createElement('p');
+    hint.className = 'bank-hint bank-double-click-hint';
+    hint.textContent = t('ui.bank.hint.double_click');
     main.replaceChildren(
+      hint,
       section('ui.bank.section.bank', bank, 'bank'),
       section('ui.bank.section.inventory', inventory.filter((entry) => !entry.equippedSlot), 'inventory'),
     );

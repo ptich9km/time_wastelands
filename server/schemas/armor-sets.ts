@@ -8,13 +8,20 @@ import { IdSchema, I18nKey } from './common';
 export const ArmorSetStatSchema = z.enum(['str', 'agi', 'int', 'end', 'per', 'intel']);
 export type ArmorSetStat = z.infer<typeof ArmorSetStatSchema>;
 
-export const ArmorSetTierTypeSchema = z.enum(['ap', 'hp', 'dodge', 'armor', 'stat']);
+export const ArmorSetTierTypeSchema = z.enum([
+  'ap', 'hp', 'dodge', 'armor', 'stat',
+  // v0.42 profession sets: all three tiers are profession effects, no AP/HP.
+  'psi_max_flat', 'psi_damage_mult', 'psi_heal_mult',
+  'repair_discount', 'upgrade_discount',
+]);
 export type ArmorSetTierType = z.infer<typeof ArmorSetTierTypeSchema>;
 
 export const ArmorSetTierSchema = z.object({
   pieces: z.union([z.literal(3), z.literal(4), z.literal(5)]),
   type: ArmorSetTierTypeSchema,
-  value: z.number().int().min(1).max(20),
+  // Flat bonuses are integers; the three multiplier/discount effects are
+  // fractions (1.1, 0.85, ...). The consumer adds them to the matching field.
+  value: z.number().finite().min(0.01).max(100),
 });
 
 export const ArmorSetTierListSchema = z.array(ArmorSetTierSchema).length(3);
@@ -63,6 +70,10 @@ export const ArmorSetSchema = z.object({
   // The thematic stat granted by the five-piece tier.
   stat: ArmorSetStatSchema,
   items: z.array(IdSchema).length(5),
+  // v0.42: profession-locked sets carry their own 3/4/5 tiers instead of the
+  // class table (which is fixed to ap/dodge/stat, hp/dodge/stat, hp/armor/stat).
+  profession: IdSchema.optional(),
+  tiers: z.array(ArmorSetTierSchema).length(3).optional(),
 });
 
 export const ArmorSetsFileSchema = z
@@ -79,6 +90,31 @@ export const ArmorSetsFileSchema = z
         ctx.addIssue({ code: 'custom', message: `Дубликат set id: ${set.id}`, path: ['sets', index, 'id'] });
       }
       setIds.add(set.id);
+      if (set.profession !== undefined) {
+        if (!set.tiers) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `set.${set.id}: профессиональный сет требует свои tiers`,
+            path: ['sets', index, 'tiers'],
+          });
+        } else {
+          set.tiers.forEach((tier, tierIndex) => {
+            if (tier.pieces !== tierIndex + 3) {
+              ctx.addIssue({
+                code: 'custom',
+                message: `set.${set.id}: tiers[${tierIndex}] должен требовать ${tierIndex + 3} предмета`,
+                path: ['sets', index, 'tiers', tierIndex, 'pieces'],
+              });
+            }
+          });
+        }
+      } else if (set.tiers) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `set.${set.id}: tiers допустимы только для профессионального сета`,
+          path: ['sets', index, 'tiers'],
+        });
+      }
       for (const itemId of set.items) {
         if (itemIds.has(itemId)) {
           ctx.addIssue({

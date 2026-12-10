@@ -82,7 +82,8 @@ def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
     """
     a = rgb.astype(np.float32)
     dist = np.sqrt(((a - ref) ** 2).sum(axis=2))
-    dark_magenta = (a[..., 1] < a[..., 2] - 25) & ((a[..., 0] - a[..., 1]) > 60)
+    dark_magenta = ((a[..., 1] < a[..., 2] - 25) & ((a[..., 0] - a[..., 1]) > 60)
+                    & ((a[..., 0] - a[..., 2]) > -20))
     near = (dist <= tol) | dark_magenta
     seen = flood_border(near)
     core = (~seen) & (~near)
@@ -102,7 +103,8 @@ def sheet_alpha(rgb: np.ndarray, ref: np.ndarray, tol: float = 45.0):
     return clean, alpha
 
 
-def despill_magenta(clean: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+def despill_magenta(clean: np.ndarray, alpha: np.ndarray,
+                    fringe_only: bool = False) -> tuple[np.ndarray, np.ndarray]:
     """Drop magenta-tinted shadow and fringe left by a dark chroma background.
 
     Some generators return a dark magenta (#BC406C-ish) instead of #FF00FF,
@@ -113,7 +115,12 @@ def despill_magenta(clean: np.ndarray, alpha: np.ndarray) -> tuple[np.ndarray, n
     """
     a = clean.astype(np.int16)
     r, g, b = a[..., 0], a[..., 1], a[..., 2]
-    magenta = (r - g > 22) & (b - g > 10) & (r > 45) & (b > 30)
+    magenta = ((r - g > 22) & (b - g > 10) & (r > 45) & (b > 30)
+               & ((r - b) > -20))
+    if fringe_only:
+        # Violet/plasma interiors are opaque: only the anti-aliased rim is
+        # background bleed. A full pass would punch holes through the cores.
+        magenta &= alpha < 0.5
     out_alpha = alpha.copy()
     out_alpha[magenta] = 0.0
     return clean, out_alpha
@@ -498,7 +505,8 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
              figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
              tol: float = 45.0, min_ratio: float = 0.03,
              keep_ratio: float = 0.05, align: str = "bottom",
-             despill: bool = False, neutralize_ground: bool = False) -> dict:
+             despill: bool = False, neutralize_ground: bool = False,
+             despill_fringe: bool = False) -> dict:
     """Cut a fixed grid atlas cell by cell, writing ``<name>.png`` per cell.
 
     ``cut_sheet`` follows the widest row of figures, which is right for single
@@ -526,6 +534,8 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
         clean, alpha = sheet_alpha(cell, ref, tol)
         if despill:
             clean, alpha = despill_magenta(clean, alpha)
+        elif despill_fringe:
+            clean, alpha = despill_magenta(clean, alpha, fringe_only=True)
         if neutralize_ground:
             clean, alpha = neutralize_red_ground(clean, alpha)
         boxes = component_boxes(alpha > 0.5, min_ratio=min_ratio)
@@ -680,6 +690,9 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--align", choices=("bottom", "center"), default="bottom")
     p.add_argument("--despill", action="store_true",
                    help="remove magenta-tinted shadow/fringe (dark chroma atlases)")
+    p.add_argument("--despill-fringe", action="store_true",
+                   help="clear only semi-transparent magenta fringe; keeps opaque "
+                        "violet/plasma interiors intact")
     p.add_argument("--neutralize-ground", action="store_true",
                    help="neutralize baked red-brown ground/shadow fringe")
 
@@ -725,6 +738,7 @@ def main(argv: list[str] | None = None) -> int:
         meta = cut_grid(args.image, args.out, names, args.cols, args.rows,
                         (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
                         args.tol, align=args.align, despill=args.despill,
+                        despill_fringe=getattr(args, "despill_fringe", False),
                         neutralize_ground=args.neutralize_ground)
         return 1 if meta["empty"] else 0
     if args.command == "check":

@@ -27,6 +27,7 @@ import {
   skillDamageMultiplier,
 } from '../entities/skills';
 import type { WeaponCategory } from '../entities/skills';
+import { getArmorSetBonuses } from '../entities/armor-set';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
 import { getPatrolMobs, scalePatrolMob } from '../entities/faction';
@@ -291,6 +292,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
   );
   // v0.2-B1a: player perks feed accuracy, crits and damage. Mobs never get them.
   const playerBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
+  const armorSetBonuses = getArmorSetBonuses(db, gameData.armorSets);
+  playerBonuses.psiDamageMult *= armorSetBonuses.psiDamageMult;
+  playerBonuses.psiHealMult *= armorSetBonuses.psiHealMult;
   // v0.2-B2a: the chosen profession feeds the same player-only formulas.
   const professionBonuses = getCharacterProfessionBonuses(
     db,

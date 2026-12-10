@@ -412,46 +412,6 @@ function rollArmorSetDrops(
 }
 
 /**
- * v0.38: generated `tz_*` weapons have no shop source. Bosses and golden NPCs
- * drop one within their tier band (50% chance), mirroring the armour-set drops;
- * the scroll pool is a second path so the weapon can also be crafted.
- */
-function rollWeaponDrops(
-  state: BattleState,
-  mobs: Mob[],
-  items: Item[],
-  rng: () => number,
-): LootReward[] {
-  const weapons = items.filter(
-    (item): item is Extract<Item, { type: 'weapon' }> =>
-      item.type === 'weapon' && item.id.startsWith('tz_'),
-  );
-  if (weapons.length === 0) return [];
-  const drops: LootReward[] = [];
-  for (const participant of state.participants) {
-    if (
-      participant.kind !== 'mob' ||
-      participant.hp > 0 ||
-      sideOf(participant) !== 'enemy'
-    ) continue;
-    const mob = mobs.find((entry) => entry.id === participant.refId);
-    if (!mob) continue;
-    const isGolden = participant.isGolden === true;
-    const isBoss = mob.tags.includes('boss_candidate');
-    if (!isGolden && !isBoss) continue;
-    if (rng() >= 0.5) continue;
-    const tier = Math.min(8, Math.max(1, Math.ceil(mob.level / 3)));
-    const pool = weapons.filter(
-      (weapon) => Math.abs(weapon.level - tier) <= 1,
-    );
-    if (pool.length === 0) continue;
-    const weapon = pool[Math.floor(rng() * pool.length)] ?? pool[0];
-    drops.push({ itemId: weapon.id, qty: 1 });
-  }
-  return drops;
-}
-
-/**
  * One-use recipe scrolls. Since v0.28 every defeated enemy can drop a scroll of
  * a tier close to its own character level: bosses 30%, golden NPCs 20%, ordinary
  * mobs 3%. They are stackable items; crafting consumes one scroll.
@@ -725,7 +685,6 @@ function syncJoinedParticipant(
     );
     rewards.loot.push(
       ...rollArmorSetDrops(state, mobs, armorSets, rng),
-      ...rollWeaponDrops(state, mobs, items, rng),
       ...rollRecipeDrops(state, mobs, items, rng),
     );
     const streaks = loadResourceStreaks(db, character.id);
@@ -933,8 +892,7 @@ function syncAfterBattleInternal(
       );
       rewards.loot.push(
         ...rollArmorSetDrops(state, mobs, params.armorSets ?? [], rng),
-        ...rollWeaponDrops(state, mobs, items, rng),
-        ...rollRecipeDrops(state, mobs, items, rng),
+          ...rollRecipeDrops(state, mobs, items, rng),
       );
       // Anti-dry-streak: a resource missing for three victories is forced once.
       const streaks = loadResourceStreaks(db, current.id);

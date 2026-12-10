@@ -399,12 +399,15 @@ export type SellError =
   | 'last_backpack';
 
 function requirementsMet(character: CharacterRow, item: Item): boolean {
-  const req = item.requirements as Record<string, number | undefined>;
+  const req = item.requirements as Record<string, number | string | undefined>;
   for (const key of ['level', 'str', 'agi', 'int', 'end', 'per', 'intel']) {
     const need = req[key];
-    if (need === undefined) continue;
+    if (typeof need !== 'number') continue;
     const have = (character as unknown as Record<string, number>)[key];
     if (have < need) return false;
+  }
+  if (typeof req.profession === 'string' && character.profession !== req.profession) {
+    return false;
   }
   return true;
 }

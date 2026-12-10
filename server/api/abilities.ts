@@ -10,6 +10,7 @@ import {
   unlockedAbilities,
 } from '../game/entities/ability';
 import { psiMaxFor } from '../game/entities/psi';
+import { getArmorSetBonuses } from '../game/entities/armor-set';
 
 export async function abilityRoutes(app: FastifyInstance): Promise<void> {
   app.get('/api/abilities', async (_req, reply) => {
@@ -30,7 +31,7 @@ export async function abilityRoutes(app: FastifyInstance): Promise<void> {
     return {
       available: unlocked.length > 0,
       psi: player?.psi ?? character.psi_current,
-      psiMax: player?.psiMax ?? psiMaxFor(character),
+      psiMax: player?.psiMax ?? psiMaxFor(character, getArmorSetBonuses(app.db, app.gameData.armorSets).psiMaxFlat),
       cooldowns: player?.abilityCooldowns ?? {},
       abilities: unlocked,
       locked,

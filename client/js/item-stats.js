@@ -6,6 +6,12 @@ import { t } from './i18n.js';
 
 export const ARMOR_ZONES = ['head', 'torso', 'arms', 'legs'];
 
+/** Character level required to wear the item (not the 1-8 shop tier). */
+export function requiredLevel(item) {
+  const value = item?.requirements?.level ?? item?.level;
+  return Number.isFinite(value) ? value : 0;
+}
+
 /** "Голова 0 · Торс 3 · Руки 1 · Ноги 0" */
 export function armorCoverageText(armor, baseArmor = null) {
   return ARMOR_ZONES
@@ -79,7 +85,7 @@ export function itemStatsText(item, baseItem = null) {
   }
   if (item?.type === 'armor' && item.armor) {
     const coverage = armorCoverageText(item.armor, baseItem?.armor);
-    const level = item.level ?? item.armorLevel;
+    const level = requiredLevel(item) || item.armorLevel;
     return level ? `${t('ui.item.level', { level })} · ${coverage}` : coverage;
   }
   if ((item?.type === 'weapon' || item?.type === 'throwable') && item.damage) {

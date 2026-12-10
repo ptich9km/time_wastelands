@@ -62,6 +62,10 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.items?.items ?? [],
       app.gameData.perks?.perks ?? [],
     );
+    const setBonuses = getArmorSetBonuses(
+      app.db,
+      app.gameData.armorSets,
+    );
     const regenResult = applyOnlineRegen(
       app.db,
       stored,
@@ -70,6 +74,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       {
         radiation: location?.radiation,
         radiationProtection,
+        psiMaxFlat: setBonuses.psiMaxFlat,
       },
     );
     const character = regenResult.character;
@@ -77,10 +82,6 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
     // v0.5-fix: with the battle config loaded each row also carries its
     // resolved level and effect; partial fixtures get the raw rows.
     const battle = app.gameData.battleConfig;
-    const setBonuses = getArmorSetBonuses(
-      app.db,
-      app.gameData.armorSets,
-    );
     const professionBonuses = getCharacterProfessionBonuses(
       app.db,
       app.gameData.professions?.professions ?? [],
@@ -151,7 +152,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           character.hp_max + hpDelta + setBonuses.hpFlat,
         ),
         ap_max: character.ap_max + apDelta + setBonuses.apFlat,
-        psi_max: psiMaxFor(character),
+        psi_max: psiMaxFor(character, setBonuses.psiMaxFlat),
         setBonuses,
         statBreakdown,
         hpBreakdown: {

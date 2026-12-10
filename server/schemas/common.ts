@@ -25,6 +25,9 @@ export const RequirementsSchema = z.object({
   end: z.number().int().min(1).optional(),
   per: z.number().int().min(1).optional(),
   intel: z.number().int().min(1).optional(),
+  // v0.42: profession-locked gear. The loader checks the id against
+  // data/professions.json; canEquip enforces it for the player.
+  profession: IdSchema.optional(),
 }).default({});
 
 export const ZoneArmorSchema = z.object({

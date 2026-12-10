@@ -35,7 +35,7 @@ function armorGate(tier: number, weightClass: 'light' | 'medium' | 'heavy'): num
 
 describe('v0.28 armour stretch', () => {
   it('gates every set item by tier and weight class', () => {
-    expect(sets.length).toBe(63);
+    expect(sets.length).toBe(36);
     for (const set of sets) {
       expect(set.level, set.id).toBeGreaterThanOrEqual(1);
       expect(set.level, set.id).toBeLessThanOrEqual(8);
@@ -44,7 +44,13 @@ describe('v0.28 armour stretch', () => {
         const item = byId.get(itemId)!;
         expect(item.type, itemId).toBe('armor');
         expect(tierOf(item), itemId).toBe(set.level);
-        expect(gateOf(item), itemId).toBe(gate);
+        if (set.profession) {
+          // Profession sets use their own 6/9/12/15/18/21 gate, not the
+          // combat class ladder.
+          expect(gateOf(item), itemId).toBe(item.requirements.level);
+        } else {
+          expect(gateOf(item), itemId).toBe(gate);
+        }
       }
     }
   });
@@ -67,15 +73,17 @@ describe('v0.28 armour stretch', () => {
     expect(armorGate(8, 'heavy')).toBe(22);
   });
 
-  it('folds the imported 9-21 content into tiers 6-8 as alternatives', () => {
+  it('keeps exactly one core combat set per tier and weight class', () => {
     const tiers = [...new Set(sets.map((set) => set.level))].sort((a, b) => a - b);
     expect(tiers).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    for (const tier of [6, 7, 8]) {
+    const core = sets.filter((set) => !set.profession);
+    expect(core).toHaveLength(24);
+    for (const tier of tiers) {
       for (const weightClass of ['light', 'medium', 'heavy'] as const) {
-        const count = sets.filter(
+        const count = core.filter(
           (set) => set.level === tier && set.weightClass === weightClass,
         ).length;
-        expect(count, `tier ${tier} ${weightClass}`).toBeGreaterThan(1);
+        expect(count, `tier ${tier} ${weightClass}`).toBe(1);
       }
     }
   });
@@ -97,15 +105,9 @@ describe('v0.28 weapon ladder', () => {
   });
 
   it('ends the ordinary light (pistol) line at character level 6', () => {
-    // Imported TZ late-game pistols are explicit exceptions: their stats are
-    // from TZ levels 15/20, so they keep a late character gate instead of the
-    // ordinary pistol ladder.
-    const exceptions = new Set(['tz_l15_praetorian_lw_7', 'tz_l20_wasp']);
-    const light = byCategory('light').filter((weapon) => !exceptions.has(weapon.id));
+    const light = byCategory('light');
     expect(light.length).toBeGreaterThan(10);
     expect(Math.max(...light.map((weapon) => gateOf(weapon)))).toBe(6);
-    expect(gateOf(gameData.items.items.find((w) => w.id === 'tz_l15_praetorian_lw_7')!)).toBe(19);
-    expect(gateOf(gameData.items.items.find((w) => w.id === 'tz_l20_wasp')!)).toBe(22);
   });
 
   it('starts snipers at 4 and heavy guns at 6 (improvised gear exempt)', () => {
@@ -157,7 +159,7 @@ describe('v0.28 recipes and tiers', () => {
     const scrolls = items.filter((item) => item.type === 'recipe');
     // 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction gun
     // blueprints + 24 faction launcher blueprints (v0.36).
-    expect(scrolls.length).toBe(452);
+    expect(scrolls.length).toBe(278);
     for (const scroll of scrolls) {
       const recipe = recipes.get(scroll.recipeId);
       expect(recipe, scroll.id).toBeDefined();

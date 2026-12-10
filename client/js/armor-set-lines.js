@@ -5,14 +5,20 @@
 import { t } from './i18n.js';
 
 export function setTierLines(set, armorSets) {
-  const tiers = armorSets?.tiers?.[set?.weightClass] ?? [];
+  const tiers = set?.tiers ?? armorSets?.tiers?.[set?.weightClass] ?? [];
   return tiers.map((tier) => {
     const effect = tier.type === 'stat'
       ? t(`ui.stat.${set.stat}`)
       : t(`ui.set.bonus.${tier.type}`);
+    let value = `+${tier.value}`;
+    if (tier.type === 'psi_damage_mult' || tier.type === 'psi_heal_mult') {
+      value = `+${Math.round((tier.value - 1) * 100)}%`;
+    } else if (tier.type === 'repair_discount' || tier.type === 'upgrade_discount') {
+      value = `−${Math.round(tier.value * 100)}%`;
+    }
     return t('ui.set.tier', {
       pieces: tier.pieces,
-      effect: `+${tier.value} ${effect}`,
+      effect: `${value} ${effect}`,
     });
   });
 }

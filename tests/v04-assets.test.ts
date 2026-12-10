@@ -143,7 +143,7 @@ describe('v0.4 sprite assets', () => {
     // (a new item shipped without a re-cut) would be a 3x upscale in a slot.
     const dir = path.join(CLIENT, 'assets/icons/equipment');
     const files = fs.readdirSync(dir).filter((name) => name.endsWith('.png'));
-    expect(files.length).toBeGreaterThan(500);
+    expect(files.length).toBeGreaterThan(400);
     for (const name of files) {
       expect(pngSize(path.join(dir, name)), name).toEqual({ width: 96, height: 96 });
     }

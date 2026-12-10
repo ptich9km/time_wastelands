@@ -241,6 +241,14 @@ export function renderCraft(root, options = {}) {
   // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
   // slots use real sprites and the output panel can show level, damage and armour.
   const itemDefs = new Map();
+
+  /** Wearing level of a set: lowest requirements.level among its five parts. */
+  function setRequiredLevel(set) {
+    const levels = (set?.items ?? [])
+      .map((itemId) => itemDefs.get(itemId)?.requirements?.level)
+      .filter((level) => Number.isFinite(level));
+    return levels.length > 0 ? Math.min(...levels) : (set?.level ?? 0);
+  }
   // v0.9: armor set catalog (class tier table + named sets) for grouping and
   // the 3/4/5-piece preview tooltip.
   let armorTiers = null;
@@ -361,7 +369,7 @@ export function renderCraft(root, options = {}) {
     const meta = document.createElement('div');
     meta.className = 'craft-set-tooltip-meta';
     meta.textContent = `${t(`ui.armor.class.${set.weightClass}`)} · ${t('ui.craft.armor_level', {
-      level: set.level,
+      level: setRequiredLevel(set),
     })}`;
     const equipped = document.createElement('div');
     equipped.className = 'craft-set-tooltip-equipped';
@@ -491,14 +499,20 @@ export function renderCraft(root, options = {}) {
   }
 
   function setTierLines(set) {
-    const tiers = armorTiers?.[set.weightClass] ?? [];
+    const tiers = set.tiers ?? armorTiers?.[set.weightClass] ?? [];
     return tiers.map((tier) => {
       const effect = tier.type === 'stat'
         ? t(`ui.stat.${set.stat}`)
         : t(`ui.set.bonus.${tier.type}`);
+      let value = `+${tier.value}`;
+      if (tier.type === 'psi_damage_mult' || tier.type === 'psi_heal_mult') {
+        value = `+${Math.round((tier.value - 1) * 100)}%`;
+      } else if (tier.type === 'repair_discount' || tier.type === 'upgrade_discount') {
+        value = `−${Math.round(tier.value * 100)}%`;
+      }
       return t('ui.set.tier', {
         pieces: tier.pieces,
-        effect: `+${tier.value} ${effect}`,
+        effect: `${value} ${effect}`,
       });
     });
   }
@@ -973,7 +987,9 @@ export function renderCraft(root, options = {}) {
     if (item?.level !== undefined) {
       const level = document.createElement('span');
       level.className = 'craft-output-level';
-      level.textContent = t(outputLevelKey(item), { level: item.level });
+      level.textContent = t(outputLevelKey(item), {
+        level: item.requirements?.level ?? item.level,
+      });
       meta.append(level);
     }
     if (item?.type === 'weapon' && item.handsRequired) {
@@ -1084,7 +1100,7 @@ export function renderCraft(root, options = {}) {
       meta.className = 'craft-set-group-meta';
       meta.textContent = `${t(`ui.armor.class.${group.set.weightClass}`)} · ${t(
         'ui.craft.armor_level',
-        { level: group.set.level },
+        { level: setRequiredLevel(group.set) },
       )}`;
       const equipped = document.createElement('span');
       equipped.className = 'craft-set-group-equipped';
@@ -1134,7 +1150,9 @@ export function renderCraft(root, options = {}) {
     if (item?.level !== undefined) {
       const level = document.createElement('span');
       level.className = 'craft-summary-level';
-      level.textContent = t(outputLevelKey(item), { level: item.level });
+      level.textContent = t(outputLevelKey(item), {
+        level: item.requirements?.level ?? item.level,
+      });
       meta.append(level);
     }
     const type = document.createElement('span');
