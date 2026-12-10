@@ -2,12 +2,33 @@
   "hit": {
     "clampMin": 5,
     "clampMax": 95,
-    "zoneMods": { "torso": 1.0, "arms": 0.9, "legs": 0.8, "head": 0.6 },
+    "zoneMods": {
+      "torso": 1.0,
+      "arms": 0.9,
+      "legs": 0.8,
+      "head": 0.6
+    },
     "positionMods": {
-      "stand": { "enemyPenalty": 0, "selfPenalty": 0, "dodge": 0 },
-      "crouch": { "enemyPenalty": 0, "selfPenalty": 0, "dodge": 0 },
-      "run": { "enemyPenalty": -30, "selfPenalty": -20, "dodge": 20 },
-      "cover": { "enemyPenalty": -30, "selfPenalty": -10, "dodge": 40 }
+      "stand": {
+        "enemyPenalty": 0,
+        "selfPenalty": 0,
+        "dodge": 0
+      },
+      "crouch": {
+        "enemyPenalty": 0,
+        "selfPenalty": 0,
+        "dodge": 0
+      },
+      "run": {
+        "enemyPenalty": -30,
+        "selfPenalty": -20,
+        "dodge": 20
+      },
+      "cover": {
+        "enemyPenalty": -30,
+        "selfPenalty": -10,
+        "dodge": 40
+      }
     },
     "coverBonus": -30,
     "pointBlankHexes": 1
@@ -22,17 +43,42 @@
     "minDamage": 1
   },
   "armor": {
-    "formulaAbove6": { "mult50": 50, "coef": 20, "offset": 80 },
-    "formulaUpTo6": { "cap": 80, "mult50": 50 },
+    "formulaAbove6": {
+      "mult50": 50,
+      "coef": 20,
+      "offset": 80
+    },
+    "formulaUpTo6": {
+      "cap": 80,
+      "mult50": 50
+    },
     "maxAbsorb": 80,
     "diminishingAfter": 50,
     "diminishingFactor": 0.5,
-    "angleMult": { "front": 1.0, "side": 0.8, "back": 0.6 }
+    "angleMult": {
+      "front": 1.0,
+      "side": 0.8,
+      "back": 0.6
+    }
   },
   "skills": {
-    "weapon": { "pointsPerLevel": 10, "curveDivisor": 4, "maxBonus": 10, "maxDamageBonus": 0.1 },
-    "armor": { "pointsPerLevel": 10, "curveDivisor": 4, "bonusPerPoint": 0.5 },
-    "medicine": { "pointsPerLevel": 10, "curveDivisor": 4, "bonusPerPoint": 0.2 }
+    "weapon": {
+      "pointsPerLevel": 10,
+      "curveDivisor": 4,
+      "maxBonus": 10,
+      "maxDamageBonus": 0.1
+    },
+    "armor": {
+      "pointsPerLevel": 10,
+      "curveDivisor": 4,
+      "bonusPerPoint": 0.5,
+      "armorBonusPerLevel": 1.5
+    },
+    "medicine": {
+      "pointsPerLevel": 10,
+      "curveDivisor": 4,
+      "bonusPerPoint": 0.2
+    }
   },
   "penetration": {
     "fullDamageBelow": 40,
@@ -42,7 +88,10 @@
   },
   "distance": {
     "outsideRangeDivisor": 2,
-    "sniper": { "pointBlank": 0.1, "plateauAt": 0.7 }
+    "sniper": {
+      "pointBlank": 0.1,
+      "plateauAt": 0.7
+    }
   },
   "xp": {
     "basePerLevel": 600,
@@ -72,11 +121,20 @@
     "repairFloorRatio": 0.1,
     "repairCostFactor": 0.35,
     "repairResources": [
-      { "itemId": "scrap_metal", "qty": 1 }
+      {
+        "itemId": "scrap_metal",
+        "qty": 1
+      }
     ],
     "upgradeResources": [
-      { "itemId": "scrap_metal", "qty": 1 },
-      { "itemId": "polymer", "qty": 1 }
+      {
+        "itemId": "scrap_metal",
+        "qty": 1
+      },
+      {
+        "itemId": "polymer",
+        "qty": 1
+      }
     ],
     "upgrades": {
       "maxLevel": 3,
@@ -121,7 +179,10 @@
     "energyOverheatPenalty": 10,
     "flashHitPenalty": 20,
     "burnDamagePerRound": 3,
-    "rocketBlast": { "radius": 1, "neighborDamageMult": 0.5 }
+    "rocketBlast": {
+      "radius": 1,
+      "neighborDamageMult": 0.5
+    }
   },
   "ai": {
     "aggressive": {
@@ -160,28 +221,72 @@
     "packMin": 3,
     "packMax": 5,
     "packSizeByLevel": [
-      { "maxLevel": 2, "min": 1, "max": 2 },
-      { "maxLevel": 4, "min": 2, "max": 3 },
-      { "maxLevel": 6, "min": 3, "max": 5 },
-      { "maxLevel": 8, "min": 4, "max": 6 },
-      { "maxLevel": 99, "min": 5, "max": 8 }
+      {
+        "maxLevel": 2,
+        "min": 1,
+        "max": 2
+      },
+      {
+        "maxLevel": 4,
+        "min": 2,
+        "max": 3
+      },
+      {
+        "maxLevel": 6,
+        "min": 3,
+        "max": 5
+      },
+      {
+        "maxLevel": 8,
+        "min": 4,
+        "max": 6
+      },
+      {
+        "maxLevel": 99,
+        "min": 5,
+        "max": 8
+      }
     ],
     "soloMin": 1,
     "soloMax": 3,
     "mixedGroupChance": 0.45,
     "mixedGroupMinLevel": 4,
-    "eliteChance": 0.10,
+    "eliteChance": 0.1,
     "golden": {
       "chance": 0.02,
       "hpMult": 1.2,
       "dmgMult": 1.1,
       "xpMult": 2.5,
       "rareChanceBonus": 0.5,
-      "guaranteedArmyTags": [1, 3],
+      "guaranteedArmyTags": [
+        1,
+        3
+      ],
       "bonusLoot": [
-        { "itemId": "rare_crystal", "weight": 40, "qty": [1, 1] },
-        { "itemId": "energy_cell", "weight": 30, "qty": [1, 2] },
-        { "itemId": "plasma_pistol", "weight": 8, "qty": [1, 1] }
+        {
+          "itemId": "rare_crystal",
+          "weight": 40,
+          "qty": [
+            1,
+            1
+          ]
+        },
+        {
+          "itemId": "energy_cell",
+          "weight": 30,
+          "qty": [
+            1,
+            2
+          ]
+        },
+        {
+          "itemId": "plasma_pistol",
+          "weight": 8,
+          "qty": [
+            1,
+            1
+          ]
+        }
       ]
     },
     "respawnMinMinutes": 10,

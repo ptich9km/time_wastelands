@@ -6,6 +6,13 @@ Stats are normalised to our schema instead of copying TZ's protect vectors.
 Existing paid icons are reused by cloning a template item of the same class or
 weapon category. The script is idempotent: it replaces previously generated
 ids/keys instead of appending duplicates.
+
+Pipeline for a full regeneration:
+    python3 scripts/generate-high-level-content.py
+    python3 scripts/retier-equipment.py
+    python3 scripts/normalize-variant-armor.py
+The last step rescales the variants from the old 9-21 armour curve to the
+current tier curve (tier 8 template scaled by former level was up to 3.34x).
 """
 from __future__ import annotations
 

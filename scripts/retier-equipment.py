@@ -33,6 +33,9 @@ character gates are recomputed from the tier, and the imported 9-21 band is
 mapped once (9-12 -> 6, 13-16 -> 7, 17-21 -> 8).
 
 Run:  python3 scripts/retier-equipment.py
+      python3 scripts/normalize-variant-armor.py
+The second script is mandatory after folding imported levels: the variant
+armour was generated on the 9-21 curve and must be rescaled to the new tiers.
 """
 
 import json
@@ -56,6 +59,14 @@ WEAPON_LADDER = {
     "flare": [3, 5, 7, 9, 11, 13, 15, 17],
 }
 DEFAULT_WEAPON_LADDER = WEAPON_LADDER["medium"]
+
+# Imported TZ pistols keep their late-game TZ level. The light ladder ends at
+# character level 6 for ordinary pistols; a 44-70 damage imported pistol at
+# level 5 would trivialise the whole mid-game.
+WEAPON_GATE_OVERRIDES = {
+    "tz_l15_praetorian_lw_7": 19,
+    "tz_l20_wasp": 22,
+}
 
 
 def import_band(level: int) -> int:
@@ -106,7 +117,9 @@ def main() -> None:
             item["requirements"]["level"] = 1
             continue
         ladder = WEAPON_LADDER.get(item.get("weaponCategory"), DEFAULT_WEAPON_LADDER)
-        item["requirements"]["level"] = ladder[min(8, max(1, tier)) - 1]
+        item["requirements"]["level"] = WEAPON_GATE_OVERRIDES.get(
+            item["id"], ladder[min(8, max(1, tier)) - 1]
+        )
         weapon_changed += 1
 
     # 3. Recipes follow the item gate: craft exactly when you can wear it.

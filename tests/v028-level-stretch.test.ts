@@ -96,10 +96,16 @@ describe('v0.28 weapon ladder', () => {
     expect(Math.max(...weapons.map((weapon) => gateOf(weapon)))).toBe(22);
   });
 
-  it('ends the light (pistol) line at character level 6', () => {
-    const light = byCategory('light');
+  it('ends the ordinary light (pistol) line at character level 6', () => {
+    // Imported TZ late-game pistols are explicit exceptions: their stats are
+    // from TZ levels 15/20, so they keep a late character gate instead of the
+    // ordinary pistol ladder.
+    const exceptions = new Set(['tz_l15_praetorian_lw_7', 'tz_l20_wasp']);
+    const light = byCategory('light').filter((weapon) => !exceptions.has(weapon.id));
     expect(light.length).toBeGreaterThan(10);
     expect(Math.max(...light.map((weapon) => gateOf(weapon)))).toBe(6);
+    expect(gateOf(gameData.items.items.find((w) => w.id === 'tz_l15_praetorian_lw_7')!)).toBe(19);
+    expect(gateOf(gameData.items.items.find((w) => w.id === 'tz_l20_wasp')!)).toBe(22);
   });
 
   it('starts snipers at 4 and heavy guns at 6 (improvised gear exempt)', () => {

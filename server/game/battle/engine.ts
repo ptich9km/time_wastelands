@@ -376,6 +376,7 @@ function targetArmorFlat(target: Participant, fallback = 0): number {
 }
 
 /**
+
  * v0.40: effective armor for a hit zone. The player participant carries the
  * summed value of every worn layer (`equipment.armorValue`), so a coat over a
  * vest protects with both; mobs and legacy states fall back to the single best
@@ -400,6 +401,19 @@ function zoneArmorValue(
         target.kind === 'player' ? target.armorQuality?.[zone] : undefined,
       )
     : 0;
+}
+
+/**
+ * v0.38: `armorAbsorb` expects the character level of the weapon's wielder, not
+ * the equipment tier. Since the 8-tier rework `item.level` is 1-8 while the TZ
+ * curve in `formulaAbove6` is calibrated for levels 1-22; passing the tier made
+ * every tier-6+ weapon hit the 65% mitigation cap against high-level variant armor.
+ */
+function weaponArmorLevel(item: {
+  level: number;
+  requirements?: { level?: number };
+}): number {
+  return Math.max(1, item.requirements?.level ?? item.level);
 }
 
 /** Human-readable token name for the battle log. */
@@ -934,7 +948,7 @@ export function applyAction(params: {
             center,
             baseDamage,
             damageMult: targetDistance === 0 ? 1 : blast.neighborDamageMult,
-            item,
+            item: { level: weaponArmorLevel(item), pen: item.pen },
             items,
             config,
             rng,
@@ -1109,7 +1123,7 @@ export function applyAction(params: {
               target.kind === 'mob'
                 ? (params.playerBonuses?.monsterDamageMult ?? 1)
                 : 1,
-            item: { level: weapon.level, pen: weapon.pen },
+            item: { level: weaponArmorLevel(weapon), pen: weapon.pen },
             items,
             config,
             rng,
@@ -1270,7 +1284,7 @@ export function applyAction(params: {
             state: next,
             center: groundTo,
             baseDamage: groundBlast.baseDamage,
-            item: { level: weapon.level, pen: weapon.pen },
+            item: { level: weaponArmorLevel(weapon), pen: weapon.pen },
             items,
             config,
             rng,
@@ -1469,7 +1483,7 @@ export function applyAction(params: {
         const armorValue = zoneArmorValue(target, zone, items, config);
         const absorb = armorAbsorb({
           armorValue,
-          weaponLevel: weapon.level,
+          weaponLevel: weaponArmorLevel(weapon),
           angle,
           config: config.armor,
           // v0.21: a player target carries its own set/perk armour. Mobs still
@@ -1578,7 +1592,7 @@ export function applyAction(params: {
           state: next,
           center: target.hex,
           baseDamage: rocketBlastDamage.baseDamage,
-          item: { level: weapon.level, pen: weapon.pen },
+          item: { level: weaponArmorLevel(weapon), pen: weapon.pen },
           items,
           config,
           rng,

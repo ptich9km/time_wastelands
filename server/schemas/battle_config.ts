@@ -81,7 +81,12 @@ export const SkillConfigSchema = z.object({
   // Weapon only: extra share of max damage at a full cap (0.1 = +10%).
   maxDamageBonus: z.number().min(0).default(0),
   // Armor/medicine only: flat effect per skill point (0.5 armor, 0.2 HP).
+  // Kept for medicine and old saves; armor now uses armorBonusPerLevel.
   bonusPerPoint: z.number().min(0).default(0),
+  // v0.38 armor only: flat armor at a FULL skill cap per character level.
+  // A level-10 character with a full cap gets 15 armor, not the old +50 that
+  // dwarfed tier-1 gear; a level-1 character gets ~2.
+  armorBonusPerLevel: z.number().min(0).default(0),
 });
 
 export const SkillsConfigSchema = z.object({

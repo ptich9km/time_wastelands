@@ -12033,7 +12033,7 @@
       "weight": 5.2,
       "level": 6,
       "armor": {
-        "head": 62,
+        "head": 35,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12064,8 +12064,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 112,
-        "arms": 33,
+        "torso": 63,
+        "arms": 19,
         "legs": 0
       },
       "requirements": {
@@ -12094,9 +12094,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 89,
-        "arms": 44,
-        "legs": 44
+        "torso": 50,
+        "arms": 25,
+        "legs": 25
       },
       "requirements": {
         "level": 14,
@@ -12126,7 +12126,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 47
+        "legs": 26
       },
       "requirements": {
         "level": 14,
@@ -12156,7 +12156,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 16
+        "legs": 9
       },
       "requirements": {
         "level": 14,
@@ -12183,7 +12183,7 @@
       "weight": 5.2,
       "level": 6,
       "armor": {
-        "head": 89,
+        "head": 49,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12214,8 +12214,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 162,
-        "arms": 49,
+        "torso": 90,
+        "arms": 27,
         "legs": 0
       },
       "requirements": {
@@ -12244,9 +12244,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 130,
-        "arms": 65,
-        "legs": 65
+        "torso": 72,
+        "arms": 36,
+        "legs": 36
       },
       "requirements": {
         "level": 15,
@@ -12276,7 +12276,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 68
+        "legs": 38
       },
       "requirements": {
         "level": 15,
@@ -12306,7 +12306,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 23
+        "legs": 13
       },
       "requirements": {
         "level": 15,
@@ -12333,7 +12333,7 @@
       "weight": 5.2,
       "level": 6,
       "armor": {
-        "head": 123,
+        "head": 67,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12364,8 +12364,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 223,
-        "arms": 67,
+        "torso": 122,
+        "arms": 37,
         "legs": 0
       },
       "requirements": {
@@ -12394,9 +12394,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 178,
-        "arms": 90,
-        "legs": 90
+        "torso": 97,
+        "arms": 49,
+        "legs": 49
       },
       "requirements": {
         "level": 16,
@@ -12426,7 +12426,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 93
+        "legs": 51
       },
       "requirements": {
         "level": 16,
@@ -12456,7 +12456,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 31
+        "legs": 17
       },
       "requirements": {
         "level": 16,
@@ -12483,7 +12483,7 @@
       "weight": 5.3,
       "level": 6,
       "armor": {
-        "head": 69,
+        "head": 35,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12514,8 +12514,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 125,
-        "arms": 37,
+        "torso": 64,
+        "arms": 19,
         "legs": 0
       },
       "requirements": {
@@ -12544,9 +12544,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 100,
-        "arms": 50,
-        "legs": 50
+        "torso": 51,
+        "arms": 26,
+        "legs": 26
       },
       "requirements": {
         "level": 14,
@@ -12576,7 +12576,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 52
+        "legs": 27
       },
       "requirements": {
         "level": 14,
@@ -12606,7 +12606,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 18
+        "legs": 9
       },
       "requirements": {
         "level": 14,
@@ -12633,7 +12633,7 @@
       "weight": 5.3,
       "level": 6,
       "armor": {
-        "head": 102,
+        "head": 51,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12664,8 +12664,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 185,
-        "arms": 55,
+        "torso": 92,
+        "arms": 27,
         "legs": 0
       },
       "requirements": {
@@ -12694,9 +12694,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 148,
-        "arms": 74,
-        "legs": 74
+        "torso": 74,
+        "arms": 37,
+        "legs": 37
       },
       "requirements": {
         "level": 15,
@@ -12726,7 +12726,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 78
+        "legs": 39
       },
       "requirements": {
         "level": 15,
@@ -12756,7 +12756,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 26
+        "legs": 13
       },
       "requirements": {
         "level": 15,
@@ -12783,7 +12783,7 @@
       "weight": 5.3,
       "level": 6,
       "armor": {
-        "head": 141,
+        "head": 68,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12814,8 +12814,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 257,
-        "arms": 78,
+        "torso": 124,
+        "arms": 38,
         "legs": 0
       },
       "requirements": {
@@ -12844,9 +12844,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 205,
-        "arms": 103,
-        "legs": 103
+        "torso": 99,
+        "arms": 50,
+        "legs": 50
       },
       "requirements": {
         "level": 16,
@@ -12876,7 +12876,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 107
+        "legs": 52
       },
       "requirements": {
         "level": 16,
@@ -12906,7 +12906,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 35
+        "legs": 17
       },
       "requirements": {
         "level": 16,
@@ -12933,7 +12933,7 @@
       "weight": 5.5,
       "level": 6,
       "armor": {
-        "head": 77,
+        "head": 37,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -12964,8 +12964,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 139,
-        "arms": 41,
+        "torso": 66,
+        "arms": 19,
         "legs": 0
       },
       "requirements": {
@@ -12994,9 +12994,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 111,
-        "arms": 55,
-        "legs": 55
+        "torso": 53,
+        "arms": 26,
+        "legs": 26
       },
       "requirements": {
         "level": 14,
@@ -13026,7 +13026,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 58
+        "legs": 28
       },
       "requirements": {
         "level": 14,
@@ -13056,7 +13056,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 20
+        "legs": 9
       },
       "requirements": {
         "level": 14,
@@ -13083,7 +13083,7 @@
       "weight": 5.5,
       "level": 6,
       "armor": {
-        "head": 114,
+        "head": 52,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -13114,8 +13114,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 207,
-        "arms": 62,
+        "torso": 94,
+        "arms": 28,
         "legs": 0
       },
       "requirements": {
@@ -13144,9 +13144,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 166,
-        "arms": 83,
-        "legs": 83
+        "torso": 75,
+        "arms": 38,
+        "legs": 38
       },
       "requirements": {
         "level": 15,
@@ -13176,7 +13176,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 87
+        "legs": 40
       },
       "requirements": {
         "level": 15,
@@ -13206,7 +13206,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 30
+        "legs": 14
       },
       "requirements": {
         "level": 15,
@@ -13233,7 +13233,7 @@
       "weight": 5.5,
       "level": 6,
       "armor": {
-        "head": 160,
+        "head": 70,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -13264,8 +13264,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 291,
-        "arms": 88,
+        "torso": 127,
+        "arms": 38,
         "legs": 0
       },
       "requirements": {
@@ -13294,9 +13294,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 233,
-        "arms": 117,
-        "legs": 117
+        "torso": 102,
+        "arms": 51,
+        "legs": 51
       },
       "requirements": {
         "level": 16,
@@ -13326,7 +13326,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 122
+        "legs": 53
       },
       "requirements": {
         "level": 16,
@@ -13356,7 +13356,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 40
+        "legs": 17
       },
       "requirements": {
         "level": 16,
@@ -13383,7 +13383,7 @@
       "weight": 5.6,
       "level": 6,
       "armor": {
-        "head": 84,
+        "head": 37,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -13414,8 +13414,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 153,
-        "arms": 45,
+        "torso": 67,
+        "arms": 20,
         "legs": 0
       },
       "requirements": {
@@ -13444,9 +13444,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 122,
-        "arms": 61,
-        "legs": 61
+        "torso": 53,
+        "arms": 27,
+        "legs": 27
       },
       "requirements": {
         "level": 14,
@@ -13476,7 +13476,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 64
+        "legs": 28
       },
       "requirements": {
         "level": 14,
@@ -13506,7 +13506,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 22
+        "legs": 10
       },
       "requirements": {
         "level": 14,
@@ -13533,7 +13533,7 @@
       "weight": 5.6,
       "level": 6,
       "armor": {
-        "head": 126,
+        "head": 52,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -13564,8 +13564,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 230,
-        "arms": 69,
+        "torso": 95,
+        "arms": 28,
         "legs": 0
       },
       "requirements": {
@@ -13594,9 +13594,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 184,
-        "arms": 92,
-        "legs": 92
+        "torso": 76,
+        "arms": 38,
+        "legs": 38
       },
       "requirements": {
         "level": 15,
@@ -13626,7 +13626,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 97
+        "legs": 40
       },
       "requirements": {
         "level": 15,
@@ -13656,7 +13656,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 33
+        "legs": 14
       },
       "requirements": {
         "level": 15,
@@ -13683,7 +13683,7 @@
       "weight": 5.6,
       "level": 6,
       "armor": {
-        "head": 179,
+        "head": 71,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -13714,8 +13714,8 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 325,
-        "arms": 98,
+        "torso": 129,
+        "arms": 39,
         "legs": 0
       },
       "requirements": {
@@ -13744,9 +13744,9 @@
       "level": 6,
       "armor": {
         "head": 0,
-        "torso": 260,
-        "arms": 131,
-        "legs": 131
+        "torso": 103,
+        "arms": 52,
+        "legs": 52
       },
       "requirements": {
         "level": 16,
@@ -13776,7 +13776,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 136
+        "legs": 54
       },
       "requirements": {
         "level": 16,
@@ -13806,7 +13806,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 45
+        "legs": 18
       },
       "requirements": {
         "level": 16,
@@ -13833,7 +13833,7 @@
       "weight": 5.8,
       "level": 7,
       "armor": {
-        "head": 92,
+        "head": 45,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -13864,8 +13864,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 167,
-        "arms": 49,
+        "torso": 81,
+        "arms": 24,
         "legs": 0
       },
       "requirements": {
@@ -13894,9 +13894,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 133,
-        "arms": 66,
-        "legs": 66
+        "torso": 65,
+        "arms": 32,
+        "legs": 32
       },
       "requirements": {
         "level": 17,
@@ -13926,7 +13926,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 70
+        "legs": 34
       },
       "requirements": {
         "level": 17,
@@ -13956,7 +13956,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 24
+        "legs": 12
       },
       "requirements": {
         "level": 17,
@@ -13983,7 +13983,7 @@
       "weight": 5.8,
       "level": 7,
       "armor": {
-        "head": 139,
+        "head": 63,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14014,8 +14014,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 252,
-        "arms": 76,
+        "torso": 115,
+        "arms": 35,
         "legs": 0
       },
       "requirements": {
@@ -14044,9 +14044,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 202,
-        "arms": 101,
-        "legs": 101
+        "torso": 92,
+        "arms": 46,
+        "legs": 46
       },
       "requirements": {
         "level": 18,
@@ -14076,7 +14076,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 106
+        "legs": 48
       },
       "requirements": {
         "level": 18,
@@ -14106,7 +14106,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 36
+        "legs": 16
       },
       "requirements": {
         "level": 18,
@@ -14133,7 +14133,7 @@
       "weight": 5.8,
       "level": 7,
       "armor": {
-        "head": 198,
+        "head": 85,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14164,8 +14164,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 359,
-        "arms": 108,
+        "torso": 155,
+        "arms": 47,
         "legs": 0
       },
       "requirements": {
@@ -14194,9 +14194,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 287,
-        "arms": 144,
-        "legs": 144
+        "torso": 124,
+        "arms": 62,
+        "legs": 62
       },
       "requirements": {
         "level": 19,
@@ -14226,7 +14226,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 150
+        "legs": 65
       },
       "requirements": {
         "level": 19,
@@ -14256,7 +14256,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 49
+        "legs": 21
       },
       "requirements": {
         "level": 19,
@@ -14283,7 +14283,7 @@
       "weight": 5.9,
       "level": 7,
       "armor": {
-        "head": 99,
+        "head": 46,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14314,8 +14314,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 180,
-        "arms": 53,
+        "torso": 83,
+        "arms": 24,
         "legs": 0
       },
       "requirements": {
@@ -14344,9 +14344,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 144,
-        "arms": 72,
-        "legs": 72
+        "torso": 66,
+        "arms": 33,
+        "legs": 33
       },
       "requirements": {
         "level": 17,
@@ -14376,7 +14376,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 75
+        "legs": 35
       },
       "requirements": {
         "level": 17,
@@ -14406,7 +14406,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 26
+        "legs": 12
       },
       "requirements": {
         "level": 17,
@@ -14433,7 +14433,7 @@
       "weight": 5.9,
       "level": 7,
       "armor": {
-        "head": 151,
+        "head": 64,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14464,8 +14464,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 274,
-        "arms": 82,
+        "torso": 117,
+        "arms": 35,
         "legs": 0
       },
       "requirements": {
@@ -14494,9 +14494,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 220,
-        "arms": 110,
-        "legs": 110
+        "torso": 94,
+        "arms": 47,
+        "legs": 47
       },
       "requirements": {
         "level": 18,
@@ -14526,7 +14526,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 116
+        "legs": 50
       },
       "requirements": {
         "level": 18,
@@ -14556,7 +14556,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 39
+        "legs": 17
       },
       "requirements": {
         "level": 18,
@@ -14583,7 +14583,7 @@
       "weight": 5.9,
       "level": 7,
       "armor": {
-        "head": 216,
+        "head": 87,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14614,8 +14614,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 393,
-        "arms": 119,
+        "torso": 158,
+        "arms": 48,
         "legs": 0
       },
       "requirements": {
@@ -14644,9 +14644,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 314,
-        "arms": 158,
-        "legs": 158
+        "torso": 126,
+        "arms": 64,
+        "legs": 64
       },
       "requirements": {
         "level": 19,
@@ -14676,7 +14676,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 164
+        "legs": 66
       },
       "requirements": {
         "level": 19,
@@ -14706,7 +14706,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 54
+        "legs": 22
       },
       "requirements": {
         "level": 19,
@@ -14733,7 +14733,7 @@
       "weight": 6,
       "level": 7,
       "armor": {
-        "head": 107,
+        "head": 46,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14764,8 +14764,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 194,
-        "arms": 57,
+        "torso": 84,
+        "arms": 25,
         "legs": 0
       },
       "requirements": {
@@ -14794,9 +14794,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 154,
-        "arms": 77,
-        "legs": 77
+        "torso": 67,
+        "arms": 33,
+        "legs": 33
       },
       "requirements": {
         "level": 17,
@@ -14826,7 +14826,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 81
+        "legs": 35
       },
       "requirements": {
         "level": 17,
@@ -14856,7 +14856,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 28
+        "legs": 12
       },
       "requirements": {
         "level": 17,
@@ -14883,7 +14883,7 @@
       "weight": 6,
       "level": 7,
       "armor": {
-        "head": 163,
+        "head": 66,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -14914,8 +14914,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 297,
-        "arms": 89,
+        "torso": 120,
+        "arms": 36,
         "legs": 0
       },
       "requirements": {
@@ -14944,9 +14944,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 237,
-        "arms": 119,
-        "legs": 119
+        "torso": 96,
+        "arms": 48,
+        "legs": 48
       },
       "requirements": {
         "level": 18,
@@ -14976,7 +14976,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 125
+        "legs": 51
       },
       "requirements": {
         "level": 18,
@@ -15006,7 +15006,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 42
+        "legs": 17
       },
       "requirements": {
         "level": 18,
@@ -15033,7 +15033,7 @@
       "weight": 6,
       "level": 7,
       "armor": {
-        "head": 235,
+        "head": 89,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15064,8 +15064,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 427,
-        "arms": 129,
+        "torso": 161,
+        "arms": 49,
         "legs": 0
       },
       "requirements": {
@@ -15094,9 +15094,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 341,
-        "arms": 172,
-        "legs": 172
+        "torso": 129,
+        "arms": 65,
+        "legs": 65
       },
       "requirements": {
         "level": 19,
@@ -15126,7 +15126,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 179
+        "legs": 67
       },
       "requirements": {
         "level": 19,
@@ -15156,7 +15156,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 59
+        "legs": 22
       },
       "requirements": {
         "level": 19,
@@ -15183,7 +15183,7 @@
       "weight": 6.2,
       "level": 7,
       "armor": {
-        "head": 114,
+        "head": 47,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15214,8 +15214,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 208,
-        "arms": 61,
+        "torso": 86,
+        "arms": 25,
         "legs": 0
       },
       "requirements": {
@@ -15244,9 +15244,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 165,
-        "arms": 83,
-        "legs": 83
+        "torso": 68,
+        "arms": 34,
+        "legs": 34
       },
       "requirements": {
         "level": 17,
@@ -15276,7 +15276,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 87
+        "legs": 36
       },
       "requirements": {
         "level": 17,
@@ -15306,7 +15306,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 30
+        "legs": 12
       },
       "requirements": {
         "level": 17,
@@ -15333,7 +15333,7 @@
       "weight": 6.2,
       "level": 7,
       "armor": {
-        "head": 176,
+        "head": 67,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15364,8 +15364,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 319,
-        "arms": 96,
+        "torso": 122,
+        "arms": 37,
         "legs": 0
       },
       "requirements": {
@@ -15394,9 +15394,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 255,
-        "arms": 128,
-        "legs": 128
+        "torso": 98,
+        "arms": 49,
+        "legs": 49
       },
       "requirements": {
         "level": 18,
@@ -15426,7 +15426,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 135
+        "legs": 52
       },
       "requirements": {
         "level": 18,
@@ -15456,7 +15456,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 46
+        "legs": 18
       },
       "requirements": {
         "level": 18,
@@ -15483,7 +15483,7 @@
       "weight": 6.2,
       "level": 7,
       "armor": {
-        "head": 254,
+        "head": 90,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15514,8 +15514,8 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 461,
-        "arms": 139,
+        "torso": 164,
+        "arms": 49,
         "legs": 0
       },
       "requirements": {
@@ -15544,9 +15544,9 @@
       "level": 7,
       "armor": {
         "head": 0,
-        "torso": 368,
-        "arms": 185,
-        "legs": 185
+        "torso": 131,
+        "arms": 66,
+        "legs": 66
       },
       "requirements": {
         "level": 19,
@@ -15576,7 +15576,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 193
+        "legs": 69
       },
       "requirements": {
         "level": 19,
@@ -15606,7 +15606,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 63
+        "legs": 22
       },
       "requirements": {
         "level": 19,
@@ -15633,7 +15633,7 @@
       "weight": 6.3,
       "level": 8,
       "armor": {
-        "head": 122,
+        "head": 54,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15664,8 +15664,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 221,
-        "arms": 66,
+        "torso": 98,
+        "arms": 29,
         "legs": 0
       },
       "requirements": {
@@ -15694,9 +15694,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 176,
-        "arms": 88,
-        "legs": 88
+        "torso": 78,
+        "arms": 39,
+        "legs": 39
       },
       "requirements": {
         "level": 20,
@@ -15726,7 +15726,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 93
+        "legs": 41
       },
       "requirements": {
         "level": 20,
@@ -15756,7 +15756,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 32
+        "legs": 14
       },
       "requirements": {
         "level": 20,
@@ -15783,7 +15783,7 @@
       "weight": 6.3,
       "level": 8,
       "armor": {
-        "head": 188,
+        "head": 77,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15814,8 +15814,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 342,
-        "arms": 102,
+        "torso": 140,
+        "arms": 42,
         "legs": 0
       },
       "requirements": {
@@ -15844,9 +15844,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 273,
-        "arms": 137,
-        "legs": 137
+        "torso": 112,
+        "arms": 56,
+        "legs": 56
       },
       "requirements": {
         "level": 21,
@@ -15876,7 +15876,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 144
+        "legs": 59
       },
       "requirements": {
         "level": 21,
@@ -15906,7 +15906,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 49
+        "legs": 20
       },
       "requirements": {
         "level": 21,
@@ -15933,7 +15933,7 @@
       "weight": 6.3,
       "level": 8,
       "armor": {
-        "head": 272,
+        "head": 104,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -15964,8 +15964,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 495,
-        "arms": 149,
+        "torso": 189,
+        "arms": 57,
         "legs": 0
       },
       "requirements": {
@@ -15994,9 +15994,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 396,
-        "arms": 199,
-        "legs": 199
+        "torso": 151,
+        "arms": 76,
+        "legs": 76
       },
       "requirements": {
         "level": 22,
@@ -16026,7 +16026,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 207
+        "legs": 79
       },
       "requirements": {
         "level": 22,
@@ -16056,7 +16056,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 68
+        "legs": 26
       },
       "requirements": {
         "level": 22,
@@ -16083,7 +16083,7 @@
       "weight": 6.5,
       "level": 8,
       "armor": {
-        "head": 130,
+        "head": 55,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -16114,8 +16114,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 235,
-        "arms": 70,
+        "torso": 100,
+        "arms": 30,
         "legs": 0
       },
       "requirements": {
@@ -16144,9 +16144,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 187,
-        "arms": 94,
-        "legs": 94
+        "torso": 80,
+        "arms": 40,
+        "legs": 40
       },
       "requirements": {
         "level": 20,
@@ -16176,7 +16176,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 98
+        "legs": 42
       },
       "requirements": {
         "level": 20,
@@ -16206,7 +16206,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 34
+        "legs": 14
       },
       "requirements": {
         "level": 20,
@@ -16233,7 +16233,7 @@
       "weight": 6.5,
       "level": 8,
       "armor": {
-        "head": 200,
+        "head": 79,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -16264,8 +16264,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 364,
-        "arms": 109,
+        "torso": 143,
+        "arms": 43,
         "legs": 0
       },
       "requirements": {
@@ -16294,9 +16294,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 291,
-        "arms": 146,
-        "legs": 146
+        "torso": 114,
+        "arms": 57,
+        "legs": 57
       },
       "requirements": {
         "level": 21,
@@ -16326,7 +16326,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 153
+        "legs": 60
       },
       "requirements": {
         "level": 21,
@@ -16356,7 +16356,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 52
+        "legs": 20
       },
       "requirements": {
         "level": 21,
@@ -16383,7 +16383,7 @@
       "weight": 6.5,
       "level": 8,
       "armor": {
-        "head": 291,
+        "head": 106,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -16414,8 +16414,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 529,
-        "arms": 160,
+        "torso": 193,
+        "arms": 58,
         "legs": 0
       },
       "requirements": {
@@ -16444,9 +16444,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 423,
-        "arms": 213,
-        "legs": 213
+        "torso": 154,
+        "arms": 78,
+        "legs": 78
       },
       "requirements": {
         "level": 22,
@@ -16476,7 +16476,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 221
+        "legs": 81
       },
       "requirements": {
         "level": 22,
@@ -16506,7 +16506,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 73
+        "legs": 27
       },
       "requirements": {
         "level": 22,
@@ -16533,7 +16533,7 @@
       "weight": 6.7,
       "level": 8,
       "armor": {
-        "head": 137,
+        "head": 56,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -16564,8 +16564,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 249,
-        "arms": 74,
+        "torso": 102,
+        "arms": 30,
         "legs": 0
       },
       "requirements": {
@@ -16594,9 +16594,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 198,
-        "arms": 99,
-        "legs": 99
+        "torso": 81,
+        "arms": 41,
+        "legs": 41
       },
       "requirements": {
         "level": 20,
@@ -16626,7 +16626,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 104
+        "legs": 43
       },
       "requirements": {
         "level": 20,
@@ -16656,7 +16656,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 36
+        "legs": 15
       },
       "requirements": {
         "level": 20,
@@ -16683,7 +16683,7 @@
       "weight": 6.7,
       "level": 8,
       "armor": {
-        "head": 213,
+        "head": 81,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -16714,8 +16714,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 386,
-        "arms": 116,
+        "torso": 146,
+        "arms": 44,
         "legs": 0
       },
       "requirements": {
@@ -16744,9 +16744,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 309,
-        "arms": 155,
-        "legs": 155
+        "torso": 117,
+        "arms": 59,
+        "legs": 59
       },
       "requirements": {
         "level": 21,
@@ -16776,7 +16776,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 163
+        "legs": 62
       },
       "requirements": {
         "level": 21,
@@ -16806,7 +16806,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 55
+        "legs": 21
       },
       "requirements": {
         "level": 21,
@@ -16833,7 +16833,7 @@
       "weight": 6.7,
       "level": 8,
       "armor": {
-        "head": 310,
+        "head": 108,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -16864,8 +16864,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 563,
-        "arms": 170,
+        "torso": 197,
+        "arms": 59,
         "legs": 0
       },
       "requirements": {
@@ -16894,9 +16894,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 450,
-        "arms": 226,
-        "legs": 226
+        "torso": 157,
+        "arms": 79,
+        "legs": 79
       },
       "requirements": {
         "level": 22,
@@ -16926,7 +16926,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 235
+        "legs": 82
       },
       "requirements": {
         "level": 22,
@@ -16956,7 +16956,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 77
+        "legs": 27
       },
       "requirements": {
         "level": 22,
@@ -16983,7 +16983,7 @@
       "weight": 6.8,
       "level": 8,
       "armor": {
-        "head": 145,
+        "head": 57,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -17014,8 +17014,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 263,
-        "arms": 78,
+        "torso": 104,
+        "arms": 31,
         "legs": 0
       },
       "requirements": {
@@ -17044,9 +17044,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 209,
-        "arms": 105,
-        "legs": 105
+        "torso": 83,
+        "arms": 42,
+        "legs": 42
       },
       "requirements": {
         "level": 20,
@@ -17076,7 +17076,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 110
+        "legs": 43
       },
       "requirements": {
         "level": 20,
@@ -17106,7 +17106,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 38
+        "legs": 15
       },
       "requirements": {
         "level": 20,
@@ -17133,7 +17133,7 @@
       "weight": 6.8,
       "level": 8,
       "armor": {
-        "head": 225,
+        "head": 81,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -17164,8 +17164,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 409,
-        "arms": 123,
+        "torso": 148,
+        "arms": 45,
         "legs": 0
       },
       "requirements": {
@@ -17194,9 +17194,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 327,
-        "arms": 164,
-        "legs": 164
+        "torso": 118,
+        "arms": 59,
+        "legs": 59
       },
       "requirements": {
         "level": 21,
@@ -17226,7 +17226,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 172
+        "legs": 62
       },
       "requirements": {
         "level": 21,
@@ -17256,7 +17256,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 58
+        "legs": 21
       },
       "requirements": {
         "level": 21,
@@ -17283,7 +17283,7 @@
       "weight": 6.8,
       "level": 8,
       "armor": {
-        "head": 329,
+        "head": 110,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -17314,8 +17314,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 597,
-        "arms": 180,
+        "torso": 200,
+        "arms": 60,
         "legs": 0
       },
       "requirements": {
@@ -17344,9 +17344,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 477,
-        "arms": 240,
-        "legs": 240
+        "torso": 160,
+        "arms": 80,
+        "legs": 80
       },
       "requirements": {
         "level": 22,
@@ -17376,7 +17376,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 250
+        "legs": 84
       },
       "requirements": {
         "level": 22,
@@ -17406,7 +17406,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 82
+        "legs": 27
       },
       "requirements": {
         "level": 22,
@@ -17433,7 +17433,7 @@
       "weight": 7,
       "level": 8,
       "armor": {
-        "head": 152,
+        "head": 58,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -17464,8 +17464,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 276,
-        "arms": 82,
+        "torso": 106,
+        "arms": 31,
         "legs": 0
       },
       "requirements": {
@@ -17494,9 +17494,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 220,
-        "arms": 110,
-        "legs": 110
+        "torso": 84,
+        "arms": 42,
+        "legs": 42
       },
       "requirements": {
         "level": 20,
@@ -17526,7 +17526,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 116
+        "legs": 45
       },
       "requirements": {
         "level": 20,
@@ -17556,7 +17556,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 39
+        "legs": 15
       },
       "requirements": {
         "level": 20,
@@ -17583,7 +17583,7 @@
       "weight": 7,
       "level": 8,
       "armor": {
-        "head": 237,
+        "head": 83,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -17614,8 +17614,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 431,
-        "arms": 129,
+        "torso": 151,
+        "arms": 45,
         "legs": 0
       },
       "requirements": {
@@ -17644,9 +17644,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 345,
-        "arms": 172,
-        "legs": 172
+        "torso": 121,
+        "arms": 60,
+        "legs": 60
       },
       "requirements": {
         "level": 21,
@@ -17676,7 +17676,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 182
+        "legs": 64
       },
       "requirements": {
         "level": 21,
@@ -17706,7 +17706,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 62
+        "legs": 22
       },
       "requirements": {
         "level": 21,
@@ -17733,7 +17733,7 @@
       "weight": 7,
       "level": 8,
       "armor": {
-        "head": 347,
+        "head": 112,
         "torso": 0,
         "arms": 0,
         "legs": 0
@@ -17764,8 +17764,8 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 631,
-        "arms": 190,
+        "torso": 204,
+        "arms": 61,
         "legs": 0
       },
       "requirements": {
@@ -17794,9 +17794,9 @@
       "level": 8,
       "armor": {
         "head": 0,
-        "torso": 504,
-        "arms": 254,
-        "legs": 254
+        "torso": 163,
+        "arms": 82,
+        "legs": 82
       },
       "requirements": {
         "level": 22,
@@ -17826,7 +17826,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 264
+        "legs": 85
       },
       "requirements": {
         "level": 22,
@@ -17856,7 +17856,7 @@
         "head": 0,
         "torso": 0,
         "arms": 0,
-        "legs": 87
+        "legs": 28
       },
       "requirements": {
         "level": 22,
@@ -18655,7 +18655,7 @@
       "burst": 1,
       "factionRep": 0,
       "requirements": {
-        "level": 5,
+        "level": 19,
         "str": 11
       },
       "rarity": "epic",
@@ -19225,7 +19225,7 @@
       "burst": 1,
       "factionRep": 0,
       "requirements": {
-        "level": 6,
+        "level": 22,
         "str": 12
       },
       "rarity": "epic",

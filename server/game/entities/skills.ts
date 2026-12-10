@@ -84,6 +84,22 @@ export function skillFlatBonus(value: number, config: SkillConfig): number {
   return Math.round(Math.max(0, value) * config.bonusPerPoint);
 }
 
+/**
+ * v0.38: armor skill is level-scaled, not absolute. The old `value * 0.5`
+ * curve gave a level-10 character +50 armor (more than any tier-1/2 set), so
+ * a level-1 weapon could barely scratch a level-1 vest. At a full cap the
+ * bonus is `armorBonusPerLevel * level`; values above the level cap clamp.
+ */
+export function skillArmorBonus(
+  value: number,
+  level: number,
+  config: SkillConfig,
+): number {
+  const cap = skillCap(level, config);
+  const max = (config.armorBonusPerLevel ?? 0) * Math.max(1, level);
+  return Math.round(max * skillRatio(value, cap));
+}
+
 /** Weapon damage multiplier: 1.0 at zero skill, 1 + maxDamageBonus at the cap. */
 export function skillDamageMultiplier(
   value: number,
@@ -201,7 +217,9 @@ export function getSkillsView(
       maxed,
       bonus: isWeapon
         ? skillBonus(row.value, level, cfg)
-        : skillFlatBonus(row.value, cfg),
+        : row.skillType === 'armor'
+          ? skillArmorBonus(row.value, level, cfg)
+          : skillFlatBonus(row.value, cfg),
     };
     if (isWeapon) {
       view.damageBonus = Number(
@@ -210,6 +228,15 @@ export function getSkillsView(
     }
     return view;
   });
+}
+
+/** Level-scaled armor bonus for the battle pipeline and the skill sheet. */
+export function getSkillArmorBonus(
+  db: Database.Database,
+  level: number,
+  config: SkillConfig,
+): number {
+  return skillArmorBonus(getSkill(db, 'armor'), level, config);
 }
 
 // Flat bonus derived from an armor/medicine skill (absolute per-point curve).

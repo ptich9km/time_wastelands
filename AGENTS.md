@@ -738,6 +738,38 @@ find client/js -name '*.js' -exec node --check {} \;
   the rendering mode; `v04-assets`, `v029` and `v036` moved their size and
   figure-thickness floors to 96 px.
 
+## v0.38 weapon and armor audit (2026-12-10)
+
+- Armor skill is level-scaled, not absolute: `skillArmorBonus` /
+  `armorBonusPerLevel` (1.5 per character level at a full cap) gives +2 at level
+  1, +15 at level 10 and +33 at level 22. `getSkillFlatBonus` stays for medicine
+  only. Do not restore `value * bonusPerPoint` for armor: at skill 100 a
+  level-10 character used to add +50 armor to a 19-armor starter vest, which
+  made level-1 weapons look useless.
+- `armorAbsorb` must receive `weapon.requirements.level` (character gate,
+  1-22), not `item.level` (tier, 1-8). `weaponArmorLevel()` in `engine.ts`
+  converts; the TZ term `20 × level − 80` is calibrated for character levels.
+  Passing the tier made every tier-6+ weapon hit the 65% mitigation cap against
+  imported armor (e.g. 223 → 65% instead of 46.9% at gate 16).
+- Two imported TZ pistols had normal-pistol gates with late-game stats
+  (`tz_l15_praetorian_lw_7` req 5, `tz_l20_wasp` req 6). They are now 19/22 via
+  `WEAPON_GATE_OVERRIDES` in `scripts/retier-equipment.py`; re-running the
+  re-tier script keeps them late.
+- `tz_*` is a misleading name: these 234 items are **generated high-level
+  variants**, not wholesale TZ imports. `scripts/generate-high-level-content.py`
+  scaled the game's own tier-8 templates (`phantom`/`prototype`/`colossus`) for
+  levels 9-21 (armor `1 + (level-8) × 0.14/0.16/0.18`, icons cloned from the
+  templates) and took only weapon names/base damage from `design.xml`. The base
+  24 sets (8 levels × 3 classes) are the generated doc-18 art; the 39 `tz_l*`
+  sets were the "next level" sets kept as variants. After the 22-level stretch
+  and re-tier they landed in tiers 6-8; `scripts/normalize-variant-armor.py`
+  now rescales their **armour** to the base set of the same tier/class plus a
+  2%-per-former-level premium (max +8%), so `tz_l21_agony` is 204 torso next to
+  `colossus` 189, not 631. Weapon stats were not normalized. The variants are
+  still mostly dead content: shops list them with `qty: 0`, tier 6 has no
+  recipe/loot/mission/blueprint source, and only tier 7-8 can appear as
+  offers/caravans. The open issue is a source pass, not armour numbers.
+
 ## v0.37 battle projectiles and impacts
 
 - `client/js/battle/weapon-effects.js` is the single weapon→effect mapping

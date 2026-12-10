@@ -20,7 +20,7 @@ import { applyElite, applyGolden, randInt } from '../world/spawn';
 import { spawnConfigGolden } from '../../schemas/battle_config';
 import {
   getSkill,
-  getSkillFlatBonus,
+  getSkillArmorBonus,
   getWeaponSkillType,
   incrementSkill,
   skillBonus,
@@ -284,9 +284,9 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     ? skillDamageMultiplier(weaponSkillValue, character.level, weaponSkillConfig)
     : 1;
   // v0.2-B3: the armor skill adds flat armor against incoming mob shots.
-  const armorSkillBonus = getSkillFlatBonus(
+  const armorSkillBonus = getSkillArmorBonus(
     db,
-    'armor',
+    character.level,
     gameData.battleConfig.skills.armor,
   );
   // v0.2-B1a: player perks feed accuracy, crits and damage. Mobs never get them.
