@@ -18,6 +18,7 @@ import {
   getDungeonCurrent,
   enterDungeon,
   attackCaravan,
+  attackGarrison,
   joinBattle,
   searchPoi,
   getActivities,
@@ -129,6 +130,16 @@ function describeError(data) {
   if (code === 'active_dungeon_run') return t('ui.dungeon.error.active_dungeon_run');
   if (code === 'active_mission_run') return t('ui.location.error.active_mission_run');
   if (code === 'not_in_city' || code === 'not_enough_money' || code === 'no_medkit') {
+    return t(`ui.location.error.${code}`);
+  }
+  if (
+    code === 'own_faction' ||
+    code === 'allied_faction' ||
+    code === 'no_garrison' ||
+    code === 'no_controller' ||
+    code === 'not_territorial' ||
+    code === 'not_in_location'
+  ) {
     return t(`ui.location.error.${code}`);
   }
   // Stage 8: begging errors.
@@ -695,6 +706,30 @@ export function renderLocation(root, locationId, options) {
     const fullHp = character.hp_current >= character.hp_max;
     let recoveryActions = [];
 
+    // v0.48: the local strategic garrison can be assaulted. The button is
+    // shown even for a hostile high-level garrison; the server decides whether
+    // the character has a valid faction and available battle slot.
+    const garrisonController =
+      currentLoc.activeControllerId ?? currentLoc.controllingFaction;
+    if (
+      currentLoc.isCurrent &&
+      options.onBattle &&
+      garrisonController &&
+      Number(currentLoc.garrison) > 0
+    ) {
+      const sameFaction = character.faction_id === garrisonController;
+      const garrisonBtn = makeButton(
+        t('ui.location.button.garrison'),
+        busy || sameFaction,
+        () => attackLocalGarrison(),
+        'service_arena',
+      );
+      if (sameFaction) garrisonBtn.title = t('ui.location.error.own_faction');
+      garrisonBtn.classList.remove('btn-secondary');
+      garrisonBtn.classList.add('btn-danger', 'garrison-open-btn');
+      actionsEl.append(garrisonBtn);
+    }
+
     if (currentLoc.type === 'city') {
       // Recovery services stay visible (the texture/disabled treatment is
       // intentional) but at full HP they are appended after the real services
@@ -1060,16 +1095,23 @@ export function renderLocation(root, locationId, options) {
       level: loc.effectiveDangerLevel ?? loc.dangerLevel,
     })}`;
     info.append(meta);
-    if (loc.controllingFaction) {
+    const controllerId = loc.activeControllerId ?? loc.controllingFaction;
+    if (controllerId) {
       const faction = document.createElement('span');
       faction.className = 'scene-info-chip';
-      faction.textContent = t(`faction.${loc.controllingFaction}.name`);
+      faction.textContent = t(`faction.${controllerId}.name`);
       info.append(faction);
     } else if (loc.freeCity) {
       const free = document.createElement('span');
       free.className = 'scene-info-chip';
       free.textContent = t('ui.map.free_city');
       info.append(free);
+    }
+    if (Number(loc.garrison) > 0) {
+      const garrison = document.createElement('span');
+      garrison.className = 'scene-info-chip';
+      garrison.textContent = t('ui.location.garrison', { count: loc.garrison });
+      info.append(garrison);
     }
     if (loc.event) {
       const event = document.createElement('span');
@@ -1416,7 +1458,7 @@ export function renderLocation(root, locationId, options) {
       button.setAttribute('aria-label', hint);
       button.append(buildSceneActivityStage(entry.kind, {
         seed: hashString(`${loc.id}:${entry.activity?.id ?? entry.caravan?.id ?? index}`),
-        controllingFaction: loc.controllingFaction,
+        controllingFaction: loc.activeControllerId ?? loc.controllingFaction,
       }));
       const badge = document.createElement('span');
       badge.className = 'scene-activity-badge';
@@ -1457,6 +1499,25 @@ export function renderLocation(root, locationId, options) {
     } else {
       errorEl.textContent = describeError(data);
     }
+    renderActions();
+  }
+
+  async function attackLocalGarrison() {
+    if (busy || !options.onBattle) return;
+    busy = true;
+    errorEl.textContent = '';
+    messageEl.textContent = '';
+    renderActions();
+    const { status, data } = await attackGarrison(currentLoc.id).catch(() => ({
+      status: 0,
+      data: null,
+    }));
+    busy = false;
+    if (status === 201 && data?.battleId) {
+      options.onBattle(data.battleId);
+      return;
+    }
+    errorEl.textContent = describeError(data);
     renderActions();
   }
 
@@ -1589,11 +1650,12 @@ export function renderLocation(root, locationId, options) {
       event.append(name, desc, until);
       worldInfo.append(event);
     }
-    if (loc.controllingFaction) {
+    const controllerId = loc.activeControllerId ?? loc.controllingFaction;
+    if (controllerId) {
       const control = document.createElement('p');
       control.className = 'location-faction-control';
       control.textContent = t('ui.location.faction_control', {
-        faction: t(`faction.${loc.controllingFaction}.name`),
+        faction: t(`faction.${controllerId}.name`),
       });
       worldInfo.append(control);
     } else if (loc.freeCity) {

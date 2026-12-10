@@ -8,6 +8,7 @@ import type { Mob } from '../../schemas/mobs';
 import type { Item } from '../../schemas/items';
 import type { Character } from './character';
 import { activeCharacterId } from '../../db/context';
+import { getLocationStrategy } from '../../db/strategy-repo';
 import { FACTIONS, getFaction, type FactionDef } from './faction';
 
 export const ACTOR_NAME_KEYS = Array.from(
@@ -300,8 +301,60 @@ function makeActorData(
   };
 }
 
-/** Revives actors whose random respawn timer has elapsed with a fresh identity. */
-export function refreshLocationActors(
+/**
+ * v0.47: local materialization of the strategic controller. A captured
+ * location must show at least one living representative of the new faction;
+ * neutral/corsair locals are converted first, then any other non-controller.
+ */
+export function materializeLocationControl(
+  db: Database.Database,
+  world: WorldFile,
+  locationId: string,
+  items: Item[] = [],
+): void {
+  const strategy = getLocationStrategy(db, locationId);
+  const controllerId = strategy?.controllerId ?? null;
+  if (!controllerId) return;
+  const location = world.locations.find((entry) => entry.id === locationId);
+  if (!location) return;
+  const characterId = activeCharacterId(db);
+  const rows = db
+    .prepare(
+      `SELECT id, faction_id, archetype, level, name_key
+       FROM location_actors
+       WHERE character_id = ? AND location_id = ? AND status = 'alive'
+       ORDER BY id`,
+    )
+    .all(characterId, locationId) as Array<{
+    id: number;
+    faction_id: string;
+    archetype: string | null;
+    level: number;
+    name_key: string;
+  }>;
+  if (rows.length === 0) return;
+  if (rows.some((row) => row.faction_id === controllerId)) return;
+  const candidate =
+    rows.find((row) => row.faction_id === 'neutral' || row.archetype === 'corsair') ??
+    rows.find((row) => row.faction_id !== controllerId);
+  if (!candidate) return;
+  const rng = seededRandom(hashString(`materialize:${candidate.id}:${controllerId}`));
+  const equipment = pickActorEquipment(rng, controllerId, candidate.level, items);
+  db.prepare(
+    `UPDATE location_actors
+       SET faction_id = ?, archetype = 'faction', profession = ?,
+           weapon_id = ?, equipment_json = ?
+     WHERE id = ?`,
+  ).run(
+    controllerId,
+    pickProfession(rng, 'faction'),
+    equipment.weaponId,
+    items.length > 0 ? JSON.stringify(equipment) : null,
+    candidate.id,
+  );
+}
+
+/** Revives actors whose random respawn timer has elapsed with a fresh identity. */export function refreshLocationActors(
   db: Database.Database,
   world: WorldFile,
   items: Item[] = [],

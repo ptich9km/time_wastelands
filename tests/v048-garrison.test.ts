@@ -1,0 +1,155 @@
+// v0.48: local garrison materialization. The aggregate garrison becomes a real
+// squad, and a won assault writes the new controller back to the strategy layer.
+
+import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import path from 'node:path';
+import Fastify, { type FastifyInstance } from 'fastify';
+import type Database from 'better-sqlite3';
+import { openDb } from '../server/db';
+import { createCharacter, getCharacter } from '../server/game/entities/character';
+import { updateCharacter } from '../server/db/character-repo';
+import { garrisonRoutes } from '../server/api/garrison';
+import {
+  applyGarrisonVictory,
+  buildGarrisonMobs,
+  garrisonMobId,
+  garrisonMobsForState,
+  garrisonSquadSize,
+} from '../server/game/world/garrison';
+import { ensureStrategySeeded } from '../server/game/world/strategy';
+import { getLocationStrategy } from '../server/db/strategy-repo';
+import { listFeedEvents } from '../server/db/feed-repo';
+import { getBattle } from '../server/db/battle-repo';
+import { processBattleAction } from '../server/game/battle/service';
+import { loadGameData } from '../server/schemas/loader';
+import { loadI18n, setI18n } from '../server/i18n';
+import type { BattleState } from '../server/game/battle/state';
+
+const DATA_DIR = path.resolve(__dirname, '..', 'data');
+const gameData = loadGameData(DATA_DIR);
+setI18n(loadI18n(DATA_DIR));
+
+let db: Database.Database;
+let app: FastifyInstance;
+
+beforeEach(async () => {
+  db = openDb(':memory:');
+  createCharacter(db, {
+    name: 'Штурмовик',
+    startLocationId: 'zarya',
+    items: gameData.items.items,
+  });
+  ensureStrategySeeded(db, gameData);
+  updateCharacter(db, {
+    id: 1,
+    location_id: 'soviet_base',
+    faction_id: 'usa',
+  });
+  app = Fastify();
+  app.decorate('db', db);
+  app.decorate('gameData', gameData);
+  await app.register(garrisonRoutes);
+});
+
+afterEach(async () => {
+  await app.close();
+  db.close();
+});
+
+describe('v0.48 garrison squad', () => {
+  it('turns a strength number into a small unique squad', () => {
+    const location = gameData.world.locations.find((loc) => loc.id === 'soviet_base')!;
+    expect(garrisonSquadSize(0)).toBe(0);
+    expect(garrisonSquadSize(80)).toBe(6);
+    const mobs = buildGarrisonMobs(gameData, location, 'soviet', 80);
+    expect(mobs).toHaveLength(6);
+    expect(new Set(mobs.map((mob) => mob.id)).size).toBe(6);
+    expect(mobs[0]!.id).toBe(garrisonMobId(location.id, 0));
+    expect(mobs[0]!.tags).toContain('garrison_captain');
+    expect(mobs[1]!.tags).toContain('garrison_guard');
+    expect(mobs[0]!.tags).toContain('faction:soviet');
+    expect(mobs[0]!.hp).toBeGreaterThan(mobs[1]!.hp);
+  });
+
+  it('reconstructs the same squad from battle context', () => {
+    const location = gameData.world.locations.find((loc) => loc.id === 'soviet_base')!;
+    const state = {
+      context: {
+        garrisonLocationId: location.id,
+        garrisonControllerId: 'soviet',
+        garrisonStrength: 40,
+      },
+    } as unknown as BattleState;
+    const mobs = garrisonMobsForState(state, gameData);
+    expect(mobs.map((mob) => mob.id)).toEqual(
+      buildGarrisonMobs(gameData, location, 'soviet', 40).map((mob) => mob.id),
+    );
+  });
+});
+
+describe('v0.48 garrison assault', () => {
+  it('starts a real battle with the strategic squad', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/location/soviet_base/garrison/attack',
+      payload: {},
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const body = res.json();
+    expect(body.locationId).toBe('soviet_base');
+    expect(body.controllerId).toBe('soviet');
+    expect(body.squad).toHaveLength(6);
+    expect(body.battleId).toBeTruthy();
+  });
+
+  it('keeps the synthetic garrison resolvable during an enemy turn', async () => {
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/location/soviet_base/garrison/attack',
+      payload: {},
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    const state = getBattle(db, res.json().battleId)!;
+    const result = processBattleAction({
+      db,
+      gameData,
+      state,
+      action: { type: 'endTurn' },
+      lang: 'ru',
+      rng: () => 0.9,
+    });
+    expect(result.ok).toBe(true);
+  });
+
+  it('rejects an assault on the character own faction', async () => {    db.prepare('UPDATE characters SET faction_id = ? WHERE id = 1').run('soviet');
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/location/soviet_base/garrison/attack',
+      payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('own_faction');
+  });
+
+  it('writes a won assault back to the strategic controller', () => {
+    const before = getLocationStrategy(db, 'soviet_base')!;
+    expect(before.controllerId).toBe('soviet');
+    const state = {
+      status: 'victory',
+      context: {
+        garrisonLocationId: 'soviet_base',
+        garrisonControllerId: 'soviet',
+        garrisonStrength: before.garrison,
+      },
+    } as unknown as BattleState;
+    const result = applyGarrisonVictory(db, gameData.world, state, 'usa');
+    expect(result).not.toBeNull();
+    const after = getLocationStrategy(db, 'soviet_base')!;
+    expect(after.controllerId).toBe('usa');
+    expect(after.garrison).toBe(Math.max(1, Math.floor(before.garrison * 0.35)));
+    expect(
+      listFeedEvents(db).some((event) => event.kind === 'faction_capture'),
+    ).toBe(true);
+    expect(getCharacter(db)!.location_id).toBe('soviet_base');
+  });
+});

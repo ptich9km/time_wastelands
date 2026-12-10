@@ -34,6 +34,7 @@ import { factionIdOfTags } from '../entities/faction';
 import { getMilitaryState } from '../entities/military';
 import { getReputation } from '../../db/faction-repo';
 import { getWorldEvent } from '../world/events';
+import { effectiveControllerId } from '../world/control';
 import { ammoRoundCount } from '../items/ammo';
 import { canFitEntries, isLastBackpack } from '../items/capacity';
 import { getActiveActivityByTemplate } from '../../db/activity-repo';
@@ -289,11 +290,13 @@ export function getShopBuyContext(
     ? 1 - activeImport.discountPercent / 100
     : 1;
   // Faction control is a reputation discount/markup: +100 rep = 15% cheaper,
-  // -100 rep = 15% more expensive.
-  const factionMult = location?.controllingFaction
+  // -100 rep = 15% more expensive. v0.47: the strategic controller overrides
+  // the static world.json owner, so a captured city changes prices locally.
+  const controllerId = location ? effectiveControllerId(db, location) : null;
+  const factionMult = controllerId
     ? Math.min(
         1.15,
-        Math.max(0.85, 1 - getReputation(db, location.controllingFaction) * 0.0015),
+        Math.max(0.85, 1 - getReputation(db, controllerId) * 0.0015),
       )
     : 1;
   // v0.6 enlistment office: rank is an economic reward as well as a perk gate.

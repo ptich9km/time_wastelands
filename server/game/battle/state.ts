@@ -350,6 +350,11 @@ export const BattleContextSchema = z.object({
   // v0.35: road patrols scale to the location band; the engine and the loot
   // sync resolve the patrol mobs at this level.
   patrolLevel: z.number().int().min(1).max(22).optional(),
+  // v0.48: local garrison assault. The battle stores the aggregate strength so
+  // the same squad can be rebuilt on every action and on sync.
+  garrisonLocationId: z.string().optional(),
+  garrisonControllerId: z.string().optional(),
+  garrisonStrength: z.number().int().min(1).optional(),
   // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit
   // both; single-player code treats the first player as the host.
   hostCharacterId: z.number().int().positive().optional(),

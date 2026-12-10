@@ -28,6 +28,7 @@ import { settleAmmoAfterBattle } from './ammo-settlement';
 import { canFitEntries } from '../items/capacity';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { contextCharacterId, runWithCharacter } from '../../db/context';
+import { applyGarrisonVictory } from '../world/garrison';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
 import { getCharacterPerkBonuses, type PerkBonuses } from '../entities/perk';
@@ -699,6 +700,9 @@ function syncJoinedParticipant(
 
     if (state.context.factionVictimId) {
       recordFactionAttack(db, state.context.factionVictimId);
+    }
+    if (state.context.garrisonLocationId) {
+      applyGarrisonVictory(db, world, state, character.faction_id ?? null);
     }
 
     const killed = new Map<string, number>();

@@ -40,6 +40,7 @@ import type { Item } from '../../schemas/items';
 type WeaponItem = Extract<Item, { type: 'weapon' }>;
 import type { Mob } from '../../schemas/mobs';
 import { syncAfterBattle, type BattleRewards } from './sync';
+import { garrisonMobsForState } from '../world/garrison';
 
 // Elite and golden participants keep their boosted attack out of the engine's
 // reach (it looks mobs up by refId), so the engine gets adjusted definitions.
@@ -262,6 +263,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       ...patrolDefs(state),
       ...getActorMobs(db, gameData.items.items),
       ...getAgentMobs(db, gameData.items.items),
+      ...garrisonMobsForState(state, gameData),
     ],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
@@ -384,6 +386,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
         ...patrolDefs(finalState),
         ...getActorMobs(db, gameData.items.items),
         ...getAgentMobs(db, gameData.items.items),
+        ...garrisonMobsForState(finalState, gameData),
       ],
       config: gameData.battleConfig,
       levelTable: gameData.levelTable,

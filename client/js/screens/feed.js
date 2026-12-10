@@ -163,6 +163,12 @@ function feedText(entry) {
       ? t('ui.feed.faction_capture', { faction, location })
       : null;
   }
+  if (entry.kind === 'location_liberated') {
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return location ? t('ui.feed.location_liberated', { location }) : null;
+  }
   if (entry.kind === 'faction_repelled') {
     const faction = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
     const location = typeof payload.locationNameKey === 'string'

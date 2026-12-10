@@ -8,6 +8,7 @@ import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
 import type { Shop } from '../../schemas/shops';
 import { factionIdOfTags } from '../entities/faction';
+import { effectiveControllerId } from '../world/control';
 import {
   getActiveOfferForItem,
   getActiveOffers,
@@ -180,7 +181,7 @@ export function ensureShopOffers(
     return active.filter((offer) => offer.shopId === shop.id);
   }
 
-  const faction = location?.controllingFaction;
+  const faction = location ? effectiveControllerId(db, location) : null;
   const factionMatches = faction
     ? candidates.filter((item) => factionIdOfTags(item.tags) === faction)
     : [];

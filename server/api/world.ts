@@ -36,7 +36,9 @@ import {
   ensureStrategyTick,
   getStrategySnapshot,
 } from '../game/world/strategy';
-import { getLocationStrategy } from '../db/strategy-repo';
+import { getLocationStrategy, listLocationStrategies } from '../db/strategy-repo';
+import type { LocationStrategy } from '../db/strategy-repo';
+import { effectiveLocationControl } from '../game/world/control';
 import { getForcedEncounterFactionId } from '../game/economy/contracts';
 import {
   applyFactionSupport,
@@ -46,6 +48,7 @@ import {
   actorToMob,
   ensureLocationActors,
   getLocationActors,
+  materializeLocationControl,
   rollActorAmbush,
   rollActorHelpers,
 } from '../game/entities/location-actor';
@@ -68,6 +71,7 @@ function toMapLocation(
   visible: Set<string>,
   visited: Set<string>,
   battleByLocation: Map<string, ReturnType<typeof listActiveBattles>[number]>,
+  strategyByLocation: Map<string, LocationStrategy>,
 ) {
   // Hidden cells only need enough data to draw fog. Do not leak names,
   // factions, events, services or battle presence for undiscovered locations.
@@ -80,6 +84,11 @@ function toMapLocation(
     };
   }
   const faction = loc.controllingFaction ? getFaction(loc.controllingFaction) : null;
+  const strategy = strategyByLocation.get(loc.id);
+  const activeControllerId = strategy
+    ? strategy.controllerId
+    : loc.controllingFaction ?? null;
+  const activeFaction = activeControllerId ? getFaction(activeControllerId) : null;
   const activeEvent = getWorldEvent(app.gameData.worldEvents, loc);
   const battle = battleByLocation.get(loc.id);
   const contracts = app.gameData.contracts?.contracts ?? [];
@@ -104,6 +113,9 @@ function toMapLocation(
     isVisible: visible.has(loc.id),
     isVisited: visited.has(loc.id),
     controllingFaction: loc.controllingFaction ?? null,
+    activeControllerId,
+    garrison: strategy?.garrison ?? 0,
+    unrest: strategy?.unrest ?? 0,
     freeCity: loc.freeCity,
     factionBase: loc.factionBase ?? null,
     contractBoard: loc.contractBoard,
@@ -126,6 +138,9 @@ function toMapLocation(
       : null,
     faction: faction
       ? { id: faction.id, nameKey: faction.nameKey, icon: faction.icon }
+      : null,
+    activeFaction: activeFaction
+      ? { id: activeFaction.id, nameKey: activeFaction.nameKey, icon: activeFaction.icon }
       : null,
     event: activeEvent
       ? {
@@ -211,13 +226,16 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const battleByLocation = new Map(
       listActiveBattles(app.db).map((battle) => [battle.context.locationId, battle]),
     );
+    const strategyByLocation = new Map(
+      listLocationStrategies(app.db).map((state) => [state.locationId, state]),
+    );
     return {
       size: world.size,
       // v0.10: the TZ map rectangle. Kept explicit because an even 360-wide
       // grid starts at -179, not -180.
       bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
       locations: world.locations.map((l) =>
-        toMapLocation(app, l, visible, visited, battleByLocation),
+        toMapLocation(app, l, visible, visited, battleByLocation, strategyByLocation),
       ),
       visible: [...visible],
       current: character.location_id,
@@ -259,6 +277,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       undefined,
       app.gameData.serverConfig?.actors,
     );
+    materializeLocationControl(app.db, world, loc.id, app.gameData.items.items);
+    const control = effectiveLocationControl(app.db, loc);
+    const activeFaction = control.controllerId ? getFaction(control.controllerId) : null;
     const actors = getLocationActors(app.db, loc.id).map((actor) => {
       const faction = getFaction(actor.factionId);
       return {
@@ -392,6 +413,12 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         Math.max(0, loc.dangerLevel + (activeEvent?.event.dangerMod ?? 0)),
       ),
       controllingFaction: loc.controllingFaction ?? null,
+      activeControllerId: control.controllerId,
+      activeFaction: activeFaction
+        ? { id: activeFaction.id, nameKey: activeFaction.nameKey, icon: activeFaction.icon }
+        : null,
+      garrison: control.garrison,
+      unrest: control.unrest,
       freeCity: loc.freeCity,
       factionBase: loc.factionBase ?? null,
       contractBoard: loc.contractBoard,

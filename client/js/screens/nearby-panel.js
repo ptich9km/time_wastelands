@@ -67,7 +67,9 @@ function nearbySignature(loc) {
     .join('|');
   const battles = JSON.stringify(loc.activeBattles ?? loc.activeBattle ?? null);
   const brief = JSON.stringify([
-    loc.controllingFaction ?? null,
+    loc.activeControllerId ?? loc.controllingFaction ?? null,
+    loc.garrison ?? 0,
+    loc.unrest ?? 0,
     loc.event?.id ?? null,
     loc.caravan ?? null,
     loc.activeMissionRun ?? null,
@@ -451,12 +453,16 @@ function buildLocationBrief(loc) {
   brief.append(title);
 
   const lines = [];
+  const controllerId = loc.activeControllerId ?? loc.controllingFaction;
   if (loc.freeCity) {
     lines.push(t('ui.map.free_city'));
-  } else if (loc.controllingFaction) {
+  } else if (controllerId) {
     lines.push(t('ui.location.faction_control', {
-      faction: t(`faction.${loc.controllingFaction}.name`),
+      faction: t(`faction.${controllerId}.name`),
     }));
+  }
+  if (Number(loc.garrison) > 0) {
+    lines.push(t('ui.location.garrison', { count: loc.garrison }));
   }
   lines.push(t('ui.location.danger', {
     level: loc.effectiveDangerLevel ?? loc.dangerLevel,

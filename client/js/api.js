@@ -190,6 +190,20 @@ export async function startBattle(mobIds) {
   return { status: res.status, data };
 }
 
+// v0.48: assault the local strategic garrison.
+export async function attackGarrison(locationId) {
+  const res = await fetch(
+    `/api/location/${encodeURIComponent(locationId)}/garrison/attack`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    },
+  );
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // Stage 5d: battle actions and highlight sets.
 export async function joinBattle(id, side, lang) {
   const res = await fetch(`/api/battle/${id}/join`, {

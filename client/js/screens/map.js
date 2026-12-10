@@ -599,8 +599,9 @@ export function renderMap(root, options) {
       // name goes here. Danger is a decision input, so it sits with the action
       // buttons at the bottom of the panel.
       const lines = [`<h3 class="map-panel-title">${t(loc.nameKey)}</h3>`];
-      if (loc.faction) {
-        lines.push(`<p class="map-panel-line">${t('ui.map.panel.faction', { faction: t(loc.faction.nameKey) })}</p>`);
+      const activeFaction = loc.activeFaction ?? loc.faction;
+      if (activeFaction) {
+        lines.push(`<p class="map-panel-line">${t('ui.map.panel.faction', { faction: t(activeFaction.nameKey) })}</p>`);
       }
       if (loc.freeCity) lines.push(`<p class="map-panel-line">${t('ui.map.free_city')}</p>`);
       if (loc.event) {
@@ -834,7 +835,7 @@ export function renderMap(root, options) {
       cell.dataset.type = loc.type;
       cell.style.left = `${leftPct(at.x)}%`;
       cell.style.top = `${topPct(at.y)}%`;
-      cell.dataset.faction = loc.controllingFaction ?? 'neutral';
+      cell.dataset.faction = loc.activeControllerId ?? loc.controllingFaction ?? 'neutral';
       if (loc.freeCity) cell.dataset.freeCity = 'true';
       const iconText = loc.freeCity ? '🏳' : TYPE_ICONS[loc.type] ?? '❓';
       const thumb = mapThumbUrl(loc.id);
@@ -867,8 +868,9 @@ export function renderMap(root, options) {
           danger: loc.effectiveDangerLevel ?? loc.dangerLevel,
         }),
       ];
-      if (loc.faction) {
-        lines.push(t('ui.map.tooltip.faction', { faction: t(loc.faction.nameKey) }));
+      const activeFaction = loc.activeFaction ?? loc.faction;
+      if (activeFaction) {
+        lines.push(t('ui.map.tooltip.faction', { faction: t(activeFaction.nameKey) }));
       }
       if (loc.freeCity) lines.push(t('ui.map.free_city'));
       if (loc.event) {
