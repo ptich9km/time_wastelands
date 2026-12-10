@@ -2,7 +2,7 @@
 
 Updated: 2026-12-11
 Branch: `master`
-Last pushed commit: `a008a24` (`feat: add interactive server admin console`).
+Last pushed commit: `6406977` (`feat: add two-level world simulation and fix agent economy`).
 - Living world (2026-12-11): two-level simulation. `server/game/world/strategy.ts` owns OOS faction resources, location control, garrisons and relations (5-minute lazy tick, 96-tick catch-up); the player's current location + direct neighbours form the Bubble and cannot be captured by an OOS roll. `GET /api/world`, `/api/location/:id` and `/api/feed` expose `strategy`; the chronicle renders factions and war/capture events. Neutral locations are valid expansion targets. See `docs/world-simulation.md`.
 - Agents P0 (2026-12-11): real `agent_items` stock; production consumes scrap/polymer; trade offers come from stock, deplete and pay the agent; faction/event/GM/over-level goods are blocked. Outlaw killers (faction `null`, aggression ≥ 50) ambush without reputation or level checks; faction killers still need rep < −20. 30-minute agent/character ambush cooldown. Cap is 22. Fixed the `seller_agent_id` SQL crash in `buyCheapLots` (the source of the intermittent feed 500).
 - Materials (2026-12-10): `plant_fiber` is the fifth mandatory resource; `plant_fiber -> thread` and `rat_pelt -> leather` (`craft_leather`, free training offer, taught by `workshop_basics`); leather is used in the jacket and nine backpacks. Workshop dismantle is live (`POST /api/inventory/dismantle`, fixed 50% salvage, guard list). Material icons are 96×96 except `sulfur`.
