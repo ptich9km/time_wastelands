@@ -175,6 +175,44 @@ describe('v0.38 variant armor normalization', () => {
   });
 });
 
+describe('v0.38 variant sources and prices', () => {
+  it('gives every generated variant a recipe, a scroll and a tier price', () => {
+    const byId = new Map(items.map((item) => [item.id, item]));
+    const recipeByOutput = new Map(
+      gameData.recipes.recipes.map((recipe) => [recipe.output.itemId, recipe]),
+    );
+    const sets = gameData.armorSets!.sets;
+    const variants = items.filter((item) => item.id.startsWith('tz_l'));
+    expect(variants).toHaveLength(234);
+    for (const item of variants) {
+      expect(recipeByOutput.has(item.id), `${item.id} recipe`).toBe(true);
+      const scroll = byId.get(`recipe_${item.id}`);
+      expect(scroll?.type, `${item.id} scroll`).toBe('recipe');
+      expect(scroll?.requirements.level, `${item.id} scroll gate`).toBe(
+        item.requirements.level,
+      );
+      expect(gameData.i18n.ru[`recipe.craft_${item.id}.name`], item.id).toBeTruthy();
+      expect(gameData.i18n.en[`item.recipe_${item.id}.name`], item.id).toBeTruthy();
+      expect(item.price, `${item.id} price`).toBeGreaterThan(0);
+    }
+    for (const variant of sets.filter((set) => set.id.startsWith('tz_l'))) {
+      const base = sets.find(
+        (set) =>
+          set.level === variant.level &&
+          set.weightClass === variant.weightClass &&
+          !set.id.startsWith('tz_l'),
+      );
+      expect(base, variant.id).toBeTruthy();
+      variant.items.forEach((id, index) => {
+        const variantItem = byId.get(id)!;
+        const baseItem = byId.get(base!.items[index])!;
+        expect(variantItem.price, id).toBeGreaterThanOrEqual(baseItem.price);
+        expect(variantItem.price, id).toBeLessThanOrEqual(Math.round(baseItem.price * 1.09));
+      });
+    }
+  });
+});
+
 describe('v0.38 generated pistol gates', () => {
   it('keeps the two late-game generated pistols out of level 5-6', () => {
     const byId = new Map(items.map((item) => [item.id, item]));

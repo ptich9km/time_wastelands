@@ -141,7 +141,7 @@ describe('v0.6 armor sets', () => {
     const scrolls = ITEMS.filter((entry) => entry.type === 'recipe');
     // v0.36: 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction
     // gun blueprints + 24 faction launcher blueprints.
-    expect(scrolls).toHaveLength(218);
+    expect(scrolls).toHaveLength(452);
     // This test is about the armour tier scrolls; faction blueprints live at
     // lower character gates, so scope the level check to armour outputs.
     const armorScrolls = scrolls.filter((scroll) => {
@@ -150,7 +150,8 @@ describe('v0.6 armor sets', () => {
       const output = ITEMS.find((entry) => entry.id === recipe?.output.itemId);
       return output?.type === 'armor';
     });
-    expect(armorScrolls).toHaveLength(60);
+    // v0.38: +195 scrolls for the generated high-level armour variants.
+    expect(armorScrolls).toHaveLength(255);
     for (const scroll of armorScrolls) {
       if (scroll.type !== 'recipe') throw new Error('expected recipe');
       const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId)!;

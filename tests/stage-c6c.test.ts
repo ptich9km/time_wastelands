@@ -69,7 +69,8 @@ describe('C6c: recipes content', () => {
   it('loads the C6c recipes and keeps the 4 original ones', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
     // v0.32: 131 faction blueprint recipes joined the table.
-    expect(RECIPES.length).toBeLessThanOrEqual(327);
+    // v0.38: +234 recipes for the generated high-level variants.
+    expect(RECIPES.length).toBeLessThanOrEqual(561);
     expect(NEW_RECIPES.length).toBeGreaterThanOrEqual(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);

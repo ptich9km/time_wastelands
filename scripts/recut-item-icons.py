@@ -10,15 +10,20 @@ This script rebuilds `client/assets/icons/equipment/` at 96x96:
   * weapons whose source atlas still exists in `import/` are genuinely re-cut
     (the faction firearm sheets are 2048x2048 with ~341 px cells, so 96 px is a
     downscale — real detail, not interpolation);
-  * every other icon (armor, launchers, legacy weapons) has no atlas on disk any
-    more, so it is upscaled 32 -> 96 with Lanczos + a light unsharp pass. That
-    does not invent detail: it only keeps the bigger slot from re-interpolating
-    in the browser. Restoring `import/armor_l*_v0.3.0.png` (see
-    `art_extraction/18-armor-level-atlas.md`) and re-running this script upgrades
-    those icons to true re-cuts with no other change.
+  * armour (`armor_l1..l8_v0.3.0.png`), launchers (`atlas_launchers_*`),
+    Gauss (`atlas_gauss.png`), backpacks (`atlas_backpacks.png`), prehistoric
+    weapons and the four resource icons are re-cut too when those sheets are in
+    `import/`. The sheets are present on the work PC; the home PC had deleted
+    them, which is why doc 39 still lists those groups as upscales.
+  * anything without a source sheet (the 24 remaining loot icons such as
+    medkit, bandage, stims, army tags, pelts) is upscaled 32 -> 96 with Lanczos
+    + a light unsharp pass. That does not invent detail; it only keeps the
+    bigger slot from re-interpolating in the browser.
 
 The pass is idempotent: an icon already at the target size is left alone, so
-re-running after restoring a source sheet only touches that sheet's names.
+re-running after restoring a source sheet only touches that sheet's names. The
+recipe-scroll sheet is one row of four figures, so it is cut with `cut --panels
+4`, not `cut-grid`.
 
 Usage:
     py -3 scripts/recut-item-icons.py --report
@@ -149,6 +154,79 @@ ATLASES = [
         "ammo_light,ammo_medium,ammo_heavy",
     ),
     (
+        # art_extraction/33: four faction launcher sheets. USSR/Europe/China are
+        # 4x3, the USA sheet is 3x3; only the eight real models are taken.
+        "launchers ussr",
+        "atlas_launchers_ussr.png",
+        4,
+        3,
+        "rpg2,rpg7,rpg18,rpg22,rpg26,rpg29,rpg30,rpg32",
+        "rpg2,rpg7,rpg18,rpg22,rpg26,rpg29,rpg30,rpg32",
+    ),
+    (
+        "launchers usa",
+        "atlas_launchers_usa.png",
+        3,
+        3,
+        "m9a1,m20,m72,m67,m202,smaw,javelin,m3maaws",
+        "m9a1,m20,m72,m67,m202,smaw,javelin,m3maaws",
+    ),
+    (
+        "launchers europe",
+        "atlas_launchers_europe.png",
+        4,
+        3,
+        "cgm1,pf44,armbrust,lracf1,apilas,pf3,eryx,nlaw",
+        "cgm1,pf44,armbrust,lracf1,apilas,pf3,eryx,nlaw",
+    ),
+    (
+        "launchers china",
+        "atlas_launchers_china.png",
+        4,
+        3,
+        "type56_rpg,type69_rpg,type65_rr,pf89,pf98,hj73,hj8,hj12",
+        "type56_rpg,type69_rpg,type65_rr,pf89,pf98,hj73,hj8,hj12",
+    ),
+    (
+        # art_extraction/32: five Gauss panels on an otherwise empty 4x4 sheet.
+        "gauss",
+        "atlas_gauss.png",
+        4,
+        4,
+        "gauss_scout,gauss_rifle,gauss_marksman,gauss_magnum,gauss_annihilator",
+        "gauss_scout,gauss_rifle,gauss_marksman,gauss_magnum,gauss_annihilator",
+    ),
+    (
+        # art_extraction/26: 4x4 backpack sheet, nine used panels.
+        "backpacks",
+        "atlas_backpacks.png",
+        4,
+        4,
+        "duffel_bag,canvas_backpack,hero_pack_zubr,reserve_frame,tactical_backpack,"
+        "assault_backpack,reserve_bedroll,hero_pack_struna,hero_pack_platon,hero_pack_givi,"
+        "hero_pack_motorola,reserve_map",
+        "duffel_bag,canvas_backpack,tactical_backpack,assault_backpack,hero_pack_struna,"
+        "hero_pack_platon,hero_pack_givi,hero_pack_motorola,hero_pack_zubr",
+    ),
+    (
+        # art_extraction/13: four prehistoric one-shot weapons.
+        "prehistoric weapons",
+        "prehistoric_weapons_icons_v0.3.0.png",
+        2,
+        2,
+        "bone_pistol,pipe_carbine,scrap_hand_cannon,bone_sniper",
+        "bone_pistol,pipe_carbine,scrap_hand_cannon,bone_sniper",
+    ),
+    (
+        # art_extraction/13 section 1: resources live in icons/loot/.
+        "resources",
+        "resource_icons_v0.3.0.png",
+        2,
+        2,
+        "scrap_metal,polymer,wood,sulfur",
+        "scrap_metal,polymer,wood,sulfur",
+    ),
+    (
         # art_extraction/30: 4x2 textile/profession sheet; only thread and rope
         # are item icons, the rest live in icons/professions/.
         "textile",
@@ -236,6 +314,56 @@ def run(cmd: list[str]) -> int:
 def recut(dry_run: bool) -> list[str]:
     """Cut the available atlases at the big canvas; return the names written."""
     written: list[str] = []
+
+    # art_extraction/34: the scroll sheet is one row of four figures that ignore
+    # the drawn grid, so it needs `cut --panels 4`, not cut-grid.
+    scrolls = IMPORT / "atlas_recipe_scrolls.png"
+    if scrolls.exists():
+        with tempfile.TemporaryDirectory(prefix="recut-scrolls-") as tmp_dir:
+            tmp = Path(tmp_dir)
+            print("[cut] recipe scrolls: atlas_recipe_scrolls.png -> 96x96")
+            if not dry_run:
+                code = run(
+                    [
+                        sys.executable,
+                        str(CUTTER),
+                        "cut",
+                        str(scrolls),
+                        "--out",
+                        str(tmp),
+                        "--prefix",
+                        "scroll",
+                        "--panels",
+                        "4",
+                        "--canvas-w",
+                        str(CANVAS),
+                        "--canvas-h",
+                        str(CANVAS),
+                        "--figure-h",
+                        str(FIGURE_H),
+                        "--align",
+                        "center",
+                    ]
+                )
+                mapping = {
+                    "scroll_0": "scroll_uncommon",
+                    "scroll_1": "scroll_rare",
+                    "scroll_2": "scroll_epic",
+                    "scroll_3": "scroll_blueprint",
+                    "scroll_00": "scroll_uncommon",
+                    "scroll_01": "scroll_rare",
+                    "scroll_02": "scroll_epic",
+                    "scroll_03": "scroll_blueprint",
+                }
+                if code == 0:
+                    for source in sorted(tmp.glob("scroll_*.png")):
+                        target_name = mapping.get(source.stem)
+                        if target_name:
+                            shutil.copyfile(source, LOOT / f"{target_name}.png")
+                            written.append(target_name)
+                else:
+                    print("[warn] scroll sheet cut failed; keeping existing icons")
+
     for label, file, cols, rows, all_names, wanted in ATLASES:
         atlas = IMPORT / file
         if not atlas.exists():
