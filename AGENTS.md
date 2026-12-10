@@ -722,11 +722,15 @@ find client/js -name '*.js' -exec node --check {} \;
   (Lanczos + unsharp) for the equipment whose sheet is gone (434 icons: armour,
   launchers, `gauss_magnum`, legacy and prehistoric guns, backpacks). The pass
   is idempotent; `--report` prints sizes for both directories.
-- **The source sheets for armour (`armor_l1..l8_v0.3.0.png`) and launchers
-  (`atlas_launchers_*`) are no longer in `import/`.** Those icons are 3×
-  upscales, not re-cuts. `ARMOR_SETS` in the script already maps the 120 armour
-  names, so restoring the sheets and running `--only recut` upgrades them. Do not
-  claim the armour art was re-cut until that happens.
+- **Armour, launchers, Gauss, backpacks, prehistoric weapons, resources and
+  recipe scrolls are true 96 px re-cuts on the work PC** (09–10.12.2026):
+  `import/armor_l1..l8_v0.3.0.png`, `atlas_launchers_*`, `atlas_gauss.png`,
+  `atlas_backpacks.png`, `prehistoric_weapons_icons_v0.3.0.png`,
+  `resource_icons_v0.3.0.png`, `atlas_recipe_scrolls.png` are present here even
+  though the home PC had deleted some of them. `--only recut` re-cut 171 icons;
+  all 596 equipment icons are 96×96, 25 loot icons are 96×96, and 24 loot icons
+  (medkit, bandage, stims, tags, pelts, psi kits) stay 32×32 because no source
+  sheet exists on either machine. Do not call those 24 "re-cut".
 - Gauss/energy stay on `art_extraction/tools/thicken_icons.py --max-aspect 1.6`;
   the tool now takes the canvas from the input file (32 or 96), so it needs no
   `--canvas` flag.
@@ -737,6 +741,23 @@ find client/js -name '*.js' -exec node --check {} \;
 - Tests: `tests/client-gear-icons.test.js` pins the canvas, the CSS numbers and
   the rendering mode; `v04-assets`, `v029` and `v036` moved their size and
   figure-thickness floors to 96 px.
+
+## v0.38 variant sources, prices and drops (2026-12-10)
+
+- `scripts/complete-variant-sources.py` finishes the 234 generated `tz_l*`
+  variants: armour prices follow the base set's same-slot price, weapon prices
+  follow the base category/tier median scaled by damage ratio, both with the
+  same 0–8% within-tier premium as the armour normalization. Every variant gets
+  a `craft_<id>` recipe modelled on the base recipe (inputs topped up when the
+  vendor-output <= input-value guard would fail) and a one-use
+  `recipe_<id>` scroll with the same character gate. Existing
+  `rollRecipeDrops` then drops the scrolls (boss/golden/ordinary) and
+  `rollWeaponDrops` adds a 50% boss/golden direct weapon drop within the tier
+  band. Pipeline: generate → retier → normalize → complete sources.
+- Counts: 1074 items (840 + 234 scrolls), 561 recipes (327 + 234), 452 recipe
+  scrolls (218 + 234), 6126 i18n keys per language. Tests pin the counts and
+  `tests/v038-armor-audit.test.ts` checks every variant has a recipe, a scroll,
+  matching gates, i18n keys and a tier price.
 
 ## v0.38 weapon and armor audit (2026-12-10)
 

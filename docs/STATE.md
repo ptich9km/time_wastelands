@@ -3,9 +3,11 @@
 Updated: 2026-12-10
 Branch: `master`
 Last pushed commit: `a24e2a3` (`feat(ui,art): bigger item icons, map biomes, family backdrops, bank grids, holding quests and layered armor`).
-Pending commit: none.
+Pending commit: variant prices/recipes/scrolls/drops and the 96 px icon re-cut are in the working tree, verified but not committed.
 
 ## Closed
+
+- Variant sources and icons (2026-12-10): every generated `tz_l*` variant now has a normalized price, a `craft_*` recipe and a one-use scroll; bosses/golden also drop variant weapons directly. Counts moved to 1074 items / 561 recipes / 452 scrolls / 6126 i18n keys. On the work PC `import/` still had the armour, launcher, Gauss, backpack, prehistoric, resource and scroll sheets, so `recut-item-icons.py --only recut` turned 171 icons into true 96 px re-cuts: all 596 equipment icons and 25 loot icons are 96 px; 24 loot icons stay 32 px with no source.
 
 - Bank, fetch quests and armor layers (v0.40, 2026-12-10): the bank screen is two cell grids («Банк» over «Инвентарь», same `.inv-item` markup as the inventory) with one detail card for the quantity and the deposit/withdraw action; the nested `.screen` class that pulled the right-rail margin into the bank and contract screens is gone, so both use the full width. `fetch` quests are now a holding requirement — progress is recomputed from the inventory on read and at hand-in, so the 5-medkit quest completes with 6 in the backpack regardless of where they came from. Armor layers add up: `equipment.armorValue` sums every covering piece (quality + condition applied), the engine uses it for all damage paths, the doll sums the same values, and every contributing row wears after the fight. Drifter coat + vest now shows torso 25.
 
