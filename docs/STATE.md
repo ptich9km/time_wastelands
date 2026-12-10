@@ -2,8 +2,8 @@
 
 Updated: 2026-12-10
 Branch: `master`
-Last pushed commit: `a24e2a3` (`feat(ui,art): bigger item icons, map biomes, family backdrops, bank grids, holding quests and layered armor`).
-Pending commit: variant prices/recipes/scrolls/drops and the 96 px icon re-cut are in the working tree, verified but not committed.
+Last pushed commit: `f177eb4` (`docs: record variant sources and work-PC icon re-cut`).
+Pending commit: none — the variant sources and icon re-cut are pushed as `4b25fe1`/`f177eb4`.
 
 ## Closed
 
