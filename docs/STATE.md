@@ -1,149 +1,102 @@
 # Current state
 
-Updated: 2026-12-11
-Branch: `master`
-Last pushed commit: `cc5fde9` (`feat: deepen strategic economy and stabilize mine agents`).
-- Living world (2026-12-11): two-level simulation. `server/game/world/strategy.ts` owns OOS faction resources, location control, garrisons and relations (5-minute lazy tick, 96-tick catch-up); the player's current location + direct neighbours form the Bubble and cannot be captured by an OOS roll. `GET /api/world`, `/api/location/:id` and `/api/feed` expose `strategy`; the chronicle renders factions and war/capture events. Neutral locations are valid expansion targets. See `docs/world-simulation.md`.
-- Strategic long-run and balance (2026-12-11): `server/scripts/sim-strategy.ts` (`npm run sim:strategy`) runs the real OOS tick with game-day checkpoints (default day = `GAME_DAY_MS` = 15 min, 3 ticks; `SIM_DAY_MS=86400000` switches to 24-hour real days). The pre-fix layer froze around game day 96 (288 ticks) at 6/5/7/6 + 36 neutral because income came only from 7 cities/camps while every location cost 1 supply. Fixed by +1 base supply per controlled location, a minimum +1 supplies/+1 scrap trickle per faction per tick, an attack-commitment gate (`shouldCommitAttack`: <40 holds when the target's defense exceeds 0.75 × army + ally help, 40+ presses even fortified targets) and no regeneration spend at the 80 army cap. Current 100-game-day results: no bubble 25/8/12/9 (Soviet/USA/Europe/China, 6 neutral); bubble at Zarya 11/2/16/17 + 14 neutral. At 300 game days the no-bubble map is 15/4/32/9 with 0 neutral: all four factions survive and the front keeps moving. The map never becomes one colour: permanent Soviet↔China and USA↔Europe alliances cap it at two blocs, and 3–4 colours is the practical outcome. Tests: `v050-strategy-balance`; full suite 1642/1642.
-- Scrollable faction map (2026-12-11): the world field is always larger than the viewport (`mapBaseSize()` 980–2000 px from window height, zoom multiplies px), scrolls at every zoom and pans by mouse drag; it centers on the current location on open/reset. A translucent `map-territory` Voronoi layer tints the 144 cells by the nearest location's `activeControllerId` (fallback `controllingFaction`), with soft halos around the four faction bases. A permanent `map-legend-bar` under the field decodes colours, names and controlled-location counts; the duplicate faction group left the sidebar legend. Client-only change: `client/js/screens/map.js`, `client/css/style.css`, both i18n files, `tests/client-map.test.js` (13 tests). Full suite 1642/1642.
-- Bubble materialization (2026-12-11): `activeControllerId`/`activeFaction`/`garrison`/`unrest` ride on map and location payloads; map/nearby/location screens prefer the dynamic controller; shop and offer prices use `effectiveControllerId`; `materializeLocationControl()` converts one neutral/corsair local into a living representative of a captured location's controller.
-- Garrison assault (2026-12-11): `server/game/world/garrison.ts` turns `garrison` into a 1–6 squad (captain + guards). `POST /api/location/:id/garrison/attack` starts a normal battle with context fields; `garrisonMobsForState()` rebuilds the squad for every action/sync. Victory writes the character faction back to `location_strategy`, leaves 35% garrison, raises unrest and writes `faction_capture`; neutral characters liberate the location. The location screen has a «Штурм гарнизона» button.
-- Neutral capture and strategic economy (2026-12-11): neutral locations now seed local militia so a faction can claim them through the same assault route (neutral characters get `no_faction`). Defeat costs 10% garrison and writes `garrison_defended`; the strategic tick replenishes controlled and neutral garrisons. Low faction `supplies` shrink shop NPC stock and raise prices; low `supplies`/`scrap` suppress new high-tier offers; robbing a caravan adds +5 supplies/+3 scrap/+3 polymer to the character's faction. Tests: `v048-garrison`, `v049-strategic-economy`.
-- Agent production and routes (2026-12-11): producers craft by real recipes and may cover missing `scrap_metal`/`polymer` from the controlling faction's stockpile; caravan destinations prefer the faction base when supplies are low; agents in mines no longer wander out between panel render and attack. Mine agent attacks are pinned by `v033-agents`; a moved target now returns `agent_moved` and the nearby panel reports it.
-- Critic fixes (2026-12-11): `applyGarrisonVictory` moved to the host victory sync path (solo capture works; covered through `syncAfterBattle`); interactive launchers drop `tsx watch` automatically so console restart/wipe/restore can propagate exit 75; neutral-garrison backfill is one-time via meta flag; missing `location_strategy` rows are created for new locations; peace relations can drift back into war; mine stamina return is pinned; PS launcher diagnostics no longer sit behind `exit`; economy wipe clears the real `shop_offer_last:%`/`agent_ambush:%` keys; duplicate i18n key fixed; chars restore keeps live `meta`; caravan strategic loot is paid even when the item does not fit.
-- Upgrade materials (2026-12-11): `upgradeOptions` expose required `resources`/`canUpgrade`; the workshop disables the button and shows missing polymer/scrap instead of the generic `ui.error.data`; server `missing_resources` is mapped to a clear message.
-- Agents P0 (2026-12-11): real `agent_items` stock; production consumes scrap/polymer; trade offers come from stock, deplete and pay the agent; faction/event/GM/over-level goods are blocked. Outlaw killers (faction `null`, aggression ≥ 50) ambush without reputation or level checks; faction killers still need rep < −20. 30-minute agent/character ambush cooldown. Cap is 22. Fixed the `seller_agent_id` SQL crash in `buyCheapLots` (the source of the intermittent feed 500).
-- Materials (2026-12-10): `plant_fiber` is the fifth mandatory resource; `plant_fiber -> thread` and `rat_pelt -> leather` (`craft_leather`, free training offer, taught by `workshop_basics`); leather is used in the jacket and nine backpacks. Workshop dismantle is live (`POST /api/inventory/dismantle`, fixed 50% salvage, guard list). Material icons are 96×96 except `sulfur`.
-- UI (2026-12-10): map title removed, field/controls pinned to the top with 5px outer insets; inventory action icons 32px, flat buttons, no close button, readable notes; auth/select frames wrap content (select = 3 cards × 2 rows); topbar and nav share one flat button style; Russian-layout battle hotkeys read `event.code`.
-- Combat (2026-12-10): actor/travel/patrol/agent battles now use `FIELD_MAP_SIZE` (32×16); NPCs use the real weapon burst; ranged mobs step back when they cannot afford a shot; actor gear generation checks `requirements.level` (not only tier) and repairs over-level gear once per save.
-- Agents (2026-12-10): bot producers/buyers never touch `gm` service items; stale `gm_backpack` lots are deleted on the next tick.
-- Admin console (2026-12-10): interactive TTY console with status/save/backup/wipe/restore/stop/restart; hard economy wipe keeps progression but clears money/goods/bots and terminates sessions, full wipe keeps only accounts; restart uses exit code 75 and the launchers loop. See `docs/server-admin.md`.
-- Art rules (2026-12-10): `import/` is human-owned and must never be deleted or cleaned by an agent; all art-generation requests are square 1:1 (2048×2048).
-- Loot icons (2026-12-10): `import/atlas_loot_96.png` cut into 14 icons, so every item icon referenced by `data/items.json` is now 96×96. The three psi kits were re-cut without `--despill` because that pass deleted the violet liquid; only the semi-transparent fringe is cleared. The 10 unreferenced leftovers stay as they are.
-- Armor art (2026-12-10): level-1 sheet filename had a double dot, so drifter/scrapper were never re-cut; renamed and re-cut all armor. The 195 `tz_l*` variant icons were stale 32→96 upscales and were refreshed from the tier-8 templates — sharp now, but still identical within each class; unique art for the 39 variant sets is open debt.
-- Profession armor (implemented, 2026-12-10): from level 6, one psi set and one engineer set per 3-level band (gates 6/9/12/15/18/21) = 12 sets / 60 items, weaker than combat but with profession bonuses and a `requirements.profession` gate. Contract: `docs/profession-armor-sets.md`; 12 atlas prompts: `art_extraction/40-profession-armor-atlases.md`. Implemented: 12 sets / 60 items / 60 recipes / 60 part blueprints (one per item), profession gate, set bonuses and drop lists. See `docs/profession-armor-sets.md`; art is installed.
-- Set art (2026-12-10): `SCRAPPER_set.png`, `DRIFTER_set.png`, `SENSE_set.png`, `STRIKER_set.png` cut and installed; those four sets now have unique icons.
-- Starter icons (2026-12-10): all 16 early items are re-cut at 96×96 — 12 from `import/legacy-item-atlas.png` and four (`army_pistol`, `rusty_pipe`, `hunting_knife`, `fire_axe`) from `import/legacy-item-atlas_add.png`.
-Pending commit: none. The material/dismantle/market/UI/combat batch above is included in the current commit.
+Состояние на 2026-12-11. Ветка `master`, синхронизирована с `origin/master`.
+На момент записи HEAD: `f09c7d0` (`chore: pin Node 22 via engines and .nvmrc`).
+Актуальный HEAD всегда: `git log -1 --oneline`.
 
-## Closed
+Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не грузит
+`better-sqlite3` (ABI 127 vs 115); лаунчеры берут Node из `.tools/node`.
 
-- Double-click actions (v0.41, 2026-12-10): inventory grid cards equip on double-click and the «Надеть» button is gone from the detail (single click still shows stats/drop); in the bank, double-click transfers one unit in either direction (deposit or withdraw), while the detail card keeps the custom quantity. Hints added in both screens. Tests: `tests/client-screens.test.js`.
+## Что сейчас в игре
 
-- Variant sources and icons (2026-12-10): every generated `tz_l*` variant now has a normalized price, a `craft_*` recipe and a one-use scroll; bosses/golden also drop variant weapons directly. Counts moved to 1074 items / 561 recipes / 452 scrolls / 6126 i18n keys. On the work PC `import/` still had the armour, launcher, Gauss, backpack, prehistoric, resource and scroll sheets, so `recut-item-icons.py --only recut` turned 171 icons into true 96 px re-cuts: all 596 equipment icons and 25 loot icons are 96 px; 24 loot icons stay 32 px with no source.
+- **Мир:** 60 локаций на поле 360×360 и графе дорог, 4 города + торговый
+  лагерь, телепорты. OOS-стратегия с 5-минутным тиком: контроль, гарнизоны,
+  запасы, отношения, блокады. Карта красит территорию по контроллеру,
+  показывает фракционные базы, постоянную легенду, скролл и зум.
+- **Бой:** гексы 32×16 (Арена 16×8), LOS, укрытия и позы, прицеливание,
+  тактическая очередь действий, активные способности, спецоружие
+  (ракеты/огонь/дым/энергия), ИИ `brute/skirmisher/pack/support`,
+  элита/золотые/боссы с фазами.
+- **Персонаж:** 22 уровня, 6 статов + свободные очки, 77 перков в 5 ветках,
+  воинские звания, psi, 7 профессий, навыки, 36 сетов брони с качеством,
+  износ/ремонт/апгрейды, рюкзаки и вместимость.
+- **Экономика:** магазины с лотами и контрактами, банк, крафт (388 рецептов),
+  разбор, миссии военкомата, караваны, агенты, фракционные жетоны и heat.
+- **Аккаунты:** до 6 персонажей, scrypt + соль, cookie-сессии, rate-limit
+  логина; LAN-лобби и совместные бои.
 
-- Bank, fetch quests and armor layers (v0.40, 2026-12-10): the bank screen is two cell grids («Банк» over «Инвентарь», same `.inv-item` markup as the inventory) with one detail card for the quantity and the deposit/withdraw action; the nested `.screen` class that pulled the right-rail margin into the bank and contract screens is gone, so both use the full width. `fetch` quests are now a holding requirement — progress is recomputed from the inventory on read and at hand-in, so the 5-medkit quest completes with 6 in the backpack regardless of where they came from. Armor layers add up: `equipment.armorValue` sums every covering piece (quality + condition applied), the engine uses it for all damage paths, the doll sums the same values, and every contributing row wears after the fight. Drifter coat + vest now shows torso 25.
+## Цифры (2026-12-11)
 
-- Loot and consumable icons (2026-12-10): 17 icons in `client/assets/icons/loot/` are now true 96×96 re-cuts — ammo classes, `ammo_flare`, `ammo_energy`, `ammo_ap`, `ammo_rocket` (the real rocket round from `atlas_throwing_weapons.png` 5:2 instead of the placeholder arrow), `large_medkit`, `super_stimpack`, `universal_antidote`, `combat_stim`, `electronics`, `chemicals`, `rare_crystal`, `energy_cell`, `thread`, `rope`. The same `game_item_icons_2048x2560` sheet upgraded nine equipment icons that were 32 px upscales (`combat_shotgun`, `assault_rifle`, `hunting_rifle`, `minigun`, `katana`, `combat_helmet`, `reinforced_pants`, `titan_armor`, `stalker_cloak`). The remaining 32 icons (medkit, bandage, stims, resources, tags, pelts) have no sheet left in `import/` and stay at 32 px.
-
-- Map biomes and shared backdrops (2026-12-10): the world map paints the four seamless 512×512 ground textures from `atlas_map_biomes.png` through SVG patterns (two cells across, so the field is continuous), and 33 mines plus the four high-level zones got the 13 family backdrops from art 38. `scripts/cut-map-biomes.py` removes the generator watermark with a patch copy and makes each panel seamless by cross-fading it with a half-rolled copy; `scripts/cut-location-backdrops.py` crops the top 2048×820 slice from the square sources. Mines resolve their scene, battle terrain and map thumbnail through `LOCATION_BACKDROP_FAMILY` / `backdropKey()` in `client/js/battle/backgrounds.js`. Thumbnails are rebuilt by `scripts/gen-map-thumbs.py` (Pillow; the ffmpeg `.sh` is gone).
-
-- Equipment icons at 96×96 (v0.39, 2026-12-09): all 596 `client/assets/icons/equipment/` sprites are on the 96 px gear canvas, the doll slot is 104 px (88 px of art inside the 8 px texture border) and the inventory cell is 92 px with a 68 px icon, so both are downscales instead of 2.4–3× upscales. `scripts/recut-item-icons.py` re-cuts the 162 icons whose atlases are still in `import/` and upscales the 434 whose sheets were deleted (armour, launchers, `gauss_magnum`, legacy/prehistoric guns, backpacks). Art contract and the restore path: `art_extraction/39-equipment-icon-scale.md`.
-- Weapon/armor audit (2026-12-10): the armor skill no longer adds absolute +50 at level 10; it is level-scaled (`armorBonusPerLevel: 1.5`, level 10 full cap = +15, level 1 = +2, values above the cap clamp). `armorAbsorb` now receives `weapon.requirements.level` instead of the equipment tier, so high-tier weapons no longer hit the 65% mitigation cap against imported armor. The two imported TZ pistols that were available at level 5-6 (`tz_l15_praetorian_lw_7`, `tz_l20_wasp`) now gate at 19/22.
-
-- Map matrix and teleports (v0.38, 2026-12-09): the world field is a 12×12 matrix of biome rectangles; faction bases sit in the four corners, the neutral city stays at the centre, and coordinates remain presentation-only. Eight paid teleport routes (`data/teleports.json`, `GET /api/teleports`, `POST /api/teleport`) connect a pad 3 hops from the neutral city with landings 3–5 hops from each faction base (never inside a city), fees 15–25 tags, blocked during dungeon/mission/battle.
-
-- World map + art orders (2026-12-09): markers are clustered by real distance and decluttered so the current city is never buried under a mine cluster; max zoom 16 splits dense fields, cluster clicks double the zoom, labels show only for current/selected/hover. Mouse drag pans the zoomed field and 1× no longer has a pointless scrollbar. Art orders `37` (map biome atlas) and `38` (13 family backdrops for 33 mines + 4 high-level zones).
-
-- Audit fixes (2026-12-09, `docs/journal/audit09122026.txt`): victory now settles ammo once; aim cannot exceed the 95 % ceiling; rocket blasts inherit the shooter's damage multipliers; flat perk/profession armor belongs to the participant being hit (PvP and co-op use the right character); a buy order is only filled when the buyer can store the goods, otherwise the sale falls back to a shelf lot (it used to pay out money the buyer could refund). Rejected findings and reasoning are in the journal entry. Tests: `tests/v037-audit-fixes.test.ts`, `tests/v034-market.test.ts`.
-- Battle projectiles v0.37: every shot has a projectile/tracer profile, a muzzle flash, a persistent ground mark and a delayed impact. Painted atlas frames from `import/VFX-atlas.png` now drive rockets, lasers, plasma and railgun/Gauss (`client/js/battle/vfx-sprites.js`, `client/assets/fx/projectiles/*.png`); bullets, thrown grenades, flares and melee stay procedural. Rockets explode in a one-hex radius around the direct target or ground hex; grenades and flares expose `meta.blast`. All 32 launchers have `charges: 1` / `burst: 1` and use dedicated `ammo_rocket` (shop stock, `craft_ammo_rocket`, training offer). The «Амуниция» filter includes all throwables as well as ammo. Rocket, laser, plasma, Gauss and flare use synthesized fire/impact/explosion sounds. Contract: `art_extraction/35-battle-projectiles-and-impacts.md` and `36-vfx-projectile-atlas.md`.
-- Character gear screen v0.37: two tabs (overview / equipment); skills moved into the equipment tab's right column instead of a third tab. The compact doll uses 76px art-only slots (no labels/captions), a 220px figure, a backpack slot above the torso and a named army-tag placeholder between head and jacket (no money counter). The character name/level/HP caption sits above the figure; the old one-line `char-sheet-head` was removed. The right column holds «Защита по зонам» and the two-column skill summary with a plain 1px border. Both equipment and inventory are 1040px, detail 280px; the «Экипировка»/«Инвентарь» headings and panel padding are gone. Inventory is a fixed 66px grid with 44px icons (not the old 78/52 pair) and weapon sprites at 1.04. Tooltips are centralized in `client/js/tooltip.js`, fixing stale cards on fast sweeps. The «Гранатомёты» tag filter remains. The `preview` account (`preview` / `preview123`, `Тест-Гранатомёты`, level 22) is the human art-check fixture; the seed keeps a launcher equipped.
-- Real launchers v0.36: the five invented rocket launchers are replaced by 32 real models (8 per faction, 1944–2021) on heavy tiers 1–8. Tiers 1–2 are faction-shop stock, tier 2 also has a workshop recipe, tiers 3–8 are one-use front-token blueprints (155 offers total). `gauss_magnum` finally exists (tier 6, gate 16) with a `rusty_key` row and a workshop recipe. Four shared scroll icons replace the `📜` fallback on all 218 recipe items, the eight exit arrows are PNGs instead of text glyphs, and `service_caravan.png` is regenerated without the Qwen watermark. Art docs 32–34 updated; tests `v036` and the touched counts are green.
-- High-level patrols v0.35: road patrols scale to the location band (a level-22 zone sends a level-22 patrol), the battle stores `patrolLevel` and the engine/loot sync rebuild scaled definitions, and zones with `levelRange[1] >= 13` can send free stalkers instead of a faction checkpoint.
-- Market v0.34: player/AI goods live in priced `shop_lots` (cheapest-first buying, expandable lot list, blueprint section), standing `shop_buy_orders` with deposit/refund and automatic fill on sale, AI producers posting resource contracts, advanced agents (level 10+) with red/green status dots, double-price trade, death-resource credit and a level-20 wipe.
-- Simulated players v0.33: 16 persistent world agents (producers/miners/killers) with a lazy 60 s tick on a private PRNG, simulated fights, levels, death/respawn, shop supply through `player_stock`, chronicle events, nearby-panel rows, real battles via `POST /api/agents/:id/attack` and a heat/reputation ambush on travel.
-- Faction blueprints v0.32: 131 one-use weapon blueprints (tier 3+) sold at faction bases for front tokens with tier-based prices and reputation gates. `data/faction-blueprints.json`, loader cross-validation, `POST /api/faction/blueprints/buy`, faction screen section with tokens and heat. The scroll is consumed by the craft.
-- Economy v0.31: NPC shops seed only consumables/ammo/materials/tier 1; tiers 2+ exist as permanent player supply (`shop_state.player_stock`) with the seller name in the catalog. Front tokens are earned by killing a faction's enemy; heat grows per kill, decays one point per game day and scales road encounters and patrol packs. Missions are split into 1–3/4–6/7–12/13–22 bands with six profession starter missions. AI players are designed in `docs/ai-players.md`.
-- Gauss/rocket/energy art (2026-12-09): the two atlases are cut into 17 runtime icons (energy 8 incl. the redrawn `plasma_pistol`, Gauss/rocket 9). 16 new weapons are in `data/items.json` on the documented gates (energy 8/11/13/15/17/22, sniper 9/11/14/22, heavy 12/14/16/19/22), with RU/EN keys, shop placement for tiers 1-6 and one-use recipe scrolls for tiers 7-8; `scripts/add-gauss-energy-weapons.py` regenerates that block. The Gauss sheet lays out 4+2+4 and panel 9 is a bare missile, so it is cut in two passes and that panel stays out of the game. Both sheets came back at 3.5-6:1 aspect, so `art_extraction/tools/thicken_icons.py --max-aspect 1.6` normalises figures to 26x16 (distortion of the source: regenerate at ~2:1 and drop the step). Tests: `tests/v029-gauss-energy.test.ts`; counts bumped in `stage-c5`, `v06-armor-sets`, `v028`.
-- Workshop recipe grouping (2026-12-09): the crafting tab is grouped into per-tier sections with the character gate in the header (`19-20` for mixed sections), and set armour cards show a light/medium/heavy chip; the `Броня` filter keeps its set grouping. This answers "recipes are all in one pile" and "the card does not say which armour class it makes".
-- Workshop art (2026-12-09): `art_extraction/31` supplies `client/assets/craft/workshop_bg.png` (1920×1080 RGB) behind the recipe list and three tab icons `client/assets/icons/ui/craft_tab_{craft,upgrades,training}.png` (32×32), replacing the borrowed `broken_gear`/`category_medium`/`nav_perks`. The source background had a baked Qwen logo; the new `art_extraction/tools/clean_watermark.py` masks the grey corner and diffusion-fills it. CSS needs `background-attachment: fixed` (the container is ~10 000 px tall, plain `cover` shows one blurred crop) plus `opacity: 0.42` and `filter: brightness(1.25)` because the source art is dark. Found and fixed on the way: the training tab rendered into the two-column recipe grid, collapsing its five-column rows — it now uses `craft-training-list` (single column). Tests: `tests/client-workshop-art.test.js`, plus tab-icon and training-list assertions in `tests/client-screens.test.js`.
-- Professions/textile art (2026-12-09): `import/atlas_textile_professions.png` is cut into `client/assets/icons/loot/{thread,rope}.png` (replacing the procedural placeholders; `items.json` paths unchanged) and `client/assets/icons/professions/{stalker,trader,scavenger}.png`. `client/js/profession-icons.js` now maps all seven professions to PNG art and keeps the emoji fallbacks. Cut needs `--figure-h 27` plus `check --edge-min 2 --height-jitter 20` because the source figures are width-limited, and `stalker` gets a 1 px light rim from `art_extraction/tools/icon_rim.py --alpha 140` (its dark binoculars vanish at 16 px otherwise); details in `art_extraction/30-textile-profession-icons.md`. `tests/client-profession-icons.test.js` pins the seven PNGs (32×32) and the two textile item icons.
-- Test seed fix (2026-12-09): `seedInventory` no longer inserts an item into an already occupied `equipped_slot`, so re-seeding a save whose "best" gear changed after a rebalance stops crashing with a unique-index error. Regression test in `tests/v05-test-seed.test.ts`.
-
-- Equipment stretch v0.28: `item.level` is the tier (1–8) and `item.requirements.level` the character gate. Armour is class-staggered (tier 8 = 20/21/22). **v0.43 removed the 39 generated `tz_*` alternative sets/weapons**; 24 core combat sets + 12 profession sets remain. Weapons use a per-category ladder (pistols end at 6, rifles run to 22). Recipes and scrolls follow the item gate; tiers 7–8 are offer/caravan stock; scroll drops scale with mob level (3% ordinary / 20% golden / 30% boss).
-- Sources v0.27: every recipe has a learning source and every weapon/backpack/consumable is obtainable; the invariant is pinned by `tests/v027-content-sources.test.ts`. The seven backpack recipes joined the workshop catalog (78 offers), four legacy generic guns and two medical goods went to the common shop counter, and `psi_kit_perfect` got an L18 recipe granted by `psi_awakening`.
-- Workshop v0.26: recipe learning moved from NPCs into the third workbench tab («Обучение», `data/training.json`, one catalog for every workshop, `POST /api/craft/train`). No recipe is `starter` any more: the tutorial chain hands out thread/rope/bandage/medkit/leather jacket/ammo/duffel, `workshop_backpack` teaches the canvas pack + duffel, the psi profession quest `psi_awakening` teaches both psi kits on turn-in. Quest choices are data-driven (`choice` + `startRecipes` + `rewards.recipes`): `workshop_weapon` replaces the four single-weapon quests with a pick of four, and the new `workshop_armor` gives the full level-1 set of the chosen class (light/medium/heavy). `craft_bandage` closes the cloth chain. Every city reports shop/bank/hospital/workshop/arena and the Arena works outside Zarya; the caravan stop is a trade post with `crafting` and `bank` flags (workshop + bank, no arena). Art order: `art_extraction/31-workshop-and-tabs.md` (workshop background + tab icons, not generated yet).
-- Battle damage v0.25: on 32×16 fields the floating damage layer now spans the full map instead of the 840px viewport, so hit numbers are visible across the whole field. The roster stays visible and expanded, and melee AP is labelled as a strike.
-- Battle UX/backpacks v0.25: the roster stays expanded and visible on short screens; melee AP is labelled as a strike; POI loot floats green over the searched prop. Spare backpacks are sellable/droppable, the last one is guarded by `last_backpack`, and unequipping a backpack counts the bag as one of five pockets (four content rows). The shop quotes backpacks at the equipment rate.
-- Battle/professions v0.25: melee weapons label their AP cost as a strike (`weapon_card.melee`, `plan.melee`, inventory `ap_melee`). Engineer and Psionik carry `minLevel: 6`; the schema, choose/change entity paths and REST return `level`, and the profession modal shows a locked card note below level 6 without resetting existing characters. The character sheet renders a blue psi bar for Psionik/awakened characters.
-- Location overlay/POI v0.25: POI props use a collision-checked 3-slot grid (74% band), the atlas is re-cut with magenta despill and ground-shadow neutralization, and site pools are terrain-specific (road/mine/ruins/waste/camp). `atlas_poi_props2` supplied `ruin_breach`, `footprints` and `anomaly_spot`; `ruin`/`tracks`/`anomaly` now show matching art. The map panel drops the description meta line and puts danger next to the action buttons. `atlas_poi_props1` supplies the caravan/faction/stalker vignettes in `client/assets/scene/`; they sit between the title and event chip, and caravan/solo join actions are wired. Place metadata (type/danger, faction, event, About) sits in the action menu, not on the painting; location-battle title is neutral and says when the viewer has not joined.
-- Backpacks v0.23: hides process into thread/rope (`craft_thread` 1→2, `craft_rope` 2→1), all 126 armor recipes use the textile chain, and nine backpacks (duffel → named) grant inventory cells and carry weight. One stack is one cell; without a backpack only five pocket rows for gear/ammo/clothing/consumables, while `misc`/`recipe` need a backpack. Removing a backpack is blocked if materials would be stranded. Quality scales only `capacityKg`. The starter duffel comes from `wake_up` and is bound; `workshop_backpack` asks for a canvas pack. Cell checks cover shop, craft, quests, missions, contracts, caravans, bank, POI and dungeons; battle overflow is reported instead of silently deleted. Old saves receive an equipped duffel via `backpack_v023_migrated`. Art: `art_extraction/26-backpack-atlas.md`; thread/rope icons are temporary.
-- Navigation v0.22: global `#game-nav` (Character/Location/Map/Quests) with active section, clickable nearby heading, 340 px rail reservation, duplicate buttons removed, quest→map focus, foreign locations show a route instead of a dead-end preview, tabs/filters/expanded recipe/scroll persist across screens, and browser history with an active-battle Back guard.
-- Effective stats v0.21: `server/game/items/display.ts` serializes the effective weapon/armor instance (upgrades, quality, critical wear) alongside `baseItem`; inventory, bank, doll and battle card show `4 гекс. (+1)` in green and wear penalties in red. The equipped weapon includes perk range/damage. `battleHighlight` and `fireFlare` use `effectiveWeapon` + perk range, arms armor reaches `equipment.armor.arms`, PvP shots use target armour quality/set bonuses, carry capacity includes the set STR bonus. Set HP is battle-only: out-of-battle healing caps at persisted `hp_max`, and `sync.ts` clamps post-battle HP to it (v0.22 CHECK fix). Perk chains were verified to stay multiplicative as pinned by `v06-perk-balance`/`v06-ranks-psi`.
-- Inventory drop v0.22: `POST /api/inventory/drop { inventoryId, qty? }` removes part or all of a stack immediately (no world pickup); equipped items and invalid quantities are rejected. The detail panel has a «Выбросить» button with a quantity field for stacks, and the reply updates weight/slots.
-- Corpse cleanup v0.22: dead enemies leave the battle map and roster one round after their death is first rendered. The server still keeps dead participants for XP/loot/sync; only the client view is filtered.
-
-- Quest UX v0.21: the quest log, right-rail tracker and NPC dialog share one taxonomy/comparator. Available quests sort by next chain step → takeable → local → category (prologue, story/workshop, faction, side) → level → chain step → name; active quests put the current location first and then the closest to completion. The API now exposes concrete requirements, giver location and `reputationFactionId`, so locked cards say “Нужен уровень N / Сначала выполните X / Только для фракции Y”. Explore quests auto-complete when accepted at their target, accepting a talk quest in the NPC dialog fires the talk hook immediately, filter buttons show exact counts, and the NPC dialog shows objectives/rewards and refreshes the tracker after a mutation.
-- Battlefield v0.21: Arena stays 16×8, all other battles use 32×16 and scroll horizontally at natural token size; hexes are vertically squashed (`HEX_Y_SCALE = 0.8`), field cover is generated in validated clusters, and the right column shows weapon/character cards. The bottom quickbar has six slots (1–6) for weapon, medkit and abilities. Ammo selection is a real `selectAmmo` action with per-item pools and per-item settlement.
-- Bank stacking v0.21: withdrawing or depositing stackable items now merges into the existing inventory/bank stack (including ammo loose rounds); weapons and armor remain separate instances.
-- Set tooltips v0.21: inventory detail and paper-doll tooltips show 3/4/5-piece bonuses, and equipping/unequipping re-reads the character so `setBonuses`, stat breakdowns and HP/AP update immediately.
-- UI theme v0.21: dark parchment scrollbars and a global `.game-tooltip` replacing native white title tooltips; set bonuses are green and item names use quality colors.
-- Character sheet v0.21: the separate set-bonus line was removed from the stats panel (tooltips keep the details), and a primary «Текущая локация» button opens city/local services without going through the world map.
-- Quest log v0.21: accepting a quest now feeds the grouped API payload to `splitQuestGroups`, so the accepted quest appears on the active tab instead of an empty «Нет квестов».
-- Panel icons v0.21: `art_extraction/25-panel-icon-atlas.md` defines a 2048×2048 6×6 atlas of 36 themed navigation/service/battle/stat icons. The actual `import/23-ui-icon-atlas.png` sheet is cut into `import/panel_icons/` and copied to `client/assets/icons/ui/`; the `service_caravan` panel still carries a Qwen watermark. The icons are wired into topbar, character navigation, city services and the battle command bar.
-- NPC flee v0.21: mobs never flee. The AI branch, `fleeAtHpPct`/`fleeApThreshold`/`coverAware` config and engine handling were removed; only the player can flee.
-- Event ally v0.21: `solo_stalker_ambush` spawns a friendly `stalker_ally` on the player side; the AI targets the nearest side, and human bandits/marauders guarantee some ammo and clothing loot.
-- Procedural POIs v0.21: non-city locations materialize 1–3 hidden points of interest; searching pays resources/ammo/medkits/tags or starts an ambush. A searched point respawns after 10 minutes (or the full set if all were searched). `location_pois`, `server/game/world/poi.ts`, `POST /api/pois/:id/search`, location `pois` and the location-screen section are live.
-- Battle display fixes v0.21: wide-map floating damage labels use the full map width instead of the viewport; damage numbers are red.
-- Battle roster v0.20: participants moved below the map (`map → roster → commands`), sorted by turn order, current actor highlighted with a ▶ marker; collapse toggle kept.
-- Weapon SFX v0.19: CCO firearm/reload samples are trimmed into `client/assets/audio/sfx/weapons/`; `audio.js` preloads and maps category+tags to pistol/rifle/carbine/smg/sniper/shotgun/mg and three reload classes, with synth fallback. Credits in `docs/audio-credits.md`.
-- Battle UI v0.18: full-width board, HUD (round/phase, AP pips, HP/psi bars, weapon), grouped command bar with AP badges, collapsible roster chips, bottom log drawer with filters, popover pickers and hover path-cost hints. The 320px side column was removed.
-- Tactical plan queue v0.17: actions are collected client-side and executed in one `POST /api/battle/:id/actions` batch; `endTurn` must be last, partial failures return the state and index. Ground shots (`shoot` with `to`) and U/Delete plan editing are wired. No executed-turn rollback, matching TZ's planning semantics.
-- Active abilities v0.16: 11 psi powers (area Supernova/Inferno, Viper bite poison, Distant cure, Barricade) and 6 profession actives, all behind level/profession/prerequisite gates. Hex targeting, ally healing, dynamic barricades, PsiKit items and out-of-battle psi regeneration are wired and tested.
-- All six robot atlases are animated. All 30 ordinary mob atlases are cut into `client/assets/mobs/<id>/` (15 frames each) and wired through `client/js/battle/mob-sprites.js`: the 19 level 1–6 base mobs plus the 11 high-level sheets from `art_extraction/24-mob-animation-atlases.md`. Seven base sheets came as 2752×1536 landscape 4×4 grids, the rest are 2048 square; both use `cut-grid --cols 4 --rows 4`. The seven boss-tier sheets (`bandit_warlord`…`spore_god`) are in `client/assets/bosses/<id>/` (35 frames each) and registered in `boss-sprites.js`; `spriteId` fallbacks were removed from all eighteen high-level `data/mobs.json` entries.
-- Player armor animation is wired through `playerSpriteDir(gender, armorClass)`.
-- 15 music tracks are converted and the weighted shuffle player is active.
-- Faction oath quests, quest-chain navigation and quest availability filters are implemented.
-- The right rail is persistent across in-game menus.
-- README and stale art notes were corrected.
-- Profession bonuses are honest: Stalker dodge, Psionik psi power, Trader +15 HP, signed effect text.
-- Inventory weight is real, shown in kg, and above 50% load it reduces battle AP.
-- Character doll shows totals, greens buffed values and gives a 2 s-delayed breakdown tooltip.
-- Scenario-master events no longer promise dead battles: faction call and hard job are real solo fights; caravan template removed until real caravans spawn; legacy fake rows expire on poll.
-- Solo mine bosses now spawn lazily (one global boss, 90-minute interval) without the co-op lobby.
-- Caravan intercept buttons appear on roads, not only in cities; caravan battles draw a truck and level-7+ escorts include a leader.
-- New characters start with 1 perk point; Steel Skin and other perk armor now appear on the paper doll.
-- Level-ups grant 5 free stat points; the sheet shows descriptions, free points and + buttons; item `statBonuses` feed the green breakdown.
-- Bank deposits/withdrawals accept partial stack quantities and preserve ammo rounds.
-- Quest objectives show target names and locations; explore quests no longer say only «доберитесь».
-- Language buttons are limited to auth/character-select; stat spending now updates the shell's cached character.
-- Armor sets use 3/4/5-piece tiers with per-set thematic stats; quality scales only AP/stat (+1, cap +2), while per-piece armor keeps its 1.00/1.15/1.30/1.50 multiplier.
-- The workbench is compact: recipes are collapsed, armor is grouped by set, and hover shows the 3/4/5 bonus preview; craft stays inside the expanded card.
-- Clicking a quest in the right rail opens the quest log on the owning tab, highlights the card and scrolls to it once.
-- The skills panel now sits directly under the character dashboard instead of below the tall inventory, so it is visible without hunting.
-- Out-of-battle regeneration is live: every online character heals `4 ? level` HP per minute, `last_regen_at` gates one tick per minute, and offline gaps pay nothing. The Restoration chain (×1.25/×1.5/×2) improves it; combat is unaffected.
-- The world map is now the TZ 360×360 rectangle (`-179..180`), with connections as roads instead of grid adjacency; the map screen draws an SVG field with markers and coordinate corners.
-- Level cap is 22; 1–10 keep the legacy XP curve, 11–21 use table thresholds, free stat points stop at 50, and the character sheet shows the next XP or the maximum level.
-- High-level content reaches mobs 25: 18 new mobs, four zones (9–25), 39 armor sets (195 pieces) and 39 TZ weapons up to level 21. High-level icons/sprites reuse the existing paid assets under new ids.
-- `rusty_key` is a 5–21 city: level 7–14 gear rotates in its shop, level 15+ is offer/caravan/boss loot. Armor-set quality drops now reach level 21.
+- Данные: 728 предметов (207 оружия, 191 броня, 278 свитков-рецептов),
+  388 рецептов, 36 сетов, 48 мобов, 7 подземелий, 77 перков, 5131 ключ RU/EN.
+- Иконки: 422 equipment — все 96×96; loot — 41×96 и 10×32 (нет исходников).
+- Тесты: 1650/1650, 164 файла, ~39 с. Серверный и клиентский `tsc` зелёные
+  (клиент пока `strict: false`).
+- `validate-data`: валидно + ожидаемые `levelRange` warnings.
+  `validate-i18n`: ru/en по 5131 ключу.
 
 ## Next
 
-1. Armour and launcher icon sheets: the user brings `armor_l1…l8_v0.3.0.png` and `atlas_launchers_*.png` back on 2026-12-11. Then run `python scripts/recut-item-icons.py --only recut` — 434 icons currently ride the 32→96 upscale and will become true re-cuts; the 120 armour names are already in `ARMOR_SETS`.
-2. Loot/consumable sheet (art 05 §2, 25 icons: medkit, bandage, stims, antidote, water flask, tags, coins, bolts, gear, skull, bone, rags, spore sac, filter, resources). It is missing from `import/`, so 32 loot icons stay at 32 px. Ordering that sheet again would finish the inventory grid; add its names to `scripts/recut-item-icons.py` when it lands.
-3. Regenerate the launcher and Gauss/energy sheets at **1.6:1** so `thicken_icons.py` can be dropped; the current art is 2.2–6.5:1 and is stretched vertically.
-4. Give the new boss-tier mobs real abilities: their `special`/`phase` clips exist, but `data/mobs.json` still has empty `abilities` for them.
-5. The five reserve species in doc 24 §5 (`rad_slug`, `tunnel_worm`, `scrap_drone`, `hive_matriarch`, `ghoul_stalker`) are not in the game data yet; add entries only when their mechanics exist.
-6. Robot laser mechanic: telegraphed line, one-turn delay, 2–3 turn cooldown, short direct shot while cooling down.
-7. Non-city interactive hotspots.
-8. Client `strict` / JSDoc backlog.
-9. Lint/CI and HTTPS git credentials.
-10. Recalculate old saved characters after profession HP changes if needed.
-11. Mob launchers: `runEnemyTurn` still uses the normal single-target shot path, so an enemy carrying a rocket launcher does not call `applyRocketBlast` yet.
+1. README и описание на GitHub: убрать устаревшие «весь визуал процедурный»,
+   «24 сета», «36 стволов», «туман войны», старый Backlog. Добавить favicon.
+2. CI + lint: GitHub Actions на Node 22 (`npm test`, `npm run build`,
+   `validate-data`, `validate-i18n`), Biome или ESLint.
+3. Клиентский `strict`: 1946 ошибок (1067 `TS7006`, 355 `TS7005`,
+   245 `TS2339`, 102 `TS7034`, 80 `TS7053`). Начинать с новых файлов и
+   модулей по одному, не разом.
+4. P3-чистка: мёртвый `damageOutsideRange`, мёртвое поле `stopAtRange`,
+   14 неиспользуемых серверных символов под `noUnusedLocals`.
+5. Rate-limit: сейчас process-local и сбрасывается рестартом. Если сервер
+   окажется за reverse-proxy, нужен `trustProxy`/ключ по `X-Forwarded-For`.
+6. Продуктовый бэклог: abilities у высокоуровневых мобов (42/48 пустые,
+   из них 18 boss-tier), 5 резервных видов, лазер роботов, городские
+   хотспоты, ракетный blast у мобов.
+7. Арт: 10 loot-иконок 32×32 без исходников; свитки делят 4 иконки;
+   исходники лаунчеров/Gauss/energy 2.2–6.5:1 (нужен реген 1.6:1).
 
 ## Known issues
 
-- HTTPS push fails through the VS Code credential helper; SSH push works.
-- An old load-test server may still run on `127.0.0.1:3101` with `/tmp/opencode/loadtest2.log`. It is separate from the game on `:3000`.
-- `tsx watch` can die if it restarts while `data/quests.json` and `server/schemas/quests.ts` are temporarily inconsistent. Restart by touching `server/index.ts`.
-- `npm run validate-data` prints 10 expected non-fatal `levelRange` warnings; do not “fix” them without a separate balance task.
-- Set HP/AP and dodge live in the `GET /api/character` reply and the battle participant; they do not rewrite `characters.hp_max/ap_max`, so out-of-battle rest and regeneration still cap at the persisted maximum. Set/perk/profession armor and set dodge now follow the participant that is hit, including PvP and co-op.
-- Online regeneration needs a live client poll: closing the tab or hiding it for more than two minutes stops the ticks, and battle time never pays regeneration.
-- `README.md` is a high-level overview, not an exhaustive spec; executable code and tests win.
-- Launchers have no dedicated rocket ammo: `ammoType: heavy` is an abstraction, not a ballistic model.
-- Mob shots draw the generic bullet tracer because the battle participant does not carry weapon tags; only the player's inventory knows whether a mob would use a rocket/laser. Player effects are fully profiled.
-- `thicken_icons.py` is still required for Gauss, energy and the 32 launchers (source art 2.2–6.5:1); a future re-cut must ask for 1.6:1.
-- Item icons are still 32×32 runtime PNGs. The gear screen shows them at 64px (weapons 84px after the 1.32 scale), so the large slots are an upscale, not native 64×64 art.
-- Recipe scrolls share four icons; a per-item scroll icon does not exist by design.
-- The `tz_*` block (234 items: 195 armor, 39 weapons) is generated high-level content, not a wholesale TZ import: armor stats were scaled from the game's own tier-8 templates for levels 9-21, icons cloned from those templates, and only weapon names/base damage came from `design.xml`. The 24 base sets are the generated doc-18 art; these 39 sets were the "next level" variants. Their armour is normalized by `scripts/normalize-variant-armor.py` to the base set of the same tier/class plus 0-8% (e.g. `tz_l21_agony` 204 vs `colossus` 189). They are still mostly dead content: shops list them with `qty: 0`, tier 6 has no recipe/loot/mission/blueprint source, and only tier 7-8 can surface through offers/caravans. Weapons and variant prices keep the old curve; the open issue is a source pass.
-- Medicine skill keeps the absolute `value × 0.2` curve (+20 HP at skill 100); only the armor skill was moved to the level-scaled model.
+- Set HP/AP и dodge не переписывают `characters.hp_max/ap_max`: отдых и
+  регенерация вне боя капятся сохранённым максимумом.
+- Онлайн-регенерация требует открытой вкладки; бой и оффлайн не тикают.
+- `tsx watch` может умереть при временно несогласованных `data/quests.json`
+  и `server/schemas/quests.ts`; лечится `touch server/index.ts`.
+- `validate-data` печатает ожидаемые `levelRange` warnings — не «чинить»
+  без отдельной балансовой задачи.
+- Medicine skill остаётся абсолютной кривой (`value × 0.2`); armor skill
+  уже уровневая.
+- Мобы стреляют общим трейсером: участник не несёт теги оружия, поэтому
+  моб с ракетницей не вызывает `applyRocketBlast`.
+- 10 loot-иконок остаются 32×32; свитки рецептов делят 4 иконки.
+- Комментарий в `server/db/character-repo.ts` всё ещё говорит, что foreign
+  keys выключены, хотя `db.pragma('foreign_keys')` возвращает `1`.
+- Cookie `tw_sid` без `Secure`, потому что TLS не поддерживается (LAN);
+  rate-limit логина не сохраняется между рестартами.
+- HTTPS push через VS Code credential helper не работает, SSH работает
+  (локальная среда).
+
+## Внешнее ревью (2026-12-11)
+
+Сырые отчёты: `journal/audit11122026_1.txt` (бой),
+`journal/audit11122026_2.txt` (экономика),
+`journal/audit11122026_3.txt` (данные/API). Это гипотезы, а не факты:
+отчёт №1 не запускал тесты/симуляцию, отчёты №2–№3 сделаны по чужому
+коммиту `b3c9869`, где ещё нет `strategy.ts`/`sim-strategy.ts`.
+
+Подтверждено и исправлено: `damageReduction` не работал против выстрелов
+игрока и взрывов; `location_pois` переживал удаление персонажа; продажа
+в магазине платила 50% там, где каталог показывал 70%.
+
+Проверено и не подтвердилось на HEAD: unsalted SHA-256 (сейчас scrypt),
+обход `MCP_TEST_API` по hostname, RCE через тело профессии, таблица
+`battle_participants`, «караван теряет лут без компенсации», износ
+комбинезона ×4, aim до 100%, двойной ammo-settle, `meleeMaxDamage` без
+износа.
+
+## Closed (свежее)
+
+- 2026-12-11: карта территории и баланс OOS; гарнизоны, нейтралы, агенты,
+  стратегическая экономика; фиксы щита, POI, тренда магазина, rate-limit
+  логина, Node 22 pin. Отчёты ревью закоммичены как `docs/journal/audit*`.
+- 2026-12-10: рынок и лоты, военкомат, профессии, броня, иконки 96×96,
+  карта биомов и общие фоны. Полная история — `docs/journal/`.
