@@ -2542,6 +2542,7 @@
   "ui.auth.error.invalid_login": "Логин: 3–20 символов, буквы, цифры, _ . -",
   "ui.auth.error.invalid_password": "Пароль должен быть не короче 6 символов.",
   "ui.auth.error.login_taken": "Этот логин уже занят.",
+  "ui.auth.error.too_many_attempts": "Слишком много неудачных попыток. Подожди 15 минут.",
   "ui.auth.hint.empty": "Введи логин и пароль.",
   "ui.auth.hint.login": "Логин 3–20 символов: буквы, цифры, _ . -",
   "ui.auth.hint.register": "Логин 3–20 символов, пароль не короче 6 символов.",

@@ -2542,6 +2542,7 @@
   "ui.auth.error.invalid_login": "Login: 3–20 characters, letters, digits, _ . -",
   "ui.auth.error.invalid_password": "Password must be at least 6 characters.",
   "ui.auth.error.login_taken": "This login is already taken.",
+  "ui.auth.error.too_many_attempts": "Too many failed attempts. Wait 15 minutes.",
   "ui.auth.hint.empty": "Enter login and password.",
   "ui.auth.hint.login": "Login: 3–20 characters, letters, digits, _ . -",
   "ui.auth.hint.register": "Login: 3–20 characters, password at least 6 characters.",

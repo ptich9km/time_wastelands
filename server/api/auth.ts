@@ -15,6 +15,11 @@ import {
   clearedSessionCookie,
   verifyCredentials,
 } from '../auth/accounts';
+import {
+  clearLoginFailures,
+  isLoginBlocked,
+  recordLoginFailure,
+} from '../auth/rate-limit';
 import { listCharacters } from '../db/character-repo';
 import { runWithCharacter } from '../db/context';
 
@@ -127,10 +132,17 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.post<{ Body: unknown }>('/api/auth/login', async (req, reply) => {
     const body = (req.body ?? {}) as { login?: unknown; password?: unknown };
+    const ip = req.ip;
+    const login = typeof body.login === 'string' ? body.login : '';
+    if (isLoginBlocked(ip, login)) {
+      return reply.status(429).send({ error: 'too_many_attempts' });
+    }
     const account = verifyCredentials(app.db, body.login, body.password);
     if (!account) {
+      recordLoginFailure(ip, login);
       return reply.status(401).send({ error: 'invalid_credentials' });
     }
+    clearLoginFailures(ip, login);
     const token = createSession(app.db, account.id);
     reply.header('set-cookie', sessionCookie(token));
     const characters = listCharacters(app.db, account.id);

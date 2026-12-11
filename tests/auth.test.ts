@@ -17,6 +17,7 @@ import { lobbyWebsocketPlugin } from '../server/ws/lobby';
 import { createCharacter } from '../server/game/entities/character';
 import { addItem, getInventory } from '../server/db/inventory-repo';
 import { getCharacter } from '../server/db/character-repo';
+import { resetLoginRateLimits } from '../server/auth/rate-limit';
 
 const gameData: GameData = loadGameData(path.resolve('data'));
 const START = gameData.world.startLocationId;
@@ -49,6 +50,7 @@ describe('v0.4 auth and character list', () => {
   let app: FastifyInstance;
 
   beforeEach(async () => {
+    resetLoginRateLimits();
     db = makeDb();
     app = await makeApp(db);
   });
@@ -136,6 +138,34 @@ describe('v0.4 auth and character list', () => {
     });
     expect(good.statusCode).toBe(200);
     expect(cookieOf(good)).toMatch(/^tw_sid=[0-9a-f]{64}$/);
+  });
+
+  it('throttles login after five failures and resets on success', async () => {
+    await app.inject({
+      method: 'POST',
+      url: '/api/auth/register',
+      payload: { login: 'player1', password: 'secret1' },
+    });
+    const login = (password: string, name = 'player1') =>
+      app.inject({
+        method: 'POST',
+        url: '/api/auth/login',
+        payload: { login: name, password },
+      });
+
+    for (let i = 0; i < 4; i += 1) expect((await login('wrong')).statusCode).toBe(401);
+    expect((await login('secret1')).statusCode).toBe(200); // success clears the counter
+
+    for (let i = 0; i < 4; i += 1) expect((await login('wrong')).statusCode).toBe(401);
+    expect((await login('secret1')).statusCode).toBe(200); // reset really happened
+
+    for (let i = 0; i < 5; i += 1) expect((await login('wrong')).statusCode).toBe(401);
+    const blocked = await login('secret1');
+    expect(blocked.statusCode).toBe(429);
+    expect(blocked.json().error).toBe('too_many_attempts');
+
+    // The limit is per IP + login pair, not global.
+    expect((await login('secret1', 'player2')).statusCode).toBe(401);
   });
 
   it('allows six characters and refuses the seventh', async () => {

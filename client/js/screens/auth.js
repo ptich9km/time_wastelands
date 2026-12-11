@@ -9,6 +9,7 @@ const KNOWN_ERRORS = new Set([
   'invalid_login',
   'invalid_password',
   'login_taken',
+  'too_many_attempts',
 ]);
 
 function errorText(code) {
