@@ -32,7 +32,7 @@ assignment в условии, дублирующий `else if`, мёртвые �
 `js/map-biomes.js`, `js/portraits.js`, `js/battle/backgrounds.js`,
 `js/battle/hex.js`, `js/battle/mob-sprites.js`,
 `js/battle/weapon-effects.js`, `js/screens/feed.js`,
-`js/screens/item-filters.js`, `js/tooltip.js`.
+`js/screens/item-filters.js`, `js/screens/missions.js`, `js/tooltip.js`.
 
 Порядок для следующего модуля:
 
@@ -41,9 +41,10 @@ assignment в условии, дублирующий `else if`, мёртвые �
 3. `npm run typecheck:client:strict` должен быть зелёным.
 4. Только после этого двигаться дальше.
 
-Полный `--strict` по всему клиенту сейчас даёт **1721** ошибку (было 1946;
-закрыты 12 модулей: api, i18n, item-stats, map-biomes, portraits,
-backgrounds, hex, mob-sprites, weapon-effects, feed, item-filters, tooltip).
+Полный `--strict` по всему клиенту сейчас даёт **1703** ошибки (было 1946;
+закрыты 13 модулей: api, i18n, item-stats, map-biomes, portraits,
+backgrounds, hex, mob-sprites, weapon-effects, feed, item-filters, missions,
+tooltip).
 Включать всё разом нельзя: это заблокирует CI на тысячах аннотаций. Список
 переведённых файлов растёт постепенно.
 

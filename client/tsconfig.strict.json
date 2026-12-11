@@ -15,6 +15,7 @@
     "js/battle/weapon-effects.js",
     "js/screens/feed.js",
     "js/screens/item-filters.js",
+    "js/screens/missions.js",
     "js/tooltip.js"
   ]
 }

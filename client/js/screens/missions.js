@@ -22,10 +22,38 @@ const MISSION_ERRORS = new Set([
   'no_character',
 ]);
 
+/**
+ * @typedef {object} MissionLike
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {string} officeLocationId
+ * @property {number} minLevel
+ * @property {number} maxLevel
+ * @property {number} minRank
+ * @property {number} fee
+ * @property {number} roomsCount
+ * @property {string[]} roomNameKeys
+ * @property {{ money: number, reputation: number, perkPoints: number }} rewards
+ * @property {number} completions
+ * @property {{ itemId: string, qty: number }[]} kit
+ * @property {boolean} canAccept
+ * @property {string} [reason]
+ */
+
+/** @param {string | null | undefined} code */
 function missionErrorText(code) {
-  return t(MISSION_ERRORS.has(code) ? `ui.mission.error.${code}` : 'ui.error.data');
+  const key = code ?? '';
+  return t(MISSION_ERRORS.has(key) ? `ui.mission.error.${key}` : 'ui.error.data');
 }
 
+/**
+ * @template {keyof HTMLElementTagNameMap} K
+ * @param {K} tag
+ * @param {string} [className]
+ * @param {string} [text]
+ * @returns {HTMLElementTagNameMap[K]}
+ */
 function el(tag, className, text) {
   const node = document.createElement(tag);
   if (className) node.className = className;
@@ -33,10 +61,15 @@ function el(tag, className, text) {
   return node;
 }
 
+/**
+ * @param {{ itemId: string, qty: number }[]} items
+ * @returns {string}
+ */
 function itemNames(items) {
   return items.map((entry) => `${entry.itemId} ×${entry.qty}`).join(', ');
 }
 
+/** @param {MissionLike} mission */
 function rewardLine(mission) {
   const parts = [];
   if (mission.rewards.money > 0) {
@@ -51,6 +84,13 @@ function rewardLine(mission) {
   return parts.join(' · ');
 }
 
+/**
+ * @param {MissionLike} mission
+ * @param {number} index
+ * @param {number} currentRoom
+ * @param {boolean} passed
+ * @returns {HTMLElement}
+ */
 function roomRow(mission, index, currentRoom, passed) {
   const card = el('div', 'dungeon-room');
   const boss = index === mission.roomsCount - 1;
@@ -72,6 +112,10 @@ function roomRow(mission, index, currentRoom, passed) {
   return card;
 }
 
+/**
+ * @param {Element} container
+ * @param {{ onBack?: (locationId?: string) => void, onBattle?: (battleId: string) => void }} [options]
+ */
 export async function renderMissions(container, options = {}) {
   const [missionsRes, charRes] = await Promise.all([
     getMissions().catch(() => ({ status: 0, data: null })),
@@ -79,7 +123,10 @@ export async function renderMissions(container, options = {}) {
   ]);
   const character = charRes?.data?.character ?? null;
   const payload = missionsRes.data;
-  const missionById = new Map((payload?.missions ?? []).map((m) => [m.id, m]));
+  /** @type {Map<string, MissionLike>} */
+  const missionById = new Map(
+    (payload?.missions ?? []).map((/** @type {MissionLike} */ m) => [m.id, m]),
+  );
 
   const wrap = el('div', 'dungeon-screen');
   const header = el('div', 'dungeon-header');
@@ -150,7 +197,7 @@ export async function renderMissions(container, options = {}) {
     body.replaceChildren();
     const currentOffice = payload?.officeLocationId ?? null;
     const visible = (payload?.missions ?? []).filter(
-      (mission) => mission.officeLocationId === currentOffice,
+      (/** @type {MissionLike} */ mission) => mission.officeLocationId === currentOffice,
     );
     if (!currentOffice || visible.length === 0) {
       body.append(el('p', 'dungeon-empty', t('ui.mission.office_hint')));
@@ -193,6 +240,7 @@ export async function renderMissions(container, options = {}) {
     }
   }
 
+  /** @param {MissionLike} mission */
   async function accept(mission) {
     errorEl.textContent = '';
     const { status, data } = await missionAccept(mission.id).catch(() => ({
