@@ -28,10 +28,10 @@ assignment в условии, дублирующий `else if`, мёртвые �
 
 `client/tsconfig.json` остаётся мягким (`strict: false`), но появился
 `client/tsconfig.strict.json`: он включает `strict: true` только для уже
-переведённых файлов. Сейчас там `js/api.js`, `js/i18n.js`, `js/item-stats.js`,
-`js/map-biomes.js`, `js/portraits.js`, `js/battle/backgrounds.js`,
-`js/battle/hex.js`, `js/battle/mob-sprites.js`,
-`js/battle/weapon-effects.js`, `js/screens/feed.js`,
+переведённых файлов. Сейчас там `js/api.js`, `js/i18n.js`, `js/icons.js`,
+`js/item-stats.js`, `js/map-biomes.js`, `js/portraits.js`,
+`js/battle/backgrounds.js`, `js/battle/hex.js`, `js/battle/mob-sprites.js`,
+`js/battle/weapon-effects.js`, `js/screens/bank.js`, `js/screens/feed.js`,
 `js/screens/item-filters.js`, `js/screens/missions.js`, `js/tooltip.js`.
 
 Порядок для следующего модуля:
@@ -41,10 +41,10 @@ assignment в условии, дублирующий `else if`, мёртвые �
 3. `npm run typecheck:client:strict` должен быть зелёным.
 4. Только после этого двигаться дальше.
 
-Полный `--strict` по всему клиенту сейчас даёт **1703** ошибки (было 1946;
-закрыты 13 модулей: api, i18n, item-stats, map-biomes, portraits,
-backgrounds, hex, mob-sprites, weapon-effects, feed, item-filters, missions,
-tooltip).
+Полный `--strict` по всему клиенту сейчас даёт **1662** ошибки (было 1946;
+закрыты 15 модулей: api, i18n, icons, item-stats, map-biomes, portraits,
+backgrounds, hex, mob-sprites, weapon-effects, bank, feed, item-filters,
+missions, tooltip).
 Включать всё разом нельзя: это заблокирует CI на тысячах аннотаций. Список
 переведённых файлов растёт постепенно.
 

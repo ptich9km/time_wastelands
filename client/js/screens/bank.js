@@ -9,6 +9,7 @@ import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 
+/** @type {Record<string, string>} */
 const QUALITY_COLORS = {
   common: '#d4c9b8',
   blue: '#4a9eff',
@@ -16,24 +17,50 @@ const QUALITY_COLORS = {
   purple: '#b56cff',
 };
 
+/**
+ * @typedef {object} BankEntry
+ * @property {string} [itemId]
+ * @property {number} [bankId]
+ * @property {number} [inventoryId]
+ * @property {number} [qty]
+ * @property {number} [rounds]
+ * @property {string | null} [equippedSlot]
+ * @property {string} [quality]
+ * @property {any} [item]
+ * @property {any} [baseItem]
+ * @property {{ current: number, max: number }} [condition]
+ */
+
+/**
+ * @param {BankEntry} entry
+ * @returns {string}
+ */
 function itemLabel(entry) {
   const item = entry.item;
-  if (!item) return entry.itemId;
+  if (!item) return entry.itemId ?? '';
   return t(item.nameKey);
 }
 
+/** @param {BankEntry} entry */
 function conditionText(entry) {
   const c = entry.condition;
   if (!c) return '';
   return ` · ${c.current}/${c.max}`;
 }
 
+/** @param {BankEntry} entry */
 function ammoRounds(entry) {
   if (entry.item?.type !== 'ammo') return null;
   const perPack = Math.max(1, entry.item?.charges ?? 1);
-  return entry.rounds > 0 ? (entry.qty - 1) * perPack + entry.rounds : entry.qty * perPack;
+  const qty = entry.qty ?? 0;
+  const rounds = entry.rounds ?? 0;
+  return rounds > 0 ? (qty - 1) * perPack + rounds : qty * perPack;
 }
 
+/**
+ * @param {Element} root
+ * @param {{ onBack?: () => void, onCharacter?: () => void, onCharacterUpdated?: (character: any) => void }} [options]
+ */
 export async function renderBank(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'bank-screen';
@@ -69,9 +96,11 @@ export async function renderBank(root, options = {}) {
   wrap.append(head, errorEl, layout);
   root.replaceChildren(wrap);
 
+  /** @type {BankEntry[]} */
   let bank = [];
+  /** @type {BankEntry[]} */
   let inventory = [];
-  /** @type {{ side: 'bank' | 'inventory', entry: any } | null} */
+  /** @type {{ side: 'bank' | 'inventory', entry: BankEntry } | null} */
   let selected = null;
 
   async function load() {
@@ -84,17 +113,20 @@ export async function renderBank(root, options = {}) {
     bank = bankRes.data.bank ?? [];
     if (bankRes.data.character) options.onCharacterUpdated?.(bankRes.data.character);
     // Keep the selection alive across a reload, drop it when the row is gone.
-    if (selected?.side === 'bank') {
-      selected = bank.find((entry) => entry.bankId === selected.entry.bankId)
-        ? { side: 'bank', entry: bank.find((entry) => entry.bankId === selected.entry.bankId) }
-        : null;
-    } else if (selected?.side === 'inventory') {
-      const row = inventory.find((entry) => entry.inventoryId === selected.entry.inventoryId);
+    const current = selected;
+    if (current?.side === 'bank') {
+      const match = bank.find((entry) => entry.bankId === current.entry.bankId);
+      selected = match ? { side: 'bank', entry: match } : null;
+    } else if (current?.side === 'inventory') {
+      const row = inventory.find((entry) => entry.inventoryId === current.entry.inventoryId);
       selected = row ? { side: 'inventory', entry: row } : null;
     }
     render();
   }
 
+  /**
+   * @param {() => Promise<{ status: number, data: any }>} action
+   */
   async function act(action) {
     errorEl.textContent = '';
     const res = await action();
@@ -106,7 +138,12 @@ export async function renderBank(root, options = {}) {
     await load();
   }
 
-  /** One grid cell, same markup as the inventory screen. */
+  /**
+   * One grid cell, same markup as the inventory screen.
+   * @param {BankEntry} entry
+   * @param {'bank' | 'inventory'} side
+   * @returns {HTMLButtonElement}
+   */
   function cell(entry, side) {
     const el = document.createElement('button');
     el.type = 'button';
@@ -114,9 +151,13 @@ export async function renderBank(root, options = {}) {
     if (entry.quality) el.dataset.quality = entry.quality;
     if (entry.item?.type) el.dataset.itemType = entry.item.type;
     el.setAttribute('aria-label', itemLabel(entry));
-    if (selected?.side === side &&
-        (side === 'bank' ? selected.entry.bankId === entry.bankId
-                         : selected.entry.inventoryId === entry.inventoryId)) {
+    const current = selected;
+    if (
+      current?.side === side &&
+      (side === 'bank'
+        ? current.entry.bankId === entry.bankId
+        : current.entry.inventoryId === entry.inventoryId)
+    ) {
       el.classList.add('is-selected');
     }
     const iconWrap = document.createElement('span');
@@ -125,11 +166,12 @@ export async function renderBank(root, options = {}) {
     const name = document.createElement('span');
     name.className = 'inv-item-name';
     name.textContent = itemLabel(entry);
-    name.style.color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+    name.style.color = QUALITY_COLORS[entry.quality ?? 'common'] ?? QUALITY_COLORS.common;
     el.append(iconWrap, name);
     const rounds = ammoRounds(entry);
+    const qty = entry.qty ?? 0;
     const badge = rounds !== null ? t('ui.inventory.ammo_count', { n: rounds })
-      : entry.qty > 1 ? `×${entry.qty}` : '';
+      : qty > 1 ? `×${qty}` : '';
     if (badge) {
       const qty = document.createElement('span');
       qty.className = 'inv-item-qty';
@@ -144,15 +186,23 @@ export async function renderBank(root, options = {}) {
     // card remains the place for a custom quantity.
     el.addEventListener('dblclick', () => {
       if (side === 'inventory') {
-        if (entry.equippedSlot !== null) return;
-        void act(() => depositBankItem(entry.inventoryId, 1));
+        const inventoryId = entry.inventoryId;
+        if (entry.equippedSlot !== null || inventoryId === undefined) return;
+        void act(() => depositBankItem(inventoryId, 1));
       } else {
-        void act(() => withdrawBankItem(entry.bankId, 1));
+        const bankId = entry.bankId;
+        if (bankId !== undefined) void act(() => withdrawBankItem(bankId, 1));
       }
     });
     return el;
   }
 
+  /**
+   * @param {string} nameKey
+   * @param {BankEntry[]} entries
+   * @param {'bank' | 'inventory'} side
+   * @returns {HTMLElement}
+   */
   function section(nameKey, entries, side) {
     const sectionEl = document.createElement('section');
     sectionEl.className = 'bank-section';
@@ -198,10 +248,10 @@ export async function renderBank(root, options = {}) {
     const name = document.createElement('p');
     name.className = 'bank-detail-name';
     name.textContent = itemLabel(entry);
-    name.style.color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+    name.style.color = QUALITY_COLORS[entry.quality ?? 'common'] ?? QUALITY_COLORS.common;
     const meta = document.createElement('p');
     meta.className = 'bank-meta';
-    meta.textContent = `${t('ui.bank.qty')}: ${entry.qty}${conditionText(entry)}`;
+    meta.textContent = `${t('ui.bank.qty')}: ${entry.qty ?? 0}${conditionText(entry)}`;
     titleEl.append(name, meta);
     headEl.append(icon, titleEl);
     detail.append(headEl);
@@ -219,13 +269,13 @@ export async function renderBank(root, options = {}) {
     const controls = document.createElement('div');
     controls.className = 'bank-detail-controls';
     let qtyInput = null;
-    if (entry.qty > 1) {
+    if ((entry.qty ?? 0) > 1) {
       qtyInput = document.createElement('input');
       qtyInput.type = 'number';
       qtyInput.className = 'bank-qty';
       qtyInput.min = '1';
-      qtyInput.max = String(entry.qty);
-      qtyInput.value = String(entry.qty);
+      qtyInput.max = String(entry.qty ?? 0);
+      qtyInput.value = String(entry.qty ?? 0);
       qtyInput.setAttribute('aria-label', t('ui.bank.qty'));
       controls.append(qtyInput);
     }
@@ -235,14 +285,18 @@ export async function renderBank(root, options = {}) {
       btn.textContent = t('ui.bank.button.deposit');
       btn.disabled = entry.equippedSlot !== null;
       btn.addEventListener('click', () => {
+        const inventoryId = entry.inventoryId;
+        if (inventoryId === undefined) return;
         const qty = qtyInput ? Number(qtyInput.value) : 1;
-        void act(() => depositBankItem(entry.inventoryId, qty));
+        void act(() => depositBankItem(inventoryId, qty));
       });
     } else {
       btn.textContent = t('ui.bank.button.withdraw');
       btn.addEventListener('click', () => {
+        const bankId = entry.bankId;
+        if (bankId === undefined) return;
         const qty = qtyInput ? Number(qtyInput.value) : 1;
-        void act(() => withdrawBankItem(entry.bankId, qty));
+        void act(() => withdrawBankItem(bankId, qty));
       });
     }
     controls.append(btn);
