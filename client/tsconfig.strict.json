@@ -3,5 +3,17 @@
   "compilerOptions": {
     "strict": true
   },
-  "include": ["js/api.js", "js/i18n.js", "js/item-stats.js", "js/battle/hex.js", "js/battle/weapon-effects.js", "js/tooltip.js"]
+  "include": [
+    "js/api.js",
+    "js/i18n.js",
+    "js/item-stats.js",
+    "js/map-biomes.js",
+    "js/portraits.js",
+    "js/battle/backgrounds.js",
+    "js/battle/hex.js",
+    "js/battle/mob-sprites.js",
+    "js/battle/weapon-effects.js",
+    "js/screens/item-filters.js",
+    "js/tooltip.js"
+  ]
 }

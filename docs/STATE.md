@@ -34,19 +34,22 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
   (клиент пока `strict: false`).
 - `npm run lint`: Biome 2.6, 0 диагностик. `noNonNullAssertion` и
   `useOptionalChain` выключены осознанно (`docs/lint.md`).
-- `npm run typecheck:client:strict`: зелёный для шести модулей (`api.js`,
-  `i18n.js`, `item-stats.js`, `battle/hex.js`, `battle/weapon-effects.js`,
-  `tooltip.js`); полный strict по клиенту — 1758 ошибок.
+- `npm run typecheck:client:strict`: зелёный для 11 модулей (`api.js`,
+  `i18n.js`, `item-stats.js`, `map-biomes.js`, `portraits.js`,
+  `battle/backgrounds.js`, `battle/hex.js`, `battle/mob-sprites.js`,
+  `battle/weapon-effects.js`, `screens/item-filters.js`, `tooltip.js`);
+  полный strict по клиенту — 1735 ошибок.
 - `validate-data`: валидно + ожидаемые `levelRange` warnings.
   `validate-i18n`: ru/en по 5131 ключу.
 
 ## Next
 
-1. Клиентский `strict`: переведены `api.js`, `i18n.js`, `item-stats.js`,
-   `battle/hex.js`, `battle/weapon-effects.js`, `tooltip.js`
-   (`client/tsconfig.strict.json` + CI). Полный strict — 1758 ошибок
-   (1067 `TS7006`, 355 `TS7005`, 245 `TS2339`, 102 `TS7034`, 80 `TS7053`).
-   Следующие модули добавлять в strict-конфиг по одному.
+1. Клиентский `strict`: переведены 11 модулей (`api.js`, `i18n.js`,
+   `item-stats.js`, `map-biomes.js`, `portraits.js`, `battle/backgrounds.js`,
+   `battle/hex.js`, `battle/mob-sprites.js`, `battle/weapon-effects.js`,
+   `screens/item-filters.js`, `tooltip.js`) в `client/tsconfig.strict.json`.
+   Полный strict — 1735 ошибок (1067 `TS7006`, 355 `TS7005`, 245 `TS2339`,
+   102 `TS7034`, 80 `TS7053`). Следующие модули добавлять по одному.
 2. P3-чистка: мёртвый `damageOutsideRange`, мёртвое поле `stopAtRange`.
 3. Rate-limit: сейчас process-local и сбрасывается рестартом. Если сервер
    окажется за reverse-proxy, нужен `trustProxy`/ключ по `X-Forwarded-For`.
@@ -103,7 +106,8 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
   README переписан под текущую игру, добавлен favicon (SVG + 32/180 PNG).
   Biome 2.6 настроен, первый lint-проход чистый; GitHub Actions на Node 22
   запускает lint, тесты, обе проверки типов, strict-проверку клиента и
-  валидацию данных/переводов. На strict переведены `api.js`, `i18n.js`,
-  `item-stats.js`, `battle/hex.js`, `battle/weapon-effects.js` и `tooltip.js`.
+  валидацию данных/переводов. На strict переведены 11 модулей: api, i18n,
+  item-stats, map-biomes, portraits, backgrounds, hex, mob-sprites,
+  weapon-effects, item-filters, tooltip.
 - 2026-12-10: рынок и лоты, военкомат, профессии, броня, иконки 96×96,
   карта биомов и общие фоны. Полная история — `docs/journal/`.
