@@ -2,7 +2,7 @@
 
 Updated: 2026-12-11
 Branch: `master`
-Last pushed commit: `8d961bf` (`fix: explain missing materials in weapon upgrades`).
+Last pushed commit: `cc5fde9` (`feat: deepen strategic economy and stabilize mine agents`).
 - Living world (2026-12-11): two-level simulation. `server/game/world/strategy.ts` owns OOS faction resources, location control, garrisons and relations (5-minute lazy tick, 96-tick catch-up); the player's current location + direct neighbours form the Bubble and cannot be captured by an OOS roll. `GET /api/world`, `/api/location/:id` and `/api/feed` expose `strategy`; the chronicle renders factions and war/capture events. Neutral locations are valid expansion targets. See `docs/world-simulation.md`.
 - Bubble materialization (2026-12-11): `activeControllerId`/`activeFaction`/`garrison`/`unrest` ride on map and location payloads; map/nearby/location screens prefer the dynamic controller; shop and offer prices use `effectiveControllerId`; `materializeLocationControl()` converts one neutral/corsair local into a living representative of a captured location's controller. Full garrison squads are still future work.
 - Garrison assault (2026-12-11): `server/game/world/garrison.ts` turns `garrison` into a 1–6 squad (captain + guards). `POST /api/location/:id/garrison/attack` starts a normal battle with context fields; `garrisonMobsForState()` rebuilds the squad for every action/sync. Victory writes the character faction back to `location_strategy`, leaves 35% garrison, raises unrest and writes `faction_capture`; neutral characters liberate the location. The location screen has a «Штурм гарнизона» button.
