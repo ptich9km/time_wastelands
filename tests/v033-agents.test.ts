@@ -179,6 +179,35 @@ describe('v0.33 real battle against an agent', () => {
     expect(res.statusCode, res.body).toBe(201);
     await app.close();
   });
+
+  it('returns agent_moved when the target is no longer in the location', async () => {
+    ensureAgentTick(db, gameData, 1_000, steady);
+    const agent = listAgents(db)[0];
+    agent.locationId = 'billy_bounce_mine';
+    saveAgent(db, agent);
+    updateCharacter(db, { id: 1, location_id: 'zarya' });
+    const app: FastifyInstance = Fastify();
+    app.decorate('db', db);
+    app.decorate('gameData', gameData);
+    await app.register(agentRoutes);
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/agents/${agent.id}/attack`,
+      payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('agent_moved');
+    await app.close();
+  });
+
+  it('keeps a tired agent in a mine instead of sending it home', () => {    ensureAgentTick(db, gameData, 1_000, steady);
+    const agent = listAgents(db)[0];
+    agent.locationId = 'billy_bounce_mine';
+    agent.stamina = 10;
+    saveAgent(db, agent);
+    ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, steady);
+    expect(getAgent(db, agent.id)!.locationId).toBe('billy_bounce_mine');
+  });
 });
 
 describe('v0.33 hostile agents', () => {

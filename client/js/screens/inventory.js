@@ -489,7 +489,10 @@ function mountInventory(host, options, embedded) {
         if (updated) renderDetail(updated);
       } else {
         const code = res.data?.error ?? 'not_found';
-        errorEl.textContent = t(`ui.inventory.error.${code}`);
+        errorEl.textContent =
+          code === 'missing_resources'
+            ? t('ui.inventory.error.missing_repair_resources')
+            : t(`ui.inventory.error.${code}`);
       }
     }
 

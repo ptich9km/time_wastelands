@@ -382,7 +382,14 @@ printf '%s  Лог сервера ниже (сообщения вида {"level"
 printf '\n'
 
 tsx_args=("$tsx_cli")
-[[ "$NO_WATCH" -eq 1 ]] || tsx_args+=(watch)
+# The admin console needs the child's exit code 75 to reach this loop. `tsx
+# watch` keeps running after the child exits, so an interactive session runs
+# without the watcher; non-interactive runs keep it.
+if [[ "$NO_WATCH" -eq 1 || ( -t 0 && "${ADMIN_CONSOLE:-1}" != "0" ) ]]; then
+  :
+else
+  tsx_args+=(watch)
+fi
 tsx_args+=(server/index.ts)
 
 while :; do

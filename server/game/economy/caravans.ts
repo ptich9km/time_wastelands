@@ -87,6 +87,20 @@ export function claimCaravan(
     markCaravan(db, caravanId, 'robbed', characterId);
     return null;
   }
+  // v0.49: the captured caravan feeds the player's faction stockpile even if
+  // the physical item does not fit. The convoy is still consumed.
+  if (factionId) {
+    const state = getFactionStrategy(db, factionId);
+    if (state) {
+      saveFactionStrategy(db, {
+        ...state,
+        supplies: state.supplies + 5,
+        scrap: state.scrap + 3,
+        polymer: state.polymer + 3,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }
   const fit = canFitEntries(db, [{ itemId: item.id, qty: 1 }], items);
   if (!fit.ok) {
     // The caravan is still consumed: the player chose to fight while already
@@ -103,20 +117,6 @@ export function claimCaravan(
     [],
     item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
   );
-  // v0.49: the captured caravan also feeds the player's faction stockpile, so
-  // strategic resources and the caravan economy are one loop.
-  if (factionId) {
-    const state = getFactionStrategy(db, factionId);
-    if (state) {
-      saveFactionStrategy(db, {
-        ...state,
-        supplies: state.supplies + 5,
-        scrap: state.scrap + 3,
-        polymer: state.polymer + 3,
-        updatedAt: new Date().toISOString(),
-      });
-    }
-  }
   markCaravan(db, caravanId, 'robbed', characterId);
   return item.id;
 }

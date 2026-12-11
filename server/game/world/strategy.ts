@@ -31,6 +31,10 @@ import {
 export const STRATEGY_TICK_MS = 5 * 60 * 1000;
 export const STRATEGY_MAX_CATCHUP = 96;
 const STRATEGY_META_KEY = 'strategy_tick_at';
+/** Hard ceiling for a faction army; regeneration stops spending at the cap. */
+const MILITARY_CAP = 80;
+/** An army this large presses even a fortified target it is unlikely to take. */
+const ATTACK_COMMITMENT_ARMY = 40;
 
 function mulberry32(seed: number): () => number {
   let state = seed >>> 0;
@@ -121,10 +125,37 @@ export function bubbleForLocation(
   return bubble;
 }
 
+const NEUTRAL_GARRISON_BACKFILL_KEY = 'neutral_garrison_v049_migrated';
+
+function ensureMissingLocationStrategies(
+  db: Database.Database,
+  gameData: GameData,
+): void {
+  const existing = new Set(
+    listLocationStrategies(db).map((state) => state.locationId),
+  );
+  const now = new Date().toISOString();
+  const apply = db.transaction(() => {
+    for (const location of gameData.world.locations) {
+      if (existing.has(location.id)) continue;
+      saveLocationStrategy(db, {
+        locationId: location.id,
+        controllerId: location.controllingFaction ?? null,
+        garrison: initialGarrison(location),
+        unrest: 0,
+        resourceKind: resourceKind(location),
+        updatedAt: now,
+      });
+    }
+  });
+  apply();
+}
+
 function backfillNeutralGarrisons(
   db: Database.Database,
   gameData: GameData,
 ): void {
+  if (metaGet(db, NEUTRAL_GARRISON_BACKFILL_KEY)) return;
   const states = new Map(
     listLocationStrategies(db).map((state) => [state.locationId, state]),
   );
@@ -139,6 +170,7 @@ function backfillNeutralGarrisons(
         updatedAt: now,
       });
     }
+    metaSet(db, NEUTRAL_GARRISON_BACKFILL_KEY, '1');
   });
   apply();
 }
@@ -146,7 +178,9 @@ function backfillNeutralGarrisons(
 export function ensureStrategySeeded(db: Database.Database, gameData: GameData): void {
   if (listFactionStrategies(db).length > 0) {
     // v0.49: old saves seeded neutral locations with 0 militia; without this
-    // backfill the new local-claim route would reject them as no_garrison.
+    // one-time backfill the new local-claim route would reject them as
+    // no_garrison. The flag keeps a later liberation at 0 from being undone.
+    ensureMissingLocationStrategies(db, gameData);
     backfillNeutralGarrisons(db, gameData);
     return;
   }
@@ -190,6 +224,7 @@ export function ensureStrategySeeded(db: Database.Database, gameData: GameData):
       }
     }
     metaSet(db, STRATEGY_META_KEY, '0');
+    metaSet(db, NEUTRAL_GARRISON_BACKFILL_KEY, '1');
   });
   apply();
 }
@@ -198,6 +233,10 @@ function addIncome(
   faction: FactionStrategy,
   kind: string | null,
 ): void {
+  // Every controlled location feeds its own garrison; otherwise expansion into
+  // mines/ruins (which produce no supplies) is supply-negative and the layer
+  // collapses after a single game day.
+  faction.supplies += 1;
   if (!kind) return;
   if (kind === 'supplies') faction.supplies += 2;
   else if (kind === 'scrap') faction.scrap += 3;
@@ -214,6 +253,25 @@ function relationBetween(
 
 function allyOf(factionId: string): string | null {
   return FACTIONS.find((faction) => faction.id === factionId)?.allyId ?? null;
+}
+
+/**
+ * Whether a faction should commit its army to the chosen border target.
+ *
+ * A small army (< 40) holds when the target's garrison plus fortifications is
+ * above its expected attack (0.75 × military + ally support). Without this the
+ * faction attacked at the 10-army gate, lost, dropped below the gate again and
+ * never accumulated a real army. A large army still presses fortified targets
+ * so a war can grind a capital down instead of freezing on the border.
+ */
+export function shouldCommitAttack(
+  military: number,
+  defense: number,
+  allyAttack = 0,
+): boolean {
+  if (military < 10) return false;
+  if (military >= ATTACK_COMMITMENT_ARMY) return true;
+  return defense <= military * 0.75 + allyAttack;
 }
 
 function tickStrategy(
@@ -270,8 +328,17 @@ function tickStrategy(
 
   // 2. Peacetime military regeneration, paid from the same stockpile.
   for (const faction of factions.values()) {
-    if (faction.scrap >= 3 && faction.supplies >= 3) {
-      faction.military = Math.min(80, faction.military + 1);
+    // Every faction has a minimum strategic trickle (trade, black market,
+    // home production). Without it a faction whose territory has no mines or
+    // no supply sites can never rebuild an army and is locked out forever.
+    faction.supplies += 1;
+    faction.scrap += 1;
+    if (
+      faction.military < MILITARY_CAP &&
+      faction.scrap >= 3 &&
+      faction.supplies >= 3
+    ) {
+      faction.military = Math.min(MILITARY_CAP, faction.military + 1);
       faction.scrap -= 3;
       faction.supplies -= 3;
     }
@@ -310,14 +377,24 @@ function tickStrategy(
           nameKeyB: factionNameKey(b.factionId),
         });
       }
-    } else if (relation.state === 'peace' && relation.relation < -50 && rng() < 0.05) {
-      relation.state = 'war';
-      addFeedEvent(db, 'faction_war', {
-        factionA: a.factionId,
-        factionB: b.factionId,
-        nameKeyA: factionNameKey(a.factionId),
-        nameKeyB: factionNameKey(b.factionId),
-      });
+    } else if (relation.state === 'peace') {
+      // Peacetime relations drift toward neutral, but border incidents can
+      // still restart a war. Without this branch the map froze after the first
+      // truce because relation never moved again.
+      if (relation.relation > 0) relation.relation -= 1;
+      else relation.relation = Math.max(-100, relation.relation - 1);
+      if (rng() < 0.05) {
+        relation.relation = Math.max(-100, relation.relation - 15);
+      }
+      if (relation.relation <= -50) {
+        relation.state = 'war';
+        addFeedEvent(db, 'faction_war', {
+          factionA: a.factionId,
+          factionB: b.factionId,
+          nameKeyA: factionNameKey(a.factionId),
+          nameKeyB: factionNameKey(b.factionId),
+        });
+      }
     }
     relation.updatedAt = nowIso;
   }
@@ -362,13 +439,14 @@ function tickStrategy(
     if (candidates.length === 0) continue;
     candidates.sort((a, b) => a.defense - b.defense || a.location.id.localeCompare(b.location.id));
     const chosen = candidates[0]!;
-    attacked.add(faction.factionId);
     const ally = allyOf(faction.factionId);
     const allyState = ally ? factions.get(ally) : null;
     const allyAttack =
       allyState && ally && relationBetween(relations, faction.factionId, ally)?.state === 'alliance'
         ? allyState.military * 0.15
         : 0;
+    if (!shouldCommitAttack(faction.military, chosen.defense, allyAttack)) continue;
+    attacked.add(faction.factionId);
     const attackPower =
       faction.military * (0.5 + rng() * 0.5) + allyAttack;
     const defensePower =

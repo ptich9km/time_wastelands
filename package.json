@@ -6,6 +6,7 @@
     "validate-data": "tsx server/scripts/validate-data.ts",
     "validate-i18n": "tsx server/scripts/validate-i18n.ts",
     "sim": "tsx server/scripts/sim.ts",
+    "sim:strategy": "tsx server/scripts/sim-strategy.ts",
     "test": "vitest run"
   },
   "dependencies": {

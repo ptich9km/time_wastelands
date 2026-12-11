@@ -31,6 +31,29 @@ const SERVICE_DEFS = [
   ['dungeon', '💀', 'ui.map.service.dungeon'],
 ];
 
+// v0.50: the field is always larger than the viewport, so the whole world is
+// explored by scrolling instead of being squeezed into one static square.
+const MAP_BASE_MIN = 980;
+const MAP_BASE_MAX = 2000;
+
+export function mapBaseSize(viewportHeight) {
+  const available = Math.max(320, (viewportHeight || 768) - 234);
+  return Math.round(Math.min(MAP_BASE_MAX, Math.max(MAP_BASE_MIN, available * 2)));
+}
+
+// Faction territory wash and the bottom legend share one palette.
+export const FACTION_COLORS = {
+  soviet: '#a83232',
+  usa: '#4669a8',
+  europe: '#408c78',
+  china: '#c9a227',
+  neutral: '#8a8178',
+};
+export const MAP_FACTION_IDS = ['soviet', 'usa', 'europe', 'china'];
+
+const MAP_COLS = 12;
+const MAP_ROWS = 12;
+
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -173,6 +196,7 @@ export function renderMap(root, options) {
   const MAX_ZOOM = 16;
   let mapBounds = null;
   let redrawMarkers = () => {};
+  let centerOnCurrent = () => {};
   const zoomBar = document.createElement('div');
   zoomBar.className = 'map-zoom';
   const zoomOut = document.createElement('button');
@@ -214,16 +238,19 @@ export function renderMap(root, options) {
     const viewCenter = captureViewCenter();
     zoom = clamped;
     zoomLabel.textContent = `${zoom}×`;
-    // At 1x let CSS cap the square by viewport height; percentages above 1x
-    // intentionally overflow the scroll wrapper for zooming.
-    worldEl.style.width = zoom === 1 ? '' : `${zoom * 100}%`;
+    // The field is always bigger than the viewport: scrolling is the primary
+    // way to explore the world, zoom only multiplies the base size.
+    worldEl.style.width = `${mapBaseSize(window.innerHeight) * zoom}px`;
     gridWrap.classList.toggle('is-zoomed', zoom > 1);
     redrawMarkers();
     restoreViewCenter(viewCenter);
   };
   zoomOut.addEventListener('click', () => setZoom(zoom - 1));
   zoomIn.addEventListener('click', () => setZoom(zoom + 1));
-  zoomReset.addEventListener('click', () => setZoom(1));
+  zoomReset.addEventListener('click', () => {
+    setZoom(1);
+    centerOnCurrent();
+  });
   zoomBar.append(zoomOut, zoomLabel, zoomIn, zoomReset, refreshBtn);
   center.append(zoomBar);
 
@@ -231,6 +258,10 @@ export function renderMap(root, options) {
   errorEl.className = 'inline-error';
   const progressEl = document.createElement('div');
   progressEl.className = 'travel-progress';
+  // Permanent faction decoding under the field: the colours painted into the
+  // background must be explained without opening a collapsed legend.
+  const legendBar = document.createElement('div');
+  legendBar.className = 'map-legend-bar';
 
   const gridWrap = document.createElement('div');
   gridWrap.className = 'map-grid-wrap';
@@ -238,6 +269,7 @@ export function renderMap(root, options) {
   // selected route; HTML markers keep labels, tooltips and click targets.
   const worldEl = document.createElement('div');
   worldEl.className = 'map-world';
+  worldEl.style.width = `${mapBaseSize(typeof window === 'undefined' ? 768 : window.innerHeight)}px`;
   const svgNS = 'http://www.w3.org/2000/svg';
   const svg = document.createElementNS(svgNS, 'svg');
   svg.setAttribute('class', 'map-world-svg');
@@ -282,7 +314,6 @@ export function renderMap(root, options) {
   let suppressClickUntil = 0;
   gridWrap.addEventListener('pointerdown', (event) => {
     if (event.pointerType === 'touch' || event.button !== 0) return;
-    if (!gridWrap.classList.contains('is-zoomed')) return;
     dragState = {
       x: event.clientX,
       y: event.clientY,
@@ -320,7 +351,7 @@ export function renderMap(root, options) {
     event.preventDefault();
   }, true);
 
-  center.append(errorEl, progressEl, gridWrap);
+  center.append(errorEl, progressEl, gridWrap, legendBar);
 
   layout.append(sidebar, center);
   wrap.append(layout);
@@ -348,14 +379,6 @@ export function renderMap(root, options) {
   }
 
   legend.append(
-    legendGroup('ui.map.legend.factions', [
-      { icon: '☭', label: t('faction.soviet.name'), className: 'faction-soviet' },
-      { icon: '🦅', label: t('faction.usa.name'), className: 'faction-usa' },
-      { icon: '⚕', label: t('faction.europe.name'), className: 'faction-europe' },
-      { icon: '🐉', label: t('faction.china.name'), className: 'faction-china' },
-      { icon: '•', label: t('ui.map.legend.neutral'), className: 'faction-neutral' },
-      { icon: '🏳', label: t('ui.map.free_city'), className: 'faction-neutral' },
-    ]),
     legendGroup('ui.map.legend.events', [
       { icon: EVENT_ICONS.danger, label: t('ui.map.legend.event.danger') },
       { icon: EVENT_ICONS.loot, label: t('ui.map.legend.event.loot') },
@@ -390,6 +413,26 @@ export function renderMap(root, options) {
     const spanY = Math.max(1, bounds.maxY - bounds.minY);
     const leftPct = (x) => ((x - bounds.minX) / spanX) * 100;
     const topPct = (y) => ((y - bounds.minY) / spanY) * 100;
+
+    // v0.50: with a scrollable field the player must not open the map on an
+    // empty corner. Center the viewport on the current location once.
+    const centerOnPoint = (point) => {
+      const raf = typeof requestAnimationFrame === 'function'
+        ? requestAnimationFrame
+        : (callback) => setTimeout(callback, 0);
+      raf(() => {
+        const wrapRect = gridWrap.getBoundingClientRect();
+        const worldRect = worldEl.getBoundingClientRect();
+        if (!worldRect.width || !worldRect.height) return;
+        gridWrap.scrollLeft =
+          ((point.x - bounds.minX) / spanX) * worldRect.width - wrapRect.width / 2;
+        gridWrap.scrollTop =
+          ((point.y - bounds.minY) / spanY) * worldRect.height - wrapRect.height / 2;
+      });
+    };
+    centerOnCurrent = () => {
+      if (current) centerOnPoint(current.coords);
+    };
     let byId = new Map(data.locations.map((loc) => [loc.id, loc]));
     let current = byId.get(data.current);
     let adjacent = new Set((current?.connections ?? []).map((conn) => conn.to));
@@ -400,7 +443,8 @@ export function renderMap(root, options) {
     let autoRunning = false;
 
     // Build the map defs: a warm terrain wash instead of a black rectangle.
-    const defs = document.createElementNS(svgNS, 'defs');    const terrain = document.createElementNS(svgNS, 'radialGradient');
+    const defs = document.createElementNS(svgNS, 'defs');
+    const terrain = document.createElementNS(svgNS, 'radialGradient');
     terrain.setAttribute('id', 'map-terrain');
     terrain.setAttribute('cx', '38%');
     terrain.setAttribute('cy', '34%');
@@ -430,8 +474,6 @@ export function renderMap(root, options) {
     // flat biome fills with the seamless textures from art 37: one <pattern> per
     // biome, keyed in user space (two cells across) so the ground is a single
     // continuous field instead of restarting at every cell border.
-    const MAP_COLS = 12;
-    const MAP_ROWS = 12;
     const cellW = spanX / MAP_COLS;
     const cellH = spanY / MAP_ROWS;
     const patternW = cellW * 2;
@@ -474,6 +516,85 @@ export function renderMap(root, options) {
       }
     }
     svg.append(cellsLayer);
+
+    // v0.50: light faction wash. Every matrix cell belongs to the nearest
+    // visible location, so a captured garrison repaints the ground on the next
+    // refresh. The fill stays translucent and keeps the biome art visible.
+    const territoryLayer = document.createElementNS(svgNS, 'g');
+    territoryLayer.setAttribute('class', 'map-territory');
+    const visibleLocations = data.locations.filter((loc) => loc.isVisible);
+    const controllerIdAt = (x, y) => {
+      let best = null;
+      let bestDistance = Number.POSITIVE_INFINITY;
+      for (const loc of visibleLocations) {
+        const dx = loc.coords.x - x;
+        const dy = loc.coords.y - y;
+        const distance = dx * dx + dy * dy;
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          best = loc;
+        }
+      }
+      return best ? best.activeControllerId ?? best.controllingFaction ?? null : null;
+    };
+    for (let row = 0; row < MAP_ROWS; row += 1) {
+      for (let col = 0; col < MAP_COLS; col += 1) {
+        const cell = document.createElementNS(svgNS, 'rect');
+        cell.setAttribute('x', String(bounds.minX + col * cellW));
+        cell.setAttribute('y', String(bounds.minY + row * cellH));
+        cell.setAttribute('width', String(cellW));
+        cell.setAttribute('height', String(cellH));
+        cell.setAttribute('class', 'map-territory-cell');
+        const controller = controllerIdAt(
+          bounds.minX + (col + 0.5) * cellW,
+          bounds.minY + (row + 0.5) * cellH,
+        );
+        cell.setAttribute('data-controller', controller ?? 'neutral');
+        cell.setAttribute('fill', FACTION_COLORS[controller] ?? FACTION_COLORS.neutral);
+        cell.setAttribute('fill-opacity', controller ? '0.12' : '0.05');
+        territoryLayer.append(cell);
+      }
+    }
+    svg.append(territoryLayer);
+
+    // Soft heartlands around the four faction bases: the corners read as
+    // someone's territory even while most locations are still neutral.
+    const haloLayer = document.createElementNS(svgNS, 'g');
+    haloLayer.setAttribute('class', 'map-faction-halos');
+    for (const loc of data.locations) {
+      if (!loc.isVisible || !loc.factionBase) continue;
+      const factionId = loc.activeControllerId ?? loc.controllingFaction;
+      if (!factionId || !FACTION_COLORS[factionId]) continue;
+      const gradientId = `map-halo-${factionId}`;
+      if (!defs.querySelector(`#${gradientId}`)) {
+        const gradient = document.createElementNS(svgNS, 'radialGradient');
+        gradient.setAttribute('id', gradientId);
+        gradient.setAttribute('cx', '50%');
+        gradient.setAttribute('cy', '50%');
+        gradient.setAttribute('r', '50%');
+        for (const [offset, opacity] of /** @type {Array<[string, string]>} */ ([
+          ['0%', '0.15'],
+          ['55%', '0.07'],
+          ['100%', '0'],
+        ])) {
+          const stop = document.createElementNS(svgNS, 'stop');
+          stop.setAttribute('offset', offset);
+          stop.setAttribute('stop-color', FACTION_COLORS[factionId]);
+          stop.setAttribute('stop-opacity', opacity);
+          gradient.append(stop);
+        }
+        defs.append(gradient);
+      }
+      const halo = document.createElementNS(svgNS, 'ellipse');
+      halo.setAttribute('cx', String(loc.coords.x));
+      halo.setAttribute('cy', String(loc.coords.y));
+      halo.setAttribute('rx', '140');
+      halo.setAttribute('ry', '100');
+      halo.setAttribute('class', `map-faction-halo map-faction-halo-${factionId}`);
+      halo.setAttribute('fill', `url(#${gradientId})`);
+      haloLayer.append(halo);
+    }
+    svg.append(haloLayer);
 
     // Region tint blobs: broad visual anchors, not interactive areas.
     const regions = document.createElementNS(svgNS, 'g');
@@ -1053,7 +1174,7 @@ export function renderMap(root, options) {
       // One marker is 36px plus a small gap; convert that to world units for
       // the current rendered width (clientWidth is 0 in jsdom, hence a zoom
       // based fallback).
-      const widthPx = worldEl.clientWidth || 860 * zoom;
+      const widthPx = worldEl.clientWidth || mapBaseSize(window.innerHeight) * zoom;
       const worldPerPx = spanX / Math.max(1, widthPx);
       const groups = clusterByDistance(pool, 38 * worldPerPx);
       const atMaxZoom = zoom >= MAX_ZOOM;
@@ -1113,7 +1234,63 @@ export function renderMap(root, options) {
       markers.replaceChildren(frag);
     };
 
+    const renderLegendBar = () => {
+      legendBar.replaceChildren();
+      const counts = new Map();
+      let neutral = 0;
+      let free = 0;
+      for (const loc of data.locations) {
+        if (!loc.isVisible) continue;
+        if (loc.freeCity) free += 1;
+        const controller = loc.activeControllerId ?? loc.controllingFaction ?? null;
+        if (controller) counts.set(controller, (counts.get(controller) ?? 0) + 1);
+        else neutral += 1;
+      }
+      const makeItem = (factionId, color, labelText, countText) => {
+        const item = document.createElement('span');
+        item.className = 'map-legend-bar-item';
+        item.dataset.faction = factionId;
+        const swatch = document.createElement('span');
+        swatch.className = `map-legend-swatch faction-${factionId}`;
+        swatch.style.background = color;
+        const label = document.createElement('span');
+        label.className = 'map-legend-bar-label';
+        label.textContent = labelText;
+        const count = document.createElement('span');
+        count.className = 'map-legend-bar-count';
+        count.textContent = countText;
+        item.append(swatch, label, count);
+        return item;
+      };
+      const title = document.createElement('span');
+      title.className = 'map-legend-bar-title';
+      title.textContent = t('ui.map.legend.territory');
+      legendBar.append(title);
+      for (const factionId of MAP_FACTION_IDS) {
+        legendBar.append(makeItem(
+          factionId,
+          FACTION_COLORS[factionId],
+          t(`faction.${factionId}.name`),
+          t('ui.map.legend.controls', { n: counts.get(factionId) ?? 0 }),
+        ));
+      }
+      legendBar.append(makeItem(
+        'neutral',
+        FACTION_COLORS.neutral,
+        t('ui.map.legend.neutral'),
+        t('ui.map.legend.controls', { n: neutral }),
+      ));
+      if (free > 0) {
+        const freeItem = document.createElement('span');
+        freeItem.className = 'map-legend-bar-item map-legend-bar-free';
+        freeItem.textContent = `🏳 ${t('ui.map.free_city')}`;
+        legendBar.append(freeItem);
+      }
+    };
+
     setSelected(selectedId);
     redrawMarkers();
+    centerOnCurrent();
+    renderLegendBar();
   })();
 }

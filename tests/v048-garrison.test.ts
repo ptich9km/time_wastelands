@@ -22,6 +22,7 @@ import { getFactionStrategy, getLocationStrategy } from '../server/db/strategy-r
 import { listFeedEvents } from '../server/db/feed-repo';
 import { getBattle } from '../server/db/battle-repo';
 import { processBattleAction } from '../server/game/battle/service';
+import { syncAfterBattle } from '../server/game/battle/sync';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import type { BattleState } from '../server/game/battle/state';
@@ -158,8 +159,42 @@ describe('v0.48 garrison assault', () => {
     expect(res.json().error).toBe('no_faction');
   });
 
-  it('writes a won assault back to the strategic controller', () => {
-    const before = getLocationStrategy(db, 'soviet_base')!;
+  it('applies the capture through the host sync pipeline', async () => {
+    const started = await app.inject({
+      method: 'POST',
+      url: '/api/location/soviet_base/garrison/attack',
+      payload: {},
+    });
+    expect(started.statusCode, started.body).toBe(201);
+    const state = getBattle(db, started.json().battleId)!;
+    state.status = 'victory';
+    for (const participant of state.participants) {
+      if (participant.kind === 'mob') participant.hp = 0;
+    }
+    const result = syncAfterBattle({
+      db,
+      state,
+      items: gameData.items.items,
+      mobs: gameData.mobs.mobs,
+      config: gameData.battleConfig,
+      levelTable: gameData.levelTable,
+      world: gameData.world,
+      lang: 'ru',
+      rng: () => 0.5,
+      perks: gameData.perks.perks,
+      professions: gameData.professions.professions,
+      quests: gameData.quests.quests,
+      dungeons: gameData.dungeons.dungeons,
+      missions: gameData.missions?.missions ?? [],
+      militaryRanks: gameData.militaryRanks?.ranks ?? [],
+      contracts: gameData.contracts?.contracts ?? [],
+      armorSets: gameData.armorSets?.sets ?? [],
+    });
+    expect(result).toBeTruthy();
+    expect(getLocationStrategy(db, 'soviet_base')!.controllerId).toBe('usa');
+  });
+
+  it('writes a won assault back to the strategic controller', () => {    const before = getLocationStrategy(db, 'soviet_base')!;
     expect(before.controllerId).toBe('soviet');
     const state = {
       status: 'victory',

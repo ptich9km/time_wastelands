@@ -92,6 +92,8 @@ describe('admin maintenance', () => {
   });
 
   it('economy wipe keeps accounts and progression but clears goods and bots', () => {
+    db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('shop_offer_last:zarya_shop', '1')").run();
+    db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('agent_ambush:1:1', '1')").run();
     wipeEconomy(db);
     expect(rows('SELECT COUNT(*) AS c FROM accounts')).toBe(1);
     expect(rows('SELECT COUNT(*) AS c FROM characters')).toBe(1);
@@ -100,6 +102,8 @@ describe('admin maintenance', () => {
     expect(rows('SELECT COUNT(*) AS c FROM shop_lots')).toBe(0);
     expect(rows('SELECT COUNT(*) AS c FROM world_agents')).toBe(0);
     expect(rows('SELECT COUNT(*) AS c FROM skills')).toBeGreaterThan(0);
+    expect(rows("SELECT COUNT(*) AS c FROM meta WHERE key LIKE 'shop_offer_last:%'")).toBe(0);
+    expect(rows("SELECT COUNT(*) AS c FROM meta WHERE key LIKE 'agent_ambush:%'")).toBe(0);
     const character = db
       .prepare('SELECT money FROM characters WHERE id = ?')
       .get(characterId) as { money: number };
@@ -115,7 +119,9 @@ describe('admin maintenance', () => {
   });
 
   it('restores characters from a character backup and drops sessions', () => {
+    db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('strategy_tick_at', '111')").run();
     const file = backupCharacters(db, dir);
+    db.prepare("UPDATE meta SET value = '222' WHERE key = 'strategy_tick_at'").run();
     const second = createCharacter(db, {
       name: 'Второй',
       startLocationId: gameData.world.startLocationId,
@@ -129,5 +135,12 @@ describe('admin maintenance', () => {
     expect(
       rows(`SELECT COUNT(*) AS c FROM inventory WHERE character_id = ${characterId}`),
     ).toBeGreaterThan(0);
+    // World timers stay live: restoring characters must not roll the strategic
+    // clock back to the backup snapshot.
+    expect(
+      db.prepare("SELECT value FROM meta WHERE key = 'strategy_tick_at'").get() as {
+        value: string;
+      },
+    ).toEqual({ value: '222' });
   });
 });

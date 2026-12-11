@@ -50,6 +50,7 @@ export const ECONOMY_TABLES = [
 ];
 
 const ECONOMY_META_LIKES = [
+  'shop_offer_last:%',
   'shop_offers_tick:%',
   'resource_dry:%',
   'poi_at:%',
@@ -57,6 +58,7 @@ const ECONOMY_META_LIKES = [
   'arena_last_start_at:%',
   'actor_gear_req_v044:%',
   'last_beggar_at:%',
+  'agent_ambush:%',
 ];
 
 function stamp(): string {
@@ -175,7 +177,7 @@ export function wipeEconomy(db: Database.Database): void {
       db.prepare('DELETE FROM meta WHERE key LIKE ?').run(like);
     }
     db.prepare(
-      "DELETE FROM meta WHERE key IN ('world_agents_tick_at', 'mine_boss_last_spawn_at', 'strategy_tick_at')",
+      "DELETE FROM meta WHERE key IN ('world_agents_tick_at', 'mine_boss_last_spawn_at', 'strategy_tick_at', 'neutral_garrison_v049_migrated')",
     ).run();
   });
   run();
@@ -216,13 +218,17 @@ export function restoreCharacters(
       ...new Set([
         'accounts',
         'characters',
-        ...tables.filter((table) => table !== 'sessions'),
+        ...tables.filter(
+          (table) => table !== 'sessions' && table !== 'meta',
+        ),
       ]),
     ];
     const run = db.transaction(() => {
       db.exec('DELETE FROM sessions');
       for (const table of tables) {
-        if (table === 'accounts' || table === 'sessions') continue;
+        if (table === 'accounts' || table === 'sessions' || table === 'meta') {
+          continue;
+        }
         db.exec(`DELETE FROM main.${ident(table)}`);
       }
       db.exec('DELETE FROM main.accounts');

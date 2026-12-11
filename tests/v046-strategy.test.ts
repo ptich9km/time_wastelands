@@ -21,7 +21,9 @@ import {
   listRelations,
   saveFactionStrategy,
   saveLocationStrategy,
+  saveRelation,
 } from '../server/db/strategy-repo';
+import { listFeedEvents } from '../server/db/feed-repo';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -118,13 +120,47 @@ describe('v0.46 strategic world', () => {
     expect(targets.every((id) => after.get(id)?.controllerId !== factionId)).toBe(true);
   });
 
-  it('backfills neutral militia in saves seeded before local capture', () => {
+  it('creates strategy rows for locations added after the first seed', () => {
     ensureStrategySeeded(db, gameData);
+    db.prepare("DELETE FROM location_strategy WHERE location_id = 'ash_road'").run();
+    ensureStrategySeeded(db, gameData);
+    expect(
+      listLocationStrategies(db).find((state) => state.locationId === 'ash_road'),
+    ).toBeTruthy();
+  });
+
+  it('backfills neutral militia once in saves seeded before local capture', () => {
+    ensureStrategySeeded(db, gameData);
+    db.prepare("DELETE FROM meta WHERE key = 'neutral_garrison_v049_migrated'").run();
     const zarya = listLocationStrategies(db).find((state) => state.locationId === 'zarya')!;
     saveLocationStrategy(db, { ...zarya, garrison: 0 });
     ensureStrategySeeded(db, gameData);
     const after = listLocationStrategies(db).find((state) => state.locationId === 'zarya')!;
     expect(after.garrison).toBeGreaterThan(0);
+    // A later liberation is not undone by the migration backfill.
+    saveLocationStrategy(db, { ...after, garrison: 0 });
+    ensureStrategySeeded(db, gameData);
+    expect(
+      listLocationStrategies(db).find((state) => state.locationId === 'zarya')!.garrison,
+    ).toBe(0);
+  });
+
+  it('can start a new war after a truce', () => {
+    ensureStrategySeeded(db, gameData);
+    for (const relation of listRelations(db)) {
+      saveRelation(db, { ...relation, state: 'peace', relation: 0 });
+    }
+    for (let i = 0; i < 8; i += 1) {
+      ensureStrategyTick(
+        db,
+        gameData,
+        1_000 + i * 96 * STRATEGY_TICK_MS,
+        () => 0.1,
+      );
+    }
+    expect(
+      listFeedEvents(db, 200).some((event) => event.kind === 'faction_war'),
+    ).toBe(true);
   });
 
   it('applies bounded catch-up ticks', () => {    ensureStrategySeeded(db, gameData);

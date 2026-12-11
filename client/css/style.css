@@ -8922,13 +8922,9 @@ img.faction-card-icon {
   overscroll-behavior: contain;
 }
 
-/* At 1x the world is sized to fit exactly; a scrollbar here is always noise.
-   Panning and scrollbars appear only after zooming in. */
-.map-grid-wrap:not(.is-zoomed) {
-  overflow: hidden;
-}
-
-.map-grid-wrap.is-zoomed {
+/* v0.50: the field is always larger than the viewport, so the world is
+   explored by scrolling and dragging at every zoom level. */
+.map-grid-wrap {
   cursor: grab;
 }
 
@@ -8938,7 +8934,64 @@ img.faction-card-icon {
 }
 
 .map-world {
-  width: min(100%, calc(100vh - 234px));
+  width: 1068px;
+  max-width: none;
+}
+
+/* Light faction wash over the biome textures. Cells are painted by the
+   nearest location controller; the opacity stays low so the ground shows. */
+.map-territory,
+.map-faction-halos {
+  pointer-events: none;
+}
+
+.map-territory-cell {
+  stroke: none;
+}
+
+/* Permanent decoding of the wash under the field. */
+.map-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin-top: 5px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(24, 20, 16, 0.92);
+  font-size: 11px;
+}
+
+.map-legend-bar-title {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.map-legend-bar-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.map-legend-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.45);
+}
+
+.map-legend-bar-count {
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+}
+
+.map-legend-bar-free {
+  color: var(--muted);
 }
 
 .map-location {

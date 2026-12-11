@@ -701,9 +701,6 @@ function syncJoinedParticipant(
     if (state.context.factionVictimId) {
       recordFactionAttack(db, state.context.factionVictimId);
     }
-    if (state.context.garrisonLocationId) {
-      applyGarrisonVictory(db, world, state, character.faction_id ?? null);
-    }
 
     const killed = new Map<string, number>();
     for (const enemy of state.participants) {
@@ -879,6 +876,9 @@ function syncAfterBattleInternal(
       // Starting and abandoning a fight no longer farms the contract counter.
       if (state.context.factionVictimId) {
         recordFactionAttack(db, state.context.factionVictimId);
+      }
+      if (state.context.garrisonLocationId) {
+        applyGarrisonVictory(db, world, state, character.faction_id ?? null);
       }
       if (state.context.blockadeId) {
         markBlockadeCleared(db, state.context.blockadeId);

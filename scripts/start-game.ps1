@@ -229,7 +229,11 @@ Write-Host '  Лог сервера ниже (сообщения вида {"leve
 Write-Host ''
 
 $tsxArgs = @($tsxCli)
-if (-not $NoWatch) { $tsxArgs += 'watch' }
+# Interactive admin console needs exit code 75 to reach this launcher; tsx
+# watch swallows child exits, so only redirected/non-console runs use it.
+if (-not $NoWatch -and ([Console]::IsInputRedirected -or $env:ADMIN_CONSOLE -eq '0')) {
+  $tsxArgs += 'watch'
+}
 $tsxArgs += 'server\index.ts'
 
 & $nodeExe @tsxArgs
@@ -239,8 +243,6 @@ while ($exitCode -eq 75) {
   & $nodeExe @tsxArgs
   $exitCode = $LASTEXITCODE
 }
-exit $exitCode
-$exitCode = $LASTEXITCODE
 
 Write-Host ''
 if ($exitCode -ne 0 -and $exitCode -ne -1 -and $exitCode -ne 255 -and $exitCode -ne -1073741510 -and $exitCode -ne 3221225786) {

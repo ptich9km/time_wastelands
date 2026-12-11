@@ -1,5 +1,5 @@
 // v0.47: Bubble materialization. Strategic control must become visible in the
-// local cast, and shop/price code must read the same dynamic controller.
+// local cast, and the dynamic controller must override the static world owner.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';

@@ -21,7 +21,7 @@ vi.mock('../client/js/i18n.js', () => ({
   getLang: () => 'ru',
 }));
 
-import { renderMap, TRAVEL_TIME_MS } from '../client/js/screens/map.js';
+import { renderMap, mapBaseSize, TRAVEL_TIME_MS } from '../client/js/screens/map.js';
 import { resetDungeonCatalog } from '../client/js/dungeon-catalog.js';
 
 function location(id, x, y, connections = [], extra = {}) {
@@ -196,7 +196,8 @@ describe('world map 360×360', () => {
     expect(root.querySelector('.map-marker-radiation')).not.toBeNull();
     expect(root.querySelector('.map-marker-blockade')).not.toBeNull();
     root.querySelectorAll('.map-zoom-btn')[1].click();
-    expect(root.querySelector('.map-world').style.width).toBe('200%');
+    expect(root.querySelector('.map-world').style.width)
+      .toBe(`${mapBaseSize(window.innerHeight) * 2}px`);
   });
 
   it('lists places and previews a route without travelling', async () => {
@@ -369,7 +370,8 @@ describe('world map 360×360', () => {
     for (let step = 0; step < 6 && root.querySelector('.map-cluster'); step += 1) {
       root.querySelector('.map-cluster').click();
     }
-    expect(root.querySelector('.map-world').style.width).toBe('1600%');
+    expect(root.querySelector('.map-world').style.width)
+      .toBe(`${mapBaseSize(window.innerHeight) * 16}px`);
     const markers = [...root.querySelectorAll('.map-location')];
     expect(markers).toHaveLength(3);
     const positions = new Set(markers.map((m) => `${m.style.left}/${m.style.top}`));
@@ -425,5 +427,85 @@ describe('world map 360×360', () => {
     expect(cluster).not.toBeNull();
     expect(cluster.textContent).toContain('2');
     expect(root.querySelectorAll('.map-location')).toHaveLength(1); // current only
+  });
+
+  it('paints faction territory, marks base halos and decodes them under the map', async () => {
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'soviet_base', 'pepel'],
+        locations: [
+          location('zarya', 0, 0, [], { type: 'city', freeCity: true }),
+          location('soviet_base', -160, -160, [], {
+            factionBase: 'soviet',
+            controllingFaction: 'soviet',
+          }),
+          location('pepel', 160, -160, [], {
+            factionBase: 'usa',
+            controllingFaction: 'usa',
+          }),
+        ],
+      },
+    });
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });
+    await settle();
+
+    // The field is bigger than its viewport and scrolls; zoom multiplies the
+    // same pixel base instead of a percentage of the wrapper.
+    const world = root.querySelector('.map-world');
+    expect(world.style.width).toBe(`${mapBaseSize(window.innerHeight)}px`);
+
+    // v0.50: every matrix cell is tinted by its nearest location controller.
+    const territory = root.querySelector('.map-territory');
+    expect(territory).not.toBeNull();
+    const cells = [...territory.querySelectorAll('.map-territory-cell')];
+    expect(cells).toHaveLength(144);
+    const controllers = new Set(cells.map((cell) => cell.getAttribute('data-controller')));
+    expect(controllers).toEqual(new Set(['soviet', 'usa', 'neutral']));
+    const sovietCell = cells.find(
+      (cell) => cell.getAttribute('data-controller') === 'soviet',
+    );
+    expect(sovietCell.getAttribute('fill')).toBe('#a83232');
+    expect(Number.parseFloat(sovietCell.getAttribute('fill-opacity'))).toBeLessThan(0.2);
+    const neutralCell = cells.find(
+      (cell) => cell.getAttribute('data-controller') === 'neutral',
+    );
+    expect(neutralCell.getAttribute('fill')).toBe('#8a8178');
+
+    // Both faction bases get a soft heartland halo.
+    const halos = [...root.querySelectorAll('.map-faction-halo')];
+    expect(halos).toHaveLength(2);
+    expect(halos.map((halo) => halo.getAttribute('class')).join(' ')).toContain(
+      'map-faction-halo-soviet',
+    );
+
+    // Permanent decoding under the field: colours, names and location counts.
+    const bar = root.querySelector('.map-legend-bar');
+    expect(bar).not.toBeNull();
+    expect(bar.querySelector('.map-legend-bar-title').textContent)
+      .toBe('ui.map.legend.territory');
+    const items = [...bar.querySelectorAll('.map-legend-bar-item')];
+    expect(items.map((item) => item.dataset.faction).filter(Boolean)).toEqual([
+      'soviet',
+      'usa',
+      'europe',
+      'china',
+      'neutral',
+    ]);
+    expect(bar.querySelectorAll('.map-legend-swatch')).toHaveLength(5);
+    const sovietItem = items.find((item) => item.dataset.faction === 'soviet');
+    expect(sovietItem.querySelector('.map-legend-bar-label').textContent)
+      .toBe('faction.soviet.name');
+    expect(sovietItem.querySelector('.map-legend-bar-count').textContent)
+      .toContain('ui.map.legend.controls');
+    expect(bar.textContent).toContain('ui.map.free_city');
+    // The faction group left the collapsible sidebar legend, so the single
+    // decoding lives under the map.
+    expect(root.querySelector('.map-sidebar').textContent)
+      .not.toContain('ui.map.legend.factions');
   });
 });

@@ -644,8 +644,13 @@ function tickAgent(
     );
   }
 
-  // A tired agent walks home instead of acting.
-  if (agent.stamina < 15 && agent.locationId !== agent.homeId) {
+  // A tired agent walks home instead of acting. Mines are workplaces: a miner
+  // stays there even at zero stamina so the local attack target does not vanish.
+  if (
+    location.type !== 'mine' &&
+    agent.stamina < 15 &&
+    agent.locationId !== agent.homeId
+  ) {
     agent.locationId = agent.homeId;
     agent.stamina = 40;
     addFeedEvent(db, 'agent_move', {
