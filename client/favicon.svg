@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Пустошь: Ржавый Предел">
+  <rect width="256" height="256" rx="48" fill="#171310"/>
+  <rect x="4" y="4" width="248" height="248" rx="48" fill="none" stroke="#4a3626" stroke-width="8"/>
+  <g fill="#6b4a2f">
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(0 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(45 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(90 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(135 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(180 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(225 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(270 128 128)"/>
+    <rect x="117" y="19" width="22" height="34" rx="4" transform="rotate(315 128 128)"/>
+  </g>
+  <circle cx="128" cy="128" r="86" fill="#6b4a2f"/>
+  <circle cx="128" cy="128" r="80" fill="#241c16"/>
+  <circle cx="128" cy="128" r="74" fill="#0f0c0a"/>
+  <g fill="#c9a227">
+    <path d="M 161.80 191.57 A 72 72 0 0 1 94.20 191.57 L 113.92 154.49 A 30 30 0 0 0 142.08 154.49 Z"/>
+    <path d="M 56.04 125.49 A 72 72 0 0 1 89.85 66.94 L 112.10 102.56 A 30 30 0 0 0 98.02 126.95 Z"/>
+    <path d="M 166.15 66.94 A 72 72 0 0 1 199.96 125.49 L 157.98 126.95 A 30 30 0 0 0 143.90 102.56 Z"/>
+  </g>
+  <circle cx="128" cy="128" r="14" fill="#0f0c0a"/>
+  <circle cx="128" cy="128" r="6" fill="#c9a227"/>
+</svg>
