@@ -7,6 +7,7 @@ import { professionIconElement } from '../profession-icons.js';
 
 // Effect type -> i18n key plus how the raw JSON value turns into a number.
 // multipliers are "1.2 = +20%", fractions are "0.1 = 10%", flat values pass through.
+/** @type {Record<string, { key: string, kind: string }>} */
 const EFFECTS = {
   travel_speed_mult: { key: 'travel_speed', kind: 'mult' },
   encounter_reduction: { key: 'encounter', kind: 'fraction' },
@@ -26,6 +27,25 @@ const EFFECTS = {
   dodge_bonus_flat: { key: 'dodge', kind: 'flat' },
 };
 
+/**
+ * @typedef {object} ProfessionEffect
+ * @property {string} type
+ * @property {number} value
+ */
+
+/**
+ * @typedef {object} ProfessionRow
+ * @property {string} professionId
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {number} [minLevel]
+ * @property {ProfessionEffect[]} [effects]
+ */
+
+/**
+ * @param {ProfessionEffect} effect
+ * @returns {string | null}
+ */
 function effectText(effect) {
   const meta = EFFECTS[effect.type];
   if (!meta) return null;
@@ -45,6 +65,13 @@ function effectText(effect) {
   return t(`ui.profession.effect.${meta.key}`, { value });
 }
 
+/**
+ * @param {ProfessionRow} profession
+ * @param {(professionId: string) => void} onChoose
+ * @param {string | null} currentId
+ * @param {number} playerLevel
+ * @returns {HTMLElement}
+ */
 function buildCard(profession, onChoose, currentId, playerLevel) {
   const card = document.createElement('div');
   const isCurrent = Boolean(currentId) && profession.professionId === currentId;
@@ -108,6 +135,16 @@ function buildCard(profession, onChoose, currentId, playerLevel) {
  * means the first free choice; otherwise the cards offer a paid change.
  * options: { current: string | null, onChosen(character) }
  */
+/**
+ * @typedef {object} ProfessionModalOptions
+ * @property {string | null} [current]
+ * @property {number} [level]
+ * @property {(character: any) => void} [onChosen]
+ */
+
+/**
+ * @param {ProfessionModalOptions} [options]
+ */
 export function openProfessionModal(options = {}) {
   let currentId = options.current ?? null;
 
@@ -153,11 +190,13 @@ export function openProfessionModal(options = {}) {
     document.removeEventListener('keydown', onKeyDown);
   }
 
+  /** @param {KeyboardEvent} event */
   function onKeyDown(event) {
     if (event.key === 'Escape' && !busy) close();
   }
   document.addEventListener('keydown', onKeyDown);
 
+  /** @param {boolean} value */
   function setBusy(value) {
     busy = value;
     for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
@@ -184,6 +223,7 @@ export function openProfessionModal(options = {}) {
     'level',
   ]);
 
+  /** @param {string | null | undefined} code */
   function errorText(code) {
     if (code && ERROR_CODES.has(code)) {
       return t(`ui.profession.error.${code}`);
@@ -191,6 +231,7 @@ export function openProfessionModal(options = {}) {
     return t('ui.error.data');
   }
 
+  /** @param {string} professionId */
   async function choose(professionId) {
     if (busy) return;
     errorEl.textContent = '';

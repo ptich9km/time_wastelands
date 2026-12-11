@@ -16,6 +16,90 @@ import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
+
+/**
+ * @typedef {object} InventoryItem
+ * @property {string} nameKey
+ * @property {string} [id]
+ * @property {string} [descriptionKey]
+ * @property {string} [type]
+ * @property {string} [rarity]
+ * @property {number} [level]
+ * @property {number} [armorLevel]
+ * @property {string} [setId]
+ * @property {number} price
+ * @property {number} weight
+ * @property {string} [icon]
+ * @property {string} [iconImage]
+ * @property {string[]} [tags]
+ * @property {string} [weaponCategory]
+ * @property {string} [ammoType]
+ * @property {number} [charges]
+ * @property {number} [burst]
+ * @property {number} [range]
+ * @property {number} [pen]
+ * @property {number} [apCost]
+ * @property {{ level?: number, str?: number, agi?: number, int?: number, end?: number, per?: number, intel?: number, profession?: string }} [requirements]
+ * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
+ * @property {{ min: number, max: number }} [damage]
+ * @property {{ cells: number, capacityKg: number, loadReduction?: number }} [backpack]
+ */
+
+/**
+ * @typedef {object} InventoryCondition
+ * @property {number} current
+ * @property {number} max
+ * @property {number} base
+ * @property {number} accuracy
+ * @property {number} magazine
+ * @property {number} range
+ */
+
+/**
+ * @typedef {object} InventoryEntry
+ * @property {number} inventoryId
+ * @property {string} [itemId]
+ * @property {string} [quality]
+ * @property {number} qty
+ * @property {number} [rounds]
+ * @property {string | null} equippedSlot
+ * @property {InventoryCondition} [condition]
+ * @property {{ stat: string, perLevel: number }[]} [upgradeOptions]
+ * @property {InventoryItem} item
+ * @property {InventoryItem} [baseItem]
+ */
+
+/**
+ * @typedef {object} InventoryCapacity
+ * @property {number} [usedCells]
+ * @property {number} [usedSlots]
+ * @property {number} [maxCells]
+ * @property {number} [maxSlots]
+ * @property {number} [usedWeight]
+ * @property {number} [maxWeight]
+ * @property {number} [loadRatio]
+ * @property {number} [apPenalty]
+ * @property {{ cells: number, capacityKg: number }} [backpack]
+ */
+
+/**
+ * @typedef {object} InventoryState
+ * @property {InventoryEntry[]} items
+ * @property {Record<string, { inventoryId: number }>} equipped
+ * @property {any} [armorSets]
+ * @property {{ money: number }} [character]
+ * @property {InventoryCapacity} [capacity]
+ * @property {{ available?: boolean, canDismantle?: boolean, repairResources?: { itemId: string, qty: number, item?: { nameKey: string } }[] }} [workshop]
+ * @property {any} [setBonuses]
+ */
+
+/**
+ * @typedef {object} InventoryOptions
+ * @property {(state: InventoryState) => void} [onChanged]
+ * @property {() => void} [onCharacter]
+ */
+
+/** @type {Record<string, string>} */
 const RARITY_COLORS = {
   common: '#d4c9b8',
   uncommon: '#5a8ba8',
@@ -24,6 +108,7 @@ const RARITY_COLORS = {
 };
 
 // v0.6: instance quality wins over the base rarity colour.
+/** @type {Record<string, string>} */
 const QUALITY_COLORS = {
   common: '#d4c9b8',
   blue: '#4a9eff',
@@ -31,8 +116,13 @@ const QUALITY_COLORS = {
   purple: '#b56cff',
 };
 
+/** @type {('weapon'|'head'|'torso'|'jacket'|'legs'|'boots')[]} */
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots'];
 
+/**
+ * @param {string | number} value
+ * @returns {string}
+ */
 function escapeHtml(value) {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -41,10 +131,14 @@ function escapeHtml(value) {
     .replaceAll('>', '&gt;');
 }
 
+/**
+ * @param {InventoryEntry} entry
+ * @returns {string}
+ */
 function entryColor(entry) {
   return (
-    QUALITY_COLORS[entry.quality] ??
-    RARITY_COLORS[entry.item?.rarity] ??
+    QUALITY_COLORS[entry.quality ?? 'common'] ??
+    RARITY_COLORS[entry.item?.rarity ?? ''] ??
     RARITY_COLORS.common
   );
 }
@@ -52,6 +146,10 @@ function entryColor(entry) {
 // v0.5-fix: ammo rows store packs in `qty` and the rounds left in the opened
 // pack in `rounds` (0 = the last pack is full). Both the grid and the detail
 // panel speak in rounds so a partly used pack is never invisible.
+/**
+ * @param {InventoryEntry | null | undefined} entry
+ * @returns {number | null}
+ */
 function ammoRounds(entry) {
   const item = entry?.item;
   if (!item || item.type !== 'ammo') return null;
@@ -60,8 +158,13 @@ function ammoRounds(entry) {
   return rounds > 0 ? Math.max(0, (entry.qty - 1) * perPack + rounds) : entry.qty * perPack;
 }
 
+/**
+ * @param {InventoryItem} item
+ * @returns {string[]}
+ */
 function requirementLines(item) {
   const req = item.requirements ?? {};
+  /** @type {Array<'level'|'str'|'agi'|'int'|'end'|'per'|'intel'>} */
   const keys = ['level', 'str', 'agi', 'int', 'end', 'per', 'intel'];
   const lines = [];
   for (const key of keys) {
@@ -77,6 +180,11 @@ function requirementLines(item) {
   return lines;
 }
 
+/**
+ * @param {Record<string, any>} missing
+ * @param {InventoryItem | null} [item]
+ * @returns {string}
+ */
 function missingText(missing, item = null) {
   const parts = [];
   for (const [key, value] of Object.entries(missing)) {
@@ -92,8 +200,18 @@ function missingText(missing, item = null) {
   return parts.join(', ');
 }
 
+/**
+ * @param {InventoryItem} item
+ * @param {InventoryItem | null} [baseItem]
+ * @returns {HTMLElement[]}
+ */
 function detailStatNodes(item, baseItem = null) {
+  /** @type {HTMLElement[]} */
   const nodes = [];
+  /**
+   * @param {string} text
+   * @param {number} [tone]
+   */
   const push = (text, tone = 0) => {
     const p = document.createElement('p');
     p.className = 'inv-detail-stat';
@@ -105,7 +223,7 @@ function detailStatNodes(item, baseItem = null) {
   if (item.type === 'ammo') {
     // v0.5-fix: ammo rows carry packs in qty and the opened pack in rounds.
     push(t('ui.inventory.detail.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
-    push(t('ui.inventory.detail.pack', { n: item.charges }));
+    push(t('ui.inventory.detail.pack', { n: item.charges ?? 0 }));
   }
   if (item.type === 'weapon') {
     if (item.damage) {
@@ -131,10 +249,10 @@ function detailStatNodes(item, baseItem = null) {
       );
     }
     if ((item.burst ?? 1) > 1) {
-      push(t('ui.item.burst_line', { n: item.burst }));
+      push(t('ui.item.burst_line', { n: item.burst ?? 0 }));
     }
     if (item.range !== undefined) {
-      const delta = baseItem ? item.range - baseItem.range : 0;
+      const delta = baseItem ? item.range - (baseItem.range ?? 0) : 0;
       push(
         `${t('ui.inventory.detail.range', { r: item.range })}${statDelta(item.range, baseItem?.range)}`,
         delta,
@@ -153,7 +271,7 @@ function detailStatNodes(item, baseItem = null) {
       push(t('ui.inventory.detail.ammo', { ammo: t(`item.ammo_${item.ammoType}.name`) }));
     }
     if (item.charges !== undefined) {
-      const delta = baseItem ? item.charges - baseItem.charges : 0;
+      const delta = baseItem ? item.charges - (baseItem.charges ?? 0) : 0;
       push(
         `${t('ui.inventory.detail.magazine', { n: item.charges })}${statDelta(item.charges, baseItem?.charges)}`,
         delta,
@@ -176,7 +294,7 @@ function detailStatNodes(item, baseItem = null) {
     );
   }
   if (item.type === 'backpack' && item.backpack) {
-    push(t('ui.item.level', { level: item.level }));
+    push(t('ui.item.level', { level: item.level ?? 0 }));
     push(t('ui.item.backpack.cells', { n: item.backpack.cells }));
     push(
       `${t('ui.item.backpack.capacity', { kg: item.backpack.capacityKg })}${statDelta(
@@ -196,6 +314,10 @@ function detailStatNodes(item, baseItem = null) {
   return nodes;
 }
 
+/**
+ * @param {InventoryEntry} entry
+ * @returns {string[]}
+ */
 function conditionLines(entry) {
   const c = entry.condition;
   if (!c) return [];
@@ -204,6 +326,7 @@ function conditionLines(entry) {
   ];
   const accuracyPerLevel =
     entry.upgradeOptions?.find((option) => option.stat === 'accuracy')?.perLevel ?? 2;
+  /** @type {string[]} */
   const upgrades = [];
   if (c.accuracy > 0) {
     upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * accuracyPerLevel}%`);
@@ -215,8 +338,13 @@ function conditionLines(entry) {
 }
 
 /** Rich hover card for an inventory cell; mirrors the doll slot tooltip. */
+/**
+ * @param {InventoryEntry} entry
+ * @param {InventoryState | null} state
+ * @returns {string}
+ */
 function itemTooltipHtml(entry, state) {
-  const item = entry.item ?? {};
+  const item = entry.item;
   const parts = [];
   const color = entryColor(entry);
   parts.push(
@@ -240,7 +368,7 @@ function itemTooltipHtml(entry, state) {
         t('ui.inventory.detail.ammo_type', { ammo: t(`item.ammo_${item.ammoType}.name`) }),
       )}</div>`,
       `<div class="tooltip-line">${escapeHtml(
-        t('ui.inventory.detail.pack', { n: item.charges }),
+        t('ui.inventory.detail.pack', { n: item.charges ?? 0 }),
       )}</div>`,
     );
   }
@@ -293,23 +421,30 @@ function itemTooltipHtml(entry, state) {
  * The character sheet has its own binder for `data-tooltip*`; this one uses a
  * distinct attribute so the two never create duplicate tooltips.
  */
+/** @param {HTMLElement} host */
 function bindInventoryTooltips(host) {
   host.addEventListener('mouseover', (event) => {
-    const card = event.target instanceof Element
-      ? event.target.closest('.inv-item[data-item-tooltip]')
-      : null;
+    const card = /** @type {HTMLElement | null} */ (
+      event.target instanceof Element
+        ? event.target.closest('.inv-item[data-item-tooltip]')
+        : null
+    );
     const html = card?.dataset?.itemTooltip;
     if (!card || !html) return;
     scheduleGameTooltip(card, { html, placement: 'right' }, 220);
   });
   host.addEventListener('mouseout', (event) => {
-    const card = event.target instanceof Element
-      ? event.target.closest('.inv-item[data-item-tooltip]')
-      : null;
+    const card = /** @type {HTMLElement | null} */ (
+      event.target instanceof Element
+        ? event.target.closest('.inv-item[data-item-tooltip]')
+        : null
+    );
     if (!card) return;
-    const next = event.relatedTarget instanceof Element
-      ? event.relatedTarget.closest('.inv-item[data-item-tooltip]')
-      : null;
+    const next = /** @type {HTMLElement | null} */ (
+      event.relatedTarget instanceof Element
+        ? event.relatedTarget.closest('.inv-item[data-item-tooltip]')
+        : null
+    );
     if (next && next === card) return;
     hideGameTooltip(card);
   });
@@ -321,6 +456,12 @@ function bindInventoryTooltips(host) {
 // The same panel is used both by the legacy standalone route and inside the
 // character sheet. `embedded` hides the duplicate equipment strip because the
 // character sheet already renders the paper doll.
+/**
+ * @param {HTMLElement} host
+ * @param {InventoryOptions} options
+ * @param {boolean} embedded
+ * @returns {{ refresh: () => Promise<void> }}
+ */
 function mountInventory(host, options, embedded) {
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
@@ -348,22 +489,29 @@ function mountInventory(host, options, embedded) {
   host.replaceChildren(wrap);
   bindInventoryTooltips(wrap);
 
-  let state = null;
+  /** @type {InventoryState} */
+  let state = { items: [], equipped: {} };
   let activeFilter = 'all';
   // v0.8: the detail frame is never left blank on purpose. The first visible
   // row is selected on load, after a filter change and after Close.
+  /** @type {number | null} */
   let selectedInventoryId = null;
 
+  /**
+   * @param {number} id
+   * @returns {InventoryEntry | null}
+   */
   function itemByInventoryId(id) {
     return state?.items.find((i) => i.inventoryId === id) ?? null;
   }
 
   // v0.41: the grid card owns equipping now; the detail panel keeps only the
   // non-equipped actions (drop, repair) and an unequip fallback.
+  /** @param {InventoryEntry} entry */
   async function equipFromGrid(entry) {
     if (!entry || entry.equippedSlot) return;
     const item = entry.item;
-    if (!item || !['weapon', 'armor', 'backpack'].includes(item.type)) return;
+    if (!item || !['weapon', 'armor', 'backpack'].includes(item.type ?? '')) return;
     errorEl.textContent = '';
     const res = await equipItem(entry.inventoryId);
     if (res.status === 200) {
@@ -384,6 +532,7 @@ function mountInventory(host, options, embedded) {
       : t(`ui.inventory.error.${code}`);
   }
 
+  /** @param {InventoryEntry | null} entry */
   function renderDetail(entry) {
     detailEl.replaceChildren();
     detailEl.scrollTop = 0;
@@ -392,8 +541,8 @@ function mountInventory(host, options, embedded) {
     const h = document.createElement('h3');
     h.textContent = t(item.nameKey);
     h.style.color =
-      QUALITY_COLORS[entry.quality] ??
-      RARITY_COLORS[item.rarity] ??
+      QUALITY_COLORS[entry.quality ?? 'common'] ??
+      RARITY_COLORS[item.rarity ?? ''] ??
       RARITY_COLORS.common;
 
     if (entry.quality && entry.quality !== 'common') {
@@ -428,7 +577,7 @@ function mountInventory(host, options, embedded) {
     }
 
     const desc = document.createElement('p');
-    desc.textContent = t(item.descriptionKey);
+    desc.textContent = t(item.descriptionKey ?? '');
 
     detailEl.append(h, desc);
     const actionsMount = document.createElement('div');
@@ -471,6 +620,8 @@ function mountInventory(host, options, embedded) {
       detailEl.append(note);
     }
 
+    const currentInventoryId = entry.inventoryId;
+    /** @param {() => Promise<any>} action */
     async function applyItemAction(action) {
       errorEl.textContent = '';
       const res = await action();
@@ -485,7 +636,7 @@ function mountInventory(host, options, embedded) {
         };
         options.onChanged?.(state);
         renderAll();
-        const updated = itemByInventoryId(entry.inventoryId);
+        const updated = itemByInventoryId(currentInventoryId);
         if (updated) renderDetail(updated);
       } else {
         const code = res.data?.error ?? 'not_found';
@@ -513,7 +664,7 @@ function mountInventory(host, options, embedded) {
         const repairBtn = document.createElement('button');
         repairBtn.className = 'clean-btn';
         repairBtn.textContent = t('ui.inventory.button.repair');
-        repairBtn.disabled = state.character.money < 10;
+        repairBtn.disabled = (state.character?.money ?? 0) < 10;
         repairBtn.addEventListener('click', () => applyItemAction(() => repairItem(entry.inventoryId)));
         serviceRow.append(repairBtn);
       }
@@ -525,6 +676,7 @@ function mountInventory(host, options, embedded) {
       item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
     // v0.41: equipping is a double-click on the grid card. The detail keeps an
     // unequip action only for the rare case an equipped row is selected.
+    /** @type {HTMLButtonElement | null} */
     let equipBtn = null;
     if (isEquipped) {
       equipBtn = document.createElement('button');
@@ -586,7 +738,7 @@ function mountInventory(host, options, embedded) {
       item.type !== 'recipe' &&
       !item.tags?.includes('resource') &&
       !item.tags?.includes('currency') &&
-      !salvageMaterials.has(item.id);
+      !salvageMaterials.has(item.id ?? '');
     const dismantleBtn = document.createElement('button');
     dismantleBtn.className = 'icon-btn btn-icon-action';
     dismantleBtn.setAttribute('aria-label', t('ui.inventory.button.dismantle'));
@@ -615,7 +767,8 @@ function mountInventory(host, options, embedded) {
         options.onChanged?.(state);
         renderAll();
         const names = (res.data.yield ?? [])
-          .map((y) => `${t(y.nameKey ?? y.itemId)} ×${y.qty}`)
+          .map((/** @type {{ nameKey?: string, itemId?: string, qty: number }} */ y) =>
+            `${t(y.nameKey ?? y.itemId ?? '')} ×${y.qty}`)
           .join(', ');
         errorEl.textContent = t('ui.inventory.dismantle.result', { items: names });
       } else {
@@ -747,21 +900,21 @@ function mountInventory(host, options, embedded) {
       const capacity = document.createElement('p');
       capacity.className = 'inv-capacity';
       capacity.textContent = t('ui.inventory.capacity', {
-        used: state.capacity.usedCells ?? state.capacity.usedSlots,
-        max: state.capacity.maxCells ?? state.capacity.maxSlots,
+        used: state.capacity.usedCells ?? state.capacity.usedSlots ?? 0,
+        max: state.capacity.maxCells ?? state.capacity.maxSlots ?? 0,
       });
       const weight = document.createElement('p');
       weight.className = 'inv-capacity inv-weight';
       const load = Math.round((state.capacity.loadRatio ?? 0) * 100);
       weight.textContent = t('ui.inventory.weight', {
-        used: state.capacity.usedWeight,
-        max: state.capacity.maxWeight,
+        used: state.capacity.usedWeight ?? 0,
+        max: state.capacity.maxWeight ?? 0,
         percent: load,
       });
       if ((state.capacity.apPenalty ?? 0) > 0) {
         weight.classList.add('overloaded');
         weight.textContent += ` · ${t('ui.inventory.weight_penalty', {
-          ap: state.capacity.apPenalty,
+          ap: state.capacity.apPenalty ?? 0,
         })}`;
       }
       grid.append(capacity);
@@ -804,11 +957,19 @@ function mountInventory(host, options, embedded) {
 }
 
 /** Inventory block for the character sheet; equipment stays on the paper doll. */
+/**
+ * @param {HTMLElement} host
+ * @param {InventoryOptions} [options]
+ */
 export function renderInventoryPanel(host, options = {}) {
   return mountInventory(host, options, true);
 }
 
 /** Legacy standalone route kept for direct links and the existing screen tests. */
+/**
+ * @param {HTMLElement} root
+ * @param {InventoryOptions} options
+ */
 export function renderInventory(root, options) {
   const wrap = document.createElement('div');
   wrap.className = 'inventory-screen';
@@ -823,7 +984,7 @@ export function renderInventory(root, options) {
   const charBtn = document.createElement('button');
   charBtn.className = 'btn btn-secondary';
   charBtn.textContent = t('ui.inventory.button.character');
-  charBtn.addEventListener('click', () => options.onCharacter());
+  charBtn.addEventListener('click', () => options.onCharacter?.());
   buttons.append(charBtn);
   head.append(title, buttons);
 

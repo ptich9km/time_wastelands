@@ -8,7 +8,7 @@
     "checkJs": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "strict": false
+    "strict": true
   },
   "include": ["js/**/*.js"]
 }

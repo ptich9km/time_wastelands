@@ -2,8 +2,10 @@
 // art_extraction/22-robot-race.md; the static <robot>.png stays as fallback.
 
 /** @typedef {'idle'|'walk'|'attack'|'death'} RobotClipName */
+/** @typedef {{frames: number, fps: number, loop: boolean}} RobotClip */
+/** @typedef {{clips: Record<RobotClipName, RobotClip>}} RobotArt */
 
-/** @type {Record<string, {clips: Record<RobotClipName, {frames: number, fps: number, loop: boolean}>}>} */
+/** @type {Record<string, RobotArt>} */
 const ROBOTS = {
   robot_integral: {
     clips: {
@@ -58,22 +60,45 @@ const ROBOTS = {
 /** Every animated robot id, in manifest order. */
 export const ROBOT_IDS = Object.keys(ROBOTS);
 
+/**
+ * @param {string} id
+ * @returns {RobotArt | null}
+ */
 export function robotArt(id) {
   return ROBOTS[id] ?? null;
 }
 
+/**
+ * Clip names come from runtime state, so an unknown name simply misses the
+ * manifest and falls back to idle.
+ * @param {string} id
+ * @param {string} [name]
+ * @returns {RobotClip | null}
+ */
 export function robotClip(id, name = 'idle') {
   const art = robotArt(id);
   return art?.clips[/** @type {RobotClipName} */ (name)] ?? art?.clips.idle ?? null;
 }
 
+/**
+ * Clip names arrive from the renderer as plain strings (state values), so this
+ * entry point accepts any string and narrows it for the manifest lookup.
+ * @param {string} id
+ * @param {string} name
+ * @param {number} index
+ * @returns {string | null}
+ */
 export function robotFrameUrl(id, name, index) {
-  const clip = robotClip(id, name);
+  const clip = robotClip(id, /** @type {RobotClipName} */ (name));
   if (!clip) return null;
   const frame = ((Math.trunc(index) % clip.frames) + clip.frames) % clip.frames;
   return `/assets/mobs/${id}/${id}_${name}_${frame + 1}.png`;
 }
 
+/**
+ * @param {string} name
+ * @returns {number}
+ */
 export function robotClipPriority(name) {
   if (name === 'death') return 4;
   if (name === 'attack') return 3;

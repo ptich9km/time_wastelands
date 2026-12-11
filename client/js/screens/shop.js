@@ -8,6 +8,116 @@ import { itemStatsText } from '../item-stats.js';
 import { audio } from '../audio.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
+/** @type {Record<string, string>} */
+
+/**
+ * @typedef {object} ShopRequirements
+ * @property {number} [level]
+ * @property {number} [str]
+ * @property {number} [agi]
+ * @property {number} [int]
+ * @property {number} [end]
+ * @property {number} [per]
+ * @property {number} [intel]
+ * @property {string} [profession]
+ */
+
+/**
+ * @typedef {object} ShopItem
+ * @property {string} id
+ * @property {string} itemId
+ * @property {string} nameKey
+ * @property {string} type
+ * @property {number} price
+ * @property {number} stock
+ * @property {number} inflation
+ * @property {boolean} trend
+ * @property {ShopRequirements} [requirements]
+ * @property {string} [rarity]
+ * @property {string[]} [tags]
+ * @property {string} [icon]
+ * @property {string} [iconImage]
+ * @property {boolean} [unlocked]
+ * @property {number} [requiredRep]
+ * @property {string} [factionId]
+ * @property {number} [lotQty]
+ * @property {number} [lotSellers]
+ * @property {string} [sellerName]
+ * @property {string} [source]
+ * @property {boolean} [eventOffer]
+ * @property {string} [expiresAt]
+ * @property {string} [ammoType]
+ * @property {number} [charges]
+ * @property {number} [packSize]
+ * @property {{ min: number, max: number }} [damage]
+ * @property {number} [burst]
+ * @property {number} [apCost]
+ * @property {number} [range]
+ * @property {number} [pen]
+ * @property {string} [weaponCategory]
+ * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
+ * @property {number} [armorLevel]
+ * @property {number} [level]
+ * @property {string} [slot]
+ * @property {{ cells: number, capacityKg: number, loadReduction?: number }} [backpack]
+ */
+
+/**
+ * @typedef {object} ShopFactionContract
+ * @property {string} targetFactionId
+ * @property {number} progress
+ * @property {number} count
+ * @property {number} repReward
+ * @property {number} completed
+ */
+
+/**
+ * @typedef {object} ShopFaction
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {number} reputation
+ * @property {string} [allyId]
+ * @property {ShopFactionContract} contract
+ */
+
+/**
+ * @typedef {object} Shop
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string | null} [starterWeaponId]
+ * @property {boolean} [freeCity]
+ * @property {ShopFaction[]} [factions]
+ * @property {{ titleKey: string, descriptionKey: string, discountPercent: number, locationNameKey?: string }} [importEvent]
+ * @property {{ rank: number, nameKey?: string, discountPercent: number }} [military]
+ * @property {{ baseMultiplier?: number, weaponMultiplier?: number, armorMultiplier?: number, rates?: Record<string, number> }} [sell]
+ * @property {ShopItem[]} items
+ */
+
+/**
+ * @typedef {object} ShopCharacter
+ * @property {number} money
+ * @property {number} level
+ * @property {Record<string, { base: number } | undefined>} [statBreakdown]
+ * @property {Record<string, number>} [stats]
+ */
+
+/**
+ * @typedef {object} ShopInventoryRow
+ * @property {number} inventoryId
+ * @property {number} qty
+ * @property {number} [rounds]
+ * @property {string | null} [equippedSlot]
+ * @property {ShopItem} item
+ */
+
+/**
+ * @typedef {object} ShopOptions
+ * @property {() => void} [onBack]
+ * @property {{ tab?: string, filter?: string }} [initialState]
+ * @property {(patch: { tab?: string, filter?: string }) => void} [onStateChange]
+ */
+
+/** @type {Record<string, string>} */
 const RARITY_COLORS = {
   common: '#d4c9b8',
   uncommon: '#5a8ba8',
@@ -18,6 +128,7 @@ const RARITY_COLORS = {
 // v0.5 shop departments: one counter per faction. Weapons are routed by the
 // `faction:<id>` tag; untagged goods (medkits, ammo, armor, base weapons) stay
 // on the general counter. Keep this list in sync with the item tags.
+/** @type {{ id: string, nameKey: string }[]} */
 const DEPARTMENTS = [
   { id: 'soviet', nameKey: 'ui.shop.department.soviet' },
   { id: 'usa', nameKey: 'ui.shop.department.usa' },
@@ -27,12 +138,21 @@ const DEPARTMENTS = [
 
 const FACTION_PREFIX = 'faction:';
 
+/**
+ * @param {ShopItem} entry
+ * @returns {string | null}
+ */
 function itemFaction(entry) {
   const tag = (entry.tags ?? []).find((value) => value.startsWith(FACTION_PREFIX));
   return tag ? tag.slice(FACTION_PREFIX.length) : null;
 }
 
+/**
+ * @param {ShopRequirements | undefined} requirements
+ * @returns {string}
+ */
 function requirementText(requirements) {
+  /** @type {Array<keyof ShopRequirements>} */
   const keys = ['level', 'str', 'agi', 'int', 'end', 'per', 'intel'];
   const parts = [];
   for (const key of keys) {
@@ -43,6 +163,11 @@ function requirementText(requirements) {
   return parts.join(' · ');
 }
 
+/**
+ * @param {ShopCharacter} character
+ * @param {ShopRequirements | undefined} requirements
+ * @returns {boolean}
+ */
 function requirementsMet(character, requirements) {
   for (const [key, need] of Object.entries(requirements ?? {})) {
     // v0.21: the server checks equipment requirements against the persisted
@@ -50,12 +175,17 @@ function requirementsMet(character, requirements) {
     // pushed the sheet value over the line.
     const value = key === 'level'
       ? (character.level ?? 0)
-      : (character.statBreakdown?.[key]?.base ?? character[key] ?? 0);
-    if (value < need) return false;
+      : (character.statBreakdown?.[key]?.base ?? character.stats?.[key] ?? 0);
+    if (value < Number(need)) return false;
   }
   return true;
 }
 
+/**
+ * @param {Shop | null} shop
+ * @param {ShopItem} item
+ * @returns {number}
+ */
 function sellPrice(shop, item) {
   const exact = shop?.sell?.rates?.[item.id];
   if (exact !== undefined) return exact;
@@ -71,6 +201,10 @@ function sellPrice(shop, item) {
 }
 
 // v0.5-fix: ammo rows keep packs in qty and the opened pack in rounds.
+/**
+ * @param {ShopInventoryRow | null | undefined} row
+ * @returns {number | null}
+ */
 function ammoRounds(row) {
   const item = row?.item;
   if (!item || item.type !== 'ammo') return null;
@@ -79,7 +213,12 @@ function ammoRounds(row) {
   return rounds > 0 ? Math.max(0, (row.qty - 1) * perPack + rounds) : row.qty * perPack;
 }
 
-// options: { onBack() }
+/**
+ * options: { onBack() }
+ * @param {HTMLElement} root
+ * @param {string} shopId
+ * @param {ShopOptions} options
+ */
 export function renderShop(root, shopId, options) {
   const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
@@ -98,7 +237,7 @@ export function renderShop(root, shopId, options) {
   const backBtn = document.createElement('button');
   backBtn.className = 'btn btn-secondary';
   backBtn.textContent = t('ui.shop.button.back');
-  backBtn.addEventListener('click', () => options.onBack());
+  backBtn.addEventListener('click', () => options.onBack?.());
   buttons.append(refreshBtn, backBtn);
   head.append(title, buttons);
 
@@ -154,8 +293,11 @@ export function renderShop(root, shopId, options) {
   );
   root.replaceChildren(wrap);
 
+  /** @type {Shop | null} */
   let shop = null;
+  /** @type {ShopCharacter | null} */
   let character = null;
+  /** @type {ShopInventoryRow[]} */
   let inventory = [];
   let activeTab = initial.tab === 'sell' ? 'sell' : 'buy';
   let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
@@ -171,6 +313,10 @@ export function renderShop(root, shopId, options) {
 
   // Balance updates always show the delta, so a trade never feels like the
   // number silently changed somewhere off-screen.
+  /**
+   * @param {number} value
+   * @param {number} [delta]
+   */
   function updateMoney(value, delta = 0) {
     moneyEl.textContent = `🪖 ${t('ui.character.money', { money: value })}`;
     if (!delta) return;
@@ -181,6 +327,7 @@ export function renderShop(root, shopId, options) {
     window.setTimeout(() => chip.remove(), 1600);
   }
 
+  /** @param {any} data */
   function describeError(data) {
     const code = data?.error;
     const known = [
@@ -188,7 +335,9 @@ export function renderShop(root, shopId, options) {
       'not_in_city', 'not_found', 'not_sellable', 'reputation_not_met',
       'inventory_full', 'needs_backpack', 'bound', 'last_backpack',
     ];
-    return known.includes(code) ? t(`ui.shop.error.${code}`) : t('ui.error.data');
+    return code && known.includes(code)
+      ? t(`ui.shop.error.${code}`)
+      : t('ui.error.data');
   }
 
   async function reload() {
@@ -204,12 +353,13 @@ export function renderShop(root, shopId, options) {
       content.replaceChildren();
       return;
     }
-    shop = shopRes.data.shop;
+    const loaded = /** @type {Shop} */ (shopRes.data.shop);
+    shop = loaded;
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
-    title.textContent = t(shop.nameKey);
-    starterEl.hidden = !shop.starterWeaponId;
-    starterEl.textContent = shop.starterWeaponId
+    title.textContent = t(loaded.nameKey);
+    starterEl.hidden = !loaded.starterWeaponId;
+    starterEl.textContent = loaded.starterWeaponId
       ? t('ui.shop.faction_single_gun')
       : '';
     updateMoney(character?.money ?? 0);
@@ -263,7 +413,7 @@ export function renderShop(root, shopId, options) {
     const desc = document.createElement('p');
     desc.className = 'shop-import-desc';
     desc.textContent = t(event.descriptionKey, {
-      location: t(event.locationNameKey ?? shop.nameKey),
+      location: t(event.locationNameKey ?? shop?.nameKey ?? ''),
     });
     importEl.append(title, discount, desc);
   }
@@ -291,12 +441,13 @@ export function renderShop(root, shopId, options) {
       activeTab === 'buy' ? 'ui.shop.hint.buy' : 'ui.shop.hint.sell',
     );
     if (!shop || !character) return;
-    if (activeTab === 'buy') renderBuyTab();
-    else renderSellTab();
+    if (activeTab === 'buy') renderBuyTab(shop);
+    else renderSellTab(shop);
   }
 
-  function renderBuyTab() {
-    const visible = shop.items.filter((entry) =>
+  /** @param {Shop} shopData */
+  function renderBuyTab(shopData) {
+    const visible = shopData.items.filter((entry) =>
       matchesItemFilter(entry, activeFilter),
     );
     if (visible.length === 0) {
@@ -325,7 +476,7 @@ export function renderShop(root, shopId, options) {
       content.append(renderDepartment({ id: 'supply', nameKey: 'ui.shop.supply' }, supply));
     }
 
-    for (const department of shop.freeCity ? [] : DEPARTMENTS) {
+    for (const department of shopData.freeCity ? [] : DEPARTMENTS) {
       const items = visible.filter(
         (entry) => itemFaction(entry) === department.id && entry.type !== 'recipe',
       );
@@ -335,11 +486,15 @@ export function renderShop(root, shopId, options) {
         content.append(renderDepartment(department, items));
       }
     }
-    content.append(renderOrders(visible));
+    content.append(renderOrders(visible, shopData));
   }
 
   // v0.34: standing buy contracts for this shop.
-  function renderOrders(visible) {
+  /**
+   * @param {ShopItem[]} visible
+   * @param {Shop} shopData
+   */
+  function renderOrders(visible, shopData) {
     const section = document.createElement('section');
     section.className = 'shop-orders panel';
     const title = document.createElement('h3');
@@ -379,14 +534,14 @@ export function renderShop(root, shopId, options) {
       errorEl.textContent = '';
       messageEl.textContent = '';
       const res = await createShopOrder(
-        shop.id,
+        shopData.id,
         select.value,
         Number(qty.value),
         Number(price.value),
       );
       if (res.status === 200) {
         messageEl.textContent = t('ui.shop.orders.created');
-        await reloadOrders(section);
+        await reloadOrders(section, shopData);
         await reload();
         return;
       }
@@ -398,17 +553,25 @@ export function renderShop(root, shopId, options) {
     const list = document.createElement('div');
     list.className = 'shop-orders-list';
     section.append(list);
-    reloadOrdersInto(list);
+    reloadOrdersInto(list, shopData);
     return section;
   }
 
-  async function reloadOrders(section) {
+  /**
+   * @param {Element} section
+   * @param {Shop} shopData
+   */
+  async function reloadOrders(section, shopData) {
     const list = section.querySelector('.shop-orders-list');
-    if (list) await reloadOrdersInto(list);
+    if (list) await reloadOrdersInto(list, shopData);
   }
 
-  async function reloadOrdersInto(list) {
-    const res = await getShopOrders(shop.id);
+  /**
+   * @param {Element} list
+   * @param {Shop} shopData
+   */
+  async function reloadOrdersInto(list, shopData) {
+    const res = await getShopOrders(shopData.id);
     list.replaceChildren();
     if (res.status !== 200 || !res.data) {
       const error = document.createElement('p');
@@ -447,10 +610,10 @@ export function renderShop(root, shopId, options) {
         cancel.className = 'btn btn-secondary shop-order-cancel';
         cancel.textContent = t('ui.shop.orders.cancel');
         cancel.addEventListener('click', async () => {
-          const res2 = await cancelShopOrder(shop.id, order.id);
+          const res2 = await cancelShopOrder(shopData.id, order.id);
           if (res2.status === 200) {
             messageEl.textContent = t('ui.shop.orders.cancelled');
-            await reloadOrdersInto(list);
+            await reloadOrdersInto(list, shopData);
             await reload();
           } else {
             errorEl.textContent = t('ui.shop.orders.error');
@@ -462,6 +625,11 @@ export function renderShop(root, shopId, options) {
     }
   }
 
+  /**
+   * @param {{ id: string, nameKey: string }} department
+   * @param {ShopItem[]} entries
+   * @returns {HTMLElement}
+   */
   function renderDepartment(department, entries) {
     const section = document.createElement('section');
     section.className = 'shop-department';
@@ -478,7 +646,7 @@ export function renderShop(root, shopId, options) {
     head.append(title, count);
     section.append(head);
 
-    const faction = shop.factions?.find((entry) => entry.id === department.id);
+    const faction = shop?.factions?.find((entry) => entry.id === department.id);
     if (faction) {
       const meta = document.createElement('div');
       meta.className = 'shop-department-meta';
@@ -490,7 +658,9 @@ export function renderShop(root, shopId, options) {
       });
       meta.append(reputation);
 
-      const target = shop.factions.find((entry) => entry.id === faction.contract.targetFactionId);
+      const target = (shop?.factions ?? []).find(
+        (entry) => entry.id === faction.contract.targetFactionId,
+      );
       const contract = document.createElement('span');
       contract.className = 'shop-department-contract';
       contract.textContent = t('ui.shop.department.contract', {
@@ -501,7 +671,7 @@ export function renderShop(root, shopId, options) {
       });
       meta.append(contract);
 
-      const ally = shop.factions.find((entry) => entry.id === faction.allyId);
+      const ally = (shop?.factions ?? []).find((entry) => entry.id === faction.allyId);
       if (ally) {
         const allyEl = document.createElement('span');
         allyEl.className = 'shop-department-ally';
@@ -534,6 +704,8 @@ export function renderShop(root, shopId, options) {
     return section;
   }
 
+  /** @param {ShopItem[]} entries */
+  /** @param {ShopItem[]} entries */
   function buildShopTable(entries) {
     const table = document.createElement('div');
     table.className = 'shop-table';
@@ -551,9 +723,13 @@ export function renderShop(root, shopId, options) {
     table.append(header);
 
     for (const entry of entries) {
-      const met = requirementsMet(character, entry.requirements);
+      const met = requirementsMet(
+        character ?? { money: 0, level: 1 },
+        entry.requirements,
+      );
       const unlocked = entry.unlocked !== false;
-      const buyable = unlocked && entry.stock > 0 && character.money >= entry.price && met;
+      const buyable =
+        unlocked && entry.stock > 0 && (character?.money ?? 0) >= entry.price && met;
       const row = document.createElement('div');
       row.className = `shop-row${buyable ? '' : ' disabled'}${unlocked ? '' : ' locked'}`;
 
@@ -561,7 +737,7 @@ export function renderShop(root, shopId, options) {
 
       const name = document.createElement('span');
       name.className = 'shop-name';
-      name.style.color = RARITY_COLORS[entry.rarity] ?? RARITY_COLORS.common;
+      name.style.color = RARITY_COLORS[entry.rarity ?? ''] ?? RARITY_COLORS.common;
       name.textContent = t(entry.nameKey);
       if (entry.trend) {
         const badge = document.createElement('span');
@@ -572,7 +748,7 @@ export function renderShop(root, shopId, options) {
       if (entry.eventOffer) {
         const minutes = Math.max(
           0,
-          Math.ceil((Date.parse(entry.expiresAt) - Date.now()) / 60_000),
+          Math.ceil((Date.parse(entry.expiresAt ?? '') - Date.now()) / 60_000),
         );
         const badge = document.createElement('span');
         badge.className = 'shop-event-offer';
@@ -616,13 +792,13 @@ export function renderShop(root, shopId, options) {
       }
 
       // v0.34: best price is shown; lots can be expanded.
-      if (entry.lotQty > 0) {
+      if ((entry.lotQty ?? 0) > 0) {
         const lotsBtn = document.createElement('button');
         lotsBtn.type = 'button';
         lotsBtn.className = 'btn btn-secondary shop-lots-btn';
-        lotsBtn.textContent = t('ui.shop.lots.button', { n: entry.lotQty });
+        lotsBtn.textContent = t('ui.shop.lots.button', { n: entry.lotQty ?? 0 });
         lotsBtn.addEventListener('click', async () => {
-          const res = await getShopLots(shop.id, entry.itemId);
+          const res = await getShopLots(shop?.id ?? '', entry.itemId);
           const box = document.createElement('div');
           box.className = 'shop-lots-list';
           if (res.status === 200 && res.data) {
@@ -650,7 +826,7 @@ export function renderShop(root, shopId, options) {
       }
       const price = document.createElement('span');
       price.className = 'shop-price';
-      price.textContent = entry.price;
+      price.textContent = String(entry.price);
       if (entry.inflation > 0) {
         const inflation = document.createElement('span');
         inflation.className = 'shop-inflation';
@@ -660,13 +836,13 @@ export function renderShop(root, shopId, options) {
 
       const stock = document.createElement('span');
       stock.className = 'shop-stock';
-      stock.textContent = entry.stock;
+      stock.textContent = String(entry.stock);
 
       const req = document.createElement('span');
       req.className = `shop-requirements${met ? '' : ' unmet'}`;
       const requirementParts = [];
       if (!unlocked) {
-        requirementParts.push(t('ui.shop.department.locked', { rep: entry.requiredRep }));
+        requirementParts.push(t('ui.shop.department.locked', { rep: entry.requiredRep ?? 0 }));
       }
       const baseRequirement = requirementText(entry.requirements);
       if (baseRequirement) requirementParts.push(baseRequirement);
@@ -679,10 +855,10 @@ export function renderShop(root, shopId, options) {
       buyBtn.disabled = !buyable;
       if (!buyable) {
         buyBtn.title = !unlocked
-          ? t('ui.shop.department.locked', { rep: entry.requiredRep })
+          ? t('ui.shop.department.locked', { rep: entry.requiredRep ?? 0 })
           : entry.stock <= 0
             ? t('ui.shop.error.out_of_stock')
-            : character.money < entry.price
+            : (character?.money ?? 0) < entry.price
               ? t('ui.shop.error.not_enough_money')
               : t('ui.shop.error.requirements_not_met');
       }
@@ -691,14 +867,15 @@ export function renderShop(root, shopId, options) {
         errorEl.textContent = '';
         const res = await buyItem(shopId, entry.itemId);
         if (res.status === 200) {
-          character = res.data.character;
+          const updated = /** @type {ShopCharacter} */ (res.data.character);
+          character = updated;
           shop = res.data.shop;
           // Shop replies carry raw rows (no item definitions), so the sell
           // tab needs the inventory endpoint again or it goes blank.
           const invRes = await getInventory();
           if (invRes.status === 200) inventory = invRes.data.items ?? [];
           audio.playBuy();
-          updateMoney(character.money, -entry.price);
+          updateMoney(updated.money, -entry.price);
           messageEl.textContent = t('ui.shop.bought', {
             item: t(entry.nameKey),
             price: entry.price,
@@ -715,8 +892,9 @@ export function renderShop(root, shopId, options) {
     return table;
   }
 
-  function renderSellTab() {
-    const trendIds = new Set(shop.items.filter((i) => i.trend).map((i) => i.itemId));
+  /** @param {Shop} shopData */
+  function renderSellTab(shopData) {
+    const trendIds = new Set(shopData.items.filter((i) => i.trend).map((i) => i.itemId));
     // Partial ammo packs are sold at a proportional price by the server.
     const sellableAll = sellableRows();
     const sellable = sellableAll.filter((row) =>
@@ -748,7 +926,7 @@ export function renderShop(root, shopId, options) {
       const item = row.item;
       if (!item) continue;
       const isTrend = trendIds.has(item.id);
-      const packPrice = sellPrice(shop, item);
+      const packPrice = sellPrice(shopData, item);
       const rounds = ammoRounds(row);
       const partialPack =
         rounds !== null && rounds < Math.max(1, item.charges ?? 1);
@@ -763,7 +941,7 @@ export function renderShop(root, shopId, options) {
 
       const name = document.createElement('span');
       name.className = 'shop-name';
-      name.style.color = RARITY_COLORS[item.rarity] ?? RARITY_COLORS.common;
+      name.style.color = RARITY_COLORS[item.rarity ?? ''] ?? RARITY_COLORS.common;
       name.textContent =
         rounds === null
           ? `${t(item.nameKey)} ×${row.qty}`
@@ -800,12 +978,13 @@ export function renderShop(root, shopId, options) {
         errorEl.textContent = '';
         const res = await sellItem(shopId, row.inventoryId);
         if (res.status === 200) {
-          character = res.data.character;
+          const updated = /** @type {ShopCharacter} */ (res.data.character);
+          character = updated;
           shop = res.data.shop;
           const invRes = await getInventory();
           if (invRes.status === 200) inventory = invRes.data.items ?? [];
           audio.playSale();
-          updateMoney(character.money, res.data.price);
+          updateMoney(updated.money, res.data.price);
           messageEl.textContent = t('ui.shop.sold', { price: res.data.price });
           renderContent();
         } else {

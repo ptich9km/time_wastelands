@@ -9,6 +9,105 @@ import { mapThumbUrl } from '../battle/backgrounds.js';
 import { BIOME_TILES } from '../map-biomes.js';
 import { panelIcon } from '../icons.js';
 
+
+/**
+ * @typedef {object} MapCoords
+ * @property {number} x
+ * @property {number} y
+ */
+
+/**
+ * @typedef {object} MapConnection
+ * @property {string} to
+ * @property {string} type
+ */
+
+/**
+ * @typedef {object} MapBattleInfo
+ * @property {string} id
+ * @property {string} hostName
+ * @property {number} players
+ * @property {string} [mode]
+ */
+
+/**
+ * @typedef {object} MapLocation
+ * @property {string} id
+ * @property {string} [type]
+ * @property {string} [nameKey]
+ * @property {MapCoords} coords
+ * @property {number} [dangerLevel]
+ * @property {number} [effectiveDangerLevel]
+ * @property {[number, number]} [levelRange]
+ * @property {MapConnection[]} [connections]
+ * @property {boolean} isVisible
+ * @property {boolean} [isVisited]
+ * @property {string | null} [controllingFaction]
+ * @property {string | null} [activeControllerId]
+ * @property {boolean} [freeCity]
+ * @property {boolean} [factionBase]
+ * @property {{ min: number, max: number } | null} [radiation]
+ * @property {boolean} [teleport]
+ * @property {{ nameKey: string, descriptionKey: string, dangerBand: string, status: string, mobIds: string[] } | null} [blockade]
+ * @property {{ id: string, nameKey: string, icon?: string } | null} [faction]
+ * @property {{ id: string, nameKey: string, icon?: string } | null} [activeFaction]
+ * @property {{ nameKey: string, descriptionKey: string, tone: string, dangerMod?: number } | null} [event]
+ * @property {MapBattleInfo | null} [activeBattle]
+ * @property {MapServices} [services]
+ */
+
+/**
+ * @typedef {object} MapServices
+ * @property {boolean} [shop]
+ * @property {boolean} [bank]
+ * @property {boolean} [contracts]
+ * @property {boolean} [workshop]
+ * @property {boolean} [arena]
+ * @property {boolean} [dungeon]
+ * @property {number} [npcCount]
+ */
+
+/**
+ * @typedef {object} WorldData
+ * @property {MapLocation[]} locations
+ * @property {string} current
+ * @property {{ minX: number, minY: number, maxX: number, maxY: number }} bounds
+ */
+
+/**
+ * @typedef {object} MapOptions
+ * @property {() => void} [onCharacter]
+ * @property {(locationId: string) => void} onLocation
+ * @property {() => void} [onQuests]
+ * @property {() => void} [onQuestsChanged]
+ * @property {(travelResult: any) => void} onTraveled
+ * @property {string} [focusLocationId]
+ * @property {{ filter?: string, search?: string }} [initialState]
+ * @property {(patch: { filter?: string, search?: string }) => void} [onStateChange]
+ */
+
+/**
+ * @typedef {object} MapViewCenter
+ * @property {number} fx
+ * @property {number} fy
+ */
+
+/**
+ * @typedef {object} MapDragState
+ * @property {number} x
+ * @property {number} y
+ * @property {number} left
+ * @property {number} top
+ * @property {boolean} moved
+ */
+
+/** @typedef {{ kind: 'loc', loc: MapLocation, x: number, y: number, fixed: boolean }} MapLocEntry */
+/** @typedef {{ kind: 'cluster', group: MapLocation[], x: number, y: number, fixed: boolean }} MapClusterEntry */
+/** @typedef {MapLocEntry | MapClusterEntry} MapMarkerEntry */
+
+/** @typedef {{ icon: string, label: string, className?: string }} MapLegendEntry */
+
+/** @type {Record<string, string>} */
 export const TYPE_ICONS = {
   city: '🏙️',
   waste: '🌫️',
@@ -19,9 +118,12 @@ export const TYPE_ICONS = {
 };
 
 // Base travel animation duration by connection type (matches the server).
+/** @type {Record<string, number>} */
 export const TRAVEL_TIME_MS = { road: 900, plain: 1500 };
 
+/** @type {Record<string, string>} */
 const EVENT_ICONS = { danger: '⚠', loot: '💰', calm: '☀', mystery: '❓' };
+/** @type {Array<[string, string, string]>} */
 const SERVICE_DEFS = [
   ['shop', '🛒', 'ui.map.service.shop'],
   ['bank', '🏦', 'ui.map.service.bank'],
@@ -36,12 +138,17 @@ const SERVICE_DEFS = [
 const MAP_BASE_MIN = 980;
 const MAP_BASE_MAX = 2000;
 
+/**
+ * @param {number} viewportHeight
+ * @returns {number}
+ */
 export function mapBaseSize(viewportHeight) {
   const available = Math.max(320, (viewportHeight || 768) - 234);
   return Math.round(Math.min(MAP_BASE_MAX, Math.max(MAP_BASE_MIN, available * 2)));
 }
 
 // Faction territory wash and the bottom legend share one palette.
+/** @type {Record<string, string>} */
 export const FACTION_COLORS = {
   soviet: '#a83232',
   usa: '#4669a8',
@@ -49,17 +156,29 @@ export const FACTION_COLORS = {
   china: '#c9a227',
   neutral: '#8a8178',
 };
+/** @type {string[]} */
 export const MAP_FACTION_IDS = ['soviet', 'usa', 'europe', 'china'];
 
 const MAP_COLS = 12;
 const MAP_ROWS = 12;
 
+/**
+ * @param {number} ms
+ * @returns {Promise<void>}
+ */
 function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 // Runs a travel request with the "on the way" animation.
 // Returns { status, data } after at least baseTimeMs has passed.
+/**
+ * @param {HTMLElement} progressEl
+ * @param {string} toId
+ * @param {string} name
+ * @param {number} baseTimeMs
+ * @returns {Promise<{ status: number, data: any }>}
+ */
 export async function travelWithProgress(progressEl, toId, name, baseTimeMs) {
   progressEl.replaceChildren();
   progressEl.classList.add('active');
@@ -78,7 +197,9 @@ export async function travelWithProgress(progressEl, toId, name, baseTimeMs) {
   progressEl.replaceChildren();
   // Stage 7: an encounter flashes a notice before the battle screen opens.
   if (result.status === 200 && result.data?.battle) {
-    const participants = result.data.battle.participants ?? [];
+    const participants = /** @type {any[]} */ (
+      result.data.battle.participants ?? []
+    );
     const key = result.data?.blockade
       ? 'ui.travel.blockade'
       : result.data?.ambush
@@ -102,12 +223,20 @@ export async function travelWithProgress(progressEl, toId, name, baseTimeMs) {
   return result;
 }
 
+/**
+ * @param {string} fromId
+ * @param {string} toId
+ * @param {Map<string, MapLocation>} byId
+ * @returns {string[] | null}
+ */
 function bfsPath(fromId, toId, byId) {
   if (fromId === toId) return [fromId];
+  /** @type {string[][]} */
   const queue = [[fromId]];
   const seen = new Set([fromId]);
   while (queue.length > 0) {
     const path = queue.shift();
+    if (!path) break;
     const current = path[path.length - 1];
     const loc = byId.get(current);
     for (const connection of loc?.connections ?? []) {
@@ -121,11 +250,18 @@ function bfsPath(fromId, toId, byId) {
   return null;
 }
 
+/**
+ * @param {string} fromId
+ * @param {Map<string, MapLocation>} byId
+ * @param {MapLocation[]} locations
+ * @returns {Map<string, number>}
+ */
 function routeDistanceMap(fromId, byId, locations) {
   const distances = new Map([[fromId, 0]]);
   const queue = [fromId];
   while (queue.length > 0) {
     const current = queue.shift();
+    if (current === undefined) break;
     const loc = byId.get(current);
     for (const connection of loc?.connections ?? []) {
       if (distances.has(connection.to)) continue;
@@ -139,8 +275,12 @@ function routeDistanceMap(fromId, byId, locations) {
   return distances;
 }
 
-// options: { onCharacter(), onLocation(id), onTraveled(travelResult),
-//            focusLocationId?, initialState?, onStateChange(patch) }
+/**
+ * options: { onCharacter(), onLocation(id), onTraveled(travelResult),
+ * focusLocationId?, initialState?, onStateChange(patch) }
+ * @param {HTMLElement} root
+ * @param {MapOptions} options
+ */
 export function renderMap(root, options) {
   const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
@@ -194,6 +334,7 @@ export function renderMap(root, options) {
   let zoom = 1;
   // v0.37: deep zoom lets dense mine fields split; mouse drag pans the field.
   const MAX_ZOOM = 16;
+  /** @type {{ minX: number, minY: number, maxX: number, maxY: number } | null} */
   let mapBounds = null;
   let redrawMarkers = () => {};
   let centerOnCurrent = () => {};
@@ -232,6 +373,7 @@ export function renderMap(root, options) {
   refreshBtn.append(panelIcon('action_refresh', t('ui.map.button.refresh'), 'ui-icon map-ctrl-icon'));
   refreshBtn.addEventListener('click', () => renderMap(root, options));
 
+  /** @param {number} next */
   const setZoom = (next) => {
     const clamped = Math.max(1, Math.min(MAX_ZOOM, next));
     if (clamped === zoom) return;
@@ -281,6 +423,7 @@ export function renderMap(root, options) {
   gridWrap.append(worldEl);
 
   // v0.37: keep the same world point under the cursor when zoom changes.
+  /** @returns {MapViewCenter | null} */
   function captureViewCenter() {
     if (!mapBounds) return null;
     const wrapRect = gridWrap.getBoundingClientRect();
@@ -292,11 +435,12 @@ export function renderMap(root, options) {
     };
   }
 
+  /** @param {MapViewCenter | null} point */
   function restoreViewCenter(point) {
     if (!point) return;
     const raf = typeof requestAnimationFrame === 'function'
       ? requestAnimationFrame
-      : (callback) => setTimeout(callback, 0);
+      : (/** @type {() => void} */ callback) => setTimeout(callback, 0);
     raf(() => {
       const wrapRect = gridWrap.getBoundingClientRect();
       const worldRect = worldEl.getBoundingClientRect();
@@ -310,6 +454,7 @@ export function renderMap(root, options) {
 
   // v0.37: mouse drag pans the zoomed field. A drag must not also select the
   // marker it started on, hence the short click-suppression window.
+  /** @type {MapDragState | null} */
   let dragState = null;
   let suppressClickUntil = 0;
   gridWrap.addEventListener('pointerdown', (event) => {
@@ -321,6 +466,7 @@ export function renderMap(root, options) {
       top: gridWrap.scrollTop,
       moved: false,
     };
+    /** @param {PointerEvent} moveEvent */
     const onMove = (moveEvent) => {
       if (!dragState) return;
       const dx = moveEvent.clientX - dragState.x;
@@ -357,6 +503,11 @@ export function renderMap(root, options) {
   wrap.append(layout);
   root.replaceChildren(wrap);
 
+  /**
+   * @param {string} titleKey
+   * @param {MapLegendEntry[]} entries
+   * @returns {HTMLElement}
+   */
   function legendGroup(titleKey, entries) {
     const group = document.createElement('div');
     group.className = 'map-legend-group';
@@ -402,24 +553,28 @@ export function renderMap(root, options) {
   );
 
   (async () => {
-    const { status, data } = await getWorld();
+    const { status, data: rawWorld } = await getWorld();
     if (status !== 200) {
       errorEl.textContent = t('ui.error.data');
       return;
     }
+    const data = /** @type {WorldData} */ (rawWorld);
     const bounds = data.bounds ?? { minX: -179, minY: -179, maxX: 180, maxY: 180 };
     mapBounds = bounds;
     const spanX = Math.max(1, bounds.maxX - bounds.minX);
     const spanY = Math.max(1, bounds.maxY - bounds.minY);
+    /** @param {number} x */
     const leftPct = (x) => ((x - bounds.minX) / spanX) * 100;
+    /** @param {number} y */
     const topPct = (y) => ((y - bounds.minY) / spanY) * 100;
 
     // v0.50: with a scrollable field the player must not open the map on an
     // empty corner. Center the viewport on the current location once.
+    /** @param {{ x: number, y: number }} point */
     const centerOnPoint = (point) => {
       const raf = typeof requestAnimationFrame === 'function'
         ? requestAnimationFrame
-        : (callback) => setTimeout(callback, 0);
+        : (/** @type {() => void} */ callback) => setTimeout(callback, 0);
       raf(() => {
         const wrapRect = gridWrap.getBoundingClientRect();
         const worldRect = worldEl.getBoundingClientRect();
@@ -492,6 +647,11 @@ export function renderMap(root, options) {
       pattern.append(image);
       defs.append(pattern);
     }
+    /**
+     * @param {number} col
+     * @param {number} row
+     * @returns {string}
+     */
     function cellBiome(col, row) {
       if (col <= 2 && row <= 2) return 'grass';
       if (col >= 9 && row <= 5) return 'ash';
@@ -523,6 +683,11 @@ export function renderMap(root, options) {
     const territoryLayer = document.createElementNS(svgNS, 'g');
     territoryLayer.setAttribute('class', 'map-territory');
     const visibleLocations = data.locations.filter((loc) => loc.isVisible);
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @returns {string | null}
+     */
     const controllerIdAt = (x, y) => {
       let best = null;
       let bestDistance = Number.POSITIVE_INFINITY;
@@ -550,7 +715,10 @@ export function renderMap(root, options) {
           bounds.minY + (row + 0.5) * cellH,
         );
         cell.setAttribute('data-controller', controller ?? 'neutral');
-        cell.setAttribute('fill', FACTION_COLORS[controller] ?? FACTION_COLORS.neutral);
+        cell.setAttribute(
+          'fill',
+          controller ? FACTION_COLORS[controller] ?? FACTION_COLORS.neutral : FACTION_COLORS.neutral,
+        );
         cell.setAttribute('fill-opacity', controller ? '0.12' : '0.05');
         territoryLayer.append(cell);
       }
@@ -634,7 +802,7 @@ export function renderMap(root, options) {
     const drawnRoads = new Set();
     for (const loc of data.locations) {
       if (!loc.isVisible) continue;
-      for (const conn of loc.connections) {
+      for (const conn of loc.connections ?? []) {
         const target = byId.get(conn.to);
         if (!target?.isVisible) continue;
         const key = [loc.id, target.id].sort().join('|');
@@ -660,12 +828,17 @@ export function renderMap(root, options) {
 
     const routeDistances = () => routeDistanceMap(data.current, byId, data.locations);
 
+    /**
+     * @param {string[]} path
+     * @returns {string}
+     */
     function routeNames(path) {
       return path
         .map((id) => t(byId.get(id)?.nameKey ?? `location.${id}.name`))
         .join(' → ');
     }
 
+    /** @param {string[] | null} path */
     function drawRoute(path) {
       routeLayer.replaceChildren();
       if (!path || path.length < 2) return;
@@ -699,6 +872,7 @@ export function renderMap(root, options) {
       return byId.get(selectedId) ?? current;
     }
 
+    /** @param {string} id */
     function setSelected(id) {
       selectedId = id;
       const target = selectedLocation();
@@ -719,7 +893,7 @@ export function renderMap(root, options) {
       // The sidebar is a place selector, not a second location sheet: only the
       // name goes here. Danger is a decision input, so it sits with the action
       // buttons at the bottom of the panel.
-      const lines = [`<h3 class="map-panel-title">${t(loc.nameKey)}</h3>`];
+      const lines = [`<h3 class="map-panel-title">${t(loc.nameKey ?? '')}</h3>`];
       const activeFaction = loc.activeFaction ?? loc.faction;
       if (activeFaction) {
         lines.push(`<p class="map-panel-line">${t('ui.map.panel.faction', { faction: t(activeFaction.nameKey) })}</p>`);
@@ -737,8 +911,9 @@ export function renderMap(root, options) {
       if (loc.radiation) {
         lines.push(`<p class="map-panel-line">${t('ui.map.panel.radiation', { min: loc.radiation.min, max: loc.radiation.max })}</p>`);
       }
-      if (loc.services?.npcCount > 0) {
-        lines.push(`<p class="map-panel-line">${t('ui.map.service.npcs_count', { n: loc.services.npcCount })}</p>`);
+      const npcCount = loc.services?.npcCount ?? 0;
+      if (npcCount > 0) {
+        lines.push(`<p class="map-panel-line">${t('ui.map.service.npcs_count', { n: npcCount })}</p>`);
       }
       if (isCurrent) {
         const exits = (loc.connections ?? [])
@@ -756,7 +931,7 @@ export function renderMap(root, options) {
       const danger = document.createElement('p');
       danger.className = 'map-panel-danger';
       danger.textContent = `☠ ${t('ui.map.panel.danger', {
-        value: loc.effectiveDangerLevel ?? loc.dangerLevel,
+        value: loc.effectiveDangerLevel ?? loc.dangerLevel ?? 0,
       })}`;
       actions.append(danger);
       if (isCurrent) {
@@ -821,15 +996,15 @@ export function renderMap(root, options) {
         .filter((loc) => loc.isVisible)
         .filter((loc) => {
           if (filterValue === 'all') return true;
-          if (filterValue === 'high') return loc.levelRange[1] > 10;
+          if (filterValue === 'high') return (loc.levelRange?.[1] ?? 0) > 10;
           return loc.type === filterValue;
         })
-        .filter((loc) => !query || t(loc.nameKey).toLowerCase().includes(query))
+        .filter((loc) => !query || t(loc.nameKey ?? '').toLowerCase().includes(query))
         .sort((a, b) => {
           const da = distances.get(a.id) ?? Number.POSITIVE_INFINITY;
           const db = distances.get(b.id) ?? Number.POSITIVE_INFINITY;
           if (da !== db) return da - db;
-          return t(a.nameKey).localeCompare(t(b.nameKey));
+          return t(a.nameKey ?? '').localeCompare(t(b.nameKey ?? ''));
         });
       placeList.replaceChildren();
       if (rows.length === 0) {
@@ -849,21 +1024,22 @@ export function renderMap(root, options) {
         if (adjacent.has(loc.id)) row.classList.add('reachable');
         const icon = document.createElement('span');
         icon.className = 'map-place-icon';
-        icon.textContent = TYPE_ICONS[loc.type] ?? '❓';
+        icon.textContent = TYPE_ICONS[loc.type ?? ''] ?? '❓';
         const body = document.createElement('span');
         body.className = 'map-place-body';
         const name = document.createElement('span');
         name.className = 'map-place-name';
-        name.textContent = t(loc.nameKey);
+        name.textContent = t(loc.nameKey ?? '');
         const meta = document.createElement('span');
         meta.className = 'map-place-meta';
         const distance = distances.get(loc.id);
         const distanceText = loc.id === data.current
           ? t('ui.map.place.current')
           : Number.isFinite(distance)
-            ? t('ui.map.place.distance', { n: distance })
+            ? t('ui.map.place.distance', { n: distance ?? 0 })
             : t('ui.map.place.no_route');
-        meta.textContent = `${t(`ui.location.type.${loc.type}`)} · ${loc.levelRange[0]}–${loc.levelRange[1]} · ${distanceText}`;
+        const [levelMin, levelMax] = loc.levelRange ?? [0, 0];
+        meta.textContent = `${t(`ui.location.type.${loc.type ?? ''}`)} · ${levelMin}–${levelMax} · ${distanceText}`;
         body.append(name, meta);
         row.append(icon, body);
         if (loc.id === data.current) {
@@ -882,8 +1058,12 @@ export function renderMap(root, options) {
       }
     }
 
+    /**
+     * @param {string} targetId
+     * @param {boolean} stay
+     */
     async function travelStep(targetId, stay) {
-      const conn = current?.connections.find((entry) => entry.to === targetId);
+      const conn = (current?.connections ?? []).find((entry) => entry.to === targetId);
       if (!conn) {
         errorEl.textContent = t('ui.map.error.not_adjacent');
         return null;
@@ -948,6 +1128,11 @@ export function renderMap(root, options) {
     search.addEventListener('input', refreshList);
     filter.addEventListener('change', refreshList);
 
+    /**
+     * @param {MapLocation} loc
+     * @param {MapCoords} [at]
+     * @returns {HTMLButtonElement}
+     */
     const makeMarker = (loc, at = loc.coords) => {
       const cell = document.createElement('button');
       cell.type = 'button';
@@ -958,7 +1143,7 @@ export function renderMap(root, options) {
       cell.style.top = `${topPct(at.y)}%`;
       cell.dataset.faction = loc.activeControllerId ?? loc.controllingFaction ?? 'neutral';
       if (loc.freeCity) cell.dataset.freeCity = 'true';
-      const iconText = loc.freeCity ? '🏳' : TYPE_ICONS[loc.type] ?? '❓';
+      const iconText = loc.freeCity ? '🏳' : TYPE_ICONS[loc.type ?? ''] ?? '❓';
       const thumb = mapThumbUrl(loc.id);
       if (thumb) {
         // v0.38: a POI with art is a rectangular image tile on the matrix,
@@ -979,14 +1164,14 @@ export function renderMap(root, options) {
       }
       const label = document.createElement('span');
       label.className = 'map-location-label';
-      label.textContent = t(loc.nameKey);
+      label.textContent = t(loc.nameKey ?? '');
       cell.append(label);
       const dungeonHere = dungeonByLocation.get(loc.id);
       const lines = [
         t('ui.map.tooltip', {
-          name: t(loc.nameKey),
-          level: `${loc.levelRange[0]}–${loc.levelRange[1]}`,
-          danger: loc.effectiveDangerLevel ?? loc.dangerLevel,
+          name: t(loc.nameKey ?? ''),
+          level: `${loc.levelRange?.[0] ?? 0}–${loc.levelRange?.[1] ?? 0}`,
+          danger: loc.effectiveDangerLevel ?? loc.dangerLevel ?? 0,
         }),
       ];
       const activeFaction = loc.activeFaction ?? loc.faction;
@@ -1046,8 +1231,10 @@ export function renderMap(root, options) {
         }
       }
       const services = loc.services ?? {};
-      const serviceItems = SERVICE_DEFS.filter(([key]) => services[key]);
-      if (services.npcCount > 0) serviceItems.push(['npcs', '👥', 'ui.map.service.npcs']);
+      const serviceFlags = /** @type {Record<string, any>} */ (services);
+      const serviceItems = SERVICE_DEFS.filter(([key]) => serviceFlags[key]);
+      const serviceNpcCount = services.npcCount ?? 0;
+      if (serviceNpcCount > 0) serviceItems.push(['npcs', '👥', 'ui.map.service.npcs']);
       if (serviceItems.length > 0) {
         const row = document.createElement('span');
         row.className = 'map-services';
@@ -1061,7 +1248,7 @@ export function renderMap(root, options) {
             key === 'dungeon' && dungeonHere
               ? t(dungeonHere.nameKey)
               : key === 'npcs'
-                ? t('ui.map.service.npcs_count', { n: services.npcCount })
+                ? t('ui.map.service.npcs_count', { n: serviceNpcCount })
                 : t(labelKey);
           row.append(service);
         }
@@ -1076,7 +1263,7 @@ export function renderMap(root, options) {
           services: serviceItems
             .map(([key, , labelKey]) =>
               key === 'npcs'
-                ? t('ui.map.service.npcs_count', { n: services.npcCount })
+                ? t('ui.map.service.npcs_count', { n: serviceNpcCount })
                 : t(labelKey))
             .join(', '),
         }));
@@ -1100,8 +1287,14 @@ export function renderMap(root, options) {
     // old floor(x / cell) split neighbours that sat on opposite sides of a cell
     // border (e.g. two mines one world unit apart), so their 36-100px markers
     // landed on top of each other.
+    /**
+     * @param {MapLocation[]} locations
+     * @param {number} threshold
+     * @returns {MapLocation[][]}
+     */
     function clusterByDistance(locations, threshold) {
       const parent = locations.map((_, index) => index);
+      /** @param {number} index */
       const find = (index) => {
         let root = index;
         while (parent[root] !== root) root = parent[root];
@@ -1134,6 +1327,10 @@ export function renderMap(root, options) {
 
     // Pushes overlapping marker centres apart in world units. The current
     // location stays pinned; everything else moves just enough for a gap.
+    /**
+     * @param {MapMarkerEntry[]} entries
+     * @param {number} widthPx
+     */
     function declutter(entries, widthPx) {
       const worldPerPx = spanX / Math.max(1, widthPx);
       const minPx = 58;
@@ -1178,6 +1375,7 @@ export function renderMap(root, options) {
       const worldPerPx = spanX / Math.max(1, widthPx);
       const groups = clusterByDistance(pool, 38 * worldPerPx);
       const atMaxZoom = zoom >= MAX_ZOOM;
+      /** @type {MapMarkerEntry[]} */
       const entries = [];
       for (const group of groups) {
         if (group.length === 1) {
@@ -1246,6 +1444,13 @@ export function renderMap(root, options) {
         if (controller) counts.set(controller, (counts.get(controller) ?? 0) + 1);
         else neutral += 1;
       }
+      /**
+       * @param {string} factionId
+       * @param {string} color
+       * @param {string} labelText
+       * @param {string} countText
+       * @returns {HTMLElement}
+       */
       const makeItem = (factionId, color, labelText, countText) => {
         const item = document.createElement('span');
         item.className = 'map-legend-bar-item';

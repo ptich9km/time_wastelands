@@ -2,6 +2,16 @@
 // No server state is involved: the battle id seeds the hex variation and the
 // location's type/art colors choose the palette.
 
+/**
+ * @typedef {object} TerrainPalette
+ * @property {string} kind
+ * @property {string} base
+ * @property {string[]} variants
+ * @property {string} accent
+ * @property {string} dark
+ */
+
+/** @type {Record<string, TerrainPalette>} */
 const TYPE_PALETTES = {
   city: {
     kind: 'dust',
@@ -47,6 +57,7 @@ const TYPE_PALETTES = {
   },
 };
 
+/** @type {TerrainPalette} */
 const FOREST_PALETTE = {
   kind: 'grass',
   base: '#293128',
@@ -55,6 +66,7 @@ const FOREST_PALETTE = {
   dark: '#171c16',
 };
 
+/** @type {TerrainPalette} */
 const DEAD_FOREST_PALETTE = {
   kind: 'dead_grass',
   base: '#2d2b27',
@@ -63,6 +75,7 @@ const DEAD_FOREST_PALETTE = {
   dark: '#191816',
 };
 
+/** @type {TerrainPalette} */
 const SPORE_PALETTE = {
   kind: 'spore',
   base: '#293126',
@@ -71,6 +84,10 @@ const SPORE_PALETTE = {
   dark: '#161d15',
 };
 
+/**
+ * @param {unknown} value
+ * @returns {number}
+ */
 function hashString(value) {
   let h = 2166136261;
   const text = String(value ?? '');
@@ -81,6 +98,10 @@ function hashString(value) {
   return h >>> 0;
 }
 
+/**
+ * @param {number} seed
+ * @returns {() => number}
+ */
 function mulberry32(seed) {
   let a = seed >>> 0;
   return function random() {
@@ -92,6 +113,10 @@ function mulberry32(seed) {
   };
 }
 
+/**
+ * @param {string} color
+ * @returns {{ r: number, g: number, b: number }}
+ */
 function hexToRgb(color) {
   const value = String(color ?? '').replace('#', '');
   if (!/^[0-9a-f]{6}$/i.test(value)) return { r: 42, g: 36, b: 32 };
@@ -102,13 +127,23 @@ function hexToRgb(color) {
   };
 }
 
+/**
+ * @param {{ r: number, g: number, b: number }} rgb
+ * @returns {string}
+ */
 function toHex({ r, g, b }) {
+  /** @param {number} v */
   const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
   return `#${clamp(r).toString(16).padStart(2, '0')}${clamp(g)
     .toString(16)
     .padStart(2, '0')}${clamp(b).toString(16).padStart(2, '0')}`;
 }
 
+/**
+ * @param {string} color
+ * @param {number} amount
+ * @returns {string}
+ */
 function shade(color, amount) {
   const rgb = hexToRgb(color);
   return toHex({
@@ -118,6 +153,10 @@ function shade(color, amount) {
   });
 }
 
+/**
+ * @param {{ id?: string, type?: string, art?: { ground?: string, weather?: string } } | null | undefined} location
+ * @returns {TerrainPalette}
+ */
 export function terrainPalette(location) {
   const id = String(location?.id ?? '');
   const type = String(location?.type ?? 'waste');
@@ -135,6 +174,13 @@ export function terrainPalette(location) {
   return ground ? { ...palette, base: ground } : palette;
 }
 
+/**
+ * @param {TerrainPalette} palette
+ * @param {string | number} seed
+ * @param {number} q
+ * @param {number} r
+ * @returns {string}
+ */
 export function colorForHex(palette, seed, q, r) {
   const h = hashString(`${seed}:${q}:${r}`);
   const random = mulberry32(h)();
@@ -149,6 +195,11 @@ export function colorForHex(palette, seed, q, r) {
 }
 
 /** Returns small SVG marks for a 48x48 repeating terrain pattern. */
+/**
+ * @param {TerrainPalette} palette
+ * @param {string | number} seed
+ * @returns {any[]}
+ */
 export function makePatternMarks(palette, seed) {
   const random = mulberry32(hashString(`${seed}:marks`));
   const marks = [];

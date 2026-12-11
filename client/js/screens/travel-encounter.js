@@ -4,6 +4,26 @@
 import { attackFactionNpc } from '../api.js';
 import { getLang, t } from '../i18n.js';
 
+/**
+ * @typedef {object} TravelEncounter
+ * @property {string} nameKey
+ * @property {string} factionId
+ * @property {string} icon
+ * @property {string} factionNameKey
+ * @property {string} lineKey
+ * @property {string} npcId
+ */
+
+/**
+ * @typedef {object} TravelEncounterOptions
+ * @property {() => void} onPass
+ * @property {(battleId: string) => void} onAttack
+ */
+
+/**
+ * @param {TravelEncounter} encounter
+ * @param {TravelEncounterOptions} options
+ */
 export function showTravelEncounter(encounter, options) {
   const overlay = document.createElement('div');
   overlay.className = 'encounter-overlay';

@@ -12,11 +12,24 @@ const KNOWN_ERRORS = new Set([
   'too_many_attempts',
 ]);
 
+/**
+ * @param {string} code
+ * @returns {string}
+ */
 function errorText(code) {
   return KNOWN_ERRORS.has(code) ? t(`ui.auth.error.${code}`) : t('ui.error.data');
 }
 
-// options: { onAuthenticated({ account, characters, activeCharacterId }) }
+/**
+ * @typedef {object} AuthScreenOptions
+ * @property {(data: any) => void} [onAuthenticated]
+ */
+
+/**
+ * options: { onAuthenticated({ account, characters, activeCharacterId }) }
+ * @param {HTMLElement} root
+ * @param {AuthScreenOptions} [options]
+ */
 export function renderAuth(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'auth-screen';

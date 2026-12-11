@@ -12,12 +12,25 @@ import { dungeonNameKey, loadDungeons } from '../dungeon-catalog.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 
+/**
+ * @typedef {{ itemId: string, qty: number }} DungeonRewardItem
+ */
+
+/**
+ * @param {any} item
+ * @param {string} itemId
+ * @returns {string}
+ */
 function itemName(item, itemId) {
   return item?.nameKey ? t(item.nameKey) : itemId;
 }
 
-// rewards.items is [{ itemId, qty }]; item definitions are resolved through the
-// inventory because only item ids are stored on the run.
+/**
+ * rewards.items is [{ itemId, qty }]; item definitions are resolved through the
+ * inventory because only item ids are stored on the run.
+ * @param {HTMLElement} block
+ * @param {{ items?: DungeonRewardItem[] } | null | undefined} rewards
+ */
 async function renderRewards(block, rewards) {
   const entries = rewards?.items ?? [];
   if (entries.length === 0) {
@@ -51,7 +64,20 @@ async function renderRewards(block, rewards) {
   block.replaceChildren(title, list);
 }
 
-// params: { status: 'completed'|'failed', rewards, dungeonId, onLocation, onCharacter }
+/**
+ * @typedef {object} DungeonResultParams
+ * @property {'completed' | 'failed'} status
+ * @property {{ items?: DungeonRewardItem[] } | null} [rewards]
+ * @property {string | null} [dungeonId]
+ * @property {() => void} [onLocation]
+ * @property {() => void} [onCharacter]
+ */
+
+/**
+ * params: { status: 'completed'|'failed', rewards, dungeonId, onLocation, onCharacter }
+ * @param {HTMLElement} container
+ * @param {DungeonResultParams} params
+ */
 export async function renderDungeonResult(container, params) {
   const { status, rewards = null, dungeonId = null, onLocation, onCharacter } = params;
   const completed = status === 'completed';

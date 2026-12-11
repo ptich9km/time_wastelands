@@ -16,16 +16,25 @@ const OVERLAY_DELAY_MS = 250;
 
 const TAB_ID = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 
+/** @type {HTMLElement | null} */
 let overlay = null;
+/** @type {Promise<void> | null} */
 let lockPromise = null;
+/** @type {(() => void) | null} */
 let resolveAcquire = null;
 let owned = false;
+/** @type {ReturnType<typeof setInterval> | null} */
 let heartbeatTimer = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
 let overlayTimer = null;
+/** @type {ReturnType<typeof setInterval> | null} */
 let retryTimer = null;
+/** @type {(() => Promise<void>) | null} */
 let retryAttempt = null;
 let needsReload = false;
+/** @type {(() => void) | null} */
 let onLostCallback = null;
+/** @type {(() => void) | null} */
 let onAcquiredCallback = null;
 
 const storageAvailable = (() => {
@@ -42,7 +51,7 @@ const storageAvailable = (() => {
 function translateNow() {
   if (!overlay) return;
   for (const el of overlay.querySelectorAll('[data-i18n]')) {
-    el.textContent = t(el.dataset.i18n);
+    el.textContent = t(/** @type {HTMLElement} */ (el).dataset.i18n ?? '');
   }
 }
 
@@ -84,6 +93,7 @@ function hideOverlay() {
   if (overlay) overlay.hidden = true;
 }
 
+/** @returns {{ id: string, ts: number } | null} */
 function readLock() {
   if (!storageAvailable) return null;
   try {
@@ -117,10 +127,13 @@ function clearLock() {
   }
 }
 
+/** @param {{ id: string, ts: number } | null} lock */
 function isFresh(lock) {
-  return Boolean(lock) && Date.now() - lock.ts < STALE_MS;
+  if (!lock) return false;
+  return Date.now() - lock.ts < STALE_MS;
 }
 
+/** @param {number} ms */
 function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
@@ -230,6 +243,10 @@ function acquireWithWebLocks() {
     });
 }
 
+/**
+ * @param {{ onLost?: () => void, onAcquired?: () => void }} [options]
+ * @returns {Promise<void>}
+ */
 export function acquireTabLock(options = {}) {
   if (lockPromise) return lockPromise;
   onLostCallback = options.onLost ?? null;
@@ -238,7 +255,11 @@ export function acquireTabLock(options = {}) {
   lockPromise = new Promise((resolve) => {
     resolveAcquire = resolve;
     overlayTimer = setTimeout(showOverlay, OVERLAY_DELAY_MS);
-    if (typeof navigator !== 'undefined' && navigator.locks?.request) {
+    if (
+      typeof navigator !== 'undefined' &&
+      'locks' in navigator &&
+      navigator.locks
+    ) {
       try {
         acquireWithWebLocks();
       } catch (err) {
@@ -269,7 +290,7 @@ function release() {
 
 if (typeof window !== 'undefined') {
   window.addEventListener('beforeunload', release);
-  window.addEventListener('storage', (event) => {
+  window.addEventListener('storage', (/** @type {StorageEvent} */ event) => {
     if (event.key !== STORAGE_KEY) return;
     if (owned) {
       const current = readLock();

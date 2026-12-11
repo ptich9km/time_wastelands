@@ -9,6 +9,72 @@ import {
 import { t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 
+/**
+ * @typedef {object} ContractRewardItem
+ * @property {string} itemId
+ * @property {number} qty
+ */
+
+/**
+ * @typedef {object} ContractRewardReputation
+ * @property {number} amount
+ * @property {string} factionId
+ */
+
+/**
+ * @typedef {object} ContractRewards
+ * @property {number} [money]
+ * @property {number} [xp]
+ * @property {ContractRewardReputation} [reputation]
+ * @property {ContractRewardReputation[]} [reputations]
+ * @property {ContractRewardItem[]} [items]
+ */
+
+/**
+ * @typedef {object} ContractRow
+ * @property {string} contractId
+ * @property {string} status
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {string} locationNameKey
+ * @property {string} locationId
+ * @property {number} progress
+ * @property {number} qty
+ * @property {ContractRewards} rewards
+ * @property {boolean} [canAccept]
+ * @property {boolean} [canClaim]
+ * @property {string} [reason]
+ * @property {string} [destinationNameKey]
+ * @property {string} [cooldownUntil]
+ * @property {string} [professionId]
+ * @property {string} [professionRankTitleKey]
+ * @property {string} [guildNameKey]
+ * @property {string} [repairTargetId]
+ * @property {string} [repairFactionId]
+ * @property {number} [minLevel]
+ * @property {number} [minProfessionRank]
+ * @property {number} [minFactionReputation]
+ */
+
+/**
+ * @typedef {object} ContractsState
+ * @property {any} [character]
+ * @property {string} [locationId]
+ * @property {ContractRow[]} [contracts]
+ */
+
+/**
+ * @typedef {object} ContractsOptions
+ * @property {() => void} [onBack]
+ * @property {() => void} [onCharacter]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ */
+
+/**
+ * @param {HTMLElement} root
+ * @param {ContractsOptions} [options]
+ * @returns {Promise<void>}
+ */
 export async function renderContracts(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'contracts-screen';
@@ -39,6 +105,7 @@ export async function renderContracts(root, options = {}) {
   wrap.append(head, errorEl, messageEl, list);
   root.replaceChildren(wrap);
 
+  /** @type {ContractsState | null} */
   let state = null;
 
   async function load() {
@@ -47,11 +114,16 @@ export async function renderContracts(root, options = {}) {
       errorEl.textContent = t(`ui.contract.error.${res.data?.error ?? 'no_character'}`);
       return;
     }
-    state = res.data;
-    if (state.character) options.onCharacterUpdated?.(state.character);
+    const next = /** @type {ContractsState} */ (res.data);
+    state = next;
+    if (next.character) options.onCharacterUpdated?.(next.character);
     render();
   }
 
+  /**
+   * @param {() => Promise<{ status: number, data: any }>} action
+   * @param {string} [successKey]
+   */
   async function act(action, successKey) {
     errorEl.textContent = '';
     messageEl.textContent = '';
@@ -71,6 +143,10 @@ export async function renderContracts(root, options = {}) {
     await load();
   }
 
+  /**
+   * @param {ContractRow} contract
+   * @returns {string}
+   */
   function rewardText(contract) {
     const parts = [];
     if (contract.rewards.money) parts.push(t('ui.contract.reward.money', { n: contract.rewards.money }));
@@ -91,6 +167,10 @@ export async function renderContracts(root, options = {}) {
     return parts.join(' · ');
   }
 
+  /**
+   * @param {ContractRow} entry
+   * @returns {HTMLElement}
+   */
   function card(entry) {
     const el = document.createElement('div');
     el.className = `panel contract-card status-${entry.status}`;
@@ -145,7 +225,7 @@ export async function renderContracts(root, options = {}) {
     const tags = document.createElement('p');
     tags.className = 'location-meta contract-tags';
     const tagParts = [];
-    if (entry.professionId) {
+    if (entry.professionId && entry.professionRankTitleKey) {
       tagParts.push(`${t(`profession.${entry.professionId}.name`)} · ${t(entry.professionRankTitleKey)}`);
     }
     if (entry.guildNameKey) {
@@ -172,10 +252,10 @@ export async function renderContracts(root, options = {}) {
       accept.disabled = !entry.canAccept;
       if (entry.reason) {
         accept.title = t(`ui.contract.reason.${entry.reason}`, {
-          level: entry.minLevel,
+          level: entry.minLevel ?? 0,
           location: t(entry.locationNameKey),
-          rank: entry.minProfessionRank,
-          rep: entry.minFactionReputation,
+          rank: entry.minProfessionRank ?? 0,
+          rep: entry.minFactionReputation ?? 0,
         });
       }
       accept.addEventListener('click', () =>
@@ -225,7 +305,7 @@ export async function renderContracts(root, options = {}) {
       (entry) =>
         entry.status === 'active' ||
         entry.status === 'cooldown' ||
-        entry.locationId === state.locationId,
+        entry.locationId === state?.locationId,
     );
     if (relevant.length === 0) {
       const empty = document.createElement('p');

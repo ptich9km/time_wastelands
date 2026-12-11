@@ -21,6 +21,24 @@ import { getDungeonDef, loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
 import { renderDungeonResult } from './dungeon-result.js';
 
+/** @typedef {import('../dungeon-catalog.js').DungeonSummary} DungeonSummary */
+
+/**
+ * @typedef {object} DungeonRunView
+ * @property {string} dungeonId
+ * @property {number} currentRoom
+ * @property {string} status
+ * @property {number[]} [clearedRooms]
+ */
+
+/**
+ * @typedef {object} DungeonOptions
+ * @property {(locationId?: string | null) => void} [onLocation]
+ * @property {(result: any) => void} [onResult]
+ * @property {() => void} [onCharacter]
+ * @property {(battleId: string, dungeonId: string) => void} [onBattle]
+ */
+
 export const DUNGEON_ERRORS = new Set([
   'level',
   'not_in_location',
@@ -37,10 +55,22 @@ export const DUNGEON_ERRORS = new Set([
   'not_a_mine',
 ]);
 
+/**
+ * @param {string | null | undefined} code
+ * @returns {string}
+ */
 export function dungeonErrorText(code) {
-  return t(DUNGEON_ERRORS.has(code) ? `ui.dungeon.error.${code}` : 'ui.error.data');
+  return t(
+    code && DUNGEON_ERRORS.has(code) ? `ui.dungeon.error.${code}` : 'ui.error.data',
+  );
 }
 
+/**
+ * @param {DungeonSummary} dungeon
+ * @param {number} index
+ * @param {number} currentRoom
+ * @returns {HTMLElement}
+ */
 function roomCard(dungeon, index, currentRoom) {
   const total = dungeon.roomsCount;
   const passed = index < currentRoom;
@@ -78,6 +108,11 @@ function roomCard(dungeon, index, currentRoom) {
   return card;
 }
 
+/**
+ * @param {HTMLElement} container
+ * @param {string | null} locationId
+ * @param {DungeonOptions} options
+ */
 function emptyState(container, locationId, options) {
   const wrap = document.createElement('div');
   wrap.className = 'dungeon-screen';
@@ -97,6 +132,10 @@ function emptyState(container, locationId, options) {
   container.replaceChildren(wrap);
 }
 
+/**
+ * @param {HTMLElement} container
+ * @param {DungeonOptions} [options]
+ */
 export async function renderDungeon(container, options = {}) {
   const [currentRes, charRes, battleRes, catalog] = await Promise.all([
     getDungeonCurrent().catch(() => ({ status: 0, data: null })),
@@ -138,7 +177,7 @@ export async function renderDungeon(container, options = {}) {
   const isMine = dungeon.kind === 'mine' && Array.isArray(dungeon.rooms);
   const cleared = new Set(Array.isArray(run.clearedRooms) ? run.clearedRooms : []);
   const currentDef = isMine
-    ? dungeon.rooms.find((room) => room.index === currentRoom)
+    ? (dungeon.rooms ?? []).find((room) => room.index === currentRoom)
     : null;
   const adjacent = new Set(currentDef?.neighbors ?? []);
   let hasActiveBattle = battleRes.status === 200;
@@ -192,10 +231,10 @@ export async function renderDungeon(container, options = {}) {
     grid.className = 'dungeon-mine-grid';
     const columns = Math.max(
       1,
-      ...dungeon.rooms.map((room) => (room.gridX ?? 0) + 1),
+      ...(dungeon.rooms ?? []).map((room) => (room.gridX ?? 0) + 1),
     );
     grid.style.gridTemplateColumns = `repeat(${columns}, minmax(0, 1fr))`;
-    for (const roomDef of dungeon.rooms) {
+    for (const roomDef of dungeon.rooms ?? []) {
       const cell = document.createElement('button');
       cell.type = 'button';
       cell.className = 'dungeon-mine-cell';
@@ -320,6 +359,7 @@ export async function renderDungeon(container, options = {}) {
     }
   }
 
+  /** @param {number} roomIndex */
   async function moveToRoom(roomIndex) {
     if (busy || hasActiveBattle) return;
     busy = true;
@@ -342,6 +382,7 @@ export async function renderDungeon(container, options = {}) {
     await renderDungeon(container, options);
   }
 
+  /** @param {any} result */
   function showResult(result) {
     if (options.onResult) {
       options.onResult(result);

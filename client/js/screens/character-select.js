@@ -8,10 +8,38 @@ import { characterPortrait } from '../icons.js';
 
 const KNOWN_ERRORS = new Set(['not_found']);
 
+/**
+ * @param {string} code
+ * @returns {string}
+ */
 function errorText(code) {
   return KNOWN_ERRORS.has(code) ? t(`ui.select.error.${code}`) : t('ui.error.data');
 }
 
+/**
+ * @typedef {object} SelectCharacterRow
+ * @property {number} id
+ * @property {string} name
+ * @property {number} level
+ * @property {number} hp_current
+ * @property {number} hp_max
+ * @property {number} money
+ * @property {string} [gender]
+ * @property {string} [portrait]
+ * @property {boolean} [has_custom_portrait]
+ */
+
+/**
+ * @typedef {object} CharacterCardOptions
+ * @property {(id: number) => void} onPlay
+ * @property {(id: number) => void} onDelete
+ */
+
+/**
+ * @param {SelectCharacterRow} entry
+ * @param {CharacterCardOptions} options
+ * @returns {HTMLElement}
+ */
 function characterCard(entry, options) {
   const card = document.createElement('div');
   card.className = 'select-card';
@@ -59,7 +87,21 @@ function characterCard(entry, options) {
   return card;
 }
 
-// options: { account, characters, onCharacterSelected(), onLogout() }
+/**
+ * @typedef {object} CharacterSelectOptions
+ * @property {{ login: string } | null} [account]
+ * @property {SelectCharacterRow[]} [characters]
+ * @property {(character: any, characterId: number) => void} [onCharacterSelected]
+ * @property {() => void} [onLogout]
+ * @property {() => void} [onCreate]
+ * @property {(characters: SelectCharacterRow[]) => void} [onCharactersChanged]
+ */
+
+/**
+ * options: { account, characters, onCharacterSelected(), onLogout() }
+ * @param {HTMLElement} root
+ * @param {CharacterSelectOptions} [options]
+ */
 export function renderCharacterSelect(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'select-screen';

@@ -15,6 +15,11 @@ const ICONS = { victory: '🏆', defeat: '💀', fled: '🏃' };
 const INTRO_DELAY_MS = 1000;
 const FADE_MS = 500;
 
+/**
+ * @param {string} text
+ * @param {string} [className]
+ * @returns {HTMLParagraphElement}
+ */
 function line(text, className = '') {
   const node = document.createElement('p');
   if (className) node.className = className;
@@ -22,6 +27,26 @@ function line(text, className = '') {
   return node;
 }
 
+/**
+ * @typedef {object} BattleLootEntry
+ * @property {string} itemId
+ * @property {number} qty
+ */
+
+/**
+ * @typedef {object} BattleRewards
+ * @property {BattleLootEntry[]} [loot]
+ * @property {number} [xp]
+ * @property {boolean} [levelUp]
+ * @property {number} [newLevel]
+ * @property {number} [moneyLost]
+ */
+
+/**
+ * @param {BattleRewards | null | undefined} rewards
+ * @param {any[]} items
+ * @returns {HTMLElement}
+ */
 function lootBlock(rewards, items) {
   const block = document.createElement('div');
   block.className = 'battle-result-section';
@@ -49,6 +74,22 @@ function lootBlock(rewards, items) {
   return block;
 }
 
+/**
+ * @typedef {object} BattleResultParams
+ * @property {'victory' | 'defeat' | 'fled'} result
+ * @property {BattleRewards} [rewards]
+ * @property {any[]} [items]
+ * @property {string} [cityName]
+ * @property {number} [hpMax]
+ * @property {string} [returnKey]
+ * @property {() => void} [onReturn]
+ */
+
+/**
+ * @param {HTMLElement} container
+ * @param {BattleResultParams} params
+ * @returns {{ destroy: () => void }}
+ */
 export function showBattleResult(container, params) {
   const {
     result,
@@ -90,7 +131,7 @@ export function showBattleResult(container, params) {
       const levelUp = document.createElement('div');
       levelUp.className = 'battle-result-section';
       levelUp.append(
-        line(t('ui.battle.result.levelup', { level: rewards.newLevel }), 'battle-result-levelup'),
+        line(t('ui.battle.result.levelup', { level: rewards.newLevel ?? 0 }), 'battle-result-levelup'),
         line(t('ui.battle.result.stats_grew'), 'battle-result-stats'),
       );
       details.append(levelUp);
@@ -125,6 +166,7 @@ export function showBattleResult(container, params) {
   overlay.append(card);
   container.append(overlay);
 
+  /** @type {ReturnType<typeof setTimeout>[]} */
   const timers = [];
   timers.push(
     setTimeout(() => {

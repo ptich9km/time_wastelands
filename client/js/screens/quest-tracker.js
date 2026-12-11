@@ -7,6 +7,7 @@ import { t } from '../i18n.js';
 import { ensureRightRail } from './right-rail.js';
 import { questKind, questProgress, splitQuestGroups } from './quests.js';
 
+/** @type {HTMLElement | null} */
 let trackerEl = null;
 let generation = 0;
 
@@ -16,11 +17,20 @@ export function removeQuestTracker() {
   trackerEl = null;
 }
 
+/**
+ * @param {import('./quests.js').QuestEntry} quest
+ * @returns {number}
+ */
 function kindRank(quest) {
   const kind = questKind(quest);
   return kind === 'story' ? 0 : kind === 'profession' ? 1 : 2;
 }
 
+/**
+ * @param {import('./quests.js').QuestEntry} quest
+ * @param {(questId: string) => void} onOpen
+ * @returns {HTMLButtonElement}
+ */
 function buildItem(quest, onOpen) {
   const row = document.createElement('button');
   const ready = quest.status === 'completed';
@@ -69,8 +79,11 @@ function buildItem(quest, onOpen) {
   return row;
 }
 
-// options: { onOpen(questId) } — clicking a row opens the quest log and focuses
-// the matching card, so the player does not have to hunt through the list.
+/**
+ * options: { onOpen(questId) } — clicking a row opens the quest log and focuses
+ * the matching card, so the player does not have to hunt through the list.
+ * @param {{ onOpen?: (questId: string) => void }} [options]
+ */
 export async function renderQuestTracker(options = {}) {
   const mine = ++generation;
 
@@ -100,6 +113,7 @@ export async function renderQuestTracker(options = {}) {
   title.textContent = t('ui.quests.title');
   el.append(title);
 
+  /** @param {string} questId */
   const onOpen = (questId) => options.onOpen?.(questId);
   if (entries.length === 0) {
     const empty = document.createElement('p');

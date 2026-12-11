@@ -29,32 +29,26 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
 - Данные: 728 предметов (207 оружия, 191 броня, 278 свитков-рецептов),
   388 рецептов, 36 сетов, 48 мобов, 7 подземелий, 77 перков, 5131 ключ RU/EN.
 - Иконки: 422 equipment — все 96×96; loot — 41×96 и 10×32 (нет исходников).
-- Тесты: 1650/1650, 164 файла, ~39 с. Серверный и клиентский `tsc` зелёные
-  (клиент пока `strict: false`).
+- Тесты: 1653/1653, 164 файла, ~100 с. Серверный и клиентский `tsc` зелёные,
+  клиент теперь тоже `strict: true`.
 - `npm run lint`: Biome 2.6, 0 диагностик. `noNonNullAssertion` и
   `useOptionalChain` выключены осознанно (`docs/lint.md`).
-- `npm run typecheck:client:strict`: зелёный для 15 модулей (`api.js`,
-  `i18n.js`, `icons.js`, `item-stats.js`, `map-biomes.js`, `portraits.js`,
-  `battle/backgrounds.js`, `battle/hex.js`, `battle/mob-sprites.js`,
-  `battle/weapon-effects.js`, `screens/bank.js`, `screens/feed.js`,
-  `screens/item-filters.js`, `screens/missions.js`, `tooltip.js`); полный
-  strict — 1662 ошибки.
+- Клиентский `strict` закрыт полностью: `client/tsconfig.json` теперь
+  `"strict": true`, все 56 модулей чистые, полный strict — 0 ошибок.
+  `client/tsconfig.strict.json` оставлен как алиас на тот же набор (56 модулей).
 - `validate-data`: валидно + ожидаемые `levelRange` warnings.
   `validate-i18n`: ru/en по 5131 ключу.
 
 ## Next
 
-1. Клиентский `strict`: переведены 15 модулей (`api.js`, `i18n.js`,
-   `icons.js`, `item-stats.js`, `map-biomes.js`, `portraits.js`,
-   `battle/backgrounds.js`, `battle/hex.js`, `battle/mob-sprites.js`,
-   `battle/weapon-effects.js`, `screens/bank.js`, `screens/feed.js`,
-   `screens/item-filters.js`, `screens/missions.js`, `tooltip.js`) в
-   `client/tsconfig.strict.json`. Полный strict — 1662 ошибки
-   (1067 `TS7006`, 355 `TS7005`, 245 `TS2339`, 102 `TS7034`, 80 `TS7053`).
-   Следующие модули добавлять по одному.
-2. P3-чистка: мёртвый `damageOutsideRange`, мёртвое поле `stopAtRange`.
-3. Rate-limit: сейчас process-local и сбрасывается рестартом. Если сервер
-   окажется за reverse-proxy, нужен `trustProxy`/ключ по `X-Forwarded-For`.
+1. Клиентский `strict`: **закрыт** 2026-12-11. `client/tsconfig.json`
+   включает `"strict": true`; все 56 модулей дают 0 ошибок. Остались только
+   продуктовые задачи и мелкий долг (rate-limit, иконки 32×32).
+2. P3-чистка: закрыта 2026-12-11 (мёртвые `damageOutsideRange`,
+   `stopAtRange`, `distance.outsideRangeDivisor` удалены).
+3. Rate-limit: процесс-локальный, сбрасывается рестартом (персистентность не
+   делалась). Ключ по `req.ip` теперь корректно работает за reverse-proxy:
+   `[server] trustProxy` добавлен в `server.conf`.
 4. Продуктовый бэклог: abilities у высокоуровневых мобов (42/48 пустые,
    из них 18 boss-tier), 5 резервных видов, лазер роботов, городские
    хотспоты, ракетный blast у мобов.
@@ -72,13 +66,12 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
   без отдельной балансовой задачи.
 - Medicine skill остаётся абсолютной кривой (`value × 0.2`); armor skill
   уже уровневая.
-- Мобы стреляют общим трейсером: участник не несёт теги оружия, поэтому
-  моб с ракетницей не вызывает `applyRocketBlast`.
 - 10 loot-иконок остаются 32×32; свитки рецептов делят 4 иконки.
 - Комментарий в `server/db/character-repo.ts` всё ещё говорит, что foreign
   keys выключены, хотя `db.pragma('foreign_keys')` возвращает `1`.
-- Cookie `tw_sid` без `Secure`, потому что TLS не поддерживается (LAN);
-  rate-limit логина не сохраняется между рестартами.
+- Cookie `tw_sid` получает `Secure` только при `[server] secureCookies = true`
+  (LAN без TLS работает по умолчанию); rate-limit логина не сохраняется
+  между рестартами.
 - HTTPS push через VS Code credential helper не работает, SSH работает
   (локальная среда).
 
@@ -102,6 +95,13 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
 
 ## Closed (свежее)
 
+- 2026-12-11 (позже): технический долг, пункты 1–5 — таймаут
+  `v046-strategy` (флейк 5.3 с на полном прогоне), две неверные строки в
+  `AGENTS.md` (Biome/CI/opencode.json и «один персонаж»), удалён мёртвый
+  `damageOutsideRange` со тестами, `stopAtRange` и
+  `distance.outsideRangeDivisor`, моб с реальным `weaponId` теперь тоже
+  вызывает `applyRocketBlast`, добавлены `[server] secureCookies` и
+  `trustProxy`. Тесты 1653/1653, lint/`tsc` зелёные.
 - 2026-12-11: карта территории и баланс OOS; гарнизоны, нейтралы, агенты,
   стратегическая экономика; фиксы щита, POI, тренда магазина, rate-limit
   логина, Node 22 pin. Отчёты ревью закоммичены как `docs/journal/audit*`.

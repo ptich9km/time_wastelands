@@ -15,6 +15,82 @@ import {
   sendMessage,
 } from '../lobby-ws.js';
 
+/**
+ * @typedef {object} LobbyPlayerView
+ * @property {string} [playerId]
+ * @property {string} name
+ * @property {boolean} [isHost]
+ * @property {boolean} [ready]
+ */
+
+/**
+ * @typedef {object} LobbyEventView
+ * @property {string} nameKey
+ * @property {string} [descriptionKey]
+ * @property {string} [tone]
+ * @property {{ dungeonNameKey: string }} [mineBoss]
+ */
+
+/**
+ * @typedef {object} LobbySessionView
+ * @property {string | number} id
+ * @property {LobbyEventView | null} event
+ * @property {LobbyEventView[]} history
+ * @property {LobbyPlayerView[]} players
+ */
+
+/**
+ * @typedef {object} LobbySummary
+ * @property {string} id
+ * @property {string} hostName
+ * @property {number} playersCount
+ * @property {number} maxPlayers
+ * @property {string} mode
+ * @property {string} status
+ * @property {string} [createdAt]
+ */
+
+/**
+ * @typedef {object} LobbyRoom
+ * @property {string} id
+ * @property {string} hostName
+ * @property {number} playersCount
+ * @property {number} maxPlayers
+ * @property {string} mode
+ * @property {string} status
+ * @property {string} [createdAt]
+ * @property {LobbyPlayerView[]} players
+ * @property {string} [hostPlayerId]
+ * @property {LobbySessionView | null} [session]
+ */
+
+/**
+ * @typedef {object} LobbyState
+ * @property {string} characterName
+ * @property {LobbyRoom | null} lobby
+ * @property {string | null} playerId
+ * @property {LobbySummary[]} list
+ * @property {string} error
+ * @property {boolean} showCreate
+ * @property {string | null} joiningId
+ * @property {boolean} hadOnline
+ */
+
+/**
+ * @typedef {object} LobbyUi
+ * @property {HTMLElement} connection
+ * @property {HTMLElement} connectionLabel
+ * @property {HTMLElement} errorEl
+ * @property {HTMLElement} content
+ */
+
+/**
+ * @typedef {object} LobbyOptions
+ * @property {{ name?: string }} [character]
+ * @property {() => void} [onBack]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ */
+
 const KNOWN_ERRORS = new Set([
   'not_found',
   'full',
@@ -23,11 +99,19 @@ const KNOWN_ERRORS = new Set([
   'invalid',
 ]);
 
+/** @type {LobbyState | null} */
 let state = null;
+/** @type {LobbyUi | null} */
 let ui = null;
+/** @type {(() => void)[]} */
 let unsubscribers = [];
+/** @type {LobbyOptions} */
 let screenOptions = {};
 
+/**
+ * @param {string} characterName
+ * @returns {LobbyState}
+ */
 function createState(characterName) {
   return {
     characterName,
@@ -54,9 +138,15 @@ function resetLobby() {
 
 // The WS `lobby:list` event carries full LobbyView objects while GET /api/lobby
 // returns summaries; the list renderer consumes one shape.
+/**
+ * @param {any} entry
+ * @returns {LobbySummary}
+ */
 function toSummary(entry) {
   if (Array.isArray(entry.players)) {
-    const host = entry.players.find((player) => player.isHost);
+    const host = entry.players.find(
+      (/** @type {any} */ player) => player.isHost,
+    );
     return {
       id: entry.id,
       hostName: host?.name ?? '',
@@ -70,14 +160,26 @@ function toSummary(entry) {
   return entry;
 }
 
+/**
+ * @param {string} mode
+ * @returns {string}
+ */
 function modeLabel(mode) {
   return t(`ui.lobby.create.mode.${mode}`);
 }
 
+/**
+ * @param {string} status
+ * @returns {string}
+ */
 function statusLabel(status) {
   return t(`ui.lobby.status.${status}`);
 }
 
+/**
+ * @param {HTMLElement} root
+ * @returns {LobbyUi}
+ */
 function buildShell(root) {
   const wrap = document.createElement('div');
   wrap.className = 'lobby-screen';
@@ -119,6 +221,11 @@ function buildShell(root) {
   return { connection, connectionLabel, errorEl, content };
 }
 
+/**
+ * @param {string} labelText
+ * @param {HTMLElement} control
+ * @returns {HTMLLabelElement}
+ */
 function field(labelText, control) {
   const label = document.createElement('label');
   label.className = 'lobby-field';
@@ -129,6 +236,11 @@ function field(labelText, control) {
   return label;
 }
 
+/**
+ * @param {string} submitText
+ * @param {() => void} onCancel
+ * @returns {HTMLElement}
+ */
 function formActions(submitText, onCancel) {
   const actions = document.createElement('div');
   actions.className = 'lobby-actions';
@@ -145,22 +257,30 @@ function formActions(submitText, onCancel) {
   return actions;
 }
 
+/** @returns {HTMLInputElement} */
 function buildNameInput() {
   const input = document.createElement('input');
   input.type = 'text';
   input.className = 'lobby-input lobby-name-input';
   input.maxLength = 32;
   input.required = true;
-  input.value = state.characterName ?? '';
+  input.value = state?.characterName ?? '';
   return input;
 }
 
+/**
+ * @param {string} value
+ * @returns {string | null}
+ */
 function validName(value) {
   const name = value.trim();
   return name.length >= 1 && name.length <= 32 ? name : null;
 }
 
+/** @returns {HTMLFormElement} */
 function buildCreateForm() {
+  const st = state;
+  if (!st) return document.createElement('form');
   const form = document.createElement('form');
   form.className = 'lobby-create-form';
 
@@ -190,8 +310,8 @@ function buildCreateForm() {
     field(t('ui.lobby.create.max_players'), maxSelect),
     field(t('ui.lobby.create.mode'), modeSelect),
     formActions(t('ui.lobby.button.create'), () => {
-      state.showCreate = false;
-      state.error = '';
+      st.showCreate = false;
+      st.error = '';
       paint();
     }),
   );
@@ -201,24 +321,30 @@ function buildCreateForm() {
     const name = validName(nameInput.value);
     const maxPlayers = Number(maxSelect.value);
     if (!name || ![1, 2, 3, 4, 5].includes(maxPlayers)) {
-      state.error = t('ui.lobby.error.invalid');
+      st.error = t('ui.lobby.error.invalid');
       paint();
       return;
     }
     if (!sendMessage({ type: 'lobby:create', name, maxPlayers, mode: modeSelect.value })) {
-      state.error = t('ui.lobby.error.connection_lost');
+      st.error = t('ui.lobby.error.connection_lost');
       paint();
       return;
     }
-    state.error = '';
-    state.showCreate = false;
+    st.error = '';
+    st.showCreate = false;
     paint();
   });
 
   return form;
 }
 
+/**
+ * @param {LobbySummary} entry
+ * @returns {HTMLFormElement}
+ */
 function buildJoinForm(entry) {
+  const st = state;
+  if (!st) return document.createElement('form');
   const form = document.createElement('form');
   form.className = 'lobby-create-form lobby-join-form';
 
@@ -232,8 +358,8 @@ function buildJoinForm(entry) {
     target,
     field(t('ui.lobby.join.name'), nameInput),
     formActions(t('ui.lobby.button.join'), () => {
-      state.joiningId = null;
-      state.error = '';
+      st.joiningId = null;
+      st.error = '';
       paint();
     }),
   );
@@ -242,25 +368,32 @@ function buildJoinForm(entry) {
     event.preventDefault();
     const name = validName(nameInput.value);
     if (!name) {
-      state.error = t('ui.lobby.error.invalid');
+      st.error = t('ui.lobby.error.invalid');
       paint();
       return;
     }
     if (!sendMessage({ type: 'lobby:join', lobbyId: entry.id, name })) {
-      state.error = t('ui.lobby.error.connection_lost');
+      st.error = t('ui.lobby.error.connection_lost');
       paint();
       return;
     }
-    state.error = '';
+    st.error = '';
     paint();
   });
 
   return form;
 }
 
+/**
+ * @param {LobbySummary} entry
+ * @param {boolean} online
+ * @returns {HTMLElement}
+ */
 function buildCard(entry, online) {
+  const st = state;
   const card = document.createElement('div');
-  const own = state.characterName && entry.hostName === state.characterName;
+  if (!st) return card;
+  const own = st.characterName && entry.hostName === st.characterName;
   card.className = `lobby-card${own ? ' host' : ''}`;
 
   const head = document.createElement('div');
@@ -283,9 +416,9 @@ function buildCard(entry, online) {
   joinBtn.textContent = t('ui.lobby.button.join');
   joinBtn.disabled = !online;
   joinBtn.addEventListener('click', () => {
-    state.joiningId = entry.id;
-    state.showCreate = false;
-    state.error = '';
+    st.joiningId = entry.id;
+    st.showCreate = false;
+    st.error = '';
     paint();
   });
 
@@ -293,7 +426,13 @@ function buildCard(entry, online) {
   return card;
 }
 
+/**
+ * @param {HTMLElement} parent
+ * @param {boolean} online
+ */
 function renderLobbyList(parent, online) {
+  const st = state;
+  if (!st) return;
   const toolbar = document.createElement('div');
   toolbar.className = 'screen-buttons lobby-toolbar';
 
@@ -303,9 +442,9 @@ function renderLobbyList(parent, online) {
   createBtn.textContent = t('ui.lobby.button.create');
   createBtn.disabled = !online;
   createBtn.addEventListener('click', () => {
-    state.showCreate = !state.showCreate;
-    state.joiningId = null;
-    state.error = '';
+    st.showCreate = !st.showCreate;
+    st.joiningId = null;
+    st.error = '';
     paint();
   });
 
@@ -315,20 +454,20 @@ function renderLobbyList(parent, online) {
   refreshBtn.textContent = t('ui.lobby.button.refresh');
   refreshBtn.disabled = !online;
   refreshBtn.addEventListener('click', () => {
-    state.error = '';
+    st.error = '';
     if (!sendMessage({ type: 'lobby:list' })) fetchList();
   });
 
   toolbar.append(createBtn, refreshBtn);
   parent.append(toolbar);
 
-  if (state.showCreate) parent.append(buildCreateForm());
+  if (st.showCreate) parent.append(buildCreateForm());
 
   const list = document.createElement('div');
   list.className = 'lobby-list';
-  for (const entry of state.list) list.append(buildCard(entry, online));
+  for (const entry of st.list) list.append(buildCard(entry, online));
 
-  if (state.list.length === 0) {
+  if (st.list.length === 0) {
     const empty = document.createElement('p');
     empty.className = 'lobby-empty';
     empty.textContent = t('ui.lobby.empty');
@@ -337,14 +476,20 @@ function renderLobbyList(parent, online) {
     parent.append(list);
   }
 
-  if (state.joiningId) {
-    const entry = state.list.find((item) => item.id === state.joiningId);
+  if (st.joiningId) {
+    const entry = st.list.find((item) => item.id === st.joiningId);
     if (entry) parent.append(buildJoinForm(entry));
   }
 }
 
+/**
+ * @param {HTMLElement} parent
+ * @param {boolean} online
+ */
 function renderRoom(parent, online) {
-  const lobby = state.lobby;
+  const st = state;
+  const lobby = st?.lobby;
+  if (!st || !lobby) return;
   const room = document.createElement('div');
   room.className = 'lobby-room';
 
@@ -393,7 +538,7 @@ function renderRoom(parent, online) {
 
   const actions = document.createElement('div');
   actions.className = 'lobby-actions';
-  const me = lobby.players.find((player) => player.playerId === state.playerId);
+  const me = lobby.players.find((player) => player.playerId === st.playerId);
 
   const readyBtn = document.createElement('button');
   readyBtn.type = 'button';
@@ -404,7 +549,7 @@ function renderRoom(parent, online) {
   readyBtn.disabled = !online;
   readyBtn.addEventListener('click', () => {
     if (!sendMessage({ type: 'lobby:ready', ready: !me?.ready })) {
-      state.error = t('ui.lobby.error.connection_lost');
+      st.error = t('ui.lobby.error.connection_lost');
       paint();
     }
   });
@@ -416,7 +561,7 @@ function renderRoom(parent, online) {
   leaveBtn.disabled = !online;
   leaveBtn.addEventListener('click', () => {
     if (!sendMessage({ type: 'lobby:leave' })) {
-      state.error = t('ui.lobby.error.connection_lost');
+      st.error = t('ui.lobby.error.connection_lost');
       paint();
     }
   });
@@ -438,7 +583,7 @@ function renderRoom(parent, online) {
     startBtn.disabled = !online;
     startBtn.addEventListener('click', () => {
       if (!sendMessage({ type: 'lobby:start' })) {
-        state.error = t('ui.lobby.error.connection_lost');
+        st.error = t('ui.lobby.error.connection_lost');
         paint();
       }
     });
@@ -452,6 +597,10 @@ function renderRoom(parent, online) {
   parent.append(room);
 }
 
+/**
+ * @param {LobbySessionView} session
+ * @returns {HTMLElement}
+ */
 function renderSession(session) {
   const box = document.createElement('div');
   box.className = 'panel lobby-session';
@@ -479,7 +628,7 @@ function renderSession(session) {
     const name = document.createElement('strong');
     name.textContent = t(event.nameKey);
     const desc = document.createElement('span');
-    desc.textContent = t(event.descriptionKey);
+    desc.textContent = t(event.descriptionKey ?? '');
     eventBox.append(name, desc);
     if (event.mineBoss) {
       const alert = document.createElement('span');
@@ -518,34 +667,36 @@ function renderSession(session) {
 }
 
 function paint() {
-  if (!ui || !state) return;
+  const uiRef = ui;
+  const st = state;
+  if (!uiRef || !st) return;
   const status = getStatus();
 
-  ui.connection.className = `lobby-connection ${status.online ? 'online' : 'offline'}`;
-  ui.connectionLabel.textContent = t(
-    status.online ? 'ui.lobby.connection.online' : 'ui.lobby.connection.offline',
+  uiRef.connection.className = `lobby-connection ${status.online ? 'online' : 'offline'}`;
+  uiRef.connectionLabel.textContent = t(
+    status.online ? 'uiRef.lobby.connection.online' : 'uiRef.lobby.connection.offline',
   );
 
-  ui.errorEl.replaceChildren();
+  uiRef.errorEl.replaceChildren();
   if (status.state === 'lost') {
-    ui.errorEl.append(document.createTextNode(t('ui.lobby.error.connection_lost')));
+    uiRef.errorEl.append(document.createTextNode(t('uiRef.lobby.error.connection_lost')));
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'btn btn-secondary lobby-reconnect-btn';
-    retry.textContent = t('ui.lobby.error.reconnect');
+    retry.textContent = t('uiRef.lobby.error.reconnect');
     retry.addEventListener('click', () => {
-      state.error = '';
-      if (state.lobby) resetLobby();
+      st.error = '';
+      if (st.lobby) resetLobby();
       reconnectLobby();
     });
-    ui.errorEl.append(document.createTextNode(' '), retry);
-  } else if (state.error) {
-    ui.errorEl.textContent = state.error;
+    uiRef.errorEl.append(document.createTextNode(' '), retry);
+  } else if (st.error) {
+    uiRef.errorEl.textContent = st.error;
   }
 
-  ui.content.replaceChildren();
-  if (state.lobby) renderRoom(ui.content, status.online);
-  else renderLobbyList(ui.content, status.online);
+  uiRef.content.replaceChildren();
+  if (st.lobby) renderRoom(uiRef.content, status.online);
+  else renderLobbyList(uiRef.content, status.online);
 }
 
 async function fetchList() {
@@ -559,6 +710,7 @@ async function fetchList() {
   paint();
 }
 
+/** @param {any} event */
 function handleEvent(event) {
   if (!state || !event) return;
   switch (event.type) {
@@ -604,6 +756,7 @@ function handleEvent(event) {
   paint();
 }
 
+/** @param {any} payload */
 function handleError(payload) {
   if (!state) return;
   const code = payload?.error;
@@ -613,6 +766,7 @@ function handleError(payload) {
   paint();
 }
 
+/** @param {any} status */
 function handleStatus(status) {
   if (!state) return;
   if (status.online) {
@@ -638,7 +792,11 @@ function subscribe() {
   ];
 }
 
-// options: { character, onBack(), onCharacterUpdated(character) }
+/**
+ * options: { character, onBack(), onCharacterUpdated(character) }
+ * @param {HTMLElement} root
+ * @param {LobbyOptions} [options]
+ */
 export function renderLobby(root, options = {}) {
   screenOptions = options;
   const characterName = options.character?.name ?? '';

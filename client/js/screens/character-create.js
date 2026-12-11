@@ -7,10 +7,29 @@ import { createAccountCharacter } from '../api.js';
 import { defaultPortrait, portraitImage, portraitsForGender } from '../portraits.js';
 import { openPortraitCrop } from './portrait-crop.js';
 
+/**
+ * @typedef {'str' | 'agi' | 'int' | 'end' | 'per' | 'intel'} StatKey
+ *
+ * @typedef {object} Stats
+ * @property {number} str
+ * @property {number} agi
+ * @property {number} int
+ * @property {number} end
+ * @property {number} per
+ * @property {number} intel
+ *
+ * @typedef {object} CharacterCreateOptions
+ * @property {() => void} [onBack]
+ * @property {(character: any, characters: any[]) => void} [onCreated]
+ */
+
+/** @type {StatKey[]} */
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'];
 const POINTS = 12;
+/** @type {Stats} */
 const MIN = { str: 1, agi: 1, int: 1, end: 1, per: 0, intel: 0 };
 const MAX_STAT = 8;
+/** @type {Stats} */
 const DEFAULT_STATS = { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0 };
 const ACCURACY_REF_AGI = 5;
 const NAME_RE = /^[\p{L}0-9 -]{2,20}$/u;
@@ -25,11 +44,19 @@ const KNOWN_ERRORS = new Set([
   'invalid_portrait_image',
 ]);
 
+/**
+ * @param {Stats} stats
+ * @returns {number}
+ */
 function spent(stats) {
   return STAT_KEYS.reduce((sum, key) => sum + stats[key], 0);
 }
 
-// options: { onCreated(character, characters), onBack() }
+/**
+ * options: { onCreated(character, characters), onBack() }
+ * @param {HTMLElement} root
+ * @param {CharacterCreateOptions} [options]
+ */
 export function renderCharacterCreate(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'char-create';
@@ -39,12 +66,13 @@ export function renderCharacterCreate(root, options = {}) {
   const title = document.createElement('h2');
   title.textContent = t('ui.character.create.title');
   header.append(title);
-  if (options.onBack) {
+  const onBack = options.onBack;
+  if (onBack) {
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'btn btn-secondary char-create-back';
     back.textContent = t('ui.character.create.back');
-    back.addEventListener('click', () => options.onBack());
+    back.addEventListener('click', () => onBack());
     header.append(back);
   }
 
@@ -89,6 +117,7 @@ export function renderCharacterCreate(root, options = {}) {
 
   let gender = 'male';
   let portrait = defaultPortrait(gender);
+  /** @type {string | null} */
   let customPortrait = null;
 
   const statsPanel = document.createElement('div');
@@ -97,7 +126,9 @@ export function renderCharacterCreate(root, options = {}) {
   const pointsLine = document.createElement('p');
   pointsLine.className = 'char-create-points';
 
+  /** @type {Record<string, { row: HTMLElement, minus: HTMLButtonElement, value: HTMLElement, plus: HTMLButtonElement }>} */
   const rows = {};
+  /** @type {Stats} */
   const stats = { ...DEFAULT_STATS };
 
   const preview = document.createElement('p');
@@ -121,6 +152,7 @@ export function renderCharacterCreate(root, options = {}) {
   wrap.append(header, intro, nameLabel, genderBlock, portraitBlock, statsPanel, actions, errorEl);
   root.replaceChildren(wrap);
 
+  /** @param {string} text */
   const showError = (text) => {
     errorEl.textContent = text;
     errorEl.classList.add('visible');
@@ -316,7 +348,9 @@ export function renderCharacterCreate(root, options = {}) {
       }
       const code = data?.error;
       showError(
-        KNOWN_ERRORS.has(code) ? t(`ui.character.create.error.${code}`) : t('ui.error.data'),
+        code && KNOWN_ERRORS.has(code)
+          ? t(`ui.character.create.error.${code}`)
+          : t('ui.error.data'),
       );
     } catch (err) {
       console.error(err);

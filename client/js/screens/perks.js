@@ -5,7 +5,76 @@
 import { getPerks, takePerk } from '../api.js';
 import { t } from '../i18n.js';
 
+/**
+ * @typedef {object} PerkRequirements
+ * @property {number} level
+ * @property {number} [str]
+ * @property {number} [agi]
+ * @property {number} [int]
+ * @property {number} [end]
+ * @property {number} [per]
+ * @property {number} [intel]
+ * @property {number} [rank]
+ * @property {boolean} [psi]
+ * @property {string[]} [previousPerks]
+ */
+
+/**
+ * @typedef {object} PerkRow
+ * @property {string} perkId
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {string} branch
+ * @property {number} tier
+ * @property {string} [chainId]
+ * @property {number} [rank]
+ * @property {PerkRequirements} [requirements]
+ * @property {boolean} isTaken
+ * @property {boolean} canTake
+ * @property {string} [reason]
+ * @property {{ type: string, value?: number }[]} [effects]
+ */
+
+/**
+ * @typedef {object} PerkGroup
+ * @property {string} id
+ * @property {string} branch
+ * @property {PerkRow[]} perks
+ * @property {PerkRow} base
+ * @property {PerkRow} active
+ * @property {number} rank
+ * @property {number} rankCount
+ * @property {string} status
+ * @property {number} tier
+ */
+
+/**
+ * @typedef {object} PerkState
+ * @property {PerkRow[]} available
+ * @property {string[]} takenIds
+ * @property {number} perkPoints
+ * @property {{ rank?: { rank: number, nameKey: string } | null, totalMissions: number, next?: { requiredMissions: number } | null, ranks?: { rank: number, nameKey: string }[] }} [military]
+ * @property {{ unlocked: boolean, questNameKey?: string | null }} [psi]
+ */
+
+/**
+ * @typedef {object} PerkLayout
+ * @property {number} width
+ * @property {number} height
+ * @property {Map<string, { x: number, y: number }>} positions
+ */
+
+/**
+ * @typedef {object} PerkOptions
+ * @property {() => void} [onBack]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {{ branch?: string }} [initialState]
+ * @property {(patch: { branch?: string }) => void} [onStateChange]
+ */
+
+/** @type {string[]} */
 const BRANCHES = ['combat', 'survival', 'social', 'military', 'psi'];
+/** @type {Record<string, string>} */
 const BRANCH_ICONS = {
   combat: '⚔️',
   survival: '🛡️',
@@ -13,6 +82,8 @@ const BRANCH_ICONS = {
   military: '🎖️',
   psi: '🧠',
 };
+/** @type {string[]} */
+/** @type {Array<'str'|'agi'|'int'|'end'|'per'|'intel'>} */
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'];
 const KNOWN_ERRORS = ['no_points', 'taken', 'requirements', 'not_found'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
@@ -23,6 +94,7 @@ const COL_GAP = 18;
 const ROW_GAP = 34;
 const ROW_COUNT = 4;
 
+/** @type {Record<string, string>} */
 const EFFECT_ICONS = {
   max_hp_flat: '❤️',
   ap_flat: '⚡',
@@ -54,14 +126,22 @@ const EFFECT_ICONS = {
   firearm_damage_mult: '💢',
 };
 
+/**
+ * @param {PerkRow} perk
+ * @returns {string}
+ */
 function perkIcon(perk) {
   return (
-    EFFECT_ICONS[perk.effects?.[0]?.type] ??
+    EFFECT_ICONS[perk.effects?.[0]?.type ?? ''] ??
     BRANCH_ICONS[perk.branch] ??
     '•'
   );
 }
 
+/**
+ * @param {PerkRow} perk
+ * @returns {string}
+ */
 function reasonText(perk) {
   if (!perk.reason) return '';
   if (perk.reason === 'level') {
@@ -70,8 +150,15 @@ function reasonText(perk) {
   return t(`ui.perk.reason.${perk.reason}`);
 }
 
+/**
+ * @param {PerkRow} perk
+ * @param {Map<string, string>} nameById
+ * @param {Map<number, string>} [rankNames]
+ * @returns {string[]}
+ */
 function requirementParts(perk, nameById, rankNames = new Map()) {
   const req = perk.requirements;
+  /** @type {string[]} */
   const parts = [];
   if (!req) return parts;
   if (req.rank !== undefined) {
@@ -103,16 +190,29 @@ function requirementParts(perk, nameById, rankNames = new Map()) {
  * the tree position; the active member is the first rank not taken yet (or the
  * last rank once the chain is complete).
  */
+/**
+ * @param {PerkRow[]} perks
+ * @returns {{ groups: PerkGroup[], byId: Map<string, PerkGroup> }}
+ */
 function buildGroups(perks) {
+  /** @type {Map<string, { id: string, branch: string, perks: PerkRow[] }>} */
   const grouped = new Map();
   for (const perk of perks) {
     const id = perk.chainId ?? perk.perkId;
-    const group = grouped.get(id) ?? { id, branch: perk.branch, perks: [] };
+    const group =
+      grouped.get(id) ??
+      /** @type {{ id: string, branch: string, perks: PerkRow[] }} */ ({
+        id,
+        branch: perk.branch,
+        perks: [],
+      });
     group.perks.push(perk);
     grouped.set(id, group);
   }
 
+  /** @type {PerkGroup[]} */
   const groups = [];
+  /** @type {Map<string, PerkGroup>} */
   const byId = new Map();
   for (const group of grouped.values()) {
     group.perks.sort(
@@ -149,6 +249,14 @@ function buildGroups(perks) {
 }
 
 
+/**
+ * @param {PerkGroup[]} groups
+ * @param {PerkLayout} layout
+ * @param {Map<string, PerkGroup>} byId
+ * @param {number} width
+ * @param {number} height
+ * @returns {SVGElement}
+ */
 function createSvg(groups, layout, byId, width, height) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'perk-tree-lines');
@@ -198,6 +306,14 @@ function createSvg(groups, layout, byId, width, height) {
   return svg;
 }
 
+/**
+ * @param {PerkGroup} group
+ * @param {{ x: number, y: number }} position
+ * @param {string | null} selectedId
+ * @param {(id: string) => void} onSelect
+ * @param {(id: string | null, node: HTMLElement | null) => void} onHover
+ * @returns {HTMLButtonElement}
+ */
 function buildNode(group, position, selectedId, onSelect, onHover) {
   const node = document.createElement('button');
   node.type = 'button';
@@ -233,6 +349,11 @@ function buildNode(group, position, selectedId, onSelect, onHover) {
   return node;
 }
 
+/**
+ * @param {HTMLElement} tree
+ * @param {Map<string, PerkGroup>} groupsById
+ * @param {string | null} groupId
+ */
 function highlightPath(tree, groupsById, groupId) {
   const treeEl = tree.querySelector('.perk-tree');
   if (!treeEl) return;
@@ -244,6 +365,7 @@ function highlightPath(tree, groupsById, groupId) {
   const stack = [groupId];
   while (stack.length > 0) {
     const id = stack.pop();
+    if (!id) break;
     const group = groupsById.get(id);
     if (!group) continue;
     for (const perk of group.perks) {
@@ -257,12 +379,20 @@ function highlightPath(tree, groupsById, groupId) {
     }
   }
   for (const path of treeEl.querySelectorAll('.perk-link')) {
-    if (ancestors.has(path.dataset.from) && ancestors.has(path.dataset.to)) {
+    const pathEl = /** @type {any} */ (path);
+    if (ancestors.has(pathEl.dataset.from) && ancestors.has(pathEl.dataset.to)) {
       path.classList.add('active');
     }
   }
 }
 
+/**
+ * @param {HTMLElement} detail
+ * @param {PerkGroup | null | undefined} group
+ * @param {Map<string, string>} nameById
+ * @param {(perkId: string) => void} onTake
+ * @param {Map<number, string>} [rankNames]
+ */
 function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
   detail.replaceChildren();
   if (!group) {
@@ -353,7 +483,11 @@ function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
   detail.append(takeBtn);
 }
 
-// options: { onBack(), onCharacter(), onCharacterUpdated(character) }
+/**
+ * options: { onBack(), onCharacterUpdated(character) }
+ * @param {HTMLElement} root
+ * @param {PerkOptions} [options]
+ */
 export function renderPerks(root, options = {}) {
   const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
@@ -392,13 +526,20 @@ export function renderPerks(root, options = {}) {
   document.querySelector('.perk-hover-tooltip')?.remove();
   points.textContent = t('ui.character.perk_points', { n: 0 });
 
+  /** @type {PerkState | null} */
   let state = null;
-  let activeBranch = BRANCHES.includes(initial.branch) ? initial.branch : 'combat';
+  let activeBranch = BRANCHES.includes(initial.branch ?? '') ? initial.branch ?? 'combat' : 'combat';
+  /** @type {string | null} */
   let selectedId = null;
+  /** @type {PerkGroup[]} */
   let groups = [];
+  /** @type {Map<string, PerkGroup>} */
   let groupsById = new Map();
+  /** @type {Map<string, string>} */
   let nameById = new Map();
+  /** @type {Map<number, string>} */
   let rankNames = new Map();
+  /** @type {HTMLElement | null} */
   let tooltipEl = null;
 
   function renderPoints() {
@@ -490,6 +631,10 @@ export function renderPerks(root, options = {}) {
     tooltipEl = null;
   }
 
+  /**
+   * @param {HTMLElement} anchor
+   * @param {PerkGroup | null | undefined} group
+   */
   function showTooltip(anchor, group) {
     hideTooltip();
     if (!group) return;
@@ -561,6 +706,7 @@ export function renderPerks(root, options = {}) {
     return gate;
   }
 
+  /** @param {string} groupId */
   function select(groupId) {
     selectedId = groupId;
     hideTooltip();
@@ -579,6 +725,7 @@ export function renderPerks(root, options = {}) {
     highlightPath(treeFrame, groupsById, groupId);
   }
 
+  /** @param {string} perkId */
   async function take(perkId) {
     errorEl.textContent = '';
     const res = await takePerk(perkId);
@@ -618,7 +765,13 @@ export function renderPerks(root, options = {}) {
  * establish dimensions before the group lookup exists; the second is the one
  * that actually places nodes.
  */
+/**
+ * @param {PerkGroup[]} groups
+ * @param {Map<string, PerkGroup>} groupsById
+ * @returns {PerkLayout}
+ */
 function layoutBranchWithLookup(groups, groupsById) {
+  /** @type {Map<number, PerkGroup[]>} */
   const byTier = new Map();
   for (const group of groups) {
     const list = byTier.get(group.tier) ?? [];
@@ -628,8 +781,10 @@ function layoutBranchWithLookup(groups, groupsById) {
   const maxCount = Math.max(1, ...[...byTier.values()].map((list) => list.length));
   const width = maxCount * NODE_W + (maxCount - 1) * COL_GAP;
   const height = ROW_COUNT * NODE_H + (ROW_COUNT - 1) * ROW_GAP;
+  /** @type {Map<string, { x: number, y: number }>} */
   const positions = new Map();
 
+  /** @param {PerkGroup} group */
   const anchorX = (group) => {
     const parentXs = group.perks
       .flatMap((perk) => perk.requirements?.previousPerks ?? [])

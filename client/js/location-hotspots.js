@@ -2,6 +2,18 @@
 // fractions of the 2048x816 frame. Only landmarks explicitly reserved in the
 // generation prompt are listed; all other services stay in the action panel.
 
+/**
+ * @typedef {object} LocationHotspot
+ * @property {string} kind
+ * @property {string | null} target
+ * @property {number} x
+ * @property {number} y
+ * @property {number} w
+ * @property {number} h
+ * @property {string} labelKey
+ */
+
+/** @type {Record<string, LocationHotspot[]>} */
 export const LOCATION_HOTSPOTS = {
   zarya: [
     { kind: 'npc', target: 'koval', x: 0.02, y: 0.26, w: 0.18, h: 0.42, labelKey: 'npc.koval.name' },
@@ -27,6 +39,10 @@ export const LOCATION_HOTSPOTS = {
   ],
 };
 
+/**
+ * @param {string} locationId
+ * @returns {LocationHotspot[]}
+ */
 export function hotspotsForLocation(locationId) {
   return LOCATION_HOTSPOTS[locationId] ?? [];
 }

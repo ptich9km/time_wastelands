@@ -14,6 +14,12 @@ const SCENE_ART = {
   crossfire: '/assets/scene/stalker.png',
 };
 
+/**
+ * @param {string} src
+ * @param {string} className
+ * @param {string} [alt]
+ * @returns {HTMLImageElement}
+ */
 function image(src, className, alt = '') {
   const img = document.createElement('img');
   img.className = className;
@@ -23,6 +29,11 @@ function image(src, className, alt = '') {
   return img;
 }
 
+/**
+ * @param {string} className
+ * @param {string} [text]
+ * @returns {HTMLSpanElement}
+ */
 function span(className, text = '') {
   const node = document.createElement('span');
   node.className = className;

@@ -5,6 +5,134 @@
 import { getQuests, startQuest, claimQuest } from '../api.js';
 import { t } from '../i18n.js';
 
+
+/**
+ * @typedef {'available' | 'active' | 'completed' | 'turned_in'} QuestStatus
+ */
+
+/**
+ * @typedef {object} QuestRequirements
+ * @property {number} [level]
+ * @property {string[]} [previousQuests]
+ */
+
+/**
+ * @typedef {object} QuestObjective
+ * @property {string} type
+ * @property {string} targetId
+ * @property {number} count
+ * @property {string} descriptionKey
+ * @property {string} [targetNameKey]
+ * @property {string} [targetLocationId]
+ * @property {string} [targetLocationNameKey]
+ * @property {boolean} [targetHere]
+ */
+
+/**
+ * @typedef {object} QuestRewardItem
+ * @property {string} itemId
+ * @property {number} qty
+ */
+
+/**
+ * @typedef {object} QuestRewards
+ * @property {number} [xp]
+ * @property {number} [money]
+ * @property {number} [reputation]
+ * @property {QuestRewardItem[]} [items]
+ * @property {string[]} [recipeNameKeys]
+ */
+
+/**
+ * @typedef {object} QuestChoiceOption
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {string[]} [recipeIds]
+ * @property {string[]} [recipeNameKeys]
+ */
+
+/**
+ * @typedef {object} QuestChoice
+ * @property {string} nameKey
+ * @property {string} [descriptionKey]
+ * @property {QuestChoiceOption[]} options
+ */
+
+/**
+ * @typedef {object} QuestEntry
+ * @property {string} questId
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {string} giverNpcId
+ * @property {string} [giverLocationId]
+ * @property {string} [giverLocationNameKey]
+ * @property {boolean} [giverHere]
+ * @property {string} [factionId]
+ * @property {string} [reputationFactionId]
+ * @property {string[]} [previousQuests]
+ * @property {QuestRequirements} [requirements]
+ * @property {QuestStatus} status
+ * @property {Record<number, number>} [progress]
+ * @property {boolean} [canStart]
+ * @property {string} [reason]
+ * @property {string[]} [startRecipeNameKeys]
+ * @property {string} [chosenChoiceId]
+ * @property {QuestChoice} [choice]
+ * @property {QuestObjective[]} [objectives]
+ * @property {QuestRewards} [rewards]
+ */
+
+/**
+ * @typedef {object} QuestGroups
+ * @property {QuestEntry[]} available
+ * @property {QuestEntry[]} active
+ * @property {QuestEntry[]} completed
+ * @property {QuestEntry[]} turned_in
+ */
+
+/**
+ * @typedef {object} QuestChainInfo
+ * @property {string} rootId
+ * @property {string} rootNameKey
+ * @property {number} step
+ * @property {boolean} isChain
+ */
+
+/**
+ * @typedef {object} QuestSortOptions
+ * @property {string} [tab]
+ * @property {Set<string> | string[]} [nextQuestIds]
+ * @property {Map<string, QuestChainInfo> | null} [chainInfo]
+ */
+
+/**
+ * @typedef {object} QuestCardHandlers
+ * @property {(questId: string, btn: HTMLButtonElement, choiceId?: string) => void} onStart
+ * @property {(questId: string, btn: HTMLButtonElement) => void} onClaim
+ * @property {(locationId: string) => void} [onShowOnMap]
+ */
+
+/**
+ * @typedef {object} QuestViewState
+ * @property {QuestEntry[]} [available]
+ * @property {QuestEntry[]} [active]
+ * @property {QuestEntry[]} [completed]
+ * @property {QuestEntry[]} [turned_in]
+ */
+
+/**
+ * @typedef {object} QuestsOptions
+ * @property {() => void} [onBack]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {() => void} [onQuestsChanged]
+ * @property {string} [focusQuestId]
+ * @property {(locationId: string) => void} [onShowOnMap]
+ * @property {{ tab?: string, filter?: string }} [initialState]
+ * @property {(patch: { tab?: string, filter?: string }) => void} [onStateChange]
+ */
+
+/** @type {QuestStatus[]} */
 const TABS = ['available', 'active', 'completed', 'turned_in'];
 const KNOWN_ERRORS = [
   'not_found',
@@ -47,7 +175,11 @@ const STORY_QUESTS = new Set([
   'faction_oath_china',
 ]);
 
-/** Story/profession classification used by the tracker and the badge. */
+/**
+ * Story/profession classification used by the tracker and the badge.
+ * @param {QuestEntry} quest
+ * @returns {'story' | 'profession' | null}
+ */
 export function questKind(quest) {
   if (quest.factionId || quest.reputationFactionId || STORY_QUESTS.has(quest.questId)) {
     return 'story';
@@ -60,6 +192,10 @@ export function questKind(quest) {
  * 0 prologue, 1 story/workshop, 2 faction, 3 side job.
  * Faction wins over the story set so a faction chain sorts with its own group.
  */
+/**
+ * @param {QuestEntry} quest
+ * @returns {number}
+ */
 export function questCategory(quest) {
   if (PROLOGUE_QUESTS.has(quest.questId)) return 0;
   if (quest.factionId || quest.reputationFactionId) return 2;
@@ -67,6 +203,10 @@ export function questCategory(quest) {
   return 3;
 }
 
+/**
+ * @param {QuestEntry} quest
+ * @returns {string}
+ */
 export function questKindKey(quest) {
   const category = questCategory(quest);
   if (category === 0) return 'ui.quest.kind.prologue';
@@ -77,17 +217,29 @@ export function questKindKey(quest) {
     : 'ui.quest.kind.story';
 }
 
+/**
+ * @param {QuestEntry} quest
+ * @returns {number}
+ */
 export function questLevel(quest) {
   const level = Number(quest.requirements?.level);
   return Number.isFinite(level) && level > 0 ? level : 1;
 }
 
-/** True when the giver or one of the objectives is in the player's location. */
+/**
+ * True when the giver or one of the objectives is in the player's location.
+ * @param {QuestEntry} quest
+ * @returns {boolean}
+ */
 export function isQuestLocal(quest) {
   if (quest.giverHere) return true;
   return (quest.objectives ?? []).some((objective) => objective.targetHere);
 }
 
+/**
+ * @param {QuestEntry} quest
+ * @returns {number}
+ */
 function questProgressRatio(quest) {
   const objectives = quest.objectives ?? [];
   let current = 0;
@@ -103,6 +255,11 @@ function questProgressRatio(quest) {
  * The only quest sort used by the log and the tracker.
  * Available: next chain step -> takeable -> here -> category -> level -> chain step -> name.
  * Active: here -> category -> closest to completion -> level -> name.
+ */
+/**
+ * @param {QuestEntry[]} entries
+ * @param {QuestSortOptions} [options]
+ * @returns {QuestEntry[]}
  */
 export function sortQuests(entries, options = {}) {
   const tab = options.tab ?? 'available';
@@ -137,7 +294,12 @@ export function sortQuests(entries, options = {}) {
   });
 }
 
-/** NPC dialog order: claim first, then takeable offers, active and locked. */
+/**
+ * NPC dialog order: claim first, then takeable offers, active and locked.
+ * @param {QuestEntry} a
+ * @param {QuestEntry} b
+ * @returns {number}
+ */
 export function compareNpcQuests(a, b) {
   const statusRank = { completed: 0, available: 1, active: 2, turned_in: 3 };
   const rank = (statusRank[a.status] ?? 9) - (statusRank[b.status] ?? 9);
@@ -152,7 +314,11 @@ export function compareNpcQuests(a, b) {
   return t(a.nameKey).localeCompare(t(b.nameKey));
 }
 
-// The API groups completed and turned_in together; the log keeps them apart.
+/**
+ * The API groups completed and turned_in together; the log keeps them apart.
+ * @param {{ available?: QuestEntry[], active?: QuestEntry[], completed?: QuestEntry[] } | null | undefined} data
+ * @returns {QuestGroups}
+ */
 export function splitQuestGroups(data) {
   const completed = data?.completed ?? [];
   return {
@@ -163,17 +329,26 @@ export function splitQuestGroups(data) {
   };
 }
 
+/**
+ * @param {QuestViewState | null} state
+ * @returns {QuestEntry[]}
+ */
 function allEntries(state) {
   if (!state) return [];
   return [
-    ...state.available,
-    ...state.active,
-    ...state.completed,
-    ...state.turned_in,
+    ...(state.available ?? []),
+    ...(state.active ?? []),
+    ...(state.completed ?? []),
+    ...(state.turned_in ?? []),
   ];
 }
 
-/** Root of a previousQuests chain, plus the 1-based step and root name. */
+/**
+ * Root of a previousQuests chain, plus the 1-based step and root name.
+ * @param {QuestEntry} quest
+ * @param {QuestEntry[]} allQuests
+ * @returns {QuestChainInfo}
+ */
 export function questChainInfo(quest, allQuests) {
   const byId = new Map(allQuests.map((entry) => [entry.questId, entry]));
   let current = quest;
@@ -194,7 +369,12 @@ export function questChainInfo(quest, allQuests) {
   };
 }
 
-/** All available quests whose prerequisite is the given quest. */
+/**
+ * All available quests whose prerequisite is the given quest.
+ * @param {string} questId
+ * @param {QuestViewState | null} state
+ * @returns {QuestEntry[]}
+ */
 export function nextQuestsInChain(questId, state) {
   return allEntries(state).filter(
     (entry) =>
@@ -203,18 +383,34 @@ export function nextQuestsInChain(questId, state) {
   );
 }
 
-/** First available quest whose prerequisite is the given quest. */
+/**
+ * First available quest whose prerequisite is the given quest.
+ * @param {string} questId
+ * @param {QuestViewState | null} state
+ * @returns {QuestEntry | null}
+ */
 export function nextQuestInChain(questId, state) {
   return nextQuestsInChain(questId, state)[0] ?? null;
 }
 
+/**
+ * @param {string | null | undefined} code
+ * @returns {string}
+ */
 export function questErrorText(code) {
-  return KNOWN_ERRORS.includes(code) ? t(`ui.quest.error.${code}`) : t('ui.error.data');
+  return code && KNOWN_ERRORS.includes(code)
+    ? t(`ui.quest.error.${code}`)
+    : t('ui.error.data');
 }
 
 /**
  * A concrete lock reason: "need level 4", "complete X", "faction Y".
  * The old generic "requirements" line told the player nothing actionable.
+ */
+/**
+ * @param {QuestEntry} quest
+ * @param {QuestEntry[]} [allQuests]
+ * @returns {string}
  */
 export function questLockedText(quest, allQuests = []) {
   if (quest.reason === 'level') {
@@ -226,7 +422,7 @@ export function questLockedText(quest, allQuests = []) {
   if (quest.reason === 'previous') {
     const names = (quest.previousQuests ?? [])
       .map((id) => allQuests.find((entry) => entry.questId === id))
-      .filter(Boolean)
+      .filter((entry) => entry !== undefined)
       .map((entry) => t(entry.nameKey));
     return names.length > 0
       ? t('ui.quest.locked_previous', { quests: names.join(', ') })
@@ -241,7 +437,11 @@ export function questLockedText(quest, allQuests = []) {
   return questErrorText(quest.reason);
 }
 
-// Progress of the first objective; every current quest has exactly one.
+/**
+ * Progress of the first objective; every current quest has exactly one.
+ * @param {QuestEntry} quest
+ * @returns {{ current: number, total: number }}
+ */
 export function questProgress(quest) {
   const objective = quest.objectives?.[0];
   if (!objective) return { current: 0, total: 0 };
@@ -249,12 +449,20 @@ export function questProgress(quest) {
   return { current, total: objective.count };
 }
 
+/**
+ * @param {QuestRewardItem} item
+ * @returns {string}
+ */
 function itemLabel(item) {
   const name = t(`item.${item.itemId}.name`);
   const label = name.startsWith('[missing:') ? item.itemId : name;
   return `${label} ×${item.qty}`;
 }
 
+/**
+ * @param {QuestRewards | null | undefined} rewards
+ * @returns {string}
+ */
 export function rewardsText(rewards) {
   if (!rewards) return '';
   const parts = [];
@@ -279,6 +487,10 @@ export function rewardsText(rewards) {
   return parts.join(' · ');
 }
 
+/**
+ * @param {QuestEntry} quest
+ * @returns {HTMLElement}
+ */
 function buildRewards(quest) {
   const rewardsEl = document.createElement('div');
   rewardsEl.className = 'quest-rewards';
@@ -298,6 +510,10 @@ function buildRewards(quest) {
   return rewardsEl;
 }
 
+/**
+ * @param {QuestEntry} quest
+ * @returns {HTMLElement}
+ */
 function buildObjectives(quest) {
   const list = document.createElement('div');
   list.className = 'quest-objectives';
@@ -349,21 +565,28 @@ function buildObjectives(quest) {
 
 // v0.26: branching quest choice. The selected card is passed back to the take
 // handler; a taken quest shows the pick it was started with.
+/**
+ * @param {QuestEntry} quest
+ * @param {{ id: string | null }} state
+ * @param {() => void} [onChange]
+ * @returns {HTMLElement}
+ */
 function buildChoice(quest, state, onChange) {
+  const choice = /** @type {QuestChoice} */ (quest.choice);
   const wrap = document.createElement('div');
   wrap.className = 'quest-choice';
   const title = document.createElement('span');
   title.className = 'quest-choice-title';
-  title.textContent = t(quest.choice.nameKey);
+  title.textContent = t(choice.nameKey);
   const hint = document.createElement('span');
   hint.className = 'quest-choice-hint';
-  hint.textContent = t(quest.choice.descriptionKey ?? 'ui.quest.choice.hint');
+  hint.textContent = t(choice.descriptionKey ?? 'ui.quest.choice.hint');
   wrap.append(title, hint);
 
   const options = document.createElement('div');
   options.className = 'quest-choice-options';
   const locked = quest.status !== 'available';
-  for (const option of quest.choice.options) {
+  for (const option of choice.options) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'quest-choice-option';
@@ -406,6 +629,14 @@ function buildChoice(quest, state, onChange) {
   return wrap;
 }
 
+/**
+ * @param {QuestEntry} quest
+ * @param {QuestCardHandlers} handlers
+ * @param {QuestChainInfo | null} [chain]
+ * @param {boolean} [isNext]
+ * @param {QuestEntry[]} [allQuests]
+ * @returns {HTMLElement}
+ */
 function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []) {
   const card = document.createElement('div');
   card.className = `quest-card ${quest.status}${isNext ? ' chain-next' : ''}`;
@@ -470,6 +701,7 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   }
 
   const choiceState = { id: null };
+  /** @type {HTMLButtonElement | null} */
   let takeBtn = null;
   const syncTake = () => {
     if (!takeBtn) return;
@@ -488,24 +720,26 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   const mapTarget = (quest.objectives ?? []).find(
     (objective) => objective.targetLocationId,
   )?.targetLocationId;
-  if (mapTarget && handlers.onShowOnMap) {
+  const onShowOnMap = handlers.onShowOnMap;
+  if (mapTarget && onShowOnMap) {
     const mapBtn = document.createElement('button');
     mapBtn.className = 'btn btn-secondary quest-map';
     mapBtn.textContent = t('ui.quest.show_on_map');
-    mapBtn.addEventListener('click', () => handlers.onShowOnMap(mapTarget));
+    mapBtn.addEventListener('click', () => onShowOnMap(mapTarget));
     actions.append(mapBtn);
   }
 
   if (quest.status === 'available') {
     if (quest.canStart) {
-      takeBtn = document.createElement('button');
-      takeBtn.className = 'btn quest-take';
-      takeBtn.textContent = t('ui.quest.take');
-      takeBtn.addEventListener('click', () =>
-        handlers.onStart(quest.questId, takeBtn, choiceState.id ?? undefined),
+      const take = document.createElement('button');
+      takeBtn = take;
+      take.className = 'btn quest-take';
+      take.textContent = t('ui.quest.take');
+      take.addEventListener('click', () =>
+        handlers.onStart(quest.questId, take, choiceState.id ?? undefined),
       );
       syncTake();
-      actions.append(takeBtn);
+      actions.append(take);
     } else {
       const locked = document.createElement('span');
       locked.className = 'quest-locked';
@@ -524,10 +758,14 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   return card;
 }
 
-// options: { onBack(), onCharacter(), onCharacterUpdated(character),
-//            focusQuestId, onShowOnMap(locationId), initialState,
-//            onStateChange(patch) } — focusQuestId comes from a quest-tracker
-// click and opens the matching tab, highlights the card and scrolls to it once.
+/**
+ * options: { onBack(), onCharacterUpdated(character), focusQuestId,
+ * onShowOnMap(locationId), initialState, onStateChange(patch) } — focusQuestId
+ * comes from a quest-tracker click and opens the matching tab, highlights the
+ * card and scrolls to it once.
+ * @param {HTMLElement} root
+ * @param {QuestsOptions} [options]
+ */
 export function renderQuests(root, options = {}) {
   const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
@@ -572,12 +810,15 @@ export function renderQuests(root, options = {}) {
   wrap.append(header, tabsEl, filterEl, countEl, messageEl, listEl);
   root.replaceChildren(wrap);
 
+  /** @type {QuestGroups | null} */
   let state = null;
-  let activeTab = TABS.includes(initial.tab) ? initial.tab : 'available';
+  const initialTab = /** @type {QuestStatus | undefined} */ (initial.tab);
+  let activeTab = initialTab && TABS.includes(initialTab) ? initialTab : 'available';
   // v0.8: by default the quest log shows only offers the character can take.
   // The filter can also show locked offers or everything.
-  let availableFilter = ['can', 'cannot', 'all'].includes(initial.filter)
-    ? initial.filter
+  const initialFilter = /** @type {string | undefined} */ (initial.filter);
+  let availableFilter = ['can', 'cannot', 'all'].includes(initialFilter ?? '')
+    ? initialFilter
     : 'can';
   // v0.8: after turning in a chain step, jump to the available tab and pin every
   // newly opened step to the top so the player never has to hunt through the
@@ -611,6 +852,7 @@ export function renderQuests(root, options = {}) {
     filterEl.hidden = activeTab !== 'available';
     if (filterEl.hidden) return;
     const available = state?.available ?? [];
+    /** @type {Record<string, number>} */
     const counts = {
       can: available.filter((quest) => quest.canStart).length,
       cannot: available.filter((quest) => !quest.canStart).length,
@@ -760,6 +1002,11 @@ export function renderQuests(root, options = {}) {
     return true;
   }
 
+  /**
+   * @param {string} questId
+   * @param {HTMLButtonElement} btn
+   * @param {string} [choiceId]
+   */
   async function start(questId, btn, choiceId) {
     messageEl.textContent = '';
     btn.disabled = true;
@@ -778,6 +1025,10 @@ export function renderQuests(root, options = {}) {
     messageEl.textContent = questErrorText(res.data?.error);
   }
 
+  /**
+   * @param {string} questId
+   * @param {HTMLButtonElement} btn
+   */
   async function claim(questId, btn) {
     messageEl.textContent = '';
     btn.disabled = true;

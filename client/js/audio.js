@@ -20,10 +20,12 @@ const WEAPON_SFX_NAMES = [
   'reload_shotgun',
 ];
 
+/** @typedef {{ category?: string, tags?: string[], id?: string }} WeaponSfxInfo */
+
 /**
  * Pick a firearm sample from category + item tags. Pure so tests can check the
  * mapping without an AudioContext.
- * @param {{ category?: string, tags?: string[], id?: string } | null | undefined} info
+ * @param {WeaponSfxInfo | null | undefined} info
  * @returns {string | null}
  */
 export function weaponFireSound(info) {
@@ -108,12 +110,15 @@ function readMuted() {
 
 export class AudioSynth {
   constructor() {
+    /** @type {AudioContext | null} */
     this.ctx = null;
+    /** @type {GainNode | null} */
     this.master = null;
     this.enabled = false;
     this.volume = readVolume();
     this.muted = readMuted();
     // Optional listener used by the music player to share the same mute/volume.
+    /** @type {(() => void) | null} */
     this.onChange = null;
     /** @type {Map<string, AudioBuffer>} */
     this.sfxBuffers = new Map();
@@ -122,7 +127,7 @@ export class AudioSynth {
 
   init() {
     if (this.enabled) {
-      if (this.ctx?.state === 'suspended') this.ctx.resume();
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       return;
     }
     const Ctor =
@@ -142,7 +147,8 @@ export class AudioSynth {
   }
 
   async preloadWeaponSfx() {
-    if (this.sfxLoading || !this.ctx) return;
+    const ctx = this.ctx;
+    if (this.sfxLoading || !ctx) return;
     this.sfxLoading = true;
     await Promise.all(
       WEAPON_SFX_NAMES.map(async (name) => {
@@ -150,7 +156,7 @@ export class AudioSynth {
           const res = await fetch(`${WEAPON_SFX_DIR}/${name}.mp3`);
           if (!res.ok) return;
           const buffer = await res.arrayBuffer();
-          const decoded = await this.ctx.decodeAudioData(buffer);
+          const decoded = await ctx.decodeAudioData(buffer);
           this.sfxBuffers.set(name, decoded);
         } catch {
           // A missing sample is not fatal: playWeaponFire falls back to synth.
@@ -160,6 +166,7 @@ export class AudioSynth {
     this.sfxLoading = false;
   }
 
+  /** @param {number | string} v */
   setVolume(v) {
     const value = Number(v);
     this.volume = Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
@@ -171,6 +178,7 @@ export class AudioSynth {
     this.applyGain();
   }
 
+  /** @param {boolean} muted */
   setMuted(muted) {
     this.muted = Boolean(muted);
     try {
@@ -199,11 +207,17 @@ export class AudioSynth {
     return this.enabled && !this.muted && this.ctx !== null && this.master !== null;
   }
 
+  /**
+   * @param {{ wave?: string, from: number, to?: number, duration?: number, delay?: number, gain?: number }} params
+   */
   tone({ wave = 'sine', from, to = from, duration = 0.1, delay = 0, gain = 0.2 }) {
     if (!this.ready()) return;
-    const start = this.ctx.currentTime + delay;
-    const osc = this.ctx.createOscillator();
-    const amp = this.ctx.createGain();
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master) return;
+    const start = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const amp = ctx.createGain();
     osc.type = /** @type {OscillatorType} */ (wave);
     osc.frequency.setValueAtTime(from, start);
     if (to !== from) {
@@ -212,42 +226,56 @@ export class AudioSynth {
     amp.gain.setValueAtTime(0.001, start);
     amp.gain.linearRampToValueAtTime(gain, start + 0.01);
     amp.gain.exponentialRampToValueAtTime(0.001, start + duration);
-    osc.connect(amp).connect(this.master);
+    osc.connect(amp).connect(master);
     osc.start(start);
     osc.stop(start + duration + 0.02);
   }
 
+  /**
+   * @param {{ duration?: number, freq?: number, filterType?: string, gain?: number, delay?: number }} params
+   */
   noise({ duration = 0.1, freq = 1000, filterType = 'lowpass', gain = 0.2, delay = 0 }) {
     if (!this.ready()) return;
-    const start = this.ctx.currentTime + delay;
-    const frames = Math.ceil(this.ctx.sampleRate * duration);
-    const buffer = this.ctx.createBuffer(1, frames, this.ctx.sampleRate);
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master) return;
+    const start = ctx.currentTime + delay;
+    const frames = Math.ceil(ctx.sampleRate * duration);
+    const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < frames; i += 1) data[i] = Math.random() * 2 - 1;
 
-    const source = this.ctx.createBufferSource();
+    const source = ctx.createBufferSource();
     source.buffer = buffer;
-    const filter = this.ctx.createBiquadFilter();
+    const filter = ctx.createBiquadFilter();
     filter.type = /** @type {BiquadFilterType} */ (filterType);
     filter.frequency.value = freq;
-    const amp = this.ctx.createGain();
+    const amp = ctx.createGain();
     amp.gain.setValueAtTime(gain, start);
     amp.gain.exponentialRampToValueAtTime(0.001, start + duration);
-    source.connect(filter).connect(amp).connect(this.master);
+    source.connect(filter).connect(amp).connect(master);
     source.start(start);
     source.stop(start + duration);
   }
 
-  /** Play a preloaded weapon sample, or return false when unavailable. */
+  /**
+   * Play a preloaded weapon sample, or return false when unavailable.
+   * @param {string | null | undefined} name
+   * @param {number} [gain]
+   * @returns {boolean}
+   */
   playSfx(name, gain = 0.7) {
     if (!this.ready() || !name) return false;
     const buffer = this.sfxBuffers.get(name);
     if (!buffer) return false;
-    const source = this.ctx.createBufferSource();
+    const ctx = this.ctx;
+    const master = this.master;
+    if (!ctx || !master) return false;
+    const source = ctx.createBufferSource();
     source.buffer = buffer;
-    const amp = this.ctx.createGain();
+    const amp = ctx.createGain();
     amp.gain.value = gain;
-    source.connect(amp).connect(this.master);
+    source.connect(amp).connect(master);
     source.start();
     return true;
   }
@@ -256,6 +284,7 @@ export class AudioSynth {
    * Firearm shot. `info` is `{ category, tags }` from the equipped weapon.
    * Falls back to the old synthesized blast while samples are loading.
    */
+  /** @param {WeaponSfxInfo | null | undefined} info */
   playWeaponFire(info) {
     const name = weaponFireSound(info);
     if (this.playSfx(name, 0.75)) return;
@@ -324,6 +353,7 @@ export class AudioSynth {
   }
 
   /** Reload foley by weapon class, with the synthesized clicks as fallback. */
+  /** @param {WeaponSfxInfo | null | undefined} info */
   playWeaponReload(info) {
     const name = weaponReloadSound(info);
     if (this.playSfx(name, 0.55)) return;

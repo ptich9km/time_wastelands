@@ -10,7 +10,25 @@ const MAX_ITEMS = 3;
 /** @type {ReturnType<typeof setInterval> | null} */
 let refreshTimer = null;
 let generation = 0;
+/** @type {HTMLElement | null} */
 let panelEl = null;
+
+/**
+ * @typedef {object} WorldActivity
+ * @property {string} id
+ * @property {string} kind
+ * @property {string} scope
+ * @property {string} titleKey
+ * @property {string} descriptionKey
+ * @property {string} locationNameKey
+ * @property {string} expiresAt
+ */
+
+/**
+ * @typedef {object} WorldPanelOptions
+ * @property {(battleId: string) => void} [onBattle]
+ * @property {() => void} [onOpenFeed]
+ */
 
 export function disposeWorldPanel() {
   generation += 1;
@@ -21,6 +39,10 @@ export function disposeWorldPanel() {
   document.querySelector('.world-panel')?.remove();
 }
 
+/**
+ * @param {string} iso
+ * @returns {string}
+ */
 function timeLeft(iso) {
   const left = new Date(iso).getTime() - Date.now();
   if (!Number.isFinite(left) || left <= 0) return '';
@@ -28,11 +50,21 @@ function timeLeft(iso) {
   return t('ui.world.minutes_left', { minutes });
 }
 
+/**
+ * @param {WorldActivity} activity
+ * @returns {string}
+ */
 function iconFor(activity) {
   if (activity.kind === 'solo_battle') return '👤';
   return '🌍';
 }
 
+/**
+ * @param {WorldActivity} activity
+ * @param {WorldPanelOptions} options
+ * @param {HTMLElement} panel
+ * @returns {HTMLElement}
+ */
 function activityRow(activity, options, panel) {
   const row = document.createElement('div');
   row.className = `world-activity ${activity.scope} tone-${
@@ -101,6 +133,11 @@ function activityRow(activity, options, panel) {
   return row;
 }
 
+/**
+ * @param {HTMLElement} panel
+ * @param {WorldPanelOptions} options
+ * @returns {Promise<void>}
+ */
 async function paint(panel, options) {
   const { status, data } = await getActivities().catch(() => ({
     status: 0,
@@ -144,6 +181,10 @@ async function paint(panel, options) {
   }
 }
 
+/**
+ * @param {WorldPanelOptions} [options]
+ * @returns {Promise<void>}
+ */
 export async function renderWorldPanel(options = {}) {
   const mine = ++generation;
   if (refreshTimer) clearInterval(refreshTimer);

@@ -8,15 +8,75 @@ import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
 import { ensureRightRail } from './right-rail.js';
 
+/**
+ * @typedef {object} NearbyActor
+ * @property {string} id
+ * @property {number} [level]
+ * @property {number} [hp]
+ * @property {number} [hpMax]
+ * @property {boolean} [isPlayer]
+ * @property {boolean} [isLan]
+ * @property {boolean} [isAgent]
+ * @property {boolean} [advanced]
+ * @property {string} [factionId]
+ * @property {string} [factionNameKey]
+ * @property {string} [archetype]
+ * @property {string} [profession]
+ * @property {string} [name]
+ * @property {string} [nameKey]
+ * @property {string} [icon]
+ */
+
+/**
+ * @typedef {object} NearbyLocation
+ * @property {string} id
+ * @property {string} type
+ * @property {NearbyActor[]} [actors]
+ * @property {NearbyActor[]} [lanPlayers]
+ * @property {NearbyActor[]} [agents]
+ * @property {NearbyActor | null} [player]
+ * @property {any[]} [activeBattles]
+ * @property {any} [activeBattle]
+ * @property {string | null} [activeControllerId]
+ * @property {string | null} [controllingFaction]
+ * @property {number} [garrison]
+ * @property {number} [unrest]
+ * @property {boolean} [freeCity]
+ * @property {any} [event]
+ * @property {any} [caravan]
+ * @property {any[]} [caravans]
+ * @property {any} [activeMissionRun]
+ * @property {any} [mineBoss]
+ * @property {boolean} [contractBoard]
+ * @property {boolean} [missionOffice]
+ * @property {string[]} [npcIds]
+ * @property {string} [shopId]
+ * @property {number} [dangerLevel]
+ * @property {number} [effectiveDangerLevel]
+ */
+
+/**
+ * @typedef {object} NearbyOptions
+ * @property {(locationId: string) => void} [onOpenLocation]
+ * @property {(battleId: string) => void} [onBattle]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {number} [refreshMs]
+ */
+
+/** @type {HTMLElement | null} */
 let panelEl = null;
+/** @type {HTMLElement | null} */
 let tooltipEl = null;
 let generation = 0;
 
 // v0.37-fix: the panel refreshes itself so a simulated player or a real LAN
 // character that walks in appears without a screen change.
 export const NEARBY_REFRESH_MS = 10_000;
+/** @type {ReturnType<typeof setInterval> | null} */
 let refreshTimer = null;
+/** @type {string | null} */
 let currentLocId = null;
+/** @type {NearbyOptions} */
 let currentOptions = {};
 let lastSignature = '';
 // Expanded state survives an automatic repaint; a new location resets it.
@@ -43,6 +103,10 @@ function stopNearbyRefresh() {
 }
 
 /** Everything the panel shows, hashed cheaply so a poll can skip repaints. */
+/**
+ * @param {NearbyLocation} loc
+ * @returns {string}
+ */
 function nearbySignature(loc) {
   const people = [
     loc.player,
@@ -50,7 +114,7 @@ function nearbySignature(loc) {
     ...(loc.agents ?? []),
     ...(loc.actors ?? []),
   ]
-    .filter(Boolean)
+    .filter((actor) => actor !== null && actor !== undefined)
     .map((actor) =>
       [
         actor.id,
@@ -78,6 +142,7 @@ function nearbySignature(loc) {
   return `${people}#${battles}#${brief}`;
 }
 
+/** @param {string} locId */
 async function pollNearby(locId) {
   if (typeof document === 'undefined' || document.hidden) return;
   const res = await getLocation(locId).catch(() => ({ status: 0, data: null }));
@@ -89,6 +154,7 @@ async function pollNearby(locId) {
   await paintNearbyPanel(res.data, currentOptions);
 }
 
+/** @param {string} locId */
 function startNearbyRefresh(locId) {
   stopNearbyRefresh();
   const delay = Number(currentOptions.refreshMs) > 0
@@ -120,11 +186,14 @@ function ensureTooltip() {
   return tooltipEl;
 }
 
+/** @param {HTMLElement} list */
 function bindTooltip(list) {
   const tooltip = ensureTooltip();
   list.addEventListener('mouseover', (event) => {
     const target = event.target instanceof Element ? event.target : null;
-    const row = target?.closest('.nearby-row');
+    const row = /** @type {HTMLElement | null} */ (
+      target ? target.closest('.nearby-row') : null
+    );
     const text = row?.dataset.tooltip;
     if (!row || !text) return;
     tooltip.textContent = text;
@@ -146,22 +215,40 @@ function bindTooltip(list) {
   list.addEventListener('scroll', hideTooltip, { passive: true });
 }
 
+/**
+ * @param {NearbyActor} actor
+ * @returns {string}
+ */
 function displayName(actor) {
-  if (actor.isPlayer || actor.isLan) return actor.name;
-  return t(actor.nameKey);
+  if (actor.isPlayer || actor.isLan) return actor.name ?? '';
+  return t(actor.nameKey ?? '');
 }
 
+/**
+ * @param {NearbyLocation} loc
+ * @param {NearbyActor} actor
+ * @returns {any}
+ */
 function battleForActor(loc, actor) {
   const battles = loc.activeBattles ?? (loc.activeBattle ? [loc.activeBattle] : []);
   for (const battle of battles) {
     const participant = (battle.participants ?? []).find(
-      (entry) => Number(entry.characterId) === Number(actor.id),
+      (/** @type {any} */ entry) =>
+        Number(entry.characterId) === Number(actor.id),
     );
     if (participant) return { battle, participant };
   }
   return null;
 }
 
+/**
+ * @param {NearbyActor} actor
+ * @param {NearbyLocation} loc
+ * @param {NearbyOptions} options
+ * @param {HTMLElement} errorEl
+ * @param {Map<string, number>} reputationByFaction
+ * @returns {HTMLElement}
+ */
 function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   const row = document.createElement('div');
   row.className = `actor-row nearby-row${
@@ -185,7 +272,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   } else {
     badge.textContent = actor.icon ?? '•';
   }
-  badge.title = t(actor.factionNameKey);
+  badge.title = t(actor.factionNameKey ?? '');
 
   const body = document.createElement('div');
   body.className = 'nearby-body';
@@ -223,7 +310,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
 
   const meta = document.createElement('div');
   meta.className = 'actor-meta nearby-meta';
-  meta.textContent = t('ui.location.players.meta', { level: actor.level });
+  meta.textContent = t('ui.location.players.meta', { level: actor.level ?? 0 });
 
   body.append(name, meta);
 
@@ -245,11 +332,13 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   const tooltip = [displayName(actor)];
   tooltip.push(
     reputation === undefined
-      ? t(actor.factionNameKey)
-      : `${t(actor.factionNameKey)} · ${t('ui.location.players.reputation', { rep: reputation })}`,
+      ? t(actor.factionNameKey ?? '')
+      : `${t(actor.factionNameKey ?? '')} · ${t('ui.location.players.reputation', { rep: reputation })}`,
   );
   if (actor.profession) tooltip.push(t(`profession.${actor.profession}.name`));
-  tooltip.push(`${t('ui.location.players.meta', { level: actor.level })} · ${status}`);
+  tooltip.push(
+    `${t('ui.location.players.meta', { level: actor.level ?? 0 })} · ${status}`,
+  );
   row.dataset.tooltip = tooltip.join('\n');
   row.setAttribute('aria-label', tooltip.join('. '));
 
@@ -314,8 +403,8 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     question.className = 'actor-question';
     question.textContent = t('ui.location.players.confirm', {
       name: displayName(actor),
-      faction: t(actor.factionNameKey),
-      level: actor.level,
+      faction: t(actor.factionNameKey ?? ''),
+      level: actor.level ?? 0,
     });
     const cancel = document.createElement('button');
     cancel.type = 'button';
@@ -349,7 +438,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       cancel.disabled = false;
       if (res.data?.error === 'agent_moved') {
         errorEl.textContent = t('ui.location.players.agent_moved');
-        void pollNearby(currentLocId);
+        if (currentLocId) void pollNearby(currentLocId);
       } else {
         errorEl.textContent = t('ui.location.players.error');
       }
@@ -365,6 +454,11 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
 }
 
 // v0.34: advanced agents sell four items at double the base price.
+/**
+ * @param {NearbyActor} agent
+ * @param {NearbyOptions} options
+ * @param {HTMLElement} errorEl
+ */
 async function openAgentTrade(agent, options, errorEl) {
   errorEl.textContent = '';
   const res = await getAgentTrade(agent.id);
@@ -391,6 +485,7 @@ async function openAgentTrade(agent, options, errorEl) {
   message.className = 'trade-message';
   dialog.append(list, message);
 
+  /** @param {any[]} offers */
   const paint = (offers) => {
     list.replaceChildren();
     for (const offer of offers) {
@@ -448,6 +543,7 @@ async function openAgentTrade(agent, options, errorEl) {
 
 const MAX_COLLAPSED = 12;
 
+/** @param {NearbyLocation} loc */
 function buildLocationBrief(loc) {
   const brief = document.createElement('div');
   brief.className = 'nearby-brief';
@@ -467,10 +563,10 @@ function buildLocationBrief(loc) {
     }));
   }
   if (Number(loc.garrison) > 0) {
-    lines.push(t('ui.location.garrison', { count: loc.garrison }));
+    lines.push(t('ui.location.garrison', { count: loc.garrison ?? 0 }));
   }
   lines.push(t('ui.location.danger', {
-    level: loc.effectiveDangerLevel ?? loc.dangerLevel,
+    level: loc.effectiveDangerLevel ?? loc.dangerLevel ?? 0,
   }));
 
   const services = [];
@@ -513,6 +609,10 @@ function buildLocationBrief(loc) {
   return brief;
 }
 
+/**
+ * @param {NearbyActor} actor
+ * @returns {number}
+ */
 function actorRank(actor) {
   if (actor.isPlayer) return 0;
   if (actor.isLan) return 1;
@@ -522,6 +622,10 @@ function actorRank(actor) {
 }
 
 /** Renders the current location's people into the right rail. */
+/**
+ * @param {NearbyLocation} loc
+ * @param {NearbyOptions} [options]
+ */
 export async function renderNearbyPanel(loc, options = {}) {
   currentLocId = loc?.id ?? null;
   currentOptions = options;
@@ -535,6 +639,10 @@ export async function renderNearbyPanel(loc, options = {}) {
   if (currentLocId === loc.id) startNearbyRefresh(loc.id);
 }
 
+/**
+ * @param {NearbyLocation} loc
+ * @param {NearbyOptions} [options]
+ */
 async function paintNearbyPanel(loc, options = {}) {
   const mine = ++generation;
   const { status: reputationStatus, data: reputationData } = await getFactionState()
@@ -542,7 +650,7 @@ async function paintNearbyPanel(loc, options = {}) {
   if (mine !== generation) return;
   const reputationByFaction = new Map(
     (reputationStatus === 200 ? reputationData?.factions ?? [] : [])
-      .map((faction) => [faction.id, faction.reputation ?? 0]),
+      .map((/** @type {any} */ faction) => [faction.id, faction.reputation ?? 0]),
   );
 
   const players = loc.player
@@ -559,9 +667,10 @@ async function paintNearbyPanel(loc, options = {}) {
   title.type = 'button';
   title.className = 'nearby-title nearby-title-link';
   title.textContent = `${t('ui.location.players.title')} · ${players.length}`;
-  if (options.onOpenLocation) {
+  const onOpenLocation = options.onOpenLocation;
+  if (onOpenLocation) {
     title.title = t('ui.nav.location');
-    title.addEventListener('click', () => options.onOpenLocation());
+    title.addEventListener('click', () => onOpenLocation(loc.id));
   } else {
     title.disabled = true;
   }

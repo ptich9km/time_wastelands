@@ -39,6 +39,13 @@ const FADE_STEP_MS = 100;
 const MUSIC_ENABLED_KEY = 'music_enabled';
 export const MUSIC_STATE_KEY = 'music_state_v1';
 
+/**
+ * Fisher-Yates shuffle in place; returns the same array.
+ * @template T
+ * @param {T[]} list
+ * @param {() => number} [random]
+ * @returns {T[]}
+ */
 function shuffle(list, random = Math.random) {
   for (let i = list.length - 1; i > 0; i -= 1) {
     const j = Math.floor(random() * (i + 1));
@@ -70,6 +77,7 @@ export function buildWeightedBag(
   return shuffle(bag, random);
 }
 
+/** @returns {{ index: number, file: string, time: number, savedAt: number } | null} */
 export function readMusicState() {
   try {
     const raw = window.localStorage.getItem(MUSIC_STATE_KEY);
@@ -88,6 +96,10 @@ export function readMusicState() {
   }
 }
 
+/**
+ * @param {number} index
+ * @param {number} time
+ */
 export function writeMusicState(index, time) {
   const safeIndex = ((Math.trunc(index) % MUSIC_TRACKS.length) + MUSIC_TRACKS.length)
     % MUSIC_TRACKS.length;
@@ -114,6 +126,10 @@ function readMusicEnabled() {
   }
 }
 
+/**
+ * @param {number} index
+ * @returns {string}
+ */
 export function trackUrl(index) {
   return `/assets/audio/music/${MUSIC_TRACKS[index % MUSIC_TRACKS.length]}`;
 }
@@ -199,6 +215,7 @@ class MusicPlayer {
     return this.bag.pop() ?? this.index;
   }
 
+  /** @param {boolean} enabled */
   setEnabled(enabled) {
     this.enabled = Boolean(enabled);
     try {
@@ -229,6 +246,10 @@ class MusicPlayer {
     writeMusicState(this.index, this.current().currentTime || 0);
   }
 
+  /**
+   * @param {HTMLAudioElement} deck
+   * @returns {Promise<void>}
+   */
   waitForMetadata(deck) {
     if (deck.readyState >= 1) return Promise.resolve();
     return new Promise((resolve) => {
@@ -247,6 +268,10 @@ class MusicPlayer {
     });
   }
 
+  /**
+   * @param {HTMLAudioElement} deck
+   * @returns {Promise<void>}
+   */
   async restorePendingTime(deck) {
     const time = this.pendingTime;
     this.pendingTime = 0;

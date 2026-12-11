@@ -32,6 +32,86 @@ import {
 } from './mob-sprites.js';
 import { t } from '../i18n.js';
 
+
+/**
+ * @typedef {import('./hex.js').Hex} Hex
+ * @typedef {import('./hex.js').Point} Point
+ * @typedef {import('./terrain.js').TerrainPalette} TerrainPalette
+ */
+
+/**
+ * @typedef {object} RenderParticipant
+ * @property {string} id
+ * @property {'player' | 'mob'} kind
+ * @property {string} refId
+ * @property {string} [spriteId]
+ * @property {Hex} hex
+ * @property {number} hp
+ * @property {number} hpMax
+ * @property {Record<string, { hp: number, hpMax: number }>} zoneHp
+ * @property {string} position
+ * @property {number} facing
+ * @property {{ id: string, kind: string, ttlRounds: number }[]} [effects]
+ * @property {string} [side]
+ * @property {string} [gender]
+ * @property {boolean} [isHuman]
+ * @property {boolean} [isGolden]
+ * @property {boolean} [isElite]
+ * @property {string} [armorClass]
+ * @property {string} [mobNameKey]
+ * @property {string} [characterName]
+ * @property {number} [level]
+ * @property {number} [mobLevel]
+ * @property {Hex[]} [movePath]
+ * @property {number} [moveSeq]
+ * @property {{ id: string, nameKey: string, targetHex: Hex, radius?: number, harmless?: boolean, resolveRound?: number }} [pendingAbility]
+ */
+
+/**
+ * @typedef {object} BattleArea
+ * @property {string} id
+ * @property {string} kind
+ * @property {Hex} center
+ * @property {number} radius
+ * @property {number} ttlRounds
+ * @property {number} [damagePerRound]
+ */
+
+/**
+ * @typedef {object} BattleCrate
+ * @property {string} id
+ * @property {Hex} hex
+ * @property {string} itemId
+ * @property {number} qty
+ * @property {boolean} opened
+ */
+
+/**
+ * @typedef {object} RenderBounds
+ * @property {number} left
+ * @property {number} top
+ * @property {number} width
+ * @property {number} height
+ */
+
+/**
+ * @typedef {object} HexRenderParams
+ * @property {string} [battleId]
+ * @property {{ width: number, height: number, obstacles: any[] }} map
+ * @property {RenderParticipant[]} participants
+ * @property {any} [highlight]
+ * @property {BattleArea[]} [areas]
+ * @property {BattleCrate[]} [crates]
+ * @property {string} currentActorId
+ * @property {any} location
+ * @property {string} [backgroundUrl]
+ * @property {number} [hexSize]
+ * @property {Record<string, any>} [context]
+ * @property {string | number} seed
+ * @property {(hex: Hex, event: MouseEvent) => void} [onHexClick]
+ * @property {(hex: Hex | null) => void} [onHexHover]
+ */
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const PADDING = 8;
 // v0.21: TimeZero-style squashed hexes. The grid math stays regular; only the
@@ -39,11 +119,21 @@ const PADDING = 8;
 // hex outlines read wider than tall like the reference screenshots.
 export const HEX_Y_SCALE = 0.8;
 
+/**
+ * @param {Hex} hex
+ * @param {number} size
+ * @returns {Point}
+ */
 function pixelOf(hex, size) {
   const point = hexToPixel(hex, size);
   return { x: point.x, y: point.y * HEX_Y_SCALE };
 }
 
+/**
+ * @param {Point} center
+ * @param {number} size
+ * @returns {Point[]}
+ */
 function cornersOf(center, size) {
   return hexCorners(center, size).map((corner) => ({
     x: corner.x,
@@ -51,11 +141,16 @@ function cornersOf(center, size) {
   }));
 }
 
+/** @type {Record<string, string>} */
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
 const ZONE_ORDER = ['head', 'torso', 'arms', 'legs'];
 // v0.2-A2: screen angle for each facing index (E, NE, NW, W, SW, SE).
 const FACING_ANGLE_DEG = [0, -60, -120, 180, 120, 60];
 
+/**
+ * @param {{ hp: number, hpMax: number } | null | undefined} zone
+ * @returns {string}
+ */
 function zoneHpClass(zone) {
   const ratio = zone && zone.hpMax > 0 ? zone.hp / zone.hpMax : 0;
   if (ratio <= 0) return 'zone-hp-broken';
@@ -64,12 +159,25 @@ function zoneHpClass(zone) {
   return 'zone-hp-ok';
 }
 
+/**
+ * @param {string} tag
+ * @param {Record<string, any>} [attrs]
+ * @returns {SVGElement}
+ */
 function svgEl(tag, attrs = {}) {
   const el = document.createElementNS(SVG_NS, tag);
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
   return el;
 }
 
+/**
+ * @param {string[]} sources
+ * @param {string} className
+ * @param {number} x
+ * @param {number} y
+ * @param {number} size
+ * @returns {SVGImageElement}
+ */
 function svgSprite(sources, className, x, y, size) {
   const image = svgEl('image', {
     class: className,
@@ -85,9 +193,16 @@ function svgSprite(sources, className, x, y, size) {
     else image.remove();
   });
   image.setAttribute('href', sources[0]);
-  return image;
+  return /** @type {SVGImageElement} */ (image);
 }
 
+/**
+ * @param {SVGElement} svg
+ * @param {RenderBounds} bounds
+ * @param {TerrainPalette} palette
+ * @param {string | number} seed
+ * @param {boolean} hasBackground
+ */
 function drawTerrain(svg, bounds, palette, seed, hasBackground) {
   const defs = svgEl('defs');
   const pattern = svgEl('pattern', {
@@ -147,6 +262,11 @@ function drawTerrain(svg, bounds, palette, seed, hasBackground) {
 
 // v0.8: a caravan interception must show the thing being intercepted. The
 // truck is decorative (no collision/HP): guards are still normal mobs.
+/**
+ * @param {SVGElement} svg
+ * @param {{ width: number, height: number }} map
+ * @param {number} hexSize
+ */
 function drawCaravanTruck(svg, map, hexSize) {
   const anchor = {
     q: Math.max(0, map.width - 2),
@@ -169,6 +289,11 @@ function drawCaravanTruck(svg, map, hexSize) {
   svg.append(image);
 }
 
+/**
+ * @param {SVGElement} svg
+ * @param {RenderBounds} bounds
+ * @param {string} url
+ */
 function drawBackground(svg, bounds, url) {
   const image = svgEl('image', {
     x: bounds.left,
@@ -190,6 +315,13 @@ function drawBackground(svg, bounds, url) {
 // v0.5-fix: status effects are drawn procedurally in SVG. An atlas would need
 // a fixed frame grid for every effect, direction and duration; these shapes
 // scale with the hex and follow the live TTL without any extra assets.
+/**
+ * @param {number} x
+ * @param {number} baseY
+ * @param {number} width
+ * @param {number} height
+ * @returns {string}
+ */
 function flamePath(x, baseY, width, height) {
   const half = width / 2;
   const top = baseY - height;
@@ -204,6 +336,11 @@ function flamePath(x, baseY, width, height) {
   ].join(' ');
 }
 
+/**
+ * @param {SVGElement} group
+ * @param {number} size
+ * @param {boolean} [compact]
+ */
 function appendFireFx(group, size, compact = false) {
   group.append(
     svgEl('ellipse', {
@@ -245,6 +382,11 @@ function appendFireFx(group, size, compact = false) {
   }
 }
 
+/**
+ * @param {SVGElement} group
+ * @param {number} size
+ * @param {number} [variant]
+ */
 function appendSmokeFx(group, size, variant = 0) {
   const puffs = [
     [-0.22, -0.08, 0.38],
@@ -264,6 +406,12 @@ function appendSmokeFx(group, size, variant = 0) {
   });
 }
 
+/**
+ * @param {SVGElement} svg
+ * @param {{ hex: Hex, center: Point }[]} hexes
+ * @param {BattleArea[]} areas
+ * @param {number} size
+ */
 function drawAreaEffects(svg, hexes, areas, size) {
   const active = (areas ?? []).filter((area) => area.ttlRounds > 0);
   if (active.length === 0) return;
@@ -283,6 +431,11 @@ function drawAreaEffects(svg, hexes, areas, size) {
   svg.append(layer);
 }
 
+/**
+ * @param {SVGElement} group
+ * @param {RenderParticipant} participant
+ * @param {number} size
+ */
 function appendTokenEffects(group, participant, size) {
   const active = (participant.effects ?? []).filter((effect) => effect.ttlRounds > 0);
   if (active.some((effect) => effect.kind === 'burn')) {
@@ -320,6 +473,11 @@ function appendTokenEffects(group, participant, size) {
   }
 }
 
+/**
+ * @param {HTMLElement} container
+ * @param {HexRenderParams} params
+ * @returns {any}
+ */
 export function hexRender(container, params) {
   let current = params;
   // Throw preview: centre + blast radius. Kept here so a redraw triggered by a
@@ -339,8 +497,11 @@ export function hexRender(container, params) {
   container.replaceChildren(view);
   // key → polygon, for direct hover toggling without a full redraw
   // (rebuilding the SVG under the cursor would retrigger mouseover in a loop).
+  /** @type {Map<string, SVGElement>} */
   let polyByKey = new Map();
+  /** @type {string | null} */
   let hoverKeyInternal = null;
+  /** @type {RenderBounds | null} */
   let bounds = null;
   let currentHexSize = 28;
 
@@ -358,6 +519,7 @@ export function hexRender(container, params) {
     stanceFacing: 1,
     dir: 'player',
   };
+  /** @type {ReturnType<typeof setInterval> | null} */
   let animTimer = null;
   let animLast = 0;
   // v0.5: the player token tweens from the previous hex to the new one. Without
@@ -407,12 +569,14 @@ export function hexRender(container, params) {
    * Live robot image for a participant, if the current SVG has one.
    * @param {string} participantId
    */
+  /** @param {string} participantId */
   function bossImageFor(participantId) {
     return /** @type {SVGImageElement | null} */ (
       svg.querySelector(`.participant[data-participant="${participantId}"] .boss-sprite`)
     );
   }
 
+  /** @param {BossController} controller */
   /** @param {BossController} controller */
   function writeBossFrame(controller) {
     const image = bossImageFor(controller.participantId);
@@ -423,6 +587,11 @@ export function hexRender(container, params) {
     else image.removeAttribute('transform');
   }
 
+  /**
+   * @param {BossController} controller
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
   /**
    * @param {BossController} controller
    * @param {string} clip
@@ -442,6 +611,7 @@ export function hexRender(container, params) {
     writeBossFrame(controller);
   }
 
+  /** @param {BossController} controller */
   /** @param {BossController} controller */
   function tickBoss(controller) {
     const now = Date.now();
@@ -482,6 +652,7 @@ export function hexRender(container, params) {
    * @param {{ id: string, refId: string }} participant
    * @returns {BossController | null}
    */
+  /** @param {RenderParticipant} participant */
   function ensureBossController(participant) {
     const mobId = participant.refId;
     if (!bossArt(mobId)) return null;
@@ -513,6 +684,11 @@ export function hexRender(container, params) {
    * @param {string} clip
    * @param {{ durationMs?: number }} [options]
    */
+  /**
+   * @param {string} participantId
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
   function triggerBossClip(participantId, clip, options = {}) {
     const controller = bossControllers.get(participantId);
     if (!controller) return;
@@ -526,6 +702,7 @@ export function hexRender(container, params) {
    * Drops controllers for participants that left the battlefield.
    * @param {Set<string>} activeIds
    */
+  /** @param {Set<string>} activeIds */
   function pruneBossControllers(activeIds) {
     for (const [id, controller] of bossControllers) {
       if (activeIds.has(id)) continue;
@@ -535,12 +712,14 @@ export function hexRender(container, params) {
   }
 
   /** @param {string} participantId */
+  /** @param {string} participantId */
   function robotImageFor(participantId) {
     return /** @type {SVGImageElement | null} */ (
       svg.querySelector(`.participant[data-participant="${participantId}"] .robot-sprite`)
     );
   }
 
+  /** @param {BossController} controller */
   /** @param {BossController} controller */
   function writeRobotFrame(controller) {
     const image = robotImageFor(controller.participantId);
@@ -551,6 +730,11 @@ export function hexRender(container, params) {
     else image.removeAttribute('transform');
   }
 
+  /**
+   * @param {BossController} controller
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
   /**
    * @param {BossController} controller
    * @param {string} clip
@@ -570,6 +754,7 @@ export function hexRender(container, params) {
     writeRobotFrame(controller);
   }
 
+  /** @param {BossController} controller */
   /** @param {BossController} controller */
   function tickRobot(controller) {
     const now = Date.now();
@@ -606,6 +791,7 @@ export function hexRender(container, params) {
   }
 
   /** @param {{ id: string, refId: string }} participant */
+  /** @param {RenderParticipant} participant */
   function ensureRobotController(participant) {
     if (!robotArt(participant.refId)) return null;
     const existing = robotControllers.get(participant.id);
@@ -634,6 +820,11 @@ export function hexRender(container, params) {
    * @param {string} clip
    * @param {{ durationMs?: number }} [options]
    */
+  /**
+   * @param {string} participantId
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
   function triggerRobotClip(participantId, clip, options = {}) {
     const controller = robotControllers.get(participantId);
     if (!controller || controller.clip === 'death') return;
@@ -646,6 +837,7 @@ export function hexRender(container, params) {
   }
 
   /** @param {Set<string>} activeIds */
+  /** @param {Set<string>} activeIds */
   function pruneRobotControllers(activeIds) {
     for (const [id, controller] of robotControllers) {
       if (activeIds.has(id)) continue;
@@ -655,12 +847,14 @@ export function hexRender(container, params) {
   }
 
   /** @param {string} participantId */
+  /** @param {string} participantId */
   function mobImageFor(participantId) {
     return /** @type {SVGImageElement | null} */ (
       svg.querySelector(`.participant[data-participant="${participantId}"] .mob-sprite`)
     );
   }
 
+  /** @param {BossController} controller */
   /** @param {BossController} controller */
   function writeMobFrame(controller) {
     const image = mobImageFor(controller.participantId);
@@ -671,6 +865,11 @@ export function hexRender(container, params) {
     else image.removeAttribute('transform');
   }
 
+  /**
+   * @param {BossController} controller
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
   /**
    * @param {BossController} controller
    * @param {string} clip
@@ -690,6 +889,7 @@ export function hexRender(container, params) {
     writeMobFrame(controller);
   }
 
+  /** @param {BossController} controller */
   /** @param {BossController} controller */
   function tickMob(controller) {
     const now = Date.now();
@@ -726,6 +926,7 @@ export function hexRender(container, params) {
   }
 
   /** @param {{ id: string, refId: string }} participant */
+  /** @param {RenderParticipant} participant */
   function ensureMobController(participant) {
     if (!mobArt(participant.refId)) return null;
     const existing = mobControllers.get(participant.id);
@@ -754,6 +955,11 @@ export function hexRender(container, params) {
    * @param {string} clip
    * @param {{ durationMs?: number }} [options]
    */
+  /**
+   * @param {string} participantId
+   * @param {string} clip
+   * @param {{ durationMs?: number }} [options]
+   */
   function triggerMobClip(participantId, clip, options = {}) {
     const controller = mobControllers.get(participantId);
     if (!controller || controller.clip === 'death') return;
@@ -762,6 +968,7 @@ export function hexRender(container, params) {
     }
   }
 
+  /** @param {Set<string>} activeIds */
   /** @param {Set<string>} activeIds */
   function pruneMobControllers(activeIds) {
     for (const [id, controller] of mobControllers) {
@@ -809,6 +1016,15 @@ export function hexRender(container, params) {
    * @param {number} hexSize
    * @param {number} stepMs
    */
+  /**
+   * @param {any} group
+   * @param {Hex[]} path
+   * @param {any} image
+   * @param {number} facingSign
+   * @param {string} directory
+   * @param {number} hexSize
+   * @param {number} stepMs
+   */
   function animateNpcPath(group, path, image, facingSign, directory, hexSize, stepMs) {
     if (path.length < 2 || typeof requestAnimationFrame !== 'function') return;
     const points = path.map((hex) => pixelOf(hex, hexSize));
@@ -819,6 +1035,7 @@ export function hexRender(container, params) {
     const start = performance.now();
     group.setAttribute('transform', `translate(${points[0].x},${points[0].y})`);
 
+    /** @param {number} now */
     const step = (now) => {
       const elapsed = now - start;
       const segment = Math.min(points.length - 2, Math.floor(elapsed / stepMs));
@@ -855,6 +1072,11 @@ export function hexRender(container, params) {
    * @param {number} hexSize
    * @param {number} durationMs
    */
+  /**
+   * @param {Hex[]} path
+   * @param {number} hexSize
+   * @param {number} durationMs
+   */
   function drawNpcPath(path, hexSize, durationMs) {
     if (path.length < 2) return;
     const points = path.map((hex) => pixelOf(hex, hexSize));
@@ -879,11 +1101,18 @@ export function hexRender(container, params) {
     svg.append(group);
   }
 
+  /**
+   * @param {any} group
+   * @param {Point} from
+   * @param {Point} to
+   * @param {number} duration
+   */
   function animateTokenMove(group, from, to, duration) {
     stopPlayerMove();
     if (typeof requestAnimationFrame !== 'function') return;
     group.setAttribute('transform', `translate(${from.x},${from.y})`);
     const start = performance.now();
+    /** @param {number} now */
     const step = (now) => {
       const p = Math.min(1, (now - start) / duration);
       const x = from.x + (to.x - from.x) * p;
@@ -943,6 +1172,10 @@ export function hexRender(container, params) {
    * @param {string} name
    * @param {number | null} [facingSign]
    */
+  /**
+   * @param {string} name
+   * @param {number | null} [facingSign]
+   */
   function playPlayerClip(name, facingSign = null) {
     playerAnim.clip = name;
     playerAnim.frame = 0;
@@ -952,6 +1185,7 @@ export function hexRender(container, params) {
     applyPlayerFrame();
   }
 
+  /** @param {string | null} key */
   function setHover(key) {
     if (hoverKeyInternal === key) return;
     if (hoverKeyInternal) polyByKey.get(hoverKeyInternal)?.classList.remove('hover');
@@ -1057,7 +1291,8 @@ export function hexRender(container, params) {
         if (
           p.hp > 0 &&
           p.pendingAbility &&
-          hexDistance(p.pendingAbility.targetHex, hex) <= p.pendingAbility.radius
+          hexDistance(p.pendingAbility.targetHex, hex) <=
+            (p.pendingAbility.radius ?? 0)
         ) {
           classes.push(p.pendingAbility.harmless ? 'ability-support' : 'ability-danger');
         }
@@ -1408,7 +1643,7 @@ export function hexRender(container, params) {
         npcFacingSign = mirrorsFacing(p.facing) ? -1 : 1;
         if (npcFacingSign < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
-        npcImage = image;
+        npcImage = /** @type {SVGImageElement} */ (image);
       } else {
         const label = svgEl('text', { y: 6, 'text-anchor': 'middle', class: 'participant-label' });
         label.textContent = (t(p.mobNameKey ?? '') || '?').charAt(0).toUpperCase();
@@ -1501,26 +1736,30 @@ export function hexRender(container, params) {
     pruneMobControllers(activeParticipantIds);
   }
 
+  /** @param {MouseEvent} e */
   function hexFromEvent(e) {
-    const key = e.target?.dataset?.hex;
+    const key = /** @type {any} */ (e.target)?.dataset?.hex;
     if (!key) return null;
     const [q, r] = key.split(',').map(Number);
     return { q, r };
   }
 
+  /** @param {MouseEvent} e */
   function onClick(e) {
     const hex = hexFromEvent(e);
     if (hex && current.onHexClick) current.onHexClick(hex, e);
   }
 
+  /** @param {MouseEvent} e */
   function onOver(e) {
     const hex = hexFromEvent(e);
     setHover(hex ? hexKey(hex) : null);
     if (current.onHexHover) current.onHexHover(hex);
   }
 
+  /** @param {MouseEvent} e */
   function onOut(e) {
-    if (e.target?.dataset?.hex) {
+    if (/** @type {any} */ (e.target)?.dataset?.hex) {
       setHover(null);
       if (current.onHexHover) current.onHexHover(null);
     }
@@ -1530,6 +1769,10 @@ export function hexRender(container, params) {
   svg.addEventListener('mouseover', onOver);
   svg.addEventListener('mouseout', onOut);
 
+  /**
+   * @param {Element | null | undefined} element
+   * @param {string} className
+   */
   function restart(element, className) {
     if (!element) return;
     element.classList.remove(className);
@@ -1541,6 +1784,10 @@ export function hexRender(container, params) {
     });
   }
 
+  /**
+   * @param {Hex} hex
+   * @param {string} kind
+   */
   function appendImpactMark(hex, kind) {
     if (!fxSvg.isConnected) return;
     const profile = effectProfile(kind);
@@ -1607,12 +1854,19 @@ export function hexRender(container, params) {
     if (marks.length > 80) marks[0].remove();
   }
 
+  /**
+   * @param {Hex} center
+   * @param {number} radius
+   * @returns {Hex[]}
+   */
   function blastCells(center, radius) {
     const cells = [];
     const seen = new Set();
+    /** @type {Hex[]} */
     const queue = [center];
     while (queue.length > 0) {
       const hex = queue.shift();
+      if (!hex) break;
       const key = hexKey(hex);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -1631,6 +1885,11 @@ export function hexRender(container, params) {
     return cells;
   }
 
+  /**
+   * @param {Hex} centerHex
+   * @param {number} [radius]
+   * @param {string} [kind]
+   */
   function addBlast(centerHex, radius = 1, kind = 'rocket') {
     if (!fxSvg.isConnected) return;
     const center = pixelOf(centerHex, currentHexSize);
@@ -1675,6 +1934,11 @@ export function hexRender(container, params) {
     setTimeout(() => g.remove(), 950);
   }
 
+  /**
+   * @param {string} kind
+   * @param {string} color
+   * @returns {SVGElement}
+   */
   function projectileShape(kind, color) {
     const g = svgEl('g', { class: `fx-projectile fx-projectile-${kind}` });
     if (kind === 'rocket') {
@@ -1700,6 +1964,13 @@ export function hexRender(container, params) {
    * Animate one shot from `fromHex` to `toHex`. Returns the flight duration in
    * ms so the caller can schedule the impact sound. The impact mark and (for
    * explosive profiles) the blast appear when the projectile actually lands.
+   */
+  /**
+   * @param {Hex} fromHex
+   * @param {Hex} toHex
+   * @param {string} [kind]
+   * @param {{ explode?: boolean }} [options]
+   * @returns {number}
    */
   function tracer(fromHex, toHex, kind = 'bullet', options = {}) {
     if (!bounds) return 0;
@@ -1780,6 +2051,7 @@ export function hexRender(container, params) {
     const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
     const arc = profile.arc * distance;
     const start = performance.now();
+    /** @param {number} now */
     const step = (now) => {
       if (!g.isConnected) return;
       const t = Math.min(1, (now - start) / profile.duration);
@@ -1816,15 +2088,21 @@ export function hexRender(container, params) {
   draw();
 
   return {
+    /** @param {Partial<HexRenderParams>} next */
     update(next) {
       current = { ...current, ...next };
       draw();
     },
     /** Scroll the horizontal viewport so a hex is roughly centered. */
+    /** @param {Hex} hex */
     centerOn(hex) {
       const point = pixelOf(hex, currentHexSize);
       container.scrollLeft = Math.max(0, point.x - container.clientWidth / 2);
     },
+    /**
+     * @param {Hex} hex
+     * @param {string} className
+     */
     animateHex(hex, className) {
       restart(polyByKey.get(hexKey(hex)), className);
     },
@@ -1838,9 +2116,10 @@ export function hexRender(container, params) {
       previewArea = center ? { ...center, radius } : null;
       draw();
     },
+    /** @param {string} participantId */
     animateStance(participantId) {
       const group = [...svg.querySelectorAll('[data-participant]')].find(
-        (node) => node.dataset.participant === participantId,
+        (/** @type {any} */ node) => node.dataset.participant === participantId,
       );
       restart(group?.querySelector('.position-icon'), 'anim-stance-pulse');
     },
@@ -1870,6 +2149,11 @@ export function hexRender(container, params) {
     playMobClip(participantId, clip) {
       triggerMobClip(participantId, clip);
     },
+    /**
+     * @param {Hex} hex
+     * @param {string} text
+     * @param {string} className
+     */
     floatingLabel(hex, text, className) {
       if (!bounds) return;
       const center = pixelOf(hex, currentHexSize);
@@ -1885,14 +2169,29 @@ export function hexRender(container, params) {
      * Projectile/tracer from one hex to another. Returns the flight time so the
      * caller can line up the impact sound with the visual.
      */
+    /**
+     * @param {Hex} fromHex
+     * @param {Hex} toHex
+     * @param {string} [kind]
+     * @param {{ explode?: boolean }} [options]
+     */
     tracer(fromHex, toHex, kind = 'bullet', options = {}) {
       return tracer(fromHex, toHex, kind, options);
     },
     /** Persistent ground mark (bullet hole, laser burn, rocket scorch). */
+    /**
+     * @param {Hex} hex
+     * @param {string} [kind]
+     */
     impact(hex, kind = 'bullet') {
       appendImpactMark(hex, kind);
     },
     /** Transient one-hex-radius blast area plus persistent scorch marks. */
+    /**
+     * @param {Hex} centerHex
+     * @param {number} [radius]
+     * @param {string} [kind]
+     */
     blast(centerHex, radius = 1, kind = 'rocket') {
       addBlast(centerHex, radius, kind);
     },

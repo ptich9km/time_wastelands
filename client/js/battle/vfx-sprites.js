@@ -8,6 +8,7 @@
 
 const BASE = '/assets/fx/projectiles';
 
+/** @type {Record<string, string[]>} */
 export const VFX_SPRITES = {
   // RPG/grenade-launcher rocket row.
   rocket: [`${BASE}/rocket_1.png`, `${BASE}/rocket_2.png`, `${BASE}/rocket_3.png`, `${BASE}/rocket_4.png`],
@@ -19,12 +20,21 @@ export const VFX_SPRITES = {
 
 const preloaded = new Set();
 
-/** Frame list for a projectile kind, or null when the kind stays procedural. */
+/**
+ * Frame list for a projectile kind, or null when the kind stays procedural.
+ * @param {string} kind
+ * @returns {string[] | null}
+ */
 export function vfxFrames(kind) {
   return VFX_SPRITES[kind] ?? null;
 }
 
-/** Pick a frame from 0..1 flight progress. */
+/**
+ * Pick a frame from 0..1 flight progress.
+ * @param {string[] | null | undefined} frames
+ * @param {number} progress
+ * @returns {string | null}
+ */
 export function vfxFrameAt(frames, progress) {
   if (!Array.isArray(frames) || frames.length === 0) return null;
   const index = Math.min(

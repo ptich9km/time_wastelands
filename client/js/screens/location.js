@@ -38,10 +38,136 @@ import { dungeonErrorText } from './dungeon.js';
 import { renderNearbyPanel } from './nearby-panel.js';
 import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js';
 
+
+/** @typedef {import('./quests.js').QuestEntry} QuestEntry */
+/** @typedef {import('../dungeon-catalog.js').DungeonSummary} DungeonSummary */
+
+/**
+ * @typedef {object} LocationConnection
+ * @property {string} to
+ * @property {string} [type]
+ * @property {string} [nameKey]
+ * @property {string} [locationType]
+ */
+
+/**
+ * @typedef {object} CaravanView
+ * @property {number} id
+ * @property {string} [itemNameKey]
+ * @property {string} [nameKey]
+ * @property {{ id: number, name: string, level: number }[]} [guards]
+ * @property {number} [qty]
+ */
+
+/**
+ * @typedef {object} ActivityView
+ * @property {number | string} id
+ * @property {string} titleKey
+ * @property {string} descriptionKey
+ * @property {string} [mobNameKey]
+ * @property {string} [kind]
+ * @property {string} [locationId]
+ * @property {string} [locationNameKey]
+ */
+
+/**
+ * @typedef {object} PoiView
+ * @property {number | string} id
+ * @property {string} [kind]
+ * @property {string} [nameKey]
+ * @property {string} [titleKey]
+ * @property {string} [descriptionKey]
+ * @property {string} [siteKey]
+ * @property {any} [loot]
+ */
+
+/**
+ * @typedef {object} TeleportRouteView
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {number} fee
+ * @property {boolean} canAfford
+ */
+
+/**
+ * @typedef {object} LocationView
+ * @property {string} id
+ * @property {string} type
+ * @property {string} [nameKey]
+ * @property {string} [descriptionKey]
+ * @property {LocationConnection[]} [connections]
+ * @property {string[]} [npcIds]
+ * @property {string} [shopId]
+ * @property {boolean} [bank]
+ * @property {boolean} [crafting]
+ * @property {boolean} [contractBoard]
+ * @property {boolean} [missionOffice]
+ * @property {{ id: number } | null} [activeMissionRun]
+ * @property {string | null} [controllingFaction]
+ * @property {string | null} [activeControllerId]
+ * @property {number} [garrison]
+ * @property {boolean} [isCurrent]
+ * @property {boolean} [freeCity]
+ * @property {CaravanView[]} [caravans]
+ * @property {PoiView[]} [pois]
+ * @property {number} [dangerLevel]
+ * @property {number} [effectiveDangerLevel]
+ * @property {{ nameKey: string, descriptionKey: string, tone?: string } | null} [event]
+ * @property {Record<string, string>} [npcPortraits]
+ * @property {any} [radiation]
+ */
+
+/**
+ * @typedef {object} LocationCharacter
+ * @property {number} hp_current
+ * @property {number} hp_max
+ * @property {number} money
+ * @property {number} level
+ * @property {string | null} [faction_id]
+ * @property {string | null} [last_rest_at]
+ * @property {string | null} [profession]
+ * @property {any} [radiation]
+ */
+
+/**
+ * @typedef {object} NpcHandlers
+ * @property {() => void} [onQuests]
+ * @property {() => void} [onQuestsChanged]
+ * @property {() => void} [onContracts]
+ * @property {(character: any) => void} [onCharacter]
+ */
+
+/**
+ * @typedef {object} LocationOptions
+ * @property {(focusId?: string | null) => void} [onMap]
+ * @property {() => void} [onQuests]
+ * @property {() => void} [onQuestsChanged]
+ * @property {() => void} [onContracts]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {() => void} [onCharacter]
+ * @property {() => void} [onArena]
+ * @property {() => void} [onBank]
+ * @property {() => void} [onCraft]
+ * @property {() => void} [onDungeon]
+ * @property {() => void} [onMissions]
+ * @property {(shopId: string) => void} [onShop]
+ * @property {() => void} [onWorkshop]
+ * @property {(result: any) => void} [onTraveled]
+ * @property {(battleId: string) => void} [onBattle]
+ */
+
+/**
+ * @typedef {object} QuestGroupsLike
+ * @property {QuestEntry[]} [available]
+ * @property {QuestEntry[]} [active]
+ * @property {QuestEntry[]} [completed]
+ */
+
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
 // v0.8: envoys are people with a name and a faction, not "Soviet Envoy".
 // The city button shows the faction flag and the role label under the name.
+/** @type {Record<string, string>} */
 const ENVOY_FACTIONS = {
   soviet_envoy: 'soviet',
   usa_envoy: 'usa',
@@ -49,6 +175,7 @@ const ENVOY_FACTIONS = {
   china_envoy: 'china',
 };
 
+/** @type {Record<string, string[]>} */
 const POI_PROP_SETS = {
   abandoned: ['car_wreck', 'car_burnt', 'cart_wreck'],
   // The second prop atlas supplies the real breach, boot prints and anomaly.
@@ -75,6 +202,10 @@ const POI_SLOTS = [
 ];
 const POI_MIN_DX = 15;
 
+/**
+ * @param {string} value
+ * @returns {number}
+ */
 function hashString(value) {
   let hash = 2166136261;
   for (const char of value) {
@@ -86,6 +217,11 @@ function hashString(value) {
 
 // A portrait gets a single badge, in priority order: ready to turn in (`!`),
 // takeable offer (`?`), then any active quest (`•`).
+/**
+ * @param {QuestGroupsLike | null | undefined} data
+ * @param {boolean} isCurrent
+ * @returns {Map<string, string>}
+ */
 function npcQuestBadges(data, isCurrent) {
   const badges = new Map();
   if (!isCurrent || !data) return badges;
@@ -105,6 +241,10 @@ function npcQuestBadges(data, isCurrent) {
   return badges;
 }
 
+/**
+ * @param {string | null | undefined} lastRestAt
+ * @returns {number}
+ */
 function cooldownRemainingSec(lastRestAt) {
   if (!lastRestAt) return 0;
   const elapsed = Date.now() - Date.parse(lastRestAt);
@@ -114,11 +254,16 @@ function cooldownRemainingSec(lastRestAt) {
 
 // world_state timestamps written by SQLite datetime('now') carry no timezone;
 // treat them as UTC, matching the server-side comparison.
+/**
+ * @param {string} value
+ * @returns {number}
+ */
 function parseDbTime(value) {
   const normalized = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
   return Date.parse(normalized);
 }
 
+/** @param {any} data */
 function describeError(data) {
   const code = data?.error;
   if (code === 'rest_cooldown') {
@@ -153,11 +298,18 @@ function describeError(data) {
 // v0.21: sorted like the journal, with a compact objective/reward line so the
 // player can decide without leaving the dialog.
 // `message` survives a refresh so the claim reward text stays visible.
+/**
+ * @param {string} npcId
+ * @param {HTMLElement} container
+ * @param {NpcHandlers} handlers
+ * @param {string} [message]
+ */
 async function renderNpcQuests(npcId, container, handlers, message = '') {
   container.replaceChildren();
   const { status, data } = await getQuests();
   if (status !== 200 || !data) return;
 
+  /** @type {QuestEntry[]} */
   const all = [
     ...(data.available ?? []),
     ...(data.active ?? []),
@@ -173,6 +325,7 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
   messageEl.textContent = message;
   container.append(messageEl);
 
+  /** @param {string} text */
   const refresh = (text) => renderNpcQuests(npcId, container, handlers, text);
 
   for (const quest of mine) {
@@ -262,6 +415,11 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
 // v0.2-C1b: quest actions for the giver NPC and an entry to the quest log.
 // v0.26: recipe learning moved to the workshop «Обучение» tab.
 // handlers: { onQuests(), onCharacter(character) }
+/**
+ * @param {string} npcId
+ * @param {HTMLElement} errorEl
+ * @param {NpcHandlers} [handlers]
+ */
 async function openNpcDialog(npcId, errorEl, handlers = {}) {
   const { status, data } = await getNpc(npcId, getLang());
   if (status !== 200 || !data?.npc) {
@@ -359,7 +517,12 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
   renderNpcQuests(npcId, questSection, handlers);
 }
 
-// options: { onMap(), onCharacter(), onTraveled(travelResult) }
+/**
+ * options: { onMap(), onQuests(), onContracts(), onTraveled(travelResult), ... }
+ * @param {HTMLElement} root
+ * @param {string} locationId
+ * @param {LocationOptions} options
+ */
 export function renderLocation(root, locationId, options) {
   const wrap = document.createElement('div');
   wrap.className = 'location-screen';
@@ -377,12 +540,13 @@ export function renderLocation(root, locationId, options) {
   routeBtn.textContent = t('ui.location.button.route');
   routeBtn.prepend(spriteIcon(['/assets/icons/ui/battle_move.png'], '➜', 'ui-icon'));
   routeBtn.hidden = true;
-  routeBtn.addEventListener('click', () => options.onMap(currentLoc?.id));
+  routeBtn.addEventListener('click', () => options.onMap?.(currentLoc?.id));
   buttons.append(routeBtn);
   head.append(title, buttons);
 
   const body = document.createElement('div');
   body.className = 'location-body';
+  /** @type {HTMLElement | null} */
   let sceneEl = null;
 
   const errorEl = document.createElement('p');
@@ -398,25 +562,45 @@ export function renderLocation(root, locationId, options) {
   wrap.append(body, errorEl, progressEl);
   root.replaceChildren(wrap);
 
+  /** @type {LocationView | null} */
   let currentLoc = null;
+  /** @type {LocationCharacter | null} */
   let character = null;
+  /** @type {any[]} */
   let inventory = [];
+  /** @type {{ dungeonId?: string, currentRoom?: number, status?: string } | null} */
   let activeDungeonRun = null;
+  /** @type {DungeonSummary[]} */
   let dungeonCatalog = [];
+  /** @type {TeleportRouteView[]} */
   let teleportRoutes = [];
   let busy = false;
   let canTravelFrom = false;
+  /** @type {HTMLElement | null} */
   let sceneLoreBody = null;
+  /** @type {HTMLElement | null} */
   let sceneLoreEl = null;
+  /** @type {((open: boolean) => void) | null} */
   let sceneLoreSet = null;
+  /** @type {HTMLElement | null} */
   let sceneLoreAboutBtn = null;
+  /** @type {HTMLElement | null} */
   let sceneNpcStrip = null;
+  /** @type {HTMLElement | null} */
   let scenePoiLayer = null;
+  /** @type {HTMLElement | null} */
   let sceneActivityLayer = null;
   let sceneActivityGeneration = 0;
   let sceneHasNpcs = false;
   let sceneHasArrows = false;
 
+  /**
+   * @param {string} text
+   * @param {boolean} disabled
+   * @param {() => void} onClick
+   * @param {string | null} [iconName]
+   * @returns {HTMLButtonElement}
+   */
   function makeButton(text, disabled, onClick, iconName = null) {
     const btn = document.createElement('button');
     btn.className = 'btn btn-secondary';
@@ -437,6 +621,7 @@ export function renderLocation(root, locationId, options) {
         void refreshSceneBadges();
       },
       onContracts: () => options.onContracts?.(),
+      /** @param {any} updated */
       onCharacter: (updated) => {
         character = updated;
         options.onCharacterUpdated?.(updated);
@@ -445,6 +630,11 @@ export function renderLocation(root, locationId, options) {
     };
   }
 
+  /**
+   * @param {HTMLButtonElement} button
+   * @param {string} npcId
+   * @param {string} marker
+   */
   function setSceneNpcBadge(button, npcId, marker) {
     const envoyFaction = ENVOY_FACTIONS[npcId];
     const role = envoyFaction ? t('ui.npc.role.envoy') : '';
@@ -478,7 +668,9 @@ export function renderLocation(root, locationId, options) {
       res.status === 200 ? res.data : null,
       canTravelFrom,
     );
-    for (const button of sceneNpcStrip.querySelectorAll('.scene-npc')) {
+    for (const button of /** @type {NodeListOf<HTMLButtonElement>} */ (
+      sceneNpcStrip.querySelectorAll('.scene-npc')
+    )) {
       const npcId = button.dataset.npcId;
       if (npcId) setSceneNpcBadge(button, npcId, badges.get(npcId) ?? '');
     }
@@ -486,6 +678,7 @@ export function renderLocation(root, locationId, options) {
 
   // v0.2-C2b: the server owns every rule (location, level, no other run/battle);
   // the client only forwards the id and shows the error inline.
+  /** @param {DungeonSummary} dungeon */
   async function enterDungeonFlow(dungeon) {
     if (busy) return;
     busy = true;
@@ -529,6 +722,7 @@ export function renderLocation(root, locationId, options) {
     modalError.className = 'inline-error';
 
     const close = () => overlay.remove();
+    /** @type {HTMLButtonElement[]} */
     const routeButtons = [];
     for (const route of teleportRoutes) {
       const button = document.createElement('button');
@@ -591,26 +785,28 @@ export function renderLocation(root, locationId, options) {
   function renderActions() {
     actionsEl.replaceChildren();
     if (!currentLoc || !character) return;
+    const loc = currentLoc;
+    const me = character;
 
     const sectionTitle = document.createElement('h3');
     sectionTitle.textContent = t('ui.location.actions');
     actionsEl.append(sectionTitle);
     actionsEl.append(buildLocationInfoBlock(currentLoc));
 
-    const hpPct = character.hp_max > 0
-      ? Math.round((character.hp_current / character.hp_max) * 100)
+    const hpPct = me.hp_max > 0
+      ? Math.round((me.hp_current / me.hp_max) * 100)
       : 0;
     const status = document.createElement('div');
     status.className = 'location-status';
-    const rad = character.radiation;
+    const rad = me.radiation;
     const radChip = rad?.range
       ? `<span class="location-radiation">☢ ${rad.range.min}–${rad.range.max} HP/мин</span>`
       : '';
     status.innerHTML = `
       <div class="hp-bar"><div class="hp-bar-fill" style="width:${hpPct}%"></div>
-        <span class="bar-label">${t('ui.character.hp', { cur: character.hp_current, max: character.hp_max })}</span>
+        <span class="bar-label">${t('ui.character.hp', { cur: me.hp_current, max: me.hp_max })}</span>
       </div>
-      <span class="location-money">${t('ui.location.status.money', { money: character.money })}</span>
+      <span class="location-money">${t('ui.location.status.money', { money: me.money })}</span>
       ${radChip}
     `;
     if (rad?.range) {
@@ -629,20 +825,20 @@ export function renderLocation(root, locationId, options) {
 
     // v0.21: procedural points of interest. The outcome is hidden until the
     // player spends the search: a cache pays loot, an ambush starts a battle.
-    if (currentLoc.isCurrent && currentLoc.pois?.length > 0 && !scenePoiLayer) {
+    if (loc.isCurrent && (loc.pois?.length ?? 0) > 0 && !scenePoiLayer) {
       const poiTitle = document.createElement('h4');
       poiTitle.className = 'location-poi-title';
       poiTitle.textContent = t('ui.location.poi.title');
       actionsEl.append(poiTitle);
-      for (const poi of currentLoc.pois) {
+      for (const poi of loc.pois ?? []) {
         const row = document.createElement('div');
         row.className = 'location-poi';
         const text = document.createElement('div');
         text.className = 'location-poi-text';
         const name = document.createElement('strong');
-        name.textContent = t(poi.titleKey);
+        name.textContent = t(poi.titleKey ?? '');
         const desc = document.createElement('span');
-        desc.textContent = t(poi.descriptionKey);
+        desc.textContent = t(poi.descriptionKey ?? '');
         text.append(name, desc);
         const btn = makeButton(t('ui.location.poi.search'), busy, async () => {
           if (busy) return;
@@ -650,10 +846,10 @@ export function renderLocation(root, locationId, options) {
           errorEl.textContent = '';
           messageEl.textContent = '';
           renderActions();
-          const res = await searchPoi(poi.id, getLang());
+          const res = await searchPoi(String(poi.id), getLang());
           busy = false;
           if (res.status === 200 && res.data) {
-            currentLoc.pois = currentLoc.pois.filter((entry) => entry.id !== poi.id);
+            loc.pois = (loc.pois ?? []).filter((entry) => entry.id !== poi.id);
             if (res.data.outcome === 'ambush' && res.data.battleId) {
               options.onBattle?.(res.data.battleId);
               return;
@@ -661,11 +857,11 @@ export function renderLocation(root, locationId, options) {
             character = res.data.character ?? character;
             options.onCharacterUpdated?.(character);
             const loot = (res.data.loot ?? [])
-              .map((entry) => `${t(entry.nameKey)} ×${entry.qty}`)
+              .map((/** @type {any} */ entry) => `${t(entry.nameKey)} ×${entry.qty}`)
               .join(', ');
             messageEl.textContent = t('ui.location.poi.found', { loot });
           } else if (res.data?.error === 'poi_unavailable') {
-            currentLoc.pois = currentLoc.pois.filter((entry) => entry.id !== poi.id);
+            loc.pois = (loc.pois ?? []).filter((entry) => entry.id !== poi.id);
             messageEl.textContent = t('ui.location.poi.empty');
           } else {
             errorEl.textContent = t('ui.location.poi.error');
@@ -691,7 +887,7 @@ export function renderLocation(root, locationId, options) {
       continueBtn.classList.add('dungeon-entry-btn');
       actionsEl.append(continueBtn);
     } else {
-      for (const dungeon of availableDungeons(dungeonCatalog, currentLoc.id, character.level)) {
+      for (const dungeon of availableDungeons(dungeonCatalog, loc.id, me.level)) {
         const enterBtn = makeButton(
           t('ui.dungeon.enter', { name: t(dungeon.nameKey) }),
           busy,
@@ -703,21 +899,22 @@ export function renderLocation(root, locationId, options) {
       }
     }
 
-    const fullHp = character.hp_current >= character.hp_max;
+    const fullHp = me.hp_current >= me.hp_max;
+    /** @type {HTMLButtonElement[]} */
     let recoveryActions = [];
 
     // v0.48: the local strategic garrison can be assaulted. The button is
     // shown even for a hostile high-level garrison; the server decides whether
     // the character has a valid faction and available battle slot.
     const garrisonController =
-      currentLoc.activeControllerId ?? currentLoc.controllingFaction;
+      loc.activeControllerId ?? loc.controllingFaction;
     if (
-      currentLoc.isCurrent &&
+      loc.isCurrent &&
       options.onBattle &&
-      Number(currentLoc.garrison) > 0
+      Number(loc.garrison) > 0
     ) {
       const sameFaction =
-        Boolean(garrisonController) && character.faction_id === garrisonController;
+        Boolean(garrisonController) && me.faction_id === garrisonController;
       const garrisonBtn = makeButton(
         garrisonController
           ? t('ui.location.button.garrison')
@@ -732,12 +929,12 @@ export function renderLocation(root, locationId, options) {
       actionsEl.append(garrisonBtn);
     }
 
-    if (currentLoc.type === 'city') {
+    if (loc.type === 'city') {
       // Recovery services stay visible (the texture/disabled treatment is
       // intentional) but at full HP they are appended after the real services
       // instead of occupying the first two slots.
       const recovery = [];
-      const remainingSec = cooldownRemainingSec(character.last_rest_at);
+      const remainingSec = cooldownRemainingSec(me.last_rest_at);
       const restText = fullHp
         ? t('ui.location.rest.full_hp')
         : remainingSec > 0
@@ -751,19 +948,19 @@ export function renderLocation(root, locationId, options) {
       );
       recovery.push(restBtn);
 
-      const healCost = Math.max(5, character.hp_max - character.hp_current);
+      const healCost = Math.max(5, me.hp_max - me.hp_current);
       const healBtn = makeButton(
         t('ui.location.button.heal', { cost: healCost }),
-        busy || fullHp || character.money < healCost,
+        busy || fullHp || me.money < healCost,
         () => {
-          const healed = character.hp_max - character.hp_current;
+          const healed = me.hp_max - me.hp_current;
           return runAction(heal, () => {
             messageEl.textContent = t('ui.location.healed', { hp: healed });
           });
         },
         'service_hospital',
       );
-      if (!fullHp && character.money < healCost) {
+      if (!fullHp && me.money < healCost) {
         healBtn.title = t('ui.location.error.not_enough_money');
       }
       recovery.push(healBtn);
@@ -772,7 +969,7 @@ export function renderLocation(root, locationId, options) {
 
       // v0.5: the Arena belongs to every city, not only to Zarya. It is a
       // repeatable training fight: the trial quest is only the first reward.
-      if (currentLoc.type === 'city' && options.onArena) {
+      if (loc.type === 'city' && options.onArena) {
         const arenaBtn = makeButton(t('ui.location.button.arena'), busy, () =>
           options.onArena?.(),
           'service_arena',
@@ -783,17 +980,17 @@ export function renderLocation(root, locationId, options) {
       }
 
       // v0.38: paid teleport, only at a pad location (data-driven routes).
-      if (currentLoc.isCurrent && teleportRoutes.length > 0) {
+      if (loc.isCurrent && teleportRoutes.length > 0) {
         actionsEl.append(
           makeButton(t('ui.teleport.button'), busy, () => openTeleportModal()),
         );
       }
 
       // Stage 8: shop entry point.
-      if (currentLoc.shopId) {
+      if (loc.shopId) {
         actionsEl.append(
           makeButton(t('ui.location.button.shop'), busy, () =>
-            options.onShop(currentLoc.shopId),
+            options.onShop?.(loc.shopId ?? ''),
             'service_shop',
           ),
         );
@@ -801,7 +998,7 @@ export function renderLocation(root, locationId, options) {
 
       // v0.6: enlistment office (missions). The button appears only in cities
       // that actually host an office, and always when an operation is running.
-      if (options.onMissions && (currentLoc.missionOffice || currentLoc.activeMissionRun)) {
+      if (options.onMissions && (loc.missionOffice || loc.activeMissionRun)) {
         actionsEl.append(
           makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
         );
@@ -838,7 +1035,7 @@ export function renderLocation(root, locationId, options) {
         () => {
           errorEl.textContent = '';
           openProfessionModal({
-            current: character.profession,
+            current: me.profession,
             onChosen: (updated) => {
               character = updated;
               options.onCharacterUpdated?.(updated);
@@ -848,8 +1045,8 @@ export function renderLocation(root, locationId, options) {
         },
       );
       professionBtn.prepend(
-        character.profession
-          ? professionIconElement(character.profession, 'ui-icon')
+        me.profession
+          ? professionIconElement(me.profession, 'ui-icon')
           : spriteIcon(['/assets/icons/ui/nav_perks.png'], '🎓', 'ui-icon'),
       );
       professionBtn.classList.add('profession-open-btn');
@@ -857,10 +1054,10 @@ export function renderLocation(root, locationId, options) {
 
       // Stage 8: begging is offered only when truly desperate.
       const beggarEligible =
-        character.money < 20 && character.hp_current < character.hp_max * 0.3;
-      if (beggarEligible && currentLoc.npcIds?.length > 0) {
+        me.money < 20 && me.hp_current < me.hp_max * 0.3;
+      if (beggarEligible && (loc.npcIds?.length ?? 0) > 0) {
         const beggarBtn = makeButton(t('ui.location.button.beggar'), busy, () =>
-          runAction(() => beggar(currentLoc.npcIds[0]), (data) => {
+          runAction(() => beggar(loc.npcIds?.[0] ?? ''), (data) => {
             messageEl.textContent = t('ui.npc.beggar.received', {
               money: data.received.money,
               hp: data.received.hp,
@@ -877,21 +1074,21 @@ export function renderLocation(root, locationId, options) {
 
     // v0.6 Spec-15: camps and faction bases expose services without being a
     // full city (the caravan stop is the first such base).
-    if (currentLoc.type !== 'city') {
-      if (currentLoc.shopId && options.onShop) {
+    if (loc.type !== 'city') {
+      if (loc.shopId && options.onShop) {
         actionsEl.append(
           makeButton(t('ui.location.button.shop'), busy, () =>
-            options.onShop?.(currentLoc.shopId),
+            options.onShop?.(loc.shopId ?? ''),
             'service_shop',
           ),
         );
       }
-      if (options.onMissions && (currentLoc.missionOffice || currentLoc.activeMissionRun)) {
+      if (options.onMissions && (loc.missionOffice || loc.activeMissionRun)) {
         actionsEl.append(
           makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
         );
       }
-      if ((options.onWorkshop || options.onCraft) && currentLoc.crafting) {
+      if ((options.onWorkshop || options.onCraft) && loc.crafting) {
         actionsEl.append(
           makeButton(t('ui.craft.button.workshop'), busy, () =>
             (options.onWorkshop ?? options.onCraft)?.(),
@@ -900,7 +1097,7 @@ export function renderLocation(root, locationId, options) {
         );
       }
       // v0.26: a trade post can run a bank without being a full city.
-      if (options.onBank && currentLoc.bank) {
+      if (options.onBank && loc.bank) {
         actionsEl.append(
           makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.(), 'service_bank'),
         );
@@ -909,9 +1106,9 @@ export function renderLocation(root, locationId, options) {
 
     // v0.8: caravans travel on roads, so the intercept button must not live
     // inside the city-only branch. Any location with an active caravan gets it.
-    for (const caravan of currentLoc.caravans ?? []) {
+    for (const caravan of loc.caravans ?? []) {
       const caravanBtn = makeButton(
-        t('ui.location.button.caravan', { item: t(caravan.nameKey) }),
+        t('ui.location.button.caravan', { item: t(caravan.nameKey ?? '') }),
         busy,
         () => startCaravanBattle(caravan),
         'service_caravan',
@@ -922,7 +1119,7 @@ export function renderLocation(root, locationId, options) {
     }
 
     // v0.6 Spec-15: a contract board can exist outside a city (camps, ruins).
-    if (options.onContracts && currentLoc.contractBoard) {
+    if (options.onContracts && loc.contractBoard) {
       actionsEl.append(
         makeButton(t('ui.location.button.contracts'), busy, () =>
           options.onContracts?.(),
@@ -955,6 +1152,11 @@ export function renderLocation(root, locationId, options) {
 
   // v0.5-fix: the generated city view is one image; the regions reserved in
   // the prompt become real buttons with a hover/focus highlight.
+  /**
+   * @param {LocationView} loc
+   * @param {string | null} backgroundUrl
+   * @returns {HTMLElement | null}
+   */
   function buildLocationScene(loc, backgroundUrl) {
     const spots = hotspotsForLocation(loc.id);
     // Landmarks are optional: a location with a generated background but no
@@ -965,7 +1167,7 @@ export function renderLocation(root, locationId, options) {
     const image = document.createElement('img');
     image.className = 'location-scene-img';
     image.src = backgroundUrl;
-    image.alt = t(loc.nameKey);
+    image.alt = t(loc.nameKey ?? '');
     image.draggable = false;
     scene.append(image);
     for (const spot of spots) {
@@ -988,7 +1190,7 @@ export function renderLocation(root, locationId, options) {
         errorEl.textContent = '';
         messageEl.textContent = '';
         if (spot.kind === 'npc') {
-          openNpcDialog(spot.target, errorEl, {
+          openNpcDialog(spot.target ?? '', errorEl, {
             onQuests: () => options.onQuests?.(),
             onQuestsChanged: () => options.onQuestsChanged?.(),
             onContracts: () => options.onContracts?.(),
@@ -999,7 +1201,7 @@ export function renderLocation(root, locationId, options) {
             },
           });
         } else if (spot.kind === 'shop') {
-          options.onShop?.(spot.target);
+          options.onShop?.(spot.target ?? '');
         } else if (spot.kind === 'craft') {
           (options.onWorkshop ?? options.onCraft)?.();
         } else if (spot.kind === 'rest') {
@@ -1018,15 +1220,21 @@ export function renderLocation(root, locationId, options) {
 
   const SCENE_DIRECTIONS = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE'];
 
+  /**
+   * @param {number} dx
+   * @param {number} dy
+   * @returns {string}
+   */
   function directionFor(dx, dy) {
     const angle = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
     return SCENE_DIRECTIONS[Math.round(angle / 45) % 8];
   }
 
+  /** @param {LocationConnection} conn */
   async function travelFromScene(conn) {
     if (busy) return;
     if (!canTravelFrom) {
-      options.onMap();
+      options.onMap?.();
       return;
     }
     busy = true;
@@ -1034,12 +1242,12 @@ export function renderLocation(root, locationId, options) {
     const result = await travelWithProgress(
       progressEl,
       conn.to,
-      t(conn.nameKey),
-      TRAVEL_TIME_MS[conn.type] ?? TRAVEL_TIME_MS.plain,
+      t(conn.nameKey ?? ''),
+      TRAVEL_TIME_MS[conn.type ?? ''] ?? TRAVEL_TIME_MS.plain,
     );
     busy = false;
     if (result.status === 200) {
-      options.onTraveled(result.data);
+      options.onTraveled?.(result.data);
       return;
     }
     const code = result.data?.error ?? 'unknown_location';
@@ -1049,6 +1257,7 @@ export function renderLocation(root, locationId, options) {
         : t(`ui.map.error.${code}`);
   }
 
+  /** @param {LocationView} _loc */
   function buildLocationLore(_loc) {
     const lore = document.createElement('section');
     lore.className = 'location-scene-lore';
@@ -1071,6 +1280,7 @@ export function renderLocation(root, locationId, options) {
     lore.append(loreHead, sceneLoreBody);
     body.append(lore);
 
+    /** @param {boolean} open */
     const setLore = (open) => {
       lore.hidden = !open;
       sceneLoreAboutBtn?.setAttribute('aria-expanded', String(open));
@@ -1088,13 +1298,14 @@ export function renderLocation(root, locationId, options) {
     sceneLoreSet = setLore;
   }
 
+  /** @param {LocationView} loc */
   function buildLocationInfoBlock(loc) {
     const info = document.createElement('div');
     info.className = 'location-scene-info location-actions-info';
     const meta = document.createElement('span');
     meta.className = 'scene-info-meta';
     meta.textContent = `${TYPE_ICONS[loc.type] ?? '❓'} ${t(`ui.location.type.${loc.type}`)} · ${t('ui.location.danger', {
-      level: loc.effectiveDangerLevel ?? loc.dangerLevel,
+      level: loc.effectiveDangerLevel ?? loc.dangerLevel ?? 0,
     })}`;
     info.append(meta);
     const controllerId = loc.activeControllerId ?? loc.controllingFaction;
@@ -1112,7 +1323,7 @@ export function renderLocation(root, locationId, options) {
     if (Number(loc.garrison) > 0) {
       const garrison = document.createElement('span');
       garrison.className = 'scene-info-chip';
-      garrison.textContent = t('ui.location.garrison', { count: loc.garrison });
+      garrison.textContent = t('ui.location.garrison', { count: loc.garrison ?? 0 });
       info.append(garrison);
     }
     if (loc.event) {
@@ -1123,7 +1334,8 @@ export function renderLocation(root, locationId, options) {
       event.title = t(loc.event.descriptionKey);
       info.append(event);
     }
-    if (sceneLoreSet) {
+    const setLore = sceneLoreSet;
+    if (setLore) {
       const about = document.createElement('button');
       about.type = 'button';
       about.className = 'scene-lore-btn';
@@ -1131,7 +1343,7 @@ export function renderLocation(root, locationId, options) {
       about.setAttribute('aria-expanded', String(!(sceneLoreEl?.hidden ?? true)));
       about.setAttribute('aria-controls', 'location-scene-lore');
       about.addEventListener('click', () => {
-        sceneLoreSet(sceneLoreEl?.hidden ?? false);
+        setLore(Boolean(sceneLoreEl?.hidden));
       });
       sceneLoreAboutBtn = about;
       info.append(about);
@@ -1139,6 +1351,12 @@ export function renderLocation(root, locationId, options) {
     return info;
   }
 
+  /**
+   * @param {HTMLElement} scene
+   * @param {LocationView} loc
+   * @param {any} worldData
+   * @param {Map<string, string>} questBadges
+   */
   function buildSceneOverlays(scene, loc, worldData, questBadges) {
     const npcIds = loc.npcIds ?? [];
     if (npcIds.length > 0) {
@@ -1178,7 +1396,11 @@ export function renderLocation(root, locationId, options) {
       sceneHasNpcs = true;
     }
 
-    const byId = new Map((worldData?.locations ?? []).map((entry) => [entry.id, entry]));
+    const byId = new Map(
+      (worldData?.locations ?? []).map(
+        (/** @type {any} */ entry) => [entry.id, entry],
+      ),
+    );
     const here = byId.get(loc.id) ?? loc;
     const slots = new Map();
     if (here?.coords) {
@@ -1196,11 +1418,11 @@ export function renderLocation(root, locationId, options) {
         btn.type = 'button';
         btn.className = `scene-exit scene-exit-${dir}`;
         btn.style.setProperty('--slot', String(slot));
-        const tip = type ? `${t(conn.nameKey)} · ${type}` : t(conn.nameKey);
+        const tip = type ? `${t(conn.nameKey ?? '')} · ${type}` : t(conn.nameKey ?? '');
         btn.dataset.tooltip = tip;
         btn.title = tip;
         btn.setAttribute('aria-label', t('ui.location.scene.exit_to', {
-          name: t(conn.nameKey),
+          name: t(conn.nameKey ?? ''),
         }));
         btn.addEventListener('click', () => void travelFromScene(conn));
         scene.append(btn);
@@ -1209,6 +1431,12 @@ export function renderLocation(root, locationId, options) {
     }
   }
 
+  /**
+   * @param {PoiView} poi
+   * @param {number} index
+   * @param {{ x: number, y: number }[]} used
+   * @returns {{ x: number, y: number }}
+   */
   function poiPlacement(poi, index, used) {
     const hash = hashString(`${currentLoc?.id ?? ''}:${poi.id}:${poi.siteKey}`);
     const start = hash % POI_SLOTS.length;
@@ -1236,12 +1464,18 @@ export function renderLocation(root, locationId, options) {
     return fallback;
   }
 
+  /** @param {PoiView} poi */
   function poiPropFor(poi) {
-    const variants = POI_PROP_SETS[poi.siteKey] ?? POI_PROP_SETS.abandoned;
+    const variants =
+      POI_PROP_SETS[poi.siteKey ?? ''] ?? POI_PROP_SETS.abandoned;
     const hash = hashString(`${currentLoc?.id ?? ''}:${poi.id}:${poi.siteKey}`);
-    return variants[hash % variants.length];
+    return variants[hash % variants.length] ?? variants[0] ?? '';
   }
 
+  /**
+   * @param {HTMLElement | null} anchor
+   * @param {any} loot
+   */
   function showPoiFoundLabel(anchor, loot) {
     if (!sceneEl) return;
     const label = document.createElement('span');
@@ -1255,13 +1489,17 @@ export function renderLocation(root, locationId, options) {
     window.setTimeout(remove, 2600);
   }
 
+  /**
+   * @param {PoiView} poi
+   * @param {HTMLButtonElement} button
+   */
   async function searchPoiFromScene(poi, button) {
     if (busy) return;
     busy = true;
     errorEl.textContent = '';
     messageEl.textContent = '';
     button.disabled = true;
-    const res = await searchPoi(poi.id, getLang());
+    const res = await searchPoi(String(poi.id), getLang());
     busy = false;
     if (res.status === 200 && res.data) {
       if (currentLoc) {
@@ -1274,7 +1512,7 @@ export function renderLocation(root, locationId, options) {
       character = res.data.character ?? character;
       options.onCharacterUpdated?.(character);
       const loot = (res.data.loot ?? [])
-        .map((entry) => `${t(entry.nameKey)} ×${entry.qty}`)
+        .map((/** @type {any} */ entry) => `${t(entry.nameKey)} ×${entry.qty}`)
         .join(', ');
       // Keep the result on the object the player clicked instead of moving
       // their eyes to the action-panel footer.
@@ -1296,11 +1534,16 @@ export function renderLocation(root, locationId, options) {
     button.disabled = false;
   }
 
+  /**
+   * @param {HTMLElement} scene
+   * @param {LocationView} loc
+   */
   function buildScenePois(scene, loc) {
     const pois = loc.isCurrent ? (loc.pois ?? []) : [];
     if (pois.length === 0) return;
     const layer = document.createElement('div');
     layer.className = 'scene-pois';
+    /** @type {{ x: number, y: number }[]} */
     const placed = [];
     pois.forEach((poi, index) => {
       const point = poiPlacement(poi, index, placed);
@@ -1310,7 +1553,7 @@ export function renderLocation(root, locationId, options) {
       button.dataset.poiId = String(poi.id);
       button.style.left = `${point.x}%`;
       button.style.top = `${point.y}%`;
-      const title = t(poi.titleKey);
+      const title = t(poi.titleKey ?? '');
       const hint = `${title} · ${t('ui.location.poi.search')}`;
       button.dataset.tooltip = hint;
       button.title = hint;
@@ -1339,13 +1582,14 @@ export function renderLocation(root, locationId, options) {
     if (sceneEl && currentLoc) buildScenePois(sceneEl, currentLoc);
   }
 
+  /** @param {CaravanView} caravan */
   async function startCaravanBattle(caravan) {
     if (busy) return;
     busy = true;
     errorEl.textContent = '';
     messageEl.textContent = '';
     renderActions();
-    const res = await attackCaravan(caravan.id, getLang());
+    const res = await attackCaravan(String(caravan.id), getLang());
     busy = false;
     if (res.status === 200 && res.data?.battleId) {
       options.onBattle?.(res.data.battleId);
@@ -1355,6 +1599,7 @@ export function renderLocation(root, locationId, options) {
     renderActions();
   }
 
+  /** @param {ActivityView} activity */
   async function joinSceneActivity(activity) {
     if (busy) return;
     busy = true;
@@ -1375,6 +1620,7 @@ export function renderLocation(root, locationId, options) {
     sceneActivityLayer = null;
   }
 
+  /** @param {LocationView} loc */
   function scheduleSceneActivities(loc) {
     const generation = ++sceneActivityGeneration;
     clearSceneActivities();
@@ -1399,14 +1645,19 @@ export function renderLocation(root, locationId, options) {
       });
   }
 
+  /**
+   * @param {HTMLElement} scene
+   * @param {LocationView} loc
+   * @param {ActivityView[]} activities
+   */
   function buildSceneActivities(scene, loc, activities) {
     if (!loc.isCurrent) return;
     const entries = [];
     for (const caravan of loc.caravans ?? []) {
       entries.push({
         kind: 'caravan',
-        title: t(caravan.nameKey),
-        description: t('ui.location.caravan.event', { item: t(caravan.nameKey) }),
+        title: t(caravan.nameKey ?? ''),
+        description: t('ui.location.caravan.event', { item: t(caravan.nameKey ?? '') }),
         badge: '🚚',
         caravan,
       });
@@ -1421,7 +1672,9 @@ export function renderLocation(root, locationId, options) {
       entries.push({
         kind: activitySceneKind(activity),
         title: t(activity.titleKey),
-        description: t(activity.descriptionKey, { location: t(activity.locationNameKey) }),
+        description: t(activity.descriptionKey, {
+          location: t(activity.locationNameKey ?? ''),
+        }),
         badge: '⚔',
         activity,
       });
@@ -1434,6 +1687,7 @@ export function renderLocation(root, locationId, options) {
     // Between the title and the top-right info chip: the art is square now,
     // so it must sit beside those overlays instead of covering them.
     const slots = [[40, 56], [62, 56], [51, 38]];
+    /** @type {{ x: number, y: number }[]} */
     const used = [];
     entries.forEach((entry, index) => {
       let point = null;
@@ -1458,10 +1712,13 @@ export function renderLocation(root, locationId, options) {
       button.dataset.tooltip = hint;
       button.title = hint;
       button.setAttribute('aria-label', hint);
-      button.append(buildSceneActivityStage(entry.kind, {
+      button.append(buildSceneActivityStage(
+        /** @type {'caravan' | 'crossfire' | 'faction' | 'stalker'} */ (entry.kind),
+        {
         seed: hashString(`${loc.id}:${entry.activity?.id ?? entry.caravan?.id ?? index}`),
-        controllingFaction: loc.activeControllerId ?? loc.controllingFaction,
-      }));
+          controllingFaction: loc.activeControllerId ?? loc.controllingFaction,
+        },
+      ));
       const badge = document.createElement('span');
       badge.className = 'scene-activity-badge';
       badge.textContent = entry.badge;
@@ -1480,6 +1737,10 @@ export function renderLocation(root, locationId, options) {
     sceneActivityLayer = layer;
   }
 
+  /**
+   * @param {() => Promise<any>} request
+   * @param {(data: any) => void} onSuccess
+   */
   async function runAction(request, onSuccess) {
     if (busy) return;
     busy = true;
@@ -1505,12 +1766,13 @@ export function renderLocation(root, locationId, options) {
   }
 
   async function attackLocalGarrison() {
-    if (busy || !options.onBattle) return;
+    const loc = currentLoc;
+    if (busy || !options.onBattle || !loc) return;
     busy = true;
     errorEl.textContent = '';
     messageEl.textContent = '';
     renderActions();
-    const { status, data } = await attackGarrison(currentLoc.id).catch(() => ({
+    const { status, data } = await attackGarrison(loc.id).catch(() => ({
       status: 0,
       data: null,
     }));
@@ -1545,7 +1807,7 @@ export function renderLocation(root, locationId, options) {
     ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
-      options.onMap();
+      options.onMap?.();
       return;
     }
     const currentId = worldRes.status === 200 ? worldRes.data.current : null;
@@ -1762,6 +2024,7 @@ export function renderLocation(root, locationId, options) {
           const enemy = document.createElement('button');
           enemy.className = 'btn btn-danger';
           enemy.textContent = t('ui.location.battle.enemy');
+          /** @param {string} side */
           const join = async (side) => {
             ally.disabled = true;
             enemy.disabled = true;
@@ -1799,25 +2062,25 @@ export function renderLocation(root, locationId, options) {
     for (const conn of loc.connections) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary connection-btn';
-      btn.textContent = `${TYPE_ICONS[conn.locationType] ?? '❓'} ${t(conn.nameKey)}`;
+      btn.textContent = `${TYPE_ICONS[conn.locationType] ?? '❓'} ${t(conn.nameKey ?? '')}`;
       btn.addEventListener('click', async () => {
         if (traveling) return;
         errorEl.textContent = '';
         if (!canTravelFrom) {
           // Not standing here — traveling is impossible, go look at the map.
-          options.onMap();
+          options.onMap?.();
           return;
         }
         traveling = true;
         const result = await travelWithProgress(
           progressEl,
           conn.to,
-          t(conn.nameKey),
+          t(conn.nameKey ?? ''),
           TRAVEL_TIME_MS[conn.type] ?? TRAVEL_TIME_MS.plain,
         );
         traveling = false;
         if (result.status === 200) {
-          options.onTraveled(result.data);
+          options.onTraveled?.(result.data);
         } else {
           const code = result.data?.error ?? 'unknown_location';
           errorEl.textContent =

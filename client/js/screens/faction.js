@@ -10,6 +10,51 @@ import {
 import { t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 
+/**
+ * @typedef {object} FactionCard
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string} icon
+ * @property {string} [allyId]
+ * @property {string} [baseLocationId]
+ * @property {string} [kind]
+ * @property {number} [reputation]
+ * @property {{ progress: number, count: number, repReward: number }} [contract]
+ */
+
+/**
+ * @typedef {object} BlueprintOffer
+ * @property {string} itemId
+ * @property {string} weaponNameKey
+ * @property {number} tier
+ * @property {number} tokenPrice
+ * @property {number} reputation
+ * @property {string} [iconImage]
+ * @property {string} [factionId]
+ * @property {boolean} canBuy
+ * @property {string} [reason]
+ */
+
+/**
+ * @typedef {object} FactionStatePayload
+ * @property {string | null} membership
+ * @property {FactionCard[]} available
+ * @property {FactionCard[]} factions
+ * @property {Record<string, number>} [frontTokens]
+ * @property {Record<string, number>} [heat]
+ * @property {BlueprintOffer[]} [blueprints]
+ */
+
+/**
+ * @typedef {object} FactionOptions
+ * @property {() => void} [onBack]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ */
+
+/**
+ * @param {HTMLElement} root
+ * @param {FactionOptions} [options]
+ */
 export function renderFaction(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'faction-screen';
@@ -52,6 +97,7 @@ export function renderFaction(root, options = {}) {
   wrap.append(head, subtitle, message, error, neutral, grid, blueprintsEl);
   root.replaceChildren(wrap);
 
+  /** @type {FactionStatePayload | null} */
   let state = null;
 
   function render() {
@@ -80,11 +126,11 @@ export function renderFaction(root, options = {}) {
         error.textContent = '';
         const res = await leaveFaction();
         if (res.status === 200) {
-          state = {
+          state = /** @type {FactionStatePayload} */ ({
             ...state,
             membership: res.data.membership,
             factions: res.data.factions,
-          };
+          });
           options.onCharacterUpdated?.(res.data.character);
           render();
         } else {
@@ -156,7 +202,11 @@ export function renderFaction(root, options = {}) {
           error.textContent = '';
           const res = await joinFaction(faction.id);
           if (res.status === 200) {
-            state = { ...state, membership: res.data.membership, factions: res.data.factions };
+            state = /** @type {FactionStatePayload} */ ({
+              ...state,
+              membership: res.data.membership,
+              factions: res.data.factions,
+            });
             options.onCharacterUpdated?.(res.data.character);
             render();
           } else {
@@ -195,7 +245,9 @@ export function renderFaction(root, options = {}) {
     renderBlueprints();
   }
 
+  /** @param {string | null | undefined} code */
   function blueprintReason(code) {
+    /** @type {Record<string, string>} */
     const map = {
       not_at_base: 'ui.faction.blueprints.error.not_at_base',
       reputation: 'ui.faction.blueprints.error.reputation',
@@ -204,9 +256,13 @@ export function renderFaction(root, options = {}) {
       inventory_full: 'ui.inventory.error.inventory_full',
       needs_backpack: 'ui.inventory.error.needs_backpack',
     };
-    return t(map[code] ?? 'ui.error.data');
+    return t((code && map[code]) ?? 'ui.error.data');
   }
 
+  /**
+   * @param {BlueprintOffer} offer
+   * @returns {HTMLElement}
+   */
   function buildBlueprintRow(offer) {
     const row = document.createElement('div');
     row.className = `faction-blueprint-row${offer.canBuy ? '' : ' locked'}`;
@@ -240,11 +296,11 @@ export function renderFaction(root, options = {}) {
       message.textContent = '';
       const res = await buyFactionBlueprint(offer.itemId);
       if (res.status === 200 && res.data) {
-        state = {
+        state = /** @type {FactionStatePayload} */ ({
           ...state,
           frontTokens: res.data.frontTokens,
           blueprints: res.data.blueprints,
-        };
+        });
         message.textContent = t('ui.faction.blueprints.bought', {
           name: t(offer.weaponNameKey),
         });
@@ -259,6 +315,8 @@ export function renderFaction(root, options = {}) {
   }
 
   function renderBlueprints() {
+    const s = state;
+    if (!s) return;
     blueprintsEl.replaceChildren();
     const title = document.createElement('h3');
     title.textContent = t('ui.faction.blueprints.title');
@@ -267,7 +325,7 @@ export function renderFaction(root, options = {}) {
     hint.textContent = t('ui.faction.blueprints.hint');
     blueprintsEl.append(title, hint);
 
-    const offers = state.blueprints ?? [];
+    const offers = s.blueprints ?? [];
     if (offers.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'location-meta';
@@ -275,7 +333,7 @@ export function renderFaction(root, options = {}) {
       blueprintsEl.append(empty);
       return;
     }
-    for (const faction of state.available.filter(
+    for (const faction of s.available.filter(
       (entry) => entry.kind === 'territorial',
     )) {
       const list = offers.filter((offer) => offer.factionId === faction.id);
@@ -288,7 +346,7 @@ export function renderFaction(root, options = {}) {
       const tokens = document.createElement('span');
       tokens.className = 'faction-blueprints-tokens';
       tokens.textContent = t('ui.faction.tokens', {
-        n: state.frontTokens?.[faction.id] ?? 0,
+        n: s.frontTokens?.[faction.id] ?? 0,
       });
       head.append(name, tokens);
       blueprintsEl.append(head);

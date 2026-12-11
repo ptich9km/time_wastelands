@@ -34,6 +34,176 @@ import {
 import { showBattleResult } from './battle-result.js';
 import { statBuffed, statDebuffed } from '../item-stats.js';
 
+
+/**
+ * @typedef {object} BattleHex
+ * @property {number} q
+ * @property {number} r
+ */
+
+/**
+ * @typedef {object} BattleEffect
+ * @property {string} id
+ * @property {string} kind
+ * @property {number} ttlRounds
+ * @property {Record<string, any>} [payload]
+ */
+
+/**
+ * @typedef {object} BattlePendingAbility
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {BattleHex} targetHex
+ * @property {string} [targetId]
+ * @property {number} [radius]
+ * @property {number} resolveRound
+ * @property {boolean} [harmless]
+ */
+
+/**
+ * @typedef {object} BattleParticipant
+ * @property {string} id
+ * @property {'player' | 'mob'} kind
+ * @property {string} refId
+ * @property {string} [spriteId]
+ * @property {BattleHex} hex
+ * @property {string} position
+ * @property {number} facing
+ * @property {number} hp
+ * @property {number} hpMax
+ * @property {Record<string, { hp: number, hpMax: number }>} zoneHp
+ * @property {number} ap
+ * @property {number} apMax
+ * @property {BattleEffect[]} effects
+ * @property {Record<string, any>} equipment
+ * @property {number} [weaponCharges]
+ * @property {{ current: number, max: number, base: number, accuracy?: number, magazine?: number, range?: number }} [weaponCondition]
+ * @property {number} [ammoReserve]
+ * @property {number} [ammoTotal]
+ * @property {number} [ammoBonus]
+ * @property {number} [ammoPenBonus]
+ * @property {string} [ammoChoiceId]
+ * @property {Record<string, number>} [ammoPoolsByItem]
+ * @property {{ itemId: string, nameKey: string, ammoType: string, rounds: number, damageBonus?: number, penBonus?: number }[]} [ammoChoices]
+ * @property {number} [mobLevel]
+ * @property {number} [level]
+ * @property {string} [mobNameKey]
+ * @property {string} [characterName]
+ * @property {string} [gender]
+ * @property {boolean} [isHuman]
+ * @property {boolean} [isElite]
+ * @property {boolean} [isGolden]
+ * @property {string} [side]
+ * @property {boolean} [turnDone]
+ * @property {string} [disconnectedAt]
+ * @property {number} [psi]
+ * @property {number} [psiMax]
+ * @property {Record<string, number>} [abilityCooldowns]
+ * @property {BattlePendingAbility} [pendingAbility]
+ * @property {number} [bossPhase]
+ * @property {string} [armorClass]
+ * @property {number} [setArmorFlat]
+ * @property {number} [armorBonusFlat]
+ * @property {BattleHex[]} [movePath]
+ * @property {number} [moveSeq]
+ */
+
+/**
+ * @typedef {object} BattleLogEntry
+ * @property {number} round
+ * @property {string} actor
+ * @property {string} type
+ * @property {string} text
+ * @property {Record<string, any>} [meta]
+ * @property {string} [createdAt]
+ */
+
+/**
+ * @typedef {object} BattleStateData
+ * @property {string} id
+ * @property {number} round
+ * @property {string} status
+ * @property {string} phase
+ * @property {{ width: number, height: number, obstacles: any[] }} map
+ * @property {BattleParticipant[]} participants
+ * @property {any[]} [areas]
+ * @property {any[]} [crates]
+ * @property {string[]} turnOrder
+ * @property {string} currentActorId
+ * @property {BattleLogEntry[]} log
+ * @property {Record<string, any>} context
+ * @property {Record<string, number>} [apCosts]
+ * @property {{ current: number, max: number, regenPerRound: number }} [healLimit]
+ * @property {string} [result]
+ */
+
+/**
+ * @typedef {object} BattleEffects
+ * @property {any[]} hits
+ * @property {BattleParticipant[]} deaths
+ * @property {BattleParticipant[]} heals
+ * @property {BattleParticipant[]} stances
+ * @property {BattleParticipant[]} moves
+ * @property {BattleParticipant[]} misses
+ * @property {boolean} playerFire
+ * @property {BattleParticipant | null} playerAttack
+ * @property {{ id: string, clip: string }[]} bossClips
+ * @property {{ id: string, clip: string }[]} robotClips
+ * @property {{ id: string, clip: string }[]} mobClips
+ * @property {boolean} reload
+ * @property {any[]} shots
+ * @property {any[]} blasts
+ */
+
+/**
+ * @typedef {object} BattleOptions
+ * @property {any} [character]
+ * @property {number} [characterId]
+ * @property {string} [keepTarget]
+ * @property {(locationId: string) => void} [onAbandoned]
+ * @property {(info: any) => void} [onDungeonReturn]
+ * @property {() => void} [onDungeonFailed]
+ * @property {() => void} [onMissionReturn]
+ * @property {() => void} [onMissionFailed]
+ * @property {(participant: BattleParticipant) => string} [weaponKindFor]
+ */
+
+/**
+ * @typedef {object} WeaponInfo
+ * @property {string} id
+ * @property {any} item
+ * @property {any} baseItem
+ * @property {number} inventoryId
+ * @property {number} burst
+ * @property {string} category
+ * @property {string} nameKey
+ * @property {string[]} tags
+ */
+
+/**
+ * @typedef {object} BattleUi
+ * @property {BattleStateData | null} state
+ * @property {ReturnType<typeof hexRender> | null} mapView
+ * @property {boolean} initialCentered
+ * @property {string} mode
+ * @property {BattleHex | null} selected
+ * @property {Set<string> | null} reachable
+ * @property {any} los
+ * @property {string | null} pendingTarget
+ * @property {any} throwItem
+ * @property {any} throwTarget
+ * @property {string | null} abilityId
+ * @property {any} abilityTarget
+ * @property {boolean} tactical
+ * @property {any[]} plan
+ * @property {boolean} busy
+ * @property {any} rewards
+ * @property {{ lastLength: number, dirty: boolean, filter: string }} logView
+ * @property {any[]} inventory
+ * @property {string} ammoSignature
+ * @property {Map<string, number>} deathRounds
+ */
+
 const RECONNECT_DELAY_MS = 2000;
 const MAX_RECONNECTS = 5;
 const ACTION_TIMEOUT_MS = 10_000;
@@ -42,10 +212,13 @@ const ACTION_TIMEOUT_MS = 10_000;
 // of flight plus a ~750 ms blast, so 900 ms cut the explosion in half.
 const RESULT_DELAY_MS = 1400;
 const LOG_LIMIT = 20;
+/** @param {number} ms */
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** @type {Record<string, string>} */
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
 const STANCE_CYCLE = ['stand', 'crouch', 'cover', 'run'];
 const ZONES = ['head', 'torso', 'arms', 'legs'];
+/** @type {Record<string, string>} */
 const EFFECT_KEYS = {
   arm_broken: 'battle.effect.arm_broken',
   leg_broken: 'battle.effect.leg_broken',
@@ -57,6 +230,7 @@ const EFFECT_KEYS = {
   ability_trench: 'battle.effect.cover',
 };
 
+/** @type {Record<string, string>} */
 const SHOOT_AP_KEY = {
   light: 'shootLight',
   medium: 'shootMedium',
@@ -66,6 +240,7 @@ const SHOOT_AP_KEY = {
   flare: 'shootFlare',
   energy: 'shootEnergy',
 };
+/** @type {Record<string, number>} */
 const SHOOT_AP_FALLBACK = {
   light: 8,
   medium: 10,
@@ -78,16 +253,28 @@ const SHOOT_AP_FALLBACK = {
 
 // The server puts the resolved apCosts into the battle state. The fallbacks
 // keep a client connected to an old saved battle or a fixture working.
+/**
+ * @param {BattleStateData} state
+ * @param {string} key
+ * @param {number} fallback
+ * @returns {number}
+ */
 function apCostOf(state, key, fallback) {
   const value = state?.apCosts?.[key];
-  return Number.isFinite(value) ? value : fallback;
+  return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
 }
 
+/**
+ * @param {BattleStateData} state
+ * @param {string} category
+ * @returns {number}
+ */
 function shootApOf(state, category) {
   const key = SHOOT_AP_KEY[category];
   return apCostOf(state, key, SHOOT_AP_FALLBACK[category] ?? 8);
 }
 
+/** @type {Record<string, string>} */
 const EFFECT_KIND_KEYS = {
   burn: 'battle.effect.burn',
   poison: 'battle.effect.poison',
@@ -101,10 +288,19 @@ const EFFECT_KIND_KEYS = {
   panic: 'battle.effect.panic',
 };
 
+/**
+ * @param {BattleParticipant} p
+ * @returns {string}
+ */
 function participantName(p) {
   return p.kind === 'player' ? (p.characterName ?? p.id) : t(p.mobNameKey ?? '');
 }
 
+/**
+ * @param {number} hp
+ * @param {number} hpMax
+ * @returns {string}
+ */
 function hpClass(hp, hpMax) {
   const ratio = hpMax > 0 ? hp / hpMax : 0;
   if (ratio > 0.5) return 'hp-high';
@@ -112,6 +308,10 @@ function hpClass(hp, hpMax) {
   return 'hp-low';
 }
 
+/**
+ * @param {Element | null} element
+ * @param {string} className
+ */
 function restartClass(element, className) {
   if (!element) return;
   element.classList.remove(className);
@@ -122,11 +322,18 @@ function restartClass(element, className) {
   });
 }
 
+/**
+ * @param {HTMLElement} listEl
+ * @param {BattleParticipant[]} participants
+ * @param {string | null} [currentActorId]
+ */
 function renderParticipants(listEl, participants, currentActorId = null) {
   // Reuse rows across redraws so the CSS width/color transition on the HP bar
   // actually runs instead of being replaced by a brand-new element.
   const existing = new Map(
-    [...listEl.querySelectorAll('[data-participant-id]')].map((row) => [row.dataset.participantId, row]),
+    /** @type {HTMLElement[]} */ ([...listEl.querySelectorAll('[data-participant-id]')]).map(
+      (row) => [row.dataset.participantId, row],
+    ),
   );
   for (const p of participants) {
     let row = existing.get(p.id);
@@ -165,23 +372,37 @@ function renderParticipants(listEl, participants, currentActorId = null) {
       p.isGolden ? ' golden' : ''
     }${p.side === 'player' && p.kind !== 'player' ? ' ally' : ''}${
       p.id === currentActorId ? ' current-turn' : ''}`;
-    row.querySelector('.battle-participant-pose').textContent = POSITION_ICON[p.position] ?? '';
-    row.querySelector('.battle-participant-text').textContent = p.isGolden
+    const poseEl = /** @type {HTMLElement} */ (
+      row.querySelector('.battle-participant-pose')
+    );
+    poseEl.textContent = POSITION_ICON[p.position] ?? '';
+    const textEl = /** @type {HTMLElement} */ (
+      row.querySelector('.battle-participant-text')
+    );
+    textEl.textContent = p.isGolden
       ? `✦ ${participantName(p)}`
       : participantName(p);
     const level = p.level ?? p.mobLevel;
-    const levelEl = row.querySelector('.battle-participant-level');
+    const levelEl = /** @type {HTMLElement} */ (
+      row.querySelector('.battle-participant-level')
+    );
     levelEl.textContent = level ? t('ui.battle.level_short', { level }) : '';
     levelEl.hidden = !level;
 
-    const bar = row.querySelector('.battle-hp-bar');
+    const bar = /** @type {HTMLElement} */ (row.querySelector('.battle-hp-bar'));
     bar.className = `hp-bar battle-hp-bar ${hpClass(p.hp, p.hpMax)}`;
-    bar.querySelector('.hp-bar-fill').style.width = `${
+    /** @type {HTMLElement} */ (
+      bar.querySelector('.hp-bar-fill')
+    ).style.width = `${
       p.hpMax > 0 ? Math.round((p.hp / p.hpMax) * 100) : 0
     }%`;
-    bar.querySelector('.bar-label').textContent = `${p.hp} / ${p.hpMax}`;
+    /** @type {HTMLElement} */ (
+      bar.querySelector('.bar-label')
+    ).textContent = `${p.hp} / ${p.hpMax}`;
 
-    const effectsEl = row.querySelector('.battle-participant-effects');
+    const effectsEl = /** @type {HTMLElement} */ (
+      row.querySelector('.battle-participant-effects')
+    );
     const seen = new Set();
     const badges = [];
     if (p.kind === 'player' && p.disconnectedAt) {
@@ -223,6 +444,10 @@ function renderParticipants(listEl, participants, currentActorId = null) {
   for (const stale of existing.values()) stale.remove();
 }
 
+/**
+ * @param {BattleLogEntry[]} entries
+ * @returns {number | null}
+ */
 function parseDamage(entries) {
   for (let i = entries.length - 1; i >= 0; i -= 1) {
     const entry = entries[i];
@@ -235,6 +460,11 @@ function parseDamage(entries) {
 
 // An explosion can damage several participants in one log batch. Matching the
 // target name prevents every victim from showing the last victim's number.
+/**
+ * @param {BattleParticipant} participant
+ * @param {BattleLogEntry[]} entries
+ * @returns {number | null}
+ */
 function damageForParticipant(participant, entries) {
   const byId = entries.filter(
     (entry) =>
@@ -263,29 +493,51 @@ function damageForParticipant(participant, entries) {
   return null;
 }
 
+/**
+ * @param {BattleLogEntry} entry
+ * @returns {boolean}
+ */
 function isExplosionEntry(entry) {
   const prefix = t('battle.log.explosion_hit').split('{')[0].trim();
   return prefix.length > 0 && (entry.text ?? '').startsWith(prefix);
 }
 
+/**
+ * @param {BattleLogEntry} entry
+ * @returns {boolean}
+ */
 function isFlareEntry(entry) {
   const prefix = t('battle.log.flare_hit').split('{')[0].trim();
   return prefix.length > 0 && (entry.text ?? '').startsWith(prefix);
 }
 
+/**
+ * @param {BattleLogEntry} entry
+ * @param {BattleParticipant[]} participants
+ * @returns {BattleParticipant | null}
+ */
 function targetOfEntry(entry, participants) {
   const text = entry?.text ?? '';
   const named = participants.find(
     (p) => p.kind === 'mob' && participantName(p) && text.includes(participantName(p)),
   );
   if (named) return named;
-  if (entry?.actor !== 'player') return participants.find((p) => p.kind === 'player');
-  return participants.find((p) => p.kind === 'mob' && p.hp > 0);
+  if (entry?.actor !== 'player') {
+    return participants.find((p) => p.kind === 'player') ?? null;
+  }
+  return participants.find((p) => p.kind === 'mob' && p.hp > 0) ?? null;
 }
 
 // Compare the last rendered state with the broadcast one. Only fresh log
 // entries and HP/position deltas produce effects, so reconnects stay silent.
+/**
+ * @param {BattleStateData | null} previous
+ * @param {BattleStateData} next
+ * @param {BattleOptions} [options]
+ * @returns {BattleEffects}
+ */
 export function detectEffects(previous, next, options = {}) {
+  /** @type {BattleEffects} */
   const effects = {
     hits: [],
     misses: [],
@@ -419,7 +671,11 @@ export function detectEffects(previous, next, options = {}) {
   }
   const oldPlayer = before.get('player') ?? previous.participants.find((p) => p.kind === 'player');
   const player = next.participants.find((p) => p.kind === 'player');
-  if (oldPlayer && player && player.weaponCharges > oldPlayer.weaponCharges) {
+  if (
+    oldPlayer &&
+    player &&
+    (player.weaponCharges ?? 0) > (oldPlayer.weaponCharges ?? 0)
+  ) {
     effects.reload = true;
   }
   const weaponKindFor =
@@ -471,6 +727,11 @@ export function detectEffects(previous, next, options = {}) {
 // Delta log rendering (stage 5d-fix): polling must not reset the scroll
 // position. Entries carry no numeric id, so the append point is tracked by the
 // number of entries already rendered.
+/**
+ * @param {BattleLogEntry} entry
+ * @param {Map<string, string>} names
+ * @returns {HTMLElement}
+ */
 function makeLogLine(entry, names) {
   const line = document.createElement('p');
   line.className = `battle-log-entry battle-log-${entry.type}`;
@@ -483,6 +744,13 @@ function makeLogLine(entry, names) {
   return line;
 }
 
+/**
+ * @param {HTMLElement} logEl
+ * @param {HTMLElement} logButton
+ * @param {BattleLogEntry[]} log
+ * @param {BattleParticipant[]} participants
+ * @param {{ filter?: string, lastLength: number, dirty: boolean }} view
+ */
 function renderLog(logEl, logButton, log, participants, view) {
   const names = new Map((participants ?? []).map((p) => [p.id, participantName(p)]));
   const filter = view.filter ?? 'all';
@@ -525,10 +793,16 @@ function renderLog(logEl, logButton, log, participants, view) {
   logButton.hidden = !view.dirty;
 }
 
+/**
+ * @param {HTMLElement} container
+ * @param {string} battleId
+ * @param {BattleOptions} [options]
+ */
 export async function renderBattleMap(container, battleId, options = {}) {
   preloadVfxSprites();
   const el = document.createElement('div');
   el.className = 'battle-screen';
+  /** @type {Record<string, string>} */
   const BUTTON_ICONS = {
     stance_stand: 'stance_stand',
     stance_crouch: 'stance_crouch',
@@ -843,6 +1117,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ...el.querySelectorAll('.battle-quick-slot'),
   ]);
 
+  /** @type {BattleUi} */
   const ui = {
     state: null,
     mapView: null,
@@ -867,24 +1142,38 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     // Dead enemies stay for one round, then leave the battlefield.
     deathRounds: new Map(),
   };
+  /** @type {Array<{ id: string, nameKey: string, type?: string }>} */
   let worldLocations = [];
+  /** @type {{ abilities: any[], available: boolean, cooldowns: Record<string, number> }} */
   let abilityData = { abilities: [], available: false, cooldowns: {} };
+  /** @type {WebSocket | null} */
   let socket = null;
+  /** @type {ReturnType<typeof setInterval> | null} */
   let keepalive = null;
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let reconnectTimer = null;
   let reconnectAttempts = 0;
+  /** @type {{ timer: ReturnType<typeof setTimeout>, resolve: (value: any) => void } | null} */
   let pendingAction = null;
+  /** @type {{ destroy: () => void } | null} */
   let resultHandle = null;
   let resultShown = false;
+  /** @type {ReturnType<typeof setTimeout> | null} */
   let resultTimer = null;
   let planBusy = false;
   // v0.2-A4: weaponId → { burst, category }, used by the zone-preview hint and
   // to pick the shoot vs melee player animation.
   // v0.21: keyed by inventoryId because two copies of the same gun can have
   // different upgrades; the itemId map only serves old callers.
+  /** @type {Map<number, WeaponInfo>} */
   const weaponBurst = new Map();
+  /** @type {Map<string, WeaponInfo>} */
   const weaponBurstById = new Map();
 
+  /**
+   * @param {string} kind
+   * @param {string} [key]
+   */
   function setConnectionState(kind, key = `ui.battle.ws.${kind}`) {
     statusEl.className = `battle-ws-status ${kind}`;
     statusLabelEl.textContent = t(key);
@@ -913,6 +1202,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     setConnectionState('offline');
   }
 
+  /** @param {any} result */
   function resolvePending(result) {
     if (!pendingAction) return;
     clearTimeout(pendingAction.timer);
@@ -939,13 +1229,18 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ui.mapView = null;
   }
 
+  /**
+   * @param {BattleStateData | null | undefined} state
+   * @returns {BattleParticipant | null}
+   */
   function playerOf(state) {
+    if (!state) return null;
     const mine = options.characterId
       ? state.participants.find(
           (p) => p.kind === 'player' && p.refId === String(options.characterId),
         )
       : null;
-    return mine ?? state.participants.find((p) => p.kind === 'player');
+    return mine ?? state.participants.find((p) => p.kind === 'player') ?? null;
   }
 
   /**
@@ -953,6 +1248,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
    * hidden once the battle advances to a later round; the local player token
    * stays until the result overlay so a defeat still reads correctly.
    */
+  /** @param {BattleStateData} state */
   function trackCorpses(state) {
     if (!state) return;
     for (const p of state.participants) {
@@ -964,6 +1260,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /**
+   * @param {BattleStateData} state
+   * @returns {BattleParticipant[]}
+   */
   function renderableParticipants(state) {
     return state.participants.filter((p) => {
       if (p.hp > 0 || p.kind === 'player') return true;
@@ -973,6 +1273,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   }
 
   /** v0.21: the equipped instance, not the shared item id, owns the upgrades. */
+  /**
+   * @param {BattleParticipant | null} player
+   * @returns {WeaponInfo | null}
+   */
   function weaponInfoFor(player) {
     if (!player) return null;
     const inventoryId = player.equipment?.weaponInventoryId;
@@ -984,22 +1288,31 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     return itemId ? weaponBurstById.get(itemId) ?? null : null;
   }
 
+  /**
+   * @param {BattleParticipant} participant
+   * @returns {string}
+   */
   function sideOfParticipant(participant) {
     return participant.side ?? (participant.kind === 'player' ? 'player' : 'enemy');
   }
 
+  /** @param {string} participantId */
   function flashHeal(participantId) {
     const row = /** @type {HTMLElement[]} */ ([
       ...participantsEl.querySelectorAll('[data-participant-id]'),
     ]).find((node) => node.dataset.participantId === participantId);
-    restartClass(row?.querySelector('.battle-hp-bar'), 'hp-heal-flash');
+    restartClass(row ? row.querySelector('.battle-hp-bar') : null, 'hp-heal-flash');
   }
 
+  /** @param {string} participantId */
   function flashPose(participantId) {
     const row = /** @type {HTMLElement[]} */ ([
       ...participantsEl.querySelectorAll('[data-participant-id]'),
     ]).find((node) => node.dataset.participantId === participantId);
-    restartClass(row?.querySelector('.battle-participant-pose'), 'anim-stance-pulse');
+    restartClass(
+      row ? row.querySelector('.battle-participant-pose') : null,
+      'anim-stance-pulse',
+    );
   }
 
   function clearMode() {
@@ -1016,6 +1329,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     itemsEl.hidden = true;
   }
 
+  /** @param {string} error */
   function showError(error) {
     const key = `battle.error.${error || 'invalid_action'}`;
     errorEl.textContent = t(key);
@@ -1027,6 +1341,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     errorEl.textContent = '';
   }
 
+  /**
+   * @param {BattleStateData} state
+   * @param {BattleParticipant | null} player
+   */
   function renderSidePanels(state, player) {
     const info = weaponInfoFor(player);
     const item = info?.item;
@@ -1095,7 +1413,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         for (const choice of choices) {
           const option = document.createElement('option');
           option.value = choice.itemId;
-          const bonus = choice.damageBonus + choice.penBonus;
+          const bonus = (choice.damageBonus ?? 0) + (choice.penBonus ?? 0);
           option.textContent = `${t(choice.nameKey)} (${choice.rounds})${
             bonus > 0 ? ` +${bonus}` : ''
           }`;
@@ -1148,10 +1466,14 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /**
+   * @param {BattleStateData} state
+   * @param {BattleParticipant | null} player
+   */
   function renderQuickbar(state, player) {
     const active =
       state.status === 'active' &&
-      Boolean(player) &&
+      player !== null &&
       state.currentActorId === player.id;
     const weaponInfo = weaponInfoFor(player);
     const medkit = ui.inventory.find(
@@ -1235,6 +1557,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     });
   }
 
+  /** @param {number} index */
   function activateQuickSlot(index) {
     const player = playerOf(ui.state);
     if (!player || ui.state?.currentActorId !== player.id) return;
@@ -1270,7 +1593,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     const player = playerOf(state);
     const active =
       state.status === 'active' &&
-      Boolean(player) &&
+      player !== null &&
       state.currentActorId === player.id;
 
     roundEl.textContent = t('ui.battle.round', { n: state.round });
@@ -1359,7 +1682,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       weaponEl.textContent = parts.join(' • ');
       const hasPsi = abilityData.available && (player.psiMax ?? 0) > 0;
       psiEl.textContent = hasPsi
-        ? t('ui.battle.psi', { cur: player.psi ?? 0, max: player.psiMax })
+        ? t('ui.battle.psi', { cur: player.psi ?? 0, max: player.psiMax ?? 0 })
         : '';
       if (psiFillEl) {
         const pct = hasPsi
@@ -1417,33 +1740,35 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
     // Button availability (server still validates everything).
     renderPlan();
-    const hasWeapon = player && player.equipment.weaponId !== null;
-    const hasMagazine = hasWeapon && player.weaponCharges !== undefined;
+    const hasWeapon = Boolean(player && player.equipment.weaponId !== null);
+    const hasMagazine = hasWeapon && player?.weaponCharges !== undefined;
+    const playerAp = player?.ap ?? 0;
     const weaponInfo = weaponInfoFor(player);
+    /** @type {Record<string, boolean>} */
     const availability = {
-      move: active && player.ap > 0,
+      move: active && playerAp > 0,
       shoot:
         active &&
         hasWeapon &&
         weaponInfo?.category !== 'flare' &&
-        (!hasMagazine || player.weaponCharges > 0) &&
-        player.ap >= (weaponInfo ? shootApOf(state, weaponInfo.category) : 8),
+        (!hasMagazine || (player?.weaponCharges ?? 0) > 0) &&
+        playerAp >= (weaponInfo ? shootApOf(state, weaponInfo.category) : 8),
       // Throw AP is item-specific (throwable.apCost), so the toolbar only
       // checks that any AP remains; the server validates the exact cost.
-      throw: active && player.ap > 0,
+      throw: active && playerAp > 0,
       ground:
         active &&
         hasWeapon &&
         weaponInfo?.category !== 'flare' &&
-        (!hasMagazine || player.weaponCharges > 0) &&
-        player.ap >= (weaponInfo ? shootApOf(state, weaponInfo.category) : 8),
+        (!hasMagazine || (player?.weaponCharges ?? 0) > 0) &&
+        playerAp >= (weaponInfo ? shootApOf(state, weaponInfo.category) : 8),
       flare:
         active &&
         hasWeapon &&
         weaponInfo?.category === 'flare' &&
-        (!hasMagazine || player.weaponCharges > 0) &&
-        player.ap >= apCostOf(state, 'shootFlare', 6),
-      aim: active && player.ap >= apCostOf(state, 'aim', 5),
+        (!hasMagazine || (player?.weaponCharges ?? 0) > 0) &&
+        playerAp >= apCostOf(state, 'shootFlare', 6),
+      aim: active && playerAp >= apCostOf(state, 'aim', 5),
       stance: active,
       stance_stand: active,
       stance_crouch: active,
@@ -1453,18 +1778,18 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         active &&
         hasMagazine &&
         (player.ammoReserve === undefined || player.ammoReserve > 0),
-      item: active && player.ap >= apCostOf(state, 'useItem', 8),
-      weapon: active && player.ap >= apCostOf(state, 'switchWeapon', 4),
+      item: active && playerAp >= apCostOf(state, 'useItem', 8),
+      weapon: active && playerAp >= apCostOf(state, 'switchWeapon', 4),
       ability:
         active &&
         abilityData.available &&
         abilityData.abilities.some(
           (ability) =>
-            player.ap >= ability.costAp &&
-            (player.psi ?? 0) >= ability.costPsi &&
-            (player.abilityCooldowns?.[ability.id] ?? 0) === 0,
+            playerAp >= ability.costAp &&
+            (player?.psi ?? 0) >= ability.costPsi &&
+            (player?.abilityCooldowns?.[ability.id] ?? 0) === 0,
         ),
-      flee: active && player.position === 'run',
+      flee: active && player?.position === 'run',
       tactical: active,
       end_turn: active,
     };
@@ -1473,6 +1798,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     const abilityCost = abilityData.abilities.length > 0
       ? Math.min(...abilityData.abilities.map((ability) => ability.costAp))
       : 0;
+    /** @param {string} action */
     const costFor = (action) => {
       switch (action) {
         case 'shoot':
@@ -1514,9 +1840,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       buttonsEl.querySelectorAll('.battle-btn')
     )) {
       const action = btn.dataset.action;
-      btn.disabled = !availability[action];
+      btn.disabled = !availability[action ?? ''];
       btn.classList.toggle('active', action === ui.mode);
-      const cost = costFor(action);
+      const cost = costFor(action ?? '');
       const badge = btn.querySelector('.battle-btn-cost');
       if (badge) badge.textContent = cost > 0 ? `[${cost}]` : '';
       if (action === 'shoot' && playerArmBroken) {
@@ -1572,6 +1898,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         backgroundUrl,
         seed: state.id,
         onHexClick: handleHexClick,
+        /** @param {BattleHex | null} hex */
         onHexHover: (hex) => {
           if (!hex) {
             redraw();
@@ -1588,7 +1915,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
                 : position === 'crouch'
                   ? 'moveCrouch'
                   : 'moveStand';
-              const stepCost = apCostOf(ui.state, key, 4);
+              const stepCost = apCostOf(ui.state ?? state, key, 4);
               hintEl.textContent = t('ui.battle.move_cost', {
                 steps: path.length,
                 ap: path.length * stepCost,
@@ -1604,7 +1931,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
                 : position === 'crouch'
                   ? 'moveCrouch'
                   : 'moveStand';
-              const stepCost = apCostOf(ui.state, key, 4);
+              const stepCost = apCostOf(ui.state ?? state, key, 4);
               hintEl.textContent = t('ui.battle.move_cost', {
                 steps,
                 ap: steps * stepCost,
@@ -1650,6 +1977,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     );
   }
 
+  /** @param {BattleStateData} state */
   function applyState(state) {
     const previousStatus = ui.state?.status;
     trackCorpses(state);
@@ -1664,9 +1992,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (state.status !== 'active' && previousStatus === 'active') clearMode();
   }
 
+  /**
+   * @param {BattleParticipant} target
+   * @returns {{ clip: string, facing: number } | undefined}
+   */
   function attackClip(target) {
     const player = playerOf(ui.state);
-    if (!player) return;
+    if (!player) return undefined;
     const info = weaponInfoFor(player);
     const melee = info?.category === 'melee';
     const clip = melee ? 'melee' : player.position === 'crouch' ? 'shootCrouch' : 'shoot';
@@ -1676,6 +2008,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ui.mapView?.playPlayerClip(clip, facing);
   }
 
+  /** @param {BattleEffects} effects */
   function playEffects(effects) {
     for (const trigger of effects.bossClips) {
       ui.mapView?.playBossClip(trigger.id, trigger.clip);
@@ -1731,6 +2064,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     // A rocket/grenade should not show its damage number before it lands.
     // Shots carry the target hex; explosion hits within one hex inherit the
     // same flight delay.
+    /** @param {BattleHex} hex */
     const delayForHex = (hex) => {
       let delay = 0;
       for (const shot of effects.shots) {
@@ -1742,6 +2076,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       }
       return delay;
     };
+    /**
+     * @param {number} delay
+     * @param {() => void} fn
+     */
     const later = (delay, fn) => {
       if (delay <= 0) {
         fn();
@@ -1803,6 +2141,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /**
+   * @param {BattleStateData} state
+   * @param {boolean} [animate]
+   */
   function handleStateMessage(state, animate = true) {
     const effects = animate
       ? detectEffects(ui.state, state, {
@@ -1814,6 +2156,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (effects) playEffects(effects);
   }
 
+  /**
+   * @param {BattleStateData} state
+   * @param {any} [rewards]
+   * @param {number} [delayMs]
+   */
   async function showFullResult(state, rewards = null, delayMs = 0) {
     if (resultShown || !state || state.status === 'active') return;
     resultShown = true;
@@ -1846,17 +2193,21 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (char) {
       returnLocationId = char.location_id ?? returnLocationId;
       hpMax = char.hp_max;
-      const location = world?.data?.locations?.find((loc) => loc.id === char.location_id);
+      const location = world?.data?.locations?.find(
+        (/** @type {{ id: string, nameKey?: string }} */ loc) => loc.id === char.location_id,
+      );
       cityName = location?.nameKey ? t(location.nameKey) : char.location_id;
     }
     if (inventory?.data?.items) {
-      items = inventory.data.items.map((row) => row.item).filter(Boolean);
+      items = inventory.data.items
+        .map((/** @type {any} */ row) => row.item)
+        .filter(Boolean);
     }
 
     const dungeonBattle = state.context?.dungeonRunId !== undefined;
     const missionBattle = state.context?.missionRunId !== undefined;
     resultHandle = showBattleResult(el, {
-      result: state.status,
+      result: /** @type {'victory' | 'defeat' | 'fled'} */ (state.status),
       rewards: rewards ?? ui.rewards ?? {},
       items,
       cityName,
@@ -1900,6 +2251,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     });
   }
 
+  /** @param {any} action */
   function sendAction(action) {
     if (!socket || socket.readyState !== WebSocket.OPEN) {
       errorEl.textContent = t('ui.battle.ws.offline');
@@ -1915,10 +2267,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         }
       }, ACTION_TIMEOUT_MS);
       pendingAction = { resolve, timer };
-      socket.send(JSON.stringify({ type: 'action', action, lang: getLang() }));
+      socket?.send(JSON.stringify({ type: 'action', action, lang: getLang() }));
     });
   }
 
+  /** @param {string} raw */
   async function handleServerMessage(raw) {
     let message;
     try {
@@ -1964,7 +2317,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   function connect() {
     if (!el.isConnected) return;
-    if (socket && [WebSocket.OPEN, WebSocket.CONNECTING].includes(socket.readyState)) return;
+    if (
+      socket &&
+      (socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING)
+    ) {
+      return;
+    }
     const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
     const url = `${scheme}//${location.host}/ws/battle/${encodeURIComponent(
       battleId,
@@ -2016,11 +2375,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }, 30_000);
   }
 
+  /** @param {BattleStateData} state */
   function weaponCategoryOf(state) {
     const player = state ? playerOf(state) : null;
     return weaponInfoFor(player)?.category ?? 'light';
   }
 
+  /** @param {any} action */
   function plannedCost(action) {
     const state = ui.state;
     if (!state) return 0;
@@ -2059,6 +2420,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /** @param {any} action */
   function plannedLabel(action) {
     const state = ui.state;
     switch (action.type) {
@@ -2122,6 +2484,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     });
   }
 
+  /** @param {any} action */
   function queuePlannedAction(action) {
     const cost = plannedCost(action);
     ui.plan.push({ action, cost, label: plannedLabel(action) });
@@ -2177,6 +2540,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /**
+   * @param {any} action
+   * @param {{ keepTarget?: string }} [options]
+   */
   async function doAction(action, options = {}) {
     clearError();
     if (!ui.state || ui.state.status !== 'active') return false;
@@ -2208,7 +2575,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         player.ap >=
           shootApOf(
             ui.state,
-            weaponInfoFor(player)?.category,
+            weaponInfoFor(player)?.category ?? 'light',
           )
       ) {
         // Stay in attack mode so the next zone click is another strike.
@@ -2235,6 +2602,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     return false;
   }
 
+  /**
+   * @param {string} mode
+   * @param {string | null} [itemId]
+   */
   async function enterMode(mode, itemId = null) {
     clearError();
     if (ui.mode === mode && mode !== 'throw') {
@@ -2266,6 +2637,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     redraw();
   }
 
+  /** @param {BattleHex} hex */
   function findMobAt(hex) {
     const me = ui.state ? playerOf(ui.state) : null;
     return ui.state?.participants.find((p) => {
@@ -2277,12 +2649,14 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   }
 
   /** v0.16: healing abilities may target the caster or an ally. */
+  /** @param {BattleHex} hex */
   function findAnyParticipantAt(hex) {
     return ui.state?.participants.find(
       (p) => p.hp > 0 && p.hex.q === hex.q && p.hex.r === hex.r,
     );
   }
 
+  /** @param {BattleHex} hex */
   function findCrateAt(hex) {
     return (ui.state?.crates ?? []).find(
       (crate) =>
@@ -2290,6 +2664,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     );
   }
 
+  /** @param {BattleHex} hex */
   async function beginAttackAt(hex) {
     if (!ui.state || ui.busy) return;
     const target = findMobAt(hex);
@@ -2307,7 +2682,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       void doAction({ type: 'fireFlare', to: hex });
       return;
     }
-    if (player.ap < shootApOf(ui.state, category)) {
+    if (player.ap < shootApOf(ui.state, category ?? 'light')) {
       showError('not_enough_ap');
       redraw();
       return;
@@ -2328,6 +2703,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /** @param {BattleHex} hex */
   async function moveToHex(hex) {
     if (!ui.state || ui.busy) return;
     const player = playerOf(ui.state);
@@ -2376,6 +2752,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /**
+   * @param {BattleHex} hex
+   * @param {MouseEvent | null} [event]
+   */
   function handleHexClick(hex, event = null) {
     if (!ui.state || ui.busy) return;
     ui.selected = hex;
@@ -2487,6 +2867,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     redraw();
   }
 
+  /** @param {string} current */
   function nextStance(current) {
     const idx = STANCE_CYCLE.indexOf(current);
     return STANCE_CYCLE[(idx + 1) % STANCE_CYCLE.length];
@@ -2505,6 +2886,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     });
   }
 
+  /** @param {BattleHex} hex */
   function showThrowConfirm(hex) {
     const item = ui.throwItem;
     if (!item) return;
@@ -2545,7 +2927,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       return;
     }
     const throwables = data.items.filter(
-      (row) => row.item?.type === 'throwable' && row.qty > 0,
+      (/** @type {any} */ row) => row.item?.type === 'throwable' && row.qty > 0,
     );
     itemsEl.replaceChildren();
     const title = document.createElement('p');
@@ -2595,7 +2977,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       return;
     }
     const usable = data.items.filter(
-      (row) =>
+      (/** @type {any} */ row) =>
         row.item &&
         row.item.type === 'consumable' &&
         ((row.item.effect?.heal ?? 0) > 0 ||
@@ -2633,6 +3015,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     zonesEl.hidden = true;
   }
 
+  /** @param {any} ability */
   function activateAbility(ability) {
     if (ability.targeting === 'self') {
       itemsEl.hidden = true;
@@ -2714,7 +3097,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       return;
     }
     const weapons = data.items.filter(
-      (row) =>
+      (/** @type {any} */ row) =>
         row.item?.type === 'weapon' &&
         row.inventoryId !== player.equipment.weaponInventoryId,
     );
@@ -2763,6 +3146,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     zonesEl.hidden = true;
   }
 
+  /** @param {string} locationId */
   function leaveBattle(locationId) {
     disconnect();
     clearMode();
@@ -2772,6 +3156,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   // v0.2-C2b: the dungeon screen refetches the run itself, so only the transport
   // and the map view are torn down here. The context tells the router which room
   // was just resolved (a victory marks it as cleared).
+  /** @param {any} info */
   function leaveToDungeon(info) {
     disconnect();
     clearMode();
@@ -2788,7 +3173,8 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   skipBtn.addEventListener('click', async () => {
     if (!ui.state || ui.busy) return;
-    const actor = ui.state.participants.find((p) => p.id === ui.state.currentActorId);
+    const actorId = ui.state.currentActorId;
+    const actor = ui.state.participants.find((p) => p.id === actorId);
     if (!actor) return;
     ui.busy = true;
     clearError();
@@ -2911,7 +3297,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         doAction({ type: 'aim' });
         break;
       case 'stance':
-        doAction({ type: 'setStance', stance: nextStance(player.position) });
+        doAction({
+          type: 'setStance',
+          stance: nextStance(player?.position ?? 'stand'),
+        });
         break;
       case 'stance_stand':
         doAction({ type: 'setStance', stance: 'stand' });
@@ -3018,6 +3407,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     redraw();
   });
 
+  /** @param {KeyboardEvent} event */
   function onBattleKeydown(event) {
     if (!el.isConnected) {
       document.removeEventListener('keydown', onBattleKeydown);
@@ -3040,6 +3430,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     // ('у', 'к', 'г'), so letter shortcuts must also read `event.code`.
     const code = event.code || '';
     const key = (event.key || '').toLowerCase();
+    /** @param {string} letter */
     const isLetter = (letter) =>
       code === `Key${letter.toUpperCase()}` || key === letter;
     if (event.key === 'Escape') {

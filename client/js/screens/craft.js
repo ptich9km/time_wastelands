@@ -19,6 +19,172 @@ import { itemCategory, matchesItemFilter, renderItemFilterBar } from './item-fil
 
 // Emoji fallbacks for the items used by recipes. Names always come from the
 // `item.<id>.name` i18n keys, so no user-facing text is hardcoded here.
+
+/**
+ * @typedef {object} CraftRequirements
+ * @property {number} [level]
+ * @property {string} [profession]
+ */
+
+/**
+ * @typedef {object} CraftItemDef
+ * @property {string} [id]
+ * @property {string} [nameKey]
+ * @property {string} [descriptionKey]
+ * @property {string} [type]
+ * @property {string} [icon]
+ * @property {string} [iconImage]
+ * @property {number} [level]
+ * @property {number} [armorLevel]
+ * @property {string} [setId]
+ * @property {string} [slot]
+ * @property {string} [weaponCategory]
+ * @property {number} [handsRequired]
+ * @property {string} [ammoType]
+ * @property {number} [charges]
+ * @property {number} [burst]
+ * @property {number} [range]
+ * @property {number} [pen]
+ * @property {number} [apCost]
+ * @property {number} [damageBonus]
+ * @property {number} [penBonus]
+ * @property {{ min: number, max: number }} [damage]
+ * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
+ * @property {CraftRequirements} [requirements]
+ */
+
+/**
+ * @typedef {object} CraftInput
+ * @property {string} itemId
+ * @property {number} qty
+ */
+
+/**
+ * @typedef {object} CraftRecipe
+ * @property {string} recipeId
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {CraftRequirements} [requirements]
+ * @property {CraftInput[]} inputs
+ * @property {{ itemId: string, qty: number }} output
+ * @property {number} craftTime
+ * @property {boolean} oneShot
+ * @property {boolean} canCraft
+ * @property {string} [error]
+ */
+
+/**
+ * @typedef {object} CraftResult
+ * @property {boolean} ok
+ * @property {string} [itemId]
+ * @property {number} [qty]
+ * @property {string} [error]
+ */
+
+/**
+ * @typedef {object} CraftSetTier
+ * @property {string} type
+ * @property {number} value
+ * @property {number} pieces
+ */
+
+/**
+ * @typedef {object} CraftArmorSet
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string} weightClass
+ * @property {number} level
+ * @property {string} [stat]
+ * @property {CraftSetTier[]} [tiers]
+ * @property {string[]} [items]
+ */
+
+/**
+ * @typedef {object} CraftArmorCatalog
+ * @property {Record<string, CraftSetTier[]>} [tiers]
+ * @property {CraftArmorSet[]} [sets]
+ */
+
+/**
+ * @typedef {object} CraftTrainingOffer
+ * @property {string} recipeId
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {number} price
+ * @property {CraftRequirements} [requirements]
+ * @property {{ itemId: string, qty: number, icon?: string, iconImage?: string } | null} [output]
+ * @property {boolean} known
+ * @property {boolean} canBuy
+ * @property {string} [error]
+ */
+
+/**
+ * @typedef {object} CraftActiveJob
+ * @property {string} recipeId
+ * @property {string} nameKey
+ * @property {boolean} ready
+ * @property {string} finishesAt
+ * @property {{ itemId: string, qty: number }} output
+ */
+
+/**
+ * @typedef {object} CraftUpgradeResource
+ * @property {string} itemId
+ * @property {number} need
+ * @property {number} have
+ */
+
+/**
+ * @typedef {object} CraftUpgradeOption
+ * @property {string} stat
+ * @property {number} level
+ * @property {number} maxLevel
+ * @property {number} price
+ * @property {number} perLevel
+ * @property {string} unit
+ * @property {CraftUpgradeResource[]} [resources]
+ */
+
+/**
+ * @typedef {object} CraftInventoryRow
+ * @property {number} inventoryId
+ * @property {string} itemId
+ * @property {number} qty
+ * @property {CraftItemDef} [item]
+ * @property {string | null} [equippedSlot]
+ * @property {CraftUpgradeOption[]} [upgradeOptions]
+ */
+
+/**
+ * @typedef {object} CraftCharacter
+ * @property {number} money
+ * @property {string} [location_id]
+ */
+
+/**
+ * @typedef {object} CraftOptions
+ * @property {() => void} [onBack]
+ * @property {() => void} [onInventory]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {string} [titleKey]
+ * @property {{ tab?: string, filter?: string, levelDesc?: boolean, expandedRecipeId?: string }} [initialState]
+ * @property {(patch: { tab?: string, filter?: string, levelDesc?: boolean, expandedRecipeId?: string | null }) => void} [onStateChange]
+ */
+
+/**
+ * @typedef {object} CraftArmorGroup
+ * @property {string} setId
+ * @property {CraftArmorSet | null} set
+ * @property {CraftRecipe[]} recipes
+ */
+
+/**
+ * @typedef {object} CraftLevelGroup
+ * @property {number} level
+ * @property {CraftRecipe[]} recipes
+ */
+
+/** @type {Record<string, string>} */
 const ITEM_ICONS = {
   bandage: '🩹',
   chemicals: '🧪',
@@ -62,6 +228,10 @@ const CRAFT_ERRORS = new Set([
   'not_enough_money',
 ]);
 
+/**
+ * @param {number} ms
+ * @returns {string}
+ */
 function formatDuration(ms) {
   const total = Math.max(0, Math.ceil(ms / 1000));
   const minutes = Math.floor(total / 60);
@@ -69,18 +239,32 @@ function formatDuration(ms) {
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
 
+/**
+ * @param {string} itemId
+ * @returns {string}
+ */
 function itemName(itemId) {
   return t(`item.${itemId}.name`);
 }
 
+/**
+ * @param {{ error?: string } | null | undefined} recipe
+ * @returns {string}
+ */
 function craftErrorText(recipe) {
   const code = recipe?.error;
-  if (CRAFT_ERRORS.has(code)) return t(`ui.craft.error.${code}`);
+  if (code && CRAFT_ERRORS.has(code)) return t(`ui.craft.error.${code}`);
   return t('ui.error.data');
 }
 
+/**
+ * @param {string | null | undefined} code
+ * @returns {string}
+ */
 function postErrorText(code) {
-  return CRAFT_ERRORS.has(code) ? t(`ui.craft.error.${code}`) : t('ui.error.data');
+  return code && CRAFT_ERRORS.has(code)
+    ? t(`ui.craft.error.${code}`)
+    : t('ui.error.data');
 }
 
 const UPGRADE_ERRORS = new Set([
@@ -93,6 +277,11 @@ const UPGRADE_ERRORS = new Set([
   'missing_resources',
 ]);
 
+/**
+ * @param {string | null | undefined} code
+ * @param {any} data
+ * @returns {string}
+ */
 function upgradeErrorText(code, data) {
   if (code === 'no_character') return t('ui.craft.error.no_character');
   if (code === 'missing_resources') {
@@ -103,14 +292,25 @@ function upgradeErrorText(code, data) {
       resources: resources || t('ui.craft.upgrade.resources_unknown'),
     });
   }
-  return UPGRADE_ERRORS.has(code) ? t(`ui.inventory.error.${code}`) : t('ui.error.data');
+  return code && UPGRADE_ERRORS.has(code)
+    ? t(`ui.inventory.error.${code}`)
+    : t('ui.error.data');
 }
 
+/**
+ * @param {CraftUpgradeOption} option
+ * @param {number} level
+ * @returns {string}
+ */
 function formatUpgradeValue(option, level) {
   const value = Math.max(0, level) * option.perLevel;
   return option.unit === 'percent' ? `+${value}%` : `+${value}`;
 }
 
+/**
+ * @param {string} src
+ * @returns {HTMLImageElement}
+ */
 function tabIcon(src) {
   const icon = document.createElement('img');
   icon.className = 'craft-tab-icon';
@@ -120,6 +320,10 @@ function tabIcon(src) {
   return icon;
 }
 
+/**
+ * @param {string} key
+ * @returns {HTMLSpanElement}
+ */
 function tabLabel(key) {
   const label = document.createElement('span');
   label.className = 'craft-tab-label';
@@ -127,7 +331,11 @@ function tabLabel(key) {
   return label;
 }
 
-// options: { onBack(), onCharacter(), onInventory(), onCharacterUpdated(character) }
+/**
+ * options: { onBack(), onInventory(), onCharacterUpdated(character) }
+ * @param {HTMLElement} root
+ * @param {CraftOptions} [options]
+ */
 export function renderCraft(root, options = {}) {
   const initial = options.initialState ?? {};
   const wrap = document.createElement('div');
@@ -204,9 +412,11 @@ export function renderCraft(root, options = {}) {
   // One tooltip element per screen; list-level delegation keeps the rebuilt
   // cards free of per-row listeners.
   list.addEventListener('pointerover', (event) => {
-    const host = event.target instanceof Element
-      ? event.target.closest('[data-set-id]')
-      : null;
+    const host = /** @type {HTMLElement | null} */ (
+      event.target instanceof Element
+        ? event.target.closest('[data-set-id]')
+        : null
+    );
     if (host) showSetTooltip(host);
   });
   list.addEventListener('pointerout', (event) => {
@@ -219,19 +429,26 @@ export function renderCraft(root, options = {}) {
     if (!next || next !== host) hideSetTooltip();
   });
   list.addEventListener('focusin', (event) => {
-    const host = event.target instanceof Element
-      ? event.target.closest('[data-set-id]')
-      : null;
+    const host = /** @type {HTMLElement | null} */ (
+      event.target instanceof Element
+        ? event.target.closest('[data-set-id]')
+        : null
+    );
     if (host) showSetTooltip(host);
   });
   list.addEventListener('focusout', () => hideSetTooltip());
 
+  /** @type {CraftRecipe[]} */
   let recipes = [];
+  /** @type {CraftCharacter | null} */
   let character = null;
+  /** @type {CraftInventoryRow[]} */
   let inventory = [];
   let inCity = true;
   let busy = false;
+  /** @type {CraftActiveJob | null} */
   let activeJob = null;
+  /** @type {ReturnType<typeof setInterval> | null} */
   let jobTimer = null;
   let notice = '';
   let activeTab = initial.tab === 'upgrades'
@@ -240,27 +457,38 @@ export function renderCraft(root, options = {}) {
       ? 'training'
       : 'craft';
   // v0.26: workshop training catalog (recipes for sale).
+  /** @type {CraftTrainingOffer[]} */
   let training = [];
   let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
   // v0.8: recipe sort is category-first, then level; the button flips the
   // level direction so high-tier recipes can be reached without scrolling.
   let levelDesc = Boolean(initial.levelDesc);
   // recipeId -> { ok: true, itemId, qty } | { ok: false, error }
+  /** @type {Map<string, CraftResult>} */
   const results = new Map();
   // v0.4/v0.6: full item definitions shipped with GET /api/craft, so ingredient
   // slots use real sprites and the output panel can show level, damage and armour.
+  /** @type {Map<string, CraftItemDef>} */
   const itemDefs = new Map();
 
   /** Wearing level of a set: lowest requirements.level among its five parts. */
+  /**
+   * @param {CraftArmorSet | null | undefined} set
+   * @returns {number}
+   */
   function setRequiredLevel(set) {
     const levels = (set?.items ?? [])
       .map((itemId) => itemDefs.get(itemId)?.requirements?.level)
-      .filter((level) => Number.isFinite(level));
-    return levels.length > 0 ? Math.min(...levels) : (set?.level ?? 0);
+      .filter((level) => typeof level === 'number' && Number.isFinite(level));
+    return levels.length > 0
+      ? Math.min(.../** @type {number[]} */ (levels))
+      : (set?.level ?? 0);
   }
   // v0.9: armor set catalog (class tier table + named sets) for grouping and
   // the 3/4/5-piece preview tooltip.
+  /** @type {Record<string, CraftSetTier[]> | null} */
   let armorTiers = null;
+  /** @type {Map<string, CraftArmorSet>} */
   const armorSetsById = new Map();
   // v0.9: recipes are compact by default; only one is expanded at a time.
   let expandedRecipeId = typeof initial.expandedRecipeId === 'string'
@@ -276,20 +504,36 @@ export function renderCraft(root, options = {}) {
     });
   }
 
+  /**
+   * @param {string} itemId
+   * @returns {number}
+   */
   function countItem(itemId) {
     return inventory
       .filter((row) => row.itemId === itemId)
       .reduce((sum, row) => sum + row.qty, 0);
   }
 
+  /**
+   * @param {string} itemId
+   * @returns {CraftItemDef}
+   */
   function itemDef(itemId) {
     return itemDefs.get(itemId) ?? { icon: ITEM_ICONS[itemId] ?? '❓' };
   }
 
+  /**
+   * @param {CraftRecipe} recipe
+   * @returns {CraftItemDef}
+   */
   function outputItem(recipe) {
     return itemDef(recipe.output.itemId);
   }
 
+  /**
+   * @param {CraftRecipe} recipe
+   * @returns {string}
+   */
   function outputCategory(recipe) {
     return itemCategory(outputItem(recipe));
   }
@@ -300,6 +544,7 @@ export function renderCraft(root, options = {}) {
     return available;
   }
 
+  /** @type {Record<string, number>} */
   const CATEGORY_ORDER = { weapon: 0, armor: 1, ammo: 2, items: 3 };
 
   function sortedRecipes() {
@@ -316,27 +561,32 @@ export function renderCraft(root, options = {}) {
       });
   }
 
+  /** @type {Record<string, number>} */
   const ARMOR_SLOT_ORDER = { head: 0, torso: 1, jacket: 2, legs: 3, boots: 4 };
+  /** @type {Record<string, number>} */
   const ARMOR_CLASS_ORDER = { light: 0, medium: 1, heavy: 2 };
 
   // Armor is browsed by set: light → medium → heavy, then level and name.
   // Recipes without a set land in a separate "other armor" group.
   function groupedArmorRecipes() {
+    /** @type {Map<string, CraftArmorGroup>} */
     const groups = new Map();
     for (const recipe of recipes) {
       const item = outputItem(recipe);
       if (!matchesItemFilter(item, 'armor')) continue;
       const setId = item.setId ?? '';
       const set = setId ? armorSetsById.get(setId) : null;
-      const group = groups.get(setId) ?? { setId, set, recipes: [] };
+      const group =
+        groups.get(setId) ??
+        /** @type {CraftArmorGroup} */ ({ setId, set, recipes: [] });
       group.recipes.push(recipe);
       groups.set(setId, group);
     }
     const result = [...groups.values()];
     for (const group of result) {
       group.recipes.sort((a, b) => {
-        const slotA = ARMOR_SLOT_ORDER[outputItem(a).slot] ?? 9;
-        const slotB = ARMOR_SLOT_ORDER[outputItem(b).slot] ?? 9;
+        const slotA = ARMOR_SLOT_ORDER[outputItem(a).slot ?? ''] ?? 9;
+        const slotB = ARMOR_SLOT_ORDER[outputItem(b).slot ?? ''] ?? 9;
         if (slotA !== slotB) return slotA - slotB;
         return itemName(a.output.itemId).localeCompare(itemName(b.output.itemId));
       });
@@ -355,6 +605,7 @@ export function renderCraft(root, options = {}) {
     return result;
   }
 
+  /** @type {HTMLElement | null} */
   let setTooltip = null;
 
   function ensureSetTooltip() {
@@ -367,6 +618,7 @@ export function renderCraft(root, options = {}) {
     return setTooltip;
   }
 
+  /** @param {HTMLElement | null} host */
   function showSetTooltip(host) {
     const setId = host?.dataset?.setId;
     const set = setId ? armorSetsById.get(setId) : null;
@@ -417,6 +669,10 @@ export function renderCraft(root, options = {}) {
     if (setTooltip) setTooltip.hidden = true;
   }
 
+  /**
+   * @param {CraftItemDef | null | undefined} item
+   * @returns {string}
+   */
   function outputTypeText(item) {
     if (item?.type === 'weapon') {
       const key = `ui.weapon_category.${item.weaponCategory}`;
@@ -434,6 +690,10 @@ export function renderCraft(root, options = {}) {
     return t('ui.filter.items');
   }
 
+  /**
+   * @param {CraftItemDef | null | undefined} item
+   * @returns {string}
+   */
   function outputLevelKey(item) {
     if (item?.type === 'weapon') return 'ui.craft.weapon_level';
     if (item?.type === 'armor') return 'ui.craft.armor_level';
@@ -442,18 +702,27 @@ export function renderCraft(root, options = {}) {
 
   // Armour class (light/medium/heavy) lives on the set, not on the item row, so
   // a piece can only be labelled when it belongs to a set. Uniques show no chip.
+  /**
+   * @param {CraftItemDef | null | undefined} item
+   * @returns {string | null}
+   */
   function armorClassOf(item) {
     const set = item?.setId ? armorSetsById.get(item.setId) : null;
     return set?.weightClass ?? null;
   }
 
+  /**
+   * @param {CraftItemDef | null | undefined} item
+   * @returns {string[]}
+   */
   function outputStatTexts(item) {
+    /** @type {string[]} */
     const stats = [];
     if (item?.type === 'weapon' || item?.type === 'throwable') {
       if (item.damage) {
         stats.push(t('ui.item.damage', { min: item.damage.min, max: item.damage.max }));
       }
-      if ((item.burst ?? 1) > 1) stats.push(t('ui.item.burst', { n: item.burst }));
+      if ((item.burst ?? 1) > 1) stats.push(t('ui.item.burst', { n: item.burst ?? 0 }));
       if (item.range) stats.push(t('ui.item.range', { n: item.range }));
       if (item.pen !== undefined) {
         stats.push(t('ui.inventory.detail.pen', { pen: item.pen }));
@@ -487,11 +756,12 @@ export function renderCraft(root, options = {}) {
     return stats;
   }
 
+  /** @param {any} craftData */
   function rememberItemDefs(craftData) {
     for (const def of craftData?.items ?? []) {
       itemDefs.set(def.id, def);
     }
-    const sets = craftData?.armorSets;
+    const sets = /** @type {CraftArmorCatalog | undefined} */ (craftData?.armorSets);
     if (sets) {
       armorTiers = sets.tiers ?? null;
       armorSetsById.clear();
@@ -501,12 +771,20 @@ export function renderCraft(root, options = {}) {
 
   // Equipped pieces of one set; the tier preview and the character sheet agree
   // because both count the same equipped rows.
+  /**
+   * @param {string} setId
+   * @returns {number}
+   */
   function equippedSetCount(setId) {
     return inventory.filter(
       (row) => row.equippedSlot && row.item?.setId === setId,
     ).length;
   }
 
+  /**
+   * @param {CraftArmorSet} set
+   * @returns {string[]}
+   */
   function setTierLines(set) {
     const tiers = set.tiers ?? armorTiers?.[set.weightClass] ?? [];
     return tiers.map((tier) => {
@@ -539,6 +817,7 @@ export function renderCraft(root, options = {}) {
     }
   }
 
+  /** @param {string} tab */
   function setActiveTab(tab) {
     if (activeTab === tab) return;
     activeTab = tab;
@@ -699,6 +978,10 @@ export function renderCraft(root, options = {}) {
     list.append(table);
   }
 
+  /**
+   * @param {CraftTrainingOffer} offer
+   * @returns {HTMLElement}
+   */
   function buildTrainingRow(offer) {
     const row = document.createElement('div');
     row.className = `craft-training-row${offer.known ? ' known' : ''}`;
@@ -754,6 +1037,7 @@ export function renderCraft(root, options = {}) {
     return row;
   }
 
+  /** @param {CraftTrainingOffer} offer */
   async function learn(offer) {
     if (busy || !offer.canBuy) return;
     busy = true;
@@ -784,6 +1068,10 @@ export function renderCraft(root, options = {}) {
     render();
   }
 
+  /**
+   * @param {CraftInventoryRow} entry
+   * @returns {HTMLElement}
+   */
   function buildUpgradeCard(entry) {
     const card = document.createElement('div');
     card.className = 'craft-card upgrade-card';
@@ -793,12 +1081,12 @@ export function renderCraft(root, options = {}) {
     const icon = itemIcon(entry.item, '❓', 'upgrade-weapon-icon item-icon');
     const name = document.createElement('h3');
     name.className = 'craft-card-name upgrade-weapon-name';
-    name.textContent = t(entry.item.nameKey);
+    name.textContent = t(entry.item?.nameKey ?? '');
     header.append(icon, name);
 
     const options = document.createElement('div');
     options.className = 'upgrade-options';
-    for (const option of entry.upgradeOptions) {
+    for (const option of entry.upgradeOptions ?? []) {
       options.append(buildUpgradeRow(entry, option));
     }
 
@@ -806,6 +1094,11 @@ export function renderCraft(root, options = {}) {
     return card;
   }
 
+  /**
+   * @param {CraftInventoryRow} entry
+   * @param {CraftUpgradeOption} option
+   * @returns {HTMLElement}
+   */
   function buildUpgradeRow(entry, option) {
     const maxed = option.level >= option.maxLevel;
     const money = character?.money ?? 0;
@@ -887,6 +1180,10 @@ export function renderCraft(root, options = {}) {
     return row;
   }
 
+  /**
+   * @param {CraftInventoryRow} entry
+   * @param {CraftUpgradeOption} option
+   */
   async function applyUpgrade(entry, option) {
     if (busy) return;
     busy = true;
@@ -906,7 +1203,7 @@ export function renderCraft(root, options = {}) {
       inventory = data.inventory ?? inventory;
       options.onCharacterUpdated?.(character);
       notice = t('ui.craft.upgrade.done', {
-        name: t(entry.item.nameKey),
+        name: t(entry.item?.nameKey ?? ''),
         stat: t(`ui.inventory.upgrade.${option.stat}`),
         value: formatUpgradeValue(option, data.level ?? option.level + 1),
       });
@@ -918,8 +1215,10 @@ export function renderCraft(root, options = {}) {
   }
 
   function buildJobPanel() {
+    const job = activeJob;
     const panel = document.createElement('div');
-    panel.className = `craft-job${activeJob.ready ? ' ready' : ''}`;
+    if (!job) return panel;
+    panel.className = `craft-job${job.ready ? ' ready' : ''}`;
 
     const title = document.createElement('h3');
     title.className = 'craft-job-title';
@@ -927,7 +1226,7 @@ export function renderCraft(root, options = {}) {
 
     const name = document.createElement('p');
     name.className = 'craft-job-name';
-    name.textContent = t(activeJob.nameKey);
+    name.textContent = t(job.nameKey);
 
     const timer = document.createElement('p');
     timer.className = 'craft-job-timer';
@@ -941,7 +1240,7 @@ export function renderCraft(root, options = {}) {
         stopJobTimer();
         return;
       }
-      const left = Math.max(0, Date.parse(activeJob.finishesAt) - Date.now());
+      const left = Math.max(0, Date.parse(job.finishesAt) - Date.now());
       timer.textContent = left > 0
         ? t('ui.craft.job.remaining', { time: formatDuration(left) })
         : t('ui.craft.job.ready');
@@ -952,7 +1251,7 @@ export function renderCraft(root, options = {}) {
     claimBtn.addEventListener('click', claim);
     panel.append(title, name, timer, claimBtn);
     update();
-    if (!activeJob.ready) jobTimer = setInterval(update, 1000);
+    if (!job.ready) jobTimer = setInterval(update, 1000);
     return panel;
   }
 
@@ -989,6 +1288,10 @@ export function renderCraft(root, options = {}) {
     render();
   }
 
+  /**
+   * @param {CraftRecipe} recipe
+   * @returns {HTMLElement}
+   */
   function buildOutputPanel(recipe) {
     const item = outputItem(recipe);
     const panel = document.createElement('div');
@@ -1061,7 +1364,12 @@ export function renderCraft(root, options = {}) {
   // Recipes are browsed by item level: one section per tier, so a level-6 player
   // is not scrolling past tier-8 gear. `shown` is already level-sorted, so the
   // sections inherit the current sort direction.
+  /**
+   * @param {CraftRecipe[]} shown
+   * @returns {CraftLevelGroup[]}
+   */
   function levelGroups(shown) {
+    /** @type {Map<number, CraftLevelGroup>} */
     const groups = new Map();
     for (const recipe of shown) {
       const level = outputItem(recipe).level ?? 0;
@@ -1072,6 +1380,10 @@ export function renderCraft(root, options = {}) {
     return [...groups.values()];
   }
 
+  /**
+   * @param {CraftLevelGroup} group
+   * @returns {HTMLElement}
+   */
   function buildLevelGroup(group) {
     const section = document.createElement('section');
     section.className = 'craft-level-group';
@@ -1109,6 +1421,10 @@ export function renderCraft(root, options = {}) {
     return section;
   }
 
+  /**
+   * @param {CraftArmorGroup} group
+   * @returns {HTMLElement}
+   */
   function buildSetGroup(group) {
     const section = document.createElement('section');
     section.className = 'craft-set-group';
@@ -1144,6 +1460,10 @@ export function renderCraft(root, options = {}) {
     return section;
   }
 
+  /**
+   * @param {CraftRecipe} recipe
+   * @returns {HTMLElement}
+   */
   function buildCard(recipe) {
     const item = outputItem(recipe);
     const expanded = expandedRecipeId === recipe.recipeId;
@@ -1316,8 +1636,8 @@ export function renderCraft(root, options = {}) {
     if (result?.ok) {
       resultEl.className = 'craft-created';
       resultEl.textContent = t('ui.craft.created', {
-        name: itemName(result.itemId),
-        qty: result.qty,
+        name: itemName(result.itemId ?? ''),
+        qty: result.qty ?? 0,
       });
     } else if (result) {
       resultEl.className = 'craft-error';
@@ -1329,6 +1649,7 @@ export function renderCraft(root, options = {}) {
     return card;
   }
 
+  /** @param {CraftRecipe} recipe */
   async function craft(recipe) {
     if (busy || !recipe.canCraft) return;
     busy = true;

@@ -2,6 +2,7 @@
 
 import { spriteIcon } from './icons.js';
 
+/** @type {Record<string, string>} */
 export const PROFESSION_ICONS = {
   stalker: '🥾',
   engineer: '🔧',
@@ -12,6 +13,7 @@ export const PROFESSION_ICONS = {
   psionik: '🧠',
 };
 
+/** @type {Record<string, string>} */
 export const PROFESSION_ICON_IMAGES = {
   engineer: '/assets/icons/professions/engineer.png',
   medic: '/assets/icons/professions/medic.png',
@@ -22,6 +24,11 @@ export const PROFESSION_ICON_IMAGES = {
   scavenger: '/assets/icons/professions/scavenger.png',
 };
 
+/**
+ * @param {string} id
+ * @param {string} [className]
+ * @returns {HTMLElement}
+ */
 export function professionIconElement(id, className = 'profession-icon') {
   const fallback = PROFESSION_ICONS[id] ?? '•';
   const source = PROFESSION_ICON_IMAGES[id];
@@ -32,6 +39,11 @@ export function professionIconElement(id, className = 'profession-icon') {
   return span;
 }
 
+/**
+ * @param {string} id
+ * @param {string} [className]
+ * @returns {string}
+ */
 export function professionIconHtml(id, className = 'profession-icon') {
   const fallback = PROFESSION_ICONS[id] ?? '•';
   const source = PROFESSION_ICON_IMAGES[id];

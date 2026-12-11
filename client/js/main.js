@@ -41,23 +41,54 @@ import { renderMissions } from './screens/missions.js';
 import { renderDungeonResult } from './screens/dungeon-result.js';
 import { showTravelEncounter } from './screens/travel-encounter.js';
 
-const root = document.getElementById('screen-root');
+/**
+ * @typedef {import('./screens/character.js').CharacterSheet & {
+ *   id: number,
+ *   location_id: string,
+ * }} Character
+ */
 
+/**
+ * @typedef {object} Account
+ * @property {string} login
+ * @property {number | null} [activeCharacterId]
+ */
+
+/**
+ * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
+ *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
+ *   | 'dungeon-result' | 'missions' | 'perks' | 'faction' | 'quests'
+ *   | 'lobby' | 'battle-map' | 'feed'} ScreenName
+ */
+
+const rootEl = document.getElementById('screen-root');
+if (!rootEl) throw new Error('screen-root missing');
+const root = rootEl;
+
+/** @type {Character | null} */
 let character = null;
 // v0.4: logged-in account and the characters it owns.
+/** @type {Account | null} */
 let account = null;
+/** @type {import('./screens/character-select.js').SelectCharacterRow[]} */
 let characters = [];
 // v0.3: a tab without the single-tab lock must not render or call game APIs.
 let tabLocked = true;
 // Current screen: 'auth' | 'select' | 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'faction' | 'quests' | 'craft' | 'lobby' | 'battle-map'.
+/** @type {ScreenName} */
 let screen = 'auth';
+/** @type {string | null} */
 let currentLocationId = null;
+/** @type {string | null} */
 let currentBattleId = null;
+/** @type {string | null} */
 let currentShopId = null;
 // v0.22: map focus comes from a quest objective or a foreign location preview.
+/** @type {string | null} */
 let currentMapFocusId = null;
 // Screen parameters are kept for the browser history entry and for restoring
 // the same view after Back/Forward.
+/** @type {string | null} */
 let currentParam = null;
 // In-memory view state survives screen switches but not a page reload. Screen
 // modules receive it as `initialState` and report changes through
@@ -66,12 +97,15 @@ const viewStates = new Map();
 const scrollPositions = new Map();
 let historyReady = false;
 // v0.9: the quest rail passes the clicked quest id into the quest log.
+/** @type {string | null} */
 let currentQuestId = null;
 // v0.5: the same craft screen can be opened as the Zarya workshop.
 let craftTitleKey = 'ui.craft.title';
 // v0.2-C2b: payload for the dungeon end screen (completed rewards or failed exit).
+/** @type {any} */
 let currentDungeonResult = null;
 // v0.2-C2b-fix: dungeon of the battle in progress, kept for the failed screen.
+/** @type {string | null} */
 let currentDungeonId = null;
 
 // v0.5-fix: reloading on a normal screen used to dump the player on the
@@ -84,6 +118,10 @@ const RESUMABLE_SCREENS = new Set([
   'feed',
 ]);
 
+/**
+ * @param {ScreenName} next
+ * @param {string | null} param
+ */
 function rememberScreen(next, param) {
   if (!RESUMABLE_SCREENS.has(next)) return;
   try {
@@ -104,6 +142,7 @@ function clearRememberedScreen() {
   }
 }
 
+/** @returns {boolean} */
 function resumeScreen() {
   let saved = null;
   try {
@@ -120,7 +159,7 @@ function resumeScreen() {
   if (saved.screen === 'craft' && saved.craftTitleKey) {
     craftTitleKey = saved.craftTitleKey;
   }
-  go(saved.screen, saved.param ?? null);
+  go(/** @type {ScreenName} */ (saved.screen), saved.param ?? null);
   return true;
 }
 
@@ -128,15 +167,28 @@ function openDefaultScreen() {
   if (!resumeScreen()) go('character');
 }
 
+/**
+ * @param {string} name
+ * @param {string | null} [param]
+ * @returns {string}
+ */
 function viewKey(name, param = null) {
   if (name === 'location' || name === 'shop') return `${name}:${param ?? ''}`;
   return name;
 }
 
+/**
+ * @param {string} name
+ * @returns {Record<string, any>}
+ */
 function getViewState(name) {
   return viewStates.get(viewKey(name)) ?? {};
 }
 
+/**
+ * @param {string} name
+ * @param {Record<string, any>} patch
+ */
 function setViewState(name, patch) {
   viewStates.set(viewKey(name), { ...getViewState(name), ...patch });
 }
@@ -153,6 +205,7 @@ function restoreScroll() {
   });
 }
 
+/** @param {ScreenName} name */
 function navGroupForScreen(name) {
   if (name === 'map') return 'map';
   if (name === 'quests') return 'quests';
@@ -186,10 +239,11 @@ function syncGameNav() {
   }
   const locationBtn = nav.querySelector('[data-nav="location"]');
   if (locationBtn instanceof HTMLButtonElement) {
-    locationBtn.disabled = !character.location_id;
+    locationBtn.disabled = !character?.location_id;
   }
 }
 
+/** @param {string} key */
 function navigateFromNav(key) {
   if (!character) return;
   if (key === 'character') {
@@ -219,6 +273,11 @@ function syncUrl() {
   );
 }
 
+/**
+ * @param {ScreenName} next
+ * @param {string | null} [param]
+ * @param {{ history?: 'none' }} [options]
+ */
 function go(next, param = null, options = {}) {
   const previousScreen = screen;
   // The lobby socket dies with the screen: the server treats a disconnect as
@@ -275,6 +334,7 @@ async function startArenaBattle() {
   root.querySelector('.battle-arena-error')?.remove();
   const err = document.createElement('p');
   err.className = 'battle-arena-error';
+  /** @type {Record<string, string>} */
   const arenaErrors = {
     no_weapon: 'ui.battle.error.no_weapon',
     arena_cooldown: 'ui.battle.error.arena_cooldown',
@@ -287,6 +347,7 @@ async function startArenaBattle() {
 
 // v0.5: shared post-travel routing. A mob battle wins over a road patrol;
 // otherwise a patrol chat appears and the player chooses to attack or pass.
+/** @param {any} result */
 function handleTravelResult(result) {
   character = result.character;
   if (result.battle) {
@@ -332,6 +393,7 @@ async function logoutToAuth() {
 // player through every in-game menu, not just map/location. Login, character
 // selection/creation and the battle board keep the whole screen.
 const RAIL_HIDDEN = new Set(['auth', 'select', 'create', 'battle-map', 'battle-result']);
+/** @type {any} */
 let railLocation = null;
 let railLocationAt = 0;
 
@@ -425,7 +487,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       },
       onCharactersChanged: (list) => {
         characters = list;
-        if (character && !list.some((c) => c.id === character.id)) {
+        if (character && !list.some((c) => c.id === character?.id)) {
           character = null;
           stopRegenPoll();
         }
@@ -471,7 +533,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onQuests: () => go('quests'),
       onQuestsChanged: () => { void refreshRightRail(); },
       onTraveled: (result) => handleTravelResult(result),
-      focusLocationId: currentMapFocusId,
+      focusLocationId: currentMapFocusId ?? undefined,
       initialState: getViewState('map'),
       onStateChange: (patch) => setViewState('map', patch),
     });
@@ -504,19 +566,19 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     });
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
-      onBack: () => go('location', character.location_id),
+      onBack: () => go('location', character?.location_id ?? null),
       initialState: getViewState(`shop:${currentShopId}`),
       onStateChange: (patch) => setViewState(`shop:${currentShopId}`, patch),
     });
   } else if (screen === 'bank') {
     renderBank(root, {
-      onBack: () => go('location', character.location_id),
+      onBack: () => go('location', character?.location_id ?? null),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'contracts') {
     renderContracts(root, {
-      onBack: () => go('location', character.location_id),
+      onBack: () => go('location', character?.location_id ?? null),
       onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
@@ -524,9 +586,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     // v0.2-C6b: crafting changes money and inventory, so the cached character
     // is refreshed from the POST reply; the other two routes are shortcuts.
     renderCraft(root, {
-      onBack: () => go('location', character.location_id),
+      onBack: () => go('location', character?.location_id ?? null),
       onInventory: () => go('character'),
-      onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       titleKey: craftTitleKey,
       initialState: getViewState('craft'),
@@ -542,7 +603,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     // the cached character is refreshed from the POST reply.
     renderPerks(root, {
       onBack: () => go('character'),
-      onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       initialState: getViewState('perks'),
       onStateChange: (patch) => setViewState('perks', patch),
@@ -552,10 +612,9 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     // refreshed from the POST reply.
     renderQuests(root, {
       onBack: () => go('character'),
-      onCharacter: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       onQuestsChanged: () => { void refreshRightRail(); },
-      focusQuestId: currentQuestId,
+      focusQuestId: currentQuestId ?? undefined,
       onShowOnMap: (locationId) => go('map', locationId),
       initialState: getViewState('quests'),
       onStateChange: (patch) => setViewState('quests', patch),
@@ -567,7 +626,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderDungeon(root, {
       onLocation: (id) => go('location', id ?? character?.location_id),
       onCharacter: () => go('character'),
-      onInventory: () => go('character'),
       onBattle: (battleId, dungeonId) => {
         currentDungeonId = dungeonId ?? null;
         go('battle-map', battleId);
@@ -642,7 +700,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else {
     renderCharacter(root, character, {
       onOpenMap: () => go('map'),
-      onLocation: () => go('location', character.location_id),
+      onLocation: () => go('location', character?.location_id ?? null),
       onOpenPerks: () => go('perks'),
       onOpenQuests: () => go('quests'),
       onOpenFaction: () => go('faction'),
@@ -660,6 +718,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
 // Mutation replies (perks, bank, quests, profession) return the character row
 // but not the GET-only `regen` block; keep the last known rate so the sheet does
 // not lose its regeneration line until the next poll.
+/** @param {Character} updated */
 function applyCharacterUpdate(updated) {
   if (!updated) return;
   character = {
@@ -687,6 +746,7 @@ async function loadCharacter() {
 // presence signal and the client update: the server grants at most one tick per
 // minute, and a hidden/closed tab simply stops asking.
 const REGEN_POLL_MS = 60_000;
+/** @type {ReturnType<typeof setInterval> | null} */
 let regenTimer = null;
 
 function startRegenPoll() {
@@ -724,8 +784,10 @@ async function refreshOnlineRegen() {
   }
 }
 
+/** @type {ReturnType<typeof setTimeout> | null} */
 let radiationToastTimer = null;
 
+/** @param {number} lost */
 function showRadiationTick(lost) {
   let toast = document.getElementById('radiation-toast');
   if (!toast) {
@@ -750,6 +812,7 @@ function showRadiationTick(lost) {
 
 // Targeted HP refresh: re-rendering the whole screen would reset scroll and the
 // selected inventory row once a minute.
+/** @param {Character} next */
 function updateHpBars(next) {
   for (const bar of document.querySelectorAll('.hp-bar:not(.battle-hp-bar)')) {
     const inSheet = bar.closest('.char-sheet') !== null;

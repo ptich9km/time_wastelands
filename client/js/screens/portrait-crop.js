@@ -7,10 +7,25 @@ export const CROP_VIEW = 320;
 export const CROP_OUTPUT = 128;
 const MAX_ZOOM = 4;
 
+/**
+ * @param {number} width
+ * @param {number} height
+ * @param {number} [view]
+ * @returns {number}
+ */
 export function minCoverScale(width, height, view = CROP_VIEW) {
   return Math.max(view / width, view / height);
 }
 
+/**
+ * @param {number} x
+ * @param {number} y
+ * @param {number} scale
+ * @param {number} width
+ * @param {number} height
+ * @param {number} [view]
+ * @returns {{ x: number, y: number }}
+ */
 export function clampCropOffset(x, y, scale, width, height, view = CROP_VIEW) {
   const drawnW = width * scale;
   const drawnH = height * scale;
@@ -20,6 +35,12 @@ export function clampCropOffset(x, y, scale, width, height, view = CROP_VIEW) {
   };
 }
 
+/**
+ * @param {number} width
+ * @param {number} height
+ * @param {number} [view]
+ * @returns {{ scale: number, x: number, y: number }}
+ */
 export function centeredCrop(width, height, view = CROP_VIEW) {
   const scale = minCoverScale(width, height, view);
   const offset = clampCropOffset(
@@ -33,6 +54,12 @@ export function centeredCrop(width, height, view = CROP_VIEW) {
   return { scale, ...offset };
 }
 
+/**
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HTMLImageElement} image
+ * @param {{ x: number, y: number, scale: number }} state
+ * @param {number} [view]
+ */
 function drawCrop(ctx, image, state, view = CROP_VIEW) {
   ctx.clearRect(0, 0, view, view);
   ctx.fillStyle = '#1a1614';
@@ -40,6 +67,11 @@ function drawCrop(ctx, image, state, view = CROP_VIEW) {
   ctx.drawImage(image, state.x, state.y, image.width * state.scale, image.height * state.scale);
 }
 
+/**
+ * @param {HTMLCanvasElement} canvas
+ * @param {MouseEvent} event
+ * @returns {{ x: number, y: number }}
+ */
 function canvasPoint(canvas, event) {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -51,6 +83,10 @@ function canvasPoint(canvas, event) {
 /**
  * Opens a modal over the current page. Resolves with a PNG data URL or null
  * when the user cancels.
+ */
+/**
+ * @param {File} file
+ * @returns {Promise<string | null>}
  */
 export function openPortraitCrop(file) {
   return new Promise((resolve, reject) => {
@@ -64,6 +100,7 @@ export function openPortraitCrop(file) {
       let state = centeredCrop(image.naturalWidth, image.naturalHeight);
       const minScale = state.scale;
       let dragging = false;
+      /** @type {{ x: number, y: number } | null} */
       let last = null;
 
       const overlay = document.createElement('div');
@@ -102,9 +139,12 @@ export function openPortraitCrop(file) {
       overlay.append(dialog);
       document.body.append(overlay);
 
-      const paint = () => drawCrop(ctx, image, state);
+      const paint = () => {
+        if (ctx) drawCrop(ctx, image, state);
+      };
       paint();
 
+      /** @param {string | null} value */
       const close = (value) => {
         overlay.remove();
         URL.revokeObjectURL(url);
@@ -116,12 +156,12 @@ export function openPortraitCrop(file) {
         if (event.target === overlay) close(null);
       });
 
-      canvas.addEventListener('pointerdown', (event) => {
+      canvas.addEventListener('pointerdown', (/** @type {PointerEvent} */ event) => {
         dragging = true;
         last = canvasPoint(canvas, event);
         canvas.setPointerCapture(event.pointerId);
       });
-      canvas.addEventListener('pointermove', (event) => {
+      canvas.addEventListener('pointermove', (/** @type {PointerEvent} */ event) => {
         if (!dragging || !last) return;
         const point = canvasPoint(canvas, event);
         const offset = clampCropOffset(
@@ -143,7 +183,7 @@ export function openPortraitCrop(file) {
       canvas.addEventListener('pointercancel', stopDrag);
       canvas.addEventListener(
         'wheel',
-        (event) => {
+        (/** @type {WheelEvent} */ event) => {
           event.preventDefault();
           const point = canvasPoint(canvas, event);
           const imageX = (point.x - state.x) / state.scale;
@@ -171,6 +211,7 @@ export function openPortraitCrop(file) {
         out.height = CROP_OUTPUT;
         const ratio = CROP_OUTPUT / CROP_VIEW;
         const outCtx = out.getContext('2d');
+        if (!outCtx) return;
         outCtx.drawImage(
           image,
           state.x * ratio,

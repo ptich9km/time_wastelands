@@ -13,7 +13,7 @@
 ## Source of truth
 - `README.md` is a high-level player/launcher overview and can lag behind later systems; `specs/spec-10b.txt` is the last spec file in the repo, and the v0.2 perk work (B1a/B1b) has no spec file, so executable code and tests are the contract. Executable code wins over prose.
 - No bundler: `client/` is served as static ES modules by `server/index.ts`. `npm run build` runs `tsc` (server/tests) and `tsc -p client/tsconfig.json` (JSDoc + `checkJs`); no JS is emitted.
-- No lint, formatter, CI, pre-commit, or `opencode.json` config exists here.
+- Lint is Biome 2.6 (`npm run lint`, `biome.json`; the formatter is intentionally off). CI is `.github/workflows/ci.yml` on Node 22 and runs lint, tests, both typechecks, the strict client subset and the data/i18n validators. There is no pre-commit hook. `opencode.json` holds the project-local Playwright MCP server.
 
 ## Commands
 ```bash
@@ -60,7 +60,7 @@ find client/js -name '*.js' -exec node --check {} \;
 
 ## Runtime and DB
 - `server/index.ts` is the real entry: load data/i18n → open DB → register REST + WS routes → serve `client/` statically on fixed port 3000.
-- Only one character exists (`id = 1`) in `game.db` (WAL mode). Tests use `:memory:`.
+- `game.db` is WAL mode and holds real accounts with up to 6 characters each; a save with zero accounts still runs in legacy mode. Tests use `:memory:`.
 - `openDb()` applies explicit migrations for `battle_sessions.synced_at` and `rewards_json`; `CREATE TABLE IF NOT EXISTS` alone will not add columns to old DBs.
 
 ## Battle wiring
@@ -259,7 +259,7 @@ find client/js -name '*.js' -exec node --check {} \;
 - Tests: `tests/v03-craft-jobs.test.ts` (entity + REST), plus craft/trainer cases in `tests/client-screens.test.js`.
 
 ## v0.4 accounts (auth, up to 6 characters per account)
-- `accounts` (login COLLATE NOCASE unique, scrypt `password_hash` + `salt`) and `sessions` (token, account_id, selected `character_id`) live in `schema.sql`; the session cookie is `tw_sid` (HttpOnly, SameSite=Lax, 30 days). No cookie dependency: `parseCookies` in `server/auth/accounts.ts`.
+- `accounts` (login COLLATE NOCASE unique, scrypt `password_hash` + `salt`) and `sessions` (token, account_id, selected `character_id`) live in `schema.sql`; the session cookie is `tw_sid` (HttpOnly, SameSite=Lax, 30 days; `Secure` only when `[server] secureCookies = true`, because plain-HTTP LAN play would drop the cookie). `[server] trustProxy` feeds Fastify so `req.ip` is the real client behind a reverse proxy. No cookie dependency: `parseCookies` in `server/auth/accounts.ts`.
 - `characters.account_id` is nullable. While the DB has **zero accounts** the server runs in legacy mode: `/api/*` needs no cookie and the oldest character is active (this keeps the whole test suite and pre-v0.4 saves working). The first registered account adopts all orphan characters.
 - Request-scoped character: `installCharacterContext(app)` adds an `onRequest` auth hook plus an `onRoute` wrapper that runs each handler inside `runWithCharacter(...)` (AsyncLocalStorage, `server/db/context.ts`). Repositories call `activeCharacterId(db)`: inside a request it is the session's character (0 when none is selected), outside a request it falls back to the oldest character.
 - Guard: `/api/auth/*`, `/api/i18n/*` and `/health` are public; every other `/api/*` and `/ws/*` answers 401 `unauthorized` without a valid session once an account exists.
@@ -825,6 +825,11 @@ find client/js -name '*.js' -exec node --check {} \;
   (`specialWeapons.rocketBlast`, default radius 1 / neighbour 0.5). A ground
   shot includes the centre; a miss deals no blast damage but still gets a
   projectile and impact mark. Grenades/flares write `meta.blast` too.
+- v0.52: the same blast runs in `runEnemyTurn`. A mob participant whose
+  `equipment.weaponId` resolves (via `findWeapon`) to a launcher fires one
+  blast per shoot action, centred on the last hit hex, with the direct target
+  skipped. Data-only mobs have `weaponId: null` and stay single-target;
+  generated actors and patrols carry real weapons, so they do blast.
 - All 32 launchers have `charges: 1` and `burst: 1`: one rocket per magazine,
   then the normal reload. `scripts/add-real-launchers.py` keeps that in sync.
 - Launchers use dedicated `ammo_rocket` (`ammoType: "rocket"`), not

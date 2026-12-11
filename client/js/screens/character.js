@@ -18,6 +18,131 @@ import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
 
+
+/**
+ * @typedef {object} StatBreakdown
+ * @property {number} base
+ * @property {number} [equipment]
+ * @property {number} [armorSet]
+ * @property {number} [profession]
+ * @property {number} [perk]
+ * @property {number} [set]
+ * @property {number} total
+ */
+
+/**
+ * @typedef {object} SkillRow
+ * @property {string} skillType
+ * @property {number} value
+ * @property {number} uses
+ * @property {number} [cap]
+ * @property {number} [percent]
+ * @property {number} [need]
+ * @property {boolean} [maxed]
+ * @property {number} [bonus]
+ * @property {number} [damageBonus]
+ */
+
+/**
+ * @typedef {object} CharacterSheet
+ * @property {string} name
+ * @property {string} gender
+ * @property {number} level
+ * @property {number} xp
+ * @property {number | null} [xpNext]
+ * @property {number} hp_current
+ * @property {number} hp_max
+ * @property {number} ap_max
+ * @property {number} [psi_max]
+ * @property {number} [psi_current]
+ * @property {number} money
+ * @property {string} location_id
+ * @property {number} str
+ * @property {number} agi
+ * @property {number} int
+ * @property {number} end
+ * @property {number} per
+ * @property {number} intel
+ * @property {number} perk_points
+ * @property {number} stat_points
+ * @property {string | null} [profession]
+ * @property {boolean} [psi_awakened]
+ * @property {string | null} [faction_id]
+ * @property {string | null} [armorClass]
+ * @property {StatBreakdown} [hpBreakdown]
+ * @property {StatBreakdown} [apBreakdown]
+ * @property {Record<string, StatBreakdown>} [statBreakdown]
+ * @property {{ setFlat?: number, perkFlat?: number, professionFlat?: number }} [armorBreakdown]
+ * @property {SkillRow[]} [skills]
+ * @property {{ perMinute: number, multiplier: number }} regen
+ * @property {{ range?: { min: number, max: number } | null, protection: number, damage: number }} [radiation]
+ * @property {{ rank: { nameKey: string } | null, totalMissions: number, next: { requiredMissions: number } | null }} [military]
+ * @property {{ rank: number, titleKey: string, points: number, nextRankPoints: number | null }} [professionRank]
+ */
+
+/**
+ * @typedef {object} InventoryItem
+ * @property {string} nameKey
+ * @property {string} [id]
+ * @property {string} [descriptionKey]
+ * @property {string} [type]
+ * @property {number} [level]
+ * @property {number} [armorLevel]
+ * @property {string} [setId]
+ * @property {number} price
+ * @property {string} [icon]
+ * @property {string} [iconImage]
+ * @property {{ level?: number }} [requirements]
+ * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
+ * @property {{ min: number, max: number }} [damage]
+ * @property {number} [burst]
+ * @property {number} [apCost]
+ * @property {number} [range]
+ * @property {number} [charges]
+ * @property {{ cells: number, capacityKg: number, loadReduction?: number }} [backpack]
+ */
+
+/**
+ * @typedef {object} InventoryEntry
+ * @property {number} inventoryId
+ * @property {string} [itemId]
+ * @property {string} [quality]
+ * @property {string | null} [equippedSlot]
+ * @property {{ current: number, max: number, base: number }} [condition]
+ * @property {InventoryItem} item
+ * @property {InventoryItem} [baseItem]
+ */
+
+/**
+ * @typedef {object} InventoryPayload
+ * @property {InventoryEntry[]} items
+ * @property {Record<string, { inventoryId: number }>} [equipped]
+ * @property {any} [armorSets]
+ */
+
+/**
+ * @typedef {object} FactionStatePayload
+ * @property {string | null} [membership]
+ * @property {{ id: string, icon?: string, nameKey: string, reputation: number }[]} [factions]
+ * @property {number} [reputationMax]
+ */
+
+/**
+ * @typedef {object} CharacterOptions
+ * Legacy nav hooks: v0.22 moved these shortcuts into the persistent game nav, so
+ * the screen no longer renders them, but the router and tests still pass them.
+ * @property {() => void} [onOpenMap]
+ * @property {() => void} [onLocation]
+ * @property {() => void} [onOpenQuests]
+ * @property {() => void} [onOpenPerks]
+ * @property {() => void} [onOpenFaction]
+ * @property {() => void} [onOpenLobby]
+ * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {{ tab?: string }} [initialState]
+ * @property {(patch: { tab?: string }) => void} [onStateChange]
+ */
+
+/** @type {('weapon'|'head'|'torso'|'jacket'|'legs'|'boots'|'backpack')[]} */
 const SLOT_ORDER = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots', 'backpack'];
 // Emoji fallbacks make an empty doll slot readable without generating another
 // icon atlas. Equipped items always use their real 32x32 sprite.
@@ -36,6 +161,7 @@ const CHARACTER_TABS = [
   { id: 'overview', labelKey: 'ui.character.tab.overview' },
   { id: 'equipment', labelKey: 'ui.character.tab.equipment' },
 ];
+/** @type {Record<string, string>} */
 const QUALITY_COLORS = {
   common: '#d4c9b8',
   blue: '#4a9eff',
@@ -43,6 +169,10 @@ const QUALITY_COLORS = {
   purple: '#b56cff',
 };
 
+/**
+ * @param {string | number} value
+ * @returns {string}
+ */
 function escapeAttr(value) {
   return String(value)
     .replaceAll('&', '&amp;')
@@ -51,6 +181,10 @@ function escapeAttr(value) {
     .replaceAll('>', '&gt;');
 }
 
+/**
+ * @param {StatBreakdown | null | undefined} breakdown
+ * @returns {string}
+ */
 function statBreakdownText(breakdown) {
   if (!breakdown) return '';
   const lines = [`${t('ui.stat.source.base')}: ${breakdown.base}`];
@@ -67,11 +201,14 @@ function statBreakdownText(breakdown) {
   return lines.join('\n');
 }
 
+/** @param {HTMLElement} host */
 function bindStatTooltips(host) {
   host.addEventListener('mouseover', (event) => {
-    const row = event.target instanceof Element
-      ? event.target.closest('[data-tooltip], [data-tooltip-html]')
-      : null;
+    const row = /** @type {HTMLElement | null} */ (
+      event.target instanceof Element
+        ? event.target.closest('[data-tooltip], [data-tooltip-html]')
+        : null
+    );
     if (!row) return;
     const text = row.dataset.tooltip;
     const html = row.dataset.tooltipHtml;
@@ -83,23 +220,31 @@ function bindStatTooltips(host) {
       ? event.target.closest('[data-tooltip], [data-tooltip-html]')
       : null;
     if (!row) return;
-    const next = event.relatedTarget instanceof Element
-      ? event.relatedTarget.closest('[data-tooltip], [data-tooltip-html]')
-      : null;
+    const next = /** @type {HTMLElement | null} */ (
+      event.relatedTarget instanceof Element
+        ? event.relatedTarget.closest('[data-tooltip], [data-tooltip-html]')
+        : null
+    );
     if (next && next === row) return;
     hideGameTooltip(row);
   });
 }
 
+/**
+ * @param {StatBreakdown | null | undefined} breakdown
+ * @returns {string}
+ */
 function lifeBreakdownText(breakdown) {
   if (!breakdown) return '';
   const lines = [`${t('ui.stat.source.base')}: ${breakdown.base}`];
-  for (const [key, labelKey] of [
+  /** @type {[keyof StatBreakdown, string][]} */
+  const sources = [
     ['equipment', 'ui.stat.source.gear'],
     ['perk', 'ui.stat.source.perk'],
     ['profession', 'ui.stat.source.profession'],
     ['set', 'ui.stat.source.set'],
-  ]) {
+  ];
+  for (const [key, labelKey] of sources) {
     const value = breakdown[key] ?? 0;
     if (value) lines.push(`${t(labelKey)}: ${value > 0 ? '+' : ''}${value}`);
   }
@@ -107,14 +252,21 @@ function lifeBreakdownText(breakdown) {
   return lines.join('\n');
 }
 
+/**
+ * @param {HTMLElement} host
+ * @param {HTMLElement} root
+ * @param {CharacterOptions} options
+ */
 function bindStatButtons(host, root, options) {
   host.addEventListener('click', async (event) => {
-    const button = event.target instanceof Element
-      ? event.target.closest('.stat-add')
-      : null;
+    const button = /** @type {HTMLButtonElement | null} */ (
+      event.target instanceof Element
+        ? event.target.closest('.stat-add')
+        : null
+    );
     if (!button) return;
     button.disabled = true;
-    const res = await spendStatPoint(button.dataset.stat).catch(() => ({
+    const res = await spendStatPoint(button.dataset.stat ?? '').catch(() => ({
       status: 0,
       data: null,
     }));
@@ -132,6 +284,13 @@ function bindStatButtons(host, root, options) {
 
 const STAT_CAP = 50;
 
+/**
+ * @param {string} key
+ * @param {number} value
+ * @param {StatBreakdown | null} [breakdown]
+ * @param {boolean} [canSpend]
+ * @returns {string}
+ */
 function statRow(key, value, breakdown = null, canSpend = false) {
   const buffed = breakdown && breakdown.total !== breakdown.base;
   const tip = buffed ? statBreakdownText(breakdown) : '';
@@ -151,35 +310,55 @@ function statRow(key, value, breakdown = null, canSpend = false) {
 // `level × 10`, so the bar shows the share of the current cap (it drops after a
 // level-up until the skill is retrained), the head shows the raw points and the
 // footer shows the cost of the next point plus the effect it buys.
+/**
+ * @param {string} skillType
+ * @returns {string}
+ */
 function skillKind(skillType) {
   return skillType.startsWith('weapon_') ? 'weapon' : skillType;
 }
 
+/**
+ * @param {SkillRow} skill
+ * @returns {string}
+ */
 function skillUsesText(skill) {
   if (skill.maxed) return t('ui.skill.max');
   return t(`ui.skill.uses.${skillKind(skill.skillType)}`, {
     uses: skill.uses,
-    need: skill.need,
+    need: skill.need ?? 0,
   });
 }
 
+/**
+ * @param {SkillRow} skill
+ * @returns {string}
+ */
 function skillBonusText(skill) {
-  const bonus = Number.isFinite(skill.bonus) ? skill.bonus : 0;
+  const bonus =
+    typeof skill.bonus === 'number' && Number.isFinite(skill.bonus)
+      ? skill.bonus
+      : 0;
   const texts = [t(`ui.skill.bonus.${skillKind(skill.skillType)}`, { bonus })];
-  if (Number.isFinite(skill.damageBonus)) {
+  if (typeof skill.damageBonus === 'number' && Number.isFinite(skill.damageBonus)) {
     texts.push(t('ui.skill.bonus.damage', { damage: Math.round(skill.damageBonus * 100) }));
   }
   return texts.join(' · ');
 }
 
 // v0.2-B3/B4: all 7 skills (5 weapons + armor + medicine), display only.
+/**
+ * @param {SkillRow[] | null | undefined} skills
+ * @returns {string}
+ */
 function skillsPanel(skills) {
   if (!Array.isArray(skills) || skills.length === 0) return '';
   const rows = skills
     .map((s) => {
       const uses = Number.isFinite(s.uses) ? s.uses : 0;
-      const cap = Number.isFinite(s.cap) ? s.cap : 100;
-      const percent = Number.isFinite(s.percent)
+      const cap =
+        typeof s.cap === 'number' && Number.isFinite(s.cap) ? s.cap : 100;
+      const percent = typeof s.percent === 'number' && Number.isFinite(s.percent)
         ? Math.max(0, Math.min(100, s.percent))
         : 0;
       return `
@@ -188,7 +367,7 @@ function skillsPanel(skills) {
           <span class="skill-name">${t(`ui.skill.${s.skillType}`)}</span>
           <span class="skill-level">${t('ui.skill.points', {
             value: s.value,
-            cap: s.cap,
+            cap,
             percent,
           })}</span>
         </div>
@@ -210,6 +389,11 @@ function skillsPanel(skills) {
     </div>`;
 }
 
+/**
+ * @param {HTMLElement} root
+ * @param {CharacterSheet} character
+ * @param {CharacterOptions} [options]
+ */
 export function renderCharacter(root, character, options = {}) {
   const hpTotal = character.hpBreakdown?.total ?? character.hp_max;
   const apTotal = character.apBreakdown?.total ?? character.ap_max;
@@ -230,8 +414,9 @@ export function renderCharacter(root, character, options = {}) {
   const xpNext = character.xpNext === null ? null : character.xpNext ?? 600 * character.level;
   const locationName = t(`location.${character.location_id}.name`);
   const requestedTab = options.initialState?.tab;
+  /** @type {string} */
   let activeTab = CHARACTER_TABS.some((tab) => tab.id === requestedTab)
-    ? requestedTab
+    ? /** @type {string} */ (requestedTab)
     : 'equipment';
   // Re-renders after a stat spend or equip change reuse the same options object;
   // keep the active tab there so the sheet does not jump back to equipment.
@@ -348,26 +533,29 @@ export function renderCharacter(root, character, options = {}) {
   const equipmentTab = el.querySelector('[data-tab-panel="equipment"]');
   // Duplicated Location/Quests/Map shortcuts are gone: the persistent game nav
   // owns them. Faction, perks and the optional lobby entry stay here.
-  if (options.onOpenPerks || options.onOpenFaction || options.onOpenLobby) {
+  const onOpenPerks = options.onOpenPerks;
+  const onOpenFaction = options.onOpenFaction;
+  const onOpenLobby = options.onOpenLobby;
+  if (onOpenPerks || onOpenFaction || onOpenLobby) {
     const nav = document.createElement('div');
     nav.className = 'screen-buttons char-controls';
-    if (options.onOpenFaction) {
+    if (onOpenFaction) {
       const factionBtn = document.createElement('button');
       factionBtn.className = 'btn btn-secondary';
       factionBtn.textContent = t('ui.location.button.faction');
       factionBtn.prepend(spriteIcon(['/assets/icons/ui/nav_faction.png'], '⚑', 'ui-icon'));
-      factionBtn.addEventListener('click', () => options.onOpenFaction());
+      factionBtn.addEventListener('click', () => onOpenFaction());
       nav.append(factionBtn);
     }
-    if (options.onOpenPerks) {
+    if (onOpenPerks) {
       const perksBtn = document.createElement('button');
       perksBtn.className = 'btn btn-secondary';
       perksBtn.textContent = t('ui.character.button.perks');
       perksBtn.prepend(spriteIcon(['/assets/icons/ui/nav_perks.png'], '✦', 'ui-icon'));
-      perksBtn.addEventListener('click', () => options.onOpenPerks());
+      perksBtn.addEventListener('click', () => onOpenPerks());
       nav.append(perksBtn);
     }
-    if (options.onOpenLobby) {
+    if (onOpenLobby) {
       // v0.3-LANa1b: hidden while a battle is active (the lobby must not be
       // entered mid-fight). GET /api/battle/active answers 404 when there is
       // none, so only that status reveals the entry.
@@ -376,7 +564,7 @@ export function renderCharacter(root, character, options = {}) {
       lobbyBtn.textContent = t('ui.lobby.button.open');
       lobbyBtn.prepend(spriteIcon(['/assets/icons/ui/nav_lobby.png'], '👥', 'ui-icon'));
       lobbyBtn.hidden = true;
-      lobbyBtn.addEventListener('click', () => options.onOpenLobby());
+      lobbyBtn.addEventListener('click', () => onOpenLobby());
       nav.append(lobbyBtn);
       getActiveBattle()
         .then(({ status }) => {
@@ -404,6 +592,7 @@ export function renderCharacter(root, character, options = {}) {
   gearStage.append(equipPanel, inventoryPanel);
   equipmentTab?.append(gearStage);
 
+  /** @param {{ inventoryId: number }} entry */
   async function unequipFromDoll(entry) {
     const res = await unequipItem(entry.inventoryId);
     if (res.status !== 200 || !res.data) {
@@ -424,6 +613,7 @@ export function renderCharacter(root, character, options = {}) {
     await refreshSheet();
   }
 
+  /** @type {InventoryPayload | null} */
   let inventoryData = null;
 
   async function refreshSheet() {
@@ -435,10 +625,12 @@ export function renderCharacter(root, character, options = {}) {
     }
   }
 
+  /** @param {InventoryPayload} data */
   function renderDoll(data) {
     inventoryData = { ...(inventoryData ?? {}), ...data };
     const armorSets = inventoryData.armorSets;
 
+    /** @type {InventoryItem[]} */
     const equippedItems = [];
     const entriesBySlot = new Map();
     for (const slot of SLOT_ORDER) {
@@ -452,9 +644,10 @@ export function renderCharacter(root, character, options = {}) {
 
     // One tooltip builder for the doll slots; the inventory grid has its own
     // richer hover card.
+    /** @param {InventoryEntry} entry */
     function itemTip(entry) {
       const tip = [];
-      const color = QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+      const color = QUALITY_COLORS[entry.quality ?? 'common'] ?? QUALITY_COLORS.common;
       tip.push(
         `<div class="tooltip-title" style="color:${color}">${escapeAttr(
           t(entry.item.nameKey),
@@ -485,7 +678,7 @@ export function renderCharacter(root, character, options = {}) {
           )}</div>`,
         );
       }
-      const set = setById(armorSets, entry.item.setId);
+      const set = setById(armorSets, entry.item.setId ?? null);
       if (set) {
         const pieces = equippedItems.filter(
           (piece) => piece.setId === entry.item.setId,
@@ -543,7 +736,9 @@ export function renderCharacter(root, character, options = {}) {
     totalsTitle.className = 'char-doll-totals-title';
     totalsTitle.textContent = t('ui.character.doll.title');
     totalsEl.append(totalsTitle);
-    for (const zone of ['head', 'torso', 'arms', 'legs']) {
+    /** @type {Array<'head'|'torso'|'arms'|'legs'>} */
+    const zones = ['head', 'torso', 'arms', 'legs'];
+    for (const zone of zones) {
       const row = document.createElement('div');
       row.className = 'char-doll-total-row';
       const base = totals[zone];
@@ -604,7 +799,7 @@ export function renderCharacter(root, character, options = {}) {
         name.className = 'equip-slot-name';
         name.textContent = t(entry.item.nameKey);
         name.style.color =
-          QUALITY_COLORS[entry.quality] ?? QUALITY_COLORS.common;
+          QUALITY_COLORS[entry.quality ?? 'common'] ?? QUALITY_COLORS.common;
         cell.append(iconWrap, name);
 
         const stats = itemStatsText(entry.item, entry.baseItem);
@@ -666,6 +861,7 @@ export function renderCharacter(root, character, options = {}) {
     renderDoll(data);
   })();
   const inventoryController = renderInventoryPanel(inventoryBody, {
+    /** @param {InventoryPayload} next */
     onChanged: (next) => {
       renderDoll(next);
       setTimeout(() => {
@@ -680,6 +876,10 @@ export function renderCharacter(root, character, options = {}) {
   const tabPanels = /** @type {HTMLElement[]} */ ([
     ...el.querySelectorAll('[data-tab-panel]'),
   ]);
+  /**
+   * @param {string} tab
+   * @param {boolean} [persist]
+   */
   const setTab = (tab, persist = true) => {
     if (!CHARACTER_TABS.some((entry) => entry.id === tab)) return;
     activeTab = tab;
@@ -725,15 +925,16 @@ export function renderCharacter(root, character, options = {}) {
     if (!factionEl) return;
     const { status, data } = await getFactionState().catch(() => ({ status: 0, data: null }));
     if (status !== 200 || !data) return;
-    const membership = data.membership ?? character.faction_id ?? null;
+    const state = /** @type {FactionStatePayload} */ (data);
+    const membership = state.membership ?? character.faction_id ?? null;
     const faction = membership
-      ? (data.factions ?? []).find((entry) => entry.id === membership)
+      ? (state.factions ?? []).find((entry) => entry.id === membership)
       : null;
     if (!faction) {
       factionEl.textContent = t('ui.character.faction_none');
       return;
     }
-    const max = data.reputationMax ?? 100;
+    const max = state.reputationMax ?? 100;
     factionEl.classList.remove('muted');
     factionEl.textContent = t('ui.character.faction_reputation', {
       faction: `${faction.icon} ${t(faction.nameKey)}`,

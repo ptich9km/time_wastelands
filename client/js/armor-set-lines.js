@@ -4,8 +4,39 @@
 
 import { t } from './i18n.js';
 
+/**
+ * @typedef {object} ArmorSetTier
+ * @property {string} type
+ * @property {number} value
+ * @property {number} pieces
+ */
+
+/**
+ * @typedef {object} ArmorSetLike
+ * @property {string} [id]
+ * @property {string} [stat]
+ * @property {string} [weightClass]
+ * @property {ArmorSetTier[]} [tiers]
+ * @property {string[]} [items]
+ */
+
+/**
+ * @typedef {object} ArmorSetsCatalog
+ * @property {ArmorSetLike[]} [sets]
+ * @property {Record<string, ArmorSetTier[]>} [tiers]
+ */
+
+/**
+ * @param {ArmorSetLike | null | undefined} set
+ * @param {ArmorSetsCatalog | null | undefined} armorSets
+ * @returns {string[]}
+ */
 export function setTierLines(set, armorSets) {
-  const tiers = set?.tiers ?? armorSets?.tiers?.[set?.weightClass] ?? [];
+  // Without a set there is no weight class to look up, so nothing to render.
+  if (!set) return [];
+  const tiers = set.tiers
+    ?? (set.weightClass ? armorSets?.tiers?.[set.weightClass] : undefined)
+    ?? [];
   return tiers.map((tier) => {
     const effect = tier.type === 'stat'
       ? t(`ui.stat.${set.stat}`)
@@ -23,6 +54,13 @@ export function setTierLines(set, armorSets) {
   });
 }
 
+/**
+ * @param {ArmorSetLike | null | undefined} set
+ * @param {ArmorSetsCatalog | null | undefined} armorSets
+ * @param {number} equippedPieces
+ * @param {number} [totalPieces]
+ * @returns {string[]}
+ */
 export function setPreviewLines(set, armorSets, equippedPieces, totalPieces = 5) {
   if (!set) return [];
   return [
@@ -31,6 +69,11 @@ export function setPreviewLines(set, armorSets, equippedPieces, totalPieces = 5)
   ];
 }
 
+/**
+ * @param {ArmorSetsCatalog | null | undefined} armorSets
+ * @param {string | null | undefined} setId
+ * @returns {ArmorSetLike | null}
+ */
 export function setById(armorSets, setId) {
   if (!armorSets || !setId) return null;
   return (armorSets.sets ?? []).find((entry) => entry.id === setId) ?? null;

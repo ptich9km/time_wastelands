@@ -796,7 +796,7 @@ export async function dungeonExit() {
 }
 
 /**
- * @param {string} room
+ * @param {number} room
  * @param {string} lang
  */
 export async function dungeonMove(room, lang) {
