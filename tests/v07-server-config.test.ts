@@ -9,6 +9,8 @@ import {
   deepMerge,
 } from '../server/schemas/server-config';
 import { loadGameData, loadServerConfig } from '../server/schemas/loader';
+import { clearedSessionCookie, sessionCookie } from '../server/auth/accounts';
+import { fastifyOptions } from '../server/http-options';
 import { minePack } from '../server/game/battle/mine';
 import type { DungeonRoom } from '../server/schemas/dungeons';
 
@@ -75,5 +77,46 @@ describe('v0.7 server config', () => {
     expect(minePack(room).length).toBe(2);
     expect(minePack(room, { multiplier: 100, max: 12 }).length).toBe(12);
     expect(minePack(room, { multiplier: 100, max: 16 }).length).toBe(16);
+  });
+});
+
+describe('v0.52 session cookie and proxy settings', () => {
+  it('defaults to plain-HTTP cookies and no proxy trust', () => {
+    const config = loadServerConfig(DATA_DIR);
+    expect(config.server.secureCookies).toBe(false);
+    expect(config.server.trustProxy).toBe(false);
+  });
+
+  it('accepts secure cookies and proxy trust from the file', () => {
+    const config = ServerConfigSchema.parse({
+      server: { secureCookies: true, trustProxy: true },
+    });
+    expect(config.server.secureCookies).toBe(true);
+    expect(config.server.trustProxy).toBe(true);
+  });
+
+  it('adds the Secure flag only when asked', () => {
+    expect(sessionCookie('abc')).not.toMatch(/Secure/);
+    expect(sessionCookie('abc')).toContain('HttpOnly');
+    expect(sessionCookie('abc')).toContain('SameSite=Lax');
+    expect(sessionCookie('abc', true)).toContain('; Secure');
+    expect(clearedSessionCookie()).not.toMatch(/Secure/);
+    expect(clearedSessionCookie(true)).toContain('; Secure');
+    expect(clearedSessionCookie(true)).toContain('Max-Age=0');
+  });
+
+  it('passes trustProxy and log level to Fastify', () => {
+    const plain = loadServerConfig(DATA_DIR);
+    expect(fastifyOptions(plain)).toMatchObject({
+      logger: { level: 'info' },
+      trustProxy: false,
+    });
+    const proxied = ServerConfigSchema.parse({
+      server: { trustProxy: true, logLevel: 'warn' },
+    });
+    expect(fastifyOptions(proxied)).toMatchObject({
+      logger: { level: 'warn' },
+      trustProxy: true,
+    });
   });
 });

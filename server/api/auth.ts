@@ -113,6 +113,12 @@ function sessionOf(app: FastifyInstance, req: FastifyRequest) {
 }
 
 export async function authRoutes(app: FastifyInstance): Promise<void> {
+  // v0.52: cookie hardening is opt-in through [server] secureCookies, because
+  // plain-HTTP LAN play would lose the session immediately with Secure set.
+  // Test servers build Fastify without the decoration, so default to false.
+  const secureCookies = app.hasDecorator('serverConfig')
+    ? app.serverConfig.server.secureCookies
+    : false;
   app.post<{ Body: unknown }>('/api/auth/register', async (req, reply) => {
     const body = (req.body ?? {}) as { login?: unknown; password?: unknown };
     const result = registerAccount(app.db, body.login, body.password);
@@ -121,7 +127,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(status).send({ error: result.error });
     }
     const token = createSession(app.db, result.account.id);
-    reply.header('set-cookie', sessionCookie(token));
+    reply.header('set-cookie', sessionCookie(token, secureCookies));
     const characters = listCharacters(app.db, result.account.id);
     return reply.status(201).send({
       account: { id: result.account.id, login: result.account.login },
@@ -144,7 +150,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
     clearLoginFailures(ip, login);
     const token = createSession(app.db, account.id);
-    reply.header('set-cookie', sessionCookie(token));
+    reply.header('set-cookie', sessionCookie(token, secureCookies));
     const characters = listCharacters(app.db, account.id);
     return {
       account: { id: account.id, login: account.login },
@@ -156,7 +162,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   app.post('/api/auth/logout', async (req, reply) => {
     const { token } = sessionOf(app, req);
     deleteSession(app.db, token);
-    reply.header('set-cookie', clearedSessionCookie());
+    reply.header('set-cookie', clearedSessionCookie(secureCookies));
     return { ok: true };
   });
 

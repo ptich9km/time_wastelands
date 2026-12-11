@@ -87,7 +87,6 @@
     "ignoredAbove": 70
   },
   "distance": {
-    "outsideRangeDivisor": 2,
     "sniper": {
       "pointBlank": 0.1,
       "plateauAt": 0.7
@@ -187,32 +186,26 @@
   "ai": {
     "aggressive": {
       "approach": true,
-      "stopAtRange": "weapon",
       "preferZone": "torso"
     },
     "coward": {
       "approach": true,
-      "stopAtRange": "weapon",
       "preferZone": "torso"
     },
     "brute": {
       "approach": true,
-      "stopAtRange": "weapon",
       "preferZone": "torso"
     },
     "skirmisher": {
       "approach": true,
-      "stopAtRange": "weapon",
       "preferZone": "head"
     },
     "pack": {
       "approach": true,
-      "stopAtRange": "weapon",
       "preferZone": "torso"
     },
     "support": {
       "approach": true,
-      "stopAtRange": "weapon",
       "preferZone": "torso"
     }
   },

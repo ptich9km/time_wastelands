@@ -2536,6 +2536,15 @@ export function runEnemyTurn(params: {
         if (!def) break;
         mob.ap -= attackCost;
 
+        // v0.52: generated actors and patrols carry a real weapon id, so a mob
+        // with a launcher fires an area rocket like the player does. Data-only
+        // mobs have no weaponId and keep their single-target attack.
+        const mobWeapon = findWeapon(items, mob.equipment.weaponId);
+        const mobRocket =
+          mobWeapon?.tags?.includes('rocket') === true ||
+          mobWeapon?.tags?.includes('launcher') === true;
+        let rocketHitHex: HexCoord | null = null;
+
         const distance = hexDistance(mob.hex, target.hex);
         // v0.2-A3: mobs also bypass dodge on a back hit; the same angle is
         // used for armor below.
@@ -2642,6 +2651,7 @@ export function runEnemyTurn(params: {
           rng,
         });
         Object.assign(target, zoneResult.newParticipant);
+        if (mobRocket) rocketHitHex = { ...target.hex };
         push(
           crit ? 'crit' : 'hit',
           t(crit ? 'battle.log.mob_shoot_crit' : 'battle.log.mob_shoot_hit', lang, {
@@ -2649,7 +2659,20 @@ export function runEnemyTurn(params: {
             dmg: finalDamage,
           }),
           mob.id,
-          { shot: true, targetId: target.id, damage: finalDamage },
+          {
+            shot: true,
+            targetId: target.id,
+            damage: finalDamage,
+            ...(mobRocket
+              ? {
+                  blast: {
+                    center: { ...target.hex },
+                    radius: config.specialWeapons.rocketBlast.radius,
+                    kind: 'rocket',
+                  },
+                }
+              : {}),
+          },
         );
         const targetName = target.characterName ?? target.id;
         const zoneName = t(`ui.battle.zone_hp.${decision.zone}`, lang);
@@ -2681,6 +2704,34 @@ export function runEnemyTurn(params: {
             break;
           }
         }
+        }
+        // v0.52: one blast per shoot action, centred on the last hex that was
+        // actually hit. The direct target is skipped because it already took
+        // the normal shot damage, exactly like the player's rocket path.
+        if (mobRocket && rocketHitHex && mobWeapon) {
+          const blastDamage = rollDamage({
+            weaponDamage: { min: def.attack.min, max: def.attack.max },
+            ammoBonus: 0,
+            rng,
+          });
+          applyRocketBlast({
+            state: next,
+            center: rocketHitHex,
+            baseDamage: blastDamage,
+            item: { level: weaponArmorLevel(mobWeapon), pen: mobWeapon.pen },
+            items,
+            config,
+            rng,
+            lang,
+            push,
+            armorSkillBonus: params.armorSkillBonus,
+            skipId: target.id,
+            includeCenter: false,
+          });
+          if (next.status !== 'active') {
+            battleEnded = true;
+            break;
+          }
         }
         if (battleEnded) break;
         continue;

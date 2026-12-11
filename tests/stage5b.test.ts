@@ -9,7 +9,6 @@ import {
   damageAfterArmor,
   rollPenetration,
   damageWithPenetration,
-  damageOutsideRange,
   xpForKill,
   xpToNextLevel,
   applyLevelUp,
@@ -217,19 +216,6 @@ describe('damageWithPenetration (пример из вики)', () => {
     expect(rollPenetration({ pen: 100, rng: () => 0.99 })).toBe(true);
     expect(rollPenetration({ pen: 40, rng: () => 0.39 })).toBe(true);
     expect(rollPenetration({ pen: 40, rng: () => 0.41 })).toBe(false);
-  });
-});
-
-describe('damageOutsideRange', () => {
-  const base = { config: cfg.distance, damageConfig: cfg.damage };
-  it('distance 5, range 5 → 100', () => {
-    expect(damageOutsideRange({ damage: 100, distanceHexes: 5, weaponRange: 5, ...base })).toBe(100);
-  });
-  it('distance 6, range 5, divisor 2 → 50', () => {
-    expect(damageOutsideRange({ damage: 100, distanceHexes: 6, weaponRange: 5, ...base })).toBe(50);
-  });
-  it('distance 8, range 5 → 12.5 → 13 (round)', () => {
-    expect(damageOutsideRange({ damage: 100, distanceHexes: 8, weaponRange: 5, ...base })).toBe(13);
   });
 });
 

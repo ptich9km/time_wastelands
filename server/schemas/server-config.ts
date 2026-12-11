@@ -22,8 +22,16 @@ export const ServerSectionSchema = z
     port: z.number().int().min(1).max(65535).default(3000),
     host: z.string().min(1).default('127.0.0.1'),
     logLevel: ServerLogLevelSchema.default('info'),
+    // v0.52: mark the session cookie Secure. Keep false for plain HTTP LAN
+    // play; enable it as soon as the server is reached over TLS.
+    secureCookies: z.boolean().default(false),
+    // v0.52: Fastify trustProxy. Enable when a reverse proxy (nginx, Caddy,
+    // cloudflared) terminates the connection, otherwise every client shares
+    // the proxy IP and the login rate-limit buckets them together. Fastify 5
+    // does not accept a hop count here, so this stays a boolean.
+    trustProxy: z.boolean().default(false),
   })
-  .default({ port: 3000, host: '127.0.0.1', logLevel: 'info' });
+  .default({ port: 3000, host: '127.0.0.1', logLevel: 'info', secureCookies: false, trustProxy: false });
 
 export const LoadSectionSchema = z
   .object({

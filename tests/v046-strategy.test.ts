@@ -145,6 +145,8 @@ describe('v0.46 strategic world', () => {
     ).toBe(0);
   });
 
+  // Eight full strategy ticks over 60 locations; ~5 s under parallel load on a
+  // slow machine, so the default 5 s timeout is not enough.
   it('can start a new war after a truce', () => {
     ensureStrategySeeded(db, gameData);
     for (const relation of listRelations(db)) {
@@ -161,7 +163,7 @@ describe('v0.46 strategic world', () => {
     expect(
       listFeedEvents(db, 200).some((event) => event.kind === 'faction_war'),
     ).toBe(true);
-  });
+  }, 30_000);
 
   it('applies bounded catch-up ticks', () => {    ensureStrategySeeded(db, gameData);
     ensureStrategyTick(db, gameData, 1_000, () => 0.9);

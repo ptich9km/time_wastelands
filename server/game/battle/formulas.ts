@@ -335,21 +335,6 @@ export function damageWithPenetration(params: {
   return Math.max(Math.round(final), params.damageConfig.minDamage);
 }
 
-// --- Distance (damage beyond weapon range) ---
-
-export function damageOutsideRange(params: {
-  damage: number;
-  distanceHexes: number;
-  weaponRange: number;
-  config: DistanceConfig;
-  damageConfig: DamageConfig;
-}): number {
-  if (params.distanceHexes <= params.weaponRange) return params.damage;
-  const divisor = params.config.outsideRangeDivisor;
-  const final = params.damage / divisor ** (params.distanceHexes - params.weaponRange);
-  return Math.max(Math.round(final), params.damageConfig.minDamage);
-}
-
 // --- Limb zones (v0.2-A1) ---
 
 // Small independent chance to cripple an arm/leg before its zone HP reaches 0.

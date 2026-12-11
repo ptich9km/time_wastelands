@@ -103,7 +103,6 @@ export const PenetrationConfigSchema = z.object({
 }).refine((c) => c.linearFrom < c.linearTo, 'penetration.linearFrom < linearTo');
 
 export const DistanceConfigSchema = z.object({
-  outsideRangeDivisor: z.number().positive(),
   sniper: z.object({
     pointBlank: z.number().min(0).max(1),
     plateauAt: z.number().min(0).max(1),
@@ -193,7 +192,6 @@ export const ApCostsSchema = z.object({
 // Stage 5e: mob AI profiles (data/config/battle.json → ai).
 export const AiProfileConfigSchema = z.object({
   approach: z.boolean(),
-  stopAtRange: z.literal('weapon'),
   preferZone: z.enum(['head', 'torso', 'arms', 'legs']),
 });
 

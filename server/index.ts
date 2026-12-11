@@ -2,6 +2,7 @@ import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
 import path from 'node:path';
 import { loadGameData, loadServerConfig, type GameData } from './schemas/loader';
+import { fastifyOptions } from './http-options';
 import { openDb } from './db';
 import { loadI18n, setI18n, getDictionary, getLangs, type Lang } from './i18n';
 import { characterRoutes } from './api/character';
@@ -50,10 +51,14 @@ declare module 'fastify' {
   interface FastifyInstance {
     gameData: GameData;
     db: ReturnType<typeof openDb>;
+    serverConfig: typeof serverConfig;
   }
 }
 
-const app = Fastify({ logger: { level: serverConfig.server.logLevel } });
+// v0.52: trustProxy must be on when a reverse proxy sits in front of the game,
+// otherwise every request looks like it came from the proxy and the login
+// rate-limit puts all players into one bucket.
+const app = Fastify(fastifyOptions(serverConfig));
 
 // v0.4: every route body runs with the request's character in
 // AsyncLocalStorage, so repositories can stay id-free. The auth hook fills in
@@ -77,6 +82,7 @@ setI18n(dicts);
 const dbPath = process.env.GAME_DB ? path.resolve(process.env.GAME_DB) : path.resolve('game.db');
 const db = openDb(dbPath);
 app.decorate('db', db);
+app.decorate('serverConfig', serverConfig);
 app.log.info(`База данных открыта: ${process.env.GAME_DB ?? 'game.db'} (WAL, busy_timeout=5000)`);
 const removed = cleanupWorldState(db, data.world);
 if (removed > 0) {

@@ -30,6 +30,8 @@
 port = 3000                 # default: 3000; range: 1..65535; PORT env wins
 host = "127.0.0.1"          # default: 127.0.0.1; HOST env wins
 logLevel = "info"           # fatal|error|warn|info|debug|trace|silent
+secureCookies = false       # default: false; true only behind TLS
+trustProxy = false          # default: false; true only behind a reverse proxy
 
 [load]
 maxMobs = 3                 # default: 3; range: 1..12

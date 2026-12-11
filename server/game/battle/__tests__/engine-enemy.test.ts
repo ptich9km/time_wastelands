@@ -407,3 +407,42 @@ describe('runEnemyTurn: раунд и состояние', () => {
     expect(mobOf(newState, 'mob_1').hp).toBe(0);
   });
 });
+
+describe('runEnemyTurn: mob rocket blast (v0.52)', () => {
+  const launcher = {
+    weaponId: 'rpg7',
+    armor: { head: null, torso: null, arms: null, legs: null },
+  };
+
+  it('a mob with a launcher also damages the hexes around its target', () => {
+    // Player at (2,3), the rocket mob at range 2, and a friendly mob standing
+    // next to the player: the blast must hit the neighbour, not only the target.
+    const shooter = mobFixture('mob_1', 'cultist', { q: 4, r: 3 }, {
+      ap: 8,
+      apMax: 8,
+      equipment: launcher,
+    });
+    const neighbour = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, { ap: 0, apMax: 8 });
+    const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), shooter, neighbour]);
+    state.turnOrder = ['mob_1', 'mob_2'];
+    const neighbourHpBefore = neighbour.hp;
+
+    const { newState, logEntries } = run(state, [0.1, 0.5, 0.1, 0.5]);
+
+    expect(logEntries.some((entry) => entry.meta?.blast)).toBe(true);
+    expect(mobOf(newState, 'mob_2').hp).toBeLessThan(neighbourHpBefore);
+  });
+
+  it('a mob without a launcher stays single-target', () => {
+    const shooter = mobFixture('mob_1', 'cultist', { q: 4, r: 3 }, { ap: 8, apMax: 8 });
+    const neighbour = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, { ap: 0, apMax: 8 });
+    const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), shooter, neighbour]);
+    state.turnOrder = ['mob_1', 'mob_2'];
+    const neighbourHpBefore = neighbour.hp;
+
+    const { newState, logEntries } = run(state, [0.1, 0.5, 0.1, 0.5]);
+
+    expect(logEntries.some((entry) => entry.meta?.blast)).toBe(false);
+    expect(mobOf(newState, 'mob_2').hp).toBe(neighbourHpBefore);
+  });
+});
