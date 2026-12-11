@@ -23,6 +23,9 @@
   "name": "pustosh-rusty-predel",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "devDependencies": {
     "@types/ws": "^8.18.2",
     "jsdom": "^31.0.1",
