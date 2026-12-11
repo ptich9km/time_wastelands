@@ -6,12 +6,19 @@ const SUPPORTED = ['ru', 'en'];
 const STORAGE_KEY = 'lang';
 
 let currentLang = 'ru';
+/** @type {Record<string, string>} */
 let dict = {};
 
+/** @returns {string} */
 export function getLang() {
   return currentLang;
 }
 
+/**
+ * @param {string} key
+ * @param {Record<string, string | number>} [params]
+ * @returns {string}
+ */
 export function t(key, params) {
   let text = dict[key];
   if (text === undefined) {
@@ -43,6 +50,7 @@ export function applyTranslations() {
   }
 }
 
+/** @param {string} lang */
 export async function setLang(lang) {
   if (!SUPPORTED.includes(lang)) return;
   currentLang = lang;
@@ -56,6 +64,7 @@ export async function setLang(lang) {
   }
 }
 
+/** @returns {string} */
 export function initLang() {
   const saved = localStorage.getItem(STORAGE_KEY);
   return saved && SUPPORTED.includes(saved) ? saved : 'ru';
