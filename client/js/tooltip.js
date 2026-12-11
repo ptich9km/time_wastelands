@@ -3,13 +3,23 @@
 // pointer moved quickly between items; now every binder schedules and hides the
 // same node with the same active target.
 
+/**
+ * @typedef {{ text?: string, html?: string, placement?: 'left' | 'right' }} TooltipContent
+ */
+
+/** @type {HTMLDivElement | null} */
 let tooltip = null;
+/** @type {Element | null} */
 let activeTarget = null;
+/** @type {TooltipContent | null} */
 let activeContent = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
 let timer = null;
+/** @type {Element | null} */
 let titleTarget = null;
 let storedTitle = '';
 
+/** @returns {HTMLDivElement} */
 function ensureTooltip() {
   if (tooltip) return tooltip;
   tooltip = document.createElement('div');
@@ -28,6 +38,7 @@ function restoreTitle() {
   storedTitle = '';
 }
 
+/** @param {Element | null} [target] */
 export function hideGameTooltip(target = null) {
   // A fast A→B move can deliver B's mouseover before A's mouseout. The late
   // mouseout must not clear the new target.
@@ -40,6 +51,7 @@ export function hideGameTooltip(target = null) {
   tooltip?.classList.remove('visible');
 }
 
+/** @param {Element} target */
 function show(target) {
   const content = activeContent;
   if (!content) return;
@@ -71,6 +83,11 @@ function show(target) {
  * Show the shared tooltip after a short delay. `content` is
  * `{ text?, html?, placement?: 'left' | 'right' }`.
  */
+/**
+ * @param {Element} target
+ * @param {TooltipContent} content
+ * @param {number} [delay]
+ */
 export function scheduleGameTooltip(target, content, delay = 140) {
   if (!target || !content) return;
   if (target === activeTarget) return;
@@ -88,6 +105,10 @@ export function scheduleGameTooltip(target, content, delay = 140) {
   }, delay);
 }
 
+/**
+ * @param {MouseEvent} event
+ * @returns {Element | null}
+ */
 function tooltipTargetFor(event) {
   return event.target instanceof Element
     ? event.target.closest(

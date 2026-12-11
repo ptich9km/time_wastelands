@@ -34,17 +34,19 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
   (клиент пока `strict: false`).
 - `npm run lint`: Biome 2.6, 0 диагностик. `noNonNullAssertion` и
   `useOptionalChain` выключены осознанно (`docs/lint.md`).
-- `npm run typecheck:client:strict`: зелёный для `js/battle/hex.js`
-  (первый переведённый модуль); полный strict по клиенту — 1914 ошибок.
+- `npm run typecheck:client:strict`: зелёный для трёх модулей
+  (`battle/hex.js`, `battle/weapon-effects.js`, `tooltip.js`); полный strict
+  по клиенту — 1892 ошибки.
 - `validate-data`: валидно + ожидаемые `levelRange` warnings.
   `validate-i18n`: ru/en по 5131 ключу.
 
 ## Next
 
-1. Клиентский `strict`: первый модуль `battle/hex.js` уже переведён
-   (`client/tsconfig.strict.json` + CI). Полный strict — 1914 ошибок
-   (1067 `TS7006`, 355 `TS7005`, 245 `TS2339`, 102 `TS7034`, 80 `TS7053`).
-   Следующие модули добавлять в strict-конфиг по одному.
+1. Клиентский `strict`: переведены `battle/hex.js`,
+   `battle/weapon-effects.js`, `tooltip.js` (`client/tsconfig.strict.json` +
+   CI). Полный strict — 1892 ошибки (1067 `TS7006`, 355 `TS7005`,
+   245 `TS2339`, 102 `TS7034`, 80 `TS7053`). Следующие модули добавлять в
+   strict-конфиг по одному.
 2. P3-чистка: мёртвый `damageOutsideRange`, мёртвое поле `stopAtRange`.
 3. Rate-limit: сейчас process-local и сбрасывается рестартом. Если сервер
    окажется за reverse-proxy, нужен `trustProxy`/ключ по `X-Forwarded-For`.
@@ -101,6 +103,7 @@ Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не гр�
   README переписан под текущую игру, добавлен favicon (SVG + 32/180 PNG).
   Biome 2.6 настроен, первый lint-проход чистый; GitHub Actions на Node 22
   запускает lint, тесты, обе проверки типов, strict-проверку клиента и
-  валидацию данных/переводов. `battle/hex.js` переведён на strict первым.
+  валидацию данных/переводов. На strict переведены `battle/hex.js`,
+  `battle/weapon-effects.js` и `tooltip.js`.
 - 2026-12-10: рынок и лоты, военкомат, профессии, броня, иконки 96×96,
   карта биомов и общие фоны. Полная история — `docs/journal/`.

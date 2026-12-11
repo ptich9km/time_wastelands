@@ -2,6 +2,20 @@
 // The battle renderer and the audio layer both use this so a rocket never
 // borrows the machine-gun tracer or sound again.
 
+/**
+ * @typedef {object} EffectProfile
+ * @property {number} duration
+ * @property {number} arc
+ * @property {boolean} explosive
+ * @property {string} color
+ * @property {string} label
+ */
+
+/**
+ * @typedef {'bullet' | 'shotgun' | 'sniper' | 'gauss' | 'laser' | 'plasma' | 'flare' | 'rocket' | 'grenade' | 'melee'} EffectKind
+ */
+
+/** @type {Record<EffectKind, EffectProfile>} */
 export const EFFECT_PROFILES = {
   bullet: {
     duration: 150,
@@ -75,7 +89,11 @@ export const EFFECT_PROFILES = {
   },
 };
 
-/** `info` is `{ category, tags, id }` from the equipped weapon. */
+/**
+ * `info` is `{ category, tags, id }` from the equipped weapon.
+ * @param {{ category?: string, tags?: string[], id?: string } | null | undefined} info
+ * @returns {EffectKind}
+ */
 export function weaponEffectKind(info) {
   if (!info) return 'bullet';
   const tags = Array.isArray(info.tags) ? info.tags : [];
@@ -92,6 +110,10 @@ export function weaponEffectKind(info) {
   return 'bullet';
 }
 
+/**
+ * @param {string} kind
+ * @returns {EffectProfile}
+ */
 export function effectProfile(kind) {
-  return EFFECT_PROFILES[kind] ?? EFFECT_PROFILES.bullet;
+  return EFFECT_PROFILES[/** @type {EffectKind} */ (kind)] ?? EFFECT_PROFILES.bullet;
 }
