@@ -9911,3 +9911,456 @@ img.faction-card-icon {
 .location-actions > .location-scene-info .scene-lore-btn {
   margin-left: auto;
 }
+
+/* v0.53: battle screen without the top HUD. The right column owns the
+   character and the log/participants tabs; the weapon floats over the lower
+   left corner of the field, where the offset hex grid leaves an empty wedge. */
+.battle-layout {
+  grid-template-columns: minmax(0, 1fr) 300px;
+  align-items: start;
+}
+
+.battle-map-shell {
+  position: relative;
+  min-width: 0;
+}
+
+.battle-map-wrap {
+  margin: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.battle-map-wrap.is-pannable {
+  cursor: grab;
+}
+
+.battle-map-wrap.is-panning {
+  cursor: grabbing;
+}
+
+.battle-weapon-hud {
+  position: absolute;
+  left: 10px;
+  bottom: 8px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(340px, 30%);
+  pointer-events: none;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  text-shadow: 0 1px 2px #000, 0 0 6px rgba(0, 0, 0, 0.9);
+}
+
+.battle-weapon-hud .battle-weapon-card-art {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 34px;
+  border: none;
+  background: none;
+}
+
+.battle-weapon-hud .battle-weapon-card-icon {
+  width: 44px;
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #000);
+}
+
+.battle-weapon-hud p {
+  margin: 0;
+}
+
+.battle-weapon-hud .battle-weapon-card-name {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.battle-weapon-hud .battle-ammo-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 2px;
+  pointer-events: auto;
+}
+
+.battle-weapon-hud .battle-ammo-select {
+  max-width: 150px;
+}
+
+.battle-character-stance {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.battle-character-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.battle-character-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.battle-character-actions .btn {
+  flex: 1 1 auto;
+}
+
+.battle-log-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.battle-log-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.battle-panel-tab {
+  padding: 3px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+
+.battle-panel-tab.active {
+  border-color: var(--border);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--accent);
+}
+
+.battle-panel-body {
+  margin-top: 8px;
+}
+
+.battle-team-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.battle-team-head .battle-round {
+  color: var(--accent);
+}
+
+.battle-team-title,
+.battle-team-divider {
+  margin: 8px 0 6px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.battle-team-divider {
+  color: var(--danger);
+}
+
+.battle-participants {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+}
+
+.battle-log-panel .battle-participants {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.battle-log-panel .battle-log {
+  max-height: 360px;
+}
+
+/* Aim cursors: the ordered art (import/HUD_icon.png, cells 1-6). Hotspot is
+   the centre of the ring, so the crosshair centre points at the target. */
+.battle-map-shell[data-mode='shoot'] .battle-map-svg .hex,
+.battle-map-shell[data-mode='ground'] .battle-map-svg .hex,
+.battle-map-shell[data-mode='flare'] .battle-map-svg .hex {
+  cursor: url('/assets/cursors/aim_neutral.png') 16 16, crosshair;
+}
+
+.battle-map-shell[data-mode='shoot'][data-aim='head'] .battle-map-svg .hex {
+  cursor: url('/assets/cursors/aim_head.png') 16 16, crosshair;
+}
+
+.battle-map-shell[data-mode='shoot'][data-aim='torso'] .battle-map-svg .hex {
+  cursor: url('/assets/cursors/aim_torso.png') 16 16, crosshair;
+}
+
+.battle-map-shell[data-mode='shoot'][data-aim='arms'] .battle-map-svg .hex {
+  cursor: url('/assets/cursors/aim_arms.png') 16 16, crosshair;
+}
+
+.battle-map-shell[data-mode='shoot'][data-aim='legs'] .battle-map-svg .hex {
+  cursor: url('/assets/cursors/aim_legs.png') 16 16, crosshair;
+}
+
+/* v0.53-fix: compact participant rows inside the right panel (the old strip
+   style sized each row to 220 px of height in a column). */
+.battle-log-panel .battle-participant {
+  flex: none;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  padding: 4px 6px;
+  min-height: 0;
+}
+
+.battle-log-panel .battle-participant .battle-participant-name {
+  font-size: 12px;
+}
+
+.battle-log-panel .battle-participant .battle-hp-bar {
+  flex: 0 0 96px;
+  width: 96px;
+}
+
+.battle-log-panel .battle-participant .battle-participant-effects {
+  flex-basis: 100%;
+}
+
+.battle-character-vitals {
+  margin-top: 8px;
+}
+
+.battle-character-body {
+  align-items: center;
+}
+
+.battle-character-actions .battle-mute-btn {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.battle-character-actions .battle-abandon-btn,
+.battle-character-actions .battle-skip-btn {
+  flex: 1 1 auto;
+}
+
+.battle-weapon-hud .battle-weapon-card-art {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 38px;
+}
+
+.battle-weapon-hud .battle-weapon-card-icon {
+  width: 52px;
+  height: 38px;
+}
+
+.battle-team-head .battle-ws-status {
+  margin-left: auto;
+}
+
+/* v0.53-fix 2: each participant row reads as two lines — name with level, then
+   a full-width HP bar; the old inline bar squeezed the name into a two-line
+   column and hid the level behind the bar. */
+.battle-log-panel .battle-participant .battle-participant-name {
+  flex: 1 1 100%;
+}
+
+.battle-log-panel .battle-participant .battle-hp-bar {
+  flex: 1 1 100%;
+  width: auto;
+  height: 14px;
+}
+
+.battle-log-panel .battle-participant .bar-label {
+  font-size: 10px;
+}
+
+/* The zone the shot will use (held key or the last clicked button). */
+.battle-zone-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+/* v0.53-art: battle HUD icons cut from import/battle_icon.png. */
+.battle-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+
+.battle-weapon-card-ammo,
+.battle-weapon-card-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+}
+
+.battle-stat-icon {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
+
+.battle-stat[data-stat='damage'] .battle-stat-icon {
+  background-image: url('/assets/icons/ui/damage.png');
+}
+
+.battle-stat[data-stat='range'] .battle-stat-icon {
+  background-image: url('/assets/icons/ui/range.png');
+}
+
+.battle-stat[data-stat='penetration'] .battle-stat-icon {
+  background-image: url('/assets/icons/ui/penetration.png');
+}
+
+.battle-stat[data-stat='magazine'] .battle-stat-icon {
+  background-image: url('/assets/icons/ui/magazine.png');
+}
+
+.battle-stat[data-stat='reserve_ammo'] .battle-stat-icon {
+  background-image: url('/assets/icons/ui/reserve_ammo.png');
+}
+
+.battle-stat[data-stat='caliber'] .battle-stat-icon {
+  background-image: url('/assets/icons/ui/caliber.png');
+}
+
+.battle-weapon-card-ap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.battle-weapon-card-ap::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: url('/assets/icons/ui/ap.png') center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.8));
+}
+
+.battle-character-stance {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.battle-character-stance::before {
+  content: '';
+  flex: none;
+  width: 14px;
+  height: 14px;
+  background: url('/assets/icons/ui/stance.png') center / contain no-repeat;
+}
+
+.battle-mute-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  image-rendering: auto;
+}
+
+.battle-character-actions .btn .ui-icon {
+  width: 18px;
+  height: 18px;
+  margin-right: 5px;
+  vertical-align: middle;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+/* The real overlay is ~100 px tall with the icon rows, so the reserved strip
+   must match it; otherwise the top line sits on the bottom hex row. */
+.battle-weapon-card-ap {
+  white-space: nowrap;
+}
+
+.battle-weapon-card-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 320px;
+}
+
+/* Readability: the stat glyphs render at 18 px (the source is 32). */
+.battle-stat-icon,
+.battle-weapon-card-ap::before,
+.battle-character-stance::before {
+  width: 18px;
+  height: 18px;
+}
+
+/* The ammo choice is a loadout setting, so it lives in the character card. */
+.battle-character-ammo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.battle-character-ammo .battle-ammo-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 11px;
+}
+
+/* v0.53-fix: the battle board is full-bleed. The field starts at the screen
+   edge (no outer padding, no panel frame around the map) and still scrolls
+   horizontally at its natural 1:1 size. Do not reintroduce side padding. */
+body:has(.battle-screen) .screen {
+  padding: 0;
+}
+
+body:has(.battle-screen) .screen.battle-screen {
+  padding: 0;
+}
+
+.battle-layout {
+  gap: 0;
+}
+
+.battle-map-wrap {
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  background: none;
+}

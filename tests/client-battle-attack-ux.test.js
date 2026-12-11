@@ -363,7 +363,7 @@ describe('battle attack UX', () => {
     );
   });
 
-  it('renders the battle HUD, grouped commands and log controls', async () => {
+  it('renders the battle board, grouped commands and log tabs', async () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');
     document.body.append(container);
@@ -372,28 +372,44 @@ describe('battle attack UX', () => {
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(container.querySelector('.battle-hud')).toBeTruthy();
-    expect(container.querySelectorAll('.battle-ap-pip').length).toBeGreaterThan(0);
-    expect(container.querySelector('.battle-hp-fill')).toBeTruthy();
-    expect(container.querySelector('.battle-roster')).toBeTruthy();
-    expect(container.querySelector('.battle-participant.current-turn')).toBeTruthy();
-    expect(container.querySelector('.battle-weapon-card')).toBeTruthy();
+    // v0.53: the top HUD is gone; the character card on the right is the only
+    // place with HP/PSI/AP, and the weapon floats over the field.
+    expect(container.querySelector('.battle-hud')).toBeNull();
     expect(container.querySelector('.battle-character-card')).toBeTruthy();
+    expect(container.querySelector('.battle-character-ap-label')).toBeTruthy();
+    expect(container.querySelector('.battle-map-shell > .battle-weapon-hud')).toBeTruthy();
+    expect(container.querySelector('.battle-weapon-card-name')).toBeTruthy();
     expect(container.querySelectorAll('.battle-quick-slot')).toHaveLength(6);
     expect(container.querySelector('.battle-ammo-select')).toBeTruthy();
     expect(container.querySelectorAll('.battle-group')).toHaveLength(4);
     expect(container.querySelectorAll('.battle-btn-cost').length).toBeGreaterThan(0);
+
+    // Mute and abandon live in the character card, not in a header strip.
+    expect(container.querySelector('.battle-character-card .battle-mute-btn')).toBeTruthy();
+    expect(container.querySelector('.battle-character-card .battle-abandon-btn')).toBeTruthy();
+
+    // Participants are a tab of the right panel, split into two teams, with the
+    // round/turn line in the tab header.
+    const participantsBody = container.querySelector(
+      '.battle-panel-body[data-panel-body="participants"]',
+    );
+    expect(participantsBody.hidden).toBe(true);
+    container.querySelector('.battle-panel-tab[data-panel-tab="participants"]').click();
+    expect(participantsBody.hidden).toBe(false);
+    expect(container.querySelector('.battle-panel-body[data-panel-body="log"]').hidden).toBe(true);
+    expect(
+      container.querySelector('.battle-participants[data-team="player"] .battle-participant'),
+    ).toBeTruthy();
+    expect(
+      container.querySelector('.battle-participants[data-team="enemy"] .battle-participant'),
+    ).toBeTruthy();
+    expect(container.querySelector('.battle-team-divider')).toBeTruthy();
+    expect(container.querySelector('.battle-team-head .battle-round').textContent).toBeTruthy();
+    expect(container.querySelector('.battle-team-head .battle-turn').textContent).toBeTruthy();
+
+    // The "system" log filter was removed; system lines stay in "all".
     expect(container.querySelector('.battle-log-filter[data-filter="damage"]')).toBeTruthy();
-
-    const toggle = container.querySelector('.battle-roster-toggle');
-    // The enemy/ally list stays visible even on short laptop screens; the
-    // player may collapse it manually.
-    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
-    toggle.click();
-    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(true);
-    toggle.click();
-    expect(container.querySelector('.battle-roster').classList.contains('collapsed')).toBe(false);
-
+    expect(container.querySelector('.battle-log-filter[data-filter="system"]')).toBeNull();
     const damageFilter = container.querySelector('.battle-log-filter[data-filter="damage"]');
     damageFilter.click();
     expect(damageFilter.classList.contains('active')).toBe(true);
@@ -526,7 +542,7 @@ describe('battle attack UX', () => {
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    expect(container.querySelector('.battle-weapon').textContent).toContain(
+    expect(container.querySelector('.battle-weapon-card-name').textContent).toContain(
       'item.flare_pistol.name',
     );
     const flareBtn = [...container.querySelectorAll('.battle-btn')].find(
@@ -586,6 +602,106 @@ describe('battle attack UX', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.sent).toHaveLength(2);
     expect(zones.hidden).toBe(true);
+  });
+
+  it('shows a magazine upgrade once, not twice', async () => {
+    // Regression: the card added weaponCondition.magazine to the effective
+    // `item.charges` (which already includes the upgrade), so an M1911A1 with
+    // a 7-round magazine and a level-3 upgrade read "10 / 13".
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    api.getInventory.mockResolvedValueOnce({
+      status: 200,
+      data: {
+        items: [
+          {
+            inventoryId: 9,
+            // Effective instance: base 7 + magazine 3, as GET /api/inventory
+            // returns it.
+            item: {
+              id: 'm1911a1',
+              type: 'weapon',
+              weaponCategory: 'light',
+              burst: 1,
+              charges: 10,
+              ammoType: 'light',
+            },
+            baseItem: {
+              id: 'm1911a1',
+              type: 'weapon',
+              weaponCategory: 'light',
+              burst: 1,
+              charges: 7,
+              ammoType: 'light',
+            },
+          },
+        ],
+      },
+    });
+    const initial = makeState(21, 20);
+    initial.participants[0].equipment.weaponId = 'm1911a1';
+    initial.participants[0].equipment.weaponInventoryId = 9;
+    initial.participants[0].weaponCharges = 10;
+    initial.participants[0].ammoReserve = 192;
+    initial.participants[0].weaponCondition = {
+      current: 90,
+      max: 90,
+      base: 90,
+      magazine: 3,
+    };
+    mocks.initialState = initial;
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(container.querySelector('.battle-weapon-card-ammo').textContent).toContain(
+      '10 / 10',
+    );
+  });
+
+  it('aims with a held key and fires on the second click', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const shell = container.querySelector('.battle-map-shell');
+    // First click: select the target and enter shoot mode, default torso.
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(shell.dataset.mode).toBe('shoot');
+    expect(shell.dataset.aim).toBe('torso');
+    expect(mocks.sent).toHaveLength(0);
+
+    // Hold W: the cursor switches to the head zone.
+    document.dispatchEvent(
+      new KeyboardEvent('keydown', { code: 'KeyW', key: 'w', bubbles: true }),
+    );
+    expect(shell.dataset.aim).toBe('head');
+    expect(container.querySelector('.battle-zone-btn[data-zone="head"]').classList.contains('active')).toBe(
+      true,
+    );
+
+    // Second click on the same target shoots the head.
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent).toContainEqual({
+      type: 'shoot',
+      targetId: 'mob_1',
+      zone: 'head',
+    });
+
+    // Releasing the key returns to the torso.
+    document.dispatchEvent(
+      new KeyboardEvent('keyup', { code: 'KeyW', key: 'w', bubbles: true }),
+    );
+    expect(shell.dataset.aim).toBe('torso');
   });
 
   it('labels a melee AP cost as a strike instead of a shot', async () => {

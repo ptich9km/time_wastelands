@@ -5160,5 +5160,9 @@
   "ui.inventory.dismantle.result": "Получено: {items}",
   "ui.inventory.dismantle.preview": "Разборка даст: {items}",
   "ui.inventory.error.not_in_workshop": "Разборка доступна только в мастерской.",
-  "ui.inventory.error.not_dismantlable": "Этот предмет нельзя разобрать."
+  "ui.inventory.error.not_dismantlable": "Этот предмет нельзя разобрать.",
+  "ui.battle.team.allies": "Свои",
+  "ui.battle.team.enemies": "Противники",
+  "ui.battle.position_label": "Стойка: {stance}",
+  "ui.battle.button.mute": "Звук"
 }

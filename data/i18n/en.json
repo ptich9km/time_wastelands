@@ -5160,5 +5160,9 @@
   "ui.inventory.dismantle.result": "Received: {items}",
   "ui.inventory.dismantle.preview": "Dismantling yields: {items}",
   "ui.inventory.error.not_in_workshop": "Dismantling is only available at a workshop.",
-  "ui.inventory.error.not_dismantlable": "This item cannot be dismantled."
+  "ui.inventory.error.not_dismantlable": "This item cannot be dismantled.",
+  "ui.battle.team.allies": "Allies",
+  "ui.battle.team.enemies": "Enemies",
+  "ui.battle.position_label": "Stance: {stance}",
+  "ui.battle.button.mute": "Sound"
 }

@@ -55,9 +55,12 @@
 
 /* v0.4: the battle is the one screen that needs the full desktop width. The
    16x8 field is 2.5:1, close to the original TimeZero 1004x400 battle window.
-   `:has` keeps the change scoped to the battle screen without touching main.js. */
+   `:has` keeps the change scoped to the battle screen without touching main.js.
+   v0.53: a 32-column field at its natural size is ~1930 px wide, so the shell
+   takes the whole viewport instead of a 1600 px cap; the remaining hidden part
+   is panned by dragging the field or with the wheel. */
 body:has(.battle-screen) .screen {
-  max-width: 1600px;
+  max-width: none;
   padding: 0 16px 0;
 }
 
@@ -947,4 +950,43 @@ body:has(.battle-screen) .battle-map-svg {
   .battle-hud-weapon .battle-position {
     display: none;
   }
+}
+
+/* v0.53-fix: battle board edge to edge. The page frame (.panel around
+   #screen-root) and the screen padding made 32 px gutters on each side; the map
+   keeps its own horizontal scroll at 1:1. battle.css loads after style.css, so
+   the padding override must live here. */
+body:has(.battle-screen) .screen {
+  max-width: none;
+  padding: 0;
+}
+
+body:has(.battle-screen) main.screen > .panel {
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  background: none;
+}
+
+body:has(.battle-screen) .battle-map-wrap {
+  border: none;
+  border-image: none;
+  border-radius: 0;
+  background: none;
+}
+
+/* Full-bleed board: the shared .panel top margin pushed the right-hand cards
+   and the command bar away from the edges; the battle flex gaps handle spacing. */
+body:has(.battle-screen) .panel {
+  margin-top: 0;
+}
+
+body:has(.battle-screen) .battle-side {
+  gap: 8px;
+  padding: 8px 0 0;
+}
+
+body:has(.battle-screen) .battle-main {
+  gap: 8px;
+  padding-bottom: 8px;
 }
