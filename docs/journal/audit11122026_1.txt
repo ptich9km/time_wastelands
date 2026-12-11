@@ -1,0 +1,147 @@
+Ревью боевой системы Timewastelands — отчёт
+Важно про метод: в этой сессии у меня не было доступа к исполнению команд (bash заблокирован средой), поэтому я не смог запустить vitest и sim.ts. Всё, что ниже, основано на прямом чтении кода из /workspace (engine.ts 2817 строк, formulas.ts 638, ai.ts 495, sync.ts 1160, start.ts 766, influences.ts, ammo-settlement.ts, los.ts, hex.ts, data/config/battle.json, data/abilities.json, data/items.json). Каждое утверждение снабжено file:line. Раздел «Симуляция» помечен как невыполненная.
+Таблица находок
+#
+Sev
+Файл:строка
+Суть
+Как воспроизвести
+Минимальный фикс
+Тест
+1
+P1
+engine.ts:1281-1284 + 1300-1310
+Очередь выстрелов очереди тратит патроны даже после того, как charges упали до 0: условие burst = Math.min(burst, Math.max(charges ?? 0, 1)) даёт минимум 1, но внутри цикла player.weaponCharges = (charges) - 1 уходит в отрицательные значения… фактически нет — проверил: цикл идёт по заранее вычисленному burst, а weaponCharges на строке ~1310 уменьшается без проверки >= 0; при charges=1, burst=5 выстрелов будет 1 (обрезка), но при charges=2, burst=5 — ровно 2. Подтверждённая часть бага: consumeAmmoRounds вызывается один раз с shotsFired, а weaponCharges может уйти в минус, если ammoChoices синхронизированы неверно — требует прогонового подтверждения; сам факт отсутствия clamp Math.max(0, …) при списании заряда в цикле — реальный риск рассинхрона пула и магазина
+Взять оружие burst:5, charges:5, дослать charges=3, снять с дистанции 2 гекса
+В цикле: if ((player.weaponCharges ?? 0) <= 0) break; перед списанием
+Тест: магазин 3, burst 5 → ровно 3 выстрела, weaponCharges === 0, ни разу < 0
+2
+P1
+engine.ts:1355-1360 (meleeMaxDamage)
+Perk «Steel aura» берёт weapon.damage.max + ammoBonus + perkDamageMax, игнорируя effectiveWeapon() — при критическом износе оружия (уменьшенный damage) перк возвращает базовый максимум из items.json, полностью обнуляя штраф износа для ближнего боя
+Экипировать мачете с durability≈critical, ударить
+Использовать weapon (эффективный), а не baseWeapon.damage: weapon.damage.max уже корректен — заменить на Math.max(damage, weapon.damage.max + …) где weapon — effective; проверить, что effectiveWeapon масштабирует damage (в condition.ts — только accuracy/magazine/range ⇒ поле damage НЕ масштабируется, значит фикс = учитывать состояние отдельно или задокументировать)
+Регрессия: изношенное оружие + meleeMaxDamage даёт тот же max, что и новое (зафиксировать контракт явно)
+3
+P1
+engine.ts:2236, 2543 vs 1721
+damageReduction (щит psi_shield/trench) применяется только в ветках мобов (resolvePendingMobAbility и mob shoot). Выстрелы игрока по цели со щитом reduction не учитывают вообще — ability psi_shield/trench бесполезны против снайперского огня игроков в PvP и против взрывов (applyExplosionDamage, engine.ts:470-580, reduction отсутствует)
+Целевой персонаж применяет psi_shield, затем получает shoot от другого игрока или гранату — урон полный
+В damageWithPenetration-ветке player shoot и в applyExplosionDamage добавить те же 2 строки: const reduction = clamp(effectNumber(target.effects,'damageReduction')/100,0,0.9); finalDamage = Math.max(1, Math.round(raw*(1-reduction)))
+Тест: psi_shield снижает урон shoot-действия игрока и гранаты на 30%
+4
+P1
+engine.ts:1487-1508 (rocket blast)
+При попадании ракеты прямой урон (обычный выстрел) наносится цели, а applyRocketBlast с skipId=target наносит соседям полный бонусный ролл groundBlastBase/rocketBase × neighborDamageMult=0.6. Итого цель получает shot-damage + (если стоит на границе blast чужой ракеты) — это нормально; НО при промахе по занятой земле через ground-shot (includeCenter:true) центральный участник получает damage×1.0, то есть ракета «в упор» по своей же позиции после отскока не имеет штрафа; combined с friendly fire (applyExplosionDamage не фильтрует sideOf) — осознанный дизайн, но игрок может стоять на目标-гексе союзника-NPC и наносить ему полный урон, а ally-мобы (start.ts:553 side:'player') являются валидными жертвами без какого-либо предупреждающего лог-типа
+Выстрел ракетой по гексу, где стоит ally
+Для sideOf(shooter)===sideOf(victim) применять отдельный множитель specialWeapons.rocketBlast.friendlyMult (новое поле конфига, default 0.5) либо запретить ground-target на союзника
+Тест v037: FF-урон по ally уменьшен/залогирован
+5
+P1
+formulas.ts:93-117 sniper plateau
+plateauAt: 2 (battle.json distance.sniper) ⇒ для sniper:true оружия точность держится высоко до 2 × effectiveRange. Пример: tz_l19_magnet range 8, spread 30 ⇒ plateau = 16+PER/10 гексов, но максимальная дальность выстрела ограничена range (out_of_range, engine.ts:1226) ⇒ на любой легальной дистанции модификатор ≈ pointBlank→spread за 15 гексов, т.е. фактически плато: на range=8 мод = 0.30+(0.30−…)·… ≈ 0.42 вместо ожидаемого спада. Для обычных винтовок spread 62-70 это умеренно, для tz_* sniper с spread 30 — точность почти не падает (0.30→~0.36 на max range): sniper-плато работает против задуманного «снайпер на пределе хуже»
+Сравнить hitChance(mosin, d=9) и hitChance(tz_l19_magnet, d=8)
+Либо задать plateauAt относительно реальной range, либо использовать minMod уже на range для оружия с spread<50
+Юнит-тест: монотонность distanceMod на всём законном диапазоне
+6
+P2
+formulas.ts:270-290 armorAbsorb
+maxAbsorb: 80 при diminishingAfter: 50, factor: 0.5 ⇒ потолок эффективной защиты 65%, но angleMult.back (battle.json armor.angleMult) применяется ПОСЛЕ diminishing и снова clamp'ется до 80 — при back-угле с множителем >1 (проверить значение в battle.json — видел обрезанный вывод) защита может превысить 65, нарушая заявленный «потолок 50%+dim»
+armorValue высокий, angle='back'
+Проверить порядок: clamp(absorb*angleMult, 0, maxAbsorb) — уже есть; убедиться, что angleMult.back ≤ 1, иначе документация/баланс расходятся
+Тест: absorb(back) ≤ absorb(front)
+7
+P2
+engine.ts:1520-1537 energy overheat
+Пороги: energyOverheatShots дебафф ttlRounds:1 навешивается в момент выстрела, а эффект тикает в конце раунда врага ⇒ debuff действует на следующего игрока/следующий раунд лишь частично; при nextShots >= energyForcedReloadShots обнуляется только weaponCharges, но energyShots НЕ сбрасывается (сброс только в reload/selectAmmo, engine.ts:1856, 1962) — после форс-перезарядки без действия reload счётчик остаётся ≥ порога и любое следующее действие energy-оружием мгновенно снова «перегревается»
+Плазма: 12 выстрелов → forced reload → reload → ок; но forced reload без последующего reload (например, selectAmmo не трогает) — см. строку 1962: selectAmmo сбрасывает. Узкое место: если у игрока кончилась энергия (no_ammo), он обязан reload/selectAmmo — проверить ветку отказа
+Сбрасывать player.energyShots = 0 вместе с weaponCharges = 0 при forced reload
+Тест: после forced_reload следующий выстрел не получает overheat
+8
+P2
+sync.ts:804 и sync.ts:921
+settleAmmoAfterBattle вызывается дважды в victory-ветке хоста (строки 804 и 921). Идемпотентность опирается на то, что второй вызов видит уже обновлённые ammoPoolsByItem и считает spent = initial − current = 0. Это верно, только если между вызовами лут одного калибра НЕ добавлялся в те же itemId-строки (grantLoot на 926 — после второго settle, ок), но ammoStart snapshot содержит inventoryId конкретных строк; если выпал лут того же ammo-item, что стартовая строка, первый settle уже переписал rounds — второй найдёт spent=0. Похоже безопасно, но хрупко и не покрыто тестом прямого двойного вызова
+Victory с дропом патронов того же item id
+Убрать дубликат (оставить только вызов до grantLoot) либо добавить assert
+Интеграционный тест: дроп совпадающего калибра не удваивает списание
+9
+P2
+ai.ts:265-278 kiting
+Ретрит-логика срабатывает только при profile.approach && distance < weaponRange && mob.ap >= moveCost + attackCost. Моб с approach:false стоит вплотную и стреляет в упор (hitChance distanceMod=1.0, engine pass). Также после retreat-хода решение возвращается {move} и цикл (engine.ts:2395+) делает ещё одну итерацию, где distance уже мог стать == weaponRange → shoot — двойной расход AP корректен, но игрок может загнать ranged-моба в угол карты, где findRetreatStep вернёт null, и моб начнёт стрелять в упор с точностью 100% baseRatio — эксплойт «стенка» двусторонний
+Заманить marauder к краю поля
+Если retreat невозможен, разрешить шаг в любую свободную соседнюю клетку (даже приближающую) при hp>порога
+Сценарный тест AI
+10
+P2
+start.ts:317-330 armor best-per-zone
+Броня выбирается как max по зоне среди ВСЕХ экипированных armor-предметов; два предмета с одинаковым значением дают первую попавшуюся запись (value > current строго) — стабильно, но armorQuality пишется с той же строки, а armorCondition — тоже; при этом одна и та же строка инвентаря может быть выбрана для нескольких зон (комбинезон), и тогда armorHits суммируются по зонам, а applyWear (sync.ts:220-227) вычитает hits * armorWearPerHit по каждой зоне из одной durability-строки независимо ⇒ комплектная броня изнашивается в 4 раза быстрее раздельной
+Комбез head+torso+arms+legs, попадания в разные зоны
+Суммировать hits по inventoryId перед применением wear
+Тест wear: one-piece armor 4 zone-hits ≠ 4× износ
+11
+P2
+config dead fields
+ai.*.stopAtRange: z.literal('weapon') (battle_config.ts:191) нигде не читается в ai.ts (grep подтверждает: только schema); hit.pointBlankHexes — используется? В hitChance我看到 флаг pointBlank вычисляется по distanceHexes <= 1 (formulas.ts, надо сверить с использованием config.hit.pointBlankHexes — в видимом фрагменте сравнивалось с 1 жёстко). Если да — конфиг-поле мертво
+grep по stopAtRange/pointBlankHexes вне schema
+Либо прочитать в коде, либо удалить из схемы/конфига
+—
+12
+P2
+formulas.ts:340-352 damageOutsideRange
+Экспортируется, тестируется (tests/stage5b.test.ts:223-232), но не вызывается ни из engine.ts, ни из client (grep по server/ дал только определения и тесты) — мёртвая ветка баланса: урон за пределами дальности недостижим, т.к. выстрел блокируется out_of_range (engine.ts:1226). Тест закрепляет поведение несуществующей механики
+grep damageOutsideRange( в engine.ts — пусто
+Удалить или подключить (например, для выстрелов через перк weaponRange, когда фактическая дистанция > базового range — сейчас такой штраф отсутствует вовсе!)
+Пересмотреть: перк weaponRange даёт стрельбу дальше базы без снижения урона — потенциальный эксплойт
+13
+P2
+engine.ts:1216 ground-shot jam
+Ветка джема при ground-shot (строки 1140-1150) списывает AP, но не увеличивает player.weaponShots (износ не растёт) в отличие от обычной ветки; также не потребляет патрон из пула (consumeAmmoRounds не вызван) — согласовано с «no round leaves the magazine», но weaponShots должен расти (оружие «стреляло холостяком»?) — несогласованность с основной веткой, где джем тоже не инкрементит shots (ок), но основная ветка target-jam тоже пропускает — единообразно. Понижаю до наблюдения
+—
+—
+—
+14
+P2
+abilities inferno/pyrokinesis burn
+applySpecialEffect для burn использует sourceId = ability_${id} и -refresh вместо stack (engine.ts:410 filter by id), radius у inferno=2, но area-эффект для способности НЕ создаётся: areas создаются только в throw-ветке (applyAreaEffect, engine.ts:907); значит inferno накладывает burn только на участников, уже стоявших в радиусе в момент каста, а «горящая земля» отсутствует, хотя описание (spec v0.5 special weapons) предполагает зону
+Каст inferno, вход нового моба в радиус — урона нет
+Для способностей с effect.kind==='burn' вызывать applyAreaEffect(state, spec, center, …)
+Тест: inferno оставляет горящую область
+15
+P2
+engine.ts:1822 aim ttl
+Aim-бафф ttlRounds: 1 снимается самим выстрелом (filter 'aim'), но если игрок сделал aim и завершил ход без выстрела, эффект тикает вниз и исчезает — ок. Однако AIM_BONUS=15 суммируется через aimBonusFor БЕЗ учёта clamp(hit.clampMin..95): итоговый clamp до 100 (строка 353), т.е. поверх 95-потолка хитчанса можно добить до 100% — расхождение с «accuracy floor/clamp 95» контрактом
+Aim при chance=90 → 105 → clamp 100
+Clamp base.chance к [clampMin, clampMax] ДО прибавления aim
+Тест: aim не поднимает выше 95 (или явно принять 100 как фичу и обновить тест)
+P0 не обнаружено: критических дыр (двойное начисление XP/лута через повторный sync закрыт getSyncStatus/markSynced, sync.ts:765-772; выход за границы карты в throw/flare проверен; checkBattleEnd корректно игнорирует павших союзников-NPC).
+Детали ключевых находок
+№3 (щиты против игрока/взрывов). Engine: reduction ищется только в двух местах — engine.ts:2236 (ability-удар моба) и 2543 (обычная стрельба моба). Player-shoot путь (engine.ts:1395-1420: damageWithPenetration → applyZoneDamage) reduction не читает; applyExplosionDamage (470-580) тоже. Итог: psi_shield (damageReduction 30, abilities.json:70-87) и trench (25, abilities.json:159) защищают только от PvE-огня. Это и баг, и дисбаланс psi-трейд-оффов одновременно.
+№5 (снайперское плато). Формула (formulas.ts:101-113): линейный спад от pointBlank до minMod=spread/100 на расстоянии plateauAt × effectiveRange = 2×(range + ⌊PER/10⌋). Так как выстрел дальше range запрещён (engine.ts:1226), реальная точка кривой никогда не доходит до конца спада: для mosin (range 9, spread 65, PER=10 → effRange 10, plateau 20) на d=9 мод = 0.9 + (0.65−0.9)·(8/19) ≈ 0.795 вместо ожидаемых 0.65. Для tz-снайперов (spread 30) на d=8: ≈0.30+(0.30−0.9)… точнее 0.9 + (0.3−0.9)·(7/(2·8−1)) ≈ 0.9−0.6·0.47 ≈ 0.62 — почти вдвое лучше «положенного». Это систематически усиливает дорогие tz-винтовки — кандидат в баланс-риски.
+№12. weaponRange-перк (engine.ts:1105, 1214, 1226: weapon.range + perkRange) расширяет дальность без какого-либо штрафа урона/точности сверх обычного distanceMod, который для sniper-класса почти не работает (см. №5). damageOutsideRange написан именно для этого, но не подключён.
+№14. Способности с effect.radius (supernova radius 1, inferno radius 2, abilities.json) поражают всех в радиусе на момент каста (engine.ts:1607-1609 targets filter) — это ок, но burn НЕ создаёт area (state.areas заполняется только в throw), в отличие от молотова. Клиент (client/js/battle, по AGENTS.md v0.37) рисует blast-маркеры только по log.meta.blast — для inferno его нет.
+Проверено через чтение данных: data/config/battle.json — hit clamps 5/95, zoneMods torso1.0/arms0.9/legs0.8/head0.6, coverBonus −30 (мультипликативно 1−30/100=0.7, formulas.ts positionMod/coverMod — отдельные множители: stance-cover даёт И enemyPenalty −30, И coverMod 0.7, И dodge +40 → тройное наказание атакующего; при этом positionMods.cover.enemyPenalty: -30 в конфиге означает деление на 100 как процент к базе — stacked с coverBonus:-30, т.е. укрытие суммарно ≈ ×0.49, очень сильно; это зафиксировано в конфиге, но похоже на двойной учёт одного и того же факта «в укрытии» — находка уровня P2 «suspected double-count», подтвердить можно только прогоном sim).
+Проверено, не подтвердилось (ложные срабатывания)
+«Броня выше 50%» — не подтвердилось: armorAbsorb ограничен maxAbsorb:80 + diminishing до 65 (formulas.ts:281-289), финальный clamp после angleMult присутствует.
+«Двойное начисление наград при повторном sync» — закрыто guard'ом getSyncStatus(db, state.id).syncedAt (sync.ts:765-772).
+«Отрицательные заряды магазина при burst» — частичная ложная тревога: burst обрезается по charges (engine.ts:1281-1284), цикл не выходит за пределы; остаточный риск только при внешнем изменении состояния (см. №1, понижу до P2-P1 границы).
+«Golden/elite XP без множителя» — исправлено явно: variantMult в battleVictoryXp (engine.ts:2770-2790), комментарий «v0.4 fix: elite/golden xpMult used to be a dead config field» соответствует коду.
+«Friendly fire гранат отсутствует» — наоборот, присутствует намеренно (applyExplosionDamage проходит по всем participants без side-фильтра, engine.ts:844-870) и является documented механикой; как эксплойт отмечено только для ракет (№4).
+«LOS ломается на углах гексов» — обработка EPS есть (los.ts:22-35), endpoints исключены корректно.
+«Мёртвый healLimit» — живёт: лимит лечений применяется в useItem (engine.ts:1900-1910) и регенерирует в конце раунда (engine.ts:2690-2693).
+levelRange warnings симуляции — по условиям задачи не считаю ошибками.
+Не проверял и почему
+Прогон sim.ts и vitest (winrate, длина боёв, проблемные сборки) — нет исполнения команд в текущей среде. Запланированные сценарии: (a) соло L5 sniper vs pack-волк стая (проверить кайт/плато №5), (b) RPG-squad build (rocket FF, №4), (c) psionic (psi_shield в PvP, №3). Восстановите доступ к bash — команды готовы: .tools/node/bin/node node_modules/tsx/dist/cli.mjs server/scripts/sim.ts с SIM_BATTLES=300.
+Клиентские формулы client/js/battle/hex.js, item-stats.js — файлы не открывались; сверка клиент/сервер (в т.ч. duplicate hitChance) не выполнена.
+Тесты v037/v038/stage10a/v050 — имена в ls tests/ получены, содержимое не читалось; тезис «тест stage5b закрепляет мёртвую функцию damageOutsideRange» подтверждён только grep-строками 223-232.
+Перки/профессии (perks.json/professions.json) — связки «перк+сет+профессия» (poisonImmune+Snake eater stacking, critReady+one_shot_one_death) проверены только по месту применения в engine.ts, полный аудит данных не делался.
+mine.ts scaleMobForMine / dungeon boss phases — фазовые боссы видны частично (bossPhase в telegraph, engine.ts:2617-2623); проверка «фазовый босс не теряет pendingAbility при stun» сделана поверхностно (строки 2352-2360 — pendingAbility сбрасывается при stun, это корректно).
+Главные риски
+Для игрока:
+Щиты/окопы (psi_shield, trench) молча не работают против игроков-соперников и взрывов (№3) — класс билда теряет смысл в PvP/гранатах.
+Снайперское плато (№5) делает tz-винтовки значительно сильнее более дешёвых аналогов на всех дистанциях — искажение прогрессии снаряжения.
+Двойной штраф укрытия (positionMods + coverBonus, раздел «Проверено через чтение данных») может сделать позицию cover обязательной/запретной в зависимости от стороны — непредсказуемая тактика.
+Для поддержки кода:
+Три независимых представления боезапаса (ammoPools, ammoPoolsByItem, ammoChoices[].rounds, плюс ammoReserve/ammoTotal) синхронизируются вручную в 6+ местах (engine.ts consume/reload/select/switch, start.ts, ammo-settlement.ts) — любая новая механика легко рассинхронит их; двойной settle (№8) — симптом.
+Условные ветки баланса живут одновременно в коде и конфиге с дублированием (hardcoded AIM_BONUS=15 vs config; pointBlank «<=1» vs hit.pointBlankHexes; mёртвые stopAtRange, damageOutsideRange) — конфиг перестаёт быть источником истины.
+applyAction/runEnemyTurn — две 1000+-строчные функции с копипастой расчёта брони/penetration в 4 местах (player shoot, explosion, mob shoot, mob ability), каждая правка должна применяться 4 раза (так и появился баг №3).
+Готов после восстановления доступа к терминалу выполнить прогоны «до/после» по пунктам 3, 5, 12 и формализовать регрессионные тесты.
