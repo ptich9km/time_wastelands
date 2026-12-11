@@ -1,8 +1,7 @@
 # Current state
 
 Состояние на 2026-12-11. Ветка `master`, синхронизирована с `origin/master`.
-На момент записи HEAD: `f09c7d0` (`chore: pin Node 22 via engines and .nvmrc`).
-Актуальный HEAD всегда: `git log -1 --oneline`.
+Актуальный HEAD/последний пуш: `git log -1 --oneline`.
 
 Runtime: Node 22.x (`.nvmrc` + `engines`). Системный Node 20 не грузит
 `better-sqlite3` (ABI 127 vs 115); лаунчеры берут Node из `.tools/node`.
