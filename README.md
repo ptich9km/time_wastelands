@@ -102,7 +102,8 @@ Deep-link боя `?battle=<id>` переживает перезагрузку с
 | `npm run dev` | Fastify на `localhost:3000` (tsx watch) |
 | `npm test` | Vitest: серверные этапы, бой, мир, клиентские jsdom-тесты и parity гексов |
 | `npm run build` | Обе проверки типов; JS не собирается |
-| `npm run typecheck:client` | Клиентский JS через JSDoc + `checkJs` |
+| `npm run typecheck:client` | Клиентский JS через JSDoc + `checkJs` (мягкий режим) |
+| `npm run typecheck:client:strict` | Строгий режим для уже переведённых модулей |
 | `npm run validate-data` | Zod-схемы и кросс-связи `data/*.json` |
 | `npm run validate-i18n` | RU/EN — одинаковые наборы ключей |
 | `npm run sim` | Симуляция боёв на реальном движке |

@@ -3,6 +3,7 @@
     "dev": "tsx watch server/index.ts",
     "build": "tsc && tsc -p client/tsconfig.json",
     "typecheck:client": "tsc -p client/tsconfig.json",
+    "typecheck:client:strict": "tsc -p client/tsconfig.strict.json",
     "validate-data": "tsx server/scripts/validate-data.ts",
     "validate-i18n": "tsx server/scripts/validate-i18n.ts",
     "sim": "tsx server/scripts/sim.ts",

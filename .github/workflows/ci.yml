@@ -23,5 +23,6 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run typecheck:client:strict
       - run: npm run validate-data
       - run: npm run validate-i18n

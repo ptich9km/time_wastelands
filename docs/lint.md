@@ -24,6 +24,23 @@ assignment в условии, дублирующий `else if`, мёртвые �
 использовался один раз для мёртвых переменных; это не routine-команда —
 после неё нужно смотреть diff и гонять тесты.
 
+## Клиентский strict (поэтапно)
+
+`client/tsconfig.json` остаётся мягким (`strict: false`), но появился
+`client/tsconfig.strict.json`: он включает `strict: true` только для уже
+переведённых файлов. Сейчас там один модуль — `js/battle/hex.js`.
+
+Порядок для следующего модуля:
+
+1. Добавить JSDoc-типы (параметры, возвращаемые значения, `@typedef`).
+2. Добавить файл в `include` строгого конфига.
+3. `npm run typecheck:client:strict` должен быть зелёным.
+4. Только после этого двигаться дальше.
+
+Полный `--strict` по всему клиенту сейчас даёт **1914** ошибок (было 1946;
+`battle/hex.js` закрыт). Включать всё разом нельзя: это заблокирует CI на
+тысячах аннотаций. Список переведённых файлов растёт постепенно.
+
 ## CI
 
 `.github/workflows/ci.yml` на каждый push в `master` и на pull request
@@ -33,8 +50,9 @@ assignment в условии, дублирующий `else if`, мёртвые �
 2. `npm run lint`
 3. `npm test`
 4. `npm run build`
-5. `npm run validate-data`
-6. `npm run validate-i18n`
+5. `npm run typecheck:client:strict`
+6. `npm run validate-data`
+7. `npm run validate-i18n`
 
 `better-sqlite3` на Ubuntu ставится prebuild-ом под Node 22; версия Node
 берётся из `.nvmrc`.

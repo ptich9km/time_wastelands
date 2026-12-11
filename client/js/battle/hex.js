@@ -2,28 +2,61 @@
 // and los.ts (the client is framework-free JS and cannot import the TS modules).
 // Keep in sync with the server implementation.
 
+/**
+ * @typedef {{ q: number, r: number }} Hex
+ * @typedef {{ x: number, y: number, z: number }} Cube
+ * @typedef {{ x: number, y: number }} Point
+ * @typedef {{ hex: Hex, blocksLos?: boolean, blocksMove?: boolean, blocksMelee?: boolean }} Obstacle
+ */
+
+/**
+ * @param {Hex} hex
+ * @returns {string}
+ */
 export function hexKey(hex) {
   return `${hex.q},${hex.r}`;
 }
 
+/**
+ * @param {Hex} a
+ * @param {Hex} b
+ * @returns {boolean}
+ */
 export function hexEquals(a, b) {
   return a.q === b.q && a.r === b.r;
 }
 
+/**
+ * @param {Hex} hex
+ * @returns {Cube}
+ */
 export function hexToCube(hex) {
   return { x: hex.q, y: -hex.q - hex.r, z: hex.r };
 }
 
+/**
+ * @param {Cube} cube
+ * @returns {Hex}
+ */
 export function cubeToHex(cube) {
   return { q: cube.x, r: cube.z };
 }
 
+/**
+ * @param {Hex} a
+ * @param {Hex} b
+ * @returns {number}
+ */
 export function hexDistance(a, b) {
   const ac = hexToCube(a);
   const bc = hexToCube(b);
   return (Math.abs(ac.x - bc.x) + Math.abs(ac.y - bc.y) + Math.abs(ac.z - bc.z)) / 2;
 }
 
+/**
+ * @param {Cube} cube
+ * @returns {Cube}
+ */
 export function cubeRound(cube) {
   let rx = Math.round(cube.x);
   let ry = Math.round(cube.y);
@@ -37,6 +70,11 @@ export function cubeRound(cube) {
   return { x: rx, y: ry, z: rz };
 }
 
+/**
+ * @param {Hex} hex
+ * @param {number} size
+ * @returns {Point}
+ */
 export function hexToPixel(hex, size) {
   const SQRT3 = Math.sqrt(3);
   return {
@@ -45,7 +83,13 @@ export function hexToPixel(hex, size) {
   };
 }
 
+/**
+ * @param {Point} center
+ * @param {number} size
+ * @returns {Point[]}
+ */
 export function hexCorners(center, size) {
+  /** @type {Point[]} */
   const corners = [];
   for (let i = 0; i < 6; i++) {
     const angle = (Math.PI / 180) * (60 * i - 30);
@@ -57,10 +101,17 @@ export function hexCorners(center, size) {
   return corners;
 }
 
+/**
+ * @param {Hex} hex
+ * @param {number} mapWidth
+ * @param {number} mapHeight
+ * @returns {boolean}
+ */
 export function inBounds(hex, mapWidth, mapHeight) {
   return hex.q >= 0 && hex.q < mapWidth && hex.r >= 0 && hex.r < mapHeight;
 }
 
+/** @type {Hex[]} */
 const DIRECTIONS = [
   { q: 1, r: 0 },
   { q: 1, r: -1 },
@@ -70,18 +121,27 @@ const DIRECTIONS = [
   { q: 0, r: 1 },
 ];
 
+/**
+ * @param {Hex} hex
+ * @returns {Hex[]}
+ */
 export function hexNeighbors(hex) {
   return DIRECTIONS.map((d) => ({ q: hex.q + d.q, r: hex.r + d.r }));
 }
 
 // v0.2-A2: client mirror of the server's getArmorAngle. The multipliers match
 // data/config/battle.json armor.angleMult and drive the shot preview only.
+/** @type {Record<'front' | 'side' | 'back', number>} */
 export const ARMOR_ANGLE_MULT = { front: 1.0, side: 0.8, back: 0.6 };
 
+/**
+ * @param {{ attackerHex: Hex, targetHex: Hex, targetFacing: number }} params
+ * @returns {'front' | 'side' | 'back'}
+ */
 export function getArmorAngle({ attackerHex, targetHex, targetFacing }) {
   if (hexEquals(attackerHex, targetHex)) return 'front';
 
-  let attackDir;
+  let attackDir = 0;
   const exact = hexNeighbors(targetHex).findIndex((n) => hexEquals(n, attackerHex));
   if (exact >= 0) {
     attackDir = exact;
@@ -101,16 +161,26 @@ export function getArmorAngle({ attackerHex, targetHex, targetFacing }) {
 // Stage 5d: the server's move action is single-step, while the highlight
 // contains every hex reachable within the AP budget. This BFS inside the
 // allowed set turns one click into a sequence of adjacent moves.
+/**
+ * @param {Hex} from
+ * @param {Hex} to
+ * @param {Set<string>} allowedKeys
+ * @returns {Hex[] | null}
+ */
 export function buildPath(from, to, allowedKeys) {
   const targetKey = hexKey(to);
   if (!allowedKeys.has(targetKey)) return null;
   const startKey = hexKey(from);
+  /** @type {Map<string, string | null>} */
   const prev = new Map([[startKey, null]]);
+  /** @type {Hex[]} */
   const queue = [from];
   while (queue.length > 0) {
     const current = queue.shift();
+    if (!current) break;
     const currentKey = hexKey(current);
     if (currentKey === targetKey) {
+      /** @type {Hex[]} */
       const path = [];
       let key = targetKey;
       while (key !== startKey) {
@@ -133,12 +203,18 @@ export function buildPath(from, to, allowedKeys) {
   return null;
 }
 
+/**
+ * @param {Hex} from
+ * @param {Hex} to
+ * @returns {Hex[]}
+ */
 function lineHexes(from, to) {
   const n = hexDistance(from, to);
   if (n <= 1) return [];
   const EPS = 1e-6;
   const a = hexToCube(from);
   const b = hexToCube(to);
+  /** @type {Hex[]} */
   const result = [];
   for (let i = 1; i < n; i++) {
     const t = (i + EPS) / n;
@@ -155,6 +231,10 @@ function lineHexes(from, to) {
   return result;
 }
 
+/**
+ * @param {{ from: Hex, to: Hex, obstacles: Obstacle[], mapWidth: number, mapHeight: number }} params
+ * @returns {boolean}
+ */
 export function hasLineOfSight({ from, to, obstacles, mapWidth, mapHeight }) {
   if (hexEquals(from, to)) return true;
   if (!inBounds(from, mapWidth, mapHeight) || !inBounds(to, mapWidth, mapHeight)) {
