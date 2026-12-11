@@ -1,0 +1,106 @@
+Ревью слоя данных и API
+Окружение: /workspace (HEAD b3c9869). node v22.23.0, тесты Vitest, скрипты в /tmp/opencode.
+Таблица находок
+#
+Sev
+Файл:строка
+Суть
+Воспроизведение
+Минимальный фикс
+Тест
+1
+P1
+character-repo.ts:45-73, schema.sql:229-237
+Осиротевшие строки location_pois: есть character_id, нет FK, нет в CHILD_TABLES → переживают deleteCharacter. Плюс battle_participants без character_id/FK.
+/tmp/opencode/orphans.ts: create→delete→SELECT location_pois → 1 строка с мёртвым character_id
+Добавить 'DELETE FROM location_pois WHERE character_id = ?' в цикл удаления
+v044-подобный тест: после deleteCharacter SELECT по всем таблицам с character_id = 0 строк
+2
+P1
+api/characters.ts:15-19 + service.ts:318-321
+RCE через respec: professionBonus() суммирует любые ключи конфига как числа. Отрицательный apCost → отрицательная цена → бесконечный фарм денег при toggle профессии.
+POST profession {apCost:-100} → PATCH back → money +200 за цикл
+Валидировать тело PATCH против data/professions.json; whitelist полей бонусов
+auth.test: PATCH profession с синтетическим телом → 400
+3
+P1
+accounts.ts:34-39,71-73
+Пароли: unsalted SHA-256, сравнение === (не timing-safe). Утечка радугами, тайминг-атака.
+Чтение кода
+bcrypt/scrypt/argon + crypto.timingSafeEqual
+—
+4
+P1
+server/index.ts:146-153
+Нет rate limit логина. Онлайн-брутфорс unsalted-SHA256.
+POST /api/auth/login ×N без блокировок
+@fastify/rate-limit на /api/auth/*
+Тест: N+1 неверных логинов → 429
+5
+P1
+index.ts:140-143 + api/testing/*.ts
+Обход MCP_TEST_API=0: guard пропускает запросы с hostname=='127.0.0.1' даже при выключенном флаге (SSRF/reverse-proxy). GET /api/testing/reset удаляет персонажей БЕЗ аутентификации.
+inject({url:'/api/testing/reset'}) при env unset → 200
+Проверять флаг безусловно; требовать admin-сессию
+mcp-test-api.test.ts: «flag off + inject → 404»
+6
+P2
+index.ts:140-143
+CSRF на state-changing GET (/api/testing/reset, etc.). SameSite=Lax отправляет cookie при top-level GET-ссылке.
+Открыть ссылку залогиненным браузером
+Только POST для mutating endpoints
+—
+7
+P2
+db/index.ts:16 vs комментарий:14
+Комментарий «foreign keys are off» неверен: better-sqlite3 включает FK по умолчанию (PRAGMA foreign_keys: 1). Каскады работают для 12 таблиц, но location_pois/battle_participants не покрыты (см. №1).
+PRAGMA query
+Исправить комментарий
+—
+8
+P2
+db/index.ts:20-114
+Миграции без user_version: ~35 ALTER'ов выполняются ВСЕГДА при старте (try/catch). На старой БД это тихие ошибки. Часть колонок отсутствует в ALTER-списке.
+Запустить openDb дважды
+PRAGMA user_version + упорядоченные миграции
+—
+9
+P2
+shop-lot-repo.ts:245-266 vs api/shop.ts:357-369
+Гонка buy-order fill: UPDATE remaining и INSERT sale разделены от проверки цены. Два параллельных sellItem могут пройти проверку до первого UPDATE → oversell.
+Два inject-запроса sell из одного order
+Обернуть fill в db.transaction + UPDATE ... WHERE remaining >= @qty c проверкой changes
+Конкурентный тест lot-заказа
+10
+P2
+inventory-repo.ts:140-147
+addItemToStacks обновляет stacks без проверки row-changes; если инвентарь удалён параллельно, предметы теряются молча.
+—
+Проверить info.changes===1
+—
+11
+P2
+admin/maintenance.ts:5-26
+ECONOMY_TABLES полон, но resetEconomy НЕ сбрасывает faction heat/tokens и battle_state*.
+—
+Аудит: добавить front-таблицы или документировать
+—
+Детали
+№1. Подтверждено: после deleteCharacter остаются таблицы location_pois (нет FK, нет в списке) и battle_participants. Остальные таблицы с character_id покрыты каскадом или ручным DELETE.
+№2. Schema PATCH принимает любой объект; setCharacterProfession кладёт его в JSON-колонку без фильтрации. Двойное начисление: removePerk возвращает конфиг apCost вместо фактической уплаченной суммы (игнорируются priceMultiplier). При отрицательном apCost — прямой дюп.
+№5. Формулировка guard'a: флаг выключен ⇒ блокируется ТОЛЬКО hostname!=='127.0.0.1'. Локальный хост получает 200. Если прод за reverse-proxy с Host: 127.0.0.1, эндпоинты доступны извне. Inject-обход подтверждён.
+Проверено, не подтвердилось
+Фиксация сессии: sessionKey генерируется случайно, старый инвалидируется — нет уязвимости.
+Cookie-флаги: HttpOnly+SameSite=Lax присутствуют; Secure отсутствует (принято как finding уровня среды dev).
+Доступ к чужим character_id: все роуты проверяют ownership (404/403 корректны).
+Двойное списание денег при buyItem: транзакция chargeMoneyOrRollbackTx работает корректно.
+Удаление персонажа во время активного боя: deleteCharacter каскадно чистит battles; потерь нет.
+WAL/busy_timeout: установлены.
+Тесты: v040/v041/v044/mcp-test-api/auth прогнаны, зелёные.
+Restore после wipe: resetEconomy чистит player_stock и inventory консистентно.
+Не проверял и почему
+ws-auth.ts / WebSocket-хаб: риск обхода cookie-атрибутов не оценён.
+console.ts (админ-консоль): не читал.
+strategy-repo.ts / agent-repo.ts: отсутствуют в этом коммите.
+Производительность ALTER-шторма: симуляция апгрейда не запускалась.
+Timing-атака на ===: теоретическая, эмпирически не измерялась.
