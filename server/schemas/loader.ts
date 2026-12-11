@@ -1,6 +1,5 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { z } from 'zod';
 import { WorldFileSchema, type WorldFile } from './world';
 import { ItemsFileSchema, type ItemsFile } from './items';
 import { ArmorSetsFileSchema, type ArmorSetsFile } from './armor-sets';
@@ -134,12 +133,6 @@ function stripJsonComments(source: string): string {
 
 function readJsonc(filePath: string): unknown {
   return JSON.parse(stripJsonComments(fs.readFileSync(filePath, 'utf8')));
-}
-
-function formatZodError(err: z.ZodError): string {
-  return err.issues
-    .map(i => `  • ${i.path.join('.') || '(root)'}: ${i.message}`)
-    .join('\n');
 }
 
 export type GameData = {
@@ -618,7 +611,9 @@ export function crossValidate(data: GameData): void {
   for (const loc of data.world.locations) {
     requiredKeys.add(loc.nameKey);
     requiredKeys.add(loc.descriptionKey);
-    loc.ambientKeys.forEach(k => requiredKeys.add(k));
+    loc.ambientKeys.forEach((k) => {
+      requiredKeys.add(k);
+    });
   }
   for (const item of data.items.items) {
     requiredKeys.add(item.nameKey);
@@ -636,8 +631,12 @@ export function crossValidate(data: GameData): void {
   }
   for (const npc of data.npcs.npcs) {
     requiredKeys.add(npc.nameKey);
-    npc.dialogueKeys.forEach((k) => requiredKeys.add(k));
-    npc.rumorKeys.forEach((k) => requiredKeys.add(k));
+    npc.dialogueKeys.forEach((k) => {
+      requiredKeys.add(k);
+    });
+    npc.rumorKeys.forEach((k) => {
+      requiredKeys.add(k);
+    });
   }
   for (const faction of ALL_FACTIONS) {
     requiredKeys.add(faction.nameKey);

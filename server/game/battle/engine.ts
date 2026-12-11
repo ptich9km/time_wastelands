@@ -1482,8 +1482,6 @@ export function applyAction(params: {
           damage = Math.round(damage * (params.playerBonuses?.monsterDamageMult ?? 1));
         }
 
-        const armorId = target.equipment.armor[zone];
-        const armorItem = armorId ? items.find((i) => i.id === armorId) : undefined;
         const armorValue = zoneArmorValue(target, zone, items, config);
         const absorb = armorAbsorb({
           armorValue,

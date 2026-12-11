@@ -15,8 +15,6 @@ import type { Location } from '../../schemas/world';
 import { FACTIONS } from '../../data/factions';
 import { addFeedEvent } from '../../db/feed-repo';
 import {
-  getFactionStrategy,
-  getLocationStrategy,
   listFactionStrategies,
   listLocationStrategies,
   listRelations,

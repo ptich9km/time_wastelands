@@ -4,7 +4,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { getActiveBattleForParticipant, getBattle } from '../db/battle-repo';
+import { getActiveBattleForParticipant, } from '../db/battle-repo';
 import {
   enterDungeon,
   exitDungeon,

@@ -8,7 +8,6 @@ import { shopRoutes } from '../server/api/shop';
 import { npcRoutes } from '../server/api/npc';
 import { insertLot } from '../server/db/shop-lot-repo';
 import {
-  addPlayerStock,
   getPrice,
   getSellPrice,
   getShopState,
@@ -23,7 +22,7 @@ import {
   prepareShopStock,
   sellItem,
 } from '../server/game/economy/shop';
-import { beggar, getNpcDialog } from '../server/game/economy/npc';
+import { getNpcDialog } from '../server/game/economy/npc';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem, getInventory, setItemRounds } from '../server/db/inventory-repo';
 import { createCharacter, getCharacter } from '../server/game/entities/character';

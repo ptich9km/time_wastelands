@@ -237,7 +237,7 @@ describe('P0-1 victory settles ammo exactly once', () => {
     createBattle(db, victory);
     updateBattleState(db, victory);
 
-    const result = syncAfterBattle({
+    syncAfterBattle({
       db,
       state: victory,
       items: gameData.items.items,

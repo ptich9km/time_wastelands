@@ -176,7 +176,8 @@ function run(label: string, bubbleId: string | null, days: number) {
     const owners: Record<string, string[]> = {};
     for (const s of states) {
       const key = s.controllerId ?? 'neutral';
-      (owners[key] ??= []).push(`${s.locationId}(g${s.garrison},u${s.unrest})`);
+      if (!owners[key]) owners[key] = [];
+      owners[key].push(`${s.locationId}(g${s.garrison},u${s.unrest})`);
     }
     for (const [key, list] of Object.entries(owners)) {
       console.log(`  ${key}: ${list.join(' ')}`);

@@ -251,7 +251,7 @@ describe('v0.3-LANa1a: LAN lobby server', () => {
 
   it('when the last player leaves, the lobby is deleted', async () => {
     const host = await connect();
-    const lobby = await createHost(host);
+    await createHost(host);
     host.send({ type: 'lobby:leave' });
     await host.next((m) => m.type === 'lobby:left');
 

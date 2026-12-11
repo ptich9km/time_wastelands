@@ -211,7 +211,9 @@ class MusicPlayer {
       if (this.fadeTimer) clearInterval(this.fadeTimer);
       this.fadeTimer = null;
       this.fading = false;
-      this.decks.forEach((deck) => deck.pause());
+      this.decks.forEach((deck) => {
+        deck.pause();
+      });
       this.levels = [0, 0];
       this.syncVolume();
       return;

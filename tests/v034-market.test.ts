@@ -3,10 +3,10 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
-import { createCharacter, getCharacter } from '../server/game/entities/character';
+import { createCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem } from '../server/db/inventory-repo';
 import { getShop } from '../server/db/shop-repo';

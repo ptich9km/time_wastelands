@@ -62,11 +62,6 @@ function perkIcon(perk) {
   );
 }
 
-function statusOf(perk) {
-  if (perk.isTaken) return 'taken';
-  return perk.canTake ? 'available' : 'locked';
-}
-
 function reasonText(perk) {
   if (!perk.reason) return '';
   if (perk.reason === 'level') {

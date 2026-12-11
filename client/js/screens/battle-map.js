@@ -761,8 +761,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
   container.replaceChildren(el);
 
   // The action panel stays under the map; the log lives in the bottom drawer.
-  const layoutEl = /** @type {HTMLElement} */ (el.querySelector('.battle-layout'));
-  const actionsPanel = /** @type {HTMLElement} */ (el.querySelector('.battle-actions'));
 
   const roundEl = /** @type {HTMLElement} */ (el.querySelector('.battle-round'));
   const turnEl = /** @type {HTMLElement} */ (el.querySelector('.battle-turn'));

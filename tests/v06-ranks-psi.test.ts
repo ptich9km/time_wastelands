@@ -4,7 +4,7 @@
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify from 'fastify';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';

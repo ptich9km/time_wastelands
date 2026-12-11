@@ -16,7 +16,6 @@ import {
 } from '../../db/shop-lot-repo';
 import { runWithCharacter } from '../../db/context';
 import {
-  addPlayerStock,
   getShop,
   getShopState,
   getPrice,
@@ -146,16 +145,6 @@ export function getShopImportInfo(
     stockBonus: active.stockBonus,
     expiresAt: active.expiresAt,
   };
-}
-
-/** Restocks first, then applies the delivery bonus once per restock window. */
-function hashAssortment(value: string): number {
-  let hash = 2166136261;
-  for (let i = 0; i < value.length; i++) {
-    hash ^= value.charCodeAt(i);
-    hash = Math.imul(hash, 16777619);
-  }
-  return hash >>> 0;
 }
 
 /**

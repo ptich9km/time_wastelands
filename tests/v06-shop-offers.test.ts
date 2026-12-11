@@ -8,7 +8,7 @@ import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
-import { getShop, getShopState, RESTOCK_MS } from '../server/db/shop-repo';
+import { getShop, } from '../server/db/shop-repo';
 import { insertLot, listLots } from '../server/db/shop-lot-repo';
 import { addItem, equipItem, getInventory } from '../server/db/inventory-repo';
 import { addReputation } from '../server/db/faction-repo';

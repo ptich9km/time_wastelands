@@ -60,7 +60,7 @@ import {
   getBlockadeStatus,
   markBlockadeSeen,
 } from '../game/world/blockades';
-import { createBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getActiveBattleInLocation, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
+import { createBattle, getActiveBattleForParticipant, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
 

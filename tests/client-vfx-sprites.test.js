@@ -11,7 +11,6 @@ import {
 } from '../client/js/battle/vfx-sprites.js';
 
 const ROOT = path.resolve(__dirname, '..');
-const FX = path.join(ROOT, 'client', 'assets', 'fx', 'projectiles');
 
 function pngSize(file) {
   const data = fs.readFileSync(file);

@@ -668,6 +668,7 @@ function tickAgent(
     // Not every minute: a producer restocks its counter now and then.
     if (rng() < 0.08) sellProduced(db, gameData, agent, rng);
     // Advanced producers buy cheap/overfilled lots into real stock.
+    // biome-ignore lint/suspicious/noDuplicateElseIf: each branch consumes a fresh rng() roll; the conditions are not equivalent.
     else if (isAdvancedAgent(agent) && rng() < 0.08) {
       buyCheapLots(db, gameData, agent);
     }

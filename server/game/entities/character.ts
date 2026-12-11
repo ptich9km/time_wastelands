@@ -8,7 +8,7 @@ import {
   type CharacterRow,
 } from '../../db/character-repo';
 import { addItem } from '../../db/inventory-repo';
-import { activeCharacterId, runWithCharacter } from '../../db/context';
+import { runWithCharacter } from '../../db/context';
 import { saveCharacterPortrait } from '../../db/portrait-repo';
 import { initSkills } from './skills';
 import { decodePortraitDataUrl } from './portrait-image';
@@ -41,7 +41,7 @@ export const START_STATS = {
 // starts with empty pockets; the arena quest only checks the first fight.
 export const START_MONEY = 50;
 
-export const NAME_RE = /^[\p{L}0-9 \-]{2,20}$/u;
+export const NAME_RE = /^[\p{L}0-9 -]{2,20}$/u;
 
 export function isValidName(name: unknown): name is string {
   return typeof name === 'string' && NAME_RE.test(name);

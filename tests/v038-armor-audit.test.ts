@@ -5,9 +5,7 @@
 
 import { beforeAll, describe, expect, it } from 'vitest';
 import path from 'node:path';
-import { applyAction } from '../server/game/battle/engine';
-import { armorAbsorb, initialZoneHp } from '../server/game/battle/formulas';
-import type { BattleState, Participant } from '../server/game/battle/state';
+import { armorAbsorb } from '../server/game/battle/formulas';
 import { skillArmorBonus } from '../server/game/entities/skills';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -16,57 +14,11 @@ import type { ArmorConfig } from '../server/schemas/battle_config';
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
 const config = gameData.battleConfig;
-const items = gameData.items.items;
-const mobs = gameData.mobs.mobs;
 const armorConfig: ArmorConfig = config.armor;
 
 beforeAll(() => {
   setI18n(loadI18n(DATA_DIR));
 });
-
-function player(over: Partial<Participant> = {}): Participant {
-  return {
-    id: 'player',
-    kind: 'player',
-    refId: '1',
-    side: 'player',
-    stats: { str: 3, agi: 3, int: 3, end: 3, per: 10, intel: 0 },
-    hp: 65,
-    hpMax: 65,
-    zoneHp: initialZoneHp(65),
-    ap: 21,
-    apMax: 21,
-    hex: { q: 1, r: 3 },
-    position: 'stand',
-    facing: 0,
-    equipment: {
-      weaponId: 'assault_rifle',
-      armor: { head: null, torso: null, arms: null, legs: null },
-    },
-    weaponCharges: 30,
-    effects: [],
-    characterName: 'Test',
-    ...over,
-  };
-}
-
-function state(a: Participant, b: Participant): BattleState {
-  return {
-    id: '11111111-1111-4111-8111-111111111111',
-    round: 1,
-    status: 'active',
-    phase: 'player_turn',
-    map: { width: 10, height: 10, obstacles: [] },
-    participants: [a, b],
-    turnOrder: [a.id, b.id],
-    currentActorId: a.id,
-    log: [],
-    context: { locationId: 'zarya', isAmbush: false, cover: false, timeOfDay: 'day' },
-    healLimit: { current: 50, max: 97, regenPerRound: 13 },
-    createdAt: '2026-01-01T00:00:00.000Z',
-    updatedAt: '2026-01-01T00:00:00.000Z',
-  };
-}
 
 describe('v0.38 armor skill scaling', () => {
   it('scales the flat armor bonus with the character level, not raw points', () => {

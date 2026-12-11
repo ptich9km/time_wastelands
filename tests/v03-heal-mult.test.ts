@@ -9,7 +9,6 @@ import { openDb } from '../server/db';
 import { characterRoutes } from '../server/api/character';
 import { inventoryRoutes } from '../server/api/inventory';
 import {
-  createCharacter,
   getCharacter,
 } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';

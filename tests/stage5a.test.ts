@@ -27,7 +27,6 @@ const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
 const world = gameData.world;
 const mobs = gameData.mobs.mobs;
-const pipeRat = mobs.find((m) => m.id === 'pipe_rat')!;
 
 setI18n(loadI18n(DATA_DIR));
 

@@ -13,7 +13,7 @@ const MIN = { str: 1, agi: 1, int: 1, end: 1, per: 0, intel: 0 };
 const MAX_STAT = 8;
 const DEFAULT_STATS = { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0 };
 const ACCURACY_REF_AGI = 5;
-const NAME_RE = /^[\p{L}0-9 \-]{2,20}$/u;
+const NAME_RE = /^[\p{L}0-9 -]{2,20}$/u;
 
 const KNOWN_ERRORS = new Set([
   'invalid_name',

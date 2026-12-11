@@ -2,7 +2,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { getInventory, getItemById, type InventoryRow } from '../db/inventory-repo';
+import { getInventory, getItemById, } from '../db/inventory-repo';
 import { depositInventoryItem, getBank, withdrawBankItem } from '../db/bank-repo';
 import type { Item } from '../schemas/items';
 import { normalizeQuality } from '../game/items/quality';

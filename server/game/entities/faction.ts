@@ -56,7 +56,7 @@ export function scalePatrolMob(mob: Mob, level: number): Mob {
   return {
     ...mob,
     level: target,
-    hp: Math.round(mob.hp * Math.pow(mult, 1.15)),
+    hp: Math.round(mob.hp * mult ** 1.15),
     stats: {
       str: Math.round(mob.stats.str * mult),
       agi: Math.round(mob.stats.agi * mult),
@@ -67,8 +67,8 @@ export function scalePatrolMob(mob: Mob, level: number): Mob {
     },
     attack: {
       ...mob.attack,
-      min: Math.round(mob.attack.min * Math.pow(mult, 0.9)),
-      max: Math.round(mob.attack.max * Math.pow(mult, 0.9)),
+      min: Math.round(mob.attack.min * mult ** 0.9),
+      max: Math.round(mob.attack.max * mult ** 0.9),
       pen: Math.min(90, mob.attack.pen + Math.round((target - mob.level) * 1.5)),
     },
     loot: {

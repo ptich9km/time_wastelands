@@ -10,7 +10,7 @@ import {
   cleanupWorldState,
 } from '../server/db/world-repo';
 import { canTravel, getTravelOptions } from '../server/game/world/travel';
-import { createCharacter } from '../server/game/entities/character';
+import type { createCharacter } from '../server/game/entities/character';
 import { characterRoutes } from '../server/api/character';
 import { worldRoutes } from '../server/api/world';
 import { loadGameData, type GameData } from '../server/schemas/loader';

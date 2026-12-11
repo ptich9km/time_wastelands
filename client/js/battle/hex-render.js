@@ -961,7 +961,6 @@ export function hexRender(container, params) {
 
   function draw() {
     const { map, participants, areas = [], highlight = {}, hexSize = 28 } = current;
-    const { onHexClick, onHexHover } = current;
     currentHexSize = hexSize;
     stopPlayerMove();
     stopMobMoves();

@@ -10,7 +10,7 @@ import {
   initialZoneHp,
   type HitChanceParams,
 } from '../server/game/battle/formulas';
-import type { BattleState, Effect, Participant } from '../server/game/battle/state';
+import type { BattleState, Participant } from '../server/game/battle/state';
 import type { Action } from '../server/game/battle/actions';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -114,10 +114,6 @@ function hitParams(over: Partial<HitChanceParams> = {}): HitChanceParams {
     sniperConfig: config.distance.sniper,
     ...over,
   };
-}
-
-function effect(id: string, payload: Record<string, unknown> = {}): Effect {
-  return { id, kind: 'debuff', ttlRounds: 999, payload };
 }
 
 describe('hitChance: dodge and hit angle', () => {

@@ -433,7 +433,7 @@ export function renderMap(root, options) {
     centerOnCurrent = () => {
       if (current) centerOnPoint(current.coords);
     };
-    let byId = new Map(data.locations.map((loc) => [loc.id, loc]));
+    const byId = new Map(data.locations.map((loc) => [loc.id, loc]));
     let current = byId.get(data.current);
     let adjacent = new Set((current?.connections ?? []).map((conn) => conn.to));
     const focusId = options.focusLocationId;

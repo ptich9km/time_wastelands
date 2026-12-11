@@ -103,10 +103,6 @@ function player(state: BattleState): Participant {
   return state.participants.find((p) => p.kind === 'player')!;
 }
 
-function mob(state: BattleState): Participant {
-  return state.participants.find((p) => p.kind === 'mob')!;
-}
-
 describe('burst: item data', () => {
   it('machine_gun burst 5, rusty_carbine 3, sawnoff 2', () => {
     expect(weapon('machine_gun').burst).toBe(5);

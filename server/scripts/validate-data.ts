@@ -6,6 +6,6 @@ try {
   console.log('✅ data/ — валидно');
   process.exit(0);
 } catch (err) {
-  console.error('Ошибки валидации:\n' + (err instanceof Error ? err.message : String(err)));
+  console.error(`Ошибки валидации:\n${err instanceof Error ? err.message : String(err)}`);
   process.exit(1);
 }

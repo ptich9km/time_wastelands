@@ -11,7 +11,6 @@ import {
   startQuest,
   claimQuest,
   beggar,
-  travel,
   rest,
   heal,
   useItem,
@@ -1050,7 +1049,7 @@ export function renderLocation(root, locationId, options) {
         : t(`ui.map.error.${code}`);
   }
 
-  function buildLocationLore(loc) {
+  function buildLocationLore(_loc) {
     const lore = document.createElement('section');
     lore.className = 'location-scene-lore';
     lore.id = 'location-scene-lore';

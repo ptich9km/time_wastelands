@@ -161,7 +161,6 @@ function serializeShop(
     const item = app.gameData.items.items.find((i) => i.id === itemId);
     if (!item) return false;
     if (offerByItem.has(itemId)) return true;
-    const state = byItem.get(itemId);
     // Player supply (lots) is visible regardless of tier.
     if ((lotsByItem.get(itemId)?.qty ?? 0) > 0) return true;
     // The NPC counter seeds consumables, ammo, materials and tier 1 only.

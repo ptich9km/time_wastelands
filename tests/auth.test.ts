@@ -15,7 +15,7 @@ import { inventoryRoutes } from '../server/api/inventory';
 import { questRoutes } from '../server/api/quest';
 import { lobbyWebsocketPlugin } from '../server/ws/lobby';
 import { createCharacter } from '../server/game/entities/character';
-import { addItem, getInventory } from '../server/db/inventory-repo';
+import { addItem, } from '../server/db/inventory-repo';
 import { getCharacter } from '../server/db/character-repo';
 import { resetLoginRateLimits } from '../server/auth/rate-limit';
 

@@ -6,7 +6,6 @@ import { onTalk } from '../game/entities/quest';
 import { getCharacter } from '../game/entities/character';
 import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getReputation } from '../db/faction-repo';
-import type { Character } from '../game/entities/character';
 import type { Lang } from '../i18n';
 
 function resolveLang(query: unknown): Lang {

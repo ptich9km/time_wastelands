@@ -14,7 +14,6 @@ import { getPerkBonuses } from '../server/game/entities/perk';
 import {
   changeProfession,
   chooseProfession,
-  getCharacterProfessionBonuses,
   getProfession,
   getProfessionBonuses,
   getProfessionChangeCost,

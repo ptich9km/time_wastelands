@@ -7,6 +7,8 @@
     "validate-i18n": "tsx server/scripts/validate-i18n.ts",
     "sim": "tsx server/scripts/sim.ts",
     "sim:strategy": "tsx server/scripts/sim-strategy.ts",
+    "lint": "biome lint .",
+    "lint:fix": "biome lint --write .",
     "test": "vitest run"
   },
   "dependencies": {
@@ -27,6 +29,7 @@
     "node": "22.x"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
     "@types/ws": "^8.18.2",
     "jsdom": "^31.0.1",
     "typescript": "^7.0.2"

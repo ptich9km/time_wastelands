@@ -32,9 +32,10 @@ const RESTART_CODE = 75;
 function splitArgs(line: string): string[] {
   const args: string[] = [];
   const pattern = /"([^"]*)"|'([^']*)'|(\S+)/g;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(line)) !== null) {
+  let match = pattern.exec(line);
+  while (match !== null) {
     args.push(match[1] ?? match[2] ?? match[3] ?? '');
+    match = pattern.exec(line);
   }
   return args;
 }

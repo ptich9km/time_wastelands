@@ -16,7 +16,6 @@ import { syncAfterBattle } from '../server/game/battle/sync';
 import {
   createBattle,
   getBattle,
-  getActiveBattleForCharacter,
   updateBattleState,
 } from '../server/db/battle-repo';
 import {

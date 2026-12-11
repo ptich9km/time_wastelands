@@ -62,7 +62,7 @@ export function openPortraitCrop(file) {
     };
     image.onload = () => {
       let state = centeredCrop(image.naturalWidth, image.naturalHeight);
-      let minScale = state.scale;
+      const minScale = state.scale;
       let dragging = false;
       let last = null;
 

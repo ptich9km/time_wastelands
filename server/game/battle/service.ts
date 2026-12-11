@@ -14,7 +14,7 @@ import { unlockedAbilities } from '../entities/ability';
 import type { DungeonMineConfig } from '../../schemas/dungeons';
 import { pickCrateHex, rollMineCrate, scaleMobForMine } from './mine';
 import { canFitEntries } from '../items/capacity';
-import { getBattle, getActiveBattleForCharacter, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
+import { getBattle, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
 import { spawnConfigGolden } from '../../schemas/battle_config';
