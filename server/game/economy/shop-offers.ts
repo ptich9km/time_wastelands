@@ -7,8 +7,9 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
 import type { Shop } from '../../schemas/shops';
-import { factionIdOfTags } from '../entities/faction';
+import { factionIdOfTags, getFaction } from '../entities/faction';
 import { effectiveControllerId } from '../world/control';
+import { getFactionStrategy } from '../../db/strategy-repo';
 import {
   getActiveOfferForItem,
   getActiveOffers,
@@ -73,12 +74,28 @@ function itemById(gameData: GameData, id: string): Item | undefined {
   return gameData.items.items.find((item) => item.id === id);
 }
 
-function caravanLocation(gameData: GameData, shop: Shop): string {
+function caravanLocation(
+  gameData: GameData,
+  shop: Shop,
+  preferredFactionId: string | null = null,
+  preferBase = false,
+): string {
   const world = gameData.world;
   const origin = world.locations.find((location) => location.id === shop.locationId);
   const connected = (origin?.connections ?? [])
     .map((entry) => world.locations.find((location) => location.id === entry.to))
     .filter((location): location is NonNullable<typeof location> => Boolean(location));
+  if (preferredFactionId) {
+    const base = getFaction(preferredFactionId)?.baseLocationId;
+    if (preferBase && base) {
+      const homeward = connected.find((location) => location.id === base);
+      if (homeward) return homeward.id;
+    }
+    const own = connected.find(
+      (location) => location.controllingFaction === preferredFactionId,
+    );
+    if (own) return own.id;
+  }
   const preferred = connected.find((location) =>
     ['road', 'waste', 'ruins', 'camp'].includes(location.type),
   );
@@ -124,11 +141,21 @@ export function expireShopOffers(
         markOffer(db, offer.id, 'caravan');
         continue;
       }
+      const shopLocation = gameData.world.locations.find(
+        (entry) => entry.id === shop.locationId,
+      );
+      const controllerId = shopLocation ? effectiveControllerId(db, shopLocation) : null;
+      const controller = controllerId ? getFactionStrategy(db, controllerId) : null;
       insertCaravan(db, {
         offerId: offer.id,
         shopId: shop.id,
         itemId: item.id,
-        locationId: caravanLocation(gameData, shop),
+        locationId: caravanLocation(
+          gameData,
+          shop,
+          controllerId,
+          Boolean(controller && controller.supplies < 30),
+        ),
         mobIds: caravanGuards(item),
         createdAt: now,
         expiresAt: new Date(now.getTime() + CARAVAN_TTL_MS),
@@ -182,6 +209,12 @@ export function ensureShopOffers(
   }
 
   const faction = location ? effectiveControllerId(db, location) : null;
+  // v0.49: a faction short on supplies/scrap cannot spare high-tier stock for
+  // the offer slot. Existing offers still expire normally.
+  const controller = faction ? getFactionStrategy(db, faction) : null;
+  if (controller && (controller.supplies < 20 || controller.scrap < 10)) {
+    return active.filter((offer) => offer.shopId === shop.id);
+  }
   const factionMatches = faction
     ? candidates.filter((item) => factionIdOfTags(item.tags) === faction)
     : [];

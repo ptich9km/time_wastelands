@@ -28,7 +28,7 @@ import { settleAmmoAfterBattle } from './ammo-settlement';
 import { canFitEntries } from '../items/capacity';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { contextCharacterId, runWithCharacter } from '../../db/context';
-import { applyGarrisonVictory } from '../world/garrison';
+import { applyGarrisonDefeat, applyGarrisonVictory } from '../world/garrison';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
 import { getCharacterPerkBonuses, type PerkBonuses } from '../entities/perk';
@@ -1019,6 +1019,7 @@ function syncAfterBattleInternal(
             items,
             state.context.caravanId,
             current.id,
+            current.faction_id ?? null,
           );
           if (itemId) {
             rewards.loot.push({ itemId, qty: 1 });
@@ -1054,6 +1055,9 @@ function syncAfterBattleInternal(
       }
       if (state.context.missionRunId !== undefined) {
         failMissionRun(db, state.context.missionRunId);
+      }
+      if (state.context.garrisonLocationId) {
+        applyGarrisonDefeat(db, world, state);
       }
       // v0.6: death costs a share of the common resources; Thrifty person
       // keeps part of the loss.

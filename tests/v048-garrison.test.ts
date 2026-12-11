@@ -10,14 +10,15 @@ import { createCharacter, getCharacter } from '../server/game/entities/character
 import { updateCharacter } from '../server/db/character-repo';
 import { garrisonRoutes } from '../server/api/garrison';
 import {
+  applyGarrisonDefeat,
   applyGarrisonVictory,
   buildGarrisonMobs,
   garrisonMobId,
   garrisonMobsForState,
   garrisonSquadSize,
 } from '../server/game/world/garrison';
-import { ensureStrategySeeded } from '../server/game/world/strategy';
-import { getLocationStrategy } from '../server/db/strategy-repo';
+import { ensureStrategySeeded, ensureStrategyTick } from '../server/game/world/strategy';
+import { getFactionStrategy, getLocationStrategy } from '../server/db/strategy-repo';
 import { listFeedEvents } from '../server/db/feed-repo';
 import { getBattle } from '../server/db/battle-repo';
 import { processBattleAction } from '../server/game/battle/service';
@@ -69,6 +70,9 @@ describe('v0.48 garrison squad', () => {
     expect(mobs[1]!.tags).toContain('garrison_guard');
     expect(mobs[0]!.tags).toContain('faction:soviet');
     expect(mobs[0]!.hp).toBeGreaterThan(mobs[1]!.hp);
+    const neutral = buildGarrisonMobs(gameData, location, null, 20);
+    expect(neutral[0]!.tags).toContain('neutral');
+    expect(neutral[0]!.nameKey).toBe('mob.garrison_militia.name');
   });
 
   it('reconstructs the same squad from battle context', () => {
@@ -131,6 +135,29 @@ describe('v0.48 garrison assault', () => {
     expect(res.json().error).toBe('own_faction');
   });
 
+  it('lets a faction claim neutral ground locally', async () => {
+    updateCharacter(db, { id: 1, location_id: 'zarya' });
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/location/zarya/garrison/attack',
+      payload: {},
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    expect(res.json().controllerId).toBeNull();
+    expect(res.json().squad.length).toBeGreaterThan(0);
+  });
+
+  it('rejects a neutral character claiming neutral ground', async () => {
+    db.prepare('UPDATE characters SET faction_id = NULL, location_id = ? WHERE id = 1').run('zarya');
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/location/zarya/garrison/attack',
+      payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('no_faction');
+  });
+
   it('writes a won assault back to the strategic controller', () => {
     const before = getLocationStrategy(db, 'soviet_base')!;
     expect(before.controllerId).toBe('soviet');
@@ -151,5 +178,44 @@ describe('v0.48 garrison assault', () => {
       listFeedEvents(db).some((event) => event.kind === 'faction_capture'),
     ).toBe(true);
     expect(getCharacter(db)!.location_id).toBe('soviet_base');
+  });
+
+  it('reduces a garrison on defeat and replenishes it on the strategic tick', () => {
+    const before = getLocationStrategy(db, 'soviet_base')!;
+    const defeatState = {
+      status: 'defeat',
+      context: {
+        garrisonLocationId: 'soviet_base',
+        garrisonControllerId: 'soviet',
+        garrisonStrength: before.garrison,
+      },
+    } as unknown as BattleState;
+    const defeated = applyGarrisonDefeat(db, gameData.world, defeatState);
+    expect(defeated?.garrison).toBe(Math.max(1, Math.floor(before.garrison * 0.9)));
+    expect(getLocationStrategy(db, 'soviet_base')!.garrison).toBe(defeated?.garrison);
+
+    // After a capture, the new owner's supplies pay for reinforcements.
+    const victoryState = {
+      status: 'victory',
+      context: {
+        garrisonLocationId: 'soviet_base',
+        garrisonControllerId: 'soviet',
+        garrisonStrength: before.garrison,
+      },
+    } as unknown as BattleState;
+    applyGarrisonVictory(db, gameData.world, victoryState, 'usa');
+    const captured = getLocationStrategy(db, 'soviet_base')!;
+    const usa = getFactionStrategy(db, 'usa')!;
+    expect(usa.supplies).toBeGreaterThan(10);
+    ensureStrategyTick(
+      db,
+      gameData,
+      1_000,
+      () => 0.9,
+      new Set(['soviet_base']),
+    );
+    expect(getLocationStrategy(db, 'soviet_base')!.garrison).toBeGreaterThan(
+      captured.garrison,
+    );
   });
 });

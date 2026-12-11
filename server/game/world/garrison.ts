@@ -7,7 +7,7 @@ import type { GameData } from '../../schemas/loader';
 import type { Location } from '../../schemas/world';
 import type { Mob } from '../../schemas/mobs';
 import type { BattleState } from '../battle/state';
-import { getPatrolMob, type TerritorialFactionDef } from '../entities/faction';
+import { getPatrolMob, scalePatrolMob, type TerritorialFactionDef } from '../entities/faction';
 import { FACTIONS } from '../../data/factions';
 import { addFeedEvent } from '../../db/feed-repo';
 import {
@@ -32,6 +32,19 @@ function factionFor(controllerId: string | null): TerritorialFactionDef {
   );
 }
 
+function neutralBase(
+  gameData: GameData,
+  level: number,
+): { base: Mob; nameKey: string } {
+  const raw =
+    gameData.mobs.mobs.find((mob) => mob.id === 'bandit_brute') ??
+    gameData.mobs.mobs[0]!;
+  return {
+    base: scalePatrolMob(raw, level),
+    nameKey: 'mob.garrison_militia.name',
+  };
+}
+
 /**
  * Build the local squad from the aggregate. The ids are synthetic but stable;
  * `garrisonMobsForState` reconstructs the same definitions for every action and
@@ -45,12 +58,17 @@ export function buildGarrisonMobs(
 ): Mob[] {
   const size = garrisonSquadSize(strength);
   if (size === 0) return [];
-  const faction = factionFor(controllerId);
+  const neutral = !controllerId || controllerId === 'neutral';
+  const faction = neutral ? null : factionFor(controllerId);
   const level = Math.max(1, Math.min(22, location.levelRange[1]));
-  const base =
-    getPatrolMob(faction.npc.mobId, level) ??
-    gameData.mobs.mobs.find((mob) => mob.id === faction.npc.mobId) ??
-    gameData.mobs.mobs[0]!;
+  const neutralData = neutral ? neutralBase(gameData, level) : null;
+  const base = neutralData
+    ? neutralData.base
+    : (getPatrolMob(faction!.npc.mobId, level) ??
+      gameData.mobs.mobs.find((mob) => mob.id === faction!.npc.mobId) ??
+      gameData.mobs.mobs[0]!);
+  const nameKey = neutralData ? neutralData.nameKey : faction!.npc.nameKey;
+  const controllerTag = faction ? `faction:${faction.id}` : 'neutral';
   const mobs: Mob[] = [];
   for (let index = 0; index < size; index += 1) {
     const captain = index === 0;
@@ -62,7 +80,7 @@ export function buildGarrisonMobs(
     mobs.push({
       ...base,
       id,
-      nameKey: faction.npc.nameKey,
+      nameKey,
       descriptionKey: 'ui.garrison.desc',
       level,
       hp,
@@ -72,7 +90,7 @@ export function buildGarrisonMobs(
         ...base.tags.filter((tag) => !tag.startsWith('faction:')),
         'human',
         'garrison',
-        `faction:${faction.id}`,
+        controllerTag,
         captain ? 'garrison_captain' : 'garrison_guard',
       ],
       loot: captain
@@ -106,6 +124,40 @@ export function garrisonMobsForState(
   const location = gameData.world.locations.find((entry) => entry.id === locationId);
   if (!location) return [];
   return buildGarrisonMobs(gameData, location, controllerId, strength);
+}
+
+/**
+ * A failed assault still costs the defenders men. The strategic tick then
+ * replenishes them from faction supplies, which makes repeated attacks a real
+ * war of attrition instead of a binary retry.
+ */
+export function applyGarrisonDefeat(
+  db: Database.Database,
+  world: GameData['world'],
+  state: BattleState,
+): { controllerId: string | null; garrison: number } | null {
+  if (state.status !== 'defeat') return null;
+  const locationId = state.context.garrisonLocationId;
+  const strength = state.context.garrisonStrength;
+  if (!locationId || !strength) return null;
+  const location = world.locations.find((entry) => entry.id === locationId);
+  if (!location) return null;
+  const previous = getLocationStrategy(db, locationId);
+  const garrison = Math.max(1, Math.floor(strength * 0.9));
+  saveLocationStrategy(db, {
+    locationId,
+    controllerId: previous?.controllerId ?? null,
+    garrison,
+    unrest: Math.min(100, (previous?.unrest ?? 0) + 5),
+    resourceKind: previous?.resourceKind ?? null,
+    updatedAt: new Date().toISOString(),
+  });
+  addFeedEvent(db, 'garrison_defended', {
+    locationId,
+    locationNameKey: location.nameKey,
+    garrison,
+  });
+  return { controllerId: previous?.controllerId ?? null, garrison };
 }
 
 /**

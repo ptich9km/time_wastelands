@@ -33,6 +33,8 @@ import {
 import { runWithCharacter } from '../../db/context';
 import { addFeedEvent } from '../../db/feed-repo';
 import { getReputation } from '../../db/faction-repo';
+import { getFactionStrategy, saveFactionStrategy } from '../../db/strategy-repo';
+import { effectiveControllerId } from './control';
 import { isEventOnlyItem } from '../economy/shop-offers';
 import { t } from '../../i18n';
 
@@ -55,6 +57,12 @@ const PRODUCTION_COST = [
   { itemId: 'scrap_metal', qty: 2 },
   { itemId: 'polymer', qty: 1 },
 ];
+const FACTION_PRODUCTION_INPUTS = new Set([
+  'scrap_metal',
+  'polymer',
+  'wood',
+  'sulfur',
+]);
 const RESOURCE_IDS = ['scrap_metal', 'polymer', 'wood', 'sulfur'];
 
 const NAME_KEYS = Array.from({ length: AGENT_COUNT }, (_, i) => `agent.${i}.name`);
@@ -142,6 +150,7 @@ function seedAgentStock(
     addAgentItem(db, agentId, 'scrap_metal', 8);
     addAgentItem(db, agentId, 'polymer', 4);
     addAgentItem(db, agentId, 'sulfur', 2);
+    addAgentItem(db, agentId, 'wood', 4);
   }
 }
 
@@ -149,6 +158,68 @@ function hasProductionInputs(db: Database.Database, agentId: number): boolean {
   return PRODUCTION_COST.every(
     (entry) => getAgentItemQty(db, agentId, entry.itemId) >= entry.qty,
   );
+}
+
+function factionInputAmount(
+  state: ReturnType<typeof getFactionStrategy>,
+  itemId: string,
+): number {
+  if (!state) return 0;
+  if (itemId === 'scrap_metal') return state.scrap;
+  if (itemId === 'polymer') return state.polymer;
+  return 0;
+}
+
+function consumeFactionInput(
+  db: Database.Database,
+  state: NonNullable<ReturnType<typeof getFactionStrategy>>,
+  itemId: string,
+  qty: number,
+): void {
+  const next = {
+    ...state,
+    scrap: itemId === 'scrap_metal' ? Math.max(0, state.scrap - qty) : state.scrap,
+    polymer: itemId === 'polymer' ? Math.max(0, state.polymer - qty) : state.polymer,
+    updatedAt: new Date().toISOString(),
+  };
+  saveFactionStrategy(db, next);
+}
+
+/** Checks a recipe against agent stock + the local faction stockpile. */
+function canCraftRecipe(
+  db: Database.Database,
+  agent: WorldAgent,
+  inputs: Array<{ itemId: string; qty: number }>,
+  factionState: ReturnType<typeof getFactionStrategy>,
+): boolean {
+  return inputs.every((input) => {
+    const own = getAgentItemQty(db, agent.id, input.itemId);
+    const communal = FACTION_PRODUCTION_INPUTS.has(input.itemId)
+      ? factionInputAmount(factionState, input.itemId)
+      : 0;
+    return own + communal >= input.qty;
+  });
+}
+
+function consumeRecipeInputs(
+  db: Database.Database,
+  agent: WorldAgent,
+  inputs: Array<{ itemId: string; qty: number }>,
+  factionState: ReturnType<typeof getFactionStrategy>,
+): void {
+  for (const input of inputs) {
+    let remaining = input.qty;
+    const own = getAgentItemQty(db, agent.id, input.itemId);
+    const take = Math.min(own, remaining);
+    if (take > 0) {
+      takeAgentItem(db, agent.id, input.itemId, take);
+      remaining -= take;
+    }
+    if (remaining > 0 && factionState && FACTION_PRODUCTION_INPUTS.has(input.itemId)) {
+      const current = getFactionStrategy(db, factionState.factionId) ?? factionState;
+      consumeFactionInput(db, current, input.itemId, remaining);
+    }
+  }
 }
 
 function ambushCooldownKey(agentId: number, characterId?: number): string {
@@ -263,26 +334,62 @@ function sellProduced(
   const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
   if (!shop) return false;
   if (countAgentItems(db, agent.id) >= AGENT_STOCK_LIMIT) return false;
-  if (!hasProductionInputs(db, agent.id)) return false;
+  const homeLocation = gameData.world.locations.find((entry) => entry.id === agent.homeId);
+  const controllerId = homeLocation
+    ? effectiveControllerId(db, homeLocation)
+    : null;
+  const factionState = controllerId ? getFactionStrategy(db, controllerId) : null;
   // The bot market is deliberately low/mid tier: high-tier gear must stay
   // player- and loot-driven, otherwise agents undercut the crafting loop.
   const tier = Math.min(4, agent.gearTier);
-  const candidates = gameData.items.items.filter(
-    (item) =>
-      (item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack') &&
-      (item as { level?: number }).level === tier &&
-      agentCanOwnItem(agent, item),
-  );
-  if (candidates.length === 0) return false;
-  const item = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0];
-  // v0.45: production consumes real inputs, so a producer cannot mint goods
-  // forever. A batch of two leaves one unit in stock for direct trade.
-  for (const entry of PRODUCTION_COST) {
-    takeAgentItem(db, agent.id, entry.itemId, entry.qty);
+  const itemById = new Map(gameData.items.items.map((item) => [item.id, item]));
+  const recipes = (gameData.recipes?.recipes ?? []).filter((recipe) => {
+    const output = itemById.get(recipe.output.itemId);
+    if (!output) return false;
+    if (output.type !== 'weapon' && output.type !== 'armor' && output.type !== 'backpack') {
+      return false;
+    }
+    if (((output as { level?: number }).level ?? 1) > tier) return false;
+    if ((recipe.requirements?.level ?? 1) > agent.level) return false;
+    if (
+      recipe.requirements?.profession &&
+      recipe.requirements.profession !== agent.profession
+    ) {
+      return false;
+    }
+    if (!agentCanOwnItem(agent, output)) return false;
+    // v0.50: a producer can cover scrap/polymer from the local faction
+    // stockpile; everything else must be in its own stock.
+    return canCraftRecipe(db, agent, recipe.inputs, factionState);
+  });
+  let item: Item;
+  let outputQty = 1;
+  if (recipes.length > 0) {
+    const recipe = recipes[Math.floor(rng() * recipes.length)] ?? recipes[0]!;
+    consumeRecipeInputs(db, agent, recipe.inputs, factionState);
+    item = itemById.get(recipe.output.itemId)!;
+    outputQty = recipe.output.qty;
+    addAgentItem(db, agent.id, item.id, outputQty);
+  } else {
+    // Fallback for old/small saves with no craftable recipe in range: the
+    // original two-input batch, still consuming real goods.
+    if (!hasProductionInputs(db, agent.id)) return false;
+    const candidates = gameData.items.items.filter(
+      (entry) =>
+        (entry.type === 'weapon' || entry.type === 'armor' || entry.type === 'backpack') &&
+        (entry as { level?: number }).level === tier &&
+        agentCanOwnItem(agent, entry),
+    );
+    if (candidates.length === 0) return false;
+    item = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0]!;
+    for (const entry of PRODUCTION_COST) {
+      takeAgentItem(db, agent.id, entry.itemId, entry.qty);
+    }
+    outputQty = 2;
+    addAgentItem(db, agent.id, item.id, outputQty);
   }
-  addAgentItem(db, agent.id, item.id, 2);
   // v0.34: a standing buy order wins; otherwise one unit goes on the shelf as
-  // a priced lot. The second unit stays in the agent's stock.
+  // a priced lot. Any remaining output stays in stock for direct trade.
   const order = bestOrder(db, shop.id, item.id);
   takeAgentItem(db, agent.id, item.id, 1);
   if (order) {
@@ -609,7 +716,11 @@ function tickAgent(
     }
   }
 
-  if (rng() < 0.2) moveAgent(db, gameData, agent, rng);
+  // Miners hold their workplace; in a mine the local cast is a stable target
+  // instead of walking out between the panel render and the attack click.
+  if (location.type !== 'mine' && rng() < 0.2) {
+    moveAgent(db, gameData, agent, rng);
+  }
   if (wipeAgentIfCapped(agent)) {
     addFeedEvent(db, 'agent_wipe', {
       nameKey: agent.nameKey,

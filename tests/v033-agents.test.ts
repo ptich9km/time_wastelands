@@ -160,6 +160,25 @@ describe('v0.33 real battle against an agent', () => {
     expect(res.json().agentId).toBe(agent.id);
     await app.close();
   });
+
+  it('starts an agent battle in a mine location', async () => {
+    ensureAgentTick(db, gameData, 1_000, steady);
+    const agent = listAgents(db)[0];
+    agent.locationId = 'billy_bounce_mine';
+    saveAgent(db, agent);
+    updateCharacter(db, { id: 1, location_id: 'billy_bounce_mine' });
+    const app: FastifyInstance = Fastify();
+    app.decorate('db', db);
+    app.decorate('gameData', gameData);
+    await app.register(agentRoutes);
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/agents/${agent.id}/attack`,
+      payload: {},
+    });
+    expect(res.statusCode, res.body).toBe(201);
+    await app.close();
+  });
 });
 
 describe('v0.33 hostile agents', () => {

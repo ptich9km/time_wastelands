@@ -35,6 +35,7 @@ import { getMilitaryState } from '../entities/military';
 import { getReputation } from '../../db/faction-repo';
 import { getWorldEvent } from '../world/events';
 import { effectiveControllerId } from '../world/control';
+import { getFactionStrategy } from '../../db/strategy-repo';
 import { ammoRoundCount } from '../items/ammo';
 import { canFitEntries, isLastBackpack } from '../items/capacity';
 import { getActiveActivityByTemplate } from '../../db/activity-repo';
@@ -218,6 +219,32 @@ function ensureVisibleTrend(
   apply();
 }
 
+/**
+ * v0.49: a faction that runs out of supplies cannot keep every shelf full.
+ * Applied only on a restock, so the effect is stable for the whole 15-minute
+ * window and player/AI lots are untouched.
+ */
+function applyStrategicStock(
+  db: Database.Database,
+  gameData: GameData,
+  shop: Shop,
+): void {
+  const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
+  const controllerId = location ? effectiveControllerId(db, location) : null;
+  const controller = controllerId ? getFactionStrategy(db, controllerId) : null;
+  if (!controller || controller.supplies >= 30) return;
+  const mult = controller.supplies < 10 ? 0.5 : 0.8;
+  const rows = getShopState(db, shop.id);
+  const apply = db.transaction(() => {
+    for (const row of rows) {
+      const npc = Math.max(0, row.stock - row.playerStock);
+      const stock = Math.floor(npc * mult) + row.playerStock;
+      setShopStock(db, shop.id, row.itemId, stock, row.playerStock);
+    }
+  });
+  apply();
+}
+
 export function prepareShopStock(
   db: Database.Database,
   gameData: GameData,
@@ -227,6 +254,7 @@ export function prepareShopStock(
   const restocked = needsRestock(db, shop, now);
   restockIfNeeded(db, shop, now);
   if (restocked) applyAssortment(db, gameData, shop);
+  if (restocked) applyStrategicStock(db, gameData, shop);
   ensureImportStock(db, gameData, shop, now);
   ensureVisibleTrend(db, gameData, shop);
   return getShopState(db, shop.id);
@@ -293,6 +321,16 @@ export function getShopBuyContext(
   // -100 rep = 15% more expensive. v0.47: the strategic controller overrides
   // the static world.json owner, so a captured city changes prices locally.
   const controllerId = location ? effectiveControllerId(db, location) : null;
+  const controller = controllerId ? getFactionStrategy(db, controllerId) : null;
+  // v0.49: strategic shortages raise local prices. Surplus does not discount
+  // (the base price is already the peaceful-market price), so early saves are
+  // unchanged while a drained faction visibly raises costs.
+  const strategicMult =
+    controller && controller.supplies < 30
+      ? controller.supplies < 10
+        ? 1.2
+        : 1.1
+      : 1;
   const factionMult = controllerId
     ? Math.min(
         1.15,
@@ -312,7 +350,11 @@ export function getShopBuyContext(
     perkBuyMult: perkBonuses.buyPriceMult,
     professionBuyMult: professionBonuses.buyPriceMult,
     eventFactionMult:
-      (worldEvent?.event.shopPriceMult ?? 1) * factionMult * importMult * rankMult,
+      (worldEvent?.event.shopPriceMult ?? 1) *
+      factionMult *
+      strategicMult *
+      importMult *
+      rankMult,
     militaryRank,
     militaryNameKey: militaryState.rank?.nameKey ?? null,
     rankMult,

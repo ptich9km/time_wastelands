@@ -78,8 +78,18 @@ function garrisonCap(location: Location): number {
 }
 
 function initialGarrison(location: Location): number {
-  if (!location.controllingFaction) return 0;
   const cap = garrisonCap(location);
+  if (!location.controllingFaction) {
+    // v0.49: neutral ground has local militia, so a faction can take it with a
+    // real local fight instead of a free button. Cities are the hardest.
+    if (location.type === 'city') return Math.min(cap, 12);
+    if (location.type === 'camp') return Math.min(cap, 8);
+    if (location.type === 'mine' || location.type === 'ruins') {
+      return Math.min(cap, 5 + Math.floor(location.levelRange[1] / 2));
+    }
+    if (location.type === 'waste') return Math.min(cap, 4);
+    return Math.min(cap, 3);
+  }
   if (location.factionBase) return cap;
   const base =
     location.type === 'city'
@@ -111,8 +121,35 @@ export function bubbleForLocation(
   return bubble;
 }
 
+function backfillNeutralGarrisons(
+  db: Database.Database,
+  gameData: GameData,
+): void {
+  const states = new Map(
+    listLocationStrategies(db).map((state) => [state.locationId, state]),
+  );
+  const now = new Date().toISOString();
+  const apply = db.transaction(() => {
+    for (const location of gameData.world.locations) {
+      const state = states.get(location.id);
+      if (!state || state.controllerId !== null || state.garrison > 0) continue;
+      saveLocationStrategy(db, {
+        ...state,
+        garrison: initialGarrison(location),
+        updatedAt: now,
+      });
+    }
+  });
+  apply();
+}
+
 export function ensureStrategySeeded(db: Database.Database, gameData: GameData): void {
-  if (listFactionStrategies(db).length > 0) return;
+  if (listFactionStrategies(db).length > 0) {
+    // v0.49: old saves seeded neutral locations with 0 militia; without this
+    // backfill the new local-claim route would reject them as no_garrison.
+    backfillNeutralGarrisons(db, gameData);
+    return;
+  }
   const now = new Date().toISOString();
   const apply = db.transaction(() => {
     for (const faction of FACTIONS) {
@@ -200,7 +237,17 @@ function tickStrategy(
 
   // 1. Income, upkeep and garrison reinforcement.
   for (const state of locations.values()) {
-    if (!state.controllerId) continue;
+    if (!state.controllerId) {
+      // v0.49: neutral militia also recovers after a failed local assault.
+      const neutralLocation = locationById.get(state.locationId);
+      if (neutralLocation) {
+        const target = initialGarrison(neutralLocation);
+        if (state.garrison < target) {
+          state.garrison = Math.min(target, state.garrison + 1);
+        }
+      }
+      continue;
+    }
     const faction = factions.get(state.controllerId);
     if (!faction) continue;
     addIncome(faction, state.resourceKind);

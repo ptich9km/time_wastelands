@@ -347,7 +347,12 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       }
       go.disabled = false;
       cancel.disabled = false;
-      errorEl.textContent = t('ui.location.players.error');
+      if (res.data?.error === 'agent_moved') {
+        errorEl.textContent = t('ui.location.players.agent_moved');
+        void pollNearby(currentLocId);
+      } else {
+        errorEl.textContent = t('ui.location.players.error');
+      }
     });
 
     action.append(attack);

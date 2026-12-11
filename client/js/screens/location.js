@@ -137,6 +137,7 @@ function describeError(data) {
     code === 'allied_faction' ||
     code === 'no_garrison' ||
     code === 'no_controller' ||
+    code === 'no_faction' ||
     code === 'not_territorial' ||
     code === 'not_in_location'
   ) {
@@ -714,12 +715,14 @@ export function renderLocation(root, locationId, options) {
     if (
       currentLoc.isCurrent &&
       options.onBattle &&
-      garrisonController &&
       Number(currentLoc.garrison) > 0
     ) {
-      const sameFaction = character.faction_id === garrisonController;
+      const sameFaction =
+        Boolean(garrisonController) && character.faction_id === garrisonController;
       const garrisonBtn = makeButton(
-        t('ui.location.button.garrison'),
+        garrisonController
+          ? t('ui.location.button.garrison')
+          : t('ui.location.button.claim'),
         busy || sameFaction,
         () => attackLocalGarrison(),
         'service_arena',

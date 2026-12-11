@@ -34,7 +34,11 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
         return reply.status(404).send({ error: 'not_found' });
       }
       if (agent.locationId !== character.location_id) {
-        return reply.status(400).send({ error: 'not_in_location' });
+        return reply.status(400).send({
+          error: 'agent_moved',
+          locationId: agent.locationId,
+          locationNameKey: `location.${agent.locationId}.name`,
+        });
       }
       if (getActiveMissionRun(app.db)) {
         return reply.status(400).send({ error: 'active_mission_run' });

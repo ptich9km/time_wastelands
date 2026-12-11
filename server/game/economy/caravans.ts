@@ -8,6 +8,10 @@ import type { Item } from '../../schemas/items';
 import { addItem } from '../../db/inventory-repo';
 import { canFitEntries } from '../items/capacity';
 import {
+  getFactionStrategy,
+  saveFactionStrategy,
+} from '../../db/strategy-repo';
+import {
   getCaravan,
   listActiveCaravans,
   listAllActiveCaravans,
@@ -74,6 +78,7 @@ export function claimCaravan(
   items: Item[],
   caravanId: number,
   characterId: number,
+  factionId: string | null = null,
 ): string | null {
   const caravan = getCaravan(db, caravanId);
   if (!caravan || caravan.status !== 'active') return null;
@@ -98,6 +103,20 @@ export function claimCaravan(
     [],
     item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
   );
+  // v0.49: the captured caravan also feeds the player's faction stockpile, so
+  // strategic resources and the caravan economy are one loop.
+  if (factionId) {
+    const state = getFactionStrategy(db, factionId);
+    if (state) {
+      saveFactionStrategy(db, {
+        ...state,
+        supplies: state.supplies + 5,
+        scrap: state.scrap + 3,
+        polymer: state.polymer + 3,
+        updatedAt: new Date().toISOString(),
+      });
+    }
+  }
   markCaravan(db, caravanId, 'robbed', characterId);
   return item.id;
 }

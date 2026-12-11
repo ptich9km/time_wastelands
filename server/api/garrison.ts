@@ -11,7 +11,7 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { getActiveRun } from '../game/entities/dungeon';
 import { getLocationStrategy } from '../db/strategy-repo';
 import { buildGarrisonMobs } from '../game/world/garrison';
-import { FACTIONS, getTerritorialFaction } from '../game/entities/faction';
+import { getTerritorialFaction } from '../game/entities/faction';
 import type { Lang } from '../i18n';
 
 export async function garrisonRoutes(app: FastifyInstance): Promise<void> {
@@ -39,25 +39,25 @@ export async function garrisonRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(409).send({ error: 'battle_already_active' });
     }
     const strategy = getLocationStrategy(app.db, location.id);
-    if (!strategy?.controllerId) {
-      return reply.status(400).send({ error: 'no_controller' });
-    }
-    if (strategy.garrison <= 0) {
+    if (!strategy || strategy.garrison <= 0) {
       return reply.status(400).send({ error: 'no_garrison' });
     }
+    const controllerId = strategy.controllerId;
     const ownFaction = getTerritorialFaction(character.faction_id ?? '');
-    if (character.faction_id) {
-      if (!ownFaction) return reply.status(400).send({ error: 'not_territorial' });
-      if (ownFaction.id === strategy.controllerId) {
-        return reply.status(400).send({ error: 'own_faction' });
-      }
-      if (ownFaction.allyId === strategy.controllerId) {
-        return reply.status(400).send({ error: 'allied_faction' });
-      }
+    if (!character.faction_id) {
+      // A neutral character can liberate a controlled place, but cannot claim
+      // neutral ground: there is no faction to hand it to.
+      if (!controllerId) return reply.status(400).send({ error: 'no_faction' });
     } else {
-      // A neutral character liberates the place; still a valid assault.
-      const controller = FACTIONS.find((entry) => entry.id === strategy.controllerId);
-      if (!controller) return reply.status(400).send({ error: 'no_controller' });
+      if (!ownFaction) return reply.status(400).send({ error: 'not_territorial' });
+      if (controllerId) {
+        if (ownFaction.id === controllerId) {
+          return reply.status(400).send({ error: 'own_faction' });
+        }
+        if (ownFaction.allyId === controllerId) {
+          return reply.status(400).send({ error: 'allied_faction' });
+        }
+      }
     }
 
     const body = (req.body ?? {}) as { lang?: unknown };
@@ -65,7 +65,7 @@ export async function garrisonRoutes(app: FastifyInstance): Promise<void> {
     const mobs = buildGarrisonMobs(
       app.gameData,
       location,
-      strategy.controllerId,
+      controllerId,
       strategy.garrison,
     );
     if (mobs.length === 0) {
@@ -91,16 +91,16 @@ export async function garrisonRoutes(app: FastifyInstance): Promise<void> {
       FIELD_MAP_SIZE,
     );
     battle.context.garrisonLocationId = location.id;
-    battle.context.garrisonControllerId = strategy.controllerId;
+    battle.context.garrisonControllerId = controllerId ?? 'neutral';
     battle.context.garrisonStrength = strategy.garrison;
-    // A garrison is a faction target: reputation and front tokens settle on
-    // victory exactly like a patrol kill.
-    battle.context.factionVictimId = strategy.controllerId;
+    // A controlled garrison is a faction target: reputation and front tokens
+    // settle on victory exactly like a patrol kill. Neutral militia pays none.
+    if (controllerId) battle.context.factionVictimId = controllerId;
     createBattle(app.db, battle);
     return reply.status(201).send({
       battleId: battle.id,
       locationId: location.id,
-      controllerId: strategy.controllerId,
+      controllerId,
       garrison: strategy.garrison,
       squad: mobs.map((mob) => mob.id),
     });

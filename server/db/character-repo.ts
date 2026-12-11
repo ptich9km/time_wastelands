@@ -148,6 +148,7 @@ export function updateCharacter(
     hp_current: 'hp_current', hp_max: 'hp_max', ap_max: 'ap_max',
     money: 'money', location_id: 'location_id', portrait: 'portrait', perk_points: 'perk_points',
     stat_points: 'stat_points',
+    faction_id: 'faction_id',
     profession: 'profession', psi_current: 'psi_current', psi_awakened: 'psi_awakened', last_rest_at: 'last_rest_at',
     last_regen_at: 'last_regen_at',
   };

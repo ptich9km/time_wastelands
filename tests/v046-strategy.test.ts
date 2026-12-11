@@ -20,6 +20,7 @@ import {
   listLocationStrategies,
   listRelations,
   saveFactionStrategy,
+  saveLocationStrategy,
 } from '../server/db/strategy-repo';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -117,8 +118,16 @@ describe('v0.46 strategic world', () => {
     expect(targets.every((id) => after.get(id)?.controllerId !== factionId)).toBe(true);
   });
 
-  it('applies bounded catch-up ticks', () => {
+  it('backfills neutral militia in saves seeded before local capture', () => {
     ensureStrategySeeded(db, gameData);
+    const zarya = listLocationStrategies(db).find((state) => state.locationId === 'zarya')!;
+    saveLocationStrategy(db, { ...zarya, garrison: 0 });
+    ensureStrategySeeded(db, gameData);
+    const after = listLocationStrategies(db).find((state) => state.locationId === 'zarya')!;
+    expect(after.garrison).toBeGreaterThan(0);
+  });
+
+  it('applies bounded catch-up ticks', () => {    ensureStrategySeeded(db, gameData);
     ensureStrategyTick(db, gameData, 1_000, () => 0.9);
     ensureStrategyTick(db, gameData, 1_000 + STRATEGY_TICK_MS * 3 + 1, () => 0.9);
     const row = db

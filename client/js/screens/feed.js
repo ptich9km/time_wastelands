@@ -169,6 +169,12 @@ function feedText(entry) {
       : '';
     return location ? t('ui.feed.location_liberated', { location }) : null;
   }
+  if (entry.kind === 'garrison_defended') {
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return location ? t('ui.feed.garrison_defended', { location }) : null;
+  }
   if (entry.kind === 'faction_repelled') {
     const faction = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
     const location = typeof payload.locationNameKey === 'string'
