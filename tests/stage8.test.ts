@@ -16,7 +16,13 @@ import {
   restockIfNeeded,
   RESTOCK_MS,
 } from '../server/db/shop-repo';
-import { buyItem, sellItem } from '../server/game/economy/shop';
+import {
+  buyItem,
+  getShopSellContext,
+  getShopSellPrice,
+  prepareShopStock,
+  sellItem,
+} from '../server/game/economy/shop';
 import { beggar, getNpcDialog } from '../server/game/economy/npc';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem, getInventory, setItemRounds } from '../server/db/inventory-repo';
@@ -221,6 +227,54 @@ describe('buyItem / sellItem', () => {
     expect(result.ok).toBe(true);
     if (!result.ok) return;
     expect(result.price).toBe(21);
+    db.close();
+  });
+
+  it('sell: hidden restock trend keeps the catalog and sale price aligned', () => {
+    const db = makeDb();
+    const seeded = prepareShopStock(db, shopData, ZARYA_SHOP, Date.now());
+    const hidden = seeded.find((row) => row.itemId === 'sniper_rifle')!;
+    expect(hidden).toBeDefined();
+
+    const setTrend = (hiddenItemId: string | null) => {
+      for (const row of getShopState(db, ZARYA_SHOP.id)) {
+        upsertShopState(db, ZARYA_SHOP.id, row.itemId, {
+          stock: row.stock,
+          inflation: row.inflation,
+          trend: row.itemId === hiddenItemId ? 1 : 0,
+          restockedAt: row.restockedAt,
+        });
+      }
+    };
+
+    // A restock rolled the trend onto a row that is hidden from the catalog.
+    setTrend('sniper_rifle');
+    const prepared = prepareShopStock(db, shopData, ZARYA_SHOP, Date.now());
+    const trendRow = prepared.find((row) => row.trend === 1)!;
+    expect(trendRow.itemId).not.toBe('sniper_rifle');
+    const item = gameData.items.items.find((entry) => entry.id === trendRow.itemId)!;
+    const preparedPrice = getShopSellPrice(
+      ZARYA_SHOP,
+      item,
+      trendRow,
+      getShopSellContext(db, shopData),
+    );
+    expect(preparedPrice).toBeGreaterThan(0);
+
+    // The same hidden-trend state the sale starts from.
+    setTrend('sniper_rifle');
+    const row = addItem(
+      db,
+      item.id,
+      1,
+      null,
+      [],
+      item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
+    );
+    const result = sellItem(db, shopData, ZARYA_SHOP.id, row.id);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    expect(result.price).toBe(preparedPrice);
     db.close();
   });
 

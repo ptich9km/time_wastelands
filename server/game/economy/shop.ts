@@ -624,7 +624,10 @@ export function sellItem(
     item.charges !== undefined &&
     roundsHeld < item.charges;
 
-  const states = restockIfNeeded(db, shop);
+  // v0.51: selling must see the same shelf state as the catalog. Calling only
+  // restockIfNeeded skipped ensureVisibleTrend, so a trend that landed on a
+  // hidden high-tier row kept the displayed 70% and paid the base 50%.
+  const states = prepareShopStock(db, gameData, shop);
   const state = states.find((entry) => entry.itemId === item.id);
   const packPrice = getShopSellPrice(
     shop,
