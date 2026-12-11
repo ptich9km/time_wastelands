@@ -12,12 +12,23 @@ export function disposeFeedScreen() {
   refreshTimer = null;
 }
 
+/**
+ * @param {string | number | Date} value
+ * @returns {string}
+ */
 function clock(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 
+/**
+ * @param {Element} parent
+ * @param {string} className
+ * @param {string} title
+ * @param {string} detail
+ * @param {string} [meta]
+ */
 function addRow(parent, className, title, detail, meta) {
   const row = document.createElement('div');
   row.className = `feed-row ${className}`;
@@ -42,6 +53,11 @@ function addRow(parent, className, title, detail, meta) {
   parent.append(row);
 }
 
+/**
+ * @param {string} title
+ * @param {string} emptyKey
+ * @returns {{ block: HTMLElement, body: HTMLElement, empty: HTMLElement }}
+ */
 function section(title, emptyKey) {
   const block = document.createElement('section');
   block.className = 'feed-section panel';
@@ -57,6 +73,12 @@ function section(title, emptyKey) {
   return { block, body, empty };
 }
 
+/** @typedef {{ kind?: string, payload?: Record<string, any> }} FeedEntry */
+
+/**
+ * @param {FeedEntry} entry
+ * @returns {string | null}
+ */
 function feedText(entry) {
   const payload = entry.payload ?? {};
   if (entry.kind === 'gm_event') {
@@ -225,6 +247,10 @@ function feedText(entry) {
   return null;
 }
 
+/**
+ * @param {Element} body
+ * @param {any} data
+ */
 function paint(body, data) {
   body.replaceChildren();
 
@@ -232,7 +258,7 @@ function paint(body, data) {
   for (const entry of data.world ?? []) {
     const event = entry.event;
     const locations = (entry.locations ?? [])
-      .map((location) => t(location.nameKey))
+      .map((/** @type {any} */ location) => t(location.nameKey))
       .join(' · ');
     addRow(
       world.body,
@@ -358,6 +384,10 @@ function paint(body, data) {
   );
 }
 
+/**
+ * @param {Element} container
+ * @param {{ onBack?: () => void }} [options]
+ */
 export async function renderFeed(container, options = {}) {
   disposeFeedScreen();
   const wrap = document.createElement('div');

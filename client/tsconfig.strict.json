@@ -13,6 +13,7 @@
     "js/battle/hex.js",
     "js/battle/mob-sprites.js",
     "js/battle/weapon-effects.js",
+    "js/screens/feed.js",
     "js/screens/item-filters.js",
     "js/tooltip.js"
   ]
