@@ -6,6 +6,9 @@ export async function getHealth() {
   return res.json();
 }
 
+/**
+ * @param {string} lang
+ */
 export async function getDictionary(lang) {
   const res = await fetch(`/api/i18n/${lang}`);
   if (!res.ok) throw new Error(`GET /api/i18n/${lang}: ${res.status}`);
@@ -19,6 +22,10 @@ export async function getCharacter() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} stat
+ * @param {number} amount
+ */
 export async function spendStatPoint(stat, amount = 1) {
   const res = await fetch('/api/character/stats', {
     method: 'POST',
@@ -29,6 +36,9 @@ export async function spendStatPoint(stat, amount = 1) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} name
+ */
 export async function createCharacter(name) {
   const res = await fetch('/api/character', {
     method: 'POST',
@@ -47,6 +57,10 @@ export async function getAuthMe() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} login
+ * @param {string} password
+ */
 export async function authLogin(login, password) {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
@@ -57,6 +71,10 @@ export async function authLogin(login, password) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} login
+ * @param {string} password
+ */
 export async function authRegister(login, password) {
   const res = await fetch('/api/auth/register', {
     method: 'POST',
@@ -79,6 +97,13 @@ export async function getCharacters() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} name
+ * @param {string} gender
+ * @param {Record<string, number>} stats
+ * @param {string} portrait
+ * @param {string | null} customPortrait
+ */
 export async function createAccountCharacter(name, gender, stats, portrait, customPortrait) {
   const res = await fetch('/api/characters', {
     method: 'POST',
@@ -89,6 +114,9 @@ export async function createAccountCharacter(name, gender, stats, portrait, cust
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ */
 export async function selectCharacter(id) {
   const res = await fetch(`/api/characters/${encodeURIComponent(id)}/select`, {
     method: 'POST',
@@ -97,6 +125,9 @@ export async function selectCharacter(id) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ */
 export async function deleteCharacter(id) {
   const res = await fetch(`/api/characters/${encodeURIComponent(id)}`, { method: 'DELETE' });
   const data = await res.json().catch(() => null);
@@ -123,6 +154,9 @@ export async function getWorld() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} id
+ */
 export async function getLocation(id) {
   const res = await fetch(`/api/location/${encodeURIComponent(id)}`);
   const data = await res.json().catch(() => null);
@@ -130,6 +164,10 @@ export async function getLocation(id) {
 }
 
 // v0.21: procedural points of interest on ordinary locations.
+/**
+ * @param {string} poiId
+ * @param {string} lang
+ */
 export async function searchPoi(poiId, lang) {
   const res = await fetch(`/api/pois/${encodeURIComponent(poiId)}/search`, {
     method: 'POST',
@@ -146,6 +184,9 @@ export async function getTeleports() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} routeId
+ */
 export async function teleport(routeId) {
   const res = await fetch('/api/teleport', {
     method: 'POST',
@@ -156,6 +197,10 @@ export async function teleport(routeId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} to
+ * @param {string} lang
+ */
 export async function travel(to, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const res = await fetch(`/api/travel${query}`, {
@@ -168,6 +213,9 @@ export async function travel(to, lang) {
 }
 
 // Returns { status, data } — status 404 when the battle does not exist.
+/**
+ * @param {string} id
+ */
 export async function getBattle(id) {
   const res = await fetch(`/api/battle/${encodeURIComponent(id)}`);
   const data = await res.json().catch(() => null);
@@ -180,6 +228,9 @@ export async function getActiveBattle() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string[]} mobIds
+ */
 export async function startBattle(mobIds) {
   const res = await fetch('/api/battle/start', {
     method: 'POST',
@@ -191,6 +242,9 @@ export async function startBattle(mobIds) {
 }
 
 // v0.48: assault the local strategic garrison.
+/**
+ * @param {string} locationId
+ */
 export async function attackGarrison(locationId) {
   const res = await fetch(
     `/api/location/${encodeURIComponent(locationId)}/garrison/attack`,
@@ -205,6 +259,11 @@ export async function attackGarrison(locationId) {
 }
 
 // Stage 5d: battle actions and highlight sets.
+/**
+ * @param {string | number} id
+ * @param {string} side
+ * @param {string} lang
+ */
 export async function joinBattle(id, side, lang) {
   const res = await fetch(`/api/battle/${id}/join`, {
     method: 'POST',
@@ -215,6 +274,11 @@ export async function joinBattle(id, side, lang) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ * @param {Record<string, unknown>} action
+ * @param {string} lang
+ */
 export async function postBattleAction(id, action, lang) {
   const res = await fetch(`/api/battle/${encodeURIComponent(id)}/action?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',
@@ -225,6 +289,11 @@ export async function postBattleAction(id, action, lang) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ * @param {Record<string, unknown>[]} actions
+ * @param {string} lang
+ */
 export async function postBattleActions(id, actions, lang) {
   const res = await fetch(`/api/battle/${encodeURIComponent(id)}/actions?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',
@@ -241,6 +310,11 @@ export async function getAbilities() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ * @param {string} action
+ * @param {string | null} itemId
+ */
 export async function getBattleHighlight(id, action, itemId = null) {
   const query = new URLSearchParams({ action });
   if (itemId) query.set('itemId', itemId);
@@ -252,6 +326,11 @@ export async function getBattleHighlight(id, action, itemId = null) {
 }
 
 // Stage 5d-fix: leave the battle without resolving it (no HP/XP/loot).
+/**
+ * @param {string | number} id
+ * @param {string} participantId
+ * @param {string} lang
+ */
 export async function postBattleSkip(id, participantId, lang) {
   const res = await fetch(`/api/battle/${id}/skip?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',
@@ -262,6 +341,10 @@ export async function postBattleSkip(id, participantId, lang) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ * @param {string} lang
+ */
 export async function postBattleLeave(id, lang) {
   const res = await fetch(`/api/battle/${id}/leave?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',
@@ -270,6 +353,10 @@ export async function postBattleLeave(id, lang) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ * @param {string} lang
+ */
 export async function postBattleAbandon(id, lang) {
   const res = await fetch(`/api/battle/${encodeURIComponent(id)}/abandon?lang=${encodeURIComponent(lang)}`, {
     method: 'POST',
@@ -284,6 +371,9 @@ export async function getInventory() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {number} inventoryId
+ */
 export async function equipItem(inventoryId) {
   const res = await fetch('/api/inventory/equip', {
     method: 'POST',
@@ -294,6 +384,9 @@ export async function equipItem(inventoryId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {number} inventoryId
+ */
 export async function unequipItem(inventoryId) {
   const res = await fetch('/api/inventory/unequip', {
     method: 'POST',
@@ -305,6 +398,10 @@ export async function unequipItem(inventoryId) {
 }
 
 // v0.22: discard a stack or part of it. Dropped items are not placed on the map.
+/**
+ * @param {number} inventoryId
+ * @param {number} qty
+ */
 export async function dropItem(inventoryId, qty) {
   const res = await fetch('/api/inventory/drop', {
     method: 'POST',
@@ -315,6 +412,9 @@ export async function dropItem(inventoryId, qty) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {number} inventoryId
+ */
 export async function dismantleItem(inventoryId) {
   const res = await fetch('/api/inventory/dismantle', {
     method: 'POST',
@@ -325,6 +425,9 @@ export async function dismantleItem(inventoryId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {number} inventoryId
+ */
 export async function repairItem(inventoryId) {
   const res = await fetch('/api/inventory/repair', {
     method: 'POST',
@@ -335,6 +438,10 @@ export async function repairItem(inventoryId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {number} inventoryId
+ * @param {string} stat
+ */
 export async function upgradeItem(inventoryId, stat) {
   const res = await fetch('/api/inventory/upgrade', {
     method: 'POST',
@@ -345,6 +452,9 @@ export async function upgradeItem(inventoryId, stat) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {number} inventoryId
+ */
 export async function useItem(inventoryId) {
   const res = await fetch('/api/inventory/use', {
     method: 'POST',
@@ -356,12 +466,20 @@ export async function useItem(inventoryId) {
 }
 
 // Stage 8: shops and NPCs.
+/**
+ * @param {string} shopId
+ */
 export async function getShop(shopId) {
   const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}`);
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} shopId
+ * @param {string} itemId
+ * @param {number} qty
+ */
 export async function buyItem(shopId, itemId, qty = 1) {
   const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/buy`, {
     method: 'POST',
@@ -372,6 +490,10 @@ export async function buyItem(shopId, itemId, qty = 1) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} shopId
+ * @param {number} inventoryId
+ */
 export async function sellItem(shopId, inventoryId) {
   const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/sell`, {
     method: 'POST',
@@ -383,6 +505,10 @@ export async function sellItem(shopId, inventoryId) {
 }
 
 // v0.5: attack a faction patrol met on the road.
+/**
+ * @param {string} npcId
+ * @param {string} lang
+ */
 export async function attackFactionNpc(npcId, lang) {
   const res = await fetch('/api/faction/attack', {
     method: 'POST',
@@ -395,12 +521,19 @@ export async function attackFactionNpc(npcId, lang) {
 
 // v0.5: attack a generated location actor.
 // v0.34: advanced agent trade.
+/**
+ * @param {string} agentId
+ */
 export async function getAgentTrade(agentId) {
   const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/trade`);
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} agentId
+ * @param {string} itemId
+ */
 export async function buyAgentTrade(agentId, itemId) {
   const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/trade/buy`, {
     method: 'POST',
@@ -412,6 +545,10 @@ export async function buyAgentTrade(agentId, itemId) {
 }
 
 // v0.34: shop lots and buy orders.
+/**
+ * @param {string} shopId
+ * @param {string} itemId
+ */
 export async function getShopLots(shopId, itemId) {
   const res = await fetch(
     `/api/shop/${encodeURIComponent(shopId)}/lots?itemId=${encodeURIComponent(itemId)}`,
@@ -420,12 +557,21 @@ export async function getShopLots(shopId, itemId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} shopId
+ */
 export async function getShopOrders(shopId) {
   const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/orders`);
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} shopId
+ * @param {string} itemId
+ * @param {number} qty
+ * @param {number} price
+ */
 export async function createShopOrder(shopId, itemId, qty, price) {
   const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/orders`, {
     method: 'POST',
@@ -436,6 +582,10 @@ export async function createShopOrder(shopId, itemId, qty, price) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} shopId
+ * @param {string} orderId
+ */
 export async function cancelShopOrder(shopId, orderId) {
   const res = await fetch(
     `/api/shop/${encodeURIComponent(shopId)}/orders/${encodeURIComponent(orderId)}`,
@@ -446,6 +596,10 @@ export async function cancelShopOrder(shopId, orderId) {
 }
 
 // v0.33: attack a simulated player (world agent).
+/**
+ * @param {string} agentId
+ * @param {string} lang
+ */
 export async function attackWorldAgent(agentId, lang) {
   const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/attack`, {
     method: 'POST',
@@ -456,6 +610,10 @@ export async function attackWorldAgent(agentId, lang) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} actorId
+ * @param {string} lang
+ */
 export async function attackLocationActor(actorId, lang) {
   const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/attack`, {
     method: 'POST',
@@ -467,6 +625,10 @@ export async function attackLocationActor(actorId, lang) {
 }
 
 // v0.6 economy: intercept a caravan carrying an unsold high-tier offer.
+/**
+ * @param {string} caravanId
+ * @param {string} lang
+ */
 export async function attackCaravan(caravanId, lang) {
   const res = await fetch(`/api/caravans/${encodeURIComponent(caravanId)}/attack`, {
     method: 'POST',
@@ -484,6 +646,9 @@ export async function getPerks() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} perkId
+ */
 export async function takePerk(perkId) {
   const res = await fetch('/api/perks/take', {
     method: 'POST',
@@ -501,6 +666,9 @@ export async function getProfession() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} professionId
+ */
 export async function chooseProfession(professionId) {
   const res = await fetch('/api/profession/choose', {
     method: 'POST',
@@ -511,6 +679,9 @@ export async function chooseProfession(professionId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} professionId
+ */
 export async function changeProfession(professionId) {
   const res = await fetch('/api/profession/change', {
     method: 'POST',
@@ -521,6 +692,10 @@ export async function changeProfession(professionId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} npcId
+ * @param {string} lang
+ */
 export async function getNpc(npcId, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
   const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}${query}`);
@@ -528,6 +703,9 @@ export async function getNpc(npcId, lang) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} npcId
+ */
 export async function beggar(npcId) {
   const res = await fetch(`/api/npc/${encodeURIComponent(npcId)}/beggar`, {
     method: 'POST',
@@ -543,6 +721,10 @@ export async function getQuests() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} questId
+ * @param {string} [choiceId]
+ */
 export async function startQuest(questId, choiceId) {
   const res = await fetch('/api/quests/start', {
     method: 'POST',
@@ -553,6 +735,9 @@ export async function startQuest(questId, choiceId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} questId
+ */
 export async function claimQuest(questId) {
   const res = await fetch('/api/quests/claim', {
     method: 'POST',
@@ -578,6 +763,9 @@ export async function getDungeonCurrent() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} dungeonId
+ */
 export async function enterDungeon(dungeonId) {
   const res = await fetch('/api/dungeon/enter', {
     method: 'POST',
@@ -588,6 +776,9 @@ export async function enterDungeon(dungeonId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} lang
+ */
 export async function dungeonNext(lang) {
   const res = await fetch('/api/dungeon/next', {
     method: 'POST',
@@ -604,6 +795,10 @@ export async function dungeonExit() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} room
+ * @param {string} lang
+ */
 export async function dungeonMove(room, lang) {
   const res = await fetch('/api/dungeon/move', {
     method: 'POST',
@@ -627,6 +822,10 @@ export async function getActivities() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string | number} id
+ * @param {string} lang
+ */
 export async function joinActivity(id, lang) {
   const res = await fetch(`/api/activities/${id}/join`, {
     method: 'POST',
@@ -657,6 +856,9 @@ export async function getMissions() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} missionId
+ */
 export async function missionAccept(missionId) {
   const res = await fetch('/api/missions/accept', {
     method: 'POST',
@@ -667,6 +869,9 @@ export async function missionAccept(missionId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} lang
+ */
 export async function missionNext(lang) {
   const res = await fetch('/api/missions/next', {
     method: 'POST',
@@ -690,6 +895,9 @@ export async function getCraft() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} recipeId
+ */
 export async function craftItem(recipeId) {
   const res = await fetch('/api/craft', {
     method: 'POST',
@@ -708,6 +916,9 @@ export async function claimCraft() {
 }
 
 // v0.26: buy a recipe at the workshop (was a trainer NPC route).
+/**
+ * @param {string} recipeId
+ */
 export async function trainRecipe(recipeId) {
   const res = await fetch('/api/craft/train', {
     method: 'POST',
@@ -733,6 +944,9 @@ export async function getFactionState() {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string} factionId
+ */
 export async function joinFaction(factionId) {
   const res = await fetch('/api/faction/join', {
     method: 'POST',
@@ -744,6 +958,9 @@ export async function joinFaction(factionId) {
 }
 
 // v0.32: buy a one-use faction blueprint for front tokens.
+/**
+ * @param {string} itemId
+ */
 export async function buyFactionBlueprint(itemId) {
   const res = await fetch('/api/faction/blueprints/buy', {
     method: 'POST',
@@ -766,6 +983,10 @@ export async function getBank() {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
+/**
+ * @param {number} inventoryId
+ * @param {number} qty
+ */
 export async function depositBankItem(inventoryId, qty) {
   const res = await fetch('/api/bank/deposit', {
     method: 'POST',
@@ -775,6 +996,10 @@ export async function depositBankItem(inventoryId, qty) {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
+/**
+ * @param {number} bankId
+ * @param {number} qty
+ */
 export async function withdrawBankItem(bankId, qty) {
   const res = await fetch('/api/bank/withdraw', {
     method: 'POST',
@@ -790,6 +1015,9 @@ export async function getContracts() {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
+/**
+ * @param {string} contractId
+ */
 export async function acceptContract(contractId) {
   const res = await fetch('/api/contracts/accept', {
     method: 'POST',
@@ -799,6 +1027,9 @@ export async function acceptContract(contractId) {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
+/**
+ * @param {string} contractId
+ */
 export async function claimContract(contractId) {
   const res = await fetch('/api/contracts/claim', {
     method: 'POST',
@@ -808,6 +1039,9 @@ export async function claimContract(contractId) {
   return { status: res.status, data: await res.json().catch(() => null) };
 }
 
+/**
+ * @param {string} contractId
+ */
 export async function abandonContract(contractId) {
   const res = await fetch('/api/contracts/abandon', {
     method: 'POST',
