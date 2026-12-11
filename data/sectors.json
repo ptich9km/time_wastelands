@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "sectors": [
+    {
+      "id": "central",
+      "nameKey": "sector.central.name",
+      "kind": "central",
+      "safeZone": true,
+      "capturable": false
+    },
+    {
+      "id": "neutral",
+      "nameKey": "sector.neutral.name",
+      "kind": "neutral",
+      "hubLocationId": "ash_fields"
+    },
+    {
+      "id": "soviet",
+      "nameKey": "sector.soviet.name",
+      "kind": "faction",
+      "factionId": "soviet"
+    },
+    {
+      "id": "usa",
+      "nameKey": "sector.usa.name",
+      "kind": "faction",
+      "factionId": "usa"
+    },
+    {
+      "id": "europe",
+      "nameKey": "sector.europe.name",
+      "kind": "faction",
+      "factionId": "europe"
+    },
+    {
+      "id": "china",
+      "nameKey": "sector.china.name",
+      "kind": "faction",
+      "factionId": "china"
+    },
+    {
+      "id": "frontier",
+      "nameKey": "sector.frontier.name",
+      "kind": "frontier"
+    }
+  ],
+  "assignments": {
+    "abandoned_mine_1": "soviet",
+    "abandoned_mine_2": "soviet",
+    "abandoned_mine_3": "soviet",
+    "al_amik_mine": "europe",
+    "al_hatir_mine": "europe",
+    "al_maut_mine": "europe",
+    "ancient_mine": "neutral",
+    "ash_fields": "neutral",
+    "ash_road": "neutral",
+    "billy_bounce_mine": "soviet",
+    "bone_yard": "china",
+    "burned_mine": "china",
+    "caravan_stop": "china",
+    "castle_mine": "china",
+    "coal_pit": "usa",
+    "dead_facility": "frontier",
+    "dead_forest": "europe",
+    "deadly_desert_mine": "china",
+    "deadly_perun_mine": "china",
+    "deadly_warehouse_mine": "europe",
+    "deadly_witch_mine": "china",
+    "deadly_yohoho_mine": "soviet",
+    "deep_mine": "usa",
+    "east_mine": "neutral",
+    "haunted_mine_west": "neutral",
+    "hazardous_mine": "china",
+    "hell_gate": "frontier",
+    "hotsand_mine": "china",
+    "hunter_camp": "china",
+    "institute_9": "europe",
+    "mine_entrance": "usa",
+    "minor_haunted": "neutral",
+    "minor_haunted_oasis": "china",
+    "obsidian_quarry": "frontier",
+    "old_crossing": "soviet",
+    "old_desert_mine": "china",
+    "old_hospital": "china",
+    "old_lake_mine": "soviet",
+    "old_mine": "neutral",
+    "pepel": "usa",
+    "pine_forest": "soviet",
+    "pine_guard": "soviet",
+    "prospector_mine": "china",
+    "quiet_domes": "soviet",
+    "radon_mine": "china",
+    "rocky_mine": "neutral",
+    "rod_mine": "china",
+    "rotten_hollow": "europe",
+    "rusted_tunnels_mine": "europe",
+    "rusty_factory": "europe",
+    "rusty_key": "europe",
+    "smugglers_mine": "soviet",
+    "south_road": "usa",
+    "soviet_base": "soviet",
+    "sunken_city": "frontier",
+    "svarog_mine": "china",
+    "toxic_caves_mine": "europe",
+    "unknown_mine": "china",
+    "waste_edge": "neutral",
+    "zarya": "central",
+    "bone_yard_outpost": "neutral"
+  }
+}

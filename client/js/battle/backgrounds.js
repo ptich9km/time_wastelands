@@ -5,6 +5,7 @@ export const BATTLE_BACKGROUNDS = new Set([
   'ash_fields',
   'ash_road',
   'bone_yard',
+  'bone_yard_outpost',
   'caravan_stop',
   'coal_pit',
   'dead_facility',

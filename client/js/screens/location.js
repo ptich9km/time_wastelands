@@ -270,6 +270,7 @@ function describeError(data) {
     return t('ui.location.rest.cooldown', { sec: data.remainingSec });
   }
   if (code === 'full_hp') return t('ui.location.rest.full_hp');
+  if (code === 'safe_zone') return t('ui.location.error.safe_zone');
   // v0.2-C2b-fix: travel/rest/heal are blocked while a dungeon run is active.
   if (code === 'active_dungeon_run') return t('ui.dungeon.error.active_dungeon_run');
   if (code === 'active_mission_run') return t('ui.location.error.active_mission_run');

@@ -11,7 +11,7 @@
     {
       "id": "neutral_usa",
       "from": "ash_fields",
-      "to": "bone_yard",
+      "to": "bone_yard_outpost",
       "factionId": "usa",
       "fee": 20
     },
@@ -38,7 +38,7 @@
     },
     {
       "id": "usa_neutral",
-      "from": "bone_yard",
+      "from": "bone_yard_outpost",
       "to": "ash_fields",
       "factionId": "usa",
       "fee": 15

@@ -137,10 +137,10 @@ describe('v0.48 garrison assault', () => {
   });
 
   it('lets a faction claim neutral ground locally', async () => {
-    updateCharacter(db, { id: 1, location_id: 'zarya' });
+    updateCharacter(db, { id: 1, location_id: 'ash_road' });
     const res = await app.inject({
       method: 'POST',
-      url: '/api/location/zarya/garrison/attack',
+      url: '/api/location/ash_road/garrison/attack',
       payload: {},
     });
     expect(res.statusCode, res.body).toBe(201);
@@ -149,14 +149,25 @@ describe('v0.48 garrison assault', () => {
   });
 
   it('rejects a neutral character claiming neutral ground', async () => {
-    db.prepare('UPDATE characters SET faction_id = NULL, location_id = ? WHERE id = 1').run('zarya');
+    db.prepare('UPDATE characters SET faction_id = NULL, location_id = ? WHERE id = 1').run('ash_road');
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/location/ash_road/garrison/attack',
+      payload: {},
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('no_faction');
+  });
+
+  it('rejects a garrison assault inside the central safe zone', async () => {
+    updateCharacter(db, { id: 1, location_id: 'zarya' });
     const res = await app.inject({
       method: 'POST',
       url: '/api/location/zarya/garrison/attack',
       payload: {},
     });
     expect(res.statusCode).toBe(400);
-    expect(res.json().error).toBe('no_faction');
+    expect(res.json().error).toBe('safe_zone');
   });
 
   it('applies the capture through the host sync pipeline', async () => {

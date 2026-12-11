@@ -13,6 +13,7 @@ import { getLocationStrategy } from '../db/strategy-repo';
 import { buildGarrisonMobs } from '../game/world/garrison';
 import { getTerritorialFaction } from '../game/entities/faction';
 import type { Lang } from '../i18n';
+import { isSafeZoneLocation } from '../game/world/safe-zone';
 
 export async function garrisonRoutes(app: FastifyInstance): Promise<void> {
   app.post<{
@@ -28,6 +29,9 @@ export async function garrisonRoutes(app: FastifyInstance): Promise<void> {
     if (!location) return reply.status(404).send({ error: 'unknown_location' });
     if (character.location_id !== location.id) {
       return reply.status(400).send({ error: 'not_in_location' });
+    }
+    if (isSafeZoneLocation(app.gameData, location.id)) {
+      return reply.status(400).send({ error: 'safe_zone' });
     }
     if (getActiveRun(app.db)) {
       return reply.status(400).send({ error: 'active_dungeon_run' });

@@ -6,6 +6,7 @@ import Fastify from 'fastify';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
+import { updateCharacter } from '../server/db/character-repo';
 import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import {
@@ -159,12 +160,13 @@ describe('v0.5 location actors', () => {
     await app.register(worldRoutes);
     await app.register(actorRoutes);
 
+    updateCharacter(db, { id: 1, location_id: 'ash_road' });
     const account = registerAccount(db, 'locfriend', 'secret1');
     expect(account.ok).toBe(true);
     if (!account.ok) return;
     const friend = createCharacter(db, {
       name: 'Лан-друг',
-      startLocationId: 'zarya',
+      startLocationId: 'ash_road',
       accountId: account.account.id,
     });
     db.prepare(
@@ -172,7 +174,7 @@ describe('v0.5 location actors', () => {
        VALUES (?, ?, ?, datetime('now'))`,
     ).run('loc-token', account.account.id, friend.id);
 
-    const loc = await app.inject({ method: 'GET', url: '/api/location/zarya' });
+    const loc = await app.inject({ method: 'GET', url: '/api/location/ash_road' });
     expect(loc.statusCode).toBe(200);
     expect(loc.json().lanPlayers).toContainEqual(
       expect.objectContaining({ id: friend.id, name: 'Лан-друг', isLan: true }),

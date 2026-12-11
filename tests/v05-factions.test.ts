@@ -147,6 +147,7 @@ describe('v0.5 factions', () => {
   });
 
   it('starts a patrol battle on attack and defers reputation to victory', async () => {
+    updateCharacter(db, { id: 1, location_id: 'ash_road' });
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData as GameData);

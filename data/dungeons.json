@@ -4271,6 +4271,140 @@
           ]
         }
       ]
+    },
+    {
+      "id": "dead_facility_bunker",
+      "nameKey": "dungeon.dead_facility_bunker.name",
+      "descriptionKey": "dungeon.dead_facility_bunker.desc",
+      "locationId": "dead_facility",
+      "minLevel": 10,
+      "rooms": [
+        {
+          "type": "combat",
+          "mobIds": [
+            "bandit_veteran",
+            "spore_horror"
+          ],
+          "nameKey": "dungeon.dead_facility_bunker.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "robot_guardian",
+            "bandit_marksman"
+          ],
+          "nameKey": "dungeon.dead_facility_bunker.room.2"
+        },
+        {
+          "type": "boss",
+          "mobIds": [
+            "bandit_marksman"
+          ],
+          "nameKey": "dungeon.dead_facility_bunker.boss",
+          "guaranteedLoot": [
+            {
+              "itemId": "big_medkit",
+              "qty": 1
+            },
+            {
+              "itemId": "rare_crystal",
+              "qty": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sunken_vault",
+      "nameKey": "dungeon.sunken_vault.name",
+      "descriptionKey": "dungeon.sunken_vault.desc",
+      "locationId": "sunken_city",
+      "minLevel": 15,
+      "rooms": [
+        {
+          "type": "combat",
+          "mobIds": [
+            "bear_alpha",
+            "spore_colossus"
+          ],
+          "nameKey": "dungeon.sunken_vault.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "mutant_wolf",
+            "bandit_overlord"
+          ],
+          "nameKey": "dungeon.sunken_vault.room.2"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "spore_colossus",
+            "robot_titan"
+          ],
+          "nameKey": "dungeon.sunken_vault.room.3"
+        },
+        {
+          "type": "boss",
+          "mobIds": [
+            "robot_titan"
+          ],
+          "nameKey": "dungeon.sunken_vault.boss",
+          "guaranteedLoot": [
+            {
+              "itemId": "super_stimpack",
+              "qty": 1
+            },
+            {
+              "itemId": "energy_cell",
+              "qty": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hell_gate_forge",
+      "nameKey": "dungeon.hell_gate_forge.name",
+      "descriptionKey": "dungeon.hell_gate_forge.desc",
+      "locationId": "hell_gate",
+      "minLevel": 20,
+      "rooms": [
+        {
+          "type": "combat",
+          "mobIds": [
+            "dire_alpha",
+            "spore_leviathan"
+          ],
+          "nameKey": "dungeon.hell_gate_forge.room.1"
+        },
+        {
+          "type": "combat",
+          "mobIds": [
+            "bandit_apex",
+            "robot_annihilator"
+          ],
+          "nameKey": "dungeon.hell_gate_forge.room.2"
+        },
+        {
+          "type": "boss",
+          "mobIds": [
+            "bandit_apex"
+          ],
+          "nameKey": "dungeon.hell_gate_forge.boss",
+          "guaranteedLoot": [
+            {
+              "itemId": "combat_stim",
+              "qty": 2
+            },
+            {
+              "itemId": "rare_crystal",
+              "qty": 2
+            }
+          ]
+        }
+      ]
     }
   ]
 }

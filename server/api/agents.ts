@@ -18,6 +18,7 @@ import { takeAgentItem } from '../db/agent-item-repo';
 import { canFitEntries } from '../game/items/capacity';
 import { updateCharacter } from '../db/character-repo';
 import type { Lang } from '../i18n';
+import { isSafeZoneLocation } from '../game/world/safe-zone';
 
 export async function agentRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string }; Body: unknown; Querystring: { lang?: string } }>(
@@ -39,6 +40,9 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
           locationId: agent.locationId,
           locationNameKey: `location.${agent.locationId}.name`,
         });
+      }
+      if (isSafeZoneLocation(app.gameData, character.location_id)) {
+        return reply.status(400).send({ error: 'safe_zone' });
       }
       if (getActiveMissionRun(app.db)) {
         return reply.status(400).send({ error: 'active_mission_run' });

@@ -48,6 +48,11 @@ function setController(locationId: string, controllerId: string | null): void {
   saveLocationStrategy(db, { ...row, controllerId });
 }
 
+function setGarrison(locationId: string, garrison: number): void {
+  const row = listLocationStrategies(db).find((state) => state.locationId === locationId)!;
+  saveLocationStrategy(db, { ...row, garrison });
+}
+
 function setAllNeutral(): void {
   for (const row of listLocationStrategies(db)) {
     saveLocationStrategy(db, { ...row, controllerId: null });
@@ -81,24 +86,29 @@ describe('v0.50 strategic balance', () => {
   });
 
   it('holds a small army at a defended city, then takes it with 40+', () => {
-    // Soviet owns the whole map except the neutral city of Zarya, so the city
-    // is the only border target. Its defense is 12 × 0.8 + 20 = 29.6.
+    // Soviet owns the whole map except Pepel, so the city is the only border
+    // target. Zarya is excluded: the central sector is a safe zone. A faction
+    // base has fortification 30; a 40-army attack still clears it.
     for (const row of listLocationStrategies(db)) {
       saveLocationStrategy(db, { ...row, controllerId: 'soviet' });
     }
     setController('zarya', null);
+    setController('pepel', null);
+    setGarrison('pepel', 0);
     setFaction('soviet', { military: 20, supplies: 1000, scrap: 1000, polymer: 1000 });
     for (const id of ['usa', 'europe', 'china']) setFaction(id, { military: 0 });
 
     tick(1_000);
+    expect(controllerOf('pepel')).toBeNull();
     expect(controllerOf('zarya')).toBeNull();
     // Regeneration moves 20 -> 21 next tick, still below the commitment army.
     tick(1_000 + STRATEGY_TICK_MS);
-    expect(controllerOf('zarya')).toBeNull();
+    expect(controllerOf('pepel')).toBeNull();
 
     setFaction('soviet', { military: 40 });
     tick(1_000 + STRATEGY_TICK_MS * 2);
-    expect(controllerOf('zarya')).toBe('soviet');
+    expect(controllerOf('pepel')).toBe('soviet');
+    expect(controllerOf('zarya')).toBeNull();
   });
 
   it('pays base supplies from any controlled ground and does not burn resources at the army cap', () => {

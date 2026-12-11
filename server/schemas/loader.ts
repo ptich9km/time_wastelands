@@ -31,6 +31,7 @@ import {
 } from './server-config';
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
 import { TeleportsFileSchema, type TeleportsFile } from './teleports';
+import { SectorsFileSchema, type SectorsFile } from './sectors';
 import {
   ALL_FACTIONS,
   FACTION_IDS,
@@ -169,6 +170,8 @@ export type GameData = {
   worldEvents?: WorldEventsFile;
   // v0.38: paid teleport network; optional for partial test fixtures.
   teleports?: TeleportsFile;
+  // v0.51: named map sectors; optional for partial test fixtures.
+  sectors?: SectorsFile;
   // v0.6: enlistment-office missions; optional for partial test fixtures.
   missions?: MissionsFile;
   // v0.6: scenario-master activity templates; optional for partial fixtures.
@@ -348,6 +351,9 @@ export function loadGameData(
   const teleports = TeleportsFileSchema.parse(
     readJson(path.join(dataDir, 'teleports.json')),
   );
+  const sectors = SectorsFileSchema.parse(
+    readJson(path.join(dataDir, 'sectors.json')),
+  );
   const quests = createQuestsFileSchema({
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -420,6 +426,7 @@ export function loadGameData(
     contracts,
     worldEvents,
     teleports,
+    sectors,
     missions,
     serverConfig,
   });
@@ -451,6 +458,7 @@ export function loadGameData(
     contracts,
     worldEvents,
     teleports,
+    sectors,
     missions,
     serverConfig,
   };
@@ -478,6 +486,82 @@ export function crossValidate(data: GameData): void {
   const mobIds = new Set(data.mobs.mobs.map(m => m.id));
   const i18nLangs = Object.keys(data.i18n) as ('ru' | 'en')[];
 
+  // 0a. Сектора: каждое место ровно в одном секторе, у фракций есть база,
+  // у нейтрального сектора — хаб, а центральный сектор содержит свободный город.
+  if (data.sectors) {
+    const locationById = new Map(data.world.locations.map((location) => [location.id, location]));
+    const sectorById = new Map(data.sectors.sectors.map((sector) => [sector.id, sector]));
+    const assigned = new Map<string, string>();
+    for (const [locationId, sectorId] of Object.entries(data.sectors.assignments)) {
+      const location = locationById.get(locationId);
+      if (!location) {
+        errors.push(`sectors.assignments: неизвестная локация ${locationId}`);
+        continue;
+      }
+      const sector = sectorById.get(sectorId);
+      if (!sector) {
+        errors.push(`sectors.assignments.${locationId}: неизвестный сектор ${sectorId}`);
+        continue;
+      }
+      assigned.set(locationId, sectorId);
+    }
+    for (const location of data.world.locations) {
+      if (!assigned.has(location.id)) {
+        errors.push(`sectors.assignments: локация ${location.id} не отнесена к сектору`);
+      }
+    }
+    const members = new Map<string, string[]>();
+    for (const [locationId, sectorId] of assigned) {
+      const list = members.get(sectorId) ?? [];
+      list.push(locationId);
+      members.set(sectorId, list);
+    }
+    for (const sector of data.sectors.sectors) {
+      const list = members.get(sector.id) ?? [];
+      if (list.length === 0) {
+        errors.push(`sectors.${sector.id}: пустой сектор`);
+      }
+      if (sector.kind === 'faction') {
+        const faction = ALL_FACTIONS.find((entry) => entry.id === sector.factionId);
+        if (!faction) {
+          errors.push(`sectors.${sector.id}: неизвестная фракция ${sector.factionId}`);
+        } else if (!list.includes(faction.baseLocationId)) {
+          errors.push(
+            `sectors.${sector.id}: сектор фракции ${sector.factionId} должен содержать базу ${faction.baseLocationId}`,
+          );
+        }
+      }
+      if (sector.kind === 'neutral' && sector.hubLocationId) {
+        const hub = locationById.get(sector.hubLocationId);
+        if (!hub) {
+          errors.push(`sectors.${sector.id}: неизвестный хаб ${sector.hubLocationId}`);
+        } else if (hub.type === 'city') {
+          errors.push(`sectors.${sector.id}: хаб не может быть городом`);
+        } else if (assigned.get(hub.id) !== sector.id) {
+          errors.push(`sectors.${sector.id}: хаб ${hub.id} не входит в сектор`);
+        }
+      }
+      if (sector.kind === 'central') {
+        for (const locationId of list) {
+          const location = locationById.get(locationId);
+          if (location && !location.freeCity) {
+            errors.push(
+              `sectors.${sector.id}: центральный сектор содержит несвободную локацию ${locationId}`,
+            );
+          }
+        }
+      }
+    }
+    const freeCities = data.world.locations.filter((location) => location.freeCity);
+    for (const city of freeCities) {
+      const sectorId = assigned.get(city.id);
+      const sector = sectorId ? sectorById.get(sectorId) : undefined;
+      if (!sector || sector.kind !== 'central') {
+        errors.push(`sectors: свободный город ${city.id} должен быть в центральном секторе`);
+      }
+    }
+  }
+
   // 0. Телепорты: оба конца существуют, не города, и оба «кольца» 3–5 шагов
   // (от стартового/нейтрального города и от базы фракции).
   if (data.teleports) {
@@ -497,20 +581,38 @@ export function crossValidate(data: GameData): void {
         continue;
       }
       const fromBase = locationDistances(data.world, faction.baseLocationId);
-      const inRing = (distance: number | undefined) =>
+      const hubId = data.sectors?.sectors.find((sector) => sector.kind === 'neutral')
+        ?.hubLocationId;
+      const fromHub = hubId ? locationDistances(data.world, hubId) : null;
+      const inBaseRing = (distance: number | undefined) =>
         distance !== undefined && distance >= 3 && distance <= 5;
-      const fromNearStart = inRing(fromStart.get(route.from));
-      const toNearStart = inRing(fromStart.get(route.to));
-      const fromNearBase = inRing(fromBase.get(route.from));
-      const toNearBase = inRing(fromBase.get(route.to));
+      const inTravelRing = (distance: number | undefined) =>
+        distance !== undefined && distance >= 3 && distance <= 12;
+      const fromNearStart = inTravelRing(fromStart.get(route.from));
+      const toNearStart = inTravelRing(fromStart.get(route.to));
+      const fromNearBase = inBaseRing(fromBase.get(route.from));
+      const toNearBase = inBaseRing(fromBase.get(route.to));
       // One end is the pad near the neutral city, the other is the landing
       // near the faction base; the direction of the route does not matter.
       const outbound = fromNearStart && toNearBase;
       const inbound = fromNearBase && toNearStart;
       if (!outbound && !inbound) {
         errors.push(
-          `teleports.${route.id}: нужен конец в 3-5 шагах от нейтрального города и конец в 3-5 шагах от базы ${route.factionId}`,
+          `teleports.${route.id}: нужен конец в 3-12 шагах от нейтрального города и конец в 3-5 шагах от базы ${route.factionId}`,
         );
+      } else if (fromHub) {
+        const hubEnd =
+          route.from === hubId
+            ? route.to
+            : route.to === hubId
+              ? route.from
+              : null;
+        const factionEnd = hubEnd ?? (fromNearBase ? route.from : route.to);
+        if (!inTravelRing(fromHub.get(factionEnd))) {
+          errors.push(
+            `teleports.${route.id}: лендинг ${factionEnd} должен быть в 3-12 шагах от нейтрального хаба ${hubId}`,
+          );
+        }
       }
     }
   }
@@ -608,6 +710,9 @@ export function crossValidate(data: GameData): void {
 
   // 3. Все i18n-ключи из данных присутствуют во всех языках
   const requiredKeys = new Set<string>();
+  for (const sector of data.sectors?.sectors ?? []) {
+    requiredKeys.add(sector.nameKey);
+  }
   for (const loc of data.world.locations) {
     requiredKeys.add(loc.nameKey);
     requiredKeys.add(loc.descriptionKey);

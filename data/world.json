@@ -1122,6 +1122,10 @@
         {
           "to": "caravan_stop",
           "type": "plain"
+        },
+        {
+          "to": "bone_yard_outpost",
+          "type": "plain"
         }
       ],
       "spawnTable": [
@@ -4033,6 +4037,75 @@
             "y": 0.55,
             "scale": 1.0,
             "color": "#000000"
+          }
+        ]
+      }
+    },
+    {
+      "id": "bone_yard_outpost",
+      "type": "waste",
+      "nameKey": "location.bone_yard_outpost.name",
+      "descriptionKey": "location.bone_yard_outpost.desc",
+      "ambientKeys": [
+        "location.bone_yard_outpost.ambient.1",
+        "location.bone_yard_outpost.ambient.2"
+      ],
+      "coords": {
+        "x": 118,
+        "y": -112
+      },
+      "dangerLevel": 45,
+      "levelRange": [
+        4,
+        7
+      ],
+      "connections": [
+        {
+          "to": "bone_yard",
+          "type": "plain"
+        }
+      ],
+      "spawnTable": [
+        {
+          "mobId": "marauder",
+          "weight": 50,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "bandit_brute",
+          "weight": 30,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_hound",
+          "weight": 20,
+          "min": 1,
+          "max": 2
+        }
+      ],
+      "cover": false,
+      "art": {
+        "sky": [
+          "#3a322c",
+          "#1a1614"
+        ],
+        "ground": "#2a2420",
+        "silhouettes": [
+          {
+            "type": "rock",
+            "x": 0.3,
+            "y": 0.85,
+            "scale": 0.6,
+            "color": "#d4c9b8"
+          },
+          {
+            "type": "rock",
+            "x": 0.7,
+            "y": 0.9,
+            "scale": 0.4,
+            "color": "#d4c9b8"
           }
         ]
       }

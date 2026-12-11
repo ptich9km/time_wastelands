@@ -22,6 +22,7 @@ import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { runWithCharacter } from '../db/context';
+import { isSafeZoneLocation } from '../game/world/safe-zone';
 
 // v0.5: the Arena is the only manual battle start. It is a repeatable training
 // fight available in every city: the `arena_trial` quest is the first-time
@@ -195,6 +196,9 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     }
     if (character.location_id !== state.context.locationId) {
       return reply.status(400).send({ error: 'not_in_location' });
+    }
+    if (isSafeZoneLocation(app.gameData, state.context.locationId)) {
+      return reply.status(400).send({ error: 'safe_zone' });
     }
     const existing = state.participants.find(
       (participant) =>

@@ -50,14 +50,14 @@ describe('v0.6-LAN shared battle API', () => {
 
     const host = createCharacter(db, {
       name: 'Хост',
-      startLocationId: 'zarya',
+      startLocationId: 'ash_road',
       accountId: hostAccount.account.id,
       items: gameData.items.items,
       newGame: true,
     });
     const guest = createCharacter(db, {
       name: 'Гость',
-      startLocationId: 'zarya',
+      startLocationId: 'ash_road',
       accountId: guestAccount.account.id,
       items: gameData.items.items,
       newGame: true,
@@ -81,7 +81,7 @@ describe('v0.6-LAN shared battle API', () => {
     );
     createBattle(db, battle);
 
-    expect(getActiveBattleInLocation(db, 'zarya')?.id).toBe(battle.id);
+    expect(getActiveBattleInLocation(db, 'ash_road')?.id).toBe(battle.id);
 
     const joined = await app.inject({
       method: 'POST',
@@ -133,14 +133,14 @@ describe('v0.6-LAN shared battle API', () => {
     if (!hostAccount.ok || !guestAccount.ok) throw new Error('account');
     const host = createCharacter(db, {
       name: 'Хост2',
-      startLocationId: 'zarya',
+      startLocationId: 'ash_road',
       accountId: hostAccount.account.id,
       items: gameData.items.items,
       newGame: true,
     });
     const guest = createCharacter(db, {
       name: 'Гость2',
-      startLocationId: 'zarya',
+      startLocationId: 'ash_road',
       accountId: guestAccount.account.id,
       items: gameData.items.items,
       newGame: true,

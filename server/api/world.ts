@@ -63,6 +63,8 @@ import {
 import { createBattle, getActiveBattleForParticipant, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
 import type { Lang } from '../i18n';
+import { isSafeZoneLocation } from '../game/world/safe-zone';
+import { sectorSummaries } from '../game/world/sectors';
 
 // Public location shape for the map screen — no description/ambients/art/spawn data.
 function toMapLocation(
@@ -75,10 +77,12 @@ function toMapLocation(
 ) {
   // Hidden cells only need enough data to draw fog. Do not leak names,
   // factions, events, services or battle presence for undiscovered locations.
+  const sectorId = app.gameData.sectors?.assignments[loc.id] ?? null;
   if (!visible.has(loc.id)) {
     return {
       id: loc.id,
       coords: loc.coords,
+      sectorId,
       isVisible: false,
       isVisited: visited.has(loc.id),
     };
@@ -102,6 +106,7 @@ function toMapLocation(
     id: loc.id,
     type: loc.type,
     nameKey: loc.nameKey,
+    sectorId,
     coords: loc.coords,
     dangerLevel: loc.dangerLevel,
     effectiveDangerLevel: Math.min(
@@ -234,6 +239,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       // v0.10: the TZ map rectangle. Kept explicit because an even 360-wide
       // grid starts at -179, not -180.
       bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+      sectors: sectorSummaries(app.gameData),
       locations: world.locations.map((l) =>
         toMapLocation(app, l, visible, visited, battleByLocation, strategyByLocation),
       ),
@@ -404,6 +410,11 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       id: loc.id,
       type: loc.type,
       nameKey: loc.nameKey,
+      sectorId: app.gameData.sectors?.assignments[loc.id] ?? null,
+      sector:
+        sectorSummaries(app.gameData).find(
+          (sector) => sector.id === app.gameData.sectors?.assignments[loc.id],
+        ) ?? null,
       descriptionKey: loc.descriptionKey,
       ambientKeys: pickAmbients(loc),
       coords: loc.coords,
@@ -582,6 +593,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const perkBonuses = getCharacterPerkBonuses(app.db, app.gameData.perks.perks);
     const dataContracts = app.gameData.contracts?.contracts ?? [];
     const forcedEncounterFactionId = getForcedEncounterFactionId(app.db, dataContracts);
+    const targetIsSafe = isSafeZoneLocation(app.gameData, targetId);
     let roll: EncounterRoll = rollEncounter({
       location: target,
       worldState: getWorldState(app.db, targetId),
@@ -593,7 +605,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       goldenBonus: perkBonuses.goldenChanceBonus,
       packSizeMult: perkBonuses.encounterSizeMult,
     });
-    if (forcedEncounterFactionId) roll = { encounter: false };
+    if (forcedEncounterFactionId || targetIsSafe) roll = { encounter: false };
     if (roll.encounter) {
       if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });
@@ -657,7 +669,8 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       undefined,
       app.gameData.serverConfig?.actors,
     );
-    const ambush = forcedEncounterFactionId ? null : rollActorAmbush(app.db, target);
+    const ambush =
+      forcedEncounterFactionId || targetIsSafe ? null : rollActorAmbush(app.db, target);
     if (ambush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const group = [ambush, ...rollActorHelpers(app.db, ambush)];
@@ -700,7 +713,10 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     }
 
     // v0.33: a hostile simulated killer may jump the player on arrival.
-    const agentAmbush = forcedEncounterFactionId ? null : rollAgentAmbush(app.db, targetId, Math.random, character.id);
+    const agentAmbush =
+      forcedEncounterFactionId || targetIsSafe
+        ? null
+        : rollAgentAmbush(app.db, targetId, Math.random, character.id);
     if (agentAmbush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const battle = buildBattleState(

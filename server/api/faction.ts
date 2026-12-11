@@ -25,6 +25,7 @@ import {
   spendFrontTokens,
 } from '../game/entities/faction-front';
 import type { Lang } from '../i18n';
+import { isSafeZoneLocation } from '../game/world/safe-zone';
 
 /**
  * v0.32: faction blueprints the character could buy. Every offer carries the
@@ -186,6 +187,9 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
 
       const character = getCharacter(app.db);
       if (!character) return reply.status(404).send({ error: 'no_character' });
+      if (isSafeZoneLocation(app.gameData, character.location_id)) {
+        return reply.status(400).send({ error: 'safe_zone' });
+      }
       if (getActiveMissionRun(app.db)) {
         return reply.status(400).send({ error: 'active_mission_run' });
       }

@@ -314,7 +314,7 @@ describe('dungeon REST: /next and /current after the fix', () => {
     const res = await app.inject({ method: 'GET', url: '/api/dungeons' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.dungeons).toHaveLength(41);
+    expect(body.dungeons).toHaveLength(44);
     for (const dungeon of body.dungeons) {
       if (dungeon.kind === 'mine') {
         expect(dungeon.roomsCount).toBeGreaterThanOrEqual(4);

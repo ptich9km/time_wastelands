@@ -17,6 +17,7 @@ import {
 } from '../game/world/activities';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import type { Lang } from '../i18n';
+import { isSafeZoneLocation } from '../game/world/safe-zone';
 
 function resolveLang(body: unknown, query: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -132,6 +133,9 @@ export async function activityRoutes(app: FastifyInstance): Promise<void> {
         activity.expiresAt <= new Date().toISOString()
       ) {
         return reply.status(400).send({ error: 'activity_unavailable' });
+      }
+      if (isSafeZoneLocation(app.gameData, activity.locationId)) {
+        return reply.status(400).send({ error: 'safe_zone' });
       }
       if (getActiveBattleForParticipant(app.db, character.id)) {
         return reply.status(409).send({ error: 'battle_already_active' });

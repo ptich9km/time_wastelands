@@ -54,6 +54,7 @@ import { panelIcon } from '../icons.js';
  * @property {{ nameKey: string, descriptionKey: string, tone: string, dangerMod?: number } | null} [event]
  * @property {MapBattleInfo | null} [activeBattle]
  * @property {MapServices} [services]
+ * @property {string} [sectorId]
  */
 
 /**
@@ -68,8 +69,20 @@ import { panelIcon } from '../icons.js';
  */
 
 /**
+ * @typedef {object} MapSector
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string} kind
+ * @property {string} [factionId]
+ * @property {boolean} [safeZone]
+ * @property {boolean} [capturable]
+ * @property {[number, number]} levelRange
+ */
+
+/**
  * @typedef {object} WorldData
  * @property {MapLocation[]} locations
+ * @property {MapSector[]} [sectors]
  * @property {string} current
  * @property {{ minX: number, minY: number, maxX: number, maxY: number }} bounds
  */
@@ -894,6 +907,16 @@ export function renderMap(root, options) {
       // name goes here. Danger is a decision input, so it sits with the action
       // buttons at the bottom of the panel.
       const lines = [`<h3 class="map-panel-title">${t(loc.nameKey ?? '')}</h3>`];
+      const sector = (data.sectors ?? []).find((entry) => entry.id === loc.sectorId);
+      if (sector) {
+        lines.push(
+          `<p class="map-panel-line map-panel-sector">${t('ui.map.panel.sector', {
+            name: t(sector.nameKey),
+            min: sector.levelRange[0],
+            max: sector.levelRange[1],
+          })}</p>`,
+        );
+      }
       const activeFaction = loc.activeFaction ?? loc.faction;
       if (activeFaction) {
         lines.push(`<p class="map-panel-line">${t('ui.map.panel.faction', { faction: t(activeFaction.nameKey) })}</p>`);
@@ -1493,6 +1516,23 @@ export function renderMap(root, options) {
       }
     };
 
+    legend.append(
+      legendGroup(
+        'ui.map.legend.sectors',
+        (data.sectors ?? []).map((sector) => ({
+          icon: '▮',
+          label: `${t(sector.nameKey)} · ${t('ui.map.legend.level_range', {
+            min: sector.levelRange[0],
+            max: sector.levelRange[1],
+          })}`,
+          className: sector.factionId
+            ? `faction-${sector.factionId}`
+            : sector.kind === 'central'
+              ? 'faction-neutral'
+              : '',
+        })),
+      ),
+    );
     setSelected(selectedId);
     redrawMarkers();
     centerOnCurrent();

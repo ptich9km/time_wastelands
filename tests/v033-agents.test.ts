@@ -145,7 +145,9 @@ describe('v0.33 real battle against an agent', () => {
   it('starts a real battle through the API', async () => {
     ensureAgentTick(db, gameData, 1_000, steady);
     const agent = listAgents(db).find((entry) => entry.locationId !== null)!;
-    updateCharacter(db, { id: 1, location_id: agent.locationId });
+    agent.locationId = 'ash_road';
+    saveAgent(db, agent);
+    updateCharacter(db, { id: 1, location_id: 'ash_road' });
     const app: FastifyInstance = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData);

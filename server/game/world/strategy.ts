@@ -14,6 +14,7 @@ import type { GameData } from '../../schemas/loader';
 import type { Location } from '../../schemas/world';
 import { FACTIONS } from '../../data/factions';
 import { addFeedEvent } from '../../db/feed-repo';
+import { safeZoneLocationIds } from './safe-zone';
 import {
   listFactionStrategies,
   listLocationStrategies,
@@ -290,6 +291,7 @@ function tickStrategy(
     listRelations(db).map((state) => [relationKey(state.factionA, state.factionB), state]),
   );
   const locationById = new Map(gameData.world.locations.map((loc) => [loc.id, loc]));
+  const safeZoneLocations = safeZoneLocationIds(gameData);
 
   // 1. Income, upkeep and garrison reinforcement.
   for (const state of locations.values()) {
@@ -415,6 +417,7 @@ function tickStrategy(
         const target = locations.get(connection.to);
         const targetLocation = locationById.get(connection.to);
         if (!target || !targetLocation) continue;
+        if (safeZoneLocations.has(target.locationId) || targetLocation.freeCity) continue;
         const targetController = target.controllerId;
         if (targetController === faction.factionId) continue;
         // Enemy territory needs a war; neutral ground can always be taken.
