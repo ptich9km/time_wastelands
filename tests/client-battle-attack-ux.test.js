@@ -465,8 +465,7 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-items').hidden).toBe(false);
   });
 
-  it('ends the turn with the physical E key on a Russian layout', async () => {
-    const api = await import('../client/js/api.js');
+  it('ends the turn with E on a Russian layout, but only on the second press', async () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');
     document.body.append(container);
@@ -475,14 +474,57 @@ describe('battle attack UX', () => {
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    document.dispatchEvent(
-      new KeyboardEvent('keydown', { key: 'у', code: 'KeyE' }),
-    );
+    const hint = () => container.querySelector('.battle-hint')?.textContent ?? '';
+    const sentEndTurn = () => mocks.sent.some((action) => action.type === 'endTurn');
+    const keyE = (extra = {}) =>
+      new KeyboardEvent('keydown', { key: 'у', code: 'KeyE', ...extra });
+
+    // v0.59: one stray E (the key sits next to W) must not skip the turn.
+    document.dispatchEvent(keyE());
     await new Promise((resolve) => setTimeout(resolve, 0));
-    const calls = api.postBattleActions.mock.calls;
-    const last = calls[calls.length - 1];
-    expect(last[0]).toBe('battle-1');
-    expect(last[1].some((action) => action.type === 'endTurn')).toBe(true);
+    expect(sentEndTurn()).toBe(false);
+    expect(hint()).not.toBe('');
+    expect(
+      container.querySelector('.battle-hint')?.classList.contains('battle-hint-warning'),
+    ).toBe(true);
+
+    // Holding the key fires autorepeat; it must not confirm its own warning.
+    document.dispatchEvent(keyE({ repeat: true }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(sentEndTurn()).toBe(false);
+
+    // A deliberate second press inside the window ends the turn.
+    document.dispatchEvent(keyE());
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(sentEndTurn()).toBe(true);
+  });
+
+  it('drops a pending end-turn confirmation when the player reloads instead', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const warning = () =>
+      container
+        .querySelector('.battle-hint')
+        .classList.contains('battle-hint-warning');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'у', code: 'KeyE' }));
+    expect(warning()).toBe(true);
+
+    // Any real action drops the pending confirmation; a later E has to arm
+    // again instead of ending the turn out of nowhere.
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', code: 'KeyR' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(warning()).toBe(false);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'у', code: 'KeyE' }));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(mocks.sent.some((action) => action.type === 'endTurn')).toBe(false);
   });
 
   it('opens the throw menu and sends a throw action for the selected item', async () => {

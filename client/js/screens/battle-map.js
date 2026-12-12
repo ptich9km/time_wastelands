@@ -1164,6 +1164,15 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   /** Click suppression window after a drag-pan, in ms since load. */
   let suppressClickUntil = 0;
 
+  /**
+   * v0.59: E is next to the aim keys and used to end the turn instantly, so a
+   * stray press (or a held key firing autorepeat) skipped the player's turn.
+   * The first press arms a 2.5 s window; the second one ends the turn.
+   */
+  let endTurnArmedUntil = 0;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let endTurnHintTimer = null;
+
   /** @type {ReturnType<typeof setTimeout> | null} */
   let cameraTimer = null;
 
@@ -2687,6 +2696,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
    */
   async function doAction(action, options = {}) {
     clearError();
+    if (action.type !== 'endTurn') disarmEndTurn();
     if (!ui.state || ui.state.status !== 'active') return false;
     // v0.17: tactical mode collects the whole plan locally and submits it in
     // one batch. Flee stays immediate because it ends the battle.
@@ -3618,6 +3628,44 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     redraw();
   });
 
+  /**
+   * v0.59: shows the "press E again" confirmation in the hint line and clears
+   * itself if the player does something else instead.
+   */
+  function showEndTurnHint() {
+    hintEl.textContent = t('ui.battle.hotkey.end_turn_confirm');
+    hintEl.classList.add('battle-hint-warning');
+    if (endTurnHintTimer !== null) clearTimeout(endTurnHintTimer);
+    endTurnHintTimer = setTimeout(() => {
+      endTurnHintTimer = null;
+      hintEl.classList.remove('battle-hint-warning');
+      if (hintEl.textContent === t('ui.battle.hotkey.end_turn_confirm')) {
+        hintEl.textContent = '';
+      }
+    }, 2500);
+  }
+
+  /** Drops a pending end-turn confirmation (another action makes it stale). */
+  function disarmEndTurn() {
+    if (endTurnArmedUntil === 0) return;
+    endTurnArmedUntil = 0;
+    hintEl.classList.remove('battle-hint-warning');
+    if (hintEl.textContent === t('ui.battle.hotkey.end_turn_confirm')) {
+      hintEl.textContent = '';
+    }
+  }
+
+  /** The first E press arms, a second one inside 2.5 s ends the turn. */
+  function requestEndTurn() {
+    if (Date.now() < endTurnArmedUntil) {
+      disarmEndTurn();
+      void doAction({ type: 'endTurn' });
+      return;
+    }
+    endTurnArmedUntil = Date.now() + 2500;
+    showEndTurnHint();
+  }
+
   /** @param {KeyboardEvent} event */
   function onBattleKeydown(event) {
     if (!el.isConnected) {
@@ -3666,11 +3714,14 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
     if (isLetter('e')) {
       event.preventDefault();
-      void doAction({ type: 'endTurn' });
+      // Holding the key must not confirm its own warning.
+      if (event.repeat) return;
+      requestEndTurn();
       return;
     }
     if (isLetter('r')) {
       event.preventDefault();
+      if (event.repeat) return;
       void doAction({ type: 'reload' });
       return;
     }
@@ -3679,6 +3730,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       : /^(?:Digit|Numpad)([1-6])$/.exec(code)?.[1];
     if (digitMatch) {
       event.preventDefault();
+      if (event.repeat) return;
       activateQuickSlot(Number(digitMatch));
       return;
     }

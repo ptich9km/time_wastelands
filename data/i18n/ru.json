@@ -3775,6 +3775,7 @@
   "ui.battle.plan.clear": "Очистить",
   "ui.battle.plan.total": "{count} действий · {ap} ОД",
   "ui.battle.plan.hint": "В плане: {count}",
+  "ui.battle.hotkey.end_turn_confirm": "Ещё раз E — завершить ход",
   "ui.battle.plan.move": "Шаг",
   "ui.battle.plan.ground": "По земле {q},{r}",
   "ui.battle.plan.melee": "Удар: {target}",

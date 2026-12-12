@@ -3775,6 +3775,7 @@
   "ui.battle.plan.clear": "Clear",
   "ui.battle.plan.total": "{count} actions · {ap} AP",
   "ui.battle.plan.hint": "Planned: {count}",
+  "ui.battle.hotkey.end_turn_confirm": "Press E again to end the turn",
   "ui.battle.plan.move": "Step",
   "ui.battle.plan.ground": "Ground shot {q},{r}",
   "ui.battle.plan.melee": "Strike: {target}",

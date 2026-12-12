@@ -2197,6 +2197,12 @@ body[data-screen='select'] .screen {
   color: var(--border);
 }
 
+/* v0.59: the end-turn hotkey needs a second press; this is the warning. */
+.battle-hint-warning {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 .battle-error {
   margin: 10px 0 0;
   font-size: 13px;
