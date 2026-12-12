@@ -380,6 +380,8 @@ find client/js -name '*.js' -exec node --check {} \;
 - v0.22 map/quest routing: `renderMap({ focusLocationId })` selects the target and draws the route; a foreign location shows `ui.map.button.route` instead of a dead-end `open`. Quest cards expose `ui.quest.show_on_map` through `onShowOnMap(locationId)`. A foreign location preview has the same route button and no auto-travel.
 - v0.22 auto-walk: `startAutoRoute()` sends one `POST /api/travel` per adjacent edge and stops on `battle`, `npcEncounter` or `ambush`; it never sends the final distant id in one request. `tests/client-map` pins the per-step order and the stop on a later NPC encounter, and `tests/stage3` pins that a later step uses the normal encounter roll. A road `npcEncounter` is the pass/attack dialog, not an automatic fight; mob encounters and actor ambushes start battles directly.
 - The character-sheet skills panel (`.char-skills`) is inserted right after `.char-top`, before the controls/equipment/inventory blocks. It used to sit below the 620 px inventory body and read as missing. `tests/client-screens.test.js` pins the DOM order.
+- v0.58: global out-of-battle hotkeys live in `client/js/hotkeys.js` (`hotkeyAction` is pure, `installNavigationHotkeys` binds and returns a disposer). `I` opens the character sheet on the equipment tab (`openEquipmentTab`, because the standalone inventory screen is not routed since v0.37); `M` opens the map. They match `event.code` (`KeyI`/`KeyM`) so a Russian layout works, and are blocked on auth/select/create/battle screens, with Ctrl/Meta/Alt, on `repeat`, while focus is in an input/select/contenteditable, while a `.npc-dialog-overlay` is open, and when the tab is locked. The map nav button carries a `(M)` tooltip and the equipment tab a `(I)` one. Do not add battle keys here: W/A/D/X belong to `battle-map.js`.
+- v0.60: `installBrowserNavGuard` (same module) cancels the browser's history commands while the game owns the screen: `Backspace`, `Alt+Left`, `Alt+Right`, `Alt+Home`, `BrowserBack`/`BrowserForward`. Without it a stray key threw the player to the previous page (usually the Yandex start page) because the router history had already left the app. Text fields are exempt (`isEditableTarget`) and auth/select/create are not guarded. Browser-level combos (`Ctrl+W/T/N`) and OS hotkeys of a Yandex app cannot be blocked from a page; that needs fullscreen + `navigator.keyboard.lock()`.
 
 ## v0.10 out-of-battle regeneration
 
@@ -1048,6 +1050,13 @@ find client/js -name '*.js' -exec node --check {} \;
   and the active `.battle-zone-btn`. The first click on an enemy selects the
   target; a second click on the same target fires at the held zone. The zone
   buttons still work for mouse-only play.
+- v0.59: `E` does not end the turn on the first press. It arms a 2.5 s
+  confirmation (`ui.battle.hotkey.end_turn_confirm` in `.battle-hint` with the
+  `.battle-hint-warning` colour); a second `E` inside the window sends
+  `endTurn`. `event.repeat` is ignored for end turn, reload and quick slots, so
+  holding the key cannot confirm its own warning. Any other `doAction`
+  (`disarmEndTurn`) drops the pending confirmation. The command-bar buttons
+  still end the turn immediately — they are deliberate clicks.
 - The battle shell is no longer capped at 1600 px. A 32-column field is about
   1930 px, so the rest is panned: drag with LMB (a finished drag suppresses the
   click through `suppressClickUntil`), the wheel scrolls horizontally, and
