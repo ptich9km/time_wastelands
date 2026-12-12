@@ -82,6 +82,8 @@ export interface BattleRewards {
   xp: number;
   loot: LootReward[];
   levelUp: boolean;
+  /** v0.55: operation tokens paid for a completed mission. */
+  tokens?: number;
   newLevel?: number;
   moneyLost?: number;
   /** Loot that did not fit the cells. Never silently deleted. */
@@ -554,7 +556,11 @@ function advanceMissionAfterVictory(
   const mission = getMission(run.missionId, missions);
   if (!mission) return;
 
-  const lastRoom = run.currentRoom >= mission.rooms.length - 1;
+  const objective = mission.objective?.type ?? 'eliminate';
+  // v0.55: assassinate/survive ends the operation as soon as its objective is
+  // met, even if it happens in an earlier room/wave.
+  const lastRoom =
+    objective !== 'eliminate' || run.currentRoom >= mission.rooms.length - 1;
   if (!lastRoom) {
     db.prepare(
       `UPDATE mission_runs SET current_room = current_room + 1
@@ -580,6 +586,10 @@ function advanceMissionAfterVictory(
   );
   if (done.rewards.perkPoints > 0) {
     log(t('battle.log.mission_perk', lang, { points: done.rewards.perkPoints }));
+  }
+  if (done.rewards.tokens > 0) {
+    log(t('battle.log.mission_tokens', lang, { tokens: done.rewards.tokens }));
+    rewards.tokens = (rewards.tokens ?? 0) + done.rewards.tokens;
   }
   for (const entry of done.rewards.items) {
     rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });

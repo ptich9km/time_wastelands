@@ -18,6 +18,8 @@ import { startBattle, type StartBattleError } from '../game/battle/service';
 import { syncMilitaryRanks } from '../game/entities/military';
 import type { Lang } from '../i18n';
 import type { Mission } from '../schemas/missions';
+import { getMissionTokens } from '../game/entities/mission-currency';
+import { buyMissionStoreOffer, missionStoreOffers } from '../game/entities/mission-store';
 
 function resolveLang(body: unknown, query: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -48,6 +50,14 @@ function serializeMission(
     roomsCount: mission.rooms.length,
     roomNameKeys: mission.rooms.map((room) => room.nameKey),
     kit: mission.kit,
+    objective: mission.objective
+      ? {
+          type: mission.objective.type,
+          ...(mission.objective.rounds !== undefined
+            ? { rounds: mission.objective.rounds }
+            : {}),
+        }
+      : { type: 'eliminate' },
     rewards: mission.rewards,
     completions: completions.get(mission.id) ?? 0,
     canAccept: check.ok,
@@ -75,8 +85,33 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
         serializeMission(app, mission, completions, character, militaryRank),
       ),
       military,
+      tokens: getMissionTokens(app.db),
+      store: missionStoreOffers(app.gameData).map((offer) => {
+        const item = app.gameData.items.items.find((entry) => entry.id === offer.itemId);
+        return {
+          ...offer,
+          nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
+          ...(item?.icon ? { icon: item.icon } : {}),
+          ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
+        };
+      }),
       run: getActiveMissionRun(app.db),
       latestRun: getLatestMissionRun(app.db),
+    };
+  });
+
+  app.post<{ Body: unknown }>('/api/missions/store/buy', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const body = (req.body ?? {}) as { offerId?: unknown };
+    const offerId = typeof body.offerId === 'string' ? body.offerId : '';
+    const result = buyMissionStoreOffer(app.db, app.gameData, offerId);
+    if (!result.ok) return reply.status(400).send({ error: result.error });
+    return {
+      itemId: result.offer.itemId,
+      qty: result.offer.qty,
+      tokens: result.tokens,
+      character: getCharacter(app.db),
     };
   });
 

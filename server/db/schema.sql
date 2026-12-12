@@ -340,6 +340,13 @@ CREATE TABLE IF NOT EXISTS character_faction_contracts (
 
 -- v0.31: front tokens are earned by killing a faction's patrol and are the only
 -- currency for faction one-shot weapon blueprints above tier 2.
+-- v0.55: operation currency earned from enlistment-office missions.
+CREATE TABLE IF NOT EXISTS character_mission_tokens (
+  character_id INTEGER PRIMARY KEY,
+  amount INTEGER NOT NULL DEFAULT 0 CHECK (amount >= 0),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS character_front_tokens (
   character_id INTEGER NOT NULL,
   faction_id TEXT NOT NULL,

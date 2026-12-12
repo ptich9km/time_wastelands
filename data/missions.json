@@ -52,7 +52,12 @@
             "itemId": "fox_hood",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
+      },
+      "objective": {
+        "type": "survive",
+        "rounds": 4
       }
     },
     {
@@ -127,7 +132,8 @@
             "itemId": "blueprint_eng_l6_mechanic_boots",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 12
       }
     },
     {
@@ -235,7 +241,12 @@
             "itemId": "blueprint_eng_l12_technician_boots",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 20
+      },
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bandit_marksman"
       }
     },
     {
@@ -359,7 +370,12 @@
             "itemId": "blueprint_eng_l21_architect_boots",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 35
+      },
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_leviathan"
       }
     },
     {
@@ -417,7 +433,8 @@
             "itemId": "drifter_cap",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
       }
     },
     {
@@ -517,7 +534,12 @@
             "itemId": "blueprint_eng_l12_technician_jacket",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 20
+      },
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bandit_leader"
       }
     },
     {
@@ -577,7 +599,12 @@
             "itemId": "leather_jacket",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
+      },
+      "objective": {
+        "type": "survive",
+        "rounds": 3
       }
     },
     {
@@ -673,7 +700,12 @@
             "itemId": "blueprint_eng_l12_technician_legs",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 20
+      },
+      "objective": {
+        "type": "survive",
+        "rounds": 6
       }
     },
     {
@@ -748,7 +780,12 @@
             "itemId": "blueprint_eng_l6_mechanic_jacket",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 12
+      },
+      "objective": {
+        "type": "survive",
+        "rounds": 5
       }
     },
     {
@@ -859,7 +896,12 @@
             "itemId": "blueprint_eng_l21_architect_jacket",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 35
+      },
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_leviathan"
       }
     },
     {
@@ -935,7 +977,8 @@
             "itemId": "blueprint_eng_l6_mechanic_legs",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 12
       }
     },
     {
@@ -1047,7 +1090,12 @@
             "itemId": "blueprint_eng_l21_architect_legs",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 35
+      },
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bandit_apex"
       }
     },
     {
@@ -1088,7 +1136,8 @@
             "itemId": "bandage",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
       }
     },
     {
@@ -1129,7 +1178,12 @@
             "itemId": "bandage",
             "qty": 2
           }
-        ]
+        ],
+        "tokens": 6
+      },
+      "objective": {
+        "type": "survive",
+        "rounds": 3
       }
     },
     {
@@ -1170,7 +1224,8 @@
             "itemId": "ammo_light",
             "qty": 2
           }
-        ]
+        ],
+        "tokens": 6
       }
     },
     {
@@ -1211,7 +1266,8 @@
             "itemId": "bandage",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
       }
     },
     {
@@ -1252,7 +1308,8 @@
             "itemId": "bandage",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
       }
     },
     {
@@ -1293,7 +1350,8 @@
             "itemId": "bandage",
             "qty": 1
           }
-        ]
+        ],
+        "tokens": 6
       }
     }
   ]

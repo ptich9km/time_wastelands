@@ -1004,6 +1004,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
           <div class="battle-panel-body" data-panel-body="participants" hidden>
             <div class="battle-team-head">
               <span class="battle-round"></span>
+              <span class="battle-wave"></span>
               <span class="battle-turn"></span>
               <span class="battle-ws-status offline">
                 <span class="battle-ws-dot"></span>
@@ -1034,6 +1035,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
   // The action panel stays under the map; the log lives in the bottom drawer.
 
   const roundEl = /** @type {HTMLElement} */ (el.querySelector('.battle-round'));
+  const waveEl = /** @type {HTMLElement | null} */ (el.querySelector('.battle-wave'));
   const turnEl = /** @type {HTMLElement} */ (el.querySelector('.battle-turn'));
   const bannerEl = /** @type {HTMLElement} */ (el.querySelector('.battle-banner'));
   const mapWrap = /** @type {HTMLElement} */ (el.querySelector('.battle-map-wrap'));
@@ -1684,6 +1686,14 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     );
 
     roundEl.textContent = t('ui.battle.round', { n: state.round });
+    if (waveEl) {
+      const wave = state.context?.missionWave ?? 0;
+      const waveTotal = state.context?.missionWaveTotal ?? 1;
+      waveEl.textContent = waveTotal > 1
+        ? t('ui.battle.wave', { current: wave + 1, total: waveTotal })
+        : '';
+      waveEl.hidden = waveTotal <= 1;
+    }
     if (state.status === 'active') {
       const actor = state.participants.find((p) => p.id === state.currentActorId);
       if (actor?.id === player?.id) {
@@ -2026,6 +2036,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   /** @param {BattleStateData} state */
   function applyState(state) {
     const previousStatus = ui.state?.status;
+    const previousWidth = ui.state?.map.width ?? 0;
     trackCorpses(state);
     ui.state = state;
     if (ui.pendingTarget) {
@@ -2035,6 +2046,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       if (!target) zonesEl.hidden = true;
     }
     redraw();
+    if (state.map.width > previousWidth) {
+      const waveMob = [...state.participants]
+        .reverse()
+        .find((participant) => participant.kind === 'mob' && participant.hp > 0);
+      if (waveMob) ui.mapView?.centerOn?.(waveMob.hex);
+    }
     if (state.status !== 'active' && previousStatus === 'active') clearMode();
   }
 

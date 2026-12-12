@@ -10065,6 +10065,13 @@ img.faction-card-icon {
   color: var(--accent);
 }
 
+.battle-team-head .battle-wave {
+  margin-left: 6px;
+  color: var(--muted);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
 .battle-team-title,
 .battle-team-divider {
   margin: 8px 0 6px;

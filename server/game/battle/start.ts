@@ -103,6 +103,62 @@ function hexKey(h: HexCoord): string {
   return `${h.q},${h.r}`;
 }
 
+/**
+ * v0.54: one mob participant. Shared by the initial battle and mission waves
+ * so a spawned wave has exactly the same fields as the opening pack.
+ */
+export function buildMobParticipant(
+  mob: Mob,
+  id: string,
+  hex: HexCoord,
+  options: {
+    golden?: boolean;
+    elite?: boolean;
+    mine?: { depth: number; config: DungeonMineConfig };
+    goldenConfig?: ReturnType<typeof spawnConfigGolden>;
+  } = {},
+): Participant {
+  const scaled = options.mine
+    ? scaleMobForMine(mob, options.mine.depth, options.mine.config)
+    : mob;
+  const effective =
+    options.golden && options.goldenConfig
+      ? applyGolden(scaled, true, options.goldenConfig)
+      : applyElite(scaled, options.elite === true);
+  return {
+    id,
+    kind: 'mob',
+    refId: effective.id,
+    ...(effective.spriteId ? { spriteId: effective.spriteId } : {}),
+    stats: { ...effective.stats },
+    hp: effective.hp,
+    hpMax: effective.hp,
+    zoneHp: initialZoneHp(effective.hp),
+    // Stage 5e: a mob's AP pool is one move + one attack.
+    ap: effective.moveAp + effective.attackAp,
+    apMax: effective.moveAp + effective.attackAp,
+    hex,
+    position: 'stand',
+    // Mobs spawn to the east and look west, toward the player.
+    facing: 3,
+    equipment: {
+      weaponId: effective.equipment?.weaponId ?? null,
+      armor: effective.equipment?.armor ?? {
+        head: null,
+        torso: null,
+        arms: null,
+        legs: null,
+      },
+    },
+    effects: [],
+    mobLevel: effective.level,
+    mobNameKey: effective.nameKey,
+    ...(effective.tags.includes('human') ? { isHuman: true } : {}),
+    ...(options.elite && !options.golden ? { isElite: true } : {}),
+    ...(options.golden ? { isGolden: true } : {}),
+  };
+}
+
 function obstaclePool(locationType?: string): Array<Omit<Obstacle, 'hex'>> {
   const byType: Record<string, string[]> = {
     city: ['wall', 'crate', 'barricade', 'small_building', 'bush'],
@@ -694,44 +750,14 @@ export function buildBattleState(
   const isGoldenFinal = mobs.map((_, i) => isGolden[i] === true);
   const isEliteFinal = mobs.map((_, i) => isElite[i] === true && !isGoldenFinal[i]);
 
-  const mobParticipants: Participant[] = mobs.map((mob, i) => {
-    const golden = isGoldenFinal[i];
-    const elite = isEliteFinal[i];
-    const scaled = mine ? scaleMobForMine(mob, mine.depth, mine.config) : mob;
-    const effective = golden ? applyGolden(scaled, true, goldenCfg) : applyElite(scaled, elite);
-    return {
-      id: `mob_${i + 1}`,
-      kind: 'mob',
-      refId: effective.id,
-      ...(effective.spriteId ? { spriteId: effective.spriteId } : {}),
-      stats: { ...effective.stats },
-      hp: effective.hp,
-      hpMax: effective.hp,
-      zoneHp: initialZoneHp(effective.hp),
-      // Stage 5e: a mob's AP pool is one move + one attack (pipe_rat: 4 + 8 = 12).
-      ap: effective.moveAp + effective.attackAp,
-      apMax: effective.moveAp + effective.attackAp,
-      hex: mobSpawns[i],
-      position: 'stand',
-      // Mobs spawn to the east and look west, toward the player.
-      facing: 3,
-      equipment: {
-        weaponId: effective.equipment?.weaponId ?? null,
-        armor: effective.equipment?.armor ?? {
-          head: null,
-          torso: null,
-          arms: null,
-          legs: null,
-        },
-      },
-      effects: [],
-      mobLevel: effective.level,
-      mobNameKey: effective.nameKey,
-      ...(effective.tags.includes('human') ? { isHuman: true } : {}),
-      ...(elite ? { isElite: true } : {}),
-      ...(golden ? { isGolden: true } : {}),
-    };
-  });
+  const mobParticipants: Participant[] = mobs.map((mob, i) =>
+    buildMobParticipant(mob, `mob_${i + 1}`, mobSpawns[i], {
+      golden: isGoldenFinal[i],
+      elite: isEliteFinal[i],
+      mine,
+      goldenConfig: goldenCfg,
+    }),
+  );
 
   // Stage 10a: the healing cap now comes from battle.json (1.2× by default).
   const healConfig = effectiveConfig.healLimit;

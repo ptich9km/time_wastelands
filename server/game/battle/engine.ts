@@ -795,7 +795,48 @@ function checkBattleEnd(
     push('system', t('battle.log.defeat', lang), 'system');
     return;
   }
+  const objective = state.context.missionObjective ?? 'eliminate';
+  if (objective === 'assassinate') {
+    const target = state.participants.find(
+      (participant) =>
+        participant.kind === 'mob' &&
+        participant.refId === state.context.missionObjectiveTarget,
+    );
+    if (target && target.hp <= 0) {
+      state.status = 'victory';
+      state.result = 'victory';
+      state.phase = 'finished';
+      push('system', t('battle.log.mission_objective', lang), 'system');
+      return;
+    }
+  }
+  if (objective === 'survive') {
+    const rounds = state.context.missionObjectiveRounds ?? 1;
+    if (state.round >= rounds) {
+      state.status = 'victory';
+      state.result = 'victory';
+      state.phase = 'finished';
+      push('system', t('battle.log.mission_objective', lang), 'system');
+      return;
+    }
+  }
   if (!enemyAlive) {
+    const wave = state.context.missionWave ?? 0;
+    const total = state.context.missionWaveTotal ?? 1;
+    if (objective === 'survive' && state.round < (state.context.missionObjectiveRounds ?? 1)) {
+      // Hold the field until the required round; service still spawns waves.
+      state.status = 'active';
+      return;
+    }
+    if (wave + 1 < total) {
+      // v0.54: the mission room has another wave. The service spawns it and
+      // extends the battlefield; victory is only possible after the last wave.
+      push('system', t('battle.log.mission_wave_cleared', lang, {
+        wave: wave + 1,
+        total,
+      }), 'system');
+      return;
+    }
     state.status = 'victory';
     state.result = 'victory';
     state.phase = 'finished';

@@ -3,7 +3,14 @@
 // server, which starts a normal battle for the current room; the run advances
 // inside battle sync.
 
-import { getCharacter, getMissions, missionAccept, missionNext, missionExit } from '../api.js';
+import {
+  getCharacter,
+  getMissions,
+  missionAccept,
+  missionNext,
+  missionExit,
+  missionStoreBuy,
+} from '../api.js';
 import { getLang, t } from '../i18n.js';
 
 const MISSION_ERRORS = new Set([
@@ -23,6 +30,15 @@ const MISSION_ERRORS = new Set([
 ]);
 
 /**
+ * @typedef {object} MissionStoreOffer
+ * @property {string} id
+ * @property {string} itemId
+ * @property {string} nameKey
+ * @property {number} qty
+ * @property {number} price
+ */
+
+/**
  * @typedef {object} MissionLike
  * @property {string} id
  * @property {string} nameKey
@@ -34,7 +50,8 @@ const MISSION_ERRORS = new Set([
  * @property {number} fee
  * @property {number} roomsCount
  * @property {string[]} roomNameKeys
- * @property {{ money: number, reputation: number, perkPoints: number }} rewards
+ * @property {{ money: number, tokens: number, reputation: number, perkPoints: number }} rewards
+ * @property {{ type: 'eliminate' | 'assassinate' | 'survive', rounds?: number }} objective
  * @property {number} completions
  * @property {{ itemId: string, qty: number }[]} kit
  * @property {boolean} canAccept
@@ -75,6 +92,9 @@ function rewardLine(mission) {
   if (mission.rewards.money > 0) {
     parts.push(t('ui.mission.reward.money', { money: mission.rewards.money }));
   }
+  if (mission.rewards.tokens > 0) {
+    parts.push(t('ui.mission.reward.tokens', { tokens: mission.rewards.tokens }));
+  }
   if (mission.rewards.reputation > 0) {
     parts.push(t('ui.mission.reward.rep', { rep: mission.rewards.reputation }));
   }
@@ -82,6 +102,17 @@ function rewardLine(mission) {
     parts.push(t('ui.mission.reward.perk', { points: mission.rewards.perkPoints }));
   }
   return parts.join(' · ');
+}
+
+/** @param {MissionLike} mission */
+function objectiveLine(mission) {
+  if (mission.objective?.type === 'survive') {
+    return t('ui.mission.objective.survive', { n: mission.objective.rounds ?? 1 });
+  }
+  if (mission.objective?.type === 'assassinate') {
+    return t('ui.mission.objective.assassinate');
+  }
+  return t('ui.mission.objective.eliminate');
 }
 
 /**
@@ -143,9 +174,12 @@ export async function renderMissions(container, options = {}) {
   wrap.append(header);
 
   const rankEl = el('p', 'mission-rank');
+  const tokensEl = el('p', 'mission-tokens');
   const errorEl = el('p', 'inline-error');
   const body = el('div', 'mission-list');
-  wrap.append(rankEl, errorEl, body);
+  const storeEl = el('section', 'panel mission-store');
+  wrap.append(rankEl, tokensEl, errorEl, body, storeEl);
+  tokensEl.textContent = t('ui.mission.tokens', { n: payload?.tokens ?? 0 });
   container.replaceChildren(wrap);
 
   const military = payload?.military ?? null;
@@ -168,6 +202,39 @@ export async function renderMissions(container, options = {}) {
   }
 
   const run = payload?.run ?? null;
+
+  function renderStore() {
+    storeEl.replaceChildren();
+    const offers = /** @type {MissionStoreOffer[]} */ (payload?.store ?? []);
+    if (!payload?.officeLocationId || offers.length === 0) {
+      storeEl.hidden = true;
+      return;
+    }
+    storeEl.hidden = false;
+    const title = el('h3', 'mission-store-title', t('ui.mission.store.title'));
+    const hint = el('p', 'mission-store-hint', t('ui.mission.store.hint'));
+    storeEl.append(title, hint);
+    for (const offer of offers) {
+      const row = el('div', 'mission-store-row');
+      const name = el('span', 'mission-store-name', `${t(offer.nameKey)} ×${offer.qty}`);
+      const price = el('span', 'mission-store-price', t('ui.mission.store.price', {
+        n: offer.price,
+      }));
+      const buy = el('button', 'btn btn-secondary mission-store-buy', t('ui.mission.store.buy'));
+      buy.disabled = (payload?.tokens ?? 0) < offer.price;
+      buy.addEventListener('click', async () => {
+        errorEl.textContent = '';
+        const res = await missionStoreBuy(offer.id).catch(() => ({ status: 0, data: null }));
+        if (res.status === 200) {
+          await renderMissions(container, options);
+          return;
+        }
+        errorEl.textContent = t(`ui.mission.store.error.${res.data?.error ?? 'not_found'}`);
+      });
+      row.append(name, price, buy);
+      storeEl.append(row);
+    }
+  }
 
   function renderRun() {
     body.replaceChildren();
@@ -229,6 +296,7 @@ export async function renderMissions(container, options = {}) {
           t('ui.mission.rooms', { count: mission.roomsCount }),
         ].filter(Boolean).join(' · ')),
         el('p', 'mission-rewards', rewardLine(mission)),
+        el('p', 'mission-objective', objectiveLine(mission)),
       );
       if (mission.kit.length > 0) {
         card.append(el('p', 'mission-kit', t('ui.mission.kit', { items: itemNames(mission.kit) })));
@@ -254,6 +322,7 @@ export async function renderMissions(container, options = {}) {
     await renderMissions(container, options);
   }
 
+  renderStore();
   if (!run || run.status !== 'active') {
     renderList();
     const latest = payload?.latestRun;

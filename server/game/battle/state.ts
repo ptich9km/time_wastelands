@@ -341,6 +341,14 @@ export const BattleContextSchema = z.object({
   missionRunId: z.number().int().min(1).optional(),
   missionRoom: z.number().int().min(0).optional(),
   missionId: z.string().optional(),
+  // v0.54: a mission room can be split into waves; clearing wave N extends the
+  // battlefield to the right and spawns wave N+1. `missionWave` is 0-based.
+  missionWave: z.number().int().min(0).optional(),
+  missionWaveTotal: z.number().int().min(1).optional(),
+  // v0.55: operation objective. Missing = eliminate (all waves).
+  missionObjective: z.enum(['eliminate', 'assassinate', 'survive']).optional(),
+  missionObjectiveTarget: z.string().optional(),
+  missionObjectiveRounds: z.number().int().min(1).optional(),
   // v0.6 economy: a won caravan battle pays the carried item once.
   caravanId: z.number().int().min(1).optional(),
   // v0.11: a fixed world blockade; victory clears its global intel.

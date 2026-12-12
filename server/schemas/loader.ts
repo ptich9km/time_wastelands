@@ -32,6 +32,7 @@ import {
 import { WorldEventsFileSchema, type WorldEventsFile } from './world_events';
 import { TeleportsFileSchema, type TeleportsFile } from './teleports';
 import { SectorsFileSchema, type SectorsFile } from './sectors';
+import { MissionStoreFileSchema, type MissionStoreFile } from './mission-store';
 import {
   ALL_FACTIONS,
   FACTION_IDS,
@@ -174,6 +175,8 @@ export type GameData = {
   sectors?: SectorsFile;
   // v0.6: enlistment-office missions; optional for partial test fixtures.
   missions?: MissionsFile;
+  // v0.55: operation-token store; optional for partial test fixtures.
+  missionStore?: MissionStoreFile;
   // v0.6: scenario-master activity templates; optional for partial fixtures.
   activities?: ActivitiesFile;
   // v0.6: enlistment-office rank ladder; optional for partial fixtures.
@@ -354,6 +357,9 @@ export function loadGameData(
   const sectors = SectorsFileSchema.parse(
     readJson(path.join(dataDir, 'sectors.json')),
   );
+  const missionStore = MissionStoreFileSchema.parse(
+    readJson(path.join(dataDir, 'mission-store.json')),
+  );
   const quests = createQuestsFileSchema({
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -428,6 +434,7 @@ export function loadGameData(
     teleports,
     sectors,
     missions,
+    missionStore,
     serverConfig,
   });
   return {
@@ -460,6 +467,7 @@ export function loadGameData(
     teleports,
     sectors,
     missions,
+    missionStore,
     serverConfig,
   };
 }
@@ -613,6 +621,14 @@ export function crossValidate(data: GameData): void {
             `teleports.${route.id}: лендинг ${factionEnd} должен быть в 3-12 шагах от нейтрального хаба ${hubId}`,
           );
         }
+      }
+    }
+  }
+
+  if (data.missionStore) {
+    for (const offer of data.missionStore.offers) {
+      if (!itemIds.has(offer.itemId)) {
+        errors.push(`missionStore.${offer.id}: неизвестный itemId ${offer.itemId}`);
       }
     }
   }

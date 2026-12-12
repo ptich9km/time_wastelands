@@ -41,6 +41,7 @@ type WeaponItem = Extract<Item, { type: 'weapon' }>;
 import type { Mob } from '../../schemas/mobs';
 import { syncAfterBattle, type BattleRewards } from './sync';
 import { garrisonMobsForState } from '../world/garrison';
+import { spawnNextMissionWave } from './waves';
 
 // Elite and golden participants keep their boosted attack out of the engine's
 // reach (it looks mobs up by refId), so the engine gets adjusted definitions.
@@ -199,6 +200,22 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     state.context.missionRunId = params.mission.runId;
     state.context.missionRoom = params.mission.room;
     state.context.missionId = params.mission.id;
+    const mission = gameData.missions?.missions.find(
+      (entry) => entry.id === params.mission!.id,
+    );
+    state.context.missionWave = 0;
+    state.context.missionWaveTotal = Math.max(
+      1,
+      (mission?.rooms.length ?? 1) - params.mission.room,
+    );
+    const objective = mission?.objective ?? { type: 'eliminate' as const };
+    state.context.missionObjective = objective.type;
+    if (objective.type === 'assassinate' && objective.targetMobId) {
+      state.context.missionObjectiveTarget = objective.targetMobId;
+    }
+    if (objective.type === 'survive' && objective.rounds) {
+      state.context.missionObjectiveRounds = objective.rounds;
+    }
   }
   if (params.mine) {
     const rng = params.rng ?? Math.random;
@@ -229,6 +246,23 @@ export interface ProcessActionParams {
   action: Action;
   lang: Lang;
   rng?: () => number;
+}
+
+/** v0.55: mission objective completion checked after the whole turn resolved. */
+function missionObjectiveMet(state: BattleState): boolean {
+  const objective = state.context.missionObjective ?? 'eliminate';
+  if (objective === 'assassinate') {
+    const target = state.participants.find(
+      (participant) =>
+        participant.kind === 'mob' &&
+        participant.refId === state.context.missionObjectiveTarget,
+    );
+    return Boolean(target && target.hp <= 0);
+  }
+  if (objective === 'survive') {
+    return state.round >= (state.context.missionObjectiveRounds ?? 1);
+  }
+  return false;
 }
 
 export function processBattleAction(params: ProcessActionParams): ProcessActionResult {
@@ -370,6 +404,49 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     });
     finalState = enemyTurn.newState;
     logEntries.push(...enemyTurn.logEntries);
+  }
+
+  if (finalState.status === 'active' && missionObjectiveMet(finalState)) {
+    finalState = {
+      ...finalState,
+      status: 'victory',
+      result: 'victory',
+      phase: 'finished',
+      log: [
+        ...finalState.log,
+        {
+          round: finalState.round,
+          actor: 'system',
+          type: 'system',
+          text: t('battle.log.mission_objective', lang),
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    };
+    logEntries.push(finalState.log[finalState.log.length - 1]!);
+  }
+
+  // v0.54: a cleared mission wave extends the field and spawns the next room
+  // instead of ending the battle. The engine already deferred victory.
+  if (
+    finalState.status === 'active' &&
+    !finalState.participants.some(
+      (participant) =>
+        participant.hp > 0 &&
+        participant.kind === 'mob' &&
+        (participant.side ?? 'enemy') === 'enemy',
+    )
+  ) {
+    const nextWave = spawnNextMissionWave({
+      db,
+      gameData,
+      state: finalState,
+      lang,
+    });
+    if (nextWave) {
+      finalState = nextWave.state;
+      logEntries.push(...nextWave.log);
+    }
   }
 
   let rewards: BattleRewards | undefined;

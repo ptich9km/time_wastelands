@@ -181,6 +181,7 @@ const CHILD_TABLES = [
   'character_contracts',
   'mission_runs',
   'character_missions',
+  'character_mission_tokens',
   'character_reputation',
   'character_faction_contracts',
   'character_profession_rank',

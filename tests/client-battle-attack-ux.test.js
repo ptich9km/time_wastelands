@@ -367,7 +367,9 @@ describe('battle attack UX', () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');
     document.body.append(container);
-    mocks.initialState = makeState(21, 20);
+    const initialState = makeState(21, 20);
+    initialState.context = { missionWave: 1, missionWaveTotal: 3 };
+    mocks.initialState = initialState;
 
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
@@ -406,6 +408,8 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-team-divider')).toBeTruthy();
     expect(container.querySelector('.battle-team-head .battle-round').textContent).toBeTruthy();
     expect(container.querySelector('.battle-team-head .battle-turn').textContent).toBeTruthy();
+    expect(container.querySelector('.battle-team-head .battle-wave').textContent)
+      .toBe('ui.battle.wave');
 
     // The "system" log filter was removed; system lines stay in "all".
     expect(container.querySelector('.battle-log-filter[data-filter="damage"]')).toBeTruthy();

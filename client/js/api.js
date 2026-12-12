@@ -857,6 +857,19 @@ export async function getMissions() {
 }
 
 /**
+ * @param {string} offerId
+ */
+export async function missionStoreBuy(offerId) {
+  const res = await fetch('/api/missions/store/buy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ offerId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
  * @param {string} missionId
  */
 export async function missionAccept(missionId) {

@@ -20,6 +20,7 @@ import { rollMilitaryQuality } from '../items/quality';
 import { canFitEntries } from '../items/capacity';
 import { getActiveRun } from './dungeon';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
+import { addMissionTokens } from './mission-currency';
 
 export type MissionRunStatus = 'active' | 'completed' | 'failed';
 
@@ -209,6 +210,7 @@ export function acceptMission(
 export interface MissionCompletion {
   first: boolean;
   money: number;
+  tokens: number;
   reputation: number;
   perkPoints: number;
   items: MissionReward['items'];
@@ -257,6 +259,9 @@ export function completeMission(
         money: character.money + mission.rewards.money,
         perk_points: character.perk_points + perkPoints,
       });
+    }
+    if (mission.rewards.tokens > 0) {
+      addMissionTokens(db, mission.rewards.tokens);
     }
     if (mission.rewards.reputation > 0) {
       addReputation(db, mission.factionId, mission.rewards.reputation);
@@ -308,6 +313,7 @@ export function completeMission(
       rewards: {
         first,
         money: mission.rewards.money,
+        tokens: mission.rewards.tokens,
         reputation: mission.rewards.reputation,
         perkPoints,
         items: mission.rewards.items,
@@ -317,6 +323,15 @@ export function completeMission(
 }
 
 /** Closes an active run as failed (defeat, flight or explicit exit). */
+/** v0.54: advance the visible room when a wave is spawned. */
+export function setMissionRunRoom(
+  db: Database.Database,
+  runId: number,
+  room: number,
+): void {
+  db.prepare('UPDATE mission_runs SET current_room = ? WHERE id = ?').run(room, runId);
+}
+
 export function failMissionRun(
   db: Database.Database,
   runId: number,

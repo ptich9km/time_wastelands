@@ -16,6 +16,8 @@ export type MissionItemEntry = z.infer<typeof MissionItemEntrySchema>;
 
 export const MissionRewardSchema = z.object({
   money: z.number().int().min(0).default(0),
+  // v0.55: separate operation currency, spent at the mission quartermaster.
+  tokens: z.number().int().min(0).default(0),
   reputation: z.number().int().min(0).default(0),
   // Perk points are paid only the first time this mission is completed.
   perkPoints: z.number().int().min(0).default(0),
@@ -28,6 +30,32 @@ export const MissionRoomSchema = z.object({
   mobIds: z.array(IdSchema).min(1).max(5),
 });
 export type MissionRoom = z.infer<typeof MissionRoomSchema>;
+
+// v0.55: mission objective beyond "kill everything". Assassinate needs a
+// target mob that appears in one of the rooms; survive needs a round count.
+export const MissionObjectiveSchema = z
+  .object({
+    type: z.enum(['eliminate', 'assassinate', 'survive']),
+    targetMobId: IdSchema.optional(),
+    rounds: z.number().int().min(1).max(30).optional(),
+  })
+  .superRefine((objective, ctx) => {
+    if (objective.type === 'assassinate' && !objective.targetMobId) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'assassinate objective requires targetMobId',
+        path: ['targetMobId'],
+      });
+    }
+    if (objective.type === 'survive' && !objective.rounds) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'survive objective requires rounds',
+        path: ['rounds'],
+      });
+    }
+  });
+export type MissionObjective = z.infer<typeof MissionObjectiveSchema>;
 
 export const MissionSchema = z
   .object({
@@ -49,6 +77,8 @@ export const MissionSchema = z
     // Supplies issued on acceptance and consumed by the operation.
     kit: z.array(MissionItemEntrySchema).default([]),
     rooms: z.array(MissionRoomSchema).min(1).max(7),
+    // Optional: old missions without it are plain elimination.
+    objective: MissionObjectiveSchema.optional(),
     rewards: MissionRewardSchema,
   })
   .superRefine((mission, ctx) => {
@@ -133,6 +163,19 @@ export function createMissionsFileSchema(refs: MissionRefs) {
               path: ['missions', i, 'rooms', j, 'mobIds', k],
             });
           }
+        }
+      }
+      if (mission.objective?.type === 'assassinate') {
+        const target = mission.objective.targetMobId;
+        const present = target
+          ? mission.rooms.some((room) => room.mobIds.includes(target))
+          : false;
+        if (!target || !refs.mobIds.has(target) || !present) {
+          ctx.addIssue({
+            code: 'custom',
+            message: `mission.${mission.id}: цель assassinate ${target ?? '?'} не появляется в комнатах`,
+            path: ['missions', i, 'objective', 'targetMobId'],
+          });
         }
       }
       checkItemRefs(
