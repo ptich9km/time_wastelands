@@ -390,13 +390,13 @@
       "descriptionKey": "item.army_vest.desc",
       "icon": "🦺",
       "iconImage": "/assets/icons/equipment/army_vest.png",
-      "price": 280,
+      "price": 150,
       "weight": 4,
       "level": 3,
       "armor": {
         "head": 0,
-        "torso": 7,
-        "arms": 2,
+        "torso": 22,
+        "arms": 8,
         "legs": 0
       },
       "requirements": {
@@ -417,14 +417,14 @@
       "descriptionKey": "item.spore_cloak.desc",
       "icon": "🧥",
       "iconImage": "/assets/icons/equipment/spore_cloak.png",
-      "price": 350,
+      "price": 170,
       "weight": 2,
       "level": 3,
       "armor": {
         "head": 0,
-        "torso": 4,
-        "arms": 2,
-        "legs": 2
+        "torso": 22,
+        "arms": 9,
+        "legs": 9
       },
       "requirements": {
         "level": 3,
@@ -445,9 +445,9 @@
       "descriptionKey": "item.hitech_vest.desc",
       "icon": "🛡️",
       "iconImage": "/assets/icons/equipment/hitech_vest.png",
-      "price": 2600,
+      "price": 5800,
       "weight": 5,
-      "level": 4,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 120,
@@ -455,7 +455,7 @@
         "legs": 20
       },
       "requirements": {
-        "level": 5,
+        "level": 20,
         "str": 8
       },
       "rarity": "epic",
@@ -1055,9 +1055,9 @@
       "descriptionKey": "item.titan_armor.desc",
       "icon": "🛡️",
       "iconImage": "/assets/icons/equipment/titan_armor.png",
-      "price": 3000,
+      "price": 6500,
       "weight": 10,
-      "level": 7,
+      "level": 8,
       "armor": {
         "head": 0,
         "torso": 140,
@@ -1065,7 +1065,7 @@
         "legs": 30
       },
       "requirements": {
-        "level": 7,
+        "level": 22,
         "str": 10,
         "end": 15
       },
@@ -1084,9 +1084,9 @@
       "descriptionKey": "item.stalker_cloak.desc",
       "icon": "🧥",
       "iconImage": "/assets/icons/equipment/stalker_cloak.png",
-      "price": 1200,
+      "price": 3200,
       "weight": 2.5,
-      "level": 6,
+      "level": 7,
       "armor": {
         "head": 0,
         "torso": 80,
@@ -1094,7 +1094,7 @@
         "legs": 20
       },
       "requirements": {
-        "level": 6,
+        "level": 19,
         "agi": 8
       },
       "rarity": "rare",

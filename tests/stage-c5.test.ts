@@ -53,6 +53,9 @@ const ADDED_ITEMS = [
 ];
 
 // Items that existed before C5: id -> price. Prices must not change.
+// v0.57 balance pass: the three armor uniques below were intentionally
+// repriced when their gates/values were moved onto the set curve
+// (army_vest 280->150, spore_cloak 350->170, hitech_vest 2600->5800).
 const OLD_ITEM_PRICES: Record<string, number> = {
   rusty_pipe: 45,
   hunting_knife: 90,
@@ -66,9 +69,9 @@ const OLD_ITEM_PRICES: Record<string, number> = {
   canvas_pants: 50,
   worn_boots: 40,
   welder_mask: 120,
-  army_vest: 280,
-  spore_cloak: 350,
-  hitech_vest: 2600,
+  army_vest: 150,
+  spore_cloak: 170,
+  hitech_vest: 5800,
   medkit: 30,
   bandage: 12,
   spore_antidote: 60,
@@ -152,7 +155,7 @@ describe('data/items.json (C5 content)', () => {
     expect(copies).toHaveLength(1);
     expect(copies[0].type).toBe('armor');
     expect(armor('hitech_vest').slot).toBe('torso');
-    expect(copies[0].price).toBe(2600);
+    expect(copies[0].price).toBe(5800);
   });
 
   it('все 6 новых оружий имеют валидную weaponCategory', () => {
@@ -243,8 +246,8 @@ describe('data/items.json (C5 content)', () => {
       // v0.28: equipment requirements are character levels up to 22.
       expect(level!, id).toBeLessThanOrEqual(22);
     }
-    expect(armor('titan_armor').requirements).toEqual({ level: 7, str: 10, end: 15 });
-    expect(armor('stalker_cloak').requirements).toEqual({ level: 6, agi: 8 });
+    expect(armor('titan_armor').requirements).toEqual({ level: 22, str: 10, end: 15 });
+    expect(armor('stalker_cloak').requirements).toEqual({ level: 19, agi: 8 });
   });
 
   it('цены растут с уровнем (выборка 3 уровней)', () => {

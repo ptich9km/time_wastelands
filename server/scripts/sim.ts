@@ -62,9 +62,26 @@ export const LEGAL_PERK_BUILDS: Readonly<Record<number, readonly string[]>> = {
 
 /** Level-appropriate starter gear; requirements are checked by equipItem. */
 function gearForLevel(level: number): string[] {
-  const weapon = level >= 7 ? 'katana' : level >= 3 ? 'fire_axe' : 'rusty_pipe';
-  // hitech_vest is epic (price 2600); only the high-level run assumes it.
-  const armor = level >= 7 ? 'hitech_vest' : level >= 3 ? 'army_vest' : 'leather_jacket';
+  // v0.57: both lines now respect the real character gates. The old katana
+  // (level 16) and hitech_vest (now level 20) mappings were illegal at the
+  // levels they were used for.
+  const weapon = level >= 16 ? 'katana' : level >= 4 ? 'fire_axe' : 'rusty_pipe';
+  const armor =
+    level >= 21
+      ? 'prototype_vest'
+      : level >= 18
+        ? 'centurion_vest'
+        : level >= 15
+          ? 'raider_vest'
+          : level >= 12
+            ? 'operator_vest'
+            : level >= 9
+              ? 'soldier_vest'
+              : level >= 6
+                ? 'caravaner_vest'
+                : level >= 3
+                  ? 'nomad_vest'
+                  : 'leather_jacket';
   return [weapon, armor];
 }
 

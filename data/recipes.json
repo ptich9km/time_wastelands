@@ -403,20 +403,20 @@
       "nameKey": "recipe.craft_hitech_vest.name",
       "descriptionKey": "recipe.craft_hitech_vest.desc",
       "requirements": {
-        "level": 5
+        "level": 20
       },
       "inputs": [
         {
           "itemId": "scrap_metal",
-          "qty": 6
+          "qty": 9
         },
         {
           "itemId": "chemicals",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "electronics",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "rope",
@@ -438,20 +438,20 @@
       "nameKey": "recipe.craft_stalker_cloak.name",
       "descriptionKey": "recipe.craft_stalker_cloak.desc",
       "requirements": {
-        "level": 6
+        "level": 19
       },
       "inputs": [
         {
           "itemId": "rope",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 10
         },
         {
           "itemId": "chemicals",
-          "qty": 2
+          "qty": 4
         }
       ],
       "output": {
@@ -465,7 +465,7 @@
       "nameKey": "recipe.craft_titan_armor.name",
       "descriptionKey": "recipe.craft_titan_armor.desc",
       "requirements": {
-        "level": 7
+        "level": 22
       },
       "inputs": [
         {
