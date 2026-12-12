@@ -672,7 +672,15 @@ body:has(.battle-screen) .battle-map-svg {
 
 /* v0.21: animated ordinary mobs. The static idle frame is the fallback. */
 .battle-map-svg .mob-sprite {
-  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 1.2px rgba(255, 238, 206, 0.28));
+}
+
+/* v0.56: a 1 px warm rim separates the painted sprite from the background.
+   Golden/elite variant glows are more specific and intentionally replace it. */
+.battle-map-svg .player-sprite,
+.battle-map-svg .boss-sprite {
+  filter: drop-shadow(0 0 1.2px rgba(255, 238, 206, 0.32));
 }
 .battle-map-svg .participant.golden .mob-sprite {
   filter: drop-shadow(0 0 4px rgba(255, 209, 102, 0.95)) sepia(0.55)

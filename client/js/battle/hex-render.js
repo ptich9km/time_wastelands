@@ -1431,6 +1431,21 @@ export function hexRender(container, params) {
         'data-participant': p.id,
         'data-hex': hexKey(p.hex),
       });
+      // Contact shadow: a soft ellipse under the token that moves with the
+      // group. It is the first child so every sprite, bar and badge paints over
+      // it. Bosses are drawn larger than a hex, so the shadow follows their
+      // scale instead of staying token-sized.
+      const shadowScale = boss ? Math.max(1, Math.min(1.9, (boss.scale ?? 1) / 1.1)) : 1;
+      g.append(
+        svgEl('ellipse', {
+          class: 'token-shadow',
+          cx: 0,
+          cy: hexSize * 0.4,
+          rx: hexSize * 0.32 * shadowScale,
+          ry: hexSize * 0.1 * shadowScale,
+        }),
+      );
+
       /** @type {SVGImageElement | null} */
       let npcImage = null;
       let npcFacingSign = 1;

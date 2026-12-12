@@ -17,6 +17,7 @@ import {
   postBattleSkip,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
+import { terrainPalette } from '../battle/terrain.js';
 import { battleBackgroundUrl } from '../battle/backgrounds.js';
 import { PLAYER_MOVE_MS, mirrorsFacing } from '../battle/player-sprites.js';
 import { bossArt, bossClipFromEntry, bossClipPriority } from '../battle/boss-sprites.js';
@@ -532,6 +533,22 @@ function targetOfEntry(entry, participants) {
 // Compare the last rendered state with the broadcast one. Only fresh log
 // entries and HP/position deltas produce effects, so reconnects stay silent.
 /**
+ * Picks the atmosphere preset for a battlefield. Explicit art weather wins;
+ * otherwise the terrain kind decides. Kept pure so the mapping is testable.
+ * @param {string | null | undefined} biome terrain palette kind (terrain.js)
+ * @param {string | null | undefined} [weather] location.art.weather
+ * @returns {'rain'|'fog'|'spore'|'ash'|'dust'}
+ */
+export function atmosphereFor(biome, weather) {
+  if (weather === 'rain') return 'rain';
+  if (weather === 'fog') return 'fog';
+  if (weather === 'spore_mist') return 'spore';
+  if (biome === 'spore') return 'spore';
+  if (biome === 'ash' || biome === 'dead_grass' || biome === 'mine') return 'ash';
+  return 'dust';
+}
+
+/**
  * @param {BattleStateData | null} previous
  * @param {BattleStateData} next
  * @param {BattleOptions} [options]
@@ -863,6 +880,16 @@ export async function renderBattleMap(container, battleId, options = {}) {
       <div class="battle-main">
         <div class="battle-map-shell">
           <div class="battle-map-wrap panel"></div>
+          <!-- v0.56 L0 compositing: the layers are viewport-sized, not
+               field-sized, so panning the wide field does not drag the
+               vignette away. They never receive pointer events. -->
+          <div class="battle-grade" aria-hidden="true">
+            <div class="battle-grade-tint"></div>
+            <div class="battle-atmo"><i></i><i></i></div>
+            <div class="battle-vignette"></div>
+            <div class="battle-grain"></div>
+            <div class="battle-impact"></div>
+          </div>
           <p class="battle-banner" hidden></p>
           <div class="battle-weapon-hud">
             <div class="battle-weapon-card-art"></div>
@@ -1137,6 +1164,36 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   /** Click suppression window after a drag-pan, in ms since load. */
   let suppressClickUntil = 0;
 
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let cameraTimer = null;
+
+  /**
+   * Shakes the field for one impact. 1 is a recoil tick, 2 a heavy hit.
+   * The attribute is cleared and re-applied so repeated hits of the same
+   * strength restart the CSS animation instead of silently continuing.
+   * @param {1 | 2} strength
+   */
+  function cameraKick(strength) {
+    if (!mapShell) return;
+    delete mapShell.dataset.shake;
+    void mapShell.offsetWidth;
+    mapShell.dataset.shake = String(strength);
+    if (cameraTimer !== null) clearTimeout(cameraTimer);
+    cameraTimer = setTimeout(() => {
+      cameraTimer = null;
+      delete mapShell.dataset.shake;
+    }, strength === 2 ? 280 : 180);
+  }
+
+  /** Warm edge flash: reads as the moment damage lands, not as a light source. */
+  function impactFlash() {
+    if (!mapShell) return;
+    mapShell.classList.remove('is-impact');
+    void mapShell.offsetWidth;
+    mapShell.classList.add('is-impact');
+    setTimeout(() => mapShell.classList.remove('is-impact'), 320);
+  }
+
   /** @type {BattleUi} */
   const ui = {
     state: null,
@@ -1164,7 +1221,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     // Dead enemies stay for one round, then leave the battlefield.
     deathRounds: new Map(),
   };
-  /** @type {Array<{ id: string, nameKey: string, type?: string }>} */
+  /**
+   * @type {Array<{ id: string, nameKey: string, type?: string,
+   *   art?: { ground?: string, weather?: string } }>}
+   */
   let worldLocations = [];
   /** @type {{ abilities: any[], available: boolean, cooldowns: Record<string, number> }} */
   let abilityData = { abilities: [], available: false, cooldowns: {} };
@@ -1243,6 +1303,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (resultTimer !== null) {
       clearTimeout(resultTimer);
       resultTimer = null;
+    }
+    if (cameraTimer !== null) {
+      clearTimeout(cameraTimer);
+      cameraTimer = null;
     }
     stopSocket();
     document.removeEventListener('keydown', onBattleKeydown);
@@ -1916,6 +1980,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     const location = worldLocations.find(
       (entry) => entry.id === state.context?.locationId,
     );
+    // v0.56 L0: the overlay palette follows the same terrain kind the hex
+    // renderer uses, so the grade never disagrees with the ground colours.
+    const paletteKind = terrainPalette(location ?? null).kind;
+    mapShell.dataset.biome = paletteKind;
+    mapShell.dataset.atmo = atmosphereFor(paletteKind, location?.art?.weather);
     const backgroundUrl = battleBackgroundUrl(
       state.context?.locationId,
       state.context?.dungeonId,
@@ -2088,6 +2157,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (effects.playerFire) {
       const player = ui.state ? playerOf(ui.state) : null;
       audio.playWeaponFire(weaponInfoFor(player));
+      cameraKick(1);
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
     // Projectiles and tracers are drawn first; the renderer delays the impact
@@ -2152,6 +2222,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         if (ui.mapView) fn();
       }, delay);
     };
+    const localPlayerId = ui.state ? (playerOf(ui.state)?.id ?? null) : null;
     for (const hit of effects.hits) {
       const hitClass = hit.burn
         ? 'anim-burn-tick'
@@ -2164,6 +2235,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
               : 'anim-hit';
       later(hit.burn ? 0 : delayForHex(hit.participant.hex), () => {
         ui.mapView?.animateHex(hit.participant.hex, hitClass);
+        // Camera feedback is reserved for damage that matters: the local
+        // player getting hit and every explosion. Shaking on every hit to a
+        // mob would make a normal burst fire unreadable.
+        if (!hit.burn && (hit.explosion || hit.participant.id === localPlayerId)) {
+          cameraKick(2);
+          impactFlash();
+        }
         if (hit.damage !== null) {
           ui.mapView?.floatingLabel(hit.participant.hex, String(hit.damage), 'damage-number');
         }

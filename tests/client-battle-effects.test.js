@@ -60,6 +60,9 @@ describe('procedural battle effect layer', () => {
     expect(label?.textContent).toBe('17');
     expect(label?.style.left).toBeTruthy();
 
+    // v0.56: every token gets a contact shadow that moves with its group.
+    expect(container.querySelectorAll('.token-shadow')).toHaveLength(1);
+
     view.destroy();
   });
 

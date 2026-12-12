@@ -180,8 +180,40 @@ describe('battle attack UX', () => {
     expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 1, r: 0 } });
   });
 
-  it('opens a crate on an adjacent hex instead of moving onto it', async () => {
+  it('renders the L0 compositing layers and picks the biome', async () => {
+    const api = await import('../client/js/api.js');
+    api.getWorld.mockResolvedValueOnce({
+      status: 200,
+      data: { locations: [{ id: 'ash_road', type: 'road', art: {} }] },
+    });
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const initial = makeState(21, 20);
+    initial.context = { locationId: 'ash_road' };
+    mocks.initialState = initial;
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const grade = container.querySelector('.battle-grade');
+    expect(grade).toBeTruthy();
+    for (const layer of [
+      'battle-grade-tint',
+      'battle-atmo',
+      'battle-vignette',
+      'battle-grain',
+      'battle-impact',
+    ]) {
+      expect(grade?.querySelector(`.${layer}`)).toBeTruthy();
+    }
+    const shell = /** @type {HTMLElement} */ (container.querySelector('.battle-map-shell'));
+    expect(shell.dataset.biome).toBe('dust');
+    expect(shell.dataset.atmo).toBe('dust');
+  });
+
+  it('opens a crate on an adjacent hex instead of moving onto it', async () => {    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');
     document.body.append(container);
 
