@@ -363,6 +363,7 @@ find client/js -name '*.js' -exec node --check {} \;
 - Workbench UX (v0.9): `GET /api/craft` also returns the `armorSets` catalog (used by the client only). Recipes are collapsed by default (`expandedRecipeId`, one open at a time); the summary shows recipe/item names, level/type/set and ingredient sprites with `have/need`, while description, requirements, stats, craft button and result live in the expanded body. The craft button must stay inside the expanded body.
 - Armor filter groups cards by `setId` (light → medium → heavy, then level, then name; slots inside a set) and shows an “other armor” group for unset pieces. Hovering/focusing a set header or card opens one shared `.craft-set-tooltip` with the class, level, equipped count and 3/4/5 tier lines; list-level delegation, not per-card listeners.
 - Tests: `tests/v06-armor-sets.test.ts` (data integrity, 3/4/5 tiers, quality caps, mixed/incomplete sets, battle hand-off), `tests/client-screens.test.js` (collapse/expand, armor grouping, tooltip), plus the existing craft-arbitrage and i18n/data validators.
+- v0.57: unique (non-set) armor is normalized against the **same-gate, same-slot** set median; `tests/v057-armor-uniques.test.ts` enforces 0.3–1.35×. `army_vest` is 0/22/8/0 @150 and `spore_cloak` 0/22/9/9 @170 at gate 3; the hi-tech trio keeps its numbers but moved to its real gate (`hitech_vest` 20 / tier 8, `stalker_cloak` 19 / 7, `titan_armor` 22 / 8), and their recipes carry the same gate. Known debt, quarantined in the test: `combat_helmet` (60 head at gate 4) and `reinforced_pants` (50 legs at gate 5). `server/scripts/sim.ts` `gearForLevel` now equips only gate-legal gear (it used to throw on `fire_axe`/`katana`).
 
 ## v0.8 stat points, item stats and bank stacks
 - `characters.stat_points` is the free-point pool. `applyLevelUp` grants 5 per level (`STAT_POINTS_PER_LEVEL`), and `POST /api/character/stats { stat, amount }` validates `stat_points` and recalcs HP/AP. The character sheet shows the free pool, stat descriptions from `ui.stat.<key>.desc`, and a `+` button per stat.
@@ -1053,6 +1054,32 @@ find client/js -name '*.js' -exec node --check {} \;
   `.battle-map-wrap.is-pannable` shows the grab cursor.
 - Tests: `tests/client-battle-attack-ux.test.js` pins the new structure, the
   tabs, the two teams, the missing system filter and the hold-to-aim shot.
+
+## v0.56 battle compositing (L0)
+
+- `.battle-grade` lives inside `.battle-map-shell` as a viewport-sized sibling of
+  the scroll container, so panning the wide field moves the board under it and
+  the vignette stays put. Layers: `battle-grade-tint` (`mix-blend-mode: color`,
+  palette from the `data-biome` attribute), `battle-atmo` (two transform-only
+  drifting layers), `battle-vignette`, `battle-grain` (static data-URI noise),
+  `battle-impact` (damage flash). Nothing there takes pointer events.
+- `data-biome` is `terrainPalette(location).kind`, set in `battle-map.js`, so the
+  grade never disagrees with the ground palette. `data-atmo` comes from
+  `atmosphereFor(kind, art.weather)` (`rain|fog|spore|ash|dust`); explicit
+  `art.weather` wins. Dungeon battles without a world location fall back to the
+  `ash` palette.
+- Tokens carry a `.token-shadow` ellipse (scaled for bosses). `cameraKick(1|2)`
+  and `impactFlash()` fire only on local-player damage and explosions, plus a
+  1-px kick on the player's own shot; every mob hit shaking the field was
+  rejected on purpose.
+- `.battle-map-svg.has-bg .hex` fill-opacity is **0.38** (was 0.48): at 0.48 the
+  board read as a translucent grid stacked on a photo. Reachable/LOS overlays
+  keep their own 0.3 alpha.
+- `prefers-reduced-motion: reduce` disables the atmosphere drift, shake and
+  impact flash.
+- Tests: `tests/client-battle-attack-ux.test.js` pins the five layers and the
+  biome/atmo attributes; `tests/client-battle-grade.test.js` pins the preset
+  mapping; `tests/client-battle-effects.test.js` pins the contact shadow.
 
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.
