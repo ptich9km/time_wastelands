@@ -15,6 +15,11 @@ import { armMusicOnGesture, music } from './music.js';
 import { initLang, setLang, t } from './i18n.js';
 import { acquireTabLock } from './tab-lock.js';
 import { installThemedTooltips } from './tooltip.js';
+import {
+  installBrowserNavGuard,
+  installNavigationHotkeys,
+  isEditableTarget,
+} from './hotkeys.js';
 import { renderAuth } from './screens/auth.js';
 import { renderCharacterSelect } from './screens/character-select.js';
 import { renderCharacterCreate } from './screens/character-create.js';
@@ -241,6 +246,11 @@ function syncGameNav() {
   if (locationBtn instanceof HTMLButtonElement) {
     locationBtn.disabled = !character?.location_id;
   }
+  // v0.58: the map shortcut is discoverable from the nav tooltip.
+  const mapBtn = nav.querySelector('[data-nav="map"]');
+  if (mapBtn instanceof HTMLButtonElement) {
+    mapBtn.title = `${t('ui.nav.map')} (M)`;
+  }
 }
 
 /** @param {string} key */
@@ -257,6 +267,17 @@ function navigateFromNav(key) {
   } else if (key === 'quests') {
     if (screen !== 'quests') go('quests');
   }
+}
+
+// v0.58: the inventory hotkey opens the character sheet's equipment tab, which
+// is where the item grid lives since v0.37 (the standalone inventory screen is
+// no longer routed).
+function openEquipmentTab() {
+  if (screen === 'character' && getViewState('character').tab === 'equipment') {
+    return;
+  }
+  setViewState('character', { tab: 'equipment' });
+  go('character');
 }
 
 function syncUrl() {
@@ -847,6 +868,36 @@ function renderMusicButton() {
 
 async function init() {
   installThemedTooltips();
+  // v0.58: global out-of-battle shortcuts. The context is read per keypress so
+  // the handler always sees the current screen, tab lock and open dialog.
+  installNavigationHotkeys({
+    getContext: (target) => ({
+      screen,
+      hasCharacter: Boolean(character),
+      tabLocked,
+      modalOpen: Boolean(document.querySelector('.npc-dialog-overlay')),
+      editable: isEditableTarget(target),
+    }),
+    onHotkey: (action) => {
+      if (action === 'inventory') {
+        openEquipmentTab();
+      } else {
+        navigateFromNav('map');
+      }
+    },
+  });
+  // v0.60: Backspace and Alt+Arrow are browser history commands. A stray press
+  // during a fight threw the player out of the game to the previous page (for
+  // most players: the Yandex start page). The game owns those keys on every
+  // in-game screen; text fields keep their normal behaviour.
+  installBrowserNavGuard({
+    isActive: (target) =>
+      Boolean(character) &&
+      screen !== 'auth' &&
+      screen !== 'select' &&
+      screen !== 'create' &&
+      !isEditableTarget(target),
+  });
   // Our own per-screen scroll memory replaces the browser's guess, which
   // otherwise restores scroll before the async screen content exists.
   if ('scrollRestoration' in window.history) window.history.scrollRestoration = 'manual';

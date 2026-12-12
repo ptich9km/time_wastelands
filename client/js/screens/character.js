@@ -428,7 +428,7 @@ export function renderCharacter(root, character, options = {}) {
   el.innerHTML = `
     <div class="char-tabs" role="tablist" aria-label="${t('ui.character.tabs')}">
       ${CHARACTER_TABS.map((tab) => `
-        <button type="button" class="char-tab" id="char-tab-${tab.id}" data-char-tab="${tab.id}" role="tab" aria-controls="char-panel-${tab.id}" aria-selected="false" tabindex="-1">
+        <button type="button" class="char-tab" id="char-tab-${tab.id}" data-char-tab="${tab.id}" role="tab" aria-controls="char-panel-${tab.id}" aria-selected="false" tabindex="-1"${tab.id === 'equipment' ? ` title="${t(tab.labelKey)} (I)"` : ''}>
           ${t(tab.labelKey)}
         </button>`).join('')}
     </div>
