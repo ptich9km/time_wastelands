@@ -169,6 +169,8 @@ export const ParticipantSchema = z.object({
   // Stage 5d: rounds left in the weapon magazine. Kept in the battle state so
   // the DB is not touched mid-fight; synced back to inventory at stage 6.
   weaponCharges: z.number().int().min(0).optional(),
+  // v0.65: generated human NPCs carry one medkit they may use below 40% HP.
+  medkitCharges: z.number().int().min(0).optional(),
   // v0.5: honest ammo. `ammoReserve` is spare rounds in the inventory,
   // `ammoTotal` is the starting pool used to settle the post-battle debit.
   ammoReserve: z.number().int().min(0).optional(),

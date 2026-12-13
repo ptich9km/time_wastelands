@@ -2010,6 +2010,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         map: state.map,
         participants: participantsToRender,
         areas: state.areas ?? [],
+        crates: state.crates ?? [],
         highlight,
         currentActorId: state.currentActorId,
         location,
@@ -2021,6 +2022,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         map: state.map,
         participants: participantsToRender,
         areas: state.areas ?? [],
+        crates: state.crates ?? [],
         highlight,
         currentActorId: state.currentActorId,
         location,
@@ -2155,6 +2157,18 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ui.mapView?.playPlayerClip(clip, facing);
   }
 
+  /** @param {string} kind */
+  function shotSfxInfo(kind) {
+    if (kind === 'shotgun') return { category: 'shotgun' };
+    if (kind === 'sniper') return { category: 'sniper' };
+    if (kind === 'gauss') return { category: 'light', tags: ['gauss'] };
+    if (kind === 'laser') return { category: 'energy', id: 'laser' };
+    if (kind === 'plasma') return { category: 'energy', id: 'plasma' };
+    if (kind === 'rocket') return { category: 'heavy', tags: ['launcher'] };
+    if (kind === 'flare') return { category: 'flare' };
+    return { category: 'light' };
+  }
+
   /** @param {BattleEffects} effects */
   function playEffects(effects) {
     for (const trigger of effects.bossClips) {
@@ -2178,7 +2192,20 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     // Projectiles and tracers are drawn first; the renderer delays the impact
     // mark and blast until the projectile reaches the target hex.
     const shotKeys = new Set();
+    const shotPlayerId = ui.state ? playerOf(ui.state)?.id : null;
+    const heardShooters = new Set();
     for (const shot of effects.shots) {
+      // Human NPC shooters had a tracer but no gunshot; the fight read as if
+      // they only stood there. Play one sample per shooter per update.
+      if (
+        shot.actor &&
+        shot.actor !== shotPlayerId &&
+        !heardShooters.has(shot.actor)
+      ) {
+        heardShooters.add(shot.actor);
+        audio.playWeaponFire(shotSfxInfo(shot.kind));
+        ui.mapView?.playHumanClip?.(shot.actor, 'shoot');
+      }
       const duration =
         ui.mapView?.tracer(shot.from, shot.to, shot.kind, {
           explode: shot.explode,
@@ -3102,6 +3129,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   async function openThrowables() {
     clearError();
+    clearMode();
     const player = playerOf(ui.state);
     if (!player) return;
     const { status, data } = await getInventory();
@@ -3152,6 +3180,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   async function openItems() {
     clearError();
+    clearMode();
     const player = playerOf(ui.state);
     if (!player) return;
     const { status, data } = await getInventory();
@@ -3213,6 +3242,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   function openAbilities() {
     clearError();
+    clearMode();
     const player = playerOf(ui.state);
     if (!player) return;
     itemsEl.replaceChildren();
@@ -3272,6 +3302,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   async function openWeapons() {
     clearError();
+    // Opening a support panel must cancel a stale shoot/move/ground mode. The
+    // panel hides the zone picker but used to leave ui.mode, so closing it left
+    // the map in shoot mode and empty-hex clicks no longer moved the player.
+    clearMode();
     const player = playerOf(ui.state);
     if (!player) return;
     const { status, data } = await getInventory();

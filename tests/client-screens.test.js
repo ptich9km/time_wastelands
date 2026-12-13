@@ -2822,6 +2822,16 @@ describe('location arena entry', () => {
     ).toBe('/assets/icons/professions/mercenary.png');
     expect(rows[2].textContent).not.toContain(t('item.m1911a1.name'));
     expect(rows[2].querySelector('.actor-attack')).toBeTruthy();
+    const attack = /** @type {HTMLButtonElement} */ (rows[2].querySelector('.actor-attack'));
+    attack.click();
+    const confirm = rows[2].querySelector('.nearby-confirm');
+    expect(confirm?.classList.contains('hidden')).toBe(false);
+    expect(attack.getAttribute('aria-expanded')).toBe('true');
+    const confirmButtons = [...(confirm?.querySelectorAll('button') ?? [])];
+    expect(confirmButtons.length).toBe(2);
+    confirmButtons[0].click();
+    expect(confirm?.classList.contains('hidden')).toBe(true);
+    expect(attack.getAttribute('aria-expanded')).toBe('false');
   });
 
   it('marks humans green and advanced AI red in the nearby list', async () => {

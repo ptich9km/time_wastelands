@@ -1990,6 +1990,29 @@ body[data-screen='select'] .screen {
 .hex.obstacle-rock { fill: #57504a; }
 .hex.obstacle-tree { fill: #2c4030; }
 .hex.obstacle-crate { fill: #6b4e35; }
+.battle-crate { cursor: pointer; }
+.battle-crate-glow {
+  pointer-events: none;
+  fill: rgba(230, 190, 80, 0.2);
+  stroke: rgba(230, 190, 80, 0.9);
+  stroke-width: 1.5;
+  animation: battle-crate-pulse 1.8s ease-in-out infinite;
+}
+.battle-crate-marker {
+  fill: #ffd76a;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: rgba(0, 0, 0, 0.7);
+  stroke-width: 2px;
+  pointer-events: none;
+}
+@keyframes battle-crate-pulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-crate-glow { animation: none; opacity: 0.85; }
+}
 
 .hex.reachable {
   fill: #4a7a4a;

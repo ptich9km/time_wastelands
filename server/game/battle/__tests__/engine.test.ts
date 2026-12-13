@@ -160,6 +160,41 @@ describe('decideMobAction: ranged retreat', () => {
 });
 
 describe('runEnemyTurn: NPC burst fire', () => {
+  it('uses a carried medkit below 40% HP and consumes the charge', () => {
+    const base = mobs.find((m) => m.id === 'pipe_rat')!;
+    const def = {
+      ...base,
+      level: 5,
+      hp: 60,
+      tags: ['human', 'agent'],
+      ai: 'skirmisher' as const,
+      attack: { ...base.attack, range: 3 },
+    };
+    const s = state((st) => {
+      st.phase = 'enemy_turn';
+      st.currentActorId = 'mob_1';
+      mob(st).hp = 20;
+      mob(st).hpMax = 60;
+      mob(st).medkitCharges = 1;
+      mob(st).ap = 14;
+      mob(st).apMax = 14;
+      mob(st).hex = { q: 3, r: 3 };
+    });
+    const result = runEnemyTurn({
+      state: s,
+      config,
+      items,
+      mobs: [def],
+      rng: () => 0,
+      lang: 'ru',
+    });
+    expect(result.newState.participants.find((p) => p.id === 'mob_1')?.hp).toBe(40);
+    expect(
+      result.newState.participants.find((p) => p.id === 'mob_1')?.medkitCharges,
+    ).toBe(0);
+    expect(result.logEntries.some((entry) => entry.type === 'heal')).toBe(true);
+  });
+
   it('fires every round of a burst weapon, not a single shot', () => {
     const base = mobs.find((m) => m.id === 'pipe_rat')!;
     const burstDef = {

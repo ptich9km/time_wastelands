@@ -5396,6 +5396,7 @@
   "quest.radio_deal.obj.kill": "Remove the bandits blocking the deal",
   "quest.radio_deal.obj.fetch": "Bring a rare crystal",
   "battle.log.mission_reputation": "Reputation: {faction} {value}",
+  "battle.log.mob_medkit": "{mob} uses a medkit and restores {hp} HP.",
   "interlude.open_road.title": "The empty road",
   "interlude.open_road.body": "The road disappears into dust. A rusted wreck sits on the shoulder, surrounded by loose metal and scraps of polymer.",
   "interlude.open_road.search.label": "Search the wreck",

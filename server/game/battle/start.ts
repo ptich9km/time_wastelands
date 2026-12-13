@@ -104,6 +104,16 @@ function hexKey(h: HexCoord): string {
 }
 
 /**
+ * v0.65: generated online-simulation NPCs (location stubs, world agents,
+ * faction patrols) above level 3 carry one medkit for the AI self-heal.
+ * Ordinary data mobs and bosses keep their scripted abilities only.
+ */
+function usesMedkits(mob: Mob): boolean {
+  if (mob.level < 4) return false;
+  return mob.tags.some((tag) => tag === 'stub' || tag === 'agent' || tag === 'patrol');
+}
+
+/**
  * v0.54: one mob participant. Shared by the initial battle and mission waves
  * so a spawned wave has exactly the same fields as the opening pack.
  */
@@ -154,6 +164,7 @@ export function buildMobParticipant(
     mobLevel: effective.level,
     mobNameKey: effective.nameKey,
     ...(effective.tags.includes('human') ? { isHuman: true } : {}),
+    ...(usesMedkits(effective) ? { medkitCharges: 1 } : {}),
     ...(options.elite && !options.golden ? { isElite: true } : {}),
     ...(options.golden ? { isGolden: true } : {}),
   };

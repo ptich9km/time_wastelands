@@ -2568,6 +2568,26 @@ export function runEnemyTurn(params: {
         continue;
       }
 
+      if (decision.type === 'heal') {
+        if ((mob.medkitCharges ?? 0) <= 0) break;
+        const cost = config.apCosts.useItem;
+        if (mob.ap < cost) break;
+        const medkit = items.find((item) => item.id === 'medkit');
+        const heal =
+          medkit && medkit.type === 'consumable'
+            ? Math.max(1, medkit.effect.heal ?? 20)
+            : 20;
+        mob.ap -= cost;
+        mob.medkitCharges = Math.max(0, (mob.medkitCharges ?? 1) - 1);
+        const before = mob.hp;
+        mob.hp = Math.min(mob.hpMax, mob.hp + heal);
+        const healed = mob.hp - before;
+        push('heal', t('battle.log.mob_medkit', lang, { mob: mobLabel, hp: healed }), mob.id, {
+          heal: healed,
+        });
+        continue;
+      }
+
       if (decision.type === 'shoot') {
         const target = next.participants.find(
           (p) => p.id === decision.targetId && sideOf(p) === targetSide && p.hp > 0,

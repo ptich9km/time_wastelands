@@ -5396,6 +5396,7 @@
   "quest.radio_deal.obj.kill": "Убрать бандитов, которые мешают сделке",
   "quest.radio_deal.obj.fetch": "Принести редкий кристалл",
   "battle.log.mission_reputation": "Репутация: {faction} {value}",
+  "battle.log.mob_medkit": "{mob} использует аптечку и восстанавливает {hp} HP.",
   "interlude.open_road.title": "Пустая трасса",
   "interlude.open_road.body": "Дорога уходит в пыль. У обочины ржавеет брошенный кузов, рядом — россыпь металла и обрывки полимера.",
   "interlude.open_road.search.label": "Порыться в обломках",

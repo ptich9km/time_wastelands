@@ -1185,6 +1185,26 @@ export function hexRender(container, params) {
     applyPlayerFrame();
   }
 
+  /**
+   * v0.65: human NPCs share the player sprite but had no one-shot clips, so an
+   * enemy shot looked like a frozen idle frame. Swap the frame briefly and
+   * restore the stored idle href.
+   * @param {string} participantId
+   * @param {string} name
+   */
+  function playHumanClip(participantId, name = 'shoot') {
+    const image = /** @type {SVGImageElement | null} */ (
+      svg.querySelector(`[data-participant="${participantId}"] .npc-sprite`)
+    );
+    if (!image) return;
+    const dir = image.dataset.dir ?? 'player';
+    const idle = image.dataset.idle;
+    image.setAttribute('href', playerFrameUrl(name, 0, dir));
+    setTimeout(() => {
+      if (image.isConnected && idle) image.setAttribute('href', idle);
+    }, 260);
+  }
+
   /** @param {string | null} key */
   function setHover(key) {
     if (hoverKeyInternal === key) return;
@@ -1378,8 +1398,17 @@ export function hexRender(container, params) {
         'data-crate-id': crate.id,
         transform: `translate(${center.x},${center.y})`,
       });
+      // The map also has many decorative wood crates as obstacles. The loot
+      // crate must read as different: metal body, gold pulse and a marker.
+      g.append(svgEl('ellipse', {
+        cx: 0,
+        cy: size * 0.08,
+        rx: size * 0.58,
+        ry: size * 0.38,
+        class: 'battle-crate-glow',
+      }));
       const image = svgSprite(
-        ['/assets/obstacles/crate_wood.png'],
+        ['/assets/obstacles/crate_metal.png', '/assets/obstacles/crate_wood.png'],
         'battle-crate-sprite',
         -size / 2,
         -size / 2,
@@ -1387,7 +1416,14 @@ export function hexRender(container, params) {
       );
       image.setAttribute('data-hex', key);
       image.setAttribute('data-crate-id', crate.id);
-      g.append(image);
+      const marker = svgEl('text', {
+        y: -size * 0.62,
+        'text-anchor': 'middle',
+        class: 'battle-crate-marker',
+        'font-size': size * 0.4,
+      });
+      marker.textContent = '✦';
+      g.append(image, marker);
       svg.append(g);
     }
 
@@ -1655,6 +1691,8 @@ export function hexRender(container, params) {
           preserveAspectRatio: 'xMidYMid meet',
         });
         image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass)));
+        image.dataset.dir = playerSpriteDir(p.gender, p.armorClass);
+        image.dataset.idle = playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass));
         npcFacingSign = mirrorsFacing(p.facing) ? -1 : 1;
         if (npcFacingSign < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
@@ -2139,6 +2177,7 @@ export function hexRender(container, params) {
       restart(group?.querySelector('.position-icon'), 'anim-stance-pulse');
     },
     playPlayerClip,
+    playHumanClip,
     resetPlayerClip,
     /**
      * Plays a boss clip from a fresh battle log trigger.

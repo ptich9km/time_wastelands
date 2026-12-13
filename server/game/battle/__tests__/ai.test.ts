@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { decideMobAction, findBestMoveHex } from '../ai';
+import { actorToMob } from '../../entities/location-actor';
 import type { BattleState, Obstacle, Participant } from '../state';
 import { initialZoneHp } from '../formulas';
 import { hexDistance } from '../hex';
@@ -145,6 +146,107 @@ describe('decideMobAction: aggressive', () => {
       expect(decision.to).not.toEqual({ q: 2, r: 3 });
       expect(decision.to).not.toEqual({ q: 3, r: 3 });
     }
+  });
+
+  it('сгенерированный NPC с пистолетом стреляет на дистанции 3', () => {
+    const actor = {
+      id: 9001,
+      nameKey: 'actor.test',
+      factionId: 'soviet',
+      icon: '☭',
+      level: 5,
+      hp: 60,
+      hpMax: 60,
+      profession: 'engineer',
+      archetype: 'faction',
+      status: 'alive',
+      respawnAt: null,
+      equipment: {
+        weaponId: 'psm_pistol',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+    } as never;
+    const def = actorToMob(actor, items);
+    const mob: Participant = {
+      id: 'mob_1',
+      kind: 'mob',
+      refId: def.id,
+      stats: { ...def.stats },
+      hp: def.hp,
+      hpMax: def.hp,
+      zoneHp: initialZoneHp(def.hp),
+      ap: def.moveAp + def.attackAp,
+      apMax: def.moveAp + def.attackAp,
+      hex: { q: 4, r: 3 },
+      position: 'stand',
+      facing: 0,
+      equipment: {
+        weaponId: def.equipment?.weaponId ?? 'psm_pistol',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+      effects: [],
+      mobLevel: def.level,
+      mobNameKey: def.nameKey,
+    };
+    const state = makeState([playerFixture(), mob]);
+    expect(def.attack.range).toBe(3);
+    expect(
+      decideMobAction({
+        mob,
+        state,
+        items,
+        mobs: [...mobs, def],
+        config,
+        rng: () => 0,
+      }),
+    ).toMatchObject({ type: 'shoot', targetId: 'player' });
+  });
+
+  it('сгенерированный NPC с аптечкой лечится ниже 40% HP', () => {
+    const actor = {
+      id: 9002,
+      nameKey: 'actor.test2',
+      factionId: 'usa',
+      icon: '🦅',
+      level: 5,
+      hp: 20,
+      hpMax: 60,
+      profession: 'medic',
+      archetype: 'faction',
+      status: 'alive',
+      respawnAt: null,
+      equipment: {
+        weaponId: 'm9',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+    } as never;
+    const def = actorToMob(actor, items);
+    const mob: Participant = {
+      id: 'mob_2',
+      kind: 'mob',
+      refId: def.id,
+      stats: { ...def.stats },
+      hp: 20,
+      hpMax: 60,
+      zoneHp: initialZoneHp(60),
+      ap: def.moveAp + def.attackAp,
+      apMax: def.moveAp + def.attackAp,
+      hex: { q: 4, r: 3 },
+      position: 'stand',
+      facing: 0,
+      equipment: {
+        weaponId: def.equipment?.weaponId ?? 'm9',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+      effects: [],
+      mobLevel: def.level,
+      mobNameKey: def.nameKey,
+      medkitCharges: 1,
+    };
+    const state = makeState([playerFixture(), mob]);
+    expect(
+      decideMobAction({ mob, state, items, mobs: [...mobs, def], config, rng: () => 0 }),
+    ).toEqual({ type: 'heal' });
   });
 
   it('стрелок: distance 4, range 3 → move', () => {

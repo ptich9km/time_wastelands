@@ -391,6 +391,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     attack.className = 'nearby-icon-btn actor-attack nearby-attack';
     attack.title = t('ui.location.players.attack');
     attack.setAttribute('aria-label', t('ui.location.players.attack'));
+    attack.setAttribute('aria-expanded', 'false');
     const attackIcon = document.createElement('img');
     attackIcon.className = 'nearby-attack-icon';
     attackIcon.src = '/assets/icons/ui/attack.png';
@@ -418,10 +419,20 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     attack.addEventListener('click', () => {
       confirm.classList.remove('hidden');
       attack.classList.add('hidden');
+      attack.setAttribute('aria-expanded', 'true');
+      // The nearby list is a 300px scroll box: on the bottom rows the question
+      // and its two buttons land below the fold. Bring them into view instead
+      // of leaving a "dead" attack click.
+      requestAnimationFrame(() => {
+        confirm.scrollIntoView?.({ block: 'nearest' });
+        go.focus?.({ preventScroll: true });
+      });
     });
     cancel.addEventListener('click', () => {
       confirm.classList.add('hidden');
       attack.classList.remove('hidden');
+      attack.setAttribute('aria-expanded', 'false');
+      attack.focus?.({ preventScroll: true });
     });
     go.addEventListener('click', async () => {
       go.disabled = true;
@@ -444,6 +455,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       }
     });
 
+    confirm.append(question, cancel, go);
     action.append(attack);
     row.append(badge, body, profession, action, confirm);
     return row;

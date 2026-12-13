@@ -25,6 +25,41 @@ function participant(overrides) {
 }
 
 describe('procedural battle effect layer', () => {
+  it('draws a mine loot crate differently from wooden obstacles', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    hexRender(container, {
+      map: { width: 5, height: 5, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+      ],
+      areas: [],
+      crates: [
+        { id: 'crate_1', hex: { q: 3, r: 2 }, itemId: 'scrap_metal', qty: 2, opened: false },
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'crate-test',
+      location: { id: 'deep_mine_dungeon', type: 'mine' },
+    });
+
+    const crate = container.querySelector('.battle-crate');
+    expect(crate).not.toBeNull();
+    expect(crate?.querySelector('.battle-crate-glow')).not.toBeNull();
+    expect(crate?.querySelector('.battle-crate-marker')?.textContent).toBe('✦');
+    expect(
+      crate?.querySelector('.battle-crate-sprite')?.getAttribute('href'),
+    ).toContain('crate_metal');
+  });
+
   it('sizes the damage layer to the full wide field', () => {
     const container = document.createElement('div');
     document.body.append(container);

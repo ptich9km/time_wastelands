@@ -13,6 +13,7 @@ import type { Mob, MobAbility } from '../../schemas/mobs';
 export type MobDecision =
   | { type: 'move'; to: HexCoord }
   | { type: 'shoot'; targetId: string; zone: Zone }
+  | { type: 'heal' }
   | { type: 'telegraph'; abilityId: string; targetId: string; targetHex: HexCoord }
   | { type: 'wait' };
 
@@ -258,6 +259,16 @@ export function decideMobAction(params: {
       targetId: target.id,
       targetHex: { ...target.hex },
     };
+  }
+
+  // v0.65: generated human NPCs spend one carried medkit when badly hurt.
+  // The item is their own supply, not the faction's strategic stockpile.
+  if (
+    (mob.medkitCharges ?? 0) > 0 &&
+    hpPct <= 40 &&
+    mob.ap >= (config.apCosts?.useItem ?? 8)
+  ) {
+    return { type: 'heal' };
   }
 
   // 3. Ranged mobs try to keep the player out of melee range: step away and

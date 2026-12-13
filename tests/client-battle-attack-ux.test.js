@@ -213,7 +213,47 @@ describe('battle attack UX', () => {
     expect(shell.dataset.atmo).toBe('dust');
   });
 
-  it('opens a crate on an adjacent hex instead of moving onto it', async () => {    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+  it('leaves shoot mode after closing the weapon panel so clicks move again', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const initial = makeState(21, 20);
+    mocks.initialState = initial;
+    api.getBattleHighlight.mockResolvedValue({
+      status: 200,
+      data: { reachable: ['0,1'], los: [] },
+    });
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    // Clicking the rat enters shoot mode and opens the zone picker.
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(container.querySelector('.battle-zones').hidden).toBe(false);
+
+    // Support panels cancel that mode; closing the weapon list must not leave
+    // the map in shoot mode.
+    const weaponBtn = [...container.querySelectorAll('.battle-btn')].find(
+      (btn) => btn.dataset.action === 'weapon',
+    );
+    weaponBtn.click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    container.querySelector('.battle-item-close').click();
+
+    const moved = makeState(19, 20);
+    moved.participants[0].hex = { q: 0, r: 1 };
+    mocks.responses.push(moved);
+    mocks.hex.onHexClick({ q: 0, r: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+
+    expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 0, r: 1 } });
+  });
+
+  it('opens a crate on an adjacent hex instead of moving onto it', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');
     document.body.append(container);
 
@@ -227,6 +267,12 @@ describe('battle attack UX', () => {
 
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(mocks.hex.crates).toHaveLength(1);
+    expect(mocks.hex.crates[0]).toMatchObject({
+      id: 'crate_1',
+      hex: { q: 1, r: 0 },
+    });
 
     mocks.hex.onHexClick({ q: 1, r: 0 });
     await new Promise((resolve) => setTimeout(resolve, 0));
