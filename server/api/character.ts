@@ -25,6 +25,10 @@ import { getEquipped } from '../db/inventory-repo';
 import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { applyOnlineRegen } from '../game/entities/regeneration';
+import {
+  collectTerritoryIncome,
+  takeTerritoryNotice,
+} from '../game/world/territory';
 import { getRadiationProtection } from '../game/entities/radiation';
 import { xpToNextLevel } from '../game/battle/formulas';
 
@@ -77,7 +81,13 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         psiMaxFlat: setBonuses.psiMaxFlat,
       },
     );
-    const character = regenResult.character;
+    // v0.62: captured locations pay lazily while the faction holds them.
+    const territoryResult = collectTerritoryIncome({
+      db: app.db,
+      character: regenResult.character,
+      world: app.gameData.world,
+    });
+    const character = territoryResult.character;
     // v0.2-B3: all 7 skills ride along with the character payload.
     // v0.5-fix: with the battle config loaded each row also carries its
     // resolved level and effect; partial fixtures get the raw rows.
@@ -196,6 +206,10 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
             app.gameData.items?.items ?? [],
             setBonuses,
           ) ?? undefined,
+        territory: {
+          ...territoryResult.view,
+          notice: takeTerritoryNotice(app.db, character.id),
+        },
         regen: {
           perMinute: regenResult.perMinute,
           multiplier: regenResult.multiplier,

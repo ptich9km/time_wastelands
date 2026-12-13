@@ -1,0 +1,48 @@
+{
+  "version": "1.0",
+  "rooms": 3,
+  "offerCount": 3,
+  "rewards": {
+    "baseMoney": 60,
+    "moneyPerLevel": 25,
+    "moneyPerDanger": 2
+  },
+  "modifiers": [
+    {
+      "id": "swarm",
+      "nameKey": "expedition.swarm.name",
+      "descriptionKey": "expedition.swarm.desc",
+      "effects": { "extraMobs": 2 }
+    },
+    {
+      "id": "elite",
+      "nameKey": "expedition.elite.name",
+      "descriptionKey": "expedition.elite.desc",
+      "effects": { "eliteFirst": true, "moneyMult": 1.3 }
+    },
+    {
+      "id": "golden",
+      "nameKey": "expedition.golden.name",
+      "descriptionKey": "expedition.golden.desc",
+      "effects": { "goldenFirst": true, "moneyMult": 1.2 }
+    },
+    {
+      "id": "deep",
+      "nameKey": "expedition.deep.name",
+      "descriptionKey": "expedition.deep.desc",
+      "effects": { "levelBonus": 3, "moneyMult": 1.25 }
+    },
+    {
+      "id": "rich",
+      "nameKey": "expedition.rich.name",
+      "descriptionKey": "expedition.rich.desc",
+      "effects": { "moneyMult": 1.6 }
+    },
+    {
+      "id": "fog",
+      "nameKey": "expedition.fog.name",
+      "descriptionKey": "expedition.fog.desc",
+      "effects": { "extraMobs": 1, "moneyMult": 0.7 }
+    }
+  ]
+}

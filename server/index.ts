@@ -24,6 +24,8 @@ import { questRoutes } from './api/quest';
 import { dungeonRoutes } from './api/dungeon';
 import { feedRoutes } from './api/feed';
 import { activityRoutes } from './api/activities';
+import { interludeRoutes } from './api/interludes';
+import { expeditionRoutes } from './api/expeditions';
 import { poiRoutes } from './api/poi';
 import { missionRoutes } from './api/missions';
 import { teleportRoutes } from './api/teleports';
@@ -34,6 +36,7 @@ import { lobbyRoutes } from './api/lobby';
 import { authRoutes, installCharacterContext } from './api/auth';
 import { charactersRoutes } from './api/characters';
 import { battleWebsocketPlugin } from './ws/battle';
+import { playerWebsocketPlugin } from './ws/player';
 import { lobbyWebsocketPlugin } from './ws/lobby';
 import { testingRoutes } from './api/testing';
 import { cleanupWorldState } from './db/world-repo';
@@ -147,6 +150,8 @@ await app.register(questRoutes);
 await app.register(dungeonRoutes);
 await app.register(feedRoutes);
 await app.register(activityRoutes);
+await app.register(interludeRoutes);
+await app.register(expeditionRoutes);
 await app.register(poiRoutes);
 await app.register(missionRoutes);
 await app.register(teleportRoutes);
@@ -156,6 +161,7 @@ await app.register(abilityRoutes);
 await app.register(lobbyRoutes);
 await app.register(lobbyWebsocketPlugin);
 await app.register(battleWebsocketPlugin);
+await app.register(playerWebsocketPlugin);
 
 // Test-only control routes. They are absent unless explicitly enabled, so a
 // normal launch never exposes teleport/arbitrary-battle helpers.

@@ -20,6 +20,8 @@ import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
 import { GmEventsFileSchema, type GmEventsFile } from './gm-events';
 import { ActivitiesFileSchema, type ActivitiesFile } from './activities';
+import { InterludesFileSchema, type InterludesFile } from './interludes';
+import { ExpeditionsFileSchema, type ExpeditionsFile } from './expeditions';
 import { MilitaryRanksFileSchema, type MilitaryRanksFile } from './military-ranks';
 import { ContractsFileSchema, type ContractsFile } from './contracts';
 import { ProfessionRanksFileSchema, type ProfessionRanksFile } from './profession-ranks';
@@ -179,6 +181,10 @@ export type GameData = {
   missionStore?: MissionStoreFile;
   // v0.6: scenario-master activity templates; optional for partial fixtures.
   activities?: ActivitiesFile;
+  // v0.61: interlude cards pushed into the player's session.
+  interludes?: InterludesFile;
+  // v0.63: procedural expeditions with modifiers.
+  expeditions?: ExpeditionsFile;
   // v0.6: enlistment-office rank ladder; optional for partial fixtures.
   militaryRanks?: MilitaryRanksFile;
   // v0.7: server tuning file (balance/spawn/runtime limits).
@@ -344,6 +350,12 @@ export function loadGameData(
   );
   const gmEvents = GmEventsFileSchema.parse(readJson(path.join(dataDir, 'gm-events.json')));
   const activities = ActivitiesFileSchema.parse(readJson(path.join(dataDir, 'activities.json')));
+  const interludes = InterludesFileSchema.parse(
+    readJson(path.join(dataDir, 'interludes.json')),
+  );
+  const expeditions = ExpeditionsFileSchema.parse(
+    readJson(path.join(dataDir, 'expeditions.json')),
+  );
   const militaryRanks = MilitaryRanksFileSchema.parse(
     readJson(path.join(dataDir, 'military-ranks.json')),
   );
@@ -428,6 +440,8 @@ export function loadGameData(
     recipes,
     gmEvents,
     activities,
+    interludes,
+    expeditions,
     militaryRanks,
     contracts,
     worldEvents,
@@ -461,6 +475,8 @@ export function loadGameData(
     recipes,
     gmEvents,
     activities,
+    interludes,
+    expeditions,
     militaryRanks,
     contracts,
     worldEvents,
@@ -815,6 +831,19 @@ export function crossValidate(data: GameData): void {
     requiredKeys.add(template.titleKey);
     requiredKeys.add(template.descriptionKey);
   }
+  for (const modifier of data.expeditions?.modifiers ?? []) {
+    requiredKeys.add(modifier.nameKey);
+    requiredKeys.add(modifier.descriptionKey);
+  }
+  for (const template of data.interludes?.interludes ?? []) {
+    requiredKeys.add(template.titleKey);
+    requiredKeys.add(template.bodyKey);
+    for (const choice of template.choices) {
+      requiredKeys.add(choice.labelKey);
+      requiredKeys.add(choice.hintKey);
+      requiredKeys.add(`interlude.${template.id}.${choice.id}.result`);
+    }
+  }
   for (const rank of data.militaryRanks?.ranks ?? []) {
     requiredKeys.add(rank.nameKey);
   }
@@ -1051,6 +1080,50 @@ export function crossValidate(data: GameData): void {
     for (const entry of [...mission.kit, ...mission.rewards.items]) {
       if (!itemIds.has(entry.itemId)) {
         errors.push(`missions.${mission.id}: неизвестный itemId ${entry.itemId}`);
+      }
+    }
+  }
+
+  // 8c. v0.61: interlude mobs/items/factions/sectors and the choice i18n keys.
+  const sectorIds = new Set(
+    (data.sectors?.sectors ?? []).map((sector) => sector.id),
+  );
+  const isFactionRef = (ref: string): boolean =>
+    ref === 'controller' || ref === 'own';
+  for (const template of data.interludes?.interludes ?? []) {
+    for (const sectorId of template.conditions.sectors) {
+      if (!sectorIds.has(sectorId)) {
+        errors.push(`interlude.${template.id}: неизвестный sector ${sectorId}`);
+      }
+    }
+    const refs = [
+      template.conditions.minReputation?.faction,
+      ...template.choices.flatMap((choice) => [
+        choice.requires.reputation?.faction,
+        choice.effects.reputation?.faction,
+        choice.effects.battle?.patrolFaction,
+      ]),
+    ];
+    for (const ref of refs) {
+      if (ref && !isFactionRef(ref) && !factionIds.has(ref)) {
+        errors.push(`interlude.${template.id}: неизвестная фракция ${ref}`);
+      }
+    }
+    for (const choice of template.choices) {
+      const itemRefs = [
+        choice.requires.itemId,
+        choice.effects.consumeItem,
+        ...choice.effects.items.map((entry) => entry.itemId),
+      ];
+      for (const itemId of itemRefs) {
+        if (itemId && !itemIds.has(itemId)) {
+          errors.push(`interlude.${template.id}: неизвестный itemId ${itemId}`);
+        }
+      }
+      for (const mobId of choice.effects.battle?.mobIds ?? []) {
+        if (!mobIds.has(mobId) && !allyMobIds.has(mobId)) {
+          errors.push(`interlude.${template.id}: неизвестный mobId ${mobId}`);
+        }
       }
     }
   }

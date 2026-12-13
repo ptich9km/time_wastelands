@@ -1231,6 +1231,390 @@
         "money": 30,
         "items": []
       }
+    },
+    {
+      "id": "facility_signal",
+      "nameKey": "quest.facility_signal.name",
+      "descriptionKey": "quest.facility_signal.desc",
+      "giverNpcId": "merc_captain",
+      "requirements": {
+        "level": 9,
+        "previousQuests": [
+          "truth_of_silent_hour"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "dead_facility",
+          "count": 1,
+          "descriptionKey": "quest.facility_signal.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 600,
+        "money": 250,
+        "items": [
+          {
+            "itemId": "army_tag",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "facility_guardians",
+      "nameKey": "quest.facility_guardians.name",
+      "descriptionKey": "quest.facility_guardians.desc",
+      "giverNpcId": "merc_captain",
+      "requirements": {
+        "level": 10,
+        "previousQuests": [
+          "facility_signal"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "robot_guardian",
+          "count": 2,
+          "descriptionKey": "quest.facility_guardians.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 700,
+        "money": 320,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 4
+          }
+        ]
+      }
+    },
+    {
+      "id": "facility_core",
+      "nameKey": "quest.facility_core.name",
+      "descriptionKey": "quest.facility_core.desc",
+      "giverNpcId": "merc_captain",
+      "requirements": {
+        "level": 11,
+        "previousQuests": [
+          "facility_guardians"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "robot_war_machine",
+          "count": 1,
+          "descriptionKey": "quest.facility_core.obj"
+        },
+        {
+          "type": "fetch",
+          "targetId": "electronics",
+          "count": 3,
+          "descriptionKey": "quest.facility_core.obj2"
+        }
+      ],
+      "rewards": {
+        "xp": 800,
+        "money": 400,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "facility_truth",
+      "nameKey": "quest.facility_truth.name",
+      "descriptionKey": "quest.facility_truth.desc",
+      "giverNpcId": "merc_captain",
+      "requirements": {
+        "level": 12,
+        "previousQuests": [
+          "facility_core"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "talk",
+          "targetId": "molchun",
+          "count": 1,
+          "descriptionKey": "quest.facility_truth.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 900,
+        "money": 500,
+        "items": [
+          {
+            "itemId": "rare_crystal",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarry_tracks",
+      "nameKey": "quest.quarry_tracks.name",
+      "descriptionKey": "quest.quarry_tracks.desc",
+      "giverNpcId": "trail_master",
+      "requirements": {
+        "level": 13,
+        "previousQuests": [
+          "facility_truth"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "obsidian_quarry",
+          "count": 1,
+          "descriptionKey": "quest.quarry_tracks.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 1100,
+        "money": 550,
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 5
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarry_hunt",
+      "nameKey": "quest.quarry_hunt.name",
+      "descriptionKey": "quest.quarry_hunt.desc",
+      "giverNpcId": "trail_master",
+      "requirements": {
+        "level": 14,
+        "previousQuests": [
+          "quarry_tracks"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "bear_alpha",
+          "count": 1,
+          "descriptionKey": "quest.quarry_hunt.obj"
+        },
+        {
+          "type": "kill",
+          "targetId": "bandit_warlord",
+          "count": 1,
+          "descriptionKey": "quest.quarry_hunt.obj2"
+        }
+      ],
+      "rewards": {
+        "xp": 1300,
+        "money": 650,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarry_supply",
+      "nameKey": "quest.quarry_supply.name",
+      "descriptionKey": "quest.quarry_supply.desc",
+      "giverNpcId": "trail_master",
+      "requirements": {
+        "level": 15,
+        "previousQuests": [
+          "quarry_hunt"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "fetch",
+          "targetId": "electronics",
+          "count": 5,
+          "descriptionKey": "quest.quarry_supply.obj"
+        },
+        {
+          "type": "fetch",
+          "targetId": "rare_crystal",
+          "count": 1,
+          "descriptionKey": "quest.quarry_supply.obj2"
+        }
+      ],
+      "rewards": {
+        "xp": 1500,
+        "money": 750,
+        "items": [
+          {
+            "itemId": "super_stimpack",
+            "qty": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarry_oath",
+      "nameKey": "quest.quarry_oath.name",
+      "descriptionKey": "quest.quarry_oath.desc",
+      "giverNpcId": "trail_master",
+      "requirements": {
+        "level": 17,
+        "previousQuests": [
+          "quarry_supply"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "spore_colossus",
+          "count": 1,
+          "descriptionKey": "quest.quarry_oath.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 1800,
+        "money": 900,
+        "items": [
+          {
+            "itemId": "army_tag",
+            "qty": 10
+          }
+        ]
+      }
+    },
+    {
+      "id": "sunken_call",
+      "nameKey": "quest.sunken_call.name",
+      "descriptionKey": "quest.sunken_call.desc",
+      "giverNpcId": "europe_quartermaster",
+      "requirements": {
+        "level": 18,
+        "previousQuests": [
+          "quarry_oath"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "sunken_city",
+          "count": 1,
+          "descriptionKey": "quest.sunken_call.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 2200,
+        "money": 1100,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 3
+          }
+        ]
+      }
+    },
+    {
+      "id": "sunken_leviathan",
+      "nameKey": "quest.sunken_leviathan.name",
+      "descriptionKey": "quest.sunken_leviathan.desc",
+      "giverNpcId": "europe_quartermaster",
+      "requirements": {
+        "level": 19,
+        "previousQuests": [
+          "sunken_call"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "spore_leviathan",
+          "count": 1,
+          "descriptionKey": "quest.sunken_leviathan.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 2600,
+        "money": 1300,
+        "items": [
+          {
+            "itemId": "rare_crystal",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "hell_gate_open",
+      "nameKey": "quest.hell_gate_open.name",
+      "descriptionKey": "quest.hell_gate_open.desc",
+      "giverNpcId": "europe_quartermaster",
+      "requirements": {
+        "level": 20,
+        "previousQuests": [
+          "sunken_leviathan"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "explore",
+          "targetId": "hell_gate",
+          "count": 1,
+          "descriptionKey": "quest.hell_gate_open.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 3000,
+        "money": 1500,
+        "items": [
+          {
+            "itemId": "super_stimpack",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "hell_gate_final",
+      "nameKey": "quest.hell_gate_final.name",
+      "descriptionKey": "quest.hell_gate_final.desc",
+      "giverNpcId": "europe_quartermaster",
+      "requirements": {
+        "level": 22,
+        "previousQuests": [
+          "hell_gate_open"
+        ]
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "robot_annihilator",
+          "count": 1,
+          "descriptionKey": "quest.hell_gate_final.obj"
+        },
+        {
+          "type": "kill",
+          "targetId": "bandit_apex",
+          "count": 1,
+          "descriptionKey": "quest.hell_gate_final.obj2"
+        }
+      ],
+      "rewards": {
+        "xp": 8000,
+        "money": 3000,
+        "items": [
+          {
+            "itemId": "army_tag",
+            "qty": 25
+          }
+        ]
+      }
     }
   ]
 }

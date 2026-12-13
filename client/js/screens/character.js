@@ -78,6 +78,7 @@ import { renderInventoryPanel } from './inventory.js';
  * @property {{ range?: { min: number, max: number } | null, protection: number, damage: number }} [radiation]
  * @property {{ rank: { nameKey: string } | null, totalMissions: number, next: { requiredMissions: number } | null }} [military]
  * @property {{ rank: number, titleKey: string, points: number, nextRankPoints: number | null }} [professionRank]
+ * @property {{ captures: Array<{ locationId: string, nameKey: string, incomePerDay: number, active: boolean }>, totalPerDay: number, notice: number }} [territory]
  */
 
 /**
@@ -507,6 +508,16 @@ export function renderCharacter(root, character, options = {}) {
             })}${character.radiation.damage > 0
               ? ` · ${t('ui.character.radiation_tick', { hp: character.radiation.damage })}`
               : ''}</p>`
+          : ''}
+        ${character.territory && character.territory.captures.length > 0
+          ? `<p class="char-territory">${t('ui.character.territory', {
+              count: character.territory.captures.filter((entry) => entry.active).length,
+              income: character.territory.totalPerDay,
+            })}${
+              character.territory.notice > 0
+                ? ` · ${t('ui.character.territory_paid', { money: character.territory.notice })}`
+                : ''
+            }</p>`
           : ''}
         ${character.perk_points > 0
           ? `<p>${t('ui.character.perk_points', { n: character.perk_points })}

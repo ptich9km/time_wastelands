@@ -1063,3 +1063,76 @@ export async function abandonContract(contractId) {
   });
   return { status: res.status, data: await res.json().catch(() => null) };
 }
+
+// v0.61: interlude cards. The read endpoint may materialise the next offer;
+// the choice endpoint is the only way to answer one.
+export async function getCurrentInterlude() {
+  const res = await fetch('/api/interludes/current');
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+/**
+ * @param {number} id
+ * @param {string} choiceId
+ * @param {string} lang
+ */
+export async function chooseInterlude(id, choiceId, lang) {
+  const res = await fetch(`/api/interludes/${id}/choose`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ choiceId, lang }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+/**
+ * @param {number} id
+ */
+export async function declineInterlude(id) {
+  const res = await fetch(`/api/interludes/${id}/decline`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+// v0.63: procedural expeditions.
+export async function getExpeditions() {
+  const res = await fetch('/api/expeditions');
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+/**
+ * @param {string} offerId
+ * @param {string} lang
+ */
+export async function startExpedition(offerId, lang) {
+  const res = await fetch('/api/expeditions/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ offerId, lang }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+/**
+ * @param {string} lang
+ */
+export async function nextExpeditionRoom(lang) {
+  const res = await fetch('/api/expeditions/next', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}
+
+export async function exitExpedition() {
+  const res = await fetch('/api/expeditions/exit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({}),
+  });
+  return { status: res.status, data: await res.json().catch(() => null) };
+}

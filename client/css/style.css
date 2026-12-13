@@ -10688,3 +10688,202 @@ body:has(.battle-screen) .screen.battle-screen {
   }
 }
 
+
+/* v0.61: interlude cards. A situation the world pushes into the session:
+   illustration, a short question, two or three answers. */
+.interlude-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.66);
+  backdrop-filter: blur(2px);
+}
+.interlude-card {
+  width: min(560px, calc(100vw - 32px));
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55);
+}
+.interlude-art {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 30% 30%, rgba(210, 180, 120, 0.25), transparent 55%),
+    linear-gradient(135deg, #2a2620, #15120f);
+}
+.interlude-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.interlude-art.is-missing::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.03) 0 2px,
+      transparent 2px 9px
+    );
+}
+.interlude-body {
+  padding: 18px 20px 20px;
+}
+.interlude-title {
+  margin: 0 0 8px;
+  color: var(--accent);
+  font-size: 17px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.interlude-text {
+  margin: 0 0 16px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.interlude-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.interlude-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  width: 100%;
+  padding: 10px 14px;
+  text-align: left;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  cursor: pointer;
+}
+.interlude-choice:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.06);
+}
+.interlude-choice:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.interlude-choice.is-busy {
+  opacity: 0.7;
+}
+.interlude-choice.is-error {
+  border-color: #a4483b;
+}
+.interlude-choice-label {
+  font-weight: 600;
+}
+.interlude-choice-hint {
+  font-size: 12px;
+  color: var(--muted);
+}
+.interlude-close,
+.interlude-continue {
+  margin-top: 14px;
+  padding: 8px 16px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--muted);
+  cursor: pointer;
+}
+.interlude-close:hover,
+.interlude-continue:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.interlude-continue {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.interlude-report {
+  margin: 0 0 6px;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+.interlude-warning {
+  margin: 8px 0 0;
+  color: #d08a6a;
+}
+.interlude-battle {
+  margin: 8px 0 0;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* v0.63: expedition board. Three generated runs and one active run. */
+.expeditions-screen {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 20px 40px;
+}
+.expeditions-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.expeditions-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+.expedition-offer,
+.expedition-run {
+  padding: 14px;
+}
+.expedition-offer-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.expedition-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 15px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.expedition-reward {
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+}
+.expedition-mods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0;
+}
+.expedition-mod {
+  padding: 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.04);
+  font-size: 12px;
+  cursor: help;
+}
+.expedition-status {
+  margin: 4px 0 0;
+  color: var(--text);
+}
+.expedition-run {
+  grid-column: 1 / -1;
+}

@@ -43,8 +43,15 @@ import { resetRightRail } from './screens/right-rail.js';
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
 import { renderMissions } from './screens/missions.js';
+import { renderExpeditions } from './screens/expeditions.js';
 import { renderDungeonResult } from './screens/dungeon-result.js';
 import { showTravelEncounter } from './screens/travel-encounter.js';
+import { showInterlude } from './screens/interlude.js';
+import {
+  onInterlude,
+  startPlayerEvents,
+  stopPlayerEvents,
+} from './player-events.js';
 
 /**
  * @typedef {import('./screens/character.js').CharacterSheet & {
@@ -63,7 +70,7 @@ import { showTravelEncounter } from './screens/travel-encounter.js';
  * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
  *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
  *   | 'dungeon-result' | 'missions' | 'perks' | 'faction' | 'quests'
- *   | 'lobby' | 'battle-map' | 'feed'} ScreenName
+ *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions'} ScreenName
  */
 
 const rootEl = document.getElementById('screen-root');
@@ -72,6 +79,11 @@ const root = rootEl;
 
 /** @type {Character | null} */
 let character = null;
+// v0.61: a card pushed by the world. It is queued while the battle screen is
+// open, because the server never offers one in a fight.
+/** @type {any} */
+let pendingInterlude = null;
+let interludeOpen = false;
 // v0.4: logged-in account and the characters it owns.
 /** @type {Account | null} */
 let account = null;
@@ -335,6 +347,7 @@ function go(next, param = null, options = {}) {
   }
   renderCurrent();
   restoreScroll();
+  maybeShowInterlude();
 }
 
 // v0.5 Arena: the old test battle is now the in-world first-fight trial.
@@ -403,7 +416,9 @@ async function logoutToAuth() {
     account = null;
     characters = [];
     character = null;
+    pendingInterlude = null;
     stopRegenPoll();
+    stopPlayerEvents();
     clearRememberedScreen();
     go('auth');
     if (exit) exit.disabled = false;
@@ -577,6 +592,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       // character reload because location and stats do not change.
       onDungeon: () => go('dungeon'),
       onMissions: () => go('missions'),
+      onExpeditions: () => go('expeditions'),
       onBattle: (battleId) => go('battle-map', battleId),
       // v0.5: the Arena is a repeatable Zarya location action, not a
       // character-screen entry and not gated by the one-time trial quest.
@@ -584,6 +600,11 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       // v0.2-B2b: taking a profession changes HP/AP, so the cached character is
       // updated from the POST reply.
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
+    });
+  } else if (screen === 'expeditions') {
+    renderExpeditions(root, {
+      onBack: () => go('location', character?.location_id ?? null),
+      onBattle: (battleId) => go('battle-map', battleId),
     });
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
@@ -749,14 +770,45 @@ function applyCharacterUpdate(updated) {
   };
 }
 
+function maybeShowInterlude() {
+  if (interludeOpen || !pendingInterlude || !character) return;
+  if (screen === 'auth' || screen === 'select' || screen === 'create' || screen === 'battle-map') {
+    return;
+  }
+  const offer = pendingInterlude;
+  pendingInterlude = null;
+  interludeOpen = true;
+  showInterlude(offer, {
+    onCharacter: (next) => {
+      if (character) Object.assign(character, next);
+    },
+    onBattle: (battleId) => {
+      interludeOpen = false;
+      go('battle-map', battleId);
+    },
+    onClosed: () => {
+      interludeOpen = false;
+      renderCurrent();
+      maybeShowInterlude();
+    },
+  });
+}
+
+onInterlude((offer) => {
+  pendingInterlude = offer;
+  maybeShowInterlude();
+});
+
 async function loadCharacter() {
   const { status, data } = await getCharacter();
   if (status === 200) {
     character = data.character;
     startRegenPoll();
+    startPlayerEvents();
   } else if (status === 404) {
     character = null;
     stopRegenPoll();
+    stopPlayerEvents();
   } else {
     throw new Error(`GET /api/character: ${status}`);
   }

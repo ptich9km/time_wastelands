@@ -255,6 +255,33 @@ export function ensureLocationPois(params: {
   );
 }
 
+/**
+ * v0.61: a cache handed out by an interlude (for example the wounded stalker's
+ * hideout). It reuses a valid site key for the terrain so the regular POI
+ * refresh does not retire it as "wrong terrain".
+ */
+export function grantCachePoi(params: {
+  db: Database.Database;
+  character: Character;
+  location: Location;
+  loot: Array<{ itemId: string; qty: number }>;
+  now?: number;
+}): void {
+  const { db, character, location } = params;
+  if (location.type === 'city') return;
+  const pool = SITE_POOLS[location.type] ?? DEFAULT_SITES;
+  insertPoi(
+    db,
+    character.id,
+    location,
+    'cache',
+    pool[0],
+    params.loot,
+    [],
+    new Date(params.now ?? Date.now()).toISOString(),
+  );
+}
+
 export function getPoi(
   db: Database.Database,
   id: number,

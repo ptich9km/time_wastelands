@@ -30,7 +30,7 @@ import type { WeaponCategory } from '../entities/skills';
 import { getArmorSetBonuses } from '../entities/armor-set';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
-import { getPatrolMobs, scalePatrolMob } from '../entities/faction';
+import { getPatrolMob, getPatrolMobs, scalePatrolMob } from '../entities/faction';
 import { getActorMobs, markActorsDeadForBattle } from '../entities/location-actor';
 import { getAgentMobs, markAgentsDeadForBattle } from '../world/agents';
 import { isDungeonBattle } from '../entities/dungeon';
@@ -110,6 +110,15 @@ export interface StartBattleParams {
   // v0.21: friendly code-level NPCs (activity allies) that fight on the player
   // side. They are resolved from PATROL_MOBS, never from the data mob roster.
   allyIds?: string[];
+  // v0.63: a procedural expedition room. The run row owns progress; the battle
+  // carries the room index, the modifier list and the completion payout.
+  expedition?: {
+    runId: number;
+    room: number;
+    rooms: number;
+    modifiers: string[];
+    rewardMoney: number;
+  };
 }
 
 export type StartBattleResult =
@@ -134,7 +143,15 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   if (mobIds.length < 1 || mobIds.length > maxMobs) {
     return { ok: false, error: 'invalid_mob_ids' };
   }
-  const mobs = mobIds.map((id) => gameData.mobs.mobs.find((m) => m.id === id));
+  // v0.61: patrol ids are code-level (`soviet_patrol`, ...) and live outside
+  // data/mobs.json. Interludes can start them, so fall back to the scaled
+  // definition instead of failing with unknown_mob.
+  const mobs = mobIds.map((id) => {
+    const known = gameData.mobs.mobs.find((m) => m.id === id);
+    if (known) return known;
+    // Unknown ids stay undefined so the existing unknown_mob check fires.
+    return getPatrolMob(id, Math.min(22, character.level + 1)) ?? undefined;
+  });
   if (mobs.some((m) => m === undefined)) {
     return { ok: false, error: 'unknown_mob' };
   }
@@ -216,6 +233,13 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     if (objective.type === 'survive' && objective.rounds) {
       state.context.missionObjectiveRounds = objective.rounds;
     }
+  }
+  if (params.expedition) {
+    state.context.expeditionRunId = params.expedition.runId;
+    state.context.expeditionRoom = params.expedition.room;
+    state.context.expeditionRooms = params.expedition.rooms;
+    state.context.expeditionReward = params.expedition.rewardMoney;
+    state.context.expeditionModifiers = [...params.expedition.modifiers];
   }
   if (params.mine) {
     const rng = params.rng ?? Math.random;

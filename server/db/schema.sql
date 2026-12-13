@@ -599,3 +599,51 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_craft_jobs_active
   ON craft_jobs(character_id) WHERE claimed_at IS NULL;
 CREATE INDEX IF NOT EXISTS idx_craft_jobs_character
   ON craft_jobs(character_id, claimed_at);
+
+-- v0.61: interlude cards pushed into the player's session. One row is one
+-- offered situation; status keeps the answer for audit and reconnect.
+CREATE TABLE IF NOT EXISTS player_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  template_id TEXT NOT NULL,
+  status TEXT NOT NULL CHECK (status IN ('offered', 'accepted', 'declined', 'expired')) DEFAULT 'offered',
+  payload_json TEXT NOT NULL DEFAULT '{}',
+  choice_id TEXT,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  resolved_at TEXT,
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_player_events_character_status
+  ON player_events(character_id, status);
+CREATE INDEX IF NOT EXISTS idx_player_events_created
+  ON player_events(character_id, created_at);
+
+-- v0.62: locations the character captured for their faction. Income is paid
+-- lazily while the faction still controls the place; losing it stops the flow.
+CREATE TABLE IF NOT EXISTS character_captures (
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  captured_at TEXT NOT NULL,
+  last_income_at TEXT NOT NULL,
+  PRIMARY KEY (character_id, location_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+-- v0.63: an accepted expedition run. Offers are generated from a seed and are
+-- not persisted; only the run that the player actually started is stored.
+CREATE TABLE IF NOT EXISTS expedition_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  modifier_ids_json TEXT NOT NULL,
+  rooms_total INTEGER NOT NULL,
+  cleared INTEGER NOT NULL DEFAULT 0,
+  reward_money INTEGER NOT NULL DEFAULT 0,
+  status TEXT NOT NULL CHECK (status IN ('active', 'completed', 'failed')) DEFAULT 'active',
+  started_at TEXT NOT NULL,
+  finished_at TEXT,
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+CREATE INDEX IF NOT EXISTS idx_expedition_runs_character_status
+  ON expedition_runs(character_id, status);

@@ -351,6 +351,13 @@ export const BattleContextSchema = z.object({
   missionObjectiveRounds: z.number().int().min(1).optional(),
   // v0.6 economy: a won caravan battle pays the carried item once.
   caravanId: z.number().int().min(1).optional(),
+  // v0.63: procedural expedition. The run owns progress and the completion
+  // payout; the battle only carries the room index and the reward snapshot.
+  expeditionRunId: z.number().int().min(1).optional(),
+  expeditionRoom: z.number().int().min(0).optional(),
+  expeditionRooms: z.number().int().min(1).optional(),
+  expeditionReward: z.number().int().min(0).optional(),
+  expeditionModifiers: z.array(z.string()).optional(),
   // v0.11: a fixed world blockade; victory clears its global intel.
   blockadeId: z.string().optional(),
   // v0.5: faction rep is settled only after a won patrol/actor fight.

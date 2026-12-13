@@ -1,0 +1,108 @@
+// v0.61: the per-character push channel. The battle socket only exists on the
+// battle screen, so outside a fight the client used to learn about the world
+// from 15-second polls. This module keeps one /ws/player socket alive while a
+// character is loaded and reports interlude offers.
+//
+// The socket carries no game state: the answer still travels over REST, where
+// the normal auth hook and character context run.
+
+/** @typedef {{ id: number, templateId: string, titleKey: string, bodyKey: string, artId: string, createdAt: string, expiresAt: string, expiresInMs: number, choices: Array<{ id: string, labelKey: string, hintKey: string, available: boolean, reason: string | null }> }} InterludeOffer */
+
+/** @type {WebSocket | null} */
+let socket = null;
+/** @type {ReturnType<typeof setTimeout> | null} */
+let reconnectTimer = null;
+/** @type {number} */
+let reconnectDelay = 3000;
+/** @type {boolean} */
+let wanted = false;
+/** @type {Array<(offer: InterludeOffer) => void>} */
+const listeners = [];
+
+/**
+ * @param {(offer: InterludeOffer) => void} handler
+ * @returns {() => void} unsubscribe
+ */
+export function onInterlude(handler) {
+  listeners.push(handler);
+  return () => {
+    const index = listeners.indexOf(handler);
+    if (index >= 0) listeners.splice(index, 1);
+  };
+}
+
+/**
+ * @param {InterludeOffer} offer
+ */
+function emit(offer) {
+  for (const listener of listeners) {
+    try {
+      listener(offer);
+    } catch (error) {
+      console.error('[player-events] listener failed', error);
+    }
+  }
+}
+
+function socketUrl() {
+  const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+  return `${protocol}//${window.location.host}/ws/player`;
+}
+
+function connect() {
+  if (!wanted || socket) return;
+  const ws = new WebSocket(socketUrl());
+  socket = ws;
+  ws.addEventListener('open', () => {
+    reconnectDelay = 3000;
+  });
+  ws.addEventListener('message', (event) => {
+    let message;
+    try {
+      message = JSON.parse(event.data);
+    } catch {
+      return;
+    }
+    if (message?.type === 'interlude' && message.offer) {
+      emit(message.offer);
+    }
+  });
+  ws.addEventListener('close', () => {
+    socket = null;
+    if (!wanted) return;
+    reconnectTimer = setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(30_000, reconnectDelay * 2);
+  });
+  ws.addEventListener('error', () => {
+    // `close` follows and owns the retry.
+  });
+}
+
+export function startPlayerEvents() {
+  if (wanted) return;
+  wanted = true;
+  connect();
+}
+
+export function stopPlayerEvents() {
+  wanted = false;
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+  if (socket) {
+    const current = socket;
+    socket = null;
+    current.close(1000, 'client_stop');
+  }
+  reconnectDelay = 3000;
+}
+
+/** Exposed for tests: the raw socket state, not the game state. */
+export function playerEventsState() {
+  return {
+    wanted,
+    connected: socket?.readyState === WebSocket.OPEN,
+    listeners: listeners.length,
+  };
+}

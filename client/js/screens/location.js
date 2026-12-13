@@ -150,6 +150,7 @@ import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js'
  * @property {() => void} [onCraft]
  * @property {() => void} [onDungeon]
  * @property {() => void} [onMissions]
+ * @property {() => void} [onExpeditions]
  * @property {(shopId: string) => void} [onShop]
  * @property {() => void} [onWorkshop]
  * @property {(result: any) => void} [onTraveled]
@@ -1087,6 +1088,12 @@ export function renderLocation(root, locationId, options) {
       if (options.onMissions && (loc.missionOffice || loc.activeMissionRun)) {
         actionsEl.append(
           makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
+        );
+      }
+      // v0.63: the expedition board is available on dangerous non-city ground.
+      if (options.onExpeditions && loc.isCurrent) {
+        actionsEl.append(
+          makeButton(t('ui.location.button.expeditions'), busy, () => options.onExpeditions?.(), 'service_dungeon'),
         );
       }
       if ((options.onWorkshop || options.onCraft) && loc.crafting) {

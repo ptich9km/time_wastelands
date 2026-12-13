@@ -1093,3 +1093,40 @@ find client/js -name '*.js' -exec node --check {} \;
 ## Repo state
 - This is a git repository (branch `master`, remote `origin` → github.com/ptich9km/time_wastelands). `.gitignore`: `import/`, `node_modules/`, `game.db*`. Commit only when the user explicitly asks; commit messages in English.
 - `import/` holds original-game assets and is ignored; do not add or commit it.
+
+## v0.61 interlude cards (world pushes into the session)
+
+- `data/interludes.json` + `server/schemas/interludes.ts`: a card is a declarative situation with `conditions`, 2–4 `choices`, `weight`, `cooldownMinutes`, `expiresMinutes` and an `artId`. Loader cross-validates mobs/items/factions/sectors and every choice i18n key, including the derived `interlude.<id>.<choice>.result` key.
+- Conditions are evaluated against `InterludeContext` (`server/game/world/interludes.ts`): location type, sector, safe zone, danger, controller relation (`own|foreign|neutral`), total heat, carried loot value (unequipped rows only), mine depth, owned locations with unrest, caravan presence and reputation. `resolveFactionRef` accepts `controller`/`own` keywords; never hardcode a faction id where the controller is meant.
+- Generation is lazy and rate-limited: one open card per character, 8-minute global gap, 3 per rolling hour, no offers during an active battle. `maybeOfferInterlude` is called by `GET /api/interludes/current` and by the socket tick, so there is no background job.
+- `player_events` stores the offer (`offered|accepted|declined|expired`), the payload snapshot (controller, owned location, danger) and the chosen id. `POST /api/interludes/:id/choose` is the only way to answer: requirements are re-checked, effects are applied server-side, and the card cannot be answered twice.
+- Effects: money, resource percentage, item consumption/grant (capacity-checked; overflow is reported, not forced), reputation, heat, hidden cache POI, losing a captured location, and a battle spec. A `battle.patrolFaction` resolves to the code-level `<faction>_patrol`; `startBattle` now falls back to `getPatrolMob` for those ids but still returns `unknown_mob` for unknown ids.
+- `GET /api/interludes/current` returns `{ offer }` or `{ offer: null }`; there is also `GET /api/interludes/:id` for reconnect and `POST /api/interludes/:id/decline` for the close button.
+- Push channel: `/ws/player` (`server/ws/player.ts`) authenticates with the same cookie session as the battle socket, sends `hello`, then pushes `interlude` offers every 20 s while one is due. It carries no game state — answers travel over REST. `pushToCharacter` is the future hook for chat/party.
+- Client: `client/js/player-events.js` keeps one socket per loaded character with backoff reconnect; `client/js/screens/interlude.js` renders the card (art `/assets/interludes/<artId>.png`, gradient fallback on 404), locked answers with the server reason, a result report and a battle hand-off. `main.js` queues a late offer while the battle screen is open and shows it after `go()`.
+- Art: `art_extraction/44-interlude-cards.md` — one 2048×2048 4×4 sheet, 512 px cells, full-bleed illustrations, no chroma key, last cell reserved for the watermark. Runtime files are `client/assets/interludes/<artId>.png`; the card crops the square to 16:9, so keep the action in the central band.
+- Do not turn a card into a popup tax: every card needs a safe answer with a known cost, a neutral timeout, and a condition that ties it to what the player did. Cards never appear in a safe-zone robbery or during a fight.
+
+## v0.62 territory capture rewards
+
+- A won garrison assault now pays a trophy and opens a daily income. `character_captures` (explicit `schema.sql` table) stores one row per character/location; `server/game/world/territory.ts` owns the numbers: trophy `50 + danger × 4`, income `10 + danger × 2` per game day (15 min, the shared restock window).
+- Income is lazy: `GET /api/character` calls `collectTerritoryIncome`, which pays at most one day per read per location and caps catch-up at 4 days. The client polls that endpoint once a minute while online, so absence stops the clock instead of farming it. A capture pays only while `effectiveControllerId` still equals the character's faction; losing the location freezes the flow without deleting the row, so recapturing resumes it.
+- `GET /api/character` carries `territory { captures, totalPerDay, pending, paid, notice }`. `notice` is a one-shot meta value (`territory_paid:<id>`) so the sheet can show what was just collected. The character sheet prints the active territory count and the income line.
+- Neutral characters can still liberate ground in the assault route, but they have no faction to hand it to, so no capture row or income is written.
+- Battle log: `battle.log.territory_captured` must exist in both dictionaries. Tests: `tests/v062-territory.test.ts` (trophy once, active/inactive control, lazy caps, real assault through `syncAfterBattle`).
+
+## v0.63 procedural expeditions
+
+- `data/expeditions.json` + `server/schemas/expeditions.ts`: `rooms`, `offerCount`, one `rewards` block and a modifier pool (`extraMobs`, `levelBonus`, `eliteFirst`, `goldenFirst`, `moneyMult`). Loader validates modifier i18n keys.
+- Offers are deterministic per character, location and 6-hour window (`expeditionWindow`), seeded by `mulberry32(hash(character:location:window))`. A refresh redisplays the same three runs; there is no reroll before the window ends.
+- `GET /api/expeditions` returns offers only on non-city ground with `dangerLevel >= EXPEDITION_MIN_DANGER` (10); otherwise `eligible: false` with a reason. `POST /api/expeditions/start` validates the offer, rejects city/dungeon/mission/active-run/active-battle states, creates an `expedition_runs` row and starts room 0. `POST /api/expeditions/next` starts `run.cleared`; `POST /api/expeditions/exit` fails an active run.
+- The mob picker caps the spawn band at `character.level + 1 + levelBonus` and falls back to the lowest table entry when nothing fits; count is `2 + room + extraMobs`, max 6. Elite/golden flags are per-participant arrays. `startBattle` skips the level check for expeditions on purpose.
+- Progress lives in `expedition_runs.cleared`; `syncAfterBattle` advances it on victory, marks `completed` on the last room and pays `context.expeditionReward` once. A defeat marks the run `failed`. Fleeing leaves the run active without progress, so the room can be retried but pays nothing.
+- Battle context fields: `expeditionRunId`, `expeditionRoom`, `expeditionRooms`, `expeditionReward`, `expeditionModifiers`. Logs: `battle.log.expedition_room`, `battle.log.expedition_complete`.
+- Client: `client/js/screens/expeditions.js` (route `expeditions`), entry button on current non-city locations, three offer cards with modifier chips, active run progress and next/exit. `client/js/api.js` has the four calls. Tests: `tests/v063-expeditions.test.ts`, `tests/client-expeditions.test.js`.
+
+## v0.64 campaign spine (levels 9-22)
+
+- 12 quests continue `truth_of_silent_hour` to level 22: facility (9-12, `merc_captain`), quarry (13-17, `trail_master`), sunken city/hell gate (18-22, `europe_quartermaster`). They use existing objective types only (`kill`, `fetch`, `explore`, `talk`), existing mobs, items and locations; no new art or systems.
+- Rewards are money/XP/consumables, not recipes: the point is to give the 9-22 levels a reason to fight and to make the high-level zones and items reachable through authored content.
+- `tests/v064-campaign-spine.test.ts` pins the chain, the monotonic level gate, giver/objective/i18n coverage and the level bands. `tests/stage-c1c.test.ts` now expects 53 quests.

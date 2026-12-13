@@ -1,0 +1,306 @@
+{
+  "version": "1.0",
+  "interludes": [
+    {
+      "id": "robbers",
+      "titleKey": "interlude.robbers.title",
+      "bodyKey": "interlude.robbers.body",
+      "artId": "robbers",
+      "weight": 20,
+      "cooldownMinutes": 45,
+      "expiresMinutes": 10,
+      "conditions": {
+        "locationTypes": ["waste", "ruins", "road", "mine"],
+        "safeZone": "no",
+        "minDanger": 25,
+        "minCarriedValue": 400,
+        "controller": "any"
+      },
+      "choices": [
+        {
+          "id": "pay",
+          "labelKey": "interlude.robbers.pay.label",
+          "hintKey": "interlude.robbers.pay.hint",
+          "effects": { "resourcePercent": 30 }
+        },
+        {
+          "id": "refuse",
+          "labelKey": "interlude.robbers.refuse.label",
+          "hintKey": "interlude.robbers.refuse.hint",
+          "effects": {
+            "battle": {
+              "mobIds": ["bandit_scout", "bandit_brute"],
+              "packSize": 3
+            }
+          }
+        },
+        {
+          "id": "name_faction",
+          "labelKey": "interlude.robbers.name_faction.label",
+          "hintKey": "interlude.robbers.name_faction.hint",
+          "requires": {
+            "reputation": { "faction": "controller", "min": 20 }
+          },
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "patrol",
+      "titleKey": "interlude.patrol.title",
+      "bodyKey": "interlude.patrol.body",
+      "artId": "patrol",
+      "weight": 16,
+      "cooldownMinutes": 40,
+      "expiresMinutes": 10,
+      "conditions": {
+        "safeZone": "no",
+        "controller": "foreign",
+        "minHeat": 1
+      },
+      "choices": [
+        {
+          "id": "pay",
+          "labelKey": "interlude.patrol.pay.label",
+          "hintKey": "interlude.patrol.pay.hint",
+          "effects": { "money": -40 }
+        },
+        {
+          "id": "documents",
+          "labelKey": "interlude.patrol.documents.label",
+          "hintKey": "interlude.patrol.documents.hint",
+          "requires": {
+            "reputation": { "faction": "controller", "min": 10 }
+          },
+          "effects": {}
+        },
+        {
+          "id": "resist",
+          "labelKey": "interlude.patrol.resist.label",
+          "hintKey": "interlude.patrol.resist.hint",
+          "effects": {
+            "heat": 1,
+            "reputation": { "faction": "controller", "amount": -10 },
+            "battle": { "patrolFaction": "controller", "packSize": 2 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "caravan_help",
+      "titleKey": "interlude.caravan_help.title",
+      "bodyKey": "interlude.caravan_help.body",
+      "artId": "caravan_help",
+      "weight": 12,
+      "cooldownMinutes": 60,
+      "expiresMinutes": 12,
+      "conditions": {
+        "locationTypes": ["road", "camp", "waste"],
+        "nearCaravan": true
+      },
+      "choices": [
+        {
+          "id": "escort",
+          "labelKey": "interlude.caravan_help.escort.label",
+          "hintKey": "interlude.caravan_help.escort.hint",
+          "effects": {
+            "money": 120,
+            "reputation": { "faction": "own", "amount": 5 }
+          }
+        },
+        {
+          "id": "buy",
+          "labelKey": "interlude.caravan_help.buy.label",
+          "hintKey": "interlude.caravan_help.buy.hint",
+          "requires": { "money": 100 },
+          "effects": {
+            "money": -100,
+            "items": [{ "itemId": "ammo_medium", "qty": 2 }]
+          }
+        },
+        {
+          "id": "rob",
+          "labelKey": "interlude.caravan_help.rob.label",
+          "hintKey": "interlude.caravan_help.rob.hint",
+          "effects": {
+            "heat": 1,
+            "reputation": { "faction": "controller", "amount": -15 },
+            "items": [
+              { "itemId": "ammo_medium", "qty": 3 },
+              { "itemId": "army_tag", "qty": 2 }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wounded_stalker",
+      "titleKey": "interlude.wounded_stalker.title",
+      "bodyKey": "interlude.wounded_stalker.body",
+      "artId": "wounded_stalker",
+      "weight": 14,
+      "cooldownMinutes": 50,
+      "expiresMinutes": 10,
+      "conditions": {
+        "locationTypes": ["waste", "ruins", "road"],
+        "safeZone": "no",
+        "minDanger": 20
+      },
+      "choices": [
+        {
+          "id": "help",
+          "labelKey": "interlude.wounded_stalker.help.label",
+          "hintKey": "interlude.wounded_stalker.help.hint",
+          "requires": { "itemId": "medkit" },
+          "effects": {
+            "consumeItem": "medkit",
+            "money": 60,
+            "openPoi": true
+          }
+        },
+        {
+          "id": "ignore",
+          "labelKey": "interlude.wounded_stalker.ignore.label",
+          "hintKey": "interlude.wounded_stalker.ignore.hint",
+          "effects": {}
+        },
+        {
+          "id": "finish",
+          "labelKey": "interlude.wounded_stalker.finish.label",
+          "hintKey": "interlude.wounded_stalker.finish.hint",
+          "effects": {
+            "items": [{ "itemId": "army_tag", "qty": 2 }],
+            "reputation": { "faction": "own", "amount": -5 }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mutiny",
+      "titleKey": "interlude.mutiny.title",
+      "bodyKey": "interlude.mutiny.body",
+      "artId": "mutiny",
+      "weight": 10,
+      "cooldownMinutes": 120,
+      "expiresMinutes": 15,
+      "conditions": {
+        "safeZone": "no",
+        "ownedLocation": { "minUnrest": 50 }
+      },
+      "choices": [
+        {
+          "id": "pay",
+          "labelKey": "interlude.mutiny.pay.label",
+          "hintKey": "interlude.mutiny.pay.hint",
+          "requires": { "money": 200 },
+          "effects": { "money": -200 }
+        },
+        {
+          "id": "defend",
+          "labelKey": "interlude.mutiny.defend.label",
+          "hintKey": "interlude.mutiny.defend.hint",
+          "effects": {
+            "battle": { "mobIds": ["marauder"], "packSize": 3 }
+          }
+        },
+        {
+          "id": "abandon",
+          "labelKey": "interlude.mutiny.abandon.label",
+          "hintKey": "interlude.mutiny.abandon.hint",
+          "effects": { "loseOwnedLocation": true }
+        }
+      ]
+    },
+    {
+      "id": "radio_voice",
+      "titleKey": "interlude.radio_voice.title",
+      "bodyKey": "interlude.radio_voice.body",
+      "artId": "radio_voice",
+      "weight": 8,
+      "cooldownMinutes": 180,
+      "expiresMinutes": 15,
+      "conditions": {
+        "minReputation": { "faction": "own", "min": 20 }
+      },
+      "choices": [
+        {
+          "id": "accept",
+          "labelKey": "interlude.radio_voice.accept.label",
+          "hintKey": "interlude.radio_voice.accept.hint",
+          "effects": {
+            "money": 150,
+            "reputation": { "faction": "own", "amount": 5 }
+          }
+        },
+        {
+          "id": "decline",
+          "labelKey": "interlude.radio_voice.decline.label",
+          "hintKey": "interlude.radio_voice.decline.hint",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "smuggler",
+      "titleKey": "interlude.smuggler.title",
+      "bodyKey": "interlude.smuggler.body",
+      "artId": "smuggler",
+      "weight": 10,
+      "cooldownMinutes": 90,
+      "expiresMinutes": 10,
+      "conditions": {
+        "locationTypes": ["city", "camp"]
+      },
+      "choices": [
+        {
+          "id": "buy",
+          "labelKey": "interlude.smuggler.buy.label",
+          "hintKey": "interlude.smuggler.buy.hint",
+          "requires": { "money": 180 },
+          "effects": {
+            "money": -180,
+            "items": [{ "itemId": "rare_crystal", "qty": 1 }]
+          }
+        },
+        {
+          "id": "leave",
+          "labelKey": "interlude.smuggler.leave.label",
+          "hintKey": "interlude.smuggler.leave.hint",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "mine_collapse",
+      "titleKey": "interlude.mine_collapse.title",
+      "bodyKey": "interlude.mine_collapse.body",
+      "artId": "mine_collapse",
+      "weight": 12,
+      "cooldownMinutes": 60,
+      "expiresMinutes": 10,
+      "conditions": {
+        "inMine": true,
+        "minMineDepth": 2
+      },
+      "choices": [
+        {
+          "id": "dig",
+          "labelKey": "interlude.mine_collapse.dig.label",
+          "hintKey": "interlude.mine_collapse.dig.hint",
+          "effects": {
+            "items": [
+              { "itemId": "scrap_metal", "qty": 3 },
+              { "itemId": "army_tag", "qty": 1 }
+            ]
+          }
+        },
+        {
+          "id": "leave",
+          "labelKey": "interlude.mine_collapse.leave.label",
+          "hintKey": "interlude.mine_collapse.leave.hint",
+          "effects": {}
+        }
+      ]
+    }
+  ]
+}

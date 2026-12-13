@@ -29,6 +29,11 @@ import { canFitEntries } from '../items/capacity';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { contextCharacterId, runWithCharacter } from '../../db/context';
 import { applyGarrisonDefeat, applyGarrisonVictory } from '../world/garrison';
+import { recordCapture } from '../world/territory';
+import {
+  advanceExpeditionRun,
+  failExpeditionRun,
+} from '../../db/expedition-repo';
 import { applyLevelUp, xpToNextLevel } from './formulas';
 import { battleVictoryXp } from './engine';
 import { getCharacterPerkBonuses, type PerkBonuses } from '../entities/perk';
@@ -888,11 +893,62 @@ function syncAfterBattleInternal(
         recordFactionAttack(db, state.context.factionVictimId);
       }
       if (state.context.garrisonLocationId) {
-        applyGarrisonVictory(db, world, state, character.faction_id ?? null);
+        const captured = applyGarrisonVictory(
+          db,
+          world,
+          state,
+          character.faction_id ?? null,
+        );
+        // v0.62: a capture pays a trophy and opens a daily income while the
+        // faction holds the place. A neutral character can liberate ground but
+        // has no faction to hand it to, so no income is recorded.
+        if (captured?.controllerId && captured.controllerId === character.faction_id) {
+          const location = world.locations.find(
+            (entry) => entry.id === state.context.garrisonLocationId,
+          );
+          if (location) {
+            const trophy = recordCapture(db, character.id, location);
+            if (trophy.money > 0) {
+              updateCharacter(db, {
+                id: character.id,
+                money: character.money + trophy.money,
+              });
+              log(
+                t('battle.log.territory_captured', lang, {
+                  location: t(location.nameKey, lang),
+                  money: trophy.money,
+                  income: trophy.incomePerDay,
+                }),
+              );
+            }
+          }
+        }
       }
       if (state.context.blockadeId) {
         markBlockadeCleared(db, state.context.blockadeId);
         log(t('battle.log.blockade_cleared', lang, {}));
+      }
+      // v0.63: an expedition room is cleared on victory. The last room pays
+      // the completion bonus stored in the battle context; earlier rooms only
+      // advance the run so the player can start the next fight.
+      if (state.context.expeditionRunId !== undefined) {
+        const cleared = (state.context.expeditionRoom ?? 0) + 1;
+        const rooms = state.context.expeditionRooms ?? 1;
+        const run = advanceExpeditionRun(
+          db,
+          state.context.expeditionRunId,
+          cleared,
+        );
+        if (run?.status === 'completed') {
+          const reward = state.context.expeditionReward ?? 0;
+          const fresh = getCharacter(db, character.id) ?? character;
+          if (reward > 0) {
+            updateCharacter(db, { id: fresh.id, money: fresh.money + reward });
+            log(t('battle.log.expedition_complete', lang, { money: reward }));
+          }
+        } else {
+          log(t('battle.log.expedition_room', lang, { room: cleared, rooms }));
+        }
       }
 
       rewards.loot = collectLoot(
@@ -1068,6 +1124,9 @@ function syncAfterBattleInternal(
       }
       if (state.context.garrisonLocationId) {
         applyGarrisonDefeat(db, world, state);
+      }
+      if (state.context.expeditionRunId !== undefined) {
+        failExpeditionRun(db, state.context.expeditionRunId);
       }
       // v0.6: death costs a share of the common resources; Thrifty person
       // keeps part of the loss.

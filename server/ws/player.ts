@@ -1,0 +1,140 @@
+// v0.61: per-character push channel. Battle and lobby sockets already exist,
+// but nothing could reach a player standing in a city. This socket carries
+// interlude offers and is the future home of chat and party invitations.
+//
+// The server never trusts the socket for game state: it only pushes offers, and
+// the answer comes back over REST where the normal auth hook runs.
+
+import type { FastifyInstance } from 'fastify';
+import { WebSocket, WebSocketServer } from 'ws';
+import type { IncomingMessage } from 'node:http';
+import type { Duplex } from 'node:stream';
+import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
+import { runWithCharacter } from '../db/context';
+import { getCharacter } from '../game/entities/character';
+import {
+  maybeOfferInterlude,
+  serializeInterlude,
+} from '../game/world/interludes';
+
+type OutgoingMessage =
+  | { type: 'hello'; characterId: number }
+  | { type: 'interlude'; offer: unknown }
+  | { type: 'interlude:expired'; id: number }
+  | { type: 'pong' };
+
+/** How often a connected character is checked for a new card. */
+export const PLAYER_TICK_MS = 20_000;
+
+const clients = new Map<number, Set<WebSocket>>();
+const lastOffer = new WeakMap<WebSocket, number>();
+
+function send(ws: WebSocket, message: OutgoingMessage): void {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
+}
+
+function offerFor(
+  app: FastifyInstance,
+  characterId: number,
+  now: number,
+): { eventId: number; offer: unknown } | null {
+  return runWithCharacter(characterId, () => {
+    const character = getCharacter(app.db, characterId);
+    if (!character) return null;
+    const event = maybeOfferInterlude({
+      db: app.db,
+      gameData: app.gameData,
+      character,
+      now,
+    });
+    if (!event) return null;
+    const fresh = getCharacter(app.db, characterId) ?? character;
+    const offer = serializeInterlude({
+      db: app.db,
+      gameData: app.gameData,
+      character: fresh,
+      event,
+      now,
+    });
+    if (!offer) return null;
+    return { eventId: event.id, offer };
+  });
+}
+
+export async function playerWebsocketPlugin(app: FastifyInstance): Promise<void> {
+  const wss = new WebSocketServer({ noServer: true });
+
+  const onUpgrade = (req: IncomingMessage, socket: Duplex, head: Buffer): void => {
+    const url = new URL(req.url ?? '', 'http://localhost');
+    if (url.pathname !== '/ws/player') return;
+    const identity = resolveUpgrade(app.db, req);
+    if (!identity || identity.characterId === null) {
+      rejectUpgrade(socket);
+      return;
+    }
+    (req as IncomingMessage & { characterId?: number | null }).characterId =
+      identity.characterId;
+    wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
+  };
+  app.server.on('upgrade', onUpgrade);
+
+  wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
+    const characterId =
+      (req as IncomingMessage & { characterId?: number | null }).characterId ??
+      null;
+    if (characterId === null) {
+      ws.close(4001, 'no_character');
+      return;
+    }
+    const room = clients.get(characterId) ?? new Set<WebSocket>();
+    room.add(ws);
+    clients.set(characterId, room);
+    send(ws, { type: 'hello', characterId });
+
+    const push = (): void => {
+      const result = offerFor(app, characterId, Date.now());
+      if (!result) return;
+      if (lastOffer.get(ws) === result.eventId) return;
+      lastOffer.set(ws, result.eventId);
+      send(ws, { type: 'interlude', offer: result.offer });
+    };
+    // An immediate check makes the first card land without waiting a tick.
+    push();
+    const tick = setInterval(push, PLAYER_TICK_MS);
+    const keepalive = setInterval(() => {
+      if (ws.readyState === WebSocket.OPEN) ws.ping();
+    }, 30_000);
+
+    ws.on('message', (raw) => {
+      let message: unknown;
+      try {
+        message = JSON.parse(raw.toString());
+      } catch {
+        return;
+      }
+      if (
+        message !== null &&
+        typeof message === 'object' &&
+        (message as { type?: unknown }).type === 'ping'
+      ) {
+        send(ws, { type: 'pong' });
+      }
+    });
+
+    ws.on('close', () => {
+      clearInterval(tick);
+      clearInterval(keepalive);
+      const set = clients.get(characterId);
+      set?.delete(ws);
+      if (set && set.size === 0) clients.delete(characterId);
+    });
+  });
+}
+
+/** Push a message to every open socket of one character (future chat hooks). */
+export function pushToCharacter(
+  characterId: number,
+  message: OutgoingMessage,
+): void {
+  for (const ws of clients.get(characterId) ?? []) send(ws, message);
+}
