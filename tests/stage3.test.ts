@@ -11,6 +11,8 @@ import {
 } from '../server/db/world-repo';
 import { canTravel, getTravelOptions } from '../server/game/world/travel';
 import type { createCharacter } from '../server/game/entities/character';
+import { getCharacter } from '../server/game/entities/character';
+import { startBattle } from '../server/game/battle/service';
 import { characterRoutes } from '../server/api/character';
 import { worldRoutes } from '../server/api/world';
 import { loadGameData, type GameData } from '../server/schemas/loader';
@@ -166,6 +168,28 @@ describe('world API', () => {
     const res = await post('/api/travel', { to: 'ash_road' });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'no_character' });
+  });
+
+  it('POST /api/travel: активный бой запрещает уход с поля', async () => {
+    await post('/api/character', { name: 'Странник' });
+    const character = getCharacter(app.db)!;
+    const seq = [0.1, 0.9, 0.4, 0.7, 0.2, 0.8, 0.6, 0.3];
+    let index = 0;
+    vi.spyOn(Math, 'random').mockImplementation(() => seq[index++ % seq.length]);
+    const started = startBattle({
+      db: app.db,
+      gameData,
+      character,
+      mobIds: ['pipe_rat'],
+      maxMobs: 1,
+      lang: 'ru',
+      mapSize: { width: 16, height: 8 },
+    });
+    vi.restoreAllMocks();
+    expect(started.ok).toBe(true);
+    const res = await post('/api/travel', { to: 'ash_road' });
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'battle_already_active' });
   });
 
   it('POST /api/travel: успех обновляет characters.location_id и world_state', async () => {

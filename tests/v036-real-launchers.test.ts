@@ -37,7 +37,7 @@ const ROSTER: Record<string, string[]> = {
 const GATES = [6, 8, 10, 12, 14, 16, 19, 22];
 
 const SHOP_BY_FACTION: Record<string, string[]> = {
-  soviet: ['zarya_shop', 'soviet_base_shop'],
+  soviet: ['soviet_base_shop'],
   usa: ['pepel_shop'],
   europe: ['rusty_key_shop'],
   china: ['caravan_shop'],

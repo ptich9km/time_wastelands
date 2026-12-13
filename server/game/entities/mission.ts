@@ -21,6 +21,7 @@ import { canFitEntries } from '../items/capacity';
 import { getActiveRun } from './dungeon';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import { addMissionTokens } from './mission-currency';
+import { FACTIONS } from '../../data/factions';
 
 export type MissionRunStatus = 'active' | 'completed' | 'failed';
 
@@ -212,9 +213,38 @@ export interface MissionCompletion {
   money: number;
   tokens: number;
   reputation: number;
+  /** v0.65: serving one faction cools the others down. */
+  reputationChanges: Array<{ factionId: string; amount: number }>;
   perkPoints: number;
   items: MissionReward['items'];
   overflow?: MissionReward['items'];
+}
+
+/**
+ * v0.65: a completed operation is a political act, not a private job. The
+ * employer gains reputation; its declared enemy loses the full reward, its ally
+ * half, and the remaining territorial faction a quarter. Ranks replace, they do
+ * not stack, so this reads the same `contract.targetFactionId` the patrols use.
+ */
+export function missionReputationChanges(
+  mission: Mission,
+  reward: number,
+): Array<{ factionId: string; amount: number }> {
+  if (reward <= 0) return [];
+  const own = FACTIONS.find((faction) => faction.id === mission.factionId);
+  if (!own) return [{ factionId: mission.factionId, amount: reward }];
+  const enemyId = own.contract.targetFactionId;
+  const allyId = own.allyId;
+  const other = FACTIONS.find(
+    (faction) => faction.id !== own.id && faction.id !== enemyId && faction.id !== allyId,
+  );
+  const changes: Array<{ factionId: string; amount: number }> = [
+    { factionId: own.id, amount: reward },
+    { factionId: enemyId, amount: -reward },
+    { factionId: allyId, amount: -Math.ceil(reward / 2) },
+  ];
+  if (other) changes.push({ factionId: other.id, amount: -Math.ceil(reward / 4) });
+  return changes;
 }
 
 export type CompleteMissionResult =
@@ -264,7 +294,9 @@ export function completeMission(
       addMissionTokens(db, mission.rewards.tokens);
     }
     if (mission.rewards.reputation > 0) {
-      addReputation(db, mission.factionId, mission.rewards.reputation);
+      for (const change of missionReputationChanges(mission, mission.rewards.reputation)) {
+        addReputation(db, change.factionId, change.amount);
+      }
     }
     const granted: MissionReward['items'] = [];
     const overflow: MissionReward['items'] = [];
@@ -315,6 +347,7 @@ export function completeMission(
         money: mission.rewards.money,
         tokens: mission.rewards.tokens,
         reputation: mission.rewards.reputation,
+        reputationChanges: missionReputationChanges(mission, mission.rewards.reputation),
         perkPoints,
         items: mission.rewards.items,
       },

@@ -2,6 +2,7 @@
 // player picks an answer, the server applies the consequences.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import fs from 'node:fs';
 import path from 'node:path';
 import Fastify, { type FastifyInstance } from 'fastify';
 import type Database from 'better-sqlite3';
@@ -29,8 +30,10 @@ import { saveLocationStrategy, getLocationStrategy } from '../server/db/strategy
 import { startBattle } from '../server/game/battle/service';
 import { installCharacterContext } from '../server/api/auth';
 import { interludeRoutes } from '../server/api/interludes';
+import { getCharacterQuests } from '../server/game/entities/quest';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
+const CLIENT_ASSETS = path.resolve(__dirname, '..', 'client', 'assets');
 const gameData = loadGameData(DATA_DIR);
 setI18n(loadI18n(DATA_DIR));
 
@@ -195,6 +198,23 @@ describe('v0.61 interlude selection', () => {
 });
 
 describe('v0.61 interlude resolution', () => {
+  it('opens the promised radio follow-up quest instead of a dead end', () => {
+    makeCharacter('pepel');
+    const event = offer('radio_voice');
+    const outcome = applyInterludeChoice({
+      db,
+      gameData,
+      character: getCharacter(db)!,
+      event,
+      choiceId: 'accept',
+    });
+    expect(outcome.ok).toBe(true);
+    if (!outcome.ok) return;
+    expect(outcome.resolution.report.questStarted).toBe(true);
+    const quests = getCharacterQuests(db);
+    expect(quests.some((quest) => quest.questId === 'radio_deal')).toBe(true);
+  });
+
   it('takes 30% of every resource stack when the player pays off the robbers', () => {
     makeCharacter('ash_fields');
     addItem(db, 'scrap_metal', 10);
@@ -433,5 +453,28 @@ describe('v0.61 interlude data', () => {
         }
       }
     }
+  });
+
+  it('ships a 512x512 illustration for every artId', () => {
+    const dir = path.join(CLIENT_ASSETS, 'interludes');
+    const runtime = new Set(
+      fs.readdirSync(dir).filter((name) => name.endsWith('.png')).map((name) => name.slice(0, -4)),
+    );
+    for (const template of templates) {
+      const file = path.join(dir, `${template.artId}.png`);
+      expect(fs.existsSync(file), `missing card art for ${template.id}`).toBe(true);
+      const head = Buffer.alloc(24);
+      const fd = fs.openSync(file, 'r');
+      try {
+        fs.readSync(fd, head, 0, 24, 0);
+      } finally {
+        fs.closeSync(fd);
+      }
+      expect(head.subarray(1, 4).toString('ascii'), template.artId).toBe('PNG');
+      expect(head.readUInt32BE(16), `${template.artId} width`).toBe(512);
+      expect(head.readUInt32BE(20), `${template.artId} height`).toBe(512);
+      runtime.delete(template.artId);
+    }
+    expect([...runtime], 'orphan card art without an artId').toEqual([]);
   });
 });

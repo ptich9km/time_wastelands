@@ -122,6 +122,9 @@ describe('v0.40 fetch objectives count what is held', () => {
       // Branching quests need a choice; their fetch objective is covered by the
       // per-quest checks above.
       if (!start(db, quest.id).ok) continue;
+      // Mixed quests (radio_deal: talk + kill + fetch) cannot complete from a
+      // held stack alone; the pure-fetch ones must.
+      if (!quest.objectives.every((objective) => objective.type === 'fetch')) continue;
       expect(available(db, quest.id)?.status, quest.id).toBe('completed');
     }
   });

@@ -73,6 +73,8 @@ export const InterludeEffectSchema = z
     openPoi: z.boolean().default(false),
     /** The mutiny answer: the faction loses the captured location. */
     loseOwnedLocation: z.boolean().default(false),
+    /** v0.65: the answer opens a real quest journal entry (radio follow-up). */
+    startQuest: IdSchema.optional(),
     battle: InterludeBattleSchema.optional(),
   })
   .prefault({});

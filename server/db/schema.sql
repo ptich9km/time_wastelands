@@ -355,6 +355,20 @@ CREATE TABLE IF NOT EXISTS character_front_tokens (
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 
+-- v0.65: rotating one-use blueprint stock of an enlistment office. The previous
+-- batch is deleted on restock; rows are global per office, not per character.
+CREATE TABLE IF NOT EXISTS office_blueprints (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  office_location_id TEXT NOT NULL,
+  item_id TEXT NOT NULL,
+  price_money INTEGER NOT NULL CHECK (price_money >= 0),
+  price_tokens INTEGER NOT NULL CHECK (price_tokens >= 0),
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_office_blueprints_office
+  ON office_blueprints(office_location_id, expires_at);
+
 -- v0.31: how hard a faction hunts this character. Heat grows per won patrol
 -- kill, scales road encounters, and decays one point per game day.
 CREATE TABLE IF NOT EXISTS character_faction_heat (

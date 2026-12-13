@@ -15,7 +15,7 @@
         "dodge": 0
       },
       "crouch": {
-        "enemyPenalty": 0,
+        "enemyPenalty": -10,
         "selfPenalty": 0,
         "dodge": 0
       },

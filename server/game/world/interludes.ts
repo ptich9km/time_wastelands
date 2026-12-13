@@ -43,6 +43,7 @@ import { effectiveLocationControl } from './control';
 import { isSafeZoneLocation } from './safe-zone';
 import { listCaravansAt } from '../economy/caravans';
 import { getActiveRun } from '../entities/dungeon';
+import { startQuest } from '../entities/quest';
 import { grantCachePoi } from './poi';
 import { canFitEntries } from '../items/capacity';
 import {
@@ -451,6 +452,8 @@ export interface InterludeEffectReport {
   resourcesLost: number;
   poiGranted: boolean;
   locationLost: boolean;
+  /** v0.65: the answer added a real quest to the journal. */
+  questStarted: boolean;
 }
 
 export interface InterludeResolution {
@@ -480,6 +483,7 @@ function emptyReport(): InterludeEffectReport {
     resourcesLost: 0,
     poiGranted: false,
     locationLost: false,
+    questStarted: false,
   };
 }
 
@@ -654,6 +658,11 @@ export function applyInterludeChoice(params: {
       });
       report.locationLost = true;
     }
+  }
+
+  if (effect.startQuest) {
+    const started = startQuest(db, character, effect.startQuest, gameData.quests.quests);
+    report.questStarted = started.ok;
   }
 
   const resolved = resolveInterlude(

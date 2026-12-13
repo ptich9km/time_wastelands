@@ -1615,6 +1615,168 @@
           }
         ]
       }
+    },
+    {
+      "id": "soviet_patrol_hunt",
+      "nameKey": "quest.soviet_patrol_hunt.name",
+      "descriptionKey": "quest.soviet_patrol_hunt.desc",
+      "giverNpcId": "soviet_quartermaster",
+      "factionId": "soviet",
+      "requirements": {
+        "level": 4,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "usa_patrol",
+          "count": 3,
+          "descriptionKey": "quest.soviet_patrol_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 300,
+        "money": 160,
+        "reputation": 20,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "usa_patrol_hunt",
+      "nameKey": "quest.usa_patrol_hunt.name",
+      "descriptionKey": "quest.usa_patrol_hunt.desc",
+      "giverNpcId": "usa_quartermaster",
+      "factionId": "usa",
+      "requirements": {
+        "level": 4,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "soviet_patrol",
+          "count": 3,
+          "descriptionKey": "quest.usa_patrol_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 300,
+        "money": 160,
+        "reputation": 20,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "europe_patrol_hunt",
+      "nameKey": "quest.europe_patrol_hunt.name",
+      "descriptionKey": "quest.europe_patrol_hunt.desc",
+      "giverNpcId": "europe_quartermaster",
+      "factionId": "europe",
+      "requirements": {
+        "level": 4,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "china_patrol",
+          "count": 3,
+          "descriptionKey": "quest.europe_patrol_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 300,
+        "money": 160,
+        "reputation": 20,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "china_patrol_hunt",
+      "nameKey": "quest.china_patrol_hunt.name",
+      "descriptionKey": "quest.china_patrol_hunt.desc",
+      "giverNpcId": "china_quartermaster",
+      "factionId": "china",
+      "requirements": {
+        "level": 4,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "kill",
+          "targetId": "europe_patrol",
+          "count": 3,
+          "descriptionKey": "quest.china_patrol_hunt.obj"
+        }
+      ],
+      "rewards": {
+        "xp": 300,
+        "money": 160,
+        "reputation": 20,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "radio_deal",
+      "nameKey": "quest.radio_deal.name",
+      "descriptionKey": "quest.radio_deal.desc",
+      "giverNpcId": "broker",
+      "gate": "any",
+      "requirements": {
+        "level": 1,
+        "previousQuests": []
+      },
+      "objectives": [
+        {
+          "type": "talk",
+          "targetId": "broker",
+          "count": 1,
+          "descriptionKey": "quest.radio_deal.obj.talk"
+        },
+        {
+          "type": "kill",
+          "targetId": "bandit_scout",
+          "count": 3,
+          "descriptionKey": "quest.radio_deal.obj.kill"
+        },
+        {
+          "type": "fetch",
+          "targetId": "rare_crystal",
+          "count": 1,
+          "descriptionKey": "quest.radio_deal.obj.fetch"
+        }
+      ],
+      "rewards": {
+        "xp": 260,
+        "money": 320,
+        "reputation": 0,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 3
+          }
+        ]
+      }
     }
   ]
 }

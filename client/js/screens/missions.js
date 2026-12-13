@@ -10,6 +10,7 @@ import {
   missionNext,
   missionExit,
   missionStoreBuy,
+  missionBlueprintBuy,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 
@@ -36,6 +37,17 @@ const MISSION_ERRORS = new Set([
  * @property {string} nameKey
  * @property {number} qty
  * @property {number} price
+ */
+
+/**
+ * @typedef {object} MissionBlueprintOffer
+ * @property {number} id
+ * @property {string} itemId
+ * @property {string} nameKey
+ * @property {number} tier
+ * @property {number} priceMoney
+ * @property {number} priceTokens
+ * @property {string} expiresAt
  */
 
 /**
@@ -178,7 +190,8 @@ export async function renderMissions(container, options = {}) {
   const errorEl = el('p', 'inline-error');
   const body = el('div', 'mission-list');
   const storeEl = el('section', 'panel mission-store');
-  wrap.append(rankEl, tokensEl, errorEl, body, storeEl);
+  const blueprintsEl = el('section', 'panel mission-store mission-blueprints');
+  wrap.append(rankEl, tokensEl, errorEl, body, storeEl, blueprintsEl);
   tokensEl.textContent = t('ui.mission.tokens', { n: payload?.tokens ?? 0 });
   container.replaceChildren(wrap);
 
@@ -322,7 +335,65 @@ export async function renderMissions(container, options = {}) {
     await renderMissions(container, options);
   }
 
+  function renderBlueprints() {
+    blueprintsEl.replaceChildren();
+    const offers = /** @type {MissionBlueprintOffer[]} */ (payload?.blueprints ?? []);
+    if (!payload?.officeLocationId || offers.length === 0) {
+      blueprintsEl.hidden = true;
+      return;
+    }
+    blueprintsEl.hidden = false;
+    blueprintsEl.append(
+      el('h3', 'mission-store-title', t('ui.mission.blueprints.title')),
+      el('p', 'mission-store-hint', t('ui.mission.blueprints.hint')),
+    );
+    const money = character?.money ?? 0;
+    const tokens = payload?.tokens ?? 0;
+    for (const offer of offers) {
+      const row = el('div', 'mission-store-row mission-blueprint-row');
+      row.append(
+        el('span', 'mission-store-name', `${t(offer.nameKey)} · T${offer.tier}`),
+      );
+      const buyMoney = el(
+        'button',
+        'btn btn-secondary mission-store-buy',
+        t('ui.mission.blueprints.money', { n: offer.priceMoney }),
+      );
+      buyMoney.disabled = money < offer.priceMoney;
+      const buyTokens = el(
+        'button',
+        'btn btn-secondary mission-store-buy',
+        t('ui.mission.blueprints.tokens', { n: offer.priceTokens }),
+      );
+      buyTokens.disabled = tokens < offer.priceTokens;
+      const buy = async (/** @type {'money' | 'tokens'} */ currency) => {
+        errorEl.textContent = '';
+        const res = await missionBlueprintBuy(offer.id, currency).catch(() => ({
+          status: 0,
+          data: null,
+        }));
+        if (res.status === 200) {
+          await renderMissions(container, options);
+          return;
+        }
+        errorEl.textContent = t(
+          `ui.mission.blueprints.error.${res.data?.error ?? 'not_found'}`,
+        );
+      };
+      buyMoney.addEventListener('click', () => void buy('money'));
+      buyTokens.addEventListener('click', () => void buy('tokens'));
+      row.append(buyMoney, buyTokens);
+      blueprintsEl.append(row);
+    }
+    blueprintsEl.append(
+      el('p', 'mission-store-hint', t('ui.mission.blueprints.expires', {
+        time: new Date(offers[0].expiresAt).toLocaleTimeString(),
+      })),
+    );
+  }
+
   renderStore();
+  renderBlueprints();
   if (!run || run.status !== 'active') {
     renderList();
     const latest = payload?.latestRun;

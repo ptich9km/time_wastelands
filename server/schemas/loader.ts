@@ -373,7 +373,9 @@ export function loadGameData(
     readJson(path.join(dataDir, 'mission-store.json')),
   );
   const quests = createQuestsFileSchema({
-    mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
+    // v0.65: faction kill quests target code-level patrols, which are not in
+    // data/mobs.json. The battle refId is the patrol id, so the kill hook works.
+    mobIds: new Set([...mobs.mobs.map((mob) => mob.id), ...PATROL_MOB_IDS]),
     itemIds: new Set(items.items.map((item) => item.id)),
     locationIds: new Set(world.locations.map((location) => location.id)),
     npcIds: new Set(npcs.npcs.map((npc) => npc.id)),
@@ -949,7 +951,7 @@ export function crossValidate(data: GameData): void {
   // v0.2-C1c: previousQuests must point at quests that exist.
   const questById = new Map(data.quests.quests.map((quest) => [quest.id, quest]));
   const questRefs: QuestTargetRefs = {
-    mobIds,
+    mobIds: new Set([...mobIds, ...PATROL_MOB_IDS]),
     itemIds,
     locationIds: new Set(locById.keys()),
     npcIds,
@@ -1124,6 +1126,11 @@ export function crossValidate(data: GameData): void {
         if (!mobIds.has(mobId) && !allyMobIds.has(mobId)) {
           errors.push(`interlude.${template.id}: неизвестный mobId ${mobId}`);
         }
+      }
+      if (choice.effects.startQuest && !questById.has(choice.effects.startQuest)) {
+        errors.push(
+          `interlude.${template.id}: неизвестный startQuest ${choice.effects.startQuest}`,
+        );
       }
     }
   }

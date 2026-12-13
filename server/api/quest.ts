@@ -13,6 +13,7 @@ import {
 } from '../game/entities/quest';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
+import { getPatrolMob } from '../game/entities/faction';
 
 type QuestEntry = {
   questId: string;
@@ -114,7 +115,10 @@ function objectiveTarget(
   }
   if (objective.type === 'kill') {
     const mob = app.gameData.mobs.mobs.find((entry) => entry.id === objective.targetId);
-    return mob ? { ...base, targetNameKey: mob.nameKey } : base;
+    if (mob) return { ...base, targetNameKey: mob.nameKey };
+    // v0.65: faction patrols are code-level mobs with i18n keys.
+    const patrol = getPatrolMob(objective.targetId);
+    return patrol ? { ...base, targetNameKey: patrol.nameKey } : base;
   }
   if (objective.type === 'fetch') {
     const item = app.gameData.items.items.find((entry) => entry.id === objective.targetId);

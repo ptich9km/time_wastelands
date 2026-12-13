@@ -870,6 +870,20 @@ export async function missionStoreBuy(offerId) {
 }
 
 /**
+ * @param {number} offerId
+ * @param {'money' | 'tokens'} currency
+ */
+export async function missionBlueprintBuy(offerId, currency) {
+  const res = await fetch('/api/missions/blueprints/buy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ offerId, currency }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
  * @param {string} missionId
  */
 export async function missionAccept(missionId) {

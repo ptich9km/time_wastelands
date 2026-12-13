@@ -596,6 +596,15 @@ function advanceMissionAfterVictory(
     log(t('battle.log.mission_tokens', lang, { tokens: done.rewards.tokens }));
     rewards.tokens = (rewards.tokens ?? 0) + done.rewards.tokens;
   }
+  for (const change of done.rewards.reputationChanges) {
+    if (change.amount === 0) continue;
+    log(
+      t('battle.log.mission_reputation', lang, {
+        faction: t(`faction.${change.factionId}.name`, lang),
+        value: change.amount > 0 ? `+${change.amount}` : String(change.amount),
+      }),
+    );
+  }
   for (const entry of done.rewards.items) {
     rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });
   }

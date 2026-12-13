@@ -20,6 +20,11 @@ import type { Lang } from '../i18n';
 import type { Mission } from '../schemas/missions';
 import { getMissionTokens } from '../game/entities/mission-currency';
 import { buyMissionStoreOffer, missionStoreOffers } from '../game/entities/mission-store';
+import {
+  buyOfficeBlueprint,
+  listOfficeBlueprints,
+  officeBlueprintPool,
+} from '../game/entities/office-blueprints';
 
 function resolveLang(body: unknown, query: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
@@ -65,6 +70,24 @@ function serializeMission(
   };
 }
 
+function serializeBlueprint(
+  app: FastifyInstance,
+  offer: ReturnType<typeof listOfficeBlueprints>[number],
+) {
+  const item = app.gameData.items.items.find((entry) => entry.id === offer.itemId);
+  return {
+    id: offer.id,
+    itemId: offer.itemId,
+    nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
+    tier: item && 'level' in item && typeof item.level === 'number' ? item.level : 1,
+    priceMoney: offer.priceMoney,
+    priceTokens: offer.priceTokens,
+    expiresAt: offer.expiresAt,
+    ...(item?.icon ? { icon: item.icon } : {}),
+    ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
+  };
+}
+
 export async function missionRoutes(app: FastifyInstance): Promise<void> {
   const missions = app.gameData.missions?.missions ?? [];
 
@@ -77,15 +100,22 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.militaryRanks?.ranks ?? [],
     );
     const militaryRank = military.rank?.rank ?? 0;
+    const officeLocationId =
+      missions.find((mission) => mission.officeLocationId === character.location_id)
+        ?.officeLocationId ?? null;
     return {
-      officeLocationId: missions.find(
-        (mission) => mission.officeLocationId === character.location_id,
-      )?.officeLocationId ?? null,
+      officeLocationId,
       missions: missions.map((mission) =>
         serializeMission(app, mission, completions, character, militaryRank),
       ),
       military,
       tokens: getMissionTokens(app.db),
+      blueprints: officeLocationId
+        ? listOfficeBlueprints(app.db, app.gameData, officeLocationId).map((offer) =>
+            serializeBlueprint(app, offer),
+          )
+        : [],
+      blueprintPoolSize: officeBlueprintPool(app.gameData).length,
       store: missionStoreOffers(app.gameData).map((offer) => {
         const item = app.gameData.items.items.find((entry) => entry.id === offer.itemId);
         return {
@@ -110,6 +140,25 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
     return {
       itemId: result.offer.itemId,
       qty: result.offer.qty,
+      tokens: result.tokens,
+      character: getCharacter(app.db),
+    };
+  });
+
+  app.post<{ Body: unknown }>('/api/missions/blueprints/buy', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const body = (req.body ?? {}) as { offerId?: unknown; currency?: unknown };
+    const offerId = typeof body.offerId === 'number' ? body.offerId : Number(body.offerId);
+    if (!Number.isInteger(offerId) || offerId < 1) {
+      return reply.status(400).send({ error: 'not_found' });
+    }
+    const currency = body.currency === 'tokens' ? 'tokens' : 'money';
+    const result = buyOfficeBlueprint(app.db, app.gameData, offerId, currency);
+    if (!result.ok) return reply.status(400).send({ error: result.error });
+    return {
+      itemId: result.offer.itemId,
+      money: result.money,
       tokens: result.tokens,
       character: getCharacter(app.db),
     };

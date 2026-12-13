@@ -951,7 +951,9 @@ export async function renderBattleMap(container, battleId, options = {}) {
                     .map(
                       ([key, action]) =>
                         `<button class="btn btn-secondary battle-btn" data-action="${action}" title="${t(
-                          `ui.battle.button.${key}`,
+                          key.startsWith('stance_')
+                            ? `ui.battle.stance_hint.${key.slice(7)}`
+                            : `ui.battle.button.${key}`,
                         )}" disabled>${
                           BUTTON_ICONS[key]
                             ? `<img class="ui-icon" src="/assets/icons/ui/${BUTTON_ICONS[key]}.png" alt="">`
@@ -1963,7 +1965,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       const cost = costFor(action ?? '');
       const badge = btn.querySelector('.battle-btn-cost');
       if (badge) badge.textContent = cost > 0 ? `[${cost}]` : '';
-      if (action === 'shoot' && playerArmBroken) {
+      if (action?.startsWith('stance_')) {
+        // v0.65: keep the stance effect hint on enabled buttons; the updater
+        // used to strip every title right after the initial render.
+        btn.title = t(`ui.battle.stance_hint.${action.slice(7)}`);
+      } else if (action === 'shoot' && playerArmBroken) {
         btn.title = t('battle.error.arm_broken');
       } else if (action === 'flare') {
         btn.title = t('ui.battle.button.flare_hint');

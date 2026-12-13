@@ -627,6 +627,13 @@ describe('battle attack UX', () => {
       (btn) => btn.dataset.action === 'flare',
     );
     expect(flareBtn.title).toBe('ui.battle.button.flare_hint');
+    for (const key of ['stand', 'crouch', 'run', 'cover']) {
+      const stanceBtn = [...container.querySelectorAll('.battle-btn')].find(
+        (btn) => btn.dataset.action === `stance_${key}`,
+      );
+      // v0.65: the update loop must not strip the effect hint.
+      expect(stanceBtn.title).toBe(`ui.battle.stance_hint.${key}`);
+    }
 
     mocks.hex.onHexClick({ q: 1, r: 0 });
     await new Promise((resolve) => setTimeout(resolve, 0));

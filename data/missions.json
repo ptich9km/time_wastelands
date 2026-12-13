@@ -1353,6 +1353,128 @@
         ],
         "tokens": 6
       }
+    },
+    {
+      "id": "pepel_sweep",
+      "nameKey": "mission.pepel_sweep.name",
+      "descriptionKey": "mission.pepel_sweep.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 4,
+      "maxLevel": 6,
+      "minRank": 2,
+      "fee": 90,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 3
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.pepel_sweep.room.1",
+          "mobIds": [
+            "marauder",
+            "bandit_brute"
+          ]
+        },
+        {
+          "nameKey": "mission.pepel_sweep.room.2",
+          "mobIds": [
+            "spore_hound",
+            "spore_hound"
+          ]
+        },
+        {
+          "nameKey": "mission.pepel_sweep.room.3",
+          "mobIds": [
+            "marauder",
+            "cultist"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 680,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          },
+          {
+            "itemId": "army_vest",
+            "qty": 1
+          }
+        ],
+        "tokens": 12
+      }
+    },
+    {
+      "id": "caravan_convoy_guard",
+      "nameKey": "mission.caravan_convoy_guard.name",
+      "descriptionKey": "mission.caravan_convoy_guard.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "ash_road",
+      "factionId": "china",
+      "minLevel": 4,
+      "maxLevel": 6,
+      "minRank": 2,
+      "fee": 85,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 3
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.caravan_convoy_guard.room.1",
+          "mobIds": [
+            "gray_widow",
+            "cultist"
+          ]
+        },
+        {
+          "nameKey": "mission.caravan_convoy_guard.room.2",
+          "mobIds": [
+            "spore_wolf",
+            "plague_hound"
+          ]
+        },
+        {
+          "nameKey": "mission.caravan_convoy_guard.room.3",
+          "mobIds": [
+            "marauder",
+            "bandit_brute"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 660,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_medium",
+            "qty": 2
+          },
+          {
+            "itemId": "drifter_cap",
+            "qty": 1
+          }
+        ],
+        "tokens": 12
+      }
     }
   ]
 }

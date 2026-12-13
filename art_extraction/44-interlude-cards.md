@@ -65,31 +65,30 @@ Deliver a single 2048x2048 PNG with the 4x4 grid, nothing else.
 
 ## Нарезка
 
-```bash
-python art_extraction/tools/sprite_tools.py cut-grid import/interlude_cards.png \
-  --out import/interlude_cards --cols 4 --rows 4 \
-  --canvas-w 512 --canvas-h 512 --figure-h 512 --align center \
-  --names 01_robbers,02_patrol,03_caravan_help,04_wounded_stalker,05_mutiny,06_radio_voice,07_smuggler,08_mine_collapse,09_reserve,10_reserve,11_reserve,12_reserve,13_reserve,14_reserve,15_reserve,16_watermark
-```
-
-Затем скопировать восемь рабочих карточек под runtime-именами:
+Лист — иллюстрации, а не спрайты: у ячеек нет прозрачного фона. `sprite_tools.py
+cut-grid` здесь **неподходящий** — он вырезает альфу по цвету угла и рвёт
+картинку. Ячейки режутся простым кропом скриптом:
 
 ```bash
-mkdir -p client/assets/interludes
-cp import/interlude_cards/01_robbers.png        client/assets/interludes/robbers.png
-cp import/interlude_cards/02_patrol.png         client/assets/interludes/patrol.png
-cp import/interlude_cards/03_caravan_help.png   client/assets/interludes/caravan_help.png
-cp import/interlude_cards/04_wounded_stalker.png client/assets/interludes/wounded_stalker.png
-cp import/interlude_cards/05_mutiny.png         client/assets/interludes/mutiny.png
-cp import/interlude_cards/06_radio_voice.png    client/assets/interludes/radio_voice.png
-cp import/interlude_cards/07_smuggler.png        client/assets/interludes/smuggler.png
-cp import/interlude_cards/08_mine_collapse.png  client/assets/interludes/mine_collapse.png
+python scripts/cut-interlude-cards.py
 ```
+
+```
+import/interlude_cards/<name>.png        рабочие ячейки 512×512
+client/assets/interludes/<artId>.png     восемь рабочих карточек
+```
+
+Скрипт проверяет, что лист квадратный 2048×2048, и копирует в runtime только
+ячейки 1–8. Присланный лист, кроме восьми заказанных сцен, нарисовал ещё семь
+пейзажных (ячейки 9–15) — они остаются в `import/interlude_cards/` как резерв;
+ячейка 16 с водяным знаком Qwen в runtime не попадает.
 
 ## Проверка
 
 - Размер каждой рабочей карточки — 512×512 (UI режет её в 16:9, поэтому
-  проверяйте именно центральную полосу).
+  проверяйте именно центральную полосу). `tests/v061-interludes.test.ts`
+  проверяет наличие файла под каждый `artId`, канвас 512×512 и отсутствие
+  лишних PNG в `client/assets/interludes/`.
 - Нет текста, рамок и водяного знака в ячейках 1–15.
 - Палитра и свет совпадают между кадрами: лист читается как один сет.
 - `artId` в `data/interludes.json` совпадает с именем файла. Если файла нет,
@@ -98,7 +97,10 @@ cp import/interlude_cards/08_mine_collapse.png  client/assets/interludes/mine_co
 
 ## Резерв
 
-Ячейки 9–15 — под следующие интерлюдии: обвал на дороге, ребёнок в руинах,
-предложение фракции, караван под обстрелом, налёт на склад, странник с
-документами, тихий городской рынок. Новые карточки добавляются в
-`data/interludes.json` без правок клиента.
+Ячейки 9–15 в присланном листе заполнены пейзажами (заказа были только сцены
+1–8): пустая трасса, руины, свалка, горный перевал, бочки на пустоши, эстакада,
+железная дорога. Актуальные имена — в `NAMES` у `scripts/cut-interlude-cards.py`
+(`09_open_road` … `15_railroad`). Это сырьё под будущие карточки: новая
+интерлюдия берёт `artId` из `data/interludes.json`, файл кладётся в
+`client/assets/interludes/<artId>.png`; клиент править не нужно. Если для сцены
+нужна своя иллюстрация, ячейки хватит на один новый лист, а не на семь.

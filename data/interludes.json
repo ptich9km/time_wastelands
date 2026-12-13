@@ -10,7 +10,12 @@
       "cooldownMinutes": 45,
       "expiresMinutes": 10,
       "conditions": {
-        "locationTypes": ["waste", "ruins", "road", "mine"],
+        "locationTypes": [
+          "waste",
+          "ruins",
+          "road",
+          "mine"
+        ],
         "safeZone": "no",
         "minDanger": 25,
         "minCarriedValue": 400,
@@ -21,7 +26,9 @@
           "id": "pay",
           "labelKey": "interlude.robbers.pay.label",
           "hintKey": "interlude.robbers.pay.hint",
-          "effects": { "resourcePercent": 30 }
+          "effects": {
+            "resourcePercent": 30
+          }
         },
         {
           "id": "refuse",
@@ -29,7 +36,10 @@
           "hintKey": "interlude.robbers.refuse.hint",
           "effects": {
             "battle": {
-              "mobIds": ["bandit_scout", "bandit_brute"],
+              "mobIds": [
+                "bandit_scout",
+                "bandit_brute"
+              ],
               "packSize": 3
             }
           }
@@ -39,7 +49,10 @@
           "labelKey": "interlude.robbers.name_faction.label",
           "hintKey": "interlude.robbers.name_faction.hint",
           "requires": {
-            "reputation": { "faction": "controller", "min": 20 }
+            "reputation": {
+              "faction": "controller",
+              "min": 20
+            }
           },
           "effects": {}
         }
@@ -63,14 +76,19 @@
           "id": "pay",
           "labelKey": "interlude.patrol.pay.label",
           "hintKey": "interlude.patrol.pay.hint",
-          "effects": { "money": -40 }
+          "effects": {
+            "money": -40
+          }
         },
         {
           "id": "documents",
           "labelKey": "interlude.patrol.documents.label",
           "hintKey": "interlude.patrol.documents.hint",
           "requires": {
-            "reputation": { "faction": "controller", "min": 10 }
+            "reputation": {
+              "faction": "controller",
+              "min": 10
+            }
           },
           "effects": {}
         },
@@ -80,8 +98,14 @@
           "hintKey": "interlude.patrol.resist.hint",
           "effects": {
             "heat": 1,
-            "reputation": { "faction": "controller", "amount": -10 },
-            "battle": { "patrolFaction": "controller", "packSize": 2 }
+            "reputation": {
+              "faction": "controller",
+              "amount": -10
+            },
+            "battle": {
+              "patrolFaction": "controller",
+              "packSize": 2
+            }
           }
         }
       ]
@@ -95,7 +119,11 @@
       "cooldownMinutes": 60,
       "expiresMinutes": 12,
       "conditions": {
-        "locationTypes": ["road", "camp", "waste"],
+        "locationTypes": [
+          "road",
+          "camp",
+          "waste"
+        ],
         "nearCaravan": true
       },
       "choices": [
@@ -105,17 +133,27 @@
           "hintKey": "interlude.caravan_help.escort.hint",
           "effects": {
             "money": 120,
-            "reputation": { "faction": "own", "amount": 5 }
+            "reputation": {
+              "faction": "own",
+              "amount": 5
+            }
           }
         },
         {
           "id": "buy",
           "labelKey": "interlude.caravan_help.buy.label",
           "hintKey": "interlude.caravan_help.buy.hint",
-          "requires": { "money": 100 },
+          "requires": {
+            "money": 100
+          },
           "effects": {
             "money": -100,
-            "items": [{ "itemId": "ammo_medium", "qty": 2 }]
+            "items": [
+              {
+                "itemId": "ammo_medium",
+                "qty": 2
+              }
+            ]
           }
         },
         {
@@ -124,10 +162,19 @@
           "hintKey": "interlude.caravan_help.rob.hint",
           "effects": {
             "heat": 1,
-            "reputation": { "faction": "controller", "amount": -15 },
+            "reputation": {
+              "faction": "controller",
+              "amount": -15
+            },
             "items": [
-              { "itemId": "ammo_medium", "qty": 3 },
-              { "itemId": "army_tag", "qty": 2 }
+              {
+                "itemId": "ammo_medium",
+                "qty": 3
+              },
+              {
+                "itemId": "army_tag",
+                "qty": 2
+              }
             ]
           }
         }
@@ -142,7 +189,11 @@
       "cooldownMinutes": 50,
       "expiresMinutes": 10,
       "conditions": {
-        "locationTypes": ["waste", "ruins", "road"],
+        "locationTypes": [
+          "waste",
+          "ruins",
+          "road"
+        ],
         "safeZone": "no",
         "minDanger": 20
       },
@@ -151,7 +202,9 @@
           "id": "help",
           "labelKey": "interlude.wounded_stalker.help.label",
           "hintKey": "interlude.wounded_stalker.help.hint",
-          "requires": { "itemId": "medkit" },
+          "requires": {
+            "itemId": "medkit"
+          },
           "effects": {
             "consumeItem": "medkit",
             "money": 60,
@@ -169,8 +222,16 @@
           "labelKey": "interlude.wounded_stalker.finish.label",
           "hintKey": "interlude.wounded_stalker.finish.hint",
           "effects": {
-            "items": [{ "itemId": "army_tag", "qty": 2 }],
-            "reputation": { "faction": "own", "amount": -5 }
+            "items": [
+              {
+                "itemId": "army_tag",
+                "qty": 2
+              }
+            ],
+            "reputation": {
+              "faction": "own",
+              "amount": -5
+            }
           }
         }
       ]
@@ -185,29 +246,42 @@
       "expiresMinutes": 15,
       "conditions": {
         "safeZone": "no",
-        "ownedLocation": { "minUnrest": 50 }
+        "ownedLocation": {
+          "minUnrest": 50
+        }
       },
       "choices": [
         {
           "id": "pay",
           "labelKey": "interlude.mutiny.pay.label",
           "hintKey": "interlude.mutiny.pay.hint",
-          "requires": { "money": 200 },
-          "effects": { "money": -200 }
+          "requires": {
+            "money": 200
+          },
+          "effects": {
+            "money": -200
+          }
         },
         {
           "id": "defend",
           "labelKey": "interlude.mutiny.defend.label",
           "hintKey": "interlude.mutiny.defend.hint",
           "effects": {
-            "battle": { "mobIds": ["marauder"], "packSize": 3 }
+            "battle": {
+              "mobIds": [
+                "marauder"
+              ],
+              "packSize": 3
+            }
           }
         },
         {
           "id": "abandon",
           "labelKey": "interlude.mutiny.abandon.label",
           "hintKey": "interlude.mutiny.abandon.hint",
-          "effects": { "loseOwnedLocation": true }
+          "effects": {
+            "loseOwnedLocation": true
+          }
         }
       ]
     },
@@ -220,7 +294,10 @@
       "cooldownMinutes": 180,
       "expiresMinutes": 15,
       "conditions": {
-        "minReputation": { "faction": "own", "min": 20 }
+        "minReputation": {
+          "faction": "own",
+          "min": 20
+        }
       },
       "choices": [
         {
@@ -229,7 +306,11 @@
           "hintKey": "interlude.radio_voice.accept.hint",
           "effects": {
             "money": 150,
-            "reputation": { "faction": "own", "amount": 5 }
+            "reputation": {
+              "faction": "own",
+              "amount": 5
+            },
+            "startQuest": "radio_deal"
           }
         },
         {
@@ -249,17 +330,27 @@
       "cooldownMinutes": 90,
       "expiresMinutes": 10,
       "conditions": {
-        "locationTypes": ["city", "camp"]
+        "locationTypes": [
+          "city",
+          "camp"
+        ]
       },
       "choices": [
         {
           "id": "buy",
           "labelKey": "interlude.smuggler.buy.label",
           "hintKey": "interlude.smuggler.buy.hint",
-          "requires": { "money": 180 },
+          "requires": {
+            "money": 180
+          },
           "effects": {
             "money": -180,
-            "items": [{ "itemId": "rare_crystal", "qty": 1 }]
+            "items": [
+              {
+                "itemId": "rare_crystal",
+                "qty": 1
+              }
+            ]
           }
         },
         {
@@ -289,8 +380,14 @@
           "hintKey": "interlude.mine_collapse.dig.hint",
           "effects": {
             "items": [
-              { "itemId": "scrap_metal", "qty": 3 },
-              { "itemId": "army_tag", "qty": 1 }
+              {
+                "itemId": "scrap_metal",
+                "qty": 3
+              },
+              {
+                "itemId": "army_tag",
+                "qty": 1
+              }
             ]
           }
         },
@@ -298,6 +395,126 @@
           "id": "leave",
           "labelKey": "interlude.mine_collapse.leave.label",
           "hintKey": "interlude.mine_collapse.leave.hint",
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "open_road",
+      "titleKey": "interlude.open_road.title",
+      "bodyKey": "interlude.open_road.body",
+      "artId": "open_road",
+      "weight": 8,
+      "cooldownMinutes": 45,
+      "expiresMinutes": 10,
+      "conditions": {
+        "locationTypes": [
+          "road"
+        ],
+        "safeZone": "no",
+        "minDanger": 10,
+        "controller": "any"
+      },
+      "choices": [
+        {
+          "id": "search",
+          "labelKey": "interlude.open_road.search.label",
+          "hintKey": "interlude.open_road.search.hint",
+          "requires": {},
+          "effects": {
+            "items": [
+              {
+                "itemId": "scrap_metal",
+                "qty": 2
+              },
+              {
+                "itemId": "polymer",
+                "qty": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "drive",
+          "labelKey": "interlude.open_road.drive.label",
+          "hintKey": "interlude.open_road.drive.hint",
+          "requires": {},
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "ruin_cache",
+      "titleKey": "interlude.ruin_cache.title",
+      "bodyKey": "interlude.ruin_cache.body",
+      "artId": "ruins",
+      "weight": 8,
+      "cooldownMinutes": 50,
+      "expiresMinutes": 10,
+      "conditions": {
+        "locationTypes": [
+          "ruins"
+        ],
+        "safeZone": "no",
+        "minDanger": 20,
+        "controller": "any"
+      },
+      "choices": [
+        {
+          "id": "open",
+          "labelKey": "interlude.ruin_cache.open.label",
+          "hintKey": "interlude.ruin_cache.open.hint",
+          "requires": {},
+          "effects": {
+            "openPoi": true
+          }
+        },
+        {
+          "id": "leave",
+          "labelKey": "interlude.ruin_cache.leave.label",
+          "hintKey": "interlude.ruin_cache.leave.hint",
+          "requires": {},
+          "effects": {}
+        }
+      ]
+    },
+    {
+      "id": "scrap_dealer",
+      "titleKey": "interlude.scrap_dealer.title",
+      "bodyKey": "interlude.scrap_dealer.body",
+      "artId": "junkyard",
+      "weight": 8,
+      "cooldownMinutes": 45,
+      "expiresMinutes": 10,
+      "conditions": {
+        "locationTypes": [
+          "waste"
+        ],
+        "safeZone": "no",
+        "minDanger": 15,
+        "controller": "any"
+      },
+      "choices": [
+        {
+          "id": "buy",
+          "labelKey": "interlude.scrap_dealer.buy.label",
+          "hintKey": "interlude.scrap_dealer.buy.hint",
+          "requires": {},
+          "effects": {
+            "money": -90,
+            "items": [
+              {
+                "itemId": "ammo_medium",
+                "qty": 2
+              }
+            ]
+          }
+        },
+        {
+          "id": "leave",
+          "labelKey": "interlude.scrap_dealer.leave.label",
+          "hintKey": "interlude.scrap_dealer.leave.hint",
+          "requires": {},
           "effects": {}
         }
       ]

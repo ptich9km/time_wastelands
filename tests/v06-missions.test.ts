@@ -389,7 +389,7 @@ describe('missions: API', () => {
       run: unknown;
     };
     expect(body.officeLocationId).toBe('soviet_base');
-    expect(body.missions).toHaveLength(18);
+    expect(body.missions).toHaveLength(20);
     expect(body.military.totalMissions).toBe(0);
     expect(body.missions.find((m) => m.id === 'pepel_highway')!.minRank).toBe(1);
     expect(body.run).toBeNull();

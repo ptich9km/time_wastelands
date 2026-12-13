@@ -511,6 +511,12 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(400).send({ error: 'no_character' });
     }
+    // A battle is instanced too: leaving it used to update location_id and
+    // orphan the fight, which then blocked every mission with `active_battle`
+    // while no screen could reach it. Close the fight first.
+    if (getActiveBattleForParticipant(app.db, character.id)) {
+      return reply.status(409).send({ error: 'battle_already_active' });
+    }
     // v0.2-C2b-fix: a dungeon run is instanced — leaving it would allow free
     // healing at a city and a resume from anywhere. Exit or finish first.
     if (getActiveRun(app.db)) {

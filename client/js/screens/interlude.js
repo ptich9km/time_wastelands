@@ -31,6 +31,7 @@ import { getLang, t } from '../i18n.js';
  * @property {number} resourcesLost
  * @property {boolean} poiGranted
  * @property {boolean} locationLost
+ * @property {boolean} questStarted
  */
 
 /**
@@ -127,6 +128,7 @@ function reportLines(report) {
     );
   }
   if (report.poiGranted) lines.push(t('ui.interlude.reward.poi'));
+  if (report.questStarted) lines.push(t('ui.interlude.reward.quest'));
   if (report.locationLost) lines.push(t('ui.interlude.reward.location_lost'));
   if (report.itemsSkipped.length > 0) lines.push(t('ui.interlude.overflow'));
   return lines;

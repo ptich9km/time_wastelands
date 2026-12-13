@@ -1044,7 +1044,15 @@ async function init() {
         await loadCharacter().catch(() => null);
         if (character) {
           if (battleParam) go('battle-map', battleParam);
-          else openDefaultScreen();
+          else {
+            // A fight owns the tab: restore it instead of opening a city screen
+            // on top of an alive battle the server still holds.
+            const active = await Promise.resolve(getActiveBattle()).catch(() => null);
+            const activeId =
+              active?.status === 200 ? active.data?.state?.id ?? null : null;
+            if (activeId) go('battle-map', activeId);
+            else openDefaultScreen();
+          }
           return;
         }
       }
