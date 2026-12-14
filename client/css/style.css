@@ -11395,3 +11395,45 @@ body:has(.craft-screen) .screen {
 .battle-map-shell[data-gather-cursor] .battle-map-svg * {
   cursor: inherit;
 }
+
+
+/* v0.72: murderer/outlaw rows flash dark in the chronicle (chat) and nearby
+   list; such targets can be attacked without a reputation/heat penalty. */
+.feed-row.tone-murder {
+  border-left-color: #5c1f2b;
+  background: linear-gradient(90deg, rgba(28, 8, 12, 0.92), rgba(70, 18, 26, 0.55));
+  animation: outlawFlash 1.15s ease-in-out infinite alternate;
+}
+.feed-row.tone-murder .feed-row-head strong {
+  color: #e6c7cd;
+  text-shadow: 0 0 8px rgba(160, 40, 60, 0.55);
+}
+.nearby-row.actor-outlaw {
+  border: 1px solid #5c1f2b;
+  background: linear-gradient(90deg, rgba(28, 8, 12, 0.9), rgba(64, 16, 24, 0.55));
+  animation: outlawFlash 1.15s ease-in-out infinite alternate;
+}
+.actor-outlaw-label {
+  color: #f0b8c2;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 0 6px rgba(170, 40, 60, 0.7);
+}
+@keyframes outlawFlash {
+  0% {
+    background-color: rgba(12, 6, 8, 0.85);
+    box-shadow: inset 0 0 0 1px rgba(60, 14, 22, 0.3);
+  }
+  100% {
+    background-color: rgba(72, 16, 26, 0.72);
+    box-shadow: inset 0 0 12px rgba(150, 30, 50, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .feed-row.tone-murder,
+  .nearby-row.actor-outlaw {
+    animation: none;
+  }
+}

@@ -62,8 +62,13 @@ import {
 } from '../game/world/blockades';
 import { createBattle, getActiveBattleForParticipant, listActiveBattles, listActiveBattlesInLocation } from '../db/battle-repo';
 import { onExplore } from '../game/entities/quest';
-import type { Lang } from '../i18n';
+import { t, type Lang } from '../i18n';
 import { isSafeZoneLocation } from '../game/world/safe-zone';
+import {
+  buildHostileCityDefenders,
+  hostileCityController,
+} from '../game/world/hostile-city';
+import { isAgentOutlaw, isCharacterOutlaw } from '../game/entities/outlaw';
 import { sectorSummaries } from '../game/world/sectors';
 
 // Public location shape for the map screen — no description/ambients/art/spawn data.
@@ -321,6 +326,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         isLan: false,
         isAgent: true,
         advanced: agent.level >= 10,
+        outlaw: isAgentOutlaw(agent),
       };
     });
     // v0.5-fix: the current character is part of "Players nearby" as well. The
@@ -340,6 +346,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
           hpMax: character.hp_max,
           isPlayer: true,
           isLan: false,
+          outlaw: isCharacterOutlaw(character),
         }
       : null;
     const lanPlayers = listPresentCharacters(app.db, loc.id, character.id).map((entry) => {
@@ -424,6 +431,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         Math.max(0, loc.dangerLevel + (activeEvent?.event.dangerMod ?? 0)),
       ),
       controllingFaction: loc.controllingFaction ?? null,
+      hostileCity: hostileCityController(app.db, app.gameData, character, loc),
       activeControllerId: control.controllerId,
       activeFaction: activeFaction
         ? { id: activeFaction.id, nameKey: activeFaction.nameKey, icon: activeFaction.icon }
@@ -534,6 +542,71 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
 
     // Stage 7: an encounter may trigger on arrival, before the location update.
     const target = world.locations.find((l) => l.id === targetId)!;
+
+    // v0.72: hostile faction city. Guards and local faction members attack on
+    // arrival instead of letting an enemy-faction character walk in freely.
+    const hostileController = hostileCityController(app.db, app.gameData, character, target);
+    if (hostileController) {
+      const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const defenders = buildHostileCityDefenders(
+        app.db,
+        app.gameData,
+        character,
+        target,
+        hostileController,
+      );
+      const battle = buildBattleState(
+        app.db,
+        world,
+        { ...character, location_id: targetId },
+        defenders.mobs,
+        lang,
+        app.gameData.items.items,
+        [],
+        app.gameData.battleConfig,
+        getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+        [],
+        undefined,
+        undefined,
+        undefined,
+        app.gameData.armorSets,
+        undefined,
+        undefined,
+        FIELD_MAP_SIZE,
+      );
+      battle.context.hostileCityId = targetId;
+      battle.context.hostileCityFactionId = hostileController;
+      battle.context.patrolLevel = defenders.patrolLevel;
+      const factionNameKey = getFaction(hostileController)?.nameKey ?? hostileController;
+      battle.log.push({
+        round: 1,
+        actor: 'system',
+        type: 'system',
+        text: t('battle.log.hostile_city_attack', lang, {
+          city: t(target.nameKey, lang),
+          faction: t(factionNameKey, lang),
+        }),
+        meta: { hostileCityId: targetId, factionId: hostileController },
+        createdAt: new Date().toISOString(),
+      });
+      createBattle(app.db, battle);
+      const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
+      markVisited(app.db, targetId);
+      openNeighbors(app.db, targetId, world);
+      onExplore(app.db, targetId, app.gameData.quests.quests);
+      return {
+        character: updated,
+        fromLocationId: character.location_id,
+        toLocationId: targetId,
+        battle,
+        hostileCity: {
+          cityId: targetId,
+          factionId: hostileController,
+          nameKey: target.nameKey,
+          factionNameKey,
+        },
+      };
+    }
 
     // v0.11: fixed blockade. Unlike a random encounter, this is deterministic:
     // the same roster blocks the road until a victory clears it globally.

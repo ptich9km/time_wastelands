@@ -19,6 +19,7 @@ import { canFitEntries } from '../game/items/capacity';
 import { updateCharacter } from '../db/character-repo';
 import type { Lang } from '../i18n';
 import { isSafeZoneLocation } from '../game/world/safe-zone';
+import { isAgentOutlaw } from '../game/entities/outlaw';
 
 export async function agentRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Params: { id: string }; Body: unknown; Querystring: { lang?: string } }>(
@@ -72,13 +73,16 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
         undefined,
         FIELD_MAP_SIZE,
       );
-      // Reputation and front tokens settle after a victory, like a patrol.
-      if (agent.factionId) battle.context.factionVictimId = agent.factionId;
+      // v0.72: an outlaw agent may be attacked freely — no faction/heat
+      // penalty is attached to the battle context.
+      const outlaw = isAgentOutlaw(agent);
+      if (agent.factionId && !outlaw) battle.context.factionVictimId = agent.factionId;
       createBattle(app.db, battle);
       return reply.status(201).send({
         battleId: battle.id,
         agentId: agent.id,
         factionId: agent.factionId,
+        outlaw,
       });
     },
   );

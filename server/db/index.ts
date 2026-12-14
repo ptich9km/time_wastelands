@@ -128,6 +128,12 @@ export function openDb(dbFile: string): Database.Database {
 
   // Existing databases predate later stages: CREATE TABLE IF NOT EXISTS does
   // not add new columns, so migrate them explicitly and only once.
+  const worldAgentColumns = new Set(
+    (db.prepare("PRAGMA table_info('world_agents')").all() as { name: string }[]).map((c) => c.name),
+  );
+  if (worldAgentColumns.size > 0 && !worldAgentColumns.has('outlaw_until')) {
+    db.exec('ALTER TABLE world_agents ADD COLUMN outlaw_until TEXT NULL');
+  }
   const characterColumns = new Set(
     (db.prepare("PRAGMA table_info('characters')").all() as { name: string }[]).map((c) => c.name),
   );
@@ -140,6 +146,9 @@ export function openDb(dbFile: string): Database.Database {
   }
   if (!characterColumns.has('last_regen_at')) {
     db.exec('ALTER TABLE characters ADD COLUMN last_regen_at TEXT NULL');
+  }
+  if (!characterColumns.has('outlaw_until')) {
+    db.exec('ALTER TABLE characters ADD COLUMN outlaw_until TEXT NULL');
   }
   if (!characterColumns.has('perk_points')) {
     db.exec('ALTER TABLE characters ADD COLUMN perk_points INTEGER NOT NULL DEFAULT 0');

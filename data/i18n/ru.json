@@ -5514,5 +5514,10 @@
   "ui.craft.food_battle": "В бою: +{ap} ОД на {rounds} раунд(а)",
   "ui.battle.forage.hint_ready": "Кликните, чтобы собрать",
   "ui.battle.forage.hint_far": "Подойдите ближе, чтобы собрать",
-  "ui.battle.forage.hint_no_ap": "Не хватает ОД на сбор"
+  "ui.battle.forage.hint_no_ap": "Не хватает ОД на сбор",
+  "ui.feed.player_kill": "{killer} убил {target} в {location}.",
+  "ui.feed.unknown_target": "кого-то",
+  "ui.location.players.outlaw": "Убийца — можно напасть без штрафа за нападение",
+  "ui.location.players.outlaw_short": "Убийца",
+  "battle.log.hostile_city_attack": "Враждебный город {city} ({faction}): стража и местные атакуют!"
 }

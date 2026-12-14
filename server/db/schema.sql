@@ -68,6 +68,8 @@ CREATE TABLE IF NOT EXISTS characters (
   last_rest_at TEXT NULL,
   -- v0.10: last online out-of-battle regeneration tick (ISO string).
   last_regen_at TEXT NULL,
+  -- v0.72: ISO timestamp until which the character is marked as a murderer.
+  outlaw_until TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   CHECK (str >= 1 AND str <= 50),
@@ -403,7 +405,9 @@ CREATE TABLE IF NOT EXISTS world_agents (
   stamina INTEGER NOT NULL DEFAULT 100,
   dead_at TEXT NULL,
   respawn_at TEXT NULL,
-  last_tick_at TEXT NULL
+  last_tick_at TEXT NULL,
+  -- v0.72: ISO timestamp until which the simulated player is an outlaw.
+  outlaw_until TEXT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_world_agents_location ON world_agents(location_id);
 CREATE INDEX IF NOT EXISTS idx_world_agents_dead ON world_agents(dead_at);

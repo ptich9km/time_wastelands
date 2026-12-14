@@ -23,6 +23,7 @@ export interface WorldAgent {
   deadAt: string | null;
   respawnAt: string | null;
   lastTickAt: string | null;
+  outlawUntil: string | null;
 }
 
 interface AgentRow {
@@ -44,6 +45,7 @@ interface AgentRow {
   dead_at: string | null;
   respawn_at: string | null;
   last_tick_at: string | null;
+  outlaw_until: string | null;
 }
 
 function toAgent(row: AgentRow): WorldAgent {
@@ -66,6 +68,7 @@ function toAgent(row: AgentRow): WorldAgent {
     deadAt: row.dead_at,
     respawnAt: row.respawn_at,
     lastTickAt: row.last_tick_at,
+    outlawUntil: row.outlaw_until ?? null,
   };
 }
 
@@ -101,8 +104,9 @@ export function insertAgent(
     .prepare(
       `INSERT INTO world_agents
          (name_key, profession, archetype, level, xp, hp, hp_max, location_id, home_id,
-          faction_id, wealth, gear_tier, aggression, stamina, dead_at, respawn_at, last_tick_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          faction_id, wealth, gear_tier, aggression, stamina, dead_at, respawn_at, last_tick_at,
+          outlaw_until)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       agent.nameKey,
@@ -122,6 +126,7 @@ export function insertAgent(
       agent.deadAt,
       agent.respawnAt,
       agent.lastTickAt,
+      agent.outlawUntil ?? null,
     );
   return Number(info.lastInsertRowid);
 }
@@ -131,7 +136,7 @@ export function saveAgent(db: Database.Database, agent: WorldAgent): void {
     `UPDATE world_agents SET
        level = ?, xp = ?, hp = ?, hp_max = ?, location_id = ?, faction_id = ?,
        wealth = ?, gear_tier = ?, aggression = ?, stamina = ?, dead_at = ?,
-       respawn_at = ?, last_tick_at = ?
+       respawn_at = ?, last_tick_at = ?, outlaw_until = ?
      WHERE id = ?`,
   ).run(
     agent.level,
@@ -147,6 +152,7 @@ export function saveAgent(db: Database.Database, agent: WorldAgent): void {
     agent.deadAt,
     agent.respawnAt,
     agent.lastTickAt,
+    agent.outlawUntil ?? null,
     agent.id,
   );
 }

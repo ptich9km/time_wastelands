@@ -5514,5 +5514,10 @@
   "ui.craft.food_battle": "In battle: +{ap} AP for {rounds} round(s)",
   "ui.battle.forage.hint_ready": "Click to gather",
   "ui.battle.forage.hint_far": "Move closer to gather",
-  "ui.battle.forage.hint_no_ap": "Not enough AP to gather"
+  "ui.battle.forage.hint_no_ap": "Not enough AP to gather",
+  "ui.feed.player_kill": "{killer} killed {target} in {location}.",
+  "ui.feed.unknown_target": "someone",
+  "ui.location.players.outlaw": "Murderer — can be attacked without an attack penalty",
+  "ui.location.players.outlaw_short": "Murderer",
+  "battle.log.hostile_city_attack": "Hostile city {city} ({faction}): guards and locals attack!"
 }

@@ -76,6 +76,7 @@ import {
   type ResourceStreaks,
 } from './resources';
 import { rollFoodDrops } from './food-loot';
+import { markAgentOutlaw, recordPlayerMurders } from '../entities/outlaw';
 
 // Re-exported for callers that only need the type.
 export interface LootReward {
@@ -764,6 +765,7 @@ function syncJoinedParticipant(
     if (participant.hp < character.hp_current && state.context.missionId === undefined) {
       incrementSkill(db, 'armor', config.skills.armor, perkBonuses.skillGrowthMult);
     }
+    recordPlayerMurders(db, character, state, mobs, state.context.locationId);
   } else if (state.status === 'defeat' && !isEnemy) {
     const moneyLost = character.money - Math.floor(character.money * 0.9);
     rewards.moneyLost = moneyLost;
@@ -773,6 +775,7 @@ function syncJoinedParticipant(
       money: Math.floor(character.money * 0.9),
       location_id: world.startLocationId,
       psi_current: participant.psi ?? character.psi_current,
+      outlaw_until: null,
     });
     // v0.6: death costs a share of the common resources.
     loseResourcesOnDeath(db, getCharacterPerkBonuses(db, perks).deathKeepRatio);
@@ -1126,6 +1129,7 @@ function syncAfterBattleInternal(
         money: Math.floor(current.money * 0.9),
         location_id: missionOffice ?? world.startLocationId,
         psi_current: player?.psi ?? current.psi_current,
+        outlaw_until: null,
       });
       // v0.2-C2a: a defeat ends the dungeon run — the player is already in the
       // starting city, so the run cannot be resumed.
@@ -1151,12 +1155,24 @@ function syncAfterBattleInternal(
         const item = items.find((candidate) => candidate.id === entry.itemId);
         return sum + entry.qty * (item?.price ?? 0);
       }, 0);
+      const markedKillers = new Set<number>();
       for (const participant of state.participants) {
         if (!participant.refId?.startsWith('agent_') || participant.hp <= 0) continue;
         const agent = getAgent(db, Number(participant.refId.slice('agent_'.length)));
         if (!agent) continue;
         agent.wealth += Math.floor(lostValue * 0.5);
         agent.aggression = Math.min(100, agent.aggression + 10);
+        // v0.72: the surviving bot that killed the player becomes an outlaw.
+        markAgentOutlaw(db, agent, Date.now());
+        if (!markedKillers.has(agent.id)) {
+          markedKillers.add(agent.id);
+          addFeedEvent(db, 'agent_kill', {
+            nameKey: agent.nameKey,
+            targetName: current.name,
+            locationId: agent.locationId,
+            locationNameKey: `location.${agent.locationId}.name`,
+          });
+        }
         saveAgent(db, agent);
       }
       if (lostResources.length > 0) {
@@ -1180,6 +1196,12 @@ function syncAfterBattleInternal(
       ) {
         failMissionRun(db, state.context.missionRunId);
       }
+    }
+
+    // v0.72: a player-side victory over human enemies marks the host outlaw
+    // and writes a dark chronicle line.
+    if (state.status === 'victory') {
+      recordPlayerMurders(db, character, state, mobs, state.context.locationId);
     }
 
     // v0.2-B3: armor is learned by taking hits — exactly one use per battle

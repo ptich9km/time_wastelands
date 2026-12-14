@@ -18,6 +18,7 @@ import { ensureRightRail } from './right-rail.js';
  * @property {boolean} [isLan]
  * @property {boolean} [isAgent]
  * @property {boolean} [advanced]
+ * @property {boolean} [outlaw]
  * @property {string} [factionId]
  * @property {string} [factionNameKey]
  * @property {string} [archetype]
@@ -125,6 +126,7 @@ function nearbySignature(loc) {
         actor.isLan ? 'l' : '',
         actor.isAgent ? 'a' : '',
         actor.advanced ? 'v' : '',
+        actor.outlaw ? 'o' : '',
         actor.factionId ?? '',
       ].join(':'),
     )
@@ -253,7 +255,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   const row = document.createElement('div');
   row.className = `actor-row nearby-row${
     actor.isPlayer ? ' actor-self' : ''
-  }${actor.isLan ? ' actor-lan-row' : ''}`;
+  }${actor.isLan ? ' actor-lan-row' : ''}${actor.outlaw ? ' actor-outlaw' : ''}`;
 
   const badge = document.createElement('span');
   badge.className = 'actor-faction';
@@ -307,6 +309,12 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     ai.textContent = ` ${t('ui.location.players.agent')}`;
     name.append(ai);
   }
+  if (actor.outlaw) {
+    const outlaw = document.createElement('span');
+    outlaw.className = 'actor-outlaw-label';
+    outlaw.textContent = ` ${t('ui.location.players.outlaw_short')}`;
+    name.append(outlaw);
+  }
 
   const meta = document.createElement('div');
   meta.className = 'actor-meta nearby-meta';
@@ -336,6 +344,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       : `${t(actor.factionNameKey ?? '')} · ${t('ui.location.players.reputation', { rep: reputation })}`,
   );
   if (actor.profession) tooltip.push(t(`profession.${actor.profession}.name`));
+  if (actor.outlaw) tooltip.push(t('ui.location.players.outlaw'));
   tooltip.push(
     `${t('ui.location.players.meta', { level: actor.level ?? 0 })} · ${status}`,
   );

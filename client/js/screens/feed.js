@@ -125,11 +125,31 @@ function feedText(entry) {
   }
   if (entry.kind === 'agent_kill') {
     const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
-    const target = typeof payload.targetNameKey === 'string' ? t(payload.targetNameKey) : '';
+    const target = typeof payload.targetNameKey === 'string'
+      ? t(payload.targetNameKey)
+      : typeof payload.targetName === 'string'
+        ? payload.targetName
+        : '';
     const location = typeof payload.locationNameKey === 'string'
       ? t(payload.locationNameKey)
       : '';
     return name && target ? t('ui.feed.agent_kill', { name, target, location }) : null;
+  }
+  if (entry.kind === 'player_kill') {
+    const killer = typeof payload.killerName === 'string' && payload.killerName
+      ? payload.killerName
+      : t('ui.feed.unknown_player');
+    const target = typeof payload.targetNameKey === 'string'
+      ? t(payload.targetNameKey)
+      : typeof payload.targetName === 'string' && payload.targetName
+        ? payload.targetName
+        : t('ui.feed.unknown_target');
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : typeof payload.locationId === 'string'
+        ? t(`location.${payload.locationId}.name`)
+        : t('ui.feed.unknown_location');
+    return t('ui.feed.player_kill', { killer, target, location });
   }
   if (entry.kind === 'agent_death') {
     const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
@@ -364,9 +384,14 @@ function paint(body, data) {
   for (const entry of data.events ?? []) {
     const text = feedText(entry);
     if (!text) continue;
+    const murder = entry.kind === 'player_kill' || entry.kind === 'agent_kill';
     addRow(
       chronicle.body,
-      entry.kind === 'mine_boss_killed' ? 'tone-loot' : 'tone-danger',
+      murder
+        ? 'tone-murder feed-murder'
+        : entry.kind === 'mine_boss_killed'
+          ? 'tone-loot'
+          : 'tone-danger',
       text,
       '',
       clock(entry.createdAt),

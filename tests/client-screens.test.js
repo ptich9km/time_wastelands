@@ -3619,3 +3619,101 @@ describe('v0.70 food crafting UI and character buff bar', () => {
     expect(buff.querySelector('.char-doll-buff-time').textContent).toMatch(/1:0[45]/);
   });
 });
+
+
+describe('v0.72 outlaw chronicle and nearby markers', () => {
+  it('flashes player and bot kill rows dark in the chronicle', async () => {
+    api.getFeed.mockResolvedValue({
+      status: 200,
+      data: {
+        now: '2026-12-15T10:00:00.000Z',
+        world: [],
+        bosses: [],
+        caravans: [],
+        battles: [],
+        events: [
+          {
+            id: 22,
+            kind: 'player_kill',
+            payload: {
+              killerId: 1,
+              killerName: 'Тест',
+              targetNameKey: 'mob.bandit_scout.name',
+              locationId: 'ash_road',
+              locationNameKey: 'location.ash_road.name',
+            },
+            createdAt: '2026-12-15T09:59:00.000Z',
+          },
+          {
+            id: 21,
+            kind: 'agent_kill',
+            payload: {
+              nameKey: 'agent.0.name',
+              targetName: 'Странник',
+              locationId: 'zarya',
+              locationNameKey: 'location.zarya.name',
+            },
+            createdAt: '2026-12-15T09:58:00.000Z',
+          },
+        ],
+      },
+    });
+    await renderFeed(root, { onBack: vi.fn() });
+    disposeFeedScreen();
+    const rows = [...root.querySelectorAll('.feed-row.tone-murder.feed-murder')];
+    expect(rows).toHaveLength(2);
+    expect(root.textContent).toContain(
+      t('ui.feed.player_kill', {
+        killer: 'Тест',
+        target: t('mob.bandit_scout.name'),
+        location: t('location.ash_road.name'),
+      }),
+    );
+    expect(root.textContent).toContain(
+      t('ui.feed.agent_kill', {
+        name: t('agent.0.name'),
+        target: 'Странник',
+        location: t('location.zarya.name'),
+      }),
+    );
+  });
+
+  it('marks an outlaw AI bot dark in the nearby list and explains the free attack', async () => {
+    const loc = {
+      id: 'ash_road',
+      nameKey: 'location.ash_road.name',
+      type: 'road',
+      dangerLevel: 10,
+      connections: [],
+      actors: [],
+      lanPlayers: [],
+      player: null,
+      agents: [
+        {
+          id: 3,
+          nameKey: 'agent.0.name',
+          factionId: 'soviet',
+          factionNameKey: 'faction.soviet.name',
+          icon: '☭',
+          archetype: 'killer',
+          profession: 'mercenary',
+          level: 5,
+          hp: 50,
+          hpMax: 50,
+          isAgent: true,
+          advanced: false,
+          outlaw: true,
+        },
+      ],
+      activeBattles: [],
+      activeControllerId: null,
+      controllingFaction: 'soviet',
+    };
+    await renderNearbyPanel(loc, { refreshMs: 0 });
+    const row = document.querySelector('.nearby-row.actor-outlaw');
+    expect(row).toBeTruthy();
+    expect(row.textContent).toContain(t('ui.location.players.outlaw_short'));
+    expect(row.dataset.tooltip).toContain(t('ui.location.players.outlaw'));
+    disposeNearbyPanel();
+  });
+});

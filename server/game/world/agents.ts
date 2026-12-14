@@ -32,6 +32,7 @@ import {
 } from '../../db/agent-item-repo';
 import { runWithCharacter } from '../../db/context';
 import { addFeedEvent } from '../../db/feed-repo';
+import { markAgentOutlaw } from '../entities/outlaw';
 import { getReputation } from '../../db/faction-repo';
 import { getFactionStrategy, saveFactionStrategy } from '../../db/strategy-repo';
 import { effectiveControllerId } from './control';
@@ -284,6 +285,7 @@ export function ensureAgents(
         deadAt: null,
         respawnAt: null,
         lastTickAt: null,
+        outlawUntil: null,
       });
       seedAgentStock(db, agentId, archetype);
     }
@@ -306,6 +308,7 @@ function levelUp(agent: WorldAgent): boolean {
 
 function killAgent(agent: WorldAgent, now: number, rng: () => number): void {
   agent.deadAt = new Date(now).toISOString();
+  agent.outlawUntil = null;
   agent.respawnAt = new Date(
     now + DEATH_MIN_MS + Math.floor(rng() * (DEATH_MAX_MS - DEATH_MIN_MS)),
   ).toISOString();
@@ -318,6 +321,7 @@ function killAgent(agent: WorldAgent, now: number, rng: () => number): void {
 function respawnAgent(agent: WorldAgent): void {
   agent.deadAt = null;
   agent.respawnAt = null;
+  agent.outlawUntil = null;
   agent.locationId = agent.homeId;
   agent.hp = hpFor(agent.level);
   agent.hpMax = agent.hp;
@@ -694,7 +698,11 @@ function tickAgent(
         lootAgentStock(db, gameData, agent, victim, rng);
         const stolen = Math.floor(victim.wealth * 0.3);
         victim.wealth -= stolen;
-        if (victim.hp <= 0) killAgent(victim, now, rng);
+        if (victim.hp <= 0) {
+          killAgent(victim, now, rng);
+          // v0.72: killing another simulated player marks the winner dark.
+          markAgentOutlaw(db, agent, now);
+        }
         agent.xp += victim.level * 15;
         agent.wealth += stolen;
         agent.aggression = Math.min(100, agent.aggression + 5);
