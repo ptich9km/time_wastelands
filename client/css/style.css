@@ -68,12 +68,14 @@ body {
 }
 
 body[data-screen='auth'] .topbar,
-body[data-screen='select'] .topbar {
+body[data-screen='select'] .topbar,
+body[data-screen='create'] .topbar {
   display: flex;
 }
 
 body[data-screen='auth'] .screen,
-body[data-screen='select'] .screen {
+body[data-screen='select'] .screen,
+body[data-screen='create'] .screen {
   padding-top: 16px;
 }
 

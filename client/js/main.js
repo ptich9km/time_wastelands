@@ -907,15 +907,17 @@ function updateHpBars(next) {
 }
 
 function renderMusicButton() {
-  const btn = document.getElementById('music-toggle');
-  if (!btn) return;
   const on = music.enabled;
-  btn.textContent = on ? '🎵' : '🔇';
-  btn.classList.toggle('off', !on);
-  btn.setAttribute('aria-pressed', String(on));
   const label = t(on ? 'ui.music.turn_off' : 'ui.music.turn_on');
-  btn.title = label;
-  btn.setAttribute('aria-label', label);
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('.music-btn')
+  )) {
+    btn.textContent = on ? '🎵' : '🔇';
+    btn.classList.toggle('off', !on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.title = label;
+    btn.setAttribute('aria-label', label);
+  }
 }
 
 async function init() {
@@ -1017,10 +1019,14 @@ async function init() {
   armAudioOnGesture();
   armMusicOnGesture();
   await setLang(initLang());
-  document.getElementById('music-toggle')?.addEventListener('click', () => {
-    music.setEnabled(!music.enabled);
-    renderMusicButton();
-  });
+  for (const btn of /** @type {NodeListOf<HTMLElement>} */ (
+    document.querySelectorAll('.music-btn')
+  )) {
+    btn.addEventListener('click', () => {
+      music.setEnabled(!music.enabled);
+      renderMusicButton();
+    });
+  }
   renderMusicButton();
 
   // v0.3: hold the game lock for the whole tab lifetime. A second tab waits

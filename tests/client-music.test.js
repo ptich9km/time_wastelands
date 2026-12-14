@@ -67,3 +67,13 @@ describe('v0.8 weighted soundtrack', () => {
     expect(MUSIC_CROSSFADE_SECONDS).toBeGreaterThan(0);
   });
 });
+
+describe('music toggle placement', () => {
+  it('is reachable on the account, select and character-creation screens', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'client', 'index.html'), 'utf8');
+    const css = fs.readFileSync(path.join(ROOT, 'client', 'css', 'style.css'), 'utf8');
+    expect(html).toContain('id="auth-music-toggle"');
+    expect(html.match(/music-btn/g) ?? []).toHaveLength(2);
+    expect(css).toMatch(/body\[data-screen='create'\] \.topbar\s*\{[^}]*display:\s*flex/);
+  });
+});
