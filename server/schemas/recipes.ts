@@ -8,6 +8,9 @@ import { IdSchema, I18nKey } from './common';
 export const RecipeRequirementsSchema = z.object({
   level: z.number().int().min(1).default(1),
   profession: IdSchema.optional(),
+  // v0.70: cooking skill rank (1 = 0..9 points, 2 = 10..19, ...). Recipes with
+  // this field are learned automatically when the cooking skill reaches it.
+  cooking: z.number().int().min(1).max(20).optional(),
 });
 export type RecipeRequirements = z.infer<typeof RecipeRequirementsSchema>;
 

@@ -1068,8 +1068,23 @@ export function crossValidate(data: GameData): void {
     if (!office || (office.type !== 'city' && !office.missionOffice)) {
       errors.push(`missions.${mission.id}: officeLocationId ${mission.officeLocationId} не город`);
     }
-    if (!locById.has(mission.battleLocationId)) {
+    const battlefield = locById.get(mission.battleLocationId);
+    if (!battlefield) {
       errors.push(`missions.${mission.id}: неизвестная battleLocationId ${mission.battleLocationId}`);
+    } else if (battlefield.type === 'city') {
+      errors.push(`missions.${mission.id}: battleLocationId ${mission.battleLocationId} не должен быть городом`);
+    } else {
+      // v0.66: the operation is a 1-2 hop trip from the office, not a march
+      // across the whole map. The distance also keeps the briefing honest:
+      // "we drop you nearby" must not mean four roads away.
+      const hops = locationDistances(data.world, mission.officeLocationId).get(
+        mission.battleLocationId,
+      );
+      if (hops === undefined || hops < 1 || hops > 2) {
+        errors.push(
+          `missions.${mission.id}: battleLocationId ${mission.battleLocationId} в ${hops ?? '?'} прыжках от ${mission.officeLocationId}, нужно 1-2`,
+        );
+      }
     }
     if (!factionIds.has(mission.factionId)) {
       errors.push(`missions.${mission.id}: неизвестная factionId ${mission.factionId}`);

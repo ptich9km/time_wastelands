@@ -47,10 +47,11 @@ export function getKnownRecipeIds(db: Database.Database): Set<string> {
   return new Set(rows.map((row) => row.recipe_id));
 }
 
-export function insertKnownRecipe(db: Database.Database, recipeId: string): void {
-  db.prepare(
+export function insertKnownRecipe(db: Database.Database, recipeId: string): boolean {
+  const res = db.prepare(
     'INSERT OR IGNORE INTO recipes_known (character_id, recipe_id) VALUES (?, ?)',
   ).run(activeCharacterId(db), recipeId);
+  return res.changes > 0;
 }
 
 export function getActiveCraftJob(db: Database.Database): CraftJobRow | null {

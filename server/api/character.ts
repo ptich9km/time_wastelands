@@ -24,6 +24,7 @@ import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getEquipped } from '../db/inventory-repo';
 import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { equippedStatBonuses } from '../game/items/stat-bonuses';
+import { getFoodBuffBonuses } from '../game/entities/food-buffs';
 import { applyOnlineRegen } from '../game/entities/regeneration';
 import {
   collectTerritoryIncome,
@@ -104,13 +105,17 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       getEquipped(app.db),
       app.gameData.items?.items ?? [],
     );
+    // v0.70: active cooked-food buff (one at a time, real-time expiry).
+    const allItems = app.gameData.items?.items ?? [];
+    const foodBuff = getFoodBuffBonuses(app.db, character.id, allItems, Date.now());
+    const foodStats = foodBuff.stats;
     const stats = {
-      str: character.str + gear.str + (setBonuses.stats.str ?? 0),
-      agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0),
-      int: character.int + gear.int + (setBonuses.stats.int ?? 0),
-      end: character.end + gear.end + (setBonuses.stats.end ?? 0),
-      per: character.per + gear.per + (setBonuses.stats.per ?? 0),
-      intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0),
+      str: character.str + gear.str + (setBonuses.stats.str ?? 0) + foodStats.str,
+      agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0) + foodStats.agi,
+      int: character.int + gear.int + (setBonuses.stats.int ?? 0) + foodStats.int,
+      end: character.end + gear.end + (setBonuses.stats.end ?? 0) + foodStats.end,
+      per: character.per + gear.per + (setBonuses.stats.per ?? 0) + foodStats.per,
+      intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0) + foodStats.intel,
     };
     const statBreakdown = Object.fromEntries(
       (['str', 'agi', 'int', 'end', 'per', 'intel'] as const).map((key) => [
@@ -119,6 +124,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           base: character[key],
           equipment: gear[key],
           armorSet: setBonuses.stats[key] ?? 0,
+          food: foodStats[key],
           profession: 0,
           total: stats[key],
         },
@@ -134,11 +140,16 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       calcHpMax(character.end + gear.end);
     const apSet = calcApMax(character.end + gear.end + (setBonuses.stats.end ?? 0)) -
       calcApMax(character.end + gear.end);
+    const hpFood = calcHpMax(stats.end) -
+      calcHpMax(character.end + gear.end + (setBonuses.stats.end ?? 0));
+    const apFood = calcApMax(stats.end) -
+      calcApMax(character.end + gear.end + (setBonuses.stats.end ?? 0));
     const hpProfession = professionBonuses.maxHpFlat;
     const apProfession = professionBonuses.apFlat;
-    // v0.9: 3/4/5-piece tiers add flat HP/AP on top of the END-derived delta.
-    const hpTotal = character.hp_max + hpDelta + setBonuses.hpFlat;
-    const apTotal = character.ap_max + apDelta + setBonuses.apFlat;
+    // v0.9: 3/4/5-piece tiers add flat HP/AP on top of the END-derived delta;
+    // v0.70 food adds its own END-derived and flat components.
+    const hpTotal = character.hp_max + hpDelta + setBonuses.hpFlat + foodBuff.hpFlat;
+    const apTotal = character.ap_max + apDelta + setBonuses.apFlat + foodBuff.apFlat;
     const levelTable = app.gameData.levelTable;
     const maxLevel = levelTable
       ? Math.max(...levelTable.levels.map((row) => row.level))
@@ -156,12 +167,12 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         ...stats,
         xpNext,
         maxLevel,
-        hp_max: character.hp_max + hpDelta + setBonuses.hpFlat,
+        hp_max: character.hp_max + hpDelta + setBonuses.hpFlat + foodBuff.hpFlat,
         hp_current: Math.min(
-          character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat),
-          character.hp_max + hpDelta + setBonuses.hpFlat,
+          character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat + foodBuff.hpFlat),
+          character.hp_max + hpDelta + setBonuses.hpFlat + foodBuff.hpFlat,
         ),
-        ap_max: character.ap_max + apDelta + setBonuses.apFlat,
+        ap_max: character.ap_max + apDelta + setBonuses.apFlat + foodBuff.apFlat,
         psi_max: psiMaxFor(character, setBonuses.psiMaxFlat),
         setBonuses,
         statBreakdown,
@@ -171,6 +182,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           perk: character.hp_max - hpBase - hpProfession,
           profession: hpProfession,
           set: hpSet + setBonuses.hpFlat,
+          food: hpFood + foodBuff.hpFlat,
           total: hpTotal,
         },
         apBreakdown: {
@@ -179,6 +191,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           perk: character.ap_max - apBase - apProfession,
           profession: apProfession,
           set: apSet + setBonuses.apFlat,
+          food: apFood + foodBuff.apFlat,
           total: apTotal,
         },
         professionBonuses: {
@@ -235,6 +248,9 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
         skills: battle
           ? getSkillsView(app.db, character.level, battle.skills)
           : getAllSkills(app.db),
+        // v0.70: active timed effects for the doll info bar. Omitted when none
+        // so old character payload contracts stay unchanged.
+        ...(foodBuff.active ? { activeBuffs: [foodBuff.active] } : {}),
       },
     };
   });

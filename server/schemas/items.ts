@@ -109,6 +109,15 @@ export const ConsumableBuffSchema = z.object({
   apBonus: z.number().int().min(1).max(50),
 });
 
+// v0.70: cooked food applies one persistent out-of-battle stat buff. Only one
+// food buff can be active at a time, so eating another dish replaces it.
+export const FoodBuffSchema = z.object({
+  stats: StatBonusesSchema.optional(),
+  hpFlat: z.number().int().min(0).max(200).default(0),
+  apFlat: z.number().int().min(0).max(50).default(0),
+  durationSeconds: z.number().int().min(10).max(86400),
+});
+
 export const ConsumableItemSchema = BaseItem.extend({
   type: z.literal('consumable'),
   effect: z.object({
@@ -120,6 +129,8 @@ export const ConsumableItemSchema = BaseItem.extend({
     psiRestore: z.number().int().min(0).optional(),
     durationRounds: z.number().int().min(1).optional(),
     buff: ConsumableBuffSchema.optional(),
+    // v0.70: dishes (food) carry a timed stat buff.
+    foodBuff: FoodBuffSchema.optional(),
   }),
 }).superRefine((item, ctx) => {
   if (item.effect.buff && item.effect.durationRounds === undefined) {

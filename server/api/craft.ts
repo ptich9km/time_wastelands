@@ -5,6 +5,8 @@ import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
 import { getInventory } from '../db/inventory-repo';
 import { getKnownRecipeIds } from '../db/craft-repo';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
+import { cookingSummary, ensureCookingRecipes } from '../game/entities/cooking';
 import {
   canCraft,
   claimCraft,
@@ -78,6 +80,7 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     }
     const recipes = app.gameData.recipes.recipes;
     ensureStarterRecipes(app.db, recipes);
+    ensureCookingRecipes(app.db, recipes);
     const known = getKnownRecipeIds(app.db);
     const inventory = getInventory(app.db);
     const held = getHeldRecipeIds(inventory, app.gameData.items.items);
@@ -131,6 +134,13 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       // v0.9: the workbench groups armor recipes by set and shows the 3/4/5
       // tier preview in a tooltip. The client needs the class tier table.
       armorSets: app.gameData.armorSets,
+      // v0.70: cooking skill progress and the next recipe unlocked by rank.
+      cooking: cookingSummary(
+        app.db,
+        character.level,
+        recipes,
+        app.gameData.battleConfig?.skills?.cooking,
+      ),
     };
   });
 
@@ -142,10 +152,16 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     const body = (req.body ?? {}) as { recipeId?: unknown };
     const recipeId = typeof body.recipeId === 'string' ? body.recipeId : '';
 
+    const growthMult = getCharacterPerkBonuses(
+      app.db,
+      app.gameData.perks?.perks ?? [],
+    ).skillGrowthMult;
     const result = craft(app.db, character, recipeId, app.gameData.recipes.recipes, {
       world: app.gameData.world,
       items: app.gameData.items.items,
       quests: app.gameData.quests.quests,
+      cookingConfig: app.gameData.battleConfig?.skills?.cooking,
+      skillGrowthMult: growthMult,
     });
     if (!result.ok) {
       return reply.status(400).send({
@@ -166,12 +182,17 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
     }
+    const growthMult = getCharacterPerkBonuses(
+      app.db,
+      app.gameData.perks?.perks ?? [],
+    ).skillGrowthMult;
     const result = claimCraft(
       app.db,
       app.gameData.recipes.recipes,
       Date.now(),
       app.gameData.items.items,
       app.gameData.quests.quests,
+      { config: app.gameData.battleConfig?.skills?.cooking, growthMult },
     );
     if (!result.ok) {
       return reply.status(400).send({

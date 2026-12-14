@@ -56,6 +56,7 @@ const MISSION_ERRORS = new Set([
  * @property {string} nameKey
  * @property {string} descriptionKey
  * @property {string} officeLocationId
+ * @property {string} battleLocationId
  * @property {number} minLevel
  * @property {number} maxLevel
  * @property {number} minRank
@@ -307,6 +308,11 @@ export async function renderMissions(container, options = {}) {
             ? t('ui.mission.fee', { fee: mission.fee })
             : t('ui.mission.fee_free'),
           t('ui.mission.rooms', { count: mission.roomsCount }),
+          mission.battleLocationId
+            ? t('ui.mission.battlefield', {
+                location: t(`location.${mission.battleLocationId}.name`),
+              })
+            : null,
         ].filter(Boolean).join(' · ')),
         el('p', 'mission-rewards', rewardLine(mission)),
         el('p', 'mission-objective', objectiveLine(mission)),

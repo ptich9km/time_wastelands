@@ -800,6 +800,26 @@ body:has(.battle-screen) .battle-map-svg {
   background: rgba(47, 90, 54, 0.55);
 }
 
+/* v0.66: stealth aggro radius on assassination missions. The ring is an
+   information overlay, never a click target. Crouching shrinks it and turns
+   its stroke green. */
+.battle-map-svg .aggro-ring {
+  fill: rgba(240, 190, 90, 0.05);
+  stroke: rgba(240, 190, 90, 0.55);
+  stroke-width: 1.3;
+  stroke-dasharray: 5 6;
+  pointer-events: none;
+}
+.battle-map-svg .aggro-ring[data-crouch='true'] {
+  stroke: rgba(150, 220, 180, 0.7);
+  stroke-dasharray: 3 7;
+}
+.battle-map-svg .aggro-ring.aware {
+  fill: rgba(210, 70, 60, 0.04);
+  stroke: rgba(230, 100, 80, 0.6);
+  stroke-dasharray: none;
+}
+
 /* v0.5: enemy-turn trail. Humanoid NPCs walk the route; monsters appear at the
    destination and the trail shows where they came from. */
 .battle-map-svg .npc-path-group {
@@ -997,4 +1017,31 @@ body:has(.battle-screen) .battle-side {
 body:has(.battle-screen) .battle-main {
   gap: 8px;
   padding-bottom: 8px;
+}
+
+
+/* v0.70: gatherable mushroom patches on the battlefield. */
+.battle-map-svg .battle-forage {
+  cursor: pointer;
+}
+.battle-map-svg .battle-forage-sprite {
+  filter: drop-shadow(0 0 4px rgba(140, 220, 110, 0.85));
+}
+.battle-map-svg .battle-forage-glow {
+  fill: rgba(120, 200, 90, 0.22);
+  stroke: rgba(170, 235, 120, 0.55);
+  stroke-width: 1;
+  animation: forageGlow 2.4s ease-in-out infinite alternate;
+}
+.battle-map-svg .battle-forage-marker {
+  fill: #b8e986;
+  font-weight: 700;
+  pointer-events: none;
+}
+@keyframes forageGlow {
+  0% { opacity: 0.45; }
+  100% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-map-svg .battle-forage-glow { animation: none; }
 }

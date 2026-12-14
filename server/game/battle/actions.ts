@@ -58,6 +58,7 @@ export const ActionSchema = z.discriminatedUnion('type', [
     to: HexCoordSchema.optional(),
   }),
   z.object({ type: z.literal('openCrate'), crateId: z.string().min(1) }),
+  z.object({ type: z.literal('gather'), forageableId: z.string().min(1) }),
   z.object({ type: z.literal('flee') }),
   z.object({ type: z.literal('endTurn') }),
   z.object({ type: z.literal('aim') }),
@@ -107,6 +108,9 @@ export type ActionError =
   | 'crate_not_found'
   | 'crate_opened'
   | 'crate_out_of_range'
+  | 'forage_not_found'
+  | 'forage_gathered'
+  | 'forage_out_of_range'
   | 'inventory_full'
   | 'needs_backpack'
   | 'invalid_action';
@@ -121,6 +125,8 @@ export type ActionResult =
       weaponCategoryHit?: string;
       // v0.6: a crate was opened; the service grants this to the opener.
       crateLoot?: { participantId: string; itemId: string; qty: number };
+      // v0.70: a mushroom patch was gathered; the service grants it too.
+      forageLoot?: { participantId: string; itemId: string; qty: number };
     }
   | {
       ok: false;

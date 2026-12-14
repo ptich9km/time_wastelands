@@ -178,13 +178,13 @@ describe('skills entity (v0.2-B3/B4)', () => {
   beforeEach(() => { db = makeDb(); });
   afterEach(() => db.close());
 
-  it('createCharacter создаёт 7 навыков 0/0', () => {
-    expect(getAllSkills(db)).toHaveLength(7);
+  it('createCharacter создаёт 8 навыков 0/0', () => {
+    expect(getAllSkills(db)).toHaveLength(8);
     for (const row of getAllSkills(db)) {
       expect(row.value).toBe(0);
       expect(row.uses).toBe(0);
     }
-    expect(SKILL_TYPES).toHaveLength(7);
+    expect(SKILL_TYPES).toHaveLength(8);
   });
 
   it('incrementSkill: первое очко — сразу, дальше нужен прогресс', () => {
@@ -403,7 +403,7 @@ describe('medicine skill (v0.2-B4)', () => {
     const res = await fetch(`${baseUrl}/api/skills`);
     expect(res.status).toBe(200);
     const data = (await res.json()) as { skills: Array<{ skillType: string; value: number; uses: number }> };
-    expect(data.skills).toHaveLength(7);
+    expect(data.skills).toHaveLength(8);
     expect(data.skills.map((s) => s.skillType)).toEqual([...SKILL_TYPES]);
   });
 

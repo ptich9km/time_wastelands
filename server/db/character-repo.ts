@@ -189,6 +189,7 @@ const CHILD_TABLES = [
   // v0.51: location_pois has character_id but no foreign key, so the cascade
   // never covered it. It is the only table where the manual list matters.
   'location_pois',
+  'character_buffs',
 ] as const;
 
 /** Deletes the character and every row scoped to it, in one transaction. */

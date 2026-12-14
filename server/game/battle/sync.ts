@@ -75,6 +75,7 @@ import {
   rollResourceDrops,
   type ResourceStreaks,
 } from './resources';
+import { rollFoodDrops } from './food-loot';
 
 // Re-exported for callers that only need the type.
 export interface LootReward {
@@ -367,6 +368,10 @@ function collectLoot(
       dropMultiplier: resourceDropMult,
     })) {
       add(drop.itemId, Math.max(1, Math.round(drop.qty * resourceQtyMult)));
+    }
+    // v0.70: ingredients and (rarely, from human NPCs) cooked dishes.
+    for (const drop of rollFoodDrops(mob, rng, { isGolden })) {
+      add(drop.itemId, drop.qty);
     }
   }
   // v0.2-B2a: the scavenger profession increases the amount of loot, rounded

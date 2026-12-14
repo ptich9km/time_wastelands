@@ -287,8 +287,8 @@ CREATE INDEX IF NOT EXISTS idx_character_contracts_status
 -- weapon_skills table.
 CREATE TABLE IF NOT EXISTS skills (
   character_id INTEGER NOT NULL,
-  skill_type TEXT NOT NULL CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine')),
-  value INTEGER NOT NULL DEFAULT 0 CHECK (value >= 0 AND value <= 100),
+  skill_type TEXT NOT NULL CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine','cooking')),
+  value INTEGER NOT NULL DEFAULT 0 CHECK (value >= 0 AND value <= 10000),
   uses INTEGER NOT NULL DEFAULT 0 CHECK (uses >= 0),
   PRIMARY KEY (character_id, skill_type),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
@@ -661,3 +661,17 @@ CREATE TABLE IF NOT EXISTS expedition_runs (
 );
 CREATE INDEX IF NOT EXISTS idx_expedition_runs_character_status
   ON expedition_runs(character_id, status);
+
+-- v0.70: one persistent food buff per character. Eating another dish replaces
+-- the row, so only one food effect can be active at a time.
+CREATE TABLE IF NOT EXISTS character_buffs (
+  character_id INTEGER PRIMARY KEY,
+  kind TEXT NOT NULL DEFAULT 'food',
+  item_id TEXT NOT NULL,
+  stats_json TEXT NOT NULL DEFAULT '{}',
+  hp_flat INTEGER NOT NULL DEFAULT 0,
+  ap_flat INTEGER NOT NULL DEFAULT 0,
+  started_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);

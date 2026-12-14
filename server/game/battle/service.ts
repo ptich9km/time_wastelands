@@ -42,6 +42,9 @@ import type { Mob } from '../../schemas/mobs';
 import { syncAfterBattle, type BattleRewards } from './sync';
 import { garrisonMobsForState } from '../world/garrison';
 import { spawnNextMissionWave } from './waves';
+import { alertStealthMobs, markStealthEnemies } from './stealth';
+import { rollBattleForage } from './forage';
+import { applyFoodBuff } from '../entities/food-buffs';
 
 // Elite and golden participants keep their boosted attack out of the engine's
 // reach (it looks mobs up by refId), so the engine gets adjusted definitions.
@@ -233,6 +236,13 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     if (objective.type === 'survive' && objective.rounds) {
       state.context.missionObjectiveRounds = objective.rounds;
     }
+    // v0.66: kill operations (assassinate and eliminate) are sneaking
+    // missions. Every enemy waits until a player steps into its perception
+    // radius or opens fire. Survive missions stay a straight defence.
+    if (objective.type !== 'survive') {
+      state.context.missionStealth = true;
+      markStealthEnemies(state.participants, mobs as Mob[]);
+    }
   }
   if (params.expedition) {
     state.context.expeditionRunId = params.expedition.runId;
@@ -248,6 +258,15 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     if (loot && hex) {
       state.crates = [{ id: 'crate_1', hex, ...loot, opened: false }];
     }
+  }
+  // v0.70: wild mushrooms grow on outdoor battlefields (not mines/dungeons).
+  if (!params.mine && !params.dungeonRun) {
+    const rng = params.rng ?? Math.random;
+    const location = gameData.world.locations.find(
+      (loc) => loc.id === (params.mission?.locationId ?? character.location_id),
+    );
+    const forest = location?.type === 'waste' || location?.type === 'ruins';
+    rollBattleForage(state, rng, forest ? 2 : 1);
   }
   createBattle(db, state);
   return { ok: true, state };
@@ -383,18 +402,29 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
 
   // v0.6: a mine crate is awarded to the player who opened it, not to the
   // battle host. The state already marks it opened, so a replay cannot double.
-  if (result.crateLoot) {
+  const picked = result.crateLoot ?? result.forageLoot;
+  if (picked) {
     const fit = canFitEntries(
       db,
-      [{ itemId: result.crateLoot.itemId, qty: result.crateLoot.qty }],
+      [{ itemId: picked.itemId, qty: picked.qty }],
       gameData.items.items,
     );
     if (!fit.ok) {
-      // The state is not persisted on an error, so the crate stays closed and
-      // the player can free a cell and try again.
+      // The state is not persisted on an error, so the crate/mushroom stays
+      // available and the player can free a cell and try again.
       return { ok: false, error: fit.error };
     }
-    addItem(db, result.crateLoot.itemId, result.crateLoot.qty);
+    addItem(db, picked.itemId, picked.qty);
+  }
+  // v0.70: eating a dish in battle also applies its persistent food buff.
+  if (action.type === 'useItem') {
+    const eaten = gameData.items.items.find((item) => item.id === action.itemId);
+    if (eaten?.type === 'consumable' && eaten.effect.foodBuff && actor.kind === 'player') {
+      const characterId = Number(actor.refId);
+      if (Number.isInteger(characterId) && characterId > 0) {
+        applyFoodBuff(db, characterId, eaten, Date.now());
+      }
+    }
   }
 
   // Stage 9 / v0.5-fix: a successful player shot grows the weapon skill.
@@ -410,6 +440,21 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
 
   let finalState = result.newState;
   const logEntries = [...result.logEntries];
+  // v0.66: a loud action breaks stealth for the direct target and everyone
+  // close enough to hear the shot or the blast.
+  if (finalState.context.missionStealth) {
+    if (action.type === 'shoot' || action.type === 'throw' || action.type === 'fireFlare') {
+      const center =
+        action.type === 'shoot'
+          ? actor.hex
+          : action.to ?? actor.hex;
+      alertStealthMobs({
+        participants: finalState.participants,
+        center,
+        targetId: 'targetId' in action ? action.targetId : undefined,
+      });
+    }
+  }
   if (
     action.type === 'endTurn' &&
     finalState.status === 'active' &&

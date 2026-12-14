@@ -22,6 +22,7 @@ import {
 import type { ArmorAngle } from './formulas';
 import { canMoveTo, hasLineOfSight, hasMeleePath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
+import { detectionRadius } from './stealth';
 import { hexDistance, hexEquals, hexKey, hexNeighbors, type HexCoord } from './hex';
 import type {
   AreaEffect,
@@ -884,6 +885,7 @@ export function applyAction(params: {
   // Stage 9: set on a successful player shot, consumed by the service layer.
   let weaponCategoryHit: string | undefined;
   let crateLoot: { participantId: string; itemId: string; qty: number } | undefined;
+  let forageLoot: { participantId: string; itemId: string; qty: number } | undefined;
   const push = (
     type: BattleLogType,
     text: string,
@@ -1574,6 +1576,7 @@ export function applyAction(params: {
             shot: true,
             targetId: target.id,
             damage: finalDamage,
+            ...(weapon.weaponCategory === 'melee' ? { melee: true } : {}),
             ...(rocket
               ? {
                   blast: {
@@ -2177,6 +2180,32 @@ export function applyAction(params: {
       break;
     }
 
+    case 'gather': {
+      const patch = next.forageables?.find((entry) => entry.id === action.forageableId);
+      if (!patch) return { ok: false, error: 'forage_not_found' };
+      if (patch.gathered) return { ok: false, error: 'forage_gathered' };
+      if (hexDistance(player.hex, patch.hex) > 1) {
+        return { ok: false, error: 'forage_out_of_range' };
+      }
+      const cost = config.apCosts.gather ?? 2;
+      if (player.ap < cost) return { ok: false, error: 'not_enough_ap' };
+      player.ap -= cost;
+      patch.gathered = true;
+      patch.gatheredBy = player.id;
+      const item = items.find((entry) => entry.id === patch.itemId);
+      push(
+        'info',
+        t('battle.log.mushroom_gathered', lang, {
+          item: item ? t(item.nameKey, lang) : patch.itemId,
+          qty: patch.qty,
+        }),
+        player.id,
+        { forageId: patch.id, itemId: patch.itemId, qty: patch.qty },
+      );
+      forageLoot = { participantId: player.id, itemId: patch.itemId, qty: patch.qty };
+      break;
+    }
+
     case 'flee': {
       if (player.position !== 'run') return { ok: false, error: 'cannot_flee' };
       const maxMobAgi = aliveMobs(next).reduce((max, p) => Math.max(max, p.stats.agi), 0);
@@ -2212,7 +2241,7 @@ export function applyAction(params: {
   if (next.status !== 'active') next.phase = 'finished';
   next.updatedAt = nowIso();
 
-  return { ok: true, newState: next, logEntries: entries, weaponCategoryHit, crateLoot };
+  return { ok: true, newState: next, logEntries: entries, weaponCategoryHit, crateLoot, forageLoot };
 }
 
 /**
@@ -2516,6 +2545,30 @@ export function runEnemyTurn(params: {
       continue;
     }
 
+    // v0.66: an unaware enemy stays out of the fight until a player enters its
+    // perception radius. Crouching halves that radius, so the player can slip
+    // past a guard; firing a shot wakes the target and everyone nearby.
+    if (next.context.missionStealth && mob.aware !== true) {
+      const nearest = visiblePlayers.reduce((closest, participant) =>
+        hexDistance(mob.hex, participant.hex) <
+        hexDistance(mob.hex, closest.hex)
+          ? participant
+          : closest,
+      );
+      const reach = detectionRadius(mob, nearest.position);
+      const sees = hexDistance(mob.hex, nearest.hex) <= reach &&
+        hasLineOfSight({
+          from: mob.hex,
+          to: nearest.hex,
+          obstacles: next.map.obstacles,
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        });
+      if (!sees) continue;
+      mob.aware = true;
+      push('info', t('battle.log.mob_spotted', lang, { mob: mobLabel }), mob.id);
+    }
+
     // Hard cap of 5 decisions per mob: protects against decision loops.
     for (
       let actionCount = 0;
@@ -2604,6 +2657,11 @@ export function runEnemyTurn(params: {
         const mobRocket =
           mobWeapon?.tags?.includes('rocket') === true ||
           mobWeapon?.tags?.includes('launcher') === true;
+        // v0.67: a bite/claw is not a gunshot. The client uses this flag to
+        // play the melee swipe instead of a firearm sample.
+        const mobMelee = mobWeapon
+          ? mobWeapon.weaponCategory === 'melee'
+          : def.attack.range <= 1;
         let rocketHitHex: HexCoord | null = null;
 
         const distance = hexDistance(mob.hex, target.hex);
@@ -2724,6 +2782,7 @@ export function runEnemyTurn(params: {
             shot: true,
             targetId: target.id,
             damage: finalDamage,
+            ...(mobMelee ? { melee: true } : {}),
             ...(mobRocket
               ? {
                   blast: {

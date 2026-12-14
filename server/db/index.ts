@@ -76,6 +76,35 @@ function rebuildSkillsUsesCheck(db: Database.Database): void {
   run();
 }
 
+/**
+ * v0.70: the unified skills table gained the cooking skill. Old databases carry
+ * a CHECK constraint listing the original seven skill types, so SQLite cannot
+ * insert cooking rows without rebuilding the table once.
+ */
+function rebuildSkillsCookingCheck(db: Database.Database): void {
+  const row = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'skills'")
+    .get() as { sql: string } | undefined;
+  if (!row?.sql || row.sql.includes("'cooking'")) return;
+  const sql = row.sql
+    .replace(
+      /CHECK \(skill_type IN \([^)]*\)\)/,
+      "CHECK (skill_type IN ('weapon_light','weapon_medium','weapon_heavy','weapon_sniper','weapon_melee','armor','medicine','cooking'))",
+    )
+    .replace(
+      /CHECK \(value >= 0 AND value <= 100\)/,
+      'CHECK (value >= 0 AND value <= 10000)',
+    )
+    .replace(/CREATE TABLE (?:IF NOT EXISTS )?["']?[\w]+["']?/, 'CREATE TABLE "skills__v070"');
+  const run = db.transaction(() => {
+    db.exec(sql);
+    db.exec('INSERT INTO "skills__v070" SELECT * FROM "skills"');
+    db.exec('DROP TABLE "skills"');
+    db.exec('ALTER TABLE "skills__v070" RENAME TO "skills"');
+  });
+  run();
+}
+
 export function openDb(dbFile: string): Database.Database {
   const db = new Database(dbFile);
   db.pragma('journal_mode = WAL');
@@ -93,6 +122,8 @@ export function openDb(dbFile: string): Database.Database {
   rebuildLegacySinglePlayerTables(db);
   // v0.5-fix: the skill curve outgrew the old `uses <= 9` check.
   rebuildSkillsUsesCheck(db);
+  // v0.70: old skill tables do not allow the cooking skill type.
+  rebuildSkillsCookingCheck(db);
   db.exec(schema);
 
   // Existing databases predate later stages: CREATE TABLE IF NOT EXISTS does

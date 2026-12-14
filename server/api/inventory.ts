@@ -44,6 +44,7 @@ import { getArmorSetBonuses } from '../game/entities/armor-set';
 import { isWorkshopLocation } from '../game/entities/craft';
 import { canDismantleItem, dismantleYield } from '../game/items/dismantle';
 import { addItem } from '../db/inventory-repo';
+import { applyFoodBuff, getFoodBuffBonuses } from '../game/entities/food-buffs';
 
 function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition | null {
   if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
@@ -232,8 +233,15 @@ function buildState(app: FastifyInstance) {
   // v0.21: the set STR bonus already feeds carry capacity in battle; the
   // inventory must use the same total or the two screens disagree.
   const backpack = cells.backpack;
+  // v0.70: a cooked-food STR buff also raises carried weight.
+  const foodBuff = getFoodBuffBonuses(
+    app.db,
+    character.id,
+    app.gameData.items?.items ?? [],
+    Date.now(),
+  );
   const maxWeight = carryCapacity(
-    character.str + gear.str + (setBonuses.stats.str ?? 0),
+    character.str + gear.str + (setBonuses.stats.str ?? 0) + foodBuff.stats.str,
     professionBonuses.carryCapacityMult,
     backpack?.capacityKg ?? 0,
   );
@@ -599,16 +607,28 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     }
     const healAmount = item.effect.heal ?? 0;
     const psiRestore = item.effect.psiRestore ?? 0;
-    if (healAmount <= 0 && psiRestore <= 0) {
+    const hasFoodBuff =
+      item.type === 'consumable' && item.effect.foodBuff !== undefined;
+    if (healAmount <= 0 && psiRestore <= 0 && !hasFoodBuff) {
       return reply.status(400).send({ error: 'no_heal_effect' });
     }
     const psiMax = psiMaxFor(character, getArmorSetBonuses(app.db, app.gameData.armorSets).psiMaxFlat);
     // v0.22 fix: set/gear HP is battle-only; the persisted row is the ceiling.
     const hpMax = character.hp_max;
-    if (healAmount > 0 && character.hp_current >= hpMax && psiRestore <= 0) {
+    if (
+      healAmount > 0 &&
+      character.hp_current >= hpMax &&
+      psiRestore <= 0 &&
+      !hasFoodBuff
+    ) {
       return reply.status(400).send({ error: 'full_hp' });
     }
-    if (psiRestore > 0 && character.psi_current >= psiMax && healAmount <= 0) {
+    if (
+      psiRestore > 0 &&
+      character.psi_current >= psiMax &&
+      healAmount <= 0 &&
+      !hasFoodBuff
+    ) {
       return reply.status(400).send({ error: 'full_psi' });
     }
     // v0.2-B4 / v0.5-fix: medicine adds flat HP scaled by the share of the
@@ -634,6 +654,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const psiRestored = psiRestore > 0
       ? Math.min(psiRestore, Math.max(0, psiMax - character.psi_current))
       : 0;
+    let appliedBuff: ReturnType<typeof applyFoodBuff> = null;
     const apply = app.db.transaction(() => {
       const updated = updateCharacter(app.db, {
         id: character.id,
@@ -641,6 +662,8 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
         psi_current: character.psi_current + psiRestored,
       });
       removeItem(app.db, inventoryId, 1);
+      // v0.70: eating a dish replaces any previous food buff.
+      if (hasFoodBuff) appliedBuff = applyFoodBuff(app.db, character.id, item, Date.now());
       // v0.2-B4: a spent medkit counts as one medicine use.
       if (heal > 0) incrementSkill(app.db, 'medicine', medicineConfig, skillGrowthMult);
       return updated;
@@ -652,6 +675,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       inventory: state.items,
       healed: heal,
       psiRestored,
+      ...(appliedBuff ? { activeBuffs: [appliedBuff] } : {}),
     };
   });
 }

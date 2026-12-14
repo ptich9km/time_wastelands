@@ -20678,6 +20678,262 @@
         "crafting"
       ],
       "iconImage": "/assets/icons/loot/leather.png"
+    },
+    {
+      "id": "wild_mushroom",
+      "type": "misc",
+      "nameKey": "item.wild_mushroom.name",
+      "descriptionKey": "item.wild_mushroom.desc",
+      "icon": "🍄",
+      "iconImage": "/assets/icons/loot/wild_mushroom.png",
+      "price": 6,
+      "weight": 0.15,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "wasteland_berries",
+      "type": "misc",
+      "nameKey": "item.wasteland_berries.name",
+      "descriptionKey": "item.wasteland_berries.desc",
+      "icon": "🍓",
+      "iconImage": "/assets/icons/loot/wasteland_berries.png",
+      "price": 7,
+      "weight": 0.12,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "edible_roots",
+      "type": "misc",
+      "nameKey": "item.edible_roots.name",
+      "descriptionKey": "item.edible_roots.desc",
+      "icon": "🥕",
+      "iconImage": "/assets/icons/loot/edible_roots.png",
+      "price": 5,
+      "weight": 0.25,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "wild_herbs",
+      "type": "misc",
+      "nameKey": "item.wild_herbs.name",
+      "descriptionKey": "item.wild_herbs.desc",
+      "icon": "🌿",
+      "iconImage": "/assets/icons/loot/wild_herbs.png",
+      "price": 6,
+      "weight": 0.1,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "mutant_egg",
+      "type": "misc",
+      "nameKey": "item.mutant_egg.name",
+      "descriptionKey": "item.mutant_egg.desc",
+      "icon": "🥚",
+      "iconImage": "/assets/icons/loot/mutant_egg.png",
+      "price": 9,
+      "weight": 0.2,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "raw_meat",
+      "type": "misc",
+      "nameKey": "item.raw_meat.name",
+      "descriptionKey": "item.raw_meat.desc",
+      "icon": "🥩",
+      "iconImage": "/assets/icons/loot/raw_meat.png",
+      "price": 10,
+      "weight": 0.4,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "fat_grubs",
+      "type": "misc",
+      "nameKey": "item.fat_grubs.name",
+      "descriptionKey": "item.fat_grubs.desc",
+      "icon": "🐛",
+      "iconImage": "/assets/icons/loot/fat_grubs.png",
+      "price": 8,
+      "weight": 0.15,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "clean_water",
+      "type": "misc",
+      "nameKey": "item.clean_water.name",
+      "descriptionKey": "item.clean_water.desc",
+      "icon": "🧴",
+      "iconImage": "/assets/icons/loot/clean_water.png",
+      "price": 7,
+      "weight": 0.5,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "ingredient",
+        "food"
+      ]
+    },
+    {
+      "id": "mushroom_stew",
+      "type": "consumable",
+      "nameKey": "item.mushroom_stew.name",
+      "descriptionKey": "item.mushroom_stew.desc",
+      "icon": "🍲",
+      "iconImage": "/assets/icons/loot/mushroom_stew.png",
+      "price": 35,
+      "weight": 0.4,
+      "effect": {
+        "heal": 22,
+        "durationRounds": 3,
+        "buff": {
+          "apBonus": 2
+        },
+        "foodBuff": {
+          "stats": {
+            "end": 2
+          },
+          "durationSeconds": 600
+        }
+      },
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "food"
+      ]
+    },
+    {
+      "id": "root_flatbread",
+      "type": "consumable",
+      "nameKey": "item.root_flatbread.name",
+      "descriptionKey": "item.root_flatbread.desc",
+      "icon": "🫓",
+      "iconImage": "/assets/icons/loot/root_flatbread.png",
+      "price": 40,
+      "weight": 0.3,
+      "effect": {
+        "heal": 28,
+        "durationRounds": 3,
+        "buff": {
+          "apBonus": 2
+        },
+        "foodBuff": {
+          "stats": {
+            "agi": 2,
+            "str": 1
+          },
+          "durationSeconds": 900
+        }
+      },
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "food"
+      ]
+    },
+    {
+      "id": "herb_tea",
+      "type": "consumable",
+      "nameKey": "item.herb_tea.name",
+      "descriptionKey": "item.herb_tea.desc",
+      "icon": "🍵",
+      "iconImage": "/assets/icons/loot/herb_tea.png",
+      "price": 38,
+      "weight": 0.25,
+      "effect": {
+        "heal": 12,
+        "durationRounds": 4,
+        "buff": {
+          "apBonus": 2
+        },
+        "foodBuff": {
+          "stats": {
+            "per": 2,
+            "intel": 1
+          },
+          "durationSeconds": 600
+        },
+        "psiRestore": 8
+      },
+      "requirements": {},
+      "rarity": "uncommon",
+      "durability": 1,
+      "tags": [
+        "food"
+      ]
+    },
+    {
+      "id": "meat_stew",
+      "type": "consumable",
+      "nameKey": "item.meat_stew.name",
+      "descriptionKey": "item.meat_stew.desc",
+      "icon": "🍖",
+      "iconImage": "/assets/icons/loot/meat_stew.png",
+      "price": 55,
+      "weight": 0.5,
+      "effect": {
+        "heal": 38,
+        "durationRounds": 3,
+        "buff": {
+          "apBonus": 3
+        },
+        "foodBuff": {
+          "stats": {
+            "str": 2,
+            "end": 1
+          },
+          "durationSeconds": 900
+        }
+      },
+      "requirements": {},
+      "rarity": "uncommon",
+      "durability": 1,
+      "tags": [
+        "food"
+      ]
     }
   ]
 }

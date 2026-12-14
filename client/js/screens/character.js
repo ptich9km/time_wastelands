@@ -27,6 +27,7 @@ import { renderInventoryPanel } from './inventory.js';
  * @property {number} [profession]
  * @property {number} [perk]
  * @property {number} [set]
+ * @property {number} [food]
  * @property {number} total
  */
 
@@ -79,6 +80,7 @@ import { renderInventoryPanel } from './inventory.js';
  * @property {{ rank: { nameKey: string } | null, totalMissions: number, next: { requiredMissions: number } | null }} [military]
  * @property {{ rank: number, titleKey: string, points: number, nextRankPoints: number | null }} [professionRank]
  * @property {{ captures: Array<{ locationId: string, nameKey: string, incomePerDay: number, active: boolean }>, totalPerDay: number, notice: number }} [territory]
+ * @property {Array<{ kind: string, itemId: string, nameKey: string, iconImage?: string, stats?: Record<string, number>, hpFlat?: number, apFlat?: number, expiresAt: string, remainingSeconds: number }>} [activeBuffs]
  */
 
 /**
@@ -195,6 +197,9 @@ function statBreakdownText(breakdown) {
   if (breakdown.armorSet) {
     lines.push(`${t('ui.stat.source.armor_set')}: ${breakdown.armorSet > 0 ? '+' : ''}${breakdown.armorSet}`);
   }
+  if (breakdown.food) {
+    lines.push(`${t('ui.stat.source.food')}: ${breakdown.food > 0 ? '+' : ''}${breakdown.food}`);
+  }
   if (breakdown.profession) {
     lines.push(`${t('ui.stat.source.profession')}: ${breakdown.profession > 0 ? '+' : ''}${breakdown.profession}`);
   }
@@ -244,6 +249,7 @@ function lifeBreakdownText(breakdown) {
     ['perk', 'ui.stat.source.perk'],
     ['profession', 'ui.stat.source.profession'],
     ['set', 'ui.stat.source.set'],
+    ['food', 'ui.stat.source.food'],
   ];
   for (const [key, labelKey] of sources) {
     const value = breakdown[key] ?? 0;
@@ -626,6 +632,8 @@ export function renderCharacter(root, character, options = {}) {
 
   /** @type {InventoryPayload | null} */
   let inventoryData = null;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let buffTimer = null;
 
   async function refreshSheet() {
     const refreshed = await getCharacter().catch(() => ({ status: 0, data: null }));
@@ -735,6 +743,88 @@ export function renderCharacter(root, character, options = {}) {
     img.src = playerFrameUrl('idle', 0, playerSpriteDir(character.gender, character.armorClass));
     img.alt = t('ui.character.doll.alt');
     figure.append(caption, img);
+
+    // v0.70: compact live bar on the doll showing active timed effects and a
+    // real-time countdown. One food effect can be active at a time.
+    const activeBuffs = Array.isArray(character.activeBuffs) ? character.activeBuffs : [];
+    const buffBar = document.createElement('div');
+    buffBar.className = 'char-doll-buffs';
+    if (activeBuffs.length === 0) {
+      buffBar.classList.add('empty');
+      const empty = document.createElement('span');
+      empty.className = 'char-doll-buff-empty';
+      empty.textContent = t('ui.character.buff.empty');
+      buffBar.append(empty);
+    } else {
+      const title = document.createElement('span');
+      title.className = 'char-doll-buff-title';
+      title.textContent = t('ui.character.buff.title');
+      buffBar.append(title);
+    }
+    /** @type {Array<{ el: HTMLElement, expiresAt: number, timer: HTMLElement }>} */
+    const buffRows = [];
+    for (const buff of activeBuffs) {
+      const row = document.createElement('div');
+      row.className = 'char-doll-buff';
+      row.dataset.buffKind = buff.kind;
+      row.dataset.itemId = buff.itemId;
+      const icon = itemIcon(
+        { iconImage: buff.iconImage ?? `/assets/icons/loot/${buff.itemId}.png`, icon: '🍲' },
+        '🍲',
+        'char-doll-buff-icon item-icon',
+      );
+      const main = document.createElement('span');
+      main.className = 'char-doll-buff-main';
+      const name = document.createElement('span');
+      name.className = 'char-doll-buff-name';
+      name.textContent = t(buff.nameKey);
+      const statTexts = Object.entries(buff.stats ?? {})
+        .filter(([, value]) => typeof value === 'number' && value !== 0)
+        .map(([key, value]) => `${t(`ui.stat.${key}`)} ${value > 0 ? '+' : ''}${value}`);
+      if ((buff.hpFlat ?? 0) > 0) statTexts.push(`HP +${buff.hpFlat}`);
+      if ((buff.apFlat ?? 0) > 0) statTexts.push(`${t('ui.stat.ap')} +${buff.apFlat}`);
+      if (statTexts.length > 0) {
+        const stats = document.createElement('span');
+        stats.className = 'char-doll-buff-stats';
+        stats.textContent = t('ui.character.buff.stats', { stats: statTexts.join(' · ') });
+        main.append(name, stats);
+      } else {
+        main.append(name);
+      }
+      const timer = document.createElement('span');
+      timer.className = 'char-doll-buff-time';
+      const expiresAt = Date.now() + Math.max(0, Number(buff.remainingSeconds ?? 0)) * 1000;
+      row.append(icon, main, timer);
+      buffBar.append(row);
+      buffRows.push({ el: row, expiresAt, timer });
+    }
+    const updateBuffTimers = () => {
+      if (buffTimer) {
+        clearInterval(buffTimer);
+        buffTimer = null;
+      }
+      if (buffRows.length === 0) return;
+      const tick = () => {
+        if (!buffBar.isConnected) {
+          if (buffTimer) clearInterval(buffTimer);
+          buffTimer = null;
+          return;
+        }
+        const now = Date.now();
+        for (const entry of buffRows) {
+          const left = Math.max(0, Math.ceil((entry.expiresAt - now) / 1000));
+          const minutes = Math.floor(left / 60);
+          const seconds = left % 60;
+          entry.timer.textContent = t('ui.character.buff.remaining', {
+            time: `${minutes}:${String(seconds).padStart(2, '0')}`,
+          });
+          if (left <= 0) entry.el.classList.add('expired');
+        }
+      };
+      tick();
+      buffTimer = setInterval(tick, 1000);
+    };
+    figure.append(buffBar);
 
     const totals = armorTotals(equippedItems);
     const setFlat = character.armorBreakdown?.setFlat ?? 0;
@@ -864,6 +954,7 @@ export function renderCharacter(root, character, options = {}) {
 
     if (!equipBody.isConnected) equipPanel.append(equipBody);
     equipBody.replaceChildren(doll, side);
+    updateBuffTimers();
   }
 
   (async () => {

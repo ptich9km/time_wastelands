@@ -7,6 +7,7 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { BattleLogEntry, BattleState } from './state';
 import { buildMobParticipant } from './start';
+import { markMobUnaware } from './stealth';
 import { setMissionRunRoom } from '../entities/mission';
 import { t, type Lang } from '../../i18n';
 
@@ -65,6 +66,13 @@ export function spawnNextMissionWave(params: {
   const spawned = mobs.map((mob, index) =>
     buildMobParticipant(mob, `mob_${nextMobNumber + index}`, hexes[index]!),
   );
+  // v0.66: a stealth operation resets perception in every new wave, so the
+  // guards of the next room do not inherit the alarm from the previous one.
+  if (state.context.missionStealth) {
+    spawned.forEach((participant, index) => {
+      markMobUnaware(participant, mobs[index]!);
+    });
+  }
   state.participants.push(...spawned);
   state.turnOrder.push(...spawned.map((participant) => participant.id));
 

@@ -10912,3 +10912,486 @@ body:has(.battle-screen) .screen.battle-screen {
 .expedition-run {
   grid-column: 1 / -1;
 }
+
+
+/* v0.70: live active-effect bar on the character doll. */
+.char-doll-buffs {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: min(240px, 100%);
+  margin-top: 4px;
+  padding: 4px 6px;
+  border: 1px solid rgba(201, 162, 39, 0.32);
+  border-radius: var(--radius);
+  background: rgba(12, 10, 8, 0.72);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  line-height: 1.25;
+}
+.char-doll-buffs.empty {
+  display: none;
+}
+.char-doll-buff-title {
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.char-doll-buff {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.char-doll-buff.expired {
+  opacity: 0.35;
+}
+.char-doll-buff-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  object-fit: contain;
+}
+.char-doll-buff-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.char-doll-buff-name {
+  color: #f0e2c6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.char-doll-buff-stats {
+  color: #9fd07a;
+  font-size: 9px;
+}
+.char-doll-buff-time {
+  color: #e8c15a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* v0.70: branch-first workbench. No universal "all" branch: each discipline
+   has its own icon and animated art banner. */
+.craft-branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px;
+}
+
+.craft-branch-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 4px;
+  min-height: 108px;
+  padding: 10px 10px 8px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: var(--radius);
+  background: #17120e;
+  color: #e8dcc8;
+  font-family: 'JetBrains Mono', monospace;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.craft-branch-card:hover,
+.craft-branch-card:focus-visible {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.craft-branch-card.active {
+  border-color: #e8c15a;
+  box-shadow: 0 0 0 1px rgba(232, 193, 90, 0.35), 0 4px 16px rgba(0, 0, 0, 0.45);
+}
+
+.craft-branch-card-art {
+  position: absolute;
+  inset: -8%;
+  z-index: 0;
+  background-image: linear-gradient(180deg, rgba(10, 8, 6, 0.1), rgba(10, 8, 6, 0.82)), var(--branch-art);
+  background-size: cover;
+  background-position: center;
+  opacity: 0.75;
+  animation: craftBranchPan 14s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.craft-branch-card.active .craft-branch-card-art {
+  opacity: 0.95;
+}
+
+.craft-branch-card-icon {
+  position: relative;
+  z-index: 1;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 3px #000);
+}
+
+.craft-branch-card-label {
+  position: relative;
+  z-index: 1;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-shadow: 0 1px 3px #000;
+}
+
+.craft-branch-card-count {
+  position: absolute;
+  top: 6px;
+  right: 7px;
+  z-index: 1;
+  min-width: 20px;
+  padding: 1px 5px;
+  border: 1px solid rgba(232, 193, 90, 0.45);
+  border-radius: 9px;
+  background: rgba(10, 8, 6, 0.78);
+  color: #e8c15a;
+  font-size: 10px;
+  text-align: center;
+}
+
+.craft-branch-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 176px;
+  padding: 18px 22px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.35);
+  border-radius: var(--radius);
+  background: #14100c;
+}
+
+.craft-branch-banner-art {
+  position: absolute;
+  inset: -10%;
+  z-index: 0;
+  background-image: linear-gradient(90deg, rgba(8, 6, 4, 0.9) 5%, rgba(8, 6, 4, 0.45) 55%, rgba(8, 6, 4, 0.2)), var(--branch-art);
+  background-size: cover;
+  background-position: center;
+  animation: craftBranchPan 20s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.craft-branch-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255, 220, 150, 0.14) 50%, transparent 65%);
+  transform: translateX(-100%);
+  animation: craftBranchSheen 7s linear infinite;
+  pointer-events: none;
+}
+
+.craft-branch-banner-icon-wrap {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  flex: 0 0 76px;
+  border: 1px solid rgba(232, 193, 90, 0.45);
+  border-radius: 12px;
+  background: rgba(12, 9, 7, 0.72);
+  box-shadow: inset 0 0 18px rgba(232, 193, 90, 0.12);
+}
+
+.craft-branch-banner-icon {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 4px #000);
+}
+
+.craft-branch-banner-text {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 720px;
+}
+
+.craft-branch-banner-title {
+  margin: 0;
+  color: #f5e3b4;
+  font-size: 24px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px #000;
+}
+
+.craft-branch-banner-desc {
+  margin: 0;
+  color: #d4c9b8;
+  font-size: 13px;
+  line-height: 1.4;
+  text-shadow: 0 1px 3px #000;
+}
+
+.craft-branch-banner-mastery {
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 8px;
+  border: 1px solid rgba(232, 193, 90, 0.35);
+  border-radius: 3px;
+  background: rgba(10, 8, 6, 0.6);
+  color: #e8c15a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.craft-cooking-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 12px 16px;
+  border: 1px solid rgba(201, 162, 39, 0.32);
+  border-left: 3px solid #c27a33;
+  border-radius: var(--radius);
+  background: rgba(18, 14, 11, 0.78);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.craft-cooking-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.craft-cooking-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.craft-cooking-level {
+  color: #f5e3b4;
+  font-size: 13px;
+}
+
+.craft-cooking-track {
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 5px;
+  background: #1b1510;
+}
+
+.craft-cooking-fill {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #7a4a24, #d99b45, #f2cc72);
+  transition: width 0.25s ease;
+}
+
+.craft-cooking-progress,
+.craft-cooking-meta,
+.craft-cooking-next,
+.craft-cooking-hint {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.craft-cooking-progress {
+  color: #e8dcc8;
+}
+
+.craft-cooking-meta {
+  color: #9c8f7b;
+}
+
+.craft-cooking-next {
+  color: #e8c15a;
+}
+
+.craft-cooking-hint {
+  color: #9c8f7b;
+  opacity: 0.85;
+}
+
+@keyframes craftBranchPan {
+  0% {
+    transform: scale(1.02) translate3d(-1.5%, 0, 0);
+  }
+  100% {
+    transform: scale(1.1) translate3d(1.5%, -1.5%, 0);
+  }
+}
+
+@keyframes craftBranchSheen {
+  0% {
+    transform: translateX(-100%);
+  }
+  55%,
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-branch-card-art,
+  .craft-branch-banner-art,
+  .craft-branch-banner::after {
+    animation: none;
+  }
+}
+
+
+/* v0.70-fix: full-bleed workbench. No outer top/side gaps, static branch art
+   at the very top, animated workers placed on it. */
+body:has(.craft-screen) .screen,
+body:has(.craft-screen) #screen-root {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+.craft-screen {
+  margin: 0;
+  padding: 0;
+}
+
+.craft-screen .location-head {
+  margin: 0;
+  padding: 4px 8px 0;
+}
+
+.craft-screen .craft-tabs {
+  margin: 4px 0 0;
+  padding: 0 8px;
+}
+
+.craft-screen .craft-recipes {
+  margin-top: 6px;
+  padding: 0;
+  gap: 10px;
+}
+
+.craft-branch-banner {
+  margin: 0;
+  min-height: 280px;
+  border-left: 0;
+  border-right: 0;
+  border-top: 0;
+  border-radius: 0;
+  padding: 18px 26px;
+}
+
+/* Static art: no pan, no sheen. The workers provide the motion. */
+.craft-branch-banner-art,
+.craft-branch-card-art,
+.craft-branch-banner::after {
+  animation: none;
+  transform: none;
+}
+
+.craft-branch-banner::after {
+  content: none;
+}
+
+.craft-branch-banner-art {
+  background-image: linear-gradient(90deg, rgba(8, 6, 4, 0.82) 0%, rgba(8, 6, 4, 0.28) 48%, rgba(8, 6, 4, 0.12)), var(--branch-art);
+  background-size: cover;
+  background-position: center;
+  opacity: 1;
+}
+
+.craft-branch-banner-text {
+  max-width: 540px;
+}
+
+.craft-branch-people {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.craft-branch-worker-wrap {
+  position: absolute;
+  width: 128px;
+  height: 128px;
+  transform: translate(-50%, 0);
+}
+
+.craft-branch-worker {
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  transform: scaleX(var(--flip, 1)) scale(var(--worker-scale, 1));
+  transform-origin: bottom center;
+  filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.7));
+}
+
+.craft-branch-worker-badge {
+  position: absolute;
+  top: -6px;
+  right: 2px;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #000);
+  opacity: 0.9;
+}
+
+.craft-branches {
+  padding: 0;
+  gap: 6px;
+}
+
+.craft-branch-card {
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .craft-branch-worker {
+    filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.7));
+  }
+}
+
+
+/* v0.70-fix: craft is a full-bleed screen; hide the right rail so no side
+   strip remains next to the branch art. */
+body:has(.craft-screen) .right-rail {
+  display: none;
+}
+
+body:has(.craft-screen) .screen {
+  margin: 0;
+  padding: 0;
+  max-width: none;
+}
+
+
+/* v0.71: dynamic gathering cursor on battlefield resource hexes. The cursor
+   value comes from --gather-cursor (set by battle-map.js); the art changes
+   between far / blocked / animated ready frames. */
+.battle-map-shell[data-gather-cursor] .battle-map-svg {
+  cursor: var(--gather-cursor, pointer);
+}
+
+.battle-map-shell[data-gather-cursor] .battle-map-svg * {
+  cursor: inherit;
+}

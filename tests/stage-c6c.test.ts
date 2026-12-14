@@ -70,7 +70,7 @@ describe('C6c: recipes content', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
     // v0.32: 131 faction blueprint recipes joined the table.
     // v0.38: +234 recipes for the generated high-level variants.
-    expect(RECIPES.length).toBeLessThanOrEqual(388);
+    expect(RECIPES.length).toBeLessThanOrEqual(392);
     expect(NEW_RECIPES.length).toBeGreaterThanOrEqual(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);
@@ -138,6 +138,8 @@ describe('C6c: recipes content', () => {
       }
     }
     for (const recipe of RECIPES.filter((entry) => entry.requirements.level === 1)) {
+      // v0.70: cooking recipes unlock automatically from the cooking skill.
+      if (recipe.requirements.cooking !== undefined) continue;
       expect(
         training.has(recipe.id) || questRecipes.has(recipe.id),
         `${recipe.id} is level 1 but nothing teaches it`,

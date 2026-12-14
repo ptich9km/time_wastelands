@@ -119,7 +119,7 @@ describe('character API', () => {
     expect(fetched).toEqual(created);
     expect(military.totalMissions).toBe(0);
     expect(psi_max).toBe(15);
-    expect(skills).toHaveLength(7);
+    expect(skills).toHaveLength(8);
   });
 
   it('повторный POST → 409 character_exists', async () => {

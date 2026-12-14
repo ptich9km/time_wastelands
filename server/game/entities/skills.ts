@@ -25,6 +25,7 @@ export const SKILL_TYPES = [
   'weapon_melee',
   'armor',
   'medicine',
+  'cooking',
 ] as const;
 export type SkillType = (typeof SKILL_TYPES)[number];
 
@@ -197,7 +198,12 @@ export function incrementSkill(
 export function getSkillsView(
   db: Database.Database,
   level: number,
-  config: { weapon: SkillConfig; armor: SkillConfig; medicine: SkillConfig },
+  config: {
+    weapon: SkillConfig;
+    armor: SkillConfig;
+    medicine: SkillConfig;
+    cooking?: SkillConfig;
+  },
 ): SkillView[] {
   return getAllSkills(db).map((row) => {
     const cfg =
@@ -205,7 +211,9 @@ export function getSkillsView(
         ? config.armor
         : row.skillType === 'medicine'
           ? config.medicine
-          : config.weapon;
+          : row.skillType === 'cooking'
+            ? (config.cooking ?? config.weapon)
+            : config.weapon;
     const cap = skillCap(level, cfg);
     const maxed = row.value >= cap;
     const isWeapon = row.skillType.startsWith('weapon_');
@@ -219,7 +227,9 @@ export function getSkillsView(
         ? skillBonus(row.value, level, cfg)
         : row.skillType === 'armor'
           ? skillArmorBonus(row.value, level, cfg)
-          : skillFlatBonus(row.value, cfg),
+          : row.skillType === 'cooking'
+            ? cookingSkillLevel(row.value)
+            : skillFlatBonus(row.value, cfg),
     };
     if (isWeapon) {
       view.damageBonus = Number(
@@ -228,6 +238,13 @@ export function getSkillsView(
     }
     return view;
   });
+}
+
+// v0.70: cooking skill rank. Each 10 points is one rank; recipes unlock at a
+// rank and the craft screen shows the points toward the next rank.
+export const COOKING_LEVEL_STEP = 10;
+export function cookingSkillLevel(value: number): number {
+  return 1 + Math.max(0, Math.floor(value / COOKING_LEVEL_STEP));
 }
 
 /** Level-scaled armor bonus for the battle pipeline and the skill sheet. */
@@ -248,7 +265,7 @@ export function getSkillFlatBonus(
   return skillFlatBonus(getSkill(db, skillType), config);
 }
 
-// Called on character creation: 7 rows (5 weapon skills + armor + medicine).
+// Called on character creation: 8 rows (5 weapon skills + armor + medicine + cooking).
 export function initSkills(db: Database.Database): void {
   const characterId = activeCharacterId(db);
   const insert = db.prepare(

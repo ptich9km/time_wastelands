@@ -19,6 +19,9 @@ import type { Item } from '../../schemas/items';
 import type { Quest } from '../../schemas/quests';
 import type { Character } from './character';
 import { activeCharacterId } from '../../db/context';
+import { incrementSkill, cookingSkillLevel, getSkill } from './skills';
+import { ensureCookingRecipes, isCookingRecipe, DEFAULT_COOKING_CONFIG } from './cooking';
+import type { SkillConfig } from '../../schemas/battle_config';
 
 export interface MissingIngredient {
   itemId: string;
@@ -36,6 +39,7 @@ export type CanCraftError =
   | 'not_in_city'
   | 'level'
   | 'profession'
+  | 'cooking'
   | 'not_known'
   | 'job_in_progress'
   | 'missing_ingredients';
@@ -207,6 +211,14 @@ export function canCraft(
     return { ok: false, error: 'profession' };
   }
 
+  const requiredCooking = recipe.requirements.cooking;
+  if (
+    requiredCooking !== undefined &&
+    cookingSkillLevel(getSkill(db, 'cooking')) < requiredCooking
+  ) {
+    return { ok: false, error: 'cooking' };
+  }
+
   const known = getKnownRecipeIds(db).has(recipe.id);
   if (!known && !findRecipeScroll(inventory, items, recipe.id)) {
     return { ok: false, error: 'not_known' };
@@ -302,11 +314,19 @@ export function craft(
   character: Character,
   recipeId: string,
   recipes: Recipe[],
-  options: { world?: WorldFile; now?: number; items?: Item[]; quests?: Quest[] } = {},
+  options: {
+    world?: WorldFile;
+    now?: number;
+    items?: Item[];
+    quests?: Quest[];
+    cookingConfig?: SkillConfig;
+    skillGrowthMult?: number;
+  } = {},
 ): CraftResult {
   const recipe = getRecipe(recipeId, recipes);
   if (!recipe) return { ok: false, error: 'not_found' };
   ensureStarterRecipes(db, recipes);
+  ensureCookingRecipes(db, recipes);
 
   const inventoryBefore = getInventory(db);
   const known = getKnownRecipeIds(db).has(recipe.id);
@@ -370,6 +390,15 @@ export function craft(
     throw error;
   }
 
+  if (!jobRow && isCookingRecipe(recipe)) {
+    incrementSkill(
+      db,
+      'cooking',
+      options.cookingConfig ?? DEFAULT_COOKING_CONFIG,
+      options.skillGrowthMult ?? 1,
+    );
+    ensureCookingRecipes(db, recipes);
+  }
   const updated = getCharacterRow(db) ?? character;
   const inventory = getInventory(db);
   if (jobRow) {
@@ -394,6 +423,7 @@ export function claimCraft(
   now: number = Date.now(),
   items: Item[] = [],
   quests: Quest[] = [],
+  cookingOptions?: { config?: SkillConfig; growthMult?: number },
 ): ClaimResult {
   const row = getActiveCraftJob(db);
   if (!row) return { ok: false, error: 'no_job' };
@@ -427,6 +457,15 @@ export function claimCraft(
     markCraftJobClaimed(db, row.id, new Date(now).toISOString());
   });
   apply();
+  if (isCookingRecipe(recipe)) {
+    incrementSkill(
+      db,
+      'cooking',
+      cookingOptions?.config ?? DEFAULT_COOKING_CONFIG,
+      cookingOptions?.growthMult ?? 1,
+    );
+    ensureCookingRecipes(db, recipes);
+  }
 
   return {
     ok: true,

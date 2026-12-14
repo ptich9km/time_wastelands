@@ -15,7 +15,8 @@ import {
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { armorCoverageText } from '../item-stats.js';
-import { itemCategory, matchesItemFilter, renderItemFilterBar } from './item-filters.js';
+import { itemCategory } from './item-filters.js';
+import { playerFrameUrl } from '../battle/player-sprites.js';
 
 // Emoji fallbacks for the items used by recipes. Names always come from the
 // `item.<id>.name` i18n keys, so no user-facing text is hardcoded here.
@@ -24,6 +25,7 @@ import { itemCategory, matchesItemFilter, renderItemFilterBar } from './item-fil
  * @typedef {object} CraftRequirements
  * @property {number} [level]
  * @property {string} [profession]
+ * @property {number} [cooking]
  */
 
 /**
@@ -51,6 +53,8 @@ import { itemCategory, matchesItemFilter, renderItemFilterBar } from './item-fil
  * @property {{ min: number, max: number }} [damage]
  * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
  * @property {CraftRequirements} [requirements]
+ * @property {{ heal?: number, psiRestore?: number, durationRounds?: number, buff?: { apBonus?: number }, foodBuff?: { stats?: Record<string, number>, hpFlat?: number, apFlat?: number, durationSeconds?: number } }} [effect]
+ * @property {string[]} [tags]
  */
 
 /**
@@ -215,6 +219,7 @@ const CRAFT_ERRORS = new Set([
   'level',
   'missing_ingredients',
   'profession',
+  'cooking',
   'not_known',
   'job_in_progress',
   'not_ready',
@@ -227,6 +232,119 @@ const CRAFT_ERRORS = new Set([
   'already_known',
   'not_enough_money',
 ]);
+
+/**
+ * @param {number} ms
+ * @returns {string}
+ */
+// v0.70: the craft menu is branch-first. There is no "all" branch: the player
+// picks a discipline and sees its banner art, recipes and filters. Each branch
+// owns a 96x96 icon and an animated backdrop from the existing game art.
+/**
+ * @typedef {object} CraftWorker
+ * @property {string} dir
+ * @property {string} clip
+ * @property {string} left
+ * @property {string} bottom
+ * @property {number} scale
+ * @property {boolean} [mirror]
+ */
+/** @type {Record<string, { icon: string, art: string, labelKey: string, descKey: string, workers: CraftWorker[] }>} */
+const CRAFT_BRANCHES = {
+  weapon: {
+    icon: '/assets/icons/craft/branch_weapon.png',
+    art: '/assets/craft/branch_bg_armory.png',
+    labelKey: 'ui.craft.branch.weapon',
+    descKey: 'ui.craft.branch.weapon_desc',
+    workers: [
+      { dir: 'player_male_medium', clip: 'shoot', left: '68%', bottom: '16%', scale: 1.05, mirror: true },
+      { dir: 'player_female_light', clip: 'idle', left: '86%', bottom: '12%', scale: 0.9 },
+    ],
+  },
+  launcher: {
+    icon: '/assets/icons/craft/branch_launcher.png',
+    art: '/assets/craft/branch_bg_armory.png',
+    labelKey: 'ui.craft.branch.launcher',
+    descKey: 'ui.craft.branch.launcher_desc',
+    workers: [
+      { dir: 'player_male_heavy', clip: 'melee', left: '78%', bottom: '15%', scale: 1.05, mirror: true },
+    ],
+  },
+  armor: {
+    icon: '/assets/icons/craft/branch_armor.png',
+    art: '/assets/craft/branch_bg_workshop.png',
+    labelKey: 'ui.craft.branch.armor',
+    descKey: 'ui.craft.branch.armor_desc',
+    workers: [
+      { dir: 'player_male_heavy', clip: 'melee', left: '36%', bottom: '18%', scale: 1.05, mirror: true },
+      { dir: 'player_female_medium', clip: 'idle', left: '58%', bottom: '17%', scale: 0.92 },
+    ],
+  },
+  ammo: {
+    icon: '/assets/icons/craft/branch_ammo.png',
+    art: '/assets/craft/branch_bg_forge.png',
+    labelKey: 'ui.craft.branch.ammo',
+    descKey: 'ui.craft.branch.ammo_desc',
+    workers: [
+      { dir: 'player_male_medium', clip: 'melee', left: '60%', bottom: '26%', scale: 1.02, mirror: true },
+      { dir: 'player_female_light', clip: 'crouch', left: '78%', bottom: '22%', scale: 0.9 },
+    ],
+  },
+  backpack: {
+    icon: '/assets/icons/craft/branch_backpack.png',
+    art: '/assets/craft/branch_bg_workshop.png',
+    labelKey: 'ui.craft.branch.backpack',
+    descKey: 'ui.craft.branch.backpack_desc',
+    workers: [
+      { dir: 'player_female_light', clip: 'crouch', left: '40%', bottom: '20%', scale: 0.92 },
+      { dir: 'player_male_light', clip: 'idle', left: '62%', bottom: '19%', scale: 1.0, mirror: true },
+    ],
+  },
+  food: {
+    icon: '/assets/icons/craft/branch_food.png',
+    art: '/assets/craft/branch_bg_kitchen.png',
+    labelKey: 'ui.craft.branch.food',
+    descKey: 'ui.craft.branch.food_desc',
+    workers: [
+      { dir: 'player_female_light', clip: 'crouch', left: '68%', bottom: '22%', scale: 0.95 },
+      { dir: 'player_male_medium', clip: 'idle', left: '86%', bottom: '22%', scale: 1.0, mirror: true },
+    ],
+  },
+  items: {
+    icon: '/assets/icons/craft/branch_items.png',
+    art: '/assets/craft/branch_bg_workshop.png',
+    labelKey: 'ui.craft.branch.items',
+    descKey: 'ui.craft.branch.items_desc',
+    workers: [
+      { dir: 'player_male_medium', clip: 'melee', left: '38%', bottom: '18%', scale: 1.0, mirror: true },
+      { dir: 'player_female_light', clip: 'idle', left: '60%', bottom: '17%', scale: 0.9 },
+    ],
+  },
+};
+const CRAFT_BRANCH_ORDER = [
+  'weapon', 'launcher', 'armor', 'ammo', 'backpack', 'food', 'items',
+];
+
+/**
+ * @param {CraftItemDef | null | undefined} item
+ * @returns {string}
+ */
+function craftBranchOf(item) {
+  if (item?.tags?.includes('food') || item?.tags?.includes('ingredient')) return 'food';
+  return itemCategory(item);
+}
+
+/**
+ * @param {Record<string, number> | undefined} stats
+ * @returns {string}
+ */
+function foodStatsTextLocal(stats) {
+  if (!stats) return '';
+  return Object.entries(stats)
+    .filter(([, value]) => typeof value === 'number' && value !== 0)
+    .map(([key, value]) => `${t(`ui.stat.${key}`)} ${value > 0 ? '+' : ''}${value}`)
+    .join(', ');
+}
 
 /**
  * @param {number} ms
@@ -450,6 +568,8 @@ export function renderCraft(root, options = {}) {
   let activeJob = null;
   /** @type {ReturnType<typeof setInterval> | null} */
   let jobTimer = null;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let workerTimer = null;
   let notice = '';
   let activeTab = initial.tab === 'upgrades'
     ? 'upgrades'
@@ -459,7 +579,10 @@ export function renderCraft(root, options = {}) {
   // v0.26: workshop training catalog (recipes for sale).
   /** @type {CraftTrainingOffer[]} */
   let training = [];
-  let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
+  // v0.70: cooking skill summary (skill growth + next unlock).
+  /** @type {any} */
+  let cooking = null;
+  let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'weapon';
   // v0.8: recipe sort is category-first, then level; the button flips the
   // level direction so high-tier recipes can be reached without scrolling.
   let levelDesc = Boolean(initial.levelDesc);
@@ -538,9 +661,9 @@ export function renderCraft(root, options = {}) {
     return itemCategory(outputItem(recipe));
   }
 
-  function availableFilters() {
+  function availableBranches() {
     const available = new Set();
-    for (const recipe of recipes) available.add(outputCategory(recipe));
+    for (const recipe of recipes) available.add(craftBranchOf(outputItem(recipe)));
     return available;
   }
 
@@ -549,7 +672,7 @@ export function renderCraft(root, options = {}) {
 
   function sortedRecipes() {
     return recipes
-      .filter((recipe) => matchesItemFilter(outputItem(recipe), activeFilter))
+      .filter((recipe) => craftBranchOf(outputItem(recipe)) === activeFilter)
       .sort((a, b) => {
         const categoryA = CATEGORY_ORDER[outputCategory(a)] ?? 9;
         const categoryB = CATEGORY_ORDER[outputCategory(b)] ?? 9;
@@ -573,7 +696,7 @@ export function renderCraft(root, options = {}) {
     const groups = new Map();
     for (const recipe of recipes) {
       const item = outputItem(recipe);
-      if (!matchesItemFilter(item, 'armor')) continue;
+      if (craftBranchOf(item) !== 'armor') continue;
       const setId = item.setId ?? '';
       const set = setId ? armorSetsById.get(setId) : null;
       const group =
@@ -753,6 +876,27 @@ export function renderCraft(root, options = {}) {
       if (item.damageBonus) stats.push(t('ui.craft.damage_bonus', { n: item.damageBonus }));
       if (item.penBonus) stats.push(t('ui.craft.pen_bonus', { n: item.penBonus }));
     }
+    if (item?.type === 'consumable' && item.effect) {
+      if ((item.effect.heal ?? 0) > 0) {
+        stats.push(t('ui.craft.food_heal', { hp: item.effect.heal ?? 0 }));
+      }
+      const food = item.effect.foodBuff;
+      if (food) {
+        const statsText = foodStatsTextLocal(food.stats);
+        if (statsText) {
+          stats.push(t('ui.craft.food_buff', {
+            stats: statsText,
+            minutes: Math.max(1, Math.round((food.durationSeconds ?? 60) / 60)),
+          }));
+        }
+      }
+      if (item.effect.buff?.apBonus) {
+        stats.push(t('ui.craft.food_battle', {
+          ap: item.effect.buff.apBonus,
+          rounds: item.effect.durationRounds ?? 1,
+        }));
+      }
+    }
     return stats;
   }
 
@@ -838,6 +982,10 @@ export function renderCraft(root, options = {}) {
 
   function render() {
     stopJobTimer();
+    if (workerTimer) {
+      clearInterval(workerTimer);
+      workerTimer = null;
+    }
     renderMoney();
     renderTabs();
     // Single-column tabs: the training rows need ~530 px for their five columns,
@@ -875,15 +1023,21 @@ export function renderCraft(root, options = {}) {
       return;
     }
 
-    const available = availableFilters();
-    if (activeFilter !== 'all' && !available.has(activeFilter)) activeFilter = 'all';
-    list.append(
-      renderItemFilterBar(activeFilter, (filter) => {
-        activeFilter = filter;
-        persistView();
-        render();
-      }, available),
-    );
+    const available = availableBranches();
+    // v0.70: no "all" branch. Always select a concrete discipline; if the old
+    // remembered filter is gone (or 'all'), fall back to the first available.
+    if (!available.has(activeFilter)) {
+      activeFilter =
+        CRAFT_BRANCH_ORDER.find((id) => available.has(id)) ?? [...available][0] ?? 'weapon';
+    }
+    // v0.70-fix: the static branch art sits at the very top, flush to the
+    // screen edges, with animated workers placed on it.
+    if (available.has(activeFilter)) {
+      list.append(buildBranchBanner(activeFilter));
+      startBranchWorkers();
+    }
+    list.append(buildBranchNav(available));
+    if (activeFilter === 'food' && cooking) list.append(buildCookingPanel());
     const sortBar = document.createElement('div');
     sortBar.className = 'craft-sort-bar';
     const sortBtn = document.createElement('button');
@@ -898,7 +1052,7 @@ export function renderCraft(root, options = {}) {
     });
     sortBar.append(sortBtn);
     list.append(sortBar);
-    if (!available.has('weapon')) {
+    if (activeFilter === 'weapon' && !available.has('weapon')) {
       const hint = document.createElement('p');
       hint.className = 'location-meta craft-weapon-hint';
       hint.textContent = t('ui.craft.weapon_hint');
@@ -919,6 +1073,226 @@ export function renderCraft(root, options = {}) {
       return;
     }
     for (const group of levelGroups(shown)) list.append(buildLevelGroup(group));
+  }
+
+  /**
+   * Branch selector: one card per available craft discipline with an animated
+   * backdrop and its own icon. No universal "all" card.
+   * @param {Set<string>} available
+   * @returns {HTMLElement}
+   */
+  function buildBranchNav(available) {
+    const nav = document.createElement('nav');
+    nav.className = 'craft-branches';
+    nav.setAttribute('aria-label', t('ui.craft.branch_mastery', { branch: '' }).trim());
+    for (const branchId of CRAFT_BRANCH_ORDER) {
+      if (!available.has(branchId)) continue;
+      const branch = CRAFT_BRANCHES[branchId];
+      if (!branch) continue;
+      const count = recipes.filter(
+        (recipe) => craftBranchOf(outputItem(recipe)) === branchId,
+      ).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `craft-branch-card${branchId === activeFilter ? ' active' : ''}`;
+      btn.dataset.branch = branchId;
+      btn.style.setProperty('--branch-art', `url('${branch.art}')`);
+      btn.setAttribute('aria-pressed', String(branchId === activeFilter));
+      const art = document.createElement('span');
+      art.className = 'craft-branch-card-art';
+      art.setAttribute('aria-hidden', 'true');
+      const icon = document.createElement('img');
+      icon.className = 'craft-branch-card-icon';
+      icon.src = branch.icon;
+      icon.alt = '';
+      icon.setAttribute('aria-hidden', 'true');
+      const label = document.createElement('span');
+      label.className = 'craft-branch-card-label';
+      label.textContent = t(branch.labelKey);
+      const countEl = document.createElement('span');
+      countEl.className = 'craft-branch-card-count';
+      countEl.textContent = String(count);
+      btn.append(art, icon, label, countEl);
+      btn.addEventListener('click', () => {
+        if (activeFilter === branchId) return;
+        activeFilter = branchId;
+        expandedRecipeId = null;
+        persistView();
+        render();
+      });
+      nav.append(btn);
+    }
+    return nav;
+  }
+
+  /**
+   * Wide animated art banner for the selected craft branch.
+   * @param {string} branchId
+   * @returns {HTMLElement}
+   */
+  function buildBranchBanner(branchId) {
+    const branch = CRAFT_BRANCHES[branchId];
+    const banner = document.createElement('section');
+    banner.className = 'craft-branch-banner';
+    banner.dataset.branch = branchId;
+    if (branch) {
+      banner.style.setProperty('--branch-art', `url('${branch.art}')`);
+      const art = document.createElement('div');
+      art.className = 'craft-branch-banner-art';
+      art.setAttribute('aria-hidden', 'true');
+      const iconWrap = document.createElement('div');
+      iconWrap.className = 'craft-branch-banner-icon-wrap';
+      const icon = document.createElement('img');
+      icon.className = 'craft-branch-banner-icon';
+      icon.src = branch.icon;
+      icon.alt = '';
+      iconWrap.append(icon);
+      const text = document.createElement('div');
+      text.className = 'craft-branch-banner-text';
+      const title = document.createElement('h3');
+      title.className = 'craft-branch-banner-title';
+      title.textContent = t(branch.labelKey);
+      const desc = document.createElement('p');
+      desc.className = 'craft-branch-banner-desc';
+      desc.textContent = t(branch.descKey);
+      const mastery = document.createElement('span');
+      mastery.className = 'craft-branch-banner-mastery';
+      mastery.textContent = t('ui.craft.branch_mastery', {
+        branch: t(branch.labelKey),
+      });
+      text.append(title, desc, mastery);
+      banner.append(art, iconWrap, text);
+      const people = document.createElement('div');
+      people.className = 'craft-branch-people';
+      people.setAttribute('aria-hidden', 'true');
+      for (const [index, worker] of (branch.workers ?? []).entries()) {
+        const wrap = document.createElement('div');
+        wrap.className = 'craft-branch-worker-wrap';
+        wrap.style.left = worker.left;
+        wrap.style.bottom = worker.bottom;
+        wrap.style.setProperty('--worker-scale', String(worker.scale ?? 1));
+        wrap.style.setProperty('--flip', worker.mirror ? '-1' : '1');
+        const img = document.createElement('img');
+        img.className = 'craft-branch-worker';
+        img.dataset.workerIndex = String(index);
+        img.dataset.clip = worker.clip;
+        img.dataset.dir = worker.dir;
+        img.dataset.frame = '0';
+        img.alt = '';
+        img.src = playerFrameUrl(
+          /** @type {any} */ (worker.clip),
+          0,
+          worker.dir,
+        );
+        const badge = document.createElement('img');
+        badge.className = 'craft-branch-worker-badge';
+        badge.src = branch.icon;
+        badge.alt = '';
+        wrap.append(img, badge);
+        people.append(wrap);
+      }
+      if (people.childElementCount > 0) banner.append(people);
+    }
+    return banner;
+  }
+
+  // Loops the worker sprite frames (idle/crouch/melee/shoot) on the static
+  // branch backdrop. One shared timer updates every placed worker.
+  function startBranchWorkers() {
+    if (workerTimer) {
+      clearInterval(workerTimer);
+      workerTimer = null;
+    }
+    /** @type {Array<{ img: HTMLImageElement, clip: string, dir: string, last: number }>} */
+    const workers = [];
+    for (const img of list.querySelectorAll('.craft-branch-worker')) {
+      if (!(img instanceof HTMLImageElement)) continue;
+      workers.push({
+        img,
+        clip: img.dataset.clip ?? 'idle',
+        dir: img.dataset.dir ?? 'player',
+        last: -1,
+      });
+    }
+    if (workers.length === 0) return;
+    const fps = 6;
+    const started = Date.now();
+    const tick = () => {
+      if (!list.isConnected) {
+        if (workerTimer) clearInterval(workerTimer);
+        workerTimer = null;
+        return;
+      }
+      const elapsed = Date.now() - started;
+      for (const worker of workers) {
+        const frame = Math.floor((elapsed * fps) / 1000) % 6;
+        if (frame === worker.last) continue;
+        worker.last = frame;
+        worker.img.dataset.frame = String(frame);
+        worker.img.src = playerFrameUrl(
+          /** @type {any} */ (worker.clip),
+          frame,
+          worker.dir,
+        );
+      }
+    };
+    tick();
+    workerTimer = setInterval(tick, 100);
+  }
+
+  /**
+   * Cooking skill card: rank, progress bar, growth time and next unlock.
+   * @returns {HTMLElement}
+   */
+  function buildCookingPanel() {
+    const panel = document.createElement('section');
+    panel.className = 'craft-cooking-panel';
+    const title = document.createElement('h3');
+    title.className = 'craft-cooking-title';
+    title.textContent = t('ui.craft.cooking.title');
+    const level = document.createElement('span');
+    level.className = 'craft-cooking-level';
+    level.textContent = t('ui.craft.cooking.level', { level: cooking.level ?? 1 });
+    const head = document.createElement('div');
+    head.className = 'craft-cooking-head';
+    head.append(title, level);
+    const track = document.createElement('div');
+    track.className = 'craft-cooking-track';
+    track.setAttribute('role', 'progressbar');
+    track.setAttribute('aria-valuemin', '0');
+    track.setAttribute('aria-valuemax', String(cooking.cap ?? 10));
+    track.setAttribute('aria-valuenow', String(cooking.value ?? 0));
+    const fill = document.createElement('span');
+    fill.className = 'craft-cooking-fill';
+    fill.style.width = `${Math.max(0, Math.min(100, cooking.percent ?? 0))}%`;
+    track.append(fill);
+    const progress = document.createElement('p');
+    progress.className = 'craft-cooking-progress';
+    progress.textContent = t('ui.craft.cooking.progress', {
+      value: cooking.value ?? 0,
+      cap: cooking.cap ?? 10,
+    });
+    const meta = document.createElement('p');
+    meta.className = 'craft-cooking-meta';
+    meta.textContent = cooking.maxed
+      ? t('ui.skill.max')
+      : t('ui.skill.uses.cooking', {
+          uses: cooking.uses ?? 0,
+          need: cooking.need ?? 1,
+        });
+    const next = document.createElement('p');
+    next.className = 'craft-cooking-next';
+    next.textContent = cooking.nextRecipe
+      ? t('ui.craft.cooking.next', {
+          name: t(cooking.nextRecipe.nameKey),
+          level: cooking.nextRecipe.requiredLevel,
+        })
+      : t('ui.craft.cooking.all_learned');
+    const hint = document.createElement('p');
+    hint.className = 'craft-cooking-hint';
+    hint.textContent = t('ui.craft.cooking.unlock_hint');
+    panel.append(head, track, progress, meta, next, hint);
+    return panel;
   }
 
   function renderUpgrades() {
@@ -1573,6 +1947,14 @@ export function renderCraft(root, options = {}) {
       });
       requirements.append(profession);
     }
+    if (recipe.requirements?.cooking !== undefined) {
+      const cookingReq = document.createElement('span');
+      cookingReq.className = 'craft-requirement';
+      cookingReq.textContent = t('ui.craft.req_cooking', {
+        level: recipe.requirements.cooking,
+      });
+      requirements.append(cookingReq);
+    }
     if (recipe.craftTime > 0) {
       const time = document.createElement('span');
       time.className = 'craft-requirement';
@@ -1698,6 +2080,7 @@ export function renderCraft(root, options = {}) {
       recipes = craftRes.data.recipes ?? [];
       training = craftRes.data.training ?? [];
       activeJob = craftRes.data.activeJob ?? null;
+      cooking = craftRes.data.cooking ?? cooking;
       rememberItemDefs(craftRes.data);
     } else if (craftRes.status === 404) {
       recipes = [];
@@ -1734,6 +2117,7 @@ export function renderCraft(root, options = {}) {
       recipes = craftRes.data.recipes ?? [];
       training = craftRes.data.training ?? [];
       activeJob = craftRes.data.activeJob ?? null;
+      cooking = craftRes.data.cooking ?? cooking;
       rememberItemDefs(craftRes.data);
     } else if (craftRes.status === 404) {
       errorEl.textContent = t('ui.craft.error.no_character');

@@ -1,6 +1,12 @@
 // Stage 6b: battle screen — WebSocket actions, delta log, animations, sound
 // and the full result overlay.
 
+import {
+  GATHER_CURSOR_FRAME_MS,
+  gatherCursorCss,
+  gatherCursorPreloadUrls,
+  gatherCursorState,
+} from '../battle/gather-cursor.js';
 import { t, getLang } from '../i18n.js';
 import { audio } from '../audio.js';
 import { characterPortrait, itemIcon } from '../icons.js';
@@ -129,6 +135,7 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {BattleParticipant[]} participants
  * @property {any[]} [areas]
  * @property {any[]} [crates]
+ * @property {any[]} [forageables]
  * @property {string[]} turnOrder
  * @property {string} currentActorId
  * @property {BattleLogEntry[]} log
@@ -454,6 +461,8 @@ function parseDamage(entries) {
   for (let i = entries.length - 1; i >= 0; i -= 1) {
     const entry = entries[i];
     if (entry.type !== 'hit' && entry.type !== 'crit') continue;
+    const metaDamage = entry.meta?.damage;
+    if (typeof metaDamage === 'number') return metaDamage;
     const match = entry.text?.match(/(\d+)/);
     if (match) return Number(match[1]);
   }
@@ -475,9 +484,14 @@ function damageForParticipant(participant, entries) {
   );
   if (byId.length > 0) return parseDamage(byId);
   const name = participantName(participant);
+  // v0.69: the mob's own attack text starts with the mob's name. Matching it
+  // by name attributed the attacker's damage to the attacker itself, so a rat
+  // that lost a bleed tick showed the number of its own bite over its token.
+  // Fallback matching is only for entries written by another actor.
   const own = entries.filter(
     (entry) =>
       (entry.type === 'hit' || entry.type === 'crit') &&
+      entry.actor !== participant.id &&
       name.length > 0 &&
       entry.text?.includes(name),
   );
@@ -609,15 +623,28 @@ export function detectEffects(previous, next, options = {}) {
       const burnEntry = fresh.find(
         (entry) => entry.meta?.burn === true && entry.meta?.targetId === p.id,
       );
+      const damage =
+        damageForParticipant(p, combatEntries) ??
+        (typeof burnEntry?.meta?.damage === 'number' ? burnEntry.meta.damage : null);
+      // v0.68: an HP drop without a matching hit/crit/burn log is an
+      // influence tick (bleed/poison) or a stale delta. It used to create a
+      // second floating number and a synthesized hit sound on the wrong token.
+      if (damage === null && !burnEntry) continue;
+      const meleeEntry = fresh.find(
+        (entry) =>
+          (entry.type === 'hit' || entry.type === 'crit') &&
+          entry.meta?.targetId === p.id &&
+          entry.meta?.melee === true,
+      );
       effects.hits.push({
         participant: p,
         crit,
         explosion,
         flare,
         burn: Boolean(burnEntry),
-        damage:
-          damageForParticipant(p, combatEntries) ??
-          (typeof burnEntry?.meta?.damage === 'number' ? burnEntry.meta.damage : null),
+        damage,
+        melee: Boolean(meleeEntry),
+        meleeActor: meleeEntry?.actor ?? null,
       });
     }
     if (old.hp > 0 && p.hp <= 0) effects.deaths.push(p);
@@ -715,7 +742,9 @@ export function detectEffects(previous, next, options = {}) {
           ? 'grenade'
           : meta.flare
             ? 'flare'
-            : weaponKindFor(shooter) || 'bullet';
+            : meta.melee
+              ? 'melee'
+              : weaponKindFor(shooter) || 'bullet';
         effects.shots.push({
           from: shooter.hex,
           to,
@@ -1177,6 +1206,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   /** @type {ReturnType<typeof setTimeout> | null} */
   let cameraTimer = null;
+  // v0.71: animated gathering cursor state.
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let gatherCursorTimer = null;
+  let gatherCursorFrame = 0;
+  /** @type {string | null} */
+  let gatherCursorItem = null;
 
   /**
    * Shakes the field for one impact. 1 is a recoil tick, 2 a heavy hit.
@@ -1453,10 +1488,64 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     syncAimCursor();
   }
 
+  /** Stops the animated gather cursor and restores the default pointer. */
+  function clearGatherCursor() {
+    if (gatherCursorTimer) {
+      clearInterval(gatherCursorTimer);
+      gatherCursorTimer = null;
+    }
+    gatherCursorItem = null;
+    if (mapShell) {
+      delete mapShell.dataset.gatherCursor;
+      mapShell.style.removeProperty('--gather-cursor');
+    }
+  }
+
+  /**
+   * Applies the dynamic gathering cursor for the hovered resource.
+   * @param {string | null | undefined} itemId
+   * @param {'far' | 'blocked' | 'ready' | null} cursorState
+   */
+  function setGatherCursor(itemId, cursorState) {
+    if (!mapShell) return;
+    if (!cursorState) {
+      clearGatherCursor();
+      return;
+    }
+    if (gatherCursorTimer) {
+      clearInterval(gatherCursorTimer);
+      gatherCursorTimer = null;
+    }
+    gatherCursorItem = itemId ?? null;
+    // Far/blocked are static; ready cycles four glow frames in real time so the
+    // cursor visibly changes while the player is in range.
+    gatherCursorFrame = 0;
+    mapShell.dataset.gatherCursor = cursorState;
+    mapShell.style.setProperty(
+      '--gather-cursor',
+      gatherCursorCss(itemId, cursorState, 0),
+    );
+    if (cursorState === 'ready') {
+      gatherCursorTimer = setInterval(() => {
+        if (!mapShell?.isConnected || mapShell.dataset.gatherCursor !== 'ready') {
+          if (gatherCursorTimer) clearInterval(gatherCursorTimer);
+          gatherCursorTimer = null;
+          return;
+        }
+        gatherCursorFrame = (gatherCursorFrame + 1) % 4;
+        mapShell.style.setProperty(
+          '--gather-cursor',
+          gatherCursorCss(gatherCursorItem, 'ready', gatherCursorFrame),
+        );
+      }, GATHER_CURSOR_FRAME_MS);
+    }
+  }
+
   /** Cursor + zone-button state follow the mode and the held key. */
   function syncAimCursor() {
     const aiming = ui.mode === 'shoot';
     mapShell.dataset.mode = ui.mode;
+    if (ui.mode !== 'idle') clearGatherCursor();
     if (aiming) {
       mapShell.dataset.aim = ui.aimZone;
     } else {
@@ -1749,6 +1838,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   function redraw() {
     const state = ui.state;
     if (!state) return;
+    clearGatherCursor();
     const player = playerOf(state);
     const active =
       state.status === 'active' &&
@@ -1825,7 +1915,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
               ? t('ui.battle.mode.flare')
               : ui.mode === 'ability'
                 ? t('ui.battle.mode.ability')
-                : '';
+                : state.context?.missionStealth
+                  ? t('ui.battle.stealth.hint')
+                  : '';
 
     const pendingTarget =
       ui.pendingTarget && state.participants.find((p) => p.id === ui.pendingTarget && p.hp > 0);
@@ -2011,10 +2103,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         participants: participantsToRender,
         areas: state.areas ?? [],
         crates: state.crates ?? [],
+        forageables: state.forageables ?? [],
         highlight,
         currentActorId: state.currentActorId,
         location,
         backgroundUrl,
+        context: state.context,
         seed: state.id,
       });
     } else {
@@ -2023,20 +2117,53 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         participants: participantsToRender,
         areas: state.areas ?? [],
         crates: state.crates ?? [],
+        forageables: state.forageables ?? [],
         highlight,
         currentActorId: state.currentActorId,
         location,
         backgroundUrl,
+        context: state.context,
         seed: state.id,
         onHexClick: handleHexClick,
         /** @param {BattleHex | null} hex */
         onHexHover: (hex) => {
           if (!hex) {
+            clearGatherCursor();
             redraw();
             return;
           }
           const player = ui.state ? playerOf(ui.state) : null;
           if (!player) return;
+          // v0.71: hovering a gatherable patch/crate swaps the cursor art:
+          // far (walk), blocked (no AP) or an animated ready-to-gather loop.
+          if (ui.mode === 'idle') {
+            const patch = findForageAt(hex);
+            const crate = patch ? null : findCrateAt(hex);
+            const target = patch ?? crate;
+            if (target) {
+              const itemId = patch ? patch.itemId : 'crate';
+              const costKey = patch ? 'gather' : 'openCrate';
+              const cost = apCostOf(ui.state ?? state, costKey, 2);
+              const cursorState = gatherCursorState({
+                hovered: true,
+                ready: true,
+                mode: ui.mode,
+                distance: hexDistance(player.hex, hex),
+                ap: player.ap ?? 0,
+                cost,
+              });
+              setGatherCursor(itemId, cursorState);
+              hintEl.textContent = t(
+                cursorState === 'ready'
+                  ? 'ui.battle.forage.hint_ready'
+                  : cursorState === 'blocked'
+                    ? 'ui.battle.forage.hint_no_ap'
+                    : 'ui.battle.forage.hint_far',
+              );
+              return;
+            }
+          }
+          clearGatherCursor();
           if (ui.mode === 'move' && ui.reachable) {
             const path = buildPath(player.hex, hex, ui.reachable);
             if (path && path.length > 0) {
@@ -2203,7 +2330,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         !heardShooters.has(shot.actor)
       ) {
         heardShooters.add(shot.actor);
-        audio.playWeaponFire(shotSfxInfo(shot.kind));
+        // A rat bite or a knife swing is not a firearm; the hit sound below
+        // owns the impact.
+        if (shot.kind !== 'melee') {
+          audio.playWeaponFire(shotSfxInfo(shot.kind));
+        }
         ui.mapView?.playHumanClip?.(shot.actor, 'shoot');
       }
       const duration =
@@ -2291,8 +2422,15 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
           ui.mapView?.floatingLabel(hit.participant.hex, t('ui.battle.label.crit'), 'crit-label');
           audio.playCrit();
         } else if (!hit.explosion && !hit.flare) {
-          // The delayed blast sound owns explosive hits.
-          audio.playHit();
+          // The delayed blast sound owns explosive hits. A melee impact uses
+          // the punch/axe/hammer samples; ranged hits keep the synth thud.
+          if (hit.melee) {
+            const player = ui.state ? playerOf(ui.state) : null;
+            const info = hit.meleeActor === localPlayerId ? weaponInfoFor(player) : null;
+            audio.playMeleeImpact(info);
+          } else {
+            audio.playHit();
+          }
         }
       });
     }
@@ -2841,6 +2979,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   }
 
   /** @param {BattleHex} hex */
+  function findForageAt(hex) {
+    return (ui.state?.forageables ?? []).find(
+      (patch) => !patch.gathered && patch.hex.q === hex.q && patch.hex.r === hex.r,
+    );
+  }
+
+  /** @param {BattleHex} hex */
   function findCrateAt(hex) {
     return (ui.state?.crates ?? []).find(
       (crate) =>
@@ -2968,6 +3113,17 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
           void doAction({ type: 'openCrate', crateId: crate.id });
         } else {
           // Walk to the crate first; the next click opens it.
+          void moveToHex(hex);
+        }
+        return;
+      }
+      const patch = findForageAt(hex);
+      if (patch) {
+        const player = playerOf(ui.state);
+        if (player && hexDistance(player.hex, hex) <= 1) {
+          void doAction({ type: 'gather', forageableId: patch.id });
+        } else {
+          // Walk to the mushroom patch first; the next click gathers it.
           void moveToHex(hex);
         }
         return;
@@ -3805,6 +3961,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   document.addEventListener('keyup', onBattleKeyup);
   window.addEventListener('blur', onBattleBlur);
+  // Preload gathering cursor frames so the first hover does not flicker.
+  if (typeof Image !== 'undefined') {
+    for (const url of gatherCursorPreloadUrls()) new Image().src = url;
+  }
 
   const worldRes = await getWorld().catch(() => ({ status: 0, data: null }));
   worldLocations = worldRes.data?.locations ?? [];

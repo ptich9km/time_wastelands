@@ -137,11 +137,11 @@ describe('weapon skills', () => {
   beforeEach(() => { db = makeDb(); });
   afterEach(() => db.close());
 
-  it('createCharacter инициализирует 7 строк (value 0, uses 0)', () => {
+  it('createCharacter инициализирует 8 строк (value 0, uses 0)', () => {
     const rows = getAllSkills(db);
-    expect(rows).toHaveLength(7);
+    expect(rows).toHaveLength(8);
     expect(rows.map((r) => r.skillType).sort())
-      .toEqual(['armor', 'medicine', 'weapon_heavy', 'weapon_light', 'weapon_medium', 'weapon_melee', 'weapon_sniper']);
+      .toEqual(['armor', 'cooking', 'medicine', 'weapon_heavy', 'weapon_light', 'weapon_medium', 'weapon_melee', 'weapon_sniper']);
     for (const row of rows) {
       expect(row.value).toBe(0);
       expect(row.uses).toBe(0);
@@ -296,7 +296,7 @@ describe('stage 9 API', () => {
       character: { perk_points: number; skills: Array<{ skillType: string; value: number; uses: number }> };
     };
     expect(data.character.perk_points).toBe(1); // v0.8 creation grant
-    expect(data.character.skills).toHaveLength(7);
+    expect(data.character.skills).toHaveLength(8);
     for (const s of data.character.skills) {
       expect(s.value).toBe(0);
       expect(s.uses).toBe(0);

@@ -26,6 +26,7 @@ import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../items/weight';
 import { getBackpackBonus } from '../items/capacity';
 import { equippedStatBonuses } from '../items/stat-bonuses';
+import { getFoodBuffBonuses } from '../entities/food-buffs';
 import { t, type Lang } from '../../i18n';
 
 // v0.4: the old 10x10 field was square and, inside the 960px page shell, the
@@ -561,19 +562,22 @@ export function buildPlayerParticipant(
   // v0.9: partial sets add flat HP/AP and dodge on top of that.
   const setBonuses: ArmorSetBonuses = getArmorSetBonuses(db, armorSets);
   const gear = equippedStatBonuses(getEquipped(db), items);
+  // v0.70: an active cooked-food buff feeds battle stats and HP/AP too.
+  const foodBuff = getFoodBuffBonuses(db, character.id, items, Date.now());
+  const foodStats = foodBuff.stats;
   const stats = {
-    str: character.str + gear.str + (setBonuses.stats.str ?? 0),
-    agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0),
-    int: character.int + gear.int + (setBonuses.stats.int ?? 0),
-    end: character.end + gear.end + (setBonuses.stats.end ?? 0),
-    per: character.per + gear.per + (setBonuses.stats.per ?? 0),
-    intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0),
+    str: character.str + gear.str + (setBonuses.stats.str ?? 0) + foodStats.str,
+    agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0) + foodStats.agi,
+    int: character.int + gear.int + (setBonuses.stats.int ?? 0) + foodStats.int,
+    end: character.end + gear.end + (setBonuses.stats.end ?? 0) + foodStats.end,
+    per: character.per + gear.per + (setBonuses.stats.per ?? 0) + foodStats.per,
+    intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0) + foodStats.intel,
   };
   const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
   const apDelta = calcApMax(stats.end) - calcApMax(character.end);
-  const hpMax = character.hp_max + hpDelta + setBonuses.hpFlat;
+  const hpMax = character.hp_max + hpDelta + setBonuses.hpFlat + foodBuff.hpFlat;
   const hpCurrent = Math.min(
-    character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat),
+    character.hp_current + Math.max(0, hpDelta + setBonuses.hpFlat + foodBuff.hpFlat),
     hpMax,
   );
   const itemById = new Map(items.map((item) => [item.id, item]));
@@ -594,6 +598,7 @@ export function buildPlayerParticipant(
     character.ap_max +
       apDelta +
       setBonuses.apFlat +
+      foodBuff.apFlat +
       (options.initiativeBonusFlat ?? 0) -
       loadPenalty,
   );

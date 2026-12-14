@@ -78,6 +78,11 @@
       "pointsPerLevel": 10,
       "curveDivisor": 4,
       "bonusPerPoint": 0.2
+    },
+    "cooking": {
+      "pointsPerLevel": 10,
+      "curveDivisor": 4,
+      "bonusPerPoint": 0
     }
   },
   "penetration": {
@@ -168,7 +173,8 @@
     "useItem": 8,
     "switchWeapon": 4,
     "flee": 0,
-    "openCrate": 2
+    "openCrate": 2,
+    "gather": 2
   },
   "specialWeapons": {
     "throwAccuracy": 80,

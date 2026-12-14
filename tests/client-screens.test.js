@@ -57,6 +57,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getBank: vi.fn(),
     depositBankItem: vi.fn(),
     withdrawBankItem: vi.fn(),
+    useItem: vi.fn(),
   };
 });
 
@@ -1851,16 +1852,26 @@ describe('craft screen with real-time jobs', () => {
     renderCraft(root, { onBack: vi.fn() });
     await settle();
 
-    expect(root.querySelectorAll('.craft-card')).toHaveLength(2);
-    const weaponFilter = [...root.querySelectorAll('.item-filter-btn')].find(
-      (btn) => btn.textContent === t('ui.filter.weapon'),
-    );
-    weaponFilter.click();
-    await settle();
-
+    // v0.70: branch-first menu. No "all" branch; the first available branch
+    // is selected automatically and each branch has its own art/icon/workers.
+    expect(root.querySelector('.craft-branch-card[data-branch="all"]')).toBeNull();
+    expect(root.querySelector('.craft-branch-card[data-branch="weapon"]').classList.contains('active')).toBe(true);
     expect(root.querySelectorAll('.craft-card')).toHaveLength(1);
     expect(root.textContent).toContain(t('item.bone_pistol.name'));
     expect(root.textContent).not.toContain(t('item.scarecrow_hood.name'));
+    const banner = root.querySelector('.craft-branch-banner');
+    expect(banner).not.toBeNull();
+    expect(banner.style.getPropertyValue('--branch-art')).toContain('/assets/craft/branch_bg_armory.png');
+    expect(banner.querySelectorAll('.craft-branch-worker').length).toBeGreaterThan(0);
+
+    const armorBranch = root.querySelector('.craft-branch-card[data-branch="armor"]');
+    armorBranch.click();
+    await settle();
+
+    expect(root.querySelectorAll('.craft-card')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.scarecrow_hood.name'));
+    expect(root.textContent).not.toContain(t('item.bone_pistol.name'));
+    expect(root.querySelector('.craft-branch-banner').style.getPropertyValue('--branch-art')).toContain('branch_bg_workshop.png');
   });
 
   it('splits the recipe list into level sections and labels the armour class', async () => {
@@ -1915,23 +1926,34 @@ describe('craft screen with real-time jobs', () => {
     renderCraft(root, { onBack: vi.fn() });
     await settle();
 
+    // Weapon branch shows its own level section.
     const heads = [...root.querySelectorAll('.craft-level-title')].map(
       (node) => node.textContent,
     );
-    expect(heads).toEqual([
-      t('ui.craft.level_group', { level: 1 }),
-      t('ui.craft.level_group', { level: 3 }),
-    ]);
+    expect(heads).toEqual([t('ui.craft.level_group', { level: 1 })]);
     const groups = [...root.querySelectorAll('.craft-level-group')];
     expect(groups[0].querySelectorAll('.craft-card')).toHaveLength(1);
-    expect(groups[1].querySelectorAll('.craft-card')).toHaveLength(1);
-    expect(groups[1].querySelector('.craft-level-gate').textContent).toBe(
-      t('ui.craft.req_level', { level: 7 }),
+    expect(groups[0].querySelector('.craft-summary-class')).toBeNull();
+
+    // Switching to the armour branch groups the piece by set and labels its
+    // heavy class chip instead of using the weapon level sections.
+    root.querySelector('.craft-branch-card[data-branch="armor"]').click();
+    await settle();
+    expect(root.querySelectorAll('.craft-level-title')).toHaveLength(0);
+    const setGroup = root.querySelector('.craft-set-group');
+    expect(setGroup.querySelector('.craft-set-group-name').textContent).toBe(
+      t('armor_set.bear.name'),
     );
-    expect(groups[1].querySelector('.craft-summary-class').textContent).toBe(
+    expect(setGroup.querySelectorAll('.craft-card')).toHaveLength(1);
+    expect(setGroup.querySelector('.craft-summary-class').textContent).toBe(
       t('ui.armor.class.heavy'),
     );
-    expect(groups[0].querySelector('.craft-summary-class')).toBeNull();
+    // The recipe gate is still shown when the card is expanded.
+    setGroup.querySelector('.craft-card-summary').click();
+    await settle();
+    expect(root.querySelector('.craft-requirement').textContent).toContain(
+      t('ui.craft.req_level', { level: 7 }),
+    );
   });
 
   it('starts a timed job and shows the countdown panel', async () => {
@@ -2048,9 +2070,7 @@ describe('craft screen with real-time jobs', () => {
     renderCraft(root, { onBack: vi.fn() });
     await settle();
 
-    const armorFilter = [...root.querySelectorAll('.item-filter-btn')].find(
-      (btn) => btn.textContent === t('ui.filter.armor'),
-    );
+    const armorFilter = root.querySelector('.craft-branch-card[data-branch="armor"]');
     armorFilter.click();
     await settle();
 
@@ -3451,5 +3471,151 @@ describe('bank partial stacks', () => {
     bankCell.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
     await settle();
     expect(api.withdrawBankItem).toHaveBeenCalledWith(7, 1);
+  });
+});
+
+
+describe('v0.70 food crafting UI and character buff bar', () => {
+  it('renders food branch art, animated workers and cooking skill growth', async () => {
+    const recipe = {
+      ...CRAFT_AMMO,
+      recipeId: 'cook_mushroom_stew',
+      requirements: { level: 1, cooking: 1 },
+      inputs: [
+        { itemId: 'wild_mushroom', qty: 2 },
+        { itemId: 'clean_water', qty: 1 },
+        { itemId: 'wild_herbs', qty: 1 },
+      ],
+      output: { itemId: 'mushroom_stew', qty: 1 },
+      craftTime: 0,
+      canCraft: true,
+    };
+    mockCraftLoad({
+      recipes: [recipe],
+      activeJob: null,
+      items: [
+        {
+          id: 'wild_mushroom',
+          type: 'misc',
+          tags: ['ingredient', 'food'],
+          nameKey: 'item.wild_mushroom.name',
+          descriptionKey: 'item.wild_mushroom.desc',
+          icon: '🍄',
+          iconImage: '/assets/icons/loot/wild_mushroom.png',
+        },
+        {
+          id: 'clean_water',
+          type: 'misc',
+          tags: ['ingredient', 'food'],
+          nameKey: 'item.clean_water.name',
+          descriptionKey: 'item.clean_water.desc',
+          icon: '🧴',
+        },
+        {
+          id: 'wild_herbs',
+          type: 'misc',
+          tags: ['ingredient', 'food'],
+          nameKey: 'item.wild_herbs.name',
+          descriptionKey: 'item.wild_herbs.desc',
+          icon: '🌿',
+        },
+        {
+          id: 'mushroom_stew',
+          type: 'consumable',
+          tags: ['food'],
+          nameKey: 'item.mushroom_stew.name',
+          descriptionKey: 'item.mushroom_stew.desc',
+          icon: '🍲',
+          iconImage: '/assets/icons/loot/mushroom_stew.png',
+          effect: {
+            heal: 22,
+            durationRounds: 3,
+            buff: { apBonus: 2 },
+            foodBuff: { stats: { end: 2 }, durationSeconds: 600 },
+          },
+        },
+      ],
+      cooking: {
+        value: 4,
+        uses: 1,
+        cap: 20,
+        percent: 20,
+        level: 1,
+        need: 2,
+        maxed: false,
+        nextRecipe: {
+          recipeId: 'cook_herb_tea',
+          nameKey: 'recipe.cook_herb_tea.name',
+          requiredLevel: 2,
+        },
+        learnedRecipes: ['cook_mushroom_stew'],
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    // Only the food branch exists here, and there is no universal "all" card.
+    expect(root.querySelector('.craft-branch-card[data-branch="all"]')).toBeNull();
+    const foodBranch = root.querySelector('.craft-branch-card[data-branch="food"]');
+    expect(foodBranch).toBeTruthy();
+    expect(foodBranch.classList.contains('active')).toBe(true);
+    expect(foodBranch.querySelector('.craft-branch-card-icon').getAttribute('src')).toContain(
+      'branch_food.png',
+    );
+
+    const banner = root.querySelector('.craft-branch-banner');
+    expect(banner.style.getPropertyValue('--branch-art')).toContain('branch_bg_kitchen.png');
+    const workers = banner.querySelectorAll('.craft-branch-worker');
+    expect(workers.length).toBeGreaterThan(0);
+    expect(workers[0].getAttribute('src')).toContain('/assets/player_');
+    // The banner sits before the branch selector at the top of the list.
+    expect(
+      banner.compareDocumentPosition(root.querySelector('.craft-branches'))
+      & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    const panel = root.querySelector('.craft-cooking-panel');
+    expect(panel).toBeTruthy();
+    expect(panel.textContent).toContain(t('ui.craft.cooking.level', { level: 1 }));
+    expect(panel.textContent).toContain(t('ui.craft.cooking.progress', { value: 4, cap: 20 }));
+    expect(panel.textContent).toContain(t('recipe.cook_herb_tea.name'));
+
+    // Expanding the dish shows its heal and timed stat buff.
+    root.querySelector('.craft-card-summary').click();
+    await settle();
+    expect(root.textContent).toContain(t('ui.craft.req_cooking', { level: 1 }));
+    expect(root.textContent).toContain(t('ui.craft.food_heal', { hp: 22 }));
+    expect(root.textContent).toContain('Выносливость +2');
+  });
+
+  it('shows the active food buff with a live countdown on the character doll', async () => {
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, activeBuffs: [] } },
+    });
+    renderCharacter(root, {
+      ...CHARACTER,
+      activeBuffs: [
+        {
+          kind: 'food',
+          itemId: 'mushroom_stew',
+          nameKey: 'item.mushroom_stew.name',
+          iconImage: '/assets/icons/loot/mushroom_stew.png',
+          stats: { end: 2 },
+          hpFlat: 0,
+          apFlat: 0,
+          expiresAt: new Date(Date.now() + 65000).toISOString(),
+          remainingSeconds: 65,
+        },
+      ],
+    }, {});
+    await settle();
+    const buff = root.querySelector('.char-doll-buff');
+    expect(buff).toBeTruthy();
+    expect(buff.dataset.itemId).toBe('mushroom_stew');
+    expect(buff.textContent).toContain(t('item.mushroom_stew.name'));
+    expect(buff.textContent).toContain('Выносливость +2');
+    expect(buff.querySelector('.char-doll-buff-time').textContent).toMatch(/1:0[45]/);
   });
 });

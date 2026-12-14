@@ -11700,6 +11700,130 @@
         "qty": 1
       },
       "craftTime": 240
+    },
+    {
+      "id": "cook_mushroom_stew",
+      "nameKey": "recipe.cook_mushroom_stew.name",
+      "descriptionKey": "recipe.cook_mushroom_stew.desc",
+      "requirements": {
+        "level": 1,
+        "cooking": 1
+      },
+      "inputs": [
+        {
+          "itemId": "wild_mushroom",
+          "qty": 2
+        },
+        {
+          "itemId": "clean_water",
+          "qty": 1
+        },
+        {
+          "itemId": "wild_herbs",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "mushroom_stew",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "cook_root_flatbread",
+      "nameKey": "recipe.cook_root_flatbread.name",
+      "descriptionKey": "recipe.cook_root_flatbread.desc",
+      "requirements": {
+        "level": 1,
+        "cooking": 1
+      },
+      "inputs": [
+        {
+          "itemId": "edible_roots",
+          "qty": 2
+        },
+        {
+          "itemId": "mutant_egg",
+          "qty": 1
+        },
+        {
+          "itemId": "clean_water",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "root_flatbread",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "cook_herb_tea",
+      "nameKey": "recipe.cook_herb_tea.name",
+      "descriptionKey": "recipe.cook_herb_tea.desc",
+      "requirements": {
+        "level": 1,
+        "cooking": 2
+      },
+      "inputs": [
+        {
+          "itemId": "wild_herbs",
+          "qty": 2
+        },
+        {
+          "itemId": "wasteland_berries",
+          "qty": 1
+        },
+        {
+          "itemId": "clean_water",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "herb_tea",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "cook_meat_stew",
+      "nameKey": "recipe.cook_meat_stew.name",
+      "descriptionKey": "recipe.cook_meat_stew.desc",
+      "requirements": {
+        "level": 1,
+        "cooking": 3
+      },
+      "inputs": [
+        {
+          "itemId": "raw_meat",
+          "qty": 2
+        },
+        {
+          "itemId": "fat_grubs",
+          "qty": 1
+        },
+        {
+          "itemId": "edible_roots",
+          "qty": 1
+        },
+        {
+          "itemId": "wild_mushroom",
+          "qty": 1
+        },
+        {
+          "itemId": "clean_water",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "meat_stew",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
     }
   ]
 }

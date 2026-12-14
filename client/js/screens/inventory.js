@@ -1,6 +1,6 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem, repairItem, dropItem, dismantleItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem, dropItem, dismantleItem, useItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon, panelIcon } from '../icons.js';
 import {
@@ -43,6 +43,16 @@ import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-fil
  * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
  * @property {{ min: number, max: number }} [damage]
  * @property {{ cells: number, capacityKg: number, loadReduction?: number }} [backpack]
+ * @property {InventoryConsumableEffect} [effect]
+ */
+
+/**
+ * @typedef {object} InventoryConsumableEffect
+ * @property {number} [heal]
+ * @property {number} [psiRestore]
+ * @property {number} [durationRounds]
+ * @property {{ apBonus?: number }} [buff]
+ * @property {{ stats?: Record<string, number>, hpFlat?: number, apFlat?: number, durationSeconds?: number }} [foodBuff]
  */
 
 /**
@@ -309,9 +319,68 @@ function detailStatNodes(item, baseItem = null) {
       }),
     );
   }
+  for (const line of foodEffectLines(item)) push(line);
   push(t('ui.inventory.detail.weight', { w: item.weight }));
   push(t('ui.inventory.detail.price', { price: item.price }));
   return nodes;
+}
+
+/**
+ * Human-readable stat summary for a food buff, e.g. "Выносливость +2".
+ * @param {Record<string, number> | undefined} stats
+ * @returns {string}
+ */
+function foodStatsText(stats) {
+  if (!stats) return '';
+  return Object.entries(stats)
+    .filter(([, value]) => typeof value === 'number' && value !== 0)
+    .map(([key, value]) => `${t(`ui.stat.${key}`)} ${value > 0 ? '+' : ''}${value}`)
+    .join(', ');
+}
+
+/**
+ * @param {InventoryItem} item
+ * @returns {string[]}
+ */
+function foodEffectLines(item) {
+  /** @type {string[]} */
+  const lines = [];
+  if (item.tags?.includes('ingredient')) {
+    lines.push(t('ui.inventory.detail.ingredient'));
+    return lines;
+  }
+  const effect = item.effect;
+  if (!effect) return lines;
+  if ((effect.heal ?? 0) > 0) {
+    lines.push(t('ui.inventory.detail.food_heal', { hp: effect.heal ?? 0 }));
+  }
+  if ((effect.psiRestore ?? 0) > 0) {
+    lines.push(t('ui.inventory.detail.psi_restore', { psi: effect.psiRestore ?? 0 }));
+  }
+  if (effect.foodBuff) {
+    const minutes = Math.max(1, Math.round((effect.foodBuff.durationSeconds ?? 60) / 60));
+    const statsText = foodStatsText(effect.foodBuff.stats);
+    if (statsText) {
+      lines.push(t('ui.inventory.detail.food_stats', {
+        time: t('ui.time.minutes', { n: minutes }),
+        stats: statsText,
+      }));
+    }
+    if ((effect.foodBuff.hpFlat ?? 0) > 0) {
+      lines.push(t('ui.inventory.detail.food_hp', { hp: effect.foodBuff.hpFlat ?? 0 }));
+    }
+    if ((effect.foodBuff.apFlat ?? 0) > 0) {
+      lines.push(t('ui.inventory.detail.food_ap', { ap: effect.foodBuff.apFlat ?? 0 }));
+    }
+    lines.push(t('ui.inventory.detail.food_note'));
+  }
+  if (effect.buff?.apBonus) {
+    lines.push(t('ui.inventory.detail.food_battle', {
+      ap: effect.buff.apBonus,
+      rounds: effect.durationRounds ?? 1,
+    }));
+  }
+  return lines;
 }
 
 /**
@@ -388,6 +457,9 @@ function itemTooltipHtml(entry, state) {
         t('ui.inventory.detail.ammo_rounds', { n: rounds }),
       )}</div>`,
     );
+  }
+  for (const line of foodEffectLines(item)) {
+    parts.push(`<div class="tooltip-line">${escapeHtml(line)}</div>`);
   }
   for (const line of conditionLines(entry)) {
     parts.push(`<div class="tooltip-line">${escapeHtml(line)}</div>`);
@@ -669,6 +741,13 @@ function mountInventory(host, options, embedded) {
         serviceRow.append(repairBtn);
       }
     }
+    if (item.type === 'consumable' && !entry.equippedSlot) {
+      const useBtn = document.createElement('button');
+      useBtn.className = 'clean-btn inv-use-btn';
+      useBtn.textContent = t('ui.inventory.button.use');
+      useBtn.addEventListener('click', () => applyItemAction(() => useItem(entry.inventoryId)));
+      serviceRow.append(useBtn);
+    }
     if (serviceRow.childElementCount > 0) actionsMount.append(serviceRow);
 
     const isEquipped = entry.equippedSlot !== null;
@@ -738,6 +817,7 @@ function mountInventory(host, options, embedded) {
       item.type !== 'recipe' &&
       !item.tags?.includes('resource') &&
       !item.tags?.includes('currency') &&
+      !item.tags?.includes('ingredient') &&
       !salvageMaterials.has(item.id ?? '');
     const dismantleBtn = document.createElement('button');
     dismantleBtn.className = 'icon-btn btn-icon-action';

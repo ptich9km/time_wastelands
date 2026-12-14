@@ -93,6 +93,8 @@ export const SkillsConfigSchema = z.object({
   armor: SkillConfigSchema,
   medicine: SkillConfigSchema,
   weapon: SkillConfigSchema,
+  // v0.70: cooking grows from dishes and unlocks recipes by rank.
+  cooking: SkillConfigSchema.optional(),
 });
 
 export const PenetrationConfigSchema = z.object({
@@ -187,6 +189,8 @@ export const ApCostsSchema = z.object({
   flee: z.number().int().min(0),
   // v0.6: opening a mine crate on the battlefield.
   openCrate: z.number().int().min(0).default(2),
+  // v0.70: gathering a mushroom patch.
+  gather: z.number().int().min(0).default(2),
 });
 
 // Stage 5e: mob AI profiles (data/config/battle.json → ai).

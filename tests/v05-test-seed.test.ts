@@ -49,7 +49,7 @@ describe('test-world seed', () => {
       const skills = db
         .prepare('SELECT value FROM skills WHERE character_id = ?')
         .all(seeded.characterId) as Array<{ value: number }>;
-      expect(skills).toHaveLength(7);
+      expect(skills).toHaveLength(8);
       expect(skills.every((row) => row.value === 100)).toBe(true);
 
       const perks = db

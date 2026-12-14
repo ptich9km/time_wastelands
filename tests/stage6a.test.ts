@@ -265,6 +265,8 @@ describe('stage 6a: WebSocket battle and post-battle sync', () => {
     expect(first.rewards.loot).toEqual([
       { itemId: 'rat_pelt', qty: 1 },
       { itemId: 'wood', qty: 1 },
+      // v0.70: a defeated animal also drops one food ingredient.
+      { itemId: 'wasteland_berries', qty: 1 },
     ]);
     const after = getCharacter(app.db)!;
     expect(after.xp).toBe(12); // 590 + 22 - 600

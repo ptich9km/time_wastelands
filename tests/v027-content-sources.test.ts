@@ -71,7 +71,9 @@ describe('v0.27 recipe sources', () => {
   it('every recipe can be learned from training, a quest or a scroll', () => {
     const orphans: string[] = [];
     for (const recipe of gameData.recipes.recipes) {
+      // v0.70: cooking recipes are learned from the cooking skill rank.
       const reachable =
+        recipe.requirements.cooking !== undefined ||
         trainingRecipes.has(recipe.id) ||
         questRecipes.has(recipe.id) ||
         scrollRecipes.has(recipe.id);

@@ -52,8 +52,28 @@ script windows, normalization and MP3 encoding live in
 - `tags: rifle` → `rifle`;
 - `weaponCategory: light` or `tags: pistol` → `pistol`;
 - `weaponCategory: medium` → `rifle`;
-- melee, flare and energy weapons keep the synthesized fallback.
+- melee weapons play the synthesized `playMelee()` swipe; flare and energy
+  weapons use their own synthesized profiles.
 
 Reloads: light/pistol → `reload_pistol`, shotgun → `reload_shotgun`, other
 long guns → `reload_rifle`. Missing or not-yet-loaded samples fall back to the
 old synthesized click/blast, so a failed fetch never breaks combat.
+
+## Melee impact SFX (v0.69)
+
+Source: `import/Darkworld Audio - Survival Effects/` (Darkworld Audio, Survival
+Effects pack). The bundled `License Agreement.pdf` grants a royalty-free,
+non-exclusive license for personal and commercial projects without attribution,
+allows edits and distribution inside a project, and forbids selling the raw
+sound effects on their own.
+
+| Runtime file | Source | Used for |
+|---|---|---|
+| `punch1..4.mp3` | `Combat/DesignedPunch1..4.wav` | beast bites/claws, blades, unarmed |
+| `axe1..4.mp3` | `Tools/DesignedAxe1..4.wav` | player melee weapons tagged `axe` |
+| `hammer1..3.mp3` | `Tools/Hammer1..3.wav` | player melee weapons tagged `blunt` |
+
+Runtime files live in `client/assets/audio/sfx/melee/` (~44 KB total), converted
+from 96 kHz mono WAV to 44.1 kHz 96 kbps MP3. They average ~11 dB hotter than
+the weapon recordings, so `playMeleeImpact()` plays them at gain 0.28; the
+synthesized `playHit()` remains the fallback when a sample is not loaded.

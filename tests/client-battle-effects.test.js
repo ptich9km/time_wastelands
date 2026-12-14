@@ -4,6 +4,7 @@
 
 import { afterEach, describe, expect, it } from 'vitest';
 import { hexRender } from '../client/js/battle/hex-render.js';
+import { detectEffects } from '../client/js/screens/battle-map.js';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -58,6 +59,47 @@ describe('procedural battle effect layer', () => {
     expect(
       crate?.querySelector('.battle-crate-sprite')?.getAttribute('href'),
     ).toContain('crate_metal');
+  });
+
+  it('draws a gatherable mushroom patch on the battlefield', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    hexRender(container, {
+      map: { width: 5, height: 5, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+      ],
+      areas: [],
+      forageables: [
+        {
+          id: 'forage_1',
+          hex: { q: 3, r: 2 },
+          itemId: 'wild_mushroom',
+          qty: 1,
+          gathered: false,
+        },
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'forage-test',
+      location: { id: 'ash_fields', type: 'waste' },
+    });
+
+    const patch = container.querySelector('.battle-forage');
+    expect(patch).not.toBeNull();
+    expect(patch.getAttribute('data-forage-id')).toBe('forage_1');
+    expect(patch.querySelector('.battle-forage-sprite')?.getAttribute('href')).toContain(
+      'wild_mushroom',
+    );
+    expect(patch.querySelector('.battle-forage-glow')).not.toBeNull();
   });
 
   it('sizes the damage layer to the full wide field', () => {
@@ -287,5 +329,250 @@ describe('procedural battle effect layer', () => {
     expect(layer.querySelectorAll('.fx-blast-cell').length).toBeGreaterThan(1);
     expect(layer.querySelector('.fx-blast-ring')).toBeTruthy();
     view.destroy();
+  });
+});
+
+describe('stealth aggro overlay', () => {
+  it('draws an aggro ring for unaware enemies and shrinks it when crouched', () => {
+    const render = (position) => {
+      const container = document.createElement('div');
+      document.body.append(container);
+      const view = hexRender(container, {
+        map: { width: 8, height: 6, obstacles: [] },
+        participants: [
+          participant({
+            id: 'player',
+            kind: 'player',
+            refId: '1',
+            hp: 50,
+            hpMax: 50,
+            hex: { q: 0, r: 1 },
+            position,
+          }),
+          participant({
+            id: 'mob_1',
+            hex: { q: 4, r: 1 },
+            aware: false,
+            aggroRadius: 4,
+            aggroRadiusCrouch: 2,
+          }),
+        ],
+        areas: [],
+        currentActorId: 'player',
+        hexSize: 28,
+        seed: 'stealth-test',
+        location: { id: 'pine_guard', type: 'camp' },
+        context: { missionStealth: true },
+      });
+      const ring = container.querySelector('.aggro-ring');
+      const rx = ring ? Number(ring.getAttribute('rx')) : 0;
+      view.destroy();
+      return { ring, rx };
+    };
+
+    const standing = render('stand');
+    const crouched = render('crouch');
+    expect(standing.ring).not.toBeNull();
+    expect(standing.ring?.getAttribute('data-crouch')).toBe('false');
+    expect(crouched.ring?.getAttribute('data-crouch')).toBe('true');
+    expect(crouched.rx).toBeLessThan(standing.rx);
+  });
+
+  it('marks the ring red once the enemy is aware', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const view = hexRender(container, {
+      map: { width: 8, height: 6, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+        participant({
+          id: 'mob_1',
+          hex: { q: 4, r: 1 },
+          aware: true,
+          aggroRadius: 4,
+          aggroRadiusCrouch: 2,
+        }),
+      ],
+      areas: [],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'stealth-aware-test',
+      location: { id: 'pine_guard', type: 'camp' },
+      context: { missionStealth: true },
+    });
+    const ring = container.querySelector('.aggro-ring');
+    expect(ring).not.toBeNull();
+    expect(ring?.classList.contains('aware')).toBe(true);
+    view.destroy();
+  });
+});
+
+
+describe('melee effect classification', () => {
+  it('marks a mob bite as melee instead of a bullet', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+    });
+    const mob = participant({
+      id: 'mob_1',
+      hex: { q: 1, r: 1 },
+      hp: 20,
+      hpMax: 20,
+    });
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      {
+        log: [
+          {
+            round: 1,
+            actor: 'mob_1',
+            type: 'hit',
+            text: 'bite',
+            meta: { shot: true, targetId: 'player', damage: 3, melee: true },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [player, mob],
+      },
+    );
+    expect(effects.shots).toHaveLength(1);
+    expect(effects.shots[0].kind).toBe('melee');
+  });
+});
+
+
+describe('phantom damage suppression', () => {
+  it('ignores an HP drop without a matching hit log', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+    });
+    const mob = participant({ id: 'mob_1', hex: { q: 1, r: 1 } });
+    const wounded = { ...player, hp: 46 };
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      { log: [], participants: [wounded, mob] },
+    );
+    expect(effects.hits).toHaveLength(0);
+  });
+
+  it('keeps a real hit that carries targetId and damage', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+    });
+    const mob = participant({ id: 'mob_1', hex: { q: 1, r: 1 } });
+    const wounded = { ...player, hp: 46 };
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      {
+        log: [
+          {
+            round: 1,
+            actor: 'mob_1',
+            type: 'hit',
+            text: 'bite 4 damage',
+            meta: { targetId: 'player', damage: 4, melee: true },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [wounded, mob],
+      },
+    );
+    expect(effects.hits).toHaveLength(1);
+    expect(effects.hits[0].damage).toBe(4);
+  });
+});
+
+
+describe('damage attribution', () => {
+  it('does not attribute a mob own attack to the mob when its HP also dropped', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+      characterName: 'Странник',
+    });
+    const mob = participant({ id: 'mob_1', hex: { q: 1, r: 1 }, hp: 20, hpMax: 20 });
+    const woundedPlayer = { ...player, hp: 46 };
+    const woundedMob = { ...mob, hp: 18 };
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      {
+        log: [
+          {
+            round: 3,
+            actor: 'mob_1',
+            type: 'hit',
+            text: 'Трубный грызун попадает в вас — 4 урона.',
+            meta: { shot: true, targetId: 'player', damage: 4, melee: true },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [woundedPlayer, woundedMob],
+      },
+    );
+    expect(effects.hits).toHaveLength(1);
+    expect(effects.hits[0].participant.id).toBe('player');
+    expect(effects.hits[0].damage).toBe(4);
+  });
+});
+
+
+describe('melee hit classification', () => {
+  it('marks an impact with meta.melee and keeps its actor', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+      characterName: 'Странник',
+    });
+    const mob = participant({ id: 'mob_1', hex: { q: 1, r: 1 }, hp: 20, hpMax: 20 });
+    const woundedPlayer = { ...player, hp: 46 };
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      {
+        log: [
+          {
+            round: 2,
+            actor: 'mob_1',
+            type: 'hit',
+            text: 'Трубный грызун попадает в вас — 4 урона.',
+            meta: { shot: true, targetId: 'player', damage: 4, melee: true },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [woundedPlayer, mob],
+      },
+    );
+    expect(effects.hits).toHaveLength(1);
+    expect(effects.hits[0].melee).toBe(true);
+    expect(effects.hits[0].meleeActor).toBe('mob_1');
   });
 });

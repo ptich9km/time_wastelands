@@ -7,6 +7,15 @@ const MUTED_KEY = 'audio_muted';
 // Free Firearm Sound Library"); reloads are CCO ("Gun reload sounds").
 // Runtime files are trimmed mono MP3s, produced by scripts/gen_weapon_sfx.py.
 const WEAPON_SFX_DIR = '/assets/audio/sfx/weapons';
+// v0.69: melee impacts from "Darkworld Audio - Survival Effects" (royalty-free,
+// no attribution required). Punches cover beast bites and blades; axes and
+// hammers match the player's melee item tags.
+const MELEE_SFX_DIR = '/assets/audio/sfx/melee';
+const MELEE_SFX_NAMES = [
+  'punch1', 'punch2', 'punch3', 'punch4',
+  'axe1', 'axe2', 'axe3', 'axe4',
+  'hammer1', 'hammer2', 'hammer3',
+];
 const WEAPON_SFX_NAMES = [
   'pistol',
   'rifle',
@@ -54,6 +63,25 @@ export function weaponFireSound(info) {
   if (category === 'light' || tags.includes('pistol')) return 'pistol';
   if (category === 'medium') return 'rifle';
   return null;
+}
+
+/**
+ * Pick a melee impact sample from the weapon's tags. Pure so tests can pin the
+ * mapping without an AudioContext.
+ * @param {{ category?: string, tags?: string[], id?: string } | null | undefined} info
+ * @param {() => number} [random]
+ * @returns {string}
+ */
+export function meleeImpactSound(info, random = Math.random) {
+  const tags = Array.isArray(info?.tags) ? info.tags : [];
+  /** @type {(names: string[]) => string} */
+  const pick = (names) => {
+    const roll = Math.max(0, Math.min(0.999999, random()));
+    return names[Math.floor(roll * names.length)];
+  };
+  if (tags.includes('axe')) return pick(['axe1', 'axe2', 'axe3', 'axe4']);
+  if (tags.includes('blunt')) return pick(['hammer1', 'hammer2', 'hammer3']);
+  return pick(['punch1', 'punch2', 'punch3', 'punch4']);
 }
 
 /**
@@ -151,15 +179,17 @@ export class AudioSynth {
     if (this.sfxLoading || !ctx) return;
     this.sfxLoading = true;
     await Promise.all(
-      WEAPON_SFX_NAMES.map(async (name) => {
+      [...WEAPON_SFX_NAMES, ...MELEE_SFX_NAMES].map(async (name) => {
+        const dir = MELEE_SFX_NAMES.includes(name) ? MELEE_SFX_DIR : WEAPON_SFX_DIR;
         try {
-          const res = await fetch(`${WEAPON_SFX_DIR}/${name}.mp3`);
+          const res = await fetch(`${dir}/${name}.mp3`);
           if (!res.ok) return;
           const buffer = await res.arrayBuffer();
           const decoded = await ctx.decodeAudioData(buffer);
           this.sfxBuffers.set(name, decoded);
         } catch {
-          // A missing sample is not fatal: playWeaponFire falls back to synth.
+          // A missing sample is not fatal: playWeaponFire and playMeleeImpact
+          // fall back to synth.
         }
       }),
     );
@@ -287,8 +317,14 @@ export class AudioSynth {
   /** @param {WeaponSfxInfo | null | undefined} info */
   playWeaponFire(info) {
     const name = weaponFireSound(info);
-    if (this.playSfx(name, 0.75)) return;
+    if (name && this.playSfx(name, 0.75)) return;
     if (!this.ready()) return;
+    // Melee has no firearm sample. A short swipe keeps it from falling into
+    // the synthesized gunshot branch.
+    if (!name) {
+      if (info?.category === 'melee') this.playMelee();
+      return;
+    }
     switch (name) {
       case 'rocket':
         // Launch thump plus a short exhaust whoosh; the boom is played when
@@ -358,6 +394,23 @@ export class AudioSynth {
     const name = weaponReloadSound(info);
     if (this.playSfx(name, 0.55)) return;
     this.playReload();
+  }
+
+  /** Short swing/whoosh for melee attacks without a firearm sample. */
+  playMelee() {
+    if (!this.ready()) return;
+    this.noise({ duration: 0.12, freq: 620, filterType: 'bandpass', gain: 0.1 });
+    this.tone({ wave: 'sawtooth', from: 180, to: 80, duration: 0.08, gain: 0.05 });
+  }
+
+  /**
+   * Melee impact when a bite, blade, axe or blunt weapon lands. The samples
+   * average ~11 dB hotter than the weapon recordings, so they sit at 0.28.
+   * @param {{ category?: string, tags?: string[], id?: string } | null | undefined} info
+   */
+  playMeleeImpact(info) {
+    if (this.playSfx(meleeImpactSound(info), 0.28)) return;
+    this.playHit();
   }
 
   playHit() {

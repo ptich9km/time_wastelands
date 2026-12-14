@@ -171,6 +171,11 @@ export const ParticipantSchema = z.object({
   weaponCharges: z.number().int().min(0).optional(),
   // v0.65: generated human NPCs carry one medkit they may use below 40% HP.
   medkitCharges: z.number().int().min(0).optional(),
+  // v0.66: assassination stealth. Unaware mobs skip their turn until a player
+  // enters their perception radius; crouching halves that radius.
+  aware: z.boolean().optional(),
+  aggroRadius: z.number().int().min(1).max(12).optional(),
+  aggroRadiusCrouch: z.number().int().min(1).max(12).optional(),
   // v0.5: honest ammo. `ammoReserve` is spare rounds in the inventory,
   // `ammoTotal` is the starting pool used to settle the post-battle debit.
   ammoReserve: z.number().int().min(0).optional(),
@@ -322,6 +327,17 @@ export const BattleCrateSchema = z.object({
 });
 export type BattleCrate = z.infer<typeof BattleCrateSchema>;
 
+// v0.70: a gatherable mushroom patch on the battlefield.
+export const BattleForageSchema = z.object({
+  id: z.string().min(1),
+  hex: HexCoordSchema,
+  itemId: z.string().min(1),
+  qty: z.number().int().min(1),
+  gathered: z.boolean().default(false),
+  gatheredBy: z.string().optional(),
+});
+export type BattleForage = z.infer<typeof BattleForageSchema>;
+
 export const BattleContextSchema = z.object({
   locationId: z.string(),
   isAmbush: z.boolean(),
@@ -351,6 +367,9 @@ export const BattleContextSchema = z.object({
   missionObjective: z.enum(['eliminate', 'assassinate', 'survive']).optional(),
   missionObjectiveTarget: z.string().optional(),
   missionObjectiveRounds: z.number().int().min(1).optional(),
+  // v0.66: assassinate operations start with unaware enemies and visible aggro
+  // radii; the player may sneak to the target instead of clearing the field.
+  missionStealth: z.boolean().optional(),
   // v0.6 economy: a won caravan battle pays the carried item once.
   caravanId: z.number().int().min(1).optional(),
   // v0.63: procedural expedition. The run owns progress and the completion
@@ -410,6 +429,8 @@ export const BattleStateSchema = z.object({
   areas: z.array(AreaEffectSchema).optional(),
   // v0.6: mine pickup crates. Optional so old saves stay valid.
   crates: z.array(BattleCrateSchema).max(2).optional(),
+  // v0.70: mushroom patches the player can gather during the fight.
+  forageables: z.array(BattleForageSchema).max(4).optional(),
   turnOrder: z.array(z.string()),
   currentActorId: z.string(),
   log: z.array(BattleLogEntrySchema), // append-only; stored in a separate table

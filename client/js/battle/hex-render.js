@@ -57,6 +57,9 @@ import { t } from '../i18n.js';
  * @property {boolean} [isHuman]
  * @property {boolean} [isGolden]
  * @property {boolean} [isElite]
+ * @property {boolean} [aware]
+ * @property {number} [aggroRadius]
+ * @property {number} [aggroRadiusCrouch]
  * @property {string} [armorClass]
  * @property {string} [mobNameKey]
  * @property {string} [characterName]
@@ -87,6 +90,15 @@ import { t } from '../i18n.js';
  */
 
 /**
+ * @typedef {object} BattleForage
+ * @property {string} id
+ * @property {{ q: number, r: number }} hex
+ * @property {string} itemId
+ * @property {number} qty
+ * @property {boolean} [gathered]
+ */
+
+/**
  * @typedef {object} RenderBounds
  * @property {number} left
  * @property {number} top
@@ -102,6 +114,7 @@ import { t } from '../i18n.js';
  * @property {any} [highlight]
  * @property {BattleArea[]} [areas]
  * @property {BattleCrate[]} [crates]
+ * @property {BattleForage[]} [forageables]
  * @property {string} currentActorId
  * @property {any} location
  * @property {string} [backgroundUrl]
@@ -1427,9 +1440,78 @@ export function hexRender(container, params) {
       svg.append(g);
     }
 
+    // v0.70: wild mushroom patches. Clicking an adjacent patch gathers it.
+    for (const patch of current.forageables ?? []) {
+      if (patch.gathered) continue;
+      const key = hexKey(patch.hex);
+      const center = centerByKey.get(key) ?? pixelOf(patch.hex, hexSize);
+      const size = hexSize * 0.82;
+      const g = svgEl('g', {
+        class: 'battle-forage',
+        'data-hex': key,
+        'data-forage-id': patch.id,
+        transform: `translate(${center.x},${center.y})`,
+      });
+      g.append(svgEl('ellipse', {
+        cx: 0,
+        cy: size * 0.12,
+        rx: size * 0.52,
+        ry: size * 0.3,
+        class: 'battle-forage-glow',
+      }));
+      const image = svgSprite(
+        [`/assets/icons/loot/${patch.itemId}.png`],
+        'battle-forage-sprite',
+        -size / 2,
+        -size / 2,
+        size,
+      );
+      image.setAttribute('data-hex', key);
+      image.setAttribute('data-forage-id', patch.id);
+      const marker = svgEl('text', {
+        y: -size * 0.58,
+        'text-anchor': 'middle',
+        class: 'battle-forage-marker',
+        'font-size': size * 0.32,
+      });
+      marker.textContent = '✿';
+      g.append(image, marker);
+      svg.append(g);
+    }
+
     // Burning/foggy hexes get an animated effect layer above the ground but
     // under the tokens and NPC trails.
     drawAreaEffects(svg, hexes, areas, hexSize);
+
+    // v0.66: assassination stealth. Every enemy shows its perception radius;
+    // the circle shrinks while the player crouches, which matches the server's
+    // detection range, and turns red once that enemy has spotted a player.
+    if (current.context?.missionStealth) {
+      const viewer = participants.find(
+        (p) => p.kind === 'player' && (p.side ?? 'player') === 'player' && p.hp > 0,
+      );
+      const crouched = viewer?.position === 'crouch';
+      for (const p of participants) {
+        if (p.kind !== 'mob' || p.hp <= 0) continue;
+        if ((p.side ?? 'enemy') !== 'enemy') continue;
+        const base = p.aggroRadius ?? 0;
+        if (base <= 0) continue;
+        const reach = crouched ? p.aggroRadiusCrouch ?? Math.ceil(base / 2) : base;
+        const center = pixelOf(p.hex, hexSize);
+        const rx = reach * Math.sqrt(3) * hexSize;
+        svg.append(
+          svgEl('ellipse', {
+            cx: center.x,
+            cy: center.y,
+            rx,
+            ry: rx * HEX_Y_SCALE,
+            class: p.aware === true ? 'aggro-ring aware' : 'aggro-ring',
+            'data-participant': p.id,
+            'data-crouch': crouched ? 'true' : 'false',
+          }),
+        );
+      }
+    }
 
     // v0.5: the NPC trail sits under the tokens. It fades on its own; any
     // subsequent battle redraw rebuilds the SVG and clears it.
