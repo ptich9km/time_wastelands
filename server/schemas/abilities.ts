@@ -43,6 +43,7 @@ export const AbilitySchema = z.object({
   nameKey: I18nKey,
   descriptionKey: I18nKey,
   icon: z.string().min(1),
+  iconImage: z.string().optional(),
   source: AbilitySourceSchema.default('psi'),
   // Required for source "profession"; ignored for psi.
   profession: IdSchema.optional(),

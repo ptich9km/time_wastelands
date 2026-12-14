@@ -399,7 +399,9 @@ describe('world map 360×360', () => {
     await settle();
     const badge = root.querySelector('.map-marker-teleport');
     expect(badge).not.toBeNull();
-    expect(badge.textContent).toBe('⚡');
+    const img = badge.querySelector('img.map-marker-anim');
+    expect(img).not.toBeNull();
+    expect(img.getAttribute('src')).toContain('/assets/fx/map/teleport_glow_0.png');
   });
 
   it('clusters neighbours that fall on opposite sides of a grid cell', async () => {

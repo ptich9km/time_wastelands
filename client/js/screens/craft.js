@@ -16,7 +16,6 @@ import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { armorCoverageText } from '../item-stats.js';
 import { itemCategory } from './item-filters.js';
-import { playerFrameUrl } from '../battle/player-sprites.js';
 
 // Emoji fallbacks for the items used by recipes. Names always come from the
 // `item.<id>.name` i18n keys, so no user-facing text is hardcoded here.
@@ -127,6 +126,7 @@ import { playerFrameUrl } from '../battle/player-sprites.js';
  * @property {string} recipeId
  * @property {string} nameKey
  * @property {boolean} ready
+ * @property {string} startedAt
  * @property {string} finishesAt
  * @property {{ itemId: string, qty: number }} output
  */
@@ -242,82 +242,88 @@ const CRAFT_ERRORS = new Set([
 // owns a 96x96 icon and an animated backdrop from the existing game art.
 /**
  * @typedef {object} CraftWorker
- * @property {string} dir
  * @property {string} clip
  * @property {string} left
  * @property {string} bottom
  * @property {number} scale
  * @property {boolean} [mirror]
  */
-/** @type {Record<string, { icon: string, art: string, labelKey: string, descKey: string, workers: CraftWorker[] }>} */
+/**
+ * @typedef {object} CraftBranch
+ * @property {string} icon
+ * @property {string} [animIcon]
+ * @property {string} art
+ * @property {string} labelKey
+ * @property {string} descKey
+ * @property {CraftWorker[]} workers
+ */
+// Art 47/51: each branch owns a drawn backdrop and a 4-frame craftsperson clip.
+// `animIcon` cycles the animated section icon (art 51) on the banner.
+/** @type {Record<string, CraftBranch>} */
 const CRAFT_BRANCHES = {
   weapon: {
-    icon: '/assets/icons/craft/branch_weapon.png',
+    icon: '/assets/craft/branch_weapon.png',
     art: '/assets/craft/branch_bg_armory.png',
     labelKey: 'ui.craft.branch.weapon',
     descKey: 'ui.craft.branch.weapon_desc',
     workers: [
-      { dir: 'player_male_medium', clip: 'shoot', left: '68%', bottom: '16%', scale: 1.05, mirror: true },
-      { dir: 'player_female_light', clip: 'idle', left: '86%', bottom: '12%', scale: 0.9 },
+      { clip: 'gunsmith', left: '76%', bottom: '0', scale: 1.12 },
     ],
   },
   launcher: {
-    icon: '/assets/icons/craft/branch_launcher.png',
+    icon: '/assets/craft/branch_launcher.png',
     art: '/assets/craft/branch_bg_armory.png',
     labelKey: 'ui.craft.branch.launcher',
     descKey: 'ui.craft.branch.launcher_desc',
     workers: [
-      { dir: 'player_male_heavy', clip: 'melee', left: '78%', bottom: '15%', scale: 1.05, mirror: true },
+      { clip: 'gunsmith', left: '74%', bottom: '0', scale: 1.12 },
     ],
   },
   armor: {
-    icon: '/assets/icons/craft/branch_armor.png',
+    icon: '/assets/craft/branch_armor.png',
     art: '/assets/craft/branch_bg_workshop.png',
     labelKey: 'ui.craft.branch.armor',
     descKey: 'ui.craft.branch.armor_desc',
     workers: [
-      { dir: 'player_male_heavy', clip: 'melee', left: '36%', bottom: '18%', scale: 1.05, mirror: true },
-      { dir: 'player_female_medium', clip: 'idle', left: '58%', bottom: '17%', scale: 0.92 },
+      { clip: 'armorer', left: '74%', bottom: '0', scale: 1.12 },
     ],
   },
   ammo: {
-    icon: '/assets/icons/craft/branch_ammo.png',
+    icon: '/assets/craft/branch_ammo.png',
     art: '/assets/craft/branch_bg_forge.png',
     labelKey: 'ui.craft.branch.ammo',
     descKey: 'ui.craft.branch.ammo_desc',
     workers: [
-      { dir: 'player_male_medium', clip: 'melee', left: '60%', bottom: '26%', scale: 1.02, mirror: true },
-      { dir: 'player_female_light', clip: 'crouch', left: '78%', bottom: '22%', scale: 0.9 },
+      { clip: 'smith', left: '74%', bottom: '0', scale: 1.12 },
     ],
   },
   backpack: {
-    icon: '/assets/icons/craft/branch_backpack.png',
+    icon: '/assets/craft/branch_backpack.png',
     art: '/assets/craft/branch_bg_workshop.png',
     labelKey: 'ui.craft.branch.backpack',
     descKey: 'ui.craft.branch.backpack_desc',
     workers: [
-      { dir: 'player_female_light', clip: 'crouch', left: '40%', bottom: '20%', scale: 0.92 },
-      { dir: 'player_male_light', clip: 'idle', left: '62%', bottom: '19%', scale: 1.0, mirror: true },
+      { clip: 'armorer', left: '74%', bottom: '0', scale: 1.12 },
     ],
   },
   food: {
-    icon: '/assets/icons/craft/branch_food.png',
+    icon: '/assets/craft/branch_food.png',
+    animIcon: 'cooking',
     art: '/assets/craft/branch_bg_kitchen.png',
     labelKey: 'ui.craft.branch.food',
     descKey: 'ui.craft.branch.food_desc',
     workers: [
-      { dir: 'player_female_light', clip: 'crouch', left: '68%', bottom: '22%', scale: 0.95 },
-      { dir: 'player_male_medium', clip: 'idle', left: '86%', bottom: '22%', scale: 1.0, mirror: true },
+      { clip: 'cook', left: '74%', bottom: '0', scale: 1.12 },
     ],
   },
   items: {
-    icon: '/assets/icons/craft/branch_items.png',
+    icon: '/assets/craft/branch_items.png',
+    animIcon: 'craft',
     art: '/assets/craft/branch_bg_workshop.png',
     labelKey: 'ui.craft.branch.items',
     descKey: 'ui.craft.branch.items_desc',
     workers: [
-      { dir: 'player_male_medium', clip: 'melee', left: '38%', bottom: '18%', scale: 1.0, mirror: true },
-      { dir: 'player_female_light', clip: 'idle', left: '60%', bottom: '17%', scale: 0.9 },
+      { clip: 'armorer', left: '74%', bottom: '0', scale: 1.12 },
     ],
   },
 };
@@ -1013,8 +1019,6 @@ export function renderCraft(root, options = {}) {
       return;
     }
 
-    if (activeJob) list.append(buildJobPanel());
-
     if (recipes.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'location-meta';
@@ -1029,6 +1033,15 @@ export function renderCraft(root, options = {}) {
     if (!available.has(activeFilter)) {
       activeFilter =
         CRAFT_BRANCH_ORDER.find((id) => available.has(id)) ?? [...available][0] ?? 'weapon';
+    }
+    // Open the blueprint with the active timed job so its progress and claim
+    // button are visible without an extra click.
+    if (activeJob && expandedRecipeId === null) {
+      const jobRecipeId = activeJob.recipeId;
+      const jobRecipe = recipes.find((recipe) => recipe.recipeId === jobRecipeId);
+      if (jobRecipe && craftBranchOf(outputItem(jobRecipe)) === activeFilter) {
+        expandedRecipeId = jobRecipe.recipeId;
+      }
     }
     // v0.70-fix: the static branch art sits at the very top, flush to the
     // screen edges, with animated workers placed on it.
@@ -1146,6 +1159,10 @@ export function renderCraft(root, options = {}) {
       icon.className = 'craft-branch-banner-icon';
       icon.src = branch.icon;
       icon.alt = '';
+      if (branch.animIcon) {
+        icon.dataset.animClip = branch.animIcon;
+        icon.dataset.frame = '0';
+      }
       iconWrap.append(icon);
       const text = document.createElement('div');
       text.className = 'craft-branch-banner-text';
@@ -1176,14 +1193,9 @@ export function renderCraft(root, options = {}) {
         img.className = 'craft-branch-worker';
         img.dataset.workerIndex = String(index);
         img.dataset.clip = worker.clip;
-        img.dataset.dir = worker.dir;
         img.dataset.frame = '0';
         img.alt = '';
-        img.src = playerFrameUrl(
-          /** @type {any} */ (worker.clip),
-          0,
-          worker.dir,
-        );
+        img.src = `/assets/craft/workers/${worker.clip}_1.png`;
         const badge = document.createElement('img');
         badge.className = 'craft-branch-worker-badge';
         badge.src = branch.icon;
@@ -1196,26 +1208,30 @@ export function renderCraft(root, options = {}) {
     return banner;
   }
 
-  // Loops the worker sprite frames (idle/crouch/melee/shoot) on the static
-  // branch backdrop. One shared timer updates every placed worker.
+  // Loops the 4-frame craftsperson clips and animated section icons on the
+  // static branch backdrop. One shared timer updates every placed image.
   function startBranchWorkers() {
     if (workerTimer) {
       clearInterval(workerTimer);
       workerTimer = null;
     }
-    /** @type {Array<{ img: HTMLImageElement, clip: string, dir: string, last: number }>} */
+    /** @type {Array<{ img: HTMLImageElement, clip: string, last: number }>} */
     const workers = [];
     for (const img of list.querySelectorAll('.craft-branch-worker')) {
       if (!(img instanceof HTMLImageElement)) continue;
-      workers.push({
-        img,
-        clip: img.dataset.clip ?? 'idle',
-        dir: img.dataset.dir ?? 'player',
-        last: -1,
-      });
+      workers.push({ img, clip: img.dataset.clip ?? 'smith', last: -1 });
     }
-    if (workers.length === 0) return;
-    const fps = 6;
+    /** @type {Array<{ img: HTMLImageElement, clip: string, last: number }>} */
+    const animIcons = [];
+    for (const img of list.querySelectorAll('.craft-branch-banner-icon[data-anim-clip]')) {
+      if (!(img instanceof HTMLImageElement)) continue;
+      animIcons.push({ img, clip: img.dataset.animClip ?? 'cooking', last: -1 });
+    }
+    if (workers.length === 0 && animIcons.length === 0) return;
+    // Craftspeople animate slowly (3 fps) so the 4-frame loop reads as work;
+    // the small section icons keep a livelier 6 fps.
+    const workerFps = 3;
+    const iconFps = 6;
     const started = Date.now();
     const tick = () => {
       if (!list.isConnected) {
@@ -1224,16 +1240,19 @@ export function renderCraft(root, options = {}) {
         return;
       }
       const elapsed = Date.now() - started;
+      const workerFrame = Math.floor((elapsed * workerFps) / 1000) % 4;
+      const iconFrame = Math.floor((elapsed * iconFps) / 1000) % 4;
       for (const worker of workers) {
-        const frame = Math.floor((elapsed * fps) / 1000) % 6;
-        if (frame === worker.last) continue;
-        worker.last = frame;
-        worker.img.dataset.frame = String(frame);
-        worker.img.src = playerFrameUrl(
-          /** @type {any} */ (worker.clip),
-          frame,
-          worker.dir,
-        );
+        if (workerFrame === worker.last) continue;
+        worker.last = workerFrame;
+        worker.img.dataset.frame = String(workerFrame);
+        worker.img.src = `/assets/craft/workers/${worker.clip}_${workerFrame + 1}.png`;
+      }
+      for (const icon of animIcons) {
+        if (iconFrame === icon.last) continue;
+        icon.last = iconFrame;
+        icon.img.dataset.frame = String(iconFrame);
+        icon.img.src = `/assets/icons/ui/anim/${icon.clip}_${iconFrame}.png`;
       }
     };
     tick();
@@ -1249,7 +1268,11 @@ export function renderCraft(root, options = {}) {
     panel.className = 'craft-cooking-panel';
     const title = document.createElement('h3');
     title.className = 'craft-cooking-title';
-    title.textContent = t('ui.craft.cooking.title');
+    const titleIcon = document.createElement('img');
+    titleIcon.className = 'craft-cooking-title-icon';
+    titleIcon.src = '/assets/icons/buffs/buff_food.png';
+    titleIcon.alt = '';
+    title.append(titleIcon, document.createTextNode(t('ui.craft.cooking.title')));
     const level = document.createElement('span');
     level.className = 'craft-cooking-level';
     level.textContent = t('ui.craft.cooking.level', { level: cooking.level ?? 1 });
@@ -1588,10 +1611,13 @@ export function renderCraft(root, options = {}) {
     render();
   }
 
-  function buildJobPanel() {
-    const job = activeJob;
+  /**
+   * @param {CraftActiveJob} job
+   * @param {HTMLElement | null} [summaryFill]
+   * @param {HTMLElement | null} [summaryState]
+   */
+  function buildJobPanel(job, summaryFill = null, summaryState = null) {
     const panel = document.createElement('div');
-    if (!job) return panel;
     panel.className = `craft-job${job.ready ? ' ready' : ''}`;
 
     const title = document.createElement('h3');
@@ -1602,6 +1628,15 @@ export function renderCraft(root, options = {}) {
     name.className = 'craft-job-name';
     name.textContent = t(job.nameKey);
 
+    const progress = document.createElement('div');
+    progress.className = 'craft-job-progress';
+    progress.setAttribute('role', 'progressbar');
+    progress.setAttribute('aria-valuemin', '0');
+    progress.setAttribute('aria-valuemax', '100');
+    const fill = document.createElement('span');
+    fill.className = 'craft-job-progress-fill';
+    progress.append(fill);
+
     const timer = document.createElement('p');
     timer.className = 'craft-job-timer';
 
@@ -1609,23 +1644,43 @@ export function renderCraft(root, options = {}) {
     claimBtn.className = 'btn craft-btn';
     claimBtn.textContent = t('ui.craft.job.claim');
 
+    const startMs = Date.parse(job.startedAt);
+    const finishMs = Date.parse(job.finishesAt);
+    const duration = Number.isFinite(startMs) && Number.isFinite(finishMs) && finishMs > startMs
+      ? finishMs - startMs
+      : 0;
+
     const update = () => {
-      if (!panel.isConnected) {
-        stopJobTimer();
-        return;
-      }
-      const left = Math.max(0, Date.parse(job.finishesAt) - Date.now());
-      timer.textContent = left > 0
+      const now = Date.now();
+      const left = Math.max(0, finishMs - now);
+      const ratio = duration > 0
+        ? Math.max(0, Math.min(1, (now - startMs) / duration))
+        : left > 0 ? 0 : 1;
+      const percent = Math.round(ratio * 100);
+      fill.style.width = `${percent}%`;
+      progress.setAttribute('aria-valuenow', String(percent));
+      if (summaryFill) summaryFill.style.width = `${percent}%`;
+      const stateText = left > 0
         ? t('ui.craft.job.remaining', { time: formatDuration(left) })
         : t('ui.craft.job.ready');
+      timer.textContent = stateText;
+      if (summaryState) summaryState.textContent = stateText;
       claimBtn.disabled = busy || left > 0;
       panel.classList.toggle('ready', left === 0);
     };
 
     claimBtn.addEventListener('click', claim);
-    panel.append(title, name, timer, claimBtn);
+    panel.append(title, name, progress, timer, claimBtn);
     update();
-    if (!job.ready) jobTimer = setInterval(update, 1000);
+    if (!job.ready) {
+      jobTimer = setInterval(() => {
+        if (!panel.isConnected) {
+          stopJobTimer();
+          return;
+        }
+        update();
+      }, 1000);
+    }
     return panel;
   }
 
@@ -1893,6 +1948,18 @@ export function renderCraft(root, options = {}) {
       meta.append(chip);
     }
     main.append(name, meta);
+    const job = activeJob && activeJob.recipeId === recipe.recipeId ? activeJob : null;
+    /** @type {HTMLElement | null} */
+    let summaryJobFill = null;
+    /** @type {HTMLElement | null} */
+    let summaryJobState = null;
+    if (job) {
+      card.classList.add('craft-card-job');
+      if (job.ready) card.classList.add('craft-card-job-ready');
+      summaryJobState = document.createElement('span');
+      summaryJobState.className = 'craft-summary-job';
+      meta.append(summaryJobState);
+    }
 
     const inputStrip = document.createElement('span');
     inputStrip.className = 'craft-summary-inputs';
@@ -1916,6 +1983,15 @@ export function renderCraft(root, options = {}) {
     chevron.setAttribute('aria-hidden', 'true');
 
     summary.append(icon, main, inputStrip, chevron);
+    if (job) {
+      // Timed craft: the progress bar lives on the recipe card itself.
+      const bar = document.createElement('span');
+      bar.className = 'craft-job-bar';
+      summaryJobFill = document.createElement('span');
+      summaryJobFill.className = 'craft-job-bar-fill';
+      bar.append(summaryJobFill);
+      summary.append(bar);
+    }
     summary.addEventListener('click', () => {
       expandedRecipeId = expanded ? null : recipe.recipeId;
       persistView();
@@ -2027,7 +2103,12 @@ export function renderCraft(root, options = {}) {
     }
     actions.append(craftBtn, resultEl);
 
-    card.append(desc, requirements, inputsLabel, inputs, outputLabel, output, actions);
+    card.append(desc, requirements, inputsLabel, inputs, outputLabel, output);
+    if (job) {
+      card.append(buildJobPanel(job, summaryJobFill, summaryJobState));
+    } else {
+      card.append(actions);
+    }
     return card;
   }
 

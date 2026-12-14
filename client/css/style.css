@@ -382,7 +382,30 @@ body[data-screen='create'] .screen {
 .skill-head {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 8px;
+}
+
+.skill-name-wrap,
+.stat-name-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.skill-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  object-fit: contain;
+}
+
+.stat-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  object-fit: contain;
 }
 
 .skill-level {
@@ -4185,6 +4208,7 @@ img.profession-card-icon {
 }
 
 .craft-card-summary {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -4823,14 +4847,44 @@ img.profession-card-icon {
   color: #9a8f80;
 }
 
-/* v0.3: real-time craft job panel. */
+/* v0.73: timed craft progress lives on the recipe card, not a top panel. */
+.craft-card-summary .craft-job-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.craft-job-bar-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #7a4a24, #d99b45, #f2cc72);
+  transition: width 0.3s linear;
+}
+
+.craft-card-job-ready .craft-job-bar-fill {
+  background: #7fb356;
+}
+
+.craft-summary-job {
+  color: #e8c15a;
+}
+
+.craft-card-job-ready .craft-summary-job {
+  color: #7fb356;
+}
+
 .craft-job {
-  grid-column: 1 / -1;
-  padding: 16px 20px;
-  background: var(--panel);
+  padding: 10px 12px;
+  background: rgba(18, 14, 11, 0.72);
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
-  border-radius: var(--radius);
+  border-radius: 4px;
 }
 
 .craft-job.ready {
@@ -4838,23 +4892,45 @@ img.profession-card-icon {
 }
 
 .craft-job-title {
-  margin: 0 0 8px;
+  margin: 0 0 4px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
+  font-size: 11px;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: var(--accent);
 }
 
 .craft-job-name {
-  margin: 0 0 4px;
-  font-size: 16px;
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.craft-job-progress {
+  height: 10px;
+  margin: 0 0 6px;
+  overflow: hidden;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 5px;
+  background: #1b1510;
+}
+
+.craft-job-progress-fill {
+  display: block;
+  width: 0;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #7a4a24, #d99b45, #f2cc72);
+  transition: width 0.3s linear;
+}
+
+.craft-job.ready .craft-job-progress-fill {
+  background: #7fb356;
 }
 
 .craft-job-timer {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  font-size: 12px;
   color: #9a8f80;
 }
 
@@ -6340,6 +6416,29 @@ img.faction-card-icon {
 
 .map-service { opacity: 0.95; }
 .map-service-more { font-size: 8px; color: var(--muted); }
+.map-marker-icon {
+  display: block;
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #000);
+}
+.map-marker-anim {
+  width: 28px;
+  height: 28px;
+}
+.map-service-icon {
+  display: block;
+  width: 13px;
+  height: 13px;
+  object-fit: contain;
+}
+.map-legend-img {
+  display: block;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
 
 .map-legend {
   display: flex;
@@ -6375,7 +6474,7 @@ img.faction-card-icon {
   color: var(--muted);
 }
 
-.map-legend-icon { font-size: 13px; }
+.map-legend-icon { display: inline-flex; align-items: center; font-size: 13px; }
 .map-legend-icon.faction-soviet { color: #a83232; }
 .map-legend-icon.faction-usa { color: #4669a8; }
 .map-legend-icon.faction-europe { color: #408c78; }
@@ -10933,10 +11032,25 @@ body:has(.battle-screen) .screen.battle-screen {
   display: none;
 }
 .char-doll-buff-title {
+  display: flex;
+  align-items: center;
+  gap: 4px;
   color: var(--accent);
   font-size: 9px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+}
+.char-doll-buff-title-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+}
+.char-doll-buff-stat-icon {
+  width: 13px;
+  height: 13px;
+  margin-right: 2px;
+  vertical-align: -2px;
+  object-fit: contain;
 }
 .char-doll-buff {
   display: flex;
@@ -11177,10 +11291,19 @@ body:has(.battle-screen) .screen.battle-screen {
 }
 
 .craft-cooking-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
   color: var(--accent);
   font-size: 14px;
   letter-spacing: 0.04em;
+}
+
+.craft-cooking-title-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
 
 .craft-cooking-level {
@@ -11339,8 +11462,8 @@ body:has(.craft-screen) #screen-root {
   width: 128px;
   height: 128px;
   object-fit: contain;
-  image-rendering: pixelated;
-  transform: scaleX(var(--flip, 1)) scale(var(--worker-scale, 1));
+  image-rendering: auto;
+  transform: scaleX(var(--flip, 1)) scale(var(--worker-scale, 1)) translateY(10px);
   transform-origin: bottom center;
   filter: drop-shadow(0 6px 6px rgba(0, 0, 0, 0.7));
 }

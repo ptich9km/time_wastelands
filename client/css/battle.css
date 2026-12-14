@@ -751,6 +751,9 @@ body:has(.battle-screen) .battle-map-svg {
   margin-left: 6px;
 }
 .battle-effect-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
   padding: 1px 5px;
   border: 1px solid #3a322c;
   border-radius: 3px;
@@ -759,6 +762,21 @@ body:has(.battle-screen) .battle-map-svg {
   font-size: 10px;
   line-height: 1.4;
   white-space: nowrap;
+}
+.battle-effect-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  object-fit: contain;
+}
+.battle-ability-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  vertical-align: -4px;
+}
+.token-fx-sprite {
+  pointer-events: none;
 }
 .battle-effect-concussion { border-color: #c9a227; color: #c9a227; }
 .battle-effect-burn { border-color: #a83232; color: #ff9b6b; }

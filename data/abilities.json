@@ -13,12 +13,16 @@
       "costPsi": 10,
       "range": 6,
       "cooldownRounds": 2,
-      "damage": { "min": 8, "max": 14 },
+      "damage": {
+        "min": 8,
+        "max": 14
+      },
       "effect": {
         "kind": "burn",
         "durationRounds": 1,
         "damagePerRound": 3
-      }
+      },
+      "iconImage": "/assets/icons/abilities/pyrokinesis.png"
     },
     {
       "id": "cure",
@@ -32,7 +36,11 @@
       "costPsi": 10,
       "range": 0,
       "cooldownRounds": 1,
-      "heal": { "min": 20, "max": 30 }
+      "heal": {
+        "min": 20,
+        "max": 30
+      },
+      "iconImage": "/assets/icons/abilities/cure.png"
     },
     {
       "id": "antidote",
@@ -46,7 +54,13 @@
       "costPsi": 8,
       "range": 0,
       "cooldownRounds": 1,
-      "cure": ["poison", "bleed", "stun", "blind"]
+      "cure": [
+        "poison",
+        "bleed",
+        "stun",
+        "blind"
+      ],
+      "iconImage": "/assets/icons/abilities/antidote.png"
     },
     {
       "id": "blinding_ray",
@@ -64,7 +78,8 @@
         "kind": "blind",
         "durationRounds": 1,
         "hitPenalty": 20
-      }
+      },
+      "iconImage": "/assets/icons/abilities/blinding_ray.png"
     },
     {
       "id": "psi_shield",
@@ -82,7 +97,8 @@
         "kind": "shield",
         "durationRounds": 2,
         "damageReduction": 30
-      }
+      },
+      "iconImage": "/assets/icons/abilities/psi_shield.png"
     },
     {
       "id": "psi_stun",
@@ -99,7 +115,8 @@
       "effect": {
         "kind": "stun",
         "durationRounds": 1
-      }
+      },
+      "iconImage": "/assets/icons/abilities/psi_stun.png"
     },
     {
       "id": "supernova",
@@ -114,7 +131,11 @@
       "range": 5,
       "radius": 1,
       "cooldownRounds": 3,
-      "damage": { "min": 14, "max": 22 }
+      "damage": {
+        "min": 14,
+        "max": 22
+      },
+      "iconImage": "/assets/icons/abilities/supernova.png"
     },
     {
       "id": "viper_bite",
@@ -129,13 +150,17 @@
       "costPsi": 12,
       "range": 4,
       "cooldownRounds": 2,
-      "damage": { "min": 4, "max": 6 },
+      "damage": {
+        "min": 4,
+        "max": 6
+      },
       "effect": {
         "kind": "poison",
         "durationRounds": 2,
         "damagePerRound": 3,
         "apPenalty": 2
-      }
+      },
+      "iconImage": "/assets/icons/abilities/viper_bite.png"
     },
     {
       "id": "inferno",
@@ -151,12 +176,16 @@
       "range": 5,
       "radius": 2,
       "cooldownRounds": 4,
-      "damage": { "min": 18, "max": 26 },
+      "damage": {
+        "min": 18,
+        "max": 26
+      },
       "effect": {
         "kind": "burn",
         "durationRounds": 2,
         "damagePerRound": 3
-      }
+      },
+      "iconImage": "/assets/icons/abilities/inferno.png"
     },
     {
       "id": "distant_cure",
@@ -171,7 +200,11 @@
       "costPsi": 10,
       "range": 5,
       "cooldownRounds": 2,
-      "heal": { "min": 25, "max": 35 }
+      "heal": {
+        "min": 25,
+        "max": 35
+      },
+      "iconImage": "/assets/icons/abilities/distant_cure.png"
     },
     {
       "id": "barricade",
@@ -193,7 +226,8 @@
         "blocksMove": true,
         "blocksMelee": true,
         "image": "/assets/obstacles/palisade.png"
-      }
+      },
+      "iconImage": "/assets/icons/abilities/barricade.png"
     },
     {
       "id": "one_shot_one_death",
@@ -210,7 +244,8 @@
       "effect": {
         "kind": "crit",
         "durationRounds": 2
-      }
+      },
+      "iconImage": "/assets/icons/abilities/one_shot_one_death.png"
     },
     {
       "id": "sneak",
@@ -227,7 +262,8 @@
       "effect": {
         "kind": "stealth",
         "durationRounds": 1
-      }
+      },
+      "iconImage": "/assets/icons/abilities/sneak.png"
     },
     {
       "id": "trench",
@@ -245,7 +281,8 @@
         "kind": "cover",
         "durationRounds": 2,
         "damageReduction": 25
-      }
+      },
+      "iconImage": "/assets/icons/abilities/trench.png"
     },
     {
       "id": "restore",
@@ -259,7 +296,11 @@
       "costPsi": 0,
       "range": 0,
       "cooldownRounds": 3,
-      "heal": { "min": 25, "max": 35 }
+      "heal": {
+        "min": 25,
+        "max": 35
+      },
+      "iconImage": "/assets/icons/abilities/restore.png"
     },
     {
       "id": "double_medkit",
@@ -277,7 +318,8 @@
         "kind": "heal_boost",
         "durationRounds": 3,
         "healMultiplier": 2
-      }
+      },
+      "iconImage": "/assets/icons/abilities/double_medkit.png"
     },
     {
       "id": "run",
@@ -295,7 +337,8 @@
         "kind": "adrenaline",
         "durationRounds": 1,
         "apGain": 4
-      }
+      },
+      "iconImage": "/assets/icons/abilities/run.png"
     }
   ]
 }

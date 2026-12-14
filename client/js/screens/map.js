@@ -118,7 +118,7 @@ import { panelIcon } from '../icons.js';
 /** @typedef {{ kind: 'cluster', group: MapLocation[], x: number, y: number, fixed: boolean }} MapClusterEntry */
 /** @typedef {MapLocEntry | MapClusterEntry} MapMarkerEntry */
 
-/** @typedef {{ icon: string, label: string, className?: string }} MapLegendEntry */
+/** @typedef {{ icon: string, label: string, className?: string, image?: string }} MapLegendEntry */
 
 /** @type {Record<string, string>} */
 export const TYPE_ICONS = {
@@ -145,6 +145,41 @@ const SERVICE_DEFS = [
   ['arena', '🎯', 'ui.map.service.arena'],
   ['dungeon', '💀', 'ui.map.service.dungeon'],
 ];
+// Art 54: painted map markers; active markers use the 4-frame pulse atlas.
+/** @type {Record<string, string>} */
+const SERVICE_MARKERS = {
+  shop: 'marker_shop',
+  bank: 'marker_bank',
+  workshop: 'marker_workshop',
+  arena: 'marker_arena',
+  dungeon: 'marker_dungeon',
+};
+const MARKER_ANIM_FRAME_MS = 160;
+const MAP_MARKERS = {
+  battle: '/assets/icons/map/marker_battle.png',
+  caravan: '/assets/icons/map/marker_caravan.png',
+  boss: '/assets/icons/map/marker_boss.png',
+  teleport: '/assets/icons/map/marker_teleport.png',
+  event: '/assets/icons/map/marker_event.png',
+  quest: '/assets/icons/map/marker_quest.png',
+};
+/** @param {string} name */
+function markerImg(name, className = 'map-marker-icon') {
+  const img = document.createElement('img');
+  img.className = className;
+  img.src = `/assets/icons/map/${name}.png`;
+  img.alt = '';
+  img.draggable = false;
+  return img;
+}
+/** @param {string} clip */
+function markerAnimImg(clip) {
+  const img = markerImg(clip, 'map-marker-icon map-marker-anim');
+  img.src = `/assets/fx/map/${clip}_0.png`;
+  img.dataset.anim = clip;
+  img.dataset.frame = '0';
+  return img;
+}
 
 // v0.50: the field is always larger than the viewport, so the whole world is
 // explored by scrolling instead of being squeezed into one static square.
@@ -433,6 +468,26 @@ export function renderMap(root, options) {
   const markers = document.createElement('div');
   markers.className = 'map-world-locations';
   worldEl.append(svg, markers);
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let markerAnimTimer = null;
+  let markerAnimFrame = 0;
+  function startMarkerAnim() {
+    if (markerAnimTimer !== null) return;
+    markerAnimTimer = setInterval(() => {
+      if (!root.isConnected) {
+        if (markerAnimTimer !== null) clearInterval(markerAnimTimer);
+        markerAnimTimer = null;
+        return;
+      }
+      markerAnimFrame = (markerAnimFrame + 1) % 4;
+      for (const img of root.querySelectorAll('img.map-marker-anim')) {
+        const clip = /** @type {HTMLImageElement} */ (img).dataset.anim;
+        if (!clip) continue;
+        /** @type {HTMLImageElement} */ (img).src = `/assets/fx/map/${clip}_${markerAnimFrame}.png`;
+        /** @type {HTMLImageElement} */ (img).dataset.frame = String(markerAnimFrame);
+      }
+    }, MARKER_ANIM_FRAME_MS);
+  }
   gridWrap.append(worldEl);
 
   // v0.37: keep the same world point under the cursor when zoom changes.
@@ -533,7 +588,15 @@ export function renderMap(root, options) {
       item.className = 'map-legend-item';
       const icon = document.createElement('span');
       icon.className = `map-legend-icon ${entry.className ?? ''}`;
-      icon.textContent = entry.icon;
+      if (entry.image) {
+        const img = document.createElement('img');
+        img.className = 'map-legend-img';
+        img.src = entry.image;
+        img.alt = '';
+        icon.append(img);
+      } else {
+        icon.textContent = entry.icon;
+      }
       const label = document.createElement('span');
       label.textContent = entry.label;
       item.append(icon, label);
@@ -544,24 +607,24 @@ export function renderMap(root, options) {
 
   legend.append(
     legendGroup('ui.map.legend.events', [
-      { icon: EVENT_ICONS.danger, label: t('ui.map.legend.event.danger') },
-      { icon: EVENT_ICONS.loot, label: t('ui.map.legend.event.loot') },
-      { icon: EVENT_ICONS.calm, label: t('ui.map.legend.event.calm') },
-      { icon: EVENT_ICONS.mystery, label: t('ui.map.legend.event.mystery') },
-      { icon: '⚔', label: t('ui.map.legend.battle') },
+      { icon: '', image: MAP_MARKERS.event, label: t('ui.map.legend.event.danger') },
+      { icon: '', image: MAP_MARKERS.event, label: t('ui.map.legend.event.loot') },
+      { icon: '', image: MAP_MARKERS.event, label: t('ui.map.legend.event.calm') },
+      { icon: '', image: MAP_MARKERS.event, label: t('ui.map.legend.event.mystery') },
+      { icon: '', image: MAP_MARKERS.battle, label: t('ui.map.legend.battle') },
     ]),
     legendGroup('ui.map.legend.hazards', [
       { icon: '☢', label: t('ui.map.radiation'), className: 'hazard-radiation' },
       { icon: '🚧', label: t('ui.map.blockade'), className: 'hazard-blockade' },
     ]),
     legendGroup('ui.map.legend.places', [
-      { icon: '🛒', label: t('ui.map.service.shop') },
-      { icon: '🏦', label: t('ui.map.service.bank') },
+      { icon: '', image: '/assets/icons/map/marker_shop.png', label: t('ui.map.service.shop') },
+      { icon: '', image: '/assets/icons/map/marker_bank.png', label: t('ui.map.service.bank') },
       { icon: '📜', label: t('ui.map.service.contracts') },
-      { icon: '🛠', label: t('ui.map.service.workshop') },
-      { icon: '🎯', label: t('ui.map.service.arena') },
-      { icon: '💀', label: t('ui.map.service.dungeon') },
-      { icon: '⚡', label: t('ui.map.legend.teleport') },
+      { icon: '', image: '/assets/icons/map/marker_workshop.png', label: t('ui.map.service.workshop') },
+      { icon: '', image: '/assets/icons/map/marker_arena.png', label: t('ui.map.service.arena') },
+      { icon: '', image: '/assets/icons/map/marker_dungeon.png', label: t('ui.map.service.dungeon') },
+      { icon: '', image: MAP_MARKERS.teleport, label: t('ui.map.legend.teleport') },
     ]),
   );
 
@@ -1209,7 +1272,7 @@ export function renderMap(root, options) {
         }));
         const badge = document.createElement('span');
         badge.className = `map-marker map-marker-event tone-${loc.event.tone}`;
-        badge.textContent = EVENT_ICONS[loc.event.tone] ?? '?';
+        badge.append(markerImg('marker_event'));
         badge.title = `${t(loc.event.nameKey)} — ${t(loc.event.descriptionKey)}`;
         cell.append(badge);
       }
@@ -1218,7 +1281,7 @@ export function renderMap(root, options) {
         lines.push(t('ui.map.tooltip.battle', { host: battle.hostName || '—', n: battle.players }));
         const badge = document.createElement('span');
         badge.className = 'map-marker map-marker-battle';
-        badge.textContent = '⚔';
+        badge.append(markerAnimImg('battle_pulse'));
         badge.title = t('ui.map.tooltip.battle', { host: battle.hostName || '—', n: battle.players });
         cell.append(badge);
       }
@@ -1234,7 +1297,7 @@ export function renderMap(root, options) {
         lines.push(t('ui.map.tooltip.teleport'));
         const badge = document.createElement('span');
         badge.className = 'map-marker map-marker-teleport';
-        badge.textContent = '⚡';
+        badge.append(markerAnimImg('teleport_glow'));
         badge.title = t('ui.map.tooltip.teleport');
         cell.append(badge);
       }
@@ -1266,7 +1329,12 @@ export function renderMap(root, options) {
         for (const [key, icon, labelKey] of serviceItems.slice(0, 2)) {
           const service = document.createElement('span');
           service.className = `map-service map-service-${key}`;
-          service.textContent = icon;
+          const markerName = SERVICE_MARKERS[key];
+          if (markerName) {
+            service.append(markerImg(markerName, 'map-service-icon'));
+          } else {
+            service.textContent = icon;
+          }
           service.title =
             key === 'dungeon' && dungeonHere
               ? t(dungeonHere.nameKey)
@@ -1453,6 +1521,7 @@ export function renderMap(root, options) {
         frag.append(cluster);
       }
       markers.replaceChildren(frag);
+      startMarkerAnim();
     };
 
     const renderLegendBar = () => {

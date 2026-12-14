@@ -1824,7 +1824,7 @@ export function applyAction(params: {
               dmg: damage,
             }),
             actorId,
-            { targetId: target.id, damage },
+            { targetId: target.id, damage, abilityId: ability.id },
           );
         }
 
@@ -1846,7 +1846,7 @@ export function applyAction(params: {
               hp: healed,
             }),
             actorId,
-            { targetId: target.id, healing: healed },
+            { targetId: target.id, healing: healed, abilityId: ability.id },
           );
         }
 
@@ -1854,7 +1854,12 @@ export function applyAction(params: {
           target.effects = target.effects.filter(
             (effect) => !ability.cure.some((kind) => kind === effect.kind),
           );
-          push('info', t('battle.log.ability_cure', lang, { ability: abilityName }), actorId);
+          push(
+            'info',
+            t('battle.log.ability_cure', lang, { ability: abilityName }),
+            actorId,
+            { abilityId: ability.id },
+          );
         }
 
         if (!ability.effect || target.hp <= 0) continue;
@@ -1874,7 +1879,7 @@ export function applyAction(params: {
               rounds: effect.durationRounds,
             }),
             actorId,
-            { targetId: target.id },
+            { targetId: target.id, abilityId: ability.id },
           );
         } else if (effect.kind === 'crit') {
           player.effects = player.effects.filter((entry) => entry.id !== effectSourceId);
@@ -1884,7 +1889,12 @@ export function applyAction(params: {
             ttlRounds: effect.durationRounds,
             payload: { critReady: 1 },
           });
-          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+          push(
+            'info',
+            t('battle.log.ability_use', lang, { ability: abilityName }),
+            actorId,
+            { abilityId: ability.id },
+          );
         } else if (effect.kind === 'heal_boost') {
           player.effects = player.effects.filter((entry) => entry.id !== effectSourceId);
           player.effects.push({
@@ -1893,10 +1903,20 @@ export function applyAction(params: {
             ttlRounds: effect.durationRounds,
             payload: { healMult: effect.healMultiplier ?? 2 },
           });
-          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+          push(
+            'info',
+            t('battle.log.ability_use', lang, { ability: abilityName }),
+            actorId,
+            { abilityId: ability.id },
+          );
         } else if (effect.kind === 'adrenaline') {
           player.ap += effect.apGain ?? 2;
-          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+          push(
+            'info',
+            t('battle.log.ability_use', lang, { ability: abilityName }),
+            actorId,
+            { abilityId: ability.id },
+          );
         } else if (effect.kind === 'stealth') {
           target.effects = target.effects.filter((entry) => entry.id !== effectSourceId);
           target.effects.push({
@@ -1905,7 +1925,12 @@ export function applyAction(params: {
             ttlRounds: effect.durationRounds,
             payload: {},
           });
-          push('info', t('battle.log.ability_use', lang, { ability: abilityName }), actorId);
+          push(
+            'info',
+            t('battle.log.ability_use', lang, { ability: abilityName }),
+            actorId,
+            { abilityId: ability.id },
+          );
         } else {
           applySpecialEffect(
             target,
@@ -1931,7 +1956,7 @@ export function applyAction(params: {
               target: participantLabel(target, lang),
             }),
             actorId,
-            { targetId: target.id },
+            { targetId: target.id, abilityId: ability.id },
           );
         }
       }
@@ -1950,7 +1975,7 @@ export function applyAction(params: {
           'info',
           t('battle.log.ability_barricade', lang, { ability: abilityName }),
           actorId,
-          { center: { ...center } },
+          { center: { ...center }, abilityId: ability.id },
         );
       }
       break;

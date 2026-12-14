@@ -161,6 +161,7 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {boolean} reload
  * @property {any[]} shots
  * @property {any[]} blasts
+ * @property {{ hex: BattleHex, school: string }[]} casts
  */
 
 /**
@@ -238,6 +239,32 @@ const EFFECT_KEYS = {
   ability_double_medkit: 'battle.effect.heal_boost',
   ability_trench: 'battle.effect.cover',
 };
+// Art 49/50: status badge icons and ability cast-fx schools.
+/** @type {Record<string, string>} */
+const EFFECT_STATUS_ICONS = {
+  burn: 'burn', poison: 'poison', bleed: 'bleed', stun: 'stun',
+  smoke: 'smoke', flash: 'flash', buff: 'buff', stealth: 'stealth',
+  arm_broken: 'arm_broken', leg_broken: 'leg_broken',
+  concussion: 'concussion', energy_overheat: 'overheat',
+  ability_one_shot_one_death: 'buff', ability_double_medkit: 'buff',
+  ability_trench: 'buff', mob_ability_warcry: 'buff',
+};
+/** @type {Record<string, string>} */
+const ABILITY_CAST_SCHOOL = {
+  pyrokinesis: 'pyro', inferno: 'pyro',
+  cure: 'heal', distant_cure: 'heal', restore: 'heal',
+  double_medkit: 'heal', antidote: 'heal',
+  psi_shield: 'shield', trench: 'shield', barricade: 'shield', sneak: 'shield',
+  supernova: 'nova', blinding_ray: 'nova', psi_stun: 'nova',
+  one_shot_one_death: 'nova', run: 'nova',
+};
+/**
+ * @param {BattleEffect} effect
+ * @returns {string | null}
+ */
+function effectStatusIcon(effect) {
+  return EFFECT_STATUS_ICONS[effect.id] ?? EFFECT_STATUS_ICONS[effect.kind] ?? null;
+}
 
 /** @type {Record<string, string>} */
 const SHOOT_AP_KEY = {
@@ -438,10 +465,19 @@ function renderParticipants(listEl, participants, currentActorId = null) {
       // smoke_grenade/molotov fell through to the grey default.
       badge.className =
         `battle-effect-badge battle-effect-${effect.kind} battle-effect-${effect.id}`;
+      const statusIcon = effectStatusIcon(effect);
+      if (statusIcon) {
+        const icon = document.createElement('img');
+        icon.className = 'battle-effect-icon';
+        icon.src = `/assets/icons/status/${statusIcon}.png`;
+        icon.alt = '';
+        icon.setAttribute('aria-hidden', 'true');
+        badge.append(icon);
+      }
       const ttl = effect.ttlRounds > 0 && effect.ttlRounds < 999
         ? effect.ttlRounds
         : null;
-      badge.textContent = t(key);
+      badge.append(document.createTextNode(t(key) ?? ''));
       if (ttl !== null) {
         badge.title = t('ui.battle.effect.ttl', { n: ttl });
         badge.dataset.ttl = String(ttl);
@@ -582,6 +618,7 @@ export function detectEffects(previous, next, options = {}) {
     // participants (explosions) or none (ground fire).
     shots: [],
     blasts: [],
+    casts: [],
     playerAttack: null,
     playerFire: false,
     reload: false,
@@ -767,6 +804,23 @@ export function detectEffects(previous, next, options = {}) {
         });
       }
     }
+  }
+  const seenCasts = new Set();
+  for (const entry of fresh) {
+    const meta = entry.meta;
+    if (!meta) continue;
+    const abilityId = meta.abilityId;
+    if (!abilityId || seenCasts.has(abilityId)) continue;
+    const school = ABILITY_CAST_SCHOOL[abilityId];
+    if (!school) continue;
+    const caster = next.participants.find((p) => p.id === entry.actor) ?? null;
+    const target = meta.targetId
+      ? next.participants.find((p) => p.id === meta.targetId) ?? null
+      : null;
+    const hex = meta.center ?? target?.hex ?? caster?.hex ?? null;
+    if (!hex) continue;
+    seenCasts.add(abilityId);
+    effects.casts.push({ hex, school });
   }
   return effects;
 }
@@ -1767,8 +1821,17 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       },
       ...abilities.map((ability) => {
         const cooldown = player?.abilityCooldowns?.[ability.id] ?? 0;
+        let icon;
+        if (ability.iconImage) {
+          icon = document.createElement('img');
+          icon.className = 'battle-quick-icon-img battle-ability-icon';
+          icon.src = ability.iconImage;
+          icon.alt = '';
+        } else {
+          icon = document.createTextNode(ability.icon || '✦');
+        }
         return {
-          icon: document.createTextNode(ability.icon || '✦'),
+          icon,
           name: t(ability.nameKey),
           meta:
             cooldown > 0
@@ -2298,6 +2361,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
 
   /** @param {BattleEffects} effects */
   function playEffects(effects) {
+    for (const cast of effects.casts) {
+      ui.mapView?.castAbility(cast.hex, cast.school);
+    }
     for (const trigger of effects.bossClips) {
       ui.mapView?.playBossClip(trigger.id, trigger.clip);
     }
@@ -2408,6 +2474,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
               : 'anim-hit';
       later(hit.burn ? 0 : delayForHex(hit.participant.hex), () => {
         ui.mapView?.animateHex(hit.participant.hex, hitClass);
+        if (hit.explosion) {
+          ui.mapView?.combatFx(hit.participant.hex, 'explosion');
+        } else if (hit.melee) {
+          ui.mapView?.combatFx(hit.participant.hex, 'slash');
+        } else if (!hit.burn) {
+          ui.mapView?.combatFx(hit.participant.hex, 'impact');
+        }
         // Camera feedback is reserved for damage that matters: the local
         // player getting hit and every explosion. Shaking on every hit to a
         // mob would make a normal burst fire unreadable.
@@ -3423,18 +3496,24 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       const cooldown = player.abilityCooldowns?.[ability.id] ?? 0;
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary battle-item-btn battle-ability-btn';
-      btn.textContent = `${ability.icon} ${t(ability.nameKey)} · ${t('ui.battle.abilities.cost', {
+      const label = `${t(ability.nameKey)} · ${t('ui.battle.abilities.cost', {
         ap: ability.costAp,
         psi: ability.costPsi,
-      })}`;
-      if (cooldown > 0) {
-        btn.textContent += ` · ${t('ui.battle.abilities.cooldown', { n: cooldown })}`;
+      })}${cooldown > 0
+        ? ` · ${t('ui.battle.abilities.cooldown', { n: cooldown })}`
+        : ''}${ability.targeting === 'hex'
+        ? ` · ${t('ui.battle.abilities.radius_hint', { n: ability.radius ?? 1 })}`
+        : ''}`;
+      if (ability.iconImage) {
+        const icon = document.createElement('img');
+        icon.className = 'ui-icon battle-ability-icon';
+        icon.src = ability.iconImage;
+        icon.alt = '';
+        btn.append(icon);
+      } else {
+        btn.append(document.createTextNode(`${ability.icon} `));
       }
-      if (ability.targeting === 'hex') {
-        btn.textContent += ` · ${t('ui.battle.abilities.radius_hint', {
-          n: ability.radius ?? 1,
-        })}`;
-      }
+      btn.append(document.createTextNode(label));
       btn.title = t(ability.descriptionKey);
       btn.disabled =
         cooldown > 0 ||

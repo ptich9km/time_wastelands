@@ -1983,6 +1983,12 @@ describe('craft screen with real-time jobs', () => {
     await settle();
 
     expect(api.craftItem).toHaveBeenCalledWith('craft_ammo_light');
+    // The timed job lives on its recipe card, not in a top panel.
+    expect(root.querySelector('.craft-recipes > .craft-job')).toBeNull();
+    const jobCard = root.querySelector('.craft-card.craft-card-job');
+    expect(jobCard).not.toBeNull();
+    expect(jobCard.querySelector('.craft-job-bar-fill').style.width).not.toBe('');
+    expect(jobCard.querySelector('.craft-job-progress')).not.toBeNull();
     expect(root.querySelector('.craft-job')).not.toBeNull();
     expect(root.querySelector('.craft-job-name').textContent).toBe(
       t('recipe.craft_ammo_light.name'),
@@ -3559,15 +3565,18 @@ describe('v0.70 food crafting UI and character buff bar', () => {
     const foodBranch = root.querySelector('.craft-branch-card[data-branch="food"]');
     expect(foodBranch).toBeTruthy();
     expect(foodBranch.classList.contains('active')).toBe(true);
-    expect(foodBranch.querySelector('.craft-branch-card-icon').getAttribute('src')).toContain(
-      'branch_food.png',
+    expect(foodBranch.querySelector('.craft-branch-card-icon').getAttribute('src')).toBe(
+      '/assets/craft/branch_food.png',
     );
 
     const banner = root.querySelector('.craft-branch-banner');
     expect(banner.style.getPropertyValue('--branch-art')).toContain('branch_bg_kitchen.png');
     const workers = banner.querySelectorAll('.craft-branch-worker');
     expect(workers.length).toBeGreaterThan(0);
-    expect(workers[0].getAttribute('src')).toContain('/assets/player_');
+    expect(workers[0].getAttribute('src')).toBe('/assets/craft/workers/cook_1.png');
+    expect(banner.querySelector('.craft-branch-banner-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/anim/cooking_0.png',
+    );
     // The banner sits before the branch selector at the top of the list.
     expect(
       banner.compareDocumentPosition(root.querySelector('.craft-branches'))

@@ -156,6 +156,10 @@ function cornersOf(center, size) {
 
 /** @type {Record<string, string>} */
 const POSITION_ICON = { stand: '🧍', crouch: '🧎', run: '🏃', cover: '🛡️' };
+const FORAGE_ANIM_KEYS = new Set(['wild_mushroom', 'wild_herbs', 'scrap_cache']);
+const SPRITE_FRAME_MS = 140;
+const COMBAT_FX_FRAME_MS = 80;
+const CAST_FX_FRAME_MS = 90;
 const ZONE_ORDER = ['head', 'torso', 'arms', 'legs'];
 // v0.2-A2: screen angle for each facing index (E, NE, NW, W, SW, SE).
 const FACING_ANGLE_DEG = [0, -60, -120, 180, 120, 60];
@@ -451,9 +455,34 @@ function drawAreaEffects(svg, hexes, areas, size) {
  */
 function appendTokenEffects(group, participant, size) {
   const active = (participant.effects ?? []).filter((effect) => effect.ttlRounds > 0);
-  if (active.some((effect) => effect.kind === 'burn')) {
-    const fx = svgEl('g', { class: 'token-fx token-fx-burn' });
-    appendFireFx(fx, size, true);
+  // Art 49: painted 4-frame status overlays (burn/poison/stun/buff) over the
+  // token. The frames cycle in the hexRender sprite timer; `flash` stays a
+  // procedural ring because it has no atlas row.
+  /** @type {string[]} */
+  const overlayKinds = [];
+  for (const effect of active) {
+    const kind = effect.kind === 'stun' || effect.id?.includes('stun')
+      ? 'stun'
+      : effect.kind === 'burn' || effect.kind === 'poison' || effect.kind === 'buff'
+        ? effect.kind
+        : null;
+    if (kind && !overlayKinds.includes(kind)) overlayKinds.push(kind);
+  }
+  for (const kind of overlayKinds) {
+    const fx = svgEl('g', { class: `token-fx token-fx-${kind}` });
+    const spriteSize = size * 1.65;
+    const image = svgEl('image', {
+      class: 'token-fx-sprite',
+      href: `/assets/fx/status/${kind}_0.png`,
+      x: -spriteSize / 2,
+      y: -spriteSize * 0.62,
+      width: spriteSize,
+      height: spriteSize,
+      preserveAspectRatio: 'xMidYMid meet',
+    });
+    image.setAttribute('data-fx-kind', kind);
+    image.setAttribute('data-frame', '0');
+    fx.append(image);
     group.append(fx);
   }
   if (active.some((effect) => effect.kind === 'flash')) {
@@ -535,6 +564,29 @@ export function hexRender(container, params) {
   /** @type {ReturnType<typeof setInterval> | null} */
   let animTimer = null;
   let animLast = 0;
+  // Art 48/49: forage props and token status overlays share one frame timer.
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let spriteTimer = null;
+  let spriteFrame = 0;
+  function ensureSpriteTimer() {
+    if (spriteTimer !== null) return;
+    spriteTimer = setInterval(() => {
+      if (!svg.isConnected) return;
+      spriteFrame = (spriteFrame + 1) % 4;
+      for (const image of fxSvg.querySelectorAll('.token-fx-sprite')) {
+        const kind = image.getAttribute('data-fx-kind');
+        if (!kind) continue;
+        image.setAttribute('data-frame', String(spriteFrame));
+        image.setAttribute('href', `/assets/fx/status/${kind}_${spriteFrame}.png`);
+      }
+      for (const image of svg.querySelectorAll('.battle-forage-sprite[data-forage-key]')) {
+        const key = image.getAttribute('data-forage-key');
+        if (!key) continue;
+        image.setAttribute('data-frame', String(spriteFrame));
+        image.setAttribute('href', `/assets/forage/anim/${key}_ready_${spriteFrame}.png`);
+      }
+    }, SPRITE_FRAME_MS);
+  }
   // v0.5: the player token tweens from the previous hex to the new one. Without
   // this the server state redraw makes every move look like a teleport.
   /** @type {{q: number, r: number} | null} */
@@ -1459,13 +1511,21 @@ export function hexRender(container, params) {
         ry: size * 0.3,
         class: 'battle-forage-glow',
       }));
+      // Art 48: painted forage props; items with an animated row play the
+      // 4-frame ready loop at 6 fps via the shared sprite timer.
+      const hasAnim = FORAGE_ANIM_KEYS.has(patch.itemId);
       const image = svgSprite(
-        [`/assets/icons/loot/${patch.itemId}.png`],
+        [`/assets/forage/${patch.itemId}.png`, `/assets/icons/loot/${patch.itemId}.png`],
         'battle-forage-sprite',
         -size / 2,
-        -size / 2,
-        size,
+        -size * 0.62,
+        size * 1.25,
       );
+      if (hasAnim) {
+        image.setAttribute('data-forage-key', patch.itemId);
+        image.setAttribute('data-frame', '0');
+        image.setAttribute('href', `/assets/forage/anim/${patch.itemId}_ready_0.png`);
+      }
       image.setAttribute('data-hex', key);
       image.setAttribute('data-forage-id', patch.id);
       const marker = svgEl('text', {
@@ -1866,6 +1926,12 @@ export function hexRender(container, params) {
         });
       }
     }
+    if (
+      svg.querySelector('.token-fx-sprite') ||
+      svg.querySelector('.battle-forage-sprite[data-forage-key]')
+    ) {
+      ensureSpriteTimer();
+    }
     pruneBossControllers(activeParticipantIds);
     pruneRobotControllers(activeParticipantIds);
     pruneMobControllers(activeParticipantIds);
@@ -2067,6 +2133,63 @@ export function hexRender(container, params) {
     );
     fxSvg.append(g);
     setTimeout(() => g.remove(), 950);
+  }
+
+  /**
+   * One-shot 4-frame painted effect (art 50 cast schools / art 52 combat vfx)
+   * in the FX overlay so the map redraw never erases it.
+   * @param {Hex} hex
+   * @param {string} basePath
+   * @param {string} name
+   * @param {string} className
+   * @param {number} sizeFactor
+   * @param {number} frameMs
+   */
+  function playFrameFx(hex, basePath, name, className, sizeFactor, frameMs) {
+    if (!fxSvg.isConnected) return;
+    const center = pixelOf(hex, currentHexSize);
+    const size = currentHexSize * sizeFactor;
+    const image = svgEl('image', {
+      class: className,
+      href: `${basePath}/${name}_0.png`,
+      x: center.x - size / 2,
+      y: center.y - size / 2,
+      width: size,
+      height: size,
+      preserveAspectRatio: 'xMidYMid meet',
+    });
+    image.setAttribute('pointer-events', 'none');
+    fxSvg.append(image);
+    let frame = 0;
+    const timer = setInterval(() => {
+      if (!image.isConnected) {
+        clearInterval(timer);
+        return;
+      }
+      frame += 1;
+      if (frame >= 4) {
+        clearInterval(timer);
+        image.remove();
+        return;
+      }
+      image.setAttribute('href', `${basePath}/${name}_${frame}.png`);
+    }, frameMs);
+  }
+
+  /**
+   * @param {Hex} hex
+   * @param {string} kind
+   */
+  function playCombatFx(hex, kind) {
+    playFrameFx(hex, '/assets/fx/combat', kind, `fx-combat-sprite fx-combat-${kind}`, 3, COMBAT_FX_FRAME_MS);
+  }
+
+  /**
+   * @param {Hex} hex
+   * @param {string} school
+   */
+  function playCastFx(hex, school) {
+    playFrameFx(hex, '/assets/fx/abilities', school, `fx-cast-sprite fx-cast-${school}`, 2.6, CAST_FX_FRAME_MS);
   }
 
   /**
@@ -2331,10 +2454,28 @@ export function hexRender(container, params) {
     blast(centerHex, radius = 1, kind = 'rocket') {
       addBlast(centerHex, radius, kind);
     },
+    /**
+     * @param {Hex} hex
+     * @param {string} kind
+     */
+    combatFx(hex, kind) {
+      playCombatFx(hex, kind);
+    },
+    /**
+     * @param {Hex} hex
+     * @param {string} school
+     */
+    castAbility(hex, school) {
+      playCastFx(hex, school);
+    },
     destroy() {
       if (animTimer !== null) {
         clearInterval(animTimer);
         animTimer = null;
+      }
+      if (spriteTimer !== null) {
+        clearInterval(spriteTimer);
+        spriteTimer = null;
       }
       for (const controller of bossControllers.values()) {
         if (controller.timer !== null) clearInterval(controller.timer);

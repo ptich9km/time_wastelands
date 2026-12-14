@@ -305,7 +305,7 @@ function statRow(key, value, breakdown = null, canSpend = false) {
   return `
     <div class="stat-row${buffed ? ' buffed' : ''}"${tip ? ` data-tooltip="${escapeAttr(tip)}"` : ''}>
       <span class="stat-name-wrap">
-        <span class="stat-name" data-i18n="ui.stat.${key}">${t(`ui.stat.${key}`)}</span>
+        <span class="stat-name-line"><img class="stat-icon" src="/assets/icons/buffs/stat_${key}.png" alt=""><span class="stat-name" data-i18n="ui.stat.${key}">${t(`ui.stat.${key}`)}</span></span>
         <small class="stat-desc">${t(`ui.stat.${key}.desc`)}</small>
       </span>
       <span class="stat-value">${value}</span>
@@ -371,7 +371,7 @@ function skillsPanel(skills) {
       return `
       <div class="skill-row" data-skill="${s.skillType}">
         <div class="skill-head">
-          <span class="skill-name">${t(`ui.skill.${s.skillType}`)}</span>
+          <span class="skill-name-wrap"><img class="skill-icon" src="/assets/icons/skills/skill_${s.skillType}.png" alt=""><span class="skill-name">${t(`ui.skill.${s.skillType}`)}</span></span>
           <span class="skill-level">${t('ui.skill.points', {
             value: s.value,
             cap,
@@ -758,27 +758,49 @@ export function renderCharacter(root, character, options = {}) {
     } else {
       const title = document.createElement('span');
       title.className = 'char-doll-buff-title';
-      title.textContent = t('ui.character.buff.title');
+      const titleIcon = document.createElement('img');
+      titleIcon.className = 'char-doll-buff-title-icon';
+      titleIcon.src = '/assets/icons/buffs/buff_food.png';
+      titleIcon.alt = '';
+      title.append(titleIcon, t('ui.character.buff.title'));
       buffBar.append(title);
     }
-    /** @type {Array<{ el: HTMLElement, expiresAt: number, timer: HTMLElement }>} */
+    // Art 53: the four cooked dishes have a 4-frame steam/highlight loop.
+    const DISH_ANIM_IDS = new Set(['mushroom_stew', 'meat_stew', 'herb_tea', 'root_flatbread']);
+    /** @type {Array<{ el: HTMLElement, expiresAt: number, timer: HTMLElement, dish: HTMLImageElement | null }>} */
     const buffRows = [];
     for (const buff of activeBuffs) {
       const row = document.createElement('div');
       row.className = 'char-doll-buff';
       row.dataset.buffKind = buff.kind;
       row.dataset.itemId = buff.itemId;
-      const icon = itemIcon(
-        { iconImage: buff.iconImage ?? `/assets/icons/loot/${buff.itemId}.png`, icon: '🍲' },
-        '🍲',
-        'char-doll-buff-icon item-icon',
-      );
+      const dishAnim = DISH_ANIM_IDS.has(buff.itemId);
+      /** @type {HTMLElement} */
+      let icon;
+      /** @type {HTMLImageElement | null} */
+      let dishImage = null;
+      if (dishAnim) {
+        dishImage = document.createElement('img');
+        dishImage.className = 'char-doll-buff-icon item-icon char-doll-buff-dish';
+        dishImage.src = `/assets/fx/food/${buff.itemId}_0.png`;
+        dishImage.alt = '';
+        dishImage.dataset.dish = buff.itemId;
+        dishImage.dataset.frame = '0';
+        icon = dishImage;
+      } else {
+        icon = itemIcon(
+          { iconImage: buff.iconImage ?? `/assets/icons/loot/${buff.itemId}.png`, icon: '🍲' },
+          '🍲',
+          'char-doll-buff-icon item-icon',
+        );
+      }
       const main = document.createElement('span');
       main.className = 'char-doll-buff-main';
       const name = document.createElement('span');
       name.className = 'char-doll-buff-name';
       name.textContent = t(buff.nameKey);
-      const statTexts = Object.entries(buff.stats ?? {})
+      const buffStats = buff.stats ?? {};
+      const statTexts = Object.entries(buffStats)
         .filter(([, value]) => typeof value === 'number' && value !== 0)
         .map(([key, value]) => `${t(`ui.stat.${key}`)} ${value > 0 ? '+' : ''}${value}`);
       if ((buff.hpFlat ?? 0) > 0) statTexts.push(`HP +${buff.hpFlat}`);
@@ -786,7 +808,15 @@ export function renderCharacter(root, character, options = {}) {
       if (statTexts.length > 0) {
         const stats = document.createElement('span');
         stats.className = 'char-doll-buff-stats';
-        stats.textContent = t('ui.character.buff.stats', { stats: statTexts.join(' · ') });
+        for (const key of Object.keys(buffStats)) {
+          if (!buffStats[key]) continue;
+          const statIcon = document.createElement('img');
+          statIcon.className = 'char-doll-buff-stat-icon';
+          statIcon.src = `/assets/icons/buffs/stat_${key}.png`;
+          statIcon.alt = '';
+          stats.append(statIcon);
+        }
+        stats.append(document.createTextNode(t('ui.character.buff.stats', { stats: statTexts.join(' · ') })));
         main.append(name, stats);
       } else {
         main.append(name);
@@ -796,7 +826,7 @@ export function renderCharacter(root, character, options = {}) {
       const expiresAt = Date.now() + Math.max(0, Number(buff.remainingSeconds ?? 0)) * 1000;
       row.append(icon, main, timer);
       buffBar.append(row);
-      buffRows.push({ el: row, expiresAt, timer });
+      buffRows.push({ el: row, expiresAt, timer, dish: dishImage });
     }
     const updateBuffTimers = () => {
       if (buffTimer) {
@@ -804,6 +834,7 @@ export function renderCharacter(root, character, options = {}) {
         buffTimer = null;
       }
       if (buffRows.length === 0) return;
+      const started = Date.now();
       const tick = () => {
         if (!buffBar.isConnected) {
           if (buffTimer) clearInterval(buffTimer);
@@ -811,6 +842,7 @@ export function renderCharacter(root, character, options = {}) {
           return;
         }
         const now = Date.now();
+        const frame = Math.floor((now - started) / 166) % 4;
         for (const entry of buffRows) {
           const left = Math.max(0, Math.ceil((entry.expiresAt - now) / 1000));
           const minutes = Math.floor(left / 60);
@@ -819,10 +851,14 @@ export function renderCharacter(root, character, options = {}) {
             time: `${minutes}:${String(seconds).padStart(2, '0')}`,
           });
           if (left <= 0) entry.el.classList.add('expired');
+          if (entry.dish) {
+            entry.dish.dataset.frame = String(frame);
+            entry.dish.src = `/assets/fx/food/${entry.dish.dataset.dish}_${frame}.png`;
+          }
         }
       };
       tick();
-      buffTimer = setInterval(tick, 1000);
+      buffTimer = setInterval(tick, 140);
     };
     figure.append(buffBar);
 
