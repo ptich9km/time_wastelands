@@ -64,5 +64,9 @@ describe('v0.76 combat decals', () => {
     expect(renderer).toContain('/assets/fx/decals/');
     expect(renderer).toContain('decalFor(kind)');
     expect(renderer).toContain('fx-decal-');
+    const css = fs.readFileSync(path.join(ROOT, 'client/css/battle.css'), 'utf8');
+    expect(css).toMatch(
+      /\.battle-decal-layer \.fx-impact \{[\s\S]*?animation: none;/,
+    );
   });
 });

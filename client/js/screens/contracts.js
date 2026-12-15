@@ -100,13 +100,31 @@ export async function renderContracts(root, options = {}) {
   errorEl.className = 'inline-error';
   const messageEl = document.createElement('p');
   messageEl.className = 'location-action-message';
+  const toolbar = document.createElement('div');
+  toolbar.className = 'contract-toolbar';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.className = 'contract-search';
+  searchInput.placeholder = t('ui.contract.search');
+  searchInput.setAttribute('aria-label', t('ui.contract.search'));
+  const tabsEl = document.createElement('div');
+  tabsEl.className = 'contract-tabs';
+  toolbar.append(searchInput, tabsEl);
   const list = document.createElement('div');
-  list.className = 'contract-list';
-  wrap.append(head, errorEl, messageEl, list);
+  list.className = 'contract-list compact-window';
+  wrap.append(head, errorEl, messageEl, toolbar, list);
   root.replaceChildren(wrap);
 
   /** @type {ContractsState | null} */
   let state = null;
+  let contractTab = 'all';
+  let contractSearch = '';
+  let contractBusy = false;
+
+  searchInput.addEventListener('input', () => {
+    contractSearch = searchInput.value.trim().toLowerCase();
+    render();
+  });
 
   async function load() {
     const res = await getContracts();
@@ -125,15 +143,24 @@ export async function renderContracts(root, options = {}) {
    * @param {string} [successKey]
    */
   async function act(action, successKey) {
+    if (contractBusy) return;
+    contractBusy = true;
     errorEl.textContent = '';
     messageEl.textContent = '';
-    const res = await action();
+    const res = await action().catch(() => ({ status: 0, data: null }));
+    contractBusy = false;
     if (res.status !== 200) {
       errorEl.textContent = t(`ui.contract.error.${res.data?.error ?? 'not_found'}`);
       return;
     }
     if (res.data.character) options.onCharacterUpdated?.(res.data.character);
     if (successKey) messageEl.textContent = t(successKey);
+    if (res.data?.city?.points > 0) {
+      messageEl.textContent += ` · ${t('ui.city.gain_short', {
+        points: res.data.city.points,
+        prosperity: res.data.city.prosperity,
+      })}`;
+    }
     const rankUp = res.data?.rewards?.rankUp;
     if (rankUp) {
       messageEl.textContent = `${messageEl.textContent} ${t('ui.contract.rank_up', {
@@ -169,6 +196,21 @@ export async function renderContracts(root, options = {}) {
 
   /**
    * @param {ContractRow} entry
+   * @returns {string}
+   */
+  function reasonText(entry) {
+    if (!entry.reason) return '';
+    const key = `ui.contract.reason.${entry.reason}`;
+    return t(key, {
+      level: entry.minLevel ?? 0,
+      location: t(entry.locationNameKey),
+      rank: entry.minProfessionRank ?? 0,
+      rep: entry.minFactionReputation ?? 0,
+    });
+  }
+
+  /**
+   * @param {ContractRow} entry
    * @returns {HTMLElement}
    */
   function card(entry) {
@@ -188,6 +230,7 @@ export async function renderContracts(root, options = {}) {
     top.className = 'contract-card-head';
     const name = document.createElement('h3');
     name.textContent = t(entry.nameKey);
+    name.title = t(entry.descriptionKey);
     const status = document.createElement('span');
     status.className = `contract-status status-${entry.status}`;
     status.textContent = t(`ui.contract.status.${entry.status}`);
@@ -220,7 +263,9 @@ export async function renderContracts(root, options = {}) {
 
     const reward = document.createElement('p');
     reward.className = 'contract-reward';
-    reward.textContent = t('ui.contract.rewards', { rewards: rewardText(entry) });
+    const fullReward = rewardText(entry);
+    reward.textContent = t('ui.contract.rewards', { rewards: fullReward });
+    reward.title = fullReward;
 
     const tags = document.createElement('p');
     tags.className = 'location-meta contract-tags';
@@ -243,42 +288,39 @@ export async function renderContracts(root, options = {}) {
     }
     tags.textContent = tagParts.join(' · ');
 
+    const reasonTextValue = reasonText(entry);
     const actions = document.createElement('div');
     actions.className = 'screen-buttons';
     if (entry.status === 'available') {
       const accept = document.createElement('button');
-      accept.className = 'btn';
+      accept.className = 'btn contract-accept';
       accept.textContent = t('ui.contract.button.accept');
-      accept.disabled = !entry.canAccept;
-      if (entry.reason) {
-        accept.title = t(`ui.contract.reason.${entry.reason}`, {
-          level: entry.minLevel ?? 0,
-          location: t(entry.locationNameKey),
-          rank: entry.minProfessionRank ?? 0,
-          rep: entry.minFactionReputation ?? 0,
-        });
-      }
+      accept.disabled = !entry.canAccept || contractBusy;
+      if (entry.reason) accept.title = reasonTextValue;
       accept.addEventListener('click', () =>
         void act(() => acceptContract(entry.contractId), 'ui.contract.accepted'),
       );
       actions.append(accept);
     } else if (entry.status === 'active') {
       const claim = document.createElement('button');
-      claim.className = 'btn';
+      claim.className = 'btn contract-claim';
       claim.textContent = t('ui.contract.button.claim');
-      claim.disabled = !entry.canClaim;
-      if (entry.reason) {
-        claim.title = t(`ui.contract.reason.${entry.reason}`);
-      }
+      claim.disabled = !entry.canClaim || contractBusy;
+      if (entry.reason) claim.title = reasonTextValue;
       claim.addEventListener('click', () =>
         void act(() => claimContract(entry.contractId), 'ui.contract.claimed'),
       );
       const abandon = document.createElement('button');
-      abandon.className = 'btn btn-secondary';
+      abandon.className = 'btn btn-secondary contract-abandon';
       abandon.textContent = t('ui.contract.button.abandon');
-      abandon.addEventListener('click', () =>
-        void act(() => abandonContract(entry.contractId), 'ui.contract.abandoned'),
-      );
+      abandon.addEventListener('click', () => {
+        if (abandon.dataset.confirm !== '1') {
+          abandon.dataset.confirm = '1';
+          abandon.textContent = t('ui.contract.button.abandon_confirm');
+          return;
+        }
+        void act(() => abandonContract(entry.contractId), 'ui.contract.abandoned');
+      });
       actions.append(claim, abandon);
     } else {
       const cooldown = document.createElement('p');
@@ -293,6 +335,12 @@ export async function renderContracts(root, options = {}) {
         : t('ui.contract.status.cooldown');
       actions.append(cooldown);
     }
+    if (reasonTextValue && (entry.status === 'available' || entry.status === 'active')) {
+      const reason = document.createElement('p');
+      reason.className = 'contract-reason';
+      reason.textContent = reasonTextValue;
+      actions.append(reason);
+    }
 
     el.append(top, desc, route, progress, bar, reward, tags, actions);
     return el;
@@ -302,19 +350,47 @@ export async function renderContracts(root, options = {}) {
     list.replaceChildren();
     const contracts = state?.contracts ?? [];
     const relevant = contracts.filter(
-      (entry) =>
+      (/** @type {ContractRow} */ entry) =>
         entry.status === 'active' ||
         entry.status === 'cooldown' ||
         entry.locationId === state?.locationId,
     );
-    if (relevant.length === 0) {
+    /** @param {ContractRow} entry */
+    const matchesSearch = (entry) => {
+      if (!contractSearch) return true;
+      const hay = `${t(entry.nameKey)} ${t(entry.descriptionKey)} ${entry.contractId}`.toLowerCase();
+      return hay.includes(contractSearch);
+    };
+    const tabDefs = [
+      { id: 'all', label: t('ui.contract.tab.all'), test: (/** @type {ContractRow} */ entry) => Boolean(entry) },
+      { id: 'active', label: t('ui.contract.tab.active'), test: (/** @type {ContractRow} */ entry) => entry.status === 'active' },
+      { id: 'available', label: t('ui.contract.tab.available'), test: (/** @type {ContractRow} */ entry) => entry.status === 'available' },
+      { id: 'cooldown', label: t('ui.contract.tab.cooldown'), test: (/** @type {ContractRow} */ entry) => entry.status === 'cooldown' },
+    ];
+    const searched = relevant.filter(matchesSearch);
+    tabsEl.replaceChildren();
+    for (const tab of tabDefs) {
+      const count = searched.filter(tab.test).length;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-secondary contract-tab${contractTab === tab.id ? ' active' : ''}`;
+      btn.textContent = `${tab.label} (${count})`;
+      btn.addEventListener('click', () => {
+        contractTab = tab.id;
+        render();
+      });
+      tabsEl.append(btn);
+    }
+    const activeTab = tabDefs.find((tab) => tab.id === contractTab) ?? tabDefs[0];
+    const visible = searched.filter(activeTab.test);
+    if (visible.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'location-meta';
       empty.textContent = t('ui.contracts.empty');
       list.append(empty);
       return;
     }
-    for (const entry of relevant) list.append(card(entry));
+    for (const entry of visible) list.append(card(entry));
   }
 
   await load();

@@ -10,6 +10,10 @@ import {
   RESOURCE_IDS,
   applyResourcePity,
   emptyResourceStreaks,
+  GRADED_LEATHER_IDS,
+  GRADED_METAL_IDS,
+  leatherGradeFor,
+  metalGradeFor,
   mobDanger,
   rollResourceDrops,
 } from '../server/game/battle/resources';
@@ -79,10 +83,30 @@ describe('v0.5 resource drops', () => {
     const alwaysDrop = () => 0;
     const low = rollResourceDrops(mob('pipe_rat'), alwaysDrop);
     const high = rollResourceDrops(mob('spore_titan'), alwaysDrop);
-    expect(low.map((entry) => entry.itemId).sort()).toEqual([...RESOURCE_IDS].sort());
-    expect(high.map((entry) => entry.itemId).sort()).toEqual([...RESOURCE_IDS].sort());
+    // v0.88: base resources stay, plus leather/metal grades on top.
+    for (const id of RESOURCE_IDS) {
+      expect(low.map((entry) => entry.itemId)).toContain(id);
+      expect(high.map((entry) => entry.itemId)).toContain(id);
+    }
     expect(high.reduce((sum, entry) => sum + entry.qty, 0)).toBeGreaterThan(
       low.reduce((sum, entry) => sum + entry.qty, 0),
     );
+  });
+
+  it('spreads metal quality by level and danger', () => {
+    expect(GRADED_METAL_IDS).toEqual(['scrap_metal', 'steel_ingot', 'heavy_alloy']);
+    expect(metalGradeFor(2, 0, () => 0)).toBe('scrap_metal');
+    expect(metalGradeFor(2, 9, () => 0)).toBe('scrap_metal');
+    expect(metalGradeFor(10, 0, () => 0.7)).toBe('steel_ingot');
+    expect(metalGradeFor(18, 0, () => 0.8)).toBe('heavy_alloy');
+    // Danger shifts the same roll upward.
+    expect(metalGradeFor(10, 8, () => 0.5)).toBe('steel_ingot');
+  });
+
+  it('drops leather of the mob level band', () => {
+    expect(GRADED_LEATHER_IDS).toEqual(['leather', 'leather_medium', 'leather_heavy']);
+    expect(leatherGradeFor(2, 0, () => 0.99)).toBe('leather');
+    expect(leatherGradeFor(10, 0, () => 0.99)).toBe('leather_medium');
+    expect(leatherGradeFor(18, 0, () => 0.99)).toBe('leather_heavy');
   });
 });

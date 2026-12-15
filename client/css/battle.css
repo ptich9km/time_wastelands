@@ -333,6 +333,14 @@ body:has(.battle-screen) .battle-map-svg {
   animation: impact-in 180ms ease-out;
 }
 
+/* v0.83: persistent ground decals are rebuilt on every map redraw (clicking a
+   hex, toggling a mode). They must keep their final look instead of replaying
+   the transient impact fade-in together, which flashed every blood splatter
+   and bullet hole at once. Only freshly appended transient marks animate. */
+.battle-decal-layer .fx-impact {
+  animation: none;
+}
+
 .fx-scorch {
   fill: #120b07;
   opacity: 0.38;
@@ -1121,7 +1129,11 @@ body:has(.battle-screen) .battle-map-wrap {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  overflow-x: auto;
+  /* v0.85: keep the horizontal scrollbar permanently visible. A wave grows
+     the map past the viewport; if the scrollbar appeared at that moment it
+     would steal height from the content box and rescale the height-fitted
+     SVG. */
+  overflow-x: scroll;
   overflow-y: hidden;
 }
 
@@ -1209,4 +1221,86 @@ body:has(.battle-screen) .battle-hint:empty {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+
+/* v0.81/v0.85: the error is an overlay above the action panel. It used to
+   appear and disappear inside the flow on every rejected click, which resized
+   the height-fitted map and made the board jump. An absolute overlay takes no
+   layout space and can wrap the full error text instead of clipping it. */
+body:has(.battle-screen) .battle-error {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  z-index: 40;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--danger);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+body:has(.battle-screen) .battle-error[hidden] {
+  display: none;
+}
+
+/* v0.85: the battle banner is an overlay over the field, never an in-flow
+   row that squeezes the map when a GM event or end-of-battle log appears. */
+body:has(.battle-screen) .battle-banner {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 6;
+  margin: 0;
+  max-width: calc(100% - 24px);
+  padding: 4px 12px;
+  border: 1px solid var(--accent);
+  background: rgba(0, 0, 0, 0.72);
+  pointer-events: none;
+  text-align: center;
+}
+
+/* v0.85: the tactical plan bar is an overlay above the action panel (like
+   zones/items). In the flow it grew with every queued chip and resized the
+   height-fitted map on entering tactical mode or adding/removing an action. */
+body:has(.battle-screen) .battle-plan {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 8px);
+  z-index: 30;
+  max-height: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--accent);
+  background: var(--panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body:has(.battle-screen) .battle-plan[hidden] {
+  display: none;
+}
+
+/* v0.85: command buttons must keep a constant footprint. The AP cost badge
+   used to appear/disappear (weapon switch, melee reload, late ability data)
+   and change button widths, which could re-wrap a group and resize the map. */
+body:has(.battle-screen) .battle-btn {
+  white-space: nowrap;
+}
+
+body:has(.battle-screen) .battle-btn[data-action='tactical'] {
+  min-width: 13em;
+  justify-content: center;
+}
+
+body:has(.battle-screen) .battle-btn-cost {
+  display: inline-block;
+  min-width: 26px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }

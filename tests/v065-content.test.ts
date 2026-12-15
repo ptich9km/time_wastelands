@@ -165,26 +165,38 @@ describe('v0.65 office blueprints', () => {
     expect(rows.n).toBe(next.length);
   });
 
-  it('buys with tags and with operation tokens', () => {
+  it('requires both army tags and operation tokens for a blueprint', () => {
     const offers = ensureOfficeBlueprints(db, gameData, 'pepel', {
       now: Date.now(),
       rng: () => 0.2,
     });
     const first = offers[0];
-    const before = getCharacter(db)!.money;
-    const moneyBuy = buyOfficeBlueprint(db, gameData, first.id, 'money');
-    expect(moneyBuy.ok).toBe(true);
-    expect(getCharacter(db)!.money).toBe(before - first.priceMoney);
-    expect(countItem(db, first.itemId)).toBe(1);
+
+    // Tags alone are not enough: tokens are missing and nothing is charged.
+    const beforeMoney = getCharacter(db)!.money;
+    expect(buyOfficeBlueprint(db, gameData, first.id)).toEqual({
+      ok: false,
+      error: 'not_enough_tokens',
+    });
+    expect(getCharacter(db)!.money).toBe(beforeMoney);
+    expect(countItem(db, first.itemId)).toBe(0);
 
     addMissionTokens(db, 500);
-    const second = offers[1];
-    const tokenBuy = buyOfficeBlueprint(db, gameData, second.id, 'tokens');
-    expect(tokenBuy.ok).toBe(true);
-    expect(getMissionTokens(db)).toBe(500 - second.priceTokens);
-    expect(countItem(db, second.itemId)).toBe(1);
+    const beforeTokens = getMissionTokens(db);
+    const buy = buyOfficeBlueprint(db, gameData, first.id);
+    expect(buy.ok).toBe(true);
+    expect(getCharacter(db)!.money).toBe(beforeMoney - first.priceMoney);
+    expect(getMissionTokens(db)).toBe(beforeTokens - first.priceTokens);
+    expect(countItem(db, first.itemId)).toBe(1);
 
-    const stale = buyOfficeBlueprint(db, gameData, first.id, 'money');
+    // Tokens alone are not enough either.
+    const second = offers[1];
+    updateCharacter(db, { id: 1, money: 0 });
+    const tokenOnly = buyOfficeBlueprint(db, gameData, second.id);
+    expect(tokenOnly).toEqual({ ok: false, error: 'not_enough_money' });
+    expect(getMissionTokens(db)).toBe(beforeTokens - first.priceTokens);
+
+    const stale = buyOfficeBlueprint(db, gameData, first.id);
     expect(stale).toEqual({ ok: false, error: 'not_found' });
   });
 
@@ -194,7 +206,7 @@ describe('v0.65 office blueprints', () => {
       rng: () => 0.1,
     });
     updateCharacter(db, { id: 1, location_id: 'ash_road' });
-    expect(buyOfficeBlueprint(db, gameData, offers[0].id, 'money')).toEqual({
+    expect(buyOfficeBlueprint(db, gameData, offers[0].id)).toEqual({
       ok: false,
       error: 'not_at_office',
     });

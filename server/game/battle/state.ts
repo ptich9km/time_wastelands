@@ -391,6 +391,9 @@ export const BattleContextSchema = z.object({
   // client and logs explain why guards and locals attacked.
   hostileCityId: z.string().optional(),
   hostileCityFactionId: z.string().optional(),
+  // v0.89: a city crime battle (corsair actor or city patrol). Victory
+  // reduces crime, raises prosperity and credits the player contribution.
+  crimeCityId: z.string().optional(),
   // v0.48: local garrison assault. The battle stores the aggregate strength so
   // the same squad can be rebuilt on every action and on sync.
   garrisonLocationId: z.string().optional(),

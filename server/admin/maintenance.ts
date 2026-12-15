@@ -47,6 +47,11 @@ export const ECONOMY_TABLES = [
   'faction_strategy',
   'location_strategy',
   'faction_relations',
+  'character_home_city',
+  'character_city_contribution',
+  'character_city_history',
+  'city_prosperity',
+  'city_history',
 ];
 
 const ECONOMY_META_LIKES = [
@@ -59,6 +64,9 @@ const ECONOMY_META_LIKES = [
   'actor_gear_req_v044:%',
   'last_beggar_at:%',
   'agent_ambush:%',
+  'city_prosperity_tick:%',
+  'city_shop_depleted:%',
+  'city_report:%',
 ];
 
 function stamp(): string {

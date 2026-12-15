@@ -45,6 +45,13 @@ import {
   isVisibleBaseItem,
 } from './shop-offers';
 import { markOffer } from '../../db/shop-offer-repo';
+import {
+  applyCityProsperityStock,
+  homeCitySellBonus,
+  recordCitySale,
+  recordCityShopDepletion,
+  type CityContributionResult,
+} from '../world/city-prosperity';
 
 function applyMult(price: number, mult: number): number {
   return Math.max(1, Math.round(price * mult));
@@ -245,6 +252,7 @@ export function prepareShopStock(
   if (restocked) applyAssortment(db, gameData, shop);
   if (restocked) applyStrategicStock(db, gameData, shop);
   ensureImportStock(db, gameData, shop, now);
+  applyCityProsperityStock(db, { world: gameData.world, items: { version: '', items: gameData.items.items } }, shop, now, restocked);
   ensureVisibleTrend(db, gameData, shop);
   return getShopState(db, shop.id);
 }
@@ -470,18 +478,26 @@ export function buyItem(
   qty = 1,
 ): BuyResult {
   const shop = getShop(gameData, shopId);
-  const entry = shop?.stock.find((s) => s.itemId === itemId);
   const item = getItemById(gameData, itemId);
-  if (!shop || !item || !entry) return { ok: false, error: 'not_found' };
+  if (!shop || !item) return { ok: false, error: 'not_found' };
   const character = getCharacter(db);
   if (!character) return { ok: false, error: 'no_character' };
 
   const offer = getOfferForPurchase(db, shopId, itemId);
   const states = prepareShopStock(db, gameData, shop);
   const state = states.find((s) => s.itemId === itemId);
-  // v0.34: the counter is NPC stock plus player/AI lots.
+  // v0.34: the counter is NPC stock plus player/AI lots. v0.86: a lot may be
+  // the only supply of an item the shop never stocked, so it must be buyable
+  // even without a shop.stock entry or a persisted shop_state row.
   const lots = listLots(db, shopId, itemId);
   const lotQty = lots.reduce((sum, lot) => sum + lot.qty, 0);
+  const stocked = Boolean(shop.stock.find((s) => s.itemId === itemId));
+  // v0.89: city prosperity adds extra resource rows to shop_state without
+  // touching data/shops.json; those rows are valid NPC stock too.
+  const stateStock = state?.stock ?? 0;
+  if (!stocked && !offer && lotQty <= 0 && stateStock <= 0) {
+    return { ok: false, error: 'not_found' };
+  }
   if (
     (isEventOnlyItem(item) || !isVisibleBaseItem(gameData, shop, item)) &&
     !offer &&
@@ -503,7 +519,18 @@ export function buyItem(
           trend: 0,
           restockedAt: offer.createdAt,
         }
-      : undefined);
+      : lotQty > 0
+        ? {
+            itemId,
+            stock: 0,
+            playerStock: 0,
+            sellerId: null,
+            sellerName: null,
+            inflation: 0,
+            trend: 0,
+            restockedAt: '',
+          }
+        : undefined);
   if (!effectiveState) return { ok: false, error: 'not_found' };
   const factionId = factionIdOfTags(item.tags);
   const requiredRep = item.type === 'weapon' ? item.factionRep : 0;
@@ -561,6 +588,12 @@ export function buyItem(
     }
   });
   apply();
+  // v0.89: buying out the city's supplies starves the market.
+  recordCityShopDepletion(
+    db,
+    { world: gameData.world, items: { version: '', items: gameData.items.items } },
+    shop,
+  );
 
   return {
     ok: true,
@@ -571,7 +604,13 @@ export function buyItem(
 }
 
 export type SellResult =
-  | { ok: true; character: CharacterRow; inventory: InventoryRow[]; price: number }
+  | {
+      ok: true;
+      character: CharacterRow;
+      inventory: InventoryRow[];
+      price: number;
+      city?: CityContributionResult | null;
+    }
   | { ok: false; error: SellError };
 
 export function sellItem(
@@ -632,7 +671,11 @@ export function sellItem(
     state,
     getShopBuyContext(db, gameData, shop),
   );
-  const safePackPrice = Math.min(packPrice, buyPrice);
+  // v0.89: selling resources in the chosen home city pays 10% more, still
+  // capped by the no-arbitrage buy price.
+  const cityBonus = homeCitySellBonus(db, shop.locationId, item);
+  const boostedPack = cityBonus === 1 ? packPrice : Math.round(packPrice * cityBonus);
+  const safePackPrice = Math.min(boostedPack, buyPrice);
   const price =
     partialPack && roundsHeld !== null && item.type === 'ammo' && item.charges
       ? Math.max(1, Math.floor((safePackPrice * roundsHeld) / item.charges))
@@ -694,7 +737,15 @@ export function sellItem(
     ).run(shopId, item.id);
   });
   apply();
+  // v0.89: every sale feeds the city's prosperity and the seller's graph.
+  const city = recordCitySale(
+    db,
+    { world: gameData.world, items: { version: '', items: gameData.items.items } },
+    shop.locationId,
+    item,
+    payout,
+  );
 
   // The seller sees what was actually paid (a contract can beat the shelf).
-  return { ok: true, character: getCharacter(db)!, inventory: getInventory(db), price: payout };
+  return { ok: true, character: getCharacter(db)!, inventory: getInventory(db), price: payout, city };
 }

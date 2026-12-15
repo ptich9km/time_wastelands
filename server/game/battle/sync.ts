@@ -69,6 +69,7 @@ import { sideOf, type BattleState, type BattleLogEntry, type Participant } from 
 import type { ArmorSet } from '../../schemas/armor-sets';
 import { rollQuality, type ItemQuality } from '../items/quality';
 import {
+  ALL_RESOURCE_ITEM_IDS,
   RESOURCE_IDS,
   applyResourcePity,
   emptyResourceStreaks,
@@ -77,6 +78,11 @@ import {
 } from './resources';
 import { rollFoodDrops } from './food-loot';
 import { markAgentOutlaw, recordPlayerMurders } from '../entities/outlaw';
+import {
+  recordCityCrimeDefense,
+  recordCityHostileAction,
+  recordCityResourceLoss,
+} from '../world/city-prosperity';
 
 // Re-exported for callers that only need the type.
 export interface LootReward {
@@ -271,7 +277,7 @@ function loseResourcesOnDeath(
   keepRatio: number,
 ): LootReward[] {
   const lost: LootReward[] = [];
-  for (const itemId of RESOURCE_IDS) {
+  for (const itemId of ALL_RESOURCE_ITEM_IDS) {
     const total = countItem(db, itemId);
     if (total <= 0) continue;
     const baseLoss = Math.floor(total * 0.25);
@@ -568,10 +574,11 @@ function advanceMissionAfterVictory(
   if (!mission) return;
 
   const objective = mission.objective?.type ?? 'eliminate';
-  // v0.55: assassinate/survive ends the operation as soon as its objective is
-  // met, even if it happens in an earlier room/wave.
+  // v0.55: assassinate ends the operation as soon as its target dies, even in
+  // an earlier room/wave. v0.85: survive now walks every wave like eliminate,
+  // so it must not pay out in room 0.
   const lastRoom =
-    objective !== 'eliminate' || run.currentRoom >= mission.rooms.length - 1;
+    objective === 'assassinate' || run.currentRoom >= mission.rooms.length - 1;
   if (!lastRoom) {
     db.prepare(
       `UPDATE mission_runs SET current_room = current_room + 1
@@ -908,14 +915,54 @@ function syncAfterBattleInternal(
       // Starting and abandoning a fight no longer farms the contract counter.
       if (state.context.factionVictimId) {
         recordFactionAttack(db, state.context.factionVictimId);
+        // v0.89: killing the city's patrols/faction members hurts its
+        // prosperity; garrison captures are handled separately below.
+        if (!state.context.garrisonLocationId) {
+          const defeated = state.participants.filter(
+            (participant) =>
+              participant.kind === 'mob' &&
+              participant.hp <= 0 &&
+              sideOf(participant) === 'enemy',
+          ).length;
+          recordCityHostileAction(
+            db,
+            { world, items: { version: '', items } },
+            state.context.factionVictimId,
+            Math.min(6, 2 + Math.floor(defeated / 2)),
+            2,
+          );
+        }
+      }
+      if (state.context.crimeCityId) {
+        recordCityCrimeDefense(
+          db,
+          { world, items: { version: '', items } },
+          state.context.crimeCityId,
+          15,
+        );
       }
       if (state.context.garrisonLocationId) {
+        const previousController = state.context.garrisonControllerId ?? null;
         const captured = applyGarrisonVictory(
           db,
           world,
           state,
           character.faction_id ?? null,
         );
+        // v0.89: a captured mine/resource site or city damages the previous
+        // controller's prosperity.
+        if (
+          previousController &&
+          previousController !== 'neutral' &&
+          previousController !== captured?.controllerId
+        ) {
+          recordCityResourceLoss(
+            db,
+            { world, items: { version: '', items } },
+            state.context.garrisonLocationId,
+            previousController,
+          );
+        }
         // v0.62: a capture pays a trophy and opens a daily income while the
         // faction holds the place. A neutral character can liberate ground but
         // has no faction to hand it to, so no income is recorded.

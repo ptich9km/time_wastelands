@@ -2,8 +2,8 @@
 //
 // The static mission store sells supplies for operation tokens. This layer is
 // the gear side: 4-5 one-use recipe scrolls per office, restocked every 2-4
-// real hours. A player may pay in army tags (characters.money) or in operation
-// tokens, so a soldier with either currency is not locked out.
+// real hours. A blueprint costs BOTH army tags (characters.money) and
+// operation tokens; the purchase is one combined transaction.
 //
 // The stock is global per office, not per character. On restock the previous
 // batch is deleted outright: an unbought blueprint is gone, there is no
@@ -49,8 +49,7 @@ export type OfficeBlueprintError =
   | 'not_enough_money'
   | 'not_enough_tokens'
   | 'inventory_full'
-  | 'needs_backpack'
-  | 'bad_currency';
+  | 'needs_backpack';
 
 export function officeBlueprintPrices(tier: number): { money: number; tokens: number } {
   const level = Math.max(1, Math.min(8, tier));
@@ -173,9 +172,7 @@ export function buyOfficeBlueprint(
   db: Database.Database,
   gameData: GameData,
   offerId: number,
-  currency: 'money' | 'tokens',
 ): { ok: true; offer: OfficeBlueprint; money: number; tokens: number } | { ok: false; error: OfficeBlueprintError } {
-  if (currency !== 'money' && currency !== 'tokens') return { ok: false, error: 'bad_currency' };
   const character = getCharacter(db);
   if (!character) return { ok: false, error: 'not_at_office' };
   if (!isMissionOffice(gameData, character.location_id)) {
@@ -194,25 +191,24 @@ export function buyOfficeBlueprint(
     return { ok: false, error: 'not_found' };
   }
   const offer = rowToOffer(row);
-  if (currency === 'money' && character.money < offer.priceMoney) {
-    return { ok: false, error: 'not_enough_money' };
-  }
-  if (currency === 'tokens' && getMissionTokens(db) < offer.priceTokens) {
+  // v0.86: the blueprint price is paid in both currencies at once. Re-check
+  // both inside the transaction so a failed token spend cannot keep money.
+  if (character.money < offer.priceMoney) return { ok: false, error: 'not_enough_money' };
+  if (getMissionTokens(db) < offer.priceTokens) {
     return { ok: false, error: 'not_enough_tokens' };
   }
   const fit = canFitEntries(db, [{ itemId: offer.itemId, qty: 1 }], gameData.items.items);
   if (!fit.ok) return { ok: false, error: fit.error };
 
   return db.transaction(() => {
-    if (currency === 'money') {
-      const current = getCharacter(db);
-      if (!current || current.money < offer.priceMoney) {
-        return { ok: false, error: 'not_enough_money' } as const;
-      }
-      updateCharacter(db, { id: activeCharacterId(db), money: current.money - offer.priceMoney });
-    } else if (!spendMissionTokens(db, offer.priceTokens)) {
+    const current = getCharacter(db);
+    if (!current || current.money < offer.priceMoney) {
+      return { ok: false, error: 'not_enough_money' } as const;
+    }
+    if (!spendMissionTokens(db, offer.priceTokens)) {
       return { ok: false, error: 'not_enough_tokens' } as const;
     }
+    updateCharacter(db, { id: activeCharacterId(db), money: current.money - offer.priceMoney });
     addItem(db, offer.itemId, 1);
     db.prepare('DELETE FROM office_blueprints WHERE id = ?').run(offer.id);
     const fresh = getCharacter(db);

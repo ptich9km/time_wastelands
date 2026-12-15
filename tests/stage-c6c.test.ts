@@ -70,7 +70,7 @@ describe('C6c: recipes content', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
     // v0.32: 131 faction blueprint recipes joined the table.
     // v0.38: +234 recipes for the generated high-level variants.
-    expect(RECIPES.length).toBeLessThanOrEqual(392);
+    expect(RECIPES.length).toBeLessThanOrEqual(402);
     expect(NEW_RECIPES.length).toBeGreaterThanOrEqual(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);
@@ -172,7 +172,11 @@ describe('C6c: recipes content', () => {
     });
     expect(getRecipe('craft_ammo_light', RECIPES)).toMatchObject({
       requirements: { level: 1 },
-      inputs: [{ itemId: 'scrap_metal', qty: 2 }, { itemId: 'sulfur', qty: 1 }],
+      inputs: [
+        { itemId: 'scrap_metal', qty: 2 },
+        { itemId: 'sulfur', qty: 1 },
+        { itemId: 'coal', qty: 1 },
+      ],
       output: { itemId: 'ammo_light', qty: 2 },
       starter: false,
     });
@@ -184,7 +188,7 @@ describe('C6c: recipes content', () => {
     expect(getRecipe('craft_leather_jacket', RECIPES)).toMatchObject({
       requirements: { level: 1 },
       inputs: [
-        { itemId: 'leather', qty: 2 },
+        { itemId: 'leather', qty: 3 },
         { itemId: 'thread', qty: 2 },
       ],
       output: { itemId: 'leather_jacket', qty: 1 },
@@ -212,11 +216,11 @@ describe('C6c: recipes content', () => {
   it('craft_titan_armor consumes a hitech_vest (upgrade, not a cycle)', () => {
     const titan = getRecipe('craft_titan_armor', RECIPES)!;
     expect(titan.inputs).toEqual([
-      { itemId: 'scrap_metal', qty: 10 },
+      { itemId: 'heavy_alloy', qty: 10 },
       { itemId: 'hitech_vest', qty: 1 },
       { itemId: 'electronics', qty: 4 },
-      { itemId: 'rope', qty: 2 },
-      { itemId: 'thread', qty: 5 },
+      { itemId: 'leather_heavy', qty: 15 },
+      { itemId: 'thread', qty: 8 },
     ]);
     expect(titan.output).toEqual({ itemId: 'titan_armor', qty: 1 });
 
@@ -232,6 +236,7 @@ describe('C6c: recipes content', () => {
       { itemId: 'ammo_medium', qty: 4 },
       { itemId: 'sulfur', qty: 2 },
       { itemId: 'scrap_metal', qty: 1 },
+      { itemId: 'coal', qty: 1 },
     ]);
     expect(ap.output).toEqual({ itemId: 'ammo_ap', qty: 1 });
 

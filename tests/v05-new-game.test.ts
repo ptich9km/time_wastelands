@@ -132,6 +132,7 @@ describe('v0.5 prehistoric workshop chain', () => {
       ['polymer', 1],
       ['wood', 1],
       ['sulfur', 1],
+      ['leather', 1],
     ] as const) {
       addItem(db, itemId, qty);
     }

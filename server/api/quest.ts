@@ -264,11 +264,17 @@ export async function questRoutes(app: FastifyInstance): Promise<void> {
           app.gameData.professions.professions,
         ),
         items: app.gameData.items.items,
+        world: app.gameData.world,
+        npcs: app.gameData.npcs.npcs,
       },
     );
     if (!result.ok) {
       return reply.status(400).send({ error: result.error });
     }
-    return { character: getCharacter(app.db), rewards: result.rewards };
+    return {
+      character: getCharacter(app.db),
+      rewards: result.rewards,
+      city: result.city ?? null,
+    };
   });
 }

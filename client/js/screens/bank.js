@@ -92,6 +92,25 @@ export async function renderBank(root, options = {}) {
   const detail = document.createElement('aside');
   detail.className = 'bank-detail panel';
   layout.append(main, detail);
+  const toolbar = document.createElement('div');
+  toolbar.className = 'bank-toolbar';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.className = 'bank-search';
+  searchInput.placeholder = t('ui.bank.search');
+  searchInput.setAttribute('aria-label', t('ui.bank.search'));
+  const filterSelect = document.createElement('select');
+  filterSelect.className = 'bank-filter';
+  filterSelect.setAttribute('aria-label', t('ui.bank.filter'));
+  for (const key of ['all', 'weapon', 'armor', 'consumable', 'ammo', 'backpack', 'misc']) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = t(`ui.bank.filter.${key}`);
+    filterSelect.append(opt);
+  }
+  toolbar.append(searchInput, filterSelect);
+  const sectionsEl = document.createElement('div');
+  sectionsEl.className = 'bank-sections';
 
   wrap.append(head, errorEl, layout);
   root.replaceChildren(wrap);
@@ -102,6 +121,8 @@ export async function renderBank(root, options = {}) {
   let inventory = [];
   /** @type {{ side: 'bank' | 'inventory', entry: BankEntry } | null} */
   let selected = null;
+  let bankSearch = '';
+  let bankFilter = 'all';
 
   async function load() {
     const [bankRes, invRes] = await Promise.all([getBank(), getInventory()]);
@@ -178,6 +199,10 @@ export async function renderBank(root, options = {}) {
       qty.textContent = badge;
       el.append(qty);
     }
+    const stats = itemStatsText(entry.item, entry.baseItem);
+    el.title = [itemLabel(entry), `${t('ui.bank.qty')}: ${qty}${conditionText(entry)}`, stats]
+      .filter(Boolean)
+      .join('\n');
     el.addEventListener('click', () => {
       selected = { side, entry };
       render();
@@ -284,6 +309,13 @@ export async function renderBank(root, options = {}) {
     if (side === 'inventory') {
       btn.textContent = t('ui.bank.button.deposit');
       btn.disabled = entry.equippedSlot !== null;
+      if (btn.disabled) {
+        btn.title = t('ui.bank.reason.equipped');
+        const reason = document.createElement('p');
+        reason.className = 'bank-reason';
+        reason.textContent = t('ui.bank.reason.equipped');
+        detail.append(reason);
+      }
       btn.addEventListener('click', () => {
         const inventoryId = entry.inventoryId;
         if (inventoryId === undefined) return;
@@ -303,17 +335,44 @@ export async function renderBank(root, options = {}) {
     detail.append(controls);
   }
 
-  function render() {
+  /** @param {BankEntry} entry */
+  function matchesBank(entry) {
+    if (bankFilter !== 'all' && entry.item?.type !== bankFilter) return false;
+    if (!bankSearch) return true;
+    const hay = `${itemLabel(entry)} ${entry.itemId ?? ''}`.toLowerCase();
+    return hay.includes(bankSearch);
+  }
+
+  function renderSections() {
     const hint = document.createElement('p');
     hint.className = 'bank-hint bank-double-click-hint';
     hint.textContent = t('ui.bank.hint.double_click');
-    main.replaceChildren(
-      hint,
-      section('ui.bank.section.bank', bank, 'bank'),
-      section('ui.bank.section.inventory', inventory.filter((entry) => !entry.equippedSlot), 'inventory'),
+    const bankRows = bank.filter(matchesBank);
+    const invRows = inventory
+      .filter((entry) => !entry.equippedSlot)
+      .filter(matchesBank);
+    sectionsEl.replaceChildren(
+      section('ui.bank.section.bank', bankRows, 'bank'),
+      section('ui.bank.section.inventory', invRows, 'inventory'),
     );
+    if (main.childElementCount === 0) {
+      main.append(hint, toolbar, sectionsEl);
+    }
     renderDetail();
   }
+
+  function render() {
+    renderSections();
+  }
+
+  searchInput.addEventListener('input', () => {
+    bankSearch = searchInput.value.trim().toLowerCase();
+    renderSections();
+  });
+  filterSelect.addEventListener('change', () => {
+    bankFilter = filterSelect.value;
+    renderSections();
+  });
 
   await load();
 }

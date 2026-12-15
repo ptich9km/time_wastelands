@@ -2465,10 +2465,24 @@ export function hexRender(container, params) {
       draw();
     },
     /** Scroll the horizontal viewport so a hex is roughly centered. */
-    /** @param {Hex} hex */
-    centerOn(hex) {
+    /**
+     * @param {Hex} hex
+     * @param {'auto' | 'smooth'} [behavior]
+     */
+    centerOn(hex, behavior = 'auto') {
       const point = pixelOf(hex, currentHexSize);
-      container.scrollLeft = Math.max(0, point.x - container.clientWidth / 2);
+      const left = Math.max(0, point.x - container.clientWidth / 2);
+      // v0.85: a new wave spawns far to the right; a smooth pan avoids a hard
+      // horizontal jump while the board already resizes on wave growth.
+      if (behavior === 'smooth' && typeof container.scrollTo === 'function') {
+        try {
+          container.scrollTo({ left, behavior: 'smooth' });
+          return;
+        } catch {
+          // Fall back to an instant scroll when scrollTo is unavailable.
+        }
+      }
+      container.scrollLeft = left;
     },
     /**
      * @param {Hex} hex

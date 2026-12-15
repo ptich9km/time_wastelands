@@ -10910,16 +10910,6 @@ body:has(.battle-screen) .screen.battle-screen {
   animation: battle-impact 0.3s ease-out;
 }
 
-/* Camera feedback. Applied to the scroll container, so layout and scroll
-   position are untouched. */
-.battle-map-shell[data-shake='1'] .battle-map-wrap {
-  animation: battle-shake-1 0.16s ease-out;
-}
-
-.battle-map-shell[data-shake='2'] .battle-map-wrap {
-  animation: battle-shake-2 0.24s ease-out;
-}
-
 /* Contact shadow under every token. */
 .battle-map-svg .token-shadow {
   fill: rgba(0, 0, 0, 0.52);
@@ -10953,41 +10943,9 @@ body:has(.battle-screen) .screen.battle-screen {
   }
 }
 
-@keyframes battle-shake-1 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  25% {
-    transform: translate3d(-2px, 1px, 0);
-  }
-  60% {
-    transform: translate3d(2px, -1px, 0);
-  }
-}
-
-@keyframes battle-shake-2 {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  15% {
-    transform: translate3d(-5px, 2px, 0);
-  }
-  35% {
-    transform: translate3d(4px, -3px, 0);
-  }
-  55% {
-    transform: translate3d(-3px, 2px, 0);
-  }
-  75% {
-    transform: translate3d(2px, -1px, 0);
-  }
-}
 
 @media (prefers-reduced-motion: reduce) {
   .battle-atmo i,
-  .battle-map-shell[data-shake] .battle-map-wrap,
   .battle-map-shell.is-impact .battle-impact {
     animation: none;
   }
@@ -11740,4 +11698,812 @@ body:has(.craft-screen) .screen {
   .nearby-row.actor-outlaw {
     animation: none;
   }
+}
+
+/* v0.86: market / enlistment-office UX overhaul. */
+.shop-wallet,
+.mission-wallet {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.shop-wallet .shop-import,
+.shop-wallet .shop-rank-discount,
+.shop-wallet .shop-starter-note {
+  flex-basis: 100%;
+  margin: 0;
+}
+.shop-wallet .shop-message,
+.shop-wallet .shop-error {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 1.2em;
+}
+.shop-wallet-money,
+.mission-money,
+.mission-tokens {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 14px;
+  color: #e2c46a;
+  font-variant-numeric: tabular-nums;
+}
+.mission-wallet .mission-rank {
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.85;
+  text-transform: none;
+}
+.shop-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+}
+.shop-search,
+.shop-sort,
+.shop-order-search,
+.faction-blueprint-search,
+.faction-blueprint-tier {
+  min-height: 32px;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.shop-search { flex: 1 1 220px; max-width: 360px; }
+.shop-filters,
+.shop-dept-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+}
+.shop-dept-btn,
+.mission-filter-btn {
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+.shop-dept-btn.active,
+.mission-filter-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+}
+.shop-department[hidden] {
+  display: none;
+}
+.shop-lock-reason,
+.mission-lock-reason,
+.mission-store-reason,
+.faction-blueprint-reason {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: #d08a6a;
+}
+.shop-row {
+  grid-template-columns: 32px minmax(0, 1.5fr) 120px 56px minmax(120px, 1fr) 210px;
+  align-items: center;
+}
+.shop-row-sell {
+  grid-template-columns: 32px minmax(0, 1.6fr) 120px 210px;
+}
+.shop-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+.shop-row-actions .shop-qty-input {
+  width: 54px;
+  min-height: 32px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  text-align: center;
+}
+.shop-row .shop-buy-btn,
+.shop-row .shop-sell-btn {
+  width: auto;
+  min-width: 96px;
+  padding: 2px 10px;
+  white-space: nowrap;
+}
+.shop-base-price {
+  margin-left: 4px;
+  font-size: 10px;
+  color: #9c8f7b;
+  white-space: nowrap;
+}
+.shop-lots-list {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-top: 1px dashed var(--border);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.shop-orders {
+  padding: 12px 14px;
+}
+.shop-orders-title {
+  margin: 0 0 4px;
+  color: var(--accent);
+}
+.shop-order-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px 10px;
+  margin: 10px 0 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  background: rgba(0, 0, 0, 0.18);
+}
+.shop-order-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1 1 220px;
+  min-width: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  opacity: 0.95;
+}
+.shop-order-field-sm { flex: 0 1 90px; }
+.shop-order-field input,
+.shop-order-field select {
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+}
+.shop-order-total {
+  margin: 0 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--accent);
+}
+.shop-orders-table {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.shop-order-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 130px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.02);
+}
+.shop-order-meta { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--accent); }
+.shop-order-buyer { font-size: 11px; color: #9c8f7b; }
+
+/* Enlistment office tabs, rewards and stores. */
+.mission-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.mission-tab.active {
+  border-color: #c9a227;
+  color: #c9a227;
+}
+.mission-screen .panel {
+  background: rgba(10, 8, 7, 0.45);
+}
+.mission-filters {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 8px;
+}
+.mission-card.locked {
+  opacity: 0.8;
+}
+.mission-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.mission-meta-item {
+  padding: 1px 6px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 11px;
+  opacity: 0.95;
+}
+.mission-rewards {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mission-rewards-line {
+  color: #d9b95c;
+  font-size: 12px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.mission-reward-items,
+.mission-kit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.mission-reward-item,
+.mission-kit-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 4px;
+  background: rgba(201, 162, 39, 0.06);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.mission-reward-item-icon,
+.mission-kit-item-icon,
+.mission-store-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex: none;
+}
+.mission-store,
+.mission-blueprints {
+  padding: 12px 14px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mission-store[hidden],
+.mission-missions-tab[hidden],
+.mission-tab[hidden] {
+  display: none;
+}
+.mission-store-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 15px;
+}
+.mission-store-hint {
+  margin: 0 0 4px;
+  font-size: 11px;
+  color: #9c8f7b;
+  opacity: 1;
+}
+.mission-store-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 6px;
+}
+.mission-store-row {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.025);
+}
+.mission-store-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.mission-store-name {
+  font-size: 13px;
+  color: #f0e2c6;
+}
+.mission-store-price {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #d9b95c;
+}
+.mission-store-buy {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 3px 8px;
+}
+.mission-empty-note {
+  color: #9c8f7b;
+}
+
+/* Faction blueprint browser. */
+.faction-blueprint-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0 10px;
+}
+.faction-blueprint-available {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.faction-blueprints-list {
+  display: flex;
+  flex-direction: column;
+}
+.faction-blueprint-stats {
+  color: #a99c86;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.faction-blueprint-reason {
+  color: #d08a6a;
+}
+.faction-blueprint-notice {
+  margin: 4px 0;
+  color: #8fbf7f;
+  font-size: 12px;
+}
+
+/* v0.87: compact WoW-like trade/craft/bank/contract windows. Lists scroll
+   inside a bounded window instead of stretching the page; secondary detail
+   lives in titles/tooltips and icons stay small. */
+.shop-screen,
+.mission-screen,
+.faction-screen,
+.bank-screen,
+.contracts-screen {
+  max-width: 1180px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.shop-content {
+  max-height: 56vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.shop-row {
+  padding: 4px 8px;
+  gap: 6px;
+}
+.shop-row .shop-name {
+  min-width: 0;
+}
+.shop-item-stats,
+.shop-made-by,
+.shop-ammo {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shop-department {
+  margin-top: 10px;
+}
+.mission-missions-tab,
+.mission-store,
+.mission-blueprints {
+  max-height: 58vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.mission-list {
+  gap: 8px;
+}
+.mission-card {
+  padding: 8px 10px;
+  gap: 4px;
+}
+.mission-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.mission-meta-item {
+  font-size: 10px;
+}
+.mission-store {
+  padding: 8px 10px;
+}
+.mission-store-grid {
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 4px;
+}
+.mission-store-row {
+  padding: 5px 8px;
+  gap: 8px;
+}
+.faction-blueprints-list {
+  max-height: 52vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.faction-blueprint-row {
+  padding: 4px 2px;
+}
+.bank-layout {
+  grid-template-columns: minmax(0, 1fr) 250px;
+  gap: 8px;
+}
+.bank-toolbar,
+.contract-toolbar,
+.craft-training-toolbar,
+.faction-blueprint-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0;
+}
+.bank-search,
+.bank-filter,
+.contract-search,
+.craft-training-search {
+  min-height: 30px;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+}
+.bank-search,
+.contract-search,
+.craft-training-search { flex: 1 1 200px; max-width: 300px; }
+.bank-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.bank-reason,
+.contract-reason {
+  margin: 4px 0 0;
+  color: #d08a6a;
+  font-size: 11px;
+}
+.bank-screen .bank-detail {
+  padding: 8px;
+}
+.compact-window {
+  max-height: 58vh;
+  overflow-y: auto;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(10, 8, 7, 0.45);
+}
+.craft-training {
+  gap: 4px;
+}
+.craft-training-row {
+  grid-template-columns: 30px minmax(0, 1fr) auto auto auto;
+  gap: 8px;
+  padding: 4px 8px;
+}
+.craft-training-icon {
+  width: 26px;
+  height: 26px;
+}
+.craft-training-name {
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.craft-training-meta {
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.craft-training-price,
+.craft-training-status {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.craft-training-btn {
+  min-width: 84px;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.craft-training-filter.active,
+.contract-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.contract-toolbar {
+  margin: 8px 0;
+}
+.contract-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.contract-tab {
+  font-size: 11px;
+  padding: 2px 8px;
+}
+.contract-list {
+  gap: 6px;
+}
+.contract-card {
+  padding: 8px 10px;
+}
+.contract-card .location-meta {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 2px 0;
+  font-size: 11px;
+}
+.contract-route,
+.contract-progress,
+.contract-reward {
+  margin: 2px 0;
+  font-size: 11px;
+}
+.contract-card .screen-buttons {
+  margin-top: 4px;
+  justify-content: flex-end;
+}
+.contract-progress-bar {
+  margin: 3px 0 4px;
+  height: 4px;
+}
+.contract-repair-art {
+  width: 52px;
+  height: 52px;
+  margin: 0 0 4px 8px;
+}
+
+/* v0.89: city prosperity panel, contribution graph and the mayor report. */
+.city-panel {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: var(--radius);
+  background: rgba(12, 10, 8, 0.5);
+}
+.city-panel.is-collapsing {
+  border-color: #a83232;
+  background: rgba(80, 20, 20, 0.35);
+}
+.city-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.city-panel-head h4 {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.city-home-badge {
+  margin-left: auto;
+  padding: 1px 7px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+}
+.city-home-btn {
+  margin-left: auto;
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.city-meters {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.city-meter {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.city-meter-label {
+  color: var(--text);
+  opacity: 0.85;
+}
+.city-meter-bar {
+  height: 8px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.city-meter-bar i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #7a6332, #d8b45a);
+}
+.city-meter-crime .city-meter-bar i {
+  background: linear-gradient(90deg, #6b3a32, #d06a58);
+}
+.city-meter-crime.high .city-meter-bar i {
+  background: linear-gradient(90deg, #8a2020, #ff6a4a);
+}
+.city-meter b {
+  text-align: right;
+  color: var(--accent);
+}
+.city-meter-crime b {
+  color: #d08a6a;
+}
+.city-collapse-warning {
+  margin: 6px 0 0;
+  color: #ff8a70;
+  font-size: 11px;
+}
+.city-contribution-line {
+  margin: 6px 0 4px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #c9c0b2;
+}
+.city-contribution-graph {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+}
+.city-graph-title {
+  font-size: 10px;
+  color: #9c8f7b;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  max-height: 60px;
+}
+.city-contribution-graph svg {
+  flex: 1 1 auto;
+  max-width: 280px;
+  height: 64px;
+}
+.city-graph-bar {
+  fill: #6f5b30;
+}
+.city-graph-bar.current {
+  fill: #d8b45a;
+}
+.city-graph-label {
+  fill: #9c8f7b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+}
+.city-goods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 4px 0;
+}
+.city-goods-label,
+.city-goods-empty,
+.city-next-unlock,
+.city-hint {
+  font-size: 10.5px;
+  color: #9c8f7b;
+  margin: 2px 0;
+}
+.city-good-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid rgba(201, 162, 39, 0.3);
+  border-radius: 4px;
+  background: rgba(201, 162, 39, 0.07);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: #e2d2b0;
+}
+.city-good-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+.city-patrol-btn {
+  margin-bottom: 6px;
+}
+.city-report-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+.city-report-box {
+  width: min(480px, 92vw);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.city-report-title {
+  margin: 0;
+  color: var(--accent);
+  font-size: 16px;
+}
+.city-report-body,
+.city-report-subtitle {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.city-report-goods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.city-report-close {
+  align-self: flex-end;
+  margin-top: 4px;
+}
+.shop-city {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #c9c0b2;
+}
+.shop-city-home {
+  color: var(--accent);
+}
+.shop-city-goods {
+  color: #9aae72;
+}
+.shop-city-gain {
+  flex-basis: 100%;
+  margin: 0;
+  min-height: 1.2em;
+  color: #9aae72;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
 }

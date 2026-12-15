@@ -5,6 +5,8 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
+import type { WorldFile } from '../../schemas/world';
+import { recordCityCivicContribution, type CityContributionResult } from '../world/city-prosperity';
 import type { Contract, ContractReputation } from '../../schemas/contracts';
 import { contractReputations } from '../../schemas/contracts';
 import type { ProfessionRank } from '../../schemas/profession-ranks';
@@ -293,7 +295,7 @@ export function getContractBoard(
 }
 
 export type ContractResult =
-  | { ok: true; rewards?: ContractRewards }
+  | { ok: true; rewards?: ContractRewards; city?: CityContributionResult | null }
   | {
       ok: false;
       error:
@@ -308,6 +310,7 @@ export type ContractResult =
 
 export interface ContractAcceptDeps {
   professionRanks?: ProfessionRank[];
+  world?: WorldFile;
 }
 
 export function acceptContract(
@@ -385,6 +388,7 @@ export interface ClaimContractDeps {
   professionBonuses?: Partial<ProfessionBonuses>;
   items?: Item[];
   professionRanks?: ProfessionRank[];
+  world?: WorldFile;
 }
 
 function repairAmount(reputation: number): number {
@@ -542,7 +546,28 @@ export function claimContract(
       ? new Date(Date.now() + contract.cooldownMinutes * 60_000).toISOString()
       : null;
     completeContract(db, contract.id, cooldownUntil, new Date().toISOString());
-    return { ok: true, rewards };
+    let city: CityContributionResult | null = null;
+    if (deps.world) {
+      const cityLoc = [contract.locationId, contract.destinationId]
+        .map((id) => (id ? deps.world!.locations.find((entry) => entry.id === id) : undefined))
+        .find((entry) => entry?.type === 'city');
+      if (cityLoc) {
+        const basePoints = Math.max(
+          5,
+          Math.min(
+            40,
+            Math.round((contract.rewards.xp ?? 0) / 5 + (contract.rewards.money ?? 0) / 20),
+          ),
+        );
+        city = recordCityCivicContribution(
+          db,
+          { world: deps.world, items: { version: '', items: deps.items ?? [] } },
+          cityLoc.id,
+          basePoints,
+        );
+      }
+    }
+    return { ok: true, rewards, ...(city ? { city } : {}) };
   })();
 }
 

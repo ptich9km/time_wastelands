@@ -108,8 +108,13 @@ describe('faction membership panel', () => {
     expect(root.querySelector('[data-faction="soviet"] button')).toBeNull();
 
     panel.querySelector('button').click();
+    // v0.87: leaving needs a second confirmation click.
+    expect(api.leaveFaction).not.toHaveBeenCalled();
+    expect(panel.querySelector('button').textContent).toBe(t('ui.faction.leave_confirm'));
+    panel.querySelector('button').click();
     await settle();
 
+    expect(api.leaveFaction).toHaveBeenCalledTimes(1);
     expect(panel.textContent).toContain(t('ui.faction.neutral'));
     expect(panel.textContent).toContain(t('ui.faction.neutral_desc'));
     expect(panel.classList.contains('active')).toBe(false);

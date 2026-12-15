@@ -70,6 +70,7 @@ import {
 } from '../game/world/hostile-city';
 import { isAgentOutlaw, isCharacterOutlaw } from '../game/entities/outlaw';
 import { sectorSummaries } from '../game/world/sectors';
+import { getCityProsperityView } from '../game/world/city-prosperity';
 
 // Public location shape for the map screen — no description/ambients/art/spawn data.
 function toMapLocation(
@@ -509,6 +510,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       activeBattle,
       activeBattles,
       strategy: getLocationStrategy(app.db, loc.id),
+      city: getCityProsperityView(app.db, app.gameData, loc),
     };
   });
 

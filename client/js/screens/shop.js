@@ -1,5 +1,6 @@
-// Stage 8: shop screen — buy tab (live prices, stock, requirements) and
-// sell tab (inventory, 50% / 70% for the trend item).
+// Stage 8 / v0.86: shop screen. EVE-style market layout: sticky wallet,
+// searchable/sortable catalog, department chips, quantity steppers and a
+// dedicated buy-contracts tab.
 
 import { buyItem, cancelShopOrder, createShopOrder, getCharacter, getInventory, getShop, getShopLots, getShopOrders, sellItem } from '../api.js';
 import { t } from '../i18n.js';
@@ -9,115 +10,6 @@ import { audio } from '../audio.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
 /** @type {Record<string, string>} */
-
-/**
- * @typedef {object} ShopRequirements
- * @property {number} [level]
- * @property {number} [str]
- * @property {number} [agi]
- * @property {number} [int]
- * @property {number} [end]
- * @property {number} [per]
- * @property {number} [intel]
- * @property {string} [profession]
- */
-
-/**
- * @typedef {object} ShopItem
- * @property {string} id
- * @property {string} itemId
- * @property {string} nameKey
- * @property {string} type
- * @property {number} price
- * @property {number} stock
- * @property {number} inflation
- * @property {boolean} trend
- * @property {ShopRequirements} [requirements]
- * @property {string} [rarity]
- * @property {string[]} [tags]
- * @property {string} [icon]
- * @property {string} [iconImage]
- * @property {boolean} [unlocked]
- * @property {number} [requiredRep]
- * @property {string} [factionId]
- * @property {number} [lotQty]
- * @property {number} [lotSellers]
- * @property {string} [sellerName]
- * @property {string} [source]
- * @property {boolean} [eventOffer]
- * @property {string} [expiresAt]
- * @property {string} [ammoType]
- * @property {number} [charges]
- * @property {number} [packSize]
- * @property {{ min: number, max: number }} [damage]
- * @property {number} [burst]
- * @property {number} [apCost]
- * @property {number} [range]
- * @property {number} [pen]
- * @property {string} [weaponCategory]
- * @property {{ head?: number, torso?: number, arms?: number, legs?: number }} [armor]
- * @property {number} [armorLevel]
- * @property {number} [level]
- * @property {string} [slot]
- * @property {{ cells: number, capacityKg: number, loadReduction?: number }} [backpack]
- */
-
-/**
- * @typedef {object} ShopFactionContract
- * @property {string} targetFactionId
- * @property {number} progress
- * @property {number} count
- * @property {number} repReward
- * @property {number} completed
- */
-
-/**
- * @typedef {object} ShopFaction
- * @property {string} id
- * @property {string} nameKey
- * @property {number} reputation
- * @property {string} [allyId]
- * @property {ShopFactionContract} contract
- */
-
-/**
- * @typedef {object} Shop
- * @property {string} id
- * @property {string} nameKey
- * @property {string | null} [starterWeaponId]
- * @property {boolean} [freeCity]
- * @property {ShopFaction[]} [factions]
- * @property {{ titleKey: string, descriptionKey: string, discountPercent: number, locationNameKey?: string }} [importEvent]
- * @property {{ rank: number, nameKey?: string, discountPercent: number }} [military]
- * @property {{ baseMultiplier?: number, weaponMultiplier?: number, armorMultiplier?: number, rates?: Record<string, number> }} [sell]
- * @property {ShopItem[]} items
- */
-
-/**
- * @typedef {object} ShopCharacter
- * @property {number} money
- * @property {number} level
- * @property {Record<string, { base: number } | undefined>} [statBreakdown]
- * @property {Record<string, number>} [stats]
- */
-
-/**
- * @typedef {object} ShopInventoryRow
- * @property {number} inventoryId
- * @property {number} qty
- * @property {number} [rounds]
- * @property {string | null} [equippedSlot]
- * @property {ShopItem} item
- */
-
-/**
- * @typedef {object} ShopOptions
- * @property {() => void} [onBack]
- * @property {{ tab?: string, filter?: string }} [initialState]
- * @property {(patch: { tab?: string, filter?: string }) => void} [onStateChange]
- */
-
-/** @type {Record<string, string>} */
 const RARITY_COLORS = {
   common: '#d4c9b8',
   uncommon: '#5a8ba8',
@@ -125,9 +17,6 @@ const RARITY_COLORS = {
   epic: '#a83232',
 };
 
-// v0.5 shop departments: one counter per faction. Weapons are routed by the
-// `faction:<id>` tag; untagged goods (medkits, ammo, armor, base weapons) stay
-// on the general counter. Keep this list in sync with the item tags.
 /** @type {{ id: string, nameKey: string }[]} */
 const DEPARTMENTS = [
   { id: 'soviet', nameKey: 'ui.shop.department.soviet' },
@@ -138,21 +27,15 @@ const DEPARTMENTS = [
 
 const FACTION_PREFIX = 'faction:';
 
-/**
- * @param {ShopItem} entry
- * @returns {string | null}
- */
+/** @param {any} entry */
 function itemFaction(entry) {
-  const tag = (entry.tags ?? []).find((value) => value.startsWith(FACTION_PREFIX));
+  const tag = (entry.tags ?? []).find((/** @type {any} */ value) => value.startsWith(FACTION_PREFIX));
   return tag ? tag.slice(FACTION_PREFIX.length) : null;
 }
 
-/**
- * @param {ShopRequirements | undefined} requirements
- * @returns {string}
- */
+/** @param {any} requirements */
 function requirementText(requirements) {
-  /** @type {Array<keyof ShopRequirements>} */
+  /** @type {string[]} */
   const keys = ['level', 'str', 'agi', 'int', 'end', 'per', 'intel'];
   const parts = [];
   for (const key of keys) {
@@ -163,16 +46,10 @@ function requirementText(requirements) {
   return parts.join(' · ');
 }
 
-/**
- * @param {ShopCharacter} character
- * @param {ShopRequirements | undefined} requirements
- * @returns {boolean}
- */
+/** @param {any} character
+ * @param {any} requirements */
 function requirementsMet(character, requirements) {
   for (const [key, need] of Object.entries(requirements ?? {})) {
-    // v0.21: the server checks equipment requirements against the persisted
-    // base stats, so the shop must not green-light a gun because a set bonus
-    // pushed the sheet value over the line.
     const value = key === 'level'
       ? (character.level ?? 0)
       : (character.statBreakdown?.[key]?.base ?? character.stats?.[key] ?? 0);
@@ -181,16 +58,11 @@ function requirementsMet(character, requirements) {
   return true;
 }
 
-/**
- * @param {Shop | null} shop
- * @param {ShopItem} item
- * @returns {number}
- */
+/** @param {any} shop
+ * @param {any} item */
 function sellPrice(shop, item) {
   const exact = shop?.sell?.rates?.[item.id];
   if (exact !== undefined) return exact;
-  // Backpacks use the same low gear vendor rate as weapons and armor; they are
-  // equipment, not ordinary loot.
   const isGear =
     item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
   const multiplier = isGear
@@ -200,11 +72,7 @@ function sellPrice(shop, item) {
   return Math.floor(item.price * multiplier);
 }
 
-// v0.5-fix: ammo rows keep packs in qty and the opened pack in rounds.
-/**
- * @param {ShopInventoryRow | null | undefined} row
- * @returns {number | null}
- */
+/** @param {any} row */
 function ammoRounds(row) {
   const item = row?.item;
   if (!item || item.type !== 'ammo') return null;
@@ -214,10 +82,9 @@ function ammoRounds(row) {
 }
 
 /**
- * options: { onBack() }
  * @param {HTMLElement} root
  * @param {string} shopId
- * @param {ShopOptions} options
+ * @param {{ onBack?: () => void, onCharacterUpdated?: (character: any) => void, initialState?: { tab?: string, filter?: string }, onStateChange?: (patch: { tab?: string, filter?: string }) => void }} options
  */
 export function renderShop(root, shopId, options) {
   const initial = options.initialState ?? {};
@@ -232,7 +99,7 @@ export function renderShop(root, shopId, options) {
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';
   const refreshBtn = document.createElement('button');
-  refreshBtn.className = 'btn btn-secondary';
+  refreshBtn.className = 'btn btn-secondary shop-refresh-btn';
   refreshBtn.textContent = t('ui.shop.button.refresh');
   const backBtn = document.createElement('button');
   backBtn.className = 'btn btn-secondary';
@@ -241,84 +108,132 @@ export function renderShop(root, shopId, options) {
   buttons.append(refreshBtn, backBtn);
   head.append(title, buttons);
 
+  // v0.86: sticky wallet keeps the balance and modifiers visible while the
+  // long catalog scrolls.
+  const wallet = document.createElement('div');
+  wallet.className = 'shop-wallet panel';
   const moneyEl = document.createElement('p');
-  moneyEl.className = 'location-meta';
+  moneyEl.className = 'location-meta shop-wallet-money';
   moneyEl.title = t('ui.character.money_tooltip');
-
+  const cityEl = document.createElement('div');
+  cityEl.className = 'shop-city';
+  const cityGainEl = document.createElement('p');
+  cityGainEl.className = 'shop-city-gain';
   const rankEl = document.createElement('p');
   rankEl.className = 'shop-rank-discount';
   rankEl.hidden = true;
-  const starterEl = document.createElement('p');
-  starterEl.className = 'location-meta shop-starter-note';
-  starterEl.hidden = true;
-
-  const tabs = document.createElement('div');
-  tabs.className = 'shop-tabs';
-  const buyTab = document.createElement('button');
-  buyTab.className = 'btn btn-secondary shop-tab active';
-  buyTab.textContent = t('ui.shop.tab.buy');
-  const sellTab = document.createElement('button');
-  sellTab.className = 'btn btn-secondary shop-tab';
-  sellTab.textContent = t('ui.shop.tab.sell');
-  tabs.append(buyTab, sellTab);
-
-  const filterEl = document.createElement('div');
-  filterEl.className = 'shop-filters';
-
   const importEl = document.createElement('section');
   importEl.className = 'shop-import';
   importEl.hidden = true;
+  const starterEl = document.createElement('p');
+  starterEl.className = 'location-meta shop-starter-note';
+  starterEl.hidden = true;
+  const messageEl = document.createElement('p');
+  messageEl.className = 'location-action-message shop-message';
+  const errorEl = document.createElement('p');
+  errorEl.className = 'inline-error shop-error';
+  wallet.append(moneyEl, cityEl, rankEl, importEl, starterEl, messageEl, cityGainEl, errorEl);
+
+  const tabs = document.createElement('div');
+  tabs.className = 'shop-tabs';
+  const tabButtons = /** @type {HTMLButtonElement[]} */ ([]);
+  for (const tab of ['buy', 'sell', 'orders']) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-secondary shop-tab';
+    btn.dataset.tab = tab;
+    btn.textContent = t(`ui.shop.tab.${tab}`);
+    btn.addEventListener('click', () => {
+      activeTab = tab;
+      syncTabs();
+      persistView();
+      messageEl.textContent = '';
+      errorEl.textContent = '';
+      renderContent();
+    });
+    tabButtons.push(btn);
+    tabs.append(btn);
+  }
+
+  const toolbar = document.createElement('div');
+  toolbar.className = 'shop-toolbar';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'search';
+  searchInput.className = 'shop-search';
+  searchInput.placeholder = t('ui.shop.search_placeholder');
+  searchInput.setAttribute('aria-label', t('ui.shop.search_placeholder'));
+  searchInput.addEventListener('input', () => {
+    search = searchInput.value.trim().toLowerCase();
+    renderContent();
+  });
+  const sortSelect = document.createElement('select');
+  sortSelect.className = 'shop-sort';
+  sortSelect.setAttribute('aria-label', t('ui.shop.sort.label'));
+  for (const key of ['default', 'name', 'price_asc', 'price_desc', 'stock']) {
+    const opt = document.createElement('option');
+    opt.value = key;
+    opt.textContent = t(`ui.shop.sort.${key}`);
+    sortSelect.append(opt);
+  }
+  sortSelect.addEventListener('change', () => {
+    sort = sortSelect.value;
+    renderContent();
+  });
+  const deptFilterEl = document.createElement('div');
+  deptFilterEl.className = 'shop-dept-filter';
+  const filterEl = document.createElement('div');
+  filterEl.className = 'shop-filters item-filters';
+  toolbar.append(searchInput, sortSelect, deptFilterEl, filterEl);
 
   const hintEl = document.createElement('p');
   hintEl.className = 'shop-hint';
-
-  const messageEl = document.createElement('p');
-  messageEl.className = 'location-action-message';
-  const errorEl = document.createElement('p');
-  errorEl.className = 'inline-error';
-
   const content = document.createElement('div');
-  wrap.append(
-    head,
-    moneyEl,
-    rankEl,
-    starterEl,
-    tabs,
-    filterEl,
-    importEl,
-    hintEl,
-    messageEl,
-    errorEl,
-    content,
-  );
+  content.className = 'shop-content';
+
+  wrap.append(head, wallet, tabs, toolbar, hintEl, content);
   root.replaceChildren(wrap);
 
-  /** @type {Shop | null} */
+  /** @type {any} */
   let shop = null;
-  /** @type {ShopCharacter | null} */
+  /** @type {any} */
   let character = null;
-  /** @type {ShopInventoryRow[]} */
+  /** @type {any[]} */
   let inventory = [];
-  let activeTab = initial.tab === 'sell' ? 'sell' : 'buy';
+  let activeTab = initial.tab === 'sell' || initial.tab === 'orders'
+    ? initial.tab
+    : 'buy';
   let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
+  let activeDepartment = 'all';
+  let search = '';
+  let sort = 'default';
+  /** @type {any[]} */
+  let orders = [];
+  /** @type {boolean} */
+  let ordersLoaded = false;
+  /** @type {string | null} */
+  let ordersError = null;
 
-  if (activeTab === 'sell') {
-    buyTab.classList.remove('active');
-    sellTab.classList.add('active');
+  function syncTabs() {
+    buyTabActive();
   }
+  function buyTabActive() {
+    for (const btn of tabButtons) {
+      const active = btn.dataset.tab === activeTab;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-selected', String(active));
+    }
+  }
+  syncTabs();
 
   function persistView() {
     options.onStateChange?.({ tab: activeTab, filter: activeFilter });
   }
 
-  // Balance updates always show the delta, so a trade never feels like the
-  // number silently changed somewhere off-screen.
-  /**
-   * @param {number} value
-   * @param {number} [delta]
-   */
+  /** @param {any} value
+ * @param {any} [delta] */
   function updateMoney(value, delta = 0) {
-    moneyEl.textContent = `🪖 ${t('ui.character.money', { money: value })}`;
+    moneyEl.replaceChildren(
+      document.createTextNode(`🪖 ${t('ui.character.money', { money: value })}`),
+    );
     if (!delta) return;
     const chip = document.createElement('span');
     chip.className = `shop-money-delta ${delta > 0 ? 'plus' : 'minus'}`;
@@ -334,10 +249,19 @@ export function renderShop(root, shopId, options) {
       'not_enough_money', 'out_of_stock', 'requirements_not_met',
       'not_in_city', 'not_found', 'not_sellable', 'reputation_not_met',
       'inventory_full', 'needs_backpack', 'bound', 'last_backpack',
+      'invalid_qty', 'invalid_price', 'not_owner', 'item_required',
     ];
     return code && known.includes(code)
       ? t(`ui.shop.error.${code}`)
       : t('ui.error.data');
+  }
+
+  /** @param {any} updated */
+  function setCharacter(updated) {
+    if (!updated) return;
+    character = { ...character, ...updated };
+    options.onCharacterUpdated?.(updated);
+    updateMoney(character.money ?? 0);
   }
 
   async function reload() {
@@ -353,17 +277,20 @@ export function renderShop(root, shopId, options) {
       content.replaceChildren();
       return;
     }
-    const loaded = /** @type {Shop} */ (shopRes.data.shop);
-    shop = loaded;
+    shop = shopRes.data.shop;
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
-    title.textContent = t(loaded.nameKey);
-    starterEl.hidden = !loaded.starterWeaponId;
-    starterEl.textContent = loaded.starterWeaponId
+    title.textContent = t(shop.nameKey);
+    starterEl.hidden = !shop.starterWeaponId;
+    starterEl.textContent = shop.starterWeaponId
       ? t('ui.shop.faction_single_gun')
       : '';
     updateMoney(character?.money ?? 0);
+    renderRank();
+    renderImport();
+    syncDeptFilter();
     renderContent();
+    if (activeTab === 'orders') void loadOrders();
   }
 
   function sellableRows() {
@@ -376,9 +303,11 @@ export function renderShop(root, shopId, options) {
 
   function availableCategories() {
     const source = activeTab === 'buy'
-      ? (shop?.items ?? []).map((entry) => entry)
-      : sellableRows().map((row) => row.item);
-    return new Set(source.map((item) => itemCategory(item)));
+      ? (shop?.items ?? [])
+      : activeTab === 'sell'
+        ? sellableRows().map((/** @type {any} */ row) => row.item)
+        : [];
+    return new Set(source.map((/** @type {any} */ item) => itemCategory(item)));
   }
 
   function renderRank() {
@@ -402,9 +331,9 @@ export function renderShop(root, shopId, options) {
       return;
     }
     importEl.hidden = false;
-    const title = document.createElement('strong');
-    title.className = 'shop-import-title';
-    title.textContent = `📦 ${t(event.titleKey)}`;
+    const titleEl = document.createElement('strong');
+    titleEl.className = 'shop-import-title';
+    titleEl.textContent = `📦 ${t(event.titleKey)}`;
     const discount = document.createElement('span');
     discount.className = 'shop-import-discount';
     discount.textContent = t('ui.shop.import.discount', {
@@ -415,172 +344,381 @@ export function renderShop(root, shopId, options) {
     desc.textContent = t(event.descriptionKey, {
       location: t(event.locationNameKey ?? shop?.nameKey ?? ''),
     });
-    importEl.append(title, discount, desc);
+    importEl.append(titleEl, discount, desc);
+  }
+
+  function renderCityStrip() {
+    cityEl.replaceChildren();
+    const city = shop?.city;
+    if (!city) {
+      cityEl.hidden = true;
+      return;
+    }
+    cityEl.hidden = false;
+    const line = document.createElement('span');
+    line.className = 'shop-city-main';
+    line.textContent = t('ui.shop.city_strip', {
+      city: t(city.nameKey ?? ''),
+      prosperity: city.prosperity,
+      crime: city.crime,
+    });
+    cityEl.append(line);
+    if (city.homeCity) {
+      const badge = document.createElement('span');
+      badge.className = 'shop-city-home';
+      badge.textContent = t('ui.shop.city_home_bonus');
+      cityEl.append(badge);
+    }
+    const unlocked = city.unlocked ?? [];
+    if (unlocked.length > 0) {
+      const names = unlocked
+        .map((/** @type {any} */ id) => t(`item.${id}.name`))
+        .join(', ');
+      const goods = document.createElement('span');
+      goods.className = 'shop-city-goods';
+      goods.textContent = t('ui.shop.city_goods', { items: names });
+      cityEl.append(goods);
+    }
+    cityEl.title = t('ui.shop.city_tooltip');
+  }
+
+  /** @param {any} entry */
+  function matchesSearch(entry) {
+    if (!search) return true;
+    const name = t(entry.nameKey ?? `item.${entry.itemId}.name`).toLowerCase();
+    return name.includes(search) || String(entry.itemId ?? '').toLowerCase().includes(search);
+  }
+
+  /** @param {any[]} entries
+ * @returns {any[]} */
+  function sortEntries(entries) {
+    if (sort === 'default') return entries;
+    const list = [...entries];
+    if (sort === 'name') {
+      list.sort((a, b) => t(a.nameKey ?? `item.${a.itemId}.name`)
+        .localeCompare(t(b.nameKey ?? `item.${b.itemId}.name`)));
+    } else if (sort === 'price_asc') {
+      list.sort((a, b) => (a.price ?? 0) - (b.price ?? 0));
+    } else if (sort === 'price_desc') {
+      list.sort((a, b) => (b.price ?? 0) - (a.price ?? 0));
+    } else if (sort === 'stock') {
+      list.sort((a, b) => (b.stock ?? 0) - (a.stock ?? 0));
+    }
+    return list;
+  }
+
+  /** @returns {Map<string, number>} */
+  function departmentCounts() {
+    /** @type {Map<string, number>} */
+    const counts = new Map();
+    if (activeTab === 'buy') {
+      for (const entry of (shop?.items ?? [])) {
+        if (!matchesItemFilter(entry, activeFilter) || !matchesSearch(entry)) continue;
+        const key = entry.type === 'recipe' ? 'blueprints' : (itemFaction(entry) ?? 'supply');
+        counts.set(key, (counts.get(key) ?? 0) + 1);
+      }
+    }
+    return counts;
+  }
+
+  function syncDeptFilter() {
+    deptFilterEl.replaceChildren();
+    if (activeTab !== 'buy') return;
+    const counts = departmentCounts();
+    const options = [
+      { id: 'all', label: t('ui.shop.department.all'), count: [...counts.values()].reduce((a, b) => a + b, 0) },
+      { id: 'supply', label: t('ui.shop.supply'), count: counts.get('supply') ?? 0 },
+      ...DEPARTMENTS.map((dept) => ({
+        id: dept.id,
+        label: t(dept.nameKey),
+        count: counts.get(dept.id) ?? 0,
+      })),
+    ];
+    if ((counts.get('blueprints') ?? 0) > 0) {
+      options.push({
+        id: 'blueprints',
+        label: t('ui.shop.blueprints'),
+        count: counts.get('blueprints') ?? 0,
+      });
+    }
+    if (activeDepartment !== 'all' && !options.some((opt) => opt.id === activeDepartment && opt.count > 0)) {
+      activeDepartment = 'all';
+    }
+    for (const opt of options) {
+      if (opt.id !== 'all' && opt.count === 0) continue;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `shop-dept-btn${activeDepartment === opt.id ? ' active' : ''}`;
+      btn.dataset.dept = opt.id;
+      btn.textContent = `${opt.label} (${opt.count})`;
+      btn.addEventListener('click', () => {
+        activeDepartment = opt.id;
+        syncDeptFilter();
+        renderContent();
+      });
+      deptFilterEl.append(btn);
+    }
   }
 
   function renderContent() {
-    content.replaceChildren();
-    renderRank();
-    renderImport();
-    if (shop && character) {
-      const available = availableCategories();
-      if (activeFilter !== 'all' && !available.has(activeFilter)) {
-        activeFilter = 'all';
-      }
-      filterEl.replaceChildren(
-        renderItemFilterBar(activeFilter, (next) => {
-          activeFilter = next;
-          persistView();
-          renderContent();
-        }, available),
-      );
-    } else {
+    renderCityStrip();
+    syncDeptFilter();
+    if (!shop || !character) {
       filterEl.replaceChildren();
+      content.replaceChildren();
+      return;
     }
-    hintEl.textContent = t(
-      activeTab === 'buy' ? 'ui.shop.hint.buy' : 'ui.shop.hint.sell',
+    const available = availableCategories();
+    if (activeFilter !== 'all' && !available.has(activeFilter)) {
+      activeFilter = 'all';
+    }
+    filterEl.replaceChildren(
+      renderItemFilterBar(activeFilter, (next) => {
+        activeFilter = next;
+        persistView();
+        syncDeptFilter();
+        renderContent();
+      }, available),
     );
-    if (!shop || !character) return;
+    hintEl.textContent = t(
+      activeTab === 'buy'
+        ? 'ui.shop.hint.buy'
+        : activeTab === 'sell'
+          ? 'ui.shop.hint.sell'
+          : 'ui.shop.orders.hint',
+    );
+    content.replaceChildren();
     if (activeTab === 'buy') renderBuyTab(shop);
-    else renderSellTab(shop);
+    else if (activeTab === 'sell') renderSellTab(shop);
+    else renderOrdersTab(shop);
   }
 
-  /** @param {Shop} shopData */
+  /** @param {any} shopData */
   function renderBuyTab(shopData) {
-    const visible = shopData.items.filter((entry) =>
-      matchesItemFilter(entry, activeFilter),
+    const allVisible = shopData.items.filter((/** @type {any} */ entry) =>
+      matchesItemFilter(entry, activeFilter) && matchesSearch(entry),
     );
-    if (visible.length === 0) {
+    if (allVisible.length === 0) {
       const empty = document.createElement('p');
-      empty.className = 'location-meta';
+      empty.className = 'location-meta shop-empty';
       empty.textContent = t('ui.filter.empty');
       content.append(empty);
       return;
     }
-
-    // v0.34: one-use blueprints get their own section, they are not goods.
-    const blueprints = visible.filter((entry) => entry.type === 'recipe');
+    const sections = [];
+    const blueprints = allVisible.filter((/** @type {any} */ entry) => entry.type === 'recipe');
     if (blueprints.length > 0) {
-      content.append(
-        renderDepartment(
-          { id: 'blueprints', nameKey: 'ui.shop.blueprints' },
-          blueprints,
-        ),
-      );
+      sections.push({
+        department: { id: 'blueprints', nameKey: 'ui.shop.blueprints' },
+        entries: blueprints,
+        hidden: activeDepartment !== 'all' && activeDepartment !== 'blueprints',
+      });
     }
-    const supply = visible.filter(
-      (entry) => itemFaction(entry) === null && entry.type !== 'recipe',
+    const supply = allVisible.filter(
+      (/** @type {any} */ entry) => itemFaction(entry) === null && entry.type !== 'recipe',
     );
-
-    if (supply.length > 0) {
-      content.append(renderDepartment({ id: 'supply', nameKey: 'ui.shop.supply' }, supply));
-    }
-
+    sections.push({
+      department: { id: 'supply', nameKey: 'ui.shop.supply' },
+      entries: supply,
+      hidden: activeDepartment !== 'all' && activeDepartment !== 'supply',
+    });
     for (const department of shopData.freeCity ? [] : DEPARTMENTS) {
-      const items = visible.filter(
-        (entry) => itemFaction(entry) === department.id && entry.type !== 'recipe',
+      const entries = allVisible.filter(
+        (/** @type {any} */ entry) => itemFaction(entry) === department.id && entry.type !== 'recipe',
       );
-      // With a category filter active, hide departments that have no matches;
-      // in the default "all" view the empty counters remain visible.
-      if (activeFilter === 'all' || items.length > 0) {
-        content.append(renderDepartment(department, items));
-      }
+      sections.push({
+        department,
+        entries,
+        hidden: activeDepartment !== 'all' && activeDepartment !== department.id,
+      });
     }
-    content.append(renderOrders(visible, shopData));
+    const filteredView = activeFilter !== 'all' || activeDepartment !== 'all' || Boolean(search);
+    for (const section of sections) {
+      if (section.hidden) continue;
+      if (filteredView && section.entries.length === 0) continue;
+      const node = renderDepartment(section.department, sortEntries(section.entries));
+      if (section.entries.length === 0) node.hidden = true;
+      content.append(node);
+    }
   }
 
-  // v0.34: standing buy contracts for this shop.
-  /**
-   * @param {ShopItem[]} visible
-   * @param {Shop} shopData
-   */
-  function renderOrders(visible, shopData) {
+  /** @param {any} shopData */
+  function renderOrdersTab(shopData) {
     const section = document.createElement('section');
     section.className = 'shop-orders panel';
-    const title = document.createElement('h3');
-    title.textContent = t('ui.shop.orders.title');
+    const heading = document.createElement('h3');
+    heading.className = 'shop-orders-title';
+    heading.textContent = t('ui.shop.orders.title');
     const hint = document.createElement('p');
     hint.className = 'location-meta';
     hint.textContent = t('ui.shop.orders.hint');
-    section.append(title, hint);
+    section.append(heading, hint);
 
     const form = document.createElement('div');
     form.className = 'shop-order-form';
+    const itemLabel = document.createElement('label');
+    itemLabel.className = 'shop-order-field';
+    itemLabel.append(document.createTextNode(t('ui.shop.orders.item')));
     const select = document.createElement('select');
     select.className = 'shop-order-item';
-    for (const entry of visible.filter((row) => row.type !== 'recipe')) {
+    const catalog = [...shopData.items]
+      .filter((/** @type {any} */ row) => row.type !== 'recipe')
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => t(a.nameKey ?? `item.${a.itemId}.name`)
+        .localeCompare(t(b.nameKey ?? `item.${b.itemId}.name`)));
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = '—';
+    select.append(placeholder);
+    for (const entry of catalog) {
       const option = document.createElement('option');
       option.value = entry.itemId;
-      option.textContent = t(entry.nameKey);
+      option.textContent = t(entry.nameKey ?? `item.${entry.itemId}.name`);
       select.append(option);
     }
-    const qty = document.createElement('input');
-    qty.type = 'number';
-    qty.min = '1';
-    qty.value = '1';
-    qty.className = 'shop-order-qty';
-    qty.setAttribute('aria-label', t('ui.shop.orders.qty'));
-    const price = document.createElement('input');
-    price.type = 'number';
-    price.min = '1';
-    price.value = '1';
-    price.className = 'shop-order-price';
-    price.setAttribute('aria-label', t('ui.shop.orders.price'));
+    const searchOrder = document.createElement('input');
+    searchOrder.type = 'search';
+    searchOrder.className = 'shop-order-search';
+    searchOrder.placeholder = t('ui.shop.search_placeholder');
+    searchOrder.setAttribute('aria-label', t('ui.shop.search_placeholder'));
+    const filterOptions = () => {
+      const q = searchOrder.value.trim().toLowerCase();
+      for (const option of [...select.options]) {
+        if (!option.value) continue;
+        const label = option.textContent ?? '';
+        const def = catalog.find((entry) => entry.itemId === option.value);
+        option.hidden = Boolean(q) && !label.toLowerCase().includes(q)
+          && !String(def?.itemId ?? '').includes(q);
+      }
+    };
+    searchOrder.addEventListener('input', filterOptions);
+    itemLabel.append(searchOrder, select);
+
+    const qtyLabel = document.createElement('label');
+    qtyLabel.className = 'shop-order-field shop-order-field-sm';
+    qtyLabel.append(document.createTextNode(t('ui.shop.orders.qty')));
+    const qtyInput = document.createElement('input');
+    qtyInput.type = 'number';
+    qtyInput.min = '1';
+    qtyInput.max = '999';
+    qtyInput.value = '1';
+    qtyInput.className = 'shop-order-qty';
+    qtyInput.setAttribute('aria-label', t('ui.shop.orders.qty'));
+    qtyLabel.append(qtyInput);
+
+    const priceLabel = document.createElement('label');
+    priceLabel.className = 'shop-order-field shop-order-field-sm';
+    priceLabel.append(document.createTextNode(t('ui.shop.orders.price')));
+    const priceInput = document.createElement('input');
+    priceInput.type = 'number';
+    priceInput.min = '1';
+    priceInput.value = '1';
+    priceInput.className = 'shop-order-price';
+    priceInput.setAttribute('aria-label', t('ui.shop.orders.price'));
+    priceLabel.append(priceInput);
+
+    const totalEl = document.createElement('p');
+    totalEl.className = 'shop-order-total';
     const create = document.createElement('button');
     create.type = 'button';
     create.className = 'btn shop-order-create';
-    create.textContent = t('ui.shop.orders.create');
+    let orderBusy = false;
+    const syncOrderForm = () => {
+      const qtyValue = Number(qtyInput.value);
+      const priceValue = Number(priceInput.value);
+      const valid =
+        select.value !== '' &&
+        Number.isInteger(qtyValue) && qtyValue >= 1 && qtyValue <= 999 &&
+        Number.isInteger(priceValue) && priceValue >= 1;
+      const total = valid ? qtyValue * priceValue : 0;
+      totalEl.textContent = valid
+        ? t('ui.shop.orders.total', { total })
+        : '';
+      const affordable = valid && (character?.money ?? 0) >= total;
+      create.disabled = orderBusy || !valid || !affordable;
+      create.textContent = valid
+        ? t('ui.shop.orders.create_total', { total })
+        : t('ui.shop.orders.create');
+      create.title = !valid
+        ? t('ui.shop.orders.error.invalid_qty')
+        : !affordable
+          ? t('ui.shop.error.not_enough_money')
+          : '';
+    };
+    select.addEventListener('change', syncOrderForm);
+    qtyInput.addEventListener('input', syncOrderForm);
+    priceInput.addEventListener('input', syncOrderForm);
     create.addEventListener('click', async () => {
+      if (orderBusy) return;
       errorEl.textContent = '';
       messageEl.textContent = '';
+      orderBusy = true;
+      syncOrderForm();
       const res = await createShopOrder(
         shopData.id,
         select.value,
-        Number(qty.value),
-        Number(price.value),
-      );
+        Number(qtyInput.value),
+        Number(priceInput.value),
+      ).catch(() => ({ status: 0, data: null }));
+      orderBusy = false;
+      syncOrderForm();
       if (res.status === 200) {
         messageEl.textContent = t('ui.shop.orders.created');
-        await reloadOrders(section, shopData);
+        if (res.data?.character) setCharacter(res.data.character);
         await reload();
         return;
       }
-      errorEl.textContent = t('ui.shop.orders.error');
+      errorEl.textContent = describeOrderError(res.data?.error);
     });
-    form.append(select, qty, price, create);
+    form.append(itemLabel, qtyLabel, priceLabel, totalEl, create);
     section.append(form);
 
     const list = document.createElement('div');
     list.className = 'shop-orders-list';
     section.append(list);
-    reloadOrdersInto(list, shopData);
-    return section;
+    renderOrdersInto(list);
+    content.append(section);
   }
 
-  /**
-   * @param {Element} section
-   * @param {Shop} shopData
-   */
-  async function reloadOrders(section, shopData) {
-    const list = section.querySelector('.shop-orders-list');
-    if (list) await reloadOrdersInto(list, shopData);
+  /** @param {any} code */
+  function describeOrderError(code) {
+    const known = ['not_enough_money', 'invalid_qty', 'invalid_price', 'not_found', 'not_owner'];
+    return code && known.includes(code)
+      ? t(`ui.shop.orders.error.${code}`)
+      : t('ui.shop.orders.error.generic');
   }
 
-  /**
-   * @param {Element} list
-   * @param {Shop} shopData
-   */
-  async function reloadOrdersInto(list, shopData) {
-    const res = await getShopOrders(shopData.id);
-    list.replaceChildren();
+  async function loadOrders() {
+    ordersLoaded = false;
+    const res = await getShopOrders(shopId).catch(() => ({ status: 0, data: null }));
+    ordersLoaded = true;
     if (res.status !== 200 || !res.data) {
+      orders = [];
+      ordersError = 'load';
+    } else {
+      ordersError = null;
+      orders = res.data.orders ?? [];
+    }
+    const list = content.querySelector('.shop-orders-list');
+    if (list) renderOrdersInto(list);
+  }
+
+  /** @param {any} list */
+  function renderOrdersInto(list) {
+    list.replaceChildren();
+    if (!ordersLoaded && orders.length === 0) {
+      const loading = document.createElement('p');
+      loading.className = 'location-meta';
+      loading.textContent = t('ui.shop.orders.loading');
+      list.append(loading);
+      return;
+    }
+    if (ordersError) {
       const error = document.createElement('p');
       error.className = 'location-meta';
-      error.textContent = t('ui.shop.orders.error');
+      error.textContent = t('ui.shop.orders.error.generic');
       list.append(error);
       return;
     }
-    const orders = res.data.orders ?? [];
     if (orders.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'location-meta';
@@ -588,11 +726,15 @@ export function renderShop(root, shopId, options) {
       list.append(empty);
       return;
     }
-    for (const order of orders) {
+    const table = document.createElement('div');
+    table.className = 'shop-orders-table';
+    for (const order of /** @type {any[]} */ (orders)) {
       const row = document.createElement('div');
       row.className = 'shop-order-row';
+      const entry = shop?.items?.find((/** @type {any} */ item) => item.itemId === order.itemId);
       const name = document.createElement('span');
-      name.textContent = t(`item.${order.itemId}.name`);
+      name.className = 'shop-order-name';
+      name.textContent = t(entry?.nameKey ?? `item.${order.itemId}.name`);
       const meta = document.createElement('span');
       meta.className = 'shop-order-meta';
       meta.textContent = `${order.remaining}/${order.qty} × ${order.price}`;
@@ -600,53 +742,61 @@ export function renderShop(root, shopId, options) {
       buyer.className = 'shop-order-buyer';
       buyer.textContent = order.agent
         ? t('ui.shop.orders.agent')
-        : t('ui.shop.orders.buyer', {
-            name: order.buyerName ?? '—',
-          });
+        : t('ui.shop.orders.buyer', { name: order.buyerName ?? '—' });
       row.append(name, meta, buyer);
       if (order.mine) {
         const cancel = document.createElement('button');
         cancel.type = 'button';
         cancel.className = 'btn btn-secondary shop-order-cancel';
         cancel.textContent = t('ui.shop.orders.cancel');
+        cancel.dataset.confirm = '0';
         cancel.addEventListener('click', async () => {
-          const res2 = await cancelShopOrder(shopData.id, order.id);
-          if (res2.status === 200) {
-            messageEl.textContent = t('ui.shop.orders.cancelled');
-            await reloadOrdersInto(list, shopData);
+          if (cancel.dataset.confirm !== '1') {
+            cancel.dataset.confirm = '1';
+            cancel.textContent = t('ui.shop.orders.cancel_confirm');
+            return;
+          }
+          cancel.disabled = true;
+          const res = await cancelShopOrder(shopId, order.id).catch(() => ({ status: 0, data: null }));
+          if (res.status === 200) {
+            messageEl.textContent = t('ui.shop.orders.cancelled_refund', {
+              refund: res.data?.refund ?? 0,
+            });
+            if (res.data?.character) setCharacter(res.data.character);
             await reload();
           } else {
-            errorEl.textContent = t('ui.shop.orders.error');
+            cancel.disabled = false;
+            cancel.dataset.confirm = '0';
+            cancel.textContent = t('ui.shop.orders.cancel');
+            errorEl.textContent = describeOrderError(res.data?.error);
           }
         });
         row.append(cancel);
       }
-      list.append(row);
+      table.append(row);
     }
+    list.append(table);
   }
 
-  /**
-   * @param {{ id: string, nameKey: string }} department
-   * @param {ShopItem[]} entries
-   * @returns {HTMLElement}
-   */
+  /** @param {any} department
+ * @param {any[]} entries */
   function renderDepartment(department, entries) {
     const section = document.createElement('section');
     section.className = 'shop-department';
     section.dataset.faction = department.id;
 
-    const head = document.createElement('div');
-    head.className = 'shop-department-head';
-    const title = document.createElement('h3');
-    title.className = 'shop-department-title';
-    title.textContent = t(department.nameKey);
+    const headEl = document.createElement('div');
+    headEl.className = 'shop-department-head';
+    const titleEl = document.createElement('h3');
+    titleEl.className = 'shop-department-title';
+    titleEl.textContent = t(department.nameKey);
     const count = document.createElement('span');
     count.className = 'shop-department-count';
     count.textContent = t('ui.shop.department.count', { count: entries.length });
-    head.append(title, count);
-    section.append(head);
+    headEl.append(titleEl, count);
+    section.append(headEl);
 
-    const faction = shop?.factions?.find((entry) => entry.id === department.id);
+    const faction = shop?.factions?.find((/** @type {any} */ entry) => entry.id === department.id);
     if (faction) {
       const meta = document.createElement('div');
       meta.className = 'shop-department-meta';
@@ -659,7 +809,7 @@ export function renderShop(root, shopId, options) {
       meta.append(reputation);
 
       const target = (shop?.factions ?? []).find(
-        (entry) => entry.id === faction.contract.targetFactionId,
+        (/** @type {any} */ entry) => entry.id === faction.contract.targetFactionId,
       );
       const contract = document.createElement('span');
       contract.className = 'shop-department-contract';
@@ -671,7 +821,7 @@ export function renderShop(root, shopId, options) {
       });
       meta.append(contract);
 
-      const ally = (shop?.factions ?? []).find((entry) => entry.id === faction.allyId);
+      const ally = (shop?.factions ?? []).find((/** @type {any} */ entry) => entry.id === faction.allyId);
       if (ally) {
         const allyEl = document.createElement('span');
         allyEl.className = 'shop-department-ally';
@@ -695,17 +845,28 @@ export function renderShop(root, shopId, options) {
     if (entries.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'shop-department-empty';
-      empty.textContent = t('ui.shop.department.empty');
+      empty.textContent = t('ui.shop.empty');
       section.append(empty);
       return section;
     }
-
     section.append(buildShopTable(entries));
     return section;
   }
 
-  /** @param {ShopItem[]} entries */
-  /** @param {ShopItem[]} entries */
+  /** @param {any} entry
+ * @param {any} buyable
+ * @param {any} unlocked
+ * @param {any} met */
+  function lockReason(entry, buyable, unlocked, met) {
+    if (buyable) return '';
+    if (!unlocked) return t('ui.shop.department.locked', { rep: entry.requiredRep ?? 0 });
+    if (entry.stock <= 0) return t('ui.shop.error.out_of_stock');
+    if ((character?.money ?? 0) < entry.price) return t('ui.shop.error.not_enough_money');
+    if (!met) return t('ui.shop.error.requirements_not_met');
+    return '';
+  }
+
+  /** @param {any[]} entries */
   function buildShopTable(entries) {
     const table = document.createElement('div');
     table.className = 'shop-table';
@@ -728,8 +889,12 @@ export function renderShop(root, shopId, options) {
         entry.requirements,
       );
       const unlocked = entry.unlocked !== false;
+      const price = Number(entry.price ?? 0);
+      const stackable = !['weapon', 'armor', 'backpack'].includes(entry.type);
+      const maxQty = Math.max(1, entry.stock);
+      let qty = 1;
       const buyable =
-        unlocked && entry.stock > 0 && (character?.money ?? 0) >= entry.price && met;
+        unlocked && entry.stock > 0 && (character?.money ?? 0) >= price && met;
       const row = document.createElement('div');
       row.className = `shop-row${buyable ? '' : ' disabled'}${unlocked ? '' : ' locked'}`;
 
@@ -738,7 +903,7 @@ export function renderShop(root, shopId, options) {
       const name = document.createElement('span');
       name.className = 'shop-name';
       name.style.color = RARITY_COLORS[entry.rarity ?? ''] ?? RARITY_COLORS.common;
-      name.textContent = t(entry.nameKey);
+      name.textContent = t(entry.nameKey ?? `item.${entry.itemId}.name`);
       if (entry.trend) {
         const badge = document.createElement('span');
         badge.className = 'shop-trend';
@@ -777,7 +942,11 @@ export function renderShop(root, shopId, options) {
         line.textContent = stats;
         name.append(line);
       }
-      // v0.31: who put the unit on the counter — the shop or another player.
+      name.title = [
+        t(entry.nameKey ?? `item.${entry.itemId}.name`),
+        stats,
+        requirementText(entry.requirements),
+      ].filter(Boolean).join('\n');
       if (entry.type === 'weapon' || entry.type === 'armor' || entry.type === 'backpack') {
         const made = document.createElement('span');
         made.className =
@@ -790,14 +959,28 @@ export function renderShop(root, shopId, options) {
             : t('ui.shop.made_by_shop');
         name.append(made);
       }
-
-      // v0.34: best price is shown; lots can be expanded.
+      if (!buyable) {
+        const reason = lockReason(entry, buyable, unlocked, met);
+        if (reason) {
+          const note = document.createElement('span');
+          note.className = 'shop-lock-reason';
+          note.textContent = reason;
+          name.append(note);
+        }
+      }
       if ((entry.lotQty ?? 0) > 0) {
         const lotsBtn = document.createElement('button');
         lotsBtn.type = 'button';
         lotsBtn.className = 'btn btn-secondary shop-lots-btn';
         lotsBtn.textContent = t('ui.shop.lots.button', { n: entry.lotQty ?? 0 });
         lotsBtn.addEventListener('click', async () => {
+          const existing = row.querySelector('.shop-lots-list');
+          if (lotsBtn.dataset.open === '1') {
+            existing?.remove();
+            lotsBtn.dataset.open = '0';
+            return;
+          }
+          if (existing) existing.remove();
           const res = await getShopLots(shop?.id ?? '', entry.itemId);
           const box = document.createElement('div');
           box.className = 'shop-lots-list';
@@ -814,24 +997,26 @@ export function renderShop(root, shopId, options) {
           if (box.children.length === 0) {
             box.textContent = t('ui.shop.lots.empty');
           }
-          if (lotsBtn.dataset.open === '1') {
-            row.querySelector('.shop-lots-list')?.remove();
-            lotsBtn.dataset.open = '0';
-            return;
-          }
           lotsBtn.dataset.open = '1';
           row.append(box);
         });
         name.append(' ', lotsBtn);
       }
-      const price = document.createElement('span');
-      price.className = 'shop-price';
-      price.textContent = String(entry.price);
+
+      const priceEl = document.createElement('span');
+      priceEl.className = 'shop-price';
+      priceEl.textContent = String(entry.price);
+      if (entry.basePrice !== undefined && entry.basePrice !== entry.price) {
+        const base = document.createElement('span');
+        base.className = 'shop-base-price';
+        base.textContent = t('ui.shop.base_price', { price: entry.basePrice });
+        priceEl.append(' ', base);
+      }
       if (entry.inflation > 0) {
         const inflation = document.createElement('span');
         inflation.className = 'shop-inflation';
         inflation.textContent = t('ui.shop.inflation', { percent: entry.inflation });
-        price.append(' ', inflation);
+        priceEl.append(' ', inflation);
       }
 
       const stock = document.createElement('span');
@@ -848,62 +1033,96 @@ export function renderShop(root, shopId, options) {
       if (baseRequirement) requirementParts.push(baseRequirement);
       req.textContent = requirementParts.join(' · ') || '—';
 
+      const actions = document.createElement('div');
+      actions.className = 'shop-row-actions';
+      /** @type {HTMLInputElement | null} */
+      let qtyInput = null;
       const buyBtn = document.createElement('button');
-      buyBtn.className = 'btn btn-secondary';
+      buyBtn.className = 'btn btn-secondary shop-buy-btn';
       buyBtn.textContent = t('ui.shop.button.buy');
-      buyBtn.title = `${t(entry.nameKey)} — ${entry.price}`;
-      buyBtn.disabled = !buyable;
-      if (!buyable) {
-        buyBtn.title = !unlocked
-          ? t('ui.shop.department.locked', { rep: entry.requiredRep ?? 0 })
-          : entry.stock <= 0
-            ? t('ui.shop.error.out_of_stock')
-            : (character?.money ?? 0) < entry.price
-              ? t('ui.shop.error.not_enough_money')
-              : t('ui.shop.error.requirements_not_met');
+      buyBtn.title = `${t(entry.nameKey ?? `item.${entry.itemId}.name`)} — ${entry.price}`;
+      let busy = false;
+      const syncBuyButton = () => {
+        const total = qty * price;
+        buyBtn.textContent = qty > 1
+          ? t('ui.shop.button.buy_qty', { n: qty, total })
+          : t('ui.shop.button.buy');
+        buyBtn.disabled = busy || !buyable || (character?.money ?? 0) < total;
+        if (qty > 1 && (character?.money ?? 0) < total) {
+          buyBtn.title = t('ui.shop.error.not_enough_money');
+        } else if (!buyable) {
+          buyBtn.title = lockReason(entry, buyable, unlocked, met);
+        }
+      };
+      if (stackable) {
+        qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.className = 'shop-qty-input';
+        qtyInput.min = '1';
+        qtyInput.max = String(maxQty);
+        qtyInput.value = '1';
+        qtyInput.setAttribute('aria-label', t('ui.shop.qty'));
+        qtyInput.addEventListener('input', () => {
+          const parsed = Math.floor(Number(qtyInput?.value));
+          qty = Number.isFinite(parsed) ? Math.min(maxQty, Math.max(1, parsed)) : 1;
+          if (qtyInput) qtyInput.value = String(qty);
+          syncBuyButton();
+        });
+        actions.append(qtyInput);
       }
+      syncBuyButton();
       buyBtn.addEventListener('click', async () => {
-        messageEl.textContent = '';
+        if (busy) return;
+        busy = true;
         errorEl.textContent = '';
-        const res = await buyItem(shopId, entry.itemId);
+        messageEl.textContent = '';
+        cityGainEl.textContent = '';
+        syncBuyButton();
+        const total = qty * price;
+        const res = qty === 1
+          ? await buyItem(shopId, entry.itemId).catch(() => ({ status: 0, data: null }))
+          : await buyItem(shopId, entry.itemId, qty).catch(() => ({ status: 0, data: null }));
+        busy = false;
         if (res.status === 200) {
-          const updated = /** @type {ShopCharacter} */ (res.data.character);
+          const updated = res.data.character;
           character = updated;
+          options.onCharacterUpdated?.(updated);
           shop = res.data.shop;
-          // Shop replies carry raw rows (no item definitions), so the sell
-          // tab needs the inventory endpoint again or it goes blank.
-          const invRes = await getInventory();
+          const invRes = await getInventory().catch(() => ({ status: 0, data: null }));
           if (invRes.status === 200) inventory = invRes.data.items ?? [];
           audio.playBuy();
-          updateMoney(updated.money, -entry.price);
+          updateMoney(updated.money, -total);
           messageEl.textContent = t('ui.shop.bought', {
-            item: t(entry.nameKey),
-            price: entry.price,
+            item: t(entry.nameKey ?? `item.${entry.itemId}.name`),
+            price: total,
           });
           renderContent();
         } else {
+          syncBuyButton();
           errorEl.textContent = describeError(res.data);
         }
       });
+      actions.append(buyBtn);
 
-      row.append(icon, name, price, stock, req, buyBtn);
+      row.append(icon, name, priceEl, stock, req, actions);
       table.append(row);
     }
     return table;
   }
 
-  /** @param {Shop} shopData */
+  /** @param {any} shopData */
   function renderSellTab(shopData) {
-    const trendIds = new Set(shopData.items.filter((i) => i.trend).map((i) => i.itemId));
-    // Partial ammo packs are sold at a proportional price by the server.
+    const trendIds = new Set(shopData.items.filter((/** @type {any} */ i) => i.trend).map((/** @type {any} */ i) => i.itemId));
     const sellableAll = sellableRows();
-    const sellable = sellableAll.filter((row) =>
-      matchesItemFilter(row.item, activeFilter),
+    const sellable = sortEntries(
+      sellableAll
+        .filter((/** @type {any} */ row) => matchesItemFilter(row.item, activeFilter) && matchesSearch(row.item))
+        .map((/** @type {any} */ row) => ({ ...row.item, price: sellPrice(shopData, row.item), _sellPrice: sellPrice(shopData, row.item), _row: row })),
     );
 
     if (sellable.length === 0) {
       const empty = document.createElement('p');
-      empty.className = 'location-meta';
+      empty.className = 'location-meta shop-empty';
       empty.textContent = t(
         sellableAll.length > 0 ? 'ui.filter.empty' : 'ui.inventory.empty',
       );
@@ -922,17 +1141,18 @@ export function renderShop(root, shopId, options) {
       <span>${t('ui.shop.column.action')}</span>
     `;
     table.append(header);
-    for (const row of sellable) {
-      const item = row.item;
-      if (!item) continue;
+    for (const item of sellable) {
+      const row = /** @type {any} */ (item._row);
       const isTrend = trendIds.has(item.id);
-      const packPrice = sellPrice(shopData, item);
+      const packPrice = item._sellPrice;
       const rounds = ammoRounds(row);
       const partialPack =
         rounds !== null && rounds < Math.max(1, item.charges ?? 1);
       const price = partialPack
         ? Math.max(1, Math.floor((packPrice * rounds) / Math.max(1, item.charges ?? 1)))
         : packPrice;
+      const maxQty = partialPack ? 1 : Math.max(1, row.qty);
+      let qty = 1;
 
       const rowEl = document.createElement('div');
       rowEl.className = 'shop-row shop-row-sell';
@@ -944,8 +1164,8 @@ export function renderShop(root, shopId, options) {
       name.style.color = RARITY_COLORS[item.rarity ?? ''] ?? RARITY_COLORS.common;
       name.textContent =
         rounds === null
-          ? `${t(item.nameKey)} ×${row.qty}`
-          : `${t(item.nameKey)} ×${rounds}`;
+          ? `${t(item.nameKey ?? `item.${item.id}.name`)} ×${row.qty}`
+          : `${t(item.nameKey ?? `item.${item.id}.name`)} ×${rounds}`;
       if (isTrend) {
         const badge = document.createElement('span');
         badge.className = 'shop-trend';
@@ -963,56 +1183,96 @@ export function renderShop(root, shopId, options) {
       const priceEl = document.createElement('span');
       priceEl.className = 'shop-price';
       priceEl.textContent = String(price);
+      if (partialPack) {
+        const perRound = document.createElement('span');
+        perRound.className = 'shop-base-price';
+        perRound.textContent = t('ui.shop.per_round');
+        priceEl.append(' ', perRound);
+      }
 
+      const actions = document.createElement('div');
+      actions.className = 'shop-row-actions';
+      /** @type {HTMLInputElement | null} */
+      let qtyInput = null;
       const sellBtn = document.createElement('button');
-      sellBtn.className = 'btn btn-secondary';
-      sellBtn.textContent = t('ui.shop.button.sell');
-      sellBtn.title =
-        rounds === null
-          ? `${t(item.nameKey)} — +${price}`
-          : `${t(item.nameKey)} — +${price} (${
-              partialPack ? t('ui.shop.per_round') : t('ui.shop.per_pack')
-            })`;
+      sellBtn.className = 'btn btn-secondary shop-sell-btn';
+      let busy = false;
+      const syncSellButton = () => {
+        const total = qty * price;
+        sellBtn.textContent = qty > 1
+          ? t('ui.shop.button.sell_qty', { n: qty, total })
+          : t('ui.shop.button.sell');
+        sellBtn.disabled = busy;
+        sellBtn.title =
+          rounds === null
+            ? `${t(item.nameKey ?? `item.${item.id}.name`)} — +${total}`
+            : `${t(item.nameKey ?? `item.${item.id}.name`)} — +${total} (${
+                partialPack ? t('ui.shop.per_round') : t('ui.shop.per_pack')
+              })`;
+      };
+      if (maxQty > 1) {
+        qtyInput = document.createElement('input');
+        qtyInput.type = 'number';
+        qtyInput.className = 'shop-qty-input';
+        qtyInput.min = '1';
+        qtyInput.max = String(maxQty);
+        qtyInput.value = '1';
+        qtyInput.setAttribute('aria-label', t('ui.shop.qty'));
+        qtyInput.addEventListener('input', () => {
+          const parsed = Math.floor(Number(qtyInput?.value));
+          qty = Number.isFinite(parsed) ? Math.min(maxQty, Math.max(1, parsed)) : 1;
+          if (qtyInput) qtyInput.value = String(qty);
+          syncSellButton();
+        });
+        actions.append(qtyInput);
+      }
+      syncSellButton();
       sellBtn.addEventListener('click', async () => {
-        messageEl.textContent = '';
+        if (busy) return;
+        busy = true;
         errorEl.textContent = '';
-        const res = await sellItem(shopId, row.inventoryId);
+        messageEl.textContent = '';
+        cityGainEl.textContent = '';
+        syncSellButton();
+        const res = qty === 1
+          ? await sellItem(shopId, row.inventoryId).catch(() => ({ status: 0, data: null }))
+          : await sellItem(shopId, row.inventoryId, qty).catch(() => ({ status: 0, data: null }));
+        busy = false;
         if (res.status === 200) {
-          const updated = /** @type {ShopCharacter} */ (res.data.character);
+          const updated = res.data.character;
           character = updated;
+          options.onCharacterUpdated?.(updated);
           shop = res.data.shop;
-          const invRes = await getInventory();
+          const invRes = await getInventory().catch(() => ({ status: 0, data: null }));
           if (invRes.status === 200) inventory = invRes.data.items ?? [];
           audio.playSale();
           updateMoney(updated.money, res.data.price);
           messageEl.textContent = t('ui.shop.sold', { price: res.data.price });
+          if (res.data.city && res.data.city.points > 0) {
+            cityGainEl.textContent = t('ui.shop.city_gain', {
+              points: res.data.city.points,
+              prosperity: res.data.city.prosperity,
+            });
+          }
           renderContent();
         } else {
+          syncSellButton();
           errorEl.textContent = describeError(res.data);
         }
       });
+      actions.append(sellBtn);
 
-      rowEl.append(icon, name, priceEl, sellBtn);
+      rowEl.append(icon, name, priceEl, actions);
       table.append(rowEl);
     }
     content.append(table);
   }
 
-  buyTab.addEventListener('click', () => {
-    activeTab = 'buy';
-    buyTab.classList.add('active');
-    sellTab.classList.remove('active');
-    persistView();
-    renderContent();
+  refreshBtn.addEventListener('click', () => {
+    ordersLoaded = false;
+    void reload();
   });
-  sellTab.addEventListener('click', () => {
-    activeTab = 'sell';
-    sellTab.classList.add('active');
-    buyTab.classList.remove('active');
-    persistView();
-    renderContent();
-  });
-  refreshBtn.addEventListener('click', () => reload());
 
-  reload();
+  void reload();
+
 }

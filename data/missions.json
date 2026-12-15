@@ -54,10 +54,6 @@
           }
         ],
         "tokens": 6
-      },
-      "objective": {
-        "type": "survive",
-        "rounds": 4
       }
     },
     {
@@ -782,10 +778,6 @@
           }
         ],
         "tokens": 12
-      },
-      "objective": {
-        "type": "survive",
-        "rounds": 5
       }
     },
     {
@@ -1180,10 +1172,6 @@
           }
         ],
         "tokens": 6
-      },
-      "objective": {
-        "type": "survive",
-        "rounds": 3
       }
     },
     {

@@ -24,6 +24,10 @@
         {
           "itemId": "sulfur",
           "qty": 1
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -55,6 +59,10 @@
         {
           "itemId": "sulfur",
           "qty": 2
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -86,6 +94,10 @@
         {
           "itemId": "sulfur",
           "qty": 1
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -116,6 +128,10 @@
         },
         {
           "itemId": "sulfur",
+          "qty": 1
+        },
+        {
+          "itemId": "leather",
           "qty": 1
         }
       ],
@@ -163,6 +179,10 @@
         {
           "itemId": "sulfur",
           "qty": 1
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
         }
       ],
       "output": {
@@ -204,7 +224,7 @@
       "inputs": [
         {
           "itemId": "leather",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -226,8 +246,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -236,6 +256,10 @@
         {
           "itemId": "electronics",
           "qty": 1
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 2
         }
       ],
       "output": {
@@ -253,7 +277,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -263,6 +287,10 @@
         {
           "itemId": "rare_crystal",
           "qty": 1
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -280,11 +308,15 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -313,6 +345,10 @@
         {
           "itemId": "energy_cell",
           "qty": 3
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -330,12 +366,16 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
           "qty": 2
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -357,8 +397,8 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -384,8 +424,8 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -407,8 +447,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 9
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "chemicals",
@@ -419,12 +459,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 7
         }
       ],
       "output": {
@@ -442,8 +482,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 4
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
@@ -469,7 +509,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -481,12 +521,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 15
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 8
         }
       ],
       "output": {
@@ -606,6 +646,10 @@
         {
           "itemId": "sulfur",
           "qty": 1
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
         }
       ],
       "output": {
@@ -629,6 +673,10 @@
         {
           "itemId": "sulfur",
           "qty": 2
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
         }
       ],
       "output": {
@@ -655,6 +703,10 @@
         },
         {
           "itemId": "chemicals",
+          "qty": 1
+        },
+        {
+          "itemId": "coal",
           "qty": 1
         }
       ],
@@ -683,6 +735,10 @@
         {
           "itemId": "scrap_metal",
           "qty": 2
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
         }
       ],
       "output": {
@@ -710,6 +766,10 @@
         {
           "itemId": "scrap_metal",
           "qty": 1
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
         }
       ],
       "output": {
@@ -736,6 +796,10 @@
         },
         {
           "itemId": "scrap_metal",
+          "qty": 1
+        },
+        {
+          "itemId": "coal",
           "qty": 1
         }
       ],
@@ -777,8 +841,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -790,7 +854,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -808,8 +872,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -821,7 +885,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -839,8 +903,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -852,7 +916,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -870,8 +934,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -883,7 +947,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -910,7 +974,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
+        },
+        {
+          "itemId": "leather",
+          "qty": 2
         }
       ],
       "output": {
@@ -928,8 +996,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -941,7 +1009,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -959,8 +1027,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -972,7 +1040,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -990,8 +1058,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1021,8 +1089,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -1034,7 +1102,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -1052,8 +1120,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -1065,7 +1133,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -1083,8 +1151,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -1096,7 +1164,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -1114,8 +1182,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1145,8 +1213,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1176,8 +1244,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -1189,7 +1257,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -1207,8 +1275,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 2
         },
         {
           "itemId": "thread",
@@ -1220,7 +1288,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -1238,8 +1306,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1269,8 +1337,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1300,8 +1368,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1331,8 +1399,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1362,8 +1430,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1371,7 +1439,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         },
         {
           "itemId": "polymer",
@@ -1393,8 +1461,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1402,7 +1470,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1424,8 +1492,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1433,7 +1501,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1455,8 +1523,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1486,8 +1554,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1495,7 +1563,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1517,8 +1585,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 3
         },
         {
           "itemId": "thread",
@@ -1526,7 +1594,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1548,8 +1616,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1557,7 +1625,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1579,8 +1647,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -1610,8 +1678,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -1641,8 +1709,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1650,7 +1718,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1672,8 +1740,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1681,7 +1749,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "polymer",
@@ -1703,8 +1771,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1712,7 +1780,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1738,8 +1806,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -1747,7 +1815,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1773,8 +1841,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -1782,7 +1850,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1808,8 +1876,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1817,7 +1885,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1843,8 +1911,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 4
         },
         {
           "itemId": "thread",
@@ -1852,7 +1920,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1878,8 +1946,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -1887,7 +1955,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1913,8 +1981,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -1922,7 +1990,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -1948,8 +2016,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -1983,8 +2051,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -1992,7 +2060,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -2018,16 +2086,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -2053,16 +2121,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather_medium",
+          "qty": 5
         },
         {
           "itemId": "thread",
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -2088,15 +2156,15 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "thread",
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 4
         },
         {
@@ -2123,15 +2191,15 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "thread",
           "qty": 6
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 5
         },
         {
@@ -2158,15 +2226,15 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 5
         },
         {
           "itemId": "thread",
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 4
         },
         {
@@ -2193,16 +2261,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather_medium",
+          "qty": 5
         },
         {
           "itemId": "thread",
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -2228,8 +2296,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2246,6 +2314,10 @@
         {
           "itemId": "thread",
           "qty": 3
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -2263,8 +2335,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2279,8 +2351,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -2302,7 +2374,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 5
         },
         {
@@ -2318,8 +2390,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -2341,8 +2413,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2357,8 +2429,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -2380,8 +2452,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2398,6 +2470,10 @@
         {
           "itemId": "thread",
           "qty": 3
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -2415,8 +2491,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2432,7 +2508,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -2450,7 +2530,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 5
         },
         {
@@ -2466,8 +2546,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -2489,7 +2569,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 6
         },
         {
@@ -2505,8 +2585,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -2528,8 +2608,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2544,8 +2624,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -2567,8 +2647,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -2584,7 +2664,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -2602,8 +2686,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "polymer",
@@ -2619,7 +2703,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 7
         }
       ],
       "output": {
@@ -2637,7 +2725,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -2653,8 +2741,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "thread",
@@ -2676,7 +2764,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -2692,8 +2780,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "thread",
@@ -2715,8 +2803,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "polymer",
@@ -2731,8 +2819,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -2754,8 +2842,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "polymer",
@@ -2771,7 +2859,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 7
         }
       ],
       "output": {
@@ -2789,8 +2881,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -2802,7 +2894,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -2820,8 +2916,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -2832,8 +2928,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
@@ -2855,7 +2951,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 6
         },
         {
@@ -2867,8 +2963,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
@@ -2890,8 +2986,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -2902,8 +2998,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "thread",
@@ -2925,8 +3021,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -2938,7 +3034,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -2956,8 +3056,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -2969,7 +3069,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -2987,7 +3091,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 6
         },
         {
@@ -2999,12 +3103,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -3022,7 +3126,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -3034,12 +3138,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -3057,8 +3161,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -3069,12 +3173,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -3092,8 +3196,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -3105,7 +3209,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -3123,8 +3231,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -3136,7 +3244,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 9
         }
       ],
       "output": {
@@ -3154,7 +3266,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 8
         },
         {
@@ -3166,12 +3278,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 10
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -3189,7 +3301,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 9
         },
         {
@@ -3201,12 +3313,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 10
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -3224,7 +3336,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -3236,12 +3348,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -3259,8 +3371,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -3272,7 +3384,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 9
         }
       ],
       "output": {
@@ -3290,8 +3406,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -3303,7 +3419,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 9
         }
       ],
       "output": {
@@ -3321,8 +3441,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -3333,8 +3453,8 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 10
         },
         {
           "itemId": "thread",
@@ -3356,7 +3476,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -3368,8 +3488,8 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 10
         },
         {
           "itemId": "thread",
@@ -3391,8 +3511,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -3403,8 +3523,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
@@ -3426,8 +3546,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 7
         },
         {
           "itemId": "chemicals",
@@ -3439,7 +3559,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 9
         }
       ],
       "output": {
@@ -3457,8 +3581,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -3470,7 +3594,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -3488,8 +3616,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -3500,12 +3628,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3523,7 +3651,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -3535,12 +3663,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3558,8 +3686,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -3570,12 +3698,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 10
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3593,8 +3721,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -3606,7 +3734,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -3624,8 +3756,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -3637,7 +3769,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -3655,7 +3791,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 9
         },
         {
@@ -3667,12 +3803,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3690,7 +3826,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -3702,12 +3838,12 @@
           "qty": 5
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3725,7 +3861,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -3737,12 +3873,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 10
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3760,8 +3896,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -3773,7 +3909,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -3791,8 +3931,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "electronics",
@@ -3804,7 +3944,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -3822,7 +3966,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -3834,12 +3978,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3857,7 +4001,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -3869,12 +4013,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3892,8 +4036,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "electronics",
@@ -3904,12 +4048,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -3927,8 +4071,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "electronics",
@@ -3940,7 +4084,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -3958,8 +4106,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -3971,7 +4119,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -3989,7 +4141,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 9
         },
         {
@@ -4001,12 +4153,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -4024,7 +4176,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -4036,12 +4188,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -4059,8 +4211,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -4071,12 +4223,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -4094,8 +4246,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -4107,7 +4259,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -4125,8 +4281,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -4138,7 +4294,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 12
         }
       ],
       "output": {
@@ -4156,7 +4316,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 12
         },
         {
@@ -4168,12 +4328,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
         }
       ],
       "output": {
@@ -4191,7 +4351,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 13
         },
         {
@@ -4203,12 +4363,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
         }
       ],
       "output": {
@@ -4226,7 +4386,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 9
         },
         {
@@ -4238,12 +4398,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
         }
       ],
       "output": {
@@ -4261,8 +4421,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -4274,7 +4434,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 12
         }
       ],
       "output": {
@@ -4292,8 +4456,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4309,7 +4473,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 12
         }
       ],
       "output": {
@@ -4327,8 +4495,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 9
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4343,12 +4511,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -4366,7 +4534,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -4382,12 +4550,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -4405,8 +4573,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4421,12 +4589,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -4444,8 +4612,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4461,7 +4629,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 12
         }
       ],
       "output": {
@@ -4479,8 +4651,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4496,7 +4668,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 13
         }
       ],
       "output": {
@@ -4514,7 +4690,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 11
         },
         {
@@ -4530,12 +4706,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -4553,7 +4729,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 13
         },
         {
@@ -4569,12 +4745,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -4592,8 +4768,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 9
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4608,12 +4784,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -4631,8 +4807,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4648,7 +4824,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 13
         }
       ],
       "output": {
@@ -4666,7 +4846,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -4683,7 +4863,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 14
         }
       ],
       "output": {
@@ -4701,7 +4885,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 14
         },
         {
@@ -4717,12 +4901,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 15
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 8
         }
       ],
       "output": {
@@ -4740,7 +4924,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 16
         },
         {
@@ -4756,12 +4940,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 15
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 8
         }
       ],
       "output": {
@@ -4779,7 +4963,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 11
         },
         {
@@ -4795,12 +4979,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 8
         }
       ],
       "output": {
@@ -4818,8 +5002,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 9
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -4835,7 +5019,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 14
         }
       ],
       "output": {
@@ -4951,6 +5139,10 @@
         {
           "itemId": "rat_pelt",
           "qty": 1
+        },
+        {
+          "itemId": "resin",
+          "qty": 1
         }
       ],
       "output": {
@@ -5011,7 +5203,7 @@
         },
         {
           "itemId": "leather",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -5038,7 +5230,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 2
         }
       ],
       "output": {
@@ -5069,7 +5261,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 1
+          "qty": 3
         }
       ],
       "output": {
@@ -5092,7 +5284,7 @@
         },
         {
           "itemId": "leather",
-          "qty": 4
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -5122,8 +5314,8 @@
           "qty": 12
         },
         {
-          "itemId": "leather",
-          "qty": 5
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "polymer",
@@ -5153,8 +5345,8 @@
           "qty": 14
         },
         {
-          "itemId": "leather",
-          "qty": 6
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "electronics",
@@ -5184,8 +5376,8 @@
           "qty": 16
         },
         {
-          "itemId": "leather",
-          "qty": 7
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -5215,8 +5407,8 @@
           "qty": 18
         },
         {
-          "itemId": "leather",
-          "qty": 8
+          "itemId": "leather_heavy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -5246,8 +5438,8 @@
           "qty": 20
         },
         {
-          "itemId": "leather",
-          "qty": 9
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "polymer",
@@ -5273,8 +5465,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -5291,6 +5483,10 @@
         {
           "itemId": "polymer",
           "qty": 2
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5308,8 +5504,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -5322,6 +5518,10 @@
         {
           "itemId": "energy_cell",
           "qty": 4
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5339,8 +5539,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -5357,6 +5557,10 @@
         {
           "itemId": "polymer",
           "qty": 2
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5379,7 +5583,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -5402,7 +5610,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -5429,7 +5641,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -5456,7 +5672,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -5483,7 +5703,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -5510,7 +5734,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -5536,7 +5764,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5559,7 +5791,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5586,7 +5822,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5613,7 +5853,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5640,8 +5884,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5667,7 +5915,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5694,7 +5946,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5717,8 +5973,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5744,7 +6004,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5767,7 +6031,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5794,7 +6062,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5821,8 +6093,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5848,8 +6124,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5875,8 +6155,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5902,8 +6186,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5925,7 +6213,11 @@
           "qty": 5
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -5948,8 +6240,12 @@
           "qty": 6
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -5975,8 +6271,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6002,8 +6302,12 @@
           "qty": 5
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6029,7 +6333,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6060,7 +6368,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6091,8 +6403,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6122,8 +6438,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6153,8 +6473,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6180,7 +6504,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6207,7 +6535,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6231,7 +6563,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -6258,7 +6594,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -6281,7 +6621,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -6308,7 +6652,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -6335,7 +6683,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -6362,7 +6714,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -6388,7 +6744,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6415,7 +6775,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6442,7 +6806,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6465,7 +6833,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6492,8 +6864,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6519,7 +6895,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6546,7 +6926,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6569,7 +6953,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6596,7 +6984,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6623,7 +7015,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6646,8 +7042,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6673,8 +7073,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6700,8 +7104,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6727,8 +7135,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6750,8 +7162,12 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6773,7 +7189,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6800,8 +7220,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6823,8 +7247,12 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6850,8 +7278,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6877,8 +7309,12 @@
           "qty": 5
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -6900,7 +7336,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6927,7 +7367,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6950,7 +7394,11 @@
           "qty": 6
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -6981,8 +7429,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7012,8 +7464,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7035,7 +7491,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7058,7 +7518,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7082,7 +7546,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7109,7 +7577,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7132,7 +7604,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7155,7 +7631,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7178,7 +7658,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7205,7 +7689,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7231,7 +7719,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7254,7 +7746,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7281,7 +7777,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7304,7 +7804,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7331,8 +7835,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7354,7 +7862,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7377,7 +7889,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7404,7 +7920,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7431,7 +7951,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7458,7 +7982,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7485,8 +8013,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7512,8 +8044,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7535,8 +8071,12 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7562,8 +8102,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7589,8 +8133,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7612,7 +8160,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7639,8 +8191,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7662,8 +8218,12 @@
           "qty": 8
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7685,8 +8245,12 @@
           "qty": 8
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7712,8 +8276,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7739,7 +8307,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7766,7 +8338,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7789,7 +8365,11 @@
           "qty": 8
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7816,8 +8396,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7839,8 +8423,12 @@
           "qty": 6
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -7866,7 +8454,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7893,7 +8485,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -7917,7 +8513,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7940,7 +8540,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7963,7 +8567,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 3
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -7986,7 +8594,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -8009,7 +8621,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -8032,7 +8648,11 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 1
         }
       ],
       "output": {
@@ -8054,7 +8674,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8077,7 +8701,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8100,7 +8728,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8127,7 +8759,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8154,8 +8790,12 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8177,7 +8817,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8200,7 +8844,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8223,7 +8871,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8250,7 +8902,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8277,7 +8933,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8304,8 +8964,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8331,8 +8995,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8354,8 +9022,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8381,8 +9053,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8408,8 +9084,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8431,7 +9111,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8458,8 +9142,12 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8485,8 +9173,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8516,8 +9208,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8539,8 +9235,12 @@
           "qty": 8
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8566,7 +9266,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8589,7 +9293,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8616,7 +9324,11 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8639,8 +9351,12 @@
           "qty": 6
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8666,8 +9382,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8689,7 +9409,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8712,7 +9436,11 @@
           "qty": 4
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8739,7 +9467,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8766,7 +9498,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8793,7 +9529,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8824,8 +9564,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8855,8 +9599,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8882,8 +9630,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -8909,7 +9661,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8936,7 +9692,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8963,7 +9723,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -8994,8 +9758,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9025,8 +9793,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9052,8 +9824,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9079,7 +9855,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9106,7 +9886,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9133,7 +9917,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9164,8 +9952,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9195,8 +9987,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9222,8 +10018,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9249,7 +10049,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9276,7 +10080,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9303,7 +10111,11 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 7
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9334,8 +10146,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9365,8 +10181,12 @@
           "qty": 1
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 9
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9392,8 +10212,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 2
+          "itemId": "heavy_alloy",
+          "qty": 10
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9419,7 +10243,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9446,7 +10274,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9473,7 +10305,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9500,7 +10336,11 @@
           "qty": 2
         },
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
           "qty": 2
         }
       ],
@@ -9531,8 +10371,12 @@
           "qty": 3
         },
         {
-          "itemId": "scrap_metal",
-          "qty": 1
+          "itemId": "heavy_alloy",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 3
         }
       ],
       "output": {
@@ -9551,16 +10395,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -9587,8 +10431,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -9596,7 +10440,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -9623,8 +10467,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -9632,7 +10476,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -9659,16 +10503,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -9695,16 +10539,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -9731,8 +10575,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -9748,7 +10592,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -9767,8 +10615,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -9783,8 +10631,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -9807,7 +10655,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 5
         },
         {
@@ -9823,8 +10671,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -9847,8 +10695,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -9863,8 +10711,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -9887,8 +10735,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 3
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -9904,7 +10752,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -9923,8 +10775,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -9936,7 +10788,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -9955,7 +10811,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 6
         },
         {
@@ -9967,12 +10823,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -9991,7 +10847,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -10003,12 +10859,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -10027,8 +10883,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -10039,12 +10895,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -10063,8 +10919,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -10076,7 +10932,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -10095,8 +10955,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -10108,7 +10968,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -10127,8 +10991,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -10139,12 +11003,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -10163,7 +11027,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -10175,12 +11039,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -10199,8 +11063,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -10211,12 +11075,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 10
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -10235,8 +11099,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -10248,7 +11112,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -10267,8 +11135,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -10280,7 +11148,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -10299,8 +11171,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -10311,12 +11183,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -10335,8 +11207,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -10347,12 +11219,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -10371,8 +11243,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -10383,12 +11255,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -10407,8 +11279,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -10420,7 +11292,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -10439,8 +11315,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -10456,7 +11332,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 13
         }
       ],
       "output": {
@@ -10475,7 +11355,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 11
         },
         {
@@ -10491,12 +11371,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -10515,7 +11395,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 13
         },
         {
@@ -10531,12 +11411,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -10555,8 +11435,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 9
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -10571,12 +11451,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -10595,8 +11475,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -10612,7 +11492,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 13
         }
       ],
       "output": {
@@ -10631,8 +11515,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -10640,7 +11524,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -10667,8 +11551,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -10676,7 +11560,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -10703,8 +11587,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -10739,8 +11623,8 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
@@ -10748,7 +11632,7 @@
         },
         {
           "itemId": "scrap_metal",
-          "qty": 3
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -10775,16 +11659,16 @@
       },
       "inputs": [
         {
-          "itemId": "rope",
-          "qty": 1
+          "itemId": "leather",
+          "qty": 5
         },
         {
           "itemId": "thread",
-          "qty": 2
+          "qty": 3
         },
         {
           "itemId": "scrap_metal",
-          "qty": 2
+          "qty": 4
         },
         {
           "itemId": "polymer",
@@ -10811,7 +11695,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 5
         },
         {
@@ -10828,7 +11712,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -10847,7 +11735,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -10863,8 +11751,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -10887,7 +11775,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -10903,8 +11791,8 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 7
         },
         {
           "itemId": "thread",
@@ -10927,7 +11815,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 5
         },
         {
@@ -10943,8 +11831,8 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 6
         },
         {
           "itemId": "thread",
@@ -10967,8 +11855,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 5
         },
         {
           "itemId": "polymer",
@@ -10984,7 +11872,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 6
         }
       ],
       "output": {
@@ -11003,8 +11895,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -11016,7 +11908,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -11035,7 +11931,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 6
         },
         {
@@ -11047,12 +11943,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -11071,7 +11967,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "steel_ingot",
           "qty": 7
         },
         {
@@ -11083,12 +11979,12 @@
           "qty": 3
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 9
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -11107,8 +12003,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 5
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -11119,12 +12015,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_medium",
+          "qty": 8
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 5
         }
       ],
       "output": {
@@ -11143,8 +12039,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 4
+          "itemId": "steel_ingot",
+          "qty": 6
         },
         {
           "itemId": "chemicals",
@@ -11156,7 +12052,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 3
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 8
         }
       ],
       "output": {
@@ -11175,8 +12075,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -11188,7 +12088,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -11207,7 +12111,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 9
         },
         {
@@ -11219,12 +12123,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -11243,7 +12147,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -11255,12 +12159,12 @@
           "qty": 5
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -11279,7 +12183,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 8
         },
         {
@@ -11291,12 +12195,12 @@
           "qty": 4
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 10
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -11315,8 +12219,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 8
         },
         {
           "itemId": "chemicals",
@@ -11328,7 +12232,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 10
         }
       ],
       "output": {
@@ -11347,8 +12255,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 7
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -11360,7 +12268,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -11379,7 +12291,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 9
         },
         {
@@ -11391,12 +12303,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -11415,7 +12327,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -11427,12 +12339,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 12
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -11451,8 +12363,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 8
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -11463,12 +12375,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 2
+          "itemId": "leather_heavy",
+          "qty": 11
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 6
         }
       ],
       "output": {
@@ -11487,8 +12399,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 6
+          "itemId": "heavy_alloy",
+          "qty": 9
         },
         {
           "itemId": "electronics",
@@ -11500,7 +12412,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 4
+          "qty": 6
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 11
         }
       ],
       "output": {
@@ -11519,7 +12435,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 10
         },
         {
@@ -11536,7 +12452,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 13
         }
       ],
       "output": {
@@ -11555,7 +12475,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 14
         },
         {
@@ -11571,12 +12491,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -11595,7 +12515,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 16
         },
         {
@@ -11611,12 +12531,12 @@
           "qty": 2
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 14
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -11635,7 +12555,7 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
+          "itemId": "heavy_alloy",
           "qty": 11
         },
         {
@@ -11651,12 +12571,12 @@
           "qty": 1
         },
         {
-          "itemId": "rope",
-          "qty": 3
+          "itemId": "leather_heavy",
+          "qty": 13
         },
         {
           "itemId": "thread",
-          "qty": 6
+          "qty": 7
         }
       ],
       "output": {
@@ -11675,8 +12595,8 @@
       },
       "inputs": [
         {
-          "itemId": "scrap_metal",
-          "qty": 9
+          "itemId": "heavy_alloy",
+          "qty": 10
         },
         {
           "itemId": "electronics",
@@ -11692,7 +12612,11 @@
         },
         {
           "itemId": "thread",
-          "qty": 5
+          "qty": 7
+        },
+        {
+          "itemId": "leather_heavy",
+          "qty": 13
         }
       ],
       "output": {
@@ -11820,6 +12744,250 @@
       ],
       "output": {
         "itemId": "meat_stew",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_resin",
+      "nameKey": "recipe.craft_resin.name",
+      "descriptionKey": "recipe.craft_resin.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "wood",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "resin",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_coal",
+      "nameKey": "recipe.craft_coal.name",
+      "descriptionKey": "recipe.craft_coal.desc",
+      "requirements": {
+        "level": 1
+      },
+      "inputs": [
+        {
+          "itemId": "wood",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "coal",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_leather_medium",
+      "nameKey": "recipe.craft_leather_medium.name",
+      "descriptionKey": "recipe.craft_leather_medium.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "leather",
+          "qty": 4
+        },
+        {
+          "itemId": "resin",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "leather_medium",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_leather_heavy",
+      "nameKey": "recipe.craft_leather_heavy.name",
+      "descriptionKey": "recipe.craft_leather_heavy.desc",
+      "requirements": {
+        "level": 15
+      },
+      "inputs": [
+        {
+          "itemId": "leather_medium",
+          "qty": 5
+        },
+        {
+          "itemId": "resin",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "leather_heavy",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_steel_ingot",
+      "nameKey": "recipe.craft_steel_ingot.name",
+      "descriptionKey": "recipe.craft_steel_ingot.desc",
+      "requirements": {
+        "level": 7
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        }
+      ],
+      "output": {
+        "itemId": "steel_ingot",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_heavy_alloy",
+      "nameKey": "recipe.craft_heavy_alloy.name",
+      "descriptionKey": "recipe.craft_heavy_alloy.desc",
+      "requirements": {
+        "level": 15
+      },
+      "inputs": [
+        {
+          "itemId": "steel_ingot",
+          "qty": 5
+        }
+      ],
+      "output": {
+        "itemId": "heavy_alloy",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_grenade_f1",
+      "nameKey": "recipe.craft_grenade_f1.name",
+      "descriptionKey": "recipe.craft_grenade_f1.desc",
+      "requirements": {
+        "level": 3
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 3
+        },
+        {
+          "itemId": "coal",
+          "qty": 2
+        },
+        {
+          "itemId": "sulfur",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "grenade_f1",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_smoke_grenade",
+      "nameKey": "recipe.craft_smoke_grenade.name",
+      "descriptionKey": "recipe.craft_smoke_grenade.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
+        },
+        {
+          "itemId": "sulfur",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "smoke_grenade",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_flashbang",
+      "nameKey": "recipe.craft_flashbang.name",
+      "descriptionKey": "recipe.craft_flashbang.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "flashbang",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_molotov",
+      "nameKey": "recipe.craft_molotov.name",
+      "descriptionKey": "recipe.craft_molotov.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "wood",
+          "qty": 2
+        },
+        {
+          "itemId": "coal",
+          "qty": 1
+        },
+        {
+          "itemId": "chemicals",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "molotov",
         "qty": 1
       },
       "craftTime": 0,

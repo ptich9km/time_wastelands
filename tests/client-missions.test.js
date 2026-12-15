@@ -104,6 +104,42 @@ describe('missions screen', () => {
     expect(accept.textContent).toBe(t('ui.mission.accept'));
   });
 
+  it('renders localized kit and item rewards and a visible lock reason', async () => {
+    const rich = {
+      ...MISSION,
+      kit: [{ itemId: 'medkit', qty: 1 }],
+      rewards: {
+        ...MISSION.rewards,
+        items: [{ itemId: 'medkit', qty: 2 }],
+      },
+      canAccept: false,
+      reason: 'inventory_full',
+    };
+    api.getMissions.mockResolvedValue({
+      status: 200,
+      data: {
+        officeLocationId: 'zarya',
+        missions: [rich],
+        tokens: 0,
+        money: 10,
+        run: null,
+        latestRun: null,
+      },
+    });
+
+    await renderMissions(root, {});
+    await settle();
+
+    const card = root.querySelector('.mission-card');
+    expect(card.textContent).toContain(`${t('item.medkit.name')} ×2`);
+    expect(card.textContent).not.toContain('medkit ×2');
+    expect(card.querySelector('.mission-lock-reason').textContent).toBe(
+      t('ui.mission.error.inventory_full'),
+    );
+    expect(root.querySelector('.mission-money').textContent).toContain('10');
+    expect(root.querySelector('.mission-tokens').textContent).toContain('0');
+  });
+
   it('disables the application and shows the reason when requirements fail', async () => {
     api.getMissions.mockResolvedValue({
       status: 200,

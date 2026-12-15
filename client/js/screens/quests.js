@@ -1036,6 +1036,12 @@ export function renderQuests(root, options = {}) {
     if (res.status === 200) {
       options.onCharacterUpdated?.(res.data.character);
       messageEl.textContent = `${t('ui.quest.claimed')} ${rewardsText(res.data.rewards)}`;
+      if (res.data.city?.points > 0) {
+        messageEl.textContent += ` · ${t('ui.city.gain_short', {
+          points: res.data.city.points,
+          prosperity: res.data.city.prosperity,
+        })}`;
+      }
       await reload();
       const next = nextQuestsInChain(questId, state);
       nextQuestIds = new Set(next.map((quest) => quest.questId));

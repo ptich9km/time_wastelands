@@ -41,7 +41,6 @@ import { equippedStatBonuses } from '../game/items/stat-bonuses';
 import { normalizeQuality } from '../game/items/quality';
 import { effectiveItemForDisplay } from '../game/items/display';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
-import { isWorkshopLocation } from '../game/entities/craft';
 import { canDismantleItem, dismantleYield } from '../game/items/dismantle';
 import { addItem } from '../db/inventory-repo';
 import { applyFoodBuff, getFoodBuffBonuses } from '../game/entities/food-buffs';
@@ -230,7 +229,6 @@ function buildState(app: FastifyInstance) {
   const character = getCharacter(app.db)!;
   const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
   const city = location?.type === 'city';
-  const workshop = isWorkshopLocation(app.gameData.world, character.location_id);
   const professionBonuses = getCharacterProfessionBonuses(
     app.db,
     app.gameData.professions?.professions ?? [],
@@ -277,7 +275,8 @@ function buildState(app: FastifyInstance) {
     // buttons outside a city but the server re-checks on every write.
     workshop: {
       available: city,
-      canDismantle: workshop,
+      // v0.82: dismantling is a field action, not a workshop service.
+      canDismantle: true,
       locationId: character.location_id,
       repairResources: app.gameData.battleConfig.itemCondition.repairResources.map((cost) => ({
         ...cost,
@@ -457,12 +456,11 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
   });
 
   // Dismantle an item into fixed salvage materials (50% of resource value,
-  // never zero). Workshop-only; the source item is consumed atomically.
+  // never zero). Available anywhere (v0.82); the source item is consumed
+  // atomically.
   app.post<{ Body: unknown }>('/api/inventory/dismantle', async (req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
-    const workshop = isWorkshopLocation(app.gameData.world, character.location_id);
-    if (!workshop) return reply.status(400).send({ error: 'not_in_workshop' });
     const body = (req.body ?? {}) as { inventoryId?: unknown };
     const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
     const row = getInventory(app.db).find((entry) => entry.id === inventoryId);

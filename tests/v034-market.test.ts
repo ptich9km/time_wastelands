@@ -69,6 +69,56 @@ describe('v0.34 lots', () => {
     expect(listLots(db, SHOP.id, 'medkit')).toHaveLength(0);
   });
 
+  it('buys a player lot even when the shop never stocked the item', () => {
+    updateCharacter(db, { id: 1, money: 1000 });
+    const expected = gameData.items.items.find(
+      (item) =>
+        !SHOP.stock.some((entry) => entry.itemId === item.id)
+        && item.type === 'misc'
+        && !item.tags.some((tag) => tag.startsWith('faction:'))
+        && (!item.requirements || Object.keys(item.requirements).length === 0),
+    )!;
+    insertLot(db, {
+      shopId: SHOP.id,
+      itemId: expected.id,
+      sellerId: 2,
+      sellerName: 'B',
+      qty: 1,
+      price: 50,
+    });
+    const result = buyItem(db, gameData, SHOP.id, expected.id, 1);
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.character.money).toBe(950);
+    expect(listLots(db, SHOP.id, expected.id)).toHaveLength(0);
+  });
+
+  it('sells several units of a stack through the API', async () => {
+    updateCharacter(db, { id: 1, money: 0 });
+    const row = addItem(db, 'medkit', 3);
+    const startQty = row.qty;
+    const app = Fastify();
+    app.decorate('db', db);
+    app.decorate('gameData', gameData);
+    await app.register(shopRoutes);
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/shop/${SHOP.id}/sell`,
+      payload: { inventoryId: row.id, qty: 2 },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.json().character.money).toBeGreaterThan(0);
+    const remaining = db.prepare('SELECT qty FROM inventory WHERE id = ?').get(row.id) as { qty: number };
+    expect(remaining.qty).toBe(startQty - 2);
+    const tooMany = await app.inject({
+      method: 'POST',
+      url: `/api/shop/${SHOP.id}/sell`,
+      payload: { inventoryId: row.id, qty: startQty + 5 },
+    });
+    expect(tooMany.statusCode).toBe(400);
+    expect(tooMany.json().error).toBe('invalid_qty');
+    await app.close();
+  });
+
   it('shows every lot of an item through the API', async () => {
     insertLot(db, { shopId: SHOP.id, itemId: 'medkit', sellerId: 1, sellerName: 'A', qty: 2, price: 30 });
     insertLot(db, { shopId: SHOP.id, itemId: 'medkit', sellerId: 2, sellerName: 'B', qty: 1, price: 10 });

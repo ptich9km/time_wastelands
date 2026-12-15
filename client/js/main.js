@@ -609,6 +609,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'shop' && currentShopId) {
     renderShop(root, currentShopId, {
       onBack: () => go('location', character?.location_id ?? null),
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       initialState: getViewState(`shop:${currentShopId}`),
       onStateChange: (patch) => setViewState(`shop:${currentShopId}`, patch),
     });
@@ -682,6 +683,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderMissions(root, {
       onBack: (locationId) => go('location', locationId ?? character?.location_id),
       onBattle: (battleId) => go('battle-map', battleId),
+      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'dungeon-result' && currentDungeonResult) {
     renderDungeonResult(root, {

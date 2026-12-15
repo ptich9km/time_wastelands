@@ -24,11 +24,14 @@ import {
   joinActivity,
   getTeleports,
   teleport,
+  setHomeCity,
+  patrolCity,
+  getCityReport,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
 import { availableDungeons, loadDungeons } from '../dungeon-catalog.js';
-import { npcPortrait, spriteIcon } from '../icons.js';
+import { itemIcon, npcPortrait, spriteIcon } from '../icons.js';
 import { locationBackgroundUrl } from '../battle/backgrounds.js';
 import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
@@ -115,6 +118,7 @@ import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js'
  * @property {{ nameKey: string, descriptionKey: string, tone?: string } | null} [event]
  * @property {Record<string, string>} [npcPortraits]
  * @property {any} [radiation]
+ * @property {any} [city]
  */
 
 /**
@@ -520,6 +524,65 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
 }
 
 /**
+ * v0.89: the mayor's once-per-day report is a dismissible overlay.
+ * @param {any} report
+ */
+function showCityReport(report) {
+  const overlay = document.createElement('div');
+  overlay.className = 'city-report-overlay';
+  const box = document.createElement('div');
+  box.className = 'city-report-box panel';
+  const title = document.createElement('h3');
+  title.className = 'city-report-title';
+  title.textContent = t('ui.city.report.title', { city: t(report.nameKey) });
+  const body = document.createElement('p');
+  body.className = 'city-report-body';
+  body.textContent = t(report.messageKey, {
+    prosperity: report.prosperity,
+    crime: report.crime,
+    points: report.periodPoints ?? 0,
+    wins: report.periodCrimeWins ?? 0,
+  });
+  box.append(title, body);
+  if ((report.unlocked ?? []).length > 0) {
+    const goodsTitle = document.createElement('p');
+    goodsTitle.className = 'city-report-subtitle';
+    goodsTitle.textContent = t('ui.city.report.goods');
+    box.append(goodsTitle);
+    const list = document.createElement('div');
+    list.className = 'city-report-goods';
+    for (const entry of report.unlocked) {
+      const chip = document.createElement('span');
+      chip.className = 'city-good-chip';
+      chip.append(itemIcon(entry, '📦', 'city-good-icon'));
+      chip.append(document.createTextNode(t(entry.nameKey)));
+      list.append(chip);
+    }
+    box.append(list);
+  }
+  if (report.nextUnlock) {
+    const next = document.createElement('p');
+    next.className = 'city-next-unlock';
+    next.textContent = t('ui.city.next_unlock', {
+      item: t(report.nextUnlock.nameKey),
+      n: report.nextUnlock.minProsperity,
+    });
+    box.append(next);
+  }
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'btn city-report-close';
+  close.textContent = t('ui.city.report.close');
+  close.addEventListener('click', () => overlay.remove());
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) overlay.remove();
+  });
+  box.append(close);
+  overlay.append(box);
+  document.body.append(overlay);
+}
+
+/**
  * options: { onMap(), onQuests(), onContracts(), onTraveled(travelResult), ... }
  * @param {HTMLElement} root
  * @param {string} locationId
@@ -784,6 +847,184 @@ export function renderLocation(root, locationId, options) {
     document.body.append(overlay);
   }
 
+  /**
+   * v0.89: city prosperity panel — meters, contribution graph, home city
+   * choice and the goods unlocked by prosperity.
+   * @param {any} loc
+   * @returns {HTMLElement}
+   */
+  function buildCityPanel(loc) {
+    const city = loc.city;
+    const panel = document.createElement('section');
+    panel.className = 'city-panel';
+    if (city.prosperity <= 10) panel.classList.add('is-collapsing');
+
+    const headEl = document.createElement('div');
+    headEl.className = 'city-panel-head';
+    const title = document.createElement('h4');
+    title.textContent = t('ui.city.title');
+    headEl.append(title);
+    if (city.homeCity) {
+      const badge = document.createElement('span');
+      badge.className = 'city-home-badge';
+      badge.textContent = t('ui.city.home_badge');
+      headEl.append(badge);
+    } else if (loc.isCurrent) {
+      const homeBtn = document.createElement('button');
+      homeBtn.type = 'button';
+      homeBtn.className = 'btn btn-secondary city-home-btn';
+      homeBtn.textContent = t('ui.city.button.settle');
+      homeBtn.disabled = busy;
+      homeBtn.addEventListener('click', async () => {
+        if (busy) return;
+        busy = true;
+        errorEl.textContent = '';
+        messageEl.textContent = '';
+        const res = await setHomeCity(loc.id).catch(() => ({ status: 0, data: null }));
+        busy = false;
+        if (res.status === 200 && res.data) {
+          loc.city = res.data.city;
+          messageEl.textContent = t('ui.city.home_set', { city: t(loc.nameKey) });
+        } else {
+          errorEl.textContent = t(`ui.city.error.${res.data?.error ?? 'not_found'}`);
+        }
+        renderActions();
+      });
+      headEl.append(homeBtn);
+    }
+    panel.append(headEl);
+
+    const meters = document.createElement('div');
+    meters.className = 'city-meters';
+    for (const meter of [
+      { key: 'prosperity', value: city.prosperity, label: 'ui.city.prosperity' },
+      { key: 'crime', value: city.crime, label: 'ui.city.crime' },
+    ]) {
+      const row = document.createElement('div');
+      row.className = `city-meter city-meter-${meter.key}`;
+      const label = document.createElement('span');
+      label.className = 'city-meter-label';
+      label.textContent = t(meter.label);
+      const bar = document.createElement('div');
+      bar.className = 'city-meter-bar';
+      const fill = document.createElement('i');
+      fill.style.width = `${Math.max(0, Math.min(100, Number(meter.value) || 0))}%`;
+      bar.append(fill);
+      const value = document.createElement('b');
+      value.textContent = `${meter.value}%`;
+      row.append(label, bar, value);
+      if (meter.key === 'prosperity') {
+        row.title = t('ui.city.prosperity_tooltip', { baseline: city.baseline ?? 50 });
+      } else if (Number(meter.value) >= 70) {
+        row.classList.add('high');
+      }
+      meters.append(row);
+    }
+    panel.append(meters);
+
+    if (city.prosperity <= 10) {
+      const warn = document.createElement('p');
+      warn.className = 'city-collapse-warning';
+      warn.textContent = t('ui.city.collapsing');
+      panel.append(warn);
+    }
+
+    const contrib = document.createElement('p');
+    contrib.className = 'city-contribution-line';
+    contrib.textContent = t('ui.city.contribution', {
+      points: city.contribution?.points ?? 0,
+      sold: city.contribution?.soldValue ?? 0,
+      wins: city.contribution?.crimeWins ?? 0,
+    });
+    panel.append(contrib);
+
+    // Seven-period contribution graph.
+    const graphWrap = document.createElement('div');
+    graphWrap.className = 'city-contribution-graph';
+    const graphTitle = document.createElement('span');
+    graphTitle.className = 'city-graph-title';
+    graphTitle.textContent = t('ui.city.graph_title');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 252 64');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', t('ui.city.graph_title'));
+    const history = city.history ?? [];
+    const maxPoints = Math.max(1, ...history.map((/** @type {any} */ h) => Number(h.points) || 0));
+    const width = 25;
+    const gap = 10;
+    history.forEach((/** @type {any} */ point, /** @type {number} */ index) => {
+      const value = Number(point.points) || 0;
+      const height = Math.max(2, Math.round((value / maxPoints) * 46));
+      const x = 4 + index * (width + gap);
+      const y = 56 - height;
+      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+      rect.setAttribute('x', String(x));
+      rect.setAttribute('y', String(y));
+      rect.setAttribute('width', String(width));
+      rect.setAttribute('height', String(height));
+      rect.setAttribute('rx', '2');
+      rect.setAttribute('class', `city-graph-bar${point.current ? ' current' : ''}`);
+      const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      tip.textContent = t('ui.city.graph.tooltip', {
+        date: new Date(point.date).toLocaleDateString(),
+        points: value,
+        prosperity: point.prosperity,
+        crime: point.crime,
+      });
+      rect.append(tip);
+      svg.append(rect);
+      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      label.setAttribute('x', String(x + width / 2));
+      label.setAttribute('y', '63');
+      label.setAttribute('text-anchor', 'middle');
+      label.setAttribute('class', 'city-graph-label');
+      label.textContent = String(value);
+      svg.append(label);
+    });
+    graphWrap.append(graphTitle, svg);
+    panel.append(graphWrap);
+
+    const goods = document.createElement('div');
+    goods.className = 'city-goods';
+    const goodsLabel = document.createElement('span');
+    goodsLabel.className = 'city-goods-label';
+    goodsLabel.textContent = t('ui.city.goods_label');
+    goods.append(goodsLabel);
+    const unlocked = city.unlocked ?? [];
+    if (unlocked.length === 0) {
+      const none = document.createElement('span');
+      none.className = 'city-goods-empty';
+      none.textContent = t('ui.city.goods_none');
+      goods.append(none);
+    } else {
+      for (const entry of unlocked) {
+        const chip = document.createElement('span');
+        chip.className = 'city-good-chip';
+        chip.append(itemIcon(entry, '📦', 'city-good-icon'));
+        chip.append(document.createTextNode(t(entry.nameKey)));
+        chip.title = t('ui.city.goods_unlocked_at', { n: entry.minProsperity });
+        goods.append(chip);
+      }
+    }
+    panel.append(goods);
+
+    if (city.nextUnlock) {
+      const next = document.createElement('p');
+      next.className = 'city-next-unlock';
+      next.textContent = t('ui.city.next_unlock', {
+        item: t(city.nextUnlock.nameKey),
+        n: city.nextUnlock.minProsperity,
+      });
+      panel.append(next);
+    }
+
+    const hint = document.createElement('p');
+    hint.className = 'city-hint';
+    hint.textContent = city.homeCity ? t('ui.city.hint_home') : t('ui.city.hint');
+    panel.append(hint);
+    return panel;
+  }
+
   function renderActions() {
     actionsEl.replaceChildren();
     if (!currentLoc || !character) return;
@@ -824,6 +1065,33 @@ export function renderLocation(root, locationId, options) {
       }
     }
     actionsEl.append(status);
+
+    // v0.89: city prosperity, home city and contribution graph.
+    if (loc.type === 'city' && loc.city) {
+      actionsEl.append(buildCityPanel(loc));
+      if (loc.isCurrent && options.onBattle && loc.city.canPatrol) {
+        const patrolBtn = makeButton(t('ui.city.button.patrol'), busy, async () => {
+          if (busy) return;
+          busy = true;
+          errorEl.textContent = '';
+          messageEl.textContent = '';
+          renderActions();
+          const res = await patrolCity(loc.id, getLang()).catch(() => ({
+            status: 0,
+            data: null,
+          }));
+          busy = false;
+          if (res.status === 201 && res.data?.battleId) {
+            options.onBattle?.(res.data.battleId);
+            return;
+          }
+          errorEl.textContent = t(`ui.city.error.${res.data?.error ?? 'not_found'}`);
+          renderActions();
+        });
+        patrolBtn.classList.add('city-patrol-btn');
+        actionsEl.append(patrolBtn);
+      }
+    }
 
     // v0.21: procedural points of interest. The outcome is hidden until the
     // player spends the search: a cache pays loot, an ambush starts a battle.
@@ -1803,6 +2071,7 @@ export function renderLocation(root, locationId, options) {
       catalog,
       questRes,
       teleportRes,
+      cityReportRes,
     ] = await Promise.all([
       getLocation(locationId),
       getWorld(),
@@ -1812,6 +2081,7 @@ export function renderLocation(root, locationId, options) {
       loadDungeons(),
       getQuests().catch(() => ({ status: 0, data: null })),
       getTeleports().catch(() => ({ status: 0, data: null })),
+      getCityReport().catch(() => ({ status: 0, data: null })),
     ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
@@ -2124,5 +2394,7 @@ export function renderLocation(root, locationId, options) {
       onBattle: options.onBattle,
       onOpenLocation: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
     });
+    const report = cityReportRes?.data?.report;
+    if (report) showCityReport(report);
   })();
 }

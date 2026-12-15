@@ -108,22 +108,68 @@ describe('v0.54 mission waves', () => {
     expect(away).toEqual({ ok: false, error: 'not_at_office' });
   });
 
-  it('wins a survive mission when the required round is reached', () => {
-    const { state, runId } = startMission('clear_warehouse');
+  it('never wins a survive mission by passing enemy turns', () => {
+    const { state } = startMission('caravan_escort');
     expect(state.context.missionObjective).toBe('survive');
-    expect(state.context.missionObjectiveRounds).toBe(4);
-    const result = processBattleAction({
+    expect(state.context.missionObjectiveRounds).toBe(3);
+    // v0.85: holding out for the old round count with living enemies no
+    // longer completes the operation.
+    const passed = processBattleAction({
       db,
       gameData,
-      state: { ...state, round: 3 },
+      state: { ...state, round: 12 },
       action: { type: 'endTurn' },
       lang: 'ru',
       rng: () => 0.9,
     });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.state.status).toBe('victory');
+    expect(passed.ok).toBe(true);
+    if (!passed.ok) return;
+    expect(passed.state.status).toBe('active');
+  });
+
+  it('completes a survive mission only after every wave is killed', () => {
+    const { state, runId } = startMission('caravan_escort');
+    let current = state;
+    for (let wave = 0; wave < 3; wave += 1) {
+      current = killMobs(current);
+      const result = processBattleAction({
+        db,
+        gameData,
+        state: current,
+        action: { type: 'endTurn' },
+        lang: 'ru',
+        rng: () => 0.9,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      current = result.state;
+      if (wave < 2) expect(current.status).toBe('active');
+    }
+    expect(current.status).toBe('victory');
+    expect(current.context.missionWave).toBe(2);
     expect(getMissionRunById(db, runId)?.status).toBe('completed');
+    // The final enemy turn must not bump the round or append a new round_start
+    // line after the victory entry.
+    expect(current.log[current.log.length - 1]?.text).not.toContain('Раунд');
+  });
+
+  it('rat-clearing missions require killing the enemies, not passing turns', () => {
+    for (const id of ['clear_warehouse', 'start_medic_shift', 'rusty_factory_shift']) {
+      const mission = gameData.missions!.missions.find((entry) => entry.id === id)!;
+      expect(mission.objective?.type ?? 'eliminate', id).toBe('eliminate');
+    }
+    const { state } = startMission('clear_warehouse');
+    const passed = processBattleAction({
+      db,
+      gameData,
+      state: { ...state, round: 10 },
+      action: { type: 'endTurn' },
+      lang: 'ru',
+      rng: () => 0.9,
+    });
+    expect(passed.ok).toBe(true);
+    if (!passed.ok) return;
+    expect(passed.state.status).toBe('active');
   });
 
   it('extends the map and spawns the next room after a wave dies', () => {

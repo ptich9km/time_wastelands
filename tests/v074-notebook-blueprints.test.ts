@@ -27,7 +27,7 @@ function pngSize(file: string): { width: number; height: number } {
 describe('v0.74 notebook blueprint art', () => {
   it('ships a 96x96 pen sketch for every recipe output', () => {
     const outputs = new Set(recipes.map((recipe) => recipe.output.itemId));
-    expect(outputs.size).toBe(392);
+    expect(outputs.size).toBe(402);
     for (const itemId of outputs) {
       const file = path.join(ROOT, 'client/assets/icons/sketches', `${itemId}.png`);
       expect(fs.existsSync(file), itemId).toBe(true);

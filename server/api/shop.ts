@@ -30,6 +30,7 @@ import {
 } from '../db/shop-lot-repo';
 import { updateCharacter } from '../db/character-repo';
 import type { Shop } from '../schemas/shops';
+import { shopCitySummary } from '../game/world/city-prosperity';
 
 function serializeItem(
   app: FastifyInstance,
@@ -56,6 +57,7 @@ function serializeItem(
     icon: item.icon,
     ...(item.iconImage ? { iconImage: item.iconImage } : {}),
     rarity: item.rarity,
+    basePrice: item.price,
     tags: item.tags,
     factionId: factionId ?? null,
     requiredRep,
@@ -188,6 +190,7 @@ function serializeShop(
       armorMultiplier: sellContext.armorMultiplier,
       rates: sellRates,
     },
+    city: shopCitySummary(app.db, app.gameData, shop),
     items: visibleIds
       .map((itemId) =>
         serializeItem(
@@ -264,24 +267,42 @@ export async function shopRoutes(app: FastifyInstance): Promise<void> {
       if ('status' in resolved) {
         return reply.status(resolved.status).send({ error: resolved.error });
       }
-      const body = (req.body ?? {}) as { inventoryId?: unknown };
+      const body = (req.body ?? {}) as { inventoryId?: unknown; qty?: unknown };
       const inventoryId = Number(body.inventoryId);
       if (!Number.isInteger(inventoryId)) {
         return reply.status(400).send({ error: 'not_found' });
       }
-
-      const result = sellItem(app.db, app.gameData, resolved.shop.id, inventoryId);
-      if (!result.ok) {
-        const status = result.error === 'not_found' ? 404 : 400;
-        return reply.status(status).send({ error: result.error });
+      const qty = body.qty === undefined ? 1 : Number(body.qty);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 999) {
+        return reply.status(400).send({ error: 'invalid_qty' });
       }
+      const row = app.db
+        .prepare('SELECT qty FROM inventory WHERE id = ?')
+        .get(inventoryId) as { qty: number } | undefined;
+      if (!row) return reply.status(404).send({ error: 'not_found' });
+      if (qty > row.qty) return reply.status(400).send({ error: 'invalid_qty' });
+
+      // v0.86: sell N units of a stack by repeating the atomic single-unit
+      // sale; the response carries the total payout.
+      let result: ReturnType<typeof sellItem> | undefined;
+      let total = 0;
+      for (let i = 0; i < qty; i += 1) {
+        result = sellItem(app.db, app.gameData, resolved.shop.id, inventoryId);
+        if (!result.ok) {
+          const status = result.error === 'not_found' ? 404 : 400;
+          return reply.status(status).send({ error: result.error });
+        }
+        total += result.price;
+      }
+      if (!result || !result.ok) return reply.status(400).send({ error: 'not_sellable' });
       const states = prepareShopStock(app.db, app.gameData, resolved.shop);
       const offers = ensureShopOffers(app.db, app.gameData, resolved.shop);
       return {
         character: result.character,
         inventory: result.inventory,
         shop: serializeShop(app, resolved.shop, states, offers),
-        price: result.price,
+        price: total,
+        city: result.ok ? (result.city ?? null) : null,
       };
     },
   );

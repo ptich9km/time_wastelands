@@ -152,6 +152,10 @@ function seedAgentStock(
     addAgentItem(db, agentId, 'polymer', 4);
     addAgentItem(db, agentId, 'sulfur', 2);
     addAgentItem(db, agentId, 'wood', 4);
+    // v0.88: graded-material recipes also need leather, resin and coal.
+    addAgentItem(db, agentId, 'leather', 2);
+    addAgentItem(db, agentId, 'resin', 2);
+    addAgentItem(db, agentId, 'coal', 2);
   }
 }
 

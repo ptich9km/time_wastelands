@@ -1041,7 +1041,7 @@ export async function renderBattleMap(container, battleId, options = {}) {
                           BUTTON_ICONS[key]
                             ? `<img class="ui-icon" src="/assets/icons/ui/${BUTTON_ICONS[key]}.png" alt="">`
                             : ''
-                        }${t(`ui.battle.button.${key}`)}<span class="battle-btn-cost"></span></button>`,
+                        }<span class="battle-btn-label">${t(`ui.battle.button.${key}`)}</span><span class="battle-btn-cost"></span></button>`,
                     )
                     .join('')}
                 </div>
@@ -1258,32 +1258,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   /** @type {ReturnType<typeof setTimeout> | null} */
   let endTurnHintTimer = null;
 
-  /** @type {ReturnType<typeof setTimeout> | null} */
-  let cameraTimer = null;
   // v0.71: animated gathering cursor state.
   /** @type {ReturnType<typeof setInterval> | null} */
   let gatherCursorTimer = null;
   let gatherCursorFrame = 0;
   /** @type {string | null} */
   let gatherCursorItem = null;
-
-  /**
-   * Shakes the field for one impact. 1 is a recoil tick, 2 a heavy hit.
-   * The attribute is cleared and re-applied so repeated hits of the same
-   * strength restart the CSS animation instead of silently continuing.
-   * @param {1 | 2} strength
-   */
-  function cameraKick(strength) {
-    if (!mapShell) return;
-    delete mapShell.dataset.shake;
-    void mapShell.offsetWidth;
-    mapShell.dataset.shake = String(strength);
-    if (cameraTimer !== null) clearTimeout(cameraTimer);
-    cameraTimer = setTimeout(() => {
-      cameraTimer = null;
-      delete mapShell.dataset.shake;
-    }, strength === 2 ? 280 : 180);
-  }
 
   /** Warm edge flash: reads as the moment damage lands, not as a light source. */
   function impactFlash() {
@@ -1403,10 +1383,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (resultTimer !== null) {
       clearTimeout(resultTimer);
       resultTimer = null;
-    }
-    if (cameraTimer !== null) {
-      clearTimeout(cameraTimer);
-      cameraTimer = null;
     }
     stopSocket();
     document.removeEventListener('keydown', onBattleKeydown);
@@ -2329,7 +2305,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       const waveMob = [...state.participants]
         .reverse()
         .find((participant) => participant.kind === 'mob' && participant.hp > 0);
-      if (waveMob) ui.mapView?.centerOn?.(waveMob.hex);
+      if (waveMob) ui.mapView?.centerOn?.(waveMob.hex, 'smooth');
     }
     if (state.status !== 'active' && previousStatus === 'active') clearMode();
   }
@@ -2382,7 +2358,6 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (effects.playerFire) {
       const player = ui.state ? playerOf(ui.state) : null;
       audio.playWeaponFire(weaponInfoFor(player));
-      cameraKick(1);
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
     // Projectiles and tracers are drawn first; the renderer delays the impact
@@ -2488,7 +2463,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         // player getting hit and every explosion. Shaking on every hit to a
         // mob would make a normal burst fire unreadable.
         if (!hit.burn && (hit.explosion || hit.participant.id === localPlayerId)) {
-          cameraKick(2);
+          // v0.84: the whole-field translate shake read as the screen jumping
+          // during a skipped turn when an enemy hit landed. Keep the warm
+          // impact flash and the local hex/damage feedback; no camera kick.
           impactFlash();
         }
         if (hit.damage !== null) {
@@ -3825,16 +3802,22 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       case 'ability':
         openAbilities();
         break;
-      case 'tactical':
+      case 'tactical': {
         ui.tactical = !ui.tactical;
         if (!ui.tactical) clearPlan();
         btn.classList.toggle('active', ui.tactical);
-        btn.textContent = ui.tactical
-          ? t('ui.battle.button.tactical_off')
-          : t('ui.battle.button.tactical');
+        // v0.85: update only the label span; replacing textContent used to
+        // destroy the button icon and the AP cost badge, then change width.
+        const label = btn.querySelector('.battle-btn-label');
+        if (label) {
+          label.textContent = ui.tactical
+            ? t('ui.battle.button.tactical_off')
+            : t('ui.battle.button.tactical');
+        }
         renderPlan();
         redraw();
         break;
+      }
       case 'flee':
         doAction({ type: 'flee' });
         break;
@@ -4051,7 +4034,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   const worldRes = await getWorld().catch(() => ({ status: 0, data: null }));
   worldLocations = worldRes.data?.locations ?? [];
   renderMute();
-  loadWeaponBurst();
-  loadAbilities();
+  // v0.85: load weapon/ability details before the first battle state arrives,
+  // so AP cost badges and quickbar slots do not change width/height on a
+  // delayed redraw and resize the height-fitted map.
+  await Promise.all([loadWeaponBurst(), loadAbilities()]);
   connect();
 }

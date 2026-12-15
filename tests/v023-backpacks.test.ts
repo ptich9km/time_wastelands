@@ -64,7 +64,10 @@ describe('v0.23 backpack data', () => {
     expect(thread.inputs).toEqual([{ itemId: 'plant_fiber', qty: 1 }]);
     expect(thread.output).toEqual({ itemId: 'thread', qty: 2 });
     expect(thread.starter).toBe(false);
-    expect(leather.inputs).toEqual([{ itemId: 'rat_pelt', qty: 1 }]);
+    expect(leather.inputs).toEqual([
+      { itemId: 'rat_pelt', qty: 1 },
+      { itemId: 'resin', qty: 1 },
+    ]);
     expect(leather.output).toEqual({ itemId: 'leather', qty: 1 });
     expect(rope.inputs).toEqual([{ itemId: 'thread', qty: 2 }]);
     expect(rope.output).toEqual({ itemId: 'rope', qty: 1 });
@@ -278,6 +281,7 @@ describe('v0.23 crafting the chain', () => {
     addItem(db, 'duffel_bag', 1, 'backpack');
     insertKnownRecipe(db, 'craft_leather');
     addItem(db, 'rat_pelt', 1);
+    addItem(db, 'resin', 1);
     const result = craft(db, character, 'craft_leather', recipes, {
       world: gameData.world,
       items,

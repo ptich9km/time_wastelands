@@ -156,6 +156,7 @@ export function restockIfNeeded(
   const trendIndex = shop.stock.length > 0 ? Math.floor(rng() * shop.stock.length) : -1;
   const restockedAt = new Date(now).toISOString();
   const byItem = new Map(rows.map((row) => [row.itemId, row]));
+  const stockIds = new Set(shop.stock.map((entry) => entry.itemId));
   for (const [i, entry] of shop.stock.entries()) {
     // v0.31: the NPC tops up only its own part; player supply stays forever.
     const playerStock = byItem.get(entry.itemId)?.playerStock ?? 0;
@@ -165,6 +166,14 @@ export function restockIfNeeded(
       trend: i === trendIndex ? 1 : 0,
       restockedAt,
     });
+  }
+  // v0.89: prosperity-gated resource rows are not in data/shops.json; refresh
+  // their timestamp too, otherwise needsRestock() would never become false.
+  for (const row of rows) {
+    if (stockIds.has(row.itemId)) continue;
+    db.prepare(
+      'UPDATE shop_state SET restocked_at = ? WHERE shop_id = ? AND item_id = ?',
+    ).run(restockedAt, shop.id, row.itemId);
   }
   return getShopState(db, shop.id);
 }

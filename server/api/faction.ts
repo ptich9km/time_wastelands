@@ -62,6 +62,18 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
       nameKey: scroll?.nameKey ?? `item.${offer.itemId}.name`,
       weaponNameKey: weapon?.nameKey ?? `item.${offer.weaponId}.name`,
       ...(scroll?.iconImage ? { iconImage: scroll.iconImage } : {}),
+      ...(weapon?.iconImage ? { weaponIconImage: weapon.iconImage } : {}),
+      ...(weapon && weapon.type === 'weapon'
+        ? {
+            weaponCategory: weapon.weaponCategory,
+            ammoType: weapon.ammoType ?? null,
+            damage: weapon.damage,
+            burst: weapon.burst,
+            range: weapon.range,
+            apCost: weapon.apCost,
+            tags: weapon.tags,
+          }
+        : {}),
       ownedTokens: owned,
       standing,
       atBase,
@@ -174,6 +186,7 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
       itemId,
       frontTokens: getFrontTokens(app.db),
       inventory: getInventory(app.db),
+      character: getCharacter(app.db),
       blueprints: serializeBlueprints(app),
     };
   });

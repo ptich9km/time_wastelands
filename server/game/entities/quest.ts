@@ -68,6 +68,9 @@ export interface StartQuestOptions {
   choiceId?: string;
 }
 
+import type { WorldFile } from '../../schemas/world';
+import { recordCityCivicContribution, type CityContributionResult } from '../world/city-prosperity';
+
 export interface QuestClaimDeps {
   levelTable?: LevelTable;
   xpConfig?: XpConfig;
@@ -75,6 +78,9 @@ export interface QuestClaimDeps {
   professionBonuses?: { maxHpFlat?: number; apFlat?: number };
   // v0.5: item definitions let claimQuest grant weapons/armor as unique rows.
   items?: Item[];
+  // v0.89: city prosperity hook: NPC locations and the world file.
+  world?: WorldFile;
+  npcs?: Array<{ id: string; locationId: string }>;
 }
 
 export interface QuestClaimRewards extends QuestRewards {
@@ -89,7 +95,7 @@ export type ClaimQuestError =
   | 'inventory_full'
   | 'needs_backpack';
 export type ClaimQuestResult =
-  | { ok: true; rewards: QuestClaimRewards }
+  | { ok: true; rewards: QuestClaimRewards; city?: CityContributionResult | null }
   | { ok: false; error: ClaimQuestError };
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
@@ -669,7 +675,29 @@ export function claimQuest(
        WHERE character_id = ? AND quest_id = ?`,
     ).run(current.id, questId);
 
-    return { ok: true, rewards };
+    let city: CityContributionResult | null = null;
+    if (deps.world && deps.npcs) {
+      const giver = deps.npcs.find((npc) => npc.id === quest.giverNpcId);
+      const cityLoc = giver?.locationId;
+      const cityLocation = deps.world.locations.find((entry) => entry.id === cityLoc);
+      if (cityLocation?.type === 'city') {
+        const basePoints = Math.max(
+          5,
+          Math.min(
+            50,
+            Math.round((quest.rewards.xp ?? 0) / 5 + (quest.rewards.money ?? 0) / 20),
+          ),
+        );
+        city = recordCityCivicContribution(
+          db,
+          { world: deps.world, items: { version: '', items: deps.items ?? [] } },
+          cityLocation.id,
+          basePoints,
+        );
+      }
+    }
+
+    return { ok: true, rewards, ...(city ? { city } : {}) };
   });
 
   return apply();

@@ -72,9 +72,10 @@ interface DefeatedPerson {
 }
 
 /**
- * Finds defeated human enemies in a finished battle. Animals, robots and
- * spores do not count as people; location actors, agents, patrols and enemy
- * players do (they carry the `human` tag or kind `player`).
+ * Finds defeated people in a finished battle. Ordinary human-tagged mobs
+ * (bandits, cultists, marauders) are hostile wildlife of the wasteland and
+ * killing them in a normal fight is not murder; location actors, simulated
+ * players (agents), faction patrols/garrisons and enemy players are people.
  */
 export function defeatedPeople(
   state: BattleState,
@@ -92,13 +93,14 @@ export function defeatedPeople(
       continue;
     }
     if (participant.kind !== 'mob') continue;
+    const refId = participant.refId ?? '';
+    const isPerson =
+      refId.startsWith('actor_') ||
+      refId.startsWith('agent_') ||
+      refId.startsWith('garrison_') ||
+      refId.endsWith('_patrol');
+    if (!isPerson) continue;
     const mob = mobs.find((entry) => entry.id === participant.refId);
-    const isHuman = Boolean(mob?.tags.includes('human'));
-    const isBareActor =
-      participant.refId?.startsWith('actor_') ||
-      participant.refId?.startsWith('agent_') ||
-      participant.refId?.startsWith('garrison_');
-    if (!isHuman && !isBareActor) continue;
     count += 1;
     if (!targetName && !targetNameKey && mob?.nameKey) targetNameKey = mob.nameKey;
   }

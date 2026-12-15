@@ -681,3 +681,48 @@ CREATE TABLE IF NOT EXISTS character_buffs (
   expires_at TEXT NOT NULL,
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
+
+
+-- v0.89: city prosperity and player contribution. A character settles in one
+-- favourite city; selling resources and fighting crime there raise its
+-- prosperity, which in turn unlocks extra crafting materials on shop shelves.
+CREATE TABLE IF NOT EXISTS character_home_city (
+  character_id INTEGER PRIMARY KEY,
+  location_id TEXT NOT NULL,
+  chosen_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS city_prosperity (
+  location_id TEXT PRIMARY KEY,
+  prosperity INTEGER NOT NULL DEFAULT 50 CHECK (prosperity >= 0 AND prosperity <= 100),
+  crime INTEGER NOT NULL DEFAULT 20 CHECK (crime >= 0 AND crime <= 100),
+  updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS character_city_contribution (
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  points INTEGER NOT NULL DEFAULT 0,
+  sold_value INTEGER NOT NULL DEFAULT 0,
+  crime_wins INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL,
+  PRIMARY KEY (character_id, location_id)
+);
+
+CREATE TABLE IF NOT EXISTS character_city_history (
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  period INTEGER NOT NULL,
+  points INTEGER NOT NULL DEFAULT 0,
+  sold_value INTEGER NOT NULL DEFAULT 0,
+  crime_wins INTEGER NOT NULL DEFAULT 0,
+  PRIMARY KEY (character_id, location_id, period)
+);
+
+CREATE TABLE IF NOT EXISTS city_history (
+  location_id TEXT NOT NULL,
+  period INTEGER NOT NULL,
+  prosperity INTEGER NOT NULL,
+  crime INTEGER NOT NULL,
+  PRIMARY KEY (location_id, period)
+);

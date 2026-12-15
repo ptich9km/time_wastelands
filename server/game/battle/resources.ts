@@ -13,8 +13,30 @@ export const RESOURCE_IDS = [
 ] as const;
 export type ResourceId = (typeof RESOURCE_IDS)[number];
 
+// v0.88: graded material drops. Base RESOURCE_IDS keeps the old five rolls and
+// pity keys; metal/leather spreads add higher-grade items on top.
+export const GRADED_METAL_IDS = ['scrap_metal', 'steel_ingot', 'heavy_alloy'] as const;
+export const GRADED_LEATHER_IDS = ['leather', 'leather_medium', 'leather_heavy'] as const;
+export const CRAFT_MATERIAL_IDS = [
+  'leather_medium',
+  'leather_heavy',
+  'steel_ingot',
+  'heavy_alloy',
+  'resin',
+  'coal',
+] as const;
+export const ALL_RESOURCE_ITEM_IDS = [
+  ...RESOURCE_IDS,
+  ...CRAFT_MATERIAL_IDS,
+  'leather',
+] as const;
+export type MaterialDropId =
+  | ResourceId
+  | (typeof GRADED_METAL_IDS)[number]
+  | (typeof GRADED_LEATHER_IDS)[number];
+
 export interface ResourceDrop {
-  itemId: ResourceId;
+  itemId: MaterialDropId;
   qty: number;
 }
 
@@ -53,6 +75,59 @@ export function mobDanger(mob: Mob, options: ResourceRollOptions = {}): number {
   if (options.isElite) danger += 2;
   if (options.isGolden) danger += 3;
   return danger;
+}
+
+/** Band index: 0 = levels 1..6, 1 = 7..14, 2 = 15+. */
+function materialBand(level: number): 0 | 1 | 2 {
+  if (level <= 6) return 0;
+  if (level <= 14) return 1;
+  return 2;
+}
+
+/**
+ * Metal quality spread. Low-level mobs mostly drop scrap; mid-level mobs add
+ * steel; high-level mobs spread between all three grades. Danger (elite,
+ * golden, boss) shifts mass upward.
+ */
+export function metalGradeFor(
+  level: number,
+  danger = 0,
+  rng: () => number = Math.random,
+): (typeof GRADED_METAL_IDS)[number] {
+  const band = materialBand(level);
+  const hazard = Math.min(0.35, danger * 0.04);
+  const heavyBase = band === 0 ? 0.02 : band === 1 ? 0.05 : 0.25;
+  const steelBase = band === 0 ? 0.10 : band === 1 ? 0.30 : 0.45;
+  const heavy = Math.min(0.6, heavyBase + hazard * 0.2);
+  const steel = Math.min(0.7 - heavy, steelBase + hazard * 0.5);
+  const scrap = Math.max(0.05, 1 - steel - heavy);
+  const total = scrap + steel + heavy;
+  const roll = rng() * total;
+  if (roll < scrap) return GRADED_METAL_IDS[0];
+  if (roll < scrap + steel) return GRADED_METAL_IDS[1];
+  return GRADED_METAL_IDS[2];
+}
+
+/** Leather grade follows the mob's level band (simple / medium / heavy). */
+export function leatherGradeFor(
+  level: number,
+  danger = 0,
+  rng: () => number = Math.random,
+): (typeof GRADED_LEATHER_IDS)[number] {
+  let band = materialBand(level);
+  if (band < 2 && danger >= 5 && rng() < 0.25) band += 1;
+  return GRADED_LEATHER_IDS[band];
+}
+
+function isLeatherMob(mob: Mob): boolean {
+  const tags = mob.tags;
+  return (
+    tags.includes('animal') ||
+    tags.includes('insect') ||
+    tags.includes('rodent') ||
+    tags.includes('bear') ||
+    tags.includes('dog')
+  );
 }
 
 function biasFor(id: ResourceId, mob: Mob): number {
@@ -110,7 +185,28 @@ export function rollResourceDrops(
     const chance = Math.min(0.85, (baseChance + biasFor(itemId, mob)) * dropMult);
     if (rng() >= chance) continue;
     const qty = minQty + Math.floor(rng() * (maxQty - minQty + 1));
-    drops.push({ itemId, qty: Math.max(1, qty) });
+    if (itemId === 'scrap_metal') {
+      // v0.88: metal drops carry the quality spread.
+      drops.push({
+        itemId: metalGradeFor(mob.level, danger, rng),
+        qty: Math.max(1, qty),
+      });
+    } else {
+      drops.push({ itemId, qty: Math.max(1, qty) });
+    }
+  }
+  // v0.88: animals also yield hides/leather of their level band; higher
+  // grades are not craft-only.
+  if (isLeatherMob(mob)) {
+    const leatherChance = Math.min(
+      0.7,
+      (0.35 + mob.level * 0.01 + danger * 0.02) * dropMult,
+    );
+    if (rng() < leatherChance) {
+      const grade = leatherGradeFor(mob.level, danger, rng);
+      const leatherQty = 1 + Math.floor((mob.level + danger) / 9);
+      drops.push({ itemId: grade, qty: Math.max(1, leatherQty) });
+    }
   }
   // Pity roll: keeps "only a rat pelt" from happening while staying random.
   if (drops.length === 0) {

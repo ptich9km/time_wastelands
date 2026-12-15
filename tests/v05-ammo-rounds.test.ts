@@ -49,6 +49,7 @@ describe('v0.5 ammo rounds', () => {
     setItemRounds(db, row.id, 1, 3);
     addItem(db, 'scrap_metal', 2);
     addItem(db, 'sulfur', 1);
+    addItem(db, 'coal', 1);
     const result = craft(
       db,
       getCharacter(db)!,
@@ -249,6 +250,7 @@ describe('v0.5 ammo rounds', () => {
     insertKnownRecipe(db, 'craft_ammo_light');
     addItem(db, 'scrap_metal', 2);
     addItem(db, 'sulfur', 1);
+    addItem(db, 'coal', 1);
     const result = craft(
       db,
       getCharacter(db)!,

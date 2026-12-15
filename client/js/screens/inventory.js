@@ -835,9 +835,11 @@ function mountInventory(host, options, embedded) {
     dismantleLabel.className = 'sr-only';
     dismantleLabel.textContent = t('ui.inventory.button.dismantle');
     dismantleBtn.append(dismantleLabel);
-    const inWorkshop = state.workshop?.canDismantle === true;
-    dismantleBtn.disabled = !inWorkshop || !canDismantle;
-    if (!inWorkshop) dismantleBtn.title = t('ui.inventory.error.not_in_workshop');
+    // v0.82: dismantling works from any location; only the item itself can
+    // block it.
+    const dismantleAvailable = state.workshop?.canDismantle !== false;
+    dismantleBtn.disabled = !dismantleAvailable || !canDismantle;
+    if (!dismantleAvailable) dismantleBtn.title = t('ui.inventory.error.not_in_workshop');
     else if (!canDismantle) dismantleBtn.title = t('ui.inventory.error.not_dismantlable');
     else dismantleBtn.title = t('ui.inventory.button.dismantle');
     dismantleBtn.addEventListener('click', async () => {

@@ -608,6 +608,9 @@ export function renderCraft(root, options = {}) {
   // v0.26: workshop training catalog (recipes for sale).
   /** @type {CraftTrainingOffer[]} */
   let training = [];
+  // v0.87: compact training browser state (search + known/unknown filter).
+  let trainingSearch = '';
+  let trainingFilter = 'all';
   // v0.70: cooking skill summary (skill growth + next unlock).
   /** @type {any} */
   let cooking = null;
@@ -1476,17 +1479,67 @@ export function renderCraft(root, options = {}) {
       return;
     }
 
-    const sorted = [...training].sort((a, b) => {
-      if (a.known !== b.known) return a.known ? 1 : -1;
-      const priceA = a.price ?? 0;
-      const priceB = b.price ?? 0;
-      if (priceA !== priceB) return priceA - priceB;
-      return t(a.nameKey).localeCompare(t(b.nameKey));
-    });
+    const toolbar = document.createElement('div');
+    toolbar.className = 'craft-training-toolbar';
+    const search = document.createElement('input');
+    search.type = 'search';
+    search.className = 'craft-training-search';
+    search.placeholder = t('ui.craft.training.search');
+    search.setAttribute('aria-label', t('ui.craft.training.search'));
+    search.value = trainingSearch;
     const table = document.createElement('div');
-    table.className = 'craft-training';
-    for (const offer of sorted) table.append(buildTrainingRow(offer));
-    list.append(table);
+    table.className = 'craft-training compact-window';
+
+    const renderRows = () => {
+      table.replaceChildren();
+      const sorted = [...training]
+        .filter((offer) => {
+          if (trainingFilter === 'unknown' && offer.known) return false;
+          if (trainingFilter === 'known' && !offer.known) return false;
+          if (!trainingSearch) return true;
+          const hay = `${t(offer.nameKey)} ${offer.output ? itemName(offer.output.itemId) : ''} ${offer.recipeId}`.toLowerCase();
+          return hay.includes(trainingSearch);
+        })
+        .sort((a, b) => {
+          if (a.known !== b.known) return a.known ? 1 : -1;
+          const priceA = a.price ?? 0;
+          const priceB = b.price ?? 0;
+          if (priceA !== priceB) return priceA - priceB;
+          return t(a.nameKey).localeCompare(t(b.nameKey));
+        });
+      if (sorted.length === 0) {
+        const empty = document.createElement('p');
+        empty.className = 'location-meta';
+        empty.textContent = t('ui.filter.empty');
+        table.append(empty);
+        return;
+      }
+      for (const offer of sorted) table.append(buildTrainingRow(offer));
+    };
+
+    search.addEventListener('input', () => {
+      trainingSearch = search.value.trim().toLowerCase();
+      renderRows();
+    });
+    toolbar.append(search);
+    for (const key of ['all', 'unknown', 'known']) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `btn btn-secondary craft-training-filter${trainingFilter === key ? ' active' : ''}`;
+      btn.dataset.filter = key;
+      btn.textContent = t(`ui.craft.training.filter.${key}`);
+      btn.addEventListener('click', () => {
+        trainingFilter = key;
+        for (const other of toolbar.querySelectorAll('.craft-training-filter')) {
+          const otherBtn = /** @type {HTMLButtonElement} */ (other);
+          otherBtn.classList.toggle('active', otherBtn.dataset.filter === key);
+        }
+        renderRows();
+      });
+      toolbar.append(btn);
+    }
+    renderRows();
+    list.append(toolbar, table);
   }
 
   /**
@@ -1544,6 +1597,17 @@ export function renderCraft(root, options = {}) {
     if (!offer.canBuy && offer.error) btn.title = craftErrorText(offer);
     btn.addEventListener('click', () => learn(offer));
 
+    const tip = [
+      t(offer.nameKey),
+      offer.descriptionKey ? t(offer.descriptionKey) : '',
+      output ? itemName(output.itemId) : '',
+      offer.requirements?.level !== undefined
+        ? t('ui.craft.req_level', { level: offer.requirements.level })
+        : '',
+      price.textContent,
+      status.textContent,
+    ].filter(Boolean).join('\n');
+    row.title = tip;
     row.append(icon, main, price, status, btn);
     return row;
   }

@@ -812,24 +812,12 @@ function checkBattleEnd(
       return;
     }
   }
-  if (objective === 'survive') {
-    const rounds = state.context.missionObjectiveRounds ?? 1;
-    if (state.round >= rounds) {
-      state.status = 'victory';
-      state.result = 'victory';
-      state.phase = 'finished';
-      push('system', t('battle.log.mission_objective', lang), 'system');
-      return;
-    }
-  }
+  // v0.85: survive missions are no longer a round timer. Holding out for N
+  // rounds never finishes the operation on its own; every wave still has to
+  // be spawned and every enemy killed, exactly like an elimination mission.
   if (!enemyAlive) {
     const wave = state.context.missionWave ?? 0;
     const total = state.context.missionWaveTotal ?? 1;
-    if (objective === 'survive' && state.round < (state.context.missionObjectiveRounds ?? 1)) {
-      // Hold the field until the required round; service still spawns waves.
-      state.status = 'active';
-      return;
-    }
     if (wave + 1 < total) {
       // v0.54: the mission room has another wave. The service spawns it and
       // extends the battlefield; victory is only possible after the last wave.
@@ -2936,8 +2924,11 @@ export function runEnemyTurn(params: {
 
   checkBattleEnd(next, push, lang);
 
-  // New round bookkeeping.
-  next.round += 1;
+  // v0.85: a battle that just ended must not advance the round or announce a
+  // new round_start line after the victory/defeat log entry. Effect/cooldown
+  // ticks still run so callers that inspect the final state see them expire.
+  const battleActive = next.status === 'active';
+  if (battleActive) next.round += 1;
   next.healLimit.current = Math.min(
     next.healLimit.max,
     next.healLimit.current + next.healLimit.regenPerRound,
@@ -2976,9 +2967,11 @@ export function runEnemyTurn(params: {
   for (const participant of next.participants) {
     if (participant.kind === 'player') participant.turnDone = false;
   }
-  next.phase = next.status === 'active' ? 'player_turn' : 'finished';
+  next.phase = battleActive ? 'player_turn' : 'finished';
   next.currentActorId = firstLivingPlayer(next) ?? PLAYER_ID;
-  push('system', t('battle.log.round_start', lang, { n: next.round }), 'system');
+  if (battleActive) {
+    push('system', t('battle.log.round_start', lang, { n: next.round }), 'system');
+  }
   next.updatedAt = nowIso();
 
   return { newState: next, logEntries: entries };

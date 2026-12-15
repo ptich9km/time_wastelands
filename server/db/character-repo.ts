@@ -192,6 +192,9 @@ const CHILD_TABLES = [
   // never covered it. It is the only table where the manual list matters.
   'location_pois',
   'character_buffs',
+  'character_home_city',
+  'character_city_contribution',
+  'character_city_history',
 ] as const;
 
 /** Deletes the character and every row scoped to it, in one transaction. */

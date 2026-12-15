@@ -32,6 +32,19 @@ function resolveLang(body: unknown, query: unknown): Lang {
   return (fromBody ?? fromQuery) === 'en' ? 'en' : 'ru';
 }
 
+function serializeItemEntry(
+  app: FastifyInstance,
+  entry: { itemId: string; qty: number },
+) {
+  const item = app.gameData.items.items.find((row) => row.id === entry.itemId);
+  return {
+    ...entry,
+    nameKey: item?.nameKey ?? `item.${entry.itemId}.name`,
+    ...(item?.icon ? { icon: item.icon } : {}),
+    ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
+  };
+}
+
 /** Display shape: no mobs, no internal ids beyond what the screen needs. */
 function serializeMission(
   app: FastifyInstance,
@@ -54,7 +67,7 @@ function serializeMission(
     fee: mission.fee,
     roomsCount: mission.rooms.length,
     roomNameKeys: mission.rooms.map((room) => room.nameKey),
-    kit: mission.kit,
+    kit: mission.kit.map((entry) => serializeItemEntry(app, entry)),
     objective: mission.objective
       ? {
           type: mission.objective.type,
@@ -63,7 +76,10 @@ function serializeMission(
             : {}),
         }
       : { type: 'eliminate' },
-    rewards: mission.rewards,
+    rewards: {
+      ...mission.rewards,
+      items: mission.rewards.items.map((entry) => serializeItemEntry(app, entry)),
+    },
     completions: completions.get(mission.id) ?? 0,
     canAccept: check.ok,
     ...(check.ok ? {} : { reason: check.error }),
@@ -110,6 +126,7 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
       ),
       military,
       tokens: getMissionTokens(app.db),
+      money: character.money,
       blueprints: officeLocationId
         ? listOfficeBlueprints(app.db, app.gameData, officeLocationId).map((offer) =>
             serializeBlueprint(app, offer),
@@ -148,13 +165,12 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
   app.post<{ Body: unknown }>('/api/missions/blueprints/buy', async (req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
-    const body = (req.body ?? {}) as { offerId?: unknown; currency?: unknown };
+    const body = (req.body ?? {}) as { offerId?: unknown };
     const offerId = typeof body.offerId === 'number' ? body.offerId : Number(body.offerId);
     if (!Number.isInteger(offerId) || offerId < 1) {
       return reply.status(400).send({ error: 'not_found' });
     }
-    const currency = body.currency === 'tokens' ? 'tokens' : 'money';
-    const result = buyOfficeBlueprint(app.db, app.gameData, offerId, currency);
+    const result = buyOfficeBlueprint(app.db, app.gameData, offerId);
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return {
       itemId: result.offer.itemId,

@@ -10,6 +10,12 @@ export const SALVAGE_MATERIAL_IDS = [
   'leather',
   'thread',
   'sulfur',
+  'steel_ingot',
+  'heavy_alloy',
+  'leather_medium',
+  'leather_heavy',
+  'resin',
+  'coal',
 ] as const;
 
 export type SalvageMaterialId = (typeof SALVAGE_MATERIAL_IDS)[number];
@@ -25,6 +31,12 @@ const MATERIAL_PRICE: Record<SalvageMaterialId, number> = {
   leather: 12,
   thread: 7,
   sulfur: 15,
+  steel_ingot: 32,
+  heavy_alloy: 160,
+  leather_medium: 48,
+  leather_heavy: 240,
+  resin: 12,
+  coal: 12,
 };
 
 type Weights = Partial<Record<SalvageMaterialId, number>>;
@@ -63,12 +75,18 @@ function profileFor(item: Item): Weights {
   // Misc/resources/junk.
   if (item.id === 'plant_fiber') return { thread: 1 };
   if (item.id === 'rat_pelt') return { leather: 1 };
-  if (item.id === 'wood') return { scrap_metal: 1, thread: 1 };
+  if (item.id === 'wood') return { resin: 1, coal: 1 };
   if (item.id === 'scrap_metal') return { scrap_metal: 1 };
   if (item.id === 'polymer') return { polymer: 1 };
   if (item.id === 'sulfur') return { sulfur: 1 };
   if (item.id === 'thread') return { thread: 1 };
   if (item.id === 'leather') return { leather: 1 };
+  if (item.id === 'leather_medium') return { leather_medium: 1 };
+  if (item.id === 'leather_heavy') return { leather_heavy: 1 };
+  if (item.id === 'steel_ingot') return { steel_ingot: 1 };
+  if (item.id === 'heavy_alloy') return { heavy_alloy: 1 };
+  if (item.id === 'resin') return { resin: 1 };
+  if (item.id === 'coal') return { coal: 1 };
   if (item.id === 'rope') return { thread: 1 };
   if (item.tags.includes('hi-tech') || item.tags.includes('energy')) {
     return { polymer: 3, scrap_metal: 2, sulfur: 1 };

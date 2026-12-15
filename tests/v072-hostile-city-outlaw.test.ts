@@ -141,16 +141,17 @@ describe('v0.72 murderer/outlaw marking', () => {
 
   afterEach(() => db.close());
 
-  it('marks a character when they defeat a human and writes a chronicle kill event', () => {
+  it('marks a character when they defeat a person and writes a chronicle kill event', () => {
     const character = getCharacter(db, 1)!;
     const state = {
       status: 'victory',
       participants: [
         { kind: 'player', side: 'player', hp: 40 },
-        { kind: 'mob', side: 'enemy', hp: 0, refId: 'bandit_scout' },
+        { kind: 'mob', side: 'enemy', hp: 0, refId: 'actor_1' },
       ],
     } as unknown as BattleState;
-    const mobs = gameData.mobs.mobs.filter((mob) => mob.id === 'bandit_scout');
+    const bandit = gameData.mobs.mobs.find((mob) => mob.id === 'bandit_scout')!;
+    const mobs = [{ ...bandit, id: 'actor_1' }];
     const marked = recordPlayerMurders(db, character, state, mobs, 'ash_road');
     expect(marked).toBe(true);
     const updated = getCharacter(db, 1)!;
@@ -164,6 +165,21 @@ describe('v0.72 murderer/outlaw marking', () => {
         locationId: 'ash_road',
       },
     });
+  });
+
+  it('does not mark a character for killing ordinary human-tagged bandits', () => {
+    const character = getCharacter(db, 1)!;
+    const state = {
+      status: 'victory',
+      participants: [
+        { kind: 'player', side: 'player', hp: 40 },
+        { kind: 'mob', side: 'enemy', hp: 0, refId: 'bandit_scout' },
+      ],
+    } as unknown as BattleState;
+    const mobs = gameData.mobs.mobs.filter((mob) => mob.id === 'bandit_scout');
+    expect(recordPlayerMurders(db, character, state, mobs, 'ash_road')).toBe(false);
+    expect(isCharacterOutlaw(getCharacter(db, 1)!)).toBe(false);
+    expect(listFeedEvents(db)).toHaveLength(0);
   });
 
   it('does not mark a character for killing an animal', () => {
@@ -181,13 +197,15 @@ describe('v0.72 murderer/outlaw marking', () => {
     expect(listFeedEvents(db)).toHaveLength(0);
   });
 
-  it('integrates with syncAfterBattle for a real human victory', () => {
+  it('integrates with syncAfterBattle for a real person victory', () => {
     const character = getCharacter(db, 1)!;
+    const bandit = gameData.mobs.mobs.find((mob) => mob.id === 'bandit_scout')!;
+    const personMobs = [{ ...bandit, id: 'actor_1' }];
     const battle = buildBattleState(
       db,
       gameData.world,
       character,
-      gameData.mobs.mobs.filter((mob) => mob.id === 'bandit_scout'),
+      personMobs,
       'ru',
       gameData.items.items,
       [],
@@ -214,7 +232,7 @@ describe('v0.72 murderer/outlaw marking', () => {
         db,
         state: battle,
         items: gameData.items.items,
-        mobs: gameData.mobs.mobs.filter((mob) => mob.id === 'bandit_scout'),
+        mobs: personMobs,
         config: gameData.battleConfig,
         levelTable: gameData.levelTable,
         world: gameData.world,

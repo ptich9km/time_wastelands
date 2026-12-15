@@ -340,6 +340,46 @@
     {
       "recipeId": "craft_gauss_magnum",
       "price": 2000
+    },
+    {
+      "recipeId": "craft_resin",
+      "price": 0
+    },
+    {
+      "recipeId": "craft_coal",
+      "price": 0
+    },
+    {
+      "recipeId": "craft_leather_medium",
+      "price": 80
+    },
+    {
+      "recipeId": "craft_leather_heavy",
+      "price": 200
+    },
+    {
+      "recipeId": "craft_steel_ingot",
+      "price": 70
+    },
+    {
+      "recipeId": "craft_heavy_alloy",
+      "price": 180
+    },
+    {
+      "recipeId": "craft_grenade_f1",
+      "price": 60
+    },
+    {
+      "recipeId": "craft_smoke_grenade",
+      "price": 45
+    },
+    {
+      "recipeId": "craft_flashbang",
+      "price": 40
+    },
+    {
+      "recipeId": "craft_molotov",
+      "price": 50
     }
   ]
 }

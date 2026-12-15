@@ -86,7 +86,9 @@
         "craft_ammo_light",
         "craft_ammo_medium",
         "craft_ammo_heavy",
-        "craft_duffel_bag"
+        "craft_duffel_bag",
+        "craft_resin",
+        "craft_coal"
       ],
       "objectives": [
         {

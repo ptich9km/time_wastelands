@@ -127,12 +127,14 @@ export async function contractRoutes(app: FastifyInstance): Promise<void> {
       ),
       items: app.gameData.items.items,
       professionRanks: app.gameData.professionRanks.ranks,
+      world: app.gameData.world,
     });
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return {
       contracts: board(app) ?? [],
       character: getCharacter(app.db),
       rewards: result.rewards,
+      city: result.city ?? null,
     };
   });
 

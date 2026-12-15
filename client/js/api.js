@@ -163,6 +163,42 @@ export async function getLocation(id) {
   return { status: res.status, data };
 }
 
+/**
+ * v0.89: choose the favourite city the character has settled in.
+ * @param {string} locationId
+ */
+export async function setHomeCity(locationId) {
+  const res = await fetch('/api/city/home', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ locationId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * v0.89: start a city crime patrol battle.
+ * @param {string} cityId
+ * @param {string} lang
+ */
+export async function patrolCity(cityId, lang = 'ru') {
+  const res = await fetch(`/api/city/${encodeURIComponent(cityId)}/patrol`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ lang }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/** v0.89: read (and acknowledge) the mayor's once-per-day city report. */
+export async function getCityReport() {
+  const res = await fetch('/api/city/report');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.21: procedural points of interest on ordinary locations.
 /**
  * @param {string} poiId
@@ -493,12 +529,13 @@ export async function buyItem(shopId, itemId, qty = 1) {
 /**
  * @param {string} shopId
  * @param {number} inventoryId
+ * @param {number} [qty]
  */
-export async function sellItem(shopId, inventoryId) {
+export async function sellItem(shopId, inventoryId, qty = 1) {
   const res = await fetch(`/api/shop/${encodeURIComponent(shopId)}/sell`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inventoryId }),
+    body: JSON.stringify({ inventoryId, qty }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
@@ -871,13 +908,12 @@ export async function missionStoreBuy(offerId) {
 
 /**
  * @param {number} offerId
- * @param {'money' | 'tokens'} currency
  */
-export async function missionBlueprintBuy(offerId, currency) {
+export async function missionBlueprintBuy(offerId) {
   const res = await fetch('/api/missions/blueprints/buy', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ offerId, currency }),
+    body: JSON.stringify({ offerId }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

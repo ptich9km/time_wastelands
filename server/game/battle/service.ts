@@ -294,18 +294,16 @@ export interface ProcessActionParams {
 /** v0.55: mission objective completion checked after the whole turn resolved. */
 function missionObjectiveMet(state: BattleState): boolean {
   const objective = state.context.missionObjective ?? 'eliminate';
-  if (objective === 'assassinate') {
-    const target = state.participants.find(
-      (participant) =>
-        participant.kind === 'mob' &&
-        participant.refId === state.context.missionObjectiveTarget,
-    );
-    return Boolean(target && target.hp <= 0);
-  }
-  if (objective === 'survive') {
-    return state.round >= (state.context.missionObjectiveRounds ?? 1);
-  }
-  return false;
+  // v0.85: only assassinate ends on a non-clear condition. Eliminate and
+  // survive both finish only when the last wave is cleared, which the engine
+  // already handles through checkBattleEnd.
+  if (objective !== 'assassinate') return false;
+  const target = state.participants.find(
+    (participant) =>
+      participant.kind === 'mob' &&
+      participant.refId === state.context.missionObjectiveTarget,
+  );
+  return Boolean(target && target.hp <= 0);
 }
 
 export function processBattleAction(params: ProcessActionParams): ProcessActionResult {

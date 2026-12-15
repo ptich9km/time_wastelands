@@ -149,9 +149,15 @@ describe('v0.66 stealth aggro', () => {
   });
 
   it('leaves survive missions as a straight defence', () => {
-    const state = startStealthMission('clear_warehouse');
+    const state = startStealthMission('caravan_escort');
     expect(state.context.missionObjective).toBe('survive');
     expect(state.context.missionStealth).toBeUndefined();
+  });
+
+  it('treats the early rat-clearing missions as stealth eliminations', () => {
+    const rats = startStealthMission('clear_warehouse');
+    expect(rats.context.missionObjective ?? 'eliminate').toBe('eliminate');
+    expect(rats.context.missionStealth).toBe(true);
   });
 
   it('keeps distant enemies idle until the player enters their radius', () => {

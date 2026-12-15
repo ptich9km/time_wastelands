@@ -20934,6 +20934,114 @@
       "tags": [
         "food"
       ]
+    },
+    {
+      "id": "leather_medium",
+      "type": "misc",
+      "nameKey": "item.leather_medium.name",
+      "descriptionKey": "item.leather_medium.desc",
+      "icon": "🟫",
+      "iconImage": "/assets/icons/loot/leather_medium.png",
+      "price": 48,
+      "weight": 0.35,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting",
+        "leather"
+      ]
+    },
+    {
+      "id": "leather_heavy",
+      "type": "misc",
+      "nameKey": "item.leather_heavy.name",
+      "descriptionKey": "item.leather_heavy.desc",
+      "icon": "🟫",
+      "iconImage": "/assets/icons/loot/leather_heavy.png",
+      "price": 240,
+      "weight": 0.45,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting",
+        "leather"
+      ]
+    },
+    {
+      "id": "steel_ingot",
+      "type": "misc",
+      "nameKey": "item.steel_ingot.name",
+      "descriptionKey": "item.steel_ingot.desc",
+      "icon": "🔩",
+      "iconImage": "/assets/icons/loot/steel_ingot.png",
+      "price": 32,
+      "weight": 0.5,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting",
+        "metal"
+      ]
+    },
+    {
+      "id": "heavy_alloy",
+      "type": "misc",
+      "nameKey": "item.heavy_alloy.name",
+      "descriptionKey": "item.heavy_alloy.desc",
+      "icon": "🔩",
+      "iconImage": "/assets/icons/loot/heavy_alloy.png",
+      "price": 160,
+      "weight": 0.8,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting",
+        "metal"
+      ]
+    },
+    {
+      "id": "resin",
+      "type": "misc",
+      "nameKey": "item.resin.name",
+      "descriptionKey": "item.resin.desc",
+      "icon": "🟠",
+      "iconImage": "/assets/icons/loot/resin.png",
+      "price": 12,
+      "weight": 0.1,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting",
+        "resin"
+      ]
+    },
+    {
+      "id": "coal",
+      "type": "misc",
+      "nameKey": "item.coal.name",
+      "descriptionKey": "item.coal.desc",
+      "icon": "⚫",
+      "iconImage": "/assets/icons/loot/coal.png",
+      "price": 12,
+      "weight": 0.2,
+      "requirements": {},
+      "rarity": "common",
+      "durability": 1,
+      "tags": [
+        "resource",
+        "crafting",
+        "fuel"
+      ]
     }
   ]
 }

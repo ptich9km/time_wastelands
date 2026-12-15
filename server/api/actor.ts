@@ -71,6 +71,13 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
       if (support) applyFactionSupport(battle, support, lang);
       // Reputation is settled by service.ts after a victory, not on start.
       if (actor.factionId !== 'neutral') battle.context.factionVictimId = actor.factionId;
+      // v0.89: corsairs are city criminals; defeating them lowers city crime.
+      const actorLocation = app.gameData.world.locations.find(
+        (entry) => entry.id === actor.locationId,
+      );
+      if (actor.archetype === 'corsair' && actorLocation?.type === 'city') {
+        battle.context.crimeCityId = actor.locationId;
+      }
       createBattle(app.db, battle);
       return reply.status(201).send({
         battleId: battle.id,

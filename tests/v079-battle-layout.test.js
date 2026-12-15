@@ -21,7 +21,7 @@ describe('v0.79 battle viewport layout', () => {
     expect(CSS).toMatch(
       /body:has\(\.battle-screen\) \.battle-map-view \{[\s\S]*?width: auto !important;[\s\S]*?height: 100% !important;/,
     );
-    expect(CSS).toContain('overflow-x: auto;');
+    expect(CSS).toContain('overflow-x: scroll;');
     expect(CSS).toContain('body:has(.battle-screen) {');
     expect(CSS).toContain('overflow: hidden;');
   });
@@ -61,8 +61,55 @@ describe('v0.80 hover stability details', () => {
     expect(RENDER).toContain('if (related?.dataset?.hex) return;');
   });
 
+  it('shows the error as an overlay so rejected clicks cannot resize the board', () => {
+    expect(CSS).toContain('body:has(.battle-screen) .battle-error {');
+    expect(CSS).toMatch(
+      /body:has\(\.battle-screen\) \.battle-error \{[\s\S]*?position: absolute;[\s\S]*?bottom: calc\(100% \+ 8px\);/,
+    );
+    expect(CSS).toMatch(
+      /body:has\(\.battle-screen\) \.battle-error\[hidden\] \{[\s\S]*?display: none;/,
+    );
+  });
+
   it('tweens animated monsters along a fresh route', () => {
     expect(RENDER).toContain('function animateMobPath(');
     expect(RENDER).toContain('animateMobPath(g, movePath, hexSize, PLAYER_MOVE_MS);');
+  });
+});
+
+describe('v0.85 no field shake and no in-flow overlay resizes', () => {
+  it('keeps the impact flash but never translates the map', () => {
+    const source = fs.readFileSync(
+      path.join(ROOT, 'client/js/screens/battle-map.js'),
+      'utf8',
+    );
+    expect(source).not.toContain('cameraKick');
+    expect(source).not.toContain('data-shake');
+    expect(source).toContain('impactFlash();');
+  });
+
+  it('positions the battle banner and tactical plan as overlays', () => {
+    expect(CSS).toMatch(
+      /body:has\(\.battle-screen\) \.battle-banner \{[\s\S]*?position: absolute;/,
+    );
+    expect(CSS).toMatch(
+      /body:has\(\.battle-screen\) \.battle-plan \{[\s\S]*?position: absolute;/,
+    );
+    expect(CSS).toMatch(
+      /body:has\(\.battle-screen\) \.battle-plan\[hidden\] \{[\s\S]*?display: none;/,
+    );
+  });
+
+  it('keeps button widths stable and preserves the tactical icon/label', () => {
+    const source = fs.readFileSync(
+      path.join(ROOT, 'client/js/screens/battle-map.js'),
+      'utf8',
+    );
+    expect(CSS).toMatch(
+      /body:has\(\.battle-screen\) \.battle-btn-cost \{[\s\S]*?min-width: 26px;/,
+    );
+    expect(source).toContain('class="battle-btn-label"');
+    expect(source).not.toContain('btn.textContent = ui.tactical');
+    expect(source).toContain('await Promise.all([loadWeaponBurst(), loadAbilities()]);');
   });
 });
