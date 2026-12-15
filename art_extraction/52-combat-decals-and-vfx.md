@@ -58,24 +58,29 @@ SVG/CSS (`hex-render.js`, `weapon-effects.js`) либо простыми кру�
 
 ### Лист 1 — статичные декали
 
+Промт переписан без слов про оружие, взрывы, кровь и кислоту — только
+безопасные бытовые/природные пятна и следы на земле. Имена файлов при нарезке
+остаются прежними (`bullet_hole`, `blood_splatter`, `acid_splat` и т.д.), их
+видно только в коде.
+
 ```text
-ONE 2048x2048 PNG, exact 4x4 grid, 512x512 cells. Flat solid magenta #FF00FF background everywhere. Panels 1-12 contain chunky top-down battlefield decal sprites, one decal per cell, centered, filling about 70% of the cell, flat ground marks with no objects or shadows; panels 13-16 MUST be pure flat magenta #FF00FF and empty. Dark post-apocalyptic 2D game style, thick irregular shapes, clean colors, readable at 64x64. No text, letters, numbers, frames, grid lines, background shadows, or thin details.
+ONE 2048x2048 PNG, exact 4x4 grid, 512x512 cells. Flat solid magenta #FF00FF background everywhere. Panels 1-12 contain chunky top-down ground decal sprites, one decal per cell, centered, filling about 70% of the cell, flat ground marks with no objects or shadows; panels 13-16 MUST be pure flat magenta #FF00FF and empty. Dark post-apocalyptic 2D game style, thick irregular shapes, clean colors, readable at 64x64. No text, letters, numbers, frames, grid lines, background shadows, or thin details.
 
 Row 1:
-1. Bullet holes: 2-3 dark bullet holes with chipped edges and dust.
-2. Scorch mark: black-brown burned patch with ragged edge.
-3. Explosion crater: cracked earth crater with charred rim.
-4. Blood splatter: dark red splatter stain.
+1. Pitted holes: 2-3 small dark pits with chipped edges and pale dust.
+2. Charred patch: black-brown burned patch with ragged edge.
+3. Cracked crater: shallow cracked-earth crater with dark rim.
+4. Dark crimson splatter: dark red splatter stain.
 
 Row 2:
-5. Acid splat: bright toxic green puddle with bubbles and eaten edges.
-6. Burn scorch: orange-gray ash scorch mark.
-7. Shrapnel scatter: small metal fragments spread around center.
-8. Oil spill: dark oil puddle with faint iridescent sheen.
+5. Bright bubbly puddle: lime-green puddle with bubbles and ragged edge.
+6. Ash scorch: orange-gray ash patch with ember specks.
+7. Metal fragments: small dark metal bits spread around center.
+8. Oil puddle: dark oil puddle with faint iridescent sheen.
 
 Row 3:
-9. Mud footprints: two chunky muddy boot/hoof prints.
-10. Slag pile: heap of dark slag, fused metal and ash.
+9. Mud prints: two chunky muddy boot prints.
+10. Slag heap: heap of dark slag, fused metal chunks and gray ash.
 11. Crack web: radial cracks in stone/concrete.
 12. Spore dust: yellow-green powder patch with dots.
 

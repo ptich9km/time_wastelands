@@ -15,15 +15,15 @@ This script rebuilds `client/assets/icons/equipment/` at 96x96:
     weapons and the four resource icons are re-cut too when those sheets are in
     `import/`. The sheets are present on the work PC; the home PC had deleted
     them, which is why doc 39 still lists those groups as upscales.
-  * anything without a source sheet (the 24 remaining loot icons such as
-    medkit, bandage, stims, army tags, pelts) is upscaled 32 -> 96 with Lanczos
+  * anything without a source sheet (the 10 remaining loot icons such as
+    army tags, pelts, skulls and rags) is upscaled 32 -> 96 with Lanczos
     + a light unsharp pass. That does not invent detail; it only keeps the
     bigger slot from re-interpolating in the browser.
 
 The pass is idempotent: an icon already at the target size is left alone, so
-re-running after restoring a source sheet only touches that sheet's names. The
-recipe-scroll sheet is one row of four figures, so it is cut with `cut --panels
-4`, not `cut-grid`.
+re-running after restoring a source sheet only touches that sheet's names.
+Recipe blueprints are notebook-page sketches generated from the output icons by
+`scripts/gen-notebook-blueprints.py`; this script no longer touches them.
 
 Usage:
     py -3 scripts/recut-item-icons.py --report
@@ -319,55 +319,6 @@ def run(cmd: list[str]) -> int:
 def recut(dry_run: bool) -> list[str]:
     """Cut the available atlases at the big canvas; return the names written."""
     written: list[str] = []
-
-    # art_extraction/34: the scroll sheet is one row of four figures that ignore
-    # the drawn grid, so it needs `cut --panels 4`, not cut-grid.
-    scrolls = IMPORT / "atlas_recipe_scrolls.png"
-    if scrolls.exists():
-        with tempfile.TemporaryDirectory(prefix="recut-scrolls-") as tmp_dir:
-            tmp = Path(tmp_dir)
-            print("[cut] recipe scrolls: atlas_recipe_scrolls.png -> 96x96")
-            if not dry_run:
-                code = run(
-                    [
-                        sys.executable,
-                        str(CUTTER),
-                        "cut",
-                        str(scrolls),
-                        "--out",
-                        str(tmp),
-                        "--prefix",
-                        "scroll",
-                        "--panels",
-                        "4",
-                        "--canvas-w",
-                        str(CANVAS),
-                        "--canvas-h",
-                        str(CANVAS),
-                        "--figure-h",
-                        str(FIGURE_H),
-                        "--align",
-                        "center",
-                    ]
-                )
-                mapping = {
-                    "scroll_0": "scroll_uncommon",
-                    "scroll_1": "scroll_rare",
-                    "scroll_2": "scroll_epic",
-                    "scroll_3": "scroll_blueprint",
-                    "scroll_00": "scroll_uncommon",
-                    "scroll_01": "scroll_rare",
-                    "scroll_02": "scroll_epic",
-                    "scroll_03": "scroll_blueprint",
-                }
-                if code == 0:
-                    for source in sorted(tmp.glob("scroll_*.png")):
-                        target_name = mapping.get(source.stem)
-                        if target_name:
-                            shutil.copyfile(source, LOOT / f"{target_name}.png")
-                            written.append(target_name)
-                else:
-                    print("[warn] scroll sheet cut failed; keeping existing icons")
 
     for label, file, cols, rows, all_names, wanted in ATLASES:
         atlas = IMPORT / file

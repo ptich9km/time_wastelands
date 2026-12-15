@@ -130,9 +130,10 @@ describe('craft screen: sprite icons', () => {
     expect(inputIcons[1].tagName).toBe('SPAN');
     expect(inputIcons[1].textContent).toBe('🧪');
 
+    // v0.74: the expanded blueprint previews the output as a pen sketch.
     const output = root.querySelector('.craft-output-icon');
     expect(output.tagName).toBe('IMG');
-    expect(output.getAttribute('src')).toBe('/assets/icons/loot/ammo_light.png');
+    expect(output.getAttribute('src')).toBe('/assets/icons/sketches/ammo_light.png');
     expect(t('recipe.craft_ammo_light.name')).toBeTruthy();
   });
 });

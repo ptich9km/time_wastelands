@@ -13,7 +13,7 @@ import {
   trainRecipe,
 } from '../api.js';
 import { t } from '../i18n.js';
-import { itemIcon } from '../icons.js';
+import { itemIcon, spriteIcon } from '../icons.js';
 import { armorCoverageText } from '../item-stats.js';
 import { itemCategory } from './item-filters.js';
 
@@ -657,6 +657,24 @@ export function renderCraft(root, options = {}) {
    */
   function outputItem(recipe) {
     return itemDef(recipe.output.itemId);
+  }
+
+  // The expanded blueprint shows the produced item as a pen sketch on the same
+  // squared paper as the recipe scroll. Unknown/test outputs fall back to the
+  // regular item icon.
+  /**
+   * @param {CraftItemDef} item
+   * @param {string} itemId
+   * @returns {HTMLElement}
+   */
+  function outputSketchIcon(item, itemId) {
+    const className = 'craft-output-icon craft-output-sketch item-icon';
+    if (!item?.iconImage || !itemId) return itemIcon(item, '❓', className);
+    return spriteIcon(
+      [`/assets/icons/sketches/${itemId}.png`, item.iconImage],
+      item.icon ?? '❓',
+      className,
+    );
   }
 
   /**
@@ -1728,7 +1746,7 @@ export function renderCraft(root, options = {}) {
 
     const head = document.createElement('div');
     head.className = 'craft-output-head';
-    const icon = itemIcon(item, '❓', 'craft-output-icon item-icon');
+    const icon = outputSketchIcon(item, recipe.output.itemId);
     const title = document.createElement('div');
     title.className = 'craft-output-title';
     const name = document.createElement('span');

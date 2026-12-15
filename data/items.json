@@ -10839,7 +10839,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ghillie_hood.png"
     },
     {
       "id": "recipe_ghillie_vest",
@@ -10859,7 +10859,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ghillie_vest.png"
     },
     {
       "id": "recipe_ghillie_cloak",
@@ -10879,7 +10879,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ghillie_cloak.png"
     },
     {
       "id": "recipe_ghillie_trousers",
@@ -10899,7 +10899,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ghillie_trousers.png"
     },
     {
       "id": "recipe_ghillie_boots",
@@ -10919,7 +10919,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ghillie_boots.png"
     },
     {
       "id": "recipe_operator_helmet",
@@ -10939,7 +10939,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_operator_helmet.png"
     },
     {
       "id": "recipe_operator_vest",
@@ -10959,7 +10959,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_operator_vest.png"
     },
     {
       "id": "recipe_operator_jacket",
@@ -10979,7 +10979,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_operator_jacket.png"
     },
     {
       "id": "recipe_operator_trousers",
@@ -10999,7 +10999,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_operator_trousers.png"
     },
     {
       "id": "recipe_operator_boots",
@@ -11019,7 +11019,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_operator_boots.png"
     },
     {
       "id": "recipe_ironclad_helmet",
@@ -11039,7 +11039,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ironclad_helmet.png"
     },
     {
       "id": "recipe_ironclad_vest",
@@ -11059,7 +11059,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ironclad_vest.png"
     },
     {
       "id": "recipe_ironclad_coat",
@@ -11079,7 +11079,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ironclad_coat.png"
     },
     {
       "id": "recipe_ironclad_trousers",
@@ -11099,7 +11099,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ironclad_trousers.png"
     },
     {
       "id": "recipe_ironclad_boots",
@@ -11119,7 +11119,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_uncommon.png"
+      "iconImage": "/assets/icons/loot/scroll_ironclad_boots.png"
     },
     {
       "id": "recipe_pathfinder_hood",
@@ -11139,7 +11139,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_pathfinder_hood.png"
     },
     {
       "id": "recipe_pathfinder_vest",
@@ -11159,7 +11159,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_pathfinder_vest.png"
     },
     {
       "id": "recipe_pathfinder_cloak",
@@ -11179,7 +11179,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_pathfinder_cloak.png"
     },
     {
       "id": "recipe_pathfinder_trousers",
@@ -11199,7 +11199,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_pathfinder_trousers.png"
     },
     {
       "id": "recipe_pathfinder_boots",
@@ -11219,7 +11219,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_pathfinder_boots.png"
     },
     {
       "id": "recipe_raider_helmet",
@@ -11239,7 +11239,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_raider_helmet.png"
     },
     {
       "id": "recipe_raider_vest",
@@ -11259,7 +11259,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_raider_vest.png"
     },
     {
       "id": "recipe_raider_coat",
@@ -11279,7 +11279,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_raider_coat.png"
     },
     {
       "id": "recipe_raider_trousers",
@@ -11299,7 +11299,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_raider_trousers.png"
     },
     {
       "id": "recipe_raider_boots",
@@ -11319,7 +11319,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_raider_boots.png"
     },
     {
       "id": "recipe_titan_helmet",
@@ -11339,7 +11339,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_titan_helmet.png"
     },
     {
       "id": "recipe_titan_vest",
@@ -11359,7 +11359,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_titan_vest.png"
     },
     {
       "id": "recipe_titan_cuirass",
@@ -11379,7 +11379,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_titan_cuirass.png"
     },
     {
       "id": "recipe_titan_trousers",
@@ -11399,7 +11399,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_titan_trousers.png"
     },
     {
       "id": "recipe_titan_boots",
@@ -11419,7 +11419,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_rare.png"
+      "iconImage": "/assets/icons/loot/scroll_titan_boots.png"
     },
     {
       "id": "recipe_ghost_hood",
@@ -11439,7 +11439,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_ghost_hood.png"
     },
     {
       "id": "recipe_ghost_vest",
@@ -11459,7 +11459,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_ghost_vest.png"
     },
     {
       "id": "recipe_ghost_cloak",
@@ -11479,7 +11479,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_ghost_cloak.png"
     },
     {
       "id": "recipe_ghost_trousers",
@@ -11499,7 +11499,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_ghost_trousers.png"
     },
     {
       "id": "recipe_ghost_boots",
@@ -11519,7 +11519,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_ghost_boots.png"
     },
     {
       "id": "recipe_centurion_helmet",
@@ -11539,7 +11539,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_centurion_helmet.png"
     },
     {
       "id": "recipe_centurion_vest",
@@ -11559,7 +11559,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_centurion_vest.png"
     },
     {
       "id": "recipe_centurion_coat",
@@ -11579,7 +11579,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_centurion_coat.png"
     },
     {
       "id": "recipe_centurion_trousers",
@@ -11599,7 +11599,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_centurion_trousers.png"
     },
     {
       "id": "recipe_centurion_boots",
@@ -11619,7 +11619,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_centurion_boots.png"
     },
     {
       "id": "recipe_fortress_helmet",
@@ -11639,7 +11639,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_fortress_helmet.png"
     },
     {
       "id": "recipe_fortress_vest",
@@ -11659,7 +11659,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_fortress_vest.png"
     },
     {
       "id": "recipe_fortress_coat",
@@ -11679,7 +11679,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_fortress_coat.png"
     },
     {
       "id": "recipe_fortress_trousers",
@@ -11699,7 +11699,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_fortress_trousers.png"
     },
     {
       "id": "recipe_fortress_boots",
@@ -11719,7 +11719,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_fortress_boots.png"
     },
     {
       "id": "recipe_phantom_hood",
@@ -11739,7 +11739,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_phantom_hood.png"
     },
     {
       "id": "recipe_phantom_vest",
@@ -11759,7 +11759,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_phantom_vest.png"
     },
     {
       "id": "recipe_phantom_cloak",
@@ -11779,7 +11779,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_phantom_cloak.png"
     },
     {
       "id": "recipe_phantom_trousers",
@@ -11799,7 +11799,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_phantom_trousers.png"
     },
     {
       "id": "recipe_phantom_boots",
@@ -11819,7 +11819,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_phantom_boots.png"
     },
     {
       "id": "recipe_prototype_helmet",
@@ -11839,7 +11839,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_prototype_helmet.png"
     },
     {
       "id": "recipe_prototype_vest",
@@ -11859,7 +11859,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_prototype_vest.png"
     },
     {
       "id": "recipe_prototype_coat",
@@ -11879,7 +11879,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_prototype_coat.png"
     },
     {
       "id": "recipe_prototype_trousers",
@@ -11899,7 +11899,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_prototype_trousers.png"
     },
     {
       "id": "recipe_prototype_boots",
@@ -11919,7 +11919,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_prototype_boots.png"
     },
     {
       "id": "recipe_colossus_helmet",
@@ -11939,7 +11939,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_colossus_helmet.png"
     },
     {
       "id": "recipe_colossus_vest",
@@ -11959,7 +11959,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_colossus_vest.png"
     },
     {
       "id": "recipe_colossus_armor",
@@ -11979,7 +11979,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_colossus_armor.png"
     },
     {
       "id": "recipe_colossus_trousers",
@@ -11999,7 +11999,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_colossus_trousers.png"
     },
     {
       "id": "recipe_colossus_boots",
@@ -12019,7 +12019,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_colossus_boots.png"
     },
     {
       "id": "psi_kit_crude",
@@ -12836,7 +12836,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_gauss_annihilator.png"
     },
     {
       "id": "recipe_plasma_cannon",
@@ -12856,7 +12856,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_plasma_cannon.png"
     },
     {
       "id": "recipe_fusion_lance",
@@ -12876,7 +12876,7 @@
         "recipe",
         "one_shot"
       ],
-      "iconImage": "/assets/icons/loot/scroll_epic.png"
+      "iconImage": "/assets/icons/loot/scroll_fusion_lance.png"
     },
     {
       "id": "recipe_pm_pistol",
@@ -12897,7 +12897,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pm_pistol.png"
     },
     {
       "id": "recipe_psm_pistol",
@@ -12918,7 +12918,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_psm_pistol.png"
     },
     {
       "id": "recipe_aps_pistol",
@@ -12939,7 +12939,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_aps_pistol.png"
     },
     {
       "id": "recipe_gsh18",
@@ -12960,7 +12960,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_gsh18.png"
     },
     {
       "id": "recipe_pya",
@@ -12981,7 +12981,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pya.png"
     },
     {
       "id": "recipe_lebedev_pl15",
@@ -13002,7 +13002,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_lebedev_pl15.png"
     },
     {
       "id": "recipe_ppsh41",
@@ -13023,7 +13023,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ppsh41.png"
     },
     {
       "id": "recipe_pps43",
@@ -13044,7 +13044,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pps43.png"
     },
     {
       "id": "recipe_bizon",
@@ -13065,7 +13065,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_bizon.png"
     },
     {
       "id": "recipe_pp2000",
@@ -13086,7 +13086,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pp2000.png"
     },
     {
       "id": "recipe_sr2m",
@@ -13107,7 +13107,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_sr2m.png"
     },
     {
       "id": "recipe_ak47",
@@ -13128,7 +13128,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ak47.png"
     },
     {
       "id": "recipe_akm",
@@ -13149,7 +13149,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_akm.png"
     },
     {
       "id": "recipe_ak74",
@@ -13170,7 +13170,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ak74.png"
     },
     {
       "id": "recipe_aks74u",
@@ -13191,7 +13191,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_aks74u.png"
     },
     {
       "id": "recipe_sks",
@@ -13212,7 +13212,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_sks.png"
     },
     {
       "id": "recipe_svt40",
@@ -13233,7 +13233,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_svt40.png"
     },
     {
       "id": "recipe_an94",
@@ -13254,7 +13254,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_an94.png"
     },
     {
       "id": "recipe_aek971",
@@ -13275,7 +13275,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_aek971.png"
     },
     {
       "id": "recipe_ak12",
@@ -13296,7 +13296,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ak12.png"
     },
     {
       "id": "recipe_a545",
@@ -13317,7 +13317,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_a545.png"
     },
     {
       "id": "recipe_svd",
@@ -13338,7 +13338,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_svd.png"
     },
     {
       "id": "recipe_svds",
@@ -13359,7 +13359,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_svds.png"
     },
     {
       "id": "recipe_vss",
@@ -13380,7 +13380,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_vss.png"
     },
     {
       "id": "recipe_osv96",
@@ -13401,7 +13401,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_osv96.png"
     },
     {
       "id": "recipe_rpk",
@@ -13422,7 +13422,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpk.png"
     },
     {
       "id": "recipe_pkm",
@@ -13443,7 +13443,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pkm.png"
     },
     {
       "id": "recipe_pecheneg",
@@ -13464,7 +13464,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pecheneg.png"
     },
     {
       "id": "recipe_kord",
@@ -13485,7 +13485,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_kord.png"
     },
     {
       "id": "recipe_nsv",
@@ -13506,7 +13506,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_nsv.png"
     },
     {
       "id": "recipe_saiga12",
@@ -13527,7 +13527,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_saiga12.png"
     },
     {
       "id": "recipe_vepr12",
@@ -13548,7 +13548,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_vepr12.png"
     },
     {
       "id": "recipe_m17",
@@ -13569,7 +13569,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m17.png"
     },
     {
       "id": "recipe_m45a1",
@@ -13590,7 +13590,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m45a1.png"
     },
     {
       "id": "recipe_sw_model10",
@@ -13611,7 +13611,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_sw_model10.png"
     },
     {
       "id": "recipe_colt_python",
@@ -13632,7 +13632,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_colt_python.png"
     },
     {
       "id": "recipe_desert_eagle",
@@ -13653,7 +13653,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_desert_eagle.png"
     },
     {
       "id": "recipe_mk23",
@@ -13674,7 +13674,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mk23.png"
     },
     {
       "id": "recipe_thompson",
@@ -13695,7 +13695,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_thompson.png"
     },
     {
       "id": "recipe_m3_grease",
@@ -13716,7 +13716,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m3_grease.png"
     },
     {
       "id": "recipe_mac10",
@@ -13737,7 +13737,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mac10.png"
     },
     {
       "id": "recipe_ro635",
@@ -13758,7 +13758,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ro635.png"
     },
     {
       "id": "recipe_vector",
@@ -13779,7 +13779,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_vector.png"
     },
     {
       "id": "recipe_m1_garand",
@@ -13800,7 +13800,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m1_garand.png"
     },
     {
       "id": "recipe_m1_carbine",
@@ -13821,7 +13821,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m1_carbine.png"
     },
     {
       "id": "recipe_m14",
@@ -13842,7 +13842,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m14.png"
     },
     {
       "id": "recipe_m16a1",
@@ -13863,7 +13863,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m16a1.png"
     },
     {
       "id": "recipe_m16a4",
@@ -13884,7 +13884,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m16a4.png"
     },
     {
       "id": "recipe_m4a1",
@@ -13905,7 +13905,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m4a1.png"
     },
     {
       "id": "recipe_mk18",
@@ -13926,7 +13926,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mk18.png"
     },
     {
       "id": "recipe_mk12",
@@ -13947,7 +13947,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mk12.png"
     },
     {
       "id": "recipe_acr",
@@ -13968,7 +13968,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_acr.png"
     },
     {
       "id": "recipe_m14_ebr",
@@ -13989,7 +13989,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m14_ebr.png"
     },
     {
       "id": "recipe_m1903a4",
@@ -14010,7 +14010,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m1903a4.png"
     },
     {
       "id": "recipe_m21",
@@ -14031,7 +14031,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m21.png"
     },
     {
       "id": "recipe_m24",
@@ -14052,7 +14052,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m24.png"
     },
     {
       "id": "recipe_m110",
@@ -14073,7 +14073,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m110.png"
     },
     {
       "id": "recipe_m82a1",
@@ -14094,7 +14094,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m82a1.png"
     },
     {
       "id": "recipe_bar",
@@ -14115,7 +14115,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_bar.png"
     },
     {
       "id": "recipe_m60",
@@ -14136,7 +14136,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m60.png"
     },
     {
       "id": "recipe_m249",
@@ -14157,7 +14157,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m249.png"
     },
     {
       "id": "recipe_m240",
@@ -14178,7 +14178,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m240.png"
     },
     {
       "id": "recipe_m2",
@@ -14199,7 +14199,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m2.png"
     },
     {
       "id": "recipe_remington870",
@@ -14220,7 +14220,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_remington870.png"
     },
     {
       "id": "recipe_mossberg590",
@@ -14241,7 +14241,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mossberg590.png"
     },
     {
       "id": "recipe_ppk",
@@ -14262,7 +14262,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ppk.png"
     },
     {
       "id": "recipe_hi_power",
@@ -14283,7 +14283,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_hi_power.png"
     },
     {
       "id": "recipe_cz75",
@@ -14304,7 +14304,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_cz75.png"
     },
     {
       "id": "recipe_glock17",
@@ -14325,7 +14325,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_glock17.png"
     },
     {
       "id": "recipe_m92fs",
@@ -14346,7 +14346,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m92fs.png"
     },
     {
       "id": "recipe_p226",
@@ -14367,7 +14367,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_p226.png"
     },
     {
       "id": "recipe_mp40",
@@ -14388,7 +14388,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mp40.png"
     },
     {
       "id": "recipe_sten",
@@ -14409,7 +14409,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_sten.png"
     },
     {
       "id": "recipe_mp5",
@@ -14430,7 +14430,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mp5.png"
     },
     {
       "id": "recipe_scorpion_evo",
@@ -14451,7 +14451,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_scorpion_evo.png"
     },
     {
       "id": "recipe_p90",
@@ -14472,7 +14472,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_p90.png"
     },
     {
       "id": "recipe_kar98k",
@@ -14493,7 +14493,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_kar98k.png"
     },
     {
       "id": "recipe_lee_enfield",
@@ -14514,7 +14514,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_lee_enfield.png"
     },
     {
       "id": "recipe_stg44",
@@ -14535,7 +14535,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_stg44.png"
     },
     {
       "id": "recipe_fn_fal",
@@ -14556,7 +14556,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_fn_fal.png"
     },
     {
       "id": "recipe_g3",
@@ -14577,7 +14577,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_g3.png"
     },
     {
       "id": "recipe_famas",
@@ -14598,7 +14598,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_famas.png"
     },
     {
       "id": "recipe_aug",
@@ -14619,7 +14619,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_aug.png"
     },
     {
       "id": "recipe_sg550",
@@ -14640,7 +14640,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_sg550.png"
     },
     {
       "id": "recipe_hk416",
@@ -14661,7 +14661,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_hk416.png"
     },
     {
       "id": "recipe_bren2",
@@ -14682,7 +14682,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_bren2.png"
     },
     {
       "id": "recipe_lee_enfield_t",
@@ -14703,7 +14703,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_lee_enfield_t.png"
     },
     {
       "id": "recipe_fr_f2",
@@ -14724,7 +14724,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_fr_f2.png"
     },
     {
       "id": "recipe_psg1",
@@ -14745,7 +14745,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_psg1.png"
     },
     {
       "id": "recipe_trg42",
@@ -14766,7 +14766,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_trg42.png"
     },
     {
       "id": "recipe_awm",
@@ -14787,7 +14787,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_awm.png"
     },
     {
       "id": "recipe_mg42",
@@ -14808,7 +14808,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mg42.png"
     },
     {
       "id": "recipe_mg3",
@@ -14829,7 +14829,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_mg3.png"
     },
     {
       "id": "recipe_fn_mag",
@@ -14850,7 +14850,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_fn_mag.png"
     },
     {
       "id": "recipe_minimi",
@@ -14871,7 +14871,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_minimi.png"
     },
     {
       "id": "recipe_ameli",
@@ -14892,7 +14892,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_ameli.png"
     },
     {
       "id": "recipe_spas12",
@@ -14913,7 +14913,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_spas12.png"
     },
     {
       "id": "recipe_m4_benelli",
@@ -14934,7 +14934,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m4_benelli.png"
     },
     {
       "id": "recipe_type64_pistol",
@@ -14955,7 +14955,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type64_pistol.png"
     },
     {
       "id": "recipe_type77",
@@ -14976,7 +14976,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type77.png"
     },
     {
       "id": "recipe_qsz92",
@@ -14997,7 +14997,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qsz92.png"
     },
     {
       "id": "recipe_qsz92g",
@@ -15018,7 +15018,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qsz92g.png"
     },
     {
       "id": "recipe_type80",
@@ -15039,7 +15039,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type80.png"
     },
     {
       "id": "recipe_np22",
@@ -15060,7 +15060,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_np22.png"
     },
     {
       "id": "recipe_type64_smg",
@@ -15081,7 +15081,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type64_smg.png"
     },
     {
       "id": "recipe_type79_smg",
@@ -15102,7 +15102,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type79_smg.png"
     },
     {
       "id": "recipe_type85_smg",
@@ -15123,7 +15123,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type85_smg.png"
     },
     {
       "id": "recipe_type05",
@@ -15144,7 +15144,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type05.png"
     },
     {
       "id": "recipe_csls2",
@@ -15165,7 +15165,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_csls2.png"
     },
     {
       "id": "recipe_type56",
@@ -15186,7 +15186,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type56.png"
     },
     {
       "id": "recipe_type56_1",
@@ -15207,7 +15207,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type56_1.png"
     },
     {
       "id": "recipe_type56_2",
@@ -15228,7 +15228,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type56_2.png"
     },
     {
       "id": "recipe_type63",
@@ -15249,7 +15249,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type63.png"
     },
     {
       "id": "recipe_type81",
@@ -15270,7 +15270,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type81.png"
     },
     {
       "id": "recipe_qbz95",
@@ -15291,7 +15291,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qbz95.png"
     },
     {
       "id": "recipe_qbz95_1",
@@ -15312,7 +15312,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qbz95_1.png"
     },
     {
       "id": "recipe_qbz03",
@@ -15333,7 +15333,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qbz03.png"
     },
     {
       "id": "recipe_qbz191",
@@ -15354,7 +15354,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qbz191.png"
     },
     {
       "id": "recipe_type97",
@@ -15375,7 +15375,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type97.png"
     },
     {
       "id": "recipe_type79_sniper",
@@ -15396,7 +15396,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type79_sniper.png"
     },
     {
       "id": "recipe_type85_sniper",
@@ -15417,7 +15417,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type85_sniper.png"
     },
     {
       "id": "recipe_qbu88",
@@ -15438,7 +15438,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qbu88.png"
     },
     {
       "id": "recipe_qbu10",
@@ -15459,7 +15459,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qbu10.png"
     },
     {
       "id": "recipe_cslr4",
@@ -15480,7 +15480,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_cslr4.png"
     },
     {
       "id": "recipe_type53",
@@ -15501,7 +15501,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type53.png"
     },
     {
       "id": "recipe_type56_lmg",
@@ -15522,7 +15522,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type56_lmg.png"
     },
     {
       "id": "recipe_type67",
@@ -15543,7 +15543,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type67.png"
     },
     {
       "id": "recipe_type80_mg",
@@ -15564,7 +15564,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type80_mg.png"
     },
     {
       "id": "recipe_qjy88",
@@ -15585,7 +15585,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_qjy88.png"
     },
     {
       "id": "recipe_hp9",
@@ -15606,7 +15606,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_hp9.png"
     },
     {
       "id": "recipe_type97_2",
@@ -15627,7 +15627,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type97_2.png"
     },
     {
       "id": "rpg2",
@@ -17000,7 +17000,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpg18.png"
     },
     {
       "id": "recipe_rpg22",
@@ -17021,7 +17021,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpg22.png"
     },
     {
       "id": "recipe_rpg26",
@@ -17042,7 +17042,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpg26.png"
     },
     {
       "id": "recipe_rpg29",
@@ -17063,7 +17063,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpg29.png"
     },
     {
       "id": "recipe_rpg30",
@@ -17084,7 +17084,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpg30.png"
     },
     {
       "id": "recipe_rpg32",
@@ -17105,7 +17105,7 @@
         "one_shot",
         "faction:soviet"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_rpg32.png"
     },
     {
       "id": "recipe_m72",
@@ -17126,7 +17126,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m72.png"
     },
     {
       "id": "recipe_m67",
@@ -17147,7 +17147,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m67.png"
     },
     {
       "id": "recipe_m202",
@@ -17168,7 +17168,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m202.png"
     },
     {
       "id": "recipe_smaw",
@@ -17189,7 +17189,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_smaw.png"
     },
     {
       "id": "recipe_javelin",
@@ -17210,7 +17210,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_javelin.png"
     },
     {
       "id": "recipe_m3maaws",
@@ -17231,7 +17231,7 @@
         "one_shot",
         "faction:usa"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_m3maaws.png"
     },
     {
       "id": "recipe_armbrust",
@@ -17252,7 +17252,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_armbrust.png"
     },
     {
       "id": "recipe_lracf1",
@@ -17273,7 +17273,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_lracf1.png"
     },
     {
       "id": "recipe_apilas",
@@ -17294,7 +17294,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_apilas.png"
     },
     {
       "id": "recipe_pf3",
@@ -17315,7 +17315,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pf3.png"
     },
     {
       "id": "recipe_eryx",
@@ -17336,7 +17336,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_eryx.png"
     },
     {
       "id": "recipe_nlaw",
@@ -17357,7 +17357,7 @@
         "one_shot",
         "faction:europe"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_nlaw.png"
     },
     {
       "id": "recipe_type65_rr",
@@ -17378,7 +17378,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_type65_rr.png"
     },
     {
       "id": "recipe_pf89",
@@ -17399,7 +17399,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pf89.png"
     },
     {
       "id": "recipe_pf98",
@@ -17420,7 +17420,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_pf98.png"
     },
     {
       "id": "recipe_hj73",
@@ -17441,7 +17441,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_hj73.png"
     },
     {
       "id": "recipe_hj8",
@@ -17462,7 +17462,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_hj8.png"
     },
     {
       "id": "recipe_hj12",
@@ -17483,7 +17483,7 @@
         "one_shot",
         "faction:china"
       ],
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png"
+      "iconImage": "/assets/icons/loot/scroll_hj12.png"
     },
     {
       "id": "psi_l6_acolyte_head",
@@ -17523,7 +17523,7 @@
       "nameKey": "item.blueprint_psi_l6_acolyte_head.name",
       "descriptionKey": "item.blueprint_psi_l6_acolyte_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l6_acolyte_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17576,7 +17576,7 @@
       "nameKey": "item.blueprint_psi_l6_acolyte_torso.name",
       "descriptionKey": "item.blueprint_psi_l6_acolyte_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l6_acolyte_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17629,7 +17629,7 @@
       "nameKey": "item.blueprint_psi_l6_acolyte_jacket.name",
       "descriptionKey": "item.blueprint_psi_l6_acolyte_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l6_acolyte_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17682,7 +17682,7 @@
       "nameKey": "item.blueprint_psi_l6_acolyte_legs.name",
       "descriptionKey": "item.blueprint_psi_l6_acolyte_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l6_acolyte_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17735,7 +17735,7 @@
       "nameKey": "item.blueprint_psi_l6_acolyte_boots.name",
       "descriptionKey": "item.blueprint_psi_l6_acolyte_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l6_acolyte_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17788,7 +17788,7 @@
       "nameKey": "item.blueprint_psi_l9_medium_head.name",
       "descriptionKey": "item.blueprint_psi_l9_medium_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l9_medium_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17841,7 +17841,7 @@
       "nameKey": "item.blueprint_psi_l9_medium_torso.name",
       "descriptionKey": "item.blueprint_psi_l9_medium_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l9_medium_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17894,7 +17894,7 @@
       "nameKey": "item.blueprint_psi_l9_medium_jacket.name",
       "descriptionKey": "item.blueprint_psi_l9_medium_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l9_medium_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -17947,7 +17947,7 @@
       "nameKey": "item.blueprint_psi_l9_medium_legs.name",
       "descriptionKey": "item.blueprint_psi_l9_medium_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l9_medium_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18000,7 +18000,7 @@
       "nameKey": "item.blueprint_psi_l9_medium_boots.name",
       "descriptionKey": "item.blueprint_psi_l9_medium_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l9_medium_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18052,7 +18052,7 @@
       "nameKey": "item.blueprint_psi_l12_oracle_head.name",
       "descriptionKey": "item.blueprint_psi_l12_oracle_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l12_oracle_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18104,7 +18104,7 @@
       "nameKey": "item.blueprint_psi_l12_oracle_torso.name",
       "descriptionKey": "item.blueprint_psi_l12_oracle_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l12_oracle_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18156,7 +18156,7 @@
       "nameKey": "item.blueprint_psi_l12_oracle_jacket.name",
       "descriptionKey": "item.blueprint_psi_l12_oracle_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l12_oracle_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18208,7 +18208,7 @@
       "nameKey": "item.blueprint_psi_l12_oracle_legs.name",
       "descriptionKey": "item.blueprint_psi_l12_oracle_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l12_oracle_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18260,7 +18260,7 @@
       "nameKey": "item.blueprint_psi_l12_oracle_boots.name",
       "descriptionKey": "item.blueprint_psi_l12_oracle_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l12_oracle_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18312,7 +18312,7 @@
       "nameKey": "item.blueprint_psi_l15_seer_head.name",
       "descriptionKey": "item.blueprint_psi_l15_seer_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l15_seer_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18364,7 +18364,7 @@
       "nameKey": "item.blueprint_psi_l15_seer_torso.name",
       "descriptionKey": "item.blueprint_psi_l15_seer_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l15_seer_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18416,7 +18416,7 @@
       "nameKey": "item.blueprint_psi_l15_seer_jacket.name",
       "descriptionKey": "item.blueprint_psi_l15_seer_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l15_seer_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18468,7 +18468,7 @@
       "nameKey": "item.blueprint_psi_l15_seer_legs.name",
       "descriptionKey": "item.blueprint_psi_l15_seer_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l15_seer_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18520,7 +18520,7 @@
       "nameKey": "item.blueprint_psi_l15_seer_boots.name",
       "descriptionKey": "item.blueprint_psi_l15_seer_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l15_seer_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18573,7 +18573,7 @@
       "nameKey": "item.blueprint_psi_l18_visionary_head.name",
       "descriptionKey": "item.blueprint_psi_l18_visionary_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l18_visionary_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18626,7 +18626,7 @@
       "nameKey": "item.blueprint_psi_l18_visionary_torso.name",
       "descriptionKey": "item.blueprint_psi_l18_visionary_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l18_visionary_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18679,7 +18679,7 @@
       "nameKey": "item.blueprint_psi_l18_visionary_jacket.name",
       "descriptionKey": "item.blueprint_psi_l18_visionary_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l18_visionary_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18732,7 +18732,7 @@
       "nameKey": "item.blueprint_psi_l18_visionary_legs.name",
       "descriptionKey": "item.blueprint_psi_l18_visionary_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l18_visionary_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18785,7 +18785,7 @@
       "nameKey": "item.blueprint_psi_l18_visionary_boots.name",
       "descriptionKey": "item.blueprint_psi_l18_visionary_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l18_visionary_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18837,7 +18837,7 @@
       "nameKey": "item.blueprint_psi_l21_avatar_head.name",
       "descriptionKey": "item.blueprint_psi_l21_avatar_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l21_avatar_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18889,7 +18889,7 @@
       "nameKey": "item.blueprint_psi_l21_avatar_torso.name",
       "descriptionKey": "item.blueprint_psi_l21_avatar_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l21_avatar_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18941,7 +18941,7 @@
       "nameKey": "item.blueprint_psi_l21_avatar_jacket.name",
       "descriptionKey": "item.blueprint_psi_l21_avatar_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l21_avatar_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -18993,7 +18993,7 @@
       "nameKey": "item.blueprint_psi_l21_avatar_legs.name",
       "descriptionKey": "item.blueprint_psi_l21_avatar_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l21_avatar_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19045,7 +19045,7 @@
       "nameKey": "item.blueprint_psi_l21_avatar_boots.name",
       "descriptionKey": "item.blueprint_psi_l21_avatar_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_psi_l21_avatar_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19097,7 +19097,7 @@
       "nameKey": "item.blueprint_eng_l6_mechanic_head.name",
       "descriptionKey": "item.blueprint_eng_l6_mechanic_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l6_mechanic_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19149,7 +19149,7 @@
       "nameKey": "item.blueprint_eng_l6_mechanic_torso.name",
       "descriptionKey": "item.blueprint_eng_l6_mechanic_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l6_mechanic_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19201,7 +19201,7 @@
       "nameKey": "item.blueprint_eng_l6_mechanic_jacket.name",
       "descriptionKey": "item.blueprint_eng_l6_mechanic_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l6_mechanic_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19253,7 +19253,7 @@
       "nameKey": "item.blueprint_eng_l6_mechanic_legs.name",
       "descriptionKey": "item.blueprint_eng_l6_mechanic_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l6_mechanic_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19305,7 +19305,7 @@
       "nameKey": "item.blueprint_eng_l6_mechanic_boots.name",
       "descriptionKey": "item.blueprint_eng_l6_mechanic_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l6_mechanic_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19358,7 +19358,7 @@
       "nameKey": "item.blueprint_eng_l9_repairman_head.name",
       "descriptionKey": "item.blueprint_eng_l9_repairman_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l9_repairman_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19411,7 +19411,7 @@
       "nameKey": "item.blueprint_eng_l9_repairman_torso.name",
       "descriptionKey": "item.blueprint_eng_l9_repairman_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l9_repairman_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19464,7 +19464,7 @@
       "nameKey": "item.blueprint_eng_l9_repairman_jacket.name",
       "descriptionKey": "item.blueprint_eng_l9_repairman_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l9_repairman_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19517,7 +19517,7 @@
       "nameKey": "item.blueprint_eng_l9_repairman_legs.name",
       "descriptionKey": "item.blueprint_eng_l9_repairman_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l9_repairman_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19570,7 +19570,7 @@
       "nameKey": "item.blueprint_eng_l9_repairman_boots.name",
       "descriptionKey": "item.blueprint_eng_l9_repairman_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l9_repairman_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19622,7 +19622,7 @@
       "nameKey": "item.blueprint_eng_l12_technician_head.name",
       "descriptionKey": "item.blueprint_eng_l12_technician_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l12_technician_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19674,7 +19674,7 @@
       "nameKey": "item.blueprint_eng_l12_technician_torso.name",
       "descriptionKey": "item.blueprint_eng_l12_technician_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l12_technician_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19726,7 +19726,7 @@
       "nameKey": "item.blueprint_eng_l12_technician_jacket.name",
       "descriptionKey": "item.blueprint_eng_l12_technician_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l12_technician_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19778,7 +19778,7 @@
       "nameKey": "item.blueprint_eng_l12_technician_legs.name",
       "descriptionKey": "item.blueprint_eng_l12_technician_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l12_technician_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19830,7 +19830,7 @@
       "nameKey": "item.blueprint_eng_l12_technician_boots.name",
       "descriptionKey": "item.blueprint_eng_l12_technician_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l12_technician_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19884,7 +19884,7 @@
       "nameKey": "item.blueprint_eng_l15_constructor_head.name",
       "descriptionKey": "item.blueprint_eng_l15_constructor_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l15_constructor_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19938,7 +19938,7 @@
       "nameKey": "item.blueprint_eng_l15_constructor_torso.name",
       "descriptionKey": "item.blueprint_eng_l15_constructor_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l15_constructor_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -19992,7 +19992,7 @@
       "nameKey": "item.blueprint_eng_l15_constructor_jacket.name",
       "descriptionKey": "item.blueprint_eng_l15_constructor_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l15_constructor_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20046,7 +20046,7 @@
       "nameKey": "item.blueprint_eng_l15_constructor_legs.name",
       "descriptionKey": "item.blueprint_eng_l15_constructor_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l15_constructor_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20100,7 +20100,7 @@
       "nameKey": "item.blueprint_eng_l15_constructor_boots.name",
       "descriptionKey": "item.blueprint_eng_l15_constructor_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l15_constructor_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20152,7 +20152,7 @@
       "nameKey": "item.blueprint_eng_l18_master_head.name",
       "descriptionKey": "item.blueprint_eng_l18_master_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l18_master_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20204,7 +20204,7 @@
       "nameKey": "item.blueprint_eng_l18_master_torso.name",
       "descriptionKey": "item.blueprint_eng_l18_master_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l18_master_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20256,7 +20256,7 @@
       "nameKey": "item.blueprint_eng_l18_master_jacket.name",
       "descriptionKey": "item.blueprint_eng_l18_master_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l18_master_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20308,7 +20308,7 @@
       "nameKey": "item.blueprint_eng_l18_master_legs.name",
       "descriptionKey": "item.blueprint_eng_l18_master_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l18_master_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20360,7 +20360,7 @@
       "nameKey": "item.blueprint_eng_l18_master_boots.name",
       "descriptionKey": "item.blueprint_eng_l18_master_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l18_master_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20414,7 +20414,7 @@
       "nameKey": "item.blueprint_eng_l21_architect_head.name",
       "descriptionKey": "item.blueprint_eng_l21_architect_head.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l21_architect_head.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20468,7 +20468,7 @@
       "nameKey": "item.blueprint_eng_l21_architect_torso.name",
       "descriptionKey": "item.blueprint_eng_l21_architect_torso.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l21_architect_torso.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20522,7 +20522,7 @@
       "nameKey": "item.blueprint_eng_l21_architect_jacket.name",
       "descriptionKey": "item.blueprint_eng_l21_architect_jacket.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l21_architect_jacket.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20576,7 +20576,7 @@
       "nameKey": "item.blueprint_eng_l21_architect_legs.name",
       "descriptionKey": "item.blueprint_eng_l21_architect_legs.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l21_architect_legs.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",
@@ -20630,7 +20630,7 @@
       "nameKey": "item.blueprint_eng_l21_architect_boots.name",
       "descriptionKey": "item.blueprint_eng_l21_architect_boots.desc",
       "icon": "📜",
-      "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+      "iconImage": "/assets/icons/loot/scroll_eng_l21_architect_boots.png",
       "price": 1,
       "weight": 0.1,
       "rarity": "epic",

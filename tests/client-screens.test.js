@@ -1798,6 +1798,7 @@ describe('craft screen with real-time jobs', () => {
           ammoType: 'light',
           charges: 1,
           descriptionKey: 'item.bone_pistol.desc',
+          iconImage: '/assets/icons/equipment/bone_pistol.png',
         },
       ],
     });
@@ -1805,6 +1806,9 @@ describe('craft screen with real-time jobs', () => {
     await settle();
     root.querySelector('.craft-card-summary').click();
 
+    expect(root.querySelector('.craft-output-sketch').getAttribute('src')).toBe(
+      '/assets/icons/sketches/bone_pistol.png',
+    );
     expect(root.querySelector('.craft-output-type').textContent).toBe(
       t('ui.weapon_category.light'),
     );

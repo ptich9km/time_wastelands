@@ -1,36 +1,37 @@
 #!/usr/bin/env python3
-"""v0.36: give every one-use recipe scroll an inventory icon.
+"""Point every one-use recipe item at its squared-paper blueprint icon.
 
-All 220 `type: "recipe"` items used the 📜 emoji fallback. Four shared icons
-cover them: faction blueprints get the sealed canvas roll, the rest map by
-rarity to the parchment scrolls.
+Each scroll icon is a notebook page with a pen sketch of the output item, so
+the path is derived from the recipe's output id:
+`/assets/icons/loot/scroll_<outputItemId>.png`. The PNGs themselves are built by
+`scripts/gen-notebook-blueprints.py`.
 """
 
 import json
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
-ICON = {
-    "uncommon": "/assets/icons/loot/scroll_uncommon.png",
-    "rare": "/assets/icons/loot/scroll_rare.png",
-    "epic": "/assets/icons/loot/scroll_epic.png",
-}
-BLUEPRINT = "/assets/icons/loot/scroll_blueprint.png"
 
 
 def main():
-    path = DATA / "items.json"
-    payload = json.loads(path.read_text(encoding="utf-8"))
+    items_payload = json.loads((DATA / "items.json").read_text(encoding="utf-8"))
+    recipes_payload = json.loads((DATA / "recipes.json").read_text(encoding="utf-8"))
+    recipes = {recipe["id"]: recipe for recipe in recipes_payload["recipes"]}
     changed = 0
-    for item in payload["items"]:
+    for item in items_payload["items"]:
         if item["type"] != "recipe":
             continue
-        faction = any(tag.startswith("faction:") for tag in item.get("tags") or [])
-        target = BLUEPRINT if faction else ICON.get(item.get("rarity", "uncommon"), ICON["uncommon"])
+        recipe = recipes.get(item.get("recipeId"))
+        if not recipe:
+            raise SystemExit(f"recipe item {item['id']} points at an unknown recipe")
+        target = f"/assets/icons/loot/scroll_{recipe['output']['itemId']}.png"
         if item.get("iconImage") != target:
             item["iconImage"] = target
             changed += 1
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (DATA / "items.json").write_text(
+        json.dumps(items_payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
     print("recipe icons set:", changed)
 
 

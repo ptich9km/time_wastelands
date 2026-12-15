@@ -85,8 +85,8 @@ describe('v0.4 sprite assets', () => {
       if (!item.iconImage) continue;
       expect(item.iconImage.startsWith('/assets/icons/'), item.id).toBe(true);
       if (item.type === 'recipe') {
-        // v0.36: recipe scrolls share four rarity icons instead of one PNG per
-        // scroll; the item still needs a real sprite, but not a per-id name.
+        // v0.74: each recipe scroll is a squared-paper page with a sketch of
+        // its output item, named after that output id.
         expect(item.iconImage.startsWith('/assets/icons/loot/scroll_'), item.iconImage).toBe(true);
       } else {
         expect(item.iconImage.endsWith(`/${item.id}.png`), item.iconImage).toBe(true);
