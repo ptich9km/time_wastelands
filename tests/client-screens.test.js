@@ -2148,7 +2148,26 @@ describe('craft screen with real-time jobs', () => {
     upgradeTab.click();
     await settle();
 
-    expect(root.querySelectorAll('.upgrade-row')).toHaveLength(3);
+    // v0.75: a weapon is selected in the picker and its three attachment
+    // slots are drawn as a schematic.
+    expect(root.querySelectorAll('.upgrade-weapon-pick')).toHaveLength(1);
+    expect(root.querySelectorAll('.upgrade-slot')).toHaveLength(3);
+    const slotIcons = [...root.querySelectorAll('.upgrade-slot-icon')].map((node) =>
+      node.getAttribute('src'),
+    );
+    expect(slotIcons).toEqual([
+      '/assets/icons/upgrades/muzzle.png',
+      '/assets/icons/upgrades/scope.png',
+      '/assets/icons/upgrades/magazine.png',
+    ]);
+    expect(
+      root.querySelector('.upgrade-slot[data-stat="accuracy"] .upgrade-slot-part')
+        .textContent,
+    ).toBe(t('ui.craft.upgrade.slot.accuracy'));
+    expect(
+      root.querySelector('.upgrade-slot[data-stat="magazine"] .upgrade-slot-part')
+        .textContent,
+    ).toBe(t('ui.craft.upgrade.slot.magazine'));
     expect(root.textContent).toContain(
       t('ui.craft.upgrade.summary', {
         level: 0,
@@ -2159,8 +2178,8 @@ describe('craft screen with real-time jobs', () => {
     );
     expect(root.textContent).toContain(t('ui.craft.upgrade.cost', { price: 150 }));
 
-    const accuracyRow = root.querySelector('.upgrade-row');
-    accuracyRow.querySelector('.upgrade-btn').click();
+    const accuracySlot = root.querySelector('.upgrade-slot[data-stat="accuracy"]');
+    accuracySlot.querySelector('.upgrade-btn').click();
     await settle();
 
     expect(api.upgradeItem).toHaveBeenCalledWith(7, 'accuracy');
@@ -2171,6 +2190,54 @@ describe('craft screen with real-time jobs', () => {
         value: '+2%',
       }),
     );
+  });
+
+  it('switches the upgrade schematic when another weapon is picked', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    const second = {
+      ...upgradeInventory().data.items[0],
+      inventoryId: 8,
+      itemId: 'pm_pistol',
+      item: {
+        ...upgradeInventory().data.items[0].item,
+        id: 'pm_pistol',
+        nameKey: 'item.pm_pistol.name',
+      },
+      upgradeOptions: [
+        { stat: 'accuracy', level: 1, maxLevel: 3, price: 120, perLevel: 2, unit: 'percent' },
+        { stat: 'magazine', level: 0, maxLevel: 3, price: 120, perLevel: 1, unit: 'flat' },
+      ],
+    };
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: { items: [...upgradeInventory().data.items, second] },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+    const upgradeTab = [...root.querySelectorAll('.craft-tab')].find(
+      (btn) => btn.textContent === t('ui.craft.tab.upgrades'),
+    );
+    upgradeTab.click();
+    await settle();
+
+    const picks = [...root.querySelectorAll('.upgrade-weapon-pick')];
+    expect(picks).toHaveLength(2);
+    expect(picks[0].classList.contains('active')).toBe(true);
+    expect(root.querySelector('.upgrade-schematic-name').textContent).toBe(
+      t('item.ak74.name'),
+    );
+
+    picks[1].click();
+    await settle();
+    expect(root.querySelectorAll('.upgrade-weapon-pick')[1].classList.contains('active')).toBe(
+      true,
+    );
+    expect(root.querySelector('.upgrade-schematic-name').textContent).toBe(
+      t('item.pm_pistol.name'),
+    );
+    // Melee is the only category with fewer slots; firearms still show the
+    // slots they actually have.
+    expect(root.querySelectorAll('.upgrade-slot')).toHaveLength(2);
   });
 
   it('collects a finished job and refreshes the recipes', async () => {

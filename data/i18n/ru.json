@@ -2914,7 +2914,7 @@
   "ui.craft.upgrade.missing_resources_title": "Не хватает материалов: {resources}",
   "ui.craft.upgrade.resources_unknown": "материалы",
   "ui.craft.upgrade.done": "Улучшено: {name} — {stat} {value}",
-  "ui.craft.upgrade.hint": "Нужен город и армейские жетоны. Цена указана за следующий уровень.",
+  "ui.craft.upgrade.hint": "Выберите оружие, чтобы открыть схему с тремя слотами. Нужен город и армейские жетоны; цена указана за следующий уровень.",
   "ui.craft.upgrade.max": "Максимум",
   "ui.craft.upgrade.no_weapons": "В инвентаре нет оружия для улучшения.",
   "ui.craft.upgrade.not_enough": "Не хватает армейских жетонов.",
@@ -5519,5 +5519,9 @@
   "ui.feed.unknown_target": "кого-то",
   "ui.location.players.outlaw": "Убийца — можно напасть без штрафа за нападение",
   "ui.location.players.outlaw_short": "Убийца",
-  "battle.log.hostile_city_attack": "Враждебный город {city} ({faction}): стража и местные атакуют!"
+  "battle.log.hostile_city_attack": "Враждебный город {city} ({faction}): стража и местные атакуют!",
+  "ui.craft.upgrade.schematic": "Схема улучшений",
+  "ui.craft.upgrade.slot.accuracy": "Дульная насадка",
+  "ui.craft.upgrade.slot.range": "Оптический прицел",
+  "ui.craft.upgrade.slot.magazine": "Дополнительный магазин"
 }
