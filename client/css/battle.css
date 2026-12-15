@@ -1127,20 +1127,28 @@ body:has(.battle-screen) .battle-map-wrap {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
-  align-items: center;
+  /* v0.90: the field keeps the Arena hex/token scale, so a 32x16 map is twice
+     the viewport height and starts at the top-left instead of being centered
+     (centering an oversized child clips the top rows out of scroll reach). */
+  align-items: flex-start;
   justify-content: flex-start;
   /* v0.85: keep the horizontal scrollbar permanently visible. A wave grows
      the map past the viewport; if the scrollbar appeared at that moment it
      would steal height from the content box and rescale the height-fitted
-     SVG. */
+     SVG. v0.90: vertical scrolling is allowed too, because the same-scale
+     16-row field is taller than the viewport. */
   overflow-x: scroll;
-  overflow-y: hidden;
+  overflow-y: auto;
 }
 
 body:has(.battle-screen) .battle-map-view {
   width: auto !important;
   max-width: none !important;
-  height: 100% !important;
+  /* v0.90: hex-render sets --map-height-ratio = map.height / 8, where 8 rows
+     is the Arena field that always fits the viewport. A 16-row field therefore
+     renders at 200% of the viewport height with the same hex/token size as
+     the Arena, and scrolls horizontally and vertically. */
+  height: calc(100% * var(--map-height-ratio, 1)) !important;
   flex: none;
   margin: 0 auto;
 }

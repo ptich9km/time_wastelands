@@ -110,6 +110,35 @@ describe('admin maintenance', () => {
     expect(character.money).toBe(0);
   });
 
+  it('economy wipe re-grants the recovery kit to characters past wake_up', () => {
+    db.prepare(
+      `INSERT INTO character_quests (character_id, quest_id, status, progress_json)
+       VALUES (?, 'wake_up', 'turned_in', '{}')`,
+    ).run(characterId);
+    wipeEconomy(db);
+    const kit = db
+      .prepare(
+        `SELECT item_id, qty, equipped_slot FROM inventory
+         WHERE character_id = ? ORDER BY item_id`,
+      )
+      .all(characterId) as Array<{
+      item_id: string;
+      qty: number;
+      equipped_slot: string | null;
+    }>;
+    const byItem = new Map(kit.map((row) => [row.item_id, row]));
+    expect(byItem.get('rusty_pipe')).toMatchObject({ qty: 1, equipped_slot: 'weapon' });
+    expect(byItem.get('leather_jacket')).toMatchObject({
+      qty: 1,
+      equipped_slot: 'jacket',
+    });
+    expect(byItem.get('duffel_bag')).toMatchObject({
+      qty: 1,
+      equipped_slot: 'backpack',
+    });
+    expect(byItem.get('bandage')).toMatchObject({ qty: 3, equipped_slot: null });
+  });
+
   it('full wipe keeps accounts and removes characters and sessions', () => {
     wipeFull(db);
     expect(rows('SELECT COUNT(*) AS c FROM accounts')).toBe(1);

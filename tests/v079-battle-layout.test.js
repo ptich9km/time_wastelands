@@ -14,14 +14,16 @@ const RENDER = fs.readFileSync(
 );
 
 describe('v0.79 battle viewport layout', () => {
-  it('fills the viewport and scales the map by height', () => {
+  it('fills the viewport and scales the map by height relative to the 8-row Arena', () => {
     expect(CSS).toContain('body:has(.battle-screen) .screen {');
     expect(CSS).toContain('height: 100dvh;');
     expect(CSS).toContain('body:has(.battle-screen) .battle-map-view {');
     expect(CSS).toMatch(
-      /body:has\(\.battle-screen\) \.battle-map-view \{[\s\S]*?width: auto !important;[\s\S]*?height: 100% !important;/,
+      /body:has\(\.battle-screen\) \.battle-map-view \{[\s\S]*?width: auto !important;[\s\S]*?height: calc\(100% \* var\(--map-height-ratio, 1\)\) !important;/,
     );
     expect(CSS).toContain('overflow-x: scroll;');
+    expect(CSS).toContain('overflow-y: auto;');
+    expect(RENDER).toContain("view.style.setProperty('--map-height-ratio'");
     expect(CSS).toContain('body:has(.battle-screen) {');
     expect(CSS).toContain('overflow: hidden;');
   });

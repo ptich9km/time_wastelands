@@ -1886,7 +1886,8 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     syncAimCursor();
     mapWrap.classList.toggle(
       'is-pannable',
-      mapWrap.scrollWidth > mapWrap.clientWidth + 1,
+      mapWrap.scrollWidth > mapWrap.clientWidth + 1 ||
+        mapWrap.scrollHeight > mapWrap.clientHeight + 1,
     );
 
     roundEl.textContent = t('ui.battle.round', { n: state.round });
@@ -3699,19 +3700,31 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   // v0.53: a 32x16 field is wider than the column on 1920 screens. Drag the
   // field or use the wheel to travel horizontally instead of hunting for the
   // scrollbar under the map.
-  /** @type {{ id: number, x: number, left: number, moved: boolean } | null} */
+  /** @type {{ id: number, x: number, y: number, left: number, top: number, moved: boolean } | null} */
   let panState = null;
+  const canPan = () =>
+    mapWrap.scrollWidth > mapWrap.clientWidth + 1 ||
+    mapWrap.scrollHeight > mapWrap.clientHeight + 1;
   mapWrap.addEventListener('pointerdown', (event) => {
     if (event.button !== 0) return;
-    if (mapWrap.scrollWidth <= mapWrap.clientWidth) return;
-    panState = { id: event.pointerId, x: event.clientX, left: mapWrap.scrollLeft, moved: false };
+    if (!canPan()) return;
+    panState = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      left: mapWrap.scrollLeft,
+      top: mapWrap.scrollTop,
+      moved: false,
+    };
   });
   mapWrap.addEventListener('pointermove', (event) => {
     if (!panState || event.pointerId !== panState.id) return;
     const dx = event.clientX - panState.x;
-    if (!panState.moved && Math.abs(dx) < 5) return;
+    const dy = event.clientY - panState.y;
+    if (!panState.moved && Math.max(Math.abs(dx), Math.abs(dy)) < 5) return;
     panState.moved = true;
     mapWrap.scrollLeft = panState.left - dx;
+    mapWrap.scrollTop = panState.top - dy;
     mapWrap.classList.add('is-panning');
     mapWrap.setPointerCapture?.(event.pointerId);
   });
@@ -3727,9 +3740,25 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   mapWrap.addEventListener(
     'wheel',
     (event) => {
-      if (mapWrap.scrollWidth <= mapWrap.clientWidth) return;
-      const delta =
-        Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+      const horizontalOverflow = mapWrap.scrollWidth > mapWrap.clientWidth + 1;
+      const verticalOverflow = mapWrap.scrollHeight > mapWrap.clientHeight + 1;
+      if (!horizontalOverflow && !verticalOverflow) return;
+      const wantsHorizontal =
+        horizontalOverflow && (event.shiftKey || Math.abs(event.deltaX) > Math.abs(event.deltaY));
+      if (wantsHorizontal) {
+        const delta = event.deltaX !== 0 ? event.deltaX : event.deltaY;
+        if (delta === 0) return;
+        event.preventDefault();
+        mapWrap.scrollLeft += delta;
+        return;
+      }
+      if (verticalOverflow) {
+        if (event.deltaY === 0) return;
+        event.preventDefault();
+        mapWrap.scrollTop += event.deltaY;
+        return;
+      }
+      const delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
       if (delta === 0) return;
       event.preventDefault();
       mapWrap.scrollLeft += delta;

@@ -54,6 +54,23 @@ export const ECONOMY_TABLES = [
   'city_history',
 ];
 
+/**
+ * Hard economy wipe removes every item from characters that already turned in
+ * the tutorial quest. Without their wake_up reward they would have no weapon
+ * and no money to buy one, while the Arena requires an equipped weapon. Grant
+ * the same basic kit again so those characters can re-enter the economy.
+ */
+export const ECONOMY_RECOVERY_KIT: Array<{
+  itemId: string;
+  qty: number;
+  slot: string | null;
+}> = [
+  { itemId: 'rusty_pipe', qty: 1, slot: 'weapon' },
+  { itemId: 'leather_jacket', qty: 1, slot: 'jacket' },
+  { itemId: 'duffel_bag', qty: 1, slot: 'backpack' },
+  { itemId: 'bandage', qty: 3, slot: null },
+];
+
 const ECONOMY_META_LIKES = [
   'shop_offer_last:%',
   'shop_offers_tick:%',
@@ -181,6 +198,30 @@ export function wipeEconomy(db: Database.Database): void {
     db.exec(
       'UPDATE characters SET money = 0, hp_current = MIN(hp_current, hp_max)',
     );
+    // Characters who already claimed wake_up cannot repeat it; give them the
+    // basic recovery kit (weapon + jacket + backpack + bandages) so a wipe
+    // cannot leave them unable to fight or earn money. Characters who have
+    // not turned it in still earn the kit through the tutorial quest.
+    const stranded = db
+      .prepare(
+        `SELECT c.id FROM characters c
+         WHERE EXISTS (
+           SELECT 1 FROM character_quests q
+           WHERE q.character_id = c.id
+             AND q.quest_id = 'wake_up'
+             AND q.status = 'turned_in'
+         )`,
+      )
+      .all() as Array<{ id: number }>;
+    const insertItem = db.prepare(
+      `INSERT INTO inventory (character_id, item_id, qty, equipped_slot)
+       VALUES (?, ?, ?, ?)`,
+    );
+    for (const row of stranded) {
+      for (const entry of ECONOMY_RECOVERY_KIT) {
+        insertItem.run(row.id, entry.itemId, entry.qty, entry.slot);
+      }
+    }
     for (const like of ECONOMY_META_LIKES) {
       db.prepare('DELETE FROM meta WHERE key LIKE ?').run(like);
     }

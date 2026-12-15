@@ -1352,6 +1352,9 @@ export function hexRender(container, params) {
     bounds = { left, top, width, height };
     svg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
     fxSvg.setAttribute('viewBox', `${left} ${top} ${width} ${height}`);
+    // v0.90: scale every field by height relative to the 8-row Arena field so
+    // hexes and tokens keep the same rendered size on wide 16-row maps.
+    view.style.setProperty('--map-height-ratio', String(Math.max(1, map.height / 8)));
     const wide = map.width > 20;
     svg.classList.toggle('battle-map-wide', wide);
     // v0.21-fix: the floating damage layer must span the whole wide field, not
@@ -2471,18 +2474,35 @@ export function hexRender(container, params) {
      */
     centerOn(hex, behavior = 'auto') {
       const point = pixelOf(hex, currentHexSize);
-      const left = Math.max(0, point.x - container.clientWidth / 2);
+      // v0.90: the SVG is scaled to the viewport height (and v0.90 maps can be
+      // 200% tall), so viewBox pixels are not CSS pixels. Convert through the
+      // rendered SVG width and clamp to the scrollable range on both axes.
+      const scale =
+        bounds && bounds.width > 0 && svg.clientWidth > 0
+          ? svg.clientWidth / bounds.width
+          : 1;
+      const left = bounds
+        ? (point.x - bounds.left) * scale - container.clientWidth / 2
+        : point.x - container.clientWidth / 2;
+      const top = bounds
+        ? (point.y - bounds.top) * scale - container.clientHeight / 2
+        : point.y - container.clientHeight / 2;
+      const maxLeft = Math.max(0, container.scrollWidth - container.clientWidth);
+      const maxTop = Math.max(0, container.scrollHeight - container.clientHeight);
+      const targetLeft = Math.min(maxLeft, Math.max(0, left));
+      const targetTop = Math.min(maxTop, Math.max(0, top));
       // v0.85: a new wave spawns far to the right; a smooth pan avoids a hard
       // horizontal jump while the board already resizes on wave growth.
       if (behavior === 'smooth' && typeof container.scrollTo === 'function') {
         try {
-          container.scrollTo({ left, behavior: 'smooth' });
+          container.scrollTo({ left: targetLeft, top: targetTop, behavior: 'smooth' });
           return;
         } catch {
           // Fall back to an instant scroll when scrollTo is unavailable.
         }
       }
-      container.scrollLeft = left;
+      container.scrollLeft = targetLeft;
+      container.scrollTop = targetTop;
     },
     /**
      * @param {Hex} hex
