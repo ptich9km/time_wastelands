@@ -546,6 +546,13 @@ export function hexRender(container, params) {
   /** @type {RenderBounds | null} */
   let bounds = null;
   let currentHexSize = 28;
+  // v0.79: ground decals must sit under the tokens, not over them. The map
+  // SVG is rebuilt on every draw, so keep the marks as data and re-render them
+  // in a dedicated layer before obstacles/tokens are appended.
+  /** @type {Array<{ hex: Hex, kind: string }>} */
+  const impactDecals = [];
+  /** @type {SVGElement | null} */
+  let decalLayer = null;
 
   // v0.5: player battle sprite. draw() rebuilds the whole SVG, so the frame
   // loop writes the current frame onto the live <image> node instead of
@@ -1192,6 +1199,43 @@ export function hexRender(container, params) {
     playerMoveRaf = requestAnimationFrame(step);
   }
 
+  /**
+   * Moves an animated monster token along its fresh route. Without this the
+   * token stayed on the start hex while its walk clip played in place and only
+   * snapped to the destination on the next unrelated redraw.
+   * @param {any} group
+   * @param {Hex[]} path
+   * @param {number} hexSize
+   * @param {number} stepMs
+   */
+  function animateMobPath(group, path, hexSize, stepMs) {
+    if (path.length < 2 || typeof requestAnimationFrame !== 'function') return;
+    const points = path.map((hex) => pixelOf(hex, hexSize));
+    const id = group.dataset.participant;
+    const totalMs = (points.length - 1) * stepMs;
+    const start = performance.now();
+    group.setAttribute('transform', `translate(${points[0].x},${points[0].y})`);
+    /** @param {number} now */
+    const step = (now) => {
+      const elapsed = now - start;
+      const segment = Math.min(points.length - 2, Math.floor(elapsed / stepMs));
+      const local = Math.min(1, (elapsed - segment * stepMs) / stepMs);
+      const from = points[segment];
+      const to = points[segment + 1];
+      const x = from.x + (to.x - from.x) * local;
+      const y = from.y + (to.y - from.y) * local;
+      group.setAttribute('transform', `translate(${x},${y})`);
+      if (elapsed < totalMs) {
+        mobMoveRafs.set(id, requestAnimationFrame(step));
+      } else {
+        mobMoveRafs.delete(id);
+        const last = points[points.length - 1];
+        group.setAttribute('transform', `translate(${last.x},${last.y})`);
+      }
+    };
+    mobMoveRafs.set(id, requestAnimationFrame(step));
+  }
+
   function resetPlayerClip() {
     playerAnim.oneShot = false;
     playerAnim.clip = playerAnim.base;
@@ -1411,6 +1455,17 @@ export function hexRender(container, params) {
     if (current.currentActorId) {
       const actor = participants.find((p) => p.id === current.currentActorId && p.hp > 0);
       if (actor) polyByKey.get(hexKey(actor.hex))?.classList.add('turn-glow');
+    }
+
+    // Painted ground marks live above the hex fill but below obstacles,
+    // crates, forage and participant tokens.
+    decalLayer = svgEl('g', {
+      class: 'battle-decal-layer',
+      'pointer-events': 'none',
+    });
+    svg.append(decalLayer);
+    for (const mark of impactDecals) {
+      appendDecalMark(decalLayer, mark.hex, mark.kind);
     }
 
     // v0.5: a fresh enemy-turn route is consumed once via moveSeq. The first
@@ -1815,11 +1870,6 @@ export function hexRender(container, params) {
           });
           g.append(fallback);
         }
-        if (movePath) {
-          triggerMobClip(p.id, 'walk', {
-            durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
-          });
-        }
       } else if (p.isHuman) {
         // v0.5: human NPCs use the player sprite. They stand on the idle frame
         // and switch to the walk clip only while following a fresh move path.
@@ -1902,6 +1952,12 @@ export function hexRender(container, params) {
       appendTokenEffects(g, p, hexSize);
       svg.append(g);
 
+      if (mobAnimation && movePath) {
+        triggerMobClip(p.id, 'walk', {
+          durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
+        });
+        animateMobPath(g, movePath, hexSize, PLAYER_MOVE_MS);
+      }
       if (p.isHuman && !mobAnimation && movePath) {
         animateNpcPath(
           g,
@@ -1960,10 +2016,15 @@ export function hexRender(container, params) {
 
   /** @param {MouseEvent} e */
   function onOut(e) {
-    if (/** @type {any} */ (e.target)?.dataset?.hex) {
-      setHover(null);
-      if (current.onHexHover) current.onHexHover(null);
-    }
+    const target = /** @type {any} */ (e.target);
+    const related = /** @type {any} */ (e.relatedTarget);
+    if (!target?.dataset?.hex) return;
+    // Moving straight from one hex to a neighbour fires mouseout before
+    // mouseover. Treating that as leaving the field flickered the hint and
+    // gather cursor; only a real exit clears the hover state.
+    if (related?.dataset?.hex) return;
+    setHover(null);
+    if (current.onHexHover) current.onHexHover(null);
   }
 
   svg.addEventListener('click', onClick);
@@ -1997,10 +2058,51 @@ export function hexRender(container, params) {
   };
 
   /**
+   * @param {SVGElement} layer
+   * @param {Hex} hex
+   * @param {string} kind
+   */
+  function appendDecalMark(layer, hex, kind) {
+    const decal = decalFor(kind);
+    if (!decal) return;
+    const center = pixelOf(hex, currentHexSize);
+    const r = currentHexSize;
+    const g = svgEl('g', {
+      class: `fx-impact fx-impact-${kind} battle-decal`,
+      transform: `translate(${center.x},${center.y})`,
+      'data-kind': kind,
+    });
+    // The source canvas is 64 px; per-decal scale keeps a bullet hole small
+    // and a crater large.
+    const size = r * (DECAL_SCALE[/** @type {keyof typeof DECAL_SCALE} */ (decal)] ?? 1.55);
+    g.append(
+      svgEl('image', {
+        href: `/assets/fx/decals/${decal}.png`,
+        x: -size / 2,
+        y: -size / 2,
+        width: size,
+        height: size,
+        class: `fx-decal fx-decal-${decal}`,
+      }),
+    );
+    layer.append(g);
+  }
+
+  /**
    * @param {Hex} hex
    * @param {string} kind
    */
   function appendImpactMark(hex, kind) {
+    const decal = decalFor(kind);
+    if (decal) {
+      impactDecals.push({ hex, kind });
+      if (impactDecals.length > 80) impactDecals.shift();
+      if (decalLayer) {
+        if (decalLayer.childElementCount > 80) decalLayer.firstElementChild?.remove();
+        appendDecalMark(decalLayer, hex, kind);
+      }
+      return;
+    }
     if (!fxSvg.isConnected) return;
     const profile = effectProfile(kind);
     const center = pixelOf(hex, currentHexSize);
@@ -2009,22 +2111,7 @@ export function hexRender(container, params) {
       transform: `translate(${center.x},${center.y})`,
     });
     const r = currentHexSize;
-    const decal = decalFor(kind);
-    if (decal) {
-      // v0.76: painted ground decal from art 52. The source canvas is 64 px;
-      // per-decal scale keeps a bullet hole small and a crater large.
-      const size = r * (DECAL_SCALE[/** @type {keyof typeof DECAL_SCALE} */ (decal)] ?? 1.55);
-      g.append(
-        svgEl('image', {
-          href: `/assets/fx/decals/${decal}.png`,
-          x: -size / 2,
-          y: -size / 2,
-          width: size,
-          height: size,
-          class: `fx-decal fx-decal-${decal}`,
-        }),
-      );
-    } else if (kind === 'rocket' || kind === 'grenade') {
+    if (kind === 'rocket' || kind === 'grenade') {
       // A crater, not a black hex. The transient `.fx-blast-cell` shows the
       // radius; this persistent mark only bakes the impact point into the
       // ground so a long fight accumulates soot instead of black blobs.

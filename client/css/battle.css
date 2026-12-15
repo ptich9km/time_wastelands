@@ -1063,3 +1063,150 @@ body:has(.battle-screen) .battle-main {
 @media (prefers-reduced-motion: reduce) {
   .battle-map-svg .battle-forage-glow { animation: none; }
 }
+
+/* v0.79: the battle board owns the viewport height. The map scales to the
+   available height (horizontal scrolling stays available when the field is
+   wider), so the command bar and quickbar are always reachable without a
+   vertical page scroll. The inline natural pixel sizes written by
+   hex-render for wide fields are overridden here; they were useful when the
+   field was fixed at 1:1, but made a restored/maximized window show a tiny
+   board and a large empty page below it. */
+body:has(.battle-screen) {
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .screen {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) #screen-root {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-screen {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-layout {
+  height: 100%;
+  min-height: 0;
+  align-items: stretch;
+}
+
+body:has(.battle-screen) .battle-main {
+  height: 100%;
+  min-height: 0;
+}
+
+body:has(.battle-screen) .battle-map-shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+body:has(.battle-screen) .battle-map-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+body:has(.battle-screen) .battle-map-view {
+  width: auto !important;
+  max-width: none !important;
+  height: 100% !important;
+  flex: none;
+  margin: 0 auto;
+}
+
+body:has(.battle-screen) .battle-map-svg {
+  width: auto !important;
+  max-width: none !important;
+  height: 100% !important;
+}
+
+body:has(.battle-screen) .battle-floating-layer {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+body:has(.battle-screen) .battle-actions {
+  flex: none;
+}
+
+body:has(.battle-screen) .battle-side {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Four command groups in four stacked rows ate ~50 mm on a restored window.
+   Keep them in one row on wide screens; at <=1100 px they pair up 2x2. */
+@media (max-height: 1180px) {
+  .battle-buttons {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 4px 8px;
+  }
+
+  .battle-group {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+
+  .battle-group-label {
+    min-width: 0;
+  }
+
+  .battle-group-buttons {
+    flex-wrap: wrap;
+  }
+
+  .battle-actions {
+    padding: 6px 10px 8px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .battle-buttons {
+    flex-wrap: wrap;
+  }
+
+  .battle-group {
+    flex: 1 1 calc(50% - 6px);
+  }
+}
+
+
+/* v0.80: the hint line sits inside the fixed-height battle layout. An empty
+   hint used to collapse (`.battle-hint:empty { display: none }`), so showing
+   or clearing a hover hint changed the action panel height, which resized the
+   height-fitted map and made the whole board jump under the cursor. Reserve
+   one line and clip long hints with an ellipsis. */
+body:has(.battle-screen) .battle-hint,
+body:has(.battle-screen) .battle-hint:empty {
+  display: block;
+  margin: 4px 0 0;
+  height: 1.3em;
+  line-height: 1.3em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

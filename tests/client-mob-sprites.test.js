@@ -2,7 +2,7 @@
 // v0.21: every animated token must have exactly one animation image. A second
 // static mob icon under it is what made pipe_rat/spore_youth look double-headed.
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { hexRender } from '../client/js/battle/hex-render.js';
 import { MOB_IDS } from '../client/js/battle/mob-sprites.js';
 import { BOSS_IDS } from '../client/js/battle/boss-sprites.js';
@@ -71,5 +71,78 @@ describe('v0.21 animated token overlay', () => {
     expect(icons[0].style.display).toBe('');
     view.destroy();
     root.remove();
+  });
+});
+
+
+describe('v0.80 animated monster movement', () => {
+  it('walks an animated monster along a fresh route instead of leaving it on the start hex', () => {
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    const now = vi.spyOn(performance, 'now').mockReturnValue(0);
+
+    const root = document.createElement('div');
+    document.body.append(root);
+    const base = {
+      id: 'mob_1',
+      kind: 'mob',
+      refId: 'pipe_rat',
+      hp: 30,
+      hpMax: 30,
+      ap: 12,
+      apMax: 12,
+      facing: 3,
+      position: 'stand',
+      mobNameKey: 'mob.pipe_rat.name',
+    };
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [{ ...base, hex: { q: 2, r: 1 }, moveSeq: 1 }],
+      seed: 'animated-mob-move',
+    });
+    const startTransform = root
+      .querySelector('.participant.mob')
+      .getAttribute('transform');
+
+    view.update({
+      participants: [
+        {
+          ...base,
+          hex: { q: 1, r: 1 },
+          moveSeq: 2,
+          movePath: [{ q: 2, r: 1 }, { q: 1, r: 1 }],
+        },
+      ],
+    });
+    const group = root.querySelector('.participant.mob');
+    expect(root.querySelector('.npc-path')).toBeTruthy();
+    // The token starts on its old hex and a tween is scheduled right away.
+    expect(group.getAttribute('transform')).toBe(startTransform);
+    expect(raf).toHaveBeenCalled();
+    const move = raf.mock.calls[raf.mock.calls.length - 1][0];
+    move(300);
+    expect(group.getAttribute('transform')).not.toBe(startTransform);
+    const destination = (() => {
+      const other = document.createElement('div');
+      document.body.append(other);
+      const v = hexRender(other, {
+        map: { width: 4, height: 3, obstacles: [] },
+        participants: [{ ...base, hex: { q: 1, r: 1 }, moveSeq: 1 }],
+        seed: 'animated-mob-destination',
+      });
+      const transform = other
+        .querySelector('.participant.mob')
+        .getAttribute('transform');
+      v.destroy();
+      other.remove();
+      return transform;
+    })();
+    expect(group.getAttribute('transform')).toBe(destination);
+
+    view.destroy();
+    root.remove();
+    now.mockRestore();
+    vi.unstubAllGlobals();
   });
 });

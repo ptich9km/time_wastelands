@@ -323,8 +323,20 @@ describe('procedural battle effect layer', () => {
     );
 
     view.impact({ q: 4, r: 1 }, 'rocket');
-    // v0.76: the painted decal replaces the procedural crater.
-    const rocketMark = layer.querySelector('.fx-impact.fx-impact-rocket .fx-decal');
+    // v0.79: painted decals live in the map SVG under obstacles/tokens, not in
+    // the overlay layer above them.
+    const decalLayer = container.querySelector('.battle-decal-layer');
+    expect(decalLayer).toBeTruthy();
+    // The decal layer is part of the map SVG and is appended before tokens.
+    const mapSvg = container.querySelector('.battle-map-svg');
+    const token = mapSvg.querySelector('.participant');
+    expect(token).toBeTruthy();
+    expect(
+      decalLayer.compareDocumentPosition(token) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const rocketMark = decalLayer.querySelector(
+      '.fx-impact.fx-impact-rocket .fx-decal',
+    );
     expect(rocketMark).toBeTruthy();
     expect(rocketMark.getAttribute('href')).toBe(
       '/assets/fx/decals/explosion_crater.png',
@@ -333,7 +345,9 @@ describe('procedural battle effect layer', () => {
 
     view.impact({ q: 3, r: 1 }, 'bullet');
     expect(
-      layer.querySelector('.fx-impact-bullet .fx-decal-bullet_hole').getAttribute('href'),
+      decalLayer.querySelector('.fx-impact-bullet .fx-decal-bullet_hole').getAttribute(
+        'href',
+      ),
     ).toBe('/assets/fx/decals/bullet_hole.png');
 
     view.blast({ q: 4, r: 1 }, 1, 'rocket');

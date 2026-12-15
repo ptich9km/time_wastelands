@@ -2191,8 +2191,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         /** @param {BattleHex | null} hex */
         onHexHover: (hex) => {
           if (!hex) {
+            // Leaving the field / crossing between hexes must not rebuild the
+            // whole battle screen: that reflowed the scaled map and made the
+            // viewport jump under the cursor.
             clearGatherCursor();
-            redraw();
+            hintEl.textContent = '';
             return;
           }
           const player = ui.state ? playerOf(ui.state) : null;
