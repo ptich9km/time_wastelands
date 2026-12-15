@@ -158,6 +158,7 @@ export const ItemConditionConfigSchema = z.object({
     magazinePerLevel: z.number().int().min(0),
     rangeMaxLevel: z.number().int().min(0),
     rangePerLevel: z.number().int().min(0),
+    damagePerLevel: z.number().min(0),
   }),
 });
 

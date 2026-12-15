@@ -15,6 +15,7 @@ export interface BankRow {
   upgradeAccuracy: number;
   upgradeMagazine: number;
   upgradeRange: number;
+  upgradeDamage: number;
   rounds: number;
   quality: ItemQuality;
 }
@@ -28,6 +29,7 @@ interface DbRow {
   upgrade_accuracy: number;
   upgrade_magazine: number;
   upgrade_range: number;
+  upgrade_damage: number;
   rounds: number;
   quality?: string | null;
 }
@@ -42,6 +44,7 @@ function toRow(row: DbRow): BankRow {
     upgradeAccuracy: row.upgrade_accuracy,
     upgradeMagazine: row.upgrade_magazine,
     upgradeRange: row.upgrade_range,
+    upgradeDamage: row.upgrade_damage,
     rounds: row.rounds ?? 0,
     quality: normalizeQuality(row.quality),
   };
@@ -49,12 +52,12 @@ function toRow(row: DbRow): BankRow {
 
 const SELECT_BANK =
   `SELECT id, item_id, qty, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
    FROM bank_items WHERE character_id = ? ORDER BY id`;
 
 const SELECT_INVENTORY =
   `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
    FROM inventory WHERE id = ? AND character_id = ?`;
 
 export function getBank(db: Database.Database): BankRow[] {
@@ -79,8 +82,8 @@ function insertBankRow(
     .prepare(
       `INSERT INTO bank_items
        (character_id, item_id, qty, durability, durability_max,
-        upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       characterId,
@@ -91,6 +94,7 @@ function insertBankRow(
       row.upgrade_accuracy,
       row.upgrade_magazine,
       row.upgrade_range,
+      row.upgrade_damage,
       rounds,
       normalizeQuality(row.quality),
     );
@@ -108,8 +112,8 @@ function insertInventoryRow(
     .prepare(
       `INSERT INTO inventory
        (character_id, item_id, qty, equipped_slot, durability, durability_max,
-        upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality)
-       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)`,
+        upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality)
+       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       characterId,
@@ -120,6 +124,7 @@ function insertInventoryRow(
       row.upgrade_accuracy,
       row.upgrade_magazine,
       row.upgrade_range,
+      row.upgrade_damage,
       rounds,
       normalizeQuality(row.quality),
     );
@@ -277,7 +282,7 @@ export function withdrawBankItem(
   const row = db
     .prepare(
       `SELECT id, item_id, qty, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
        FROM bank_items WHERE id = ? AND character_id = ?`,
     )
     .get(bankId, characterId) as DbRow | undefined;

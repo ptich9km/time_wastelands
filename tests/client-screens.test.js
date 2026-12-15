@@ -2156,10 +2156,14 @@ describe('craft screen with real-time jobs', () => {
       node.getAttribute('src'),
     );
     expect(slotIcons).toEqual([
-      '/assets/icons/upgrades/muzzle.png',
-      '/assets/icons/upgrades/scope.png',
-      '/assets/icons/upgrades/magazine.png',
+      '/assets/icons/upgrades/muzzle_1.png',
+      '/assets/icons/upgrades/scope_1.png',
+      '/assets/icons/upgrades/magazine_1.png',
     ]);
+    expect(
+      root.querySelector('.upgrade-slot[data-stat="accuracy"] .upgrade-slot-quality')
+        .textContent,
+    ).toBe(t('ui.craft.upgrade.quality', { quality: 'I' }));
     expect(
       root.querySelector('.upgrade-slot[data-stat="accuracy"] .upgrade-slot-part')
         .textContent,
@@ -2235,9 +2239,71 @@ describe('craft screen with real-time jobs', () => {
     expect(root.querySelector('.upgrade-schematic-name').textContent).toBe(
       t('item.pm_pistol.name'),
     );
+    // Accuracy is already level 1, so the slot previews quality II.
+    expect(
+      root.querySelector('.upgrade-slot[data-stat="accuracy"] .upgrade-slot-icon')
+        .getAttribute('src'),
+    ).toBe('/assets/icons/upgrades/muzzle_2.png');
     // Melee is the only category with fewer slots; firearms still show the
     // slots they actually have.
     expect(root.querySelectorAll('.upgrade-slot')).toHaveLength(2);
+  });
+
+  it('shows a damage slot for melee weapons instead of accuracy', async () => {
+    mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: {
+        items: [
+          {
+            inventoryId: 9,
+            itemId: 'hunting_knife',
+            qty: 1,
+            equippedSlot: 'weapon',
+            condition: { current: 100, max: 100, base: 100, accuracy: 0, magazine: 0, range: 0, damage: 0 },
+            upgradeOptions: [
+              { stat: 'damage', level: 0, maxLevel: 3, price: 100, perLevel: 10, unit: 'percent' },
+            ],
+            item: {
+              id: 'hunting_knife',
+              nameKey: 'item.hunting_knife.name',
+              type: 'weapon',
+              weaponCategory: 'melee',
+              icon: '🔪',
+              iconImage: '/assets/icons/equipment/hunting_knife.png',
+            },
+          },
+        ],
+      },
+    });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+    const upgradeTab = [...root.querySelectorAll('.craft-tab')].find(
+      (btn) => btn.textContent === t('ui.craft.tab.upgrades'),
+    );
+    upgradeTab.click();
+    await settle();
+
+    const slots = [...root.querySelectorAll('.upgrade-slot')];
+    expect(slots).toHaveLength(1);
+    expect(slots[0].dataset.stat).toBe('damage');
+    expect(slots[0].querySelector('.upgrade-slot-title').textContent).toBe(
+      t('ui.inventory.upgrade.damage'),
+    );
+    expect(slots[0].querySelector('.upgrade-slot-part').textContent).toBe(
+      t('ui.craft.upgrade.slot.damage'),
+    );
+    expect(slots[0].querySelector('.upgrade-slot-icon').getAttribute('src')).toBe(
+      '/assets/icons/upgrades/melee_1.png',
+    );
+    expect(slots[0].querySelector('.upgrade-summary').textContent).toContain(
+      t('ui.craft.upgrade.summary', {
+        level: 0,
+        max: 3,
+        current: '+0%',
+        next: '+10%',
+      }),
+    );
   });
 
   it('collects a finished job and refreshes the recipes', async () => {

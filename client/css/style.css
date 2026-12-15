@@ -4909,6 +4909,14 @@ img.profession-card-icon {
   opacity: 0.72;
 }
 
+.upgrade-slot-quality {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.52;
+}
+
 .upgrade-slot-pips {
   display: flex;
   gap: 4px;

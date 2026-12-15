@@ -57,11 +57,12 @@ function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition |
     accuracy: row.upgradeAccuracy,
     magazine: row.upgradeMagazine,
     range: row.upgradeRange,
+    damage: row.upgradeDamage,
   };
 }
 
 interface UpgradeOption {
-  stat: 'accuracy' | 'magazine' | 'range';
+  stat: 'accuracy' | 'magazine' | 'range' | 'damage';
   level: number;
   maxLevel: number;
   price: number;
@@ -77,6 +78,7 @@ interface UpgradeConfig {
   magazinePerLevel: number;
   rangeMaxLevel: number;
   rangePerLevel: number;
+  damagePerLevel: number;
 }
 
 function upgradeOptionsFor(
@@ -94,6 +96,22 @@ function upgradeOptionsFor(
     have: resourceHave.get(cost.itemId) ?? 0,
   }));
   const canUpgrade = resources.every((resource) => resource.have >= resource.need);
+  // v0.78: melee weapons are sharpened/reinforced for damage instead of
+  // getting aim, magazine or range upgrades.
+  if (item.weaponCategory === 'melee') {
+    return [
+      {
+        stat: 'damage',
+        level: row.upgradeDamage,
+        maxLevel: cfg.maxLevel,
+        price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeDamage) * (1 - discount))),
+        perLevel: cfg.damagePerLevel,
+        unit: 'percent',
+        resources,
+        canUpgrade,
+      },
+    ];
+  }
   const options: UpgradeOption[] = [
     {
       stat: 'accuracy',
@@ -105,32 +123,27 @@ function upgradeOptionsFor(
       resources,
       canUpgrade,
     },
+    {
+      stat: 'magazine',
+      level: row.upgradeMagazine,
+      maxLevel: cfg.maxLevel,
+      price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeMagazine) * (1 - discount))),
+      perLevel: cfg.magazinePerLevel,
+      unit: 'flat',
+      resources,
+      canUpgrade,
+    },
+    {
+      stat: 'range',
+      level: row.upgradeRange,
+      maxLevel: cfg.rangeMaxLevel,
+      price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeRange) * (1 - discount))),
+      perLevel: cfg.rangePerLevel,
+      unit: 'flat',
+      resources,
+      canUpgrade,
+    },
   ];
-  // Melee weapons only take accuracy upgrades, matching the POST validator.
-  if (item.weaponCategory !== 'melee') {
-    options.push(
-      {
-        stat: 'magazine',
-        level: row.upgradeMagazine,
-        maxLevel: cfg.maxLevel,
-        price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeMagazine) * (1 - discount))),
-        perLevel: cfg.magazinePerLevel,
-        unit: 'flat',
-        resources,
-        canUpgrade,
-      },
-      {
-        stat: 'range',
-        level: row.upgradeRange,
-        maxLevel: cfg.rangeMaxLevel,
-        price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeRange) * (1 - discount))),
-        perLevel: cfg.rangePerLevel,
-        unit: 'flat',
-        resources,
-        canUpgrade,
-      },
-    );
-  }
   return options;
 }
 
@@ -554,19 +567,28 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const body = (req.body ?? {}) as { inventoryId?: unknown; stat?: unknown };
     const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
     const stat = body.stat;
-    if (stat !== 'accuracy' && stat !== 'magazine' && stat !== 'range') {
+    if (stat !== 'accuracy' && stat !== 'magazine' && stat !== 'range' && stat !== 'damage') {
       return reply.status(400).send({ error: 'invalid_upgrade' });
     }
     const found = findInventoryItem(app, inventoryId);
     if (!found) return reply.status(400).send({ error: 'not_found' });
     const { row, item } = found;
     if (item.type !== 'weapon') return reply.status(400).send({ error: 'not_upgradable' });
-    if (item.weaponCategory === 'melee' && stat !== 'accuracy') {
+    if (item.weaponCategory === 'melee' && stat !== 'damage') {
+      return reply.status(400).send({ error: 'not_upgradable' });
+    }
+    if (item.weaponCategory !== 'melee' && stat === 'damage') {
       return reply.status(400).send({ error: 'not_upgradable' });
     }
     const cfg = app.gameData.battleConfig.itemCondition.upgrades;
     const currentLevel =
-      stat === 'accuracy' ? row.upgradeAccuracy : stat === 'magazine' ? row.upgradeMagazine : row.upgradeRange;
+      stat === 'accuracy'
+        ? row.upgradeAccuracy
+        : stat === 'magazine'
+          ? row.upgradeMagazine
+          : stat === 'damage'
+            ? row.upgradeDamage
+            : row.upgradeRange;
     const maxLevel = stat === 'range' ? cfg.rangeMaxLevel : cfg.maxLevel;
     if (currentLevel >= maxLevel) return reply.status(400).send({ error: 'max_level' });
     const price = discountedUpgradeCost(item, currentLevel, app);

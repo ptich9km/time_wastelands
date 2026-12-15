@@ -145,7 +145,8 @@
       "accuracyPerLevel": 2,
       "magazinePerLevel": 1,
       "rangeMaxLevel": 2,
-      "rangePerLevel": 1
+      "rangePerLevel": 1,
+      "damagePerLevel": 10
     }
   },
   "apCosts": {

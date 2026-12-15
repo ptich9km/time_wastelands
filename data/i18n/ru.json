@@ -5523,5 +5523,8 @@
   "ui.craft.upgrade.schematic": "Схема улучшений",
   "ui.craft.upgrade.slot.accuracy": "Дульная насадка",
   "ui.craft.upgrade.slot.range": "Оптический прицел",
-  "ui.craft.upgrade.slot.magazine": "Дополнительный магазин"
+  "ui.craft.upgrade.slot.magazine": "Дополнительный магазин",
+  "ui.craft.upgrade.quality": "Качество {quality}",
+  "ui.inventory.upgrade.damage": "Урон",
+  "ui.craft.upgrade.slot.damage": "Заточка и шипы"
 }

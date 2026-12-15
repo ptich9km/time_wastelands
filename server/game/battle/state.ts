@@ -37,6 +37,7 @@ export const ItemConditionSchema = z.object({
   accuracy: z.number().int().min(0).default(0),
   magazine: z.number().int().min(0).default(0),
   range: z.number().int().min(0).default(0),
+  damage: z.number().int().min(0).default(0),
 });
 export type ItemCondition = z.infer<typeof ItemConditionSchema>;
 

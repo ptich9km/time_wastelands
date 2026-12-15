@@ -21,6 +21,7 @@ export interface InventoryRow {
   upgradeAccuracy: number;
   upgradeMagazine: number;
   upgradeRange: number;
+  upgradeDamage: number;
   // v0.5-fix: rounds left in the last ammo pack; 0 means a full pack.
   rounds: number;
   // v0.6: common | blue | yellow | purple, instance-only.
@@ -36,6 +37,7 @@ export interface EquippedEntry {
   upgradeAccuracy: number;
   upgradeMagazine: number;
   upgradeRange: number;
+  upgradeDamage: number;
   quality: ItemQuality;
 }
 
@@ -53,13 +55,14 @@ interface Row {
   upgrade_accuracy: number;
   upgrade_magazine: number;
   upgrade_range: number;
+  upgrade_damage: number;
   rounds: number;
   quality?: string | null;
 }
 
 const SELECT_SQL =
   `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
    FROM inventory WHERE character_id = ? ORDER BY id`;
 
 function toRow(r: Row): InventoryRow {
@@ -73,6 +76,7 @@ function toRow(r: Row): InventoryRow {
     upgradeAccuracy: r.upgrade_accuracy,
     upgradeMagazine: r.upgrade_magazine,
     upgradeRange: r.upgrade_range,
+    upgradeDamage: r.upgrade_damage,
     rounds: r.rounds ?? 0,
     quality: normalizeQuality(r.quality),
   };
@@ -119,7 +123,7 @@ export function addItem(
         db
           .prepare(
             `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                    upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+                    upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
              FROM inventory WHERE id = ?`,
           )
           .get(existing.id) as Row,
@@ -137,7 +141,7 @@ export function addItem(
     db
       .prepare(
         `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
          FROM inventory WHERE id = ?`,
       )
       .get(res.lastInsertRowid) as Row,
@@ -249,7 +253,7 @@ export function equipItem(
   const row = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
        FROM inventory WHERE id = ? AND character_id = ?`,
     )
     .get(inventoryId, activeCharacterId(db)) as Row | undefined;
@@ -296,7 +300,7 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
   const rows = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, rounds, quality
+              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
        FROM inventory
        WHERE character_id = ? AND equipped_slot IS NOT NULL`,
     )
@@ -310,6 +314,7 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
     upgradeAccuracy: r.upgrade_accuracy,
     upgradeMagazine: r.upgrade_magazine,
     upgradeRange: r.upgrade_range,
+    upgradeDamage: r.upgrade_damage,
     quality: normalizeQuality(r.quality),
   }));
 }
@@ -328,7 +333,7 @@ export function setItemCondition(
 export function setItemUpgrade(
   db: Database.Database,
   inventoryId: number,
-  stat: 'accuracy' | 'magazine' | 'range',
+  stat: 'accuracy' | 'magazine' | 'range' | 'damage',
   level: number,
 ): void {
   const column =
@@ -336,7 +341,9 @@ export function setItemUpgrade(
       ? 'upgrade_accuracy'
       : stat === 'magazine'
         ? 'upgrade_magazine'
-        : 'upgrade_range';
+        : stat === 'damage'
+          ? 'upgrade_damage'
+          : 'upgrade_range';
   db.prepare(
     `UPDATE inventory SET ${column} = ? WHERE id = ? AND character_id = ?`,
   ).run(level, inventoryId, activeCharacterId(db));

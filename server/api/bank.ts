@@ -26,6 +26,7 @@ function conditionOf(
     upgradeAccuracy: number;
     upgradeMagazine: number;
     upgradeRange: number;
+    upgradeDamage: number;
   },
   item: Item | undefined,
 ) {
@@ -38,6 +39,7 @@ function conditionOf(
     accuracy: row.upgradeAccuracy,
     magazine: row.upgradeMagazine,
     range: row.upgradeRange,
+    damage: row.upgradeDamage,
   };
 }
 
@@ -65,6 +67,7 @@ function serializedBank(app: FastifyInstance) {
       upgradeAccuracy: row.upgradeAccuracy,
       upgradeMagazine: row.upgradeMagazine,
       upgradeRange: row.upgradeRange,
+      upgradeDamage: row.upgradeDamage,
       condition,
       item: shownItem,
       baseItem: item,

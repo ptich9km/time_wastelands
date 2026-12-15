@@ -704,7 +704,9 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
     });
   });
 
-  app.addHook('onClose', async () => {
+  // Terminate upgraded sockets before Fastify stops the HTTP server, or an
+  // open lobby tab makes `tw> stop` wait forever for the connection.
+  app.addHook('preClose', async () => {
     app.server.off('upgrade', onUpgrade);
     for (const timer of gmTimers.values()) clearInterval(timer);
     gmTimers.clear();
@@ -713,6 +715,9 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
     }
     clients.clear();
     store.clear();
+  });
+
+  app.addHook('onClose', async () => {
     await new Promise<void>((resolve) => wss.close(() => resolve()));
   });
 };

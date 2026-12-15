@@ -5523,5 +5523,8 @@
   "ui.craft.upgrade.schematic": "Upgrade schematic",
   "ui.craft.upgrade.slot.accuracy": "Muzzle device",
   "ui.craft.upgrade.slot.range": "Optic scope",
-  "ui.craft.upgrade.slot.magazine": "Extended magazine"
+  "ui.craft.upgrade.slot.magazine": "Extended magazine",
+  "ui.craft.upgrade.quality": "Quality {quality}",
+  "ui.inventory.upgrade.damage": "Damage",
+  "ui.craft.upgrade.slot.damage": "Sharpening and spikes"
 }

@@ -89,6 +89,27 @@ export const EFFECT_PROFILES = {
   },
 };
 
+// v0.76: static ground decals (art 52) for persistent impact marks. The map
+// renderer falls back to its procedural marks only when a kind has no decal.
+/** @type {Record<string, string>} */
+export const IMPACT_DECALS = {
+  bullet: 'bullet_hole',
+  shotgun: 'shrapnel_scatter',
+  sniper: 'bullet_hole',
+  gauss: 'crack_web',
+  laser: 'burn_scorch',
+  plasma: 'acid_splat',
+  flare: 'scorch_mark',
+  rocket: 'explosion_crater',
+  grenade: 'slag_pile',
+  melee: 'blood_splatter',
+};
+
+/** @param {string} kind */
+export function decalFor(kind) {
+  return IMPACT_DECALS[kind] ?? null;
+}
+
 /**
  * `info` is `{ category, tags, id }` from the equipped weapon.
  * @param {{ category?: string, tags?: string[], id?: string } | null | undefined} info

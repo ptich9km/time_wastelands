@@ -273,6 +273,9 @@ export function openDb(dbFile: string): Database.Database {
   if (!inventoryColumns.has('upgrade_range')) {
     db.exec('ALTER TABLE inventory ADD COLUMN upgrade_range INTEGER NOT NULL DEFAULT 0');
   }
+  if (!inventoryColumns.has('upgrade_damage')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN upgrade_damage INTEGER NOT NULL DEFAULT 0');
+  }
   if (!inventoryColumns.has('rounds')) {
     db.exec('ALTER TABLE inventory ADD COLUMN rounds INTEGER NOT NULL DEFAULT 0');
   }
@@ -287,6 +290,9 @@ export function openDb(dbFile: string): Database.Database {
   );
   if (bankColumns.size > 0 && !bankColumns.has('quality')) {
     db.exec("ALTER TABLE bank_items ADD COLUMN quality TEXT NOT NULL DEFAULT 'common'");
+  }
+  if (bankColumns.size > 0 && !bankColumns.has('upgrade_damage')) {
+    db.exec('ALTER TABLE bank_items ADD COLUMN upgrade_damage INTEGER NOT NULL DEFAULT 0');
   }
 
   const actorColumns = new Set(

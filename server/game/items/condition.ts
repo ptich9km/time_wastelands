@@ -14,6 +14,7 @@ export interface ItemCondition {
   accuracy: number;
   magazine: number;
   range: number;
+  damage: number;
 }
 
 type Armor = Extract<Item, { type: 'armor' }>;
@@ -46,7 +47,11 @@ export function effectiveWeapon(
 ): WeaponItem {
   if (!condition) return weapon;
   const critical = isCriticalCondition(condition, config);
-  const damageMult = critical ? config.criticalDamageMult : 1;
+  // Melee upgrades sharpen/reinforce the weapon: each level adds a percentage
+  // to both damage bounds (v0.78).
+  const damageUpgradeMult =
+    1 + (condition.damage * config.upgrades.damagePerLevel) / 100;
+  const damageMult = (critical ? config.criticalDamageMult : 1) * damageUpgradeMult;
   const spreadMult = critical ? config.criticalSpreadMult : 1;
   const rangeDelta = critical ? config.criticalRangePenalty : 0;
   return {

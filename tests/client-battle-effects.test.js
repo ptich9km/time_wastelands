@@ -323,7 +323,18 @@ describe('procedural battle effect layer', () => {
     );
 
     view.impact({ q: 4, r: 1 }, 'rocket');
-    expect(layer.querySelector('.fx-impact.fx-impact-rocket .fx-scorch')).toBeTruthy();
+    // v0.76: the painted decal replaces the procedural crater.
+    const rocketMark = layer.querySelector('.fx-impact.fx-impact-rocket .fx-decal');
+    expect(rocketMark).toBeTruthy();
+    expect(rocketMark.getAttribute('href')).toBe(
+      '/assets/fx/decals/explosion_crater.png',
+    );
+    expect(rocketMark.classList.contains('fx-decal-explosion_crater')).toBe(true);
+
+    view.impact({ q: 3, r: 1 }, 'bullet');
+    expect(
+      layer.querySelector('.fx-impact-bullet .fx-decal-bullet_hole').getAttribute('href'),
+    ).toBe('/assets/fx/decals/bullet_hole.png');
 
     view.blast({ q: 4, r: 1 }, 1, 'rocket');
     expect(layer.querySelectorAll('.fx-blast-cell').length).toBeGreaterThan(1);

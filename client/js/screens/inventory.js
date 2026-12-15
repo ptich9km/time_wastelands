@@ -63,6 +63,7 @@ import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-fil
  * @property {number} accuracy
  * @property {number} magazine
  * @property {number} range
+ * @property {number} [damage]
  */
 
 /**
@@ -395,10 +396,17 @@ function conditionLines(entry) {
   ];
   const accuracyPerLevel =
     entry.upgradeOptions?.find((option) => option.stat === 'accuracy')?.perLevel ?? 2;
+  const damagePerLevel =
+    entry.upgradeOptions?.find((option) => option.stat === 'damage')?.perLevel ?? 10;
   /** @type {string[]} */
   const upgrades = [];
   if (c.accuracy > 0) {
     upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * accuracyPerLevel}%`);
+  }
+  if ((c.damage ?? 0) > 0) {
+    upgrades.push(
+      `${t('ui.inventory.upgrade.damage')} +${(c.damage ?? 0) * damagePerLevel}%`,
+    );
   }
   if (c.magazine > 0) upgrades.push(`${t('ui.inventory.upgrade.magazine')} +${c.magazine}`);
   if (c.range > 0) upgrades.push(`${t('ui.inventory.upgrade.range')} +${c.range}`);

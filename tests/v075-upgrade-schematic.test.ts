@@ -15,18 +15,29 @@ function pngSize(file: string): { width: number; height: number } {
 }
 
 describe('v0.75 upgrade attachment art', () => {
-  it('ships 96x96 icons for the three attachment slots', () => {
-    for (const [id, name] of [
-      ['accuracy', 'muzzle'],
-      ['range', 'scope'],
-      ['magazine', 'magazine'],
-    ]) {
-      const file = path.join(ROOT, `client/assets/icons/upgrades/${name}.png`);
-      expect(fs.existsSync(file), id).toBe(true);
-      expect(pngSize(file), id).toEqual({ width: 96, height: 96 });
+  it('ships 96x96 icons for three attachment slots at three qualities', () => {
+    for (const part of ['magazine', 'scope', 'muzzle', 'melee']) {
+      for (const quality of [1, 2, 3]) {
+        const file = path.join(
+          ROOT,
+          `client/assets/icons/upgrades/${part}_${quality}.png`,
+        );
+        expect(fs.existsSync(file), `${part}_${quality}`).toBe(true);
+        expect(pngSize(file), `${part}_${quality}`).toEqual({
+          width: 96,
+          height: 96,
+        });
+      }
+      expect(
+        fs.existsSync(path.join(ROOT, 'client/assets/icons/upgrades', `${part}.png`)),
+        `old ${part}.png should be gone`,
+      ).toBe(false);
     }
     expect(
-      fs.existsSync(path.join(ROOT, 'scripts/gen-upgrade-attachments.py')),
+      fs.existsSync(path.join(ROOT, 'art_extraction/56-upgrade-attachments.md')),
+    ).toBe(true);
+    expect(
+      fs.existsSync(path.join(ROOT, 'scripts/gen-melee-upgrade-art.py')),
     ).toBe(true);
   });
 
@@ -35,10 +46,9 @@ describe('v0.75 upgrade attachment art', () => {
       path.join(ROOT, 'client/js/screens/craft.js'),
       'utf8',
     );
-    expect(craft).toContain("/assets/icons/upgrades/muzzle.png");
-    expect(craft).toContain("/assets/icons/upgrades/scope.png");
-    expect(craft).toContain("/assets/icons/upgrades/magazine.png");
+    expect(craft).toContain('/assets/icons/upgrades/');
     expect(craft).toContain('upgrade-slot-part');
+    expect(craft).toContain('upgrade-slot-quality');
     const css = fs.readFileSync(path.join(ROOT, 'client/css/style.css'), 'utf8');
     expect(css).toContain('.upgrade-schematic {');
     expect(css).toContain('.upgrade-slot-icon');

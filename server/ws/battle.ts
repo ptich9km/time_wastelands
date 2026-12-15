@@ -237,11 +237,17 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
     });
   });
 
-  app.addHook('onClose', async () => {
+  // Terminate upgraded sockets before Fastify stops the HTTP server, or an
+  // open battle tab makes `tw> stop` wait forever for the connection.
+  app.addHook('preClose', async () => {
     app.server.off('upgrade', onUpgrade);
-    for (const battleId of [...rooms.keys()]) {
-      closeBattleRoom(battleId, null);
+    for (const clients of rooms.values()) {
+      for (const ws of clients) ws.terminate();
     }
+    rooms.clear();
+  });
+
+  app.addHook('onClose', async () => {
     await new Promise<void>((resolve) => wss.close(() => resolve()));
   });
 }

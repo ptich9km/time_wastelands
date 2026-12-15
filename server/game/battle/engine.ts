@@ -170,6 +170,7 @@ function conditionForRow(row: InventoryRow, item: Item): ItemCondition | undefin
     accuracy: row.upgradeAccuracy,
     magazine: row.upgradeMagazine,
     range: row.upgradeRange,
+    damage: row.upgradeDamage,
   };
 }
 

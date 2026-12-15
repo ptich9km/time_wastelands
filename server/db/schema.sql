@@ -125,6 +125,7 @@ CREATE TABLE IF NOT EXISTS inventory (
   upgrade_accuracy INTEGER NOT NULL DEFAULT 0,
   upgrade_magazine INTEGER NOT NULL DEFAULT 0,
   upgrade_range INTEGER NOT NULL DEFAULT 0,
+  upgrade_damage INTEGER NOT NULL DEFAULT 0,
   -- v0.5-fix: rounds left in the last, partially spent ammo pack. 0 means the
   -- last pack is full; ammo rows never lose the unused part of a purchase.
   rounds INTEGER NOT NULL DEFAULT 0,
@@ -247,6 +248,7 @@ CREATE TABLE IF NOT EXISTS bank_items (
   upgrade_accuracy INTEGER NOT NULL DEFAULT 0,
   upgrade_magazine INTEGER NOT NULL DEFAULT 0,
   upgrade_range INTEGER NOT NULL DEFAULT 0,
+  upgrade_damage INTEGER NOT NULL DEFAULT 0,
   rounds INTEGER NOT NULL DEFAULT 0,
   quality TEXT NOT NULL DEFAULT 'common',
   created_at TEXT NOT NULL DEFAULT (datetime('now')),

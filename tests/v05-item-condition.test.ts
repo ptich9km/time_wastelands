@@ -21,7 +21,7 @@ const ak = gameData.items.items.find((i) => i.id === 'ak74');
 if (!ak || ak.type !== 'weapon') throw new Error('ak74 missing');
 
 function condition(current: number, max = ak!.durability): ItemCondition {
-  return { current, max, base: 100, accuracy: 0, magazine: 0, range: 0 };
+  return { current, max, base: 100, accuracy: 0, magazine: 0, range: 0, damage: 0 };
 }
 
 describe('v0.5 item condition', () => {

@@ -1,5 +1,17 @@
 # 52 — Боевые следы (статика) и анимация попаданий/взрывов
 
+> **Статус (v0.76):** оба листа получены. `combat_vfx_atlas.png` разрезан в
+> `client/assets/fx/combat/` ещё в v0.73; `combat_decals_atlas.png` разрезан
+> в `client/assets/fx/decals/` (12 PNG 64×64). Постоянные следы попаданий
+> рисует `appendImpactMark` в `hex-render.js`; карта `IMPACT_DECALS` в
+> `weapon-effects.js` связывает вид эффекта с декалью:
+> `bullet/sniper` → `bullet_hole`, `shotgun` → `shrapnel_scatter`,
+> `gauss` → `crack_web`, `laser` → `burn_scorch`, `plasma` → `acid_splat`,
+> `flare` → `scorch_mark`, `rocket` → `explosion_crater`, `grenade` →
+> `slag_pile`, `melee` → `blood_splatter`. `oil_spill`, `footprint_mud` и
+> `spore_dust` остаются в рантайме как задел под статусы/способности. Неизвестный вид эффекта сохраняет старый
+> процедурный след.
+
 ## Зачем
 
 Попадания, взрывы, кровь и кислотные брызги сейчас рисуются процедурным

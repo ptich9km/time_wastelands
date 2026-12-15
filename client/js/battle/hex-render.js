@@ -2,7 +2,7 @@
 
 import { hexToPixel, hexCorners, hexKey, hexDistance, hexNeighbors } from './hex.js';
 import { colorForHex, makePatternMarks, terrainPalette } from './terrain.js';
-import { effectProfile } from './weapon-effects.js';
+import { decalFor, effectProfile } from './weapon-effects.js';
 import { vfxFrameAt, vfxFrames } from './vfx-sprites.js';
 import {
   PLAYER_MOVE_MS,
@@ -1985,6 +1985,17 @@ export function hexRender(container, params) {
     });
   }
 
+  // Decal art fills different amounts of its 64 px canvas; these factors keep
+  // a bullet hole small and a crater large relative to the hex.
+  const DECAL_SCALE = {
+    bullet_hole: 1.05,
+    crack_web: 1.55,
+    burn_scorch: 1.35,
+    scorch_mark: 1.55,
+    explosion_crater: 2.0,
+    blood_splatter: 1.35,
+  };
+
   /**
    * @param {Hex} hex
    * @param {string} kind
@@ -1998,7 +2009,22 @@ export function hexRender(container, params) {
       transform: `translate(${center.x},${center.y})`,
     });
     const r = currentHexSize;
-    if (kind === 'rocket' || kind === 'grenade') {
+    const decal = decalFor(kind);
+    if (decal) {
+      // v0.76: painted ground decal from art 52. The source canvas is 64 px;
+      // per-decal scale keeps a bullet hole small and a crater large.
+      const size = r * (DECAL_SCALE[/** @type {keyof typeof DECAL_SCALE} */ (decal)] ?? 1.55);
+      g.append(
+        svgEl('image', {
+          href: `/assets/fx/decals/${decal}.png`,
+          x: -size / 2,
+          y: -size / 2,
+          width: size,
+          height: size,
+          class: `fx-decal fx-decal-${decal}`,
+        }),
+      );
+    } else if (kind === 'rocket' || kind === 'grenade') {
       // A crater, not a black hex. The transient `.fx-blast-cell` shows the
       // radius; this persistent mark only bakes the impact point into the
       // ground so a long fight accumulates soot instead of black blobs.

@@ -306,7 +306,7 @@ describe('v0.5 spec-12 special weapons', () => {
       player({
         equipment: { weaponId: 'flare_pistol', armor: { head: null, torso: null, arms: null, legs: null } },
         weaponCharges: 1,
-        weaponCondition: { current: 60, max: 60, base: 60, accuracy: 0, magazine: 0, range: 0 },
+        weaponCondition: { current: 60, max: 60, base: 60, accuracy: 0, magazine: 0, range: 0, damage: 0 },
       }),
       mob('mob_1', 'rust_hulk', { q: 2, r: 3 }),
     ]);

@@ -9,5 +9,10 @@ export function fastifyOptions(config: ServerConfig): FastifyServerOptions {
   return {
     logger: { level: config.server.logLevel },
     trustProxy: config.server.trustProxy,
+    // `tw> stop` must not hang on open keep-alive connections; a graceful
+    // close that waits for a browser tab would end only on Ctrl+C (exit 130).
+    // Upgraded WebSocket connections are terminated by each plugin's
+    // `preClose` hook before the HTTP server closes.
+    forceCloseConnections: true,
   };
 }

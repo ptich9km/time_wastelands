@@ -44,6 +44,7 @@ import { backfillStarterKit } from './game/entities/character';
 import { seedTestCharacters } from './scripts/seed-test-character';
 import { seedPreviewCharacter } from './scripts/seed-preview-character';
 import { startAdminConsole } from './admin/console';
+import { migrateLegacyMeleeUpgrades } from './game/items/migrate-upgrades';
 
 const VERSION = '0.1.0';
 const serverConfig = loadServerConfig(path.resolve('data'));
@@ -84,6 +85,10 @@ setI18n(dicts);
 
 const dbPath = process.env.GAME_DB ? path.resolve(process.env.GAME_DB) : path.resolve('game.db');
 const db = openDb(dbPath);
+const migratedMeleeUpgrades = migrateLegacyMeleeUpgrades(db, data.items.items);
+if (migratedMeleeUpgrades > 0) {
+  app.log.info(`База данных: ${migratedMeleeUpgrades} улучшений ближнего оружия переведены в урон`);
+}
 app.decorate('db', db);
 app.decorate('serverConfig', serverConfig);
 app.log.info(`База данных открыта: ${process.env.GAME_DB ?? 'game.db'} (WAL, busy_timeout=5000)`);

@@ -129,6 +129,21 @@ export async function playerWebsocketPlugin(app: FastifyInstance): Promise<void>
       if (set && set.size === 0) clients.delete(characterId);
     });
   });
+
+  // `preClose` runs before Fastify stops the HTTP server. Without terminating
+  // upgraded sockets here, an open /ws/player tab keeps `tw> stop` waiting
+  // until Ctrl+C (exit 130).
+  app.addHook('preClose', async () => {
+    app.server.off('upgrade', onUpgrade);
+    for (const set of clients.values()) {
+      for (const ws of set) ws.terminate();
+    }
+    clients.clear();
+  });
+
+  app.addHook('onClose', async () => {
+    await new Promise<void>((resolve) => wss.close(() => resolve()));
+  });
 }
 
 /** Push a message to every open socket of one character (future chat hooks). */
