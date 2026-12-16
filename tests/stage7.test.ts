@@ -285,7 +285,11 @@ describe('stage 7 API', () => {
     expect(body.character.location_id).toBe('ash_road');
     expect(body.battle).not.toBeNull();
     const mobs = body.battle.participants.filter((p: { kind: string }) => p.kind === 'mob');
-    expect(mobs.length).toBe(1); // pipe_rat is level 1 → 1–2 pack, min roll
+    // v0.95: the cycling roll hits the bandit/monster mass-fight escalation, so
+    // the pipe_rat pack is larger than a single min-roll member.
+    expect(body.massFight).toMatchObject({ kind: 'bandits_monsters' });
+    expect(mobs.length).toBe(body.massFight.count);
+    expect(mobs.length).toBeGreaterThanOrEqual(1);
     expect(mobs.every((p: { refId: string }) => p.refId === 'pipe_rat')).toBe(true);
   });
 

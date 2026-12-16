@@ -391,6 +391,14 @@ export const BattleContextSchema = z.object({
   // client and logs explain why guards and locals attacked.
   hostileCityId: z.string().optional(),
   hostileCityFactionId: z.string().optional(),
+  // v0.95: a mass-fight travel encounter (owner patrol or larger bandit pack).
+  massFight: z
+    .object({
+      kind: z.enum(['territory_owners', 'bandits_monsters']),
+      factionId: z.string().optional(),
+      count: z.number().int().min(1).optional(),
+    })
+    .optional(),
   // v0.89: a city crime battle (corsair actor or city patrol). Victory
   // reduces crime, raises prosperity and credits the player contribution.
   crimeCityId: z.string().optional(),

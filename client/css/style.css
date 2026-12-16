@@ -14077,3 +14077,255 @@ body .helper-close {
     grid-template-columns: 1fr;
   }
 }
+
+/* v0.95: compact location observation list. Rows are a single dense line with
+   a small role badge; raiders/corsairs, traders and miners expose their
+   opportunities in a summary strip above the list. */
+.nearby-list {
+  gap: 2px;
+  max-height: min(40vh, 320px);
+  padding-right: 2px;
+}
+.right-rail-nearby:has(> .city-rail-panel) .nearby-list {
+  max-height: min(30vh, 230px);
+}
+body .nearby-panel .nearby-row {
+  grid-template-columns: 20px minmax(0, 1fr) 18px auto;
+  gap: 4px;
+  min-height: 24px;
+  padding: 2px 4px;
+  align-items: center;
+  border-radius: 3px;
+}
+body .nearby-panel .nearby-row .actor-faction {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+}
+body .nearby-panel .actor-faction-icon {
+  width: 18px;
+  height: 18px;
+  image-rendering: auto;
+}
+.nearby-body {
+  min-width: 0;
+}
+.nearby-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.nearby-dot {
+  flex: 0 0 auto;
+}
+.nearby-name-text {
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+body .nearby-panel .nearby-meta {
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  line-height: 1.2;
+  color: #8a7f70;
+  white-space: nowrap;
+}
+.nearby-role {
+  flex: 0 0 auto;
+  padding: 0 3px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  line-height: 1.45;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: help;
+}
+.nearby-role.role-raider,
+.nearby-role.role-corsair {
+  color: #ffab8d;
+  border-color: rgba(208, 106, 88, 0.55);
+  background: rgba(120, 35, 25, 0.28);
+}
+.nearby-role.role-trader {
+  color: #e8cb5c;
+  border-color: rgba(224, 195, 65, 0.45);
+  background: rgba(201, 162, 39, 0.1);
+}
+.nearby-role.role-miner {
+  color: #9cc7d8;
+  border-color: rgba(111, 168, 220, 0.45);
+  background: rgba(60, 110, 140, 0.16);
+}
+.nearby-line .actor-you,
+.nearby-line .actor-lan,
+.nearby-line .actor-agent,
+.nearby-line .actor-outlaw-label {
+  flex: 0 0 auto;
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+body .nearby-panel .nearby-profession-slot {
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+}
+body .nearby-panel .nearby-profession-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  image-rendering: auto;
+  font-size: 13px;
+  line-height: 1;
+}
+.nearby-action {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+body .nearby-panel .nearby-icon-btn {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-radius: 3px;
+}
+body .nearby-panel .nearby-attack-icon,
+body .nearby-panel .nearby-trade-icon {
+  display: block;
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.nearby-opportunities {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0;
+}
+.nearby-opportunity {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px 1px 3px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  line-height: 1.35;
+  white-space: nowrap;
+  cursor: help;
+}
+.nearby-opportunity.opportunity-fight {
+  color: #ffab8d;
+  border-color: rgba(208, 106, 88, 0.45);
+}
+.nearby-opportunity.opportunity-trader {
+  color: #e8cb5c;
+  border-color: rgba(224, 195, 65, 0.4);
+}
+.nearby-opportunity.opportunity-miner {
+  color: #9cc7d8;
+  border-color: rgba(111, 168, 220, 0.4);
+}
+.nearby-opportunity-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.nearby-confirm {
+  gap: 4px;
+  padding-top: 2px;
+}
+.nearby-confirm .actor-question {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+/* v0.95: trade modal role line and miner resource selling section. */
+.trade-dialog {
+  width: min(540px, 94vw);
+  max-width: 540px;
+}
+.trade-mode {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #a99c86;
+}
+.trade-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.trade-row {
+  grid-template-columns: 24px minmax(0, 1fr) auto auto;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 0;
+}
+.trade-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.trade-name {
+  font-size: 12px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.trade-price {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.trade-buy,
+.trade-sell-btn {
+  padding: 2px 8px;
+  font-size: 11px;
+}
+.trade-sell-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--border);
+}
+.trade-sell-list:empty {
+  display: none;
+}
+.trade-sell-title {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.trade-sell-empty {
+  margin: 0;
+  font-size: 10.5px;
+  color: #8a7f70;
+}

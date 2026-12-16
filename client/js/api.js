@@ -581,6 +581,59 @@ export async function buyAgentTrade(agentId, itemId) {
   return { status: res.status, data };
 }
 
+/**
+ * @param {string|number} agentId
+ * @param {number} inventoryId
+ * @param {number} [qty]
+ */
+export async function sellAgentTrade(agentId, inventoryId, qty = 1) {
+  const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/trade/sell`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId, qty }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string|number} actorId
+ */
+export async function getActorTrade(actorId) {
+  const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/trade`);
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string|number} actorId
+ * @param {string} itemId
+ */
+export async function buyActorTrade(actorId, itemId) {
+  const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/trade/buy`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string|number} actorId
+ * @param {number} inventoryId
+ * @param {number} [qty]
+ */
+export async function sellActorTrade(actorId, inventoryId, qty = 1) {
+  const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/trade/sell`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId, qty }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.34: shop lots and buy orders.
 /**
  * @param {string} shopId

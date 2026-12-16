@@ -38,7 +38,7 @@ import {
 } from '../game/world/strategy';
 import { getLocationStrategy, listLocationStrategies } from '../db/strategy-repo';
 import type { LocationStrategy } from '../db/strategy-repo';
-import { effectiveLocationControl } from '../game/world/control';
+import { effectiveControllerId, effectiveLocationControl } from '../game/world/control';
 import { getForcedEncounterFactionId } from '../game/economy/contracts';
 import {
   applyFactionSupport,
@@ -71,6 +71,18 @@ import {
 import { isAgentOutlaw, isCharacterOutlaw } from '../game/entities/outlaw';
 import { sectorSummaries } from '../game/world/sectors';
 import { getCityProsperityView } from '../game/world/city-prosperity';
+import {
+  actorCanTrade,
+  actorNearbyRole,
+  agentNearbyRole,
+  agentTradeMode,
+} from '../game/world/nearby-roles';
+import { getEncounterModifiers } from '../game/world/encounter-modifiers';
+import {
+  banditMonsterMassFightChance,
+  buildTerritoryMassFightMobs,
+  territoryMassFightChance,
+} from '../game/world/mass-fight';
 
 // Public location shape for the map screen — no description/ambients/art/spawn data.
 function toMapLocation(
@@ -302,6 +314,8 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         icon: faction?.icon ?? '•',
         archetype: actor.archetype,
         profession: actor.profession,
+        role: actorNearbyRole(actor),
+        trade: actorCanTrade(actor),
         level: actor.level,
         hp: actor.hp,
         hpMax: actor.hpMax,
@@ -320,6 +334,8 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         icon: faction?.icon ?? '•',
         archetype: agent.archetype,
         profession: agent.profession,
+        role: agentNearbyRole(agent),
+        trade: agentTradeMode(agent) !== null,
         level: agent.level,
         hp: agent.hp,
         hpMax: agent.hpMax,
@@ -675,6 +691,92 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const dataContracts = app.gameData.contracts?.contracts ?? [];
     const forcedEncounterFactionId = getForcedEncounterFactionId(app.db, dataContracts);
     const targetIsSafe = isSafeZoneLocation(app.gameData, targetId);
+    const encounterModifiers = getEncounterModifiers(app.db, app.gameData, character);
+    const encounterBlocked = Boolean(forcedEncounterFactionId) || targetIsSafe;
+    const controllerId =
+      target.type === 'city' ? null : effectiveControllerId(app.db, target);
+
+    // v0.95: territory owners can field a larger owner patrol on their ground
+    // when the character is an enemy of the controller or an outlaw.
+    const ownerMassChance = territoryMassFightChance({
+      characterFactionId: character.faction_id,
+      controllerId,
+      outlaw: encounterModifiers.outlaw,
+      location: target,
+      targetIsSafe,
+      forcedEncounter: Boolean(forcedEncounterFactionId),
+    });
+    if (controllerId && ownerMassChance > 0 && Math.random() < ownerMassChance) {
+      if (getActiveBattleForParticipant(app.db, character.id)) {
+        return reply.status(409).send({ error: 'battle_already_active' });
+      }
+      const fight = buildTerritoryMassFightMobs(controllerId, target, Math.random);
+      if (fight) {
+        const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+        const battle = buildBattleState(
+          app.db,
+          world,
+          { ...character, location_id: targetId },
+          fight.mobs,
+          lang,
+          app.gameData.items.items,
+          [],
+          app.gameData.battleConfig,
+          getCharacterPerkBonuses(app.db, app.gameData.perks.perks).initiativeBonusFlat,
+          [],
+          undefined,
+          undefined,
+          undefined,
+          app.gameData.armorSets,
+          undefined,
+          undefined,
+          FIELD_MAP_SIZE,
+        );
+        battle.context.patrolLevel = fight.patrolLevel;
+        battle.context.massFight = {
+          kind: 'territory_owners',
+          factionId: controllerId,
+          count: fight.mobs.length,
+        };
+        const factionNameKey = getFaction(controllerId)?.nameKey ?? controllerId;
+        battle.log.push({
+          round: 1,
+          actor: 'system',
+          type: 'system',
+          text: t('battle.log.mass_fight', lang, {
+            enemy: t(factionNameKey, lang),
+            count: fight.mobs.length,
+          }),
+          meta: { massFightKind: 'territory_owners', factionId: controllerId },
+          createdAt: new Date().toISOString(),
+        });
+        ensureLocationActors(
+          app.db,
+          world,
+          character,
+          app.gameData.items.items,
+          undefined,
+          app.gameData.serverConfig?.actors,
+        );
+        createBattle(app.db, battle);
+        const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
+        markVisited(app.db, targetId);
+        openNeighbors(app.db, targetId, world);
+        onExplore(app.db, targetId, app.gameData.quests.quests);
+        return {
+          character: updated,
+          fromLocationId: character.location_id,
+          toLocationId: targetId,
+          battle,
+          massFight: {
+            kind: 'territory_owners',
+            factionId: controllerId,
+            count: fight.mobs.length,
+          },
+        };
+      }
+    }
+
     let roll: EncounterRoll = rollEncounter({
       location: target,
       worldState: getWorldState(app.db, targetId),
@@ -685,6 +787,12 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       dangerMod: targetEvent?.event.dangerMod ?? 0,
       goldenBonus: perkBonuses.goldenChanceBonus,
       packSizeMult: perkBonuses.encounterSizeMult,
+      massFightChance: encounterBlocked
+        ? 0
+        : banditMonsterMassFightChance(target, {
+            targetIsSafe,
+            forcedEncounter: Boolean(forcedEncounterFactionId),
+          }),
     });
     if (forcedEncounterFactionId || targetIsSafe) roll = { encounter: false };
     if (roll.encounter) {
@@ -724,6 +832,23 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         locationId: targetId,
       });
       if (support) applyFactionSupport(battle, support, lang);
+      if (roll.massFight) {
+        battle.context.massFight = {
+          kind: 'bandits_monsters',
+          count: roll.mobIds.length,
+        };
+        battle.log.push({
+          round: 1,
+          actor: 'system',
+          type: 'system',
+          text: t('battle.log.mass_fight', lang, {
+            enemy: t('battle.log.mass_fight.group', lang),
+            count: roll.mobIds.length,
+          }),
+          meta: { massFightKind: 'bandits_monsters' },
+          createdAt: new Date().toISOString(),
+        });
+      }
       createBattle(app.db, battle);
       const updated = updateCharacter(app.db, { id: character.id, location_id: targetId });
       markVisited(app.db, targetId);
@@ -734,6 +859,14 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         fromLocationId: character.location_id,
         toLocationId: targetId,
         battle,
+        ...(roll.massFight
+          ? {
+              massFight: {
+                kind: 'bandits_monsters',
+                count: roll.mobIds.length,
+              },
+            }
+          : {}),
       };
     }
 
@@ -751,7 +884,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.serverConfig?.actors,
     );
     const ambush =
-      forcedEncounterFactionId || targetIsSafe ? null : rollActorAmbush(app.db, target);
+      forcedEncounterFactionId || targetIsSafe ? null : rollActorAmbush(app.db, target, Math.random, encounterModifiers.raiderMultiplier);
     if (ambush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const group = [ambush, ...rollActorHelpers(app.db, ambush)];
@@ -797,7 +930,13 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     const agentAmbush =
       forcedEncounterFactionId || targetIsSafe
         ? null
-        : rollAgentAmbush(app.db, targetId, Math.random, character.id);
+        : rollAgentAmbush(
+            app.db,
+            targetId,
+            Math.random,
+            character.id,
+            encounterModifiers.raiderMultiplier,
+          );
     if (agentAmbush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
       const battle = buildBattleState(
@@ -841,7 +980,12 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       battle: null,
       npcEncounter: forcedEncounterFactionId
         ? forcedRoadEncounter(forcedEncounterFactionId)
-        : rollRoadEncounter(Math.random, getHeat(app.db), target),
+        : rollRoadEncounter(
+            Math.random,
+            getHeat(app.db),
+            target,
+            encounterModifiers.raiderMultiplier,
+          ),
     };
   });
 }

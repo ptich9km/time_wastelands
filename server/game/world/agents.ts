@@ -38,6 +38,13 @@ import { getFactionStrategy, saveFactionStrategy } from '../../db/strategy-repo'
 import { effectiveControllerId } from './control';
 import { isEventOnlyItem } from '../economy/shop-offers';
 import { t } from '../../i18n';
+import { agentTradeMode, type AgentTradeMode } from './nearby-roles';
+import {
+  isAmmoItem,
+  isMedicineItem,
+  isResourceItem,
+  type NearbyTradeOffer,
+} from './nearby-trade';
 
 export const AGENT_TICK_MS = 60_000;
 // v0.34: an agent above this level counts as "advanced" — red dot in the nearby
@@ -156,6 +163,16 @@ function seedAgentStock(
     addAgentItem(db, agentId, 'leather', 2);
     addAgentItem(db, agentId, 'resin', 2);
     addAgentItem(db, agentId, 'coal', 2);
+    // v0.95: producer traders also carry ammo and medicine for direct trade.
+    addAgentItem(db, agentId, 'bandage', 2);
+    addAgentItem(db, agentId, 'ammo_light', 3);
+  }
+  if (archetype === 'miner') {
+    // v0.95: miners have resources to sell from the start and buy more.
+    addAgentItem(db, agentId, 'scrap_metal', 4);
+    addAgentItem(db, agentId, 'wood', 3);
+    addAgentItem(db, agentId, 'polymer', 2);
+    addAgentItem(db, agentId, 'sulfur', 1);
   }
 }
 
@@ -901,6 +918,85 @@ export function agentTradeOffers(
   return offers;
 }
 
+/** v0.95: trader stock is ammo and medicine only (no food dishes). */
+export function agentTraderOffers(
+  db: Database.Database,
+  agent: WorldAgent,
+  items: Item[],
+): NearbyTradeOffer[] {
+  const offers: NearbyTradeOffer[] = [];
+  for (const row of listAgentItems(db, agent.id)) {
+    if (offers.length >= 4) break;
+    if (row.qty <= 0) continue;
+    const item = items.find((entry) => entry.id === row.itemId);
+    if (!item) continue;
+    if (!isAmmoItem(item) && !isMedicineItem(item)) continue;
+    if (((item as { level?: number }).level ?? 1) > agent.gearTier) continue;
+    if (!agentCanOwnItem(agent, item)) continue;
+    offers.push({ itemId: item.id, price: item.price * 2, qty: row.qty });
+  }
+  return offers;
+}
+
+/** v0.95: miners sell their mined resources at 80% of the base price. */
+export function agentMinerOffers(
+  db: Database.Database,
+  agent: WorldAgent,
+  items: Item[],
+): NearbyTradeOffer[] {
+  const offers: NearbyTradeOffer[] = [];
+  for (const row of listAgentItems(db, agent.id)) {
+    if (offers.length >= 4) break;
+    if (row.qty <= 0) continue;
+    const item = items.find((entry) => entry.id === row.itemId);
+    if (!item || !isResourceItem(item)) continue;
+    if (((item as { level?: number }).level ?? 1) > agent.gearTier) continue;
+    if (!agentCanOwnItem(agent, item)) continue;
+    offers.push({
+      itemId: item.id,
+      price: Math.max(1, Math.round(item.price * 0.8)),
+      qty: row.qty,
+    });
+  }
+  return offers;
+}
+
+/**
+ * Old saves predate seeded trader kits. Top up a trader once so the nearby
+ * trade button always has ammo and medicine to show.
+ */
+export function ensureAgentTraderStock(
+  db: Database.Database,
+  agent: WorldAgent,
+  items: Item[],
+): void {
+  if (agentTradeMode(agent) !== 'trader') return;
+  const key = `agent_trader_seeded:${agent.id}`;
+  if (metaGet(db, key)) return;
+  for (const itemId of ['medkit', 'bandage', 'ammo_light']) {
+    const item = items.find((entry) => entry.id === itemId);
+    if (!item || !agentCanOwnItem(agent, item)) continue;
+    if (getAgentItemQty(db, agent.id, itemId) <= 0) {
+      addAgentItem(db, agent.id, itemId, 1);
+    }
+  }
+  metaSet(db, key, '1');
+}
+
+export function agentOffersForMode(
+  db: Database.Database,
+  agent: WorldAgent,
+  items: Item[],
+  mode: AgentTradeMode = agentTradeMode(agent) ?? 'generic',
+): NearbyTradeOffer[] {
+  if (mode === 'trader') {
+    ensureAgentTraderStock(db, agent, items);
+    return agentTraderOffers(db, agent, items);
+  }
+  if (mode === 'miner') return agentMinerOffers(db, agent, items);
+  return agentTradeOffers(db, agent, items);
+}
+
 /** The level cap: an agent that reaches it is wiped back to level 1. */
 export function wipeAgentIfCapped(agent: WorldAgent): boolean {
   if (agent.level < AGENT_LEVEL_CAP) return false;
@@ -954,6 +1050,7 @@ export function rollAgentAmbush(
   locationId: string,
   rng: () => number = Math.random,
   characterId?: number,
+  chanceMultiplier = 1,
 ): WorldAgent | null {
   const now = Date.now();
   const killers = listAliveAgentsInLocation(db, locationId).filter((agent) => {
@@ -965,7 +1062,8 @@ export function rollAgentAmbush(
     return hostile && !ambushOnCooldown(db, agent.id, characterId, now);
   });
   if (killers.length === 0) return null;
-  if (rng() >= AMBUSH_CHANCE) return null;
+  const chance = Math.min(0.95, AMBUSH_CHANCE * Math.max(1, chanceMultiplier));
+  if (rng() >= chance) return null;
   const picked = killers[Math.floor(rng() * killers.length)] ?? killers[0];
   metaSet(db, ambushCooldownKey(picked.id, characterId), String(now));
   return picked;

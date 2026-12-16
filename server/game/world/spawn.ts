@@ -73,7 +73,13 @@ function mixedGroupCandidates(params: {
 
 export type EncounterRoll =
   | { encounter: false }
-  | { encounter: true; mobIds: string[]; isElite: boolean[]; isGolden: boolean[] };
+  | {
+      encounter: true;
+      mobIds: string[];
+      isElite: boolean[];
+      isGolden: boolean[];
+      massFight?: boolean;
+    };
 
 // Stage 10a-fix: the first band whose maxLevel covers the location wins.
 // The fallback keeps older/incomplete configs usable at runtime; the Zod
@@ -103,6 +109,9 @@ export function rollEncounter(params: {
   goldenBonus?: number;
   // v0.6: "Give me more" / "Come Here" scale the pack size.
   packSizeMult?: number;
+  // v0.95: probability that a bandit/monster encounter escalates into a
+  // larger mixed mass fight.
+  massFightChance?: number;
 }): EncounterRoll {
   const { location, worldState, config, mobs, rng } = params;
   const now = params.now ?? Date.now();
@@ -143,20 +152,32 @@ export function rollEncounter(params: {
   // maxPackSize is the spawn-hex limit (12 by default, at most 16).
   const multiplier =
     (config.packSizeMultiplier ?? 1) * (params.packSizeMult ?? 1);
-  const count = Math.min(
+  let count = Math.min(
     config.maxPackSize ?? 12,
     Math.max(1, Math.round(randInt(range.min, range.max, rng) * multiplier)),
   );
+  let massFight = false;
+  if ((params.massFightChance ?? 0) > 0 && rng() < (params.massFightChance ?? 0)) {
+    massFight = true;
+    count = Math.min(
+      config.maxPackSize ?? 12,
+      Math.max(count + 2, Math.round(count * 1.6)),
+    );
+  }
   const mobIds = Array<string>(count).fill(mob.id);
 
   // v0.5 battle depth: a mixed group replaces one or two members with a
   // compatible role from the same location table. Early locations stay pure
   // so level-1 roads cannot accidentally roll a shooter plus a brute.
+  const mixedChance = massFight
+    ? Math.max(config.mixedGroupChance, 0.65)
+    : config.mixedGroupChance;
   if (
     count >= 2 &&
-    config.mixedGroupChance > 0 &&
+    mixedChance > 0 &&
+    (massFight || config.mixedGroupChance > 0) &&
     mob.level >= config.mixedGroupMinLevel &&
-    rng() < config.mixedGroupChance
+    rng() < mixedChance
   ) {
     const candidates = mixedGroupCandidates({
       primary: mob,
@@ -166,7 +187,7 @@ export function rollEncounter(params: {
     });
     if (candidates.length > 0) {
       const secondary = pickWeighted(candidates, rng);
-      const replaceCount = count >= 4 ? 2 : 1;
+      const replaceCount = massFight || count >= 4 ? 2 : 1;
       for (let i = 0; i < replaceCount && i + 1 < count; i += 1) {
         mobIds[i + 1] = secondary.mobId;
       }
@@ -190,7 +211,13 @@ export function rollEncounter(params: {
     isGolden.push(false);
     isElite.push(memberMob.elite !== undefined && rng() < config.eliteChance);
   }
-  return { encounter: true, mobIds, isElite, isGolden };
+  return {
+    encounter: true,
+    mobIds,
+    isElite,
+    isGolden,
+    ...(massFight ? { massFight: true } : {}),
+  };
 }
 
 export function applyElite(mob: Mob, isElite: boolean): Mob {

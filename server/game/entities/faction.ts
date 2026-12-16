@@ -265,11 +265,18 @@ export function rollRoadEncounter(
   rng: () => number = Math.random,
   heat: Record<string, number> = {},
   location?: { levelRange: [number, number] },
+  chanceMultiplier = 1,
 ): RoadEncounter | null {
   const totalHeat = FACTIONS.reduce((sum, faction) => sum + (heat[faction.id] ?? 0), 0);
   // v0.31: heat raises the chance a patrol is waiting and weights the pick
   // toward the faction that hunts the character hardest.
-  if (rng() >= heatEncounterChance(ROAD_ENCOUNTER_CHANCE, totalHeat)) return null;
+  // v0.95: outlaw / weight-debuff characters meet raiders twice as often.
+  const chance = Math.min(
+    0.95,
+    heatEncounterChance(ROAD_ENCOUNTER_CHANCE, totalHeat) *
+      Math.max(1, chanceMultiplier),
+  );
+  if (rng() >= chance) return null;
   // v0.35: deep zones are stalker country, not faction checkpoints.
   if (location && location.levelRange[1] >= 13 && rng() < 0.35) {
     return stalkerEncounter();

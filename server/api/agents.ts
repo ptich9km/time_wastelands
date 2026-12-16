@@ -9,10 +9,16 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { getAgent, saveAgent } from '../db/agent-repo';
 import {
   ADVANCED_LEVEL,
+  agentOffersForMode,
   agentToMob,
-  agentTradeOffers,
-  isAdvancedAgent,
+  ensureAgentTraderStock,
 } from '../game/world/agents';
+import { agentNearbyRole, agentTradeMode } from '../game/world/nearby-roles';
+import {
+  playerResourceSellItems,
+  sellResourceToMiner,
+  serializeTradeOffer,
+} from '../game/world/nearby-trade';
 import { addItem, getInventory } from '../db/inventory-repo';
 import { takeAgentItem } from '../db/agent-item-repo';
 import { canFitEntries } from '../game/items/capacity';
@@ -87,7 +93,9 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
     },
   );
 
-  // v0.34: advanced agents trade — four items at double the base price.
+  // v0.34: advanced agents trade — real stock at double the base price.
+  // v0.95: trader-role agents sell ammo/medicine, miners trade resources at a
+  // good price and buy resource stacks from the character.
   app.get<{ Params: { id: string } }>('/api/agents/:id/trade', async (req, reply) => {
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
@@ -96,27 +104,31 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
     if (agent.locationId !== character.location_id) {
       return reply.status(400).send({ error: 'not_in_location' });
     }
-    if (!isAdvancedAgent(agent)) {
+    const mode = agentTradeMode(agent);
+    if (!mode) {
       return reply.status(400).send({ error: 'not_advanced' });
     }
-    const offers = agentTradeOffers(app.db, agent, app.gameData.items.items).map((offer) => {
-      const item = app.gameData.items.items.find((entry) => entry.id === offer.itemId);
-      return {
-        itemId: offer.itemId,
-        nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
-        ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
-        type: item?.type ?? 'misc',
-        price: offer.price,
-        qty: offer.qty,
-        canBuy: character.money >= offer.price && offer.qty > 0,
-      };
-    });
+    if (mode === 'trader') {
+      ensureAgentTraderStock(app.db, agent, app.gameData.items.items);
+    }
+    const items = app.gameData.items.items;
+    const offers = agentOffersForMode(app.db, agent, items, mode).map((offer) =>
+      serializeTradeOffer(
+        items.find((entry) => entry.id === offer.itemId),
+        offer.itemId,
+        offer,
+        character.money,
+      ),
+    );
     return {
       agentId: agent.id,
       nameKey: agent.nameKey,
       level: agent.level,
+      role: agentNearbyRole(agent),
+      mode,
       advancedFrom: ADVANCED_LEVEL,
       offers,
+      sellItems: mode === 'miner' ? playerResourceSellItems(app.db, items) : [],
     };
   });
 
@@ -130,14 +142,21 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
       if (agent.locationId !== character.location_id) {
         return reply.status(400).send({ error: 'not_in_location' });
       }
-      if (!isAdvancedAgent(agent)) {
+      const mode = agentTradeMode(agent);
+      if (!mode) {
         return reply.status(400).send({ error: 'not_advanced' });
+      }
+      if (mode === 'trader') {
+        ensureAgentTraderStock(app.db, agent, app.gameData.items.items);
       }
       const body = (req.body ?? {}) as { itemId?: unknown };
       const itemId = typeof body.itemId === 'string' ? body.itemId : '';
-      const offer = agentTradeOffers(app.db, agent, app.gameData.items.items).find(
-        (entry) => entry.itemId === itemId,
-      );
+      const offer = agentOffersForMode(
+        app.db,
+        agent,
+        app.gameData.items.items,
+        mode,
+      ).find((entry) => entry.itemId === itemId);
       if (!offer || offer.qty <= 0) return reply.status(404).send({ error: 'not_found' });
       if (character.money < offer.price) {
         return reply.status(400).send({ error: 'not_enough_money' });
@@ -169,6 +188,40 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
         itemId,
         price: offer.price,
       };
+    },
+  );
+
+  // v0.95: miners buy resource stacks from the player at a good price.
+  app.post<{ Params: { id: string }; Body: unknown }>(
+    '/api/agents/:id/trade/sell',
+    async (req, reply) => {
+      const character = getCharacter(app.db);
+      if (!character) return reply.status(404).send({ error: 'no_character' });
+      const agent = getAgent(app.db, Number(req.params.id));
+      if (!agent || agent.deadAt) return reply.status(404).send({ error: 'not_found' });
+      if (agent.locationId !== character.location_id) {
+        return reply.status(400).send({ error: 'not_in_location' });
+      }
+      if (agentTradeMode(agent) !== 'miner') {
+        return reply.status(400).send({ error: 'not_miner' });
+      }
+      const body = (req.body ?? {}) as { inventoryId?: unknown; qty?: unknown };
+      const inventoryId = Number(body.inventoryId);
+      const qty = body.qty === undefined ? 1 : Number(body.qty);
+      if (!Number.isInteger(inventoryId) || inventoryId <= 0) {
+        return reply.status(400).send({ error: 'not_found' });
+      }
+      const result = sellResourceToMiner(
+        app.db,
+        app.gameData,
+        inventoryId,
+        qty,
+      );
+      if (!result.ok) {
+        const status = result.error === 'no_character' ? 404 : 400;
+        return reply.status(status).send({ error: result.error });
+      }
+      return result;
     },
   );
 }

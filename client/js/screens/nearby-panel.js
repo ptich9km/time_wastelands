@@ -2,7 +2,19 @@
 // Real LAN players can be helped if they are already fighting on the ally
 // side; generated stubs can be attacked from here.
 
-import { attackLocationActor, attackWorldAgent, buyAgentTrade, getAgentTrade, getFactionState, getLocation, joinBattle } from '../api.js';
+import {
+  attackLocationActor,
+  attackWorldAgent,
+  buyActorTrade,
+  buyAgentTrade,
+  getActorTrade,
+  getAgentTrade,
+  getFactionState,
+  getLocation,
+  joinBattle,
+  sellActorTrade,
+  sellAgentTrade,
+} from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
@@ -24,6 +36,8 @@ import { buildCityPanel } from './city-panel.js';
  * @property {string} [factionNameKey]
  * @property {string} [archetype]
  * @property {string} [profession]
+ * @property {'raider' | 'corsair' | 'trader' | 'miner'} [role]
+ * @property {boolean} [trade]
  * @property {string} [name]
  * @property {string} [nameKey]
  * @property {string} [icon]
@@ -74,7 +88,7 @@ let generation = 0;
 
 // v0.37-fix: the panel refreshes itself so a simulated player or a real LAN
 // character that walks in appears without a screen change.
-export const NEARBY_REFRESH_MS = 10_000;
+export const NEARBY_REFRESH_MS = 3_000;
 /** @type {ReturnType<typeof setInterval> | null} */
 let refreshTimer = null;
 /** @type {string | null} */
@@ -130,6 +144,9 @@ function nearbySignature(loc) {
         actor.advanced ? 'v' : '',
         actor.outlaw ? 'o' : '',
         actor.factionId ?? '',
+        actor.role ?? '',
+        actor.trade ? 't' : '',
+        actor.archetype ?? '',
       ].join(':'),
     )
     .join('|');
@@ -221,6 +238,53 @@ function bindTooltip(list) {
 }
 
 /**
+ * Nearby role: server-provided when available, with a fallback for older
+ * payloads and direct test fixtures.
+ * @param {NearbyActor} actor
+ * @returns {'raider' | 'corsair' | 'trader' | 'miner' | null}
+ */
+function actorNearbyRole(actor) {
+  if (actor.role) return actor.role;
+  if (actor.isAgent) {
+    if (actor.archetype === 'killer') return 'raider';
+    if (actor.archetype === 'miner') return 'miner';
+    if (actor.archetype === 'producer' || actor.profession === 'trader') return 'trader';
+    return null;
+  }
+  if (actor.archetype === 'corsair') return 'corsair';
+  if (actor.profession === 'trader') return 'trader';
+  if (actor.profession === 'scavenger') return 'miner';
+  return null;
+}
+
+/**
+ * @param {'raider' | 'corsair' | 'trader' | 'miner'} role
+ * @returns {string}
+ */
+function roleLabelKey(role) {
+  return `ui.location.players.role.${role}`;
+}
+
+/**
+ * @param {'raider' | 'corsair' | 'trader' | 'miner'} role
+ * @returns {string}
+ */
+function roleHintKey(role) {
+  return `ui.location.role_hint.${role}`;
+}
+
+/**
+ * @param {NearbyActor} actor
+ * @param {'raider' | 'corsair' | 'trader' | 'miner' | null} role
+ * @returns {boolean}
+ */
+function canTradeNearby(actor, role) {
+  if (actor.isPlayer || actor.isLan) return false;
+  if (typeof actor.trade === 'boolean') return actor.trade;
+  return role === 'trader' || role === 'miner' || Boolean(actor.isAgent && actor.advanced);
+}
+
+/**
  * @param {NearbyActor} actor
  * @returns {string}
  */
@@ -255,6 +319,7 @@ function battleForActor(loc, actor) {
  * @returns {HTMLElement}
  */
 function buildRow(actor, loc, options, errorEl, reputationByFaction) {
+  const role = actor.isPlayer || actor.isLan ? null : actorNearbyRole(actor);
   const row = document.createElement('div');
   row.className = `actor-row nearby-row${
     actor.isPlayer ? ' actor-self' : ''
@@ -282,8 +347,8 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   const body = document.createElement('div');
   body.className = 'nearby-body';
 
-  const name = document.createElement('div');
-  name.className = 'actor-name nearby-name';
+  const line = document.createElement('div');
+  line.className = 'actor-name nearby-name nearby-line';
   // v0.34: green = human player (self or LAN), red = simulated AI player,
   // grey = static NPC. v0.37-fix: every AI player is red at any level; the
   // `advanced` flag only gates agent trade, not visibility in this list.
@@ -295,35 +360,47 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
         ? 'dot-advanced'
         : 'dot-npc'
   }`;
-  name.append(dot, document.createTextNode(displayName(actor)));
+  const nameText = document.createElement('span');
+  nameText.className = 'nearby-name-text';
+  nameText.textContent = displayName(actor);
+  nameText.title = displayName(actor);
+  line.append(dot, nameText);
   if (actor.isPlayer) {
     const you = document.createElement('span');
     you.className = 'actor-you';
-    you.textContent = ` ${t('ui.location.players.you')}`;
-    name.append(you);
+    you.textContent = t('ui.location.players.you');
+    line.append(you);
   } else if (actor.isLan) {
     const lan = document.createElement('span');
     lan.className = 'actor-lan';
-    lan.textContent = ` ${t('ui.location.players.lan')}`;
-    name.append(lan);
+    lan.textContent = t('ui.location.players.lan');
+    line.append(lan);
   } else if (actor.isAgent) {
     const ai = document.createElement('span');
     ai.className = 'actor-agent';
-    ai.textContent = ` ${t('ui.location.players.agent')}`;
-    name.append(ai);
+    ai.textContent = t('ui.location.players.agent');
+    line.append(ai);
+  }
+  if (role) {
+    const roleTag = document.createElement('span');
+    roleTag.className = `nearby-role role-${role}`;
+    roleTag.dataset.role = role;
+    roleTag.textContent = t(roleLabelKey(role));
+    roleTag.title = t(roleHintKey(role));
+    line.append(roleTag);
   }
   if (actor.outlaw) {
     const outlaw = document.createElement('span');
     outlaw.className = 'actor-outlaw-label';
-    outlaw.textContent = ` ${t('ui.location.players.outlaw_short')}`;
-    name.append(outlaw);
+    outlaw.textContent = t('ui.location.players.outlaw_short');
+    line.append(outlaw);
   }
-
-  const meta = document.createElement('div');
+  const meta = document.createElement('span');
   meta.className = 'actor-meta nearby-meta';
   meta.textContent = t('ui.location.players.meta', { level: actor.level ?? 0 });
+  line.append(meta);
 
-  body.append(name, meta);
+  body.append(line);
 
   const profession = actor.profession
     ? professionIconElement(actor.profession, 'nearby-profession-icon')
@@ -347,6 +424,7 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       : `${t(actor.factionNameKey ?? '')} · ${t('ui.location.players.reputation', { rep: reputation })}`,
   );
   if (actor.profession) tooltip.push(t(`profession.${actor.profession}.name`));
+  if (role) tooltip.push(`${t(roleLabelKey(role))} — ${t(roleHintKey(role))}`);
   if (actor.outlaw) tooltip.push(t('ui.location.players.outlaw'));
   tooltip.push(
     `${t('ui.location.players.meta', { level: actor.level ?? 0 })} · ${status}`,
@@ -390,12 +468,22 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       }
     }
   } else if (!actor.isPlayer) {
-    if (actor.isAgent && actor.advanced) {
+    if (canTradeNearby(actor, role)) {
       const trade = document.createElement('button');
       trade.type = 'button';
-      trade.className = 'btn btn-secondary nearby-trade';
-      trade.textContent = t('ui.location.players.trade');
-      trade.addEventListener('click', () => openAgentTrade(actor, options, errorEl));
+      trade.className = 'nearby-icon-btn nearby-trade';
+      trade.title = t('ui.location.players.trade');
+      trade.setAttribute('aria-label', t('ui.location.players.trade'));
+      const tradeIcon =
+        role === 'miner'
+          ? '/assets/icons/professions/scavenger.png'
+          : role === 'trader'
+            ? '/assets/icons/professions/trader.png'
+            : '/assets/icons/ui/stat_money.png';
+      trade.append(
+        spriteIcon([tradeIcon], '₮', 'nearby-trade-icon'),
+      );
+      trade.addEventListener('click', () => openNearbyTrade(actor, role, options, errorEl));
       action.append(trade);
     }
     const attack = document.createElement('button');
@@ -477,17 +565,28 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   return row;
 }
 
-// v0.34: advanced agents sell four items at double the base price.
+// v0.34/v0.95: nearby trade modal for world agents and location actors.
+// Traders sell ammo and medicine, miners sell resources and buy resource stacks
+// from the player at a good price; advanced generic agents keep their offers.
 /**
- * @param {NearbyActor} agent
+ * @param {NearbyActor} actor
+ * @param {'raider' | 'corsair' | 'trader' | 'miner' | null} role
  * @param {NearbyOptions} options
  * @param {HTMLElement} errorEl
  */
-async function openAgentTrade(agent, options, errorEl) {
+async function openNearbyTrade(actor, role, options, errorEl) {
   errorEl.textContent = '';
-  const res = await getAgentTrade(agent.id);
+  const isAgent = Boolean(actor.isAgent);
+  const loadTrade = () =>
+    isAgent ? getAgentTrade(actor.id) : getActorTrade(actor.id);
+  const buyTrade = (/** @type {string} */ itemId) =>
+    isAgent ? buyAgentTrade(actor.id, itemId) : buyActorTrade(actor.id, itemId);
+  const sellTrade = (/** @type {number} */ inventoryId) =>
+    isAgent ? sellAgentTrade(actor.id, inventoryId, 1) : sellActorTrade(actor.id, inventoryId, 1);
+
+  const res = await loadTrade();
   if (res.status !== 200 || !res.data) {
-    errorEl.textContent = t(`ui.location.players.trade_error`);
+    errorEl.textContent = t('ui.location.players.trade_error');
     return;
   }
   const overlay = document.createElement('div');
@@ -497,21 +596,35 @@ async function openAgentTrade(agent, options, errorEl) {
 
   const title = document.createElement('h3');
   title.className = 'npc-name';
-  title.textContent = `${t('ui.location.players.trade_title', {
-    name: t(res.data.nameKey),
-    level: res.data.level,
-  })}`;
-  dialog.append(title);
+  const mode = res.data.mode ?? (role === 'miner' ? 'miner' : role === 'trader' ? 'trader' : 'generic');
+  const tradeName = res.data.nameKey ? t(res.data.nameKey) : displayName(actor);
+  title.textContent = t('ui.location.players.trade_title', {
+    name: tradeName,
+    level: res.data.level ?? actor.level ?? 0,
+  });
+  const modeEl = document.createElement('p');
+  modeEl.className = 'trade-mode';
+  modeEl.textContent = t(`ui.location.players.trade_mode.${mode}`);
+  dialog.append(title, modeEl);
 
   const list = document.createElement('div');
   list.className = 'trade-list';
+  const sellList = document.createElement('div');
+  sellList.className = 'trade-sell-list';
   const message = document.createElement('p');
   message.className = 'trade-message';
-  dialog.append(list, message);
+  dialog.append(list, sellList, message);
 
-  /** @param {any[]} offers */
-  const paint = (offers) => {
+  /** @param {any} data */
+  const paint = (data) => {
     list.replaceChildren();
+    const offers = data.offers ?? [];
+    if (offers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'trade-sell-empty';
+      empty.textContent = t('ui.location.players.trade_empty');
+      list.append(empty);
+    }
     for (const offer of offers) {
       const row = document.createElement('div');
       row.className = 'trade-row';
@@ -533,14 +646,14 @@ async function openAgentTrade(agent, options, errorEl) {
       buy.disabled = !offer.canBuy;
       buy.addEventListener('click', async () => {
         buy.disabled = true;
-        const bought = await buyAgentTrade(agent.id, offer.itemId);
+        const bought = await buyTrade(offer.itemId);
         if (bought.status === 200 && bought.data) {
           options.onCharacterUpdated?.(bought.data.character);
           message.textContent = t('ui.location.players.trade_done', {
             name: t(offer.nameKey),
           });
-          const again = await getAgentTrade(agent.id);
-          if (again.status === 200 && again.data) paint(again.data.offers);
+          const again = await loadTrade();
+          if (again.status === 200 && again.data) paint(again.data);
           return;
         }
         buy.disabled = false;
@@ -549,8 +662,61 @@ async function openAgentTrade(agent, options, errorEl) {
       row.append(icon, name, price, buy);
       list.append(row);
     }
+
+    sellList.replaceChildren();
+    if (mode !== 'miner') return;
+    const sellHead = document.createElement('p');
+    sellHead.className = 'trade-sell-title';
+    sellHead.textContent = t('ui.location.players.trade_sell_title');
+    sellList.append(sellHead);
+    const sellItems = data.sellItems ?? [];
+    if (sellItems.length === 0) {
+      const none = document.createElement('p');
+      none.className = 'trade-sell-empty';
+      none.textContent = t('ui.location.players.trade_no_resources');
+      sellList.append(none);
+      return;
+    }
+    for (const item of sellItems) {
+      const row = document.createElement('div');
+      row.className = 'trade-row trade-sell-row';
+      const icon = spriteIcon(
+        item.iconImage ? [item.iconImage] : [],
+        '📦',
+        'trade-icon',
+      );
+      const name = document.createElement('span');
+      name.className = 'trade-name';
+      name.textContent = `${t(item.nameKey)} ×${item.qty}`;
+      const price = document.createElement('span');
+      price.className = 'trade-price';
+      price.textContent = t('ui.location.players.trade_sell_price', { price: item.price });
+      const sell = document.createElement('button');
+      sell.type = 'button';
+      sell.className = 'btn trade-sell-btn';
+      sell.textContent = t('ui.location.players.trade_sell_button');
+      sell.addEventListener('click', async () => {
+        sell.disabled = true;
+        const sold = await sellTrade(item.inventoryId);
+        if (sold.status === 200 && sold.data) {
+          options.onCharacterUpdated?.(sold.data.character);
+          message.textContent = t('ui.location.players.trade_sell_done', {
+            name: t(item.nameKey),
+            n: 1,
+            price: sold.data.price,
+          });
+          const again = await loadTrade();
+          if (again.status === 200 && again.data) paint(again.data);
+          return;
+        }
+        sell.disabled = false;
+        message.textContent = t('ui.location.players.trade_error');
+      });
+      row.append(icon, name, price, sell);
+      sellList.append(row);
+    }
   };
-  paint(res.data.offers ?? []);
+  paint(res.data);
 
   const close = document.createElement('button');
   close.type = 'button';
@@ -664,6 +830,47 @@ export async function renderNearbyPanel(loc, options = {}) {
 }
 
 /**
+ * Compact role summary above the list: raiders/corsairs mean a good fight,
+ * traders sell ammo/medicine, miners trade resources at a good price.
+ * @param {NearbyActor[]} ordered
+ * @returns {HTMLElement | null}
+ */
+function buildOpportunities(ordered) {
+  let fight = 0;
+  let trader = 0;
+  let miner = 0;
+  for (const actor of ordered) {
+    if (actor.isPlayer || actor.isLan) continue;
+    const role = actorNearbyRole(actor);
+    if (role === 'raider' || role === 'corsair') fight += 1;
+    else if (role === 'trader') trader += 1;
+    else if (role === 'miner') miner += 1;
+  }
+  if (fight === 0 && trader === 0 && miner === 0) return null;
+  const wrap = document.createElement('div');
+  wrap.className = 'nearby-opportunities';
+  /** @type {Array<{ key: 'fight' | 'trader' | 'miner', count: number, role: 'raider' | 'trader' | 'miner', icon: string }>} */
+  const defs = [
+    { key: 'fight', count: fight, role: 'raider', icon: '/assets/icons/ui/attack.png' },
+    { key: 'trader', count: trader, role: 'trader', icon: '/assets/icons/professions/trader.png' },
+    { key: 'miner', count: miner, role: 'miner', icon: '/assets/icons/professions/scavenger.png' },
+  ];
+  for (const def of defs) {
+    if (def.count <= 0) continue;
+    const chip = document.createElement('span');
+    chip.className = `nearby-opportunity opportunity-${def.key}`;
+    chip.dataset.opportunity = def.key;
+    chip.title = t(roleHintKey(def.role));
+    chip.append(
+      spriteIcon([def.icon], '•', 'nearby-opportunity-icon'),
+      document.createTextNode(t(`ui.location.players.opportunity.${def.key}`, { n: def.count })),
+    );
+    wrap.append(chip);
+  }
+  return wrap;
+}
+
+/**
  * @param {NearbyLocation} loc
  * @param {NearbyOptions} [options]
  */
@@ -737,7 +944,10 @@ async function paintNearbyPanel(loc, options = {}) {
   });
 
   paintRows();
-  panel.append(title, list, more, errorEl);
+  const opportunities = buildOpportunities(ordered);
+  panel.append(title);
+  if (opportunities) panel.append(opportunities);
+  panel.append(list, more, errorEl);
   rail.nearby.replaceChildren(panel);
   // v0.90: the city status card is rigidly attached to the characters panel in
   // the fixed rail; it no longer pushes the scene and commands into scroll.

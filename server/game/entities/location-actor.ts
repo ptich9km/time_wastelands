@@ -784,6 +784,7 @@ export function rollActorAmbush(
   db: Database.Database,
   location: Pick<Location, 'id' | 'type' | 'dangerLevel'>,
   rng: () => number = Math.random,
+  chanceMultiplier = 1,
 ): LocationActor | null {
   const actors = getLocationActors(db, location.id);
   if (actors.length === 0) return null;
@@ -805,6 +806,6 @@ export function rollActorAmbush(
       : picked.archetype === 'neutral'
         ? location.type === 'city' ? 0.03 : farm ? 0.2 : 0.1
         : 0.03;
-  if (rng() >= chance) return null;
+  if (rng() >= Math.min(0.95, chance * Math.max(1, chanceMultiplier))) return null;
   return picked;
 }
