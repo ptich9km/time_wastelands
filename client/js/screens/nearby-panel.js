@@ -7,6 +7,7 @@ import { getLang, t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import { professionIconElement } from '../profession-icons.js';
 import { ensureRightRail } from './right-rail.js';
+import { buildCityPanel } from './city-panel.js';
 
 /**
  * @typedef {object} NearbyActor
@@ -54,6 +55,7 @@ import { ensureRightRail } from './right-rail.js';
  * @property {string} [shopId]
  * @property {number} [dangerLevel]
  * @property {number} [effectiveDangerLevel]
+ * @property {any} [city]
  */
 
 /**
@@ -141,7 +143,8 @@ function nearbySignature(loc) {
     loc.activeMissionRun ?? null,
     loc.mineBoss ?? null,
   ]);
-  return `${people}#${battles}#${brief}`;
+  const city = JSON.stringify(loc.city ?? null);
+  return `${people}#${battles}#${brief}#${city}`;
 }
 
 /** @param {string} locId */
@@ -736,6 +739,13 @@ async function paintNearbyPanel(loc, options = {}) {
   paintRows();
   panel.append(title, list, more, errorEl);
   rail.nearby.replaceChildren(panel);
+  // v0.90: the city status card is rigidly attached to the characters panel in
+  // the fixed rail; it no longer pushes the scene and commands into scroll.
+  if (loc.type === 'city' && loc.city) {
+    rail.nearby.append(
+      buildCityPanel(loc, { onBattle: options.onBattle }),
+    );
+  }
   panelEl = panel;
 
   if (!panel.isConnected) return;

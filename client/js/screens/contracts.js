@@ -287,6 +287,7 @@ export async function renderContracts(root, options = {}) {
       );
     }
     tags.textContent = tagParts.join(' · ');
+    tags.title = tags.textContent;
 
     const reasonTextValue = reasonText(entry);
     const actions = document.createElement('div');
@@ -347,6 +348,7 @@ export async function renderContracts(root, options = {}) {
   }
 
   function render() {
+    const scrollTop = list.scrollTop;
     list.replaceChildren();
     const contracts = state?.contracts ?? [];
     const relevant = contracts.filter(
@@ -391,6 +393,7 @@ export async function renderContracts(root, options = {}) {
       return;
     }
     for (const entry of visible) list.append(card(entry));
+    list.scrollTop = scrollTop;
   }
 
   await load();

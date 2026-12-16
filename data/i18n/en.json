@@ -5663,5 +5663,10 @@
   "ui.city.report.valued": "Your contribution is valued. Prosperity {prosperity}%, crime {crime}%. Today: +{points} contribution, patrols: {wins}. The assortment expands as prosperity grows.",
   "ui.city.report.idle": "Prosperity {prosperity}%, crime {crime}%. Sell resources, take contracts and patrol the streets — the city will answer with a wider assortment.",
   "ui.city.report.goods": "Resources available on the shelves:",
-  "ui.city.report.close": "Got it"
+  "ui.city.report.close": "Got it",
+  "ui.mission.blueprints.bought": "Blueprint received: {name}",
+  "ui.npc.button.close": "Close",
+  "npc.robot_helper_pepel.name": "Helper robot Integral-M",
+  "npc.robot_helper_rusty_key.name": "Helper robot Integral-M",
+  "npc.robot_helper_soviet_base.name": "Helper robot Integral-M"
 }

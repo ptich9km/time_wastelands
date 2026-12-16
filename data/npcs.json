@@ -255,6 +255,48 @@
       "rumorKeys": [
         "npc.robot_helper.rumor.1"
       ]
+    },
+    {
+      "id": "robot_helper_pepel",
+      "nameKey": "npc.robot_helper_pepel.name",
+      "locationId": "pepel",
+      "role": "robot",
+      "portrait": "/assets/npcs/robot_helper.png",
+      "dialogueKeys": [
+        "npc.robot_helper.line.1",
+        "npc.robot_helper.line.2"
+      ],
+      "rumorKeys": [
+        "npc.robot_helper.rumor.1"
+      ]
+    },
+    {
+      "id": "robot_helper_rusty_key",
+      "nameKey": "npc.robot_helper_rusty_key.name",
+      "locationId": "rusty_key",
+      "role": "robot",
+      "portrait": "/assets/npcs/robot_helper.png",
+      "dialogueKeys": [
+        "npc.robot_helper.line.1",
+        "npc.robot_helper.line.2"
+      ],
+      "rumorKeys": [
+        "npc.robot_helper.rumor.1"
+      ]
+    },
+    {
+      "id": "robot_helper_soviet_base",
+      "nameKey": "npc.robot_helper_soviet_base.name",
+      "locationId": "soviet_base",
+      "role": "robot",
+      "portrait": "/assets/npcs/robot_helper.png",
+      "dialogueKeys": [
+        "npc.robot_helper.line.1",
+        "npc.robot_helper.line.2"
+      ],
+      "rumorKeys": [
+        "npc.robot_helper.rumor.1"
+      ]
     }
   ]
 }

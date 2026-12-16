@@ -6,6 +6,7 @@ import { onTalk } from '../game/entities/quest';
 import { getCharacter } from '../game/entities/character';
 import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getReputation } from '../db/faction-repo';
+import { getCityProsperityView } from '../game/world/city-prosperity';
 import type { Lang } from '../i18n';
 
 function resolveLang(query: unknown): Lang {
@@ -35,6 +36,16 @@ export async function npcRoutes(app: FastifyInstance): Promise<void> {
           )
         : null;
       const isGuildContact = Boolean(npc.guildId);
+      // v0.90: city helper robots report prosperity and the player's
+      // contribution in their dialog, so the full breakdown does not have to
+      // live in the main action grid.
+      const npcLocation = app.gameData.world.locations.find(
+        (entry) => entry.id === npc.locationId,
+      );
+      const city =
+        npc.role === 'robot' && npcLocation?.type === 'city'
+          ? getCityProsperityView(app.db, app.gameData, npcLocation)
+          : null;
       return {
         npc: {
           id: npc.id,
@@ -53,6 +64,16 @@ export async function npcRoutes(app: FastifyInstance): Promise<void> {
           isGuildContact,
           guildReputation: npc.guildId ? getReputation(app.db, npc.guildId) : null,
         },
+        ...(city && npcLocation
+          ? {
+              city,
+              cityLocation: {
+                id: npcLocation.id,
+                nameKey: npcLocation.nameKey,
+                isCurrent: character?.location_id === npcLocation.id,
+              },
+            }
+          : {}),
       };
     },
   );

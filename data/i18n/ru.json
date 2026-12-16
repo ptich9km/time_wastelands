@@ -5663,5 +5663,10 @@
   "ui.city.report.valued": "Твой вклад оценён. Благосостояние {prosperity}%, преступность {crime}%. За день: +{points} вклада, облав: {wins}. Ассортимент расширяется по мере роста благосостояния.",
   "ui.city.report.idle": "Благосостояние {prosperity}%, преступность {crime}%. Продавай ресурсы, бери заказы и патрулируй улицы — город ответит ростом ассортимента.",
   "ui.city.report.goods": "Доступные ресурсы на прилавке:",
-  "ui.city.report.close": "Понятно"
+  "ui.city.report.close": "Понятно",
+  "ui.mission.blueprints.bought": "Чертёж получен: {name}",
+  "ui.npc.button.close": "Закрыть",
+  "npc.robot_helper_pepel.name": "Робот-помощник «Интеграл-М»",
+  "npc.robot_helper_rusty_key.name": "Робот-помощник «Интеграл-М»",
+  "npc.robot_helper_soviet_base.name": "Робот-помощник «Интеграл-М»"
 }

@@ -1491,6 +1491,7 @@ export function renderCraft(root, options = {}) {
     table.className = 'craft-training compact-window';
 
     const renderRows = () => {
+      const scrollTop = table.scrollTop;
       table.replaceChildren();
       const sorted = [...training]
         .filter((offer) => {
@@ -1515,6 +1516,7 @@ export function renderCraft(root, options = {}) {
         return;
       }
       for (const offer of sorted) table.append(buildTrainingRow(offer));
+      table.scrollTop = scrollTop;
     };
 
     search.addEventListener('input', () => {

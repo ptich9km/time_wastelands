@@ -132,7 +132,12 @@ export function renderShop(root, shopId, options) {
   messageEl.className = 'location-action-message shop-message';
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error shop-error';
-  wallet.append(moneyEl, cityEl, rankEl, importEl, starterEl, messageEl, cityGainEl, errorEl);
+  wallet.append(moneyEl, cityEl, rankEl, importEl, starterEl);
+  // v0.89-fix: notices are outside the sticky wallet so a long trade message
+  // does not resize the sticky header and push the catalog down.
+  const noticesEl = document.createElement('div');
+  noticesEl.className = 'shop-notices';
+  noticesEl.append(messageEl, cityGainEl, errorEl);
 
   const tabs = document.createElement('div');
   tabs.className = 'shop-tabs';
@@ -189,7 +194,7 @@ export function renderShop(root, shopId, options) {
   const content = document.createElement('div');
   content.className = 'shop-content';
 
-  wrap.append(head, wallet, tabs, toolbar, hintEl, content);
+  wrap.append(head, wallet, noticesEl, tabs, toolbar, hintEl, content);
   root.replaceChildren(wrap);
 
   /** @type {any} */
@@ -266,6 +271,7 @@ export function renderShop(root, shopId, options) {
 
   async function reload() {
     errorEl.textContent = '';
+    cityGainEl.textContent = '';
     const [shopRes, charRes, invRes] = await Promise.all([
       getShop(shopId),
       getCharacter(),
@@ -487,10 +493,12 @@ export function renderShop(root, shopId, options) {
           ? 'ui.shop.hint.sell'
           : 'ui.shop.orders.hint',
     );
+    const scrollTop = content.scrollTop;
     content.replaceChildren();
     if (activeTab === 'buy') renderBuyTab(shop);
     else if (activeTab === 'sell') renderSellTab(shop);
     else renderOrdersTab(shop);
+    content.scrollTop = scrollTop;
   }
 
   /** @param {any} shopData */
@@ -669,6 +677,7 @@ export function renderShop(root, shopId, options) {
       }
       errorEl.textContent = describeOrderError(res.data?.error);
     });
+    syncOrderForm();
     form.append(itemLabel, qtyLabel, priceLabel, totalEl, create);
     section.append(form);
 

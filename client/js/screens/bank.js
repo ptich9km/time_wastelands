@@ -351,10 +351,19 @@ export async function renderBank(root, options = {}) {
     const invRows = inventory
       .filter((entry) => !entry.equippedSlot)
       .filter(matchesBank);
+    const previousScroll = [...sectionsEl.querySelectorAll('.bank-grid')].map(
+      (grid) => /** @type {HTMLElement} */ (grid).scrollTop,
+    );
+    // A filter that hides the selected entry must not leave a ghost detail.
+    if (selected?.side === 'bank' && !bankRows.includes(selected.entry)) selected = null;
+    if (selected?.side === 'inventory' && !invRows.includes(selected.entry)) selected = null;
     sectionsEl.replaceChildren(
       section('ui.bank.section.bank', bankRows, 'bank'),
       section('ui.bank.section.inventory', invRows, 'inventory'),
     );
+    [...sectionsEl.querySelectorAll('.bank-grid')].forEach((grid, index) => {
+      /** @type {HTMLElement} */ (grid).scrollTop = previousScroll[index] ?? 0;
+    });
     if (main.childElementCount === 0) {
       main.append(hint, toolbar, sectionsEl);
     }

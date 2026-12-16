@@ -271,7 +271,8 @@
       "npcIds": [
         "molchun",
         "usa_quartermaster",
-        "merc_captain"
+        "merc_captain",
+        "robot_helper_pepel"
       ],
       "art": {
         "sky": [
@@ -994,7 +995,8 @@
         ]
       },
       "npcIds": [
-        "europe_quartermaster"
+        "europe_quartermaster",
+        "robot_helper_rusty_key"
       ],
       "controllingFaction": "europe",
       "contractBoard": true,
@@ -1856,7 +1858,8 @@
       },
       "shopId": "soviet_base_shop",
       "npcIds": [
-        "soviet_quartermaster"
+        "soviet_quartermaster",
+        "robot_helper_soviet_base"
       ],
       "missionOffice": true,
       "contractBoard": true,

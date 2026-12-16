@@ -143,6 +143,7 @@ export async function renderMissions(container, options = {}) {
   let activeTab = /** @type {'missions' | 'store' | 'blueprints'} */ ('missions');
   let missionFilter = /** @type {'all' | 'available' | 'locked'} */ ('all');
   let storeBusy = false;
+  let blueprintBusy = false;
 
   /** @type {Map<string, any>} */
   const missionById = new Map();
@@ -479,15 +480,19 @@ async function accept(mission) {
           tokens: offer.priceTokens,
         }),
       );
-      buy.disabled = missingMoney || missingTokens;
+      buy.disabled = missingMoney || missingTokens || blueprintBusy;
       if (reason) buy.title = reason;
       buy.addEventListener('click', async () => {
+        if (blueprintBusy) return;
+        blueprintBusy = true;
+        buy.disabled = true;
         errorEl.textContent = '';
         messageEl.textContent = '';
         const res = await missionBlueprintBuy(offer.id).catch(() => ({
           status: 0,
           data: null,
         }));
+        blueprintBusy = false;
         if (res.status === 200) {
           if (res.data?.character) {
             character = res.data.character;
@@ -499,6 +504,7 @@ async function accept(mission) {
           await load();
           return;
         }
+        buy.disabled = missingMoney || missingTokens;
         errorEl.textContent = t(
           `ui.mission.blueprints.error.${res.data?.error ?? 'not_found'}`,
         );
@@ -574,6 +580,11 @@ async function accept(mission) {
 
   function render() {
     if (!payload) return;
+    const scrolls = [
+      missionsSection.scrollTop,
+      storeEl.scrollTop,
+      blueprintsEl.scrollTop,
+    ];
     missionById.clear();
     for (const mission of /** @type {any[]} */ (payload.missions ?? [])) missionById.set(mission.id, mission);
     updateWallet();
@@ -593,6 +604,9 @@ async function accept(mission) {
     }
     if (activeTab === 'store') renderStore();
     if (activeTab === 'blueprints') renderBlueprints();
+    missionsSection.scrollTop = scrolls[0];
+    storeEl.scrollTop = scrolls[1];
+    blueprintsEl.scrollTop = scrolls[2];
     renderActions();
   }
 

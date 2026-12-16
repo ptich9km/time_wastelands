@@ -416,6 +416,7 @@ export function renderFaction(root, options = {}) {
   function renderBlueprintList() {
     const s = state;
     if (!s || !blueprintList) return;
+    const scrollTop = blueprintList.scrollTop;
     blueprintList.replaceChildren();
     const offers = (s.blueprints ?? []).filter((offer) => {
       if (offer.tier !== undefined && String(offer.tier) !== blueprintTier && blueprintTier !== 'all') {
@@ -454,6 +455,7 @@ export function renderFaction(root, options = {}) {
       blueprintList.append(head);
       for (const offer of list) blueprintList.append(buildBlueprintRow(offer));
     }
+    blueprintList.scrollTop = scrollTop;
   }
 
   function renderBlueprints() {

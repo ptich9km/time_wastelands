@@ -120,3 +120,28 @@ describe('v0.87 compact contracts board', () => {
     expect(api.abandonContract).toHaveBeenCalledWith('caravan_run');
   });
 });
+
+
+describe('v0.89-fix layout regressions', () => {
+  it('pins the city card in the rail and keeps compact layout blocks', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(path.join(ROOT, 'client/css/style.css'), 'utf8');
+    expect(css).toMatch(/\.right-rail-nearby \{[\s\S]*?flex-direction: column;/);
+    expect(css).toMatch(/\.city-rail-panel \{[\s\S]*?border-left: 3px solid var\(--accent\);/);
+    expect(css).toMatch(/\.shop-import\[hidden\],[\s\S]*?\.shop-city\[hidden\] \{[\s\S]*?display: none !important;/);
+    expect(css).toMatch(/\.mission-blueprint-row \{[\s\S]*?grid-template-columns: 32px minmax\(0, 1fr\);/);
+    expect(css).toMatch(/\.mission-blueprint-row \.mission-blueprint-buy \{[\s\S]*?white-space: normal;/);
+    expect(css).toMatch(/body \.mission-tab,[\s\S]*?border-image: none;/);
+    expect(css).toMatch(/\.shop-wallet\.panel,[\s\S]*?\.city-report-box\.panel \{[\s\S]*?border-image: none;/);
+    expect(css).toMatch(/\.contract-card \.location-meta\.contract-tags \{[\s\S]*?overflow: visible;/);
+  });
+
+  it('has i18n keys for blueprint purchase and NPC dialog close', async () => {
+    const { readFileSync } = await import('node:fs');
+    for (const lang of ['ru', 'en']) {
+      const dict = JSON.parse(readFileSync(path.join(ROOT, `data/i18n/${lang}.json`), 'utf8'));
+      expect(dict['ui.mission.blueprints.bought'], lang).toBeTruthy();
+      expect(dict['ui.npc.button.close'], lang).toBeTruthy();
+    }
+  });
+});

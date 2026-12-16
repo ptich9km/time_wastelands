@@ -24,14 +24,13 @@ import {
   joinActivity,
   getTeleports,
   teleport,
-  setHomeCity,
-  patrolCity,
   getCityReport,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
 import { availableDungeons, loadDungeons } from '../dungeon-catalog.js';
 import { itemIcon, npcPortrait, spriteIcon } from '../icons.js';
+import { bindCityIconHover, cityIconUrl, resolveCityIconKey } from '../city-icons.js';
 import { locationBackgroundUrl } from '../battle/backgrounds.js';
 import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
@@ -39,6 +38,7 @@ import { professionIconElement } from '../profession-icons.js';
 import { compareNpcQuests, questErrorText, questLockedText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
 import { renderNearbyPanel } from './nearby-panel.js';
+import { buildCityPanel } from './city-panel.js';
 import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js';
 
 
@@ -139,6 +139,7 @@ import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js'
  * @property {() => void} [onQuestsChanged]
  * @property {() => void} [onContracts]
  * @property {(character: any) => void} [onCharacter]
+ * @property {(battleId: string) => void} [onBattle]
  */
 
 /**
@@ -480,6 +481,27 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
     });
     dialog.append(guildEl);
   }
+  // v0.90: the city helper robot shows the full prosperity/contribution card
+  // (meters, 7-day graph, unlocked goods, home city and patrol) in its dialog.
+  if (data.npc.role === 'robot' && data.city && data.cityLocation) {
+    const cityBlock = buildCityPanel(
+      {
+        id: data.cityLocation.id,
+        nameKey: data.cityLocation.nameKey,
+        isCurrent: Boolean(data.cityLocation.isCurrent),
+        city: data.city,
+      },
+      {
+        headerIcon: 'city_robot',
+        onBattle: (battleId) => {
+          overlay.remove();
+          handlers.onBattle?.(battleId);
+        },
+      },
+    );
+    cityBlock.classList.add('city-robot-panel');
+    dialog.append(cityBlock);
+  }
   const questSection = document.createElement('div');
   questSection.className = 'npc-quests';
   dialog.append(questSection);
@@ -532,6 +554,8 @@ function showCityReport(report) {
   overlay.className = 'city-report-overlay';
   const box = document.createElement('div');
   box.className = 'city-report-box panel';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-modal', 'true');
   const title = document.createElement('h3');
   title.className = 'city-report-title';
   title.textContent = t('ui.city.report.title', { city: t(report.nameKey) });
@@ -573,9 +597,18 @@ function showCityReport(report) {
   close.type = 'button';
   close.className = 'btn city-report-close';
   close.textContent = t('ui.city.report.close');
-  close.addEventListener('click', () => overlay.remove());
+  const dismiss = () => {
+    document.removeEventListener('keydown', onKey);
+    overlay.remove();
+  };
+  /** @param {KeyboardEvent} event */
+  function onKey(event) {
+    if (event.key === 'Escape') dismiss();
+  }
+  document.addEventListener('keydown', onKey);
+  close.addEventListener('click', dismiss);
   overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) overlay.remove();
+    if (event.target === overlay) dismiss();
   });
   box.append(close);
   overlay.append(box);
@@ -613,6 +646,10 @@ export function renderLocation(root, locationId, options) {
   body.className = 'location-body';
   /** @type {HTMLElement | null} */
   let sceneEl = null;
+  /** @type {HTMLElement | null} */
+  let stageEl = null;
+  /** @type {HTMLElement | null} */
+  let stripEl = null;
 
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
@@ -672,7 +709,15 @@ export function renderLocation(root, locationId, options) {
     btn.textContent = text;
     btn.disabled = disabled;
     if (iconName) {
-      btn.prepend(spriteIcon([`/assets/icons/ui/${iconName}.png`], '', 'ui-icon'));
+      const cityKey = resolveCityIconKey(iconName);
+      const icon = spriteIcon(
+        [cityKey ? cityIconUrl(cityKey) : `/assets/icons/ui/${iconName}.png`],
+        '',
+        'ui-icon',
+      );
+      if (cityKey) icon.classList.add('city-action-icon');
+      btn.prepend(icon);
+      if (cityKey) bindCityIconHover(btn, cityKey);
     }
     btn.addEventListener('click', onClick);
     return btn;
@@ -686,6 +731,7 @@ export function renderLocation(root, locationId, options) {
         void refreshSceneBadges();
       },
       onContracts: () => options.onContracts?.(),
+      onBattle: options.onBattle,
       /** @param {any} updated */
       onCharacter: (updated) => {
         character = updated;
@@ -847,189 +893,36 @@ export function renderLocation(root, locationId, options) {
     document.body.append(overlay);
   }
 
-  /**
-   * v0.89: city prosperity panel — meters, contribution graph, home city
-   * choice and the goods unlocked by prosperity.
-   * @param {any} loc
-   * @returns {HTMLElement}
-   */
-  function buildCityPanel(loc) {
-    const city = loc.city;
-    const panel = document.createElement('section');
-    panel.className = 'city-panel';
-    if (city.prosperity <= 10) panel.classList.add('is-collapsing');
-
-    const headEl = document.createElement('div');
-    headEl.className = 'city-panel-head';
-    const title = document.createElement('h4');
-    title.textContent = t('ui.city.title');
-    headEl.append(title);
-    if (city.homeCity) {
-      const badge = document.createElement('span');
-      badge.className = 'city-home-badge';
-      badge.textContent = t('ui.city.home_badge');
-      headEl.append(badge);
-    } else if (loc.isCurrent) {
-      const homeBtn = document.createElement('button');
-      homeBtn.type = 'button';
-      homeBtn.className = 'btn btn-secondary city-home-btn';
-      homeBtn.textContent = t('ui.city.button.settle');
-      homeBtn.disabled = busy;
-      homeBtn.addEventListener('click', async () => {
-        if (busy) return;
-        busy = true;
-        errorEl.textContent = '';
-        messageEl.textContent = '';
-        const res = await setHomeCity(loc.id).catch(() => ({ status: 0, data: null }));
-        busy = false;
-        if (res.status === 200 && res.data) {
-          loc.city = res.data.city;
-          messageEl.textContent = t('ui.city.home_set', { city: t(loc.nameKey) });
-        } else {
-          errorEl.textContent = t(`ui.city.error.${res.data?.error ?? 'not_found'}`);
-        }
-        renderActions();
-      });
-      headEl.append(homeBtn);
-    }
-    panel.append(headEl);
-
-    const meters = document.createElement('div');
-    meters.className = 'city-meters';
-    for (const meter of [
-      { key: 'prosperity', value: city.prosperity, label: 'ui.city.prosperity' },
-      { key: 'crime', value: city.crime, label: 'ui.city.crime' },
-    ]) {
-      const row = document.createElement('div');
-      row.className = `city-meter city-meter-${meter.key}`;
-      const label = document.createElement('span');
-      label.className = 'city-meter-label';
-      label.textContent = t(meter.label);
-      const bar = document.createElement('div');
-      bar.className = 'city-meter-bar';
-      const fill = document.createElement('i');
-      fill.style.width = `${Math.max(0, Math.min(100, Number(meter.value) || 0))}%`;
-      bar.append(fill);
-      const value = document.createElement('b');
-      value.textContent = `${meter.value}%`;
-      row.append(label, bar, value);
-      if (meter.key === 'prosperity') {
-        row.title = t('ui.city.prosperity_tooltip', { baseline: city.baseline ?? 50 });
-      } else if (Number(meter.value) >= 70) {
-        row.classList.add('high');
-      }
-      meters.append(row);
-    }
-    panel.append(meters);
-
-    if (city.prosperity <= 10) {
-      const warn = document.createElement('p');
-      warn.className = 'city-collapse-warning';
-      warn.textContent = t('ui.city.collapsing');
-      panel.append(warn);
-    }
-
-    const contrib = document.createElement('p');
-    contrib.className = 'city-contribution-line';
-    contrib.textContent = t('ui.city.contribution', {
-      points: city.contribution?.points ?? 0,
-      sold: city.contribution?.soldValue ?? 0,
-      wins: city.contribution?.crimeWins ?? 0,
-    });
-    panel.append(contrib);
-
-    // Seven-period contribution graph.
-    const graphWrap = document.createElement('div');
-    graphWrap.className = 'city-contribution-graph';
-    const graphTitle = document.createElement('span');
-    graphTitle.className = 'city-graph-title';
-    graphTitle.textContent = t('ui.city.graph_title');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    svg.setAttribute('viewBox', '0 0 252 64');
-    svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', t('ui.city.graph_title'));
-    const history = city.history ?? [];
-    const maxPoints = Math.max(1, ...history.map((/** @type {any} */ h) => Number(h.points) || 0));
-    const width = 25;
-    const gap = 10;
-    history.forEach((/** @type {any} */ point, /** @type {number} */ index) => {
-      const value = Number(point.points) || 0;
-      const height = Math.max(2, Math.round((value / maxPoints) * 46));
-      const x = 4 + index * (width + gap);
-      const y = 56 - height;
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', String(x));
-      rect.setAttribute('y', String(y));
-      rect.setAttribute('width', String(width));
-      rect.setAttribute('height', String(height));
-      rect.setAttribute('rx', '2');
-      rect.setAttribute('class', `city-graph-bar${point.current ? ' current' : ''}`);
-      const tip = document.createElementNS('http://www.w3.org/2000/svg', 'title');
-      tip.textContent = t('ui.city.graph.tooltip', {
-        date: new Date(point.date).toLocaleDateString(),
-        points: value,
-        prosperity: point.prosperity,
-        crime: point.crime,
-      });
-      rect.append(tip);
-      svg.append(rect);
-      const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      label.setAttribute('x', String(x + width / 2));
-      label.setAttribute('y', '63');
-      label.setAttribute('text-anchor', 'middle');
-      label.setAttribute('class', 'city-graph-label');
-      label.textContent = String(value);
-      svg.append(label);
-    });
-    graphWrap.append(graphTitle, svg);
-    panel.append(graphWrap);
-
-    const goods = document.createElement('div');
-    goods.className = 'city-goods';
-    const goodsLabel = document.createElement('span');
-    goodsLabel.className = 'city-goods-label';
-    goodsLabel.textContent = t('ui.city.goods_label');
-    goods.append(goodsLabel);
-    const unlocked = city.unlocked ?? [];
-    if (unlocked.length === 0) {
-      const none = document.createElement('span');
-      none.className = 'city-goods-empty';
-      none.textContent = t('ui.city.goods_none');
-      goods.append(none);
-    } else {
-      for (const entry of unlocked) {
-        const chip = document.createElement('span');
-        chip.className = 'city-good-chip';
-        chip.append(itemIcon(entry, '📦', 'city-good-icon'));
-        chip.append(document.createTextNode(t(entry.nameKey)));
-        chip.title = t('ui.city.goods_unlocked_at', { n: entry.minProsperity });
-        goods.append(chip);
-      }
-    }
-    panel.append(goods);
-
-    if (city.nextUnlock) {
-      const next = document.createElement('p');
-      next.className = 'city-next-unlock';
-      next.textContent = t('ui.city.next_unlock', {
-        item: t(city.nextUnlock.nameKey),
-        n: city.nextUnlock.minProsperity,
-      });
-      panel.append(next);
-    }
-
-    const hint = document.createElement('p');
-    hint.className = 'city-hint';
-    hint.textContent = city.homeCity ? t('ui.city.hint_home') : t('ui.city.hint');
-    panel.append(hint);
-    return panel;
-  }
-
   function renderActions() {
     actionsEl.replaceChildren();
-    if (!currentLoc || !character) return;
+    stripEl?.replaceChildren();
+    if (!currentLoc || !character) {
+      if (stripEl) stripEl.hidden = true;
+      stageEl?.classList.remove('has-actions');
+      return;
+    }
     const loc = currentLoc;
     const me = character;
+
+    // v0.90: every action button becomes an art tile in the strip attached to
+    // the bottom edge of the location scene. Without a scene picture the
+    // buttons stay in the regular grid.
+    /** @param {HTMLButtonElement} btn */
+    function placeAction(btn) {
+      if (!stripEl) {
+        actionsEl.append(btn);
+        return;
+      }
+      const text = btn.textContent?.trim() ?? '';
+      const iconNodes = [...btn.childNodes].filter((node) => node.nodeType === 1);
+      const label = document.createElement('span');
+      label.className = 'scene-command-label';
+      label.textContent = text;
+      btn.replaceChildren(...iconNodes, label);
+      btn.classList.add('scene-command-btn');
+      if (!btn.title) btn.title = text;
+      stripEl.append(btn);
+    }
 
     const sectionTitle = document.createElement('h3');
     sectionTitle.textContent = t('ui.location.actions');
@@ -1065,33 +958,6 @@ export function renderLocation(root, locationId, options) {
       }
     }
     actionsEl.append(status);
-
-    // v0.89: city prosperity, home city and contribution graph.
-    if (loc.type === 'city' && loc.city) {
-      actionsEl.append(buildCityPanel(loc));
-      if (loc.isCurrent && options.onBattle && loc.city.canPatrol) {
-        const patrolBtn = makeButton(t('ui.city.button.patrol'), busy, async () => {
-          if (busy) return;
-          busy = true;
-          errorEl.textContent = '';
-          messageEl.textContent = '';
-          renderActions();
-          const res = await patrolCity(loc.id, getLang()).catch(() => ({
-            status: 0,
-            data: null,
-          }));
-          busy = false;
-          if (res.status === 201 && res.data?.battleId) {
-            options.onBattle?.(res.data.battleId);
-            return;
-          }
-          errorEl.textContent = t(`ui.city.error.${res.data?.error ?? 'not_found'}`);
-          renderActions();
-        });
-        patrolBtn.classList.add('city-patrol-btn');
-        actionsEl.append(patrolBtn);
-      }
-    }
 
     // v0.21: procedural points of interest. The outcome is hidden until the
     // player spends the search: a cache pays loot, an ambush starts a battle.
@@ -1155,7 +1021,7 @@ export function renderLocation(root, locationId, options) {
         'service_dungeon',
       );
       continueBtn.classList.add('dungeon-entry-btn');
-      actionsEl.append(continueBtn);
+      placeAction(continueBtn);
     } else {
       for (const dungeon of availableDungeons(dungeonCatalog, loc.id, me.level)) {
         const enterBtn = makeButton(
@@ -1165,7 +1031,7 @@ export function renderLocation(root, locationId, options) {
           'service_dungeon',
         );
         enterBtn.classList.add('dungeon-entry-btn');
-        actionsEl.append(enterBtn);
+        placeAction(enterBtn);
       }
     }
 
@@ -1191,12 +1057,12 @@ export function renderLocation(root, locationId, options) {
           : t('ui.location.button.claim'),
         busy || sameFaction,
         () => attackLocalGarrison(),
-        'service_arena',
+        'garrison',
       );
       if (sameFaction) garrisonBtn.title = t('ui.location.error.own_faction');
       garrisonBtn.classList.remove('btn-secondary');
       garrisonBtn.classList.add('btn-danger', 'garrison-open-btn');
-      actionsEl.append(garrisonBtn);
+      placeAction(garrisonBtn);
     }
 
     if (loc.type === 'city') {
@@ -1235,7 +1101,7 @@ export function renderLocation(root, locationId, options) {
       }
       recovery.push(healBtn);
       recoveryActions = recovery;
-      if (!fullHp) actionsEl.append(...recovery);
+      if (!fullHp) recovery.forEach(placeAction);
 
       // v0.5: the Arena belongs to every city, not only to Zarya. It is a
       // repeatable training fight: the trial quest is only the first reward.
@@ -1246,19 +1112,24 @@ export function renderLocation(root, locationId, options) {
         );
         arenaBtn.classList.remove('btn-secondary');
         arenaBtn.classList.add('btn-danger', 'arena-open-btn');
-        actionsEl.append(arenaBtn);
+        placeAction(arenaBtn);
       }
 
       // v0.38: paid teleport, only at a pad location (data-driven routes).
       if (loc.isCurrent && teleportRoutes.length > 0) {
-        actionsEl.append(
-          makeButton(t('ui.teleport.button'), busy, () => openTeleportModal()),
+        placeAction(
+          makeButton(
+            t('ui.teleport.button'),
+            busy,
+            () => openTeleportModal(),
+            'action_travel',
+          ),
         );
       }
 
       // Stage 8: shop entry point.
       if (loc.shopId) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.location.button.shop'), busy, () =>
             options.onShop?.(loc.shopId ?? ''),
             'service_shop',
@@ -1269,14 +1140,14 @@ export function renderLocation(root, locationId, options) {
       // v0.6: enlistment office (missions). The button appears only in cities
       // that actually host an office, and always when an operation is running.
       if (options.onMissions && (loc.missionOffice || loc.activeMissionRun)) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
         );
       }
 
       // v0.6-LAN3: city bank and repeatable contract board.
       if (options.onBank) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.(), 'service_bank'),
         );
       }
@@ -1284,7 +1155,7 @@ export function renderLocation(root, locationId, options) {
       // v0.5: Zarya's workshop is the same screen with its own title, so the
       // city gets one button, not a duplicate workbench entry.
       if (options.onWorkshop) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.craft.button.workshop'), busy, () => options.onWorkshop?.(), 'service_workshop'),
         );
       } else {
@@ -1293,7 +1164,7 @@ export function renderLocation(root, locationId, options) {
           'service_workshop',
         );
         craftBtn.classList.add('craft-open-btn');
-        actionsEl.append(craftBtn);
+        placeAction(craftBtn);
       }
 
       // v0.2-B2b: profession choice and later changes are city services.
@@ -1320,7 +1191,7 @@ export function renderLocation(root, locationId, options) {
           : spriteIcon(['/assets/icons/ui/nav_perks.png'], '🎓', 'ui-icon'),
       );
       professionBtn.classList.add('profession-open-btn');
-      actionsEl.append(professionBtn);
+      placeAction(professionBtn);
 
       // Stage 8: begging is offered only when truly desperate.
       const beggarEligible =
@@ -1338,7 +1209,7 @@ export function renderLocation(root, locationId, options) {
           npcPortrait('beggar', '💬', 'npc-portrait'),
           document.createTextNode(' '),
         );
-        actionsEl.append(beggarBtn);
+        placeAction(beggarBtn);
       }
     }
 
@@ -1346,7 +1217,7 @@ export function renderLocation(root, locationId, options) {
     // full city (the caravan stop is the first such base).
     if (loc.type !== 'city') {
       if (loc.shopId && options.onShop) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.location.button.shop'), busy, () =>
             options.onShop?.(loc.shopId ?? ''),
             'service_shop',
@@ -1354,18 +1225,18 @@ export function renderLocation(root, locationId, options) {
         );
       }
       if (options.onMissions && (loc.missionOffice || loc.activeMissionRun)) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.location.button.missions'), busy, () => options.onMissions?.(), 'service_missions'),
         );
       }
       // v0.63: the expedition board is available on dangerous non-city ground.
       if (options.onExpeditions && loc.isCurrent) {
-        actionsEl.append(
-          makeButton(t('ui.location.button.expeditions'), busy, () => options.onExpeditions?.(), 'service_dungeon'),
+        placeAction(
+          makeButton(t('ui.location.button.expeditions'), busy, () => options.onExpeditions?.(), 'expedition'),
         );
       }
       if ((options.onWorkshop || options.onCraft) && loc.crafting) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.craft.button.workshop'), busy, () =>
             (options.onWorkshop ?? options.onCraft)?.(),
             'service_workshop',
@@ -1374,7 +1245,7 @@ export function renderLocation(root, locationId, options) {
       }
       // v0.26: a trade post can run a bank without being a full city.
       if (options.onBank && loc.bank) {
-        actionsEl.append(
+        placeAction(
           makeButton(t('ui.location.button.bank'), busy, () => options.onBank?.(), 'service_bank'),
         );
       }
@@ -1391,12 +1262,12 @@ export function renderLocation(root, locationId, options) {
       );
       caravanBtn.classList.remove('btn-secondary');
       caravanBtn.classList.add('btn-danger', 'caravan-open-btn');
-      actionsEl.append(caravanBtn);
+      placeAction(caravanBtn);
     }
 
     // v0.6 Spec-15: a contract board can exist outside a city (camps, ruins).
     if (options.onContracts && loc.contractBoard) {
-      actionsEl.append(
+      placeAction(
         makeButton(t('ui.location.button.contracts'), busy, () =>
           options.onContracts?.(),
           'service_contracts',
@@ -1420,10 +1291,14 @@ export function renderLocation(root, locationId, options) {
         }),
         'service_hospital',
       );
-      actionsEl.append(medkitBtn);
+      placeAction(medkitBtn);
     }
 
-    if (fullHp) actionsEl.append(...recoveryActions);
+    if (fullHp) recoveryActions.forEach(placeAction);
+    if (stripEl) {
+      stripEl.hidden = stripEl.children.length === 0;
+      stageEl?.classList.toggle('has-actions', stripEl.children.length > 0);
+    }
   }
 
   // v0.5-fix: the generated city view is one image; the regions reserved in
@@ -1470,6 +1345,7 @@ export function renderLocation(root, locationId, options) {
             onQuests: () => options.onQuests?.(),
             onQuestsChanged: () => options.onQuestsChanged?.(),
             onContracts: () => options.onContracts?.(),
+            onBattle: options.onBattle,
             onCharacter: (updated) => {
               character = updated;
               options.onCharacterUpdated?.(updated);
@@ -2071,7 +1947,6 @@ export function renderLocation(root, locationId, options) {
       catalog,
       questRes,
       teleportRes,
-      cityReportRes,
     ] = await Promise.all([
       getLocation(locationId),
       getWorld(),
@@ -2081,7 +1956,6 @@ export function renderLocation(root, locationId, options) {
       loadDungeons(),
       getQuests().catch(() => ({ status: 0, data: null })),
       getTeleports().catch(() => ({ status: 0, data: null })),
-      getCityReport().catch(() => ({ status: 0, data: null })),
     ]);
     if (status !== 200) {
       // Not visible / unknown — fall back to the map.
@@ -2096,6 +1970,7 @@ export function renderLocation(root, locationId, options) {
     );
 
     currentLoc = loc;
+    wrap.classList.toggle('is-city', loc.type === 'city');
     buildLocationLore(loc);
     const locationBg = locationBackgroundUrl(loc.id);
     if (locationBg) wrap.style.setProperty('--location-bg', `url(${locationBg})`);
@@ -2374,7 +2249,15 @@ export function renderLocation(root, locationId, options) {
     // first viewport. Story text, NPCs and connections follow below.
     if (sceneEl) {
       sceneEl.append(head);
-      body.append(sceneEl);
+      stageEl = document.createElement('div');
+      stageEl.className = 'location-stage';
+      stripEl = document.createElement('div');
+      stripEl.className = 'scene-command-strip';
+      stripEl.setAttribute('role', 'toolbar');
+      stripEl.setAttribute('aria-label', t('ui.location.actions'));
+      stripEl.hidden = true;
+      stageEl.append(sceneEl, stripEl);
+      body.append(stageEl);
     } else {
       body.append(head);
     }
@@ -2394,7 +2277,12 @@ export function renderLocation(root, locationId, options) {
       onBattle: options.onBattle,
       onOpenLocation: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
     });
-    const report = cityReportRes?.data?.report;
-    if (report) showCityReport(report);
+    // v0.89-fix: the mayor report belongs to the city screen, not to a road
+    // or dungeon preview.
+    if (loc.isCurrent && loc.type === 'city') {
+      const cityReportRes = await getCityReport().catch(() => ({ status: 0, data: null }));
+      const report = cityReportRes?.data?.report;
+      if (report && wrap.isConnected) showCityReport(report);
+    }
   })();
 }

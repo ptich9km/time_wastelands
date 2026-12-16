@@ -2494,6 +2494,16 @@ describe('location arena entry', () => {
       (button) => button.textContent === t('ui.location.button.arena'),
     );
     expect(arenaBtn).toBeTruthy();
+    const stage = root.querySelector('.location-stage');
+    expect(stage?.firstElementChild).toBe(root.querySelector('.location-scene'));
+    const strip = stage?.querySelector('.scene-command-strip');
+    expect(strip).toBeTruthy();
+    expect(arenaBtn.closest('.scene-command-strip')).toBe(strip);
+    expect(arenaBtn.querySelector('.ui-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/city/arena.png',
+    );
+    expect(arenaBtn.querySelector('.ui-icon')?.classList.contains('city-action-icon')).toBe(true);
+    expect(root.querySelector('.location-actions .arena-open-btn')).toBeNull();
     arenaBtn.click();
     expect(onArena).toHaveBeenCalledTimes(1);
   });
@@ -3122,7 +3132,7 @@ describe('location arena entry', () => {
       onTraveled,
     });
     await settle();
-    const button = [...root.querySelectorAll('.location-actions .btn')].find((entry) =>
+    const button = [...root.querySelectorAll('.location-actions .btn, .scene-command-strip .btn')].find((entry) =>
       entry.textContent.includes(t('ui.teleport.button')),
     );
     expect(button).toBeTruthy();
