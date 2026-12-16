@@ -7,12 +7,16 @@ import {
   abandonContract,
 } from '../api.js';
 import { t } from '../i18n.js';
-import { spriteIcon } from '../icons.js';
+import { itemIcon, spriteIcon } from '../icons.js';
+import { professionIconElement } from '../profession-icons.js';
 
 /**
  * @typedef {object} ContractRewardItem
  * @property {string} itemId
  * @property {number} qty
+ * @property {string} [nameKey]
+ * @property {string} [icon]
+ * @property {string} [iconImage]
  */
 
 /**
@@ -36,6 +40,12 @@ import { spriteIcon } from '../icons.js';
  * @property {string} status
  * @property {string} nameKey
  * @property {string} descriptionKey
+ * @property {string} [kind]
+ * @property {string} [targetId]
+ * @property {string} [targetNameKey]
+ * @property {string} [factionId]
+ * @property {string} [destinationId]
+ * @property {any} [cargo]
  * @property {string} locationNameKey
  * @property {string} locationId
  * @property {number} progress
@@ -79,22 +89,39 @@ export async function renderContracts(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'contracts-screen';
   const head = document.createElement('div');
-  head.className = 'location-head';
+  head.className = 'location-head contracts-head';
+  const heading = document.createElement('div');
+  heading.className = 'contracts-heading';
+  const titleArt = spriteIcon(
+    ['/assets/icons/ui/city/contracts.png'],
+    '📋',
+    'contracts-title-art',
+  );
+  titleArt.title = t('ui.contracts.subtitle');
+  const headingText = document.createElement('div');
+  headingText.className = 'contracts-heading-text';
   const title = document.createElement('h2');
   title.className = 'location-title';
   title.textContent = t('ui.contracts.title');
+  const subtitle = document.createElement('p');
+  subtitle.className = 'contracts-subtitle';
+  subtitle.textContent = t('ui.contracts.subtitle');
+  headingText.append(title, subtitle);
+  heading.append(titleArt, headingText);
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';
   const back = document.createElement('button');
   back.className = 'btn btn-secondary';
   back.textContent = t('ui.contracts.button.back');
+  back.title = t('ui.contracts.button.back');
   back.addEventListener('click', () => options.onBack?.());
   const char = document.createElement('button');
   char.className = 'btn btn-secondary';
   char.textContent = t('ui.contracts.button.character');
+  char.title = t('ui.contracts.button.character');
   char.addEventListener('click', () => options.onCharacter?.());
   buttons.append(back, char);
-  head.append(title, buttons);
+  head.append(heading, buttons);
 
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error';
@@ -189,7 +216,12 @@ export async function renderContracts(root, options = {}) {
       );
     }
     for (const item of contract.rewards.items ?? []) {
-      parts.push(t('ui.contract.reward.item', { item: t(`item.${item.itemId}.name`), n: item.qty }));
+      parts.push(
+        t('ui.contract.reward.item', {
+          item: t(item.nameKey ?? `item.${item.itemId}.name`),
+          n: item.qty,
+        }),
+      );
     }
     return parts.join(' · ');
   }
@@ -211,43 +243,177 @@ export async function renderContracts(root, options = {}) {
 
   /**
    * @param {ContractRow} entry
+   * @returns {'repair' | 'caravan' | 'kill' | 'deliver'}
+   */
+  function contractCategory(entry) {
+    if (entry.repairTargetId) return 'repair';
+    if (entry.kind === 'kill') return 'kill';
+    if (entry.cargo || (entry.destinationId && entry.destinationId !== entry.locationId)) {
+      return 'caravan';
+    }
+    return 'deliver';
+  }
+
+  /**
+   * @param {string} className
+   * @param {string} iconPath
+   * @param {string} fallback
+   * @param {string} text
+   * @param {string} [tooltip]
+   * @returns {HTMLElement}
+   */
+  function chip(className, iconPath, fallback, text, tooltip) {
+    const node = document.createElement('span');
+    node.className = `contract-chip ${className}`;
+    node.append(
+      spriteIcon([iconPath], fallback, 'contract-chip-icon'),
+      document.createTextNode(text),
+    );
+    if (tooltip) node.title = tooltip;
+    return node;
+  }
+
+  /**
+   * @param {ContractRow} entry
+   * @returns {HTMLElement}
+   */
+  function buildRewardChips(entry) {
+    const wrap = document.createElement('div');
+    wrap.className = 'contract-reward-list';
+    const rewards = entry.rewards;
+    if (rewards.money) {
+      wrap.append(
+        chip(
+          'contract-reward-money',
+          '/assets/icons/ui/stat_money.png',
+          '◎',
+          t('ui.contract.reward.money', { n: rewards.money }),
+        ),
+      );
+    }
+    if (rewards.xp) {
+      wrap.append(
+        chip(
+          'contract-reward-xp',
+          '/assets/icons/ui/nav_quests.png',
+          '✦',
+          t('ui.contract.reward.xp', { n: rewards.xp }),
+        ),
+      );
+    }
+    const reputations = rewards.reputations
+      ?? (rewards.reputation ? [rewards.reputation] : []);
+    for (const rep of reputations) {
+      const text = t('ui.contract.reward.reputation', {
+        n: rep.amount,
+        faction: t(`faction.${rep.factionId}.name`),
+      });
+      wrap.append(
+        chip(
+          'contract-reward-reputation',
+          `/assets/icons/factions/${rep.factionId}.png`,
+          '⚑',
+          text,
+          text,
+        ),
+      );
+    }
+    for (const item of rewards.items ?? []) {
+      const label = t('ui.contract.reward.item', {
+        item: t(item.nameKey ?? `item.${item.itemId}.name`),
+        n: item.qty,
+      });
+      const node = document.createElement('span');
+      node.className = 'contract-chip contract-reward-item';
+      node.title = label;
+      node.append(
+        itemIcon(item, '📦', 'contract-chip-icon'),
+        document.createTextNode(label),
+      );
+      wrap.append(node);
+    }
+    return wrap;
+  }
+
+  /**
+   * @param {ContractRow} entry
    * @returns {HTMLElement}
    */
   function card(entry) {
     const el = document.createElement('div');
-    el.className = `panel contract-card status-${entry.status}`;
+    el.className = `contract-card status-${entry.status}`;
+    el.dataset.contractId = entry.contractId;
+    const category = contractCategory(entry);
+    el.dataset.contractKind = category;
+
+    const side = document.createElement('div');
+    side.className = 'contract-card-side';
+    const artFallback = category === 'kill'
+      ? '⚔'
+      : category === 'repair'
+        ? '🔧'
+        : category === 'caravan'
+          ? '🚚'
+          : '📦';
+    const art = spriteIcon(
+      [`/assets/icons/ui/guide/contract_${category === 'deliver' ? 'cargo' : category}.png`],
+      artFallback,
+      'contract-card-art',
+    );
+    art.title = `${t(`ui.contract.kind.${category}`)} — ${t(`ui.contract.kind_hint.${category}`)}`;
+    side.append(art);
     if (entry.repairTargetId) {
       el.classList.add('has-repair-art');
-      const art = spriteIcon(
+      const repairArt = spriteIcon(
         [`/assets/repair/${entry.repairTargetId}.png`],
         '🔧',
         'contract-repair-art',
       );
-      art.title = t(`repair_target.${entry.repairTargetId}.name`);
-      el.append(art);
+      repairArt.title = t('ui.contract.repair_target', {
+        target: t(`repair_target.${entry.repairTargetId}.name`),
+      });
+      side.append(repairArt);
     }
+
+    const body = document.createElement('div');
+    body.className = 'contract-card-body';
+
     const top = document.createElement('div');
     top.className = 'contract-card-head';
     const name = document.createElement('h3');
     name.textContent = t(entry.nameKey);
-    name.title = t(entry.descriptionKey);
+    name.title = `${t(entry.nameKey)} — ${t(entry.descriptionKey)}`;
+    const badges = document.createElement('div');
+    badges.className = 'contract-badges';
+    const kind = document.createElement('span');
+    kind.className = `contract-kind contract-kind-${category}`;
+    kind.textContent = t(`ui.contract.kind.${category}`);
+    kind.title = t(`ui.contract.kind_hint.${category}`);
     const status = document.createElement('span');
     status.className = `contract-status status-${entry.status}`;
     status.textContent = t(`ui.contract.status.${entry.status}`);
-    top.append(name, status);
+    status.title = t(`ui.contract.status.${entry.status}`);
+    badges.append(kind, status);
+    top.append(name, badges);
 
     const desc = document.createElement('p');
-    desc.className = 'location-meta';
+    desc.className = 'location-meta contract-desc';
     desc.textContent = t(entry.descriptionKey);
+    desc.title = t(entry.descriptionKey);
 
     const route = document.createElement('p');
     route.className = 'contract-route';
-    route.textContent = entry.destinationNameKey
+    const routeText = entry.destinationNameKey
       ? t('ui.contract.route', {
           from: t(entry.locationNameKey),
           to: t(entry.destinationNameKey),
         })
       : t('ui.contract.local', { location: t(entry.locationNameKey) });
+    route.title = routeText;
+    route.append(
+      spriteIcon(['/assets/icons/ui/action_travel.png'], '➜', 'contract-inline-icon'),
+      document.createTextNode(routeText),
+    );
 
     const progress = document.createElement('p');
     progress.className = 'contract-progress';
@@ -255,39 +421,70 @@ export async function renderContracts(root, options = {}) {
       cur: Math.min(entry.progress, entry.qty),
       total: entry.qty,
     });
+    progress.title = progress.textContent;
     const bar = document.createElement('div');
     bar.className = 'contract-progress-bar';
     const fill = document.createElement('div');
     fill.style.width = `${entry.qty > 0 ? Math.min(100, (entry.progress / entry.qty) * 100) : 0}%`;
     bar.append(fill);
+    bar.title = progress.textContent;
 
-    const reward = document.createElement('p');
+    const reward = document.createElement('div');
     reward.className = 'contract-reward';
     const fullReward = rewardText(entry);
-    reward.textContent = t('ui.contract.rewards', { rewards: fullReward });
-    reward.title = fullReward;
+    reward.title = t('ui.contract.rewards', { rewards: fullReward });
+    reward.setAttribute('aria-label', fullReward);
+    reward.append(buildRewardChips(entry));
 
-    const tags = document.createElement('p');
+    const tags = document.createElement('div');
     tags.className = 'location-meta contract-tags';
+    /** @type {string[]} */
     const tagParts = [];
+    const addTag = (/** @type {HTMLElement} */ icon, /** @type {string} */ text) => {
+      const tag = document.createElement('span');
+      tag.className = 'contract-tag';
+      tag.title = text;
+      tag.append(icon, document.createTextNode(text));
+      tags.append(tag);
+      tagParts.push(text);
+    };
     if (entry.professionId && entry.professionRankTitleKey) {
-      tagParts.push(`${t(`profession.${entry.professionId}.name`)} · ${t(entry.professionRankTitleKey)}`);
+      addTag(
+        professionIconElement(entry.professionId, 'contract-tag-icon'),
+        `${t(`profession.${entry.professionId}.name`)} · ${t(entry.professionRankTitleKey)}`,
+      );
     }
     if (entry.guildNameKey) {
-      tagParts.push(t('ui.contract.guild', { guild: t(entry.guildNameKey) }));
+      addTag(
+        spriteIcon(['/assets/icons/factions/free_stalkers.png'], '🏕', 'contract-tag-icon'),
+        t('ui.contract.guild', { guild: t(entry.guildNameKey) }),
+      );
+    }
+    if (entry.factionId && !entry.repairFactionId && !entry.guildNameKey) {
+      addTag(
+        spriteIcon([`/assets/icons/factions/${entry.factionId}.png`], '⚑', 'contract-tag-icon'),
+        t(`faction.${entry.factionId}.name`),
+      );
     }
     if (entry.repairFactionId) {
-      tagParts.push(t('ui.contract.repair_available'));
+      addTag(
+        spriteIcon(['/assets/icons/ui/guide/contract_repair.png'], '🔧', 'contract-tag-icon'),
+        t('ui.contract.repair_available'),
+      );
     }
     if (entry.repairTargetId) {
-      tagParts.push(
+      addTag(
+        spriteIcon(
+          [`/assets/repair/${entry.repairTargetId}.png`],
+          '🔧',
+          'contract-tag-icon',
+        ),
         t('ui.contract.repair_target', {
           target: t(`repair_target.${entry.repairTargetId}.name`),
         }),
       );
     }
-    tags.textContent = tagParts.join(' · ');
-    tags.title = tags.textContent;
+    if (tagParts.length > 0) tags.title = tagParts.join(' · ');
 
     const reasonTextValue = reasonText(entry);
     const actions = document.createElement('div');
@@ -296,6 +493,7 @@ export async function renderContracts(root, options = {}) {
       const accept = document.createElement('button');
       accept.className = 'btn contract-accept';
       accept.textContent = t('ui.contract.button.accept');
+      accept.title = accept.textContent;
       accept.disabled = !entry.canAccept || contractBusy;
       if (entry.reason) accept.title = reasonTextValue;
       accept.addEventListener('click', () =>
@@ -306,6 +504,7 @@ export async function renderContracts(root, options = {}) {
       const claim = document.createElement('button');
       claim.className = 'btn contract-claim';
       claim.textContent = t('ui.contract.button.claim');
+      claim.title = claim.textContent;
       claim.disabled = !entry.canClaim || contractBusy;
       if (entry.reason) claim.title = reasonTextValue;
       claim.addEventListener('click', () =>
@@ -314,10 +513,12 @@ export async function renderContracts(root, options = {}) {
       const abandon = document.createElement('button');
       abandon.className = 'btn btn-secondary contract-abandon';
       abandon.textContent = t('ui.contract.button.abandon');
+      abandon.title = abandon.textContent;
       abandon.addEventListener('click', () => {
         if (abandon.dataset.confirm !== '1') {
           abandon.dataset.confirm = '1';
           abandon.textContent = t('ui.contract.button.abandon_confirm');
+          abandon.title = abandon.textContent;
           return;
         }
         void act(() => abandonContract(entry.contractId), 'ui.contract.abandoned');
@@ -334,16 +535,19 @@ export async function renderContracts(root, options = {}) {
             }),
           })
         : t('ui.contract.status.cooldown');
+      cooldown.title = cooldown.textContent;
       actions.append(cooldown);
     }
     if (reasonTextValue && (entry.status === 'available' || entry.status === 'active')) {
       const reason = document.createElement('p');
       reason.className = 'contract-reason';
       reason.textContent = reasonTextValue;
+      reason.title = reasonTextValue;
       actions.append(reason);
     }
 
-    el.append(top, desc, route, progress, bar, reward, tags, actions);
+    body.append(top, desc, route, progress, bar, reward, tags, actions);
+    el.append(side, body);
     return el;
   }
 
@@ -386,9 +590,17 @@ export async function renderContracts(root, options = {}) {
     const activeTab = tabDefs.find((tab) => tab.id === contractTab) ?? tabDefs[0];
     const visible = searched.filter(activeTab.test);
     if (visible.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'location-meta';
-      empty.textContent = t('ui.contracts.empty');
+      const empty = document.createElement('div');
+      empty.className = 'contracts-empty';
+      const art = spriteIcon(
+        ['/assets/icons/ui/guide/contract_cargo.png'],
+        '📭',
+        'contracts-empty-art',
+      );
+      const text = document.createElement('p');
+      text.className = 'location-meta';
+      text.textContent = t('ui.contracts.empty');
+      empty.append(art, text);
       list.append(empty);
       return;
     }

@@ -16,8 +16,27 @@ import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import type { Contract } from '../schemas/contracts';
 
+function serializeRewardItem(
+  app: FastifyInstance,
+  entry: { itemId: string; qty: number },
+) {
+  const item = app.gameData.items.items.find((row) => row.id === entry.itemId);
+  return {
+    ...entry,
+    ...(item?.nameKey ? { nameKey: item.nameKey } : {}),
+    ...(item?.icon ? { icon: item.icon } : {}),
+    ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
+  };
+}
+
 function serialize(app: FastifyInstance, view: ContractView) {
   const contract = view.contract;
+  const targetMob = app.gameData.mobs.mobs.find(
+    (mob) => mob.id === contract.targetId,
+  );
+  const targetItem = app.gameData.items.items.find(
+    (item) => item.id === contract.targetId,
+  );
   return {
     contractId: contract.id,
     nameKey: contract.nameKey,
@@ -33,6 +52,9 @@ function serialize(app: FastifyInstance, view: ContractView) {
           ?.nameKey ?? contract.destinationId)
       : null,
     targetId: contract.targetId,
+    ...(targetMob?.nameKey || targetItem?.nameKey
+      ? { targetNameKey: targetMob?.nameKey ?? targetItem?.nameKey }
+      : {}),
     qty: contract.qty,
     minLevel: contract.minLevel,
     progress: view.progress,
@@ -54,7 +76,12 @@ function serialize(app: FastifyInstance, view: ContractView) {
     forcedEncounterFactionId: contract.forcedEncounterFactionId ?? null,
     repairFactionId: contract.repairFactionId ?? null,
     repairTargetId: contract.repairTargetId ?? null,
-    rewards: contract.rewards,
+    rewards: {
+      ...contract.rewards,
+      items: contract.rewards.items.map((entry) =>
+        serializeRewardItem(app, entry),
+      ),
+    },
   };
 }
 

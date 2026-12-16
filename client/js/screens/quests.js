@@ -4,6 +4,7 @@
 
 import { getQuests, startQuest, claimQuest } from '../api.js';
 import { t } from '../i18n.js';
+import { itemIcon, npcPortrait, spriteIcon } from '../icons.js';
 
 
 /**
@@ -25,6 +26,7 @@ import { t } from '../i18n.js';
  * @property {string} [targetNameKey]
  * @property {string} [targetLocationId]
  * @property {string} [targetLocationNameKey]
+ * @property {string} [targetIconImage]
  * @property {boolean} [targetHere]
  */
 
@@ -32,6 +34,9 @@ import { t } from '../i18n.js';
  * @typedef {object} QuestRewardItem
  * @property {string} itemId
  * @property {number} qty
+ * @property {string} [nameKey]
+ * @property {string} [icon]
+ * @property {string} [iconImage]
  */
 
 /**
@@ -454,9 +459,83 @@ export function questProgress(quest) {
  * @returns {string}
  */
 function itemLabel(item) {
-  const name = t(`item.${item.itemId}.name`);
+  const key = item.nameKey ?? `item.${item.itemId}.name`;
+  const name = t(key);
   const label = name.startsWith('[missing:') ? item.itemId : name;
   return `${label} ×${item.qty}`;
+}
+
+/**
+ * Category art key used by the card icon and the tooltip.
+ * @param {QuestEntry} quest
+ * @returns {'prologue' | 'story' | 'profession' | 'faction' | 'side'}
+ */
+function questArtKey(quest) {
+  const category = questCategory(quest);
+  if (category === 0) return 'prologue';
+  if (category === 2) return 'faction';
+  if (category === 3) return 'side';
+  return questKind(quest) === 'profession' ? 'profession' : 'story';
+}
+
+/**
+ * @param {string} name
+ * @param {string} className
+ * @param {string} fallback
+ * @returns {HTMLElement}
+ */
+function guideArt(name, className, fallback) {
+  return spriteIcon([`/assets/icons/ui/guide/${name}.png`], fallback, className);
+}
+
+/**
+ * @param {QuestObjective} objective
+ * @returns {HTMLElement}
+ */
+function objectiveIcon(objective) {
+  if (objective.type === 'talk') {
+    return npcPortrait(objective.targetId, '💬', 'quest-objective-icon');
+  }
+  if (objective.type === 'explore') {
+    return spriteIcon(['/assets/icons/ui/nav_map.png'], '🗺', 'quest-objective-icon');
+  }
+  if (objective.type === 'kill') {
+    return spriteIcon(
+      [`/assets/mobs/${objective.targetId}.png`],
+      '⚔',
+      'quest-objective-icon',
+    );
+  }
+  if (objective.type === 'fetch' && objective.targetIconImage) {
+    return spriteIcon([objective.targetIconImage], '📦', 'quest-objective-icon');
+  }
+  if (objective.type === 'join_faction') {
+    return spriteIcon(
+      [`/assets/icons/factions/${objective.targetId}.png`],
+      '🏳',
+      'quest-objective-icon',
+    );
+  }
+  return guideArt('quest_side', 'quest-objective-icon', '•');
+}
+
+/**
+ * @param {string} className
+ * @param {string} iconPath
+ * @param {string} fallback
+ * @param {string} text
+ * @param {string} [tooltip]
+ * @returns {HTMLElement}
+ */
+function rewardChip(className, iconPath, fallback, text, tooltip) {
+  const chip = document.createElement('span');
+  chip.className = `quest-reward-chip ${className}`;
+  chip.append(
+    spriteIcon([iconPath], fallback, 'quest-reward-icon'),
+    document.createTextNode(text),
+  );
+  if (tooltip) chip.title = tooltip;
+  return chip;
 }
 
 /**
@@ -500,6 +579,68 @@ function buildRewards(quest) {
   title.textContent = t('ui.quest.reward_title');
   rewardsEl.append(title);
 
+  const chips = document.createElement('div');
+  chips.className = 'quest-rewards-list';
+  const rewards = quest.rewards;
+  if (rewards) {
+    if (rewards.xp) {
+      chips.append(
+        rewardChip(
+          'quest-reward-xp',
+          '/assets/icons/ui/nav_quests.png',
+          '✦',
+          t('ui.quest.reward.xp', { xp: rewards.xp }),
+        ),
+      );
+    }
+    if (rewards.money) {
+      chips.append(
+        rewardChip(
+          'quest-reward-money',
+          '/assets/icons/ui/stat_money.png',
+          '◎',
+          t('ui.quest.reward.money', { money: rewards.money }),
+        ),
+      );
+    }
+    if (rewards.reputation) {
+      chips.append(
+        rewardChip(
+          'quest-reward-reputation',
+          '/assets/icons/ui/nav_faction.png',
+          '⚑',
+          t('ui.quest.reward.reputation', { rep: rewards.reputation }),
+        ),
+      );
+    }
+    for (const item of rewards.items ?? []) {
+      const label = itemLabel(item);
+      const chip = document.createElement('span');
+      chip.className = 'quest-reward-chip quest-reward-item';
+      chip.title = label;
+      chip.append(
+        itemIcon(item, '📦', 'quest-reward-icon'),
+        document.createTextNode(label),
+      );
+      chips.append(chip);
+    }
+    if (Array.isArray(rewards.recipeNameKeys) && rewards.recipeNameKeys.length > 0) {
+      const recipeText = t('ui.quest.reward.recipes', {
+        recipes: rewards.recipeNameKeys.map((key) => t(key)).join(', '),
+      });
+      chips.append(
+        rewardChip(
+          'quest-reward-recipes',
+          '/assets/icons/ui/guide/quest_profession.png',
+          '📘',
+          recipeText,
+          recipeText,
+        ),
+      );
+    }
+  }
+  if (chips.children.length > 0) rewardsEl.append(chips);
+
   const text = rewardsText(quest.rewards);
   if (text) {
     const body = document.createElement('span');
@@ -523,6 +664,8 @@ function buildObjectives(quest) {
     const row = document.createElement('div');
     row.className = 'quest-objective';
     if (current >= objective.count) row.classList.add('done');
+    row.title = t(objective.descriptionKey);
+    row.dataset.objectiveType = objective.type;
 
     const body = document.createElement('div');
     body.className = 'quest-objective-body';
@@ -547,6 +690,7 @@ function buildObjectives(quest) {
       }
       if (objective.targetHere) detail += ` · ${t('ui.quest.target_here')}`;
       target.textContent = detail;
+      target.title = detail;
       body.append(target);
     }
 
@@ -556,8 +700,9 @@ function buildObjectives(quest) {
       current,
       total: objective.count,
     });
+    progress.title = progress.textContent;
 
-    row.append(body, progress);
+    row.append(objectiveIcon(objective), body, progress);
     list.append(row);
   });
   return list;
@@ -641,7 +786,16 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   const card = document.createElement('div');
   card.className = `quest-card ${quest.status}${isNext ? ' chain-next' : ''}`;
   card.dataset.questId = quest.questId;
+  card.dataset.questKind = questArtKey(quest);
   card.tabIndex = -1;
+
+  const artKey = questArtKey(quest);
+  const art = guideArt(`quest_${artKey}`, 'quest-card-art', '📜');
+  art.title = t(`ui.quest.kind_hint.${artKey}`);
+  art.setAttribute('aria-hidden', 'true');
+
+  const body = document.createElement('div');
+  body.className = 'quest-card-body';
 
   const head = document.createElement('div');
   head.className = 'quest-card-head';
@@ -649,14 +803,17 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   const status = document.createElement('span');
   status.className = `quest-status ${quest.status}`;
   status.textContent = t(`ui.quest.status.${quest.status}`);
+  status.title = t(`ui.quest.status.${quest.status}`);
 
   const name = document.createElement('h3');
   name.className = 'quest-name';
   name.textContent = t(quest.nameKey);
+  name.title = t(quest.nameKey);
 
   const kind = document.createElement('span');
   kind.className = `quest-kind kind-${questCategory(quest)}`;
   kind.textContent = t(questKindKey(quest));
+  kind.title = t(`ui.quest.kind_hint.${artKey}`);
 
   const giver = document.createElement('span');
   giver.className = 'quest-giver';
@@ -666,7 +823,11 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   } else if (quest.giverLocationNameKey) {
     giverText += ` · ${t(quest.giverLocationNameKey)}`;
   }
-  giver.textContent = giverText;
+  giver.title = giverText;
+  giver.append(
+    npcPortrait(quest.giverNpcId, '👤', 'quest-giver-portrait'),
+    document.createTextNode(giverText),
+  );
 
   head.append(status, name, kind);
   if (chain?.isChain) {
@@ -676,6 +837,7 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
       name: t(chain.rootNameKey),
       step: chain.step,
     });
+    chainEl.title = chainEl.textContent;
     head.append(chainEl);
   }
   head.append(giver);
@@ -683,8 +845,9 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
   const desc = document.createElement('p');
   desc.className = 'quest-desc';
   desc.textContent = t(quest.descriptionKey);
+  desc.title = t(quest.descriptionKey);
 
-  card.append(head, desc);
+  body.append(head, desc);
 
   // v0.26: recipes the trainer hands over as soon as the quest is accepted.
   if (
@@ -697,7 +860,8 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
     granted.textContent = t('ui.quest.start_recipes', {
       recipes: quest.startRecipeNameKeys.map((key) => t(key)).join(', '),
     });
-    card.append(granted);
+    granted.title = granted.textContent;
+    body.append(granted);
   }
 
   const choiceState = { id: null };
@@ -710,9 +874,11 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
     takeBtn.title = ready ? '' : t('ui.quest.choice.required');
   };
 
-  if (quest.choice) card.append(buildChoice(quest, choiceState, syncTake));
+  if (quest.choice) body.append(buildChoice(quest, choiceState, syncTake));
 
-  card.append(buildObjectives(quest), buildRewards(quest));
+  const objectivesEl = buildObjectives(quest);
+  const rewardsEl = buildRewards(quest);
+  body.append(objectivesEl, rewardsEl);
 
   const actions = document.createElement('div');
   actions.className = 'quest-actions';
@@ -725,6 +891,7 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
     const mapBtn = document.createElement('button');
     mapBtn.className = 'btn btn-secondary quest-map';
     mapBtn.textContent = t('ui.quest.show_on_map');
+    mapBtn.title = t('ui.quest.show_on_map');
     mapBtn.addEventListener('click', () => onShowOnMap(mapTarget));
     actions.append(mapBtn);
   }
@@ -735,6 +902,7 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
       takeBtn = take;
       take.className = 'btn quest-take';
       take.textContent = t('ui.quest.take');
+      take.title = t('ui.quest.take');
       take.addEventListener('click', () =>
         handlers.onStart(quest.questId, take, choiceState.id ?? undefined),
       );
@@ -744,17 +912,20 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
       const locked = document.createElement('span');
       locked.className = 'quest-locked';
       locked.textContent = `${t('ui.quest.locked')} — ${questLockedText(quest, allQuests)}`;
+      locked.title = questLockedText(quest, allQuests);
       actions.append(locked);
     }
   } else if (quest.status === 'completed') {
     const claimBtn = document.createElement('button');
     claimBtn.className = 'btn quest-claim';
     claimBtn.textContent = t('ui.quest.claim');
+    claimBtn.title = t('ui.quest.claim');
     claimBtn.addEventListener('click', () => handlers.onClaim(quest.questId, claimBtn));
     actions.append(claimBtn);
   }
 
-  if (actions.children.length > 0) card.append(actions);
+  if (actions.children.length > 0) body.append(actions);
+  card.append(art, body);
   return card;
 }
 
@@ -773,9 +944,20 @@ export function renderQuests(root, options = {}) {
 
   const header = document.createElement('div');
   header.className = 'quests-header';
+  const heading = document.createElement('div');
+  heading.className = 'quests-heading';
+  const titleArt = guideArt('quest_story', 'quests-title-art', '📜');
+  titleArt.title = t('ui.quests.subtitle');
+  const headingText = document.createElement('div');
+  headingText.className = 'quests-heading-text';
   const title = document.createElement('h2');
   title.className = 'quests-title';
   title.textContent = t('ui.quests.title');
+  const subtitle = document.createElement('p');
+  subtitle.className = 'quests-subtitle';
+  subtitle.textContent = t('ui.quests.subtitle');
+  headingText.append(title, subtitle);
+  heading.append(titleArt, headingText);
 
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';
@@ -784,7 +966,7 @@ export function renderQuests(root, options = {}) {
   backBtn.textContent = t('ui.quest.button.back');
   backBtn.addEventListener('click', () => options.onBack?.());
   buttons.append(backBtn);
-  header.append(title, buttons);
+  header.append(heading, buttons);
 
   const tabsEl = document.createElement('div');
   tabsEl.className = 'quests-tabs';

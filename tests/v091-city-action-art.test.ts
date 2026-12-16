@@ -72,7 +72,8 @@ describe('v0.91 city action art', () => {
     );
     expect(panel).toContain("cityIconUrl('prosperity')");
     expect(panel).toContain("cityIconUrl('patrol_crime')");
-    expect(location).toContain("headerIcon: 'city_robot'");
+    expect(panel).toContain("cityIconUrl('city_robot')");
+    expect(location).toContain('buildHelperPanel');
     const css = fs.readFileSync(path.join(ROOT, 'client/css/style.css'), 'utf8');
     expect(css).toMatch(/\.scene-command-strip \.btn \.ui-icon,[\s\S]*?width: 48px;[\s\S]*?height: 48px;/);
     expect(fs.existsSync(path.join(ROOT, 'scripts/extract-city-actions.py'))).toBe(true);

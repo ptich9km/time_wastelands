@@ -63,13 +63,20 @@ type QuestEntry = {
     targetNameKey?: string;
     targetLocationId?: string;
     targetLocationNameKey?: string;
+    targetIconImage?: string;
     targetHere?: boolean;
   }>;
   rewards: {
     xp: number;
     money: number;
     reputation: number;
-    items: Array<{ itemId: string; qty: number }>;
+    items: Array<{
+      itemId: string;
+      qty: number;
+      nameKey?: string;
+      icon?: string;
+      iconImage?: string;
+    }>;
     recipeNameKeys: string[];
   };
 };
@@ -122,7 +129,13 @@ function objectiveTarget(
   }
   if (objective.type === 'fetch') {
     const item = app.gameData.items.items.find((entry) => entry.id === objective.targetId);
-    return item ? { ...base, targetNameKey: item.nameKey } : base;
+    return item
+      ? {
+          ...base,
+          targetNameKey: item.nameKey,
+          ...(item.iconImage ? { targetIconImage: item.iconImage } : {}),
+        }
+      : base;
   }
   if (objective.type === 'join_faction') {
     return { ...base, targetNameKey: `faction.${objective.targetId}.name` };
@@ -196,6 +209,17 @@ function serialize(app: FastifyInstance): QuestEntry[] {
       ),
       rewards: {
         ...entry.quest.rewards,
+        items: entry.quest.rewards.items.map((reward) => {
+          const item = app.gameData.items.items.find(
+            (row) => row.id === reward.itemId,
+          );
+          return {
+            ...reward,
+            ...(item?.nameKey ? { nameKey: item.nameKey } : {}),
+            ...(item?.icon ? { icon: item.icon } : {}),
+            ...(item?.iconImage ? { iconImage: item.iconImage } : {}),
+          };
+        }),
         recipeNameKeys: entry.quest.rewards.recipes.map(recipeKey),
       },
     };

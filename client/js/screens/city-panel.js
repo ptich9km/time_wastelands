@@ -6,6 +6,7 @@ import { patrolCity, setHomeCity } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { itemIcon, spriteIcon } from '../icons.js';
 import { bindCityIconHover, cityIconUrl, resolveCityIconKey } from '../city-icons.js';
+import { openHelperModal } from './helper.js';
 
 /**
  * @typedef {object} CityPanelOptions
@@ -82,6 +83,7 @@ export function buildCityPanel(loc, options = {}) {
     hintIcon.setAttribute('aria-label', hintText);
     headEl.append(hintIcon);
 
+
     if (city.homeCity) {
       const badge = document.createElement('span');
       badge.className = 'city-home-badge';
@@ -123,6 +125,25 @@ export function buildCityPanel(loc, options = {}) {
       });
       headEl.append(homeBtn);
     }
+
+    // v0.94: the helper robot is one click away from every city card.
+    const helperBtn = document.createElement('button');
+    helperBtn.type = 'button';
+    helperBtn.className = 'city-helper-btn';
+    helperBtn.title = t('ui.helper.open_tooltip');
+    helperBtn.setAttribute('aria-label', t('ui.helper.open'));
+    helperBtn.append(
+      spriteIcon(
+        [cityIconUrl('city_robot')],
+        '🤖',
+        'city-btn-icon city-action-icon',
+      ),
+    );
+    bindCityIconHover(helperBtn, 'city_robot');
+    helperBtn.addEventListener('click', () => {
+      openHelperModal();
+    });
+    headEl.append(helperBtn);
     root.append(headEl);
 
     const meters = document.createElement('div');

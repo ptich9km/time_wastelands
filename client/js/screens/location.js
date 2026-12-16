@@ -38,7 +38,7 @@ import { professionIconElement } from '../profession-icons.js';
 import { compareNpcQuests, questErrorText, questLockedText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
 import { renderNearbyPanel } from './nearby-panel.js';
-import { buildCityPanel } from './city-panel.js';
+import { buildHelperPanel } from './helper.js';
 import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js';
 
 
@@ -481,26 +481,13 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
     });
     dialog.append(guildEl);
   }
-  // v0.90: the city helper robot shows the full prosperity/contribution card
-  // (meters, 7-day graph, unlocked goods, home city and patrol) in its dialog.
-  if (data.npc.role === 'robot' && data.city && data.cityLocation) {
-    const cityBlock = buildCityPanel(
-      {
-        id: data.cityLocation.id,
-        nameKey: data.cityLocation.nameKey,
-        isCurrent: Boolean(data.cityLocation.isCurrent),
-        city: data.city,
-      },
-      {
-        headerIcon: 'city_robot',
-        onBattle: (battleId) => {
-          overlay.remove();
-          handlers.onBattle?.(battleId);
-        },
-      },
-    );
-    cityBlock.classList.add('city-robot-panel');
-    dialog.append(cityBlock);
+  // v0.94: the helper robot is the in-world game guide. Its dialog carries the
+  // mechanics/hotkey reference instead of duplicating the city rail card.
+  if (data.npc.role === 'robot') {
+    dialog.classList.add('helper-dialog');
+    const helperBlock = buildHelperPanel();
+    helperBlock.classList.add('helper-dialog-panel');
+    dialog.append(helperBlock);
   }
   const questSection = document.createElement('div');
   questSection.className = 'npc-quests';

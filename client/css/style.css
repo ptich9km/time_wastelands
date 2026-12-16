@@ -13173,3 +13173,907 @@ body .scene-command-strip .btn:focus-visible .city-action-icon {
     font-size: 9.5px;
   }
 }
+
+
+/* v0.94: compact, art-first quest log and contract board. Both screens drop
+   the heavy outer .panel padding and textured button borders; lists become
+   bounded windows with cards in an auto-fit grid, each with category art,
+   giver/reward icons and rich title tooltips. */
+body:has(.quests-screen) .screen,
+body:has(.contracts-screen) .screen {
+  max-width: 1180px;
+  padding: 0 10px 12px;
+}
+body:has(.quests-screen) #screen-root,
+body:has(.contracts-screen) #screen-root {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+body:has(.quests-screen) .right-rail,
+body:has(.contracts-screen) .right-rail {
+  display: none;
+}
+body .quests-screen .btn,
+body .contracts-screen .btn,
+body .helper-panel .btn {
+  border: 1px solid var(--border);
+  border-image: none;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 3px 10px;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--text);
+  text-shadow: 0 1px 2px #000;
+}
+body .quests-screen .btn:hover:not(:disabled),
+body .contracts-screen .btn:hover:not(:disabled),
+body .helper-panel .btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+  filter: none;
+  opacity: 1;
+}
+body .quests-screen .quest-take,
+body .quests-screen .quest-claim,
+body .contracts-screen .contract-accept,
+body .contracts-screen .contract-claim {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+body .quests-screen .quests-tab.active,
+body .quests-screen .quests-filter-btn.active,
+body .contracts-screen .contract-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: none;
+}
+
+/* Quest log */
+.quests-screen {
+  margin: 0 auto;
+  padding: 2px 0 8px;
+  max-width: 1180px;
+}
+.quests-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.quests-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.quests-title-art {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 3px #000);
+}
+.quests-heading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.quests-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--accent);
+}
+.quests-subtitle {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #a99c86;
+}
+.quests-header .screen-buttons {
+  margin-top: 0;
+  margin-left: auto;
+}
+body .quests-screen .quests-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 5px 0 0;
+}
+body .quests-screen .quests-tab {
+  padding: 2px 10px;
+  font-size: 11px;
+}
+body .quests-screen .quests-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 3px 0 0;
+}
+body .quests-screen .quests-filter-btn {
+  padding: 1px 8px;
+  font-size: 10.5px;
+}
+body .quests-screen .quests-count {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  color: #a99c86;
+}
+.quests-message {
+  min-height: 0;
+  margin: 2px 0 0;
+  font-size: 11px;
+}
+.quests-message:empty {
+  margin: 0;
+}
+body .quests-screen .quests-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  align-items: start;
+  gap: 6px;
+  margin-top: 4px;
+  max-height: calc(100vh - 190px);
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+}
+.quests-list > .quest-chain-banner,
+.quests-list > .quests-empty {
+  grid-column: 1 / -1;
+}
+.quest-chain-banner {
+  padding: 4px 8px;
+  font-size: 11px;
+}
+.quests-empty {
+  margin: 12px 0;
+  font-size: 11.5px;
+}
+body .quests-screen .quest-card {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 6px;
+  padding: 7px 9px 8px 7px;
+  background: rgba(16, 13, 10, 0.72);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius);
+  scroll-margin: 60px 0;
+}
+body .quests-screen .quest-card:has(.quest-choice) {
+  grid-column: 1 / -1;
+}
+.quest-card-art {
+  width: 34px;
+  height: 34px;
+  margin-top: 2px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 3px #000);
+  cursor: help;
+}
+.quest-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.quest-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.quest-name {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.quest-status,
+.quest-kind {
+  padding: 0 4px;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+}
+.quest-chain {
+  font-size: 9.5px;
+}
+.quest-giver {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  font-size: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.quest-giver-portrait {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  background: #1a1511;
+  image-rendering: auto;
+}
+.quest-desc {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.35;
+  opacity: 0.85;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.quest-granted-recipes {
+  margin: 0;
+  padding: 3px 6px;
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+.quest-objectives {
+  gap: 2px;
+  margin: 0;
+  padding: 3px 6px;
+}
+.quest-objective {
+  gap: 5px;
+  font-size: 11px;
+}
+.quest-objective-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  border-radius: 3px;
+  image-rendering: auto;
+}
+.quest-objective-body {
+  gap: 0;
+}
+.quest-objective-target {
+  font-size: 9.5px;
+  line-height: 1.25;
+  color: #a99c86;
+}
+.quest-objective-progress {
+  font-size: 10.5px;
+}
+.quest-rewards {
+  gap: 3px 5px;
+  align-items: center;
+  margin: 0;
+  font-size: 10.5px;
+}
+.quest-rewards-title {
+  font-size: 10px;
+}
+.quest-rewards-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.quest-reward-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 5px 1px 3px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 4px;
+  background: rgba(201, 162, 39, 0.06);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: #e2d2b0;
+}
+.quest-reward-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.quest-rewards-body {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+.quest-actions {
+  margin-top: 1px;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+body .quests-screen .quest-take,
+body .quests-screen .quest-claim,
+body .quests-screen .quest-map {
+  padding: 2px 9px;
+  font-size: 11px;
+}
+.quest-locked {
+  font-size: 10px;
+  line-height: 1.3;
+}
+.quest-choice {
+  gap: 3px;
+  margin: 2px 0;
+}
+.quest-choice-title {
+  font-size: 11.5px;
+}
+.quest-choice-hint {
+  font-size: 10.5px;
+}
+.quest-choice-options {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 4px;
+}
+.quest-choice-option {
+  gap: 2px;
+  padding: 4px 6px;
+}
+.quest-choice-name {
+  font-size: 11.5px;
+}
+.quest-choice-desc {
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.quest-choice-recipes {
+  font-size: 10px;
+}
+
+/* Contract board */
+.contracts-screen {
+  margin: 0 auto;
+  padding: 2px 0 8px;
+  max-width: 1180px;
+}
+body .contracts-screen .location-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+.contracts-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.contracts-title-art {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 3px #000);
+}
+.contracts-heading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+body .contracts-screen .location-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+}
+.contracts-subtitle {
+  margin: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  color: #a99c86;
+}
+.contracts-head .screen-buttons {
+  margin-top: 0;
+  margin-left: auto;
+}
+.contracts-screen .inline-error,
+.contracts-screen .location-action-message {
+  margin: 2px 0;
+  font-size: 11px;
+  min-height: 0;
+}
+.contracts-screen .inline-error:empty,
+.contracts-screen .location-action-message:empty {
+  display: none;
+}
+body .contracts-screen .contract-toolbar {
+  margin: 4px 0;
+  gap: 4px;
+}
+body .contracts-screen .contract-search {
+  flex: 0 1 220px;
+  max-width: 260px;
+  min-height: 26px;
+  padding: 2px 7px;
+  font-size: 11px;
+}
+.contract-tabs {
+  gap: 3px;
+}
+body .contracts-screen .contract-tab {
+  padding: 1px 8px;
+  font-size: 10.5px;
+}
+body .contracts-screen .contract-list.compact-window {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+  align-items: start;
+  gap: 6px;
+  max-height: calc(100vh - 170px);
+  overflow-y: auto;
+  padding: 2px 4px 2px 2px;
+  border: 0;
+  background: transparent;
+  border-radius: 0;
+}
+body .contracts-screen .contract-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 7px;
+  padding: 7px 9px 8px 7px;
+  background: rgba(16, 13, 10, 0.72);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.contract-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.contract-card-art {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 3px #000);
+  cursor: help;
+}
+.contract-repair-art {
+  width: 34px;
+  height: 34px;
+  margin: 0;
+  object-fit: contain;
+  image-rendering: auto;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+}
+.contract-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+body .contracts-screen .contract-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+.contract-card-head h3 {
+  margin-right: auto;
+}
+.contract-card-head h3 {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.2;
+}
+.contract-badges {
+  display: inline-flex;
+  gap: 3px;
+  flex: 0 0 auto;
+}
+.contract-kind,
+.contract-status {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.contract-kind-kill { color: #d08a6a; border-color: rgba(208, 138, 106, 0.45); }
+.contract-kind-deliver { color: #8fa870; border-color: rgba(143, 168, 112, 0.45); }
+.contract-kind-repair { color: #6fa8dc; border-color: rgba(111, 168, 220, 0.45); }
+.contract-kind-caravan { color: #e0c341; border-color: rgba(224, 195, 65, 0.45); }
+body .contracts-screen .contract-card .location-meta.contract-desc {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.35;
+}
+body .contracts-screen .contract-route,
+body .contracts-screen .contract-progress {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.3;
+}
+.contract-inline-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+  opacity: 0.85;
+}
+body .contracts-screen .contract-progress-bar {
+  margin: 1px 0 2px;
+  height: 3px;
+}
+body .contracts-screen .contract-reward {
+  margin: 0;
+}
+.contract-reward-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.contract-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 1px 5px 1px 3px;
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 4px;
+  background: rgba(201, 162, 39, 0.06);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: #e2d2b0;
+}
+.contract-chip-icon {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+body .contracts-screen .contract-card .location-meta.contract-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0;
+  overflow: visible;
+  font-size: 9.5px;
+}
+.contract-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px;
+  border: 1px solid rgba(201, 162, 39, 0.18);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.2);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9.5px;
+  color: #b6aa9b;
+}
+.contract-tag-icon {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+body .contracts-screen .contract-card .screen-buttons {
+  margin-top: 1px;
+  justify-content: flex-end;
+  gap: 5px;
+}
+body .contracts-screen .contract-accept,
+body .contracts-screen .contract-claim,
+body .contracts-screen .contract-abandon {
+  padding: 2px 9px;
+  font-size: 11px;
+}
+.contract-reason {
+  margin: 1px 0 0;
+  font-size: 10px;
+  line-height: 1.3;
+}
+.contracts-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px;
+  color: #a99c86;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+.contracts-empty-art {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  image-rendering: auto;
+  opacity: 0.75;
+}
+
+/* v0.94: helper robot guide (mechanics + hotkeys) */
+.helper-panel {
+  --helper-art: url('/assets/helper/helper_robot.png');
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.helper-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid rgba(201, 162, 39, 0.32);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(90deg, rgba(10, 8, 6, 0.94) 0%, rgba(10, 8, 6, 0.78) 58%, rgba(10, 8, 6, 0.38) 100%),
+    var(--helper-art) right center / cover no-repeat;
+}
+.helper-robot-art {
+  width: 96px;
+  height: 96px;
+  flex: 0 0 96px;
+  object-fit: cover;
+  border: 1px solid rgba(201, 162, 39, 0.45);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+  image-rendering: auto;
+}
+.helper-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.helper-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  color: var(--accent);
+}
+.helper-title-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.helper-subtitle {
+  margin: 0;
+  font-size: 11.5px;
+  color: #d4c9b8;
+}
+.helper-hint {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #a99c86;
+}
+.helper-tabs {
+  display: flex;
+  gap: 4px;
+}
+body .helper-panel .helper-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 600;
+}
+body .helper-panel .helper-tab.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+}
+.helper-tab-icon {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.helper-body {
+  min-height: 0;
+}
+.helper-mechanics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 6px;
+  max-height: 54vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.helper-mech-card {
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr);
+  gap: 7px;
+  padding: 7px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(16, 13, 10, 0.72);
+}
+.helper-mech-icon {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  image-rendering: auto;
+  cursor: help;
+  filter: drop-shadow(0 2px 3px #000);
+}
+.helper-mech-content {
+  min-width: 0;
+}
+.helper-mech-title {
+  margin: 0 0 1px;
+  font-size: 12.5px;
+  color: #f0e2c6;
+}
+.helper-mech-desc {
+  margin: 0 0 3px;
+  font-size: 11px;
+  line-height: 1.35;
+  color: #c9bca8;
+}
+.helper-mech-points {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  font-size: 10.5px;
+  line-height: 1.35;
+  color: #b6aa9b;
+}
+.helper-mech-points li::marker {
+  color: var(--accent);
+}
+.helper-hotkeys {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 6px;
+  max-height: 54vh;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.helper-hotkey-group {
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(16, 13, 10, 0.72);
+}
+.helper-hotkey-title {
+  margin: 0 0 4px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.helper-hotkey-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.helper-hotkey-row {
+  display: grid;
+  grid-template-columns: 128px minmax(0, 1fr);
+  gap: 6px;
+  align-items: baseline;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.helper-hotkey-keys {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  color: #8f8372;
+  font-size: 10px;
+}
+.helper-key {
+  display: inline-block;
+  min-width: 18px;
+  max-width: 100%;
+  padding: 0 5px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border: 1px solid #4a4036;
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: #1c1712;
+  color: #f0e2c6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  line-height: 1.45;
+  text-align: center;
+}
+.helper-hotkey-desc {
+  color: #c9bca8;
+}
+body .helper-dialog {
+  width: min(820px, 94vw);
+  max-width: 820px;
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.helper-dialog-panel {
+  min-width: 0;
+}
+body .helper-close {
+  position: sticky;
+  top: 0;
+  align-self: flex-end;
+  z-index: 2;
+}
+.city-helper-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  margin-left: 2px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+.city-helper-btn .city-btn-icon {
+  width: 22px;
+  height: 22px;
+}
+.city-helper-btn:hover {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+}
+.city-rail-panel .city-help-icon {
+  margin-left: auto;
+}
+.city-rail-panel .city-home-btn,
+.city-rail-panel .city-home-badge {
+  margin-left: 2px;
+}
+@media (max-width: 900px) {
+  body .quests-screen .quests-list,
+  body .contracts-screen .contract-list.compact-window {
+    grid-template-columns: 1fr;
+  }
+  .helper-mechanics,
+  .helper-hotkeys {
+    grid-template-columns: 1fr;
+  }
+}
