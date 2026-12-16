@@ -252,6 +252,40 @@ describe('battle attack UX', () => {
     expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 0, r: 1 } });
   });
 
+  it('leaves shoot mode after closing the zone picker so clicks move again', async () => {
+    const api = await import('../client/js/api.js');
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const initial = makeState(21, 20);
+    mocks.initialState = initial;
+    api.getBattleHighlight.mockResolvedValue({
+      status: 200,
+      data: { reachable: ['0,1'], los: [] },
+    });
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const zones = container.querySelector('.battle-zones');
+    expect(zones.hidden).toBe(false);
+    expect(container.querySelector('.battle-map-shell').dataset.mode).toBe('shoot');
+
+    zones.querySelector('.battle-zone-cancel').click();
+    expect(zones.hidden).toBe(true);
+    expect(container.querySelector('.battle-map-shell').dataset.mode).toBe('idle');
+
+    const moved = makeState(19, 20);
+    moved.participants[0].hex = { q: 0, r: 1 };
+    mocks.responses.push(moved);
+    mocks.hex.onHexClick({ q: 0, r: 1 });
+    await new Promise((resolve) => setTimeout(resolve, 350));
+    expect(mocks.sent).toContainEqual({ type: 'move', to: { q: 0, r: 1 } });
+  });
+
   it('opens a crate on an adjacent hex instead of moving onto it', async () => {
     const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
     const container = document.createElement('div');

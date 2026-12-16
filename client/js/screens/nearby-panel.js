@@ -77,6 +77,7 @@ import { buildCityPanel } from './city-panel.js';
  * @property {(locationId: string) => void} [onOpenLocation]
  * @property {(battleId: string) => void} [onBattle]
  * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {() => void} [onInventoryChanged]
  * @property {number} [refreshMs]
  */
 
@@ -649,6 +650,7 @@ async function openNearbyTrade(actor, role, options, errorEl) {
         const bought = await buyTrade(offer.itemId);
         if (bought.status === 200 && bought.data) {
           options.onCharacterUpdated?.(bought.data.character);
+          options.onInventoryChanged?.();
           message.textContent = t('ui.location.players.trade_done', {
             name: t(offer.nameKey),
           });
@@ -700,6 +702,7 @@ async function openNearbyTrade(actor, role, options, errorEl) {
         const sold = await sellTrade(item.inventoryId);
         if (sold.status === 200 && sold.data) {
           options.onCharacterUpdated?.(sold.data.character);
+          options.onInventoryChanged?.();
           message.textContent = t('ui.location.players.trade_sell_done', {
             name: t(item.nameKey),
             n: 1,

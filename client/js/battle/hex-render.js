@@ -1109,7 +1109,9 @@ export function hexRender(container, params) {
 
     /** @param {number} now */
     const step = (now) => {
-      const elapsed = now - start;
+      // A frame timestamp can sit slightly before performance.now(); clamping
+      // keeps the segment index valid instead of crashing the first frame.
+      const elapsed = Math.max(0, now - start);
       const segment = Math.min(points.length - 2, Math.floor(elapsed / stepMs));
       const local = Math.min(1, (elapsed - segment * stepMs) / stepMs);
       const from = points[segment];
@@ -1217,7 +1219,7 @@ export function hexRender(container, params) {
     group.setAttribute('transform', `translate(${points[0].x},${points[0].y})`);
     /** @param {number} now */
     const step = (now) => {
-      const elapsed = now - start;
+      const elapsed = Math.max(0, now - start);
       const segment = Math.min(points.length - 2, Math.floor(elapsed / stepMs));
       const local = Math.min(1, (elapsed - segment * stepMs) / stepMs);
       const from = points[segment];
@@ -1651,7 +1653,8 @@ export function hexRender(container, params) {
       if (p.hp <= 0 && !boss && !robot && !mobAnimation) continue;
       const center = pixelOf(p.hex, hexSize);
       const movePath = freshMoves.get(p.id) ?? null;
-      const startCenter = movePath && (p.isHuman || mobAnimation) && !boss
+      const tweenable = Boolean(p.isHuman || mobAnimation || boss || robot);
+      const startCenter = movePath && tweenable
         ? pixelOf(movePath[0], hexSize)
         : center;
       const bossFlags = boss && p.isGolden ? ' boss-golden' : boss && p.isElite ? ' boss-elite' : '';
@@ -1959,7 +1962,6 @@ export function hexRender(container, params) {
         triggerMobClip(p.id, 'walk', {
           durationMs: Math.max(PLAYER_MOVE_MS, (movePath.length - 1) * PLAYER_MOVE_MS),
         });
-        animateMobPath(g, movePath, hexSize, PLAYER_MOVE_MS);
       }
       if (p.isHuman && !mobAnimation && movePath) {
         animateNpcPath(
@@ -1971,6 +1973,9 @@ export function hexRender(container, params) {
           hexSize,
           PLAYER_MOVE_MS,
         );
+      } else if (movePath && (mobAnimation || boss || robot)) {
+        // Boss and robot sprites also walk along the route, not in place.
+        animateMobPath(g, movePath, hexSize, PLAYER_MOVE_MS);
       }
       // A fresh server route starts the walk loop; it falls back to idle after
       // the path duration even if no further state update arrives.

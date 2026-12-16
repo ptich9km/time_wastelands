@@ -202,13 +202,24 @@ describe('v0.33 real battle against an agent', () => {
     await app.close();
   });
 
-  it('keeps a tired agent in a mine instead of sending it home', () => {    ensureAgentTick(db, gameData, 1_000, steady);
-    const agent = listAgents(db)[0];
+  it('keeps a tired miner in a mine instead of sending it home', () => {
+    ensureAgentTick(db, gameData, 1_000, steady);
+    const agent = listAgents(db).find((entry) => entry.archetype === 'miner')!;
     agent.locationId = 'billy_bounce_mine';
     agent.stamina = 10;
     saveAgent(db, agent);
     ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, steady);
     expect(getAgent(db, agent.id)!.locationId).toBe('billy_bounce_mine');
+  });
+
+  it('returns a stranded non-miner from a mine to its home city', () => {
+    ensureAgentTick(db, gameData, 1_000, steady);
+    const agent = listAgents(db).find((entry) => entry.archetype === 'producer')!;
+    agent.locationId = 'billy_bounce_mine';
+    agent.stamina = 10;
+    saveAgent(db, agent);
+    ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, steady);
+    expect(getAgent(db, agent.id)!.locationId).toBe(agent.homeId);
   });
 });
 

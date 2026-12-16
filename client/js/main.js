@@ -464,6 +464,10 @@ async function refreshRightRail() {
   renderNearbyPanel(loc, {
     onBattle: (battleId) => go('battle-map', battleId),
     onOpenLocation: () => go('location', loc.id),
+    onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
+    onInventoryChanged: () => {
+      window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
+    },
   });
 }
 

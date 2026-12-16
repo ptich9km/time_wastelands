@@ -243,7 +243,8 @@ describe('v0.95 compact nearby panel', () => {
 
   it('opens an actor trader trade modal and buys ammo/medicine', async () => {
     const onCharacterUpdated = vi.fn();
-    await renderNearbyPanel(baseLoc(), { refreshMs: 0, onCharacterUpdated });
+    const onInventoryChanged = vi.fn();
+    await renderNearbyPanel(baseLoc(), { refreshMs: 0, onCharacterUpdated, onInventoryChanged });
     const traderRow = [...document.querySelectorAll('.nearby-row')].find((row) =>
       row.textContent.includes(t('actor.name.1')),
     );
@@ -289,6 +290,7 @@ describe('v0.95 compact nearby panel', () => {
     await settle();
     expect(api.buyActorTrade).toHaveBeenCalledWith(55, 'medkit');
     expect(onCharacterUpdated).toHaveBeenCalledWith({ id: 1, money: 955 });
+    expect(onInventoryChanged).toHaveBeenCalledTimes(1);
   });
 
   it('lets a miner actor buy and sell resources with prices in the modal', async () => {

@@ -2299,7 +2299,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       const target = state.participants.find(
         (p) => p.id === ui.pendingTarget && p.hp > 0,
       );
-      if (!target) zonesEl.hidden = true;
+      // A dead target ends the attack mode completely; leaving ui.mode in
+      // 'shoot' with a hidden zone picker blocked idle movement.
+      if (!target) clearMode();
     }
     redraw();
     if (state.map.width > previousWidth) {
@@ -2933,6 +2935,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     // this hint is visible only during that short round trip.
     if (action.type === 'endTurn') {
       hintEl.textContent = t('ui.battle.enemy_turn');
+      // Clear attack/move modes BEFORE the enemy update arrives: a redraw
+      // after the state update cancels the mob walk tween, so the enemy
+      // tokens would snap or stay on their old hex until the next click.
+      clearMode();
     }
     const result = await sendAction(action);
     if (result.ok) {
@@ -3863,8 +3869,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (!btn) return;
     const zone = btn.dataset.zone;
     if (zone === 'cancel') {
-      zonesEl.hidden = true;
-      ui.pendingTarget = null;
+      // Closing the zone picker must also leave attack mode; otherwise a
+      // hidden picker left ui.mode = 'shoot' and empty-hex clicks stopped
+      // ordering moves.
+      clearMode();
       redraw();
       return;
     }

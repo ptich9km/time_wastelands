@@ -2263,6 +2263,10 @@ export function renderLocation(root, locationId, options) {
     renderNearbyPanel(loc, {
       onBattle: options.onBattle,
       onOpenLocation: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+      onCharacterUpdated: options.onCharacterUpdated,
+      onInventoryChanged: () => {
+        window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
+      },
     });
     // v0.89-fix: the mayor report belongs to the city screen, not to a road
     // or dungeon preview.

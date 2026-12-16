@@ -1007,6 +1007,17 @@ export function renderCharacter(root, character, options = {}) {
       }, 0);
     },
   });
+  // Trades from the right-rail nearby panel (and other non-character screens)
+  // change the inventory without re-rendering this sheet; refresh it live
+  // instead of waiting for a page reload.
+  const onInventoryChanged = () => {
+    if (!el.isConnected) {
+      window.removeEventListener('tw:inventory-changed', onInventoryChanged);
+      return;
+    }
+    void refreshSheet();
+  };
+  window.addEventListener('tw:inventory-changed', onInventoryChanged);
   el.querySelector('.char-portrait-placeholder')?.replaceWith(characterPortrait(character));
   const tabButtons = /** @type {HTMLButtonElement[]} */ ([
     ...el.querySelectorAll('[data-char-tab]'),

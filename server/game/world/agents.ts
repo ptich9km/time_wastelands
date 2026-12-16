@@ -590,7 +590,16 @@ function moveAgent(
 ): void {
   const current = gameData.world.locations.find((entry) => entry.id === agent.locationId);
   if (!current || current.connections.length === 0) return;
-  const edge = current.connections[Math.floor(rng() * current.connections.length)];
+  // Non-miners must not walk into a mine: inside a mine the movement roll was
+  // skipped entirely, so producers and killers that wandered in were trapped
+  // there forever and the cities looked empty of simulated players.
+  const destinations = current.connections.filter((edge) => {
+    if (agent.archetype === 'miner') return true;
+    const destination = gameData.world.locations.find((entry) => entry.id === edge.to);
+    return Boolean(destination && destination.type !== 'mine');
+  });
+  if (destinations.length === 0) return;
+  const edge = destinations[Math.floor(rng() * destinations.length)];
   if (!edge) return;
   agent.locationId = edge.to;
   agent.stamina = Math.max(0, agent.stamina - 15);
@@ -671,8 +680,9 @@ function tickAgent(
 
   // A tired agent walks home instead of acting. Mines are workplaces: a miner
   // stays there even at zero stamina so the local attack target does not vanish.
+  // Non-miners (including ones stranded in a mine by older builds) go home.
   if (
-    location.type !== 'mine' &&
+    agent.archetype !== 'miner' &&
     agent.stamina < 15 &&
     agent.locationId !== agent.homeId
   ) {
@@ -753,7 +763,8 @@ function tickAgent(
 
   // Miners hold their workplace; in a mine the local cast is a stable target
   // instead of walking out between the panel render and the attack click.
-  if (location.type !== 'mine' && rng() < 0.2) {
+  // Other archetypes may move out of a mine (and never into one via moveAgent).
+  if ((location.type !== 'mine' || agent.archetype !== 'miner') && rng() < 0.2) {
     moveAgent(db, gameData, agent, rng);
   }
   if (wipeAgentIfCapped(agent)) {
