@@ -6369,10 +6369,20 @@ img.faction-card-icon {
   width: min(760px, 100%);
   aspect-ratio: 1 / 1;
   margin: 10px auto 0;
-  border: 1px solid var(--border);
+  border: 2px solid #4a3a22;
   border-radius: var(--radius);
   background: #15110e;
   overflow: hidden;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(240, 220, 180, 0.06);
+}
+
+.map-world::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: inset 0 0 56px 10px rgba(10, 8, 6, 0.55);
 }
 
 .map-world-svg {
@@ -6390,76 +6400,191 @@ img.faction-card-icon {
   pointer-events: none;
 }
 
-.map-road {
-  stroke: #6f5a3d;
-  stroke-width: 1.1;
+/* v0.93: illustrated map — roads get a dark casing plus a dirt-coloured core. */
+.map-road-casing {
+  fill: none;
+  stroke: rgba(32, 22, 12, 0.72);
+  stroke-width: 8.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   vector-effect: non-scaling-stroke;
-  opacity: 0.75;
+  pointer-events: none;
+}
+
+.map-road-casing-plain {
+  stroke: rgba(32, 22, 12, 0.42);
+  stroke-width: 6;
+  stroke-dasharray: 5 6;
+}
+
+.map-road {
+  fill: none;
+  stroke: #d3af72;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.96;
 }
 
 .map-road-road {
-  stroke: #9a7a45;
-  stroke-width: 1.5;
+  stroke: #d8b06a;
 }
 
 .map-road-plain {
-  stroke-dasharray: 2.5 2.5;
-  stroke: #6f6558;
+  stroke: #e4d2a2;
+  stroke-width: 3.4;
+  stroke-dasharray: 5 6;
+  opacity: 0.9;
+}
+
+/* v0.93: the 12x12 biome cells are metadata only; visible biomes are the
+   masked blob layers below. */
+.map-cells {
+  opacity: 0;
+  filter: none;
+  pointer-events: none;
+}
+
+.map-biome-field,
+.map-biome-layer {
+  pointer-events: none;
+}
+
+.map-territory {
+  filter: blur(9px);
+}
+
+/* v0.93: terrain stamps and relief overlay. */
+.map-relief-shade {
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  opacity: 0.9;
+}
+
+.map-terrain {
+  pointer-events: none;
+}
+
+.map-terrain-stamp {
+  pointer-events: none;
+  opacity: 0.97;
+  filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.55));
 }
 
 .map-world-locations {
   position: absolute;
   inset: 0;
+  z-index: 3;
 }
 
+/* v0.93: markers are illustrated art icons with a small faction flag and a
+   ground shadow. The gold glow marks the current/selected location. */
 .map-location {
+  --faction-color: rgba(138, 129, 120, 0.9);
   position: absolute;
   z-index: 3;
-  width: 38px;
-  height: 38px;
+  width: 68px;
+  height: 68px;
   padding: 0;
   transform: translate(-50%, -50%);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(212, 201, 184, 0.35);
-  border-radius: 50%;
-  background: rgba(26, 22, 18, 0.88);
+  border: none;
+  border-radius: 0;
+  background: none;
   color: inherit;
   font-size: 18px;
   line-height: 1;
   cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  overflow: visible;
+  filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.55));
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.map-location::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  z-index: -1;
+  width: 46px;
+  height: 13px;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.5), transparent 70%);
+  pointer-events: none;
+}
+
+.map-location-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
 .map-location:hover,
 .map-location:focus-visible {
-  border-color: var(--accent);
-  background: rgba(42, 36, 32, 0.98);
   outline: none;
-  transform: translate(-50%, -50%) scale(1.08);
+  transform: translate(-50%, -50%) scale(1.09);
+  filter: drop-shadow(0 0 5px rgba(240, 199, 94, 0.85)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
 }
 
 .map-location.current {
-  border-color: var(--accent);
-  animation: map-location-pulse 1.4s ease-in-out infinite;
+  z-index: 5;
+  animation: map-location-pulse 1.6s ease-in-out infinite;
 }
 
 @keyframes map-location-pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.9), 0 2px 10px rgba(0, 0, 0, 0.6);
+    filter: drop-shadow(0 0 2px rgba(240, 199, 94, 0.75)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
   }
   50% {
-    box-shadow: 0 0 0 6px rgba(201, 162, 39, 0.16), 0 2px 10px rgba(0, 0, 0, 0.6);
+    filter: drop-shadow(0 0 9px rgba(240, 199, 94, 1)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
   }
 }
 
-.map-location[data-faction='soviet'] { border-color: rgba(168, 50, 50, 0.8); }
-.map-location[data-faction='usa'] { border-color: rgba(70, 105, 168, 0.8); }
-.map-location[data-faction='europe'] { border-color: rgba(64, 140, 120, 0.8); }
-.map-location[data-faction='china'] { border-color: rgba(201, 162, 39, 0.8); }
-.map-location[data-faction='neutral'] { border-color: rgba(138, 129, 120, 0.8); }
+.map-location.reachable .map-location-art {
+  filter: drop-shadow(0 0 4px rgba(120, 196, 122, 0.85));
+}
+
+.map-location.selected {
+  z-index: 4;
+  filter: drop-shadow(0 0 6px rgba(240, 199, 94, 0.95)) drop-shadow(0 3px 4px rgba(0, 0, 0, 0.6));
+}
+
+.map-location.selected .map-location-label {
+  border-color: rgba(240, 199, 94, 0.55);
+}
+
+.map-location-flag {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  z-index: 2;
+  width: 12px;
+  height: 13px;
+  border: 1px solid rgba(15, 12, 9, 0.9);
+  border-radius: 2px 2px 6px 6px;
+  background: var(--faction-color);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+}
+
+.map-location-flag[data-free='true'] {
+  background: #f0c75e;
+}
+
+.map-location[data-faction='soviet'] { --faction-color: #c44848; }
+.map-location[data-faction='usa'] { --faction-color: #5a86c8; }
+.map-location[data-faction='europe'] { --faction-color: #4fa38a; }
+.map-location[data-faction='china'] { --faction-color: #e2b53e; }
+.map-location[data-faction='neutral'] { --faction-color: #8a8178; }
 
 .map-location .map-marker {
   position: absolute;
@@ -8016,101 +8141,28 @@ img.faction-card-icon {
   pointer-events: none;
 }
 
-.map-road {
-  stroke: #8f7448;
-  stroke-width: 1.4;
-  opacity: 0.9;
-}
-
-.map-road-road {
-  stroke: var(--map-line);
-  stroke-width: 1.9;
-}
-
-.map-road-plain {
-  stroke: #8c7c64;
-  stroke-width: 1.2;
-}
-
-.map-location {
-  width: 32px;
-  height: 32px;
-  font-size: 16px;
-  border-color: rgba(212, 201, 184, 0.55);
-  background: rgba(33, 27, 21, 0.95);
-}
-
-.map-location.reachable {
-  border-color: var(--map-reachable);
-  box-shadow: 0 0 0 2px rgba(120, 196, 122, 0.25), 0 2px 8px rgba(0, 0, 0, 0.55);
-}
-
-/* v0.38: POIs with generated art are rectangular image tiles; locations
-   without a background keep the round icon marker. */
-.map-location.has-thumb {
-  width: 54px;
-  height: 34px;
-  border-radius: 4px;
-  background: #14100d;
-}
-
-.map-location-thumb {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 3px;
-  pointer-events: none;
-}
-
-.map-location .map-location-type {
-  position: absolute;
-  left: 2px;
-  bottom: 1px;
-  z-index: 2;
-  font-size: 11px;
-  line-height: 1;
-  pointer-events: none;
-  text-shadow: 0 1px 3px #000, 0 0 4px #000;
-}
-
-.map-location.has-thumb .map-location-label {
-  top: calc(100% + 2px);
-}
-
-.map-location.selected {
-  z-index: 4;
-  border-color: var(--map-selected);
-  box-shadow: 0 0 0 3px rgba(240, 199, 94, 0.28), 0 2px 8px rgba(0, 0, 0, 0.55);
-}
-
-.map-location.current {
-  z-index: 5;
-}
-
-.map-location.current {
-  border-color: var(--map-reachable);
-}
-
+/* v0.93: late overrides from the old 32px disc marker are folded into the
+   art-icon rules above; labels stay below the icon and use a dark pill. */
 .map-location-label {
   position: absolute;
-  top: calc(100% + 2px);
+  top: calc(100% + 13px);
   left: 50%;
   transform: translateX(-50%);
   display: none;
-  max-width: 130px;
-  padding: 1px 3px;
-  border-radius: 2px;
-  background: rgba(10, 8, 6, 0.82);
+  max-width: 150px;
+  padding: 2px 6px;
+  border: 1px solid rgba(201, 162, 39, 0.25);
+  border-radius: 3px;
+  background: rgba(12, 10, 8, 0.88);
   color: var(--map-ink);
-  font-size: 9px;
+  font-size: 10px;
   line-height: 1.15;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
   text-shadow: 0 1px 2px #000;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.55);
 }
 
 .map-location.selected .map-location-label,
@@ -9310,9 +9362,8 @@ img.faction-card-icon {
 }
 
 .map-location {
-  width: 36px;
-  height: 36px;
-  font-size: 15px;
+  width: 68px;
+  height: 68px;
 }
 
 .map-location .map-services {

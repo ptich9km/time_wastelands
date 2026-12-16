@@ -101,8 +101,27 @@ describe('world map 360×360', () => {
     }
     expect(root.querySelectorAll('.map-location')).toHaveLength(2);
     expect(root.querySelector('.map-location.current')).not.toBeNull();
-    // v0.38: locations with art become rectangular image tiles.
-    expect(root.querySelectorAll('.map-location-thumb')).toHaveLength(2);
+    // v0.93: locations are illustrated art icons instead of thumbnails/emoji.
+    expect(root.querySelectorAll('.map-location-thumb')).toHaveLength(0);
+    const artIcons = [...root.querySelectorAll('.map-location-art')];
+    expect(artIcons.map((img) => img.getAttribute('src')).sort()).toEqual([
+      '/assets/map/locations/city_neutral.png',
+      '/assets/map/locations/road_post.png',
+    ]);
+    // v0.93: terrain stamps and relief overlay make the field non-flat.
+    expect(root.querySelectorAll('.map-terrain image.map-terrain-stamp').length)
+      .toBeGreaterThan(10);
+    expect(root.querySelector('.map-relief-shade').getAttribute('href'))
+      .toBe('/assets/textures/map/relief_shade.png');
+    // v0.93: the old flat cell fills are metadata; biomes paint as soft blobs.
+    expect(root.querySelectorAll('.map-biome-layer')).toHaveLength(3);
+    expect(root.querySelector('.map-biome-base')).not.toBeNull();
+    for (const biome of ['grass', 'ash', 'desert']) {
+      expect(root.querySelector(`#map-biome-mask-${biome}`)).not.toBeNull();
+    }
+    // Each road gets a casing line under the coloured core line.
+    expect(root.querySelectorAll('.map-road-casing')).toHaveLength(1);
+    expect(root.querySelector('.map-road').tagName.toLowerCase()).toBe('path');
     expect(root.querySelector('.map-sidebar .map-panel')).not.toBeNull();
     expect(root.querySelector('.map-sidebar .map-legend')).not.toBeNull();
     // The place panel is a selector: no description/type/level/danger meta line.

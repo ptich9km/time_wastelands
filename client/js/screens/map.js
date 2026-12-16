@@ -5,8 +5,16 @@
 import { getWorld, travel } from '../api.js';
 import { loadDungeons } from '../dungeon-catalog.js';
 import { getLang, t } from '../i18n.js';
-import { mapThumbUrl } from '../battle/backgrounds.js';
 import { BIOME_TILES } from '../map-biomes.js';
+import {
+  BIOME_BLOBS,
+  TERRAIN_STAMPS,
+  biomeAtPoint,
+  buildTerrainDecor,
+  hashText,
+  locationArtKey,
+  locationIconUrl,
+} from '../map-art.js';
 import { panelIcon } from '../icons.js';
 
 
@@ -753,6 +761,84 @@ export function renderMap(root, options) {
     }
     svg.append(cellsLayer);
 
+    // v0.93: the 12x12 cells stay in the DOM as biome metadata, but the
+    // visible ground is organic: dirt base plus soft-edged masked blobs of
+    // grass, ash and desert. This hides the old hard cell borders.
+    const biomeField = document.createElementNS(svgNS, 'g');
+    biomeField.setAttribute('class', 'map-biome-field');
+    const baseRect = document.createElementNS(svgNS, 'rect');
+    baseRect.setAttribute('x', String(bounds.minX));
+    baseRect.setAttribute('y', String(bounds.minY));
+    baseRect.setAttribute('width', String(spanX));
+    baseRect.setAttribute('height', String(spanY));
+    baseRect.setAttribute('class', 'map-biome-base');
+    baseRect.setAttribute('fill', 'url(#map-biome-dirt)');
+    biomeField.append(baseRect);
+
+    const blurFilter = document.createElementNS(svgNS, 'filter');
+    blurFilter.setAttribute('id', 'map-biome-blur');
+    blurFilter.setAttribute('x', '-20%');
+    blurFilter.setAttribute('y', '-20%');
+    blurFilter.setAttribute('width', '140%');
+    blurFilter.setAttribute('height', '140%');
+    const blur = document.createElementNS(svgNS, 'feGaussianBlur');
+    blur.setAttribute('stdDeviation', '17');
+    blurFilter.append(blur);
+    defs.append(blurFilter);
+
+    for (const [biome, blobs] of Object.entries(BIOME_BLOBS)) {
+      const mask = document.createElementNS(svgNS, 'mask');
+      mask.setAttribute('id', `map-biome-mask-${biome}`);
+      mask.setAttribute('maskUnits', 'userSpaceOnUse');
+      mask.setAttribute('x', String(bounds.minX));
+      mask.setAttribute('y', String(bounds.minY));
+      mask.setAttribute('width', String(spanX));
+      mask.setAttribute('height', String(spanY));
+      const maskBg = document.createElementNS(svgNS, 'rect');
+      maskBg.setAttribute('x', String(bounds.minX));
+      maskBg.setAttribute('y', String(bounds.minY));
+      maskBg.setAttribute('width', String(spanX));
+      maskBg.setAttribute('height', String(spanY));
+      maskBg.setAttribute('fill', '#000');
+      mask.append(maskBg);
+      const shapes = document.createElementNS(svgNS, 'g');
+      shapes.setAttribute('fill', '#fff');
+      shapes.setAttribute('filter', 'url(#map-biome-blur)');
+      for (const [cx, cy, rx, ry] of blobs) {
+        const ellipse = document.createElementNS(svgNS, 'ellipse');
+        ellipse.setAttribute('cx', String(cx));
+        ellipse.setAttribute('cy', String(cy));
+        ellipse.setAttribute('rx', String(rx));
+        ellipse.setAttribute('ry', String(ry));
+        shapes.append(ellipse);
+      }
+      mask.append(shapes);
+      defs.append(mask);
+      const layer = document.createElementNS(svgNS, 'rect');
+      layer.setAttribute('x', String(bounds.minX));
+      layer.setAttribute('y', String(bounds.minY));
+      layer.setAttribute('width', String(spanX));
+      layer.setAttribute('height', String(spanY));
+      layer.setAttribute('class', `map-biome-layer map-biome-layer-${biome}`);
+      layer.setAttribute('fill', `url(#map-biome-${biome})`);
+      layer.setAttribute('mask', `url(#map-biome-mask-${biome})`);
+      biomeField.append(layer);
+    }
+    svg.append(biomeField);
+
+    // v0.93: soft hill-shade overlay over the ground tiles so the field reads
+    // as terrain instead of a flat colored sheet. Kept underneath territory,
+    // terrain stamps and roads.
+    const relief = document.createElementNS(svgNS, 'image');
+    relief.setAttribute('href', '/assets/textures/map/relief_shade.png');
+    relief.setAttribute('x', String(bounds.minX));
+    relief.setAttribute('y', String(bounds.minY));
+    relief.setAttribute('width', String(spanX));
+    relief.setAttribute('height', String(spanY));
+    relief.setAttribute('preserveAspectRatio', 'none');
+    relief.setAttribute('class', 'map-relief-shade');
+    svg.append(relief);
+
     // v0.50: light faction wash. Every matrix cell belongs to the nearest
     // visible location, so a captured garrison repaints the ground on the next
     // refresh. The fill stays translucent and keeps the biome art visible.
@@ -860,6 +946,28 @@ export function renderMap(root, options) {
     }
     svg.append(regions);
 
+    // v0.93: illustrated terrain stamps (mountains, forests, dunes, craters)
+    // scattered deterministically around nodes and roads, matched to the same
+    // biome blobs that paint the ground.
+    const terrainLayer = document.createElementNS(svgNS, 'g');
+    terrainLayer.setAttribute('class', 'map-terrain');
+    for (const stamp of buildTerrainDecor(visibleLocations, bounds, biomeAtPoint)) {
+      const image = document.createElementNS(svgNS, 'image');
+      image.setAttribute('href', TERRAIN_STAMPS[stamp.name] ?? stamp.url);
+      image.setAttribute('x', String(-stamp.size / 2));
+      image.setAttribute('y', String(-stamp.size / 2));
+      image.setAttribute('width', String(stamp.size));
+      image.setAttribute('height', String(stamp.size));
+      image.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      image.setAttribute(
+        'transform',
+        `translate(${stamp.x.toFixed(2)} ${stamp.y.toFixed(2)}) scale(${stamp.flip} 1)`,
+      );
+      image.setAttribute('class', 'map-terrain-stamp');
+      terrainLayer.append(image);
+    }
+    svg.append(terrainLayer);
+
     for (const [cls, text] of /** @type {Array<[string, string]>} */ ([
       ['map-coord-tl', `${bounds.minX},${bounds.minY}`],
       ['map-coord-tr', `${bounds.maxX},${bounds.minY}`],
@@ -871,6 +979,30 @@ export function renderMap(root, options) {
       label.textContent = text;
       worldEl.append(label);
     }
+
+    // v0.93: roads are gently bowed trails instead of ruler-straight rays.
+    // The bow is deterministic per edge (hash of both ids), so the same road
+    // always bends the same way and the route preview follows the same curve.
+    /** @param {{x:number,y:number}} from @param {{x:number,y:number}} to @param {string} key */
+    const curveControl = (from, to, key) => {
+      const dx = to.x - from.x;
+      const dy = to.y - from.y;
+      const len = Math.hypot(dx, dy);
+      if (len < 0.001) return { x: from.x, y: from.y };
+      const hash = hashText(key);
+      const direction = hash & 1 ? 1 : -1;
+      const amount = 0.6 + ((hash >>> 1) % 100) / 100 * 0.6;
+      const amp = Math.min(9, len * 0.14) * direction * amount;
+      return {
+        x: (from.x + to.x) / 2 - (dy / len) * amp,
+        y: (from.y + to.y) / 2 + (dx / len) * amp,
+      };
+    };
+    /** @param {{x:number,y:number}} from @param {{x:number,y:number}} to @param {string} key */
+    const curveSegment = (from, to, key) => {
+      const control = curveControl(from, to, key);
+      return `Q ${control.x.toFixed(2)} ${control.y.toFixed(2)} ${to.x.toFixed(2)} ${to.y.toFixed(2)}`;
+    };
 
     // Roads connect locations wherever the graph says there is a route.
     const roads = document.createElementNS(svgNS, 'g');
@@ -884,13 +1016,16 @@ export function renderMap(root, options) {
         const key = [loc.id, target.id].sort().join('|');
         if (drawnRoads.has(key)) continue;
         drawnRoads.add(key);
-        const line = document.createElementNS(svgNS, 'line');
-        line.setAttribute('x1', String(loc.coords.x));
-        line.setAttribute('y1', String(loc.coords.y));
-        line.setAttribute('x2', String(target.coords.x));
-        line.setAttribute('y2', String(target.coords.y));
+        const d =
+          `M ${loc.coords.x.toFixed(2)} ${loc.coords.y.toFixed(2)} ` +
+          curveSegment(loc.coords, target.coords, key);
+        const casing = document.createElementNS(svgNS, 'path');
+        casing.setAttribute('d', d);
+        casing.setAttribute('class', `map-road-casing map-road-casing-${conn.type}`);
+        const line = document.createElementNS(svgNS, 'path');
+        line.setAttribute('d', d);
         line.setAttribute('class', `map-road map-road-${conn.type}`);
-        roads.append(line);
+        roads.append(casing, line);
       }
     }
     svg.append(roads);
@@ -918,18 +1053,28 @@ export function renderMap(root, options) {
     function drawRoute(path) {
       routeLayer.replaceChildren();
       if (!path || path.length < 2) return;
-      const points = path
-        .map((id) => {
-          const loc = byId.get(id);
-          return loc ? `${loc.coords.x},${loc.coords.y}` : null;
-        })
-        .filter(Boolean)
-        .join(' ');
-      const halo = document.createElementNS(svgNS, 'polyline');
-      halo.setAttribute('points', points);
+      /** @type {MapLocation[]} */
+      const pathLocs = [];
+      for (const id of path) {
+        const loc = byId.get(id);
+        if (loc) pathLocs.push(loc);
+      }
+      let prev = pathLocs[0];
+      if (!prev) return;
+      let d = `M ${prev.coords.x.toFixed(2)} ${prev.coords.y.toFixed(2)}`;
+      for (let i = 1; i < pathLocs.length; i += 1) {
+        const next = pathLocs[i];
+        if (!next) continue;
+        const key = [prev.id, next.id].sort().join('|');
+        d += ` ${curveSegment(prev.coords, next.coords, key)}`;
+        prev = next;
+      }
+      if (prev === pathLocs[0]) return;
+      const halo = document.createElementNS(svgNS, 'path');
+      halo.setAttribute('d', d);
       halo.setAttribute('class', 'map-route-halo');
-      const line = document.createElementNS(svgNS, 'polyline');
-      line.setAttribute('points', points);
+      const line = document.createElementNS(svgNS, 'path');
+      line.setAttribute('d', d);
       line.setAttribute('class', 'map-route-line');
       routeLayer.append(halo, line);
       for (const id of path) {
@@ -1229,24 +1374,26 @@ export function renderMap(root, options) {
       cell.style.top = `${topPct(at.y)}%`;
       cell.dataset.faction = loc.activeControllerId ?? loc.controllingFaction ?? 'neutral';
       if (loc.freeCity) cell.dataset.freeCity = 'true';
-      const iconText = loc.freeCity ? '🏳' : TYPE_ICONS[loc.type ?? ''] ?? '❓';
-      const thumb = mapThumbUrl(loc.id);
-      if (thumb) {
-        // v0.38: a POI with art is a rectangular image tile on the matrix,
-        // matching the TZ world map; the type icon stays as a corner badge.
-        cell.classList.add('has-thumb');
-        const image = document.createElement('img');
-        image.className = 'map-location-thumb';
-        image.src = thumb;
-        image.alt = '';
-        image.loading = 'lazy';
-        image.draggable = false;
-        const typeBadge = document.createElement('span');
-        typeBadge.className = 'map-location-type';
-        typeBadge.textContent = iconText;
-        cell.append(image, typeBadge);
-      } else {
-        cell.textContent = iconText;
+      // v0.93: every marker is an illustrated art icon (city / mine / ruin /
+      // camp / wasteland landmark) with a faction flag instead of a 32px
+      // emoji disc or a rectangular thumbnail.
+      const artKey = locationArtKey(loc);
+      cell.dataset.art = artKey;
+      cell.classList.add('has-art');
+      const image = document.createElement('img');
+      image.className = 'map-location-art';
+      image.src = locationIconUrl(loc);
+      image.alt = '';
+      image.draggable = false;
+      cell.append(image);
+      const faction = loc.activeFaction ?? loc.faction;
+      const controllerId = loc.activeControllerId ?? loc.controllingFaction ?? null;
+      if (loc.freeCity || controllerId || faction) {
+        const flag = document.createElement('span');
+        flag.className = 'map-location-flag';
+        flag.setAttribute('aria-hidden', 'true');
+        if (loc.freeCity) flag.dataset.free = 'true';
+        cell.append(flag);
       }
       const label = document.createElement('span');
       label.className = 'map-location-label';
@@ -1424,7 +1571,7 @@ export function renderMap(root, options) {
      */
     function declutter(entries, widthPx) {
       const worldPerPx = spanX / Math.max(1, widthPx);
-      const minPx = 58;
+      const minPx = 76;
       for (let pass = 0; pass < 3; pass += 1) {
         for (let i = 0; i < entries.length; i += 1) {
           for (let j = i + 1; j < entries.length; j += 1) {
@@ -1464,7 +1611,7 @@ export function renderMap(root, options) {
       // based fallback).
       const widthPx = worldEl.clientWidth || mapBaseSize(window.innerHeight) * zoom;
       const worldPerPx = spanX / Math.max(1, widthPx);
-      const groups = clusterByDistance(pool, 38 * worldPerPx);
+      const groups = clusterByDistance(pool, 56 * worldPerPx);
       const atMaxZoom = zoom >= MAX_ZOOM;
       /** @type {MapMarkerEntry[]} */
       const entries = [];
@@ -1482,7 +1629,7 @@ export function renderMap(root, options) {
         }
         // At max zoom a cluster is fanned out instead of trapping the player:
         // every member becomes a clickable marker around the group centre.
-        const radiusPx = Math.max(30, group.length * 13);
+        const radiusPx = Math.max(38, group.length * 16);
         group.forEach((loc, index) => {
           const angle = (index / group.length) * Math.PI * 2 - Math.PI / 2;
           entries.push({
