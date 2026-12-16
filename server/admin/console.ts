@@ -15,6 +15,13 @@ import {
   wipeEconomy,
   wipeFull,
 } from './maintenance';
+import {
+  clearAccountSessions,
+  listAccountsAdmin,
+  registerAccount,
+  setAccountBanned,
+  setAccountPassword,
+} from '../auth/accounts';
 
 export interface AdminServer {
   close(): Promise<void>;
@@ -47,6 +54,12 @@ function count(db: Database.Database, table: string): number {
 function printHelp(): void {
   console.log(`Команды:
   status                     состояние сервера и счётчики
+  account list               список аккаунтов, персонажей и сессий
+  account create <login> <password>   создать аккаунт (в т.ч. при закрытой регистрации)
+  account passwd <login> <password>   сменить пароль и завершить сессии
+  account kick <login>       завершить все сессии аккаунта
+  account ban <login>        заблокировать аккаунт и завершить сессии
+  account unban <login>      разблокировать аккаунт
   save                       сбросить WAL на диск
   backup full                снимок всей game.db
   backup chars               снимок accounts + персонажи/прогресс/инвентарь
@@ -56,6 +69,95 @@ function printHelp(): void {
   restore chars <file> confirm  восстановить аккаунты/персонажей и перезапуститься
   stop                       остановить сервер
   restart                    перезапустить сервер`);
+}
+
+/**
+ * Account administration shared by the local console. Exported for tests;
+ * it never touches HTTP, so remote clients have no path to these commands.
+ */
+export function runAccountCommand(
+  db: Database.Database,
+  args: string[],
+  log: (line: string) => void = console.log,
+): void {
+  const sub = args[0] ?? 'list';
+  if (sub === 'list') {
+    const accounts = listAccountsAdmin(db);
+    if (accounts.length === 0) {
+      log('Аккаунтов нет.');
+      return;
+    }
+    for (const account of accounts) {
+      log(
+        `#${account.id} ${account.login}` +
+          `${account.banned ? ' [BANNED]' : ''}` +
+          ` · персонажей: ${account.characters}` +
+          ` · сессий: ${account.sessions}` +
+          ` · создан: ${account.created_at}`,
+      );
+    }
+    return;
+  }
+  if (sub === 'create') {
+    const login = args[1];
+    const password = args[2];
+    if (!login || !password) {
+      log('Использование: account create <login> <password>');
+      return;
+    }
+    const result = registerAccount(db, login, password);
+    if (!result.ok) {
+      log(`Не удалось создать аккаунт: ${result.error}`);
+      return;
+    }
+    log(`Аккаунт создан: #${result.account.id} ${result.account.login}`);
+    return;
+  }
+  if (sub === 'passwd') {
+    const login = args[1];
+    const password = args[2];
+    if (!login || !password) {
+      log('Использование: account passwd <login> <password>');
+      return;
+    }
+    const result = setAccountPassword(db, login, password);
+    if (result !== 'ok') {
+      log(result === 'not_found' ? 'Аккаунт не найден.' : 'Пароль не подходит по длине.');
+      return;
+    }
+    log('Пароль изменён, все сессии аккаунта завершены.');
+    return;
+  }
+  if (sub === 'kick') {
+    const login = args[1];
+    if (!login) {
+      log('Использование: account kick <login>');
+      return;
+    }
+    const removed = clearAccountSessions(db, login);
+    if (removed === null) {
+      log('Аккаунт не найден.');
+      return;
+    }
+    log(`Сессий завершено: ${removed}`);
+    return;
+  }
+  if (sub === 'ban' || sub === 'unban') {
+    const login = args[1];
+    if (!login) {
+      log(`Использование: account ${sub} <login>`);
+      return;
+    }
+    if (!setAccountBanned(db, login, sub === 'ban')) {
+      log('Аккаунт не найден.');
+      return;
+    }
+    log(sub === 'ban' ? 'Аккаунт заблокирован.' : 'Аккаунт разблокирован.');
+    return;
+  }
+  log(
+    'Использование: account list | create <login> <password> | passwd <login> <password> | kick <login> | ban <login> | unban <login>',
+  );
 }
 
 export function startAdminConsole(context: AdminContext): void {
@@ -137,6 +239,12 @@ export function startAdminConsole(context: AdminContext): void {
               .get() as { c: number }).c}\n` +
             `backups: ${backupDir}`,
         );
+        return;
+      case 'accounts':
+        runAccountCommand(context.db, ['list'], console.log);
+        return;
+      case 'account':
+        runAccountCommand(context.db, args, console.log);
         return;
       case 'save':
         save(context.db);

@@ -10,6 +10,9 @@ const KNOWN_ERRORS = new Set([
   'invalid_password',
   'login_taken',
   'too_many_attempts',
+  'local_bootstrap_required',
+  'registration_closed',
+  'banned',
 ]);
 
 /**

@@ -18,8 +18,11 @@ import {
 import {
   clearLoginFailures,
   isLoginBlocked,
+  isRegisterBlocked,
   recordLoginFailure,
+  recordRegisterAttempt,
 } from '../auth/rate-limit';
+import { isLocalRequest } from '../auth/locality';
 import { listCharacters } from '../db/character-repo';
 import { runWithCharacter } from '../db/context';
 
@@ -70,6 +73,12 @@ export async function authHook(req: FastifyRequest, reply: FastifyReply): Promis
   if (!isProtected(path)) return;
 
   if (countAccounts(req.server.db) === 0) {
+    // v0.92: zero-account legacy mode is localhost-only. A LAN client must not
+    // control the save while the first account has not been created yet.
+    if (!isLocalRequest(req)) {
+      await reply.status(403).send({ error: 'local_only' });
+      return;
+    }
     req.characterId = firstCharacterId(req.server.db);
     return;
   }
@@ -120,6 +129,21 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     ? app.serverConfig.server.secureCookies
     : false;
   app.post<{ Body: unknown }>('/api/auth/register', async (req, reply) => {
+    if (isRegisterBlocked(req.ip)) {
+      return reply.status(429).send({ error: 'too_many_attempts' });
+    }
+    const accountCount = countAccounts(app.db);
+    // v0.92: the first account can only be bootstrapped locally or from the
+    // server console, so a remote LAN client cannot claim an orphan save.
+    if (accountCount === 0 && !isLocalRequest(req)) {
+      return reply.status(403).send({ error: 'local_bootstrap_required' });
+    }
+    const registration =
+      app.hasDecorator('serverConfig') ? app.serverConfig.server.registration : 'open';
+    if (accountCount > 0 && registration === 'closed') {
+      return reply.status(403).send({ error: 'registration_closed' });
+    }
+    recordRegisterAttempt(req.ip);
     const body = (req.body ?? {}) as { login?: unknown; password?: unknown };
     const result = registerAccount(app.db, body.login, body.password);
     if (!result.ok) {
@@ -144,6 +168,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(429).send({ error: 'too_many_attempts' });
     }
     const account = verifyCredentials(app.db, body.login, body.password);
+    if (account === 'banned') {
+      return reply.status(403).send({ error: 'banned' });
+    }
     if (!account) {
       recordLoginFailure(ip, login);
       return reply.status(401).send({ error: 'invalid_credentials' });

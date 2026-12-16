@@ -128,6 +128,13 @@ export function openDb(dbFile: string): Database.Database {
 
   // Existing databases predate later stages: CREATE TABLE IF NOT EXISTS does
   // not add new columns, so migrate them explicitly and only once.
+  // v0.92: console ban flag on accounts.
+  const accountColumns = new Set(
+    (db.prepare("PRAGMA table_info('accounts')").all() as { name: string }[]).map((c) => c.name),
+  );
+  if (accountColumns.size > 0 && !accountColumns.has('banned')) {
+    db.exec('ALTER TABLE accounts ADD COLUMN banned INTEGER NOT NULL DEFAULT 0');
+  }
   const worldAgentColumns = new Set(
     (db.prepare("PRAGMA table_info('world_agents')").all() as { name: string }[]).map((c) => c.name),
   );

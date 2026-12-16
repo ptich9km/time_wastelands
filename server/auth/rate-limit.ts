@@ -13,6 +13,18 @@ interface Entry {
 
 const attempts = new Map<string, Entry>();
 
+// v0.92: public registration is throttled per IP (successful and failed
+// attempts both count) so a LAN client cannot create endless accounts.
+export const REGISTER_WINDOW_MS = 15 * 60 * 1000;
+export const REGISTER_MAX_ATTEMPTS = 20;
+
+interface RegisterEntry {
+  count: number;
+  resetAt: number;
+}
+
+const registerAttempts = new Map<string, RegisterEntry>();
+
 function key(ip: string, login: string): string {
   return `${ip}|${login.trim().toLowerCase()}`;
 }
@@ -51,7 +63,32 @@ export function clearLoginFailures(ip: string, login: string): void {
   attempts.delete(key(ip, login));
 }
 
+export function isRegisterBlocked(ip: string, now = Date.now()): boolean {
+  const entry = registerAttempts.get(ip);
+  if (!entry) return false;
+  if (entry.resetAt <= now) {
+    registerAttempts.delete(ip);
+    return false;
+  }
+  return entry.count >= REGISTER_MAX_ATTEMPTS;
+}
+
+export function recordRegisterAttempt(ip: string, now = Date.now()): void {
+  if (registerAttempts.size >= 1000) {
+    for (const [entryKey, entry] of registerAttempts) {
+      if (entry.resetAt <= now) registerAttempts.delete(entryKey);
+    }
+  }
+  const entry = registerAttempts.get(ip);
+  if (!entry || entry.resetAt <= now) {
+    registerAttempts.set(ip, { count: 1, resetAt: now + REGISTER_WINDOW_MS });
+    return;
+  }
+  entry.count += 1;
+}
+
 /** Test hook: isolated test servers share one process. */
 export function resetLoginRateLimits(): void {
   attempts.clear();
+  registerAttempts.clear();
 }

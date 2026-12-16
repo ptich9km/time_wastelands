@@ -7,6 +7,7 @@ import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import type Database from 'better-sqlite3';
 import { SESSION_COOKIE, countAccounts, getSession, parseCookies } from './accounts';
+import { isLoopbackAddress } from './locality';
 import { listCharacters } from '../db/character-repo';
 
 export interface UpgradeIdentity {
@@ -27,6 +28,8 @@ export function resolveUpgrade(
   // a bare Fastify instance); without one there are no accounts to enforce.
   if (!db) return { characterId: null, accountId: null };
   if (countAccounts(db) === 0) {
+    // v0.92: zero-account legacy sockets are localhost-only.
+    if (!isLoopbackAddress(req.socket?.remoteAddress)) return null;
     const row = db.prepare('SELECT id FROM characters ORDER BY id LIMIT 1').get() as
       | { id: number }
       | undefined;

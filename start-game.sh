@@ -11,6 +11,7 @@
 # Parameters:
 #   --no-browser : do not open the browser
 #   --no-watch   : run without file watching (no restart on code changes)
+#   --lan        : listen on 0.0.0.0 for LAN clients (accounts still required apart from localhost)
 
 set -u
 set -o pipefail
@@ -20,6 +21,7 @@ PORT="${PORT:-3000}"
 URL="http://localhost:$PORT"
 NO_BROWSER=0
 NO_WATCH=0
+LAN=0
 BROWSER_PID=''
 
 if [[ -t 1 ]]; then
@@ -37,10 +39,11 @@ usage() {
   cat <<'EOF'
 Запуск локального сервера Пустоши.
 
-Использование: ./start-game.sh [--no-browser] [--no-watch]
+Использование: ./start-game.sh [--no-browser] [--no-watch] [--lan]
 
   --no-browser  не открывать браузер автоматически
   --no-watch    не следить за файлами (без авторестарта сервера)
+  --lan         слушать 0.0.0.0 (заход по локальной сети; нужны аккаунты)
   -h, --help    показать эту справку
 EOF
 }
@@ -64,6 +67,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --no-browser) NO_BROWSER=1; shift ;;
     --no-watch) NO_WATCH=1; shift ;;
+    --lan) LAN=1; shift ;;
     -h|--help) usage; exit 0 ;;
     *) printf 'Неизвестный параметр: %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
   esac
@@ -370,6 +374,14 @@ fi
 if [[ "$NO_BROWSER" -eq 0 ]]; then
   open_browser_when_ready &
   BROWSER_PID=$!
+fi
+
+if [[ "$LAN" -eq 1 && -z "${HOST:-}" ]]; then
+  export HOST=0.0.0.0
+fi
+if [[ "${HOST:-127.0.0.1}" == "0.0.0.0" || "${HOST:-}" == "::" ]]; then
+  printf '\n'
+  printf '%s  LAN-режим: сервер слушает %s (вход по IP этой машины; первый аккаунт — с localhost или через консоль).%s\n' "$C_YELLOW" "${HOST:-0.0.0.0}" "$C_RESET"
 fi
 
 printf '\n'

@@ -12,7 +12,8 @@ CREATE TABLE IF NOT EXISTS accounts (
   password_hash TEXT NOT NULL,
   salt TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  last_login_at TEXT NULL
+  last_login_at TEXT NULL,
+  banned INTEGER NOT NULL DEFAULT 0
 );
 
 -- v0.4: one row per logged-in browser. `character_id` is the selected character;

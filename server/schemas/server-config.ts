@@ -30,8 +30,18 @@ export const ServerSectionSchema = z
     // the proxy IP and the login rate-limit buckets them together. Fastify 5
     // does not accept a hop count here, so this stays a boolean.
     trustProxy: z.boolean().default(false),
+    // v0.92: "open" lets every LAN player register after the owner has created
+    // the first account; "closed" allows accounts only from the console.
+    registration: z.enum(['open', 'closed']).default('open'),
   })
-  .default({ port: 3000, host: '127.0.0.1', logLevel: 'info', secureCookies: false, trustProxy: false });
+  .default({
+    port: 3000,
+    host: '127.0.0.1',
+    logLevel: 'info',
+    secureCookies: false,
+    trustProxy: false,
+    registration: 'open',
+  });
 
 export const LoadSectionSchema = z
   .object({

@@ -6,6 +6,7 @@
 
 import type { FastifyInstance } from 'fastify';
 import { countAccounts } from '../auth/accounts';
+import { isLoopbackHost } from '../auth/locality';
 import { getActiveBattleForCharacter, getActiveBattleForParticipant } from '../db/battle-repo';
 import { updateCharacter } from '../db/character-repo';
 import { getInventory } from '../db/inventory-repo';
@@ -17,6 +18,19 @@ import { createActivityFromTemplate } from '../game/world/activities';
 import type { Lang } from '../i18n';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
+
+/**
+ * v0.92: test-only routes are refused on a non-loopback bind unless the
+ * operator explicitly opts in with MCP_TEST_API_ALLOW_REMOTE=1.
+ */
+export function testingApiAllowed(
+  host: string,
+  env: NodeJS.ProcessEnv = process.env,
+): boolean {
+  if (env.MCP_TEST_API !== '1') return false;
+  if (isLoopbackHost(host)) return true;
+  return env.MCP_TEST_API_ALLOW_REMOTE === '1';
+}
 
 function readMeta(app: FastifyInstance, key: string): string | null {
   const row = app.db

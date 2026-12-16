@@ -11,6 +11,8 @@ import type { BattleRewards } from '../game/battle/sync';
 import { processBattleAction } from '../game/battle/service';
 import { t, type Lang } from '../i18n';
 import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
+import { countAccounts } from '../auth/accounts';
+import { isBattleParticipant } from '../game/battle/access';
 import { runWithCharacter } from '../db/context';
 
 type OutgoingMessage =
@@ -105,6 +107,10 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
     }
     if (state.status !== 'active') {
       ws.close(4000, 'battle_finished');
+      return;
+    }
+    if (countAccounts(app.db) > 0 && !isBattleParticipant(state, characterId)) {
+      ws.close(4003, 'forbidden_battle');
       return;
     }
 

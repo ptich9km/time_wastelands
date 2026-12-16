@@ -13,6 +13,28 @@
 Старый `data/config/server.json` (JSONC) читается только как fallback, если
 `server.conf` отсутствует. Для новых правок используй `.conf`.
 
+## Безопасность LAN-режима (v0.92)
+
+- По умолчанию сервер слушает только `127.0.0.1`. Для локальной сети запускай
+  `./start-game.sh --lan` (Windows: `start-game.cmd -Lan`) или задай
+  `HOST=0.0.0.0`.
+- Пока в базе нет ни одного аккаунта, API доступен только с самой машины
+  сервера (localhost); удалённый LAN-клиент получает `403 local_only`.
+- Первый аккаунт создаётся локально (localhost) или из серверной консоли
+  (`account create <login> <password>`). До этого удалённая регистрация
+  отвечает `local_bootstrap_required`, поэтому чужой клиент не может присвоить
+  старых персонажей без аккаунта.
+- Дальше регистрация зависит от `registration`: `open` — LAN-клиенты могут
+  регистрироваться сами (с ограничением частоты), `closed` — только
+  администратор из консоли.
+- Управление сервером и аккаунтами живёт только в локальной консоли:
+  `account list|create|passwd|kick|ban|unban`, `backup`, `wipe`, `restore`,
+  `stop`, `restart`.
+- Тестовый API `/api/testing/*` (`MCP_TEST_API=1`) не включается на
+  не-loopback адресе без явного `MCP_TEST_API_ALLOW_REMOTE=1`.
+- В режиме аккаунтов чужие бои закрыты: состояние, подсветка, действия и
+  websocket боя доступны только участникам.
+
 ## Приоритет
 
 1. `PORT` / `HOST` из окружения — сильнее файла.
@@ -32,6 +54,7 @@ host = "127.0.0.1"          # default: 127.0.0.1; HOST env wins
 logLevel = "info"           # fatal|error|warn|info|debug|trace|silent
 secureCookies = false       # default: false; true only behind TLS
 trustProxy = false          # default: false; true only behind a reverse proxy
+registration = "open"       # open|closed; first account always local/console only
 
 [load]
 maxMobs = 3                 # default: 3; range: 1..12
@@ -129,6 +152,7 @@ shootMedium = 7
 
 - `GET /health` — версия конфига, `maxMobs`, кулдаун арены и
   `encounterChanceMultiplier`.
+- Консоль сервера (`tw>`) — `help`, `status`, `account ...`.
 - `GET /api/testing/status` — при `MCP_TEST_API=1` отдаёт `serverConfig` и
   полный `spawn`.
 - `npm run validate-data` — после правок; неверный override упадёт здесь.

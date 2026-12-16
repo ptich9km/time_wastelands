@@ -10,11 +10,13 @@
 # Parameters:
 #   -NoBrowser : do not open the browser
 #   -NoWatch   : run without file watching (no restart on code changes)
+#   -Lan       : listen on 0.0.0.0 for LAN clients
 
 [CmdletBinding()]
 param(
   [switch]$NoBrowser,
-  [switch]$NoWatch
+  [switch]$NoWatch,
+  [switch]$Lan
 )
 
 $ErrorActionPreference = 'Stop'
@@ -203,6 +205,14 @@ if (-not $needInstall) {
 if ($needInstall) { Install-Dependencies $nodeExe $npmCli }
 
 if (-not (Test-Path $tsxCli)) { Fail 'Не найден node_modules\tsx. Удалить node_modules и запустить файл снова.' }
+
+if ($Lan -and -not $env:HOST) {
+  $env:HOST = '0.0.0.0'
+}
+if ($env:HOST -eq '0.0.0.0' -or $env:HOST -eq '::') {
+  Write-Host ''
+  Write-Host "  LAN-режим: сервер слушает $($env:HOST) (вход по IP этой машины; первый аккаунт — с localhost или через консоль)." -ForegroundColor Yellow
+}
 
 if (-not $NoBrowser) {
   Start-Job -ScriptBlock {

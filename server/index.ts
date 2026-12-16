@@ -39,11 +39,13 @@ import { charactersRoutes } from './api/characters';
 import { battleWebsocketPlugin } from './ws/battle';
 import { playerWebsocketPlugin } from './ws/player';
 import { lobbyWebsocketPlugin } from './ws/lobby';
-import { testingRoutes } from './api/testing';
+import { testingApiAllowed, testingRoutes } from './api/testing';
 import { cleanupWorldState } from './db/world-repo';
 import { backfillStarterKit } from './game/entities/character';
 import { seedTestCharacters } from './scripts/seed-test-character';
 import { seedPreviewCharacter } from './scripts/seed-preview-character';
+import { countAccounts } from './auth/accounts';
+import { isLoopbackHost } from './auth/locality';
 import { startAdminConsole } from './admin/console';
 import { migrateLegacyMeleeUpgrades } from './game/items/migrate-upgrades';
 
@@ -173,14 +175,25 @@ await app.register(playerWebsocketPlugin);
 // Test-only control routes. They are absent unless explicitly enabled, so a
 // normal launch never exposes teleport/arbitrary-battle helpers.
 if (process.env.MCP_TEST_API === '1') {
-  await app.register(testingRoutes);
-  app.log.warn('MCP test API enabled: /api/testing/*');
+  if (testingApiAllowed(HOST)) {
+    await app.register(testingRoutes);
+    app.log.warn('MCP test API enabled: /api/testing/*');
+  } else {
+    app.log.error(
+      'MCP_TEST_API=1 ignored on non-loopback host; set MCP_TEST_API_ALLOW_REMOTE=1 to override',
+    );
+  }
 }
 
 await app.register(fastifyStatic, {
   root: path.resolve('client'),
 });
 
+if (!isLoopbackHost(HOST) && countAccounts(db) === 0) {
+  app.log.warn(
+    'LAN bind without accounts: game API is localhost-only until the first account is created locally or in the console',
+  );
+}
 await app.listen({ port: PORT, host: HOST });
 app.log.info(`Игра доступна на http://${HOST}:${PORT}`);
 startAdminConsole({ db, server: app, dbPath });

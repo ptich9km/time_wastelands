@@ -12,6 +12,7 @@ import {
   startBattle,
 } from '../game/battle/service';
 import { closeBattleRoom, broadcastToRoom } from '../ws/battle';
+import { isBattleParticipant } from '../game/battle/access';
 import type { BattleRewards } from '../game/battle/sync';
 import type { BattleLogEntry } from '../game/battle/state';
 import { countAccounts } from '../auth/accounts';
@@ -137,8 +138,12 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (!state) {
       return reply.status(404).send({ error: 'battle_not_found' });
     }
+    const character = getCharacter(app.db);
+    const accountMode = countAccounts(app.db) > 0;
+    if (accountMode && (!character || !isBattleParticipant(state, character.id))) {
+      return reply.status(403).send({ error: 'forbidden_battle' });
+    }
     if (state.status !== 'active') {
-      const character = getCharacter(app.db);
       return {
         state,
         rewards: getBattleRewards(app.db, state.id, character?.id),
@@ -162,6 +167,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'battle_finished' });
     }
     const character = getCharacter(app.db);
+    const accountMode = countAccounts(app.db) > 0;
+    if (accountMode && (!character || !isBattleParticipant(state, character.id))) {
+      return reply.status(403).send({ error: 'forbidden_battle' });
+    }
     if (
       character &&
       state.context.hostCharacterId !== undefined &&
@@ -416,6 +425,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     const action =
       raw === 'shoot' || raw === 'throw' || raw === 'flare' ? raw : 'move';
     const character = getCharacter(app.db);
+    const accountMode = countAccounts(app.db) > 0;
+    if (accountMode && (!character || !isBattleParticipant(state, character.id))) {
+      return reply.status(403).send({ error: 'forbidden_battle' });
+    }
     const actor = character
       ? state.participants.find(
           (participant) =>
@@ -452,6 +465,9 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     }
     const character = getCharacter(app.db);
     if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (countAccounts(app.db) > 0 && !isBattleParticipant(state, character.id)) {
+      return reply.status(403).send({ error: 'forbidden_battle' });
+    }
 
     const body = (req.body ?? {}) as { actions?: unknown; lang?: unknown };
     const parsed = BattlePlanSchema.safeParse({ actions: body.actions });
@@ -541,6 +557,9 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     const character = getCharacter(app.db);
     if (!character) {
       return reply.status(404).send({ error: 'no_character' });
+    }
+    if (countAccounts(app.db) > 0 && !isBattleParticipant(state, character.id)) {
+      return reply.status(403).send({ error: 'forbidden_battle' });
     }
 
     const body = (req.body ?? {}) as { action?: unknown; lang?: unknown };
