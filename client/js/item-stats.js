@@ -19,6 +19,11 @@ import { t } from './i18n.js';
  * @property {number} [apCost]
  * @property {number} [range]
  * @property {number} [charges]
+ * @property {number} [pellets]
+ * @property {string[]} [tags]
+ * @property {string} [weaponCategory]
+ * @property {Partial<ArmorValues>} [energyArmor]
+ * @property {number} [radiationProtection]
  * @property {{ cells: number, capacityKg: number, loadReduction?: number }} [backpack]
  */
 
@@ -108,12 +113,17 @@ export function combatStatsText(item, baseItem = null) {
     }`,
   ];
   if ((item.burst ?? 1) > 1) parts.push(t('ui.item.burst', { n: item.burst ?? 0 }));
+  if ((item.pellets ?? 1) > 1) parts.push(t('ui.item.pellets', { n: item.pellets ?? 1 }));
   if (item.apCost) parts.push(t('ui.item.ap', { n: item.apCost }));
   if (item.range) {
     parts.push(
       `${t('ui.item.range', { n: item.range })}${statDelta(item.range, baseItem?.range)}`,
     );
   }
+  const tags = item.tags ?? [];
+  if (tags.includes('plasma')) parts.push(t('ui.item.ammo_effect.plasma'));
+  else if (tags.includes('gauss')) parts.push(t('ui.item.ammo_effect.gauss'));
+  else if (tags.includes('laser')) parts.push(t('ui.item.ammo_effect.laser'));
   return parts.join(' · ');
 }
 
@@ -151,7 +161,16 @@ export function itemStatsText(item, baseItem = null) {
   if (item?.type === 'armor' && item.armor) {
     const coverage = armorCoverageText(item.armor, baseItem?.armor);
     const level = requiredLevel(item) || item.armorLevel;
-    return level ? `${t('ui.item.level', { level })} · ${coverage}` : coverage;
+    const parts = [level ? `${t('ui.item.level', { level })} · ${coverage}` : coverage];
+    if (item.energyArmor) {
+      parts.push(
+        `${t('ui.item.energy_armor')} ${armorCoverageText(item.energyArmor, baseItem?.energyArmor)}`,
+      );
+    }
+    if (item.radiationProtection !== undefined) {
+      parts.push(t('ui.item.radiation_armor', { n: item.radiationProtection }));
+    }
+    return parts.join(' · ');
   }
   if ((item?.type === 'weapon' || item?.type === 'throwable') && item.damage) {
     return combatStatsText(item, baseItem);
@@ -175,7 +194,11 @@ export function statBuffed(item, baseItem) {
     return false;
   }
   if (item.type === 'armor') {
-    return ARMOR_ZONES.some((zone) => (item.armor?.[zone] ?? 0) > (baseItem.armor?.[zone] ?? 0));
+    return ARMOR_ZONES.some(
+      (zone) =>
+        (item.armor?.[zone] ?? 0) > (baseItem.armor?.[zone] ?? 0) ||
+        (item.energyArmor?.[zone] ?? 0) > (baseItem.energyArmor?.[zone] ?? 0),
+    ) || (item.radiationProtection ?? 0) > (baseItem.radiationProtection ?? 0);
   }
   if (item.type === 'backpack') {
     return (item.backpack?.capacityKg ?? 0) > (baseItem.backpack?.capacityKg ?? 0);
@@ -199,7 +222,11 @@ export function statDebuffed(item, baseItem) {
     return false;
   }
   if (item.type === 'armor') {
-    return ARMOR_ZONES.some((zone) => (item.armor?.[zone] ?? 0) < (baseItem.armor?.[zone] ?? 0));
+    return ARMOR_ZONES.some(
+      (zone) =>
+        (item.armor?.[zone] ?? 0) < (baseItem.armor?.[zone] ?? 0) ||
+        (item.energyArmor?.[zone] ?? 0) < (baseItem.energyArmor?.[zone] ?? 0),
+    ) || (item.radiationProtection ?? 0) < (baseItem.radiationProtection ?? 0);
   }
   if (item.type === 'backpack') {
     return (item.backpack?.capacityKg ?? 0) < (baseItem.backpack?.capacityKg ?? 0);

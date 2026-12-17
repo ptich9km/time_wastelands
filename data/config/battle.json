@@ -291,5 +291,42 @@
     },
     "respawnMinMinutes": 10,
     "respawnMaxMinutes": 15
+  },
+  "shotgun": {
+    "closeRangeHexes": 2,
+    "closeDamageMult": 1.25,
+    "farDamageMult": 0.6,
+    "splashPelletsDivisor": 4,
+    "maxAdjacentTargets": 2,
+    "adjacentHitPenalty": 10,
+    "limbBreakMult": 2
+  },
+  "gauss": {
+    "unchargedDamageMult": 0.5
+  },
+  "energyFamilies": {
+    "plasma": {
+      "overheatShots": 3,
+      "forcedReloadShots": 5,
+      "overheatPenalty": 10,
+      "armorPierce": 0
+    },
+    "laser": {
+      "overheatShots": 4,
+      "forcedReloadShots": 6,
+      "overheatPenalty": 8,
+      "armorPierce": 0.25
+    },
+    "default": {
+      "overheatShots": 3,
+      "forcedReloadShots": 5,
+      "overheatPenalty": 10,
+      "armorPierce": 0
+    }
+  },
+  "machineGun": {
+    "recoilPenaltyPerShot": 8,
+    "suppressionHitPenalty": 10,
+    "suppressionTtlRounds": 1
   }
 }

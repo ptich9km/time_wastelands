@@ -23,10 +23,29 @@ export function effectiveItemForDisplay(
   }
   if (item.type === 'armor') {
     const armor = { ...item.armor };
+    const energyArmor = item.energyArmor ? { ...item.energyArmor } : undefined;
     for (const zone of ARMOR_ZONES) {
       armor[zone] = armorConditionValue(item, zone, condition, config, quality);
+      if (energyArmor) {
+        energyArmor[zone] = armorConditionValue(
+          item,
+          zone,
+          condition,
+          config,
+          quality,
+          'energy',
+        );
+      }
     }
-    return { ...item, armor };
+    const radiationProtection = item.radiationProtection !== undefined
+      ? Math.round(item.radiationProtection * (QUALITY_ARMOR_MULT[quality] ?? 1))
+      : undefined;
+    return {
+      ...item,
+      armor,
+      ...(energyArmor ? { energyArmor } : {}),
+      ...(radiationProtection !== undefined ? { radiationProtection } : {}),
+    };
   }
   if (item.type === 'backpack') {
     // v0.23: quality only raises the weight a backpack can carry. Cells stay

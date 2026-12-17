@@ -15,6 +15,7 @@ import { canFitEntries } from '../items/capacity';
 
 export type LabBlueprintError =
   | 'not_found'
+  | 'not_in_city'
   | 'reputation'
   | 'not_enough_money'
   | 'inventory_full'
@@ -64,6 +65,10 @@ export function labBlueprintBuy(
   if (!offer) return { ok: false, error: 'not_found' };
   const character = getCharacter(db);
   if (!character) return { ok: false, error: 'not_found' };
+  const location = gameData.world.locations.find(
+    (entry) => entry.id === character.location_id,
+  );
+  if (location?.type !== 'city') return { ok: false, error: 'not_in_city' };
   if (getReputation(db, offer.guildId) < offer.reputation) {
     return { ok: false, error: 'reputation' };
   }

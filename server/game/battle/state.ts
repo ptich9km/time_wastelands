@@ -82,6 +82,13 @@ export const EquipmentSchema = z.object({
     arms: z.number().min(0),
     legs: z.number().min(0),
   }).optional(),
+  // v0.99: energy resistance per zone (separate from physical DR).
+  energyArmorValue: z.object({
+    head: z.number().min(0),
+    torso: z.number().min(0),
+    arms: z.number().min(0),
+    legs: z.number().min(0),
+  }).optional(),
   armorInventoryIdsByZone: z.object({
     head: z.array(z.number().int().positive()),
     torso: z.array(z.number().int().positive()),
@@ -193,6 +200,9 @@ export const ParticipantSchema = z.object({
   // used the host's perk bonuses for every player target, so a joined player
   // (or a PvP defender) was defended by the wrong character's perks.
   armorBonusFlat: z.number().int().min(0).optional(),
+  // v0.99: flat energy/radiation resistance from the participant (tags, level, skills).
+  energyResistFlat: z.number().int().min(0).optional(),
+  radiationResist: z.number().int().min(0).max(100).optional(),
   // v0.6: equipped armor weight, used by the light/medium/heavy player atlases.
   armorClass: z.enum(['light', 'medium', 'heavy']).optional(),
   armorQuality: z

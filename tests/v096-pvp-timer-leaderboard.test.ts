@@ -135,6 +135,7 @@ describe('v0.96 PvP round timer', () => {
     expect(isPvpDeadlineDue(expiredState, now)).toBe(true);
     runWithCharacter(host.id, () => createBattle(db, expiredState));
 
+    const actionStarted = Date.now();
     const result = expirePvpRound({
       db,
       gameData,
@@ -143,6 +144,7 @@ describe('v0.96 PvP round timer', () => {
       now,
       rng: () => 0.9,
     });
+    const actionFinished = Date.now();
     expect(result.changed).toBe(true);
     expect(result.logEntries.some((entry) => entry.text.includes('Время раунда истекло'))).toBe(true);
     expect(result.state.round).toBe(expiredState.round + 1);
@@ -150,7 +152,8 @@ describe('v0.96 PvP round timer', () => {
     if (result.state.status === 'active') {
       const deadline = Date.parse(result.state.roundDeadlineAt ?? '');
       expect(deadline).toBeGreaterThan(now);
-      expect(deadline - now).toBeLessThanOrEqual(PVP_ROUND_SECONDS * 1000 + 100);
+      expect(deadline).toBeGreaterThanOrEqual(actionStarted + PVP_ROUND_SECONDS * 1000);
+      expect(deadline).toBeLessThanOrEqual(actionFinished + PVP_ROUND_SECONDS * 1000);
     }
     const saved = getBattle(db, state.id)!;
     expect(saved.round).toBe(result.state.round);

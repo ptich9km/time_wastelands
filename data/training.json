@@ -372,6 +372,10 @@
     {
       "recipeId": "craft_molotov",
       "price": 50
+    },
+    {
+      "recipeId": "craft_ammo_rail",
+      "price": 180
     }
   ]
 }

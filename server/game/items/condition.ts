@@ -5,7 +5,7 @@
 
 import type { ItemConditionConfig } from '../../schemas/battle_config';
 import type { ArmorItem, Item, WeaponItem } from '../../schemas/items';
-import { qualityArmor, type ItemQuality } from './quality';
+import { QUALITY_ARMOR_MULT, qualityArmor, normalizeQuality, type ItemQuality } from './quality';
 
 export interface ItemCondition {
   current: number;
@@ -81,10 +81,16 @@ export function armorConditionValue(
   condition: ItemCondition | undefined,
   config: ItemConditionConfig,
   quality?: ItemQuality,
+  damageType: 'physical' | 'energy' = 'physical',
 ): number {
-  const base = item.armor[zone] ?? 0;
-  const scaled = quality && quality !== 'common'
-    ? qualityArmor(item.armor, quality)[zone]
+  const base = damageType === 'energy'
+    ? (item.energyArmor?.[zone] ?? item.armor[zone] ?? 0)
+    : (item.armor[zone] ?? 0);
+  const q = normalizeQuality(quality);
+  const scaled = quality && q !== 'common'
+    ? damageType === 'energy'
+      ? Math.round(base * QUALITY_ARMOR_MULT[q])
+      : qualityArmor(item.armor, quality)[zone]
     : base;
   if (!condition || scaled <= 0) return scaled;
   const mult = isCriticalCondition(condition, config) ? config.criticalDamageMult : 1;

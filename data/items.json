@@ -20,8 +20,8 @@
       },
       "range": 1,
       "spread": 100,
-      "apCost": 6,
-      "reloadAp": 1,
+      "apCost": 8,
+      "reloadAp": 5,
       "pen": 5,
       "requirements": {
         "level": 1
@@ -52,8 +52,8 @@
       },
       "range": 1,
       "spread": 100,
-      "apCost": 4,
-      "reloadAp": 1,
+      "apCost": 8,
+      "reloadAp": 5,
       "pen": 10,
       "requirements": {
         "level": 1
@@ -85,7 +85,7 @@
       "range": 1,
       "spread": 100,
       "apCost": 8,
-      "reloadAp": 1,
+      "reloadAp": 5,
       "pen": 15,
       "requirements": {
         "level": 4,
@@ -117,8 +117,8 @@
       },
       "range": 2,
       "spread": 55,
-      "apCost": 8,
-      "reloadAp": 6,
+      "apCost": 10,
+      "reloadAp": 5,
       "pen": 20,
       "charges": 2,
       "ammoType": "medium",
@@ -131,7 +131,8 @@
       "tags": [
         "firearm",
         "shotgun"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "army_pistol",
@@ -152,8 +153,8 @@
       },
       "range": 3,
       "spread": 70,
-      "apCost": 5,
-      "reloadAp": 4,
+      "apCost": 8,
+      "reloadAp": 5,
       "pen": 10,
       "charges": 8,
       "ammoType": "light",
@@ -187,8 +188,8 @@
       },
       "range": 5,
       "spread": 75,
-      "apCost": 6,
-      "reloadAp": 4,
+      "apCost": 10,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 15,
       "ammoType": "medium",
@@ -262,7 +263,7 @@
       "range": 5,
       "spread": 40,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 25,
       "charges": 30,
       "ammoType": "heavy",
@@ -275,7 +276,8 @@
       "durability": 110,
       "tags": [
         "firearm",
-        "automatic"
+        "automatic",
+        "machine_gun"
       ]
     },
     {
@@ -302,7 +304,14 @@
       "durability": 100,
       "tags": [
         "leather"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 3,
+        "arms": 1,
+        "legs": 0
+      },
+      "radiationProtection": 2
     },
     {
       "id": "canvas_pants",
@@ -328,7 +337,14 @@
       "durability": 90,
       "tags": [
         "canvas"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 2
+      },
+      "radiationProtection": 2
     },
     {
       "id": "worn_boots",
@@ -354,7 +370,14 @@
       "durability": 90,
       "tags": [
         "leather"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 1
+      },
+      "radiationProtection": 2
     },
     {
       "id": "welder_mask",
@@ -380,7 +403,14 @@
       "durability": 80,
       "tags": [
         "steel"
-      ]
+      ],
+      "energyArmor": {
+        "head": 4,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "army_vest",
@@ -407,7 +437,14 @@
       "durability": 110,
       "tags": [
         "kevlar"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 22,
+        "arms": 8,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "spore_cloak",
@@ -435,7 +472,14 @@
       "tags": [
         "spore",
         "light"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 22,
+        "arms": 9,
+        "legs": 9
+      },
+      "radiationProtection": 5
     },
     {
       "id": "hitech_vest",
@@ -463,7 +507,14 @@
       "tags": [
         "kevlar",
         "hi-tech"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 120,
+        "arms": 30,
+        "legs": 20
+      },
+      "radiationProtection": 11
     },
     {
       "id": "medkit",
@@ -793,8 +844,8 @@
       },
       "range": 3,
       "spread": 50,
-      "apCost": 12,
-      "reloadAp": 6,
+      "apCost": 10,
+      "reloadAp": 5,
       "pen": 25,
       "charges": 6,
       "ammoType": "medium",
@@ -808,7 +859,8 @@
       "tags": [
         "firearm",
         "shotgun"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "assault_rifle",
@@ -867,7 +919,7 @@
       "range": 8,
       "spread": 70,
       "sniper": true,
-      "apCost": 15,
+      "apCost": 18,
       "reloadAp": 6,
       "pen": 35,
       "charges": 5,
@@ -905,8 +957,8 @@
       },
       "range": 4,
       "spread": 40,
-      "apCost": 10,
-      "reloadAp": 4,
+      "apCost": 9,
+      "reloadAp": 6,
       "pen": 50,
       "charges": 6,
       "ammoType": "energy",
@@ -919,7 +971,8 @@
       "durability": 70,
       "tags": [
         "energy",
-        "hi-tech"
+        "hi-tech",
+        "plasma"
       ]
     },
     {
@@ -941,8 +994,8 @@
       },
       "range": 5,
       "spread": 45,
-      "apCost": 18,
-      "reloadAp": 10,
+      "apCost": 15,
+      "reloadAp": 7,
       "pen": 20,
       "charges": 100,
       "ammoType": "heavy",
@@ -956,7 +1009,8 @@
       "tags": [
         "firearm",
         "automatic",
-        "heavy"
+        "heavy",
+        "machine_gun"
       ]
     },
     {
@@ -979,7 +1033,7 @@
       "range": 1,
       "spread": 100,
       "apCost": 8,
-      "reloadAp": 1,
+      "reloadAp": 5,
       "pen": 20,
       "burst": 1,
       "requirements": {
@@ -1018,7 +1072,14 @@
       "tags": [
         "kevlar",
         "military"
-      ]
+      ],
+      "energyArmor": {
+        "head": 60,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "reinforced_pants",
@@ -1045,7 +1106,14 @@
       "tags": [
         "kevlar",
         "military"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 50
+      },
+      "radiationProtection": 7
     },
     {
       "id": "titan_armor",
@@ -1074,7 +1142,14 @@
       "tags": [
         "hi-tech",
         "heavy"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 140,
+        "arms": 40,
+        "legs": 30
+      },
+      "radiationProtection": 11
     },
     {
       "id": "stalker_cloak",
@@ -1102,7 +1177,14 @@
       "tags": [
         "light",
         "stealth"
-      ]
+      ],
+      "energyArmor": {
+        "head": 0,
+        "torso": 80,
+        "arms": 20,
+        "legs": 20
+      },
+      "radiationProtection": 9
     },
     {
       "id": "large_medkit",
@@ -1314,7 +1396,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 8,
       "charges": 7,
       "ammoType": "light",
@@ -1354,7 +1436,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 8,
       "ammoType": "light",
@@ -1394,7 +1476,7 @@
       "spread": 72,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 10,
       "charges": 8,
       "ammoType": "light",
@@ -1434,7 +1516,7 @@
       "spread": 75,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 8,
       "ammoType": "light",
@@ -2038,7 +2120,7 @@
       "spread": 62,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 38,
       "charges": 10,
       "ammoType": "medium",
@@ -2410,7 +2492,7 @@
       "spread": 70,
       "sniper": true,
       "apCost": 18,
-      "reloadAp": 7,
+      "reloadAp": 6,
       "pen": 70,
       "charges": 5,
       "ammoType": "heavy",
@@ -2573,7 +2655,7 @@
       "spread": 60,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 65,
       "charges": 50,
       "ammoType": "heavy",
@@ -2614,7 +2696,7 @@
       "spread": 58,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 65,
       "charges": 50,
       "ammoType": "heavy",
@@ -2655,7 +2737,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 2,
       "ammoType": "medium",
@@ -2671,7 +2753,8 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 5
+      "factionRep": 5,
+      "pellets": 8
     },
     {
       "id": "saiga12",
@@ -2694,7 +2777,7 @@
       "spread": 52,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 18,
       "charges": 8,
       "ammoType": "medium",
@@ -2711,7 +2794,8 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 35
+      "factionRep": 35,
+      "pellets": 8
     },
     {
       "id": "vepr12",
@@ -2734,7 +2818,7 @@
       "spread": 52,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 18,
       "charges": 10,
       "ammoType": "medium",
@@ -2751,7 +2835,8 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 45
+      "factionRep": 45,
+      "pellets": 8
     },
     {
       "id": "m1911a1",
@@ -2774,7 +2859,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 7,
       "ammoType": "light",
@@ -2812,7 +2897,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 8,
       "ammoType": "light",
@@ -2850,7 +2935,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 8,
       "ammoType": "light",
@@ -2888,7 +2973,7 @@
       "spread": 71,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 15,
       "ammoType": "light",
@@ -2926,7 +3011,7 @@
       "spread": 72,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 17,
       "ammoType": "light",
@@ -2964,7 +3049,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 7,
       "ammoType": "light",
@@ -3002,7 +3087,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 8,
       "charges": 6,
       "ammoType": "light",
@@ -3040,7 +3125,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 6,
       "ammoType": "light",
@@ -3078,7 +3163,7 @@
       "spread": 72,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 22,
       "charges": 7,
       "ammoType": "light",
@@ -3116,7 +3201,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 12,
       "ammoType": "light",
@@ -4104,7 +4189,7 @@
       "spread": 48,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 5,
       "ammoType": "medium",
@@ -4119,7 +4204,8 @@
         "firearm",
         "shotgun",
         "faction:usa"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "remington870",
@@ -4142,7 +4228,7 @@
       "spread": 50,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 6,
       "ammoType": "medium",
@@ -4157,7 +4243,8 @@
         "firearm",
         "shotgun",
         "faction:usa"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "mossberg590",
@@ -4180,7 +4267,7 @@
       "spread": 52,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 8,
       "ammoType": "medium",
@@ -4195,7 +4282,8 @@
         "firearm",
         "shotgun",
         "faction:usa"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "p38",
@@ -4218,7 +4306,7 @@
       "spread": 71,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 8,
       "ammoType": "light",
@@ -4256,7 +4344,7 @@
       "spread": 72,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 6,
       "charges": 7,
       "ammoType": "light",
@@ -4294,7 +4382,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 13,
       "ammoType": "light",
@@ -4332,7 +4420,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 15,
       "ammoType": "light",
@@ -4370,7 +4458,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 17,
       "ammoType": "light",
@@ -4408,7 +4496,7 @@
       "spread": 72,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 15,
       "ammoType": "light",
@@ -4446,7 +4534,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 15,
       "ammoType": "light",
@@ -5434,7 +5522,7 @@
       "spread": 48,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 5,
       "ammoType": "medium",
@@ -5449,7 +5537,8 @@
         "firearm",
         "shotgun",
         "faction:europe"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "spas12",
@@ -5472,7 +5561,7 @@
       "spread": 50,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 6,
       "ammoType": "medium",
@@ -5487,7 +5576,8 @@
         "firearm",
         "shotgun",
         "faction:europe"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "m4_benelli",
@@ -5510,7 +5600,7 @@
       "spread": 52,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 8,
       "ammoType": "medium",
@@ -5525,7 +5615,8 @@
         "firearm",
         "shotgun",
         "faction:europe"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "type59",
@@ -5548,7 +5639,7 @@
       "spread": 71,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 10,
       "charges": 8,
       "ammoType": "light",
@@ -5586,7 +5677,7 @@
       "spread": 72,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 6,
       "charges": 7,
       "ammoType": "light",
@@ -5624,7 +5715,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 8,
       "ammoType": "light",
@@ -5662,7 +5753,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 15,
       "ammoType": "light",
@@ -5700,7 +5791,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 15,
       "ammoType": "light",
@@ -5738,7 +5829,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 14,
       "charges": 10,
       "ammoType": "light",
@@ -5776,7 +5867,7 @@
       "spread": 70,
       "sniper": false,
       "apCost": 8,
-      "reloadAp": 4,
+      "reloadAp": 5,
       "pen": 16,
       "charges": 15,
       "ammoType": "light",
@@ -6764,7 +6855,7 @@
       "spread": 48,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 5,
       "ammoType": "medium",
@@ -6779,7 +6870,8 @@
         "firearm",
         "shotgun",
         "faction:china"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "hp9",
@@ -6802,7 +6894,7 @@
       "spread": 50,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 6,
       "ammoType": "medium",
@@ -6817,7 +6909,8 @@
         "firearm",
         "shotgun",
         "faction:china"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "type97_2",
@@ -6840,7 +6933,7 @@
       "spread": 52,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 15,
       "charges": 8,
       "ammoType": "medium",
@@ -6855,7 +6948,8 @@
         "firearm",
         "shotgun",
         "faction:china"
-      ]
+      ],
+      "pellets": 8
     },
     {
       "id": "polymer",
@@ -6965,7 +7059,7 @@
       "spread": 64,
       "sniper": false,
       "apCost": 10,
-      "reloadAp": 6,
+      "reloadAp": 5,
       "pen": 20,
       "charges": 1,
       "ammoType": "medium",
@@ -7016,7 +7110,6 @@
       "durability": 60,
       "tags": [
         "firearm",
-        "machine_gun",
         "prehistoric",
         "one_shot",
         "improvised"
@@ -7043,7 +7136,7 @@
       "spread": 66,
       "sniper": true,
       "apCost": 18,
-      "reloadAp": 8,
+      "reloadAp": 6,
       "pen": 32,
       "charges": 1,
       "ammoType": "medium",
@@ -7293,7 +7386,14 @@
         "scarecrow",
         "light"
       ],
-      "setId": "scarecrow"
+      "setId": "scarecrow",
+      "energyArmor": {
+        "head": 6,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 2
     },
     {
       "id": "scarecrow_shirt",
@@ -7322,7 +7422,14 @@
         "scarecrow",
         "light"
       ],
-      "setId": "scarecrow"
+      "setId": "scarecrow",
+      "energyArmor": {
+        "head": 0,
+        "torso": 12,
+        "arms": 3,
+        "legs": 0
+      },
+      "radiationProtection": 2
     },
     {
       "id": "scarecrow_coat",
@@ -7351,7 +7458,14 @@
         "scarecrow",
         "light"
       ],
-      "setId": "scarecrow"
+      "setId": "scarecrow",
+      "energyArmor": {
+        "head": 0,
+        "torso": 9,
+        "arms": 5,
+        "legs": 5
+      },
+      "radiationProtection": 2
     },
     {
       "id": "scarecrow_trousers",
@@ -7380,7 +7494,14 @@
         "scarecrow",
         "light"
       ],
-      "setId": "scarecrow"
+      "setId": "scarecrow",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "radiationProtection": 2
     },
     {
       "id": "scarecrow_boots",
@@ -7409,7 +7530,14 @@
         "scarecrow",
         "light"
       ],
-      "setId": "scarecrow"
+      "setId": "scarecrow",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 1
+      },
+      "radiationProtection": 2
     },
     {
       "id": "drifter_cap",
@@ -7438,7 +7566,14 @@
         "drifter",
         "medium"
       ],
-      "setId": "drifter"
+      "setId": "drifter",
+      "energyArmor": {
+        "head": 8,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 2
     },
     {
       "id": "drifter_vest",
@@ -7467,7 +7602,14 @@
         "drifter",
         "medium"
       ],
-      "setId": "drifter"
+      "setId": "drifter",
+      "energyArmor": {
+        "head": 0,
+        "torso": 14,
+        "arms": 4,
+        "legs": 0
+      },
+      "radiationProtection": 2
     },
     {
       "id": "drifter_coat",
@@ -7496,7 +7638,14 @@
         "drifter",
         "medium"
       ],
-      "setId": "drifter"
+      "setId": "drifter",
+      "energyArmor": {
+        "head": 0,
+        "torso": 11,
+        "arms": 6,
+        "legs": 6
+      },
+      "radiationProtection": 2
     },
     {
       "id": "drifter_trousers",
@@ -7525,7 +7674,14 @@
         "drifter",
         "medium"
       ],
-      "setId": "drifter"
+      "setId": "drifter",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "radiationProtection": 2
     },
     {
       "id": "drifter_boots",
@@ -7554,7 +7710,14 @@
         "drifter",
         "medium"
       ],
-      "setId": "drifter"
+      "setId": "drifter",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 2
+      },
+      "radiationProtection": 2
     },
     {
       "id": "scrapper_helmet",
@@ -7583,7 +7746,14 @@
         "scrapper",
         "heavy"
       ],
-      "setId": "scrapper"
+      "setId": "scrapper",
+      "energyArmor": {
+        "head": 7,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "scrapper_vest",
@@ -7612,7 +7782,14 @@
         "scrapper",
         "heavy"
       ],
-      "setId": "scrapper"
+      "setId": "scrapper",
+      "energyArmor": {
+        "head": 0,
+        "torso": 13,
+        "arms": 4,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "scrapper_coat",
@@ -7641,7 +7818,14 @@
         "scrapper",
         "heavy"
       ],
-      "setId": "scrapper"
+      "setId": "scrapper",
+      "energyArmor": {
+        "head": 0,
+        "torso": 10,
+        "arms": 6,
+        "legs": 6
+      },
+      "radiationProtection": 3
     },
     {
       "id": "scrapper_trousers",
@@ -7670,7 +7854,14 @@
         "scrapper",
         "heavy"
       ],
-      "setId": "scrapper"
+      "setId": "scrapper",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "radiationProtection": 3
     },
     {
       "id": "scrapper_boots",
@@ -7699,7 +7890,14 @@
         "scrapper",
         "heavy"
       ],
-      "setId": "scrapper"
+      "setId": "scrapper",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 2
+      },
+      "radiationProtection": 3
     },
     {
       "id": "fox_hood",
@@ -7728,7 +7926,14 @@
         "fox",
         "light"
       ],
-      "setId": "fox"
+      "setId": "fox",
+      "energyArmor": {
+        "head": 13,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "fox_vest",
@@ -7757,7 +7962,14 @@
         "fox",
         "light"
       ],
-      "setId": "fox"
+      "setId": "fox",
+      "energyArmor": {
+        "head": 0,
+        "torso": 23,
+        "arms": 7,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "fox_cloak",
@@ -7786,7 +7998,14 @@
         "fox",
         "light"
       ],
-      "setId": "fox"
+      "setId": "fox",
+      "energyArmor": {
+        "head": 0,
+        "torso": 18,
+        "arms": 9,
+        "legs": 9
+      },
+      "radiationProtection": 3
     },
     {
       "id": "fox_trousers",
@@ -7815,7 +8034,14 @@
         "fox",
         "light"
       ],
-      "setId": "fox"
+      "setId": "fox",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 9
+      },
+      "radiationProtection": 3
     },
     {
       "id": "fox_boots",
@@ -7844,7 +8070,14 @@
         "fox",
         "light"
       ],
-      "setId": "fox"
+      "setId": "fox",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 3
+      },
+      "radiationProtection": 3
     },
     {
       "id": "nomad_mask",
@@ -7873,7 +8106,14 @@
         "nomad",
         "medium"
       ],
-      "setId": "nomad"
+      "setId": "nomad",
+      "energyArmor": {
+        "head": 15,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "nomad_vest",
@@ -7902,7 +8142,14 @@
         "nomad",
         "medium"
       ],
-      "setId": "nomad"
+      "setId": "nomad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 28,
+        "arms": 8,
+        "legs": 0
+      },
+      "radiationProtection": 3
     },
     {
       "id": "nomad_coat",
@@ -7931,7 +8178,14 @@
         "nomad",
         "medium"
       ],
-      "setId": "nomad"
+      "setId": "nomad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 22,
+        "arms": 11,
+        "legs": 11
+      },
+      "radiationProtection": 3
     },
     {
       "id": "nomad_trousers",
@@ -7960,7 +8214,14 @@
         "nomad",
         "medium"
       ],
-      "setId": "nomad"
+      "setId": "nomad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "radiationProtection": 3
     },
     {
       "id": "nomad_boots",
@@ -7989,7 +8250,14 @@
         "nomad",
         "medium"
       ],
-      "setId": "nomad"
+      "setId": "nomad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "radiationProtection": 3
     },
     {
       "id": "bear_hood",
@@ -8018,7 +8286,14 @@
         "bear",
         "heavy"
       ],
-      "setId": "bear"
+      "setId": "bear",
+      "energyArmor": {
+        "head": 15,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 4
     },
     {
       "id": "bear_vest",
@@ -8047,7 +8322,14 @@
         "bear",
         "heavy"
       ],
-      "setId": "bear"
+      "setId": "bear",
+      "energyArmor": {
+        "head": 0,
+        "torso": 27,
+        "arms": 8,
+        "legs": 0
+      },
+      "radiationProtection": 4
     },
     {
       "id": "bear_coat",
@@ -8076,7 +8358,14 @@
         "bear",
         "heavy"
       ],
-      "setId": "bear"
+      "setId": "bear",
+      "energyArmor": {
+        "head": 0,
+        "torso": 21,
+        "arms": 10,
+        "legs": 10
+      },
+      "radiationProtection": 4
     },
     {
       "id": "bear_trousers",
@@ -8105,7 +8394,14 @@
         "bear",
         "heavy"
       ],
-      "setId": "bear"
+      "setId": "bear",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 11
+      },
+      "radiationProtection": 4
     },
     {
       "id": "bear_boots",
@@ -8134,7 +8430,14 @@
         "bear",
         "heavy"
       ],
-      "setId": "bear"
+      "setId": "bear",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "radiationProtection": 4
     },
     {
       "id": "shade_hood",
@@ -8164,7 +8467,14 @@
         "shade",
         "light"
       ],
-      "setId": "shade"
+      "setId": "shade",
+      "energyArmor": {
+        "head": 18,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 4
     },
     {
       "id": "shade_vest",
@@ -8194,7 +8504,14 @@
         "shade",
         "light"
       ],
-      "setId": "shade"
+      "setId": "shade",
+      "energyArmor": {
+        "head": 0,
+        "torso": 33,
+        "arms": 10,
+        "legs": 0
+      },
+      "radiationProtection": 4
     },
     {
       "id": "shade_cloak",
@@ -8224,7 +8541,14 @@
         "shade",
         "light"
       ],
-      "setId": "shade"
+      "setId": "shade",
+      "energyArmor": {
+        "head": 0,
+        "torso": 28,
+        "arms": 14,
+        "legs": 14
+      },
+      "radiationProtection": 4
     },
     {
       "id": "shade_trousers",
@@ -8254,7 +8578,14 @@
         "shade",
         "light"
       ],
-      "setId": "shade"
+      "setId": "shade",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 14
+      },
+      "radiationProtection": 4
     },
     {
       "id": "shade_boots",
@@ -8284,7 +8615,14 @@
         "shade",
         "light"
       ],
-      "setId": "shade"
+      "setId": "shade",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "radiationProtection": 4
     },
     {
       "id": "caravaner_cap",
@@ -8313,7 +8651,14 @@
         "caravaner",
         "medium"
       ],
-      "setId": "caravaner"
+      "setId": "caravaner",
+      "energyArmor": {
+        "head": 23,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "caravaner_vest",
@@ -8342,7 +8687,14 @@
         "caravaner",
         "medium"
       ],
-      "setId": "caravaner"
+      "setId": "caravaner",
+      "energyArmor": {
+        "head": 0,
+        "torso": 42,
+        "arms": 13,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "caravaner_coat",
@@ -8371,7 +8723,14 @@
         "caravaner",
         "medium"
       ],
-      "setId": "caravaner"
+      "setId": "caravaner",
+      "energyArmor": {
+        "head": 0,
+        "torso": 34,
+        "arms": 17,
+        "legs": 17
+      },
+      "radiationProtection": 5
     },
     {
       "id": "caravaner_trousers",
@@ -8400,7 +8759,14 @@
         "caravaner",
         "medium"
       ],
-      "setId": "caravaner"
+      "setId": "caravaner",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "radiationProtection": 5
     },
     {
       "id": "caravaner_boots",
@@ -8429,7 +8795,14 @@
         "caravaner",
         "medium"
       ],
-      "setId": "caravaner"
+      "setId": "caravaner",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "radiationProtection": 5
     },
     {
       "id": "smith_mask",
@@ -8459,7 +8832,14 @@
         "smith",
         "heavy"
       ],
-      "setId": "smith"
+      "setId": "smith",
+      "energyArmor": {
+        "head": 22,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "smith_apron",
@@ -8489,7 +8869,14 @@
         "smith",
         "heavy"
       ],
-      "setId": "smith"
+      "setId": "smith",
+      "energyArmor": {
+        "head": 0,
+        "torso": 40,
+        "arms": 12,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "smith_coat",
@@ -8519,7 +8906,14 @@
         "smith",
         "heavy"
       ],
-      "setId": "smith"
+      "setId": "smith",
+      "energyArmor": {
+        "head": 0,
+        "torso": 31,
+        "arms": 16,
+        "legs": 16
+      },
+      "radiationProtection": 6
     },
     {
       "id": "smith_trousers",
@@ -8549,7 +8943,14 @@
         "smith",
         "heavy"
       ],
-      "setId": "smith"
+      "setId": "smith",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 17
+      },
+      "radiationProtection": 6
     },
     {
       "id": "smith_boots",
@@ -8579,7 +8980,14 @@
         "smith",
         "heavy"
       ],
-      "setId": "smith"
+      "setId": "smith",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "radiationProtection": 6
     },
     {
       "id": "scout_hood",
@@ -8609,7 +9017,14 @@
         "scout",
         "light"
       ],
-      "setId": "scout"
+      "setId": "scout",
+      "energyArmor": {
+        "head": 25,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "scout_vest",
@@ -8639,7 +9054,14 @@
         "scout",
         "light"
       ],
-      "setId": "scout"
+      "setId": "scout",
+      "energyArmor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 14,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "scout_jacket",
@@ -8669,7 +9091,14 @@
         "scout",
         "light"
       ],
-      "setId": "scout"
+      "setId": "scout",
+      "energyArmor": {
+        "head": 0,
+        "torso": 36,
+        "arms": 18,
+        "legs": 18
+      },
+      "radiationProtection": 5
     },
     {
       "id": "scout_trousers",
@@ -8699,7 +9128,14 @@
         "scout",
         "light"
       ],
-      "setId": "scout"
+      "setId": "scout",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "radiationProtection": 5
     },
     {
       "id": "scout_boots",
@@ -8729,7 +9165,14 @@
         "scout",
         "light"
       ],
-      "setId": "scout"
+      "setId": "scout",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 6
+      },
+      "radiationProtection": 5
     },
     {
       "id": "soldier_helmet",
@@ -8758,7 +9201,14 @@
         "soldier",
         "medium"
       ],
-      "setId": "soldier"
+      "setId": "soldier",
+      "energyArmor": {
+        "head": 31,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "soldier_vest",
@@ -8787,7 +9237,14 @@
         "soldier",
         "medium"
       ],
-      "setId": "soldier"
+      "setId": "soldier",
+      "energyArmor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 17,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "soldier_coat",
@@ -8816,7 +9273,14 @@
         "soldier",
         "medium"
       ],
-      "setId": "soldier"
+      "setId": "soldier",
+      "energyArmor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 22,
+        "legs": 22
+      },
+      "radiationProtection": 6
     },
     {
       "id": "soldier_trousers",
@@ -8845,7 +9309,14 @@
         "soldier",
         "medium"
       ],
-      "setId": "soldier"
+      "setId": "soldier",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "radiationProtection": 6
     },
     {
       "id": "soldier_boots",
@@ -8874,7 +9345,14 @@
         "soldier",
         "medium"
       ],
-      "setId": "soldier"
+      "setId": "soldier",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "radiationProtection": 6
     },
     {
       "id": "assault_helmet",
@@ -8904,7 +9382,14 @@
         "assault",
         "heavy"
       ],
-      "setId": "assault"
+      "setId": "assault",
+      "energyArmor": {
+        "head": 29,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "assault_vest",
@@ -8934,7 +9419,14 @@
         "assault",
         "heavy"
       ],
-      "setId": "assault"
+      "setId": "assault",
+      "energyArmor": {
+        "head": 0,
+        "torso": 53,
+        "arms": 16,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "assault_coat",
@@ -8964,7 +9456,14 @@
         "assault",
         "heavy"
       ],
-      "setId": "assault"
+      "setId": "assault",
+      "energyArmor": {
+        "head": 0,
+        "torso": 42,
+        "arms": 21,
+        "legs": 21
+      },
+      "radiationProtection": 7
     },
     {
       "id": "assault_trousers",
@@ -8994,7 +9493,14 @@
         "assault",
         "heavy"
       ],
-      "setId": "assault"
+      "setId": "assault",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 22
+      },
+      "radiationProtection": 7
     },
     {
       "id": "assault_boots",
@@ -9024,7 +9530,14 @@
         "assault",
         "heavy"
       ],
-      "setId": "assault"
+      "setId": "assault",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "radiationProtection": 7
     },
     {
       "id": "ghillie_hood",
@@ -9054,7 +9567,14 @@
         "ghillie",
         "light"
       ],
-      "setId": "ghillie"
+      "setId": "ghillie",
+      "energyArmor": {
+        "head": 31,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "ghillie_vest",
@@ -9084,7 +9604,14 @@
         "ghillie",
         "light"
       ],
-      "setId": "ghillie"
+      "setId": "ghillie",
+      "energyArmor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 17,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "ghillie_cloak",
@@ -9114,7 +9641,14 @@
         "ghillie",
         "light"
       ],
-      "setId": "ghillie"
+      "setId": "ghillie",
+      "energyArmor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 23,
+        "legs": 23
+      },
+      "radiationProtection": 6
     },
     {
       "id": "ghillie_trousers",
@@ -9144,7 +9678,14 @@
         "ghillie",
         "light"
       ],
-      "setId": "ghillie"
+      "setId": "ghillie",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 24
+      },
+      "radiationProtection": 6
     },
     {
       "id": "ghillie_boots",
@@ -9174,7 +9715,14 @@
         "ghillie",
         "light"
       ],
-      "setId": "ghillie"
+      "setId": "ghillie",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "radiationProtection": 6
     },
     {
       "id": "operator_helmet",
@@ -9203,7 +9751,14 @@
         "operator",
         "medium"
       ],
-      "setId": "operator"
+      "setId": "operator",
+      "energyArmor": {
+        "head": 39,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "operator_vest",
@@ -9232,7 +9787,14 @@
         "operator",
         "medium"
       ],
-      "setId": "operator"
+      "setId": "operator",
+      "energyArmor": {
+        "head": 0,
+        "torso": 70,
+        "arms": 21,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "operator_jacket",
@@ -9261,7 +9823,14 @@
         "operator",
         "medium"
       ],
-      "setId": "operator"
+      "setId": "operator",
+      "energyArmor": {
+        "head": 0,
+        "torso": 56,
+        "arms": 28,
+        "legs": 28
+      },
+      "radiationProtection": 7
     },
     {
       "id": "operator_trousers",
@@ -9290,7 +9859,14 @@
         "operator",
         "medium"
       ],
-      "setId": "operator"
+      "setId": "operator",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 29
+      },
+      "radiationProtection": 7
     },
     {
       "id": "operator_boots",
@@ -9319,7 +9895,14 @@
         "operator",
         "medium"
       ],
-      "setId": "operator"
+      "setId": "operator",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 10
+      },
+      "radiationProtection": 7
     },
     {
       "id": "ironclad_helmet",
@@ -9349,7 +9932,14 @@
         "ironclad",
         "heavy"
       ],
-      "setId": "ironclad"
+      "setId": "ironclad",
+      "energyArmor": {
+        "head": 36,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "ironclad_vest",
@@ -9379,7 +9969,14 @@
         "ironclad",
         "heavy"
       ],
-      "setId": "ironclad"
+      "setId": "ironclad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 66,
+        "arms": 20,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "ironclad_coat",
@@ -9409,7 +10006,14 @@
         "ironclad",
         "heavy"
       ],
-      "setId": "ironclad"
+      "setId": "ironclad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 53,
+        "arms": 27,
+        "legs": 27
+      },
+      "radiationProtection": 9
     },
     {
       "id": "ironclad_trousers",
@@ -9439,7 +10043,14 @@
         "ironclad",
         "heavy"
       ],
-      "setId": "ironclad"
+      "setId": "ironclad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 28
+      },
+      "radiationProtection": 9
     },
     {
       "id": "ironclad_boots",
@@ -9469,7 +10080,14 @@
         "ironclad",
         "heavy"
       ],
-      "setId": "ironclad"
+      "setId": "ironclad",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 9
+      },
+      "radiationProtection": 9
     },
     {
       "id": "pathfinder_hood",
@@ -9499,7 +10117,14 @@
         "pathfinder",
         "light"
       ],
-      "setId": "pathfinder"
+      "setId": "pathfinder",
+      "energyArmor": {
+        "head": 40,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "pathfinder_vest",
@@ -9529,7 +10154,14 @@
         "pathfinder",
         "light"
       ],
-      "setId": "pathfinder"
+      "setId": "pathfinder",
+      "energyArmor": {
+        "head": 0,
+        "torso": 72,
+        "arms": 22,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "pathfinder_cloak",
@@ -9559,7 +10191,14 @@
         "pathfinder",
         "light"
       ],
-      "setId": "pathfinder"
+      "setId": "pathfinder",
+      "energyArmor": {
+        "head": 0,
+        "torso": 57,
+        "arms": 29,
+        "legs": 29
+      },
+      "radiationProtection": 7
     },
     {
       "id": "pathfinder_trousers",
@@ -9589,7 +10228,14 @@
         "pathfinder",
         "light"
       ],
-      "setId": "pathfinder"
+      "setId": "pathfinder",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 30
+      },
+      "radiationProtection": 7
     },
     {
       "id": "pathfinder_boots",
@@ -9619,7 +10265,14 @@
         "pathfinder",
         "light"
       ],
-      "setId": "pathfinder"
+      "setId": "pathfinder",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 10
+      },
+      "radiationProtection": 7
     },
     {
       "id": "raider_helmet",
@@ -9648,7 +10301,14 @@
         "raider",
         "medium"
       ],
-      "setId": "raider"
+      "setId": "raider",
+      "energyArmor": {
+        "head": 50,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 8
     },
     {
       "id": "raider_vest",
@@ -9677,7 +10337,14 @@
         "raider",
         "medium"
       ],
-      "setId": "raider"
+      "setId": "raider",
+      "energyArmor": {
+        "head": 0,
+        "torso": 90,
+        "arms": 27,
+        "legs": 0
+      },
+      "radiationProtection": 8
     },
     {
       "id": "raider_coat",
@@ -9706,7 +10373,14 @@
         "raider",
         "medium"
       ],
-      "setId": "raider"
+      "setId": "raider",
+      "energyArmor": {
+        "head": 0,
+        "torso": 72,
+        "arms": 36,
+        "legs": 36
+      },
+      "radiationProtection": 8
     },
     {
       "id": "raider_trousers",
@@ -9735,7 +10409,14 @@
         "raider",
         "medium"
       ],
-      "setId": "raider"
+      "setId": "raider",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 38
+      },
+      "radiationProtection": 8
     },
     {
       "id": "raider_boots",
@@ -9764,7 +10445,14 @@
         "raider",
         "medium"
       ],
-      "setId": "raider"
+      "setId": "raider",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 13
+      },
+      "radiationProtection": 8
     },
     {
       "id": "titan_helmet",
@@ -9795,7 +10483,14 @@
         "titan",
         "heavy"
       ],
-      "setId": "titan"
+      "setId": "titan",
+      "energyArmor": {
+        "head": 47,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 10
     },
     {
       "id": "titan_vest",
@@ -9826,7 +10521,14 @@
         "titan",
         "heavy"
       ],
-      "setId": "titan"
+      "setId": "titan",
+      "energyArmor": {
+        "head": 0,
+        "torso": 85,
+        "arms": 26,
+        "legs": 0
+      },
+      "radiationProtection": 10
     },
     {
       "id": "titan_cuirass",
@@ -9857,7 +10559,14 @@
         "titan",
         "heavy"
       ],
-      "setId": "titan"
+      "setId": "titan",
+      "energyArmor": {
+        "head": 0,
+        "torso": 68,
+        "arms": 34,
+        "legs": 34
+      },
+      "radiationProtection": 10
     },
     {
       "id": "titan_trousers",
@@ -9888,7 +10597,14 @@
         "titan",
         "heavy"
       ],
-      "setId": "titan"
+      "setId": "titan",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 36
+      },
+      "radiationProtection": 10
     },
     {
       "id": "titan_boots",
@@ -9919,7 +10635,14 @@
         "titan",
         "heavy"
       ],
-      "setId": "titan"
+      "setId": "titan",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "radiationProtection": 10
     },
     {
       "id": "ghost_hood",
@@ -9949,7 +10672,14 @@
         "ghost",
         "light"
       ],
-      "setId": "ghost"
+      "setId": "ghost",
+      "energyArmor": {
+        "head": 51,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 8
     },
     {
       "id": "ghost_vest",
@@ -9979,7 +10709,14 @@
         "ghost",
         "light"
       ],
-      "setId": "ghost"
+      "setId": "ghost",
+      "energyArmor": {
+        "head": 0,
+        "torso": 93,
+        "arms": 28,
+        "legs": 0
+      },
+      "radiationProtection": 8
     },
     {
       "id": "ghost_cloak",
@@ -10009,7 +10746,14 @@
         "ghost",
         "light"
       ],
-      "setId": "ghost"
+      "setId": "ghost",
+      "energyArmor": {
+        "head": 0,
+        "torso": 74,
+        "arms": 37,
+        "legs": 37
+      },
+      "radiationProtection": 8
     },
     {
       "id": "ghost_trousers",
@@ -10039,7 +10783,14 @@
         "ghost",
         "light"
       ],
-      "setId": "ghost"
+      "setId": "ghost",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 39
+      },
+      "radiationProtection": 8
     },
     {
       "id": "ghost_boots",
@@ -10069,7 +10820,14 @@
         "ghost",
         "light"
       ],
-      "setId": "ghost"
+      "setId": "ghost",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 13
+      },
+      "radiationProtection": 8
     },
     {
       "id": "centurion_helmet",
@@ -10098,7 +10856,14 @@
         "centurion",
         "medium"
       ],
-      "setId": "centurion"
+      "setId": "centurion",
+      "energyArmor": {
+        "head": 63,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "centurion_vest",
@@ -10127,7 +10892,14 @@
         "centurion",
         "medium"
       ],
-      "setId": "centurion"
+      "setId": "centurion",
+      "energyArmor": {
+        "head": 0,
+        "torso": 115,
+        "arms": 35,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "centurion_coat",
@@ -10156,7 +10928,14 @@
         "centurion",
         "medium"
       ],
-      "setId": "centurion"
+      "setId": "centurion",
+      "energyArmor": {
+        "head": 0,
+        "torso": 92,
+        "arms": 46,
+        "legs": 46
+      },
+      "radiationProtection": 9
     },
     {
       "id": "centurion_trousers",
@@ -10185,7 +10964,14 @@
         "centurion",
         "medium"
       ],
-      "setId": "centurion"
+      "setId": "centurion",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 48
+      },
+      "radiationProtection": 9
     },
     {
       "id": "centurion_boots",
@@ -10214,7 +11000,14 @@
         "centurion",
         "medium"
       ],
-      "setId": "centurion"
+      "setId": "centurion",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "radiationProtection": 9
     },
     {
       "id": "fortress_helmet",
@@ -10245,7 +11038,14 @@
         "fortress",
         "heavy"
       ],
-      "setId": "fortress"
+      "setId": "fortress",
+      "energyArmor": {
+        "head": 59,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 12
     },
     {
       "id": "fortress_vest",
@@ -10276,7 +11076,14 @@
         "fortress",
         "heavy"
       ],
-      "setId": "fortress"
+      "setId": "fortress",
+      "energyArmor": {
+        "head": 0,
+        "torso": 108,
+        "arms": 33,
+        "legs": 0
+      },
+      "radiationProtection": 12
     },
     {
       "id": "fortress_coat",
@@ -10307,7 +11114,14 @@
         "fortress",
         "heavy"
       ],
-      "setId": "fortress"
+      "setId": "fortress",
+      "energyArmor": {
+        "head": 0,
+        "torso": 87,
+        "arms": 43,
+        "legs": 43
+      },
+      "radiationProtection": 12
     },
     {
       "id": "fortress_trousers",
@@ -10338,7 +11152,14 @@
         "fortress",
         "heavy"
       ],
-      "setId": "fortress"
+      "setId": "fortress",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 46
+      },
+      "radiationProtection": 12
     },
     {
       "id": "fortress_boots",
@@ -10369,7 +11190,14 @@
         "fortress",
         "heavy"
       ],
-      "setId": "fortress"
+      "setId": "fortress",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 15
+      },
+      "radiationProtection": 12
     },
     {
       "id": "phantom_hood",
@@ -10399,7 +11227,14 @@
         "phantom",
         "light"
       ],
-      "setId": "phantom"
+      "setId": "phantom",
+      "energyArmor": {
+        "head": 62,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 10
     },
     {
       "id": "phantom_vest",
@@ -10429,7 +11264,14 @@
         "phantom",
         "light"
       ],
-      "setId": "phantom"
+      "setId": "phantom",
+      "energyArmor": {
+        "head": 0,
+        "torso": 113,
+        "arms": 33,
+        "legs": 0
+      },
+      "radiationProtection": 10
     },
     {
       "id": "phantom_cloak",
@@ -10459,7 +11301,14 @@
         "phantom",
         "light"
       ],
-      "setId": "phantom"
+      "setId": "phantom",
+      "energyArmor": {
+        "head": 0,
+        "torso": 90,
+        "arms": 45,
+        "legs": 45
+      },
+      "radiationProtection": 10
     },
     {
       "id": "phantom_trousers",
@@ -10489,7 +11338,14 @@
         "phantom",
         "light"
       ],
-      "setId": "phantom"
+      "setId": "phantom",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 47
+      },
+      "radiationProtection": 10
     },
     {
       "id": "phantom_boots",
@@ -10519,7 +11375,14 @@
         "phantom",
         "light"
       ],
-      "setId": "phantom"
+      "setId": "phantom",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "radiationProtection": 10
     },
     {
       "id": "prototype_helmet",
@@ -10548,7 +11411,14 @@
         "prototype",
         "medium"
       ],
-      "setId": "prototype"
+      "setId": "prototype",
+      "energyArmor": {
+        "head": 77,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 11
     },
     {
       "id": "prototype_vest",
@@ -10577,7 +11447,14 @@
         "prototype",
         "medium"
       ],
-      "setId": "prototype"
+      "setId": "prototype",
+      "energyArmor": {
+        "head": 0,
+        "torso": 140,
+        "arms": 42,
+        "legs": 0
+      },
+      "radiationProtection": 11
     },
     {
       "id": "prototype_coat",
@@ -10606,7 +11483,14 @@
         "prototype",
         "medium"
       ],
-      "setId": "prototype"
+      "setId": "prototype",
+      "energyArmor": {
+        "head": 0,
+        "torso": 112,
+        "arms": 56,
+        "legs": 56
+      },
+      "radiationProtection": 11
     },
     {
       "id": "prototype_trousers",
@@ -10635,7 +11519,14 @@
         "prototype",
         "medium"
       ],
-      "setId": "prototype"
+      "setId": "prototype",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 59
+      },
+      "radiationProtection": 11
     },
     {
       "id": "prototype_boots",
@@ -10664,7 +11555,14 @@
         "prototype",
         "medium"
       ],
-      "setId": "prototype"
+      "setId": "prototype",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 20
+      },
+      "radiationProtection": 11
     },
     {
       "id": "colossus_helmet",
@@ -10695,7 +11593,14 @@
         "colossus",
         "heavy"
       ],
-      "setId": "colossus"
+      "setId": "colossus",
+      "energyArmor": {
+        "head": 73,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 13
     },
     {
       "id": "colossus_vest",
@@ -10726,7 +11631,14 @@
         "colossus",
         "heavy"
       ],
-      "setId": "colossus"
+      "setId": "colossus",
+      "energyArmor": {
+        "head": 0,
+        "torso": 132,
+        "arms": 40,
+        "legs": 0
+      },
+      "radiationProtection": 13
     },
     {
       "id": "colossus_armor",
@@ -10757,7 +11669,14 @@
         "colossus",
         "heavy"
       ],
-      "setId": "colossus"
+      "setId": "colossus",
+      "energyArmor": {
+        "head": 0,
+        "torso": 106,
+        "arms": 53,
+        "legs": 53
+      },
+      "radiationProtection": 13
     },
     {
       "id": "colossus_trousers",
@@ -10788,7 +11707,14 @@
         "colossus",
         "heavy"
       ],
-      "setId": "colossus"
+      "setId": "colossus",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 55
+      },
+      "radiationProtection": 13
     },
     {
       "id": "colossus_boots",
@@ -10819,7 +11745,14 @@
         "colossus",
         "heavy"
       ],
-      "setId": "colossus"
+      "setId": "colossus",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "radiationProtection": 13
     },
     {
       "id": "recipe_ghillie_hood",
@@ -12405,8 +13338,8 @@
       "range": 3,
       "spread": 55,
       "sniper": false,
-      "apCost": 8,
-      "reloadAp": 4,
+      "apCost": 9,
+      "reloadAp": 6,
       "pen": 16,
       "charges": 6,
       "ammoType": "energy",
@@ -12420,7 +13353,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "laser"
       ],
       "factionRep": 0
     },
@@ -12445,7 +13379,7 @@
       "spread": 55,
       "sniper": false,
       "apCost": 9,
-      "reloadAp": 4,
+      "reloadAp": 6,
       "pen": 26,
       "charges": 8,
       "ammoType": "energy",
@@ -12459,7 +13393,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "plasma"
       ],
       "factionRep": 0
     },
@@ -12483,8 +13418,8 @@
       "range": 5,
       "spread": 55,
       "sniper": false,
-      "apCost": 10,
-      "reloadAp": 5,
+      "apCost": 9,
+      "reloadAp": 6,
       "pen": 32,
       "charges": 10,
       "ammoType": "energy",
@@ -12498,7 +13433,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "laser"
       ],
       "factionRep": 0
     },
@@ -12523,7 +13459,7 @@
       "spread": 55,
       "sniper": false,
       "apCost": 9,
-      "reloadAp": 5,
+      "reloadAp": 6,
       "pen": 30,
       "charges": 12,
       "ammoType": "energy",
@@ -12537,7 +13473,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "plasma"
       ],
       "factionRep": 0
     },
@@ -12561,8 +13498,8 @@
       "range": 7,
       "spread": 55,
       "sniper": false,
-      "apCost": 11,
-      "reloadAp": 5,
+      "apCost": 9,
+      "reloadAp": 6,
       "pen": 42,
       "charges": 8,
       "ammoType": "energy",
@@ -12577,7 +13514,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "laser"
       ],
       "factionRep": 0
     },
@@ -12601,7 +13539,7 @@
       "range": 5,
       "spread": 55,
       "sniper": false,
-      "apCost": 13,
+      "apCost": 9,
       "reloadAp": 6,
       "pen": 60,
       "charges": 6,
@@ -12616,7 +13554,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "plasma"
       ],
       "factionRep": 0
     },
@@ -12640,7 +13579,7 @@
       "range": 6,
       "spread": 55,
       "sniper": false,
-      "apCost": 12,
+      "apCost": 9,
       "reloadAp": 6,
       "pen": 70,
       "charges": 4,
@@ -12656,7 +13595,8 @@
       "tags": [
         "energy",
         "firearm",
-        "neon"
+        "neon",
+        "plasma"
       ],
       "factionRep": 0
     },
@@ -12674,17 +13614,17 @@
       "weight": 7,
       "level": 3,
       "damage": {
-        "min": 22,
-        "max": 32
+        "min": 44,
+        "max": 64
       },
       "range": 8,
       "spread": 70,
       "sniper": true,
-      "apCost": 12,
+      "apCost": 18,
       "reloadAp": 6,
       "pen": 36,
       "charges": 5,
-      "ammoType": "heavy",
+      "ammoType": "rail",
       "burst": 1,
       "requirements": {
         "level": 9,
@@ -12713,17 +13653,17 @@
       "weight": 8.5,
       "level": 4,
       "damage": {
-        "min": 30,
-        "max": 42
+        "min": 60,
+        "max": 84
       },
       "range": 9,
       "spread": 70,
       "sniper": true,
-      "apCost": 14,
+      "apCost": 18,
       "reloadAp": 6,
       "pen": 46,
       "charges": 5,
-      "ammoType": "heavy",
+      "ammoType": "rail",
       "burst": 1,
       "requirements": {
         "level": 11,
@@ -12752,17 +13692,17 @@
       "weight": 9,
       "level": 5,
       "damage": {
-        "min": 38,
-        "max": 54
+        "min": 76,
+        "max": 108
       },
       "range": 10,
       "spread": 70,
       "sniper": true,
-      "apCost": 15,
-      "reloadAp": 7,
+      "apCost": 18,
+      "reloadAp": 6,
       "pen": 56,
       "charges": 5,
-      "ammoType": "heavy",
+      "ammoType": "rail",
       "burst": 1,
       "requirements": {
         "level": 14,
@@ -12792,17 +13732,17 @@
       "weight": 13,
       "level": 8,
       "damage": {
-        "min": 55,
-        "max": 80
+        "min": 110,
+        "max": 160
       },
       "range": 12,
       "spread": 70,
       "sniper": true,
       "apCost": 18,
-      "reloadAp": 8,
+      "reloadAp": 6,
       "pen": 75,
       "charges": 3,
-      "ammoType": "heavy",
+      "ammoType": "rail",
       "burst": 1,
       "requirements": {
         "level": 22,
@@ -15735,7 +16675,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 50,
       "charges": 1,
       "ammoType": "rocket",
@@ -15776,7 +16716,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 60,
       "charges": 1,
       "ammoType": "rocket",
@@ -15817,7 +16757,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 68,
       "charges": 1,
       "ammoType": "rocket",
@@ -15858,7 +16798,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 78,
       "charges": 1,
       "ammoType": "rocket",
@@ -15899,7 +16839,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 85,
       "charges": 1,
       "ammoType": "rocket",
@@ -15940,7 +16880,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 10,
+      "reloadAp": 7,
       "pen": 90,
       "charges": 1,
       "ammoType": "rocket",
@@ -16063,7 +17003,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 50,
       "charges": 1,
       "ammoType": "rocket",
@@ -16104,7 +17044,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 60,
       "charges": 1,
       "ammoType": "rocket",
@@ -16145,7 +17085,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 68,
       "charges": 1,
       "ammoType": "rocket",
@@ -16186,7 +17126,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 78,
       "charges": 1,
       "ammoType": "rocket",
@@ -16227,7 +17167,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 85,
       "charges": 1,
       "ammoType": "rocket",
@@ -16268,7 +17208,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 10,
+      "reloadAp": 7,
       "pen": 90,
       "charges": 1,
       "ammoType": "rocket",
@@ -16391,7 +17331,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 50,
       "charges": 1,
       "ammoType": "rocket",
@@ -16432,7 +17372,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 60,
       "charges": 1,
       "ammoType": "rocket",
@@ -16473,7 +17413,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 68,
       "charges": 1,
       "ammoType": "rocket",
@@ -16514,7 +17454,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 78,
       "charges": 1,
       "ammoType": "rocket",
@@ -16555,7 +17495,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 85,
       "charges": 1,
       "ammoType": "rocket",
@@ -16596,7 +17536,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 10,
+      "reloadAp": 7,
       "pen": 90,
       "charges": 1,
       "ammoType": "rocket",
@@ -16719,7 +17659,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 50,
       "charges": 1,
       "ammoType": "rocket",
@@ -16760,7 +17700,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 60,
       "charges": 1,
       "ammoType": "rocket",
@@ -16801,7 +17741,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 8,
+      "reloadAp": 7,
       "pen": 68,
       "charges": 1,
       "ammoType": "rocket",
@@ -16842,7 +17782,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 78,
       "charges": 1,
       "ammoType": "rocket",
@@ -16883,7 +17823,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 9,
+      "reloadAp": 7,
       "pen": 85,
       "charges": 1,
       "ammoType": "rocket",
@@ -16924,7 +17864,7 @@
       "spread": 45,
       "sniper": false,
       "apCost": 15,
-      "reloadAp": 10,
+      "reloadAp": 7,
       "pen": 90,
       "charges": 1,
       "ammoType": "rocket",
@@ -16958,17 +17898,17 @@
       "weight": 10,
       "level": 6,
       "damage": {
-        "min": 46,
-        "max": 66
+        "min": 92,
+        "max": 132
       },
       "range": 11,
       "spread": 65,
       "sniper": true,
-      "apCost": 16,
-      "reloadAp": 7,
+      "apCost": 18,
+      "reloadAp": 6,
       "pen": 64,
       "charges": 5,
-      "ammoType": "heavy",
+      "ammoType": "rail",
       "burst": 1,
       "requirements": {
         "level": 16,
@@ -17518,7 +18458,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l6_acolyte"
+      "setId": "psi_l6_acolyte",
+      "energyArmor": {
+        "head": 18,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_psi_l6_acolyte_head",
@@ -17571,7 +18518,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l6_acolyte"
+      "setId": "psi_l6_acolyte",
+      "energyArmor": {
+        "head": 0,
+        "torso": 32,
+        "arms": 9,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_psi_l6_acolyte_torso",
@@ -17624,7 +18578,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l6_acolyte"
+      "setId": "psi_l6_acolyte",
+      "energyArmor": {
+        "head": 0,
+        "torso": 27,
+        "arms": 14,
+        "legs": 14
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_psi_l6_acolyte_jacket",
@@ -17677,7 +18638,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l6_acolyte"
+      "setId": "psi_l6_acolyte",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 14
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_psi_l6_acolyte_legs",
@@ -17730,7 +18698,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l6_acolyte"
+      "setId": "psi_l6_acolyte",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 4
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_psi_l6_acolyte_boots",
@@ -17783,7 +18758,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l9_medium"
+      "setId": "psi_l9_medium",
+      "energyArmor": {
+        "head": 24,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_psi_l9_medium_head",
@@ -17836,7 +18818,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l9_medium"
+      "setId": "psi_l9_medium",
+      "energyArmor": {
+        "head": 0,
+        "torso": 45,
+        "arms": 14,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_psi_l9_medium_torso",
@@ -17889,7 +18878,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l9_medium"
+      "setId": "psi_l9_medium",
+      "energyArmor": {
+        "head": 0,
+        "torso": 35,
+        "arms": 18,
+        "legs": 18
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_psi_l9_medium_jacket",
@@ -17942,7 +18938,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l9_medium"
+      "setId": "psi_l9_medium",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 18
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_psi_l9_medium_legs",
@@ -17995,7 +18998,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l9_medium"
+      "setId": "psi_l9_medium",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_psi_l9_medium_boots",
@@ -18047,7 +19057,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l12_oracle"
+      "setId": "psi_l12_oracle",
+      "energyArmor": {
+        "head": 45,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 8
     },
     {
       "id": "blueprint_psi_l12_oracle_head",
@@ -18099,7 +19116,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l12_oracle"
+      "setId": "psi_l12_oracle",
+      "energyArmor": {
+        "head": 0,
+        "torso": 80,
+        "arms": 23,
+        "legs": 0
+      },
+      "radiationProtection": 8
     },
     {
       "id": "blueprint_psi_l12_oracle_torso",
@@ -18151,7 +19175,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l12_oracle"
+      "setId": "psi_l12_oracle",
+      "energyArmor": {
+        "head": 0,
+        "torso": 63,
+        "arms": 31,
+        "legs": 31
+      },
+      "radiationProtection": 8
     },
     {
       "id": "blueprint_psi_l12_oracle_jacket",
@@ -18203,7 +19234,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l12_oracle"
+      "setId": "psi_l12_oracle",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 32
+      },
+      "radiationProtection": 8
     },
     {
       "id": "blueprint_psi_l12_oracle_legs",
@@ -18255,7 +19293,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l12_oracle"
+      "setId": "psi_l12_oracle",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 11
+      },
+      "radiationProtection": 8
     },
     {
       "id": "blueprint_psi_l12_oracle_boots",
@@ -18307,7 +19352,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l15_seer"
+      "setId": "psi_l15_seer",
+      "energyArmor": {
+        "head": 57,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_psi_l15_seer_head",
@@ -18359,7 +19411,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l15_seer"
+      "setId": "psi_l15_seer",
+      "energyArmor": {
+        "head": 0,
+        "torso": 103,
+        "arms": 30,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_psi_l15_seer_torso",
@@ -18411,7 +19470,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l15_seer"
+      "setId": "psi_l15_seer",
+      "energyArmor": {
+        "head": 0,
+        "torso": 82,
+        "arms": 40,
+        "legs": 40
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_psi_l15_seer_jacket",
@@ -18463,7 +19529,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l15_seer"
+      "setId": "psi_l15_seer",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 43
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_psi_l15_seer_legs",
@@ -18515,7 +19588,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l15_seer"
+      "setId": "psi_l15_seer",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 15
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_psi_l15_seer_boots",
@@ -18568,7 +19648,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l18_visionary"
+      "setId": "psi_l18_visionary",
+      "energyArmor": {
+        "head": 50,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_psi_l18_visionary_head",
@@ -18621,7 +19708,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l18_visionary"
+      "setId": "psi_l18_visionary",
+      "energyArmor": {
+        "head": 0,
+        "torso": 92,
+        "arms": 27,
+        "legs": 0
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_psi_l18_visionary_torso",
@@ -18674,7 +19768,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l18_visionary"
+      "setId": "psi_l18_visionary",
+      "energyArmor": {
+        "head": 0,
+        "torso": 73,
+        "arms": 36,
+        "legs": 36
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_psi_l18_visionary_jacket",
@@ -18727,7 +19828,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l18_visionary"
+      "setId": "psi_l18_visionary",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 38
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_psi_l18_visionary_legs",
@@ -18780,7 +19888,14 @@
         "light",
         "profession:psionik"
       ],
-      "setId": "psi_l18_visionary"
+      "setId": "psi_l18_visionary",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 12
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_psi_l18_visionary_boots",
@@ -18832,7 +19947,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l21_avatar"
+      "setId": "psi_l21_avatar",
+      "energyArmor": {
+        "head": 88,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 12
     },
     {
       "id": "blueprint_psi_l21_avatar_head",
@@ -18884,7 +20006,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l21_avatar"
+      "setId": "psi_l21_avatar",
+      "energyArmor": {
+        "head": 0,
+        "torso": 161,
+        "arms": 47,
+        "legs": 0
+      },
+      "radiationProtection": 12
     },
     {
       "id": "blueprint_psi_l21_avatar_torso",
@@ -18936,7 +20065,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l21_avatar"
+      "setId": "psi_l21_avatar",
+      "energyArmor": {
+        "head": 0,
+        "torso": 128,
+        "arms": 63,
+        "legs": 63
+      },
+      "radiationProtection": 12
     },
     {
       "id": "blueprint_psi_l21_avatar_jacket",
@@ -18988,7 +20124,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l21_avatar"
+      "setId": "psi_l21_avatar",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 68
+      },
+      "radiationProtection": 12
     },
     {
       "id": "blueprint_psi_l21_avatar_legs",
@@ -19040,7 +20183,14 @@
         "medium",
         "profession:psionik"
       ],
-      "setId": "psi_l21_avatar"
+      "setId": "psi_l21_avatar",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 23
+      },
+      "radiationProtection": 12
     },
     {
       "id": "blueprint_psi_l21_avatar_boots",
@@ -19092,7 +20242,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l6_mechanic"
+      "setId": "eng_l6_mechanic",
+      "energyArmor": {
+        "head": 20,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_eng_l6_mechanic_head",
@@ -19144,7 +20301,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l6_mechanic"
+      "setId": "eng_l6_mechanic",
+      "energyArmor": {
+        "head": 0,
+        "torso": 37,
+        "arms": 12,
+        "legs": 0
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_eng_l6_mechanic_torso",
@@ -19196,7 +20360,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l6_mechanic"
+      "setId": "eng_l6_mechanic",
+      "energyArmor": {
+        "head": 0,
+        "torso": 29,
+        "arms": 15,
+        "legs": 15
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_eng_l6_mechanic_jacket",
@@ -19248,7 +20419,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l6_mechanic"
+      "setId": "eng_l6_mechanic",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 16
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_eng_l6_mechanic_legs",
@@ -19300,7 +20478,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l6_mechanic"
+      "setId": "eng_l6_mechanic",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 5
+      },
+      "radiationProtection": 5
     },
     {
       "id": "blueprint_eng_l6_mechanic_boots",
@@ -19353,7 +20538,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l9_repairman"
+      "setId": "eng_l9_repairman",
+      "energyArmor": {
+        "head": 37,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "blueprint_eng_l9_repairman_head",
@@ -19406,7 +20598,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l9_repairman"
+      "setId": "eng_l9_repairman",
+      "energyArmor": {
+        "head": 0,
+        "torso": 67,
+        "arms": 20,
+        "legs": 0
+      },
+      "radiationProtection": 6
     },
     {
       "id": "blueprint_eng_l9_repairman_torso",
@@ -19459,7 +20658,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l9_repairman"
+      "setId": "eng_l9_repairman",
+      "energyArmor": {
+        "head": 0,
+        "torso": 54,
+        "arms": 26,
+        "legs": 26
+      },
+      "radiationProtection": 6
     },
     {
       "id": "blueprint_eng_l9_repairman_jacket",
@@ -19512,7 +20718,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l9_repairman"
+      "setId": "eng_l9_repairman",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 28
+      },
+      "radiationProtection": 6
     },
     {
       "id": "blueprint_eng_l9_repairman_legs",
@@ -19565,7 +20778,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l9_repairman"
+      "setId": "eng_l9_repairman",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 9
+      },
+      "radiationProtection": 6
     },
     {
       "id": "blueprint_eng_l9_repairman_boots",
@@ -19617,7 +20837,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l12_technician"
+      "setId": "eng_l12_technician",
+      "energyArmor": {
+        "head": 35,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_eng_l12_technician_head",
@@ -19669,7 +20896,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l12_technician"
+      "setId": "eng_l12_technician",
+      "energyArmor": {
+        "head": 0,
+        "torso": 62,
+        "arms": 18,
+        "legs": 0
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_eng_l12_technician_torso",
@@ -19721,7 +20955,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l12_technician"
+      "setId": "eng_l12_technician",
+      "energyArmor": {
+        "head": 0,
+        "torso": 49,
+        "arms": 24,
+        "legs": 24
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_eng_l12_technician_jacket",
@@ -19773,7 +21014,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l12_technician"
+      "setId": "eng_l12_technician",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 25
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_eng_l12_technician_legs",
@@ -19825,7 +21073,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l12_technician"
+      "setId": "eng_l12_technician",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 8
+      },
+      "radiationProtection": 7
     },
     {
       "id": "blueprint_eng_l12_technician_boots",
@@ -19879,7 +21134,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l15_constructor"
+      "setId": "eng_l15_constructor",
+      "energyArmor": {
+        "head": 59,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_eng_l15_constructor_head",
@@ -19933,7 +21195,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l15_constructor"
+      "setId": "eng_l15_constructor",
+      "energyArmor": {
+        "head": 0,
+        "torso": 108,
+        "arms": 33,
+        "legs": 0
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_eng_l15_constructor_torso",
@@ -19987,7 +21256,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l15_constructor"
+      "setId": "eng_l15_constructor",
+      "energyArmor": {
+        "head": 0,
+        "torso": 86,
+        "arms": 43,
+        "legs": 43
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_eng_l15_constructor_jacket",
@@ -20041,7 +21317,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l15_constructor"
+      "setId": "eng_l15_constructor",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 45
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_eng_l15_constructor_legs",
@@ -20095,7 +21378,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l15_constructor"
+      "setId": "eng_l15_constructor",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 15
+      },
+      "radiationProtection": 9
     },
     {
       "id": "blueprint_eng_l15_constructor_boots",
@@ -20147,7 +21437,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l18_master"
+      "setId": "eng_l18_master",
+      "energyArmor": {
+        "head": 56,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 10
     },
     {
       "id": "blueprint_eng_l18_master_head",
@@ -20199,7 +21496,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l18_master"
+      "setId": "eng_l18_master",
+      "energyArmor": {
+        "head": 0,
+        "torso": 102,
+        "arms": 30,
+        "legs": 0
+      },
+      "radiationProtection": 10
     },
     {
       "id": "blueprint_eng_l18_master_torso",
@@ -20251,7 +21555,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l18_master"
+      "setId": "eng_l18_master",
+      "energyArmor": {
+        "head": 0,
+        "torso": 82,
+        "arms": 41,
+        "legs": 41
+      },
+      "radiationProtection": 10
     },
     {
       "id": "blueprint_eng_l18_master_jacket",
@@ -20303,7 +21614,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l18_master"
+      "setId": "eng_l18_master",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 42
+      },
+      "radiationProtection": 10
     },
     {
       "id": "blueprint_eng_l18_master_legs",
@@ -20355,7 +21673,14 @@
         "medium",
         "profession:engineer"
       ],
-      "setId": "eng_l18_master"
+      "setId": "eng_l18_master",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 14
+      },
+      "radiationProtection": 10
     },
     {
       "id": "blueprint_eng_l18_master_boots",
@@ -20409,7 +21734,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l21_architect"
+      "setId": "eng_l21_architect",
+      "energyArmor": {
+        "head": 92,
+        "torso": 0,
+        "arms": 0,
+        "legs": 0
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_eng_l21_architect_head",
@@ -20463,7 +21795,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l21_architect"
+      "setId": "eng_l21_architect",
+      "energyArmor": {
+        "head": 0,
+        "torso": 168,
+        "arms": 50,
+        "legs": 0
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_eng_l21_architect_torso",
@@ -20517,7 +21856,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l21_architect"
+      "setId": "eng_l21_architect",
+      "energyArmor": {
+        "head": 0,
+        "torso": 134,
+        "arms": 67,
+        "legs": 67
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_eng_l21_architect_jacket",
@@ -20571,7 +21917,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l21_architect"
+      "setId": "eng_l21_architect",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 70
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_eng_l21_architect_legs",
@@ -20625,7 +21978,14 @@
         "heavy",
         "profession:engineer"
       ],
-      "setId": "eng_l21_architect"
+      "setId": "eng_l21_architect",
+      "energyArmor": {
+        "head": 0,
+        "torso": 0,
+        "arms": 0,
+        "legs": 23
+      },
+      "radiationProtection": 11
     },
     {
       "id": "blueprint_eng_l21_architect_boots",
@@ -21254,6 +22614,25 @@
         "recipe",
         "one_shot",
         "lab"
+      ]
+    },
+    {
+      "id": "ammo_rail",
+      "type": "ammo",
+      "nameKey": "item.ammo_rail.name",
+      "descriptionKey": "item.ammo_rail.desc",
+      "icon": "🔹",
+      "iconImage": "/assets/icons/loot/ammo_rail.png",
+      "price": 120,
+      "weight": 0.05,
+      "ammoType": "rail",
+      "charges": 5,
+      "damageBonus": 0,
+      "requirements": {},
+      "rarity": "rare",
+      "durability": 1,
+      "tags": [
+        "rail"
       ]
     }
   ]

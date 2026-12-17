@@ -656,7 +656,7 @@
         "money": 80,
         "items": [
           {
-            "itemId": "pps43",
+            "itemId": "pm_pistol",
             "qty": 1
           }
         ],
@@ -688,7 +688,7 @@
         "money": 150,
         "items": [
           {
-            "itemId": "ppsh41",
+            "itemId": "pya",
             "qty": 1
           }
         ],
@@ -782,7 +782,7 @@
         "money": 180,
         "items": [
           {
-            "itemId": "m4a1",
+            "itemId": "sw_model10",
             "qty": 1
           }
         ],
@@ -844,7 +844,7 @@
         "money": 90,
         "items": [
           {
-            "itemId": "mp40",
+            "itemId": "ppk",
             "qty": 1
           }
         ],
@@ -876,7 +876,7 @@
         "money": 200,
         "items": [
           {
-            "itemId": "hk416",
+            "itemId": "cz75",
             "qty": 1
           }
         ],
@@ -938,7 +938,7 @@
         "money": 90,
         "items": [
           {
-            "itemId": "type56",
+            "itemId": "type64_pistol",
             "qty": 1
           }
         ],
@@ -970,7 +970,7 @@
         "money": 220,
         "items": [
           {
-            "itemId": "qbz95",
+            "itemId": "qsz92",
             "qty": 1
           }
         ],

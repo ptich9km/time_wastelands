@@ -897,6 +897,7 @@ export function renderShop(root, shopId, options) {
   function labErrorText(code) {
     /** @type {Record<string, string>} */
     const map = {
+      not_in_city: 'ui.lab.error.not_in_city',
       reputation: 'ui.lab.error.reputation',
       not_enough_money: 'ui.lab.error.not_enough_money',
       not_found: 'ui.lab.error.not_found',

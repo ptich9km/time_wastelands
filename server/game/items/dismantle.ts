@@ -3,6 +3,7 @@
 
 import type { Item } from '../../schemas/items';
 import type { InventoryRow } from '../../db/inventory-repo';
+import { vendorSellValue } from '../economy/vendor';
 
 export const SALVAGE_MATERIAL_IDS = [
   'scrap_metal',
@@ -112,13 +113,15 @@ function primaryMaterial(profile: Array<{ id: SalvageMaterialId; weight: number 
 }
 
 /**
- * 50% of the item's resource value, converted into fixed salvage materials.
- * Always returns at least one material.
+ * A share of the item's vendor value, converted into fixed salvage materials.
+ * Gear uses the 16% vendor base (8% at the normal rate), so crafting cheap
+ * gear and dismantling it cannot beat selling the inputs. Always returns at
+ * least one material.
  */
 export function dismantleYield(item: Item): SalvageYield[] {
   const profile = normalizeWeights(profileFor(item));
   const primary = primaryMaterial(profile);
-  const targetValue = Math.max(MATERIAL_PRICE[primary], Math.floor(item.price * 0.5));
+  const targetValue = Math.max(MATERIAL_PRICE[primary], vendorSellValue(item));
 
   const totalWeight = profile.reduce((sum, entry) => sum + entry.weight, 0);
   const out: Partial<Record<SalvageMaterialId, number>> = {};

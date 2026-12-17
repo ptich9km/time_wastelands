@@ -12,6 +12,7 @@ import { getInventory, removeItem, type InventoryRow } from '../../db/inventory-
 import type { Character } from '../entities/character';
 import { updateCharacter } from '../../db/character-repo';
 import { actorNearbyRole } from './nearby-roles';
+import { minimumShopBuyPrice } from '../economy/shop';
 
 export const ACTOR_TRADE_WINDOW_MS = 15 * 60 * 1000;
 export const ACTOR_TRADER_ITEMS = ['medkit', 'bandage', 'ammo_light', 'ammo_medium'];
@@ -47,8 +48,14 @@ export function isResourceItem(item: Pick<Item, 'type' | 'tags'>): boolean {
   return item.tags.includes('resource');
 }
 
-function resourceSellPrice(item: Pick<Item, 'price'>): number {
-  return Math.max(1, Math.round(item.price * MINER_BUY_PRICE_MULT));
+function resourceSellPrice(
+  db: Database.Database,
+  gameData: GameData,
+  item: Item,
+): number {
+  const base = Math.max(1, Math.round(item.price * MINER_BUY_PRICE_MULT));
+  const shelf = minimumShopBuyPrice(db, gameData, item);
+  return Math.max(1, Math.min(base, shelf));
 }
 
 function minerBuyPrice(item: Pick<Item, 'price'>): number {
@@ -159,8 +166,9 @@ export function consumeActorTradeOffer(
 /** Player-owned resource stacks a miner is willing to buy right now. */
 export function playerResourceSellItems(
   db: Database.Database,
-  items: Item[],
+  gameData: GameData,
 ): ResourceSellItem[] {
+  const items = gameData.items.items;
   const byId = new Map(items.map((item) => [item.id, item]));
   const result: ResourceSellItem[] = [];
   for (const row of getInventory(db)) {
@@ -173,7 +181,7 @@ export function playerResourceSellItems(
       nameKey: item.nameKey,
       ...(item.iconImage ? { iconImage: item.iconImage } : {}),
       qty: row.qty,
-      price: resourceSellPrice(item),
+      price: resourceSellPrice(db, gameData, item),
     });
   }
   return result;
@@ -193,7 +201,7 @@ export type SellResourceResult =
 /** Sells a resource stack to a miner at the good miner price. */
 export function sellResourceToMiner(
   db: Database.Database,
-  gameData: Pick<GameData, 'items'>,
+  gameData: GameData,
   inventoryId: number,
   qty: number,
 ): SellResourceResult {
@@ -206,7 +214,7 @@ export function sellResourceToMiner(
   if (!Number.isInteger(qty) || qty <= 0 || qty > row.qty) {
     return { ok: false, error: 'invalid_qty' };
   }
-  const price = resourceSellPrice(item);
+  const price = resourceSellPrice(db, gameData, item);
   const total = price * qty;
   db.transaction(() => {
     removeItem(db, row.id, qty);

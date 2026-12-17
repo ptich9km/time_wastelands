@@ -128,7 +128,7 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
       mode,
       advancedFrom: ADVANCED_LEVEL,
       offers,
-      sellItems: mode === 'miner' ? playerResourceSellItems(app.db, items) : [],
+      sellItems: mode === 'miner' ? playerResourceSellItems(app.db, app.gameData) : [],
     };
   });
 

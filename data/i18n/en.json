@@ -5896,7 +5896,7 @@
   "item.recipe_plasma_pistol.desc": "One-use Integral research laboratory blueprint. Lets you craft Plasma Pistol once.",
   "ui.shop.dept.lab": "Integral Research Laboratory",
   "ui.shop.dept.lab_hint": "One-use blueprints for energy, plasma and Gauss weapons for army tags and interest-circle reputation.",
-  "ui.lab.hint": "Blueprints are sold only here. Price: army tags + reputation in an interest circle.",
+  "ui.lab.hint": "Blueprints are sold only here, in the city. Price: army tags + reputation in an interest circle.",
   "ui.lab.series.energy": "Energy weapons",
   "ui.lab.series.plasma": "Plasma weapons",
   "ui.lab.series.gauss": "Gauss weapons",
@@ -5907,5 +5907,18 @@
   "ui.lab.bought": "Bought: {name}",
   "ui.lab.error.reputation": "Not enough reputation in the circle.",
   "ui.lab.error.not_enough_money": "Not enough army tags.",
-  "ui.lab.error.not_found": "Blueprint not found."
+  "ui.lab.error.not_found": "Blueprint not found.",
+  "item.ammo_rail.name": "2mm EC round",
+  "item.ammo_rail.desc": "Rare electromagnetic cartridge for Gauss weapons. Demands a charged shot.",
+  "ui.item.pellets": "×{n} pellets",
+  "ui.item.energy_armor": "Energy:",
+  "ui.item.radiation_armor": "Radiation: {n}%",
+  "ui.item.ammo_effect.plasma": "phys.+energy",
+  "ui.item.ammo_effect.laser": "energy",
+  "ui.item.ammo_effect.gauss": "charged by aiming",
+  "battle.effect.suppressed": "Suppressed: accuracy −10",
+  "battle.log.gauss_uncharged": "{weapon} uncharged: reduced damage.",
+  "recipe.craft_ammo_rail.name": "Craft 2mm EC rounds",
+  "recipe.craft_ammo_rail.desc": "Electromagnetic rounds for Gauss weapons from electronics and steel ingots.",
+  "ui.lab.error.not_in_city": "Blueprints can only be bought in a city."
 }

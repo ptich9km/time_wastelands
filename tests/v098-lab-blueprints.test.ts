@@ -183,4 +183,36 @@ describe('v0.98 lab blueprint API', () => {
     expect(missing.statusCode).toBe(404);
     expect(missing.json().error).toBe('not_found');
   });
+
+  it('requires the character to stand in a city', async () => {
+    const offer = offers.find((entry) => entry.weaponId === 'gauss_scout')!;
+    addReputation(db, offer.guildId, offer.reputation);
+    updateCharacter(db, { id: 1, money: offer.priceMoney + 50 });
+    const road = gameData.world.locations.find((entry) => entry.type !== 'city')!;
+    updateCharacter(db, { id: 1, location_id: road.id });
+
+    const list = await app.inject({ method: 'GET', url: '/api/lab' });
+    const locked = list
+      .json()
+      .blueprints.find((row: { itemId: string }) => row.itemId === offer.itemId);
+    expect(locked.canBuy).toBe(false);
+    expect(locked.reason).toBe('not_in_city');
+
+    const blocked = await app.inject({
+      method: 'POST',
+      url: '/api/lab/blueprints/buy',
+      payload: { itemId: offer.itemId },
+    });
+    expect(blocked.statusCode).toBe(400);
+    expect(blocked.json().error).toBe('not_in_city');
+    expect(getInventory(db).some((row) => row.itemId === offer.itemId)).toBe(false);
+
+    updateCharacter(db, { id: 1, location_id: 'zarya' });
+    const bought = await app.inject({
+      method: 'POST',
+      url: '/api/lab/blueprints/buy',
+      payload: { itemId: offer.itemId },
+    });
+    expect(bought.statusCode).toBe(200);
+  });
 });

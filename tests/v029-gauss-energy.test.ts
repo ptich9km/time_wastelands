@@ -124,8 +124,10 @@ describe('v0.29 gauss/rocket/energy families', () => {
 
   it('puts energy guns on energy ammo and the rest on heavy slugs', () => {
     for (const [id, [, , category]] of Object.entries(EXPECTED)) {
-      const item = byId.get(id) as { ammoType?: string; sniper?: boolean };
-      expect(item.ammoType, id).toBe(category === 'energy' ? 'energy' : 'heavy');
+      const item = byId.get(id) as { ammoType?: string; sniper?: boolean; tags?: string[] };
+      expect(item.ammoType, id).toBe(
+        category === 'energy' ? 'energy' : (item.tags ?? []).includes('gauss') ? 'rail' : 'heavy',
+      );
       expect(item.sniper ?? false, id).toBe(category === 'sniper');
     }
   });

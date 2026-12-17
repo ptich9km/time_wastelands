@@ -131,7 +131,7 @@ export async function actorRoutes(app: FastifyInstance): Promise<void> {
       role: actorNearbyRole(actor),
       mode,
       offers,
-      sellItems: mode === 'miner' ? playerResourceSellItems(app.db, items) : [],
+      sellItems: mode === 'miner' ? playerResourceSellItems(app.db, app.gameData) : [],
     };
   });
 

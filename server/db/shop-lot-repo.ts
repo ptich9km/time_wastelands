@@ -16,6 +16,9 @@ export interface ShopLot {
   sellerName: string | null;
   qty: number;
   price: number;
+  // Serialized InventoryInstanceMeta for lots that must preserve condition,
+  // upgrades, quality or partial ammo rounds.
+  metaJson?: string | null;
   createdAt: string;
 }
 
@@ -39,6 +42,7 @@ interface LotRow {
   seller_name: string | null;
   qty: number;
   price: number;
+  meta_json: string | null;
   created_at: string;
 }
 
@@ -63,6 +67,7 @@ function toLot(row: LotRow): ShopLot {
     sellerName: row.seller_name,
     qty: row.qty,
     price: row.price,
+    ...(row.meta_json ? { metaJson: row.meta_json } : {}),
     createdAt: row.created_at,
   };
 }
@@ -104,8 +109,8 @@ export function insertLot(
 ): number {
   const info = db
     .prepare(
-      `INSERT INTO shop_lots (shop_id, item_id, seller_id, seller_name, qty, price, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO shop_lots (shop_id, item_id, seller_id, seller_name, qty, price, meta_json, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       lot.shopId,
@@ -114,21 +119,22 @@ export function insertLot(
       lot.sellerName,
       lot.qty,
       lot.price,
+      lot.metaJson ?? null,
       lot.createdAt ?? new Date().toISOString(),
     );
   return Number(info.lastInsertRowid);
 }
 
 export function takeFromLot(db: Database.Database, lotId: number, qty: number): void {
-  // `qty > 0` is a CHECK, so a fully consumed lot is deleted, never set to 0.
-  db.prepare('UPDATE shop_lots SET qty = qty - ? WHERE id = ? AND qty > ?').run(
-    qty,
-    lotId,
-    qty,
-  );
-  // A lot that was fully taken (remaining <= taken) is removed; the CHECK
-  // forbids ever writing qty = 0.
-  db.prepare('DELETE FROM shop_lots WHERE id = ? AND qty <= ?').run(lotId, qty);
+  const row = db
+    .prepare('SELECT qty FROM shop_lots WHERE id = ?')
+    .get(lotId) as { qty: number } | undefined;
+  if (!row || qty <= 0) return;
+  if (row.qty <= qty) {
+    db.prepare('DELETE FROM shop_lots WHERE id = ?').run(lotId);
+    return;
+  }
+  db.prepare('UPDATE shop_lots SET qty = qty - ? WHERE id = ?').run(qty, lotId);
 }
 
 /**

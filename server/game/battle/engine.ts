@@ -24,6 +24,12 @@ import { canMoveTo, hasLineOfSight, hasMeleePath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
 import { detectionRadius } from './stealth';
 import { hexDistance, hexEquals, hexKey, hexNeighbors, type HexCoord } from './hex';
+import {
+  attackDamageComponents,
+  energyFamilyOf,
+  weaponDamageComponents,
+  type DamageComponent,
+} from './damage-types';
 import type {
   AreaEffect,
   BattleLogEntry,
@@ -403,6 +409,132 @@ function zoneArmorValue(
         target.kind === 'player' ? target.armorQuality?.[zone] : undefined,
       )
     : 0;
+}
+
+/** v0.99: energy resistance per zone, separate from physical DR. */
+function zoneEnergyArmorValue(
+  target: Participant,
+  zone: 'head' | 'torso' | 'arms' | 'legs',
+  items: Item[],
+  config: BattleConfig,
+): number {
+  const summed = target.equipment.energyArmorValue?.[zone];
+  const flat = target.energyResistFlat ?? 0;
+  if (summed !== undefined) return summed + flat;
+  const armorId = target.equipment.armor[zone];
+  const armorItem = armorId ? items.find((item) => item.id === armorId) : undefined;
+  const gear = armorItem && armorItem.type === 'armor'
+    ? armorConditionValue(
+        armorItem,
+        zone,
+        target.armorCondition?.[zone],
+        config.itemCondition,
+        target.kind === 'player' ? target.armorQuality?.[zone] : undefined,
+        'energy',
+      )
+    : 0;
+  return gear + flat;
+}
+
+function radiationAbsorbPercent(target: Participant): number {
+  return Math.max(0, Math.min(100, Math.round(target.radiationResist ?? 0)));
+}
+
+function laserArmorPierce(config: BattleConfig, weapon: { tags?: string[] }): number {
+  const family = energyFamilyOf(weapon);
+  return config.energyFamilies?.[family]?.armorPierce ?? 0;
+}
+
+/**
+ * v0.99: applies a roll through the right defense for each damage component.
+ * Physical-only shots keep the exact old formula and RNG order. Mixed shots
+ * roll penetration once, radiation ignores penetration/angle armor entirely,
+ * and the minimum damage floor applies once to the total, not per component.
+ */
+function resolveTypedDamage(params: {
+  baseDamage: number;
+  components: DamageComponent[];
+  target: Participant;
+  zone: 'head' | 'torso' | 'arms' | 'legs';
+  angle: ArmorAngle;
+  items: Item[];
+  config: BattleConfig;
+  rng: () => number;
+  weaponLevel: number;
+  pen: number;
+  armorBonusFlat: number;
+  armorSkillBonus: number;
+  energyArmorPierce?: number;
+}): number {
+  if (params.baseDamage <= 0) return 0;
+  const singlePhysical =
+    params.components.length === 1 && params.components[0].type === 'physical';
+  if (singlePhysical) {
+    const armorValue = zoneArmorValue(
+      params.target,
+      params.zone,
+      params.items,
+      params.config,
+    );
+    const absorb = armorAbsorb({
+      armorValue,
+      weaponLevel: params.weaponLevel,
+      angle: params.angle,
+      config: params.config.armor,
+      armorBonusFlat: params.armorBonusFlat,
+      armorSkillBonus: params.armorSkillBonus,
+    });
+    const penetrated = rollPenetration({ pen: params.pen, rng: params.rng });
+    return damageWithPenetration({
+      baseDamage: params.baseDamage,
+      absorb,
+      penetrated,
+      config: params.config.penetration,
+      damageConfig: params.config.damage,
+    });
+  }
+  const usesArmor = params.components.some(
+    (component) => component.type === 'physical' || component.type === 'energy',
+  );
+  const penetrated = usesArmor
+    ? rollPenetration({ pen: params.pen, rng: params.rng })
+    : false;
+  const zeroMinDamage = { ...params.config.damage, minDamage: 0 };
+  let total = 0;
+  let remaining = params.baseDamage;
+  for (let index = 0; index < params.components.length; index += 1) {
+    const component = params.components[index];
+    const raw = index === params.components.length - 1
+      ? remaining
+      : Math.round(params.baseDamage * component.share);
+    remaining -= raw;
+    if (raw <= 0) continue;
+    if (component.type === 'radiation') {
+      const absorb = radiationAbsorbPercent(params.target);
+      total += Math.max(0, raw * (1 - absorb / 100));
+      continue;
+    }
+    const armorValue = component.type === 'energy'
+      ? zoneEnergyArmorValue(params.target, params.zone, params.items, params.config) *
+        (1 - (params.energyArmorPierce ?? 0))
+      : zoneArmorValue(params.target, params.zone, params.items, params.config);
+    const absorb = armorAbsorb({
+      armorValue,
+      weaponLevel: params.weaponLevel,
+      angle: params.angle,
+      config: params.config.armor,
+      armorBonusFlat: params.armorBonusFlat,
+      armorSkillBonus: params.armorSkillBonus,
+    });
+    total += damageWithPenetration({
+      baseDamage: raw,
+      absorb,
+      penetrated,
+      config: params.config.penetration,
+      damageConfig: zeroMinDamage,
+    });
+  }
+  return Math.max(params.config.damage.minDamage, Math.round(total));
 }
 
 /**
@@ -1384,23 +1516,26 @@ export function applyAction(params: {
         targetHex: target.hex,
         targetFacing: target.facing,
       });
+      const shotWeapon = perkRange > 0 ? { ...weapon, range: weapon.range + perkRange } : weapon;
+      const shotSkillBonus =
+        (params.weaponSkillBonus ?? 0) +
+        weaponAccuracyBonus(player.weaponCondition, config.itemCondition);
+      const attackerHitBonusFlat =
+        (params.playerBonuses?.hitBonusFlat ?? 0) +
+        (params.playerBonuses?.weaponHit?.[weapon.weaponCategory] ?? 0);
       const baseChance = shootChance({
         player,
         target,
         // The adjusted range keeps the distance curve consistent with the
         // perk-extended out_of_range check above.
-        weapon: perkRange > 0 ? { ...weapon, range: weapon.range + perkRange } : weapon,
+        weapon: shotWeapon,
         zone: zone,
         distanceHexes: distance,
         config,
-        weaponSkillBonus:
-          (params.weaponSkillBonus ?? 0) +
-          weaponAccuracyBonus(player.weaponCondition, config.itemCondition),
+        weaponSkillBonus: shotSkillBonus,
         angle,
         attackerBonuses: {
-          hitBonusFlat:
-            (params.playerBonuses?.hitBonusFlat ?? 0) +
-            (params.playerBonuses?.weaponHit?.[weapon.weaponCategory] ?? 0),
+          hitBonusFlat: attackerHitBonusFlat,
         },
         // v0.21: a player target keeps its own set dodge. Previously only mobs
         // shooting the player passed target bonuses, so PvP ignored set dodge.
@@ -1418,6 +1553,13 @@ export function applyAction(params: {
         burst = Math.min(burst, Math.max(charges ?? 0, 1));
       }
 
+      const gaussWeapon = weapon.tags?.includes('gauss') === true;
+      const gaussCharged = !gaussWeapon || hasEffect(player.effects, 'aim');
+      const gaussDamageMult = gaussWeapon
+        ? (gaussCharged ? 1 : (config.gauss?.unchargedDamageMult ?? 0.5))
+        : 1;
+      const isMachineGun = weapon.tags?.some((tag) => tag === 'mg' || tag === 'machine_gun') === true;
+
       player.ap -= cost;
       // Aim is consumed by the shot it applies to.
       player.effects = player.effects.filter((e) => e.id !== 'aim');
@@ -1425,9 +1567,307 @@ export function applyAction(params: {
       const targetName = participantLabel(target, lang);
       const zoneName = t(`ui.battle.zone.${zone}`, lang);
       const weaponName = t(weapon.nameKey, lang);
-
+      const pellets = Math.max(1, weapon.pellets ?? 1);
       if (burst > 1) {
         push('info', t('battle.log.burst_start', lang, { weapon: weaponName, burst }));
+      }
+
+      if (pellets > 1) {
+        const shotgun = config.shotgun ?? {
+          closeRangeHexes: 2,
+          closeDamageMult: 1.25,
+          farDamageMult: 0.6,
+          splashPelletsDivisor: 4,
+          maxAdjacentTargets: 2,
+          adjacentHitPenalty: 10,
+          limbBreakMult: 2,
+        };
+        const shotDistance = hexDistance(player.hex, target.hex);
+        const rangeMult = shotDistance <= shotgun.closeRangeHexes
+          ? shotgun.closeDamageMult
+          : shotgun.farDamageMult;
+        const weaponLevel = weaponArmorLevel(weapon);
+        const pelPen = Math.min(100, weapon.pen + (player.ammoPenBonus ?? 0));
+        const breakChance = LIMB_BREAK_CHANCE * (shotgun.limbBreakMult ?? 2);
+        const components = weaponDamageComponents(weapon);
+        const burstCfg = isMachineGun
+          ? { ...config.burst, accuracyPenaltyPerShot: config.machineGun?.recoilPenaltyPerShot ?? 8 }
+          : config.burst;
+        let shotsFired = 0;
+        let totalHits = 0;
+        for (let shell = 0; shell < burst; shell += 1) {
+          if (target.hp <= 0) break;
+          const penalty = burstAccuracyPenalty(shell, burstCfg);
+          const chance = penalty > 0
+            ? clamp(baseChance - penalty, config.hit.clampMin, config.hit.clampMax)
+            : baseChance;
+          shotsFired += 1;
+          if (player.weaponCondition) player.weaponShots = (player.weaponShots ?? 0) + 1;
+          if (weapon.charges !== undefined) {
+            player.weaponCharges = (player.weaponCharges ?? weapon.charges) - 1;
+          }
+          // Roll every pellet before touching crit state: a forced crit is
+          // consumed only when at least one pellet actually hits.
+          const pelletHits: boolean[] = [];
+          for (let pellet = 0; pellet < pellets; pellet += 1) {
+            pelletHits.push(rng() * 100 < chance);
+          }
+          if (!pelletHits.some(Boolean)) {
+            push('miss', t('battle.log.shoot_miss', lang, { target: targetName }), actorId, {
+              shot: true,
+              targetId: target.id,
+            });
+            continue;
+          }
+          let damage = rollDamage({
+            weaponDamage: weapon.damage,
+            ammoBonus: player.ammoBonus ?? 0,
+            rng,
+          });
+          const perkMin = params.playerBonuses?.weaponDamageMin?.[weapon.weaponCategory] ?? 0;
+          const perkMax = params.playerBonuses?.weaponDamageMax?.[weapon.weaponCategory] ?? 0;
+          if (perkMax > 0) damage += randomBetween(perkMin, perkMax, rng);
+          if (params.weaponSkillDamageMult && params.weaponSkillDamageMult !== 1) {
+            damage = Math.round(damage * params.weaponSkillDamageMult);
+          }
+          const forcedCrit = effectNumber(player.effects, 'critReady') > 0;
+          const crit = forcedCrit || rollCrit({
+            intel: player.stats.intel,
+            config: config.damage,
+            rng,
+            critChanceFlat: params.playerBonuses?.critChanceFlat,
+          });
+          if (forcedCrit) {
+            player.effects = player.effects.filter(
+              (entry) => Number(entry.payload?.critReady ?? 0) <= 0,
+            );
+          }
+          if (crit) damage = applyCrit(damage, config.damage);
+          const firearmMult = params.playerBonuses?.firearmDamageMult ?? 1;
+          damage = Math.round(
+            damage *
+              (params.playerBonuses?.damageMult ?? 1) *
+              (params.professionBonuses?.damageMult ?? 1) *
+              firearmMult *
+              rangeMult,
+          );
+          if (target.kind === 'mob') {
+            damage = Math.round(damage * (params.playerBonuses?.monsterDamageMult ?? 1));
+          }
+          // Split without forcing a floor of 1 per pellet: weak shells may
+          // have zero-damage pellets instead of multiplying minimum damage.
+          const perPellet = Math.floor(damage / pellets);
+          const remainder = Math.max(0, damage - perPellet * pellets);
+          let pelletHitsCount = 0;
+          let shellDamage = 0;
+          let shellInstantBreak = false;
+          let shellZoneBroke = false;
+          for (let pellet = 0; pellet < pellets; pellet += 1) {
+            if (!pelletHits[pellet]) continue;
+            if (target.hp <= 0) break;
+            const rawDamage = perPellet + (pellet < remainder ? 1 : 0);
+            if (rawDamage <= 0) continue;
+            pelletHitsCount += 1;
+            let finalDamage = resolveTypedDamage({
+              baseDamage: rawDamage,
+              components,
+              target,
+              zone,
+              angle,
+              items,
+              config,
+              rng,
+              weaponLevel,
+              pen: pelPen,
+              armorBonusFlat: targetArmorFlat(target),
+              armorSkillBonus: 0,
+              energyArmorPierce: laserArmorPierce(config, weapon),
+            });
+            const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
+            finalDamage = Math.max(1, Math.round(finalDamage * (1 - reduction)));
+            const zoneResult = applyZoneDamage(target, zone, finalDamage, {
+              breakChance,
+              rng,
+            });
+            Object.assign(target, zoneResult.newParticipant);
+            if (zoneResult.instantBreak) shellInstantBreak = true;
+            if (zoneResult.zoneBroke) shellZoneBroke = true;
+            shellDamage += finalDamage;
+          }
+          if (pelletHitsCount > 0) {
+            totalHits += 1;
+            weaponCategoryHit = weapon.weaponCategory;
+            if (player.weaponCondition) player.weaponHits = (player.weaponHits ?? 0) + 1;
+            push(
+              crit ? 'crit' : 'hit',
+              t(crit ? 'battle.log.shoot_crit' : 'battle.log.shoot_hit', lang, {
+                target: targetName,
+                dmg: shellDamage,
+                zone: zoneName,
+              }),
+              actorId,
+              {
+                shot: true,
+                targetId: target.id,
+                damage: shellDamage,
+                shotgun: true,
+                pellets,
+                pelletHits: pelletHitsCount,
+              },
+            );
+            if (angle === 'back') {
+              push(
+                'info',
+                t(
+                  target.stats.agi > 0
+                    ? 'battle.log.back_attack_no_dodge'
+                    : 'battle.log.back_attack',
+                  lang,
+                  { target: targetName },
+                ),
+              );
+            } else if (angle === 'side') {
+              push('info', t('battle.log.side_attack', lang, { target: targetName }));
+            }
+            if (shellInstantBreak) {
+              push(
+                'info',
+                t('battle.log.instant_break', lang, { target: targetName, zone: zoneName }),
+              );
+            } else if (shellZoneBroke) {
+              push(
+                'info',
+                t('battle.log.zone_broke', lang, { target: targetName, zone: zoneName }),
+              );
+            }
+            if (target.hp === 0) {
+              push('death', t('battle.log.shoot_death', lang, { target: targetName }));
+            }
+
+            // Cone spill is tied to a shell that actually hit. Each splash
+            // target uses its own range/LOS/angle/cover/dodge chance and
+            // damage-reduction/perk math; a full miss never spills.
+            const adjacentPellets = Math.max(
+              1,
+              Math.floor(pellets / (shotgun.splashPelletsDivisor ?? 4)),
+            );
+            const splashTargets = next.participants
+              .filter((entry) =>
+                entry.hp > 0
+                && entry.id !== target.id
+                && sideOf(entry) !== sideOf(player)
+                && hexDistance(entry.hex, target.hex) <= 1)
+              .slice(0, shotgun.maxAdjacentTargets ?? 2);
+            for (const splashTarget of splashTargets) {
+              const splashDistance = hexDistance(player.hex, splashTarget.hex);
+              if (splashDistance > effectiveWeaponRange(player, weapon.range + perkRange)) {
+                continue;
+              }
+              if (
+                !hasLineOfSight({
+                  from: player.hex,
+                  to: splashTarget.hex,
+                  obstacles: next.map.obstacles,
+                  mapWidth: next.map.width,
+                  mapHeight: next.map.height,
+                })
+              ) {
+                continue;
+              }
+              const splashAngle = getArmorAngle({
+                attackerHex: player.hex,
+                targetHex: splashTarget.hex,
+                targetFacing: splashTarget.facing,
+              });
+              const splashBaseChance = shootChance({
+                player,
+                target: splashTarget,
+                weapon: shotWeapon,
+                zone: 'torso',
+                distanceHexes: splashDistance,
+                config,
+                weaponSkillBonus: shotSkillBonus,
+                angle: splashAngle,
+                attackerBonuses: { hitBonusFlat: attackerHitBonusFlat },
+                targetBonuses: { dodgeBonusFlat: splashTarget.setDodgeFlat ?? 0 },
+                professionBonuses: params.professionBonuses,
+                smokeCover: inArea(next, splashTarget.hex, 'smoke'),
+              });
+              const splashChance = clamp(
+                splashBaseChance - (shotgun.adjacentHitPenalty ?? 10),
+                config.hit.clampMin,
+                config.hit.clampMax,
+              );
+              let splashHits = 0;
+              let splashDamage = 0;
+              for (let spill = 0; spill < adjacentPellets; spill += 1) {
+                if (splashTarget.hp <= 0) break;
+                if (rng() * 100 >= splashChance) continue;
+                const rawDamage = perPellet + (spill < remainder ? 1 : 0);
+                if (rawDamage <= 0) continue;
+                splashHits += 1;
+                let finalDamage = resolveTypedDamage({
+                  baseDamage: rawDamage,
+                  components,
+                  target: splashTarget,
+                  zone: 'torso',
+                  angle: splashAngle,
+                  items,
+                  config,
+                  rng,
+                  weaponLevel,
+                  pen: pelPen,
+                  armorBonusFlat: targetArmorFlat(splashTarget),
+                  armorSkillBonus: 0,
+                  energyArmorPierce: laserArmorPierce(config, weapon),
+                });
+                const reduction = clamp(
+                  effectNumber(splashTarget.effects, 'damageReduction') / 100,
+                  0,
+                  0.9,
+                );
+                finalDamage = Math.max(1, Math.round(finalDamage * (1 - reduction)));
+                const zoneResult = applyZoneDamage(splashTarget, 'torso', finalDamage, {
+                  breakChance,
+                  rng,
+                });
+                Object.assign(splashTarget, zoneResult.newParticipant);
+                splashDamage += finalDamage;
+              }
+              if (splashHits > 0) {
+                push(
+                  'hit',
+                  t('battle.log.shoot_hit', lang, {
+                    target: participantLabel(splashTarget, lang),
+                    dmg: splashDamage,
+                    zone: t('ui.battle.zone.torso', lang),
+                  }),
+                  actorId,
+                  {
+                    shot: true,
+                    targetId: splashTarget.id,
+                    damage: splashDamage,
+                    shotgun: true,
+                    shotgunSplash: true,
+                  },
+                );
+              }
+            }
+          } else {
+            push('miss', t('battle.log.shoot_miss', lang, { target: targetName }), actorId, {
+              shot: true,
+              targetId: target.id,
+            });
+          }
+        }
+        if (burst > 1) {
+          push(
+            'info',
+            t('battle.log.burst_end', lang, { hits: totalHits, total: shotsFired }),
+          );
+        }
+        consumeAmmoRounds(player, weapon.ammoType, shotsFired);
+        break;
       }
 
       let shotsFired = 0;
@@ -1436,7 +1876,10 @@ export function applyAction(params: {
         // The rest of the burst is not spent on a corpse.
         if (target.hp <= 0) break;
 
-        const penalty = burstAccuracyPenalty(i, config.burst);
+        const burstCfg = isMachineGun
+          ? { ...config.burst, accuracyPenaltyPerShot: config.machineGun?.recoilPenaltyPerShot ?? 8 }
+          : config.burst;
+        const penalty = burstAccuracyPenalty(i, burstCfg);
         const chance =
           penalty > 0
             ? clamp(baseChance - penalty, config.hit.clampMin, config.hit.clampMax)
@@ -1513,31 +1956,25 @@ export function applyAction(params: {
         if (target.kind === 'mob') {
           damage = Math.round(damage * (params.playerBonuses?.monsterDamageMult ?? 1));
         }
+        // v0.99: Gauss uncharged shots deal half damage; aiming charges them.
+        if (gaussDamageMult !== 1) {
+          damage = Math.max(1, Math.round(damage * gaussDamageMult));
+        }
 
-        const armorValue = zoneArmorValue(target, zone, items, config);
-        const absorb = armorAbsorb({
-          armorValue,
-          weaponLevel: weaponArmorLevel(weapon),
-          angle,
-          config: config.armor,
-          // v0.21: a player target carries its own set/perk armour. Mobs still
-          // have no perks, so the shooter's own bonuses must never shield them.
-          // v0.37-fix: the flat value now comes from the target participant,
-          // which is the only source that is correct in PvP/co-op.
-          armorBonusFlat: targetArmorFlat(target),
-          // v0.2-B3: mobs have no armor skill either.
-          armorSkillBonus: 0,
-        });
-        const penetrated = rollPenetration({
-          pen: Math.min(100, weapon.pen + (player.ammoPenBonus ?? 0)),
-          rng,
-        });
-        let finalDamage = damageWithPenetration({
+        let finalDamage = resolveTypedDamage({
           baseDamage: damage,
-          absorb,
-          penetrated,
-          config: config.penetration,
-          damageConfig: config.damage,
+          components: weaponDamageComponents(weapon),
+          target,
+          zone,
+          angle,
+          items,
+          config,
+          rng,
+          weaponLevel: weaponArmorLevel(weapon),
+          pen: Math.min(100, weapon.pen + (player.ammoPenBonus ?? 0)),
+          armorBonusFlat: targetArmorFlat(target),
+          armorSkillBonus: 0,
+          energyArmorPierce: laserArmorPierce(config, weapon),
         });
         // v0.51: shields and entrenchment reduce incoming player fire too.
         // Before this, damageReduction was read only in the two mob branches.
@@ -1551,6 +1988,16 @@ export function applyAction(params: {
         Object.assign(target, zoneResult.newParticipant);
         if (weapon.weaponCategory === 'melee' && target.hp > 0) {
           applySpecialEffect(target, { kind: 'bleed', durationRounds: 2 }, 'weapon_bleed', config);
+        }
+        // v0.99: machine-gun bursts suppress the target's next shot.
+        if (isMachineGun && config.machineGun && target.hp > 0) {
+          target.effects = target.effects.filter((entry) => entry.id !== 'suppressed');
+          target.effects.push({
+            id: 'suppressed',
+            kind: 'debuff',
+            ttlRounds: config.machineGun.suppressionTtlRounds,
+            payload: { hitPenalty: config.machineGun.suppressionHitPenalty },
+          });
         }
 
         push(
@@ -1615,6 +2062,14 @@ export function applyAction(params: {
           t('battle.log.burst_end', lang, { hits, total: shotsFired }),
         );
       }
+      if (gaussWeapon && !gaussCharged && hits > 0) {
+        push(
+          'info',
+          t('battle.log.gauss_uncharged', lang, { weapon: weaponName }),
+          actorId,
+          { gaussUncharged: true },
+        );
+      }
       // The direct target already took shot damage; the rocket warhead only
       // adds the surrounding one-hex blast. A miss leaves a ground impact and
       // no area damage (the client still draws the impact mark).
@@ -1649,24 +2104,39 @@ export function applyAction(params: {
       consumeAmmoRounds(player, weapon.ammoType, shotsFired);
       if (weapon.weaponCategory === 'energy' && shotsFired > 0) {
         const special = config.specialWeapons;
+        const family = energyFamilyOf(weapon);
+        const familyCfg = config.energyFamilies?.[family] ?? {
+          overheatShots: special.energyOverheatShots,
+          forcedReloadShots: special.energyForcedReloadShots,
+          overheatPenalty: special.energyOverheatPenalty,
+          armorPierce: 0,
+        };
         const nextShots = (player.energyShots ?? 0) + shotsFired;
         player.energyShots = nextShots;
         if (
-          nextShots >= special.energyOverheatShots &&
-          nextShots < special.energyForcedReloadShots
+          nextShots >= familyCfg.overheatShots &&
+          nextShots < familyCfg.forcedReloadShots
         ) {
           player.effects = player.effects.filter((entry) => entry.id !== 'energy_overheat');
           player.effects.push({
             id: 'energy_overheat',
             kind: 'debuff',
-            ttlRounds: 1,
-            payload: { hitPenalty: special.energyOverheatPenalty },
+            // Lasts through the enemy phase into the next player turn, so
+            // the penalty is not immediately erased at the end of this round.
+            ttlRounds: 2,
+            payload: { hitPenalty: familyCfg.overheatPenalty },
           });
           push('info', t('battle.log.energy_overheat', lang, {
-            penalty: special.energyOverheatPenalty,
+            penalty: familyCfg.overheatPenalty,
           }));
         }
-        if (nextShots >= special.energyForcedReloadShots) {
+        if (nextShots >= familyCfg.forcedReloadShots) {
+          const leftover = player.weaponCharges ?? 0;
+          if (leftover > 0 && player.ammoReserve !== undefined && !player.ammoChoiceId) {
+            // The fallback reserve does not include loaded rounds; return the
+            // unspent magazine rounds so a forced reload does not destroy them.
+            player.ammoReserve += leftover;
+          }
           player.weaponCharges = 0;
           push('info', t('battle.log.energy_forced_reload', lang));
         }
@@ -2001,6 +2471,7 @@ export function applyAction(params: {
         player.ap -= cost;
         player.weaponCharges = weapon.charges;
         player.energyShots = 0;
+        player.effects = player.effects.filter((entry) => entry.id !== 'energy_overheat');
         push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
         break;
       }
@@ -2021,6 +2492,7 @@ export function applyAction(params: {
       player.ammoReserve = reserve - loaded;
       if (selected !== undefined) player.ammoTotal = selected;
       player.energyShots = 0;
+      player.effects = player.effects.filter((entry) => entry.id !== 'energy_overheat');
       push('info', t('battle.log.reload', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
     }
@@ -2391,26 +2863,28 @@ export function runEnemyTurn(params: {
       ammoBonus: 0,
       rng,
     });
-    const armorValue = zoneArmorValue(target, 'torso', items, config);
-    const absorb = armorAbsorb({
-      armorValue,
-      weaponLevel: mob.mobLevel ?? def.level,
+    const abilityWeapon = findWeapon(items, mob.equipment.weaponId);
+    const rawDamage = resolveTypedDamage({
+      baseDamage: damage,
+      components: def.attack.damageType
+        ? attackDamageComponents(def.attack.damageType)
+        : abilityWeapon
+          ? weaponDamageComponents(abilityWeapon)
+          : attackDamageComponents(undefined),
+      target,
+      zone: 'torso',
       angle: 'front',
-      config: config.armor,
+      items,
+      config,
+      rng,
+      weaponLevel: mob.mobLevel ?? def.level,
+      pen: def.attack.pen,
       armorBonusFlat: targetArmorFlat(
         target,
         (params.playerBonuses?.armorBonusFlat ?? 0) +
           (params.professionBonuses?.armorBonusFlat ?? 0),
       ),
       armorSkillBonus: params.armorSkillBonus ?? 0,
-    });
-    const penetrated = rollPenetration({ pen: def.attack.pen, rng });
-    const rawDamage = damageWithPenetration({
-      baseDamage: damage,
-      absorb,
-      penetrated,
-      config: config.penetration,
-      damageConfig: config.damage,
     });
     const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
     const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
@@ -2752,13 +3226,21 @@ export function runEnemyTurn(params: {
             [decision.zone]: (target.armorHits?.[decision.zone] ?? 0) + 1,
           };
         }
-        const absorb = armorAbsorb({
-          armorValue,
-          weaponLevel: mob.mobLevel ?? def.level,
+        const rawDamage = resolveTypedDamage({
+          baseDamage: damage,
+          components: def.attack.damageType
+            ? attackDamageComponents(def.attack.damageType)
+            : mobWeapon
+              ? weaponDamageComponents(mobWeapon)
+              : attackDamageComponents(undefined),
+          target,
+          zone: decision.zone,
           angle,
-          config: config.armor,
-          // v0.2-B1c-fix: mobs shoot the target, so the target's flat armor
-          // perks apply here. Mobs have no perks of their own.
+          items,
+          config,
+          rng,
+          weaponLevel: mob.mobLevel ?? def.level,
+          pen: def.attack.pen,
           // v0.37-fix: the target participant owns the perk + profession flat;
           // the host bonus is only a fallback for hand-built states.
           armorBonusFlat: targetArmorFlat(
@@ -2766,16 +3248,7 @@ export function runEnemyTurn(params: {
             (params.playerBonuses?.armorBonusFlat ?? 0) +
               (params.professionBonuses?.armorBonusFlat ?? 0),
           ),
-          // v0.2-B3: armor skill (already scaled by skills.armor.bonusPerLevel).
           armorSkillBonus: params.armorSkillBonus ?? 0,
-        });
-        const penetrated = rollPenetration({ pen: def.attack.pen, rng });
-        const rawDamage = damageWithPenetration({
-          baseDamage: damage,
-          absorb,
-          penetrated,
-          config: config.penetration,
-          damageConfig: config.damage,
         });
         const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
         const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));

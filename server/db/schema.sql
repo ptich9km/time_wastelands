@@ -190,6 +190,7 @@ CREATE TABLE IF NOT EXISTS shop_lots (
   seller_name TEXT NULL,
   qty INTEGER NOT NULL CHECK (qty > 0),
   price INTEGER NOT NULL CHECK (price > 0),
+  meta_json TEXT NULL,
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_shop_lots_lookup ON shop_lots(shop_id, item_id, price);

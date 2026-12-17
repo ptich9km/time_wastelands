@@ -5,8 +5,15 @@ import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
 import type { Shop } from '../../schemas/shops';
 import { getCharacter, updateCharacter, type CharacterRow } from '../../db/character-repo';
-import { activeCharacterId } from '../../db/context';
-import { addItem, getInventory, getItemById, removeItem, type InventoryRow } from '../../db/inventory-repo';
+import {
+  addItem,
+  addItemInstance,
+  getInventory,
+  getItemById,
+  removeItem,
+  type InventoryInstanceMeta,
+  type InventoryRow,
+} from '../../db/inventory-repo';
 import {
   bestOrder,
   insertLot,
@@ -378,6 +385,25 @@ export function getShopBuyPrice(
 }
 
 /**
+ * Cheapest shelf price for an item across every shop, using the current
+ * character's modifiers and each location's event. Used as a no-arbitrage cap
+ * for direct trades and AI standing orders.
+ */
+export function minimumShopBuyPrice(
+  db: Database.Database,
+  gameData: GameData,
+  item: Item,
+): number {
+  let minimum = Number.POSITIVE_INFINITY;
+  for (const shop of gameData.shops.shops) {
+    const context = getShopBuyContext(db, gameData, shop);
+    const price = getShopBuyPrice(shop, item, undefined, context);
+    if (price < minimum) minimum = price;
+  }
+  return Number.isFinite(minimum) ? minimum : item.price;
+}
+
+/**
  * Shared sell-side context. The client uses `baseMultiplier` for loot the shop
  * does not stock; stocked items are quoted exactly by `getShopSellPrice`.
  */
@@ -466,6 +492,66 @@ export function canBuy(
   return { ok: true };
 }
 
+function uniqueItem(item: Item): boolean {
+  return item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
+}
+
+/** Instance fields that must survive a market transfer instead of being reset. */
+function instanceMetaForRow(
+  row: InventoryRow,
+  item: Item,
+  rounds: number,
+): InventoryInstanceMeta | null {
+  const meta: InventoryInstanceMeta = {
+    durability: row.durability,
+    durabilityMax: row.durabilityMax,
+    upgradeAccuracy: row.upgradeAccuracy,
+    upgradeMagazine: row.upgradeMagazine,
+    upgradeRange: row.upgradeRange,
+    upgradeDamage: row.upgradeDamage,
+    rounds,
+    quality: row.quality,
+  };
+  const relevant = uniqueItem(item) || item.type === 'ammo';
+  if (!relevant) return null;
+  const hasMeta =
+    meta.durability !== null ||
+    meta.durabilityMax !== null ||
+    (meta.upgradeAccuracy ?? 0) > 0 ||
+    (meta.upgradeMagazine ?? 0) > 0 ||
+    (meta.upgradeRange ?? 0) > 0 ||
+    (meta.upgradeDamage ?? 0) > 0 ||
+    (meta.rounds ?? 0) > 0 ||
+    meta.quality !== 'common';
+  return hasMeta ? meta : null;
+}
+
+function parseLotMeta(metaJson: string | null | undefined): InventoryInstanceMeta | null {
+  if (!metaJson) return null;
+  try {
+    const parsed = JSON.parse(metaJson) as InventoryInstanceMeta;
+    return parsed && typeof parsed === 'object' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function transferInstanceToBuyer(
+  db: Database.Database,
+  item: Item,
+  meta: InventoryInstanceMeta | null,
+  characterId: number,
+  quests: GameData['quests']['quests'],
+): void {
+  runWithCharacter(characterId, () => {
+    if (meta) {
+      addItemInstance(db, item.id, 1, meta, quests);
+    } else {
+      addItem(db, item.id, 1, null, quests, uniqueItem(item));
+    }
+  });
+}
+
 export type BuyResult =
   | { ok: true; character: CharacterRow; inventory: InventoryRow[]; shopState: ShopStateRow[] }
   | { ok: false; error: BuyError };
@@ -543,23 +629,37 @@ export function buyItem(
 
   // v0.34: buy the cheapest units first, lots and NPC stock together.
   const sources = [
-    ...lots.map((lot) => ({ kind: 'lot' as const, id: lot.id, price: lot.price, qty: lot.qty })),
+    ...lots.map((lot) => ({
+      kind: 'lot' as const,
+      id: lot.id,
+      price: lot.price,
+      qty: lot.qty,
+      metaJson: lot.metaJson ?? null,
+    })),
     ...(npcStock > 0
-      ? [{ kind: 'npc' as const, id: 0, price: npcPrice, qty: npcStock }]
+      ? [{ kind: 'npc' as const, id: 0, price: npcPrice, qty: npcStock, metaJson: null }]
       : []),
-    ...(offer ? [{ kind: 'offer' as const, id: offer.id, price: npcPrice, qty: 1 }] : []),
+    ...(offer
+      ? [{ kind: 'offer' as const, id: offer.id, price: npcPrice, qty: 1, metaJson: null }]
+      : []),
   ].sort((a, b) => a.price - b.price);
 
   let need = qty;
   let total = 0;
   let npcTake = 0;
-  const lotPlan: { id: number; qty: number }[] = [];
+  let offerTake = 0;
+  const lotPlan: { id: number; qty: number; metaJson: string | null }[] = [];
   for (const source of sources) {
     if (need <= 0) break;
     const take = Math.min(need, source.qty);
     total += take * source.price;
-    if (source.kind === 'lot') lotPlan.push({ id: source.id, qty: take });
-    else if (source.kind === 'npc') npcTake += take;
+    if (source.kind === 'lot') {
+      lotPlan.push({ id: source.id, qty: take, metaJson: source.metaJson });
+    } else if (source.kind === 'npc') {
+      npcTake += take;
+    } else {
+      offerTake += take;
+    }
     need -= take;
   }
   if (need > 0) return { ok: false, error: 'out_of_stock' };
@@ -571,20 +671,27 @@ export function buyItem(
   if (!fit.ok) return { ok: false, error: fit.error };
   const apply = db.transaction(() => {
     updateCharacter(db, { id: character.id, money: character.money - total });
-    addItem(
-      db,
-      itemId,
-      qty,
-      null,
-      gameData.quests.quests,
-      item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
-    );
+    const metaUnits: InventoryInstanceMeta[] = [];
+    let plainQty = npcTake + offerTake;
+    for (const plan of lotPlan) {
+      const meta = parseLotMeta(plan.metaJson);
+      if (meta) {
+        for (let i = 0; i < plan.qty; i += 1) metaUnits.push(meta);
+      } else {
+        plainQty += plan.qty;
+      }
+    }
+    if (plainQty > 0) {
+      addItem(db, itemId, plainQty, null, gameData.quests.quests, uniqueItem(item));
+    }
+    for (const meta of metaUnits) {
+      addItemInstance(db, itemId, 1, meta, gameData.quests.quests);
+    }
     for (const plan of lotPlan) takeFromLot(db, plan.id, plan.qty);
-    if (offer) {
-      markOffer(db, offer.id, 'sold');
-    } else if (state) {
+    if (offer && offerTake > 0) markOffer(db, offer.id, 'sold');
+    if (state && npcTake > 0) {
       setShopStock(db, shopId, itemId, Math.max(0, state.stock - npcTake), 0);
-      if (npcTake > 0) increaseInflation(db, shopId, itemId, 0.5 * npcTake);
+      increaseInflation(db, shopId, itemId, 0.5 * npcTake);
     }
   });
   apply();
@@ -624,12 +731,10 @@ export function sellItem(
   const character = getCharacter(db);
   if (!character) return { ok: false, error: 'no_character' };
 
-  const row = db
-    .prepare('SELECT id, item_id, qty, equipped_slot, rounds FROM inventory WHERE id = ? AND character_id = ?')
-    .get(inventoryId, activeCharacterId(db)) as { id: number; item_id: string; qty: number; equipped_slot: string | null; rounds: number } | undefined;
+  const row = getInventory(db).find((entry) => entry.id === inventoryId);
   if (!row) return { ok: false, error: 'not_found' };
-  if (row.equipped_slot !== null) return { ok: false, error: 'not_sellable' };
-  const item = getItemById(gameData, row.item_id);
+  if (row.equippedSlot !== null) return { ok: false, error: 'not_sellable' };
+  const item = getItemById(gameData, row.itemId);
   if (!item) return { ok: false, error: 'not_found' };
   if (item.tags.includes('bound')) return { ok: false, error: 'bound' };
   // A spare backpack is ordinary loot, but the only one cannot be sold:
@@ -694,8 +799,15 @@ export function sellItem(
     runWithCharacter(order.buyerCharacterId, () =>
       canFitEntries(db, [{ itemId: item.id, qty: 1 }], gameData.items.items).ok,
     );
-  const contract = order && order.price >= price && buyerHasRoom ? order : null;
+  const contract = order && !partialPack && order.price >= price && buyerHasRoom ? order : null;
   const payout = contract ? contract.price : price;
+  const soldRounds =
+    item.type === 'ammo' && row.qty === 1 ? row.rounds : 0;
+  const soldMeta = instanceMetaForRow(row, item, soldRounds);
+  const lotPrice =
+    partialPack && roundsHeld !== null && item.type === 'ammo' && item.charges
+      ? Math.max(1, Math.floor((buyPrice * roundsHeld) / item.charges))
+      : buyPrice;
 
   const apply = db.transaction(() => {
     // A whole pack is one unit; a partial pack is the only row left, so sell
@@ -704,18 +816,16 @@ export function sellItem(
     updateCharacter(db, { id: character.id, money: character.money + payout });
     if (contract) {
       // The buyer receives the goods. An AI buyer is abstract; a character
-      // buyer gets the row in their own context (capacity was checked above).
+      // buyer gets the seller's exact instance (condition, upgrades, quality,
+      // partial ammo rounds) in their own context.
       if (contract.buyerCharacterId !== null) {
-        runWithCharacter(contract.buyerCharacterId, () => {
-          addItem(
-            db,
-            item.id,
-            1,
-            null,
-            gameData.quests.quests,
-            item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
-          );
-        });
+        transferInstanceToBuyer(
+          db,
+          item,
+          soldMeta,
+          contract.buyerCharacterId,
+          gameData.quests.quests,
+        );
         takeFromOrder(db, contract.id, 1);
       } else {
         takeFromOrder(db, contract.id, 1);
@@ -728,7 +838,8 @@ export function sellItem(
         sellerId: character.id,
         sellerName: character.name,
         qty: 1,
-        price: getShopBuyPrice(shop, item, state, getShopBuyContext(db, gameData, shop)),
+        price: lotPrice,
+        metaJson: soldMeta ? JSON.stringify(soldMeta) : null,
       });
     }
     db.prepare(

@@ -86,6 +86,7 @@ function serializeItem(
           charges: item.charges ?? null,
           damage: item.damage,
           burst: item.burst,
+          pellets: item.pellets ?? 1,
           apCost: item.apCost,
           range: item.range,
           weaponCategory: item.weaponCategory,
@@ -100,7 +101,13 @@ function serializeItem(
         }
       : {}),
     ...(item.type === 'armor'
-      ? { armor: item.armor, armorLevel: item.level, slot: item.slot }
+      ? {
+          armor: item.armor,
+          energyArmor: item.energyArmor,
+          radiationProtection: item.radiationProtection,
+          armorLevel: item.level,
+          slot: item.slot,
+        }
       : {}),
     ...(item.type === 'backpack'
       ? { backpack: item.backpack, level: item.level, slot: item.slot }

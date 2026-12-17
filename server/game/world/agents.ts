@@ -37,6 +37,7 @@ import { getReputation } from '../../db/faction-repo';
 import { getFactionStrategy, saveFactionStrategy } from '../../db/strategy-repo';
 import { effectiveControllerId } from './control';
 import { isEventOnlyItem } from '../economy/shop-offers';
+import { minimumShopBuyPrice } from '../economy/shop';
 import { t } from '../../i18n';
 import { agentTradeMode, type AgentTradeMode } from './nearby-roles';
 import {
@@ -512,7 +513,12 @@ export function postAgentOrder(
   const itemId = resources[Math.floor(rng() * resources.length)] ?? resources[0];
   const item = gameData.items.items.find((entry) => entry.id === itemId);
   if (!item) return false;
-  const price = Math.ceil(item.price * 1.5);
+  // Premium over base price, but never above the cheapest shop shelf: a bot
+  // contract must not pay the player more than buying and reselling the item.
+  const price = Math.min(
+    Math.ceil(item.price * 1.5),
+    Math.max(1, minimumShopBuyPrice(db, gameData, item)),
+  );
   const qty = 2;
   if (agent.wealth < price * qty) return false;
   insertOrder(db, {

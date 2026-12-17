@@ -32,9 +32,13 @@ function serializeLabBlueprints(app: FastifyInstance): unknown[] {
     const weaponRequirements = weapon && 'requirements' in weapon ? weapon.requirements : undefined;
     const guild = getGuild(offer.guildId);
     const standing = getReputation(app.db, offer.guildId);
+    const location = app.gameData.world.locations.find(
+      (entry) => entry.id === character.location_id,
+    );
 
     let reason: string | undefined;
-    if (standing < offer.reputation) reason = 'reputation';
+    if (location?.type !== 'city') reason = 'not_in_city';
+    else if (standing < offer.reputation) reason = 'reputation';
     else if (character.money < offer.priceMoney) reason = 'not_enough_money';
 
     return {
@@ -62,6 +66,7 @@ function serializeLabBlueprints(app: FastifyInstance): unknown[] {
             ammoType: weapon.ammoType ?? null,
             damage: weapon.damage,
             burst: weapon.burst,
+            pellets: weapon.pellets ?? 1,
             range: weapon.range,
             apCost: weapon.apCost,
             tags: weapon.tags,

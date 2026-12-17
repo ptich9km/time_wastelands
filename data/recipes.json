@@ -13261,6 +13261,30 @@
       },
       "craftTime": 60,
       "starter": false
+    },
+    {
+      "id": "craft_ammo_rail",
+      "nameKey": "recipe.craft_ammo_rail.name",
+      "descriptionKey": "recipe.craft_ammo_rail.desc",
+      "requirements": {
+        "level": 9
+      },
+      "inputs": [
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "ammo_rail",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
     }
   ]
 }

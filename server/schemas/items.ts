@@ -11,7 +11,7 @@ export const WeaponCategorySchema = z.enum([
   'light', 'medium', 'heavy', 'sniper', 'melee', 'flare', 'energy',
 ]);
 // v0.2-C5: "energy" added for plasma weapons. v0.5: flare cartridges.
-export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'energy', 'flare', 'rocket']);
+export const AmmoTypeSchema = z.enum(['light', 'medium', 'heavy', 'rail', 'energy', 'flare', 'rocket']);
 export const ArmorSlotSchema = z.enum(['head', 'torso', 'jacket', 'legs', 'boots']);
 export const EffectKindSchema = z.enum(['poison', 'bleed', 'stun', 'burn', 'smoke', 'flash']);
 
@@ -76,6 +76,8 @@ export const WeaponItemSchema = BaseItem.extend({
   ammoType: AmmoTypeSchema.optional(),
   // v0.2-A4: shots fired per attack (1 = single shot, up to maxBurst in config).
   burst: z.number().int().min(1).max(5).default(1),
+  // v0.99: shotgun pellets per shell; 1 for every other weapon.
+  pellets: z.number().int().min(1).max(12).default(1),
   // v0.5: reputation needed with the item's `faction:<id>` tag to buy it.
   // 0 is the faction's default starter weapon; the rest unlock through contracts.
   factionRep: z.number().int().min(0).default(0),
@@ -99,6 +101,8 @@ export const ArmorItemSchema = BaseItem.extend({
   // v0.11: percentage radiation protection. Omitted pieces use a level-based
   // fallback in server/game/entities/radiation.ts.
   radiationProtection: z.number().int().min(0).max(100).optional(),
+  // v0.99: separate energy-hit-zone resistance (DR stays in `armor`).
+  energyArmor: ZoneArmorSchema.optional(),
   // v0.6 armor sets: optional so the legacy 11 armor items stay valid.
   setId: IdSchema.optional(),
 });

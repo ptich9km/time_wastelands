@@ -28,6 +28,17 @@ export interface InventoryRow {
   quality: ItemQuality;
 }
 
+export interface InventoryInstanceMeta {
+  durability?: number | null;
+  durabilityMax?: number | null;
+  upgradeAccuracy?: number;
+  upgradeMagazine?: number;
+  upgradeRange?: number;
+  upgradeDamage?: number;
+  rounds?: number;
+  quality?: ItemQuality;
+}
+
 export interface EquippedEntry {
   slot: EquipSlot;
   inventoryId: number;
@@ -138,6 +149,52 @@ export function addItem(
     )
     .run(characterId, itemId, qty, equippedSlot, quality);
   row = toRow(
+    db
+      .prepare(
+        `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
+                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+         FROM inventory WHERE id = ?`,
+      )
+      .get(res.lastInsertRowid) as Row,
+  );
+  if (quests.length > 0) onItemAdded(db, itemId, qty, quests);
+  return row;
+}
+
+/**
+ * Inserts one inventory row with explicit instance fields. Used when market
+ * transfers must preserve condition, upgrades, quality or partial ammo rounds
+ * instead of creating a fresh definition with default metadata.
+ */
+export function addItemInstance(
+  db: Database.Database,
+  itemId: string,
+  qty: number,
+  meta: InventoryInstanceMeta = {},
+  quests: Quest[] = [],
+): InventoryRow {
+  const characterId = activeCharacterId(db);
+  const res = db
+    .prepare(
+      `INSERT INTO inventory
+         (character_id, item_id, qty, equipped_slot, durability, durability_max,
+          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality)
+       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    )
+    .run(
+      characterId,
+      itemId,
+      qty,
+      meta.durability ?? null,
+      meta.durabilityMax ?? null,
+      meta.upgradeAccuracy ?? 0,
+      meta.upgradeMagazine ?? 0,
+      meta.upgradeRange ?? 0,
+      meta.upgradeDamage ?? 0,
+      meta.rounds ?? 0,
+      normalizeQuality(meta.quality),
+    );
+  const row = toRow(
     db
       .prepare(
         `SELECT id, item_id, qty, equipped_slot, durability, durability_max,

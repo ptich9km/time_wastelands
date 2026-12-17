@@ -295,6 +295,37 @@ export const SpecialWeaponsConfigSchema = z
     }
   });
 
+
+// v0.99: combat class mechanics (shotguns, Gauss, energy families, machine guns).
+export const ShotgunConfigSchema = z.object({
+  closeRangeHexes: z.number().int().min(0).max(6).default(2),
+  closeDamageMult: z.number().min(1).max(3).default(1.25),
+  farDamageMult: z.number().min(0.1).max(1).default(0.6),
+  splashPelletsDivisor: z.number().int().min(1).max(12).default(4),
+  maxAdjacentTargets: z.number().int().min(0).max(6).default(2),
+  adjacentHitPenalty: z.number().min(0).max(100).default(10),
+  limbBreakMult: z.number().min(1).max(10).default(2),
+});
+export const GaussConfigSchema = z.object({
+  unchargedDamageMult: z.number().min(0.1).max(1).default(0.5),
+});
+export const EnergyFamilyConfigSchema = z.object({
+  overheatShots: z.number().int().min(1),
+  forcedReloadShots: z.number().int().min(1),
+  overheatPenalty: z.number().int().min(0),
+  armorPierce: z.number().min(0).max(0.9).default(0),
+}).refine((c) => c.forcedReloadShots > c.overheatShots, 'forcedReloadShots > overheatShots');
+export const EnergyFamiliesConfigSchema = z.object({
+  plasma: EnergyFamilyConfigSchema,
+  laser: EnergyFamilyConfigSchema,
+  default: EnergyFamilyConfigSchema,
+});
+export const MachineGunConfigSchema = z.object({
+  recoilPenaltyPerShot: z.number().min(0).max(100).default(8),
+  suppressionHitPenalty: z.number().int().min(0).max(100).default(10),
+  suppressionTtlRounds: z.number().int().min(1).max(5).default(1),
+});
+
 export const BattleConfigSchema = z.object({
   hit: HitConfigSchema,
   per: PerConfigSchema,
@@ -311,6 +342,26 @@ export const BattleConfigSchema = z.object({
   ai: AiConfigSchema,
   spawn: SpawnConfigSchema,
   specialWeapons: SpecialWeaponsConfigSchema,
+  shotgun: ShotgunConfigSchema.default({
+    closeRangeHexes: 2,
+    closeDamageMult: 1.25,
+    farDamageMult: 0.6,
+    splashPelletsDivisor: 4,
+    maxAdjacentTargets: 2,
+    adjacentHitPenalty: 10,
+    limbBreakMult: 2,
+  }),
+  gauss: GaussConfigSchema.default({ unchargedDamageMult: 0.5 }),
+  energyFamilies: EnergyFamiliesConfigSchema.default({
+    plasma: { overheatShots: 3, forcedReloadShots: 5, overheatPenalty: 10, armorPierce: 0 },
+    laser: { overheatShots: 4, forcedReloadShots: 6, overheatPenalty: 8, armorPierce: 0.25 },
+    default: { overheatShots: 3, forcedReloadShots: 5, overheatPenalty: 10, armorPierce: 0 },
+  }),
+  machineGun: MachineGunConfigSchema.default({
+    recoilPenaltyPerShot: 8,
+    suppressionHitPenalty: 10,
+    suppressionTtlRounds: 1,
+  }),
 });
 
 export type HitConfig = z.infer<typeof HitConfigSchema>;
@@ -330,6 +381,11 @@ export type AiConfig = z.infer<typeof AiConfigSchema>;
 export type PackSizeBand = z.infer<typeof PackSizeBandSchema>;
 export type SpawnConfig = z.infer<typeof SpawnConfigSchema>;
 export type SpawnGoldenConfig = z.infer<typeof SpawnGoldenConfigSchema>;
+export type ShotgunConfig = z.infer<typeof ShotgunConfigSchema>;
+export type GaussConfig = z.infer<typeof GaussConfigSchema>;
+export type EnergyFamilyConfig = z.infer<typeof EnergyFamilyConfigSchema>;
+export type EnergyFamiliesConfig = z.infer<typeof EnergyFamiliesConfigSchema>;
+export type MachineGunConfig = z.infer<typeof MachineGunConfigSchema>;
 
 // Runtime fallback for configs that predate the golden block (tests, old saves).
 export const DEFAULT_SPAWN_GOLDEN: SpawnGoldenConfig = {

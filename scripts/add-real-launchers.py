@@ -291,7 +291,7 @@ def main():
             "price": 16000,
             "weight": 10,
             "level": 6,
-            "damage": {"min": 46, "max": 66},
+            "damage": {"min": 92, "max": 132},
             "range": 11,
             "spread": 65,
             "sniper": True,

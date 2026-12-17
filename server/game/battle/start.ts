@@ -21,6 +21,9 @@ import { hexNeighbors } from './hex';
 import { ammoRoundCount } from '../items/ammo';
 import { qualityArmor, type ItemQuality } from '../items/quality';
 import { armorConditionValue } from '../items/condition';
+import { armorRadiationProtection } from '../entities/radiation';
+import { getCharacterPerks, getPerkBonuses } from '../entities/perk';
+import type { Perk } from '../../schemas/perks';
 import { resolveArmorClass, getArmorSetBonuses, type ArmorSetBonuses } from '../entities/armor-set';
 import type { ArmorSetsFile } from '../../schemas/armor-sets';
 import { carryCapacity, inventoryWeight, loadApPenalty } from '../items/weight';
@@ -118,6 +121,36 @@ function usesMedkits(mob: Mob): boolean {
  * v0.54: one mob participant. Shared by the initial battle and mission waves
  * so a spawned wave has exactly the same fields as the opening pack.
  */
+let cachedDefaultPerks: Perk[] | null = null;
+
+function defaultPerks(): Perk[] {
+  if (!cachedDefaultPerks) {
+    cachedDefaultPerks = loadGameData(path.resolve('data')).perks.perks;
+  }
+  return cachedDefaultPerks;
+}
+
+/** v0.99: enemy resistances derived from family tags and level. */
+function mobResistances(mob: Mob): { energy: number; radiation: number } {
+  const level = Math.max(1, mob.level);
+  if (mob.tags.includes('robot')) {
+    return {
+      energy: Math.round(level * 2.5),
+      radiation: Math.min(80, Math.round(30 + level * 2)),
+    };
+  }
+  if (mob.tags.includes('spore')) {
+    return {
+      energy: Math.round(level * 1.2),
+      radiation: Math.min(80, Math.round(15 + level * 1.5)),
+    };
+  }
+  return {
+    energy: Math.round(level * 0.8),
+    radiation: Math.min(80, Math.round(level)),
+  };
+}
+
 export function buildMobParticipant(
   mob: Mob,
   id: string,
@@ -136,6 +169,7 @@ export function buildMobParticipant(
     options.golden && options.goldenConfig
       ? applyGolden(scaled, true, options.goldenConfig)
       : applyElite(scaled, options.elite === true);
+  const resist = mobResistances(effective);
   return {
     id,
     kind: 'mob',
@@ -164,6 +198,8 @@ export function buildMobParticipant(
     effects: [],
     mobLevel: effective.level,
     mobNameKey: effective.nameKey,
+    energyResistFlat: resist.energy,
+    radiationResist: resist.radiation,
     ...(effective.tags.includes('human') ? { isHuman: true } : {}),
     ...(usesMedkits(effective) ? { medkitCharges: 1 } : {}),
     ...(options.elite && !options.golden ? { isElite: true } : {}),
@@ -342,6 +378,8 @@ interface PlayerEquipmentState {
   armorQuality: Partial<Record<'head' | 'torso' | 'arms' | 'legs', ItemQuality>>;
   // v0.40: summed effective armor per zone and every row that contributed.
   armorValue: Record<'head' | 'torso' | 'arms' | 'legs', number>;
+  energyArmorValue: Record<'head' | 'torso' | 'arms' | 'legs', number>;
+  radiationResist: number;
   armorInventoryIdsByZone: Record<'head' | 'torso' | 'arms' | 'legs', number[]>;
 }
 
@@ -382,18 +420,24 @@ function playerEquipment(
   const armorEntries = equipped.filter((entry) => entry.slot !== 'weapon');
   const armorBest = new Map<string, { entry: EquippedEntry; item: Item; value: number }>();
   const armorValue = { head: 0, torso: 0, arms: 0, legs: 0 };
+  const energyArmorValue = { head: 0, torso: 0, arms: 0, legs: 0 };
+  let radiationResist = 0;
   const armorInventoryIdsByZone = { head: [] as number[], torso: [] as number[], arms: [] as number[], legs: [] as number[] };
   for (const entry of armorEntries) {
     const item = itemById.get(entry.itemId);
     if (!item || item.type !== 'armor') continue;
     const armor = qualityArmor(item.armor, entry.quality);
+    const energyArmor = qualityArmor(item.energyArmor ?? item.armor, entry.quality);
     const condition = rowCondition(entry, item);
+    radiationResist += armorRadiationProtection(item, entry.quality);
     for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
       const value = armor[zone];
-      if (value <= 0) continue;
-      const current = armorBest.get(zone);
-      if (value > (current?.value ?? -1)) {
-        armorBest.set(zone, { entry, item, value });
+      if (value > 0) {
+        const current = armorBest.get(zone);
+        if (value > (current?.value ?? -1)) {
+          armorBest.set(zone, { entry, item, value });
+        }
+        armorInventoryIdsByZone[zone].push(entry.inventoryId);
       }
       armorValue[zone] += armorConditionValue(
         item,
@@ -401,8 +445,19 @@ function playerEquipment(
         condition,
         config.itemCondition,
         entry.quality,
+        'physical',
       );
-      armorInventoryIdsByZone[zone].push(entry.inventoryId);
+      const energyValue = energyArmor[zone];
+      if (energyValue > 0) {
+        energyArmorValue[zone] += armorConditionValue(
+          item,
+          zone,
+          condition,
+          config.itemCondition,
+          entry.quality,
+          'energy',
+        );
+      }
     }
   }
   const armorRows = {
@@ -507,6 +562,7 @@ function playerEquipment(
       weaponInventoryId: weaponRow?.inventoryId ?? null,
       armorInventoryIds,
       armorValue,
+      energyArmorValue,
       armorInventoryIdsByZone,
     },
     weaponCondition,
@@ -523,6 +579,8 @@ function playerEquipment(
     ammoStart,
     armorQuality,
     armorValue,
+    energyArmorValue,
+    radiationResist: Math.min(100, Math.round(radiationResist)),
     armorInventoryIdsByZone,
   };
 }
@@ -605,6 +663,10 @@ export function buildPlayerParticipant(
   );
   // v0.5: the magazine starts loaded from the real ammo pool, not for free.
   const weaponCharges = equippedState.weaponCharges;
+  const radiationPerk = getPerkBonuses(
+    getCharacterPerks(db, character.id),
+    defaultPerks(),
+  ).radiationResist;
 
   return {
     id: options.id,
@@ -617,6 +679,7 @@ export function buildPlayerParticipant(
     ap: apMax,
     apMax,
     setArmorFlat: setBonuses.armorFlat || undefined,
+    radiationResist: Math.min(100, Math.round(equippedState.radiationResist + radiationPerk)),
     setPoisonResist: setBonuses.poisonResist || undefined,
     setDodgeFlat: setBonuses.dodgeFlat || undefined,
     armorBonusFlat: options.armorBonusFlat || undefined,
@@ -662,6 +725,7 @@ function buildAllyParticipant(
   id: string,
   hex: HexCoord,
 ): Participant {
+  const resist = mobResistances(mob);
   return {
     id,
     kind: 'mob',
@@ -689,6 +753,8 @@ function buildAllyParticipant(
     effects: [],
     mobLevel: mob.level,
     mobNameKey: mob.nameKey,
+    energyResistFlat: resist.energy,
+    radiationResist: resist.radiation,
     ...(mob.tags.includes('human') ? { isHuman: true, gender: 'male' as const } : {}),
   };
 }

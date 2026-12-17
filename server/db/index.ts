@@ -350,6 +350,14 @@ export function openDb(dbFile: string): Database.Database {
   if (!shopColumns.has('seller_name')) {
     db.exec('ALTER TABLE shop_state ADD COLUMN seller_name TEXT NULL');
   }
+  const shopLotColumns = new Set(
+    (db.prepare("PRAGMA table_info('shop_lots')").all() as { name: string }[]).map(
+      (c) => c.name,
+    ),
+  );
+  if (shopLotColumns.size > 0 && !shopLotColumns.has('meta_json')) {
+    db.exec('ALTER TABLE shop_lots ADD COLUMN meta_json TEXT NULL');
+  }
 
   // v0.26: a branching quest remembers the option picked on accept.
   const questColumns = new Set(

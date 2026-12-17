@@ -235,6 +235,7 @@ const EFFECT_KEYS = {
   leg_broken: 'battle.effect.leg_broken',
   concussion: 'battle.effect.concussion',
   energy_overheat: 'battle.effect.overheat',
+  suppressed: 'battle.effect.suppressed',
   mob_ability_warcry: 'battle.effect.warcry',
   ability_one_shot_one_death: 'battle.effect.crit_ready',
   ability_double_medkit: 'battle.effect.heal_boost',

@@ -89,6 +89,7 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
             ammoType: weapon.ammoType ?? null,
             damage: weapon.damage,
             burst: weapon.burst,
+            pellets: weapon.pellets ?? 1,
             range: weapon.range,
             apCost: weapon.apCost,
             tags: weapon.tags,

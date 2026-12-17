@@ -150,7 +150,8 @@
         "min": 3,
         "max": 7,
         "pen": 10,
-        "range": 1
+        "range": 1,
+        "damageType": "radiation"
       },
       "ai": "aggressive",
       "moveAp": 4,
@@ -278,7 +279,8 @@
         "min": 5,
         "max": 10,
         "pen": 5,
-        "range": 1
+        "range": 1,
+        "damageType": "radiation"
       },
       "ai": "aggressive",
       "moveAp": 4,
@@ -684,7 +686,8 @@
         "min": 6,
         "max": 11,
         "pen": 10,
-        "range": 4
+        "range": 4,
+        "damageType": "radiation"
       },
       "ai": "skirmisher",
       "moveAp": 4,
@@ -820,7 +823,8 @@
         "min": 7,
         "max": 13,
         "pen": 15,
-        "range": 1
+        "range": 1,
+        "damageType": "radiation"
       },
       "ai": "aggressive",
       "abilities": [
@@ -1618,7 +1622,8 @@
         "min": 7,
         "max": 13,
         "pen": 10,
-        "range": 3
+        "range": 3,
+        "damageType": "radiation"
       },
       "ai": "support",
       "abilities": [
@@ -1927,7 +1932,8 @@
         "min": 4,
         "max": 8,
         "pen": 0,
-        "range": 1
+        "range": 1,
+        "damageType": "energy"
       },
       "ai": "pack",
       "abilities": [],
@@ -1993,7 +1999,8 @@
         "min": 6,
         "max": 11,
         "pen": 10,
-        "range": 4
+        "range": 4,
+        "damageType": "energy"
       },
       "ai": "skirmisher",
       "abilities": [],
@@ -2059,7 +2066,8 @@
         "min": 5,
         "max": 9,
         "pen": 5,
-        "range": 1
+        "range": 1,
+        "damageType": "energy"
       },
       "ai": "pack",
       "abilities": [],
@@ -2125,7 +2133,8 @@
         "min": 7,
         "max": 12,
         "pen": 10,
-        "range": 5
+        "range": 5,
+        "damageType": "energy"
       },
       "ai": "support",
       "abilities": [],
@@ -2191,7 +2200,8 @@
         "min": 8,
         "max": 14,
         "pen": 15,
-        "range": 5
+        "range": 5,
+        "damageType": "energy"
       },
       "ai": "skirmisher",
       "abilities": [],
@@ -2257,7 +2267,8 @@
         "min": 11,
         "max": 18,
         "pen": 20,
-        "range": 4
+        "range": 4,
+        "damageType": "energy"
       },
       "ai": "brute",
       "abilities": [],
@@ -2474,7 +2485,8 @@
         "min": 24,
         "max": 36,
         "pen": 33,
-        "range": 1
+        "range": 1,
+        "damageType": "radiation"
       },
       "ai": "aggressive",
       "abilities": [],
@@ -2618,7 +2630,8 @@
         "min": 28,
         "max": 42,
         "pen": 35,
-        "range": 1
+        "range": 1,
+        "damageType": "energy"
       },
       "ai": "brute",
       "abilities": [],
@@ -2690,7 +2703,8 @@
         "min": 36,
         "max": 54,
         "pen": 39,
-        "range": 1
+        "range": 1,
+        "damageType": "radiation"
       },
       "ai": "aggressive",
       "abilities": [],
@@ -2921,7 +2935,8 @@
         "min": 44,
         "max": 66,
         "pen": 43,
-        "range": 1
+        "range": 1,
+        "damageType": "energy"
       },
       "ai": "brute",
       "abilities": [],
@@ -3237,7 +3252,8 @@
         "min": 60,
         "max": 90,
         "pen": 51,
-        "range": 1
+        "range": 1,
+        "damageType": "energy"
       },
       "ai": "brute",
       "abilities": [],
@@ -3553,7 +3569,8 @@
         "min": 76,
         "max": 114,
         "pen": 59,
-        "range": 3
+        "range": 3,
+        "damageType": "energy"
       },
       "ai": "skirmisher",
       "abilities": [],

@@ -5896,7 +5896,7 @@
   "item.recipe_plasma_pistol.desc": "Одноразовый чертёж научной лаборатории «Интеграл». Позволяет собрать «Плазменный пистолет» один раз.",
   "ui.shop.dept.lab": "Научная лаборатория «Интеграл»",
   "ui.shop.dept.lab_hint": "Одноразовые чертежи энергетического, плазменного и гауссова оружия за армейские жетоны и репутацию в кружках.",
-  "ui.lab.hint": "Чертежи продаются только здесь. Цена: армейские жетоны + репутация в кружке по интересам.",
+  "ui.lab.hint": "Чертежи продаются только здесь, в городе. Цена: армейские жетоны + репутация в кружке по интересам.",
   "ui.lab.series.energy": "Энергетическое оружие",
   "ui.lab.series.plasma": "Плазменное оружие",
   "ui.lab.series.gauss": "Гауссовое оружие",
@@ -5907,5 +5907,18 @@
   "ui.lab.bought": "Куплено: {name}",
   "ui.lab.error.reputation": "Недостаточная репутация в кружке.",
   "ui.lab.error.not_enough_money": "Не хватает армейских жетонов.",
-  "ui.lab.error.not_found": "Чертёж не найден."
+  "ui.lab.error.not_found": "Чертёж не найден.",
+  "item.ammo_rail.name": "2 мм ЭМ-патрон",
+  "item.ammo_rail.desc": "Редкий электромагнитный патрон для гаусс-оружия. Требует точного заряда.",
+  "ui.item.pellets": "×{n} дробин",
+  "ui.item.energy_armor": "Энерг.:",
+  "ui.item.radiation_armor": "Радиация: {n}%",
+  "ui.item.ammo_effect.plasma": "физ.+энерг.",
+  "ui.item.ammo_effect.laser": "энерг.",
+  "ui.item.ammo_effect.gauss": "заряд от прицела",
+  "battle.effect.suppressed": "Подавление: точность −10",
+  "battle.log.gauss_uncharged": "{weapon} без заряда: урон снижен.",
+  "recipe.craft_ammo_rail.name": "Собрать 2 мм ЭМ-патроны",
+  "recipe.craft_ammo_rail.desc": "Электромагнитные патроны для гаусс-оружия: электроника и стальные слитки.",
+  "ui.lab.error.not_in_city": "Покупать чертежи можно только в городе."
 }

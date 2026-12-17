@@ -10,13 +10,20 @@ import type { Item } from '../../schemas/items';
 import type { RadiationRange } from '../../schemas/world';
 import type { Perk } from '../../schemas/perks';
 import { getEquipped } from '../../db/inventory-repo';
+import { QUALITY_ARMOR_MULT, normalizeQuality, type ItemQuality } from '../items/quality';
 import { getCharacterPerks, getPerkBonuses } from './perk';
 
 /** Fallback for the 131 legacy armor rows that predate the explicit field. */
-export function armorRadiationProtection(item: Item): number {
+export function armorRadiationProtection(
+  item: Item,
+  quality: ItemQuality = 'common',
+): number {
   if (item.type !== 'armor') return 0;
-  if (item.radiationProtection !== undefined) return item.radiationProtection;
-  return Math.min(20, Math.max(1, Math.round(1 + item.level * 1.2)));
+  const base = item.radiationProtection !== undefined
+    ? item.radiationProtection
+    : Math.min(20, Math.max(1, Math.round(1 + item.level * 1.2)));
+  const mult = QUALITY_ARMOR_MULT[normalizeQuality(quality)] ?? 1;
+  return Math.max(0, Math.round(base * mult));
 }
 
 export function getRadiationProtection(
@@ -28,7 +35,7 @@ export function getRadiationProtection(
   let gear = 0;
   for (const row of getEquipped(db)) {
     const item = byId.get(row.itemId);
-    if (item) gear += armorRadiationProtection(item);
+    if (item) gear += armorRadiationProtection(item, row.quality);
   }
   const taken = getCharacterPerks(db);
   const perk = getPerkBonuses(taken, perks).radiationResist;

@@ -138,6 +138,10 @@
         {
           "itemId": "stimulant",
           "baseQty": 2
+        },
+        {
+          "itemId": "ammo_rail",
+          "baseQty": 3
         }
       ]
     },
@@ -386,6 +390,10 @@
         {
           "itemId": "m20",
           "baseQty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "baseQty": 3
         }
       ],
       "starterWeaponId": "m1911a1"
@@ -671,6 +679,10 @@
         {
           "itemId": "pf44",
           "baseQty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "baseQty": 3
         }
       ],
       "starterWeaponId": "luger_p08"
@@ -928,6 +940,10 @@
         {
           "itemId": "type69_rpg",
           "baseQty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "baseQty": 3
         }
       ],
       "starterWeaponId": "type54"
@@ -1213,6 +1229,10 @@
         {
           "itemId": "rpg7",
           "baseQty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "baseQty": 3
         }
       ],
       "starterWeaponId": "nagant_1895"

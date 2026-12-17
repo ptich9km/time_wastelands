@@ -57,6 +57,26 @@ export function officeBlueprintPrices(tier: number): { money: number; tokens: nu
   return { money: 120 + level * 120, tokens: 2 + level * 2 };
 }
 
+/** Item tier of the output weapon/armor, not the scroll row (which has no level). */
+export function officeBlueprintTier(gameData: GameData, itemId: string): number {
+  const scroll = gameData.items.items.find((item) => item.id === itemId);
+  const recipeId =
+    scroll && scroll.type === 'recipe' && typeof scroll.recipeId === 'string'
+      ? scroll.recipeId
+      : undefined;
+  const recipe = recipeId
+    ? gameData.recipes.recipes.find((entry) => entry.id === recipeId)
+    : undefined;
+  const output = recipe
+    ? gameData.items.items.find((entry) => entry.id === recipe.output.itemId)
+    : undefined;
+  const tier =
+    output && 'level' in output && typeof output.level === 'number'
+      ? output.level
+      : 1;
+  return Math.max(1, Math.min(8, tier));
+}
+
 /** One-use scrolls the faction bases and the Integral lab do not sell. */
 export function officeBlueprintPool(gameData: GameData): string[] {
   const labIds = labBlueprintItemIds(gameData);
@@ -134,12 +154,6 @@ export function ensureOfficeBlueprints(
     Math.floor(rng() * (OFFICE_BLUEPRINT_MAX_MINUTES - OFFICE_BLUEPRINT_MIN_MINUTES + 1));
   const createdAt = new Date(now).toISOString();
   const expiresAt = new Date(now + minutes * 60_000).toISOString();
-  const tiers = new Map(
-    gameData.items.items.map((item) => [
-      item.id,
-      'level' in item && typeof item.level === 'number' ? item.level : 1,
-    ]),
-  );
   const insert = db.prepare(
     `INSERT INTO office_blueprints
        (office_location_id, item_id, price_money, price_tokens, created_at, expires_at)
@@ -150,7 +164,7 @@ export function ensureOfficeBlueprints(
       officeLocationId,
     );
     return sample(pool, count, rng).map((itemId) => {
-      const prices = officeBlueprintPrices(tiers.get(itemId) ?? 1);
+      const prices = officeBlueprintPrices(officeBlueprintTier(gameData, itemId));
       const info = insert.run(
         officeLocationId,
         itemId,

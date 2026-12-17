@@ -24,6 +24,7 @@ import {
   buyOfficeBlueprint,
   listOfficeBlueprints,
   officeBlueprintPool,
+  officeBlueprintTier,
 } from '../game/entities/office-blueprints';
 
 function resolveLang(body: unknown, query: unknown): Lang {
@@ -129,11 +130,19 @@ function serializeBlueprint(
         ammoType: outputItem.ammoType ?? null,
         damage: outputItem.damage,
         burst: outputItem.burst,
+        pellets: outputItem.pellets ?? 1,
         range: outputItem.range,
         apCost: outputItem.apCost,
+        tags: outputItem.tags,
       });
     } else if (outputItem.type === 'armor') {
-      Object.assign(output, { armor: outputItem.armor, armorLevel: outputItem.level });
+      Object.assign(output, {
+        armor: outputItem.armor,
+        energyArmor: outputItem.energyArmor,
+        radiationProtection: outputItem.radiationProtection,
+        armorLevel: outputItem.level,
+        slot: outputItem.slot,
+      });
     } else if (outputItem.type === 'backpack') {
       Object.assign(output, { backpack: outputItem.backpack, level: outputItem.level });
     }
@@ -142,7 +151,7 @@ function serializeBlueprint(
     id: offer.id,
     itemId: offer.itemId,
     nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
-    tier: item && 'level' in item && typeof item.level === 'number' ? item.level : 1,
+    tier: officeBlueprintTier(app.gameData, offer.itemId),
     requiredLevel,
     materials,
     ...(output ? { output } : {}),

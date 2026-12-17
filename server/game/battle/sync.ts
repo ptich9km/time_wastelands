@@ -437,7 +437,7 @@ function rollArmorSetDrops(
  * a tier close to its own character level: bosses 30%, golden NPCs 20%, ordinary
  * mobs 3%. They are stackable items; crafting consumes one scroll.
  */
-function rollRecipeDrops(
+export function rollRecipeDrops(
   state: BattleState,
   mobs: Mob[],
   items: Item[],
@@ -446,6 +446,7 @@ function rollRecipeDrops(
   const scrolls = items.filter(
     (item) => item.type === 'recipe'
       && !(item.tags ?? []).includes('lab')
+      && !(item.tags ?? []).some((tag) => tag.startsWith('faction:'))
       && (item.requirements.level ?? 1) >= 5,
   );
   if (scrolls.length === 0) return [];
