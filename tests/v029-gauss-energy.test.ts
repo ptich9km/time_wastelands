@@ -11,6 +11,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { loadGameData } from '../server/schemas/loader';
 import { isVisibleBaseItem } from '../server/game/economy/shop-offers';
+import { officeBlueprintPool } from '../server/game/entities/office-blueprints';
 
 const ROOT = path.resolve(__dirname, '..');
 const gameData = loadGameData(path.join(ROOT, 'data'));
@@ -27,6 +28,7 @@ const EXPECTED = {
   energy_marksman: [6, 17, 'energy'],
   plasma_cannon: [8, 22, 'energy'],
   fusion_lance: [8, 22, 'energy'],
+  plasma_pistol: [7, 20, 'energy'],
   gauss_scout: [3, 9, 'sniper'],
   gauss_rifle: [4, 11, 'sniper'],
   gauss_marksman: [5, 14, 'sniper'],
@@ -151,25 +153,32 @@ describe('v0.29 gauss/rocket/energy families', () => {
     }
   });
 
-  it('sells tiers 1-6 and ships tiers 7-8 as one-use scrolls', () => {
+  it('sells every energy/plasma/Gauss gun only as an Integral lab one-use blueprint', () => {
     const stockIds = new Set<string>();
     for (const shop of gameData.shops.shops) {
       for (const entry of shop.stock) stockIds.add(entry.itemId);
     }
+    const labOffers = gameData.labBlueprints?.offers ?? [];
+    const officePool = new Set(officeBlueprintPool(gameData));
+    const training = new Set((gameData.training?.offers ?? []).map((offer) => offer.recipeId));
+    expect(labOffers).toHaveLength(Object.keys(EXPECTED).length);
     for (const [id, [tier]] of Object.entries(EXPECTED)) {
       const scroll = byId.get(`recipe_${id}`);
       const recipe = recipes.get(`craft_${id}`);
-      if (tier >= 7) {
-        expect(stockIds.has(id), `${id} must not be base stock`).toBe(false);
-        expect(scroll, `${id} scroll`).toBeDefined();
-        expect(recipe, `${id} recipe`).toBeDefined();
-        expect((scroll as { recipeId?: string }).recipeId).toBe(`craft_${id}`);
-        expect(scroll!.requirements?.level).toBe(byId.get(id)!.requirements?.level);
-        expect(recipe!.requirements.level).toBe(byId.get(id)!.requirements?.level);
-      } else {
-        expect(stockIds.has(id), `${id} base stock`).toBe(true);
-        expect(scroll, `${id} scroll`).toBeUndefined();
-      }
+      const offer = labOffers.find((entry) => entry.weaponId === id);
+      expect(stockIds.has(id), `${id} must not be base stock`).toBe(false);
+      expect(offer, `${id} lab offer`).toBeDefined();
+      expect(offer!.tier).toBe(tier);
+      expect(offer!.itemId).toBe(`recipe_${id}`);
+      expect(offer!.recipeId).toBe(`craft_${id}`);
+      expect(scroll, `${id} scroll`).toBeDefined();
+      expect(recipe, `${id} recipe`).toBeDefined();
+      expect((scroll as { recipeId?: string }).recipeId).toBe(`craft_${id}`);
+      expect((scroll as { tags?: string[] }).tags).toContain('lab');
+      expect(scroll!.requirements?.level).toBe(byId.get(id)!.requirements?.level);
+      expect(recipe!.requirements.level).toBe(byId.get(id)!.requirements?.level);
+      expect(officePool.has(`recipe_${id}`), `${id} not in office pool`).toBe(false);
+      expect(training.has(`craft_${id}`), `${id} not in training`).toBe(false);
     }
   });
 

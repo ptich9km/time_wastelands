@@ -17,6 +17,7 @@ import { addItem } from '../../db/inventory-repo';
 import { canFitEntries } from '../items/capacity';
 import { getMissionTokens, spendMissionTokens } from './mission-currency';
 import { isMissionOffice } from './mission-store';
+import { labBlueprintItemIds } from './lab-blueprints';
 
 export const OFFICE_BLUEPRINT_MIN_MINUTES = 120;
 export const OFFICE_BLUEPRINT_MAX_MINUTES = 240;
@@ -56,11 +57,13 @@ export function officeBlueprintPrices(tier: number): { money: number; tokens: nu
   return { money: 120 + level * 120, tokens: 2 + level * 2 };
 }
 
-/** One-use scrolls the faction bases do not already sell for front tokens. */
+/** One-use scrolls the faction bases and the Integral lab do not sell. */
 export function officeBlueprintPool(gameData: GameData): string[] {
+  const labIds = labBlueprintItemIds(gameData);
   return gameData.items.items
     .filter((item) => {
       if (item.type !== 'recipe') return false;
+      if (labIds.has(item.id) || item.tags.includes('lab')) return false;
       return !item.tags.some((tag) => tag.startsWith('faction:'));
     })
     .map((item) => item.id);
@@ -107,7 +110,18 @@ export function ensureOfficeBlueprints(
        FROM office_blueprints WHERE office_location_id = ? ORDER BY id`,
     )
     .all(officeLocationId) as Row[];
-  const live = rows.filter((row) => Date.parse(row.expires_at) > now);
+  const labIds = labBlueprintItemIds(gameData);
+  const staleLab = rows.filter((row) => labIds.has(row.item_id));
+  if (staleLab.length > 0) {
+    const remove = db.prepare('DELETE FROM office_blueprints WHERE id = ?');
+    const clean = db.transaction(() => {
+      for (const row of staleLab) remove.run(row.id);
+    });
+    clean();
+  }
+  const live = rows
+    .filter((row) => !labIds.has(row.item_id))
+    .filter((row) => Date.parse(row.expires_at) > now);
   if (live.length > 0) return live.map(rowToOffer);
 
   const pool = officeBlueprintPool(gameData);

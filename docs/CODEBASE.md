@@ -5,8 +5,8 @@
 `AGENTS.md` (там детальные контракты и история решений) и не замена тестам:
 исполняемый код и тесты — главный источник истины.
 
-Последняя сверка с деревом: **2026-12-17, v0.96** (206 тест-файлов, 1924 теста,
-5829 ключей i18n RU/EN).
+Последняя сверка с деревом: **2026-12-17, v0.98** (208 тест-файлов, 1942 теста,
+5909 ключей i18n RU/EN).
 
 ## Стек и запуск
 
@@ -80,7 +80,7 @@ client/index.html
     `bank.ts`, `profession.ts`, `perks.ts`, `skills.ts`, `abilities.ts`;
   - мир: `world.ts`, `location` через `world.ts`, `city.ts`, `actor.ts`,
     `agents.ts`, `garrison.ts`, `poi.ts`, `teleports.ts`, `caravans.ts`,
-    `faction.ts`, `contracts.ts`, `quest.ts`, `missions.ts`, `dungeon.ts`,
+    `faction.ts`, `lab.ts`, `contracts.ts`, `quest.ts`, `missions.ts`, `dungeon.ts`,
     `expeditions.ts`, `activities.ts`, `interludes.ts`, `feed.ts`;
   - бой/экономика: `battle.ts`, `shop.ts`, `craft.ts`, `npc.ts`, `leaderboard.ts`;
   - служебное: `lobby.ts`, `testing.ts` (только при `MCP_TEST_API=1`).
@@ -119,7 +119,7 @@ client/index.html
     `access.ts` — отдельные подсистемы боя.
 - **`entities/`** — персонажи и прогресс: `character.ts`, `quest.ts`, `perk.ts`,
   `profession.ts`, `skills.ts`, `ability.ts`, `mission.ts`, `mission-store.ts`,
-  `office-blueprints.ts`, `craft.ts`, `cooking.ts`, `dungeon.ts`, `faction.ts`,
+  `office-blueprints.ts`, `lab-blueprints.ts`, `craft.ts`, `cooking.ts`, `dungeon.ts`, `faction.ts`,
   `faction-front.ts`, `armor-set.ts`, `outlaw.ts`, `regeneration.ts`,
   `radiation.ts`, `psi.ts`, `location-actor.ts`, `military.ts` и др.
 - **`items/`** — предметы и инвентарь: `condition.ts` (износ/апгрейды),
@@ -144,12 +144,12 @@ client/index.html
 
 ## Данные и конфигурация (`data/`)
 
-- 30 JSON-файлов контента: `world.json`, `items.json`, `mobs.json`,
+- 31 JSON-файл контента: `world.json`, `items.json`, `mobs.json`,
   `quests.json`, `recipes.json`, `training.json`, `perks.json`, `armor-sets.json`,
   `professions.json`, `abilities.json`, `dungeons.json`, `missions.json`,
   `shops.json`, `npcs.json`, `contracts.json`, `interludes.json`,
   `expeditions.json`, `world-events.json`, `teleports.json`, `sectors.json`,
-  `blockades.json`, `faction-blueprints.json`, `military-ranks.json`,
+  `blockades.json`, `faction-blueprints.json`, `lab-blueprints.json`, `military-ranks.json`,
   `mission-store.json`, `gm-events.json`, `activities.json`, `level_table.json`,
   `profession-ranks.json`, `battle_phrases.json`, `mine-catalog.json`.
 - `data/config/battle.json` — базовый боевой баланс и правила.
@@ -204,7 +204,7 @@ client/index.html
 
 - `tests/` — ~199 файлов серверных и клиентских тестов; плюс тесты рядом с
   кодом (`server/game/battle/__tests__/`, `server/schemas/__tests__/`).
-  Всего на 2026-12-17: 206 тест-файлов / 1924 теста.
+  Всего на 2026-12-17: 208 тест-файлов / 1942 теста.
 - Серверные тесты самодостаточны: Fastify на порту 0, SQLite `:memory:`.
 - Клиентские DOM-тесты используют `// @vitest-environment jsdom`.
 - Основные команды:
@@ -269,5 +269,5 @@ npm run lint
 - `docs/server-config.md`, `docs/server-admin.md`, `docs/testing-mcp.md`,
   `docs/world-simulation.md`, `docs/economy-plan.md`,
   `docs/profession-armor-sets.md`, `docs/art-reserve.md`.
-- `art_extraction/01-pipeline.md` … `59-leaderboard-timer-art.md` — арт-пайплайн
+- `art_extraction/01-pipeline.md` … `60-compact-ui-icons.md` — арт-пайплайн
   и контракты по конкретным атласам.

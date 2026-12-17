@@ -69,6 +69,15 @@ describe('v0.65 faction shops', () => {
         expect(tag.split(':')[1], `${shop.id}/${item.id}`).toBe(owner);
       }
     }
+    // v0.98 audit: every faction blueprint points at its own faction weapon.
+    for (const offer of gameData.factionBlueprints?.offers ?? []) {
+      const weapon = items.get(offer.weaponId);
+      expect(weapon?.tags, offer.itemId).toContain(`faction:${offer.factionId}`);
+    }
+    // Luger P08 and Carl Gustaf M1 are explicitly Europe's own roster.
+    for (const id of ['luger_p08', 'cgm1']) {
+      expect(items.get(id)?.tags, id).toContain('faction:europe');
+    }
   });
 });
 

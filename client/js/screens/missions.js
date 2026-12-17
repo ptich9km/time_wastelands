@@ -1,6 +1,6 @@
-// v0.6 / v0.86: enlistment-office screen. WoW-vendor style layout: sticky
-// wallet, tabs for Operations / Store / Blueprints, visible lock reasons and
-// item-rich reward/supply lines.
+// v0.6 / v0.86 / v0.97: enlistment-office screen. The office owns operations
+// (missions and room progress); its store and blueprints now live in the
+// unified shop window as the "Enlistment office" department.
 
 import {
   getCharacter,
@@ -8,8 +8,6 @@ import {
   missionAccept,
   missionNext,
   missionExit,
-  missionStoreBuy,
-  missionBlueprintBuy,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
@@ -122,15 +120,6 @@ function roomRow(mission, index, currentRoom, passed) {
   return card;
 }
 
-/** @param {any} iso */
-function formatExpiry(iso) {
-  const stamp = Date.parse(iso ?? '');
-  if (!Number.isFinite(stamp)) return '';
-  const mins = Math.max(0, Math.ceil((stamp - Date.now()) / 60_000));
-  const time = new Date(stamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return `${time} (${Math.floor(mins / 60)}h ${mins % 60}m)`;
-}
-
 /**
  * @param {Element} container
  * @param {{ onBack?: (locationId?: string) => void, onBattle?: (battleId: string) => void, onCharacterUpdated?: (character: any) => void }} [options]
@@ -140,10 +129,8 @@ export async function renderMissions(container, options = {}) {
   let payload = null;
   /** @type {any} */
   let character = null;
-  let activeTab = /** @type {'missions' | 'store' | 'blueprints'} */ ('missions');
   let missionFilter = /** @type {'all' | 'available' | 'locked'} */ ('all');
-  let storeBusy = false;
-  let blueprintBusy = false;
+  let nextActionBusy = false;
 
   /** @type {Map<string, any>} */
   const missionById = new Map();
@@ -156,7 +143,9 @@ export async function renderMissions(container, options = {}) {
   );
   const nav = el('div', 'screen-buttons');
   const refreshBtn = el('button', 'btn btn-secondary mission-refresh-btn', t('ui.shop.button.refresh'));
+  refreshBtn.title = t('ui.shop.button.refresh');
   const backBtn = el('button', 'btn btn-secondary', t('ui.mission.back'));
+  backBtn.title = t('ui.mission.back');
   backBtn.addEventListener('click', () => options.onBack?.(character?.location_id));
   nav.append(refreshBtn, backBtn);
   header.append(heading, nav);
@@ -167,28 +156,9 @@ export async function renderMissions(container, options = {}) {
   const rankEl = el('span', 'mission-rank');
   wallet.append(moneyEl, tokensEl, rankEl);
 
-  const tabs = el('div', 'mission-tabs');
-  /** @type {HTMLButtonElement[]} */
-  const tabButtons = [];
-  for (const tab of ['missions', 'store', 'blueprints']) {
-    const btn = el('button', 'btn btn-secondary mission-tab');
-    btn.type = 'button';
-    btn.dataset.missionTab = tab;
-    btn.textContent = t(`ui.mission.tab.${tab}`);
-    btn.addEventListener('click', () => {
-      activeTab = /** @type {'missions' | 'store' | 'blueprints'} */ (tab);
-      syncTabs();
-      render();
-    });
-    tabButtons.push(btn);
-    tabs.append(btn);
-  }
-
   const errorEl = el('p', 'inline-error mission-error');
   const messageEl = el('p', 'location-action-message mission-message');
   const body = el('div', 'mission-list');
-  const storeEl = el('section', 'panel mission-store');
-  const blueprintsEl = el('section', 'panel mission-store mission-blueprints');
   const missionsSection = el('div', 'mission-missions-tab');
   const actions = el('div', 'dungeon-actions');
   const modal = el('div', 'dungeon-modal');
@@ -202,20 +172,14 @@ export async function renderMissions(container, options = {}) {
   modalBox.append(modalText, modalActions);
   modal.append(modalBox);
 
-  wrap.append(header, wallet, messageEl, errorEl, tabs, missionsSection, storeEl, blueprintsEl, actions, modal);
+  wrap.append(header, wallet, messageEl, errorEl, missionsSection, actions, modal);
   container.replaceChildren(wrap);
-
-  function syncTabs() {
-    for (const btn of tabButtons) {
-      const active = btn.dataset.missionTab === activeTab;
-      btn.classList.toggle('active', active);
-      btn.setAttribute('aria-selected', String(active));
-    }
-  }
 
   function updateWallet() {
     moneyEl.textContent = `🪖 ${t('ui.character.money', { money: character?.money ?? payload?.money ?? 0 })}`;
+    moneyEl.title = t('ui.character.money_tooltip');
     tokensEl.textContent = t('ui.mission.tokens', { n: payload?.tokens ?? 0 });
+    tokensEl.title = t('ui.mission.store.hint');
     const military = payload?.military ?? null;
     rankEl.textContent = '';
     rankEl.hidden = true;
@@ -236,66 +200,6 @@ export async function renderMissions(container, options = {}) {
         count: military.next.requiredMissions,
       });
     }
-  }
-
-  function renderStore() {
-    storeEl.replaceChildren();
-    const offers = payload?.store ?? [];
-    if (!payload?.officeLocationId || offers.length === 0) {
-      if (activeTab === 'store') {
-        storeEl.append(el('p', 'dungeon-empty', t('ui.mission.store.empty')));
-      }
-      return;
-    }
-    storeEl.append(
-      el('h3', 'mission-store-title', t('ui.mission.store.title')),
-      el('p', 'mission-store-hint', t('ui.mission.store.hint')),
-    );
-    const tokens = payload?.tokens ?? 0;
-    const grid = el('div', 'mission-store-grid');
-    for (const offer of /** @type {any[]} */ (offers)) {
-      const row = el('div', 'mission-store-row');
-      const icon = itemIcon(offer, '📦', 'mission-store-icon');
-      const bodyEl = el('div', 'mission-store-body');
-      const name = el('span', 'mission-store-name', `${t(offer.nameKey)} ×${offer.qty}`);
-      const price = el('span', 'mission-store-price', t('ui.mission.store.price', {
-        n: offer.price,
-      }));
-      const missing = tokens < offer.price;
-      if (missing) {
-        const reason = el('span', 'mission-store-reason', t('ui.mission.store.error.not_enough_tokens'));
-        bodyEl.append(name, price, reason);
-      } else {
-        bodyEl.append(name, price);
-      }
-      const buy = el('button', 'btn btn-secondary mission-store-buy', t('ui.mission.store.buy'));
-      buy.disabled = storeBusy || missing;
-      buy.title = missing ? t('ui.mission.store.error.not_enough_tokens') : '';
-      buy.addEventListener('click', async () => {
-        if (storeBusy) return;
-        storeBusy = true;
-        errorEl.textContent = '';
-        messageEl.textContent = '';
-        const res = await missionStoreBuy(offer.id).catch(() => ({ status: 0, data: null }));
-        storeBusy = false;
-        if (res.status === 200) {
-          if (res.data?.character) {
-            character = res.data.character;
-            options.onCharacterUpdated?.(res.data.character);
-          }
-          messageEl.textContent = t('ui.mission.store.bought', {
-            item: t(offer.nameKey),
-            qty: offer.qty,
-          });
-          await load();
-          return;
-        }
-        errorEl.textContent = t(`ui.mission.store.error.${res.data?.error ?? 'not_found'}`);
-      });
-      row.append(icon, bodyEl, buy);
-      grid.append(row);
-    }
-    storeEl.append(grid);
   }
 
   function renderRun() {
@@ -325,7 +229,7 @@ export async function renderMissions(container, options = {}) {
   }
 
   /** @param {any} mission */
-function missionCard(mission) {
+  function missionCard(mission) {
     const card = el('div', 'panel mission-card');
     if (!mission.canAccept) card.classList.add('locked');
     const titleRow = el('div', 'mission-title-row');
@@ -399,6 +303,7 @@ function missionCard(mission) {
     for (const key of ['all', 'available', 'locked']) {
       const btn = el('button', 'btn btn-secondary mission-filter-btn', t(`ui.mission.filter.${key}`));
       btn.type = 'button';
+      btn.title = t(`ui.mission.filter.${key}`);
       if (missionFilter === key) btn.classList.add('active');
       btn.addEventListener('click', () => {
         missionFilter = /** @type {'all' | 'available' | 'locked'} */ (key);
@@ -423,7 +328,7 @@ function missionCard(mission) {
   }
 
   /** @param {any} mission */
-async function accept(mission) {
+  async function accept(mission) {
     errorEl.textContent = '';
     messageEl.textContent = '';
     const { status, data } = await missionAccept(mission.id).catch(() => ({
@@ -434,110 +339,13 @@ async function accept(mission) {
       errorEl.textContent = missionErrorText(data?.error);
       return;
     }
-    activeTab = 'missions';
     await load();
   }
 
-  function renderBlueprints() {
-    blueprintsEl.replaceChildren();
-    const offers = payload?.blueprints ?? [];
-    if (!payload?.officeLocationId || offers.length === 0) {
-      if (activeTab === 'blueprints') {
-        blueprintsEl.append(el('p', 'dungeon-empty', t('ui.mission.blueprints.sold_out')));
-      }
-      return;
-    }
-    blueprintsEl.append(
-      el('h3', 'mission-store-title', t('ui.mission.blueprints.title')),
-      el('p', 'mission-store-hint', t('ui.mission.blueprints.hint')),
-    );
-    const money = character?.money ?? payload?.money ?? 0;
-    const tokens = payload?.tokens ?? 0;
-    const grid = el('div', 'mission-store-grid mission-blueprint-grid');
-    for (const offer of /** @type {any[]} */ (offers)) {
-      const row = el('div', 'mission-store-row mission-blueprint-row');
-      const icon = itemIcon(offer, '📜', 'mission-store-icon');
-      const bodyEl = el('div', 'mission-store-body');
-      const name = el('span', 'mission-store-name', `${t(offer.nameKey)} · ${t('ui.mission.blueprints.tier', { tier: offer.tier })}`);
-      const price = el('span', 'mission-store-price', t('ui.mission.blueprints.price_line', {
-        money: offer.priceMoney,
-        tokens: offer.priceTokens,
-      }));
-      const missingMoney = money < offer.priceMoney;
-      const missingTokens = tokens < offer.priceTokens;
-      const reason = missingMoney
-        ? t('ui.mission.blueprints.error.not_enough_money')
-        : missingTokens
-          ? t('ui.mission.blueprints.error.not_enough_tokens')
-          : '';
-      bodyEl.append(name, price);
-      if (reason) bodyEl.append(el('span', 'mission-store-reason', reason));
-      const buy = el(
-        'button',
-        'btn btn-secondary mission-store-buy mission-blueprint-buy',
-        t('ui.mission.blueprints.buy', {
-          money: offer.priceMoney,
-          tokens: offer.priceTokens,
-        }),
-      );
-      buy.disabled = missingMoney || missingTokens || blueprintBusy;
-      if (reason) buy.title = reason;
-      buy.addEventListener('click', async () => {
-        if (blueprintBusy) return;
-        blueprintBusy = true;
-        buy.disabled = true;
-        errorEl.textContent = '';
-        messageEl.textContent = '';
-        const res = await missionBlueprintBuy(offer.id).catch(() => ({
-          status: 0,
-          data: null,
-        }));
-        blueprintBusy = false;
-        if (res.status === 200) {
-          if (res.data?.character) {
-            character = res.data.character;
-            options.onCharacterUpdated?.(res.data.character);
-          }
-          messageEl.textContent = t('ui.mission.blueprints.bought', {
-            name: t(offer.nameKey),
-          });
-          await load();
-          return;
-        }
-        buy.disabled = missingMoney || missingTokens;
-        errorEl.textContent = t(
-          `ui.mission.blueprints.error.${res.data?.error ?? 'not_found'}`,
-        );
-      });
-      row.append(icon, bodyEl, buy);
-      grid.append(row);
-    }
-    blueprintsEl.append(grid);
-    if (offers[0]?.expiresAt) {
-      blueprintsEl.append(
-        el('p', 'mission-store-hint', t('ui.mission.blueprints.expires', {
-          time: formatExpiry(offers[0].expiresAt),
-        })),
-      );
-    }
-  }
-
-  function renderTabsVisibility() {
-    const hasStore = (payload?.store?.length ?? 0) > 0 && Boolean(payload?.officeLocationId);
-    const hasBlueprints = (payload?.blueprints?.length ?? 0) > 0 && Boolean(payload?.officeLocationId);
-    const storeTab = tabButtons.find((btn) => btn.dataset.missionTab === 'store');
-    const blueTab = tabButtons.find((btn) => btn.dataset.missionTab === 'blueprints');
-    if (storeTab) storeTab.hidden = !hasStore;
-    if (blueTab) blueTab.hidden = !hasBlueprints;
-    if (activeTab === 'store' && !hasStore) activeTab = 'missions';
-    if (activeTab === 'blueprints' && !hasBlueprints) activeTab = 'missions';
-  }
-
-  let nextActionBusy = false;
   function renderActions() {
     actions.replaceChildren();
     const run = payload?.run;
-    if (!run || run.status !== 'active' || activeTab !== 'missions') return;
+    if (!run || run.status !== 'active') return;
     const nextBtn = el('button', 'btn dungeon-next-btn', t('ui.mission.next'));
     const exitBtn = el('button', 'btn btn-danger', t('ui.mission.exit'));
     nextBtn.addEventListener('click', async () => {
@@ -580,33 +388,16 @@ async function accept(mission) {
 
   function render() {
     if (!payload) return;
-    const scrolls = [
-      missionsSection.scrollTop,
-      storeEl.scrollTop,
-      blueprintsEl.scrollTop,
-    ];
+    const scrollTop = missionsSection.scrollTop;
     missionById.clear();
     for (const mission of /** @type {any[]} */ (payload.missions ?? [])) missionById.set(mission.id, mission);
     updateWallet();
-    renderTabsVisibility();
-    syncTabs();
     const run = payload?.run;
     const hasRun = run && run.status === 'active';
-    missionsSection.hidden = activeTab !== 'missions';
-    storeEl.hidden = activeTab !== 'store';
-    blueprintsEl.hidden = activeTab !== 'blueprints';
-    if (hasRun) {
-      missionsSection.replaceChildren(body);
-      renderRun();
-    } else {
-      missionsSection.replaceChildren(body);
-      renderList();
-    }
-    if (activeTab === 'store') renderStore();
-    if (activeTab === 'blueprints') renderBlueprints();
-    missionsSection.scrollTop = scrolls[0];
-    storeEl.scrollTop = scrolls[1];
-    blueprintsEl.scrollTop = scrolls[2];
+    missionsSection.replaceChildren(body);
+    if (hasRun) renderRun();
+    else renderList();
+    missionsSection.scrollTop = scrollTop;
     renderActions();
   }
 
@@ -632,6 +423,5 @@ async function accept(mission) {
     void load();
   });
 
-  syncTabs();
   await load();
 }

@@ -4,6 +4,7 @@
 
 import { getLobbies } from '../api.js';
 import { t } from '../i18n.js';
+import { spriteIcon } from '../icons.js';
 import {
   connectLobby,
   disconnectLobby,
@@ -87,7 +88,6 @@ import {
 /**
  * @typedef {object} LobbyOptions
  * @property {{ name?: string }} [character]
- * @property {() => void} [onBack]
  * @property {(character: any) => void} [onCharacterUpdated]
  */
 
@@ -105,8 +105,6 @@ let state = null;
 let ui = null;
 /** @type {(() => void)[]} */
 let unsubscribers = [];
-/** @type {LobbyOptions} */
-let screenOptions = {};
 
 /**
  * @param {string} characterName
@@ -187,28 +185,36 @@ function buildShell(root) {
   const head = document.createElement('div');
   head.className = 'lobby-head';
 
+  const heading = document.createElement('div');
+  heading.className = 'lobby-heading';
+  const titleArt = spriteIcon(
+    ['/assets/icons/ui/compact/lobby_header.png', '/assets/icons/ui/nav_lobby.png'],
+    '👥',
+    'lobby-title-art',
+  );
+  titleArt.title = t('ui.lobby.title');
+  const headingText = document.createElement('div');
+  headingText.className = 'lobby-heading-text';
   const title = document.createElement('h2');
   title.className = 'lobby-title';
   title.textContent = t('ui.lobby.title');
+  const subtitle = document.createElement('p');
+  subtitle.className = 'lobby-subtitle';
+  subtitle.textContent = t('ui.lobby.subtitle');
+  subtitle.title = t('ui.lobby.subtitle');
+  headingText.append(title, subtitle);
+  heading.append(titleArt, headingText);
 
   const connection = document.createElement('span');
   connection.className = 'lobby-connection offline';
+  connection.title = t('ui.lobby.hint.connection');
   const dot = document.createElement('span');
   dot.className = 'lobby-connection-dot';
   const connectionLabel = document.createElement('span');
   connectionLabel.className = 'lobby-connection-label';
   connection.append(dot, connectionLabel);
 
-  const buttons = document.createElement('div');
-  buttons.className = 'screen-buttons';
-  const backBtn = document.createElement('button');
-  backBtn.type = 'button';
-  backBtn.className = 'btn btn-secondary';
-  backBtn.textContent = t('ui.lobby.button.back');
-  backBtn.addEventListener('click', () => screenOptions.onBack?.());
-  buttons.append(backBtn);
-
-  head.append(title, connection, buttons);
+  head.append(heading, connection);
 
   const errorEl = document.createElement('p');
   errorEl.className = 'lobby-error';
@@ -395,6 +401,7 @@ function buildCard(entry, online) {
   if (!st) return card;
   const own = st.characterName && entry.hostName === st.characterName;
   card.className = `lobby-card${own ? ' host' : ''}`;
+  card.title = t('ui.lobby.hint.room');
 
   const head = document.createElement('div');
   head.className = 'lobby-card-head';
@@ -404,6 +411,7 @@ function buildCard(entry, online) {
   const mode = document.createElement('span');
   mode.className = 'lobby-card-mode';
   mode.textContent = modeLabel(entry.mode);
+  mode.title = t('ui.lobby.hint.mode');
   head.append(hostName, mode);
 
   const meta = document.createElement('p');
@@ -414,6 +422,7 @@ function buildCard(entry, online) {
   joinBtn.type = 'button';
   joinBtn.className = 'btn btn-secondary lobby-card-join';
   joinBtn.textContent = t('ui.lobby.button.join');
+  joinBtn.title = t('ui.lobby.button.join');
   joinBtn.disabled = !online;
   joinBtn.addEventListener('click', () => {
     st.joiningId = entry.id;
@@ -438,8 +447,12 @@ function renderLobbyList(parent, online) {
 
   const createBtn = document.createElement('button');
   createBtn.type = 'button';
-  createBtn.className = 'btn';
-  createBtn.textContent = t('ui.lobby.button.create');
+  createBtn.className = 'btn lobby-create-btn';
+  createBtn.title = t('ui.lobby.hint.create');
+  const plus = document.createElement('span');
+  plus.className = 'lobby-btn-icon lobby-btn-plus';
+  plus.textContent = '+';
+  createBtn.append(plus, document.createTextNode(t('ui.lobby.button.create')));
   createBtn.disabled = !online;
   createBtn.addEventListener('click', () => {
     st.showCreate = !st.showCreate;
@@ -450,8 +463,12 @@ function renderLobbyList(parent, online) {
 
   const refreshBtn = document.createElement('button');
   refreshBtn.type = 'button';
-  refreshBtn.className = 'btn btn-secondary';
-  refreshBtn.textContent = t('ui.lobby.button.refresh');
+  refreshBtn.className = 'btn btn-secondary lobby-refresh-btn';
+  refreshBtn.title = t('ui.lobby.hint.refresh');
+  refreshBtn.append(
+    spriteIcon(['/assets/icons/ui/action_refresh.png'], '↻', 'lobby-btn-icon'),
+    document.createTextNode(t('ui.lobby.button.refresh')),
+  );
   refreshBtn.disabled = !online;
   refreshBtn.addEventListener('click', () => {
     st.error = '';
@@ -495,15 +512,17 @@ function renderRoom(parent, online) {
 
   const host = lobby.players.find((player) => player.isHost);
   const info = document.createElement('div');
-  info.className = 'panel lobby-room-info';
+  info.className = 'lobby-room-info';
   const title = document.createElement('h3');
   title.className = 'lobby-room-title';
   title.textContent = host?.name ?? '';
   const id = document.createElement('p');
   id.className = 'lobby-room-id';
   id.textContent = lobby.id;
+  id.title = `${t('ui.lobby.session.id')}: ${lobby.id}`;
   const meta = document.createElement('p');
   meta.className = 'lobby-room-meta';
+  meta.title = t('ui.lobby.hint.mode');
   meta.textContent = `${modeLabel(lobby.mode)} · ${statusLabel(lobby.status)} · ${lobby.players.length}/${lobby.maxPlayers}`;
   info.append(title, id, meta);
 
@@ -529,6 +548,7 @@ function renderRoom(parent, online) {
     name.textContent = player.name;
     const ready = document.createElement('span');
     ready.className = 'lobby-player-ready';
+    ready.title = t('ui.lobby.hint.ready');
     ready.textContent = `${player.ready ? '✅' : '❌'} ${t(
       player.ready ? 'ui.lobby.player.ready' : 'ui.lobby.player.not_ready',
     )}`;
@@ -603,7 +623,7 @@ function renderRoom(parent, online) {
  */
 function renderSession(session) {
   const box = document.createElement('div');
-  box.className = 'panel lobby-session';
+  box.className = 'lobby-session';
 
   const title = document.createElement('h3');
   title.className = 'lobby-session-title';
@@ -674,16 +694,16 @@ function paint() {
 
   uiRef.connection.className = `lobby-connection ${status.online ? 'online' : 'offline'}`;
   uiRef.connectionLabel.textContent = t(
-    status.online ? 'uiRef.lobby.connection.online' : 'uiRef.lobby.connection.offline',
+    status.online ? 'ui.lobby.connection.online' : 'ui.lobby.connection.offline',
   );
 
   uiRef.errorEl.replaceChildren();
   if (status.state === 'lost') {
-    uiRef.errorEl.append(document.createTextNode(t('uiRef.lobby.error.connection_lost')));
+    uiRef.errorEl.append(document.createTextNode(t('ui.lobby.error.connection_lost')));
     const retry = document.createElement('button');
     retry.type = 'button';
     retry.className = 'btn btn-secondary lobby-reconnect-btn';
-    retry.textContent = t('uiRef.lobby.error.reconnect');
+    retry.textContent = t('ui.lobby.error.reconnect');
     retry.addEventListener('click', () => {
       st.error = '';
       if (st.lobby) resetLobby();
@@ -798,7 +818,6 @@ function subscribe() {
  * @param {LobbyOptions} [options]
  */
 export function renderLobby(root, options = {}) {
-  screenOptions = options;
   const characterName = options.character?.name ?? '';
   if (!state) state = createState(characterName);
   state.characterName = characterName;
@@ -816,5 +835,4 @@ export function disposeLobbyScreen() {
   disconnectLobby();
   state = null;
   ui = null;
-  screenOptions = {};
 }

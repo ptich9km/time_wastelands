@@ -49,6 +49,8 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     dungeonExit: vi.fn(),
     dungeonRetreat: vi.fn(),
     getFactionState: vi.fn(),
+    getLabState: vi.fn(),
+    buyLabBlueprint: vi.fn(),
     getTeleports: vi.fn(),
     teleport: vi.fn(),
     unequipItem: vi.fn(),
@@ -104,6 +106,10 @@ beforeEach(() => {
   api.getFactionState.mockResolvedValue({
     status: 200,
     data: { membership: null, factions: [], reputationMax: 100 },
+  });
+  api.getLabState.mockResolvedValue({
+    status: 200,
+    data: { money: 0, guilds: [], blueprints: [] },
   });
   api.getShopOrders.mockResolvedValue({ status: 200, data: { orders: [] } });
   api.getTeleports.mockResolvedValue({ status: 200, data: { routes: [] } });
@@ -199,12 +205,11 @@ describe('character screen', () => {
     expect(root.querySelector('.char-sheet-head')).toBeNull();
   });
 
-  it('renders stats, buttons and async equipment/quest counter', async () => {
+  it('renders stats, tabs and async equipment/quest counter', async () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [{}, {}] } });
-    const onOpenFaction = vi.fn();
 
-    renderCharacter(root, CHARACTER, { onOpenFaction });
+    renderCharacter(root, CHARACTER, {});
     expect(root.textContent).toContain('Test Runner');
     expect(root.textContent).toContain(t('ui.character.level', { level: 2 }));
     expect(root.textContent).toContain(t('ui.character.money', { money: 50 }));
@@ -212,16 +217,15 @@ describe('character screen', () => {
     expect(root.querySelector('.hp-bar-fill').style.width).toBe('62%');
     expect(root.querySelector('.char-top .char-vitals')).toBeTruthy();
     expect(root.querySelector('.char-top .char-stats')).toBeTruthy();
-    const controls = root.querySelector('.char-controls');
+    // v0.97: faction/lobby live in the top nav and Perks is a character tab.
+    expect(root.querySelector('.char-controls')).toBeNull();
+    expect(root.querySelector('[data-char-tab="perks"]')).toBeTruthy();
+    const tabs = root.querySelector('.char-tabs');
     const equipment = root.querySelector('.char-equipment');
-    expect(controls).toBeTruthy();
+    expect(tabs).toBeTruthy();
     expect(
-      controls.compareDocumentPosition(equipment) & Node.DOCUMENT_POSITION_FOLLOWING,
+      tabs.compareDocumentPosition(equipment) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-
-    const buttons = [...root.querySelectorAll('button')];
-    buttons.find((b) => b.textContent === t('ui.location.button.faction')).click();
-    expect(onOpenFaction).toHaveBeenCalledTimes(1);
     expect(root.querySelector('.char-inventory .inventory-embedded')).toBeTruthy();
 
     await settle();
@@ -481,19 +485,20 @@ describe('character screen', () => {
     );
   });
 
-  it('does not duplicate the game-nav location, map and quest shortcuts', () => {
+  it('does not duplicate the top-nav shortcuts on the character sheet', () => {
     api.getInventory.mockResolvedValue(inventoryResponse());
     api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
     const onLocation = vi.fn();
     const onOpenMap = vi.fn();
     const onOpenQuests = vi.fn();
-    renderCharacter(root, CHARACTER, { onLocation, onOpenMap, onOpenQuests, onOpenFaction: vi.fn() });
-    const labels = [...root.querySelectorAll('.char-controls button')]
-      .map((entry) => entry.textContent);
-    expect(labels).not.toContain(t('ui.character.button.location'));
-    expect(labels).not.toContain(t('ui.location.button.map'));
-    expect(labels).not.toContain(t('ui.quests.button.log'));
-    expect(labels).toContain(t('ui.location.button.faction'));
+    renderCharacter(root, CHARACTER, { onLocation, onOpenMap, onOpenQuests });
+    expect(root.querySelector('.char-controls')).toBeNull();
+    const labels = [...root.querySelectorAll('.char-tab')].map((entry) => entry.textContent.trim());
+    expect(labels).toContain(t('ui.character.tab.overview'));
+    expect(labels).toContain(t('ui.character.tab.equipment'));
+    expect(labels).toContain(t('ui.character.tab.perks'));
+    expect(root.textContent).not.toContain(t('ui.location.button.faction'));
+    expect(root.textContent).not.toContain(t('ui.lobby.button.open'));
     expect(onLocation).not.toHaveBeenCalled();
     expect(onOpenMap).not.toHaveBeenCalled();
     expect(onOpenQuests).not.toHaveBeenCalled();
@@ -1384,9 +1389,10 @@ describe('shop screen', () => {
     );
   });
 
-  it('splits stock into four faction departments and a general counter', async () => {
+  it('keeps ordinary stock in regular and moves local faction goods to the faction department', async () => {
     const taggedShop = {
       ...SHOP,
+      locationId: 'soviet_base',
       items: [
         SHOP.items[0],
         {
@@ -1423,28 +1429,37 @@ describe('shop screen', () => {
       data: { character: { ...CHARACTER, money: 5000 } },
     });
     api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+    api.getFactionState.mockResolvedValue({
+      status: 200,
+      data: {
+        membership: null,
+        available: [
+          { id: 'soviet', kind: 'territorial', baseLocationId: 'soviet_base' },
+          { id: 'usa', kind: 'territorial', baseLocationId: 'pepel' },
+        ],
+        factions: [],
+        blueprints: [],
+      },
+    });
 
     renderShop(root, 'zarya_shop', { onBack: vi.fn() });
     await settle();
 
-    const titles = [...root.querySelectorAll('.shop-department-title')]
-      .map((el) => el.textContent);
-    expect(titles).toEqual([
-      t('ui.shop.supply'),
-      t('ui.shop.department.soviet'),
-      t('ui.shop.department.usa'),
-      t('ui.shop.department.europe'),
-      t('ui.shop.department.china'),
-    ]);
-    const soviet = root.querySelector('.shop-department[data-faction="soviet"]');
-    expect(soviet.querySelectorAll('.shop-row')).toHaveLength(2); // header + AK
-    expect(soviet.textContent).toContain(t('item.ak47.name'));
+    // Regular goods never mix in faction-tagged weapons.
+    expect(root.querySelectorAll('.shop-department-title')).toHaveLength(0);
+    expect(root.querySelectorAll('.shop-table')).toHaveLength(1);
+    expect(root.textContent).toContain(t('item.medkit.name'));
+    expect(root.textContent).not.toContain(t('item.ak47.name'));
+
+    root.querySelector('.shop-dept-btn[data-dept="faction"]').click();
+    await settle();
+    expect(root.textContent).toContain(t('item.ak47.name'));
+    expect(root.textContent).not.toContain(t('item.m4a1.name'));
+    expect(root.querySelectorAll('.shop-faction-badge')).toHaveLength(1);
     // v0.5-fix: the buy row names the ammo before the player spends tags.
-    expect(soviet.querySelector('.shop-ammo').textContent).toBe(
+    expect(root.querySelector('.shop-ammo').textContent).toBe(
       t('ui.shop.ammo', { ammo: t('item.ammo_medium.name'), n: 30 }),
     );
-    expect(root.querySelector('.shop-department[data-faction="europe"] .shop-department-empty'))
-      .not.toBeNull();
   });
 
   it('filters the buy and sell tabs by item category', async () => {
@@ -1453,8 +1468,8 @@ describe('shop screen', () => {
       items: [
         SHOP.items[0],
         {
-          itemId: 'ak47',
-          nameKey: 'item.ak47.name',
+          itemId: 'pipe_carbine',
+          nameKey: 'item.pipe_carbine.name',
           type: 'weapon',
           price: 1100,
           stock: 1,
@@ -1462,7 +1477,7 @@ describe('shop screen', () => {
           rarity: 'rare',
           requirements: {},
           icon: '🔫',
-          tags: ['faction:soviet'],
+          tags: ['firearm', 'rifle'],
           damage: { min: 11, max: 18 },
           burst: 2,
           apCost: 10,
@@ -1515,9 +1530,9 @@ describe('shop screen', () => {
     };
 
     clickFilter(t('ui.filter.weapon'));
-    expect(root.textContent).toContain(t('item.ak47.name'));
+    expect(root.textContent).toContain(t('item.pipe_carbine.name'));
     expect(root.textContent).not.toContain(t('item.medkit.name'));
-    expect(root.querySelectorAll('.shop-department')).toHaveLength(1);
+    expect(root.querySelectorAll('.shop-table')).toHaveLength(1);
     const expectedStats = [
       t('ui.item.damage', { min: 11, max: 18 }),
       t('ui.item.burst', { n: 2 }),
@@ -1528,7 +1543,7 @@ describe('shop screen', () => {
 
     clickFilter(t('ui.filter.items'));
     expect(root.textContent).toContain(t('item.medkit.name'));
-    expect(root.textContent).not.toContain(t('item.ak47.name'));
+    expect(root.textContent).not.toContain(t('item.pipe_carbine.name'));
 
     root.querySelectorAll('.shop-tab')[1].click();
     clickFilter(t('ui.filter.weapon'));
@@ -1572,9 +1587,10 @@ describe('shop screen', () => {
     );
   });
 
-  it('locks weapons behind reputation and shows the contract', async () => {
+  it('locks faction weapons behind reputation in the faction department', async () => {
     const lockedShop = {
       ...SHOP,
+      locationId: 'soviet_base',
       factions: [
         {
           id: 'soviet',
@@ -1616,15 +1632,23 @@ describe('shop screen', () => {
       data: { character: { ...CHARACTER, money: 5000 } },
     });
     api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+    api.getFactionState.mockResolvedValue({
+      status: 200,
+      data: {
+        membership: null,
+        available: [
+          { id: 'soviet', kind: 'territorial', baseLocationId: 'soviet_base' },
+        ],
+        factions: [],
+        blueprints: [],
+      },
+    });
 
     renderShop(root, 'zarya_shop', { onBack: vi.fn() });
     await settle();
+    root.querySelector('.shop-dept-btn[data-dept="faction"]').click();
+    await settle();
 
-    const dept = root.querySelector('.shop-department[data-faction="soviet"]');
-    expect(dept.textContent).toContain(t('ui.shop.department.reputation', { rep: 0 }));
-    expect(dept.textContent).toContain(t('ui.shop.department.contract', {
-      target: 'usa', progress: 1, count: 3, reward: 20,
-    }));
     const ppshRow = [...root.querySelectorAll('.shop-row')].find(
       (row) => row.textContent.includes(t('item.ppsh41.name')),
     );

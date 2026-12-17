@@ -132,10 +132,10 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 746 предметов', () => {
+  it('валиден и содержит 756 предметов', () => {
     // v0.32: +131 faction blueprint scrolls.
     // v0.38: +234 one-use scrolls for the generated high-level variants.
-    expect(ITEMS.length).toBe(746);
+    expect(ITEMS.length).toBe(756);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 
@@ -289,11 +289,12 @@ describe('data/shops.json (C5 stock)', () => {
       'combat_shotgun',
       'large_medkit',
       'ammo_energy',
-      'plasma_pistol',
       'rare_crystal',
     ]) {
       expect(stock.has(id), id).toBe(true);
     }
+    // v0.98: energy/plasma/Gauss weapons are sold only as lab blueprints.
+    expect(stock.has('plasma_pistol')).toBe(false);
     expect(shop('rusty_key_shop').stock.length).toBeGreaterThanOrEqual(5);
   });
 
@@ -336,10 +337,10 @@ describe('data/mobs.json (C5 loot)', () => {
     expect(rare.find((e) => e.itemId === 'assault_rifle')?.weight).toBe(5);
   });
 
-  it('spore_titan получает plasma_pistol 5% и rare_crystal 10%', () => {
+  it('spore_titan получает hitech_vest 5% и rare_crystal 10%, но не готовый плазмер', () => {
     const rare = mob('spore_titan').loot.rare;
     expect(rare.find((e) => e.itemId === 'hitech_vest')?.weight).toBe(5);
-    expect(rare.find((e) => e.itemId === 'plasma_pistol')?.weight).toBe(5);
+    expect(rare.find((e) => e.itemId === 'plasma_pistol')).toBeUndefined();
     expect(rare.find((e) => e.itemId === 'rare_crystal')?.weight).toBe(10);
   });
 

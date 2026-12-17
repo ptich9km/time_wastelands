@@ -444,7 +444,9 @@ function rollRecipeDrops(
   rng: () => number,
 ): LootReward[] {
   const scrolls = items.filter(
-    (item) => item.type === 'recipe' && (item.requirements.level ?? 1) >= 5,
+    (item) => item.type === 'recipe'
+      && !(item.tags ?? []).includes('lab')
+      && (item.requirements.level ?? 1) >= 5,
   );
   if (scrolls.length === 0) return [];
   const drops: LootReward[] = [];

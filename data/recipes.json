@@ -355,7 +355,8 @@
         "itemId": "plasma_pistol",
         "qty": 1
       },
-      "craftTime": 240
+      "craftTime": 240,
+      "starter": false
     },
     {
       "id": "craft_katana",
@@ -5493,7 +5494,8 @@
         "itemId": "gauss_annihilator",
         "qty": 1
       },
-      "craftTime": 240
+      "craftTime": 240,
+      "starter": false
     },
     {
       "id": "craft_plasma_cannon",
@@ -5528,7 +5530,8 @@
         "itemId": "plasma_cannon",
         "qty": 1
       },
-      "craftTime": 240
+      "craftTime": 240,
+      "starter": false
     },
     {
       "id": "craft_fusion_lance",
@@ -5567,7 +5570,8 @@
         "itemId": "fusion_lance",
         "qty": 1
       },
-      "craftTime": 240
+      "craftTime": 240,
+      "starter": false
     },
     {
       "id": "craft_pm_pistol",
@@ -10383,7 +10387,8 @@
         "itemId": "gauss_magnum",
         "qty": 1
       },
-      "craftTime": 60
+      "craftTime": 60,
+      "starter": false
     },
     {
       "id": "craft_psi_l6_acolyte_head",
@@ -12991,6 +12996,270 @@
         "qty": 1
       },
       "craftTime": 0,
+      "starter": false
+    },
+    {
+      "id": "craft_energy_pistol",
+      "nameKey": "recipe.craft_energy_pistol.name",
+      "descriptionKey": "recipe.craft_energy_pistol.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 4
+        },
+        {
+          "itemId": "leather",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "energy_pistol",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_plasma_carbine",
+      "nameKey": "recipe.craft_plasma_carbine.name",
+      "descriptionKey": "recipe.craft_plasma_carbine.desc",
+      "requirements": {
+        "level": 11
+      },
+      "inputs": [
+        {
+          "itemId": "energy_cell",
+          "qty": 1
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "plasma_carbine",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_gauss_scout",
+      "nameKey": "recipe.craft_gauss_scout.name",
+      "descriptionKey": "recipe.craft_gauss_scout.desc",
+      "requirements": {
+        "level": 9
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 4
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "gauss_scout",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_energy_rifle",
+      "nameKey": "recipe.craft_energy_rifle.name",
+      "descriptionKey": "recipe.craft_energy_rifle.desc",
+      "requirements": {
+        "level": 13
+      },
+      "inputs": [
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 2
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 5
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "energy_rifle",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_gauss_rifle",
+      "nameKey": "recipe.craft_gauss_rifle.name",
+      "descriptionKey": "recipe.craft_gauss_rifle.desc",
+      "requirements": {
+        "level": 11
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "gauss_rifle",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_plasma_repeater",
+      "nameKey": "recipe.craft_plasma_repeater.name",
+      "descriptionKey": "recipe.craft_plasma_repeater.desc",
+      "requirements": {
+        "level": 15
+      },
+      "inputs": [
+        {
+          "itemId": "energy_cell",
+          "qty": 2
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 6
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 2
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "plasma_repeater",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_gauss_marksman",
+      "nameKey": "recipe.craft_gauss_marksman.name",
+      "descriptionKey": "recipe.craft_gauss_marksman.desc",
+      "requirements": {
+        "level": 14
+      },
+      "inputs": [
+        {
+          "itemId": "rare_crystal",
+          "qty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 8
+        },
+        {
+          "itemId": "electronics",
+          "qty": 3
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 3
+        },
+        {
+          "itemId": "polymer",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "gauss_marksman",
+        "qty": 1
+      },
+      "craftTime": 60,
+      "starter": false
+    },
+    {
+      "id": "craft_energy_marksman",
+      "nameKey": "recipe.craft_energy_marksman.name",
+      "descriptionKey": "recipe.craft_energy_marksman.desc",
+      "requirements": {
+        "level": 17
+      },
+      "inputs": [
+        {
+          "itemId": "energy_cell",
+          "qty": 3
+        },
+        {
+          "itemId": "electronics",
+          "qty": 4
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 8
+        },
+        {
+          "itemId": "leather_medium",
+          "qty": 3
+        }
+      ],
+      "output": {
+        "itemId": "energy_marksman",
+        "qty": 1
+      },
+      "craftTime": 60,
       "starter": false
     }
   ]

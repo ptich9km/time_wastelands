@@ -12,7 +12,7 @@ import { openDb } from '../server/db';
 import { createCharacter, } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem, getInventory } from '../server/db/inventory-repo';
-import { addReputation } from '../server/db/faction-repo';
+import { addReputation, setMembership } from '../server/db/faction-repo';
 import { addFrontTokens } from '../server/game/entities/faction-front';
 import { FACTIONS } from '../server/game/entities/faction';
 import { factionRoutes } from '../server/api/faction';
@@ -121,6 +121,7 @@ describe('v0.32 blueprint purchase', () => {
   it('locks the offer without front tokens and buys it with them', async () => {
     const offer = offerFor('soviet', 3);
     updateCharacter(db, { id: 1, location_id: baseOf('soviet') });
+    setMembership(db, 'soviet');
     addReputation(db, 'soviet', offer.reputation);
 
     const locked = await app.inject({
@@ -142,9 +143,33 @@ describe('v0.32 blueprint purchase', () => {
     expect(getInventory(db).some((row) => row.itemId === offer.itemId)).toBe(true);
   });
 
+  it('refuses faction blueprints without membership in that faction', async () => {
+    const offer = offerFor('soviet', 3);
+    updateCharacter(db, { id: 1, location_id: baseOf('soviet') });
+    addReputation(db, 'soviet', offer.reputation);
+    addFrontTokens(db, 'soviet', offer.tokenPrice);
+    const res = await app.inject({
+      method: 'POST',
+      url: '/api/faction/blueprints/buy',
+      payload: { itemId: offer.itemId },
+    });
+    expect(res.statusCode).toBe(400);
+    expect(res.json().error).toBe('not_member');
+
+    setMembership(db, 'usa');
+    const other = await app.inject({
+      method: 'POST',
+      url: '/api/faction/blueprints/buy',
+      payload: { itemId: offer.itemId },
+    });
+    expect(other.statusCode).toBe(400);
+    expect(other.json().error).toBe('not_member');
+  });
+
   it('enforces the reputation gate', async () => {
     const offer = offers.find((entry) => entry.reputation > 0)!;
     updateCharacter(db, { id: 1, location_id: baseOf(offer.factionId) });
+    setMembership(db, offer.factionId);
     addFrontTokens(db, offer.factionId, offer.tokenPrice);
     const res = await app.inject({
       method: 'POST',
@@ -158,6 +183,7 @@ describe('v0.32 blueprint purchase', () => {
   it('marks a buyable offer and reports the token balance', async () => {
     const offer = offerFor('usa', 4);
     updateCharacter(db, { id: 1, location_id: baseOf('usa') });
+    setMembership(db, 'usa');
     addReputation(db, 'usa', offer.reputation);
     addFrontTokens(db, 'usa', offer.tokenPrice);
     const res = await app.inject({ method: 'GET', url: '/api/faction' });
@@ -166,5 +192,19 @@ describe('v0.32 blueprint purchase', () => {
       .blueprints.find((row: { itemId: string }) => row.itemId === offer.itemId);
     expect(entry.canBuy).toBe(true);
     expect(entry.ownedTokens).toBe(offer.tokenPrice);
+    const weapon = byId.get(offer.weaponId) as {
+      requirements: { level: number };
+      type: string;
+    };
+    const recipe = recipes.get(offer.recipeId)!;
+    expect(entry.type).toBe('weapon');
+    expect(entry.requiredLevel).toBe(weapon.requirements.level);
+    expect(entry.requirements).toEqual(weapon.requirements);
+    expect(entry.materials).toHaveLength(recipe.inputs.length);
+    expect(entry.materials.map((row: { itemId: string; qty: number }) => ({
+      itemId: row.itemId,
+      qty: row.qty,
+    }))).toEqual(recipe.inputs);
+    expect(entry.materials.every((row: { nameKey: string }) => Boolean(row.nameKey))).toBe(true);
   });
 });

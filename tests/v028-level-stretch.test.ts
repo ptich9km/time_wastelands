@@ -158,8 +158,9 @@ describe('v0.28 recipes and tiers', () => {
     const recipes = new Map(gameData.recipes.recipes.map((recipe) => [recipe.id, recipe]));
     const scrolls = items.filter((item) => item.type === 'recipe');
     // 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction gun
-    // blueprints + 24 faction launcher blueprints (v0.36).
-    expect(scrolls.length).toBe(278);
+    // blueprints + 24 faction launcher blueprints + 13 lab energy/Gauss
+    // blueprints (v0.98).
+    expect(scrolls.length).toBe(288);
     for (const scroll of scrolls) {
       const recipe = recipes.get(scroll.recipeId);
       expect(recipe, scroll.id).toBeDefined();

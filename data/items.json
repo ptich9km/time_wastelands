@@ -12834,7 +12834,8 @@
       "durability": 1,
       "tags": [
         "recipe",
-        "one_shot"
+        "one_shot",
+        "lab"
       ],
       "iconImage": "/assets/icons/loot/scroll_gauss_annihilator.png"
     },
@@ -12854,7 +12855,8 @@
       "durability": 1,
       "tags": [
         "recipe",
-        "one_shot"
+        "one_shot",
+        "lab"
       ],
       "iconImage": "/assets/icons/loot/scroll_plasma_cannon.png"
     },
@@ -12874,7 +12876,8 @@
       "durability": 1,
       "tags": [
         "recipe",
-        "one_shot"
+        "one_shot",
+        "lab"
       ],
       "iconImage": "/assets/icons/loot/scroll_fusion_lance.png"
     },
@@ -21041,6 +21044,216 @@
         "resource",
         "crafting",
         "fuel"
+      ]
+    },
+    {
+      "id": "recipe_energy_pistol",
+      "type": "recipe",
+      "recipeId": "craft_energy_pistol",
+      "nameKey": "item.recipe_energy_pistol.name",
+      "descriptionKey": "item.recipe_energy_pistol.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_energy_pistol.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_plasma_carbine",
+      "type": "recipe",
+      "recipeId": "craft_plasma_carbine",
+      "nameKey": "item.recipe_plasma_carbine.name",
+      "descriptionKey": "item.recipe_plasma_carbine.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_plasma_carbine.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 11
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_gauss_scout",
+      "type": "recipe",
+      "recipeId": "craft_gauss_scout",
+      "nameKey": "item.recipe_gauss_scout.name",
+      "descriptionKey": "item.recipe_gauss_scout.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_gauss_scout.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "uncommon",
+      "requirements": {
+        "level": 9
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_energy_rifle",
+      "type": "recipe",
+      "recipeId": "craft_energy_rifle",
+      "nameKey": "item.recipe_energy_rifle.name",
+      "descriptionKey": "item.recipe_energy_rifle.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_energy_rifle.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 13
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_gauss_rifle",
+      "type": "recipe",
+      "recipeId": "craft_gauss_rifle",
+      "nameKey": "item.recipe_gauss_rifle.name",
+      "descriptionKey": "item.recipe_gauss_rifle.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_gauss_rifle.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 11
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_plasma_repeater",
+      "type": "recipe",
+      "recipeId": "craft_plasma_repeater",
+      "nameKey": "item.recipe_plasma_repeater.name",
+      "descriptionKey": "item.recipe_plasma_repeater.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_plasma_repeater.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 15
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_gauss_marksman",
+      "type": "recipe",
+      "recipeId": "craft_gauss_marksman",
+      "nameKey": "item.recipe_gauss_marksman.name",
+      "descriptionKey": "item.recipe_gauss_marksman.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_gauss_marksman.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 14
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_energy_marksman",
+      "type": "recipe",
+      "recipeId": "craft_energy_marksman",
+      "nameKey": "item.recipe_energy_marksman.name",
+      "descriptionKey": "item.recipe_energy_marksman.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_energy_marksman.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 17
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_gauss_magnum",
+      "type": "recipe",
+      "recipeId": "craft_gauss_magnum",
+      "nameKey": "item.recipe_gauss_magnum.name",
+      "descriptionKey": "item.recipe_gauss_magnum.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_gauss_magnum.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 16
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
+      ]
+    },
+    {
+      "id": "recipe_plasma_pistol",
+      "type": "recipe",
+      "recipeId": "craft_plasma_pistol",
+      "nameKey": "item.recipe_plasma_pistol.name",
+      "descriptionKey": "item.recipe_plasma_pistol.desc",
+      "icon": "📜",
+      "iconImage": "/assets/icons/loot/scroll_plasma_pistol.png",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "epic",
+      "requirements": {
+        "level": 20
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot",
+        "lab"
       ]
     }
   ]

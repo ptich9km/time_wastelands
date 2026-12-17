@@ -1819,14 +1819,6 @@
             ]
           },
           {
-            "itemId": "plasma_pistol",
-            "weight": 5,
-            "qty": [
-              1,
-              1
-            ]
-          },
-          {
             "itemId": "rare_crystal",
             "weight": 10,
             "qty": [

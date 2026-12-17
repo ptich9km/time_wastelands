@@ -1116,6 +1116,26 @@ export async function leaveFaction() {
   return { status: res.status, data };
 }
 
+// v0.98: Integral research laboratory blueprints.
+export async function getLabState() {
+  const res = await fetch('/api/lab');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string} itemId
+ */
+export async function buyLabBlueprint(itemId) {
+  const res = await fetch('/api/lab/blueprints/buy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // v0.6-LAN3: bank storage.
 export async function getBank() {
   const res = await fetch('/api/bank');

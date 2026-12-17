@@ -6,17 +6,17 @@ import {
   getCharacter,
   getQuests,
   spendStatPoint,
-  getActiveBattle,
   getFactionState,
   unequipItem,
 } from '../api.js';
-import { characterPortrait, itemIcon, spriteIcon } from '../icons.js';
+import { characterPortrait, itemIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
+import { renderPerks } from './perks.js';
 
 
 /**
@@ -141,8 +141,8 @@ import { renderInventoryPanel } from './inventory.js';
  * @property {() => void} [onOpenFaction]
  * @property {() => void} [onOpenLobby]
  * @property {(character: any) => void} [onCharacterUpdated]
- * @property {{ tab?: string }} [initialState]
- * @property {(patch: { tab?: string }) => void} [onStateChange]
+ * @property {{ tab?: string, perkBranch?: string }} [initialState]
+ * @property {(patch: { tab?: string, perkBranch?: string }) => void} [onStateChange]
  */
 
 /** @type {('weapon'|'head'|'torso'|'jacket'|'legs'|'boots'|'backpack')[]} */
@@ -163,6 +163,7 @@ const SLOT_GLYPHS = {
 const CHARACTER_TABS = [
   { id: 'overview', labelKey: 'ui.character.tab.overview' },
   { id: 'equipment', labelKey: 'ui.character.tab.equipment' },
+  { id: 'perks', labelKey: 'ui.character.tab.perks' },
 ];
 /** @type {Record<string, string>} */
 const QUALITY_COLORS = {
@@ -545,52 +546,28 @@ export function renderCharacter(root, character, options = {}) {
       </div>
     </div>
     <div class="char-tab-panel" id="char-panel-equipment" data-tab-panel="equipment" role="tabpanel" aria-labelledby="char-tab-equipment"></div>
+    <div class="char-tab-panel" id="char-panel-perks" data-tab-panel="perks" role="tabpanel" aria-labelledby="char-tab-perks"></div>
   `;
-  const overviewPanel = el.querySelector('[data-tab-panel="overview"]');
   const equipmentTab = el.querySelector('[data-tab-panel="equipment"]');
-  // Duplicated Location/Quests/Map shortcuts are gone: the persistent game nav
-  // owns them. Faction, perks and the optional lobby entry stay here.
-  const onOpenPerks = options.onOpenPerks;
-  const onOpenFaction = options.onOpenFaction;
-  const onOpenLobby = options.onOpenLobby;
-  if (onOpenPerks || onOpenFaction || onOpenLobby) {
-    const nav = document.createElement('div');
-    nav.className = 'screen-buttons char-controls';
-    if (onOpenFaction) {
-      const factionBtn = document.createElement('button');
-      factionBtn.className = 'btn btn-secondary';
-      factionBtn.textContent = t('ui.location.button.faction');
-      factionBtn.prepend(spriteIcon(['/assets/icons/ui/nav_faction.png'], '⚑', 'ui-icon'));
-      factionBtn.addEventListener('click', () => onOpenFaction());
-      nav.append(factionBtn);
-    }
-    if (onOpenPerks) {
-      const perksBtn = document.createElement('button');
-      perksBtn.className = 'btn btn-secondary';
-      perksBtn.textContent = t('ui.character.button.perks');
-      perksBtn.prepend(spriteIcon(['/assets/icons/ui/nav_perks.png'], '✦', 'ui-icon'));
-      perksBtn.addEventListener('click', () => onOpenPerks());
-      nav.append(perksBtn);
-    }
-    if (onOpenLobby) {
-      // v0.3-LANa1b: hidden while a battle is active (the lobby must not be
-      // entered mid-fight). GET /api/battle/active answers 404 when there is
-      // none, so only that status reveals the entry.
-      const lobbyBtn = document.createElement('button');
-      lobbyBtn.className = 'btn btn-secondary';
-      lobbyBtn.textContent = t('ui.lobby.button.open');
-      lobbyBtn.prepend(spriteIcon(['/assets/icons/ui/nav_lobby.png'], '👥', 'ui-icon'));
-      lobbyBtn.hidden = true;
-      lobbyBtn.addEventListener('click', () => onOpenLobby());
-      nav.append(lobbyBtn);
-      getActiveBattle()
-        .then(({ status }) => {
-          lobbyBtn.hidden = status !== 404;
-        })
-        .catch(() => {});
-    }
-    overviewPanel?.append(nav);
-  }
+  const perksPanel = el.querySelector('[data-tab-panel="perks"]');
+  let perksMounted = false;
+  const mountPerks = () => {
+    if (perksMounted || !(perksPanel instanceof HTMLElement)) return;
+    perksMounted = true;
+    renderPerks(perksPanel, {
+      embedded: true,
+      initialState: { branch: options.initialState?.perkBranch },
+      onStateChange: (patch) => {
+        if (!patch.branch) return;
+        options.initialState = { ...(options.initialState ?? {}), perkBranch: patch.branch };
+        options.onStateChange?.({ perkBranch: patch.branch });
+      },
+      onCharacterUpdated: (updated) => {
+        options.onCharacterUpdated?.(updated);
+        void refreshSheet();
+      },
+    });
+  };
 
   // Equipment block (loaded async — inventory may not exist yet). The doll and
   // the item grid share one tab: a player should see the equipped weapon and
@@ -1043,6 +1020,7 @@ export function renderCharacter(root, character, options = {}) {
     for (const panel of tabPanels) {
       panel.hidden = panel.dataset.tabPanel !== tab;
     }
+    if (tab === 'perks') mountPerks();
     if (persist) options.onStateChange?.({ tab });
   };
   for (const button of tabButtons) {
@@ -1064,6 +1042,7 @@ export function renderCharacter(root, character, options = {}) {
   });
   setTab(activeTab, false);
   root.replaceChildren(el);
+  if (activeTab === 'perks') mountPerks();
   bindStatTooltips(el);
   bindStatButtons(el, root, options);
 

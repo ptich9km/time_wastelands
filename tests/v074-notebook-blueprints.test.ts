@@ -27,7 +27,7 @@ function pngSize(file: string): { width: number; height: number } {
 describe('v0.74 notebook blueprint art', () => {
   it('ships a 96x96 pen sketch for every recipe output', () => {
     const outputs = new Set(recipes.map((recipe) => recipe.output.itemId));
-    expect(outputs.size).toBe(402);
+    expect(outputs.size).toBe(410);
     for (const itemId of outputs) {
       const file = path.join(ROOT, 'client/assets/icons/sketches', `${itemId}.png`);
       expect(fs.existsSync(file), itemId).toBe(true);
@@ -38,7 +38,7 @@ describe('v0.74 notebook blueprint art', () => {
   it('gives every one-use scroll its own paper page matching the output item', () => {
     const recipeById = new Map(recipes.map((recipe) => [recipe.id, recipe]));
     const scrolls = items.filter((item) => item.type === 'recipe');
-    expect(scrolls).toHaveLength(278);
+    expect(scrolls).toHaveLength(288);
     const icons = new Set<string>();
     for (const scroll of scrolls) {
       const recipe = recipeById.get(scroll.recipeId ?? '');

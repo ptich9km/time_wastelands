@@ -15,6 +15,10 @@ import {
   FactionBlueprintsFileSchema,
   type FactionBlueprintsFile,
 } from './faction-blueprints';
+import {
+  LabBlueprintsFileSchema,
+  type LabBlueprintsFile,
+} from './lab-blueprints';
 import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
@@ -155,6 +159,8 @@ export type GameData = {
   training?: TrainingFile;
   // v0.32: faction blueprints sold for front tokens; optional for fixtures.
   factionBlueprints?: FactionBlueprintsFile;
+  // v0.98: Integral lab blueprints for energy/plasma/Gauss weapons.
+  labBlueprints?: LabBlueprintsFile;
   perks: PerksFile;
   professions: ProfessionsFile;
   // v0.6 Spec-15: shared profession rank ladder.
@@ -338,6 +344,9 @@ export function loadGameData(
   const factionBlueprints = FactionBlueprintsFileSchema.parse(
     readJson(path.join(dataDir, 'faction-blueprints.json')),
   );
+  const labBlueprints = LabBlueprintsFileSchema.parse(
+    readJson(path.join(dataDir, 'lab-blueprints.json')),
+  );
   const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
   const professions = ProfessionsFileSchema.parse(
     readJson(path.join(dataDir, 'professions.json')),
@@ -431,6 +440,7 @@ export function loadGameData(
     npcs,
     training,
     factionBlueprints,
+    labBlueprints,
     perks,
     professions,
     professionRanks,
@@ -466,6 +476,7 @@ export function loadGameData(
     npcs,
     training,
     factionBlueprints,
+    labBlueprints,
     perks,
     professions,
     professionRanks,
@@ -1238,6 +1249,84 @@ export function crossValidate(data: GameData): void {
     }
   }
 
+  // v0.98: Integral lab blueprints cover every energy/plasma/Gauss weapon and
+  // keep those weapons out of shops, training and the office rotation.
+  const labOffers = data.labBlueprints?.offers ?? [];
+  const labWeaponIds = new Set<string>();
+  const labScrollIds = new Set<string>();
+  for (const offer of labOffers) {
+    labWeaponIds.add(offer.weaponId);
+    labScrollIds.add(offer.itemId);
+    if (!GUILD_IDS.includes(offer.guildId)) {
+      errors.push(`labBlueprints.${offer.itemId}: неизвестный кружок ${offer.guildId}`);
+    }
+    const scroll = blueprintItemById.get(offer.itemId);
+    if (!scroll) {
+      errors.push(`labBlueprints.${offer.itemId}: неизвестный предмет`);
+    } else {
+      if (scroll.type !== 'recipe') {
+        errors.push(`labBlueprints.${offer.itemId}: предмет не type=recipe`);
+      }
+      const scrollRecipeId = (scroll as { recipeId?: string }).recipeId;
+      if (scrollRecipeId !== offer.recipeId) {
+        errors.push(`labBlueprints.${offer.itemId}: recipeId ${scrollRecipeId} != ${offer.recipeId}`);
+      }
+      if (!(scroll.tags ?? []).includes('lab')) {
+        errors.push(`labBlueprints.${offer.itemId}: у чертежа нет тега lab`);
+      }
+    }
+    const recipe = recipeById.get(offer.recipeId);
+    if (!recipe) {
+      errors.push(`labBlueprints.${offer.itemId}: неизвестный рецепт ${offer.recipeId}`);
+    } else if (recipe.output.itemId !== offer.weaponId) {
+      errors.push(`labBlueprints.${offer.itemId}: рецепт собирает ${recipe.output.itemId}`);
+    }
+    const weapon = blueprintItemById.get(offer.weaponId);
+    if (!weapon) {
+      errors.push(`labBlueprints.${offer.itemId}: неизвестное оружие ${offer.weaponId}`);
+    } else {
+      if (weapon.type !== 'weapon') {
+        errors.push(`labBlueprints.${offer.itemId}: ${offer.weaponId} не оружие`);
+      }
+      const weaponLevel = (weapon as { level?: number }).level;
+      if (weaponLevel !== offer.tier) {
+        errors.push(`labBlueprints.${offer.itemId}: тир ${offer.tier} != ${weaponLevel}`);
+      }
+      const category = (weapon as { weaponCategory?: string }).weaponCategory;
+      if (category !== 'energy' && !(weapon.tags ?? []).includes('gauss')) {
+        errors.push(`labBlueprints.${offer.itemId}: ${offer.weaponId} не энергетика/гаусс`);
+      }
+      const isGauss = (weapon.tags ?? []).includes('gauss');
+      if (isGauss && offer.series !== 'gauss') {
+        errors.push(`labBlueprints.${offer.itemId}: series должен быть gauss`);
+      }
+      if (category === 'energy' && offer.series === 'gauss') {
+        errors.push(`labBlueprints.${offer.itemId}: energy не может быть series=gauss`);
+      }
+    }
+    if (data.training?.offers.some((entry) => entry.recipeId === offer.recipeId)) {
+      errors.push(`labBlueprints.${offer.itemId}: рецепт не должен продаваться в обучении`);
+    }
+  }
+  if (data.labBlueprints) {
+    for (const item of data.items.items) {
+      if (item.type !== 'weapon') continue;
+      const isLabFamily =
+        (item as { weaponCategory?: string }).weaponCategory === 'energy' ||
+        (item.tags ?? []).includes('gauss');
+      if (isLabFamily && !labWeaponIds.has(item.id)) {
+        errors.push(`labBlueprints: оружие ${item.id} не покрыто лабораторией`);
+      }
+    }
+    for (const shop of data.shops.shops) {
+      for (const entry of shop.stock) {
+        if (labWeaponIds.has(entry.itemId)) {
+          errors.push(`labBlueprints: ${entry.itemId} не должен продаваться в магазине ${shop.id}`);
+        }
+      }
+    }
+  }
+
   // 11. v0.6-LAN3: contracts and world events reference existing data.
   // v0.6 Spec-15: profession, guild, board and patrol-target invariants.
   const allFactionIds = new Set(ALL_FACTIONS.map((faction) => faction.id));
@@ -1323,6 +1412,29 @@ export function crossValidate(data: GameData): void {
     }
   }
   const itemByIdForShop = new Map(data.items.items.map((item) => [item.id, item]));
+  const factionShopOwner: Record<string, string | null> = {
+    soviet_base_shop: 'soviet',
+    pepel_shop: 'usa',
+    rusty_key_shop: 'europe',
+    caravan_shop: 'china',
+    zarya_shop: null,
+  };
+  for (const shop of data.shops.shops) {
+    if (!(shop.id in factionShopOwner)) continue;
+    const owner = factionShopOwner[shop.id];
+    for (const entry of shop.stock) {
+      const item = itemByIdForShop.get(entry.itemId);
+      if (!item || (item.type !== 'weapon' && item.type !== 'throwable')) continue;
+      const tag = (item.tags ?? []).find((value) => value.startsWith('faction:'));
+      if (!tag) continue;
+      const faction = tag.slice('faction:'.length);
+      if (owner === null) {
+        errors.push(`shops.${shop.id}: фракционное оружие ${entry.itemId} в нейтральном магазине`);
+      } else if (faction !== owner) {
+        errors.push(`shops.${shop.id}: оружие ${entry.itemId} принадлежит ${faction}, а не ${owner}`);
+      }
+    }
+  }
   for (const shop of data.shops.shops) {
     if (!shop.starterWeaponId) continue;
     const starter = itemByIdForShop.get(shop.starterWeaponId);

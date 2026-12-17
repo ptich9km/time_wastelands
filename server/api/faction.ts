@@ -27,6 +27,19 @@ import {
 import type { Lang } from '../i18n';
 import { isSafeZoneLocation } from '../game/world/safe-zone';
 
+function blueprintMaterials(app: FastifyInstance, recipeId: string) {
+  const recipe = app.gameData.recipes.recipes.find((row) => row.id === recipeId);
+  if (!recipe) return [];
+  return recipe.inputs.map((input) => {
+    const material = app.gameData.items.items.find((item) => item.id === input.itemId);
+    return {
+      itemId: input.itemId,
+      qty: input.qty,
+      nameKey: material?.nameKey ?? `item.${input.itemId}.name`,
+    };
+  });
+}
+
 /**
  * v0.32: faction blueprints the character could buy. Every offer carries the
  * reason it is locked so the screen never shows a dead button without a text.
@@ -35,6 +48,7 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
   const character = getCharacter(app.db);
   if (!character) return [];
   const tokens = getFrontTokens(app.db);
+  const membership = getMembership(app.db);
   const reputation = new Map(
     getFactionStates(app.db).map((faction) => [faction.id, faction.reputation]),
   );
@@ -42,12 +56,14 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
     const faction = getFaction(offer.factionId);
     const scroll = app.gameData.items.items.find((item) => item.id === offer.itemId);
     const weapon = app.gameData.items.items.find((item) => item.id === offer.weaponId);
+    const weaponRequirements = weapon && 'requirements' in weapon ? weapon.requirements : undefined;
     const owned = tokens[offer.factionId] ?? 0;
     const standing = reputation.get(offer.factionId) ?? 0;
     const atBase = Boolean(faction && character.location_id === faction.baseLocationId);
 
     let reason: string | undefined;
     if (!atBase) reason = 'not_at_base';
+    else if (membership !== offer.factionId) reason = 'not_member';
     else if (standing < offer.reputation) reason = 'reputation';
     else if (owned < offer.tokenPrice) reason = 'front_tokens';
 
@@ -61,6 +77,10 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
       reputation: offer.reputation,
       nameKey: scroll?.nameKey ?? `item.${offer.itemId}.name`,
       weaponNameKey: weapon?.nameKey ?? `item.${offer.weaponId}.name`,
+      type: weapon?.type ?? null,
+      ...(weaponRequirements ? { requirements: weaponRequirements } : {}),
+      requiredLevel: weaponRequirements?.level ?? offer.tier,
+      materials: blueprintMaterials(app, offer.recipeId),
       ...(scroll?.iconImage ? { iconImage: scroll.iconImage } : {}),
       ...(weapon?.iconImage ? { weaponIconImage: weapon.iconImage } : {}),
       ...(weapon && weapon.type === 'weapon'
@@ -165,6 +185,9 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
     if (!faction) return reply.status(404).send({ error: 'not_found' });
     if (character.location_id !== faction.baseLocationId) {
       return reply.status(400).send({ error: 'not_at_base' });
+    }
+    if (getMembership(app.db) !== offer.factionId) {
+      return reply.status(400).send({ error: 'not_member' });
     }
     const standing =
       getFactionStates(app.db).find((entry) => entry.id === offer.factionId)?.reputation ?? 0;

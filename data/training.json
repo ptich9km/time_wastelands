@@ -306,10 +306,6 @@
       "price": 1300
     },
     {
-      "recipeId": "craft_plasma_pistol",
-      "price": 1400
-    },
-    {
       "recipeId": "craft_hero_pack_motorola",
       "price": 1600
     },
@@ -336,10 +332,6 @@
     {
       "recipeId": "craft_type69_rpg",
       "price": 400
-    },
-    {
-      "recipeId": "craft_gauss_magnum",
-      "price": 2000
     },
     {
       "recipeId": "craft_resin",

@@ -1,0 +1,135 @@
+{
+  "version": "1.0",
+  "offers": [
+    {
+      "itemId": "recipe_energy_pistol",
+      "recipeId": "craft_energy_pistol",
+      "weaponId": "energy_pistol",
+      "tier": 2,
+      "priceMoney": 700,
+      "guildId": "diy_guild",
+      "reputation": 10,
+      "series": "energy"
+    },
+    {
+      "itemId": "recipe_plasma_carbine",
+      "recipeId": "craft_plasma_carbine",
+      "weaponId": "plasma_carbine",
+      "tier": 3,
+      "priceMoney": 1300,
+      "guildId": "diy_guild",
+      "reputation": 15,
+      "series": "plasma"
+    },
+    {
+      "itemId": "recipe_gauss_scout",
+      "recipeId": "craft_gauss_scout",
+      "weaponId": "gauss_scout",
+      "tier": 3,
+      "priceMoney": 1500,
+      "guildId": "free_stalkers",
+      "reputation": 15,
+      "series": "gauss"
+    },
+    {
+      "itemId": "recipe_energy_rifle",
+      "recipeId": "craft_energy_rifle",
+      "weaponId": "energy_rifle",
+      "tier": 4,
+      "priceMoney": 2100,
+      "guildId": "diy_guild",
+      "reputation": 20,
+      "series": "energy"
+    },
+    {
+      "itemId": "recipe_gauss_rifle",
+      "recipeId": "craft_gauss_rifle",
+      "weaponId": "gauss_rifle",
+      "tier": 4,
+      "priceMoney": 2600,
+      "guildId": "free_stalkers",
+      "reputation": 20,
+      "series": "gauss"
+    },
+    {
+      "itemId": "recipe_plasma_repeater",
+      "recipeId": "craft_plasma_repeater",
+      "weaponId": "plasma_repeater",
+      "tier": 5,
+      "priceMoney": 3000,
+      "guildId": "diy_guild",
+      "reputation": 25,
+      "series": "plasma"
+    },
+    {
+      "itemId": "recipe_gauss_marksman",
+      "recipeId": "craft_gauss_marksman",
+      "weaponId": "gauss_marksman",
+      "tier": 5,
+      "priceMoney": 4300,
+      "guildId": "free_stalkers",
+      "reputation": 25,
+      "series": "gauss"
+    },
+    {
+      "itemId": "recipe_energy_marksman",
+      "recipeId": "craft_energy_marksman",
+      "weaponId": "energy_marksman",
+      "tier": 6,
+      "priceMoney": 5500,
+      "guildId": "diy_guild",
+      "reputation": 30,
+      "series": "energy"
+    },
+    {
+      "itemId": "recipe_gauss_magnum",
+      "recipeId": "craft_gauss_magnum",
+      "weaponId": "gauss_magnum",
+      "tier": 6,
+      "priceMoney": 8000,
+      "guildId": "free_stalkers",
+      "reputation": 30,
+      "series": "gauss"
+    },
+    {
+      "itemId": "recipe_plasma_pistol",
+      "recipeId": "craft_plasma_pistol",
+      "weaponId": "plasma_pistol",
+      "tier": 7,
+      "priceMoney": 1000,
+      "guildId": "diy_guild",
+      "reputation": 35,
+      "series": "plasma"
+    },
+    {
+      "itemId": "recipe_plasma_cannon",
+      "recipeId": "craft_plasma_cannon",
+      "weaponId": "plasma_cannon",
+      "tier": 8,
+      "priceMoney": 19000,
+      "guildId": "diy_guild",
+      "reputation": 40,
+      "series": "plasma"
+    },
+    {
+      "itemId": "recipe_fusion_lance",
+      "recipeId": "craft_fusion_lance",
+      "weaponId": "fusion_lance",
+      "tier": 8,
+      "priceMoney": 22000,
+      "guildId": "diy_guild",
+      "reputation": 40,
+      "series": "plasma"
+    },
+    {
+      "itemId": "recipe_gauss_annihilator",
+      "recipeId": "craft_gauss_annihilator",
+      "weaponId": "gauss_annihilator",
+      "tier": 8,
+      "priceMoney": 21000,
+      "guildId": "free_stalkers",
+      "reputation": 40,
+      "series": "gauss"
+    }
+  ]
+}

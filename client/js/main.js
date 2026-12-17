@@ -31,7 +31,6 @@ import { renderShop } from './screens/shop.js';
 import { renderBank } from './screens/bank.js';
 import { renderContracts } from './screens/contracts.js';
 import { renderCraft } from './screens/craft.js';
-import { renderPerks } from './screens/perks.js';
 import { renderFaction } from './screens/faction.js';
 import { renderLobby, disposeLobbyScreen } from './screens/lobby.js';
 import { renderFeed, disposeFeedScreen } from './screens/feed.js';
@@ -70,7 +69,7 @@ import {
 /**
  * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
  *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
- *   | 'dungeon-result' | 'missions' | 'perks' | 'faction' | 'quests'
+ *   | 'dungeon-result' | 'missions' | 'faction' | 'quests'
  *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard'} ScreenName
  */
 
@@ -92,7 +91,7 @@ let account = null;
 let characters = [];
 // v0.3: a tab without the single-tab lock must not render or call game APIs.
 let tabLocked = true;
-// Current screen: 'auth' | 'select' | 'create' | 'character' | 'map' | 'location' | 'inventory' | 'perks' | 'faction' | 'quests' | 'craft' | 'lobby' | 'battle-map'.
+// Current screen: 'auth' | 'select' | 'create' | 'character' | 'map' | 'location' | 'inventory' | 'faction' | 'quests' | 'craft' | 'lobby' | 'battle-map'.
 /** @type {ScreenName} */
 let screen = 'auth';
 /** @type {string | null} */
@@ -132,7 +131,7 @@ let currentDungeonId = null;
 const RESUME_KEY = 'tw_resume_screen';
 const RESUMABLE_SCREENS = new Set([
   'character', 'map', 'location', 'inventory', 'shop', 'craft',
-  'perks', 'faction', 'quests', 'dungeon', 'bank', 'contracts', 'missions',
+  'faction', 'quests', 'dungeon', 'bank', 'contracts', 'missions',
   'feed', 'leaderboard',
 ]);
 
@@ -169,6 +168,11 @@ function resumeScreen() {
     saved = JSON.parse(raw);
   } catch {
     return false;
+  }
+  if (saved && saved.screen === 'perks') {
+    setViewState('character', { tab: 'perks' });
+    go('character');
+    return true;
   }
   if (!saved || !RESUMABLE_SCREENS.has(saved.screen)) return false;
   if ((saved.screen === 'location' || saved.screen === 'shop') && !saved.param) {
@@ -227,6 +231,8 @@ function restoreScroll() {
 function navGroupForScreen(name) {
   if (name === 'map') return 'map';
   if (name === 'quests') return 'quests';
+  if (name === 'faction') return 'faction';
+  if (name === 'lobby') return 'lobby';
   if (
     name === 'location' || name === 'shop' || name === 'bank'
     || name === 'contracts' || name === 'craft' || name === 'dungeon'
@@ -234,10 +240,7 @@ function navGroupForScreen(name) {
   ) {
     return 'location';
   }
-  if (
-    name === 'character' || name === 'perks' || name === 'faction'
-    || name === 'inventory' || name === 'lobby'
-  ) {
+  if (name === 'character' || name === 'inventory') {
     return 'character';
   }
   return null;
@@ -279,6 +282,16 @@ function navigateFromNav(key) {
     if (screen !== 'map') go('map');
   } else if (key === 'quests') {
     if (screen !== 'quests') go('quests');
+  } else if (key === 'faction') {
+    if (screen !== 'faction') go('faction');
+  } else if (key === 'lobby') {
+    if (screen === 'lobby') return;
+    // v0.3-LANa1b: the lobby is not entered while a battle is active.
+    getActiveBattle()
+      .then(({ status }) => {
+        if (status === 404) go('lobby');
+      })
+      .catch(() => {});
   }
 }
 
@@ -645,17 +658,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     });
   } else if (screen === 'faction') {
     renderFaction(root, {
-      onBack: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
-    });
-  } else if (screen === 'perks') {
-    // B1b: taking a perk changes perk_points and effective hp_max/ap_max, so
-    // the cached character is refreshed from the POST reply.
-    renderPerks(root, {
-      onBack: () => go('character'),
-      onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
-      initialState: getViewState('perks'),
-      onStateChange: (patch) => setViewState('perks', patch),
     });
   } else if (screen === 'quests') {
     // C1b: claiming a quest grants XP/money/items, so the cached character is
@@ -711,7 +714,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'lobby') {
     renderLobby(root, {
       character,
-      onBack: () => go('character'),
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     });
   } else if (screen === 'battle-map' && currentBattleId) {
@@ -758,10 +760,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderCharacter(root, character, {
       onOpenMap: () => go('map'),
       onLocation: () => go('location', character?.location_id ?? null),
-      onOpenPerks: () => go('perks'),
       onOpenQuests: () => go('quests'),
-      onOpenFaction: () => go('faction'),
-      onOpenLobby: () => go('lobby'),
       initialState: getViewState('character'),
       onStateChange: (patch) => setViewState('character', patch),
       // v0.8: stat-point spending re-renders the sheet from a fresh GET; the

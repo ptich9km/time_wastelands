@@ -13194,10 +13194,6 @@ body:has(.contracts-screen) #screen-root {
   border-radius: 0;
   box-shadow: none;
 }
-body:has(.quests-screen) .right-rail,
-body:has(.contracts-screen) .right-rail {
-  display: none;
-}
 body .quests-screen .btn,
 body .contracts-screen .btn,
 body .helper-panel .btn {
@@ -14345,9 +14341,6 @@ body:has(.leaderboard-screen) #screen-root {
   border-radius: 0;
   box-shadow: none;
 }
-body:has(.leaderboard-screen) .right-rail {
-  display: none;
-}
 body .leaderboard-screen .btn {
   border: 1px solid var(--border);
   border-image: none;
@@ -14622,5 +14615,1202 @@ body .leaderboard-list.compact-window {
   }
   .leaderboard-points {
     font-size: 10px;
+  }
+}
+
+/* v0.97: compact faction / lobby / unified shop windows and the embedded
+   Perks tab. The windows are art-led, bounded and use tooltips for secondary
+   text instead of stretching across the page. */
+.game-nav-icon[data-icon='faction'] {
+  background-image: url('/assets/icons/ui/nav_faction.png');
+}
+
+.game-nav-icon[data-icon='lobby'] {
+  background-image: url('/assets/icons/ui/nav_lobby.png');
+}
+
+body:has(.faction-screen) #screen-root,
+body:has(.lobby-screen) #screen-root,
+body:has(.shop-screen) #screen-root {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-image: none;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The right rail is the persistent pocket computer: keep it on these screens
+   and reuse the standard rail-reserved layout instead of leaving a dead gap. */
+@media (min-width: 1280px) {
+  body:has(.quests-screen) .screen,
+  body:has(.contracts-screen) .screen,
+  body:has(.leaderboard-screen) .screen,
+  body:has(.faction-screen) .screen,
+  body:has(.lobby-screen) .screen,
+  body:has(.shop-screen) .screen {
+    max-width: min(1600px, calc(100vw - 360px));
+    margin-left: auto;
+    margin-right: 340px;
+  }
+
+  body:has(.quests-screen) .right-rail,
+  body:has(.contracts-screen) .right-rail,
+  body:has(.leaderboard-screen) .right-rail,
+  body:has(.faction-screen) .right-rail,
+  body:has(.lobby-screen) .right-rail,
+  body:has(.shop-screen) .right-rail {
+    display: flex;
+  }
+}
+
+body .faction-screen .btn,
+body .lobby-screen .btn,
+body .shop-screen .btn {
+  border: 1px solid var(--border);
+  border-image: none;
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  padding: 3px 10px;
+  min-height: 0;
+  font-size: 12px;
+  line-height: 1.25;
+  color: var(--text);
+  text-shadow: 0 1px 2px #000;
+}
+
+body .faction-screen .btn:hover:not(:disabled),
+body .lobby-screen .btn:hover:not(:disabled),
+body .shop-screen .btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+  filter: none;
+  opacity: 1;
+}
+
+/* Faction window */
+.faction-screen {
+  margin: 0 auto;
+  padding: 2px 0 8px;
+  max-width: 1180px;
+}
+
+.faction-head,
+.shop-head,
+.lobby-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.faction-heading,
+.shop-heading,
+.lobby-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.faction-title-art,
+.shop-title-art,
+.lobby-title-art {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: drop-shadow(0 2px 3px #000);
+}
+
+.faction-heading-text,
+.lobby-heading-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.faction-head .location-title,
+.faction-heading-text .location-title,
+.shop-head .location-title,
+.lobby-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.faction-subtitle,
+.lobby-subtitle {
+  margin: 0;
+  overflow: hidden;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  line-height: 1.2;
+  color: #a99c86;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-head .screen-buttons,
+.shop-head .screen-buttons,
+.lobby-head .screen-buttons {
+  margin-top: 0;
+  margin-left: auto;
+}
+
+.faction-screen .location-action-message,
+.faction-screen .inline-error,
+.lobby-error,
+.shop-message,
+.shop-error {
+  margin: 4px 0;
+  min-height: 0;
+  font-size: 12px;
+}
+
+.faction-screen .location-action-message:empty,
+.faction-screen .inline-error:empty,
+.lobby-error:empty,
+.shop-message:empty,
+.shop-error:empty,
+.shop-city-gain:empty {
+  display: none;
+}
+
+.faction-neutral {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 0 0;
+  padding: 5px 10px;
+  border-left: 3px solid var(--border);
+  background: rgba(20, 18, 15, 0.45);
+  border-radius: var(--radius);
+}
+
+.faction-neutral h3 {
+  margin: 0;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+.faction-neutral p {
+  flex: 1 1 320px;
+  margin: 0;
+  overflow: hidden;
+  font-size: 11px;
+  color: #a99c86;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.faction-card {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: start;
+  gap: 2px 8px;
+  padding: 7px 9px;
+  border-left: 3px solid var(--border);
+}
+
+.faction-card-icon {
+  grid-row: 1 / span 8;
+  width: 28px;
+  height: 28px;
+  margin-top: 1px;
+}
+
+.faction-card h3 {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.faction-card p {
+  margin: 0;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
+  color: #c9bda9;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-card .btn {
+  justify-self: start;
+  margin-top: 3px;
+}
+
+.faction-card-member {
+  grid-column: 2;
+}
+
+.faction-blueprints {
+  margin-top: 8px;
+  padding: 7px 9px;
+}
+
+.faction-section-head,
+.shop-dept-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.faction-section-icon,
+.shop-dept-header-icon {
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.faction-section-text,
+.shop-dept-header-text {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.faction-blueprints h3,
+.shop-dept-title {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.15;
+  color: var(--accent);
+}
+
+.faction-blueprints h3 + .location-meta,
+.shop-dept-hint {
+  margin: 1px 0 0;
+  overflow: hidden;
+  font-size: 10.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-blueprint-controls {
+  margin: 4px 0;
+  gap: 4px;
+}
+
+.faction-blueprint-search,
+.faction-blueprint-tier,
+.shop-dept-select {
+  min-height: 26px;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font: inherit;
+  font-size: 11px;
+}
+
+.faction-blueprints-list {
+  max-height: 46vh;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 10px;
+  padding-right: 4px;
+}
+
+.faction-blueprints-head {
+  grid-column: 1 / -1;
+  margin: 4px 0 2px;
+  padding-bottom: 2px;
+  font-size: 12px;
+}
+
+.faction-blueprint-row {
+  grid-template-columns: 28px minmax(0, 1fr) 82px;
+  gap: 6px;
+  padding: 3px 2px;
+}
+
+.faction-blueprint-icon {
+  width: 26px;
+  height: 26px;
+}
+
+.faction-blueprint-name {
+  overflow: hidden;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-blueprint-meta,
+.faction-blueprint-stats,
+.faction-blueprint-reason {
+  overflow: hidden;
+  font-size: 10px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faction-blueprint-buy {
+  min-width: 0;
+  width: 100%;
+}
+
+/* Lobby window */
+.lobby-screen {
+  margin: 0 auto;
+  padding: 2px 0 8px;
+  max-width: 1180px;
+}
+
+.lobby-connection {
+  margin-left: 2px;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  font-size: 10px;
+}
+
+.lobby-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.lobby-toolbar .btn,
+.lobby-card-join,
+.lobby-actions .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lobby-btn-icon {
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.lobby-create-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) 110px 130px auto;
+  align-items: end;
+  gap: 6px;
+  max-width: none;
+  margin-top: 6px;
+  padding: 7px 9px;
+  background: rgba(20, 18, 15, 0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.lobby-join-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) auto;
+}
+
+.lobby-field {
+  gap: 2px;
+  font-size: 10.5px;
+}
+
+.lobby-input {
+  min-height: 28px;
+  padding: 4px 7px;
+  font-size: 12px;
+}
+
+.lobby-create-form .lobby-actions {
+  flex-direction: row;
+  margin-top: 0;
+}
+
+.lobby-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.lobby-card {
+  gap: 4px;
+  padding: 7px 9px;
+  background: rgba(20, 18, 15, 0.55);
+}
+
+.lobby-card-host {
+  font-size: 13px;
+}
+
+.lobby-card-mode {
+  font-size: 10px;
+}
+
+.lobby-card-meta {
+  font-size: 10.5px;
+}
+
+.lobby-card-join {
+  align-self: flex-start;
+}
+
+.lobby-empty {
+  margin-top: 6px;
+  padding: 10px;
+  font-size: 12px;
+}
+
+.lobby-room {
+  grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.lobby-room-info,
+.lobby-players,
+.lobby-session {
+  padding: 8px 10px;
+  background: rgba(20, 18, 15, 0.55);
+}
+
+.lobby-room-title,
+.lobby-session-title {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+
+.lobby-room-meta {
+  font-size: 11px;
+}
+
+.lobby-room-id {
+  margin: 0 0 3px;
+  font-size: 10px;
+}
+
+.lobby-players-title {
+  margin: 0 0 4px;
+  font-size: 10px;
+}
+
+.lobby-player {
+  gap: 6px;
+  padding: 4px 4px;
+  font-size: 12px;
+}
+
+.lobby-player-ready {
+  font-size: 10px;
+}
+
+.lobby-session-event {
+  padding: 6px 8px;
+}
+
+.lobby-session-event-label {
+  margin: 6px 0 2px;
+  font-size: 10px;
+}
+
+.lobby-session-id,
+.lobby-session-started,
+.lobby-session-roster,
+.lobby-session-history {
+  margin: 0 0 3px;
+  font-size: 10.5px;
+}
+
+.lobby-actions {
+  gap: 4px;
+  margin-top: 6px;
+}
+
+/* Unified shop window */
+.shop-screen {
+  margin: 0 auto;
+  padding: 2px 0 8px;
+  max-width: 1180px;
+}
+
+.shop-wallet {
+  margin: 4px 0 0;
+  padding: 5px 9px;
+}
+
+.shop-tabs {
+  margin-top: 4px;
+}
+
+.shop-dept-filter,
+.shop-department-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 5px 0 3px;
+}
+
+.shop-dept-filter[hidden] {
+  display: none !important;
+}
+
+.shop-dept-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.shop-dept-btn:hover,
+.shop-dept-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.shop-dept-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.shop-dept-count {
+  color: #9b8f80;
+  font-size: 10px;
+}
+
+.shop-toolbar {
+  margin: 3px 0;
+  gap: 4px;
+}
+
+.shop-sort[hidden],
+.shop-filters[hidden] {
+  display: none !important;
+}
+
+.shop-hint {
+  margin: 2px 0 4px;
+  font-size: 11px;
+}
+
+.shop-content {
+  max-height: 56vh;
+}
+
+.shop-dept-panel {
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(10, 8, 7, 0.35);
+}
+
+.shop-dept-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.shop-dept-header {
+  padding-bottom: 4px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.18);
+}
+
+.shop-faction-group {
+  margin-top: 5px;
+}
+
+.shop-faction-group-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 4px 0 1px;
+  padding: 2px 4px;
+  background: rgba(201, 162, 39, 0.07);
+  border-left: 2px solid var(--accent);
+  font-size: 12px;
+}
+
+.shop-faction-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.shop-faction-name {
+  color: #e8dcc8;
+  font-weight: 600;
+}
+
+.shop-faction-tokens {
+  margin-left: auto;
+  color: #d9b95c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+}
+
+.shop-dept-faction .faction-blueprint-row {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) 92px;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border-bottom: 1px solid rgba(201, 162, 39, 0.1);
+}
+
+.shop-dept-faction .faction-blueprint-row.locked {
+  opacity: 0.62;
+}
+
+.shop-office-wallet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  margin-left: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+}
+
+.shop-office-tokens {
+  color: #d9b95c;
+}
+
+.shop-office-money {
+  color: #e8dcc8;
+}
+
+.shop-office-rank {
+  color: #a99c86;
+}
+
+.shop-office-section-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 7px 0 3px;
+  font-size: 12px;
+  color: #e8dcc8;
+}
+
+.shop-office-title-icon {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.shop-dept-office .mission-store-grid {
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 4px;
+}
+
+.shop-dept-office .mission-store-row {
+  padding: 4px 6px;
+  gap: 6px;
+}
+
+.shop-dept-office .mission-store-icon {
+  width: 28px;
+  height: 28px;
+}
+
+.shop-dept-office .mission-store-name {
+  font-size: 12px;
+}
+
+.shop-dept-office .mission-store-price,
+.shop-dept-office .mission-store-reason {
+  font-size: 10px;
+}
+
+.shop-dept-office .mission-blueprint-row {
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: start;
+}
+
+.shop-dept-office .mission-blueprint-buy {
+  grid-column: 1 / -1;
+  white-space: normal;
+}
+
+/* Embedded Perks tab */
+.char-tab-panel[data-tab-panel='perks'] {
+  min-height: 0;
+}
+
+.perks-embedded {
+  margin-top: 0;
+  padding: 0;
+}
+
+.perks-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 4px;
+}
+
+.perks-title-art {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.perks-embedded .perks-points {
+  margin: 0;
+  padding: 1px 0;
+  font-size: 12px;
+}
+
+.perks-screen .perks-error {
+  margin: 2px 0;
+  font-size: 11px;
+}
+
+.perks-screen .perks-error:empty {
+  display: none;
+}
+
+.perk-tabs {
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.perk-tab {
+  gap: 4px;
+  padding: 3px 8px;
+  font-size: 10.5px;
+}
+
+.perk-tab-icon {
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.perk-tree-layout {
+  grid-template-columns: minmax(0, 1fr) 270px;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.perk-tree-frame {
+  max-height: 54vh;
+  overflow: auto;
+  padding: 4px 2px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(10, 8, 7, 0.28);
+}
+
+.perk-detail {
+  top: 4px;
+  min-height: 0;
+  max-height: 54vh;
+  overflow-y: auto;
+  padding: 9px 10px;
+}
+
+.perk-detail-title {
+  font-size: 14px;
+}
+
+.perk-detail-desc {
+  margin-top: 7px;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.perk-detail-ranks,
+.perk-detail-label {
+  margin-top: 7px;
+}
+
+.perk-detail-status {
+  margin-top: 7px;
+}
+
+.perk-detail .perk-take {
+  margin-top: 7px;
+}
+
+.perk-gate {
+  margin: 0 0 6px;
+  padding: 4px 8px;
+  font-size: 10px;
+}
+
+.perks-header {
+  gap: 8px;
+}
+
+.perks-header .perks-points {
+  font-size: 12px;
+}
+
+@media (max-width: 900px) {
+  .faction-grid,
+  .faction-blueprints-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lobby-room {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lobby-create-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* v0.97-fix: one table pattern for all shop departments, stable compact
+   window, no duplicated headers/wallet rows and no hidden right rail. */
+body .shop-screen .shop-tabs {
+  margin: 4px 0 2px;
+  gap: 4px;
+}
+
+body .shop-screen .shop-dept-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.22);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+body .shop-screen .shop-dept-btn.active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.shop-notices {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.35em;
+  max-height: 1.35em;
+  overflow: hidden;
+  font-size: 11px;
+}
+
+.shop-notices > * {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-hint {
+  margin: 1px 0 3px;
+  min-height: 1.25em;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-content {
+  height: 56vh;
+  min-height: 260px;
+  max-height: 620px;
+  overflow-y: auto;
+}
+
+.shop-dept-panel {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.shop-dept-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  min-height: 26px;
+  margin: 0 0 3px;
+}
+
+.shop-dept-bar:empty {
+  display: none;
+}
+
+.shop-group-title {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px 2px;
+  color: var(--accent);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.shop-group-title-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.shop-offer-badge {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: #a99c86;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  line-height: 1.4;
+  vertical-align: 1px;
+  white-space: nowrap;
+}
+
+.shop-faction-badge {
+  color: #d9b95c;
+  border-color: rgba(201, 162, 39, 0.35);
+}
+
+.shop-offer-row .shop-name {
+  min-width: 0;
+}
+
+.shop-offer-row .shop-requirements,
+.shop-offer-row .shop-price,
+.shop-offer-row .shop-stock {
+  overflow: hidden;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shop-offer-row .shop-price {
+  font-family: 'JetBrains Mono', monospace;
+  color: #d9b95c;
+}
+
+.shop-offer-row .shop-buy-btn {
+  min-width: 92px;
+}
+
+.faction-shop-hint {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 5px 0 0;
+  color: #9c8f7b;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+}
+
+.faction-shop-hint-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.lobby-btn-plus {
+  display: inline-grid;
+  place-items: center;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shop-toolbar-field[hidden] {
+  display: none !important;
+}
+
+.shop-toolbar-field {
+  display: inline-flex;
+  align-items: center;
+}
+
+.shop-group-meta {
+  margin-left: auto;
+  color: #a99c86;
+  font-size: 10px;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+/* v0.97-fix2: compact cards use their own flat frame instead of the heavy
+   global .panel texture/margin; shop orders window aligns with the tables. */
+.faction-neutral {
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: 0;
+}
+
+.faction-neutral.active,
+.faction-card.active {
+  border-left-color: var(--accent);
+}
+
+.faction-card {
+  margin-top: 0;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(20, 18, 15, 0.45);
+}
+
+body .faction-card .faction-card-icon,
+img.faction-card-icon {
+  width: 28px;
+  height: 28px;
+  image-rendering: auto;
+}
+
+.lobby-room-info,
+.lobby-players,
+.lobby-session {
+  margin-top: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(20, 18, 15, 0.45);
+}
+
+.shop-orders {
+  margin-top: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(20, 18, 15, 0.45);
+}
+
+.shop-toolbar[hidden] {
+  display: none !important;
+}
+
+
+/* v0.97-fix3: shop uses the full rail-reserved window with two columns on
+   wide displays; met reputation is green, unmet is red, and blueprint rows
+   stay fully readable while the buy button carries the lock state. */
+body .shop-screen {
+  max-width: none;
+  width: 100%;
+}
+
+body .shop-screen .shop-offer-row.disabled {
+  opacity: 1;
+}
+
+body .shop-screen .shop-offer-row .shop-requirements.met {
+  color: #7fbf7a;
+}
+
+body .shop-screen .shop-offer-row .shop-requirements.unmet {
+  color: #d46a5a;
+}
+
+body .shop-screen .shop-offer-row .shop-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+@media (min-width: 1366px) {
+  /* Two balanced columns without grid-row holes: two-column CSS flow keeps
+     variable-height rows packed and only leaves the final short slot at the
+     bottom of a group, never a blank half-row between entries. */
+  body .shop-screen .shop-table {
+    display: block;
+    columns: 2;
+    column-gap: 8px;
+  }
+
+  body .shop-screen .shop-table .shop-row {
+    grid-template-columns: 32px minmax(0, 1fr) 72px 34px minmax(86px, 0.85fr) minmax(90px, max-content);
+    gap: 5px;
+    padding: 4px 6px;
+    break-inside: avoid;
+    margin-bottom: 4px;
+  }
+
+  body .shop-screen .shop-table .shop-row-sell {
+    grid-template-columns: 32px minmax(0, 1fr) 66px minmax(88px, max-content);
+  }
+
+  body .shop-screen .shop-table .shop-row-actions .shop-qty-input {
+    width: 42px;
+  }
+
+  body .shop-screen .shop-table .shop-row .shop-buy-btn,
+  body .shop-screen .shop-table .shop-row .shop-sell-btn,
+  body .shop-screen .shop-table .shop-offer-row .shop-buy-btn {
+    min-width: 0;
+    padding: 2px 6px;
+  }
+
+  body .shop-screen .shop-table > .shop-row-head,
+  body .shop-screen .shop-table > .shop-group-title,
+  body .shop-screen .shop-table > .shop-blueprint-category {
+    column-span: all;
+    break-inside: avoid;
+  }
+}
+
+
+.shop-blueprint-category {
+  margin-top: 6px;
+  padding: 4px 8px 2px;
+  border-top: 1px solid rgba(201, 162, 39, 0.35);
+  color: #d9b95c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+@media (min-width: 1366px) {
+  body .shop-screen .shop-table > .shop-blueprint-category {
+    column-span: all;
   }
 }

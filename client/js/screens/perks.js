@@ -70,6 +70,7 @@ import { t } from '../i18n.js';
  * @property {(character: any) => void} [onCharacterUpdated]
  * @property {{ branch?: string }} [initialState]
  * @property {(patch: { branch?: string }) => void} [onStateChange]
+ * @property {boolean} [embedded]
  */
 
 /** @type {string[]} */
@@ -81,6 +82,14 @@ const BRANCH_ICONS = {
   social: '💬',
   military: '🎖️',
   psi: '🧠',
+};
+/** @type {Record<string, string>} */
+const BRANCH_ART = {
+  combat: '/assets/icons/ui/compact/branch_combat.png',
+  survival: '/assets/icons/ui/compact/branch_survival.png',
+  social: '/assets/icons/ui/compact/branch_social.png',
+  military: '/assets/icons/ui/compact/branch_military.png',
+  psi: '/assets/icons/ui/compact/branch_psi.png',
 };
 /** @type {string[]} */
 /** @type {Array<'str'|'agi'|'int'|'end'|'per'|'intel'>} */
@@ -493,25 +502,11 @@ export function renderPerks(root, options = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'perks-screen';
 
-  const header = document.createElement('div');
-  header.className = 'perks-header';
-  const title = document.createElement('h2');
-  title.className = 'perks-title';
-  title.textContent = t('ui.perks.title');
   const points = document.createElement('p');
   points.className = 'perks-points';
-  const buttons = document.createElement('div');
-  buttons.className = 'screen-buttons';
-  const backBtn = document.createElement('button');
-  backBtn.className = 'btn btn-secondary';
-  backBtn.textContent = t('ui.perks.button.back');
-  backBtn.addEventListener('click', () => options.onBack?.());
-  buttons.append(backBtn);
-  header.append(title, points, buttons);
-
+  points.title = t('ui.perks.points_hint');
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error perks-error';
-
   const tabs = document.createElement('div');
   tabs.className = 'perk-tabs';
   const layout = document.createElement('div');
@@ -521,7 +516,38 @@ export function renderPerks(root, options = {}) {
   const detail = document.createElement('aside');
   detail.className = 'perk-detail';
   layout.append(treeFrame, detail);
-  wrap.append(header, errorEl, tabs, layout);
+  if (options.embedded) {
+    wrap.classList.add('perks-embedded');
+    const toolbar = document.createElement('div');
+    toolbar.className = 'perks-toolbar';
+    const pointsIcon = document.createElement('img');
+    pointsIcon.className = 'perks-title-art';
+    pointsIcon.src = '/assets/icons/ui/compact/perks_header.png';
+    pointsIcon.alt = '';
+    pointsIcon.title = t('ui.perks.title');
+    toolbar.append(pointsIcon, points);
+    wrap.append(toolbar, errorEl, tabs, layout);
+  } else {
+    const header = document.createElement('div');
+    header.className = 'perks-header';
+    const titleArt = document.createElement('img');
+    titleArt.className = 'perks-title-art';
+    titleArt.src = '/assets/icons/ui/compact/perks_header.png';
+    titleArt.alt = '';
+    titleArt.title = t('ui.perks.title');
+    const title = document.createElement('h2');
+    title.className = 'perks-title';
+    title.textContent = t('ui.perks.title');
+    const buttons = document.createElement('div');
+    buttons.className = 'screen-buttons';
+    const backBtn = document.createElement('button');
+    backBtn.className = 'btn btn-secondary';
+    backBtn.textContent = t('ui.perks.button.back');
+    backBtn.addEventListener('click', () => options.onBack?.());
+    buttons.append(backBtn);
+    header.append(titleArt, title, points, buttons);
+    wrap.append(header, errorEl, tabs, layout);
+  }
   root.replaceChildren(wrap);
   document.querySelector('.perk-hover-tooltip')?.remove();
   points.textContent = t('ui.character.perk_points', { n: 0 });
@@ -563,9 +589,10 @@ export function renderPerks(root, options = {}) {
       button.type = 'button';
       button.className = `perk-tab${branch === activeBranch ? ' active' : ''}`;
       button.dataset.branch = branch;
-      const icon = document.createElement('span');
+      const icon = document.createElement('img');
       icon.className = 'perk-tab-icon';
-      icon.textContent = BRANCH_ICONS[branch];
+      icon.src = BRANCH_ART[branch];
+      icon.alt = '';
       const name = document.createElement('span');
       name.textContent = t(`ui.perk.branch.${branch}`);
       const count = document.createElement('span');
@@ -574,6 +601,7 @@ export function renderPerks(root, options = {}) {
         available,
         total: branchGroups.length,
       });
+      button.title = `${t(`ui.perk.branch_hint.${branch}`)} · ${count.textContent}`;
       button.append(icon, name, count);
       button.addEventListener('click', () => {
         if (activeBranch === branch) return;
@@ -731,6 +759,7 @@ export function renderPerks(root, options = {}) {
     const res = await takePerk(perkId);
     if (res.status === 200) {
       state = {
+        ...state,
         available: res.data.perks,
         takenIds: res.data.takenIds,
         perkPoints: res.data.perkPoints,

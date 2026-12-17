@@ -91,11 +91,61 @@ function serializeBlueprint(
   offer: ReturnType<typeof listOfficeBlueprints>[number],
 ) {
   const item = app.gameData.items.items.find((entry) => entry.id === offer.itemId);
+  const recipeId = item && 'recipeId' in item && typeof item.recipeId === 'string'
+    ? item.recipeId
+    : undefined;
+  const recipe = recipeId
+    ? app.gameData.recipes.recipes.find((entry) => entry.id === recipeId)
+    : undefined;
+  const outputItem = recipe
+    ? app.gameData.items.items.find((entry) => entry.id === recipe.output.itemId)
+    : undefined;
+  const outputRequirements = outputItem && 'requirements' in outputItem
+    ? outputItem.requirements
+    : recipe?.requirements;
+  const requiredLevel = outputRequirements?.level
+    ?? (item && 'requirements' in item ? item.requirements.level : undefined)
+    ?? (item && 'level' in item && typeof item.level === 'number' ? item.level : 1);
+  const materials = (recipe?.inputs ?? []).map((input) => {
+    const material = app.gameData.items.items.find((entry) => entry.id === input.itemId);
+    return {
+      itemId: input.itemId,
+      qty: input.qty,
+      nameKey: material?.nameKey ?? `item.${input.itemId}.name`,
+    };
+  });
+  let output: Record<string, unknown> | undefined;
+  if (outputItem) {
+    output = {
+      itemId: outputItem.id,
+      nameKey: outputItem.nameKey,
+      type: outputItem.type,
+      ...('requirements' in outputItem ? { requirements: outputItem.requirements } : {}),
+      requiredLevel: outputRequirements?.level ?? null,
+    };
+    if (outputItem.type === 'weapon') {
+      Object.assign(output, {
+        weaponCategory: outputItem.weaponCategory,
+        ammoType: outputItem.ammoType ?? null,
+        damage: outputItem.damage,
+        burst: outputItem.burst,
+        range: outputItem.range,
+        apCost: outputItem.apCost,
+      });
+    } else if (outputItem.type === 'armor') {
+      Object.assign(output, { armor: outputItem.armor, armorLevel: outputItem.level });
+    } else if (outputItem.type === 'backpack') {
+      Object.assign(output, { backpack: outputItem.backpack, level: outputItem.level });
+    }
+  }
   return {
     id: offer.id,
     itemId: offer.itemId,
     nameKey: item?.nameKey ?? `item.${offer.itemId}.name`,
     tier: item && 'level' in item && typeof item.level === 'number' ? item.level : 1,
+    requiredLevel,
+    materials,
+    ...(output ? { output } : {}),
     priceMoney: offer.priceMoney,
     priceTokens: offer.priceTokens,
     expiresAt: offer.expiresAt,

@@ -2,7 +2,24 @@
 // searchable/sortable catalog, department chips, quantity steppers and a
 // dedicated buy-contracts tab.
 
-import { buyItem, cancelShopOrder, createShopOrder, getCharacter, getInventory, getShop, getShopLots, getShopOrders, sellItem } from '../api.js';
+import {
+  buyFactionBlueprint,
+  buyItem,
+  buyLabBlueprint,
+  cancelShopOrder,
+  createShopOrder,
+  getCharacter,
+  getFactionState,
+  getInventory,
+  getLabState,
+  getMissions,
+  getShop,
+  getShopLots,
+  getShopOrders,
+  missionBlueprintBuy,
+  missionStoreBuy,
+  sellItem,
+} from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
 import { itemStatsText } from '../item-stats.js';
@@ -17,13 +34,112 @@ const RARITY_COLORS = {
   epic: '#a83232',
 };
 
-/** @type {{ id: string, nameKey: string }[]} */
-const DEPARTMENTS = [
-  { id: 'soviet', nameKey: 'ui.shop.department.soviet' },
-  { id: 'usa', nameKey: 'ui.shop.department.usa' },
-  { id: 'europe', nameKey: 'ui.shop.department.europe' },
-  { id: 'china', nameKey: 'ui.shop.department.china' },
+/** Top-level store departments: ordinary shelves, faction war goods, office stock. */
+const SHOP_DEPARTMENTS = [
+  {
+    id: 'regular',
+    nameKey: 'ui.shop.dept.regular',
+    hintKey: 'ui.shop.dept.regular_hint',
+    icon: '/assets/icons/ui/compact/shop_regular.png',
+  },
+  {
+    id: 'faction',
+    nameKey: 'ui.shop.dept.faction',
+    hintKey: 'ui.shop.dept.faction_hint',
+    icon: '/assets/icons/ui/compact/shop_faction.png',
+  },
+  {
+    id: 'office',
+    nameKey: 'ui.shop.dept.office',
+    hintKey: 'ui.shop.dept.office_hint',
+    icon: '/assets/icons/ui/compact/shop_office.png',
+  },
+  {
+    id: 'lab',
+    nameKey: 'ui.shop.dept.lab',
+    hintKey: 'ui.shop.dept.lab_hint',
+    icon: '/assets/icons/ui/service_workshop.png',
+  },
 ];
+
+/** @param {any} entry */
+function offerName(entry) {
+  return t(entry.weaponNameKey ?? entry.nameKey ?? `item.${entry.itemId ?? entry.id}.name`);
+}
+
+/** @param {any} iso */
+function formatOfferExpiry(iso) {
+  const stamp = Date.parse(iso ?? '');
+  if (!Number.isFinite(stamp)) return '';
+  const mins = Math.max(0, Math.ceil((stamp - Date.now()) / 60_000));
+  const time = new Date(stamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return `${time} (${Math.floor(mins / 60)}h ${mins % 60}m)`;
+}
+
+/** Ordered weapon sections for faction blueprints. */
+const BLUEPRINT_CATEGORY_ORDER = ['light', 'medium', 'heavy', 'sniper'];
+/** All known localizable weapon categories (tooltips also cover energy). */
+const WEAPON_CATEGORY_KEYS = [...BLUEPRINT_CATEGORY_ORDER, 'energy', 'melee', 'flare'];
+/** Ordered lab blueprint sections. */
+const LAB_SERIES_ORDER = ['energy', 'plasma', 'gauss'];
+
+/** @param {any} entry */
+function blueprintLevel(entry) {
+  const raw = entry?.requiredLevel ?? entry?.requirements?.level ?? entry?.tier;
+  if (raw === undefined || raw === null) return 0;
+  const value = Number(raw);
+  return Number.isFinite(value) ? value : 0;
+}
+
+/** @param {any} offer */
+function blueprintCategory(offer) {
+  const category = offer?.weaponCategory;
+  return typeof category === 'string' && BLUEPRINT_CATEGORY_ORDER.includes(category)
+    ? category
+    : 'other';
+}
+
+/** @param {any[]} materials */
+function blueprintMaterialsText(materials) {
+  if (!Array.isArray(materials) || materials.length === 0) return '';
+  return materials
+    .map((material) => {
+      const name = t(material?.nameKey ?? `item.${material?.itemId}.name`);
+      return `${name} ×${material?.qty ?? 0}`;
+    })
+    .join(', ');
+}
+
+/** @param {any} offer @param {any} [output] */
+function blueprintTooltip(offer, output = null) {
+  const target = output ?? offer;
+  const lines = [offerName(offer)];
+  const stats = itemStatsText(target);
+  if (stats) lines.push(stats);
+  const level = blueprintLevel(target) || blueprintLevel(offer);
+  if (level) {
+    const levelLabel = t('ui.item.level', { level });
+    if (!stats || !stats.includes(levelLabel)) {
+      lines.push(`${t('ui.stat.level')}: ${level}`);
+    }
+  }
+  const category = target?.weaponCategory ?? offer?.weaponCategory;
+  if (category && WEAPON_CATEGORY_KEYS.includes(category)) {
+    lines.push(t(`ui.weapon_category.${category}`));
+  }
+  if (offer?.guildId && offer?.reputation !== undefined) {
+    lines.push(t('ui.lab.tooltip_guild', {
+      guild: t(offer.guildNameKey ?? `faction.${offer.guildId}.name`),
+      need: offer.reputation,
+      have: offer.standing ?? 0,
+    }));
+  }
+  const materials = blueprintMaterialsText(output?.materials ?? offer?.materials);
+  if (materials) {
+    lines.push(`${t('ui.faction.blueprints.materials')}: ${materials}`);
+  }
+  return lines.filter(Boolean).join('\n');
+}
 
 const FACTION_PREFIX = 'faction:';
 
@@ -84,7 +200,7 @@ function ammoRounds(row) {
 /**
  * @param {HTMLElement} root
  * @param {string} shopId
- * @param {{ onBack?: () => void, onCharacterUpdated?: (character: any) => void, initialState?: { tab?: string, filter?: string }, onStateChange?: (patch: { tab?: string, filter?: string }) => void }} options
+ * @param {{ onBack?: () => void, onCharacterUpdated?: (character: any) => void, initialState?: { tab?: string, filter?: string, department?: string }, onStateChange?: (patch: { tab?: string, filter?: string, department?: string }) => void }} options
  */
 export function renderShop(root, shopId, options) {
   const initial = options.initialState ?? {};
@@ -92,21 +208,31 @@ export function renderShop(root, shopId, options) {
   wrap.className = 'shop-screen';
 
   const head = document.createElement('div');
-  head.className = 'location-head';
+  head.className = 'location-head shop-head';
+  const heading = document.createElement('div');
+  heading.className = 'shop-heading';
+  const titleArt = document.createElement('img');
+  titleArt.className = 'shop-title-art';
+  titleArt.src = '/assets/icons/ui/compact/shop_regular.png';
+  titleArt.alt = '';
+  titleArt.title = t('ui.shop.title');
   const title = document.createElement('h2');
   title.className = 'location-title';
   title.textContent = t('ui.shop.title');
+  heading.append(titleArt, title);
   const buttons = document.createElement('div');
   buttons.className = 'screen-buttons';
   const refreshBtn = document.createElement('button');
   refreshBtn.className = 'btn btn-secondary shop-refresh-btn';
   refreshBtn.textContent = t('ui.shop.button.refresh');
+  refreshBtn.title = t('ui.shop.button.refresh');
   const backBtn = document.createElement('button');
   backBtn.className = 'btn btn-secondary';
   backBtn.textContent = t('ui.shop.button.back');
+  backBtn.title = t('ui.shop.button.back');
   backBtn.addEventListener('click', () => options.onBack?.());
   buttons.append(refreshBtn, backBtn);
-  head.append(title, buttons);
+  head.append(heading, buttons);
 
   // v0.86: sticky wallet keeps the balance and modifiers visible while the
   // long catalog scrolls.
@@ -115,8 +241,6 @@ export function renderShop(root, shopId, options) {
   const moneyEl = document.createElement('p');
   moneyEl.className = 'location-meta shop-wallet-money';
   moneyEl.title = t('ui.character.money_tooltip');
-  const cityEl = document.createElement('div');
-  cityEl.className = 'shop-city';
   const cityGainEl = document.createElement('p');
   cityGainEl.className = 'shop-city-gain';
   const rankEl = document.createElement('p');
@@ -132,19 +256,32 @@ export function renderShop(root, shopId, options) {
   messageEl.className = 'location-action-message shop-message';
   const errorEl = document.createElement('p');
   errorEl.className = 'inline-error shop-error';
-  wallet.append(moneyEl, cityEl, rankEl, importEl, starterEl);
+  wallet.append(moneyEl, rankEl, importEl, starterEl);
   // v0.89-fix: notices are outside the sticky wallet so a long trade message
   // does not resize the sticky header and push the catalog down.
   const noticesEl = document.createElement('div');
   noticesEl.className = 'shop-notices';
+  noticesEl.setAttribute('aria-live', 'polite');
   noticesEl.append(messageEl, cityGainEl, errorEl);
+  // The notice line is clipped to one line to keep the window stable; keep a
+  // full-text tooltip on each notice so long errors stay readable.
+  const syncNoticeTitles = () => {
+    for (const node of [messageEl, cityGainEl, errorEl]) {
+      node.title = node.textContent ?? '';
+    }
+  };
+  const noticeObserver = new MutationObserver(syncNoticeTitles);
+  noticeObserver.observe(noticesEl, { childList: true, subtree: true, characterData: true });
 
   const tabs = document.createElement('div');
   tabs.className = 'shop-tabs';
+  tabs.setAttribute('role', 'tablist');
   const tabButtons = /** @type {HTMLButtonElement[]} */ ([]);
   for (const tab of ['buy', 'sell', 'orders']) {
     const btn = document.createElement('button');
     btn.className = 'btn btn-secondary shop-tab';
+    btn.type = 'button';
+    btn.setAttribute('role', 'tab');
     btn.dataset.tab = tab;
     btn.textContent = t(`ui.shop.tab.${tab}`);
     btn.addEventListener('click', () => {
@@ -154,6 +291,11 @@ export function renderShop(root, shopId, options) {
       messageEl.textContent = '';
       errorEl.textContent = '';
       renderContent();
+      if (tab === 'buy') {
+        if (activeDepartment === 'faction') void ensureFactionLoaded();
+        else if (activeDepartment === 'office') void ensureMissionsLoaded();
+        else if (activeDepartment === 'lab') void ensureLabLoaded();
+      }
     });
     tabButtons.push(btn);
     tabs.append(btn);
@@ -183,18 +325,40 @@ export function renderShop(root, shopId, options) {
     sort = sortSelect.value;
     renderContent();
   });
+  const tierWrap = document.createElement('div');
+  tierWrap.className = 'shop-toolbar-field';
+  tierWrap.hidden = true;
+  const tierSelect = document.createElement('select');
+  tierSelect.className = 'faction-blueprint-tier shop-dept-select';
+  tierSelect.title = t('ui.faction.blueprints.all_tiers');
+  tierSelect.setAttribute('aria-label', t('ui.faction.blueprints.all_tiers'));
+  const allTiers = document.createElement('option');
+  allTiers.value = 'all';
+  allTiers.textContent = t('ui.faction.blueprints.all_tiers');
+  tierSelect.append(allTiers);
+  for (let n = 2; n <= 8; n += 1) {
+    const opt = document.createElement('option');
+    opt.value = String(n);
+    opt.textContent = t('ui.faction.blueprints.tier', { tier: n });
+    tierSelect.append(opt);
+  }
+  tierSelect.addEventListener('change', () => {
+    factionTier = tierSelect.value;
+    renderContent();
+  });
+  tierWrap.append(tierSelect);
   const deptFilterEl = document.createElement('div');
-  deptFilterEl.className = 'shop-dept-filter';
+  deptFilterEl.className = 'shop-dept-filter shop-department-tabs';
   const filterEl = document.createElement('div');
   filterEl.className = 'shop-filters item-filters';
-  toolbar.append(searchInput, sortSelect, deptFilterEl, filterEl);
+  toolbar.append(searchInput, sortSelect, tierWrap, filterEl);
 
   const hintEl = document.createElement('p');
   hintEl.className = 'shop-hint';
   const content = document.createElement('div');
   content.className = 'shop-content';
 
-  wrap.append(head, wallet, noticesEl, tabs, toolbar, hintEl, content);
+  wrap.append(head, wallet, noticesEl, tabs, deptFilterEl, toolbar, hintEl, content);
   root.replaceChildren(wrap);
 
   /** @type {any} */
@@ -207,7 +371,9 @@ export function renderShop(root, shopId, options) {
     ? initial.tab
     : 'buy';
   let activeFilter = typeof initial.filter === 'string' ? initial.filter : 'all';
-  let activeDepartment = 'all';
+  let activeDepartment = SHOP_DEPARTMENTS.some((dept) => dept.id === initial.department)
+    ? /** @type {string} */ (initial.department)
+    : 'regular';
   let search = '';
   let sort = 'default';
   /** @type {any[]} */
@@ -216,6 +382,28 @@ export function renderShop(root, shopId, options) {
   let ordersLoaded = false;
   /** @type {string | null} */
   let ordersError = null;
+  /** @type {any} */
+  let factionState = null;
+  let factionLoaded = false;
+  let factionLoading = false;
+  /** @type {string | null} */
+  let factionError = null;
+  let factionTier = 'all';
+  /** @type {any} */
+  let missionState = null;
+  let missionLoaded = false;
+  let missionLoading = false;
+  /** @type {string | null} */
+  let missionError = null;
+  /** @type {any} */
+  let labState = null;
+  let labLoaded = false;
+  let labLoading = false;
+  /** @type {string | null} */
+  let labError = null;
+  let deptBusy = false;
+  /** @type {Map<string, string>} */
+  const offerErrors = new Map();
 
   function syncTabs() {
     buyTabActive();
@@ -230,7 +418,11 @@ export function renderShop(root, shopId, options) {
   syncTabs();
 
   function persistView() {
-    options.onStateChange?.({ tab: activeTab, filter: activeFilter });
+    options.onStateChange?.({
+      tab: activeTab,
+      filter: activeFilter,
+      department: activeDepartment,
+    });
   }
 
   /** @param {any} value
@@ -272,10 +464,13 @@ export function renderShop(root, shopId, options) {
   async function reload() {
     errorEl.textContent = '';
     cityGainEl.textContent = '';
-    const [shopRes, charRes, invRes] = await Promise.all([
+    const [shopRes, charRes, invRes, factionRes, missionRes, labRes] = await Promise.all([
       getShop(shopId),
       getCharacter(),
       getInventory(),
+      getFactionState().catch(() => null),
+      getMissions().catch(() => null),
+      getLabState().catch(() => null),
     ]);
     if (shopRes.status !== 200) {
       errorEl.textContent = describeError(shopRes.data);
@@ -286,6 +481,36 @@ export function renderShop(root, shopId, options) {
     shop = shopRes.data.shop;
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
+    factionLoading = false;
+    if (factionRes && factionRes.status === 200 && factionRes.data) {
+      factionState = factionRes.data;
+      factionError = null;
+      factionLoaded = true;
+    } else {
+      factionState = null;
+      factionError = 'load';
+      factionLoaded = false;
+    }
+    missionLoading = false;
+    if (missionRes && missionRes.status === 200 && missionRes.data) {
+      missionState = missionRes.data;
+      missionError = null;
+      missionLoaded = true;
+    } else {
+      missionState = null;
+      missionError = 'load';
+      missionLoaded = false;
+    }
+    labLoading = false;
+    if (labRes && labRes.status === 200 && labRes.data) {
+      labState = labRes.data;
+      labError = null;
+      labLoaded = true;
+    } else {
+      labState = null;
+      labError = 'load';
+      labLoaded = false;
+    }
     title.textContent = t(shop.nameKey);
     starterEl.hidden = !shop.starterWeaponId;
     starterEl.textContent = shop.starterWeaponId
@@ -297,6 +522,11 @@ export function renderShop(root, shopId, options) {
     syncDeptFilter();
     renderContent();
     if (activeTab === 'orders') void loadOrders();
+    if (activeTab === 'buy') {
+      if (activeDepartment === 'faction') void ensureFactionLoaded();
+      else if (activeDepartment === 'office') void ensureMissionsLoaded();
+      else if (activeDepartment === 'lab') void ensureLabLoaded();
+    }
   }
 
   function sellableRows() {
@@ -309,7 +539,7 @@ export function renderShop(root, shopId, options) {
 
   function availableCategories() {
     const source = activeTab === 'buy'
-      ? (shop?.items ?? [])
+      ? (shop?.items ?? []).filter((/** @type {any} */ entry) => itemFaction(entry) === null)
       : activeTab === 'sell'
         ? sellableRows().map((/** @type {any} */ row) => row.item)
         : [];
@@ -353,46 +583,19 @@ export function renderShop(root, shopId, options) {
     importEl.append(titleEl, discount, desc);
   }
 
-  function renderCityStrip() {
-    cityEl.replaceChildren();
-    const city = shop?.city;
-    if (!city) {
-      cityEl.hidden = true;
-      return;
-    }
-    cityEl.hidden = false;
-    const line = document.createElement('span');
-    line.className = 'shop-city-main';
-    line.textContent = t('ui.shop.city_strip', {
-      city: t(city.nameKey ?? ''),
-      prosperity: city.prosperity,
-      crime: city.crime,
-    });
-    cityEl.append(line);
-    if (city.homeCity) {
-      const badge = document.createElement('span');
-      badge.className = 'shop-city-home';
-      badge.textContent = t('ui.shop.city_home_bonus');
-      cityEl.append(badge);
-    }
-    const unlocked = city.unlocked ?? [];
-    if (unlocked.length > 0) {
-      const names = unlocked
-        .map((/** @type {any} */ id) => t(`item.${id}.name`))
-        .join(', ');
-      const goods = document.createElement('span');
-      goods.className = 'shop-city-goods';
-      goods.textContent = t('ui.shop.city_goods', { items: names });
-      cityEl.append(goods);
-    }
-    cityEl.title = t('ui.shop.city_tooltip');
-  }
-
   /** @param {any} entry */
   function matchesSearch(entry) {
     if (!search) return true;
     const name = t(entry.nameKey ?? `item.${entry.itemId}.name`).toLowerCase();
     return name.includes(search) || String(entry.itemId ?? '').toLowerCase().includes(search);
+  }
+
+  /** @param {any} entry */
+  function matchesOfferSearch(entry) {
+    if (!search) return true;
+    const name = offerName(entry).toLowerCase();
+    return name.includes(search)
+      || String(entry.itemId ?? entry.id ?? '').toLowerCase().includes(search);
   }
 
   /** @param {any[]} entries
@@ -413,98 +616,257 @@ export function renderShop(root, shopId, options) {
     return list;
   }
 
+  /** @param {any} entry */
+  function offerSortPrice(entry) {
+    return Number(entry?.tokenPrice ?? entry?.price ?? entry?.priceMoney ?? 0);
+  }
+
+  /** @param {any[]} entries
+   * @returns {any[]} */
+  function sortOffers(entries) {
+    const list = [...entries];
+    /** @param {any} entry */
+    const levelOf = (entry) => {
+      const raw = entry?.requiredLevel ?? entry?.requirements?.level ?? entry?.tier;
+      return raw === undefined || raw === null ? null : Number(raw);
+    };
+    /** @param {any} a @param {any} b */
+    const byLevelThenName = (a, b) => {
+      const la = levelOf(a);
+      const lb = levelOf(b);
+      if (la !== null || lb !== null) {
+        const diff = (la ?? 0) - (lb ?? 0);
+        if (diff !== 0) return diff;
+        return offerName(a).localeCompare(offerName(b));
+      }
+      return 0;
+    };
+    if (sort === 'default') {
+      list.sort(byLevelThenName);
+    } else if (sort === 'name') {
+      list.sort((a, b) => offerName(a).localeCompare(offerName(b)));
+    } else if (sort === 'price_asc') {
+      list.sort((a, b) => offerSortPrice(a) - offerSortPrice(b));
+    } else if (sort === 'price_desc') {
+      list.sort((a, b) => offerSortPrice(b) - offerSortPrice(a));
+    } else if (sort === 'stock') {
+      list.sort(byLevelThenName);
+    }
+    return list;
+  }
+
+  /** The territorial faction whose base city hosts this shop, if any. */
+  function localFactionInfo() {
+    const locationId = shop?.locationId ?? null;
+    if (!locationId) return null;
+    /** @type {any[]} */
+    const candidates = [
+      ...(shop?.factions ?? []),
+      ...(factionState?.available ?? []),
+      ...(factionState?.factions ?? []),
+    ];
+    return /** @type {any} */ (
+      candidates.find((entry) => entry
+        && entry.kind !== 'guild'
+        && entry.baseLocationId === locationId)
+      ?? null
+    );
+  }
+
   /** @returns {Map<string, number>} */
   function departmentCounts() {
     /** @type {Map<string, number>} */
     const counts = new Map();
-    if (activeTab === 'buy') {
-      for (const entry of (shop?.items ?? [])) {
-        if (!matchesItemFilter(entry, activeFilter) || !matchesSearch(entry)) continue;
-        const key = entry.type === 'recipe' ? 'blueprints' : (itemFaction(entry) ?? 'supply');
-        counts.set(key, (counts.get(key) ?? 0) + 1);
-      }
+    const shopItems = shop?.items ?? [];
+    const local = localFactionInfo();
+    const regularCount = shopItems.filter((/** @type {any} */ entry) => itemFaction(entry) === null).length;
+    const factionStock = local
+      ? shopItems.filter((/** @type {any} */ entry) => itemFaction(entry) === local.id).length
+      : 0;
+    const localBlueprints = local
+      ? (factionState?.blueprints ?? []).filter(
+          (/** @type {any} */ offer) => offer.factionId === local.id,
+        ).length
+      : 0;
+    counts.set('regular', regularCount);
+    counts.set('faction', factionStock + localBlueprints);
+    if (missionState) {
+      counts.set('office', (missionState.store?.length ?? 0) + (missionState.blueprints?.length ?? 0));
+    } else {
+      counts.set('office', 0);
     }
+    counts.set('lab', labState?.blueprints?.length ?? 0);
     return counts;
   }
 
   function syncDeptFilter() {
     deptFilterEl.replaceChildren();
+    deptFilterEl.setAttribute('role', 'tablist');
+    deptFilterEl.hidden = activeTab !== 'buy';
     if (activeTab !== 'buy') return;
     const counts = departmentCounts();
-    const options = [
-      { id: 'all', label: t('ui.shop.department.all'), count: [...counts.values()].reduce((a, b) => a + b, 0) },
-      { id: 'supply', label: t('ui.shop.supply'), count: counts.get('supply') ?? 0 },
-      ...DEPARTMENTS.map((dept) => ({
-        id: dept.id,
-        label: t(dept.nameKey),
-        count: counts.get(dept.id) ?? 0,
-      })),
-    ];
-    if ((counts.get('blueprints') ?? 0) > 0) {
-      options.push({
-        id: 'blueprints',
-        label: t('ui.shop.blueprints'),
-        count: counts.get('blueprints') ?? 0,
-      });
-    }
-    if (activeDepartment !== 'all' && !options.some((opt) => opt.id === activeDepartment && opt.count > 0)) {
-      activeDepartment = 'all';
-    }
-    for (const opt of options) {
-      if (opt.id !== 'all' && opt.count === 0) continue;
+    for (const dept of SHOP_DEPARTMENTS) {
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `shop-dept-btn${activeDepartment === opt.id ? ' active' : ''}`;
-      btn.dataset.dept = opt.id;
-      btn.textContent = `${opt.label} (${opt.count})`;
+      btn.setAttribute('role', 'tab');
+      btn.className = `shop-dept-btn${activeDepartment === dept.id ? ' active' : ''}`;
+      btn.dataset.dept = dept.id;
+      btn.title = t(dept.hintKey);
+      btn.setAttribute('aria-selected', String(activeDepartment === dept.id));
+      const icon = document.createElement('img');
+      icon.className = 'shop-dept-icon';
+      icon.src = dept.icon;
+      icon.alt = '';
+      const label = document.createElement('span');
+      label.className = 'shop-dept-label';
+      label.textContent = t(dept.nameKey);
+      const count = document.createElement('span');
+      count.className = 'shop-dept-count';
+      const n = counts.get(dept.id);
+      count.textContent = n === undefined ? '' : `(${n})`;
+      btn.append(icon, label, count);
       btn.addEventListener('click', () => {
-        activeDepartment = opt.id;
-        syncDeptFilter();
+        if (activeDepartment === dept.id) return;
+        activeDepartment = dept.id;
+        activeFilter = 'all';
+        messageEl.textContent = '';
+        errorEl.textContent = '';
+        persistView();
         renderContent();
+        if (activeDepartment === 'faction') void ensureFactionLoaded();
+        else if (activeDepartment === 'office') void ensureMissionsLoaded();
+        else if (activeDepartment === 'lab') void ensureLabLoaded();
       });
       deptFilterEl.append(btn);
     }
   }
 
+  async function ensureFactionLoaded() {
+    if (factionLoaded || factionLoading) return;
+    factionLoading = true;
+    factionError = null;
+    const res = await getFactionState().catch(() => ({ status: 0, data: null }));
+    factionLoading = false;
+    factionLoaded = true;
+    if (res.status === 200 && res.data) factionState = res.data;
+    else factionError = 'load';
+    if (wrap.isConnected && activeTab === 'buy' && activeDepartment === 'faction') {
+      renderContent();
+    }
+  }
+
+  async function ensureMissionsLoaded() {
+    if (missionLoaded || missionLoading) return;
+    missionLoading = true;
+    missionError = null;
+    const res = await getMissions().catch(() => ({ status: 0, data: null }));
+    missionLoading = false;
+    missionLoaded = true;
+    if (res.status === 200 && res.data) missionState = res.data;
+    else missionError = 'load';
+    if (wrap.isConnected && activeTab === 'buy' && activeDepartment === 'office') {
+      renderContent();
+    }
+  }
+
+  async function refreshMissions() {
+    missionLoaded = false;
+    missionLoading = false;
+    await ensureMissionsLoaded();
+  }
+
+  async function ensureLabLoaded() {
+    if (labLoaded || labLoading) return;
+    labLoading = true;
+    labError = null;
+    const res = await getLabState().catch(() => ({ status: 0, data: null }));
+    labLoading = false;
+    labLoaded = true;
+    if (res.status === 200 && res.data) labState = res.data;
+    else labError = 'load';
+    if (wrap.isConnected && activeTab === 'buy' && activeDepartment === 'lab') {
+      renderContent();
+    }
+  }
+
   function renderContent() {
-    renderCityStrip();
     syncDeptFilter();
     if (!shop || !character) {
       filterEl.replaceChildren();
       content.replaceChildren();
       return;
     }
-    const available = availableCategories();
-    if (activeFilter !== 'all' && !available.has(activeFilter)) {
-      activeFilter = 'all';
-    }
-    filterEl.replaceChildren(
-      renderItemFilterBar(activeFilter, (next) => {
-        activeFilter = next;
-        persistView();
-        syncDeptFilter();
-        renderContent();
-      }, available),
-    );
-    hintEl.textContent = t(
+    const regularBuy = activeTab === 'buy' && activeDepartment === 'regular';
+    const showFilters = regularBuy || activeTab === 'sell';
+    const ordersTab = activeTab === 'orders';
+    toolbar.hidden = ordersTab;
+    sortSelect.hidden = ordersTab;
+    tierWrap.hidden = !(
       activeTab === 'buy'
-        ? 'ui.shop.hint.buy'
+      && (activeDepartment === 'faction' || activeDepartment === 'lab')
+    );
+    tierSelect.value = factionTier;
+    filterEl.hidden = !showFilters;
+    if (showFilters) {
+      const available = availableCategories();
+      if (activeFilter !== 'all' && !available.has(activeFilter)) {
+        activeFilter = 'all';
+      }
+      filterEl.replaceChildren(
+        renderItemFilterBar(activeFilter, (next) => {
+          activeFilter = next;
+          persistView();
+          syncDeptFilter();
+          renderContent();
+        }, available),
+      );
+    } else {
+      filterEl.replaceChildren();
+    }
+    titleArt.src = activeTab === 'buy'
+      ? (SHOP_DEPARTMENTS.find((dept) => dept.id === activeDepartment)?.icon
+        ?? '/assets/icons/ui/compact/shop_regular.png')
+      : '/assets/icons/ui/compact/shop_regular.png';
+    titleArt.title = activeTab === 'buy'
+      ? t(SHOP_DEPARTMENTS.find((dept) => dept.id === activeDepartment)?.nameKey ?? 'ui.shop.title')
+      : t('ui.shop.title');
+    hintEl.hidden = ordersTab;
+    const hintText = t(
+      activeTab === 'buy'
+        ? activeDepartment === 'faction'
+          ? 'ui.faction.blueprints.hint'
+          : activeDepartment === 'office'
+            ? 'ui.mission.store.hint'
+            : activeDepartment === 'lab'
+              ? 'ui.lab.hint'
+              : 'ui.shop.hint.buy'
         : activeTab === 'sell'
           ? 'ui.shop.hint.sell'
           : 'ui.shop.orders.hint',
     );
+    hintEl.textContent = hintText;
+    hintEl.title = hintText;
     const scrollTop = content.scrollTop;
     content.replaceChildren();
-    if (activeTab === 'buy') renderBuyTab(shop);
-    else if (activeTab === 'sell') renderSellTab(shop);
-    else renderOrdersTab(shop);
+    if (activeTab === 'buy') {
+      if (activeDepartment === 'faction') renderFactionDepartment();
+      else if (activeDepartment === 'office') renderOfficeDepartment();
+      else if (activeDepartment === 'lab') renderLabDepartment();
+      else renderBuyTab(shop);
+    } else if (activeTab === 'sell') {
+      renderSellTab(shop);
+    } else {
+      renderOrdersTab(shop);
+    }
     content.scrollTop = scrollTop;
   }
 
   /** @param {any} shopData */
   function renderBuyTab(shopData) {
     const allVisible = shopData.items.filter((/** @type {any} */ entry) =>
-      matchesItemFilter(entry, activeFilter) && matchesSearch(entry),
+      matchesItemFilter(entry, activeFilter)
+      && matchesSearch(entry)
+      && itemFaction(entry) === null,
     );
     if (allVisible.length === 0) {
       const empty = document.createElement('p');
@@ -513,47 +875,588 @@ export function renderShop(root, shopId, options) {
       content.append(empty);
       return;
     }
-    const sections = [];
-    const blueprints = allVisible.filter((/** @type {any} */ entry) => entry.type === 'recipe');
-    if (blueprints.length > 0) {
-      sections.push({
-        department: { id: 'blueprints', nameKey: 'ui.shop.blueprints' },
-        entries: blueprints,
-        hidden: activeDepartment !== 'all' && activeDepartment !== 'blueprints',
-      });
+    content.append(buildShopTable(sortEntries(allVisible)));
+  }
+
+  /** @param {string | null | undefined} code */
+  function factionErrorText(code) {
+    /** @type {Record<string, string>} */
+    const map = {
+      not_at_base: 'ui.faction.blueprints.error.not_at_base',
+      not_member: 'ui.faction.blueprints.error.not_member',
+      reputation: 'ui.faction.blueprints.error.reputation',
+      front_tokens: 'ui.faction.blueprints.error.front_tokens',
+      not_found: 'ui.faction.blueprints.error.not_found',
+      inventory_full: 'ui.inventory.error.inventory_full',
+      needs_backpack: 'ui.inventory.error.needs_backpack',
+    };
+    return t((code && map[code]) ?? 'ui.error.data');
+  }
+
+  /** @param {string | null | undefined} code */
+  function labErrorText(code) {
+    /** @type {Record<string, string>} */
+    const map = {
+      reputation: 'ui.lab.error.reputation',
+      not_enough_money: 'ui.lab.error.not_enough_money',
+      not_found: 'ui.lab.error.not_found',
+      inventory_full: 'ui.inventory.error.inventory_full',
+      needs_backpack: 'ui.inventory.error.needs_backpack',
+    };
+    return t((code && map[code]) ?? 'ui.error.data');
+  }
+
+  /** @param {string | null | undefined} code */
+  function officeErrorText(code) {
+    /** @type {Record<string, string>} */
+    const map = {
+      not_at_office: 'ui.mission.store.error.not_at_office',
+      not_enough_tokens: 'ui.mission.store.error.not_enough_tokens',
+      not_enough_money: 'ui.mission.error.no_fee',
+      inventory_full: 'ui.mission.store.error.inventory_full',
+      needs_backpack: 'ui.mission.store.error.needs_backpack',
+      not_found: 'ui.mission.store.error.not_found',
+    };
+    return t((code && map[code]) ?? 'ui.error.data');
+  }
+
+  /** @param {string | null} iconSrc @param {string} textKey */
+  function shopGroupTitle(iconSrc, textKey) {
+    const title = document.createElement('div');
+    title.className = 'shop-group-title';
+    if (iconSrc) {
+      const icon = document.createElement('img');
+      icon.className = 'shop-group-title-icon';
+      icon.src = iconSrc;
+      icon.alt = '';
+      title.append(icon);
     }
-    const supply = allVisible.filter(
-      (/** @type {any} */ entry) => itemFaction(entry) === null && entry.type !== 'recipe',
+    title.append(document.createTextNode(t(textKey)));
+    return title;
+  }
+
+  /**
+   * Same six-column row shell as buildShopTable, used by faction/office stock.
+   * @param {{
+   *   kind?: string,
+   *   rowTitle?: string,
+   *   iconEntry?: any,
+   *   fallbackIcon?: string,
+   *   name: string,
+   *   badge?: string,
+   *   stats?: string,
+   *   price?: string,
+   *   priceSub?: string,
+   *   stock?: string,
+   *   requirements?: string,
+   *   requirementsMet?: boolean,
+   *   lockReason?: string,
+   *   action?: string,
+   *   buttonClass?: string,
+   *   disabled?: boolean,
+   *   onBuy?: (btn: HTMLButtonElement) => void | Promise<void>,
+   * }} opts
+   */
+  function buildOfferRow(opts) {
+    const row = document.createElement('div');
+    const blocked = Boolean(opts.lockReason || opts.disabled);
+    row.className = `shop-row shop-offer-row${blocked ? ' disabled' : ''}`;
+    if (opts.kind) row.dataset.offerKind = opts.kind;
+    if (opts.rowTitle) row.title = opts.rowTitle;
+
+    const icon = itemIcon(
+      opts.iconEntry ?? {},
+      opts.fallbackIcon ?? '❓',
+      'shop-icon item-icon',
     );
-    sections.push({
-      department: { id: 'supply', nameKey: 'ui.shop.supply' },
-      entries: supply,
-      hidden: activeDepartment !== 'all' && activeDepartment !== 'supply',
+    const name = document.createElement('span');
+    name.className = 'shop-name';
+    name.textContent = opts.name;
+    if (opts.badge) {
+      const badge = document.createElement('span');
+      badge.className = 'shop-offer-badge';
+      badge.textContent = opts.badge;
+      name.append(' ', badge);
+    }
+    if (opts.stats) {
+      const stats = document.createElement('span');
+      stats.className = 'shop-item-stats';
+      stats.textContent = opts.stats;
+      name.append(stats);
+    }
+    if (opts.lockReason) {
+      const reason = document.createElement('span');
+      reason.className = 'shop-lock-reason';
+      reason.textContent = opts.lockReason;
+      name.append(reason);
+    }
+
+    const price = document.createElement('span');
+    price.className = 'shop-price';
+    price.textContent = opts.price ?? '—';
+    if (opts.priceSub) {
+      const sub = document.createElement('span');
+      sub.className = 'shop-base-price';
+      sub.textContent = opts.priceSub;
+      price.append(' ', sub);
+    }
+
+    const stock = document.createElement('span');
+    stock.className = 'shop-stock';
+    stock.textContent = opts.stock ?? '—';
+
+    const req = document.createElement('span');
+    const reqState = opts.requirementsMet === true
+      ? ' met'
+      : opts.requirementsMet === false
+        ? ' unmet'
+        : '';
+    req.className = `shop-requirements${reqState}`;
+    req.textContent = opts.requirements || '—';
+
+    const actions = document.createElement('div');
+    actions.className = 'shop-row-actions';
+    const buy = document.createElement('button');
+    buy.type = 'button';
+    buy.className = `btn btn-secondary shop-buy-btn${opts.buttonClass ? ` ${opts.buttonClass}` : ''}`;
+    buy.textContent = opts.action ?? t('ui.shop.button.buy');
+    buy.disabled = blocked;
+    buy.title = opts.lockReason || opts.rowTitle || opts.name;
+    buy.addEventListener('click', () => {
+      if (blocked) return;
+      void opts.onBuy?.(buy);
     });
-    for (const department of shopData.freeCity ? [] : DEPARTMENTS) {
-      const entries = allVisible.filter(
-        (/** @type {any} */ entry) => itemFaction(entry) === department.id && entry.type !== 'recipe',
+    actions.append(buy);
+
+    row.append(icon, name, price, stock, req, actions);
+    return row;
+  }
+
+  function renderFactionDepartment() {
+    const section = document.createElement('section');
+    section.className = 'shop-dept-panel shop-dept-faction';
+
+    if (factionError) {
+      const error = document.createElement('p');
+      error.className = 'inline-error';
+      error.textContent = t('ui.error.data');
+      section.append(error);
+      content.append(section);
+      return;
+    }
+    if (!factionState) {
+      const loading = document.createElement('p');
+      loading.className = 'location-meta shop-empty';
+      loading.textContent = t('ui.shop.loading');
+      section.append(loading);
+      content.append(section);
+      return;
+    }
+
+    const local = localFactionInfo();
+    const factionStock = local
+      ? sortEntries((shop?.items ?? []).filter(
+          (/** @type {any} */ entry) => itemFaction(entry) === local.id && matchesSearch(entry),
+        ))
+      : [];
+    const offers = local
+      ? sortOffers((factionState.blueprints ?? []).filter((/** @type {any} */ offer) => {
+          if (offer.factionId !== local.id) return false;
+          if (factionTier !== 'all' && String(offer.tier) !== factionTier) return false;
+          return matchesOfferSearch(offer);
+        }))
+      : [];
+
+    if (!local || (factionStock.length === 0 && offers.length === 0)) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta shop-empty';
+      empty.textContent = !local
+        ? t('ui.shop.faction.no_base')
+        : t(search ? 'ui.filter.empty' : 'ui.faction.blueprints.empty');
+      section.append(empty);
+      content.append(section);
+      return;
+    }
+
+    const table = buildShopTable([], null, true);
+    if (factionStock.length > 0) {
+      table.append(shopGroupTitle('/assets/icons/ui/compact/shop_regular.png', 'ui.shop.faction.stock_title'));
+      buildShopTable(factionStock, table, false);
+    }
+    if (offers.length > 0) {
+      const blueTitle = shopGroupTitle(
+        '/assets/icons/ui/compact/office_blueprint.png',
+        'ui.faction.blueprints.title',
       );
-      sections.push({
-        department,
-        entries,
-        hidden: activeDepartment !== 'all' && activeDepartment !== department.id,
-      });
+      const factionLabel = document.createElement('span');
+      factionLabel.className = 'shop-group-meta';
+      factionLabel.textContent = t(local.nameKey);
+      blueTitle.append(factionLabel);
+      table.append(blueTitle);
+      /** @type {Map<string, any[]>} */
+      const groupedOffers = new Map();
+      for (const offer of offers) {
+        const category = blueprintCategory(offer);
+        if (!groupedOffers.has(category)) groupedOffers.set(category, []);
+        groupedOffers.get(category)?.push(offer);
+      }
+      const categoryKeys = [
+        ...BLUEPRINT_CATEGORY_ORDER,
+        ...[...groupedOffers.keys()].filter((key) => !BLUEPRINT_CATEGORY_ORDER.includes(key)),
+      ];
+      for (const category of categoryKeys) {
+        const categoryOffers = groupedOffers.get(category);
+        if (!categoryOffers || categoryOffers.length === 0) continue;
+        const categoryTitle = document.createElement('div');
+        categoryTitle.className = 'shop-blueprint-category';
+        categoryTitle.dataset.category = category;
+        categoryTitle.textContent = category === 'other'
+          ? t('ui.faction.blueprints.category_other')
+          : t(`ui.weapon_category.${category}`);
+        table.append(categoryTitle);
+        for (const offer of categoryOffers) {
+          const statsText = itemStatsText(offer);
+          const level = blueprintLevel(offer);
+          const badge = level
+            ? `${t('ui.item.level', { level })} · ${t('ui.faction.blueprints.tier', { tier: offer.tier })}`
+            : t('ui.faction.blueprints.tier', { tier: offer.tier });
+          const lockReason = offerErrors.get(`faction:${offer.itemId}`)
+            ?? (offer.canBuy ? '' : factionErrorText(offer.reason));
+          const repMet = Number(offer.standing ?? 0) >= Number(offer.reputation ?? 0);
+          table.append(buildOfferRow({
+            kind: 'faction-blueprint',
+            iconEntry: { iconImage: offer.iconImage ?? offer.weaponIconImage },
+            fallbackIcon: '📜',
+            name: offerName(offer),
+            badge,
+            stats: statsText,
+            price: t('ui.faction.blueprints.price', { n: offer.tokenPrice }),
+            stock: '1',
+            requirements: t('ui.faction.blueprints.rep', { n: offer.reputation }),
+            requirementsMet: repMet,
+            rowTitle: blueprintTooltip(offer),
+            lockReason,
+            action: t('ui.faction.blueprints.buy'),
+            buttonClass: 'faction-blueprint-buy',
+            onBuy: async (btn) => {
+              if (deptBusy) return;
+              deptBusy = true;
+              errorEl.textContent = '';
+              messageEl.textContent = '';
+              btn.disabled = true;
+              const res = await buyFactionBlueprint(offer.itemId).catch(() => ({ status: 0, data: null }));
+              deptBusy = false;
+              if (res.status === 200 && res.data) {
+                factionState = {
+                  ...factionState,
+                  frontTokens: res.data.frontTokens,
+                  blueprints: res.data.blueprints,
+                };
+                if (res.data.character) setCharacter(res.data.character);
+                offerErrors.delete(`faction:${offer.itemId}`);
+                audio.playBuy();
+                messageEl.textContent = t('ui.faction.blueprints.bought', { name: offerName(offer) });
+                renderContent();
+                return;
+              }
+              const text = factionErrorText(res.data?.error);
+              offerErrors.set(`faction:${offer.itemId}`, text);
+              errorEl.textContent = text;
+              renderContent();
+            },
+          }));
+        }
+      }
     }
-    const filteredView = activeFilter !== 'all' || activeDepartment !== 'all' || Boolean(search);
-    for (const section of sections) {
-      if (section.hidden) continue;
-      if (filteredView && section.entries.length === 0) continue;
-      const node = renderDepartment(section.department, sortEntries(section.entries));
-      if (section.entries.length === 0) node.hidden = true;
-      content.append(node);
+    section.append(table);
+    content.append(section);
+  }
+
+  function renderOfficeDepartment() {
+    const section = document.createElement('section');
+    section.className = 'shop-dept-panel shop-dept-office';
+
+    if (missionError) {
+      const error = document.createElement('p');
+      error.className = 'inline-error';
+      error.textContent = t('ui.error.data');
+      section.append(error);
+      content.append(section);
+      return;
     }
+    if (!missionState) {
+      const loading = document.createElement('p');
+      loading.className = 'location-meta shop-empty';
+      loading.textContent = t('ui.shop.loading');
+      section.append(loading);
+      content.append(section);
+      return;
+    }
+    if (!missionState.officeLocationId) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta shop-empty';
+      empty.textContent = t('ui.mission.store.error.not_at_office');
+      section.append(empty);
+      content.append(section);
+      return;
+    }
+
+    const storeOffers = sortOffers((missionState.store ?? []).filter(matchesOfferSearch));
+    const blueprintOffers = sortOffers((missionState.blueprints ?? []).filter(matchesOfferSearch));
+    if (storeOffers.length === 0 && blueprintOffers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta shop-empty';
+      empty.textContent = t(search ? 'ui.filter.empty' : 'ui.mission.store.empty');
+      section.append(empty);
+      content.append(section);
+      return;
+    }
+
+    const table = buildShopTable([], null, true);
+    const tokensBalance = missionState?.tokens ?? 0;
+    const moneyBalance = character?.money ?? missionState?.money ?? 0;
+    if (storeOffers.length > 0) {
+      const storeTitle = shopGroupTitle('/assets/icons/ui/compact/office_store.png', 'ui.mission.store.title');
+      const meta = document.createElement('span');
+      meta.className = 'shop-group-meta shop-office-tokens';
+      meta.title = t('ui.mission.store.hint');
+      const parts = [t('ui.mission.tokens', { n: tokensBalance })];
+      if (missionState.military?.rank) {
+        parts.push(t('ui.mission.rank_status', {
+          rank: t(missionState.military.rank.nameKey),
+          count: missionState.military.totalMissions,
+        }));
+      }
+      meta.textContent = parts.join(' · ');
+      storeTitle.append(meta);
+      table.append(storeTitle);
+      for (const offer of storeOffers) {
+        const missing = tokensBalance < offer.price;
+        const lockReason = offerErrors.get(`store:${offer.id}`)
+          ?? (missing ? t('ui.mission.store.error.not_enough_tokens') : '');
+        const title = `${t(offer.nameKey)} ×${offer.qty} · ${t('ui.mission.store.price', { n: offer.price })}`;
+        table.append(buildOfferRow({
+          kind: 'office-store',
+          iconEntry: offer,
+          fallbackIcon: '📦',
+          name: `${t(offer.nameKey)} ×${offer.qty}`,
+          price: t('ui.mission.store.price', { n: offer.price }),
+          stock: '∞',
+          requirements: t('ui.mission.store.title'),
+          rowTitle: title,
+          lockReason,
+          action: t('ui.mission.store.buy'),
+          buttonClass: 'mission-store-buy',
+          onBuy: async (btn) => {
+            if (deptBusy) return;
+            deptBusy = true;
+            errorEl.textContent = '';
+            messageEl.textContent = '';
+            btn.disabled = true;
+            const res = await missionStoreBuy(offer.id).catch(() => ({ status: 0, data: null }));
+            deptBusy = false;
+            if (res.status === 200) {
+              if (res.data?.character) setCharacter(res.data.character);
+              if (missionState) {
+                missionState = { ...missionState, tokens: res.data?.tokens ?? missionState.tokens };
+              }
+              offerErrors.delete(`store:${offer.id}`);
+              audio.playBuy();
+              messageEl.textContent = t('ui.mission.store.bought', {
+                item: t(offer.nameKey),
+                qty: offer.qty,
+              });
+              renderContent();
+              return;
+            }
+            const text = officeErrorText(res.data?.error);
+            offerErrors.set(`store:${offer.id}`, text);
+            errorEl.textContent = text;
+            renderContent();
+          },
+        }));
+      }
+    }
+    if (blueprintOffers.length > 0) {
+      table.append(shopGroupTitle('/assets/icons/ui/compact/office_blueprint.png', 'ui.mission.blueprints.title'));
+      for (const offer of blueprintOffers) {
+        const missingMoney = moneyBalance < offer.priceMoney;
+        const missingTokens = tokensBalance < offer.priceTokens;
+        const lockReason = offerErrors.get(`blueprint:${offer.id}`)
+          ?? (missingMoney
+            ? t('ui.mission.blueprints.error.not_enough_money')
+            : missingTokens
+              ? t('ui.mission.blueprints.error.not_enough_tokens')
+              : '');
+        const expiry = offer.expiresAt ? formatOfferExpiry(offer.expiresAt) : '';
+        const output = offer.output ?? null;
+        const level = blueprintLevel(output) || blueprintLevel(offer);
+        const badge = level
+          ? `${t('ui.item.level', { level })} · ${t('ui.mission.blueprints.tier', { tier: offer.tier })}`
+          : t('ui.mission.blueprints.tier', { tier: offer.tier });
+        table.append(buildOfferRow({
+          kind: 'office-blueprint',
+          iconEntry: offer,
+          fallbackIcon: '📜',
+          name: t(offer.nameKey),
+          badge,
+          price: t('ui.mission.blueprints.price_short', {
+            money: offer.priceMoney,
+            tokens: offer.priceTokens,
+          }),
+          stock: '1',
+          requirements: expiry ? t('ui.mission.blueprints.expires', { time: expiry }) : '—',
+          rowTitle: blueprintTooltip(offer, output),
+          lockReason,
+          action: t('ui.shop.button.buy'),
+          buttonClass: 'mission-blueprint-buy',
+          onBuy: async (btn) => {
+            if (deptBusy) return;
+            deptBusy = true;
+            errorEl.textContent = '';
+            messageEl.textContent = '';
+            btn.disabled = true;
+            const res = await missionBlueprintBuy(offer.id).catch(() => ({ status: 0, data: null }));
+            deptBusy = false;
+            if (res.status === 200) {
+              if (res.data?.character) setCharacter(res.data.character);
+              offerErrors.delete(`blueprint:${offer.id}`);
+              audio.playBuy();
+              messageEl.textContent = t('ui.mission.blueprints.bought', {
+                name: t(offer.nameKey),
+              });
+              await refreshMissions();
+              renderContent();
+              return;
+            }
+            const text = officeErrorText(res.data?.error);
+            offerErrors.set(`blueprint:${offer.id}`, text);
+            errorEl.textContent = text;
+            renderContent();
+          },
+        }));
+      }
+    }
+    section.append(table);
+    content.append(section);
+  }
+
+  function renderLabDepartment() {
+    const section = document.createElement('section');
+    section.className = 'shop-dept-panel shop-dept-lab';
+
+    if (labError) {
+      const error = document.createElement('p');
+      error.className = 'inline-error';
+      error.textContent = t('ui.error.data');
+      section.append(error);
+      content.append(section);
+      return;
+    }
+    if (!labState) {
+      const loading = document.createElement('p');
+      loading.className = 'location-meta shop-empty';
+      loading.textContent = t('ui.shop.loading');
+      section.append(loading);
+      content.append(section);
+      return;
+    }
+
+    const offers = sortOffers((labState.blueprints ?? []).filter((/** @type {any} */ offer) => {
+      if (factionTier !== 'all' && String(offer.tier) !== factionTier) return false;
+      return matchesOfferSearch(offer);
+    }));
+
+    if (offers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta shop-empty';
+      empty.textContent = t(search ? 'ui.filter.empty' : 'ui.lab.empty');
+      section.append(empty);
+      content.append(section);
+      return;
+    }
+
+    const table = buildShopTable([], null, true);
+    /** @type {Map<string, any[]>} */
+    const groups = new Map();
+    for (const offer of offers) {
+      const series = LAB_SERIES_ORDER.includes(offer.series) ? offer.series : 'energy';
+      if (!groups.has(series)) groups.set(series, []);
+      groups.get(series)?.push(offer);
+    }
+    for (const series of LAB_SERIES_ORDER) {
+      const list = groups.get(series);
+      if (!list || list.length === 0) continue;
+      const heading = document.createElement('div');
+      heading.className = 'shop-blueprint-category';
+      heading.dataset.series = series;
+      heading.textContent = t(`ui.lab.series.${series}`);
+      table.append(heading);
+      for (const offer of list) {
+        const statsText = itemStatsText(offer);
+        const level = blueprintLevel(offer);
+        const badge = level
+          ? `${t('ui.item.level', { level })} · ${t('ui.faction.blueprints.tier', { tier: offer.tier })}`
+          : t('ui.faction.blueprints.tier', { tier: offer.tier });
+        const lockReason = offerErrors.get(`lab:${offer.itemId}`)
+          ?? (offer.canBuy ? '' : labErrorText(offer.reason));
+        const repMet = Number(offer.standing ?? 0) >= Number(offer.reputation ?? 0);
+        table.append(buildOfferRow({
+          kind: 'lab-blueprint',
+          iconEntry: { iconImage: offer.iconImage ?? offer.weaponIconImage },
+          fallbackIcon: '📜',
+          name: offerName(offer),
+          badge,
+          stats: statsText,
+          price: t('ui.lab.price', { n: offer.priceMoney }),
+          stock: '1',
+          requirements: t('ui.lab.requirement', {
+            guild: t(offer.guildNameKey ?? `faction.${offer.guildId}.name`),
+            n: offer.reputation,
+          }),
+          requirementsMet: repMet,
+          rowTitle: blueprintTooltip(offer),
+          lockReason,
+          action: t('ui.shop.button.buy'),
+          buttonClass: 'lab-blueprint-buy',
+          onBuy: async (btn) => {
+            if (deptBusy) return;
+            deptBusy = true;
+            errorEl.textContent = '';
+            messageEl.textContent = '';
+            btn.disabled = true;
+            const res = await buyLabBlueprint(offer.itemId).catch(() => ({ status: 0, data: null }));
+            deptBusy = false;
+            if (res.status === 200 && res.data) {
+              labState = {
+                ...labState,
+                blueprints: res.data.blueprints ?? labState.blueprints,
+                guilds: res.data.guilds ?? labState.guilds,
+                money: res.data.money ?? labState.money,
+              };
+              if (res.data.character) setCharacter(res.data.character);
+              offerErrors.delete(`lab:${offer.itemId}`);
+              audio.playBuy();
+              messageEl.textContent = t('ui.lab.bought', { name: offerName(offer) });
+              renderContent();
+              return;
+            }
+            const text = labErrorText(res.data?.error);
+            offerErrors.set(`lab:${offer.itemId}`, text);
+            errorEl.textContent = text;
+            renderContent();
+          },
+        }));
+      }
+    }
+    section.append(table);
+    content.append(section);
   }
 
   /** @param {any} shopData */
   function renderOrdersTab(shopData) {
     const section = document.createElement('section');
-    section.className = 'shop-orders panel';
+    section.className = 'shop-orders';
     const heading = document.createElement('h3');
     heading.className = 'shop-orders-title';
     heading.textContent = t('ui.shop.orders.title');
@@ -787,81 +1690,6 @@ export function renderShop(root, shopId, options) {
     list.append(table);
   }
 
-  /** @param {any} department
- * @param {any[]} entries */
-  function renderDepartment(department, entries) {
-    const section = document.createElement('section');
-    section.className = 'shop-department';
-    section.dataset.faction = department.id;
-
-    const headEl = document.createElement('div');
-    headEl.className = 'shop-department-head';
-    const titleEl = document.createElement('h3');
-    titleEl.className = 'shop-department-title';
-    titleEl.textContent = t(department.nameKey);
-    const count = document.createElement('span');
-    count.className = 'shop-department-count';
-    count.textContent = t('ui.shop.department.count', { count: entries.length });
-    headEl.append(titleEl, count);
-    section.append(headEl);
-
-    const faction = shop?.factions?.find((/** @type {any} */ entry) => entry.id === department.id);
-    if (faction) {
-      const meta = document.createElement('div');
-      meta.className = 'shop-department-meta';
-
-      const reputation = document.createElement('span');
-      reputation.className = 'shop-department-reputation';
-      reputation.textContent = t('ui.shop.department.reputation', {
-        rep: faction.reputation,
-      });
-      meta.append(reputation);
-
-      const target = (shop?.factions ?? []).find(
-        (/** @type {any} */ entry) => entry.id === faction.contract.targetFactionId,
-      );
-      const contract = document.createElement('span');
-      contract.className = 'shop-department-contract';
-      contract.textContent = t('ui.shop.department.contract', {
-        target: target ? t(target.nameKey) : faction.contract.targetFactionId,
-        progress: faction.contract.progress,
-        count: faction.contract.count,
-        reward: faction.contract.repReward,
-      });
-      meta.append(contract);
-
-      const ally = (shop?.factions ?? []).find((/** @type {any} */ entry) => entry.id === faction.allyId);
-      if (ally) {
-        const allyEl = document.createElement('span');
-        allyEl.className = 'shop-department-ally';
-        allyEl.textContent = t('ui.shop.department.ally', {
-          faction: t(ally.nameKey),
-        });
-        meta.append(allyEl);
-      }
-
-      if (faction.contract.completed > 0) {
-        const done = document.createElement('span');
-        done.className = 'shop-department-contract-done';
-        done.textContent = t('ui.shop.department.contract_done', {
-          count: faction.contract.completed,
-        });
-        meta.append(done);
-      }
-      section.append(meta);
-    }
-
-    if (entries.length === 0) {
-      const empty = document.createElement('p');
-      empty.className = 'shop-department-empty';
-      empty.textContent = t('ui.shop.empty');
-      section.append(empty);
-      return section;
-    }
-    section.append(buildShopTable(entries));
-    return section;
-  }
-
   /** @param {any} entry
  * @param {any} buyable
  * @param {any} unlocked
@@ -875,22 +1703,28 @@ export function renderShop(root, shopId, options) {
     return '';
   }
 
-  /** @param {any[]} entries */
-  function buildShopTable(entries) {
-    const table = document.createElement('div');
+  /**
+   * @param {any[]} entries
+   * @param {HTMLElement | null} [existing]
+   * @param {boolean} [withHeader]
+   */
+  function buildShopTable(entries, existing = null, withHeader = true) {
+    const table = existing ?? document.createElement('div');
     table.className = 'shop-table';
 
-    const header = document.createElement('div');
-    header.className = 'shop-row shop-row-head';
-    header.innerHTML = `
-      <span></span>
-      <span>${t('ui.shop.column.item')}</span>
-      <span>${t('ui.shop.column.price')}</span>
-      <span>${t('ui.shop.column.stock')}</span>
-      <span>${t('ui.shop.column.requirements')}</span>
-      <span>${t('ui.shop.column.action')}</span>
-    `;
-    table.append(header);
+    if (withHeader) {
+      const header = document.createElement('div');
+      header.className = 'shop-row shop-row-head';
+      header.innerHTML = `
+        <span></span>
+        <span>${t('ui.shop.column.item')}</span>
+        <span>${t('ui.shop.column.price')}</span>
+        <span>${t('ui.shop.column.stock')}</span>
+        <span>${t('ui.shop.column.requirements')}</span>
+        <span>${t('ui.shop.column.action')}</span>
+      `;
+      table.append(header);
+    }
 
     for (const entry of entries) {
       const met = requirementsMet(
@@ -913,6 +1747,13 @@ export function renderShop(root, shopId, options) {
       name.className = 'shop-name';
       name.style.color = RARITY_COLORS[entry.rarity ?? ''] ?? RARITY_COLORS.common;
       name.textContent = t(entry.nameKey ?? `item.${entry.itemId}.name`);
+      const factionTag = itemFaction(entry);
+      if (factionTag) {
+        const badge = document.createElement('span');
+        badge.className = 'shop-offer-badge shop-faction-badge';
+        badge.textContent = t(`faction.${factionTag}.name`);
+        name.append(' ', badge);
+      }
       if (entry.trend) {
         const badge = document.createElement('span');
         badge.className = 'shop-trend';
@@ -1279,6 +2120,19 @@ export function renderShop(root, shopId, options) {
 
   refreshBtn.addEventListener('click', () => {
     ordersLoaded = false;
+    offerErrors.clear();
+    factionState = null;
+    factionLoaded = false;
+    factionLoading = false;
+    factionError = null;
+    missionState = null;
+    missionLoaded = false;
+    missionLoading = false;
+    missionError = null;
+    labState = null;
+    labLoaded = false;
+    labLoading = false;
+    labError = null;
     void reload();
   });
 

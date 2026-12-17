@@ -176,7 +176,7 @@ describe('v0.96 leaderboard screen', () => {
 
   it('pins compact leaderboard layout and PvP timer UI hooks', () => {
     expect(CSS).toMatch(/body:has\(\.leaderboard-screen\) #screen-root[\s\S]*?padding: 0;[\s\S]*?border-image: none;/);
-    expect(CSS).toMatch(/body:has\(\.leaderboard-screen\) \.right-rail \{[\s\S]*?display: none;/);
+    expect(CSS).toMatch(/body:has\(\.leaderboard-screen\) \.right-rail,[\s\S]*?display: flex;/);
     expect(CSS).toMatch(/body \.leaderboard-list\.compact-window \{[\s\S]*?max-height: calc\(100vh - 200px\);/);
     expect(CSS).toMatch(/\.leaderboard-row \{[\s\S]*?grid-template-columns: 34px 30px minmax\(0, 1fr\) auto;/);
 
