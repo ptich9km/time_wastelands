@@ -727,3 +727,18 @@ CREATE TABLE IF NOT EXISTS city_history (
   crime INTEGER NOT NULL,
   PRIMARY KEY (location_id, period)
 );
+
+
+-- v0.96: player leaderboard counters. Experience and economy are computed
+-- dynamically (level table + inventory/bank value); kills/deaths are tracked
+-- here from battle sync so they survive restarts.
+CREATE TABLE IF NOT EXISTS player_stats (
+  character_id INTEGER PRIMARY KEY,
+  kills INTEGER NOT NULL DEFAULT 0,
+  deaths INTEGER NOT NULL DEFAULT 0,
+  pvp_kills INTEGER NOT NULL DEFAULT 0,
+  pvp_deaths INTEGER NOT NULL DEFAULT 0,
+  battles_won INTEGER NOT NULL DEFAULT 0,
+  battles_lost INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);

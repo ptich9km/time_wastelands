@@ -1312,3 +1312,63 @@ body:has(.battle-screen) .battle-btn-cost {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
+
+/* v0.96: PvP round countdown overlay, compact and non-interactive so it never
+   resizes or blocks the height-fitted board. */
+.battle-pvp-timer {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px 3px 5px;
+  border: 1px solid rgba(201, 162, 39, 0.55);
+  border-radius: 4px;
+  background: rgba(12, 9, 8, 0.86);
+  color: #e8cb5c;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.2;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.battle-pvp-timer[hidden] {
+  display: none;
+}
+.battle-pvp-timer-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+.battle-pvp-timer-label {
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #a99c86;
+}
+.battle-pvp-timer-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: #f0e2c6;
+  font-variant-numeric: tabular-nums;
+}
+.battle-pvp-timer.is-low {
+  border-color: #d05a4a;
+  color: #ff9b7a;
+  animation: pvpTimerPulse 1s ease-in-out infinite alternate;
+}
+.battle-pvp-timer.is-low .battle-pvp-timer-value {
+  color: #ff9b7a;
+}
+@keyframes pvpTimerPulse {
+  from { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45); }
+  to { box-shadow: 0 0 12px rgba(208, 90, 74, 0.65); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .battle-pvp-timer.is-low {
+    animation: none;
+  }
+}

@@ -8,7 +8,12 @@ import type { Duplex } from 'node:stream';
 import { getBattle, updateBattleState } from '../db/battle-repo';
 import { ActionSchema, type Action } from '../game/battle/actions';
 import type { BattleRewards } from '../game/battle/sync';
-import { processBattleAction } from '../game/battle/service';
+import {
+  expirePvpRound,
+  processBattleAction,
+  type ExpirePvpRoundResult,
+} from '../game/battle/service';
+import { isPvpDeadlineDue, isPvpBattle, pvpDeadlineMs } from '../game/battle/pvp-timer';
 import { t, type Lang } from '../i18n';
 import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
 import { countAccounts } from '../auth/accounts';
@@ -24,6 +29,99 @@ type OutgoingMessage =
 
 const rooms = new Map<string, Set<WebSocket>>();
 const socketCharacters = new WeakMap<WebSocket, number | null>();
+// v0.96: one server-authoritative timeout per active PvP battle + last lang.
+const pvpTimers = new Map<string, { handle: ReturnType<typeof setTimeout>; due: number }>();
+const battleLangs = new Map<string, Lang>();
+
+function clearPvpTimer(battleId: string): void {
+  const existing = pvpTimers.get(battleId);
+  if (!existing) return;
+  clearTimeout(existing.handle);
+  pvpTimers.delete(battleId);
+}
+
+/** Schedules (or clears) the next PvP round deadline timeout for a battle. */
+export function schedulePvpTimer(
+  app: FastifyInstance,
+  battleId: string,
+  lang?: Lang,
+): void {
+  if (lang) battleLangs.set(battleId, lang);
+  const state = getBattle(app.db, battleId);
+  const deadline =
+    state &&
+    state.status === 'active' &&
+    state.phase === 'player_turn' &&
+    isPvpBattle(state)
+      ? pvpDeadlineMs(state)
+      : null;
+  if (deadline === null) {
+    clearPvpTimer(battleId);
+    if (!state || state.status !== 'active') battleLangs.delete(battleId);
+    return;
+  }
+  const existing = pvpTimers.get(battleId);
+  if (existing && existing.due === deadline) return;
+  if (existing) clearTimeout(existing.handle);
+  const delay = Math.max(0, deadline - Date.now()) + 25;
+  const handle = setTimeout(() => {
+    pvpTimers.delete(battleId);
+    try {
+      const current = getBattle(app.db, battleId);
+      if (!current || !isPvpDeadlineDue(current)) return;
+      const result = expirePvpRound({
+        db: app.db,
+        gameData: app.gameData,
+        state: current,
+        lang: battleLangs.get(battleId) ?? lang ?? 'ru',
+      });
+      if (!result.changed) return;
+      if (result.state.status !== 'active') {
+        closeBattleRoom(battleId, result.state, result.rewardsByCharacterId);
+      } else {
+        broadcastToRoom(battleId, {
+          type: 'update',
+          state: result.state,
+          logEntries: result.logEntries,
+        });
+        schedulePvpTimer(app, battleId);
+      }
+    } catch {
+      // Server shutting down or the battle was removed; nothing to recover.
+    }
+  }, delay);
+  handle.unref?.();
+  pvpTimers.set(battleId, { handle, due: deadline });
+}
+
+/** Runs an expired PvP round timeout now (REST, WS timeout request, timer). */
+export function runPvpTimeout(
+  app: FastifyInstance,
+  battleId: string,
+  lang?: Lang,
+): ExpirePvpRoundResult | null {
+  const state = getBattle(app.db, battleId);
+  if (!state || !isPvpDeadlineDue(state)) return null;
+  if (lang) battleLangs.set(battleId, lang);
+  const result = expirePvpRound({
+    db: app.db,
+    gameData: app.gameData,
+    state,
+    lang: lang ?? battleLangs.get(battleId) ?? 'ru',
+  });
+  if (!result.changed) return null;
+  if (result.state.status !== 'active') {
+    closeBattleRoom(battleId, result.state, result.rewardsByCharacterId);
+  } else {
+    broadcastToRoom(battleId, {
+      type: 'update',
+      state: result.state,
+      logEntries: result.logEntries,
+    });
+    schedulePvpTimer(app, battleId, lang);
+  }
+  return result;
+}
 
 function send(ws: WebSocket, message: OutgoingMessage): void {
   if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(message));
@@ -41,6 +139,8 @@ export function closeBattleRoom(
   state: unknown,
   rewards?: BattleRewards | Record<string, BattleRewards>,
 ): void {
+  clearPvpTimer(battleId);
+  battleLangs.delete(battleId);
   const perCharacter =
     rewards && !('xp' in rewards) ? (rewards as Record<string, BattleRewards>) : null;
   for (const client of rooms.get(battleId) ?? []) {
@@ -100,7 +200,7 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
     );
     const queryLang = url.searchParams;
 
-    const state = getBattle(app.db, battleId);
+    let state = getBattle(app.db, battleId);
     if (!state) {
       ws.close(4004, 'battle_not_found');
       return;
@@ -113,6 +213,15 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
       ws.close(4003, 'forbidden_battle');
       return;
     }
+    if (isPvpDeadlineDue(state)) {
+      const expired = runPvpTimeout(app, battleId, resolveLang(queryLang));
+      if (expired) state = expired.state;
+      if (state.status !== 'active') {
+        ws.close(4000, 'battle_finished');
+        return;
+      }
+    }
+    schedulePvpTimer(app, battleId, resolveLang(queryLang));
 
     socketCharacters.set(ws, characterId);
     const clients = rooms.get(battleId) ?? new Set<WebSocket>();
@@ -159,6 +268,10 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
         send(ws, { type: 'pong' });
         return;
       }
+      if (message !== null && typeof message === 'object' && (message as { type?: unknown }).type === 'timeout') {
+        runPvpTimeout(app, battleId, resolveLang(queryLang, message));
+        return;
+      }
       const incoming = message as { type?: unknown; action?: unknown; lang?: unknown } | null;
       if (!incoming || incoming.type !== 'action') {
         send(ws, {
@@ -184,6 +297,16 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
         send(ws, { type: 'error', error: 'battle_not_found', message: errorMessage('battle_not_found', lang) });
         return;
       }
+      if (isPvpDeadlineDue(current)) {
+        runPvpTimeout(app, battleId, lang);
+        send(ws, {
+          type: 'error',
+          error: 'round_timeout',
+          message: errorMessage('round_timeout', lang),
+        });
+        return;
+      }
+      battleLangs.set(battleId, lang);
       const outcome = processBattleAction({
         db: app.db,
         gameData: app.gameData,
@@ -207,6 +330,8 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
       });
       if (outcome.state.status !== 'active') {
         closeBattleRoom(battleId, outcome.state, outcome.rewardsByCharacterId);
+      } else {
+        schedulePvpTimer(app, battleId, lang);
       }
       });
     });
@@ -247,6 +372,8 @@ export async function battleWebsocketPlugin(app: FastifyInstance): Promise<void>
   // open battle tab makes `tw> stop` wait forever for the connection.
   app.addHook('preClose', async () => {
     app.server.off('upgrade', onUpgrade);
+    for (const battleId of [...pvpTimers.keys()]) clearPvpTimer(battleId);
+    battleLangs.clear();
     for (const clients of rooms.values()) {
       for (const ws of clients) ws.terminate();
     }

@@ -11,10 +11,15 @@ import {
   processBattleAction,
   startBattle,
 } from '../game/battle/service';
-import { closeBattleRoom, broadcastToRoom } from '../ws/battle';
+import {
+  closeBattleRoom,
+  broadcastToRoom,
+  runPvpTimeout,
+  schedulePvpTimer,
+} from '../ws/battle';
 import { isBattleParticipant } from '../game/battle/access';
 import type { BattleRewards } from '../game/battle/sync';
-import type { BattleLogEntry } from '../game/battle/state';
+import type { BattleLogEntry, BattleState } from '../game/battle/state';
 import { countAccounts } from '../auth/accounts';
 import type { Lang } from '../i18n';
 import { t } from '../i18n';
@@ -24,6 +29,7 @@ import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActiveMissionRun } from '../game/entities/mission';
 import { runWithCharacter } from '../db/context';
 import { isSafeZoneLocation } from '../game/world/safe-zone';
+import { isPvpDeadlineDue, stampPvpDeadline } from '../game/battle/pvp-timer';
 
 // v0.5: the Arena is the only manual battle start. It is a repeatable training
 // fight available in every city: the `arena_trial` quest is the first-time
@@ -36,6 +42,16 @@ function resolveLang(query: unknown, body?: unknown): Lang {
   const fromQuery = (query as { lang?: unknown } | undefined)?.lang;
   const lang = fromBody ?? fromQuery;
   return lang === 'en' ? 'en' : 'ru';
+}
+
+function expirePvpIfDue(
+  app: FastifyInstance,
+  state: BattleState,
+  lang: Lang,
+): BattleState {
+  if (!isPvpDeadlineDue(state)) return state;
+  const result = runPvpTimeout(app, state.id, lang);
+  return result?.state ?? getBattle(app.db, state.id) ?? state;
 }
 
 export async function battleRoutes(app: FastifyInstance): Promise<void> {
@@ -124,17 +140,18 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
 
   app.get<{ Params: { id: string } }>('/api/battle/active', async (_req, reply) => {
     const character = getCharacter(app.db);
-    const state = character
+    let state = character
       ? getActiveBattleForParticipant(app.db, character.id)
       : getActiveBattleForCharacter(app.db);
     if (!state) {
       return reply.status(404).send({ error: 'no_active_battle' });
     }
+    if (state.status === 'active') state = expirePvpIfDue(app, state, 'ru');
     return { state };
   });
 
   app.get<{ Params: { id: string } }>('/api/battle/:id', async (req, reply) => {
-    const state = getBattle(app.db, req.params.id);
+    let state = getBattle(app.db, req.params.id);
     if (!state) {
       return reply.status(404).send({ error: 'battle_not_found' });
     }
@@ -143,6 +160,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (accountMode && (!character || !isBattleParticipant(state, character.id))) {
       return reply.status(403).send({ error: 'forbidden_battle' });
     }
+    if (state.status === 'active') state = expirePvpIfDue(app, state, resolveLang(req.query));
     if (state.status !== 'active') {
       return {
         state,
@@ -195,7 +213,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     Body: unknown;
     Querystring: { lang?: string };
   }>('/api/battle/:id/join', async (req, reply) => {
-    const state = getBattle(app.db, req.params.id);
+    let state = getBattle(app.db, req.params.id);
     if (!state) return reply.status(404).send({ error: 'battle_not_found' });
     if (state.status !== 'active') return reply.status(409).send({ error: 'battle_finished' });
     const character = getCharacter(app.db);
@@ -217,6 +235,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (getActiveBattleForParticipant(app.db, character.id)) {
       return reply.status(409).send({ error: 'battle_already_active' });
     }
+    const previousTimer = {
+      round: state.round,
+      roundDeadlineAt: state.roundDeadlineAt,
+    };
     const body = (req.body ?? {}) as { side?: unknown; lang?: unknown };
     const side = body.side === 'enemy' ? 'enemy' : body.side === 'ally' ? 'ally' : null;
     if (!side) return reply.status(400).send({ error: 'invalid_side' });
@@ -270,12 +292,17 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     // a reconnect clears this timestamp in the battle WS handler.
     participant.disconnectedAt = new Date().toISOString();
     const firstMob = state.turnOrder.findIndex((id) => {
-      const entry = state.participants.find((p) => p.id === id);
+      const entry = state?.participants.find((p) => p.id === id);
       return entry?.kind === 'mob';
     });
     state.participants.push(participant);
     state.turnOrder.splice(firstMob < 0 ? state.turnOrder.length : firstMob, 0, participant.id);
-    state.context.mode = side === 'enemy' ? 'pvp' : 'coop';
+    state.context.mode =
+      side === 'enemy'
+        ? 'pvp'
+        : state.context.mode === 'pvp'
+          ? 'pvp'
+          : 'coop';
     const lang = resolveLang(req.query, body);
     const now = new Date().toISOString();
     const logEntry = {
@@ -291,8 +318,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     };
     state.log.push(logEntry);
     state.updatedAt = now;
+    state = stampPvpDeadline(previousTimer, state);
     updateBattleState(app.db, state);
     broadcastToRoom(state.id, { type: 'update', state, logEntries: [logEntry] });
+    schedulePvpTimer(app, state.id, lang);
     return { ok: true, state };
   });
 
@@ -300,7 +329,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     Params: { id: string };
     Querystring: { lang?: string };
   }>('/api/battle/:id/leave', async (req, reply) => {
-    const state = getBattle(app.db, req.params.id);
+    let state = getBattle(app.db, req.params.id);
     if (!state) return reply.status(404).send({ error: 'battle_not_found' });
     if (state.status !== 'active') return reply.status(409).send({ error: 'battle_finished' });
     const character = getCharacter(app.db);
@@ -312,6 +341,10 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (participant.id === 'player') {
       return reply.status(400).send({ error: 'host_must_abandon' });
     }
+    const previousTimer = {
+      round: state.round,
+      roundDeadlineAt: state.roundDeadlineAt,
+    };
 
     state.participants = state.participants.filter((entry) => entry.id !== participant.id);
     state.turnOrder = state.turnOrder.filter((id) => id !== participant.id);
@@ -333,9 +366,40 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     };
     state.log.push(logEntry);
     state.updatedAt = now;
+    state = stampPvpDeadline(previousTimer, state);
     updateBattleState(app.db, state);
     broadcastToRoom(state.id, { type: 'update', state, logEntries: [logEntry] });
+    schedulePvpTimer(app, state.id, lang);
     return { ok: true, state };
+  });
+
+  app.post<{
+    Params: { id: string };
+    Querystring: { lang?: string };
+  }>('/api/battle/:id/timeout', async (req, reply) => {
+    const state = getBattle(app.db, req.params.id);
+    if (!state) return reply.status(404).send({ error: 'battle_not_found' });
+    if (state.status !== 'active') {
+      return reply.status(409).send({ error: 'battle_finished' });
+    }
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (countAccounts(app.db) > 0 && !isBattleParticipant(state, character.id)) {
+      return reply.status(403).send({ error: 'forbidden_battle' });
+    }
+    const lang = resolveLang(req.query);
+    if (!isPvpDeadlineDue(state)) {
+      return reply.status(200).send({ ok: false, error: 'not_due', state });
+    }
+    const result = runPvpTimeout(app, state.id, lang);
+    if (!result) {
+      return reply.status(200).send({ ok: false, error: 'not_due', state });
+    }
+    return reply.status(200).send({
+      ok: true,
+      state: result.state,
+      logEntries: result.logEntries,
+    });
   });
 
   app.post<{
@@ -468,6 +532,14 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (countAccounts(app.db) > 0 && !isBattleParticipant(state, character.id)) {
       return reply.status(403).send({ error: 'forbidden_battle' });
     }
+    if (isPvpDeadlineDue(state)) {
+      const expired = runPvpTimeout(app, state.id, resolveLang(req.query, req.body));
+      return reply.status(409).send({
+        ok: false,
+        error: 'round_timeout',
+        state: expired?.state ?? getBattle(app.db, state.id) ?? state,
+      });
+    }
 
     const body = (req.body ?? {}) as { actions?: unknown; lang?: unknown };
     const parsed = BattlePlanSchema.safeParse({ actions: body.actions });
@@ -529,6 +601,7 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
         state: current,
         logEntries,
       });
+      schedulePvpTimer(app, current.id, lang);
     }
     return {
       ok: true,
@@ -561,6 +634,14 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (countAccounts(app.db) > 0 && !isBattleParticipant(state, character.id)) {
       return reply.status(403).send({ error: 'forbidden_battle' });
     }
+    if (isPvpDeadlineDue(state)) {
+      const expired = runPvpTimeout(app, state.id, resolveLang(req.query, req.body));
+      return reply.status(409).send({
+        ok: false,
+        error: 'round_timeout',
+        state: expired?.state ?? getBattle(app.db, state.id) ?? state,
+      });
+    }
 
     const body = (req.body ?? {}) as { action?: unknown; lang?: unknown };
     const parsed = ActionSchema.safeParse(body.action);
@@ -586,6 +667,8 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
 
     if (result.state.status !== 'active') {
       closeBattleRoom(state.id, result.state, result.rewards);
+    } else {
+      schedulePvpTimer(app, state.id, lang);
     }
     return { ok: true, state: result.state, logEntries: result.logEntries, rewards: result.rewards };
   });

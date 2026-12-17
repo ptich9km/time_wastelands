@@ -456,6 +456,8 @@ export const BattleStateSchema = z.object({
   apCosts: ApCostsSchema.optional(),
   healLimit: HealLimitSchema,
   result: z.enum(['victory', 'defeat', 'fled']).optional(),
+  // v0.96: PvP-only 60-second round deadline (ISO). Missing in solo/coop.
+  roundDeadlineAt: z.string().optional(),
   createdAt: z.string(),
   updatedAt: z.string(),
 });

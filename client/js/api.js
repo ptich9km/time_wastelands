@@ -378,6 +378,19 @@ export async function postBattleSkip(id, participantId, lang) {
 }
 
 /**
+ * v0.96: ask the server to resolve an expired PvP round timer.
+ * @param {string | number} id
+ * @param {string} lang
+ */
+export async function postBattleTimeout(id, lang) {
+  const res = await fetch(`/api/battle/${id}/timeout?lang=${encodeURIComponent(lang)}`, {
+    method: 'POST',
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
  * @param {string | number} id
  * @param {string} lang
  */
@@ -927,6 +940,16 @@ export async function joinActivity(id, lang) {
 }
 
 // v0.6: read-only world chronicle (events, bosses, battles, GM feed).
+/** v0.96: server-wide leaderboard sorted by experience, kill rate or economy. */
+/**
+ * @param {string} [sort]
+ */
+export async function getLeaderboard(sort = 'experience') {
+  const res = await fetch(`/api/leaderboard?sort=${encodeURIComponent(sort)}`);
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 export async function getFeed() {
   const res = await fetch('/api/feed');
   const data = await res.json().catch(() => null);

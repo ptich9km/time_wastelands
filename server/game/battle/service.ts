@@ -45,6 +45,12 @@ import { spawnNextMissionWave } from './waves';
 import { alertStealthMobs, markStealthEnemies } from './stealth';
 import { rollBattleForage } from './forage';
 import { applyFoodBuff } from '../entities/food-buffs';
+import { runWithCharacter } from '../../db/context';
+import {
+  isPvpDeadlineDue,
+  PVP_ROUND_SECONDS,
+  stampPvpDeadline,
+} from './pvp-timer';
 
 // Elite and golden participants keep their boosted attack out of the engine's
 // reach (it looks mobs up by refId), so the engine gets adjusted definitions.
@@ -574,11 +580,104 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     }
   }
 
+  finalState = stampPvpDeadline(state, finalState);
   updateBattleState(db, finalState);
   if (action.type === 'useItem' || action.type === 'throw') {
     removeItem(db, action.inventoryId, 1);
   }
   return { ok: true, state: finalState, logEntries, rewards, rewardsByCharacterId };
+}
+
+export interface ExpirePvpRoundParams {
+  db: Database.Database;
+  gameData: GameData;
+  state: BattleState;
+  lang: Lang;
+  now?: number;
+  rng?: () => number;
+}
+
+export interface ExpirePvpRoundResult {
+  state: BattleState;
+  logEntries: BattleLogEntry[];
+  rewards?: BattleRewards;
+  rewardsByCharacterId?: Record<string, BattleRewards>;
+  changed: boolean;
+}
+
+/**
+ * v0.96: when the 60-second PvP round deadline passes, every remaining player
+ * turn in the round is ended through the normal endTurn path, so the enemy
+ * phase, round increment and any battle sync run exactly as usual.
+ */
+export function expirePvpRound(params: ExpirePvpRoundParams): ExpirePvpRoundResult {
+  const { db, gameData, state, lang } = params;
+  const now = params.now ?? Date.now();
+  if (!isPvpDeadlineDue(state, now)) {
+    return { state, logEntries: [], changed: false };
+  }
+  const stamp = new Date(now).toISOString();
+  const timeoutEntry: BattleLogEntry = {
+    round: state.round,
+    actor: 'system',
+    type: 'info',
+    text: t('battle.log.pvp_timeout', lang, { seconds: PVP_ROUND_SECONDS }),
+    createdAt: stamp,
+  };
+  let current: BattleState = {
+    ...state,
+    log: [...state.log, timeoutEntry],
+    updatedAt: stamp,
+  };
+  const logEntries: BattleLogEntry[] = [timeoutEntry];
+  let rewards: BattleRewards | undefined;
+  let rewardsByCharacterId: Record<string, BattleRewards> | undefined;
+  const startRound = state.round;
+  const maxSteps = state.participants.length + 2;
+  let steps = 0;
+  while (
+    current.status === 'active' &&
+    current.phase === 'player_turn' &&
+    current.round === startRound &&
+    steps < maxSteps
+  ) {
+    steps += 1;
+    const actor = current.participants.find(
+      (participant) => participant.id === current.currentActorId,
+    );
+    if (!actor || actor.kind !== 'player') break;
+    const characterId = Number(actor.refId);
+    const ctxId = Number.isInteger(characterId) && characterId > 0 ? characterId : null;
+    const outcome = runWithCharacter(ctxId, () =>
+      processBattleAction({
+        db,
+        gameData,
+        state: current,
+        action: { type: 'endTurn' },
+        lang,
+        rng: params.rng,
+      }),
+    );
+    if (!outcome.ok) break;
+    current = outcome.state;
+    logEntries.push(...outcome.logEntries);
+    if (outcome.rewards) rewards = outcome.rewards;
+    if (outcome.rewardsByCharacterId) {
+      rewardsByCharacterId = outcome.rewardsByCharacterId;
+    }
+    if (current.status !== 'active') break;
+  }
+  if (logEntries.length === 1) {
+    current = stampPvpDeadline(current, current, now);
+    updateBattleState(db, current);
+  }
+  return {
+    state: current,
+    logEntries,
+    rewards,
+    rewardsByCharacterId,
+    changed: true,
+  };
 }
 
 export interface AbandonBattleParams {
@@ -632,7 +731,10 @@ export function abandonBattle(params: AbandonBattleParams): {
     armorSets: gameData.armorSets?.sets ?? [],
   };
   const sync = syncAfterBattle(syncParams);
-  const state = { ...base, log: [...base.log, ...sync.logEntries] };
+  const state = stampPvpDeadline(
+    params.state,
+    { ...base, log: [...base.log, ...sync.logEntries] },
+  );
   if (!isDungeonBattle(state) && state.context.missionRunId === undefined) {
     const spawnCfg = gameData.battleConfig.spawn;
     markRespawn(

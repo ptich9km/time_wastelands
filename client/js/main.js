@@ -35,6 +35,7 @@ import { renderPerks } from './screens/perks.js';
 import { renderFaction } from './screens/faction.js';
 import { renderLobby, disposeLobbyScreen } from './screens/lobby.js';
 import { renderFeed, disposeFeedScreen } from './screens/feed.js';
+import { renderLeaderboard } from './screens/leaderboard.js';
 import { renderQuests } from './screens/quests.js';
 import { renderQuestTracker, removeQuestTracker } from './screens/quest-tracker.js';
 import { renderWorldPanel, disposeWorldPanel } from './screens/world-panel.js';
@@ -70,7 +71,7 @@ import {
  * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
  *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
  *   | 'dungeon-result' | 'missions' | 'perks' | 'faction' | 'quests'
- *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions'} ScreenName
+ *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard'} ScreenName
  */
 
 const rootEl = document.getElementById('screen-root');
@@ -132,7 +133,7 @@ const RESUME_KEY = 'tw_resume_screen';
 const RESUMABLE_SCREENS = new Set([
   'character', 'map', 'location', 'inventory', 'shop', 'craft',
   'perks', 'faction', 'quests', 'dungeon', 'bank', 'contracts', 'missions',
-  'feed',
+  'feed', 'leaderboard',
 ]);
 
 /**
@@ -402,9 +403,11 @@ function refreshTopbar() {
   const chars = document.getElementById('characters-toggle');
   const exit = document.getElementById('logout-toggle');
   const feed = document.getElementById('feed-toggle');
+  const leaderboard = document.getElementById('leaderboard-toggle');
   if (chars) chars.hidden = !account;
   if (exit) exit.hidden = !account;
   if (feed) feed.hidden = !account;
+  if (leaderboard) leaderboard.hidden = !account && !character;
 }
 
 async function logoutToAuth() {
@@ -698,6 +701,12 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'feed') {
     renderFeed(root, {
       onBack: () => go('character'),
+    });
+  } else if (screen === 'leaderboard') {
+    renderLeaderboard(root, {
+      onBack: () => go('character'),
+      initialState: getViewState('leaderboard'),
+      onStateChange: (patch) => setViewState('leaderboard', patch),
     });
   } else if (screen === 'lobby') {
     renderLobby(root, {
@@ -995,6 +1004,9 @@ async function init() {
   }
   document.getElementById('feed-toggle')?.addEventListener('click', () => {
     if (account) go('feed');
+  });
+  document.getElementById('leaderboard-toggle')?.addEventListener('click', () => {
+    if (account || character) go('leaderboard');
   });
   document.getElementById('characters-toggle')?.addEventListener('click', () => {
     if (account) go('select');

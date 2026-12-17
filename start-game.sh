@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# Re-exec under bash when started as `sh start-game.sh`: the launcher uses bash
+# arrays and [[ ... ]], and some desktop environments invoke scripts with sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+  exec bash "$0" "$@"
+fi
 # Human-friendly launcher for the local game server on Linux.
 # Double-click start-game.desktop in the repo root (or run this file directly).
 #
@@ -397,7 +402,14 @@ tsx_args=("$tsx_cli")
 # The admin console needs the child's exit code 75 to reach this loop. `tsx
 # watch` keeps running after the child exits, so an interactive session runs
 # without the watcher; non-interactive runs keep it.
-if [[ "$NO_WATCH" -eq 1 || ( -t 0 && "${ADMIN_CONSOLE:-1}" != "0" ) ]]; then
+if [[ "$NO_WATCH" -eq 1 ]]; then
+  use_watch=0
+elif [[ -t 0 && "${ADMIN_CONSOLE:-1}" != "0" ]]; then
+  use_watch=0
+else
+  use_watch=1
+fi
+if [[ "$use_watch" -eq 0 ]]; then
   :
 else
   tsx_args+=(watch)
@@ -418,8 +430,8 @@ done
 
 printf '\n'
 if [[ "$exit_code" -ne 0 ]]; then
-  printf '  %sСервер завершился с ошибкой (код %s).%s\n' "$C_RED" "$exit_code" "$C_RESET"
-  printf '  %sПрокрути экран вверх и найди строку с "ОШИБКА" или стек вызовов.%s\n' "$C_RED" "$C_RESET"
+  printf '  %sСервер завершился с ошибкой, код %s.%s\n' "$C_RED" "$exit_code" "$C_RESET"
+  printf '  %sПрокрути экран вверх и найди строку с ОШИБКОЙ или стек вызовов.%s\n' "$C_RED" "$C_RESET"
 else
   ok 'Сервер остановлен.'
 fi

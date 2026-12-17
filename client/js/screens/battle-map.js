@@ -21,6 +21,7 @@ import {
   postBattleActions,
   postBattleLeave,
   postBattleSkip,
+  postBattleTimeout,
 } from '../api.js';
 import { hexRender } from '../battle/hex-render.js';
 import { terrainPalette } from '../battle/terrain.js';
@@ -974,6 +975,11 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <div class="battle-impact"></div>
           </div>
           <p class="battle-banner" hidden></p>
+          <div class="battle-pvp-timer" hidden title="${t('ui.battle.pvp_timer_hint')}">
+            <img class="battle-pvp-timer-icon" src="/assets/icons/ui/leaderboard/timer.png" alt="">
+            <span class="battle-pvp-timer-label">${t('ui.battle.pvp_timer_label')}</span>
+            <b class="battle-pvp-timer-value">01:00</b>
+          </div>
           <div class="battle-weapon-hud">
             <div class="battle-weapon-card-art"></div>
             <div class="battle-weapon-card-info">
@@ -1147,6 +1153,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
   // The action panel stays under the map; the log lives in the bottom drawer.
 
   const roundEl = /** @type {HTMLElement} */ (el.querySelector('.battle-round'));
+  const pvpTimerEl = /** @type {HTMLElement} */ (el.querySelector('.battle-pvp-timer'));
+  const pvpTimerValueEl = /** @type {HTMLElement} */ (el.querySelector('.battle-pvp-timer-value'));
   const waveEl = /** @type {HTMLElement | null} */ (el.querySelector('.battle-wave'));
   const turnEl = /** @type {HTMLElement} */ (el.querySelector('.battle-turn'));
   const bannerEl = /** @type {HTMLElement} */ (el.querySelector('.battle-banner'));
@@ -1351,6 +1359,78 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     muteBtn.setAttribute('aria-label', title);
   }
 
+  // v0.96: PvP round timer (60 s per round). Solo/coop never show it.
+  /** @type {string | null} */
+  let pvpTimerDeadline = null;
+  /** @type {string | null} */
+  let pvpTimeoutRequested = null;
+  /** @type {ReturnType<typeof setInterval> | null} */
+  let pvpTimerInterval = null;
+
+  /** @param {any} state */
+  function isPvpState(state) {
+    if (!state || !Array.isArray(state.participants)) return false;
+    const players = /** @type {BattleParticipant[]} */ (
+      state.participants.filter(
+        (/** @type {BattleParticipant} */ participant) => participant.kind === 'player',
+      )
+    );
+    const hasPlayerSide = players.some(
+      (participant) => (participant.side ?? 'player') === 'player',
+    );
+    const hasEnemySide = players.some((participant) => participant.side === 'enemy');
+    return hasPlayerSide && hasEnemySide;
+  }
+
+  /** @param {any} state */
+  function syncPvpTimer(state) {
+    const active =
+      state &&
+      state.status === 'active' &&
+      isPvpState(state) &&
+      typeof state.roundDeadlineAt === 'string';
+    if (!active) {
+      pvpTimerEl.hidden = true;
+      pvpTimerDeadline = null;
+      pvpTimeoutRequested = null;
+      return;
+    }
+    pvpTimerEl.hidden = false;
+    if (pvpTimerDeadline !== state.roundDeadlineAt) {
+      pvpTimerDeadline = state.roundDeadlineAt;
+      pvpTimeoutRequested = null;
+    }
+    renderPvpTimer();
+  }
+
+  function requestPvpTimeout() {
+    if (socket && socket.readyState === WebSocket.OPEN) {
+      socket.send(JSON.stringify({ type: 'timeout' }));
+      return;
+    }
+    void postBattleTimeout(battleId, getLang())
+      .then(({ status, data }) => {
+        if (status === 200 && data?.state) handleStateMessage(data.state, true);
+      })
+      .catch(() => {});
+  }
+
+  function renderPvpTimer() {
+    if (!pvpTimerDeadline) return;
+    const deadline = Date.parse(pvpTimerDeadline);
+    if (!Number.isFinite(deadline)) return;
+    const left = Math.max(0, deadline - Date.now());
+    const totalSeconds = Math.ceil(left / 1000);
+    const mm = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const ss = String(totalSeconds % 60).padStart(2, '0');
+    pvpTimerValueEl.textContent = `${mm}:${ss}`;
+    pvpTimerEl.classList.toggle('is-low', left <= 10_000);
+    if (left <= 0 && pvpTimeoutRequested !== pvpTimerDeadline) {
+      pvpTimeoutRequested = pvpTimerDeadline;
+      requestPvpTimeout();
+    }
+  }
+
   // Ends the transport without tearing down the map (the result overlay sits
   // on top of the last battle state).
   function stopSocket() {
@@ -1385,6 +1465,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       resultTimer = null;
     }
     stopSocket();
+    if (pvpTimerInterval !== null) {
+      clearInterval(pvpTimerInterval);
+      pvpTimerInterval = null;
+    }
+    pvpTimerEl.hidden = true;
     document.removeEventListener('keydown', onBattleKeydown);
     document.removeEventListener('keyup', onBattleKeyup);
     window.removeEventListener('blur', onBattleBlur);
@@ -2295,6 +2380,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     const previousWidth = ui.state?.map.width ?? 0;
     trackCorpses(state);
     ui.state = state;
+    syncPvpTimer(state);
     if (ui.pendingTarget) {
       const target = state.participants.find(
         (p) => p.id === ui.pendingTarget && p.hp > 0,
@@ -4075,5 +4161,8 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   // so AP cost badges and quickbar slots do not change width/height on a
   // delayed redraw and resize the height-fitted map.
   await Promise.all([loadWeaponBurst(), loadAbilities()]);
+  if (pvpTimerInterval === null) {
+    pvpTimerInterval = setInterval(renderPvpTimer, 200);
+  }
   connect();
 }

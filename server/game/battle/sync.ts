@@ -55,6 +55,7 @@ import {
 import { clearMineBoss, getMineBoss } from '../../db/mine-boss-repo';
 import { addFeedEvent } from '../../db/feed-repo';
 import { getAgent, saveAgent } from '../../db/agent-repo';
+import { recordBattleStats } from '../../db/player-stats-repo';
 import type { Dungeon } from '../../schemas/dungeons';
 import type { Mission } from '../../schemas/missions';
 import type { MilitaryRank } from '../../schemas/military-ranks';
@@ -801,6 +802,50 @@ function syncJoinedParticipant(
   return rewards;
 }
 
+/**
+ * v0.96: leaderboard counters for one player-controlled battle participant.
+ * Kills count defeated participants on the opposing side; PvP kills/deaths
+ * track player-vs-player events; deaths count a participant left at 0 HP.
+ */
+function recordParticipantBattleStats(
+  db: Database.Database,
+  state: BattleState,
+  participant: Participant,
+): void {
+  const characterId = Number(participant.refId);
+  if (!Number.isInteger(characterId) || characterId <= 0) return;
+  const side = sideOf(participant);
+  const opposingSide = side === 'player' ? 'enemy' : 'player';
+  const notFled = state.status !== 'fled';
+  const defeated = notFled
+    ? state.participants.filter(
+        (other) =>
+          other !== participant &&
+          other.hp <= 0 &&
+          sideOf(other) === opposingSide &&
+          (other.kind === 'mob' || other.kind === 'player'),
+      )
+    : [];
+  const deaths = participant.hp <= 0 ? 1 : 0;
+  let battlesWon = 0;
+  let battlesLost = 0;
+  if (state.status === 'victory') {
+    if (side === 'player') battlesWon = 1;
+    else battlesLost = 1;
+  } else if (state.status === 'defeat') {
+    if (side === 'player') battlesLost = 1;
+    else battlesWon = 1;
+  }
+  recordBattleStats(db, characterId, {
+    kills: defeated.length,
+    deaths,
+    pvpKills: defeated.filter((other) => other.kind === 'player').length,
+    pvpDeaths: deaths > 0 ? 1 : 0,
+    battlesWon,
+    battlesLost,
+  });
+}
+
 function syncAfterBattleInternal(
   params: SyncAfterBattleParams,
   callerCharacterId: number | null,
@@ -1292,6 +1337,12 @@ function syncAfterBattleInternal(
           params.armorSets ?? [],
         );
       });
+    }
+
+    // v0.96: record leaderboard counters for every character in the fight.
+    for (const participant of state.participants) {
+      if (participant.kind !== 'player') continue;
+      recordParticipantBattleStats(db, state, participant);
     }
 
     markSynced(db, state.id, {
