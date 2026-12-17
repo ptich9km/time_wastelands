@@ -10,6 +10,23 @@
 - The `привет` ritual updates both before reporting when there is work to
   record. Commit messages stay short and English; reasoning belongs here.
 
+## Codebase knowledge
+
+- `docs/CODEBASE.md` is the short navigator over the project files: stack,
+  entry points, server/client/data layout, test commands and where to edit for
+  typical tasks. Keep it in sync with the tree when structure changes; detailed
+  historical contracts stay in this file, not in the map.
+- Ritual **"карта кода"** — refresh and report the codebase map:
+  1. Read `docs/CODEBASE.md` and compare it with the actual tree
+     (`git ls-files`, top-level `server/`, `client/`, `data/`, `tests/`).
+  2. Update stale paths, new key modules/screens/entry points or commands in
+     `docs/CODEBASE.md`; refresh its "Последняя сверка" date and version line.
+  3. Report in Russian, briefly: stack, entry points, server/client/data layout,
+     where to look for typical tasks, and what changed in the map. Do not paste
+     the whole document; link specific files instead.
+  4. If the update was only a date bump, say that in one line and do not
+     fabricate changes.
+
 ## Source of truth
 - `README.md` is a high-level player/launcher overview and can lag behind later systems; `specs/spec-10b.txt` is the last spec file in the repo, and the v0.2 perk work (B1a/B1b) has no spec file, so executable code and tests are the contract. Executable code wins over prose.
 - No bundler: `client/` is served as static ES modules by `server/index.ts`. `npm run build` runs `tsc` (server/tests) and `tsc -p client/tsconfig.json` (JSDoc + `checkJs`); no JS is emitted.
