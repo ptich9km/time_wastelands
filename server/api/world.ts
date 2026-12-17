@@ -595,6 +595,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       battle.context.hostileCityId = targetId;
       battle.context.hostileCityFactionId = hostileController;
       battle.context.patrolLevel = defenders.patrolLevel;
+      // Guards are the controlling faction's patrol: a won defence counts as a
+      // patrol kill for front tokens, contracts and heat.
+      battle.context.factionVictimId = hostileController;
       const factionNameKey = getFaction(hostileController)?.nameKey ?? hostileController;
       battle.log.push({
         round: 1,
@@ -733,6 +736,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
           FIELD_MAP_SIZE,
         );
         battle.context.patrolLevel = fight.patrolLevel;
+        // The owner patrol is a real patrol kill: pay enemy-faction tokens,
+        // advance their contracts and add heat on victory.
+        battle.context.factionVictimId = controllerId;
         battle.context.massFight = {
           kind: 'territory_owners',
           factionId: controllerId,

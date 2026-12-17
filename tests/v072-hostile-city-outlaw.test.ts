@@ -101,7 +101,7 @@ describe('v0.72 hostile faction cities', () => {
     const battle = getBattle(db, body.battle.id)!;
     expect(battle.context.hostileCityId).toBe('pepel');
     expect(battle.context.hostileCityFactionId).toBe('usa');
-    expect(battle.context.factionVictimId).toBeUndefined();
+    expect(battle.context.factionVictimId).toBe('usa');
     const enemies = battle.participants.filter((p) => p.kind === 'mob');
     expect(enemies.some((p) => p.refId === 'usa_patrol')).toBe(true);
     expect(enemies.some((p) => p.refId?.startsWith('actor_'))).toBe(true);

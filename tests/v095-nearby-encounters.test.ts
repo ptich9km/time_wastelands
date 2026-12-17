@@ -289,6 +289,7 @@ describe('v0.95 mass fight encounters', () => {
       kind: 'territory_owners',
       factionId: 'europe',
     });
+    expect(body.battle.context.factionVictimId).toBe('europe');
     const mobs = body.battle.participants.filter(
       (participant: { kind: string }) => participant.kind === 'mob',
     );

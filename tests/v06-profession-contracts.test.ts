@@ -163,6 +163,27 @@ describe('v0.6 guild contracts', () => {
     })).toEqual({ ok: false, error: 'guild_rank' });
   });
 
+  it('lets any profession raise DIY circle reputation', () => {
+    updateCharacter(db, { id: 1, profession: 'scavenger' });
+    const start = contract('guild_diy_robot_servo');
+    expect(start.professionId).toBeUndefined();
+    expect(acceptContract(db, getCharacter(db)!, start, gameData.items.items, Date.now(), {
+      professionRanks: RANKS,
+    }).ok).toBe(true);
+    addItem(db, 'scrap_metal', 6);
+    const claimed = claimContract(db, start, {
+      professionRanks: RANKS,
+      items: gameData.items.items,
+    });
+    expect(claimed.ok).toBe(true);
+    expect(getReputation(db, 'diy_guild')).toBe(3);
+
+    const nextTier = contract('guild_diy_caravan_axle');
+    expect(acceptContract(db, getCharacter(db)!, nextTier, gameData.items.items, Date.now(), {
+      professionRanks: RANKS,
+    })).toEqual({ ok: false, error: 'guild_rank' });
+  });
+
   it('blocks an assassin contract against the character faction', () => {
     setMembership(db, 'soviet');
     const hit = contract('guild_assassin_soviet');
