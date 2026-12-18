@@ -28,7 +28,7 @@ MIN_TIER = 3
 # Token price and reputation gate per tier. Front tokens are earned one per
 # killed patrol, so a tier-8 blueprint costs roughly a campaign of patrols.
 TOKEN_PRICE = {3: 3, 4: 5, 5: 8, 6: 12, 7: 18, 8: 25}
-REP_GATE = {3: 0, 4: 10, 5: 20, 6: 35, 7: 50, 8: 70}
+REP_GATE = {3: 0, 4: 10, 5: 20, 6: 25, 7: 30, 8: 40}
 RARITY = {3: "uncommon", 4: "uncommon", 5: "rare", 6: "rare", 7: "epic", 8: "epic"}
 
 MATERIALS = {

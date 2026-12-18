@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
+import { displayStandingFromProgress } from '../game/entities/standing';
 
 // Tables that carried the single-character constraints before v0.4.
 const LEGACY_TABLES = [
@@ -219,6 +220,32 @@ export function openDb(dbFile: string): Database.Database {
     db.exec("ALTER TABLE characters ADD COLUMN portrait TEXT NOT NULL DEFAULT 'male_wanderer'");
     // Old female characters must not inherit the male default portrait.
     db.exec("UPDATE characters SET portrait = 'female_scavenger' WHERE gender = 'female'");
+  }
+  // v1.02: X4-style standing curve. Old linear values become raw progress and
+  // are re-read through the curve, so inflated old saves fall back to the new
+  // scale while low/negative standings stay unchanged.
+  {
+    const reputationColumns = new Set(
+      (db.prepare("PRAGMA table_info('character_reputation')").all() as { name: string }[]).map(
+        (column) => column.name,
+      ),
+    );
+    if (reputationColumns.size > 0 && !reputationColumns.has('progress')) {
+      db.exec('ALTER TABLE character_reputation ADD COLUMN progress REAL NOT NULL DEFAULT 0');
+      const rows = db
+        .prepare('SELECT character_id, faction_id, value FROM character_reputation')
+        .all() as Array<{ character_id: number; faction_id: string; value: number }>;
+      const update = db.prepare(
+        `UPDATE character_reputation
+         SET value = ?, progress = ?
+         WHERE character_id = ? AND faction_id = ?`,
+      );
+      for (const row of rows) {
+        const progress = Number(row.value) || 0;
+        const value = displayStandingFromProgress(progress, row.faction_id);
+        update.run(value, progress, row.character_id, row.faction_id);
+      }
+    }
   }
 
   // v0.2-B3: the stage 9 weapon_skills table moved into the unified skills

@@ -23,15 +23,11 @@
       "dangerLevel": 0,
       "levelRange": [
         1,
-        5
+        3
       ],
       "connections": [
         {
           "to": "ash_road",
-          "type": "road"
-        },
-        {
-          "to": "soviet_base",
           "type": "road"
         },
         {
@@ -98,8 +94,8 @@
         "location.ash_road.ambient.2"
       ],
       "coords": {
-        "x": -150,
-        "y": -75
+        "x": -35,
+        "y": -45
       },
       "dangerLevel": 10,
       "levelRange": [
@@ -118,10 +114,6 @@
         {
           "to": "pine_guard",
           "type": "plain"
-        },
-        {
-          "to": "soviet_base",
-          "type": "road"
         }
       ],
       "spawnTable": [
@@ -173,8 +165,8 @@
         "location.old_crossing.ambient.2"
       ],
       "coords": {
-        "x": -150,
-        "y": -25
+        "x": -75,
+        "y": -35
       },
       "dangerLevel": 15,
       "levelRange": [
@@ -185,14 +177,6 @@
         {
           "to": "ash_road",
           "type": "road"
-        },
-        {
-          "to": "pepel",
-          "type": "road"
-        },
-        {
-          "to": "waste_edge",
-          "type": "plain"
         },
         {
           "to": "ash_fields",
@@ -249,19 +233,15 @@
       "dangerLevel": 0,
       "levelRange": [
         1,
-        6
+        3
       ],
       "connections": [
         {
-          "to": "old_crossing",
-          "type": "road"
-        },
-        {
-          "to": "mine_entrance",
-          "type": "road"
-        },
-        {
           "to": "south_road",
+          "type": "road"
+        },
+        {
+          "to": "bone_yard",
           "type": "road"
         }
       ],
@@ -312,13 +292,13 @@
         "location.pine_guard.ambient.2"
       ],
       "coords": {
-        "x": -100,
-        "y": -75
+        "x": -120,
+        "y": -125
       },
       "dangerLevel": 10,
       "levelRange": [
-        1,
-        3
+        3,
+        6
       ],
       "connections": [
         {
@@ -327,10 +307,6 @@
         },
         {
           "to": "pine_forest",
-          "type": "plain"
-        },
-        {
-          "to": "waste_edge",
           "type": "plain"
         }
       ],
@@ -390,25 +366,21 @@
         "location.pine_forest.ambient.3"
       ],
       "coords": {
-        "x": -50,
-        "y": -75
+        "x": -105,
+        "y": -150
       },
       "dangerLevel": 25,
       "levelRange": [
-        1,
-        3
+        3,
+        6
       ],
       "connections": [
         {
+          "to": "soviet_base",
+          "type": "plain"
+        },
+        {
           "to": "pine_guard",
-          "type": "plain"
-        },
-        {
-          "to": "quiet_domes",
-          "type": "plain"
-        },
-        {
-          "to": "bone_yard",
           "type": "plain"
         }
       ],
@@ -468,30 +440,18 @@
         "location.quiet_domes.ambient.2"
       ],
       "coords": {
-        "x": -105,
-        "y": -105
+        "x": -135,
+        "y": -155
       },
       "dangerLevel": 35,
       "levelRange": [
-        2,
-        4
+        3,
+        6
       ],
       "connections": [
         {
-          "to": "pine_forest",
-          "type": "plain"
-        },
-        {
-          "to": "rotten_hollow",
-          "type": "plain"
-        },
-        {
-          "to": "dead_forest",
-          "type": "plain"
-        },
-        {
-          "to": "hunter_camp",
-          "type": "plain"
+          "to": "soviet_base",
+          "type": "road"
         },
         {
           "to": "old_lake_mine",
@@ -547,22 +507,18 @@
         "location.rotten_hollow.ambient.2"
       ],
       "coords": {
-        "x": -105,
-        "y": 105
+        "x": -145,
+        "y": 145
       },
       "dangerLevel": 40,
       "levelRange": [
-        2,
-        4
+        3,
+        6
       ],
       "connections": [
         {
-          "to": "quiet_domes",
-          "type": "plain"
-        },
-        {
-          "to": "institute_9",
-          "type": "plain"
+          "to": "caravan_stop",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -622,34 +578,26 @@
         "location.institute_9.ambient.2"
       ],
       "coords": {
-        "x": 100,
-        "y": -75
+        "x": 125,
+        "y": 155
       },
       "dangerLevel": 60,
       "levelRange": [
-        4,
+        3,
         6
       ],
       "connections": [
         {
-          "to": "rotten_hollow",
-          "type": "plain"
-        },
-        {
           "to": "rusty_key",
-          "type": "plain"
+          "type": "road"
         },
         {
           "to": "old_hospital",
           "type": "plain"
         },
         {
-          "to": "hunter_camp",
+          "to": "rusted_tunnels_mine",
           "type": "plain"
-        },
-        {
-          "to": "dead_facility",
-          "type": "road"
         }
       ],
       "spawnTable": [
@@ -719,17 +667,17 @@
         "location.mine_entrance.ambient.2"
       ],
       "coords": {
-        "x": 3,
-        "y": 3
+        "x": -10,
+        "y": -95
       },
       "dangerLevel": 15,
       "levelRange": [
         2,
-        5
+        4
       ],
       "connections": [
         {
-          "to": "pepel",
+          "to": "ash_fields",
           "type": "road"
         },
         {
@@ -796,8 +744,8 @@
         "location.deep_mine.ambient.2"
       ],
       "coords": {
-        "x": -4,
-        "y": -2
+        "x": -30,
+        "y": -110
       },
       "dangerLevel": 20,
       "levelRange": [
@@ -868,8 +816,8 @@
         "location.waste_edge.ambient.2"
       ],
       "coords": {
-        "x": -100,
-        "y": -25
+        "x": -90,
+        "y": -65
       },
       "dangerLevel": 20,
       "levelRange": [
@@ -878,19 +826,7 @@
       ],
       "connections": [
         {
-          "to": "old_crossing",
-          "type": "plain"
-        },
-        {
-          "to": "pine_guard",
-          "type": "plain"
-        },
-        {
           "to": "ash_fields",
-          "type": "plain"
-        },
-        {
-          "to": "bone_yard",
           "type": "plain"
         }
       ],
@@ -950,20 +886,20 @@
       },
       "dangerLevel": 0,
       "levelRange": [
-        5,
-        21
+        1,
+        3
       ],
       "connections": [
         {
           "to": "institute_9",
-          "type": "plain"
-        },
-        {
-          "to": "deadly_warehouse_mine",
           "type": "road"
         },
         {
-          "to": "al_hatir_mine",
+          "to": "dead_forest",
+          "type": "road"
+        },
+        {
+          "to": "deadly_warehouse_mine",
           "type": "road"
         }
       ],
@@ -1013,12 +949,12 @@
       ],
       "coords": {
         "x": -45,
-        "y": -45
+        "y": -70
       },
       "dangerLevel": 30,
       "levelRange": [
-        3,
-        5
+        1,
+        3
       ],
       "connections": [
         {
@@ -1030,8 +966,8 @@
           "type": "plain"
         },
         {
-          "to": "south_road",
-          "type": "plain"
+          "to": "mine_entrance",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -1096,37 +1032,25 @@
         "location.bone_yard.ambient.2"
       ],
       "coords": {
-        "x": 105,
-        "y": -105
+        "x": 135,
+        "y": -130
       },
       "dangerLevel": 40,
       "levelRange": [
-        4,
+        3,
         6
       ],
       "connections": [
         {
-          "to": "waste_edge",
-          "type": "plain"
-        },
-        {
-          "to": "pine_forest",
-          "type": "plain"
-        },
-        {
-          "to": "rusty_factory",
-          "type": "plain"
-        },
-        {
-          "to": "dead_forest",
-          "type": "plain"
-        },
-        {
-          "to": "caravan_stop",
-          "type": "plain"
+          "to": "pepel",
+          "type": "road"
         },
         {
           "to": "bone_yard_outpost",
+          "type": "plain"
+        },
+        {
+          "to": "hunter_camp",
           "type": "plain"
         }
       ],
@@ -1191,25 +1115,21 @@
         "location.dead_forest.ambient.2"
       ],
       "coords": {
-        "x": 105,
-        "y": 105
+        "x": 150,
+        "y": 145
       },
       "dangerLevel": 45,
       "levelRange": [
-        5,
-        7
+        3,
+        6
       ],
       "connections": [
         {
-          "to": "bone_yard",
-          "type": "plain"
+          "to": "rusty_key",
+          "type": "road"
         },
         {
-          "to": "quiet_domes",
-          "type": "plain"
-        },
-        {
-          "to": "old_hospital",
+          "to": "rusty_factory",
           "type": "plain"
         }
       ],
@@ -1276,8 +1196,8 @@
         "location.rusty_factory.ambient.2"
       ],
       "coords": {
-        "x": -50,
-        "y": 25
+        "x": 170,
+        "y": 120
       },
       "dangerLevel": 50,
       "levelRange": [
@@ -1286,15 +1206,7 @@
       ],
       "connections": [
         {
-          "to": "bone_yard",
-          "type": "plain"
-        },
-        {
-          "to": "south_road",
-          "type": "plain"
-        },
-        {
-          "to": "caravan_stop",
+          "to": "dead_forest",
           "type": "plain"
         }
       ],
@@ -1378,25 +1290,17 @@
         "location.old_hospital.ambient.2"
       ],
       "coords": {
-        "x": 50,
-        "y": -25
+        "x": 145,
+        "y": 120
       },
       "dangerLevel": 55,
       "levelRange": [
-        5,
+        4,
         7
       ],
       "connections": [
         {
-          "to": "dead_forest",
-          "type": "plain"
-        },
-        {
           "to": "institute_9",
-          "type": "plain"
-        },
-        {
-          "to": "caravan_stop",
           "type": "plain"
         }
       ],
@@ -1465,8 +1369,8 @@
         "location.coal_pit.ambient.2"
       ],
       "coords": {
-        "x": -23,
-        "y": -7
+        "x": -55,
+        "y": -120
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -1474,10 +1378,6 @@
         7
       ],
       "connections": [
-        {
-          "to": "south_road",
-          "type": "plain"
-        },
         {
           "to": "deep_mine",
           "type": "plain"
@@ -1555,13 +1455,13 @@
         "location.south_road.ambient.2"
       ],
       "coords": {
-        "x": -100,
-        "y": 75
+        "x": 165,
+        "y": -110
       },
       "dangerLevel": 15,
       "levelRange": [
-        2,
-        4
+        3,
+        6
       ],
       "connections": [
         {
@@ -1569,16 +1469,8 @@
           "type": "road"
         },
         {
-          "to": "ash_fields",
-          "type": "plain"
-        },
-        {
-          "to": "rusty_factory",
-          "type": "plain"
-        },
-        {
-          "to": "coal_pit",
-          "type": "plain"
+          "to": "al_hatir_mine",
+          "type": "road"
         }
       ],
       "spawnTable": [
@@ -1631,30 +1523,18 @@
         "location.hunter_camp.ambient.2"
       ],
       "coords": {
-        "x": 50,
-        "y": -125
+        "x": 110,
+        "y": -155
       },
       "dangerLevel": 20,
       "levelRange": [
         3,
-        5
+        6
       ],
       "connections": [
         {
-          "to": "institute_9",
+          "to": "bone_yard",
           "type": "plain"
-        },
-        {
-          "to": "quiet_domes",
-          "type": "plain"
-        },
-        {
-          "to": "unknown_mine",
-          "type": "road"
-        },
-        {
-          "to": "deadly_perun_mine",
-          "type": "road"
         }
       ],
       "spawnTable": [
@@ -1704,7 +1584,7 @@
     },
     {
       "id": "caravan_stop",
-      "type": "camp",
+      "type": "city",
       "nameKey": "location.caravan_stop.name",
       "descriptionKey": "location.caravan_stop.desc",
       "ambientKeys": [
@@ -1715,23 +1595,15 @@
         "x": -165,
         "y": 165
       },
-      "dangerLevel": 15,
+      "dangerLevel": 0,
       "levelRange": [
-        3,
-        5
+        1,
+        3
       ],
       "connections": [
         {
-          "to": "old_hospital",
-          "type": "plain"
-        },
-        {
-          "to": "rusty_factory",
-          "type": "plain"
-        },
-        {
-          "to": "bone_yard",
-          "type": "plain"
+          "to": "rotten_hollow",
+          "type": "road"
         },
         {
           "to": "old_desert_mine",
@@ -1782,7 +1654,8 @@
         ]
       },
       "npcIds": [
-        "china_quartermaster"
+        "china_quartermaster",
+        "robot_helper_caravan_stop"
       ],
       "crafting": true,
       "missionOffice": true,
@@ -1806,21 +1679,21 @@
       },
       "dangerLevel": 0,
       "levelRange": [
-        4,
-        8
+        1,
+        3
       ],
       "connections": [
         {
-          "to": "zarya",
+          "to": "quiet_domes",
           "type": "road"
         },
         {
-          "to": "ash_road",
-          "type": "road"
+          "to": "pine_forest",
+          "type": "plain"
         },
         {
           "to": "billy_bounce_mine",
-          "type": "road"
+          "type": "plain"
         }
       ],
       "spawnTable": [],
@@ -1876,13 +1749,13 @@
         "location.haunted_mine_west.ambient.2"
       ],
       "coords": {
-        "x": -3,
-        "y": -3
+        "x": 15,
+        "y": -25
       },
       "dangerLevel": 15,
       "levelRange": [
-        2,
-        5
+        1,
+        3
       ],
       "connections": [
         {
@@ -1934,13 +1807,13 @@
         "location.minor_haunted.ambient.2"
       ],
       "coords": {
-        "x": 0,
-        "y": 3
+        "x": 25,
+        "y": -45
       },
       "dangerLevel": 15,
       "levelRange": [
         2,
-        5
+        4
       ],
       "connections": [
         {
@@ -1992,13 +1865,13 @@
         "location.rocky_mine.ambient.2"
       ],
       "coords": {
-        "x": 2,
-        "y": 4
+        "x": 40,
+        "y": -30
       },
       "dangerLevel": 20,
       "levelRange": [
         3,
-        6
+        5
       ],
       "connections": [
         {
@@ -2050,12 +1923,12 @@
         "location.old_mine.ambient.2"
       ],
       "coords": {
-        "x": 4,
-        "y": 0
+        "x": 30,
+        "y": -10
       },
       "dangerLevel": 20,
       "levelRange": [
-        3,
+        4,
         6
       ],
       "connections": [
@@ -2108,13 +1981,13 @@
         "location.east_mine.ambient.2"
       ],
       "coords": {
-        "x": 6,
-        "y": 1
+        "x": 50,
+        "y": -15
       },
       "dangerLevel": 20,
       "levelRange": [
-        4,
-        7
+        5,
+        8
       ],
       "connections": [
         {
@@ -2166,13 +2039,13 @@
         "location.ancient_mine.ambient.2"
       ],
       "coords": {
-        "x": -4,
-        "y": 3
+        "x": 60,
+        "y": 0
       },
       "dangerLevel": 30,
       "levelRange": [
-        5,
-        8
+        6,
+        10
       ],
       "connections": [
         {
@@ -2220,18 +2093,18 @@
         "location.billy_bounce_mine.ambient.2"
       ],
       "coords": {
-        "x": -173,
-        "y": -100
+        "x": -165,
+        "y": -120
       },
       "dangerLevel": 30,
       "levelRange": [
-        5,
-        8
+        3,
+        6
       ],
       "connections": [
         {
           "to": "soviet_base",
-          "type": "road"
+          "type": "plain"
         },
         {
           "to": "deadly_yohoho_mine",
@@ -2278,13 +2151,13 @@
         "location.deadly_yohoho_mine.ambient.2"
       ],
       "coords": {
-        "x": -170,
-        "y": -96
+        "x": -175,
+        "y": -100
       },
       "dangerLevel": 30,
       "levelRange": [
-        6,
-        9
+        4,
+        7
       ],
       "connections": [
         {
@@ -2336,8 +2209,8 @@
         "location.smugglers_mine.ambient.2"
       ],
       "coords": {
-        "x": -174,
-        "y": -103
+        "x": -170,
+        "y": -75
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -2347,6 +2220,10 @@
       "connections": [
         {
           "to": "deadly_yohoho_mine",
+          "type": "plain"
+        },
+        {
+          "to": "deadly_perun_mine",
           "type": "plain"
         }
       ],
@@ -2390,8 +2267,8 @@
         "location.old_desert_mine.ambient.2"
       ],
       "coords": {
-        "x": 55,
-        "y": 36
+        "x": -150,
+        "y": 120
       },
       "dangerLevel": 20,
       "levelRange": [
@@ -2448,13 +2325,13 @@
         "location.prospector_mine.ambient.2"
       ],
       "coords": {
-        "x": 56,
-        "y": 36
+        "x": -125,
+        "y": 130
       },
       "dangerLevel": 20,
       "levelRange": [
-        3,
-        6
+        4,
+        7
       ],
       "connections": [
         {
@@ -2506,13 +2383,13 @@
         "location.minor_haunted_oasis.ambient.2"
       ],
       "coords": {
-        "x": 57,
-        "y": 32
+        "x": -105,
+        "y": 145
       },
       "dangerLevel": 20,
       "levelRange": [
-        3,
-        6
+        4,
+        7
       ],
       "connections": [
         {
@@ -2564,13 +2441,13 @@
         "location.hotsand_mine.ambient.2"
       ],
       "coords": {
-        "x": 60,
-        "y": 18
+        "x": -90,
+        "y": 130
       },
       "dangerLevel": 30,
       "levelRange": [
-        4,
-        7
+        5,
+        8
       ],
       "connections": [
         {
@@ -2622,13 +2499,13 @@
         "location.radon_mine.ambient.2"
       ],
       "coords": {
-        "x": 60,
-        "y": 31
+        "x": -75,
+        "y": 145
       },
       "dangerLevel": 30,
       "levelRange": [
-        5,
-        8
+        7,
+        10
       ],
       "connections": [
         {
@@ -2676,13 +2553,13 @@
         "location.old_lake_mine.ambient.2"
       ],
       "coords": {
-        "x": -30,
-        "y": -60
+        "x": -145,
+        "y": -95
       },
       "dangerLevel": 20,
       "levelRange": [
-        4,
-        7
+        3,
+        6
       ],
       "connections": [
         {
@@ -2734,13 +2611,13 @@
         "location.abandoned_mine_1.ambient.2"
       ],
       "coords": {
-        "x": -35,
-        "y": -56
+        "x": -130,
+        "y": -95
       },
       "dangerLevel": 30,
       "levelRange": [
-        5,
-        8
+        4,
+        7
       ],
       "connections": [
         {
@@ -2792,8 +2669,8 @@
         "location.abandoned_mine_2.ambient.2"
       ],
       "coords": {
-        "x": -33,
-        "y": -53
+        "x": -115,
+        "y": -80
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -2850,8 +2727,8 @@
         "location.abandoned_mine_3.ambient.2"
       ],
       "coords": {
-        "x": -30,
-        "y": -54
+        "x": -100,
+        "y": -95
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -2904,18 +2781,18 @@
         "location.unknown_mine.ambient.2"
       ],
       "coords": {
-        "x": 73,
-        "y": -63
+        "x": 120,
+        "y": -125
       },
       "dangerLevel": 30,
       "levelRange": [
-        5,
-        8
+        4,
+        7
       ],
       "connections": [
         {
-          "to": "hunter_camp",
-          "type": "road"
+          "to": "bone_yard_outpost",
+          "type": "plain"
         },
         {
           "to": "deadly_desert_mine",
@@ -2962,13 +2839,13 @@
         "location.deadly_desert_mine.ambient.2"
       ],
       "coords": {
-        "x": 74,
-        "y": -69
+        "x": 100,
+        "y": -140
       },
       "dangerLevel": 30,
       "levelRange": [
-        6,
-        9
+        5,
+        8
       ],
       "connections": [
         {
@@ -3020,8 +2897,8 @@
         "location.hazardous_mine.ambient.2"
       ],
       "coords": {
-        "x": 76,
-        "y": -66
+        "x": 85,
+        "y": -120
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -3032,6 +2909,10 @@
         {
           "to": "deadly_desert_mine",
           "type": "plain"
+        },
+        {
+          "to": "obsidian_quarry",
+          "type": "road"
         }
       ],
       "spawnTable": [],
@@ -3074,22 +2955,18 @@
         "location.deadly_warehouse_mine.ambient.2"
       ],
       "coords": {
-        "x": 173,
-        "y": 179
+        "x": 165,
+        "y": 95
       },
       "dangerLevel": 30,
       "levelRange": [
-        6,
-        9
+        4,
+        7
       ],
       "connections": [
         {
           "to": "rusty_key",
           "type": "road"
-        },
-        {
-          "to": "rusted_tunnels_mine",
-          "type": "plain"
         }
       ],
       "spawnTable": [],
@@ -3132,17 +3009,17 @@
         "location.rusted_tunnels_mine.ambient.2"
       ],
       "coords": {
-        "x": 173,
-        "y": 173
+        "x": 145,
+        "y": 90
       },
       "dangerLevel": 30,
       "levelRange": [
-        7,
-        10
+        5,
+        8
       ],
       "connections": [
         {
-          "to": "deadly_warehouse_mine",
+          "to": "institute_9",
           "type": "plain"
         },
         {
@@ -3190,18 +3067,22 @@
         "location.toxic_caves_mine.ambient.2"
       ],
       "coords": {
-        "x": 176,
-        "y": 174
+        "x": 125,
+        "y": 100
       },
       "dangerLevel": 30,
       "levelRange": [
-        7,
-        10
+        8,
+        12
       ],
       "connections": [
         {
           "to": "rusted_tunnels_mine",
           "type": "plain"
+        },
+        {
+          "to": "sunken_city",
+          "type": "road"
         }
       ],
       "spawnTable": [],
@@ -3244,18 +3125,18 @@
         "location.deadly_perun_mine.ambient.2"
       ],
       "coords": {
-        "x": 61,
-        "y": -155
+        "x": -155,
+        "y": -70
       },
       "dangerLevel": 30,
       "levelRange": [
-        6,
-        9
+        5,
+        8
       ],
       "connections": [
         {
-          "to": "hunter_camp",
-          "type": "road"
+          "to": "smugglers_mine",
+          "type": "plain"
         },
         {
           "to": "rod_mine",
@@ -3302,8 +3183,8 @@
         "location.rod_mine.ambient.2"
       ],
       "coords": {
-        "x": 62,
-        "y": -160
+        "x": -140,
+        "y": -55
       },
       "dangerLevel": 30,
       "levelRange": [
@@ -3360,18 +3241,22 @@
         "location.svarog_mine.ambient.2"
       ],
       "coords": {
-        "x": 58,
-        "y": -160
+        "x": -125,
+        "y": -45
       },
       "dangerLevel": 30,
       "levelRange": [
         7,
-        10
+        12
       ],
       "connections": [
         {
           "to": "rod_mine",
           "type": "plain"
+        },
+        {
+          "to": "dead_facility",
+          "type": "road"
         }
       ],
       "spawnTable": [],
@@ -3414,13 +3299,13 @@
         "location.deadly_witch_mine.ambient.2"
       ],
       "coords": {
-        "x": 96,
-        "y": 144
+        "x": -165,
+        "y": 120
       },
       "dangerLevel": 30,
       "levelRange": [
-        6,
-        9
+        3,
+        6
       ],
       "connections": [
         {
@@ -3472,13 +3357,13 @@
         "location.burned_mine.ambient.2"
       ],
       "coords": {
-        "x": 99,
-        "y": 140
+        "x": -155,
+        "y": 95
       },
       "dangerLevel": 30,
       "levelRange": [
-        7,
-        10
+        5,
+        8
       ],
       "connections": [
         {
@@ -3530,18 +3415,22 @@
         "location.castle_mine.ambient.2"
       ],
       "coords": {
-        "x": 100,
-        "y": 138
+        "x": -135,
+        "y": 85
       },
       "dangerLevel": 30,
       "levelRange": [
         7,
-        10
+        12
       ],
       "connections": [
         {
           "to": "burned_mine",
           "type": "plain"
+        },
+        {
+          "to": "hell_gate",
+          "type": "road"
         }
       ],
       "spawnTable": [],
@@ -3584,17 +3473,17 @@
         "location.al_hatir_mine.ambient.2"
       ],
       "coords": {
-        "x": 139,
-        "y": 33
+        "x": 170,
+        "y": -90
       },
       "dangerLevel": 30,
       "levelRange": [
-        6,
-        9
+        4,
+        7
       ],
       "connections": [
         {
-          "to": "rusty_key",
+          "to": "south_road",
           "type": "road"
         },
         {
@@ -3642,13 +3531,13 @@
         "location.al_amik_mine.ambient.2"
       ],
       "coords": {
-        "x": 143,
-        "y": 31
+        "x": 150,
+        "y": -85
       },
       "dangerLevel": 30,
       "levelRange": [
-        7,
-        10
+        6,
+        9
       ],
       "connections": [
         {
@@ -3700,13 +3589,13 @@
         "location.al_maut_mine.ambient.2"
       ],
       "coords": {
-        "x": 138,
-        "y": 28
+        "x": 130,
+        "y": -75
       },
       "dangerLevel": 30,
       "levelRange": [
         7,
-        10
+        12
       ],
       "connections": [
         {
@@ -3754,17 +3643,17 @@
         "location.dead_facility.ambient.2"
       ],
       "coords": {
-        "x": 120,
-        "y": 100
+        "x": -85,
+        "y": -60
       },
       "dangerLevel": 70,
       "levelRange": [
-        9,
-        14
+        12,
+        22
       ],
       "connections": [
         {
-          "to": "institute_9",
+          "to": "svarog_mine",
           "type": "road"
         },
         {
@@ -3829,15 +3718,19 @@
         "location.obsidian_quarry.ambient.2"
       ],
       "coords": {
-        "x": 135,
-        "y": 120
+        "x": 95,
+        "y": -95
       },
       "dangerLevel": 80,
       "levelRange": [
         12,
-        17
+        22
       ],
       "connections": [
+        {
+          "to": "hazardous_mine",
+          "type": "road"
+        },
         {
           "to": "dead_facility",
           "type": "road"
@@ -3904,15 +3797,19 @@
         "location.sunken_city.ambient.2"
       ],
       "coords": {
-        "x": 150,
-        "y": 140
+        "x": 100,
+        "y": 135
       },
       "dangerLevel": 90,
       "levelRange": [
-        15,
-        20
+        12,
+        22
       ],
       "connections": [
+        {
+          "to": "toxic_caves_mine",
+          "type": "road"
+        },
         {
           "to": "obsidian_quarry",
           "type": "road"
@@ -3979,15 +3876,19 @@
         "location.hell_gate.ambient.2"
       ],
       "coords": {
-        "x": 165,
-        "y": 160
+        "x": -95,
+        "y": 110
       },
       "dangerLevel": 100,
       "levelRange": [
-        19,
+        12,
         25
       ],
       "connections": [
+        {
+          "to": "castle_mine",
+          "type": "road"
+        },
         {
           "to": "sunken_city",
           "type": "road"
@@ -4054,17 +3955,21 @@
         "location.bone_yard_outpost.ambient.2"
       ],
       "coords": {
-        "x": 118,
-        "y": -112
+        "x": 160,
+        "y": -140
       },
       "dangerLevel": 45,
       "levelRange": [
-        4,
-        7
+        3,
+        6
       ],
       "connections": [
         {
           "to": "bone_yard",
+          "type": "plain"
+        },
+        {
+          "to": "unknown_mine",
           "type": "plain"
         }
       ],

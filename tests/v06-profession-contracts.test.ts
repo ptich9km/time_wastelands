@@ -8,7 +8,12 @@ import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem } from '../server/db/inventory-repo';
-import { addReputation, getReputation, setMembership, setReputation } from '../server/db/faction-repo';
+import {
+  addGuildMembership,
+  getReputation,
+  setMembership,
+  setReputation,
+} from '../server/db/faction-repo';
 import { startContract } from '../server/db/contract-repo';
 import {
   acceptContract,
@@ -141,8 +146,12 @@ describe('v0.6 professional contracts', () => {
 });
 
 describe('v0.6 guild contracts', () => {
-  it('gates by guild reputation and pays the guild on claim', () => {
+  it('gates by guild membership and reputation, then pays the guild on claim', () => {
     const trade = contract('guild_trade_pepel_supply');
+    expect(acceptContract(db, getCharacter(db)!, trade, gameData.items.items, Date.now(), {
+      professionRanks: RANKS,
+    })).toEqual({ ok: false, error: 'guild_member' });
+    addGuildMembership(db, 'traders_guild');
     expect(acceptContract(db, getCharacter(db)!, trade, gameData.items.items, Date.now(), {
       professionRanks: RANKS,
     }).ok).toBe(true);
@@ -163,8 +172,9 @@ describe('v0.6 guild contracts', () => {
     })).toEqual({ ok: false, error: 'guild_rank' });
   });
 
-  it('lets any profession raise DIY circle reputation', () => {
+  it('lets any profession raise DIY circle reputation after joining', () => {
     updateCharacter(db, { id: 1, profession: 'scavenger' });
+    addGuildMembership(db, 'diy_guild');
     const start = contract('guild_diy_robot_servo');
     expect(start.professionId).toBeUndefined();
     expect(acceptContract(db, getCharacter(db)!, start, gameData.items.items, Date.now(), {
@@ -181,12 +191,16 @@ describe('v0.6 guild contracts', () => {
     const nextTier = contract('guild_diy_caravan_axle');
     expect(acceptContract(db, getCharacter(db)!, nextTier, gameData.items.items, Date.now(), {
       professionRanks: RANKS,
-    })).toEqual({ ok: false, error: 'guild_rank' });
+    })).toEqual({ ok: false, error: 'profession' });
   });
 
   it('blocks an assassin contract against the character faction', () => {
     setMembership(db, 'soviet');
     const hit = contract('guild_assassin_soviet');
+    expect(acceptContract(db, getCharacter(db)!, hit, gameData.items.items, Date.now(), {
+      professionRanks: RANKS,
+    })).toEqual({ ok: false, error: 'guild_member' });
+    addGuildMembership(db, 'assassins_guild');
     expect(acceptContract(db, getCharacter(db)!, hit, gameData.items.items, Date.now(), {
       professionRanks: RANKS,
     })).toEqual({ ok: false, error: 'own_faction' });
@@ -240,7 +254,7 @@ describe('v0.6 faction support', () => {
     const zarya = getLocationActors(db, 'zarya');
     const helper = zarya.find((actor) => actor.factionId !== 'neutral');
     expect(helper).toBeTruthy();
-    addReputation(db, helper!.factionId, 100);
+    setReputation(db, helper!.factionId, 40);
     const character = getCharacter(db)!;
     const support = resolveFactionSupport(
       db,

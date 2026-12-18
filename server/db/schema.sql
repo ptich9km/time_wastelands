@@ -331,6 +331,8 @@ CREATE TABLE IF NOT EXISTS character_reputation (
   character_id INTEGER NOT NULL,
   faction_id TEXT NOT NULL,
   value INTEGER NOT NULL DEFAULT 0 CHECK (value >= -100),
+  -- v1.02: X4-style logarithmic standing progress for positive faction gains.
+  progress REAL NOT NULL DEFAULT 0,
   PRIMARY KEY (character_id, faction_id),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
@@ -341,6 +343,16 @@ CREATE TABLE IF NOT EXISTS character_faction_contracts (
   progress INTEGER NOT NULL DEFAULT 0 CHECK (progress >= 0),
   completed INTEGER NOT NULL DEFAULT 0 CHECK (completed >= 0),
   PRIMARY KEY (character_id, faction_id),
+  FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
+);
+
+-- v1.00: interest-circle (guild) memberships are separate from the one
+-- territorial faction; any character may join multiple circles for a fee.
+CREATE TABLE IF NOT EXISTS character_guild_memberships (
+  character_id INTEGER NOT NULL,
+  guild_id TEXT NOT NULL,
+  joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (character_id, guild_id),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 

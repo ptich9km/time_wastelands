@@ -297,6 +297,20 @@
       "rumorKeys": [
         "npc.robot_helper.rumor.1"
       ]
+    },
+    {
+      "id": "robot_helper_caravan_stop",
+      "nameKey": "npc.robot_helper_caravan_stop.name",
+      "locationId": "caravan_stop",
+      "role": "robot",
+      "portrait": "/assets/npcs/robot_helper.png",
+      "dialogueKeys": [
+        "npc.robot_helper.line.1",
+        "npc.robot_helper.line.2"
+      ],
+      "rumorKeys": [
+        "npc.robot_helper.rumor.1"
+      ]
     }
   ]
 }

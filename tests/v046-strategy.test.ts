@@ -23,7 +23,6 @@ import {
   saveLocationStrategy,
   saveRelation,
 } from '../server/db/strategy-repo';
-import { listFeedEvents } from '../server/db/feed-repo';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -160,9 +159,10 @@ describe('v0.46 strategic world', () => {
         () => 0.1,
       );
     }
-    expect(
-      listFeedEvents(db, 200).some((event) => event.kind === 'faction_war'),
-    ).toBe(true);
+    const wars = db
+      .prepare("SELECT COUNT(*) AS c FROM world_feed WHERE kind = 'faction_war'")
+      .get() as { c: number };
+    expect(wars.c).toBeGreaterThan(0);
   }, 30_000);
 
   it('applies bounded catch-up ticks', () => {    ensureStrategySeeded(db, gameData);

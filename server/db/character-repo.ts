@@ -186,6 +186,7 @@ const CHILD_TABLES = [
   'character_mission_tokens',
   'character_reputation',
   'character_faction_contracts',
+  'character_guild_memberships',
   'character_profession_rank',
   'location_actors',
   // v0.51: location_pois has character_id but no foreign key, so the cascade

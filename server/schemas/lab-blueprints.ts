@@ -14,7 +14,7 @@ export const LabBlueprintOfferSchema = z.object({
   tier: z.number().int().min(1).max(8),
   priceMoney: z.number().int().min(1),
   guildId: IdSchema,
-  reputation: z.number().int().min(0).max(100),
+  reputation: z.number().int().min(0).max(40),
   series: z.enum(['energy', 'plasma', 'gauss']),
 });
 export type LabBlueprintOffer = z.infer<typeof LabBlueprintOfferSchema>;

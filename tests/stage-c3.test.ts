@@ -15,23 +15,21 @@ const SHOPS = gameData.shops.shops;
 const RU = gameData.i18n.ru;
 const EN = gameData.i18n.en;
 
-// v0.10: the 20×20 test grid was expanded onto the TimeZero 360×360 field.
-// v0.38: faction cities moved to the four corners, the neutral city stayed at
-// the centre, and the teleport pads were placed near them; the graph is
-// unchanged, so these coordinates are presentation-only.
+// v1.00: the neutral start sits at the centre, faction capitals sit in the
+// four corners, and every regional tree clusters around its capital.
 const OLD_LOCATIONS: Record<string, [number, number]> = {
   zarya: [0, 0],
-  ash_road: [-150, -75],
-  old_crossing: [-150, -25],
+  ash_road: [-35, -45],
+  old_crossing: [-75, -35],
   pepel: [165, -165],
-  pine_guard: [-100, -75],
-  pine_forest: [-50, -75],
-  quiet_domes: [-105, -105],
-  rotten_hollow: [-105, 105],
-  institute_9: [100, -75],
-  mine_entrance: [3, 3],
-  deep_mine: [-4, -2],
-  waste_edge: [-100, -25],
+  pine_guard: [-120, -125],
+  pine_forest: [-105, -150],
+  quiet_domes: [-135, -155],
+  rotten_hollow: [-145, 145],
+  institute_9: [125, 155],
+  mine_entrance: [-10, -95],
+  deep_mine: [-30, -110],
+  waste_edge: [-90, -65],
 };
 
 const NEW_LOCATIONS = [
@@ -170,7 +168,7 @@ describe('data/world.json (C3 content)', () => {
     expect(city.type).toBe('city');
     expect(city.dangerLevel).toBe(0);
     expect(city.shopId).toBe('rusty_key_shop');
-    expect(city.levelRange[1]).toBeGreaterThanOrEqual(5);
+    expect(city.levelRange).toEqual([1, 3]);
     const shop = SHOPS.find((s) => s.id === city.shopId);
     expect(shop).toBeDefined();
     expect(shop!.locationId).toBe('rusty_key');
@@ -178,8 +176,9 @@ describe('data/world.json (C3 content)', () => {
     expect(shop!.multiplier).toBeGreaterThan(0);
   });
 
-  it('caravan_stop и hunter_camp — лагеря; у стоянки есть магазин', () => {
-    expect(loc('caravan_stop').type).toBe('camp');
+  it('caravan_stop — полный город-столица, hunter_camp остаётся лагерем', () => {
+    expect(loc('caravan_stop').type).toBe('city');
+    expect(loc('caravan_stop').levelRange).toEqual([1, 3]);
     expect(loc('caravan_stop').crafting).toBe(true);
     expect(loc('hunter_camp').type).toBe('camp');
     expect(loc('caravan_stop').cover).toBe(true);
@@ -202,11 +201,13 @@ describe('data/world.json (C3 content)', () => {
     }
   });
 
-  it('новые уровни в диапазоне 2-10, уровень мобов не выше 10', () => {
+  it('города имеют стартовый диапазон 1-3, остальные уровни в пределах 1-25', () => {
     for (const id of NEW_LOCATIONS) {
-      const [min, max] = loc(id).levelRange;
-      expect(min).toBeGreaterThanOrEqual(2);
-      expect(max).toBeLessThanOrEqual(21);
+      const location = loc(id);
+      const [min, max] = location.levelRange;
+      expect(min).toBeGreaterThanOrEqual(1);
+      expect(max).toBeLessThanOrEqual(25);
+      if (location.type === 'city') expect(location.levelRange).toEqual([1, 3]);
     }
     for (const mob of MOBS) expect(mob.level).toBeLessThanOrEqual(25);
   });

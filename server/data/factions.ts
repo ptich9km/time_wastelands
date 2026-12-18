@@ -170,6 +170,9 @@ export const ALL_FACTIONS: FactionDef[] = [...FACTIONS, ...GUILDS];
 export const FACTION_IDS = FACTIONS.map((faction) => faction.id);
 export const GUILD_IDS = GUILDS.map((guild) => guild.id);
 
+// Joining any interest circle is a small flat fee in army tags.
+export const GUILD_JOIN_COST = 15;
+
 // Road patrols are faction encounters, not part of the world mob roster: they
 // never roll from location spawn tables and need no mob sprite in data/mobs.json.
 function patrolMob(

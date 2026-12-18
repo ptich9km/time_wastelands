@@ -27,6 +27,7 @@ import {
 import {
   addReputation,
   getReputation,
+  isGuildMember,
   repairReputation,
 } from '../../db/faction-repo';
 import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
@@ -53,6 +54,7 @@ export type ContractReason =
   | 'progress'
   | 'profession'
   | 'profession_rank'
+  | 'guild_member'
   | 'guild_rank'
   | 'own_faction'
   | 'not_repairable';
@@ -85,6 +87,12 @@ export interface ContractRewards {
   rankUp: boolean;
   repair?: { factionId: string; amount: number; reputation: number };
 }
+
+// v1.00: circle reputation climbs like early character levels: basic circle
+// contracts pay their full reward until the soft cap, then dribble 1 point.
+// Profession-gated advanced contracts keep paying their full (higher) reward.
+export const GUILD_REPUTATION_SOFT_CAP = 25;
+export const GUILD_REPUTATION_SLOW_GAIN = 1;
 
 const REPAIR_TARGET_ITEM = 'medkit';
 const REPAIR_TARGET_BY_FACTION: Record<string, string> = {
@@ -193,11 +201,28 @@ function professionGate(
   return null;
 }
 
+function effectiveGuildReputationReward(
+  db: Database.Database,
+  contract: Contract,
+  factionId: string,
+  amount: number,
+): number {
+  if (!isGuildFaction(factionId)) return amount;
+  if (contract.professionId) return amount;
+  if (getReputation(db, factionId) >= GUILD_REPUTATION_SOFT_CAP) {
+    return Math.min(amount, GUILD_REPUTATION_SLOW_GAIN);
+  }
+  return amount;
+}
+
 function reputationGate(
   db: Database.Database,
   contract: Contract,
 ): ContractReason | null {
   if (!contract.factionId) return null;
+  if (isGuildFaction(contract.factionId) && !isGuildMember(db, contract.factionId)) {
+    return 'guild_member';
+  }
   if (getReputation(db, contract.factionId) < contract.minFactionReputation) {
     return 'guild_rank';
   }
@@ -436,7 +461,15 @@ export function claimContract(
       ),
       xp: contract.rewards.xp,
       levelUp: false,
-      reputations: contractReputations(contract).map((entry) => ({ ...entry })),
+      reputations: contractReputations(contract).map((entry) => ({
+        ...entry,
+        amount: effectiveGuildReputationReward(
+          db,
+          contract,
+          entry.factionId,
+          entry.amount,
+        ),
+      })),
       items: contract.rewards.items.map((entry) => ({ ...entry })),
       professionPoints: 0,
       professionRank: professionRank?.rank ?? null,

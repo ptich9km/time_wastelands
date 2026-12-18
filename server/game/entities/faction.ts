@@ -11,6 +11,7 @@ import {
 import {
   addReputation,
   getContract,
+  getGuildMembershipIds,
   getReputationMap,
   setContract,
 } from '../../db/faction-repo';
@@ -21,6 +22,7 @@ import {
   FACTION_IDS,
   GUILDS,
   GUILD_IDS,
+  GUILD_JOIN_COST,
   PATROL_MOBS,
   type FactionContract,
   type FactionDef,
@@ -35,6 +37,7 @@ export {
   FACTION_IDS,
   GUILDS,
   GUILD_IDS,
+  GUILD_JOIN_COST,
   PATROL_MOBS,
 };
 export type {
@@ -109,6 +112,7 @@ export interface FactionState {
   joinQuestId: string | null;
   reputation: number;
   contract: (FactionContract & { progress: number; completed: number }) | null;
+  member: boolean;
 }
 
 export function getFaction(id: string): FactionDef | null {
@@ -139,6 +143,7 @@ export function factionIdOfTags(tags: readonly string[] | undefined): string | n
 
 export function getFactionStates(db: Database.Database): FactionState[] {
   const reputation = getReputationMap(db);
+  const guildMemberships = new Set(getGuildMembershipIds(db));
   return ALL_FACTIONS.map((faction) => {
     if (faction.kind === 'guild') {
       return {
@@ -154,6 +159,7 @@ export function getFactionStates(db: Database.Database): FactionState[] {
         joinQuestId: null,
         reputation: reputation[faction.id] ?? 0,
         contract: null,
+        member: guildMemberships.has(faction.id),
       };
     }
     const contract = getContract(db, faction.id);
@@ -174,6 +180,7 @@ export function getFactionStates(db: Database.Database): FactionState[] {
         progress: contract.progress,
         completed: contract.completed,
       },
+      member: false,
     };
   });
 }

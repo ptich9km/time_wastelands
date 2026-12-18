@@ -110,9 +110,12 @@ describe('v0.51 sectors', () => {
     const summaries = new Map(
       sectorSummaries(gameData).map((sector) => [sector.id, sector.levelRange]),
     );
-    expect(summaries.get('central')).toEqual([1, 5]);
-    expect(summaries.get('frontier')).toEqual([9, 25]);
-    expect(summaries.get('europe')?.[1]).toBe(21);
+    expect(summaries.get('central')).toEqual([1, 3]);
+    expect(summaries.has('frontier')).toBe(false);
+    for (const faction of ['soviet', 'usa', 'europe', 'china']) {
+      expect(summaries.get(faction)?.[0]).toBe(1);
+      expect(summaries.get(faction)?.[1]).toBeGreaterThanOrEqual(22);
+    }
     for (const sector of sectorSummaries(gameData)) {
       expect(sector.levelRange[0]).toBeLessThanOrEqual(sector.levelRange[1]);
     }
@@ -126,7 +129,7 @@ describe('v0.51 sectors', () => {
     await app.register(actorRoutes);
     const world = await app.inject({ method: 'GET', url: '/api/world' });
     expect(world.statusCode).toBe(200);
-    expect(world.json().sectors).toHaveLength(7);
+    expect(world.json().sectors).toHaveLength(6);
     expect(
       world.json().locations.find((entry: { id: string }) => entry.id === 'zarya').sectorId,
     ).toBe('central');
@@ -134,7 +137,7 @@ describe('v0.51 sectors', () => {
     expect(loc.statusCode).toBe(200);
     expect(loc.json().sectorId).toBe('central');
     expect(loc.json().sector.nameKey).toBe('sector.central.name');
-    expect(loc.json().sector.levelRange).toEqual([1, 5]);
+    expect(loc.json().sector.levelRange).toEqual([1, 3]);
     const actor = loc.json().actors[0];
     expect(actor).toBeDefined();
     const attack = await app.inject({

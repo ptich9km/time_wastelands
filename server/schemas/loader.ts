@@ -599,8 +599,19 @@ export function crossValidate(data: GameData): void {
     }
   }
 
-  // 0. Телепорты: оба конца существуют, не города, и оба «кольца» 3–5 шагов
-  // (от стартового/нейтрального города и от базы фракции).
+  // 0. v1.00 world layout: every city is a low-level 1-3 hub, the neutral
+  // start has a teleport pad 1-3 steps away, and each faction landing is a
+  // 3-6 location 1-3 steps from its capital.
+  for (const location of data.world.locations) {
+    if (
+      location.type === 'city' &&
+      (location.levelRange[0] !== 1 || location.levelRange[1] !== 3)
+    ) {
+      errors.push(
+        `world.${location.id}: город должен иметь levelRange [1, 3] (сейчас ${location.levelRange.join('-')})`,
+      );
+    }
+  }
   if (data.teleports) {
     const byId = new Map(data.world.locations.map((location) => [location.id, location]));
     const fromStart = locationDistances(data.world, data.world.startLocationId);
@@ -618,36 +629,25 @@ export function crossValidate(data: GameData): void {
         continue;
       }
       const fromBase = locationDistances(data.world, faction.baseLocationId);
-      const hubId = data.sectors?.sectors.find((sector) => sector.kind === 'neutral')
-        ?.hubLocationId;
-      const fromHub = hubId ? locationDistances(data.world, hubId) : null;
-      const inBaseRing = (distance: number | undefined) =>
-        distance !== undefined && distance >= 3 && distance <= 5;
-      const inTravelRing = (distance: number | undefined) =>
-        distance !== undefined && distance >= 3 && distance <= 12;
-      const fromNearStart = inTravelRing(fromStart.get(route.from));
-      const toNearStart = inTravelRing(fromStart.get(route.to));
-      const fromNearBase = inBaseRing(fromBase.get(route.from));
-      const toNearBase = inBaseRing(fromBase.get(route.to));
-      // One end is the pad near the neutral city, the other is the landing
-      // near the faction base; the direction of the route does not matter.
+      const inRing = (distance: number | undefined) =>
+        distance !== undefined && distance >= 1 && distance <= 3;
+      const fromNearStart = inRing(fromStart.get(route.from));
+      const toNearStart = inRing(fromStart.get(route.to));
+      const fromNearBase = inRing(fromBase.get(route.from));
+      const toNearBase = inRing(fromBase.get(route.to));
+      // One end is the pad 1-3 steps from the neutral city, the other is the
+      // landing 1-3 steps from the faction capital; direction does not matter.
       const outbound = fromNearStart && toNearBase;
       const inbound = fromNearBase && toNearStart;
       if (!outbound && !inbound) {
         errors.push(
-          `teleports.${route.id}: нужен конец в 3-12 шагах от нейтрального города и конец в 3-5 шагах от базы ${route.factionId}`,
+          `teleports.${route.id}: нужен конец в 1-3 шагах от нейтрального города и конец в 1-3 шагах от базы ${route.factionId}`,
         );
-      } else if (fromHub) {
-        const hubEnd =
-          route.from === hubId
-            ? route.to
-            : route.to === hubId
-              ? route.from
-              : null;
-        const factionEnd = hubEnd ?? (fromNearBase ? route.from : route.to);
-        if (!inTravelRing(fromHub.get(factionEnd))) {
+      } else {
+        const landing = outbound ? to : from;
+        if (landing && (landing.levelRange[0] !== 3 || landing.levelRange[1] !== 6)) {
           errors.push(
-            `teleports.${route.id}: лендинг ${factionEnd} должен быть в 3-12 шагах от нейтрального хаба ${hubId}`,
+            `teleports.${route.id}: локация прибытия ${landing.id} должна иметь levelRange [3, 6]`,
           );
         }
       }

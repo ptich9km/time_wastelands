@@ -19,12 +19,15 @@ import { spriteIcon } from '../icons.js';
  * @property {string} [baseLocationId]
  * @property {string} [kind]
  * @property {number} [reputation]
+ * @property {boolean} [member]
  * @property {{ progress: number, count: number, repReward: number }} [contract]
  */
 
 /**
  * @typedef {object} FactionStatePayload
  * @property {string | null} membership
+ * @property {string[]} [guildMemberships]
+ * @property {number} [guildJoinCost]
  * @property {FactionCard[]} available
  * @property {FactionCard[]} factions
  * @property {Record<string, number>} [frontTokens]
@@ -175,6 +178,7 @@ export function renderFaction(root, options = {}) {
       base.title = base.textContent;
       const rep = document.createElement('p');
       rep.textContent = t('ui.faction.reputation', { rep: stats?.reputation ?? 0 });
+      rep.title = t('ui.faction.reputation_hint');
       const contract = document.createElement('p');
       contract.className = 'faction-contract-line';
       contract.textContent = t('ui.faction.contract', {
@@ -234,11 +238,16 @@ export function renderFaction(root, options = {}) {
       grid.append(card);
     }
 
-    // Guilds share the reputation table but are contacts, not joinable factions.
+    // v1.00: interest circles are joinable by any character for a small fee.
+    // Membership is independent from the single territorial faction.
     for (const guild of state.factions.filter((entry) => entry.kind === 'guild')) {
       const card = document.createElement('section');
       card.className = 'faction-card faction-guild';
       card.dataset.faction = guild.id;
+      const joined = Boolean(
+        guild.member || state.guildMemberships?.includes(guild.id),
+      );
+      if (joined) card.classList.add('active');
       const icon = spriteIcon(
         [`/assets/icons/factions/${guild.id}.png`],
         guild.icon,
@@ -254,6 +263,44 @@ export function renderFaction(root, options = {}) {
       const rep = document.createElement('p');
       rep.textContent = t('ui.faction.guild_rank', { rep: guild.reputation ?? 0 });
       card.append(icon, name, kind, rep);
+      if (joined) {
+        const badge = document.createElement('p');
+        badge.className = 'faction-card-member';
+        badge.textContent = t('ui.faction.guild_member');
+        card.append(badge);
+      } else {
+        const cost = document.createElement('p');
+        cost.className = 'location-meta faction-guild-cost';
+        cost.textContent = t('ui.faction.guild_join_cost', {
+          cost: state.guildJoinCost ?? 15,
+        });
+        cost.title = cost.textContent;
+        const join = document.createElement('button');
+        join.className = 'btn faction-guild-join';
+        join.textContent = t('ui.faction.guild_join');
+        join.title = t('ui.faction.guild_join_cost', {
+          cost: state.guildJoinCost ?? 15,
+        });
+        join.addEventListener('click', async () => {
+          if (!state) return;
+          error.textContent = '';
+          const res = await joinFaction(guild.id);
+          if (res.status === 200) {
+            state = /** @type {FactionStatePayload} */ ({
+              ...state,
+              guildMemberships:
+                res.data.guildMemberships ?? state.guildMemberships ?? [],
+              guildJoinCost: res.data.guildJoinCost ?? state.guildJoinCost ?? 15,
+              factions: res.data.factions,
+            });
+            options.onCharacterUpdated?.(res.data.character);
+            render();
+          } else {
+            error.textContent = t(`ui.faction.error.${res.data?.error ?? 'unknown_faction'}`);
+          }
+        });
+        card.append(cost, join);
+      }
       grid.append(card);
     }
   }

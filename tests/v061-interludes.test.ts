@@ -21,7 +21,7 @@ import {
   requirementStatus,
 } from '../server/game/world/interludes';
 import { addHeat } from '../server/game/entities/faction-front';
-import { addReputation } from '../server/db/faction-repo';
+import { addReputation, setReputation } from '../server/db/faction-repo';
 import {
   createInterlude,
   getInterlude,
@@ -127,7 +127,7 @@ describe('v0.61 interlude selection', () => {
     expect(requirementStatus(nameFaction.requires, context, character, db)).toBe(
       'reputation',
     );
-    addReputation(db, 'soviet', 25);
+    setReputation(db, 'soviet', 25);
     const withRep = buildInterludeContext({ db, gameData, character });
     expect(requirementStatus(nameFaction.requires, withRep, character, db)).toBeNull();
 
@@ -336,7 +336,7 @@ describe('v0.61 interlude resolution', () => {
       updatedAt: new Date().toISOString(),
     });
     addItem(db, 'scrap_metal', 60);
-    addReputation(db, 'soviet', 25);
+    setReputation(db, 'soviet', 25);
     const event = offer('robbers', { controllerId: 'soviet' });
     // The reputation is spent before the answer lands.
     addReputation(db, 'soviet', -25);

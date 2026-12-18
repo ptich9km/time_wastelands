@@ -60,10 +60,11 @@ describe('v0.52 farming coverage', () => {
     }
   });
 
-  it('keeps the neutral teleport enclave three hops from the hub', () => {
+  it('keeps the USA teleport landing in the 3-6 band one to three hops from Pepel', () => {
     const outpost = gameData.world.locations.find((l) => l.id === 'bone_yard_outpost');
     expect(outpost).toBeDefined();
-    expect(gameData.sectors!.assignments.bone_yard_outpost).toBe('neutral');
+    expect(gameData.sectors!.assignments.bone_yard_outpost).toBe('usa');
+    expect(outpost!.levelRange).toEqual([3, 6]);
 
     const distances = (from: string): Map<string, number> => {
       const map = new Map<string, number>([[from, 0]]);
@@ -80,9 +81,6 @@ describe('v0.52 farming coverage', () => {
       }
       return map;
     };
-    expect(distances('ash_fields').get('bone_yard_outpost')).toBe(3);
-    const fromZarya = distances('zarya').get('bone_yard_outpost')!;
-    expect(fromZarya).toBeGreaterThanOrEqual(3);
-    expect(fromZarya).toBeLessThanOrEqual(12);
+    expect(distances('pepel').get('bone_yard_outpost')).toBe(2);
   });
 });

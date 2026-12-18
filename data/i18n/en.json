@@ -2997,7 +2997,7 @@
   "ui.faction.neutral": "Neutral",
   "ui.faction.neutral_desc": "You are not tied to any faction. Every door is open, but nobody calls you theirs.",
   "ui.faction.reputation": "Reputation: {rep}",
-  "ui.faction.subtitle": "Pick a side or stay neutral. Factions and circles unlock their tasks, arsenal and contracts.",
+  "ui.faction.subtitle": "Choose a side or stay neutral. Factions open quests, arsenals and contracts, while any character can join a circle for 15 army tags.",
   "ui.faction.title": "Factions and circles",
   "ui.feed.activity_created": "World: {title} — {location}.",
   "ui.feed.activity_joined": "{who} answered «{title}» in {location}.",
@@ -5920,5 +5920,16 @@
   "battle.log.gauss_uncharged": "{weapon} uncharged: reduced damage.",
   "recipe.craft_ammo_rail.name": "Craft 2mm EC rounds",
   "recipe.craft_ammo_rail.desc": "Electromagnetic rounds for Gauss weapons from electronics and steel ingots.",
-  "ui.lab.error.not_in_city": "Blueprints can only be bought in a city."
+  "ui.lab.error.not_in_city": "Blueprints can only be bought in a city.",
+  "ui.faction.error.guild_already_member": "You already belong to this circle.",
+  "ui.faction.error.not_enough_money": "Not enough army tags to join the circle.",
+  "ui.faction.guild_join": "Join",
+  "ui.faction.guild_join_cost": "Joining fee: {cost} army tags",
+  "ui.faction.guild_member": "You belong to this circle",
+  "ui.contract.reason.guild_member": "You must join the circle.",
+  "ui.contract.error.guild_member": "You must join the circle.",
+  "npc.robot_helper_caravan_stop.name": "Helper robot Integral-M",
+  "ui.faction.reputation_hint": "The first reputation points come easily, but the higher the standing, the slower it grows (X4-style curve: high standing is a long road).",
+  "ui.quest.error.inventory_full": "Inventory is full — free a slot for the reward.",
+  "ui.quest.error.needs_backpack": "A backpack is required for the reward."
 }

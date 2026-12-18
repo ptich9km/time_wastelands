@@ -358,7 +358,7 @@ describe('quests: travel explore hook and NPC talk hook', () => {
   });
 
   it('travel в mine_entrance → прогресс +1', async () => {
-    updateCharacter(db, { id: 1, level: 2, location_id: 'pepel' });
+    updateCharacter(db, { id: 1, level: 2, location_id: 'ash_fields' });
     startQuest(db, getCharacter(db)!, 'mine_scout', QUESTS);
     vi.spyOn(Math, 'random').mockReturnValue(0.999);
 

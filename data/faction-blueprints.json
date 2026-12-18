@@ -206,7 +206,7 @@
       "weaponId": "ak74",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -215,7 +215,7 @@
       "weaponId": "lebedev_pl15",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -224,7 +224,7 @@
       "weaponId": "pecheneg",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -233,7 +233,7 @@
       "weaponId": "rpg29",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -242,7 +242,7 @@
       "weaponId": "sr2m",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -251,7 +251,7 @@
       "weaponId": "svds",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -260,7 +260,7 @@
       "weaponId": "vss",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "soviet",
@@ -269,7 +269,7 @@
       "weaponId": "aek971",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "soviet",
@@ -278,7 +278,7 @@
       "weaponId": "ak12",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "soviet",
@@ -287,7 +287,7 @@
       "weaponId": "an94",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "soviet",
@@ -296,7 +296,7 @@
       "weaponId": "kord",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "soviet",
@@ -305,7 +305,7 @@
       "weaponId": "nsv",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "soviet",
@@ -314,7 +314,7 @@
       "weaponId": "rpg30",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "soviet",
@@ -323,7 +323,7 @@
       "weaponId": "a545",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "soviet",
@@ -332,7 +332,7 @@
       "weaponId": "osv96",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "soviet",
@@ -341,7 +341,7 @@
       "weaponId": "rpg32",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "usa",
@@ -539,7 +539,7 @@
       "weaponId": "colt_python",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -548,7 +548,7 @@
       "weaponId": "m21",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -557,7 +557,7 @@
       "weaponId": "m24",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -566,7 +566,7 @@
       "weaponId": "m240",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -575,7 +575,7 @@
       "weaponId": "m4a1",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -584,7 +584,7 @@
       "weaponId": "mk18",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -593,7 +593,7 @@
       "weaponId": "smaw",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -602,7 +602,7 @@
       "weaponId": "vector",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "usa",
@@ -611,7 +611,7 @@
       "weaponId": "acr",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "usa",
@@ -620,7 +620,7 @@
       "weaponId": "desert_eagle",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "usa",
@@ -629,7 +629,7 @@
       "weaponId": "javelin",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "usa",
@@ -638,7 +638,7 @@
       "weaponId": "m110",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "usa",
@@ -647,7 +647,7 @@
       "weaponId": "mk12",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "usa",
@@ -656,7 +656,7 @@
       "weaponId": "m14_ebr",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "usa",
@@ -665,7 +665,7 @@
       "weaponId": "m2",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "usa",
@@ -674,7 +674,7 @@
       "weaponId": "m3maaws",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "usa",
@@ -683,7 +683,7 @@
       "weaponId": "m82a1",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "usa",
@@ -692,7 +692,7 @@
       "weaponId": "mk23",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "europe",
@@ -890,7 +890,7 @@
       "weaponId": "aug",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -899,7 +899,7 @@
       "weaponId": "famas",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -908,7 +908,7 @@
       "weaponId": "fr_f2",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -917,7 +917,7 @@
       "weaponId": "glock17",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -926,7 +926,7 @@
       "weaponId": "minimi",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -935,7 +935,7 @@
       "weaponId": "p90",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -944,7 +944,7 @@
       "weaponId": "pf3",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -953,7 +953,7 @@
       "weaponId": "psg1",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "europe",
@@ -962,7 +962,7 @@
       "weaponId": "eryx",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "europe",
@@ -971,7 +971,7 @@
       "weaponId": "hk416",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "europe",
@@ -980,7 +980,7 @@
       "weaponId": "m92fs",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "europe",
@@ -989,7 +989,7 @@
       "weaponId": "sg550",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "europe",
@@ -998,7 +998,7 @@
       "weaponId": "trg42",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "europe",
@@ -1007,7 +1007,7 @@
       "weaponId": "ameli",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "europe",
@@ -1016,7 +1016,7 @@
       "weaponId": "awm",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "europe",
@@ -1025,7 +1025,7 @@
       "weaponId": "bren2",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "europe",
@@ -1034,7 +1034,7 @@
       "weaponId": "nlaw",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "europe",
@@ -1043,7 +1043,7 @@
       "weaponId": "p226",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "china",
@@ -1241,7 +1241,7 @@
       "weaponId": "csls2",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1250,7 +1250,7 @@
       "weaponId": "hj73",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1259,7 +1259,7 @@
       "weaponId": "qbu88",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1268,7 +1268,7 @@
       "weaponId": "qbz95",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1277,7 +1277,7 @@
       "weaponId": "qbz95_1",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1286,7 +1286,7 @@
       "weaponId": "qsz92g",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1295,7 +1295,7 @@
       "weaponId": "type80_mg",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1304,7 +1304,7 @@
       "weaponId": "type85_sniper",
       "tier": 6,
       "tokenPrice": 12,
-      "reputation": 35
+      "reputation": 25
     },
     {
       "factionId": "china",
@@ -1313,7 +1313,7 @@
       "weaponId": "hj8",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "china",
@@ -1322,7 +1322,7 @@
       "weaponId": "qbu10",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "china",
@@ -1331,7 +1331,7 @@
       "weaponId": "qbz03",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "china",
@@ -1340,7 +1340,7 @@
       "weaponId": "qbz191",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "china",
@@ -1349,7 +1349,7 @@
       "weaponId": "type80",
       "tier": 7,
       "tokenPrice": 18,
-      "reputation": 50
+      "reputation": 30
     },
     {
       "factionId": "china",
@@ -1358,7 +1358,7 @@
       "weaponId": "cslr4",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "china",
@@ -1367,7 +1367,7 @@
       "weaponId": "hj12",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "china",
@@ -1376,7 +1376,7 @@
       "weaponId": "np22",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "china",
@@ -1385,7 +1385,7 @@
       "weaponId": "qjy88",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     },
     {
       "factionId": "china",
@@ -1394,7 +1394,7 @@
       "weaponId": "type97",
       "tier": 8,
       "tokenPrice": 25,
-      "reputation": 70
+      "reputation": 40
     }
   ]
 }

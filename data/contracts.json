@@ -648,7 +648,6 @@
       "minLevel": 2,
       "factionId": "traders_guild",
       "minFactionReputation": 0,
-      "professionPoints": 0,
       "cooldownMinutes": 40,
       "rewards": {
         "money": 150,
@@ -677,8 +676,8 @@
       "qty": 5,
       "minLevel": 2,
       "factionId": "traders_guild",
-      "minFactionReputation": 10,
-      "professionPoints": 0,
+      "minFactionReputation": 25,
+      "professionPoints": 2,
       "cooldownMinutes": 45,
       "rewards": {
         "money": 125,
@@ -686,7 +685,7 @@
         "reputations": [
           {
             "factionId": "traders_guild",
-            "amount": 3
+            "amount": 8
           },
           {
             "factionId": "europe",
@@ -695,7 +694,9 @@
         ],
         "items": []
       },
-      "destinationId": "rusty_key"
+      "destinationId": "rusty_key",
+      "professionId": "trader",
+      "minProfessionRank": 1
     },
     {
       "id": "guild_stalker_pine_scouts",
@@ -708,7 +709,6 @@
       "minLevel": 2,
       "factionId": "free_stalkers",
       "minFactionReputation": 0,
-      "professionPoints": 0,
       "cooldownMinutes": 30,
       "rewards": {
         "money": 160,
@@ -732,8 +732,8 @@
       "qty": 2,
       "minLevel": 2,
       "factionId": "free_stalkers",
-      "minFactionReputation": 10,
-      "professionPoints": 0,
+      "minFactionReputation": 25,
+      "professionPoints": 2,
       "cooldownMinutes": 40,
       "rewards": {
         "money": 210,
@@ -741,11 +741,13 @@
         "reputations": [
           {
             "factionId": "free_stalkers",
-            "amount": 3
+            "amount": 8
           }
         ],
         "items": []
-      }
+      },
+      "professionId": "stalker",
+      "minProfessionRank": 1
     },
     {
       "id": "guild_assassin_soviet",
@@ -758,7 +760,6 @@
       "minLevel": 2,
       "factionId": "assassins_guild",
       "minFactionReputation": 0,
-      "professionPoints": 0,
       "cooldownMinutes": 60,
       "rewards": {
         "money": 260,
@@ -784,7 +785,6 @@
       "minLevel": 2,
       "factionId": "assassins_guild",
       "minFactionReputation": 0,
-      "professionPoints": 0,
       "cooldownMinutes": 60,
       "rewards": {
         "money": 260,
@@ -809,8 +809,8 @@
       "qty": 3,
       "minLevel": 2,
       "factionId": "assassins_guild",
-      "minFactionReputation": 10,
-      "professionPoints": 0,
+      "minFactionReputation": 25,
+      "professionPoints": 2,
       "cooldownMinutes": 60,
       "rewards": {
         "money": 280,
@@ -818,12 +818,14 @@
         "reputations": [
           {
             "factionId": "assassins_guild",
-            "amount": 4
+            "amount": 8
           }
         ],
         "items": []
       },
-      "forcedEncounterFactionId": "europe"
+      "forcedEncounterFactionId": "europe",
+      "professionId": "mercenary",
+      "minProfessionRank": 1
     },
     {
       "id": "guild_assassin_china",
@@ -835,8 +837,8 @@
       "qty": 3,
       "minLevel": 2,
       "factionId": "assassins_guild",
-      "minFactionReputation": 10,
-      "professionPoints": 0,
+      "minFactionReputation": 25,
+      "professionPoints": 2,
       "cooldownMinutes": 60,
       "rewards": {
         "money": 280,
@@ -844,12 +846,14 @@
         "reputations": [
           {
             "factionId": "assassins_guild",
-            "amount": 4
+            "amount": 8
           }
         ],
         "items": []
       },
-      "forcedEncounterFactionId": "china"
+      "forcedEncounterFactionId": "china",
+      "professionId": "mercenary",
+      "minProfessionRank": 1
     },
     {
       "id": "guild_diy_turret_circuit",
@@ -912,7 +916,7 @@
       "qty": 4,
       "minLevel": 3,
       "factionId": "diy_guild",
-      "minFactionReputation": 10,
+      "minFactionReputation": 25,
       "cooldownMinutes": 50,
       "rewards": {
         "money": 60,
@@ -920,11 +924,14 @@
         "reputations": [
           {
             "factionId": "diy_guild",
-            "amount": 4
+            "amount": 8
           }
         ],
         "items": []
-      }
+      },
+      "professionId": "engineer",
+      "minProfessionRank": 1,
+      "professionPoints": 2
     },
     {
       "id": "guild_diy_truck_plating",
@@ -937,7 +944,7 @@
       "qty": 8,
       "minLevel": 4,
       "factionId": "diy_guild",
-      "minFactionReputation": 10,
+      "minFactionReputation": 25,
       "cooldownMinutes": 55,
       "rewards": {
         "money": 80,
@@ -945,11 +952,14 @@
         "reputations": [
           {
             "factionId": "diy_guild",
-            "amount": 4
+            "amount": 8
           }
         ],
         "items": []
-      }
+      },
+      "professionId": "engineer",
+      "minProfessionRank": 1,
+      "professionPoints": 2
     }
   ]
 }

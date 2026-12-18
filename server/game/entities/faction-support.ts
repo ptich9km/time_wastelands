@@ -4,7 +4,7 @@
 
 import type Database from 'better-sqlite3';
 import type { BattleState } from '../battle/state';
-import { getReputation } from '../../db/faction-repo';
+import { getReputation, REPUTATION_MAX } from '../../db/faction-repo';
 import { t, type Lang } from '../../i18n';
 import {
   FACTIONS,
@@ -68,7 +68,10 @@ export function resolveFactionSupport(
   if (!chosen) return null;
   const reputation = getReputation(db, chosen.id);
   if (reputation < 0) return null;
-  const chance = Math.min(0.6, Math.max(0, 0.1 + (reputation / 100) * 0.5));
+  const chance = Math.min(
+    0.6,
+    Math.max(0, 0.1 + (reputation / Math.max(1, REPUTATION_MAX)) * 0.5),
+  );
   if (rng() >= chance) return null;
   return {
     factionId: chosen.id,

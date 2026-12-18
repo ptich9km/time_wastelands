@@ -11,7 +11,7 @@ import { updateCharacter } from '../server/db/character-repo';
 import { getShop, } from '../server/db/shop-repo';
 import { insertLot, listLots } from '../server/db/shop-lot-repo';
 import { addItem, equipItem, getInventory } from '../server/db/inventory-repo';
-import { addReputation } from '../server/db/faction-repo';
+import { setReputation } from '../server/db/faction-repo';
 import { getCharacter } from '../server/game/entities/character';
 import { startBattle } from '../server/game/battle/service';
 import { syncAfterBattle } from '../server/game/battle/sync';
@@ -55,7 +55,7 @@ function makeDb(): Database.Database {
     per: 20,
     intel: 20,
   });
-  addReputation(db, 'soviet', 100);
+  setReputation(db, 'soviet', 100);
   return db;
 }
 

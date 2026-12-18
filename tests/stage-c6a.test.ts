@@ -195,7 +195,7 @@ describe('canCraft', () => {
     }
   });
 
-  it('caravan_stop is a camp with a workshop (crafting flag)', () => {
+  it('caravan_stop is a city with a workshop (crafting flag)', () => {
     updateCharacter(db, { id: 1, location_id: 'caravan_stop' });
     addItem(db, 'bandage', 2);
     addItem(db, 'chemicals', 1);

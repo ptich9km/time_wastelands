@@ -370,7 +370,7 @@ describe('v0.26 city services', () => {
     await app.close();
   });
 
-  it('the caravan stop runs a bank and a workshop without being a city', async () => {
+  it('the China capital caravan_stop is a full city hub', async () => {
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData);
@@ -381,9 +381,11 @@ describe('v0.26 city services', () => {
     const caravan = res
       .json()
       .locations.find((location: { id: string }) => location.id === 'caravan_stop');
+    expect(caravan.type).toBe('city');
     expect(caravan.services.bank).toBe(true);
     expect(caravan.services.workshop).toBe(true);
-    expect(caravan.services.arena).toBe(false);
+    expect(caravan.services.hospital).toBe(true);
+    expect(caravan.services.arena).toBe(true);
 
     db.prepare('UPDATE characters SET location_id = ? WHERE id = ?').run(
       'caravan_stop',

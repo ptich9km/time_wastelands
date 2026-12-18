@@ -20,7 +20,7 @@ vi.mock('../client/js/i18n.js', () => ({
   t: (key) => key,
 }));
 
-import { renderQuests } from '../client/js/screens/quests.js';
+import { questErrorText, renderQuests } from '../client/js/screens/quests.js';
 
 const quest = (id, canStart, reason) => ({
   questId: id,
@@ -40,6 +40,13 @@ const quest = (id, canStart, reason) => ({
 function settle() {
   return new Promise((resolve) => setTimeout(resolve, 0));
 }
+
+describe('quest reward capacity errors', () => {
+  it('maps inventory_full and needs_backpack to localized quest errors', () => {
+    expect(questErrorText('inventory_full')).toBe('ui.quest.error.inventory_full');
+    expect(questErrorText('needs_backpack')).toBe('ui.quest.error.needs_backpack');
+  });
+});
 
 beforeEach(() => {
   document.body.innerHTML = '<section id="root"></section>';

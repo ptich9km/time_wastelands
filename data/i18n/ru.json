@@ -2997,7 +2997,7 @@
   "ui.faction.neutral": "Нейтрал",
   "ui.faction.neutral_desc": "Ты не связан ни с одной фракцией. Все двери открыты, но никто не считает тебя своим.",
   "ui.faction.reputation": "Репутация: {rep}",
-  "ui.faction.subtitle": "Выбери сторону или оставайся нейтралом. Фракции и кружки открывают свои задания, арсенал и контракты.",
+  "ui.faction.subtitle": "Выбери сторону или оставайся нейтралом. Фракции открывают задания, арсенал и контракты, а в кружки любой персонаж может записаться за 15 армейских жетонов.",
   "ui.faction.title": "Фракции и кружки",
   "ui.feed.activity_created": "Мир: {title} — {location}.",
   "ui.feed.activity_joined": "{who} откликнулся на «{title}» в {location}.",
@@ -5920,5 +5920,16 @@
   "battle.log.gauss_uncharged": "{weapon} без заряда: урон снижен.",
   "recipe.craft_ammo_rail.name": "Собрать 2 мм ЭМ-патроны",
   "recipe.craft_ammo_rail.desc": "Электромагнитные патроны для гаусс-оружия: электроника и стальные слитки.",
-  "ui.lab.error.not_in_city": "Покупать чертежи можно только в городе."
+  "ui.lab.error.not_in_city": "Покупать чертежи можно только в городе.",
+  "ui.faction.error.guild_already_member": "Ты уже записан в этот кружок.",
+  "ui.faction.error.not_enough_money": "Не хватает армейских жетонов на вступление в кружок.",
+  "ui.faction.guild_join": "Записаться",
+  "ui.faction.guild_join_cost": "Вступление: {cost} армейских жетонов",
+  "ui.faction.guild_member": "Ты записан в этот кружок",
+  "ui.contract.reason.guild_member": "Нужно вступить в кружок.",
+  "ui.contract.error.guild_member": "Нужно вступить в кружок.",
+  "npc.robot_helper_caravan_stop.name": "Робот-помощник «Интеграл-М»",
+  "ui.faction.reputation_hint": "Первые очки репутации даются легко, но чем выше стендинг, тем медленнее он растёт (кривая как в X4: высокий уровень — долгий путь).",
+  "ui.quest.error.inventory_full": "Инвентарь полон — освободите место для награды.",
+  "ui.quest.error.needs_backpack": "Для награды нужен рюкзак."
 }

@@ -1453,7 +1453,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "pm_pistol",
@@ -1493,7 +1493,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 5
+      "factionRep": 2
     },
     {
       "id": "psm_pistol",
@@ -1533,7 +1533,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "aps_pistol",
@@ -1574,7 +1574,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 25
+      "factionRep": 12
     },
     {
       "id": "gsh18",
@@ -1614,7 +1614,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 30
+      "factionRep": 14
     },
     {
       "id": "pya",
@@ -1654,7 +1654,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 30
+      "factionRep": 14
     },
     {
       "id": "lebedev_pl15",
@@ -1694,7 +1694,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "ppsh41",
@@ -1734,7 +1734,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 20
+      "factionRep": 9
     },
     {
       "id": "pps43",
@@ -1774,7 +1774,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 15
+      "factionRep": 7
     },
     {
       "id": "bizon",
@@ -1814,7 +1814,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 20
+      "factionRep": 9
     },
     {
       "id": "pp2000",
@@ -1854,7 +1854,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 25
+      "factionRep": 12
     },
     {
       "id": "sr2m",
@@ -1894,7 +1894,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "ak47",
@@ -1935,7 +1935,7 @@
         "classic",
         "faction:soviet"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "akm",
@@ -1976,7 +1976,7 @@
         "classic",
         "faction:soviet"
       ],
-      "factionRep": 40
+      "factionRep": 19
     },
     {
       "id": "ak74",
@@ -2016,7 +2016,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 50
+      "factionRep": 24
     },
     {
       "id": "aks74u",
@@ -2057,7 +2057,7 @@
         "compact",
         "faction:soviet"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "sks",
@@ -2097,7 +2097,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 25
+      "factionRep": 12
     },
     {
       "id": "svt40",
@@ -2137,7 +2137,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 45
+      "factionRep": 21
     },
     {
       "id": "an94",
@@ -2178,7 +2178,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "aek971",
@@ -2219,7 +2219,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 60
+      "factionRep": 28
     },
     {
       "id": "ak12",
@@ -2260,7 +2260,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "a545",
@@ -2301,7 +2301,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 70
+      "factionRep": 33
     },
     {
       "id": "mosin",
@@ -2342,7 +2342,7 @@
         "imperial",
         "faction:soviet"
       ],
-      "factionRep": 30
+      "factionRep": 14
     },
     {
       "id": "svd",
@@ -2384,7 +2384,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 55
+      "factionRep": 26
     },
     {
       "id": "svds",
@@ -2426,7 +2426,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 60
+      "factionRep": 28
     },
     {
       "id": "vss",
@@ -2469,7 +2469,7 @@
         "suppressed",
         "faction:soviet"
       ],
-      "factionRep": 60
+      "factionRep": 28
     },
     {
       "id": "osv96",
@@ -2512,7 +2512,7 @@
         "heavy",
         "faction:soviet"
       ],
-      "factionRep": 85
+      "factionRep": 40
     },
     {
       "id": "rpk",
@@ -2552,7 +2552,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 45
+      "factionRep": 21
     },
     {
       "id": "pkm",
@@ -2592,7 +2592,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 60
+      "factionRep": 28
     },
     {
       "id": "pecheneg",
@@ -2632,7 +2632,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "kord",
@@ -2673,7 +2673,7 @@
         "heavy",
         "faction:soviet"
       ],
-      "factionRep": 85
+      "factionRep": 40
     },
     {
       "id": "nsv",
@@ -2714,7 +2714,7 @@
         "heavy",
         "faction:soviet"
       ],
-      "factionRep": 85
+      "factionRep": 40
     },
     {
       "id": "toz34",
@@ -2753,7 +2753,7 @@
         "soviet",
         "faction:soviet"
       ],
-      "factionRep": 5,
+      "factionRep": 2,
       "pellets": 8
     },
     {
@@ -2794,7 +2794,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 35,
+      "factionRep": 16,
       "pellets": 8
     },
     {
@@ -2835,7 +2835,7 @@
         "russian",
         "faction:soviet"
       ],
-      "factionRep": 45,
+      "factionRep": 21,
       "pellets": 8
     },
     {
@@ -2978,7 +2978,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 5,
+      "factionRep": 2,
       "requirements": {
         "level": 2
       },
@@ -3016,7 +3016,7 @@
       "charges": 17,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 7,
+      "factionRep": 3,
       "requirements": {
         "level": 3
       },
@@ -3054,7 +3054,7 @@
       "charges": 7,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 9,
+      "factionRep": 4,
       "requirements": {
         "level": 3
       },
@@ -3092,7 +3092,7 @@
       "charges": 6,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 11,
+      "factionRep": 5,
       "requirements": {
         "level": 4
       },
@@ -3130,7 +3130,7 @@
       "charges": 6,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 13,
+      "factionRep": 6,
       "requirements": {
         "level": 5
       },
@@ -3168,7 +3168,7 @@
       "charges": 7,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 5
       },
@@ -3206,7 +3206,7 @@
       "charges": 12,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 6
       },
@@ -3244,7 +3244,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 20,
+      "factionRep": 9,
       "requirements": {
         "level": 7
       },
@@ -3282,7 +3282,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 2,
-      "factionRep": 23,
+      "factionRep": 11,
       "requirements": {
         "level": 7
       },
@@ -3320,7 +3320,7 @@
       "charges": 32,
       "ammoType": "light",
       "burst": 4,
-      "factionRep": 26,
+      "factionRep": 12,
       "requirements": {
         "level": 10
       },
@@ -3358,7 +3358,7 @@
       "charges": 32,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 29,
+      "factionRep": 14,
       "requirements": {
         "level": 13
       },
@@ -3396,7 +3396,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 4,
-      "factionRep": 32,
+      "factionRep": 15,
       "requirements": {
         "level": 16
       },
@@ -3434,7 +3434,7 @@
       "charges": 8,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 30,
+      "factionRep": 14,
       "requirements": {
         "level": 10
       },
@@ -3472,7 +3472,7 @@
       "charges": 15,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 32,
+      "factionRep": 15,
       "requirements": {
         "level": 7
       },
@@ -3510,7 +3510,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 34,
+      "factionRep": 16,
       "requirements": {
         "level": 10
       },
@@ -3548,7 +3548,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 36,
+      "factionRep": 17,
       "requirements": {
         "level": 13
       },
@@ -3586,7 +3586,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 38,
+      "factionRep": 18,
       "requirements": {
         "level": 13
       },
@@ -3624,7 +3624,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 40,
+      "factionRep": 19,
       "requirements": {
         "level": 16
       },
@@ -3662,7 +3662,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 42,
+      "factionRep": 20,
       "requirements": {
         "level": 16
       },
@@ -3700,7 +3700,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 44,
+      "factionRep": 21,
       "requirements": {
         "level": 19
       },
@@ -3738,7 +3738,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 46,
+      "factionRep": 22,
       "requirements": {
         "level": 19
       },
@@ -3776,7 +3776,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 48,
+      "factionRep": 23,
       "requirements": {
         "level": 22
       },
@@ -3814,7 +3814,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 50,
+      "factionRep": 24,
       "requirements": {
         "level": 14
       },
@@ -3852,7 +3852,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 55,
+      "factionRep": 26,
       "requirements": {
         "level": 16
       },
@@ -3890,7 +3890,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 60,
+      "factionRep": 28,
       "requirements": {
         "level": 16
       },
@@ -3928,7 +3928,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 65,
+      "factionRep": 31,
       "requirements": {
         "level": 19
       },
@@ -3966,7 +3966,7 @@
       "charges": 10,
       "ammoType": "heavy",
       "burst": 1,
-      "factionRep": 70,
+      "factionRep": 33,
       "requirements": {
         "level": 22
       },
@@ -4004,7 +4004,7 @@
       "charges": 20,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 55,
+      "factionRep": 26,
       "requirements": {
         "level": 12
       },
@@ -4042,7 +4042,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 61,
+      "factionRep": 29,
       "requirements": {
         "level": 14
       },
@@ -4080,7 +4080,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 67,
+      "factionRep": 32,
       "requirements": {
         "level": 14
       },
@@ -4118,7 +4118,7 @@
       "charges": 50,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 73,
+      "factionRep": 34,
       "requirements": {
         "level": 16
       },
@@ -4156,7 +4156,7 @@
       "charges": 50,
       "ammoType": "heavy",
       "burst": 2,
-      "factionRep": 79,
+      "factionRep": 37,
       "requirements": {
         "level": 22
       },
@@ -4194,7 +4194,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 5,
+      "factionRep": 2,
       "requirements": {
         "level": 1
       },
@@ -4233,7 +4233,7 @@
       "charges": 6,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 10,
+      "factionRep": 5,
       "requirements": {
         "level": 7
       },
@@ -4272,7 +4272,7 @@
       "charges": 8,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 10
       },
@@ -4311,7 +4311,7 @@
       "charges": 8,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 5,
+      "factionRep": 2,
       "requirements": {
         "level": 2
       },
@@ -4349,7 +4349,7 @@
       "charges": 7,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 7,
+      "factionRep": 3,
       "requirements": {
         "level": 3
       },
@@ -4387,7 +4387,7 @@
       "charges": 13,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 9,
+      "factionRep": 4,
       "requirements": {
         "level": 3
       },
@@ -4425,7 +4425,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 11,
+      "factionRep": 5,
       "requirements": {
         "level": 4
       },
@@ -4463,7 +4463,7 @@
       "charges": 17,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 13,
+      "factionRep": 6,
       "requirements": {
         "level": 5
       },
@@ -4501,7 +4501,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 5
       },
@@ -4539,7 +4539,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 6
       },
@@ -4577,7 +4577,7 @@
       "charges": 32,
       "ammoType": "light",
       "burst": 2,
-      "factionRep": 20,
+      "factionRep": 9,
       "requirements": {
         "level": 7
       },
@@ -4615,7 +4615,7 @@
       "charges": 32,
       "ammoType": "light",
       "burst": 2,
-      "factionRep": 23,
+      "factionRep": 11,
       "requirements": {
         "level": 7
       },
@@ -4653,7 +4653,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 26,
+      "factionRep": 12,
       "requirements": {
         "level": 10
       },
@@ -4691,7 +4691,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 4,
-      "factionRep": 29,
+      "factionRep": 14,
       "requirements": {
         "level": 13
       },
@@ -4729,7 +4729,7 @@
       "charges": 50,
       "ammoType": "light",
       "burst": 4,
-      "factionRep": 32,
+      "factionRep": 15,
       "requirements": {
         "level": 16
       },
@@ -4767,7 +4767,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 30,
+      "factionRep": 14,
       "requirements": {
         "level": 10
       },
@@ -4805,7 +4805,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 32,
+      "factionRep": 15,
       "requirements": {
         "level": 7
       },
@@ -4843,7 +4843,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 34,
+      "factionRep": 16,
       "requirements": {
         "level": 10
       },
@@ -4881,7 +4881,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 36,
+      "factionRep": 17,
       "requirements": {
         "level": 13
       },
@@ -4919,7 +4919,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 38,
+      "factionRep": 18,
       "requirements": {
         "level": 13
       },
@@ -4957,7 +4957,7 @@
       "charges": 25,
       "ammoType": "medium",
       "burst": 4,
-      "factionRep": 40,
+      "factionRep": 19,
       "requirements": {
         "level": 16
       },
@@ -4995,7 +4995,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 42,
+      "factionRep": 20,
       "requirements": {
         "level": 16
       },
@@ -5033,7 +5033,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 44,
+      "factionRep": 21,
       "requirements": {
         "level": 19
       },
@@ -5071,7 +5071,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 46,
+      "factionRep": 22,
       "requirements": {
         "level": 19
       },
@@ -5109,7 +5109,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 48,
+      "factionRep": 23,
       "requirements": {
         "level": 22
       },
@@ -5147,7 +5147,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 50,
+      "factionRep": 24,
       "requirements": {
         "level": 14
       },
@@ -5185,7 +5185,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 55,
+      "factionRep": 26,
       "requirements": {
         "level": 16
       },
@@ -5223,7 +5223,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 60,
+      "factionRep": 28,
       "requirements": {
         "level": 16
       },
@@ -5261,7 +5261,7 @@
       "charges": 5,
       "ammoType": "heavy",
       "burst": 1,
-      "factionRep": 65,
+      "factionRep": 31,
       "requirements": {
         "level": 19
       },
@@ -5299,7 +5299,7 @@
       "charges": 5,
       "ammoType": "heavy",
       "burst": 1,
-      "factionRep": 70,
+      "factionRep": 33,
       "requirements": {
         "level": 22
       },
@@ -5337,7 +5337,7 @@
       "charges": 50,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 55,
+      "factionRep": 26,
       "requirements": {
         "level": 12
       },
@@ -5375,7 +5375,7 @@
       "charges": 50,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 61,
+      "factionRep": 29,
       "requirements": {
         "level": 14
       },
@@ -5413,7 +5413,7 @@
       "charges": 50,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 67,
+      "factionRep": 32,
       "requirements": {
         "level": 14
       },
@@ -5451,7 +5451,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 73,
+      "factionRep": 34,
       "requirements": {
         "level": 16
       },
@@ -5489,7 +5489,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 79,
+      "factionRep": 37,
       "requirements": {
         "level": 22
       },
@@ -5527,7 +5527,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 5,
+      "factionRep": 2,
       "requirements": {
         "level": 1
       },
@@ -5566,7 +5566,7 @@
       "charges": 6,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 10,
+      "factionRep": 5,
       "requirements": {
         "level": 7
       },
@@ -5605,7 +5605,7 @@
       "charges": 8,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 10
       },
@@ -5644,7 +5644,7 @@
       "charges": 8,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 5,
+      "factionRep": 2,
       "requirements": {
         "level": 2
       },
@@ -5682,7 +5682,7 @@
       "charges": 7,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 7,
+      "factionRep": 3,
       "requirements": {
         "level": 3
       },
@@ -5720,7 +5720,7 @@
       "charges": 8,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 9,
+      "factionRep": 4,
       "requirements": {
         "level": 3
       },
@@ -5758,7 +5758,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 11,
+      "factionRep": 5,
       "requirements": {
         "level": 4
       },
@@ -5796,7 +5796,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 13,
+      "factionRep": 6,
       "requirements": {
         "level": 5
       },
@@ -5834,7 +5834,7 @@
       "charges": 10,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 5
       },
@@ -5872,7 +5872,7 @@
       "charges": 15,
       "ammoType": "light",
       "burst": 1,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 6
       },
@@ -5910,7 +5910,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 20,
+      "factionRep": 9,
       "requirements": {
         "level": 7
       },
@@ -5948,7 +5948,7 @@
       "charges": 20,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 23,
+      "factionRep": 11,
       "requirements": {
         "level": 7
       },
@@ -5986,7 +5986,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 26,
+      "factionRep": 12,
       "requirements": {
         "level": 10
       },
@@ -6024,7 +6024,7 @@
       "charges": 50,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 29,
+      "factionRep": 14,
       "requirements": {
         "level": 13
       },
@@ -6062,7 +6062,7 @@
       "charges": 30,
       "ammoType": "light",
       "burst": 3,
-      "factionRep": 32,
+      "factionRep": 15,
       "requirements": {
         "level": 16
       },
@@ -6100,7 +6100,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 30,
+      "factionRep": 14,
       "requirements": {
         "level": 10
       },
@@ -6138,7 +6138,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 32,
+      "factionRep": 15,
       "requirements": {
         "level": 7
       },
@@ -6176,7 +6176,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 34,
+      "factionRep": 16,
       "requirements": {
         "level": 10
       },
@@ -6214,7 +6214,7 @@
       "charges": 20,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 36,
+      "factionRep": 17,
       "requirements": {
         "level": 13
       },
@@ -6252,7 +6252,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 38,
+      "factionRep": 18,
       "requirements": {
         "level": 13
       },
@@ -6290,7 +6290,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 40,
+      "factionRep": 19,
       "requirements": {
         "level": 16
       },
@@ -6328,7 +6328,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 42,
+      "factionRep": 20,
       "requirements": {
         "level": 16
       },
@@ -6366,7 +6366,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 44,
+      "factionRep": 21,
       "requirements": {
         "level": 19
       },
@@ -6404,7 +6404,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 3,
-      "factionRep": 46,
+      "factionRep": 22,
       "requirements": {
         "level": 19
       },
@@ -6442,7 +6442,7 @@
       "charges": 30,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 48,
+      "factionRep": 23,
       "requirements": {
         "level": 22
       },
@@ -6480,7 +6480,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 50,
+      "factionRep": 24,
       "requirements": {
         "level": 14
       },
@@ -6518,7 +6518,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 55,
+      "factionRep": 26,
       "requirements": {
         "level": 16
       },
@@ -6556,7 +6556,7 @@
       "charges": 10,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 60,
+      "factionRep": 28,
       "requirements": {
         "level": 16
       },
@@ -6594,7 +6594,7 @@
       "charges": 5,
       "ammoType": "heavy",
       "burst": 1,
-      "factionRep": 65,
+      "factionRep": 31,
       "requirements": {
         "level": 19
       },
@@ -6632,7 +6632,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 1,
-      "factionRep": 70,
+      "factionRep": 33,
       "requirements": {
         "level": 22
       },
@@ -6670,7 +6670,7 @@
       "charges": 50,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 55,
+      "factionRep": 26,
       "requirements": {
         "level": 12
       },
@@ -6708,7 +6708,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 61,
+      "factionRep": 29,
       "requirements": {
         "level": 14
       },
@@ -6746,7 +6746,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 67,
+      "factionRep": 32,
       "requirements": {
         "level": 14
       },
@@ -6784,7 +6784,7 @@
       "charges": 100,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 73,
+      "factionRep": 34,
       "requirements": {
         "level": 16
       },
@@ -6822,7 +6822,7 @@
       "charges": 200,
       "ammoType": "heavy",
       "burst": 3,
-      "factionRep": 79,
+      "factionRep": 37,
       "requirements": {
         "level": 22
       },
@@ -6860,7 +6860,7 @@
       "charges": 5,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 5,
+      "factionRep": 2,
       "requirements": {
         "level": 1
       },
@@ -6899,7 +6899,7 @@
       "charges": 6,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 10,
+      "factionRep": 5,
       "requirements": {
         "level": 7
       },
@@ -6938,7 +6938,7 @@
       "charges": 8,
       "ammoType": "medium",
       "burst": 2,
-      "factionRep": 15,
+      "factionRep": 7,
       "requirements": {
         "level": 10
       },
@@ -16611,7 +16611,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 5
+      "factionRep": 2
     },
     {
       "id": "rpg7",
@@ -16652,7 +16652,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "rpg18",
@@ -16693,7 +16693,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "rpg22",
@@ -16734,7 +16734,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 20
+      "factionRep": 9
     },
     {
       "id": "rpg26",
@@ -16775,7 +16775,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "rpg29",
@@ -16816,7 +16816,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 50
+      "factionRep": 24
     },
     {
       "id": "rpg30",
@@ -16857,7 +16857,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "rpg32",
@@ -16898,7 +16898,7 @@
         "launcher",
         "faction:soviet"
       ],
-      "factionRep": 80
+      "factionRep": 38
     },
     {
       "id": "m9a1",
@@ -16939,7 +16939,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 5
+      "factionRep": 2
     },
     {
       "id": "m20",
@@ -16980,7 +16980,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "m72",
@@ -17021,7 +17021,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "m67",
@@ -17062,7 +17062,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 20
+      "factionRep": 9
     },
     {
       "id": "m202",
@@ -17103,7 +17103,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "smaw",
@@ -17144,7 +17144,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 50
+      "factionRep": 24
     },
     {
       "id": "javelin",
@@ -17185,7 +17185,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "m3maaws",
@@ -17226,7 +17226,7 @@
         "launcher",
         "faction:usa"
       ],
-      "factionRep": 80
+      "factionRep": 38
     },
     {
       "id": "cgm1",
@@ -17267,7 +17267,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 5
+      "factionRep": 2
     },
     {
       "id": "pf44",
@@ -17308,7 +17308,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "armbrust",
@@ -17349,7 +17349,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "lracf1",
@@ -17390,7 +17390,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 20
+      "factionRep": 9
     },
     {
       "id": "apilas",
@@ -17431,7 +17431,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "pf3",
@@ -17472,7 +17472,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 50
+      "factionRep": 24
     },
     {
       "id": "eryx",
@@ -17513,7 +17513,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "nlaw",
@@ -17554,7 +17554,7 @@
         "launcher",
         "faction:europe"
       ],
-      "factionRep": 80
+      "factionRep": 38
     },
     {
       "id": "type56_rpg",
@@ -17595,7 +17595,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 5
+      "factionRep": 2
     },
     {
       "id": "type69_rpg",
@@ -17636,7 +17636,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "type65_rr",
@@ -17677,7 +17677,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 10
+      "factionRep": 5
     },
     {
       "id": "pf89",
@@ -17718,7 +17718,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 20
+      "factionRep": 9
     },
     {
       "id": "pf98",
@@ -17759,7 +17759,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 35
+      "factionRep": 16
     },
     {
       "id": "hj73",
@@ -17800,7 +17800,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 50
+      "factionRep": 24
     },
     {
       "id": "hj8",
@@ -17841,7 +17841,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 65
+      "factionRep": 31
     },
     {
       "id": "hj12",
@@ -17882,7 +17882,7 @@
         "launcher",
         "faction:china"
       ],
-      "factionRep": 80
+      "factionRep": 38
     },
     {
       "id": "gauss_magnum",

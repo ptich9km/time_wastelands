@@ -3,13 +3,22 @@
 
 import type { FastifyInstance } from 'fastify';
 import { getCharacter } from '../game/entities/character';
-import { REPUTATION_MAX, getMembership, setMembership } from '../db/faction-repo';
+import { updateCharacter } from '../db/character-repo';
+import {
+  REPUTATION_MAX,
+  addGuildMembership,
+  getGuildMembershipIds,
+  getMembership,
+  isGuildMember,
+  setMembership,
+} from '../db/faction-repo';
 import { buildBattleState, FIELD_MAP_SIZE } from '../game/battle/start';
 import { createBattle, getActiveBattleForParticipant } from '../db/battle-repo';
 import { getCharacterPerkBonuses } from '../game/entities/perk';
 import { getActiveMissionRun } from '../game/entities/mission';
 import {
   FACTIONS,
+  GUILD_JOIN_COST,
   findRoadEncounterNpc,
   getFaction,
   getFactionStates,
@@ -110,6 +119,8 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
     if (!character) return reply.status(404).send({ error: 'no_character' });
     return {
       membership: getMembership(app.db),
+      guildMemberships: getGuildMembershipIds(app.db),
+      guildJoinCost: GUILD_JOIN_COST,
       factions: getFactionStates(app.db),
       reputationMax: REPUTATION_MAX,
       // v0.31: front tokens are earned by killing the faction's enemy; heat is
@@ -140,7 +151,27 @@ export async function factionRoutes(app: FastifyInstance): Promise<void> {
     const faction = getFaction(factionId);
     if (!faction) return reply.status(400).send({ error: 'unknown_faction' });
     if (faction.kind === 'guild') {
-      return reply.status(400).send({ error: 'guild_not_joinable' });
+      if (isGuildMember(app.db, factionId)) {
+        return reply.status(400).send({ error: 'guild_already_member' });
+      }
+      if (character.money < GUILD_JOIN_COST) {
+        return reply.status(400).send({ error: 'not_enough_money' });
+      }
+      app.db.transaction(() => {
+        addGuildMembership(app.db, factionId);
+        updateCharacter(app.db, {
+          id: character.id,
+          money: character.money - GUILD_JOIN_COST,
+        });
+      })();
+      return {
+        character: getCharacter(app.db),
+        factions: getFactionStates(app.db),
+        membership: getMembership(app.db),
+        guildMemberships: getGuildMembershipIds(app.db),
+        guildJoinCost: GUILD_JOIN_COST,
+        reputationMax: REPUTATION_MAX,
+      };
     }
     if (getMembership(app.db)) return reply.status(400).send({ error: 'already_member' });
     if (character.location_id !== faction.baseLocationId) {

@@ -321,9 +321,10 @@ export function getShopBuyContext(
   const importMult = activeImport
     ? 1 - activeImport.discountPercent / 100
     : 1;
-  // Faction control is a reputation discount/markup: +100 rep = 15% cheaper,
-  // -100 rep = 15% more expensive. v0.47: the strategic controller overrides
-  // the static world.json owner, so a captured city changes prices locally.
+  // Faction control is a reputation discount/markup: max positive standing
+  // (+40) = 15% cheaper, min (-100) = 15% more expensive. v0.47: the strategic
+  // controller overrides the static world.json owner, so a captured city
+  // changes prices locally.
   const controllerId = location ? effectiveControllerId(db, location) : null;
   const controller = controllerId ? getFactionStrategy(db, controllerId) : null;
   // v0.49: strategic shortages raise local prices. Surplus does not discount
@@ -338,7 +339,7 @@ export function getShopBuyContext(
   const factionMult = controllerId
     ? Math.min(
         1.15,
-        Math.max(0.85, 1 - getReputation(db, controllerId) * 0.0015),
+        Math.max(0.85, 1 - getReputation(db, controllerId) * (0.15 / 40)),
       )
     : 1;
   // v0.6 enlistment office: rank is an economic reward as well as a perk gate.

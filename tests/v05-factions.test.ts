@@ -10,7 +10,8 @@ import { updateCharacter } from '../server/db/character-repo';
 import { getInventory } from '../server/db/inventory-repo';
 import { buyItem, prepareShopStock } from '../server/game/economy/shop';
 import { getShop, } from '../server/db/shop-repo';
-import { addReputation } from '../server/db/faction-repo';
+import { addReputation, getReputation, setReputation } from '../server/db/faction-repo';
+import { displayStandingFromProgress, STANDING_MAX } from '../server/game/entities/standing';
 import {
   FACTIONS,
   getFactionStates,
@@ -66,11 +67,19 @@ describe('v0.5 factions', () => {
     expect(soviets.contract!.count).toBe(3);
   });
 
-  it('caps reputation at 100 and floors it at -100', () => {
-    addReputation(db, 'soviet', 250);
-    expect(state('soviet').reputation).toBe(100);
+  it('caps standing at 40 and floors it at -100 through the X4 curve', () => {
+    expect(STANDING_MAX).toBe(40);
+    setReputation(db, 'soviet', 250);
+    expect(state('soviet').reputation).toBe(40);
     addReputation(db, 'soviet', -500);
     expect(state('soviet').reputation).toBe(-100);
+
+    setReputation(db, 'soviet', 0);
+    addReputation(db, 'soviet', 250);
+    expect(state('soviet').reputation).toBeGreaterThan(10);
+    expect(state('soviet').reputation).toBeLessThan(40);
+    addReputation(db, 'soviet', 100000);
+    expect(state('soviet').reputation).toBe(40);
   });
 
   it('loses reputation with the victim and advances the enemy contract', () => {
@@ -88,7 +97,7 @@ describe('v0.5 factions', () => {
     recordFactionAttack(db, 'usa');
     recordFactionAttack(db, 'usa');
     const soviets = state('soviet');
-    expect(soviets.reputation).toBe(20);
+    expect(soviets.reputation).toBe(displayStandingFromProgress(20, 'soviet'));
     expect(soviets.contract!.progress).toBe(0);
     expect(soviets.contract!.completed).toBe(1);
     expect(state('usa').reputation).toBe(-45);
@@ -111,6 +120,7 @@ describe('v0.5 factions', () => {
     expect(starter.ok).toBe(true);
 
     addReputation(db, 'soviet', 20);
+    expect(getReputation(db, 'soviet')).toBeGreaterThanOrEqual(9);
     const ppsh = buyItem(db, gameData, 'soviet_base_shop', 'ppsh41');
     expect(ppsh.ok).toBe(true);
     expect(getInventory(db).some((row) => row.itemId === 'ppsh41')).toBe(true);
@@ -142,7 +152,7 @@ describe('v0.5 factions', () => {
     expect(shopAfter.items.find((i: { itemId: string }) => i.itemId === 'ppsh41').unlocked)
       .toBe(true);
     expect(shopAfter.factions.find((f: { id: string }) => f.id === 'soviet').reputation)
-      .toBe(20);
+      .toBe(displayStandingFromProgress(20, 'soviet'));
     await app.close();
   });
 

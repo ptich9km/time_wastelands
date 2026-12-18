@@ -136,4 +136,56 @@ describe('faction membership panel', () => {
     expect(root.querySelectorAll('.faction-card button')).toHaveLength(0);
     expect(root.querySelector('.faction-card.active').dataset.faction).toBe('soviet');
   });
+
+  it('lets any character join a circle for 15 army tags and marks it joined', async () => {
+    const guild = {
+      id: 'traders_guild',
+      kind: 'guild',
+      nameKey: 'faction.traders_guild.name',
+      icon: '🪙',
+      baseLocationId: 'zarya',
+      reputation: 0,
+      member: false,
+    };
+    api.getFactionState.mockResolvedValue({
+      status: 200,
+      data: {
+        membership: 'soviet',
+        guildMemberships: [],
+        guildJoinCost: 15,
+        available: AVAILABLE,
+        factions: [...FACTIONS, guild],
+      },
+    });
+    api.joinFaction.mockResolvedValue({
+      status: 200,
+      data: {
+        membership: 'soviet',
+        guildMemberships: ['traders_guild'],
+        guildJoinCost: 15,
+        factions: [...FACTIONS, { ...guild, member: true }],
+        character: { id: 1, money: 85 },
+      },
+    });
+    const onCharacterUpdated = vi.fn();
+
+    renderFaction(root, { onCharacterUpdated });
+    await settle();
+
+    const guildCard = root.querySelector('[data-faction="traders_guild"]');
+    expect(guildCard.textContent).toContain(t('ui.faction.guild_join_cost', { cost: 15 }));
+    expect(guildCard.textContent).toContain(t('ui.faction.guild_join'));
+    guildCard.querySelector('button').click();
+    await settle();
+
+    expect(api.joinFaction).toHaveBeenCalledWith('traders_guild');
+    expect(onCharacterUpdated).toHaveBeenCalledWith({ id: 1, money: 85 });
+    const joinedCard = root.querySelector('[data-faction="traders_guild"]');
+    expect(joinedCard.classList.contains('active')).toBe(true);
+    expect(joinedCard.textContent).toContain(t('ui.faction.guild_member'));
+    expect(joinedCard.querySelector('button')).toBeNull();
+    expect(root.querySelector('.faction-neutral').textContent).toContain(
+      `${t('ui.faction.member')}: ${t('faction.soviet.name')}`,
+    );
+  });
 });

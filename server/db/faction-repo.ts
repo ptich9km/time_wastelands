@@ -2,12 +2,19 @@
 
 import type Database from 'better-sqlite3';
 import { activeCharacterId } from './context';
+import {
+  applyStandingDelta,
+  clampStanding,
+  progressFromDisplayStanding,
+  STANDING_MAX,
+  STANDING_MIN,
+} from '../game/entities/standing';
 
-export const REPUTATION_MIN = -100;
-export const REPUTATION_MAX = 100;
+export const REPUTATION_MIN = STANDING_MIN;
+export const REPUTATION_MAX = STANDING_MAX;
 
 function clampReputation(value: number): number {
-  return Math.min(REPUTATION_MAX, Math.max(REPUTATION_MIN, value));
+  return clampStanding(value);
 }
 
 export interface ContractRow {
@@ -38,16 +45,42 @@ export function setReputation(
   value: number,
 ): number {
   const next = clampReputation(value);
+  const progress = progressFromDisplayStanding(next, factionId);
   db.prepare(
-    `INSERT INTO character_reputation (character_id, faction_id, value)
-     VALUES (?, ?, ?)
-     ON CONFLICT(character_id, faction_id) DO UPDATE SET value = excluded.value`,
-  ).run(activeCharacterId(db), factionId, next);
+    `INSERT INTO character_reputation (character_id, faction_id, value, progress)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(character_id, faction_id)
+     DO UPDATE SET value = excluded.value, progress = excluded.progress`,
+  ).run(activeCharacterId(db), factionId, next, progress);
   return next;
 }
 
+export function getReputationProgress(db: Database.Database, factionId: string): number {
+  const row = db
+    .prepare(
+      'SELECT value, progress FROM character_reputation WHERE character_id = ? AND faction_id = ?',
+    )
+    .get(activeCharacterId(db), factionId) as
+    | { value: number; progress: number }
+    | undefined;
+  if (!row) return 0;
+  const value = clampReputation(row.value);
+  return Number.isFinite(row.progress) && (row.progress !== 0 || value === 0)
+    ? row.progress
+    : progressFromDisplayStanding(value, factionId);
+}
+
 export function addReputation(db: Database.Database, factionId: string, delta: number): number {
-  return setReputation(db, factionId, getReputation(db, factionId) + delta);
+  const current = getReputation(db, factionId);
+  const progress = getReputationProgress(db, factionId);
+  const next = applyStandingDelta(factionId, { value: current, progress }, delta);
+  db.prepare(
+    `INSERT INTO character_reputation (character_id, faction_id, value, progress)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(character_id, faction_id)
+     DO UPDATE SET value = excluded.value, progress = excluded.progress`,
+  ).run(activeCharacterId(db), factionId, next.value, next.progress);
+  return next.value;
 }
 
 /**
@@ -114,4 +147,27 @@ export function getMembership(db: Database.Database): string | null {
 export function setMembership(db: Database.Database, factionId: string | null): void {
   db.prepare('UPDATE characters SET faction_id = ? WHERE id = ?')
     .run(factionId, activeCharacterId(db));
+}
+
+export function getGuildMembershipIds(db: Database.Database): string[] {
+  const rows = db
+    .prepare('SELECT guild_id FROM character_guild_memberships WHERE character_id = ? ORDER BY guild_id')
+    .all(activeCharacterId(db)) as Array<{ guild_id: string }>;
+  return rows.map((row) => row.guild_id);
+}
+
+export function isGuildMember(db: Database.Database, guildId: string): boolean {
+  const row = db
+    .prepare(
+      'SELECT 1 AS found FROM character_guild_memberships WHERE character_id = ? AND guild_id = ?',
+    )
+    .get(activeCharacterId(db), guildId) as { found: number } | undefined;
+  return row !== undefined;
+}
+
+export function addGuildMembership(db: Database.Database, guildId: string): void {
+  db.prepare(
+    `INSERT OR IGNORE INTO character_guild_memberships (character_id, guild_id)
+     VALUES (?, ?)`,
+  ).run(activeCharacterId(db), guildId);
 }

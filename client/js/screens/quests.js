@@ -150,6 +150,8 @@ const KNOWN_ERRORS = [
   'faction',
   'choice_required',
   'invalid_choice',
+  'inventory_full',
+  'needs_backpack',
 ];
 
 // v0.21: one shared quest taxonomy for the log, the right-rail tracker and the

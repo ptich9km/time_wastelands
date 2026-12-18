@@ -81,7 +81,7 @@ describe('v0.72 hostile faction cities', () => {
       int: 20,
       end: 20,
       faction_id: 'soviet',
-      location_id: 'old_crossing',
+      location_id: 'south_road',
     });
     const pipe = addItem(db, 'rusty_pipe', 1, null, [], true);
     equipItem(db, getCharacter(db, 1)!, pipe.id, gameData);

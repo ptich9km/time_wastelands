@@ -33,21 +33,21 @@ FICTIONAL = {
 # fictional launchers used at tiers 4-8; tiers 1-3 are extrapolated down.
 TIERS = {
     1: dict(dmg=(24, 36), rng=4, pen=30, charges=1, ap=15, reload=7,
-            weight=6.0, dur=90, price=1800, strength=6, rarity="uncommon", rep=5),
+            weight=6.0, dur=90, price=1800, strength=6, rarity="uncommon", rep=2),
     2: dict(dmg=(30, 45), rng=5, pen=40, charges=1, ap=15, reload=7,
-            weight=6.5, dur=95, price=2600, strength=7, rarity="uncommon", rep=10),
+            weight=6.5, dur=95, price=2600, strength=7, rarity="uncommon", rep=5),
     3: dict(dmg=(36, 54), rng=5, pen=50, charges=1, ap=15, reload=8,
-            weight=7.0, dur=100, price=3400, strength=7, rarity="uncommon", rep=10),
+            weight=7.0, dur=100, price=3400, strength=7, rarity="uncommon", rep=5),
     4: dict(dmg=(40, 60), rng=5, pen=60, charges=1, ap=15, reload=8,
-            weight=8.0, dur=105, price=4800, strength=8, rarity="uncommon", rep=20),
+            weight=8.0, dur=105, price=4800, strength=8, rarity="uncommon", rep=9),
     5: dict(dmg=(52, 78), rng=6, pen=68, charges=1, ap=15, reload=8,
-            weight=9.0, dur=110, price=6800, strength=9, rarity="rare", rep=35),
+            weight=9.0, dur=110, price=6800, strength=9, rarity="rare", rep=16),
     6: dict(dmg=(66, 96), rng=6, pen=78, charges=1, ap=15, reload=9,
-            weight=10.0, dur=115, price=12000, strength=10, rarity="rare", rep=50),
+            weight=10.0, dur=115, price=12000, strength=10, rarity="rare", rep=24),
     7: dict(dmg=(84, 120), rng=7, pen=85, charges=1, ap=15, reload=9,
-            weight=11.0, dur=120, price=26000, strength=11, rarity="epic", rep=65),
+            weight=11.0, dur=120, price=26000, strength=11, rarity="epic", rep=31),
     8: dict(dmg=(104, 150), rng=6, pen=90, charges=1, ap=15, reload=10,
-            weight=12.0, dur=130, price=46000, strength=12, rarity="epic", rep=80),
+            weight=12.0, dur=130, price=46000, strength=12, rarity="epic", rep=38),
 }
 
 # (id, RU name, EN name, year, RU role, EN role), tier = index + 1
