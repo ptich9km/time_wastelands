@@ -10,7 +10,9 @@
     "sim:strategy": "tsx server/scripts/sim-strategy.ts",
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "sim:balance": "tsx server/scripts/sim-balance.ts",
+    "sim:agents": "tsx server/scripts/sim-agents.ts"
   },
   "dependencies": {
     "@fastify/static": "^10.1.12",

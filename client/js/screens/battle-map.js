@@ -155,6 +155,7 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {BattleParticipant[]} moves
  * @property {BattleParticipant[]} misses
  * @property {boolean} playerFire
+ * @property {boolean} playerItem
  * @property {BattleParticipant | null} playerAttack
  * @property {{ id: string, clip: string }[]} bossClips
  * @property {{ id: string, clip: string }[]} robotClips
@@ -623,6 +624,7 @@ export function detectEffects(previous, next, options = {}) {
     casts: [],
     playerAttack: null,
     playerFire: false,
+    playerItem: false,
     reload: false,
     // v0.7: one champion clip per boss participant, already resolved by
     // priority (death > phase > special > attack).
@@ -753,6 +755,11 @@ export function detectEffects(previous, next, options = {}) {
     if (old && old.hp > 0 && p.hp <= 0) chosen = 'death';
     if (chosen) effects.mobClips.push({ id: p.id, clip: chosen });
   }
+  // v1.04: consumable use (medkit/psi kit/buff) plays the medkit pose from
+  // row 5 frame 5 of the faction sheet.
+  effects.playerItem = fresh.some(
+    (entry) => entry.actor === 'player' && typeof entry.meta?.itemUse === 'string',
+  );
   const oldPlayer = before.get('player') ?? previous.participants.find((p) => p.kind === 'player');
   const player = next.participants.find((p) => p.kind === 'player');
   if (
@@ -2450,6 +2457,13 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       audio.playWeaponFire(weaponInfoFor(player));
     }
     if (effects.playerAttack) attackClip(effects.playerAttack);
+    if (effects.playerItem) {
+      const player = ui.state ? playerOf(ui.state) : null;
+      ui.mapView?.playPlayerClip(
+        'item',
+        player ? (mirrorsFacing(player.facing) ? -1 : 1) : 1,
+      );
+    }
     // Projectiles and tracers are drawn first; the renderer delays the impact
     // mark and blast until the projectile reaches the target hex.
     const shotKeys = new Set();

@@ -49,6 +49,7 @@ import { seedPreviewCharacter } from './scripts/seed-preview-character';
 import { countAccounts } from './auth/accounts';
 import { isLoopbackHost } from './auth/locality';
 import { startAdminConsole } from './admin/console';
+import { installActionRateLimit } from './auth/action-rate-limit';
 import { migrateLegacyMeleeUpgrades } from './game/items/migrate-upgrades';
 
 const VERSION = '0.1.0';
@@ -73,6 +74,7 @@ const app = Fastify(fastifyOptions(serverConfig));
 // AsyncLocalStorage, so repositories can stay id-free. The auth hook fills in
 // `req.characterId` before the wrapper runs.
 installCharacterContext(app);
+installActionRateLimit(app);
 
 let data: GameData;
 try {

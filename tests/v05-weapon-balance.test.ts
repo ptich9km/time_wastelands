@@ -17,14 +17,14 @@ function weapon(id: string): WeaponItem {
 describe('v0.5 non-Soviet weapon balance', () => {
   it('fixes the obvious template errors', () => {
     const m1911 = weapon('m1911a1');
-    expect(m1911.damage).toEqual({ min: 7, max: 12 });
+    expect(m1911.damage).toEqual({ min: 10, max: 14 });
     expect(m1911.burst).toBe(1);
     expect(m1911.charges).toBe(7);
     expect(m1911.pen).toBe(14);
 
     const m9 = weapon('m9');
     expect(m9.charges).toBe(15);
-    expect(m9.damage).toEqual({ min: 7, max: 12 });
+    expect(m9.damage).toEqual({ min: 11, max: 16 });
     expect(m9.burst).toBe(1);
 
     expect(weapon('hi_power').charges).toBe(13);

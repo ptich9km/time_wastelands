@@ -97,12 +97,14 @@ export function makeFighter(db: Database.Database, level = 1): Character {
     updateCharacter(db, {
       id: character.id,
       level: row.level,
-      str: row.str,
-      agi: row.agi,
-      int: row.int,
-      end: row.end,
-      per: row.per,
-      intel: row.intel,
+      // v1.03: reference rows above level 10 exceed the schema's stat cap 50
+      // and are a build reference; clamp so high-level simulations can run.
+      str: Math.min(50, row.str),
+      agi: Math.min(50, row.agi),
+      int: Math.min(50, row.int),
+      end: Math.min(50, row.end),
+      per: Math.min(50, row.per),
+      intel: Math.min(50, row.intel),
       hp_max: row.hpMax,
       hp_current: row.hpMax,
       ap_max: row.apMax,
@@ -177,6 +179,9 @@ function shootCostKey(category: NonNullable<ReturnType<typeof playerWeapon>>['we
     case 'medium': return 'shootMedium';
     case 'heavy': return 'shootHeavy';
     case 'sniper': return 'shootSniper';
+    case 'light': return 'shootLight';
+    case 'energy': return 'shootEnergy';
+    case 'flare': return 'shootFlare';
     default: return 'shootMelee';
   }
 }
@@ -195,6 +200,15 @@ function chooseAction(state: BattleState): Action {
   const attackCost = weapon
     ? config.apCosts[shootCostKey(weapon.weaponCategory)]
     : config.apCosts.shootMelee;
+
+  const hasMagazine = weapon?.type === 'weapon' && weapon.charges !== undefined;
+  if (
+    hasMagazine &&
+    (player.weaponCharges ?? 0) <= 0 &&
+    (player.ammoReserve ?? 0) > 0
+  ) {
+    return { type: 'reload' };
+  }
 
   if (distance <= range) {
     // Melee does not need LOS (the engine follows the same rule); requiring it
@@ -531,5 +545,7 @@ function main(): void {
   reportDungeon('waste_edge_pit', 5);
 }
 
-// Importing this module from tests must not run the whole simulation.
-if (!process.env.VITEST) main();
+// Importing this module from tests or scripts (sim-balance) must not run the
+// default simulation; only a direct CLI run does.
+import { pathToFileURL } from 'node:url';
+if (!process.env.VITEST && process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

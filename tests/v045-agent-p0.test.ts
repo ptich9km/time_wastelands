@@ -163,6 +163,6 @@ describe('v0.45 faction and ambush safety', () => {
     producer.hp = 1;
     saveAgent(db, producer);
     ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, steady);
-    expect(listAgents(db).find((agent) => agent.id === producer.id)!.hp).toBeGreaterThan(1);
+    expect(listAgents(db).find((agent) => agent.id === producer.id)!.hp).toBe(producer.hpMax);
   });
 });

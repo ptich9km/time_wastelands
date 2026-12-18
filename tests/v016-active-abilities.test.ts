@@ -196,6 +196,48 @@ describe('psi area and ally abilities', () => {
     expect(result.newState.participants.find((entry) => entry.id === 'player')!.hp).toBe(65);
   });
 
+  it('Inferno leaves burning ground that hurts late arrivals', () => {
+    const result = act(makeState([player(), mob({ hex: { q: 4, r: 3 } })]), {
+      type: 'useAbility',
+      abilityId: 'inferno',
+      to: { q: 3, r: 3 },
+    }, [0.9, 0.9, 0.9, 0.9]);
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const area = result.newState.areas?.find((entry) => entry.id === 'ability_inferno');
+    expect(area).toMatchObject({
+      kind: 'burn',
+      center: { q: 3, r: 3 },
+      radius: 2,
+      damagePerRound: 3,
+    });
+    // A target that walks into the zone after the cast still burns.
+    const late = mob({
+      id: 'mob_2',
+      refId: 'pipe_rat',
+      hex: { q: 3, r: 3 },
+      hp: 60,
+      hpMax: 60,
+      zoneHp: initialZoneHp(60),
+    });
+    const state: BattleState = {
+      ...result.newState,
+      participants: [...result.newState.participants, late],
+      turnOrder: [...result.newState.turnOrder, 'mob_2'],
+      phase: 'enemy_turn',
+    };
+    const tick = runEnemyTurn({
+      state,
+      config,
+      items,
+      mobs,
+      rng: () => 0.99,
+      lang: 'ru',
+    });
+    expect(tick.newState.participants.find((entry) => entry.id === 'mob_2')!.hp)
+      .toBeLessThan(60);
+  });
+
   it('Viper bite applies poison with an AP penalty', () => {
     const result = act(makeState([player(), mob()]), {
       type: 'useAbility',

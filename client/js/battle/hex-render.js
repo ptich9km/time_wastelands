@@ -9,7 +9,9 @@ import {
   basePlayerClip,
   mirrorsFacing,
   playerClip,
+  playerClipFor,
   playerFrameUrl,
+  playerHasDeath,
   playerSpriteDir,
 } from './player-sprites.js';
 import {
@@ -61,6 +63,7 @@ import { t } from '../i18n.js';
  * @property {number} [aggroRadius]
  * @property {number} [aggroRadiusCrouch]
  * @property {string} [armorClass]
+ * @property {string} [factionId]
  * @property {string} [mobNameKey]
  * @property {string} [characterName]
  * @property {number} [level]
@@ -567,6 +570,7 @@ export function hexRender(container, params) {
     facing: 1,
     stanceFacing: 1,
     dir: 'player',
+    dead: false,
   };
   /** @type {ReturnType<typeof setInterval> | null} */
   let animTimer = null;
@@ -1239,6 +1243,7 @@ export function hexRender(container, params) {
   }
 
   function resetPlayerClip() {
+    if (playerAnim.dead) return;
     playerAnim.oneShot = false;
     playerAnim.clip = playerAnim.base;
     playerAnim.frame = 0;
@@ -1251,19 +1256,27 @@ export function hexRender(container, params) {
     const now = Date.now();
     const elapsed = animLast ? now - animLast : ANIM_TICK_MS;
     animLast = now;
-    const clip = playerClip(playerAnim.clip);
+    const clip = playerClipFor(playerAnim.dir, playerAnim.clip);
     playerAnim.accum += elapsed;
     const step = 1000 / clip.fps;
     if (playerAnim.accum < step) return;
     playerAnim.accum = Math.min(playerAnim.accum - step, step);
     if (playerAnim.oneShot) {
-      playerAnim.frame += 1;
-      if (playerAnim.frame >= clip.frames) {
-        playerAnim.oneShot = false;
-        playerAnim.clip = playerAnim.base;
-        playerAnim.frame = 0;
-        playerAnim.accum = 0;
-        playerAnim.facing = playerAnim.stanceFacing;
+      if (playerAnim.dead && playerAnim.frame >= clip.frames - 1) {
+        playerAnim.frame = clip.frames - 1;
+      } else {
+        playerAnim.frame += 1;
+        if (playerAnim.frame >= clip.frames) {
+          if (playerAnim.dead) {
+            playerAnim.frame = clip.frames - 1;
+          } else {
+            playerAnim.oneShot = false;
+            playerAnim.clip = playerAnim.base;
+            playerAnim.frame = 0;
+            playerAnim.accum = 0;
+            playerAnim.facing = playerAnim.stanceFacing;
+          }
+        }
       }
     } else {
       playerAnim.frame = (playerAnim.frame + 1) % clip.frames;
@@ -1288,6 +1301,7 @@ export function hexRender(container, params) {
    * @param {number | null} [facingSign]
    */
   function playPlayerClip(name, facingSign = null) {
+    if (playerAnim.dead) return;
     playerAnim.clip = name;
     playerAnim.frame = 0;
     playerAnim.accum = 0;
@@ -1650,7 +1664,13 @@ export function hexRender(container, params) {
       const boss = p.kind === 'mob' ? bossArt(p.refId) : null;
       const robot = p.kind === 'mob' && !boss ? robotArt(p.refId) : null;
       const mobAnimation = p.kind === 'mob' && !boss && !robot ? mobArt(p.refId) : null;
-      if (p.hp <= 0 && !boss && !robot && !mobAnimation) continue;
+      if (
+        p.hp <= 0 &&
+        !boss &&
+        !robot &&
+        !mobAnimation &&
+        !(p.kind === 'player' && playerHasDeath(playerSpriteDir(p.gender, p.armorClass)))
+      ) continue;
       const center = pixelOf(p.hex, hexSize);
       const movePath = freshMoves.get(p.id) ?? null;
       const tweenable = Boolean(p.isHuman || mobAnimation || boss || robot);
@@ -1729,17 +1749,34 @@ export function hexRender(container, params) {
 
       if (p.kind === 'player') {
         // The stance loop follows the server position; one-shot action clips
-        // finish on their own and fall back to it.
+        // finish on their own and fall back to it. Faction bundles carry a
+        // one-shot death clip and keep the fallen token on the map.
+        // v1.04fix: faction skin art belongs to faction NPCs/patrols; the
+        // player keeps the normal gender/armor-class sheets.
+        const dir = playerSpriteDir(p.gender, p.armorClass);
         playerAnim.base = basePlayerClip(p.position);
-        playerAnim.dir = playerSpriteDir(p.gender, p.armorClass);
+        playerAnim.dir = dir;
         playerAnim.stanceFacing = mirrorsFacing(p.facing) ? -1 : 1;
-        if (!playerAnim.oneShot) {
-          if (playerAnim.clip !== playerAnim.base) {
-            playerAnim.clip = playerAnim.base;
+        const canShowDeath = playerHasDeath(dir);
+        if (p.hp <= 0 && canShowDeath) {
+          playerAnim.dead = true;
+          playerAnim.oneShot = true;
+          if (playerAnim.clip !== 'death') {
+            playerAnim.clip = 'death';
             playerAnim.frame = 0;
             playerAnim.accum = 0;
+            playerAnim.facing = playerAnim.stanceFacing;
           }
-          playerAnim.facing = playerAnim.stanceFacing;
+        } else {
+          playerAnim.dead = false;
+          if (!playerAnim.oneShot) {
+            if (playerAnim.clip !== playerAnim.base) {
+              playerAnim.clip = playerAnim.base;
+              playerAnim.frame = 0;
+              playerAnim.accum = 0;
+            }
+            playerAnim.facing = playerAnim.stanceFacing;
+          }
         }
         const size = hexSize * 1.15;
         const image = svgEl('image', {
@@ -1888,9 +1925,9 @@ export function hexRender(container, params) {
           height: size,
           preserveAspectRatio: 'xMidYMid meet',
         });
-        image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass)));
-        image.dataset.dir = playerSpriteDir(p.gender, p.armorClass);
-        image.dataset.idle = playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass));
+        image.setAttribute('href', playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass, p.factionId)));
+        image.dataset.dir = playerSpriteDir(p.gender, p.armorClass, p.factionId);
+        image.dataset.idle = playerFrameUrl('idle', 0, playerSpriteDir(p.gender, p.armorClass, p.factionId));
         npcFacingSign = mirrorsFacing(p.facing) ? -1 : 1;
         if (npcFacingSign < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
@@ -1969,7 +2006,7 @@ export function hexRender(container, params) {
           movePath,
           npcImage,
           npcFacingSign,
-          playerSpriteDir(p.gender, p.armorClass),
+          playerSpriteDir(p.gender, p.armorClass, p.factionId),
           hexSize,
           PLAYER_MOVE_MS,
         );

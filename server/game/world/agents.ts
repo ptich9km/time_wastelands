@@ -53,15 +53,18 @@ export const AGENT_TICK_MS = 60_000;
 export const ADVANCED_LEVEL = 10;
 // v0.45: levelUp already allows level 22; the old cap of 20 made 21-22 dead.
 export const AGENT_LEVEL_CAP = 22;
-export const AGENT_COUNT = 16;
+export const AGENT_COUNT = 250;
 const META_KEY = 'world_agents_tick_at';
-const DEATH_MIN_MS = 60 * 60 * 1000;
-const DEATH_MAX_MS = 6 * 60 * 60 * 1000;
 const HOSTILE_REPUTATION = -20;
 const AMBUSH_CHANCE = 0.35;
 const AMBUSH_COOLDOWN_MS = 30 * 60 * 1000;
 const KILLER_AGGRESSION_THRESHOLD = 50;
 const AGENT_STOCK_LIMIT = 60;
+// v1.04perf: with hundreds of simulated traders the market would grow without
+// bound (stale unfilled agent buy orders and old bot-sold lots). Agent-only
+// rows older than this horizon are pruned on the world tick; player orders
+// and player-sold lots are never touched.
+export const AGENT_MARKET_TTL_MS = 6 * 60 * 60 * 1000;
 const PRODUCTION_COST = [
   { itemId: 'scrap_metal', qty: 2 },
   { itemId: 'polymer', qty: 1 },
@@ -73,15 +76,44 @@ const FACTION_PRODUCTION_INPUTS = new Set([
   'sulfur',
 ]);
 const RESOURCE_IDS = ['scrap_metal', 'polymer', 'wood', 'sulfur'];
+// v1.06: 250 simulated players used to flood the 500-row chronicle with every
+// move/sale/kill. Each world tick now logs at most this many events per kind;
+// direct calls outside the tick (battles, tests) keep logging every event.
+export const AGENT_FEED_LIMITS: Record<string, number> = {
+  agent_move: 4,
+  agent_sale: 3,
+  agent_kill: 3,
+  agent_levelup: 2,
+  agent_order: 2,
+  agent_respawn: 3,
+  agent_wipe: 2,
+};
+type AgentFeedBudget = Record<string, number>;
+
+function recordAgentFeed(
+  db: Database.Database,
+  budget: AgentFeedBudget | undefined,
+  kind: string,
+  payload: Record<string, unknown>,
+): void {
+  if (budget) {
+    const limit = AGENT_FEED_LIMITS[kind] ?? 0;
+    const used = budget[kind] ?? 0;
+    if (used >= limit) return;
+    budget[kind] = used + 1;
+  }
+  addFeedEvent(db, kind, payload);
+}
 
 const NAME_KEYS = Array.from({ length: AGENT_COUNT }, (_, i) => `agent.${i}.name`);
 const PROFESSIONS = ['scavenger', 'mercenary', 'stalker', 'medic', 'engineer', 'trader'];
-// 6 producers, 5 miners, 5 killers: a market needs sellers, the wastes need
-// hunters, and a few killers keep the roads honest.
+// v1.06: 94 producers, 78 miners, 78 killers (the former 6/5/5 ratio at 250
+// bots). A market needs sellers, the wastes need hunters, and a few killers
+// keep the roads honest. The first 16 slots keep the original cast order.
 const ARCHETYPES: AgentArchetype[] = [
-  'producer', 'producer', 'producer', 'producer', 'producer', 'producer',
-  'miner', 'miner', 'miner', 'miner', 'miner',
-  'killer', 'killer', 'killer', 'killer', 'killer',
+  ...Array<AgentArchetype>(94).fill('producer'),
+  ...Array<AgentArchetype>(78).fill('miner'),
+  ...Array<AgentArchetype>(78).fill('killer'),
 ];
 
 /** Mulberry32: the world tick must not consume the shared battle RNG. */
@@ -270,27 +302,81 @@ function metaSet(db: Database.Database, key: string, value: string): void {
   db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(key, value);
 }
 
-/** Seeds the world cast once. Levels follow the home city band. */
+/**
+ * v1.04perf: prune stale simulated-market rows. Agent buy orders refund their
+ * remaining escrow to the agent; agent-sold lots (`seller_id = -1`) simply
+ * expire. Real character orders/lots stay untouched.
+ */
+export function pruneAgentMarket(
+  db: Database.Database,
+  now: number,
+): { orders: number; lots: number } {
+  const cutoff = new Date(now - AGENT_MARKET_TTL_MS).toISOString();
+  const staleOrders = db
+    .prepare(
+      `SELECT buyer_agent_id, remaining, price FROM shop_buy_orders
+       WHERE buyer_agent_id IS NOT NULL AND created_at < ?`,
+    )
+    .all(cutoff) as { buyer_agent_id: number; remaining: number; price: number }[];
+  const refunds = new Map<number, number>();
+  for (const order of staleOrders) {
+    const amount = order.remaining * order.price;
+    if (amount <= 0) continue;
+    refunds.set(order.buyer_agent_id, (refunds.get(order.buyer_agent_id) ?? 0) + amount);
+  }
+  const refundStmt = db.prepare('UPDATE world_agents SET wealth = wealth + ? WHERE id = ?');
+  for (const [agentId, amount] of refunds) refundStmt.run(amount, agentId);
+  const orders = db
+    .prepare(
+      'DELETE FROM shop_buy_orders WHERE buyer_agent_id IS NOT NULL AND created_at < ?',
+    )
+    .run(cutoff).changes;
+  const lots = db
+    .prepare('DELETE FROM shop_lots WHERE seller_id = -1 AND created_at < ?')
+    .run(cutoff).changes;
+  return { orders, lots };
+}
+
+/**
+ * Seeds the default cast and tops up older saves to AGENT_COUNT. Existing
+ * agents keep their ids, gear, wealth and history; only missing name slots
+ * are inserted. Levels follow the home city band.
+ */
 export function ensureAgents(
   db: Database.Database,
   gameData: GameData,
   rng: () => number = Math.random,
 ): void {
-  if (listAgents(db).length > 0) return;
+  // v1.06: count first; with the default cast present the hot path is one
+  // cheap aggregate on a small table.
+  const existing = db
+    .prepare('SELECT COUNT(*) AS c FROM world_agents')
+    .get() as { c: number } | undefined;
+  const count = existing?.c ?? 0;
+  if (count >= AGENT_COUNT) return;
+  const usedRows = db.prepare('SELECT name_key FROM world_agents').all() as {
+    name_key: string;
+  }[];
+  const used = new Set(usedRows.map((row) => row.name_key));
   const cities = gameData.world.locations.filter((location) => location.type === 'city');
   const homes = cities.length > 0 ? cities : gameData.world.locations.slice(0, 1);
   const apply = db.transaction(() => {
     for (let i = 0; i < AGENT_COUNT; i += 1) {
+      const nameKey = NAME_KEYS[i];
+      if (used.has(nameKey)) continue;
       const home = homes[i % homes.length];
       const [min, max] = home.levelRange;
-      const level = Math.max(1, Math.min(22, min + Math.floor(rng() * Math.max(1, max - min + 1))));
+      const level = Math.max(
+        1,
+        Math.min(22, min + Math.floor(rng() * Math.max(1, max - min + 1))),
+      );
       const archetype = ARCHETYPES[i % ARCHETYPES.length];
       // v0.46: some killers are outlaws (no faction). They ignore the player's
       // level and reputation, like TZ corsairs; faction killers still need a
       // hostile standing.
       const outlaw = archetype === 'killer' && i % 2 === 0;
       const agentId = insertAgent(db, {
-        nameKey: NAME_KEYS[i],
+        nameKey,
         profession: PROFESSIONS[i % PROFESSIONS.length],
         archetype,
         level,
@@ -328,27 +414,18 @@ function levelUp(agent: WorldAgent): boolean {
   return leveled;
 }
 
-function killAgent(agent: WorldAgent, now: number, rng: () => number): void {
-  agent.deadAt = new Date(now).toISOString();
-  agent.outlawUntil = null;
-  agent.respawnAt = new Date(
-    now + DEATH_MIN_MS + Math.floor(rng() * (DEATH_MAX_MS - DEATH_MIN_MS)),
-  ).toISOString();
-  agent.hp = 0;
-  agent.wealth = Math.floor(agent.wealth / 2);
-  agent.level = Math.max(1, agent.level - 1);
-  agent.gearTier = Math.max(1, agent.gearTier - 1);
-}
-
-function respawnAgent(agent: WorldAgent): void {
+/**
+ * v1.04fix: world agents are never left wounded or dead. A defeated bot comes
+ * back to its home city at full health without losing level, gear or wealth.
+ */
+export function reviveAgentFull(agent: WorldAgent): void {
   agent.deadAt = null;
   agent.respawnAt = null;
   agent.outlawUntil = null;
-  agent.locationId = agent.homeId;
-  agent.hp = hpFor(agent.level);
-  agent.hpMax = agent.hp;
+  agent.locationId = agent.homeId ?? agent.locationId;
+  agent.hpMax = Math.max(1, agent.hpMax || hpFor(agent.level));
+  agent.hp = agent.hpMax;
   agent.stamina = 100;
-  agent.aggression = Math.max(0, agent.aggression - 20);
 }
 
 function sellProduced(
@@ -356,6 +433,7 @@ function sellProduced(
   gameData: GameData,
   agent: WorldAgent,
   rng: () => number,
+  feed?: AgentFeedBudget,
 ): boolean {
   const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
   if (!shop) return false;
@@ -437,7 +515,7 @@ function sellProduced(
     });
     agent.wealth += Math.floor(item.price * 0.4);
   }
-  addFeedEvent(db, 'agent_sale', {
+  recordAgentFeed(db, feed, 'agent_sale', {
     nameKey: agent.nameKey,
     itemId: item.id,
     itemNameKey: item.nameKey,
@@ -506,6 +584,7 @@ export function postAgentOrder(
   gameData: GameData,
   agent: WorldAgent,
   rng: () => number,
+  feed?: AgentFeedBudget,
 ): boolean {
   const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
   if (!shop) return false;
@@ -531,7 +610,7 @@ export function postAgentOrder(
     price,
   });
   agent.wealth -= price * qty;
-  addFeedEvent(db, 'agent_order', {
+  recordAgentFeed(db, feed, 'agent_order', {
     nameKey: agent.nameKey,
     itemId,
     itemNameKey: item.nameKey,
@@ -548,8 +627,9 @@ function simulateFight(
   gameData: GameData,
   agent: WorldAgent,
   location: Location,
-  now: number,
+  _now: number,
   rng: () => number,
+  feed?: AgentFeedBudget,
 ): void {
   const mobIds = location.spawnTable.map((entry) => entry.mobId);
   const mob = gameData.mobs.mobs.find((entry) => mobIds.includes(entry.id));
@@ -568,7 +648,7 @@ function simulateFight(
     }
     if (agent.archetype === 'killer') agent.aggression = Math.min(100, agent.aggression + 3);
     if (levelUp(agent)) {
-      addFeedEvent(db, 'agent_levelup', {
+      recordAgentFeed(db, feed, 'agent_levelup', {
         nameKey: agent.nameKey,
         level: agent.level,
         locationId: agent.locationId,
@@ -577,15 +657,8 @@ function simulateFight(
     }
     return;
   }
-  agent.hp -= Math.max(5, Math.floor(agent.hp * 0.45));
-  if (agent.hp <= 0) {
-    killAgent(agent, now, rng);
-    addFeedEvent(db, 'agent_death', {
-      nameKey: agent.nameKey,
-      locationId: agent.locationId,
-      locationNameKey: `location.${agent.locationId}.name`,
-    });
-  }
+  // v1.04fix: simulated fights happen off-screen; a loss is abstract and
+  // never wounds or kills the bot.
 }
 
 function moveAgent(
@@ -593,6 +666,7 @@ function moveAgent(
   gameData: GameData,
   agent: WorldAgent,
   rng: () => number,
+  feed?: AgentFeedBudget,
 ): void {
   const current = gameData.world.locations.find((entry) => entry.id === agent.locationId);
   if (!current || current.connections.length === 0) return;
@@ -609,7 +683,7 @@ function moveAgent(
   if (!edge) return;
   agent.locationId = edge.to;
   agent.stamina = Math.max(0, agent.stamina - 15);
-  addFeedEvent(db, 'agent_move', {
+  recordAgentFeed(db, feed, 'agent_move', {
     nameKey: agent.nameKey,
     fromLocationId: current.id,
     fromLocationNameKey: `location.${current.id}.name`,
@@ -646,19 +720,21 @@ function tickAgent(
   agent: WorldAgent,
   now: number,
   rng: () => number,
+  feed?: AgentFeedBudget,
 ): void {
   if (agent.deadAt) {
-    if (agent.respawnAt && Date.parse(agent.respawnAt) <= now) {
-      respawnAgent(agent);
-      addFeedEvent(db, 'agent_respawn', {
-        nameKey: agent.nameKey,
-        locationId: agent.homeId,
-        locationNameKey: `location.${agent.homeId}.name`,
-      });
-      saveAgent(db, agent);
-    }
+    reviveAgentFull(agent);
+    recordAgentFeed(db, feed, 'agent_respawn', {
+      nameKey: agent.nameKey,
+      locationId: agent.homeId,
+      locationNameKey: `location.${agent.homeId}.name`,
+    });
+    saveAgent(db, agent);
     return;
   }
+  // v1.04fix: every living bot is whole; older saves that stored wounded
+  // agents are healed on the next tick.
+  agent.hp = agent.hpMax;
 
   const location = gameData.world.locations.find((entry) => entry.id === agent.locationId);
   if (!location) return;
@@ -694,7 +770,7 @@ function tickAgent(
   ) {
     agent.locationId = agent.homeId;
     agent.stamina = 40;
-    addFeedEvent(db, 'agent_move', {
+    recordAgentFeed(db, feed, 'agent_move', {
       nameKey: agent.nameKey,
       fromLocationId: location.id,
       fromLocationNameKey: `location.${location.id}.name`,
@@ -707,7 +783,7 @@ function tickAgent(
 
   if (agent.archetype === 'producer' && inCity) {
     // Not every minute: a producer restocks its counter now and then.
-    if (rng() < 0.08) sellProduced(db, gameData, agent, rng);
+    if (rng() < 0.08) sellProduced(db, gameData, agent, rng, feed);
     // Advanced producers buy cheap/overfilled lots into real stock.
     // biome-ignore lint/suspicious/noDuplicateElseIf: each branch consumes a fresh rng() roll; the conditions are not equivalent.
     else if (isAdvancedAgent(agent) && rng() < 0.08) {
@@ -715,10 +791,10 @@ function tickAgent(
     }
     // Advanced producers also buy resources through contracts.
     else if (isAdvancedAgent(agent) && rng() < 0.05) {
-      postAgentOrder(db, gameData, agent, rng);
+      postAgentOrder(db, gameData, agent, rng, feed);
     }
   } else if (agent.archetype === 'miner') {
-    simulateFight(db, gameData, agent, location, now, rng);
+    simulateFight(db, gameData, agent, location, now, rng, feed);
   } else if (agent.archetype === 'killer') {
     const victims = listAliveAgentsInLocation(db, agent.locationId).filter((entry) =>
       canAgentAttackAgent(agent, entry),
@@ -731,39 +807,29 @@ function tickAgent(
       const victim = victims[Math.floor(rng() * victims.length)];
       const total = agentPower(agent) + agentPower(victim);
       if (rng() < agentPower(agent) / total) {
-        victim.hp -= Math.max(5, Math.floor(victim.hp * 0.6));
+        // v1.04fix: the skirmish is abstract (loot/wealth/xp/feed resolve),
+        // but the victim is not wounded or killed and stays at full HP.
         lootAgentStock(db, gameData, agent, victim, rng);
         const stolen = Math.floor(victim.wealth * 0.3);
         victim.wealth -= stolen;
-        if (victim.hp <= 0) {
-          killAgent(victim, now, rng);
-          // v0.72: killing another simulated player marks the winner dark.
-          markAgentOutlaw(db, agent, now);
-        }
+        // v0.72: defeating another simulated player marks the winner dark.
+        markAgentOutlaw(db, agent, now);
         agent.xp += victim.level * 15;
         agent.wealth += stolen;
         agent.aggression = Math.min(100, agent.aggression + 5);
-        addFeedEvent(db, 'agent_kill', {
+        recordAgentFeed(db, feed, 'agent_kill', {
           nameKey: agent.nameKey,
           targetNameKey: victim.nameKey,
           locationId: agent.locationId,
           locationNameKey: `location.${agent.locationId}.name`,
         });
         levelUp(agent);
-      } else {
-        agent.hp -= Math.max(5, Math.floor(agent.hp * 0.5));
-        if (agent.hp <= 0) {
-          killAgent(agent, now, rng);
-          addFeedEvent(db, 'agent_death', {
-            nameKey: agent.nameKey,
-            locationId: agent.locationId,
-            locationNameKey: `location.${agent.locationId}.name`,
-          });
-        }
       }
+      victim.hp = victim.hpMax;
+      agent.hp = agent.hpMax;
       saveAgent(db, victim);
     } else {
-      simulateFight(db, gameData, agent, location, now, rng);
+      simulateFight(db, gameData, agent, location, now, rng, feed);
     }
   }
 
@@ -771,15 +837,16 @@ function tickAgent(
   // instead of walking out between the panel render and the attack click.
   // Other archetypes may move out of a mine (and never into one via moveAgent).
   if ((location.type !== 'mine' || agent.archetype !== 'miner') && rng() < 0.2) {
-    moveAgent(db, gameData, agent, rng);
+    moveAgent(db, gameData, agent, rng, feed);
   }
   if (wipeAgentIfCapped(agent)) {
-    addFeedEvent(db, 'agent_wipe', {
+    recordAgentFeed(db, feed, 'agent_wipe', {
       nameKey: agent.nameKey,
       locationId: agent.locationId,
       locationNameKey: `location.${agent.locationId}.name`,
     });
   }
+  if (!agent.deadAt) agent.hp = agent.hpMax;
   agent.lastTickAt = new Date(now).toISOString();
   saveAgent(db, agent);
 }
@@ -791,12 +858,14 @@ export function ensureAgentTick(
   now = Date.now(),
   rng?: () => number,
 ): void {
+  // v1.04perf: the not-due path is the hot path of every world/feed/location
+  // request. Check the tick timestamp before seeding/touching the agent rows.
+  const last = Number(metaGet(db, META_KEY) ?? 0);
+  if (Number.isFinite(last) && last > 0 && now - last < AGENT_TICK_MS) return;
   // The simulation owns a private PRNG: sharing Math.random with the battle
   // engine made travel/encounter tests non-deterministic.
   const random = rng ?? tickRng(now);
   ensureAgents(db, gameData, random);
-  const last = Number(metaGet(db, META_KEY) ?? 0);
-  if (Number.isFinite(last) && last > 0 && now - last < AGENT_TICK_MS) return;
   const apply = db.transaction(() => {
     // Cleanup: older ticks could leak the service `gm_backpack` into a shop as
     // a producer lot. Service items are not part of the simulated economy.
@@ -804,7 +873,9 @@ export function ensureAgentTick(
     db.prepare(
       'DELETE FROM agent_items WHERE agent_id NOT IN (SELECT id FROM world_agents)',
     ).run();
-    for (const agent of listAgents(db)) tickAgent(db, gameData, agent, now, random);
+    pruneAgentMarket(db, now);
+    const feed: AgentFeedBudget = {};
+    for (const agent of listAgents(db)) tickAgent(db, gameData, agent, now, random, feed);
     metaSet(db, META_KEY, String(now));
   });
   apply();
@@ -857,7 +928,10 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
     nameKey: agent.nameKey,
     descriptionKey: 'ui.agents.desc',
     level: agent.level,
-    hp: Math.max(1, agent.hp),
+    // v1.04fix: a wounded world agent used to enter battle with its current
+    // HP as the battle maximum (a level 17 killer with 44/220 HP became a
+    // 44 HP pushover). Battle participants always start at the agent's max HP.
+    hp: Math.max(1, agent.hpMax || agent.hp || hpFor(agent.level)),
     ai:
       agent.archetype === 'killer'
         ? 'aggressive'
@@ -1039,19 +1113,19 @@ export function getAgentMobs(db: Database.Database, items: Item[]): Mob[] {
 export function markAgentsDeadForBattle(
   db: Database.Database,
   state: BattleState,
-  rng: () => number = Math.random,
+  _rng: () => number = Math.random,
 ): void {
-  const now = Date.now();
   for (const participant of state.participants) {
     if (!participant.refId?.startsWith('agent_') || participant.hp > 0) continue;
     const id = Number(participant.refId.slice('agent_'.length));
     const agent = getAgent(db, id);
-    if (!agent || agent.deadAt) continue;
-    killAgent(agent, now, rng);
-    addFeedEvent(db, 'agent_death', {
+    if (!agent) continue;
+    // v1.04fix: a defeated bot is revived at full HP instead of staying dead.
+    reviveAgentFull(agent);
+    addFeedEvent(db, 'agent_respawn', {
       nameKey: agent.nameKey,
-      locationId: agent.locationId,
-      locationNameKey: `location.${agent.locationId}.name`,
+      locationId: agent.homeId,
+      locationNameKey: `location.${agent.homeId}.name`,
     });
     saveAgent(db, agent);
   }

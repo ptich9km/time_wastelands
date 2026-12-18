@@ -354,7 +354,8 @@ describe('engine zone integration', () => {
   });
 
   it('instant break is logged separately', () => {
-    const mob = mobFixture();
+    // v1.03: army_pistol hits harder; use a tankier dummy so it survives.
+    const mob = mobFixture({ hp: 100, hpMax: 100, zoneHp: initialZoneHp(100) });
     const res = act(makeState([playerFixture(), mob]), {
       type: 'shoot', targetId: 'mob_1', zone: 'arms',
     }, [0, 0, 0.99, 0.99, 0.01]);

@@ -116,19 +116,35 @@ describe('v0.33 simulated economy', () => {
 });
 
 describe('v0.33 real battle against an agent', () => {
-  it('kills the agent in the world and schedules a respawn', () => {
+  it('revives a defeated agent at full health without losing level or gear', () => {
     ensureAgentTick(db, gameData, 1_000, steady);
     const agent = listAgents(db)[0];
+    agent.hp = 5;
+    saveAgent(db, agent);
     const state = {
       participants: [{ kind: 'mob', refId: `agent_${agent.id}`, hp: 0 }],
     } as unknown as BattleState;
     markAgentsDeadForBattle(db, state, steady);
-    const dead = getAgent(db, agent.id)!;
-    expect(dead.deadAt).toBeTruthy();
-    expect(dead.respawnAt).toBeTruthy();
-    expect(dead.hp).toBe(0);
-    expect(dead.level).toBeLessThanOrEqual(agent.level);
-    expect(agentPower(dead)).toBeLessThanOrEqual(agentPower(agent));
+    const revived = getAgent(db, agent.id)!;
+    expect(revived.deadAt).toBeNull();
+    expect(revived.respawnAt).toBeNull();
+    expect(revived.hp).toBe(revived.hpMax);
+    expect(revived.level).toBe(agent.level);
+    expect(revived.wealth).toBe(agent.wealth);
+    expect(agentPower(revived)).toBe(agentPower(agent));
+  });
+
+  it('keeps every simulated bot at full health after a world tick', () => {
+    ensureAgentTick(db, gameData, 1_000, steady);
+    for (const agent of listAgents(db)) {
+      expect(agent.deadAt).toBeNull();
+      expect(agent.hp).toBe(agent.hpMax);
+    }
+    ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, steady);
+    for (const agent of listAgents(db)) {
+      expect(agent.deadAt).toBeNull();
+      expect(agent.hp).toBe(agent.hpMax);
+    }
   });
 
   it('builds a battle mob with a name key and guaranteed loot', () => {
@@ -140,6 +156,15 @@ describe('v0.33 real battle against an agent', () => {
     expect(mob.level).toBe(agent.level);
     expect(mob.tags).toContain('agent');
     expect(mob.loot.guaranteed.some((entry) => entry.itemId === 'army_tag')).toBe(true);
+  });
+
+  it('starts the agent battle at full health even when the world agent is wounded', () => {
+    ensureAgentTick(db, gameData, 1_000, steady);
+    const agent = listAgents(db)[0];
+    agent.hp = Math.max(1, Math.floor(agent.hpMax * 0.2));
+    saveAgent(db, agent);
+    const mob = agentToMob(getAgent(db, agent.id)!, gameData.items.items);
+    expect(mob.hp).toBe(agent.hpMax);
   });
 
   it('starts a real battle through the API', async () => {

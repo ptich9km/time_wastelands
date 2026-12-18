@@ -91,6 +91,28 @@ describe('player battle sprites', () => {
     expect(playerSpriteDir('female')).toBe('player_female');
     expect(playerSpriteDir('male', 'light')).toBe('player_male_light');
     expect(playerSpriteDir('female', 'heavy')).toBe('player_female_heavy');
+    expect(playerSpriteDir('male', 'light', 'soviet')).toBe('player_soviet_light');
+    expect(playerSpriteDir('female', 'heavy', 'china')).toBe('player_china_heavy');
+    // Compact 5x4 faction bundle: 5-frame clips, death included.
+    expect(playerFrameUrl('idle', 4, 'player_soviet_light')).toBe(
+      '/assets/player_soviet_light/player_idle_5.png',
+    );
+    expect(playerFrameUrl('idle', 5, 'player_soviet_light')).toBe(
+      '/assets/player_soviet_light/player_idle_1.png',
+    );
+    expect(playerFrameUrl('death', 4, 'player_soviet_light')).toBe(
+      '/assets/player_soviet_light/player_death_5.png',
+    );
+    expect(playerFrameUrl('melee', 4, 'player_soviet_light')).toBe(
+      '/assets/player_soviet_light/player_melee_5.png',
+    );
+    expect(playerFrameUrl('shootCrouch', 2, 'player_soviet_light')).toBe(
+      '/assets/player_soviet_light/player_shoot_crouch_3.png',
+    );
+    // Row 5 frame 5 is the medkit-use pose.
+    expect(playerFrameUrl('item', 0, 'player_soviet_light')).toBe(
+      '/assets/player_soviet_light/player_melee_5.png',
+    );
     expect(basePlayerClip('stand')).toBe('idle');
     expect(basePlayerClip('crouch')).toBe('crouch');
     expect(mirrorsFacing(0)).toBe(false);
@@ -180,6 +202,85 @@ describe('armor tier sprite atlases', () => {
         }
       }
     }
+  });
+});
+
+describe('v1.04 faction skins are for patrols, not the player', () => {
+  it('keeps the normal gender/class sheet for a player even with a factionId', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [
+        {
+          id: 'player',
+          kind: 'player',
+          hp: 50,
+          hpMax: 50,
+          ap: 15,
+          apMax: 15,
+          hex: { q: 1, r: 1 },
+          facing: 0,
+          position: 'stand',
+          gender: 'male',
+          armorClass: 'light',
+          factionId: 'soviet',
+        },
+      ],
+      seed: 'player-skin-test',
+    });
+    const sprite = root.querySelector('.participant.player .player-sprite');
+    expect(sprite).toBeTruthy();
+    expect(sprite.getAttribute('href')).toBe('/assets/player_male_light/player_idle_1.png');
+    view.destroy();
+    root.remove();
+  });
+
+  it('uses the faction bundle for a human patrol NPC', () => {
+    const root = document.createElement('div');
+    document.body.append(root);
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [
+        {
+          id: 'player',
+          kind: 'player',
+          hp: 50,
+          hpMax: 50,
+          ap: 15,
+          apMax: 15,
+          hex: { q: 1, r: 1 },
+          facing: 0,
+          position: 'stand',
+          gender: 'male',
+        },
+        {
+          id: 'mob_1',
+          kind: 'mob',
+          refId: 'soviet_patrol',
+          hp: 70,
+          hpMax: 70,
+          ap: 12,
+          apMax: 12,
+          hex: { q: 2, r: 1 },
+          facing: 3,
+          position: 'stand',
+          mobLevel: 12,
+          mobNameKey: 'mob.soviet_patrol.name',
+          isHuman: true,
+          factionId: 'soviet',
+          armorClass: 'heavy',
+        },
+      ],
+      seed: 'patrol-skin-test',
+    });
+    const npc = root.querySelector('.participant.mob .npc-sprite');
+    expect(npc).toBeTruthy();
+    expect(npc.getAttribute('href')).toBe(
+      '/assets/player_soviet_heavy/player_idle_1.png',
+    );
+    view.destroy();
+    root.remove();
   });
 });
 

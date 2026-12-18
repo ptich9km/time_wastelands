@@ -75,6 +75,7 @@ import {
  * @property {boolean} showCreate
  * @property {string | null} joiningId
  * @property {boolean} hadOnline
+ * @property {((battleId: string) => void) | null} [onBattle]
  */
 
 /**
@@ -89,6 +90,7 @@ import {
  * @typedef {object} LobbyOptions
  * @property {{ name?: string }} [character]
  * @property {(character: any) => void} [onCharacterUpdated]
+ * @property {(battleId: string) => void} [onBattle]
  */
 
 const KNOWN_ERRORS = new Set([
@@ -97,6 +99,10 @@ const KNOWN_ERRORS = new Set([
   'already_in_lobby',
   'not_host',
   'invalid',
+  'no_character',
+  'battle_already_active',
+  'need_players',
+  'battle_failed',
 ]);
 
 /** @type {LobbyState | null} */
@@ -592,7 +598,6 @@ function renderRoom(parent, online) {
   if (
     me?.isHost &&
     lobby.status === 'waiting' &&
-    lobby.mode === 'coop' &&
     lobby.players.length > 0 &&
     lobby.players.every((player) => player.ready)
   ) {
@@ -612,6 +617,26 @@ function renderRoom(parent, online) {
 
   if (lobby.session) actions.querySelector('.lobby-start-btn')?.remove();
 
+  if (lobby.session && me?.isHost) {
+    const battleBtn = document.createElement('button');
+    battleBtn.type = 'button';
+    battleBtn.className = 'btn lobby-battle-btn';
+    battleBtn.textContent = t('ui.lobby.button.battle');
+    battleBtn.title = t(
+      lobby.mode === 'pvp'
+        ? 'ui.lobby.hint.battle_pvp'
+        : 'ui.lobby.hint.battle_coop',
+    );
+    battleBtn.disabled = !online;
+    battleBtn.addEventListener('click', () => {
+      if (!sendMessage({ type: 'lobby:battle:start' })) {
+        st.error = t('ui.lobby.error.connection_lost');
+        paint();
+      }
+    });
+    actions.append(battleBtn);
+  }
+
   if (lobby.session) room.append(renderSession(lobby.session));
   room.append(info, players, actions);
   parent.append(room);
@@ -624,6 +649,13 @@ function renderRoom(parent, online) {
 function renderSession(session) {
   const box = document.createElement('div');
   box.className = 'lobby-session';
+  const lobbyRef = state?.lobby;
+  if (lobbyRef?.mode === 'pvp') {
+    const split = document.createElement('p');
+    split.className = 'lobby-session-pvp';
+    split.textContent = t('ui.lobby.session.pvp_split');
+    box.append(split);
+  }
 
   const title = document.createElement('h3');
   title.className = 'lobby-session-title';
@@ -762,6 +794,10 @@ function handleEvent(event) {
       if (!state.lobby || event.lobbyId !== state.lobby.id) return;
       state.lobby = { ...state.lobby, session: event.session };
       break;
+    case 'lobby:battle':
+      if (!event.battleId) return;
+      if (state.onBattle) state.onBattle(event.battleId);
+      return;
     case 'lobby:left':
       resetLobby();
       fetchList();
@@ -821,6 +857,7 @@ export function renderLobby(root, options = {}) {
   const characterName = options.character?.name ?? '';
   if (!state) state = createState(characterName);
   state.characterName = characterName;
+  state.onBattle = options.onBattle ?? null;
 
   ui = buildShell(root);
   subscribe();

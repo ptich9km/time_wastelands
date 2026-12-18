@@ -507,7 +507,8 @@
       "mobIds": [
         "spore_shooter",
         "spore_brute",
-        "cultist"
+        "cultist",
+        "cinder_dog"
       ],
       "bossMobIds": [
         "spore_titan"
@@ -564,7 +565,8 @@
       "mobIds": [
         "robot_integral",
         "robot_orange_pi",
-        "robot_raspberry_pi"
+        "robot_raspberry_pi",
+        "cinder_dog"
       ],
       "bossMobIds": [
         "robot_integral"
@@ -621,7 +623,8 @@
       "mobIds": [
         "bandit_brute",
         "bandit_leader",
-        "cultist"
+        "cultist",
+        "cinder_dog"
       ],
       "bossMobIds": [
         "bandit_leader"
@@ -678,7 +681,8 @@
       "mobIds": [
         "spore_shooter",
         "cultist",
-        "spore_brute"
+        "spore_brute",
+        "cinder_dog"
       ],
       "bossMobIds": [
         "spore_titan"

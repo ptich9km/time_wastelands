@@ -226,6 +226,8 @@ export const ParticipantSchema = z.object({
   // v0.5: the player token uses the male or female animation atlas. Mobs leave
   // it unset; the client defaults to the male sheet.
   gender: z.enum(['male', 'female']).optional(),
+  // v1.04: territorial faction id selects the faction armor sprite family.
+  factionId: z.string().optional(),
   // v0.5: human mobs (bandits, faction patrols, location actors) use the player
   // sprite instead of the letter token. Animals and spore mutants leave it unset.
   isHuman: z.boolean().optional(),

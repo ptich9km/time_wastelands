@@ -715,6 +715,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
     renderLobby(root, {
       character,
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
+      onBattle: (battleId) => go('battle-map', battleId),
     });
   } else if (screen === 'battle-map' && currentBattleId) {
     renderBattleMap(root, currentBattleId, {

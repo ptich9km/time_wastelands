@@ -170,6 +170,17 @@ export function buildMobParticipant(
       ? applyGolden(scaled, true, options.goldenConfig)
       : applyElite(scaled, options.elite === true);
   const resist = mobResistances(effective);
+  // v1.04: faction patrols wear their faction's armor family. The armor
+  // class follows the scaled patrol level (light < 6, medium < 12, heavy 12+).
+  const patrolFaction = /^(soviet|usa|europe|china)_patrol$/.exec(effective.id)?.[1];
+  const patrolSkin: { factionId?: string; armorClass?: 'light' | 'medium' | 'heavy' } =
+    patrolFaction !== undefined
+      ? {
+          factionId: patrolFaction,
+          armorClass:
+            effective.level >= 12 ? 'heavy' : effective.level >= 6 ? 'medium' : 'light',
+        }
+      : {};
   return {
     id,
     kind: 'mob',
@@ -201,6 +212,7 @@ export function buildMobParticipant(
     energyResistFlat: resist.energy,
     radiationResist: resist.radiation,
     ...(effective.tags.includes('human') ? { isHuman: true } : {}),
+    ...patrolSkin,
     ...(usesMedkits(effective) ? { medkitCharges: 1 } : {}),
     ...(options.elite && !options.golden ? { isElite: true } : {}),
     ...(options.golden ? { isGolden: true } : {}),
@@ -845,7 +857,8 @@ export function buildBattleState(
   // Stage 10a: the healing cap now comes from battle.json (1.2× by default).
   const healConfig = effectiveConfig.healLimit;
   const healMax = Math.floor(character.hp_max * healConfig.startMult);
-  const target = t(mobs[0].nameKey, lang);
+  // v1.03: lobby PvP battles start with no mobs; the host fights other players.
+  const target = mobs.length > 0 ? t(mobs[0].nameKey, lang) : t('battle.pvp_target', lang);
 
   const log: BattleLogEntry[] = [
     {

@@ -11,7 +11,13 @@ import { randomUUID } from 'node:crypto';
 import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
 import { getCharacter } from '../game/entities/character';
 import { getActiveBattleForParticipant, updateBattleState } from '../db/battle-repo';
-import { broadcastToRoom } from './battle';
+import { broadcastToRoom, schedulePvpTimer } from './battle';
+import { startBattle } from '../game/battle/service';
+import { buildPlayerParticipant } from '../game/battle/start';
+import { stampPvpDeadline } from '../game/battle/pvp-timer';
+import { runWithCharacter } from '../db/context';
+import { getCharacterPerkBonuses } from '../game/entities/perk';
+import { getCharacterProfessionBonuses } from '../game/entities/profession';
 import { pickGmEvent } from '../game/gm/director';
 import { getMineBoss, spawnMineBoss } from '../db/mine-boss-repo';
 import { addFeedEvent } from '../db/feed-repo';
@@ -103,7 +109,11 @@ export type LobbyError =
   | 'full'
   | 'already_in_lobby'
   | 'not_host'
-  | 'invalid';
+  | 'invalid'
+  | 'no_character'
+  | 'battle_already_active'
+  | 'need_players'
+  | 'battle_failed';
 
 export type LobbyMessage =
   | { type: 'lobby:create'; name: string; maxPlayers: number; mode: LobbyMode }
@@ -111,6 +121,7 @@ export type LobbyMessage =
   | { type: 'lobby:leave' }
   | { type: 'lobby:ready'; ready: boolean }
   | { type: 'lobby:start' }
+  | { type: 'lobby:battle:start' }
   | { type: 'lobby:list' }
   | { type: 'ping' };
 
@@ -118,6 +129,7 @@ export type LobbyEvent =
   | { type: 'lobby:created'; lobby: LobbyView }
   | { type: 'lobby:joined'; lobby: LobbyView; playerId: string }
   | { type: 'lobby:started'; lobby: LobbyView; session: LobbySession }
+  | { type: 'lobby:battle'; lobbyId: string; battleId: string; mode: LobbyMode }
   | { type: 'lobby:event'; lobbyId: string; event: GmEventState; session: LobbySession }
   | { type: 'lobby:update'; lobby: LobbyView }
   | { type: 'lobby:left' }
@@ -618,7 +630,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             error(client, 'not_host');
             return;
           }
-          if (lobby.status !== 'waiting' || lobby.mode !== 'coop') {
+          if (lobby.status !== 'waiting') {
             error(client, 'invalid');
             return;
           }
@@ -667,6 +679,191 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             if (playerClient) send(playerClient.ws, started);
           }
           startGmTimer(lobby);
+          return;
+        }
+
+        case 'lobby:battle:start': {
+          const lobby = client.lobbyId ? store.lobbies.get(client.lobbyId) : undefined;
+          if (!lobby) {
+            error(client, 'invalid');
+            return;
+          }
+          if (lobby.hostPlayerId !== client.playerId) {
+            error(client, 'not_host');
+            return;
+          }
+          if (!lobby.session || lobby.status !== 'in_game') {
+            error(client, 'invalid');
+            return;
+          }
+          if (!app.db || !app.gameData) {
+            error(client, 'battle_failed');
+            return;
+          }
+          const db = app.db;
+          const gameData = app.gameData;
+          const ordered = [...lobby.players.entries()]
+            .sort((a, b) => a[1].joinedAt.localeCompare(b[1].joinedAt))
+            .map(([playerId, player]) => ({ playerId, ...player }));
+          if (ordered.some((entry) => !entry.characterId)) {
+            error(client, 'no_character');
+            return;
+          }
+          if (lobby.mode === 'pvp' && ordered.length < 2) {
+            error(client, 'need_players');
+            return;
+          }
+          const chars = ordered.map((entry) => getCharacter(db, entry.characterId!));
+          if (chars.some((character) => !character)) {
+            error(client, 'no_character');
+            return;
+          }
+          for (const character of chars) {
+            if (getActiveBattleForParticipant(db, character!.id)) {
+              error(client, 'battle_already_active');
+              return;
+            }
+          }
+          const hostEntry = ordered.find((entry) => entry.playerId === lobby.hostPlayerId) ?? ordered[0];
+          const hostIdx = ordered.findIndex((entry) => entry.playerId === hostEntry.playerId);
+          const hostChar = chars[hostIdx]!;
+
+          const mobIds: string[] = [];
+          if (lobby.mode === 'coop') {
+            const loc = gameData.world.locations.find((l) => l.id === hostChar.location_id);
+            const pool: Array<{ mobId: string; weight: number }> = [];
+            for (const row of loc?.spawnTable ?? []) {
+              const mob = gameData.mobs.mobs.find((m) => m.id === row.mobId);
+              if (!mob) continue;
+              if (mob.level < loc!.levelRange[0] || mob.level > loc!.levelRange[1]) continue;
+              pool.push({ mobId: mob.id, weight: row.weight });
+            }
+            if (pool.length === 0) {
+              const near = gameData.mobs.mobs.filter(
+                (m) =>
+                  !m.tags.includes('boss_candidate') &&
+                  Math.abs(m.level - hostChar.level) <= 1,
+              );
+              for (const mob of near) pool.push({ mobId: mob.id, weight: 10 });
+            }
+            if (pool.length === 0) pool.push({ mobId: 'pipe_rat', weight: 10 });
+            const maxMobs = gameData.serverConfig?.load.maxMobs ?? 3;
+            const count = Math.min(maxMobs, 2 + Math.floor(rng() * 2));
+            const total = pool.reduce((sum, entry) => sum + entry.weight, 0);
+            for (let i = 0; i < count; i += 1) {
+              let roll = rng() * total;
+              let picked = pool[0].mobId;
+              for (const entry of pool) {
+                roll -= entry.weight;
+                if (roll <= 0) {
+                  picked = entry.mobId;
+                  break;
+                }
+              }
+              mobIds.push(picked);
+            }
+          }
+
+          const started = runWithCharacter(hostChar.id, () =>
+            startBattle({
+              db,
+              gameData,
+              character: hostChar,
+              mobIds,
+              lang: 'ru',
+              requireWeapon: lobby.mode === 'coop',
+              skipLevelCheck: true,
+              mapSize: { width: 32, height: 16 },
+              pvp: lobby.mode === 'pvp',
+              rng,
+            }),
+          );
+          if (!started.ok) {
+            error(client, started.error === 'battle_already_active' ? 'battle_already_active' : 'battle_failed');
+            return;
+          }
+          let state = started.state;
+          state.context.mode =
+            lobby.mode === 'pvp' ? 'pvp' : ordered.length > 1 ? 'coop' : 'solo';
+          const occupied = new Set(
+            state.participants
+              .filter((p) => p.hp > 0)
+              .map((p) => `${p.hex.q},${p.hex.r}`),
+          );
+          const blockedHex = new Set(
+            state.map.obstacles
+              .filter((o) => o.blocksMove)
+              .map((o) => `${o.hex.q},${o.hex.r}`),
+          );
+          const pickHex = (preferred: Array<{ q: number; r: number }>) => {
+            let hex = preferred.find(
+              (h) => !occupied.has(`${h.q},${h.r}`) && !blockedHex.has(`${h.q},${h.r}`),
+            );
+            if (!hex) {
+              for (let q = 0; q < state.map.width && !hex; q += 1) {
+                for (let r = 0; r < state.map.height && !hex; r += 1) {
+                  if (!occupied.has(`${q},${r}`) && !blockedHex.has(`${q},${r}`)) hex = { q, r };
+                }
+              }
+            }
+            return hex;
+          };
+          // Ordered list puts host first in turn order; alternation splits PvP
+          // teams fairly (1v1, 2v1, 2v2, 3v2) and puts every ally on the
+          // player side in co-op.
+          const joinOrder = [hostIdx, ...ordered.map((_, i) => i).filter((i) => i !== hostIdx)];
+          for (let order = 1; order < joinOrder.length; order += 1) {
+            const index = joinOrder[order];
+            const character = chars[index]!;
+            const enemySide = lobby.mode === 'pvp' && order % 2 === 1;
+            const preferred = enemySide
+              ? [{ q: 11, r: 4 }, { q: 12, r: 4 }, { q: 11, r: 3 }, { q: 12, r: 3 }, { q: 10, r: 2 }]
+              : [{ q: 3, r: 4 }, { q: 3, r: 3 }, { q: 3, r: 5 }, { q: 2, r: 4 }, { q: 4, r: 5 }];
+            const hex = pickHex(preferred);
+            if (!hex) continue;
+            occupied.add(`${hex.q},${hex.r}`);
+            const participant = runWithCharacter(character.id, () => {
+              const profession = getCharacterProfessionBonuses(
+                db,
+                gameData.professions.professions,
+              );
+              const perks = getCharacterPerkBonuses(db, gameData.perks.perks);
+              return buildPlayerParticipant(
+                db,
+                character,
+                gameData.items.items,
+                {
+                  id: `player_${character.id}`,
+                  side: enemySide ? 'enemy' : 'player',
+                  hex,
+                  carryCapacityMult: profession.carryCapacityMult,
+                  armorBonusFlat: perks.armorBonusFlat + profession.armorBonusFlat,
+                  config: gameData.battleConfig,
+                },
+                gameData.armorSets,
+              );
+            });
+            participant.disconnectedAt = new Date().toISOString();
+            state.participants.push(participant);
+            state.turnOrder.push(participant.id);
+          }
+          state = stampPvpDeadline(
+            { round: state.round, roundDeadlineAt: undefined },
+            state,
+          );
+          updateBattleState(db, state);
+          broadcastToRoom(state.id, { type: 'update', state, logEntries: [] });
+          schedulePvpTimer(app, state.id, 'ru');
+          const event = {
+            type: 'lobby:battle' as const,
+            lobbyId: lobby.id,
+            battleId: state.id,
+            mode: lobby.mode,
+          };
+          for (const playerId of lobby.players.keys()) {
+            const playerClient = clients.get(playerId);
+            if (playerClient) send(playerClient.ws, event);
+          }
           return;
         }
 

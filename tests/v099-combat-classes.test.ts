@@ -148,11 +148,11 @@ describe('v0.99 data setup', () => {
     expect(gauss).toHaveLength(5);
     for (const gun of gauss) expect(gun.type === 'weapon' ? gun.ammoType : undefined).toBe('rail');
     const gaussDamage: Record<string, { min: number; max: number }> = {
-      gauss_scout: { min: 44, max: 64 },
-      gauss_rifle: { min: 60, max: 84 },
-      gauss_marksman: { min: 76, max: 108 },
-      gauss_magnum: { min: 92, max: 132 },
-      gauss_annihilator: { min: 110, max: 160 },
+      gauss_scout: { min: 28, max: 40 },
+      gauss_rifle: { min: 34, max: 48 },
+      gauss_marksman: { min: 40, max: 56 },
+      gauss_magnum: { min: 46, max: 64 },
+      gauss_annihilator: { min: 52, max: 74 },
     };
     for (const [id, damage] of Object.entries(gaussDamage)) {
       const gun = byId.get(id);

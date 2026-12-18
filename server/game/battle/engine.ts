@@ -2420,6 +2420,24 @@ export function applyAction(params: {
         }
       }
 
+      // v1.05: fire abilities with a hex footprint (Inferno) leave burning
+      // ground in the target area, not just a burn debuff on whoever stood
+      // there at cast time. Anyone stepping into the radius later burns too.
+      if (center && ability.targeting === 'hex' && ability.effect?.kind === 'burn') {
+        applyAreaEffect(
+          next,
+          {
+            kind: 'burn',
+            durationRounds: ability.effect.durationRounds,
+            radius: ability.radius,
+            damagePerRound: ability.effect.damagePerRound,
+          },
+          center,
+          effectSourceId,
+          config,
+        );
+      }
+
       if (ability.terrain && center) {
         next.map.obstacles.push({
           hex: center,
@@ -2554,20 +2572,21 @@ export function applyAction(params: {
       }
 
       const itemName = t(item.nameKey, lang);
+      const itemMeta = { itemUse: item.id };
       if (buff) {
         push('info', t('battle.log.buff', lang, {
           item: itemName,
           ap: buff.apBonus,
           rounds: item.effect.durationRounds ?? 1,
-        }));
+        }), actorId, itemMeta);
       } else if (healed > 0) {
-        push('heal', t('battle.log.heal', lang, { item: itemName, hp: healed }));
+        push('heal', t('battle.log.heal', lang, { item: itemName, hp: healed }), actorId, itemMeta);
       } else if (restored > 0) {
-        push('info', t('battle.log.psi_restore', lang, { item: itemName, psi: restored }));
+        push('info', t('battle.log.psi_restore', lang, { item: itemName, psi: restored }), actorId, itemMeta);
       } else if (healAmount > 0) {
-        push('info', t('battle.log.heal_limit_exceeded', lang, { item: itemName }));
+        push('info', t('battle.log.heal_limit_exceeded', lang, { item: itemName }), actorId, itemMeta);
       } else {
-        push('heal', t('battle.log.heal', lang, { item: itemName, hp: 0 }));
+        push('heal', t('battle.log.heal', lang, { item: itemName, hp: 0 }), actorId, itemMeta);
       }
       break;
     }

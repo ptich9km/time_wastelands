@@ -484,11 +484,11 @@ describe('applyAction: shoot', () => {
   });
 
   it('крит: урон ×1.5, лог crit', () => {
-    // roll hit=0, damage roll=0 → 6, crit roll=0.01 (<0.05) → 9, no pen
+    // v1.03: army_pistol 12-16; roll min 12, crit ×1.5 → 18, no pen
     const res = act(state(), { type: 'shoot', targetId: 'mob_1', zone: 'torso' }, [0, 0, 0.01, 0.99]);
     expect(res.ok).toBe(true);
     if (!res.ok) return;
-    expect(mob(res.newState).hp).toBe(22 - 9);
+    expect(mob(res.newState).hp).toBe(22 - 18);
     expect(res.logEntries[0].type).toBe('crit');
   });
 

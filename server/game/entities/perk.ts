@@ -247,8 +247,17 @@ export function getPerkBonuses(perkIds: string[], perks: Perk[]): PerkBonuses {
       addEffect(bonuses, effect);
     }
   }
+  // v1.03: trade perks multiply per effect, so the full chain used to reach
+  // buy ×0.36 and sell ×3.9 before the shop no-arbitrage cap. Cap the stack:
+  // at most -50% on purchases and +50% on the base sell rate.
+  bonuses.buyPriceMult = Math.max(PERK_BUY_MULT_FLOOR, bonuses.buyPriceMult);
+  bonuses.sellPriceMult = Math.min(PERK_SELL_MULT_CEIL, bonuses.sellPriceMult);
   return bonuses;
 }
+
+/** Trade perk stack limits (v1.03 balance pass). */
+export const PERK_BUY_MULT_FLOOR = 0.5;
+export const PERK_SELL_MULT_CEIL = 1.5;
 
 function addWeaponEffect(
   bonuses: PerkBonuses,

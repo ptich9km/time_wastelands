@@ -2336,7 +2336,22 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 2,
+          "damageMult": 1.4,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2415,7 +2430,22 @@
         "range": 3
       },
       "ai": "skirmisher",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 2,
+          "damageMult": 1.5,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2489,7 +2519,26 @@
         "damageType": "radiation"
       },
       "ai": "aggressive",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 3,
+          "cooldown": 3,
+          "damageMult": 0.9,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 70,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2561,7 +2610,24 @@
         "range": 1
       },
       "ai": "pack",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "howl",
+          "nameKey": "ability.mob.howl.name",
+          "descriptionKey": "ability.mob.howl.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 4,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 2,
+          "buffTtl": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2634,7 +2700,26 @@
         "damageType": "energy"
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.25,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 70,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2707,7 +2792,26 @@
         "damageType": "radiation"
       },
       "ai": "aggressive",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 0.9,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2786,7 +2890,24 @@
         "range": 1
       },
       "ai": "pack",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "howl",
+          "nameKey": "ability.mob.howl.name",
+          "descriptionKey": "ability.mob.howl.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 4,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 2,
+          "buffTtl": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2858,7 +2979,38 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "warcry",
+          "nameKey": "ability.mob.warcry.name",
+          "descriptionKey": "ability.mob.warcry.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 3,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 3,
+          "buffTtl": 2
+        },
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 2,
+          "damageMult": 1.6,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 55,
+          "phase": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2939,7 +3091,26 @@
         "damageType": "energy"
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.35,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3018,7 +3189,26 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 1,
+          "cooldown": 3,
+          "damageMult": 1.4,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 3
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3097,7 +3287,44 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 3,
+          "cooldown": 3,
+          "damageMult": 0.9,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        },
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.25,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 55,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3176,7 +3403,38 @@
         "range": 3
       },
       "ai": "skirmisher",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "warcry",
+          "nameKey": "ability.mob.warcry.name",
+          "descriptionKey": "ability.mob.warcry.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 3,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 3,
+          "buffTtl": 2
+        },
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 2,
+          "damageMult": 1.6,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 55,
+          "phase": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3256,7 +3514,26 @@
         "damageType": "energy"
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.5,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 2,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3335,7 +3612,42 @@
         "range": 1
       },
       "ai": "pack",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "howl",
+          "nameKey": "ability.mob.howl.name",
+          "descriptionKey": "ability.mob.howl.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 4,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 2,
+          "buffTtl": 2
+        },
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.4,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 70,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3414,7 +3726,44 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 0.9,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        },
+        {
+          "id": "spore_burst",
+          "nameKey": "ability.mob.spore_burst.name",
+          "descriptionKey": "ability.mob.spore_burst.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 4,
+          "damageMult": 1.2,
+          "radius": 2,
+          "telegraph": true,
+          "belowHpPct": 55,
+          "phase": 2,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3493,7 +3842,38 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "warcry",
+          "nameKey": "ability.mob.warcry.name",
+          "descriptionKey": "ability.mob.warcry.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 3,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 3,
+          "buffTtl": 2
+        },
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 2,
+          "damageMult": 1.7,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 55,
+          "phase": 2
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3573,7 +3953,40 @@
         "damageType": "energy"
       },
       "ai": "skirmisher",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.5,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 2,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        },
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 3,
+          "damageMult": 1.4,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3652,7 +4065,59 @@
         "range": 1
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 0.9,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        },
+        {
+          "id": "spore_mend",
+          "nameKey": "ability.mob.spore_mend.name",
+          "descriptionKey": "ability.mob.spore_mend.desc",
+          "kind": "heal_allies",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 3,
+          "damageMult": 1.0,
+          "radius": 2,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "heal": 18
+        },
+        {
+          "id": "spore_burst",
+          "nameKey": "ability.mob.spore_burst.name",
+          "descriptionKey": "ability.mob.spore_burst.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 4,
+          "damageMult": 1.25,
+          "radius": 2,
+          "telegraph": true,
+          "belowHpPct": 55,
+          "phase": 2,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 4
+          }
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -3707,6 +4172,530 @@
         "hpMult": 2.0,
         "dmgMult": 1.6,
         "xpMult": 3,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "cinder_dog",
+      "nameKey": "mob.cinder_dog.name",
+      "descriptionKey": "mob.cinder_dog.desc",
+      "level": 11,
+      "hp": 390,
+      "stats": {
+        "str": 20,
+        "agi": 22,
+        "int": 10,
+        "end": 18,
+        "per": 20,
+        "intel": 10
+      },
+      "attack": {
+        "min": 30,
+        "max": 45,
+        "pen": 34,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [
+        {
+          "id": "pounce",
+          "nameKey": "ability.mob.pounce.name",
+          "descriptionKey": "ability.mob.pounce.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.25,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 70,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              10,
+              20
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 10,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_medium",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 18,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        10,
+        12
+      ],
+      "tags": [
+        "animal",
+        "dog",
+        "pack"
+      ]
+    },
+    {
+      "id": "steel_ripper",
+      "nameKey": "mob.steel_ripper.name",
+      "descriptionKey": "mob.steel_ripper.desc",
+      "level": 13,
+      "hp": 540,
+      "stats": {
+        "str": 24,
+        "agi": 14,
+        "int": 20,
+        "end": 22,
+        "per": 18,
+        "intel": 20
+      },
+      "attack": {
+        "min": 38,
+        "max": 58,
+        "pen": 42,
+        "range": 1,
+        "damageType": "energy"
+      },
+      "ai": "brute",
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.35,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 70,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        }
+      ],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              12,
+              24
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 35,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "rare_crystal",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 22,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        12,
+        14
+      ],
+      "tags": [
+        "robot",
+        "construct"
+      ]
+    },
+    {
+      "id": "spore_stalker",
+      "nameKey": "mob.spore_stalker.name",
+      "descriptionKey": "mob.spore_stalker.desc",
+      "level": 17,
+      "hp": 920,
+      "stats": {
+        "str": 28,
+        "agi": 24,
+        "int": 22,
+        "end": 26,
+        "per": 28,
+        "intel": 20
+      },
+      "attack": {
+        "min": 54,
+        "max": 82,
+        "pen": 49,
+        "range": 4,
+        "damageType": "radiation"
+      },
+      "ai": "skirmisher",
+      "abilities": [
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 2,
+          "damageMult": 1.45,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0
+        },
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 0.8,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 70,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        }
+      ],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              14,
+              28
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 14,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "psi_kit_crude",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        16,
+        18
+      ],
+      "tags": [
+        "spore",
+        "humanoid",
+        "ranged",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "rust_titan",
+      "nameKey": "mob.rust_titan.name",
+      "descriptionKey": "mob.rust_titan.desc",
+      "level": 21,
+      "hp": 1450,
+      "stats": {
+        "str": 34,
+        "agi": 18,
+        "int": 26,
+        "end": 32,
+        "per": 24,
+        "intel": 24
+      },
+      "attack": {
+        "min": 70,
+        "max": 104,
+        "pen": 57,
+        "range": 1,
+        "damageType": "energy"
+      },
+      "ai": "brute",
+      "abilities": [
+        {
+          "id": "slam",
+          "nameKey": "ability.mob.slam.name",
+          "descriptionKey": "ability.mob.slam.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 2,
+          "cooldown": 3,
+          "damageMult": 1.5,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 0,
+          "effect": {
+            "kind": "bleed",
+            "ttlRounds": 2
+          }
+        },
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 1.4,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0
+        }
+      ],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              16,
+              32
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 40,
+            "qty": [
+              1,
+              3
+            ]
+          },
+          {
+            "itemId": "rare_crystal",
+            "weight": 18,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "ammo_heavy",
+            "weight": 25,
+            "qty": [
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        20,
+        22
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
+        "rareChanceBonus": 0.15
+      }
+    },
+    {
+      "id": "plague_wraith",
+      "nameKey": "mob.plague_wraith.name",
+      "descriptionKey": "mob.plague_wraith.desc",
+      "level": 24,
+      "hp": 1800,
+      "stats": {
+        "str": 34,
+        "agi": 28,
+        "int": 30,
+        "end": 34,
+        "per": 32,
+        "intel": 28
+      },
+      "attack": {
+        "min": 82,
+        "max": 122,
+        "pen": 62,
+        "range": 2,
+        "damageType": "radiation"
+      },
+      "ai": "aggressive",
+      "abilities": [
+        {
+          "id": "spore_cloud",
+          "nameKey": "ability.mob.spore_cloud.name",
+          "descriptionKey": "ability.mob.spore_cloud.desc",
+          "kind": "spore_cloud",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 3,
+          "damageMult": 1.0,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 3
+          }
+        },
+        {
+          "id": "aimed_shot",
+          "nameKey": "ability.mob.aimed_shot.name",
+          "descriptionKey": "ability.mob.aimed_shot.desc",
+          "kind": "aimed_shot",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 2,
+          "damageMult": 1.4,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 0
+        }
+      ],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              18,
+              36
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 22,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "psi_kit_fine",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "stimpack",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        23,
+        25
+      ],
+      "tags": [
+        "spore",
+        "undead",
+        "elite_candidate"
+      ],
+      "elite": {
+        "hpMult": 1.5,
+        "dmgMult": 1.3,
+        "xpMult": 2,
         "rareChanceBonus": 0.15
       }
     }

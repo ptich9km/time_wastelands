@@ -312,7 +312,7 @@
       ],
       "spawnTable": [
         {
-          "mobId": "pipe_rat",
+          "mobId": "rat_elder",
           "weight": 100,
           "min": 0,
           "max": 1
@@ -386,13 +386,13 @@
       ],
       "spawnTable": [
         {
-          "mobId": "spore_youth",
+          "mobId": "rot_walker",
           "weight": 50,
           "min": 1,
           "max": 1
         },
         {
-          "mobId": "ash_dog",
+          "mobId": "spore_wolf",
           "weight": 50,
           "min": 0,
           "max": 2
@@ -460,16 +460,22 @@
       ],
       "spawnTable": [
         {
-          "mobId": "rust_digger",
-          "weight": 60,
+          "mobId": "rot_walker",
+          "weight": 50,
           "min": 1,
           "max": 1
         },
         {
-          "mobId": "spore_youth",
-          "weight": 40,
+          "mobId": "gray_widow",
+          "weight": 30,
           "min": 1,
           "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 20,
+          "min": 1,
+          "max": 1
         }
       ],
       "cover": true,
@@ -523,8 +529,8 @@
       ],
       "spawnTable": [
         {
-          "mobId": "spore_youth",
-          "weight": 70,
+          "mobId": "gray_widow",
+          "weight": 50,
           "min": 1,
           "max": 2
         },
@@ -533,6 +539,12 @@
           "weight": 30,
           "min": 1,
           "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 20,
+          "min": 1,
+          "max": 2
         }
       ],
       "cover": false,
@@ -687,12 +699,6 @@
       ],
       "spawnTable": [
         {
-          "mobId": "pipe_rat",
-          "weight": 50,
-          "min": 1,
-          "max": 2
-        },
-        {
           "mobId": "spore_youth",
           "weight": 40,
           "min": 1,
@@ -700,9 +706,15 @@
         },
         {
           "mobId": "rat_elder",
-          "weight": 10,
+          "weight": 40,
           "min": 1,
           "max": 1
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 20,
+          "min": 1,
+          "max": 2
         }
       ],
       "cover": true,
@@ -982,18 +994,6 @@
           "weight": 40,
           "min": 1,
           "max": 2
-        },
-        {
-          "mobId": "cave_bat",
-          "weight": 15,
-          "min": 1,
-          "max": 2
-        },
-        {
-          "mobId": "marauder",
-          "weight": 10,
-          "min": 1,
-          "max": 1
         }
       ],
       "cover": false,
@@ -1212,26 +1212,20 @@
       ],
       "spawnTable": [
         {
-          "mobId": "rust_digger",
-          "weight": 60,
-          "min": 2,
-          "max": 2
-        },
-        {
-          "mobId": "bandit_scout",
-          "weight": 40,
-          "min": 1,
-          "max": 2
-        },
-        {
           "mobId": "marauder",
-          "weight": 20,
+          "weight": 30,
           "min": 1,
           "max": 2
         },
         {
           "mobId": "cultist",
-          "weight": 15,
+          "weight": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bandit_brute",
+          "weight": 20,
           "min": 1,
           "max": 1
         },
@@ -1306,9 +1300,9 @@
       ],
       "spawnTable": [
         {
-          "mobId": "rot_walker",
-          "weight": 70,
-          "min": 2,
+          "mobId": "spore_shooter",
+          "weight": 30,
+          "min": 1,
           "max": 2
         },
         {
@@ -1325,7 +1319,7 @@
         },
         {
           "mobId": "spore_brute",
-          "weight": 15,
+          "weight": 20,
           "min": 1,
           "max": 1
         }
@@ -1385,31 +1379,25 @@
       ],
       "spawnTable": [
         {
-          "mobId": "rat_elder",
-          "weight": 30,
-          "min": 1,
-          "max": 1
-        },
-        {
           "mobId": "gray_widow",
           "weight": 30,
           "min": 1,
           "max": 1
         },
         {
-          "mobId": "pipe_rat",
-          "weight": 40,
-          "min": 2,
-          "max": 3
+          "mobId": "spore_wolf",
+          "weight": 30,
+          "min": 1,
+          "max": 1
         },
         {
           "mobId": "cave_bat",
-          "weight": 20,
+          "weight": 25,
           "min": 2,
           "max": 2
         },
         {
-          "mobId": "spore_wolf",
+          "mobId": "plague_hound",
           "weight": 15,
           "min": 1,
           "max": 1
@@ -1475,16 +1463,22 @@
       ],
       "spawnTable": [
         {
-          "mobId": "ash_dog",
-          "weight": 60,
+          "mobId": "bandit_brute",
+          "weight": 35,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "marauder",
+          "weight": 35,
           "min": 1,
           "max": 2
         },
         {
-          "mobId": "bandit_scout",
-          "weight": 40,
+          "mobId": "rot_walker",
+          "weight": 30,
           "min": 1,
-          "max": 1
+          "max": 2
         }
       ],
       "cover": false,
@@ -1539,10 +1533,10 @@
       ],
       "spawnTable": [
         {
-          "mobId": "ash_dog",
-          "weight": 100,
+          "mobId": "rat_elder",
+          "weight": 40,
           "min": 1,
-          "max": 2
+          "max": 1
         },
         {
           "mobId": "cave_bat",
@@ -1552,9 +1546,9 @@
         },
         {
           "mobId": "spore_wolf",
-          "weight": 20,
+          "weight": 30,
           "min": 1,
-          "max": 1
+          "max": 2
         }
       ],
       "cover": true,
@@ -1620,12 +1614,6 @@
           "weight": 100,
           "min": 1,
           "max": 2
-        },
-        {
-          "mobId": "marauder",
-          "weight": 10,
-          "min": 1,
-          "max": 1
         }
       ],
       "cover": true,
@@ -3663,20 +3651,52 @@
       ],
       "spawnTable": [
         {
-          "mobId": "bandit_veteran",
-          "weight": 50
+          "mobId": "spore_reaper",
+          "weight": 35,
+          "min": 1,
+          "max": 1
         },
         {
-          "mobId": "spore_horror",
-          "weight": 30
+          "mobId": "mutant_wolf",
+          "weight": 30,
+          "min": 1,
+          "max": 1
         },
         {
-          "mobId": "dire_wolf",
-          "weight": 15
+          "mobId": "bandit_warlord",
+          "weight": 15,
+          "min": 1,
+          "max": 1
         },
         {
-          "mobId": "robot_guardian",
-          "weight": 10
+          "mobId": "robot_war_machine",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_colossus",
+          "weight": 10,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "steel_ripper",
+          "weight": 15,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_stalker",
+          "weight": 12,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rust_titan",
+          "weight": 8,
+          "min": 1,
+          "max": 1
         }
       ],
       "cover": true,
@@ -3756,6 +3776,24 @@
         {
           "mobId": "robot_war_machine",
           "weight": 10
+        },
+        {
+          "mobId": "steel_ripper",
+          "weight": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_stalker",
+          "weight": 18,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rust_titan",
+          "weight": 12,
+          "min": 1,
+          "max": 1
         }
       ],
       "cover": true,
@@ -3835,6 +3873,18 @@
         {
           "mobId": "robot_titan",
           "weight": 10
+        },
+        {
+          "mobId": "spore_stalker",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rust_titan",
+          "weight": 15,
+          "min": 1,
+          "max": 1
         }
       ],
       "cover": true,
@@ -3914,6 +3964,24 @@
         {
           "mobId": "spore_god",
           "weight": 5
+        },
+        {
+          "mobId": "spore_stalker",
+          "weight": 20,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rust_titan",
+          "weight": 15,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "plague_wraith",
+          "weight": 15,
+          "min": 1,
+          "max": 1
         }
       ],
       "cover": true,

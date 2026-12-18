@@ -47,15 +47,15 @@ const OLD_MOBS: Record<string, { level: number; hp: number; attack: [number, num
   gray_widow: { level: 4, hp: 32, attack: [5, 10, 0, 1] },
 };
 
+// v1.03: spawn tables were cleaned so every mob sits inside its location's
+// levelRange; entries below are the current high-level additions/tables.
 const SPAWN_ADDITIONS: Record<string, string[]> = {
-  ash_fields: ['cave_bat', 'marauder'],
   bone_yard: ['spore_wolf', 'plague_hound'],
   dead_forest: ['mutated_bear', 'spore_brute'],
   rusty_factory: ['marauder', 'cultist'],
   old_hospital: ['spore_shaman', 'spore_brute'],
   coal_pit: ['cave_bat', 'spore_wolf'],
   hunter_camp: ['cave_bat', 'spore_wolf'],
-  caravan_stop: ['marauder'],
 };
 
 const SPAWN_PRESERVED: Record<string, Array<{ mobId: string; weight: number; min: number; max: number }>> = {
@@ -72,19 +72,21 @@ const SPAWN_PRESERVED: Record<string, Array<{ mobId: string; weight: number; min
     { mobId: 'gray_widow', weight: 40, min: 1, max: 1 },
   ],
   rusty_factory: [
-    { mobId: 'rust_digger', weight: 60, min: 2, max: 2 },
-    { mobId: 'bandit_scout', weight: 40, min: 1, max: 2 },
+    { mobId: 'marauder', weight: 30, min: 1, max: 2 },
+    { mobId: 'cultist', weight: 20, min: 1, max: 1 },
+    { mobId: 'bandit_brute', weight: 20, min: 1, max: 1 },
   ],
   old_hospital: [
-    { mobId: 'rot_walker', weight: 70, min: 2, max: 2 },
+    { mobId: 'spore_shooter', weight: 30, min: 1, max: 2 },
     { mobId: 'spore_priest', weight: 30, min: 1, max: 1 },
+    { mobId: 'spore_brute', weight: 20, min: 1, max: 1 },
   ],
   coal_pit: [
-    { mobId: 'rat_elder', weight: 30, min: 1, max: 1 },
     { mobId: 'gray_widow', weight: 30, min: 1, max: 1 },
-    { mobId: 'pipe_rat', weight: 40, min: 2, max: 3 },
+    { mobId: 'spore_wolf', weight: 30, min: 1, max: 1 },
+    { mobId: 'cave_bat', weight: 25, min: 2, max: 2 },
   ],
-  hunter_camp: [{ mobId: 'ash_dog', weight: 100, min: 1, max: 2 }],
+  hunter_camp: [{ mobId: 'rat_elder', weight: 40, min: 1, max: 1 }],
   caravan_stop: [{ mobId: 'pipe_rat', weight: 100, min: 1, max: 2 }],
 };
 
@@ -102,7 +104,7 @@ function loc(id: string) {
 
 describe('data/mobs.json (C4 content)', () => {
   it('валиден и содержит 30 мобов', () => {
-    expect(MOBS).toHaveLength(48);
+    expect(MOBS).toHaveLength(53);
   });
 
   it('id мобов уникальны', () => {

@@ -148,8 +148,8 @@
       "weight": 1,
       "level": 3,
       "damage": {
-        "min": 6,
-        "max": 11
+        "min": 12,
+        "max": 16
       },
       "range": 3,
       "spread": 70,
@@ -257,8 +257,8 @@
       "weight": 9,
       "level": 4,
       "damage": {
-        "min": 8,
-        "max": 14
+        "min": 7,
+        "max": 11
       },
       "range": 5,
       "spread": 40,
@@ -952,8 +952,8 @@
       "weight": 1.5,
       "level": 7,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 32,
+        "max": 44
       },
       "range": 4,
       "spread": 40,
@@ -989,8 +989,8 @@
       "weight": 12,
       "level": 8,
       "damage": {
-        "min": 8,
-        "max": 14
+        "min": 9,
+        "max": 13
       },
       "range": 5,
       "spread": 45,
@@ -1389,8 +1389,8 @@
       "weight": 0.8,
       "level": 1,
       "damage": {
-        "min": 6,
-        "max": 9
+        "min": 9,
+        "max": 13
       },
       "range": 2,
       "spread": 70,
@@ -1429,8 +1429,8 @@
       "weight": 0.9,
       "level": 2,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 11,
+        "max": 16
       },
       "range": 3,
       "spread": 70,
@@ -1469,8 +1469,8 @@
       "weight": 0.7,
       "level": 3,
       "damage": {
-        "min": 6,
-        "max": 10
+        "min": 12,
+        "max": 16
       },
       "range": 3,
       "spread": 72,
@@ -1509,8 +1509,8 @@
       "weight": 0.5,
       "level": 3,
       "damage": {
-        "min": 4,
-        "max": 6
+        "min": 8,
+        "max": 12
       },
       "range": 3,
       "spread": 75,
@@ -1549,8 +1549,8 @@
       "weight": 1,
       "level": 4,
       "damage": {
-        "min": 6,
-        "max": 10
+        "min": 9,
+        "max": 11
       },
       "range": 3,
       "spread": 70,
@@ -1590,8 +1590,8 @@
       "weight": 0.8,
       "level": 5,
       "damage": {
-        "min": 8,
-        "max": 13
+        "min": 15,
+        "max": 21
       },
       "range": 4,
       "spread": 70,
@@ -1630,8 +1630,8 @@
       "weight": 0.9,
       "level": 5,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 15,
+        "max": 21
       },
       "range": 4,
       "spread": 72,
@@ -1670,8 +1670,8 @@
       "weight": 0.8,
       "level": 6,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 18,
+        "max": 24
       },
       "range": 4,
       "spread": 70,
@@ -2153,8 +2153,8 @@
       "weight": 4.4,
       "level": 7,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 13,
+        "max": 17
       },
       "range": 8,
       "spread": 58,
@@ -2194,8 +2194,8 @@
       "weight": 4.1,
       "level": 7,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 13,
+        "max": 17
       },
       "range": 8,
       "spread": 64,
@@ -2235,8 +2235,8 @@
       "weight": 3.8,
       "level": 7,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 13,
+        "max": 17
       },
       "range": 8,
       "spread": 62,
@@ -2276,8 +2276,8 @@
       "weight": 4,
       "level": 8,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 14,
+        "max": 17
       },
       "range": 8,
       "spread": 60,
@@ -2529,7 +2529,7 @@
       "level": 4,
       "damage": {
         "min": 12,
-        "max": 20
+        "max": 18
       },
       "range": 8,
       "spread": 58,
@@ -2568,8 +2568,8 @@
       "weight": 9,
       "level": 5,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 13,
+        "max": 17
       },
       "range": 10,
       "spread": 55,
@@ -2608,8 +2608,8 @@
       "weight": 8.5,
       "level": 6,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 14,
+        "max": 19
       },
       "range": 10,
       "spread": 55,
@@ -2648,8 +2648,8 @@
       "weight": 11,
       "level": 7,
       "damage": {
-        "min": 26,
-        "max": 43
+        "min": 19,
+        "max": 27
       },
       "range": 10,
       "spread": 60,
@@ -2689,8 +2689,8 @@
       "weight": 11.5,
       "level": 7,
       "damage": {
-        "min": 26,
-        "max": 43
+        "min": 19,
+        "max": 27
       },
       "range": 10,
       "spread": 58,
@@ -2730,8 +2730,8 @@
       "weight": 3.4,
       "level": 1,
       "damage": {
-        "min": 13,
-        "max": 22
+        "min": 11,
+        "max": 18
       },
       "range": 2,
       "spread": 45,
@@ -2852,8 +2852,8 @@
       "weight": 1.1,
       "level": 1,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 10,
+        "max": 14
       },
       "range": 3,
       "spread": 70,
@@ -2890,8 +2890,8 @@
       "weight": 0.9,
       "level": 1,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 10,
+        "max": 14
       },
       "range": 3,
       "spread": 70,
@@ -2928,8 +2928,8 @@
       "weight": 0.9,
       "level": 1,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 10,
+        "max": 14
       },
       "range": 3,
       "spread": 70,
@@ -2966,8 +2966,8 @@
       "weight": 0.9,
       "level": 2,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 11,
+        "max": 16
       },
       "range": 3,
       "spread": 71,
@@ -3004,8 +3004,8 @@
       "weight": 0.7,
       "level": 3,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 13,
+        "max": 17
       },
       "range": 3,
       "spread": 72,
@@ -3042,8 +3042,8 @@
       "weight": 0.6,
       "level": 4,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 14,
+        "max": 18
       },
       "range": 3,
       "spread": 70,
@@ -3080,8 +3080,8 @@
       "weight": 1,
       "level": 5,
       "damage": {
-        "min": 6,
-        "max": 10
+        "min": 13,
+        "max": 19
       },
       "range": 3,
       "spread": 70,
@@ -3118,8 +3118,8 @@
       "weight": 0.8,
       "level": 6,
       "damage": {
-        "min": 9,
-        "max": 14
+        "min": 20,
+        "max": 26
       },
       "range": 3,
       "spread": 70,
@@ -3156,8 +3156,8 @@
       "weight": 0.9,
       "level": 7,
       "damage": {
-        "min": 14,
-        "max": 23
+        "min": 26,
+        "max": 34
       },
       "range": 4,
       "spread": 72,
@@ -3194,8 +3194,8 @@
       "weight": 0.8,
       "level": 8,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 22,
+        "max": 28
       },
       "range": 4,
       "spread": 70,
@@ -3688,8 +3688,8 @@
       "weight": 4,
       "level": 7,
       "damage": {
-        "min": 11,
-        "max": 18
+        "min": 18,
+        "max": 22
       },
       "range": 8,
       "spread": 60,
@@ -3726,7 +3726,7 @@
       "weight": 4.2,
       "level": 7,
       "damage": {
-        "min": 11,
+        "min": 14,
         "max": 18
       },
       "range": 8,
@@ -3764,8 +3764,8 @@
       "weight": 4,
       "level": 8,
       "damage": {
-        "min": 17,
-        "max": 28
+        "min": 22,
+        "max": 24
       },
       "range": 8,
       "spread": 64,
@@ -3992,8 +3992,8 @@
       "weight": 6,
       "level": 4,
       "damage": {
-        "min": 16,
-        "max": 26
+        "min": 12,
+        "max": 16
       },
       "range": 8,
       "spread": 58,
@@ -4030,8 +4030,8 @@
       "weight": 9,
       "level": 5,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 13,
+        "max": 17
       },
       "range": 9,
       "spread": 55,
@@ -4068,8 +4068,8 @@
       "weight": 9,
       "level": 5,
       "damage": {
-        "min": 12,
-        "max": 19
+        "min": 11,
+        "max": 17
       },
       "range": 9,
       "spread": 55,
@@ -4106,8 +4106,8 @@
       "weight": 11,
       "level": 6,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 14,
+        "max": 19
       },
       "range": 10,
       "spread": 55,
@@ -4144,8 +4144,8 @@
       "weight": 11.5,
       "level": 8,
       "damage": {
-        "min": 26,
-        "max": 43
+        "min": 20,
+        "max": 28
       },
       "range": 10,
       "spread": 55,
@@ -4182,8 +4182,8 @@
       "weight": 3.4,
       "level": 1,
       "damage": {
-        "min": 13,
-        "max": 22
+        "min": 11,
+        "max": 18
       },
       "range": 2,
       "spread": 48,
@@ -4299,8 +4299,8 @@
       "weight": 0.95,
       "level": 2,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 11,
+        "max": 16
       },
       "range": 3,
       "spread": 71,
@@ -4337,8 +4337,8 @@
       "weight": 0.73,
       "level": 3,
       "damage": {
-        "min": 5,
-        "max": 8
+        "min": 10,
+        "max": 14
       },
       "range": 2,
       "spread": 72,
@@ -4375,8 +4375,8 @@
       "weight": 0.63,
       "level": 4,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 15,
+        "max": 21
       },
       "range": 3,
       "spread": 70,
@@ -4413,8 +4413,8 @@
       "weight": 1.05,
       "level": 5,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 15,
+        "max": 21
       },
       "range": 3,
       "spread": 70,
@@ -4451,8 +4451,8 @@
       "weight": 0.84,
       "level": 6,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 18,
+        "max": 24
       },
       "range": 3,
       "spread": 70,
@@ -4489,8 +4489,8 @@
       "weight": 0.95,
       "level": 7,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 19,
+        "max": 25
       },
       "range": 4,
       "spread": 72,
@@ -4527,8 +4527,8 @@
       "weight": 0.84,
       "level": 8,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 22,
+        "max": 28
       },
       "range": 4,
       "spread": 70,
@@ -5021,7 +5021,7 @@
       "weight": 4.2,
       "level": 7,
       "damage": {
-        "min": 11,
+        "min": 14,
         "max": 18
       },
       "range": 8,
@@ -5059,7 +5059,7 @@
       "weight": 4.41,
       "level": 7,
       "damage": {
-        "min": 11,
+        "min": 14,
         "max": 18
       },
       "range": 8,
@@ -5097,8 +5097,8 @@
       "weight": 4.2,
       "level": 8,
       "damage": {
-        "min": 11,
-        "max": 18
+        "min": 15,
+        "max": 19
       },
       "range": 8,
       "spread": 64,
@@ -5325,8 +5325,8 @@
       "weight": 6.3,
       "level": 4,
       "damage": {
-        "min": 16,
-        "max": 27
+        "min": 12,
+        "max": 16
       },
       "range": 9,
       "spread": 58,
@@ -5363,8 +5363,8 @@
       "weight": 9.45,
       "level": 5,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 13,
+        "max": 17
       },
       "range": 9,
       "spread": 55,
@@ -5401,8 +5401,8 @@
       "weight": 9.45,
       "level": 5,
       "damage": {
-        "min": 15,
-        "max": 25
+        "min": 13,
+        "max": 17
       },
       "range": 10,
       "spread": 55,
@@ -5440,7 +5440,7 @@
       "level": 6,
       "damage": {
         "min": 12,
-        "max": 19
+        "max": 18
       },
       "range": 9,
       "spread": 55,
@@ -5477,8 +5477,8 @@
       "weight": 12.08,
       "level": 8,
       "damage": {
-        "min": 12,
-        "max": 19
+        "min": 14,
+        "max": 21
       },
       "range": 9,
       "spread": 55,
@@ -5515,8 +5515,8 @@
       "weight": 3.57,
       "level": 1,
       "damage": {
-        "min": 13,
-        "max": 22
+        "min": 11,
+        "max": 18
       },
       "range": 2,
       "spread": 48,
@@ -5632,8 +5632,8 @@
       "weight": 0.85,
       "level": 2,
       "damage": {
-        "min": 6,
-        "max": 10
+        "min": 10,
+        "max": 14
       },
       "range": 2,
       "spread": 71,
@@ -5670,8 +5670,8 @@
       "weight": 0.66,
       "level": 3,
       "damage": {
-        "min": 4,
-        "max": 7
+        "min": 9,
+        "max": 13
       },
       "range": 2,
       "spread": 72,
@@ -5708,8 +5708,8 @@
       "weight": 0.57,
       "level": 4,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 14,
+        "max": 18
       },
       "range": 3,
       "spread": 70,
@@ -5746,8 +5746,8 @@
       "weight": 0.95,
       "level": 5,
       "damage": {
-        "min": 6,
-        "max": 10
+        "min": 13,
+        "max": 19
       },
       "range": 3,
       "spread": 70,
@@ -5784,8 +5784,8 @@
       "weight": 0.76,
       "level": 6,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 18,
+        "max": 24
       },
       "range": 3,
       "spread": 70,
@@ -5822,8 +5822,8 @@
       "weight": 0.85,
       "level": 7,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 18,
+        "max": 24
       },
       "range": 3,
       "spread": 70,
@@ -5860,8 +5860,8 @@
       "weight": 0.76,
       "level": 8,
       "damage": {
-        "min": 7,
-        "max": 12
+        "min": 21,
+        "max": 27
       },
       "range": 3,
       "spread": 70,
@@ -6354,7 +6354,7 @@
       "weight": 3.8,
       "level": 7,
       "damage": {
-        "min": 11,
+        "min": 14,
         "max": 18
       },
       "range": 8,
@@ -6392,7 +6392,7 @@
       "weight": 3.99,
       "level": 7,
       "damage": {
-        "min": 11,
+        "min": 14,
         "max": 18
       },
       "range": 8,
@@ -6430,7 +6430,7 @@
       "weight": 3.8,
       "level": 8,
       "damage": {
-        "min": 11,
+        "min": 14,
         "max": 18
       },
       "range": 8,
@@ -6658,8 +6658,8 @@
       "weight": 5.7,
       "level": 4,
       "damage": {
-        "min": 15,
-        "max": 26
+        "min": 11,
+        "max": 16
       },
       "range": 9,
       "spread": 58,
@@ -6697,7 +6697,7 @@
       "level": 5,
       "damage": {
         "min": 12,
-        "max": 20
+        "max": 17
       },
       "range": 8,
       "spread": 55,
@@ -6734,8 +6734,8 @@
       "weight": 8.55,
       "level": 5,
       "damage": {
-        "min": 15,
-        "max": 26
+        "min": 13,
+        "max": 17
       },
       "range": 9,
       "spread": 55,
@@ -6772,8 +6772,8 @@
       "weight": 10.45,
       "level": 6,
       "damage": {
-        "min": 15,
-        "max": 26
+        "min": 14,
+        "max": 19
       },
       "range": 9,
       "spread": 55,
@@ -6810,8 +6810,8 @@
       "weight": 10.92,
       "level": 8,
       "damage": {
-        "min": 12,
-        "max": 20
+        "min": 14,
+        "max": 21
       },
       "range": 9,
       "spread": 55,
@@ -6848,8 +6848,8 @@
       "weight": 3.23,
       "level": 1,
       "damage": {
-        "min": 13,
-        "max": 22
+        "min": 11,
+        "max": 18
       },
       "range": 2,
       "spread": 48,
@@ -7013,8 +7013,8 @@
       "weight": 1.2,
       "level": 1,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 12,
+        "max": 16
       },
       "range": 3,
       "spread": 68,
@@ -13332,8 +13332,8 @@
       "weight": 1.6,
       "level": 2,
       "damage": {
-        "min": 9,
-        "max": 15
+        "min": 18,
+        "max": 24
       },
       "range": 3,
       "spread": 55,
@@ -13372,7 +13372,7 @@
       "weight": 4.5,
       "level": 3,
       "damage": {
-        "min": 15,
+        "min": 17,
         "max": 23
       },
       "range": 4,
@@ -13412,8 +13412,8 @@
       "weight": 5.5,
       "level": 4,
       "damage": {
-        "min": 20,
-        "max": 30
+        "min": 23,
+        "max": 27
       },
       "range": 5,
       "spread": 55,
@@ -13452,8 +13452,8 @@
       "weight": 6.5,
       "level": 5,
       "damage": {
-        "min": 17,
-        "max": 27
+        "min": 18,
+        "max": 22
       },
       "range": 4,
       "spread": 55,
@@ -13492,8 +13492,8 @@
       "weight": 5,
       "level": 6,
       "damage": {
-        "min": 26,
-        "max": 38
+        "min": 40,
+        "max": 52
       },
       "range": 7,
       "spread": 55,
@@ -13533,8 +13533,8 @@
       "weight": 11,
       "level": 8,
       "damage": {
-        "min": 46,
-        "max": 70
+        "min": 38,
+        "max": 50
       },
       "range": 5,
       "spread": 55,
@@ -13573,8 +13573,8 @@
       "weight": 8,
       "level": 8,
       "damage": {
-        "min": 55,
-        "max": 85
+        "min": 62,
+        "max": 82
       },
       "range": 6,
       "spread": 55,
@@ -13614,8 +13614,8 @@
       "weight": 7,
       "level": 3,
       "damage": {
-        "min": 44,
-        "max": 64
+        "min": 28,
+        "max": 40
       },
       "range": 8,
       "spread": 70,
@@ -13653,8 +13653,8 @@
       "weight": 8.5,
       "level": 4,
       "damage": {
-        "min": 60,
-        "max": 84
+        "min": 34,
+        "max": 48
       },
       "range": 9,
       "spread": 70,
@@ -13692,8 +13692,8 @@
       "weight": 9,
       "level": 5,
       "damage": {
-        "min": 76,
-        "max": 108
+        "min": 40,
+        "max": 56
       },
       "range": 10,
       "spread": 70,
@@ -13732,8 +13732,8 @@
       "weight": 13,
       "level": 8,
       "damage": {
-        "min": 110,
-        "max": 160
+        "min": 52,
+        "max": 74
       },
       "range": 12,
       "spread": 70,
@@ -17898,8 +17898,8 @@
       "weight": 10,
       "level": 6,
       "damage": {
-        "min": 92,
-        "max": 132
+        "min": 46,
+        "max": 64
       },
       "range": 11,
       "spread": 65,

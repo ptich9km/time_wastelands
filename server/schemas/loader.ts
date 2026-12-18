@@ -806,6 +806,13 @@ export function crossValidate(data: GameData): void {
     requiredKeys.add(ability.nameKey);
     requiredKeys.add(ability.descriptionKey);
   }
+  // v1.05: telegraphed mob abilities also carry localised names/descriptions.
+  for (const mob of data.mobs.mobs) {
+    for (const ability of mob.abilities) {
+      requiredKeys.add(ability.nameKey);
+      if (ability.descriptionKey) requiredKeys.add(ability.descriptionKey);
+    }
+  }
   for (const quest of data.quests.quests) {
     requiredKeys.add(quest.nameKey);
     requiredKeys.add(quest.descriptionKey);

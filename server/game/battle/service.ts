@@ -116,6 +116,8 @@ export interface StartBattleParams {
   requireWeapon?: boolean;
   // v0.21: the Arena keeps the small map; field battles pass FIELD_MAP_SIZE.
   mapSize?: { width: number; height: number };
+  // v1.03: lobby PvP battle created without mobs; players join on both sides.
+  pvp?: boolean;
   // v0.21: friendly code-level NPCs (activity allies) that fight on the player
   // side. They are resolved from PATROL_MOBS, never from the data mob roster.
   allyIds?: string[];
@@ -149,7 +151,10 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   );
   const perkBonuses = getCharacterPerkBonuses(db, gameData.perks.perks);
 
-  if (mobIds.length < 1 || mobIds.length > maxMobs) {
+  if (!params.pvp && (mobIds.length < 1 || mobIds.length > maxMobs)) {
+    return { ok: false, error: 'invalid_mob_ids' };
+  }
+  if (params.pvp && mobIds.length > 0) {
     return { ok: false, error: 'invalid_mob_ids' };
   }
   // v0.61: patrol ids are code-level (`soviet_patrol`, ...) and live outside
@@ -217,6 +222,9 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     allies.filter((mob): mob is Mob => Boolean(mob)),
     perkBonuses.armorBonusFlat + professionBonuses.armorBonusFlat,
   );
+  if (params.pvp) {
+    state.context.mode = 'pvp';
+  }
   if (params.dungeonRun) {
     state.context.dungeonRunId = params.dungeonRun.id;
     state.context.dungeonRoom = params.dungeonRun.room;

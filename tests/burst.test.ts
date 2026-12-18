@@ -174,7 +174,8 @@ describe('applyAction: burst fire', () => {
   });
 
   it('target dying on the second shot stops the burst and saves the rest of the ammo', () => {
-    const deadMob = mobFixture({ hp: 20, hpMax: 20, zoneHp: initialZoneHp(20) });
+    // v1.03: machine_gun hits for 7-11; 13 HP survives one shot and dies on the second.
+    const deadMob = mobFixture({ hp: 13, hpMax: 13, zoneHp: initialZoneHp(13) });
     const res = act(makeState([playerFixture(), deadMob]), {
       type: 'shoot',
       targetId: 'mob_1',
