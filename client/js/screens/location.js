@@ -24,22 +24,23 @@ import {
   joinActivity,
   getTeleports,
   teleport,
-  getCityReport,
 } from '../api.js';
 import { getLang, t } from '../i18n.js';
+import { audio } from '../audio.js';
 import { TYPE_ICONS, TRAVEL_TIME_MS, travelWithProgress } from './map.js';
 import { availableDungeons, loadDungeons } from '../dungeon-catalog.js';
-import { itemIcon, npcPortrait, spriteIcon } from '../icons.js';
+import { npcPortrait, spriteIcon } from '../icons.js';
 import { bindCityIconHover, cityIconUrl, resolveCityIconKey } from '../city-icons.js';
 import { locationBackgroundUrl } from '../battle/backgrounds.js';
 import { hotspotsForLocation } from '../location-hotspots.js';
 import { openProfessionModal } from './profession.js';
 import { professionIconElement } from '../profession-icons.js';
-import { compareNpcQuests, questErrorText, questLockedText, rewardsText } from './quests.js';
+import { compareNpcQuests, objectiveIcon, questErrorText, questKind, questCategory, questLockedText, rewardsText } from './quests.js';
 import { dungeonErrorText } from './dungeon.js';
 import { renderNearbyPanel } from './nearby-panel.js';
 import { buildHelperPanel } from './helper.js';
 import { buildSceneActivityStage, activitySceneKind } from './scene-activity.js';
+import { shouldShowStartOnboarding } from './onboarding.js';
 
 
 /** @typedef {import('./quests.js').QuestEntry} QuestEntry */
@@ -301,10 +302,49 @@ function describeError(data) {
   return t('ui.error.data');
 }
 
-// v0.2-C1b: quest block of the NPC dialog — take, claim or in-progress line.
-// v0.21: sorted like the journal, with a compact objective/reward line so the
-// player can decide without leaving the dialog.
-// `message` survives a refresh so the claim reward text stays visible.
+// v1.10: compact character conversation window with expandable quest cards.
+// Quest name colours: simple available = green, story/profession = yellow,
+// locked/unavailable = red; active is blue-grey, ready to hand in = green.
+/** @type {Record<string, string>} */
+const NPC_ROLE_KEYS = {
+  blacksmith: 'ui.npc.role.blacksmith',
+  medic: 'ui.npc.role.medic',
+  miner: 'ui.npc.role.miner',
+  faction: 'ui.npc.role.quartermaster',
+  psionik: 'ui.npc.role.psionik',
+  trader: 'ui.npc.role.trader',
+  mercenary: 'ui.npc.role.mercenary',
+  stalker: 'ui.npc.role.stalker',
+  assassin: 'ui.npc.role.assassin',
+  robot: 'ui.npc.role.robot',
+};
+
+/**
+ * @param {any} npc
+ * @returns {string}
+ */
+function npcRoleText(npc) {
+  if (!npc) return '';
+  if (ENVOY_FACTIONS[npc.id]) return t('ui.npc.role.envoy');
+  const key = NPC_ROLE_KEYS[String(npc.role ?? '')] ?? 'ui.npc.role.default';
+  return t(key);
+}
+
+/**
+ * @param {QuestEntry} quest
+ * @returns {'simple' | 'story' | 'locked' | 'active' | 'ready'}
+ */
+function npcQuestTone(quest) {
+  if (quest.status === 'completed') return 'ready';
+  if (quest.status === 'active') return 'active';
+  if (quest.status === 'available' && !quest.canStart) return 'locked';
+  const story =
+    questKind(quest) === 'story' ||
+    questKind(quest) === 'profession' ||
+    questCategory(quest) === 2;
+  return story ? 'story' : 'simple';
+}
+
 /**
  * @param {string} npcId
  * @param {HTMLElement} container
@@ -312,6 +352,10 @@ function describeError(data) {
  * @param {string} [message]
  */
 async function renderNpcQuests(npcId, container, handlers, message = '') {
+  const openToggle = /** @type {HTMLElement | null} */ (
+    container.querySelector('.npc-quest-toggle[aria-expanded="true"]')
+  );
+  const openQuestId = openToggle?.dataset.questId ?? null;
   container.replaceChildren();
   const { status, data } = await getQuests();
   if (status !== 200 || !data) return;
@@ -330,6 +374,7 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
   const messageEl = document.createElement('p');
   messageEl.className = 'npc-quest-message';
   messageEl.textContent = message;
+  if (message) messageEl.classList.remove('empty');
   container.append(messageEl);
 
   /** @param {string} text */
@@ -337,35 +382,105 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
 
   for (const quest of mine) {
     if (quest.status === 'turned_in') continue;
-    const row = document.createElement('div');
-    row.className = `npc-quest ${quest.status}`;
+    const tone = npcQuestTone(quest);
+    const card = document.createElement('div');
+    card.className = `npc-quest npc-quest-card tone-${tone} ${quest.status}`;
+    card.dataset.questId = quest.questId;
 
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'npc-quest-toggle';
+    toggle.dataset.questId = quest.questId;
+    toggle.setAttribute('aria-expanded', 'false');
+    const dot = document.createElement('span');
+    dot.className = 'npc-quest-dot';
+    dot.setAttribute('aria-hidden', 'true');
     const title = document.createElement('strong');
     title.className = 'npc-quest-name';
     title.textContent = t(quest.nameKey);
-    row.append(title);
+    const chevron = document.createElement('span');
+    chevron.className = 'npc-quest-chevron';
+    chevron.textContent = '▸';
+    chevron.setAttribute('aria-hidden', 'true');
+    toggle.append(dot, title, chevron);
+    card.append(toggle);
 
-    const objectives = (quest.objectives ?? [])
-      .map((objective) => t(objective.descriptionKey))
-      .join(' · ');
+    const body = document.createElement('div');
+    body.className = 'npc-quest-body';
+    body.hidden = true;
+
+    const story = document.createElement('p');
+    story.className = 'npc-quest-story';
+    story.textContent = t(quest.descriptionKey);
+    body.append(story);
+
+    const objectives = document.createElement('div');
+    objectives.className = 'npc-quest-objectives';
+    (quest.objectives ?? []).forEach((objective, index) => {
+      const current = Math.min(quest.progress?.[index] ?? 0, objective.count);
+      const row = document.createElement('div');
+      row.className = `npc-quest-objective${current >= objective.count ? ' done' : ''}`;
+      row.dataset.objectiveType = objective.type;
+      const icon = objectiveIcon(objective);
+      if (objective.type === 'fetch') {
+        icon.classList.add('npc-quest-item-icon');
+        const itemName = objective.targetNameKey ? t(objective.targetNameKey) : '';
+        const tip = [
+          t(objective.descriptionKey),
+          itemName ? t('ui.quest.target_name', { name: itemName }) : '',
+          t('ui.quest.objective_progress', { current, total: objective.count }),
+        ].filter(Boolean).join(' · ');
+        icon.title = tip;
+        icon.dataset.tooltip = tip;
+        icon.setAttribute('aria-label', tip);
+      }
+      const text = document.createElement('span');
+      text.className = 'npc-quest-objective-text';
+      text.textContent = t(objective.descriptionKey);
+      if (objective.type === 'fetch' && objective.targetNameKey) {
+        const name = document.createElement('span');
+        name.className = 'npc-quest-objective-target';
+        name.textContent = t(objective.targetNameKey);
+        text.append(' — ', name);
+      }
+      const progress = document.createElement('span');
+      progress.className = 'npc-quest-objective-progress';
+      progress.textContent = t('ui.quest.objective_progress', {
+        current,
+        total: objective.count,
+      });
+      row.append(icon, text, progress);
+      objectives.append(row);
+    });
+    if (quest.objectives && quest.objectives.length > 0) body.append(objectives);
+
     const rewards = rewardsText(quest.rewards);
-    if (objectives || rewards) {
-      const details = document.createElement('p');
-      details.className = 'npc-quest-details';
-      details.textContent = rewards
-        ? `${objectives} · ${t('ui.quest.reward_title')} ${rewards}`
-        : objectives;
-      row.append(details);
+    if (rewards) {
+      const rewardEl = document.createElement('p');
+      rewardEl.className = 'npc-quest-rewards';
+      rewardEl.textContent = `${t('ui.quest.reward_title')} ${rewards}`;
+      body.append(rewardEl);
     }
 
+    if (quest.status === 'available' && !quest.canStart) {
+      const locked = document.createElement('p');
+      locked.className = 'npc-quest-locked';
+      locked.textContent = `${t('ui.quest.locked')} — ${questLockedText(quest, all)}`;
+      body.append(locked);
+    }
+
+    const actions = document.createElement('div');
+    actions.className = 'npc-quest-actions';
     if (quest.status === 'available' && quest.canStart) {
       const btn = document.createElement('button');
-      btn.className = 'btn npc-quest-btn';
+      btn.type = 'button';
+      btn.className = 'btn npc-quest-btn npc-quest-action npc-quest-take';
       btn.textContent = t('ui.quest.take');
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         const res = await startQuest(quest.questId);
         if (res.status === 200) {
+          audio.playQuestAccept();
           // Reading the NPC again fires the server talk hook, so a quest like
           // "talk to Koval" completes on the click that accepted it in his
           // dialog instead of requiring a second open.
@@ -377,20 +492,17 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
           messageEl.textContent = questErrorText(res.data?.error);
         }
       });
-      row.append(btn);
-    } else if (quest.status === 'available') {
-      const locked = document.createElement('p');
-      locked.className = 'npc-quest-progress npc-quest-locked';
-      locked.textContent = `${t('ui.quest.locked')} — ${questLockedText(quest, all)}`;
-      row.append(locked);
+      actions.append(btn);
     } else if (quest.status === 'completed') {
       const btn = document.createElement('button');
-      btn.className = 'btn npc-quest-btn npc-quest-claim';
+      btn.type = 'button';
+      btn.className = 'btn npc-quest-btn npc-quest-action npc-quest-claim';
       btn.textContent = t('ui.quest.claim');
       btn.addEventListener('click', async () => {
         btn.disabled = true;
         const res = await claimQuest(quest.questId);
         if (res.status === 200) {
+          audio.playQuestComplete();
           handlers.onCharacter?.(res.data.character);
           await refresh(`${t('ui.quest.claimed')} ${rewardsText(res.data.rewards)}`);
           handlers.onQuestsChanged?.();
@@ -399,22 +511,36 @@ async function renderNpcQuests(npcId, container, handlers, message = '') {
           messageEl.textContent = questErrorText(res.data?.error);
         }
       });
-      row.append(btn);
+      actions.append(btn);
     } else if (quest.status === 'active') {
       const line = document.createElement('p');
       line.className = 'npc-quest-progress';
-      line.textContent = (quest.objectives ?? [])
-        .map((objective, index) => {
-          const current = Math.min(quest.progress?.[index] ?? 0, objective.count);
-          return t('ui.quest.objective_progress', {
-            current,
-            total: objective.count,
-          });
-        })
-        .join(' · ');
-      row.append(line);
+      line.textContent = t('ui.quest.in_progress', {
+        name: t(quest.nameKey),
+        current: (quest.objectives ?? []).reduce(
+          (sum, objective, index) =>
+            sum + Math.min(quest.progress?.[index] ?? 0, objective.count),
+          0,
+        ),
+        total: (quest.objectives ?? []).reduce((sum, objective) => sum + objective.count, 0),
+      });
+      actions.append(line);
     }
-    container.append(row);
+    if (actions.childElementCount > 0) body.append(actions);
+    card.append(body);
+
+    if (openQuestId === quest.questId) {
+      body.hidden = false;
+      toggle.setAttribute('aria-expanded', 'true');
+      chevron.textContent = '▾';
+    }
+    toggle.addEventListener('click', () => {
+      const nextOpen = body.hidden;
+      body.hidden = !nextOpen;
+      toggle.setAttribute('aria-expanded', String(nextOpen));
+      chevron.textContent = nextOpen ? '▾' : '▸';
+    });
+    container.append(card);
   }
 }
 
@@ -439,14 +565,25 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
   dialog.className = 'npc-dialog';
 
   const portrait = npcPortrait(data.npc, '💬', 'npc-portrait npc-dialog-portrait');
-  dialog.append(portrait);
-
+  const head = document.createElement('div');
+  head.className = 'npc-dialog-head';
+  const avatar = document.createElement('div');
+  avatar.className = 'npc-dialog-avatar';
+  avatar.append(portrait);
+  const who = document.createElement('div');
+  who.className = 'npc-dialog-who';
   const titleEl = document.createElement('h3');
-  titleEl.textContent = t('ui.npc.dialog_title', { name: t(data.npc.nameKey) });
+  titleEl.className = 'npc-dialog-name';
+  titleEl.textContent = t(data.npc.nameKey);
+  const roleEl = document.createElement('p');
+  roleEl.className = 'npc-dialog-role';
+  roleEl.textContent = npcRoleText(data.npc);
+  who.append(titleEl, roleEl);
+  head.append(avatar, who);
   const lineEl = document.createElement('p');
   lineEl.className = 'npc-dialog-line';
   lineEl.textContent = data.npc.line;
-  dialog.append(titleEl, lineEl);
+  dialog.append(head, lineEl);
   if (data.npc.rumor) {
     const rumorEl = document.createElement('p');
     rumorEl.className = 'npc-rumor';
@@ -533,76 +670,6 @@ async function openNpcDialog(npcId, errorEl, handlers = {}) {
 }
 
 /**
- * v0.89: the mayor's once-per-day report is a dismissible overlay.
- * @param {any} report
- */
-function showCityReport(report) {
-  const overlay = document.createElement('div');
-  overlay.className = 'city-report-overlay';
-  const box = document.createElement('div');
-  box.className = 'city-report-box panel';
-  box.setAttribute('role', 'dialog');
-  box.setAttribute('aria-modal', 'true');
-  const title = document.createElement('h3');
-  title.className = 'city-report-title';
-  title.textContent = t('ui.city.report.title', { city: t(report.nameKey) });
-  const body = document.createElement('p');
-  body.className = 'city-report-body';
-  body.textContent = t(report.messageKey, {
-    prosperity: report.prosperity,
-    crime: report.crime,
-    points: report.periodPoints ?? 0,
-    wins: report.periodCrimeWins ?? 0,
-  });
-  box.append(title, body);
-  if ((report.unlocked ?? []).length > 0) {
-    const goodsTitle = document.createElement('p');
-    goodsTitle.className = 'city-report-subtitle';
-    goodsTitle.textContent = t('ui.city.report.goods');
-    box.append(goodsTitle);
-    const list = document.createElement('div');
-    list.className = 'city-report-goods';
-    for (const entry of report.unlocked) {
-      const chip = document.createElement('span');
-      chip.className = 'city-good-chip';
-      chip.append(itemIcon(entry, '📦', 'city-good-icon'));
-      chip.append(document.createTextNode(t(entry.nameKey)));
-      list.append(chip);
-    }
-    box.append(list);
-  }
-  if (report.nextUnlock) {
-    const next = document.createElement('p');
-    next.className = 'city-next-unlock';
-    next.textContent = t('ui.city.next_unlock', {
-      item: t(report.nextUnlock.nameKey),
-      n: report.nextUnlock.minProsperity,
-    });
-    box.append(next);
-  }
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.className = 'btn city-report-close';
-  close.textContent = t('ui.city.report.close');
-  const dismiss = () => {
-    document.removeEventListener('keydown', onKey);
-    overlay.remove();
-  };
-  /** @param {KeyboardEvent} event */
-  function onKey(event) {
-    if (event.key === 'Escape') dismiss();
-  }
-  document.addEventListener('keydown', onKey);
-  close.addEventListener('click', dismiss);
-  overlay.addEventListener('click', (event) => {
-    if (event.target === overlay) dismiss();
-  });
-  box.append(close);
-  overlay.append(box);
-  document.body.append(overlay);
-}
-
-/**
  * options: { onMap(), onQuests(), onContracts(), onTraveled(travelResult), ... }
  * @param {HTMLElement} root
  * @param {string} locationId
@@ -642,6 +709,10 @@ export function renderLocation(root, locationId, options) {
   errorEl.className = 'inline-error';
   const messageEl = document.createElement('p');
   messageEl.className = 'location-action-message';
+  const onboardingEl = document.createElement('div');
+  onboardingEl.className = 'onboarding-callout location-onboarding';
+  onboardingEl.dataset.onboarding = 'talk_koval';
+  onboardingEl.hidden = true;
   const actionsEl = document.createElement('div');
   actionsEl.className = 'panel location-actions';
 
@@ -1316,13 +1387,18 @@ export function renderLocation(root, locationId, options) {
       btn.style.top = `${spot.y * 100}%`;
       btn.style.width = `${spot.w * 100}%`;
       btn.style.height = `${spot.h * 100}%`;
+      if (spot.target) btn.dataset.target = spot.target;
       btn.disabled = !loc.isCurrent;
       const label = document.createElement('span');
       label.className = 'location-hotspot-label';
       label.textContent = t(spot.labelKey);
       btn.append(label);
-      btn.title = t(spot.labelKey);
-      btn.setAttribute('aria-label', t(spot.labelKey));
+      const hint =
+        spot.kind === 'dungeon'
+          ? t('ui.dungeon.enter', { name: t(spot.labelKey) })
+          : t(spot.labelKey);
+      btn.title = hint;
+      btn.setAttribute('aria-label', hint);
       btn.addEventListener('click', () => {
         if (busy || !currentLoc?.isCurrent) return;
         errorEl.textContent = '';
@@ -1972,6 +2048,25 @@ export function renderLocation(root, locationId, options) {
     }
     if (charRes.status === 200) character = charRes.data.character;
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
+    // v1.08: new-player guidance. Until wake_up is turned in, mark Koval on
+    // the Zarya scene and show one plain-language hint above the actions.
+    if (
+      sceneEl &&
+      loc.isCurrent &&
+      loc.id === 'zarya' &&
+      shouldShowStartOnboarding(character, questRes.status === 200 ? questRes.data : null)
+    ) {
+      for (const target of sceneEl.querySelectorAll(
+        '.scene-npc[data-npc-id="koval"], .location-hotspot[data-target="koval"], .npc-item[data-npc-id="koval"]',
+      )) {
+        target.classList.add('onboarding-target');
+      }
+      onboardingEl.innerHTML = `
+        <p class="onboarding-title">${t('ui.onboarding.title')}</p>
+        <p class="onboarding-step">${t('ui.onboarding.location_hint')}</p>
+      `;
+      onboardingEl.hidden = false;
+    }
     // v0.2-C2b-fix: GET /current also reports finished runs (the result screen
     // needs them), so only an active one offers "Continue dungeon".
     activeDungeonRun =
@@ -2075,6 +2170,7 @@ export function renderLocation(root, locationId, options) {
     for (const npcId of loc.npcIds ?? []) {
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary npc-item';
+      btn.dataset.npcId = npcId;
       const body = document.createElement('span');
       body.className = 'npc-item-body';
       const label = document.createElement('span');
@@ -2248,7 +2344,7 @@ export function renderLocation(root, locationId, options) {
     } else {
       body.append(head);
     }
-    body.append(actionsEl, messageEl);
+    body.append(onboardingEl, actionsEl, messageEl);
     if (!hazardEl.hidden) body.append(hazardEl);
     if (loc.type !== 'city') body.append(respawnEl);
     if (sceneLoreBody) {
@@ -2268,12 +2364,5 @@ export function renderLocation(root, locationId, options) {
         window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
       },
     });
-    // v0.89-fix: the mayor report belongs to the city screen, not to a road
-    // or dungeon preview.
-    if (loc.isCurrent && loc.type === 'city') {
-      const cityReportRes = await getCityReport().catch(() => ({ status: 0, data: null }));
-      const report = cityReportRes?.data?.report;
-      if (report && wrap.isConnected) showCityReport(report);
-    }
   })();
 }

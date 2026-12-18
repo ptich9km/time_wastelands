@@ -63,6 +63,10 @@ const MOB_SCALES = /** @type {Record<string, number>} */ ({
   spore_stalker: 1.2,
   rust_titan: 1.3,
   plague_wraith: 1.2,
+  rad_slug: 1.1,
+  tunnel_worm: 1.2,
+  scrap_drone: 1.0,
+  ghoul_stalker: 1.15,
 });
 
 /** @type {Record<string, MobAnimation>} */
@@ -104,6 +108,10 @@ for (const id of [
   'spore_stalker',
   'rust_titan',
   'plague_wraith',
+  'rad_slug',
+  'tunnel_worm',
+  'scrap_drone',
+  'ghoul_stalker',
 ]) {
   MOBS[id] = {
     clips: CLIPS,

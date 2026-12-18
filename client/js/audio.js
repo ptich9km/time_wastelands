@@ -472,6 +472,27 @@ export class AudioSynth {
     this.noise({ duration: 0.05, freq: 3200, filterType: 'highpass', gain: 0.05 });
     this.tone({ wave: 'sine', from: 130, duration: 0.12, delay: 0.03, gain: 0.08 });
   }
+
+  // v1.10: gentle two-note ding-ding when a quest is accepted.
+  playQuestAccept() {
+    this.tone({ wave: 'sine', from: 784, duration: 0.16, gain: 0.11 });
+    this.tone({ wave: 'sine', from: 1047, duration: 0.22, delay: 0.13, gain: 0.1 });
+  }
+
+  // v1.10: short warm rising arpeggio for turning a quest in.
+  playQuestComplete() {
+    const notes = [523, 659, 784, 1047];
+    notes.forEach((freq, index) => {
+      this.tone({
+        wave: 'triangle',
+        from: freq,
+        duration: 0.2,
+        delay: index * 0.11,
+        gain: 0.09,
+      });
+    });
+    this.tone({ wave: 'sine', from: 1568, duration: 0.25, delay: 0.4, gain: 0.05 });
+  }
 }
 
 export const audio = new AudioSynth();

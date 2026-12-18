@@ -23,6 +23,7 @@ import type { ArmorAngle } from './formulas';
 import { canMoveTo, hasLineOfSight, hasMeleePath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
 import { detectionRadius } from './stealth';
+import { LASER_MARK_MULT } from './laser';
 import { hexDistance, hexEquals, hexKey, hexNeighbors, type HexCoord } from './hex';
 import {
   attackDamageComponents,
@@ -2799,9 +2800,155 @@ export function runEnemyTurn(params: {
     mobLabel: string,
   ): void {
     const pending = mob.pendingAbility;
-    if (!pending || !target || target.hp <= 0) return;
+    if (!pending) return;
     const ability = (def.abilities ?? []).find((entry) => entry.id === pending.id);
     if (!ability) return;
+
+    // v1.07: a laser telegraph resolves along its line, not its stored target.
+    // Anyone on the opposing side still standing on a path hex with clear LOS
+    // is hit; stepping out of the line, losing LOS or killing the robot before
+    // the next turn turns the beam into a miss. Same-side robots are never
+    // caught by an ally's beam. A piercing beam keeps going through targets.
+    if (ability.kind === 'laser') {
+      const pathKeys = new Set(pending.path.map(hexKey));
+      if (pathKeys.size === 0 && pending.axis.length > 0) {
+        for (const hex of pending.axis) pathKeys.add(hexKey(hex));
+      }
+      const robotSide = sideOf(mob);
+      const caught = next.participants.filter(
+        (p) =>
+          p.id !== mob.id &&
+          p.hp > 0 &&
+          sideOf(p) !== robotSide &&
+          pathKeys.has(hexKey(p.hex)) &&
+          hexDistance(mob.hex, p.hex) <= ability.range &&
+          hasLineOfSight({
+            from: mob.hex,
+            to: p.hex,
+            obstacles: next.map.obstacles,
+            mapWidth: next.map.width,
+            mapHeight: next.map.height,
+          }),
+      );
+      if (caught.length === 0) {
+        const beamEnd =
+          pending.axis[pending.axis.length - 1] ?? pending.targetHex;
+        push(
+          'miss',
+          t('battle.log.mob_ability_miss', lang, {
+            mob: mobLabel,
+            ability: t(ability.nameKey, lang),
+          }),
+          mob.id,
+          {
+            abilityId: ability.id,
+            laser: 'full',
+            shot: true,
+            to: { ...beamEnd },
+          },
+        );
+      } else {
+        for (const victim of caught) {
+          if (victim.hp <= 0) continue;
+          const marked = victim.effects.some(
+            (effect) => effect.kind === 'debuff' && effect.payload?.laserMark === 1,
+          );
+          const markMult = marked ? LASER_MARK_MULT : 1;
+          const damage = rollDamage({
+            weaponDamage: {
+              min: Math.max(
+                0,
+                Math.round(def.attack.min * ability.damageMult * markMult),
+              ),
+              max: Math.max(
+                0,
+                Math.round(def.attack.max * ability.damageMult * markMult),
+              ),
+            },
+            ammoBonus: 0,
+            rng,
+          });
+          const rawDamage = resolveTypedDamage({
+            baseDamage: damage,
+            components: [{ type: 'energy', share: 1 }],
+            target: victim,
+            zone: 'torso',
+            angle: 'front',
+            items,
+            config,
+            rng,
+            weaponLevel: mob.mobLevel ?? def.level,
+            pen: def.attack.pen,
+            armorBonusFlat: targetArmorFlat(
+              victim,
+              (params.playerBonuses?.armorBonusFlat ?? 0) +
+                (params.professionBonuses?.armorBonusFlat ?? 0),
+            ),
+            armorSkillBonus: params.armorSkillBonus ?? 0,
+            energyArmorPierce: config.energyFamilies?.laser?.armorPierce ?? 0,
+          });
+          const reduction = clamp(
+            effectNumber(victim.effects, 'damageReduction') / 100,
+            0,
+            0.9,
+          );
+          const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
+          const zoneResult = applyZoneDamage(victim, 'torso', finalDamage, {
+            breakChance: LIMB_BREAK_CHANCE,
+            rng,
+          });
+          Object.assign(victim, zoneResult.newParticipant);
+          push(
+            'hit',
+            t('battle.log.mob_ability_hit', lang, {
+              mob: mobLabel,
+              ability: t(ability.nameKey, lang),
+              dmg: finalDamage,
+            }),
+            mob.id,
+            {
+              targetId: victim.id,
+              damage: finalDamage,
+              abilityId: ability.id,
+              laser: 'full',
+            },
+          );
+          if (ability.markTarget && victim.hp > 0) {
+            victim.effects = victim.effects.filter(
+              (effect) => effect.id !== 'laser_mark',
+            );
+            victim.effects.push({
+              id: 'laser_mark',
+              kind: 'debuff',
+              ttlRounds: 2,
+              payload: { laserMark: 1 },
+            });
+          }
+          if (victim.hp === 0) {
+            push(
+              'death',
+              victim.kind === 'player'
+                ? t('battle.log.player_died', lang)
+                : t('battle.log.shoot_death', lang, {
+                    target: participantLabel(victim, lang),
+                  }),
+              'system',
+            );
+            checkBattleEnd(next, push, lang);
+          }
+        }
+      }
+      // Cooldown starts when the beam actually fires. The end-of-turn tick
+      // immediately decrements it once, so ability.cooldown rounds leave
+      // (cooldown - 1) short-beam turns before the next lock.
+      mob.abilityCooldowns = {
+        ...(mob.abilityCooldowns ?? {}),
+        [ability.id]: ability.cooldown,
+      };
+      return;
+    }
+
+    if (!target || target.hp <= 0) return;
 
     if (ability.kind === 'heal_allies') {
       const allies = next.participants.filter(
@@ -3155,6 +3302,25 @@ export function runEnemyTurn(params: {
         if (!target) break;
         if (mob.ap < attackCost) break;
         if (!def) break;
+        // v1.07: a short laser beam only reaches its shortRange and needs LOS.
+        if (
+          decision.maxRange !== undefined &&
+          hexDistance(mob.hex, target.hex) > decision.maxRange
+        ) {
+          break;
+        }
+        if (
+          decision.laserShort &&
+          !hasLineOfSight({
+            from: mob.hex,
+            to: target.hex,
+            obstacles: next.map.obstacles,
+            mapWidth: next.map.width,
+            mapHeight: next.map.height,
+          })
+        ) {
+          break;
+        }
         mob.ap -= attackCost;
 
         // v0.52: generated actors and patrols carry a real weapon id, so a mob
@@ -3166,9 +3332,12 @@ export function runEnemyTurn(params: {
           mobWeapon?.tags?.includes('launcher') === true;
         // v0.67: a bite/claw is not a gunshot. The client uses this flag to
         // play the melee swipe instead of a firearm sample.
-        const mobMelee = mobWeapon
-          ? mobWeapon.weaponCategory === 'melee'
-          : def.attack.range <= 1;
+        const mobMelee = decision.laserShort
+          ? false
+          : mobWeapon
+            ? mobWeapon.weaponCategory === 'melee'
+            : def.attack.range <= 1;
+        const beamDamageScale = decision.damageMult ?? 1;
         let rocketHitHex: HexCoord | null = null;
 
         const distance = hexDistance(mob.hex, target.hex);
@@ -3221,12 +3390,16 @@ export function runEnemyTurn(params: {
           push('miss', t('battle.log.mob_shoot_miss', lang, { mob: mobLabel }), mob.id, {
             shot: true,
             targetId: target.id,
+            ...(decision.laserShort ? { laser: 'short' } : {}),
           });
           continue;
         }
 
         let damage = rollDamage({
-          weaponDamage: { min: def.attack.min, max: def.attack.max },
+          weaponDamage: {
+            min: Math.max(0, Math.round(def.attack.min * beamDamageScale)),
+            max: Math.max(0, Math.round(def.attack.max * beamDamageScale)),
+          },
           ammoBonus: 0,
           rng,
         });
@@ -3288,6 +3461,7 @@ export function runEnemyTurn(params: {
             shot: true,
             targetId: target.id,
             damage: finalDamage,
+            ...(decision.laserShort ? { laser: 'short' } : {}),
             ...(mobMelee ? { melee: true } : {}),
             ...(mobRocket
               ? {
@@ -3374,13 +3548,21 @@ export function runEnemyTurn(params: {
           targetHex: { ...decision.targetHex },
           targetId: decision.targetId,
           radius: ability.radius,
-          resolveRound: next.round + 1,
+          resolveRound: next.round + ability.chargeRounds,
           harmless,
+          shape: ability.kind === 'laser' ? 'line' : 'circle',
+          path: decision.path ? [...decision.path] : [],
+          axis: decision.axis ? [...decision.axis] : [],
+          width: decision.width ?? 0,
         };
-        mob.abilityCooldowns = {
-          ...(mob.abilityCooldowns ?? {}),
-          [ability.id]: ability.cooldown,
-        };
+        // Lasers start their cooldown when the beam resolves, not while it is
+        // being aimed; this keeps the short-beam phase after the shot.
+        if (ability.kind !== 'laser') {
+          mob.abilityCooldowns = {
+            ...(mob.abilityCooldowns ?? {}),
+            [ability.id]: ability.cooldown,
+          };
+        }
         if (ability.phase > (mob.bossPhase ?? 0)) {
           mob.bossPhase = ability.phase;
           push('system', t('battle.log.boss_phase', lang, { mob: mobLabel }), mob.id, {
@@ -3399,6 +3581,13 @@ export function runEnemyTurn(params: {
             targetHex: { ...decision.targetHex },
             radius: ability.radius,
             harmless,
+            ...(ability.kind === 'laser'
+              ? {
+                  shape: 'line',
+                  path: decision.path ? [...decision.path] : [],
+                  axis: decision.axis ? [...decision.axis] : [],
+                }
+              : {}),
           },
         );
         break;

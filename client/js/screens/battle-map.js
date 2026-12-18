@@ -66,6 +66,10 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {number} [radius]
  * @property {number} resolveRound
  * @property {boolean} [harmless]
+ * @property {'circle' | 'line'} [shape]
+ * @property {BattleHex[]} [path]
+ * @property {BattleHex[]} [axis]
+ * @property {number} [width]
  */
 
 /**
@@ -777,7 +781,7 @@ export function detectEffects(previous, next, options = {}) {
   for (const entry of fresh) {
     const meta = entry.meta;
     if (!meta) continue;
-    if (meta.shot || meta.throw) {
+    if (meta.shot || meta.throw || meta.laser) {
       const shooter = next.participants.find((p) => p.id === entry.actor) ?? null;
       const target = meta.targetId
         ? next.participants.find((p) => p.id === meta.targetId)
@@ -786,11 +790,13 @@ export function detectEffects(previous, next, options = {}) {
       if (shooter && to) {
         const kind = meta.throw
           ? 'grenade'
-          : meta.flare
-            ? 'flare'
-            : meta.melee
-              ? 'melee'
-              : weaponKindFor(shooter) || 'bullet';
+          : meta.laser
+            ? 'laser'
+            : meta.flare
+              ? 'flare'
+              : meta.melee
+                ? 'melee'
+                : weaponKindFor(shooter) || 'bullet';
         effects.shots.push({
           from: shooter.hex,
           to,

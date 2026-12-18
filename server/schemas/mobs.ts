@@ -60,6 +60,7 @@ export const MobAbilityKindSchema = z.enum([
   'spore_cloud',
   'heal_allies',
   'rally_allies',
+  'laser',
 ]);
 
 export const MobAbilitySchema = z.object({
@@ -82,6 +83,19 @@ export const MobAbilitySchema = z.object({
   // AP granted by rally_allies and its buff duration.
   apBonus: z.number().int().min(0).default(0),
   buffTtl: z.number().int().min(1).default(2),
+  // v1.07 robot laser: while the telegraphed beam is cooling down the robot
+  // fires a short direct beam with no telegraph at this range/multiplier.
+  shortRange: z.number().int().min(1).optional(),
+  shortDamageMult: z.number().positive().default(0.55),
+  // Width 0 is a one-hex line; 1 widens the beam by one hex to each side.
+  width: z.number().int().min(0).max(2).default(0),
+  // Full laser rounds spent aiming before the beam resolves.
+  chargeRounds: z.number().int().min(1).max(3).default(1),
+  // STM32-style piercing beams keep going past the first target.
+  pierce: z.boolean().default(false),
+  // Orange Pi-style support lock: hit targets carry a laser mark that boosts
+  // the next laser hit against them.
+  markTarget: z.boolean().default(false),
   effect: z.object({
     kind: z.enum(['stun', 'bleed', 'poison']),
     ttlRounds: z.number().int().min(1),

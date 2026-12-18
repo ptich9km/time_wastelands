@@ -131,6 +131,11 @@ const BOSSES = {
     scale: 1.85,
     clips: SIX_FRAME_CLIPS,
   },
+  hive_matriarch: {
+    dir: 'bosses/hive_matriarch',
+    scale: 1.55,
+    clips: SIX_FRAME_CLIPS,
+  },
 };
 
 /** Every animated boss id, in manifest order. */

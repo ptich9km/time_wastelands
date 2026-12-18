@@ -115,7 +115,8 @@ client/index.html
   - `sync.ts` — итоги боя: HP/XP/уровни, лут, ресурсы, патроны, квесты,
     фракции, статистика, миссии/подземелья/экспедиции;
   - `state.ts`, `actions.ts` — Zod-схемы состояния и действий;
-  - `pvp-timer.ts`, `stealth.ts`, `mine.ts`, `waves.ts`, `resources.ts`,
+  - `pvp-timer.ts`, `stealth.ts`, `mine.ts`, `laser.ts` (линия луча роботов),
+    `waves.ts`, `resources.ts`,
     `forage.ts`, `food-loot.ts`, `influences.ts`, `ammo-settlement.ts`,
     `access.ts` — отдельные подсистемы боя.
 - **`entities/`** — персонажи и прогресс: `character.ts`, `quest.ts`, `perk.ts`,
@@ -175,7 +176,7 @@ client/index.html
   `tab-lock.js`, `icons.js`, `item-stats.js`, `portraits.js`,
   `profession-icons.js`, `city-icons.js`, `map-art.js`, `map-biomes.js`,
   `armor-set-lines.js`, `player-events.js`, `lobby-ws.js`,
-  `dungeon-catalog.js`, `location-hotspots.js`.
+  `dungeon-catalog.js`, `location-hotspots.js` (городские хотспоты + негородские входы в подземелья v1.07).
 - `client/css/` — `style.css` (основной UI), `battle.css` (бой),
   `ui-textures.css` (border-image текстуры панелей/кнопок).
 

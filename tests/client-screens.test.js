@@ -32,6 +32,8 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     getLocation: vi.fn(),
     joinBattle: vi.fn(),
     getNpc: vi.fn(),
+    startQuest: vi.fn(),
+    claimQuest: vi.fn(),
     trainRecipe: vi.fn(),
     getWorld: vi.fn(),
     getDungeonCurrent: vi.fn(),
@@ -53,6 +55,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     buyLabBlueprint: vi.fn(),
     getTeleports: vi.fn(),
     teleport: vi.fn(),
+    getCityReport: vi.fn(),
     unequipItem: vi.fn(),
     equipItem: vi.fn(),
     dropItem: vi.fn(),
@@ -65,6 +68,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
 
 import * as api from '../client/js/api.js';
 import { setLang, t } from '../client/js/i18n.js';
+import { audio } from '../client/js/audio.js';
 import { renderCharacter } from '../client/js/screens/character.js';
 import { renderPerks } from '../client/js/screens/perks.js';
 import { renderShop } from '../client/js/screens/shop.js';
@@ -2530,6 +2534,236 @@ describe('location arena entry', () => {
     expect(root.querySelector('.location-actions .arena-open-btn')).toBeNull();
     arenaBtn.click();
     expect(onArena).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not open the daily city report popup on the city screen', async () => {
+    mockLocationPage();
+    api.getCityReport.mockResolvedValue({
+      status: 200,
+      data: { report: { nameKey: 'location.zarya.name', messageKey: 'ui.city.report.idle', prosperity: 50, crime: 10 } },
+    });
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+    expect(api.getCityReport).not.toHaveBeenCalled();
+    expect(document.querySelector('.city-report-overlay')).toBeNull();
+  });
+
+  it('guides a new character to the Location button and Koval', async () => {
+    document.body.innerHTML = '<nav id="game-nav"><button type="button" class="game-nav-btn" data-nav="location"></button></nav><section id="root"></section>';
+    const onboardingRoot = document.getElementById('root');
+    const navButton = document.querySelector('#game-nav [data-nav="location"]');
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: {
+        available: [{ questId: 'wake_up', nameKey: 'quest.wake_up.name', status: 'available' }],
+        active: [],
+        completed: [],
+      },
+    });
+    const onLocation = vi.fn();
+    renderCharacter(onboardingRoot, { ...CHARACTER, level: 1, xp: 0 }, { onLocation });
+    await settle();
+
+    const callout = onboardingRoot.querySelector('.char-onboarding');
+    expect(callout).toBeTruthy();
+    expect(callout.hidden).toBe(false);
+    expect(callout.textContent).toContain(t('ui.onboarding.go_location'));
+    expect(callout.textContent).toContain(t('ui.onboarding.talk_koval'));
+    expect(navButton.classList.contains('onboarding-target')).toBe(true);
+    callout.querySelector('.onboarding-go-location').click();
+    expect(onLocation).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides the starter guide once wake_up is turned in', async () => {
+    document.body.innerHTML = '<nav id="game-nav"><button type="button" class="game-nav-btn" data-nav="location"></button></nav><section id="root"></section>';
+    const onboardingRoot = document.getElementById('root');
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: { available: [], active: [], completed: [{ questId: 'wake_up', status: 'turned_in' }] },
+    });
+    renderCharacter(onboardingRoot, { ...CHARACTER, level: 1, xp: 10 }, { onLocation: vi.fn() });
+    await settle();
+    expect(onboardingRoot.querySelector('.char-onboarding').hidden).toBe(true);
+    expect(document.querySelector('#game-nav [data-nav="location"]').classList.contains('onboarding-target')).toBe(false);
+  });
+
+  it('highlights Koval on the Zarya scene for a new character', async () => {
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: {
+        ...ZARYA,
+        npcIds: ['koval', 'vera'],
+      },
+    });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'zarya', locations: [] } });
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, level: 1, xp: 0 } },
+    });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    api.getQuests.mockResolvedValue({
+      status: 200,
+      data: {
+        available: [{ questId: 'wake_up', status: 'available' }],
+        active: [],
+        completed: [],
+      },
+    });
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+    const hint = root.querySelector('.location-onboarding');
+    expect(hint).toBeTruthy();
+    expect(hint.hidden).toBe(false);
+    expect(hint.textContent).toContain(t('ui.onboarding.location_hint'));
+    expect(root.querySelector('.scene-npc[data-npc-id="koval"]').classList.contains('onboarding-target')).toBe(true);
+    expect(root.querySelector('.location-hotspot[data-target="koval"]').classList.contains('onboarding-target')).toBe(true);
+  });
+
+
+  it('renders the NPC conversation window with colour-coded expandable quests and sounds', async () => {
+    api.getLocation.mockResolvedValue({
+      status: 200,
+      data: { ...ZARYA, npcIds: ['koval'], npcPortraits: {} },
+    });
+    api.getWorld.mockResolvedValue({ status: 200, data: { current: 'zarya' } });
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getInventory.mockResolvedValue(inventoryResponse());
+    api.getDungeonCurrent.mockResolvedValue({ status: 404, data: null });
+    api.getDungeons.mockResolvedValue({ status: 200, data: { dungeons: [] } });
+    const questData = {
+      available: [
+        {
+          questId: 'side_job',
+          nameKey: 'quest.wake_up.name',
+          descriptionKey: 'quest.wake_up.desc',
+          giverNpcId: 'koval',
+          status: 'available',
+          canStart: true,
+          objectives: [
+            {
+              type: 'fetch',
+              targetId: 'rope',
+              count: 2,
+              descriptionKey: 'quest.wake_up.obj',
+              targetNameKey: 'item.rope.name',
+              targetIconImage: '/assets/icons/loot/rope.png',
+            },
+          ],
+          rewards: { xp: 10, money: 0, reputation: 0, items: [] },
+        },
+        {
+          questId: 'strange_spores',
+          nameKey: 'quest.arena_trial.name',
+          descriptionKey: 'quest.arena_trial.desc',
+          giverNpcId: 'koval',
+          status: 'available',
+          canStart: true,
+          objectives: [],
+          rewards: { xp: 20, money: 0, reputation: 0, items: [] },
+        },
+        {
+          questId: 'locked_job',
+          nameKey: 'quest.workshop_basics.name',
+          descriptionKey: 'quest.workshop_basics.desc',
+          giverNpcId: 'koval',
+          status: 'available',
+          canStart: false,
+          reason: 'previous',
+          previousQuests: ['strange_spores'],
+          objectives: [],
+          rewards: { xp: 0, money: 0, reputation: 0, items: [] },
+        },
+      ],
+      active: [],
+      completed: [
+        {
+          questId: 'done_job',
+          nameKey: 'quest.rat_plague.name',
+          descriptionKey: 'quest.rat_plague.desc',
+          giverNpcId: 'koval',
+          status: 'completed',
+          objectives: [],
+          rewards: { xp: 30, money: 10, reputation: 0, items: [] },
+        },
+      ],
+    };
+    api.getQuests.mockResolvedValue({ status: 200, data: questData });
+    api.getNpc.mockResolvedValue({
+      status: 200,
+      data: {
+        npc: {
+          id: 'koval',
+          nameKey: 'npc.koval.name',
+          role: 'blacksmith',
+          line: 'Труба сама себя не поднимет.',
+          professionId: 'engineer',
+          isProfessionMaster: true,
+        },
+      },
+    });
+    api.startQuest.mockResolvedValue({ status: 200, data: { quests: [] } });
+    api.claimQuest.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, xp: 130 },
+        rewards: { xp: 30, money: 10, reputation: 0, items: [] },
+      },
+    });
+    const acceptSpy = vi.spyOn(audio, 'playQuestAccept').mockImplementation(() => {});
+    const completeSpy = vi.spyOn(audio, 'playQuestComplete').mockImplementation(() => {});
+
+    renderLocation(root, 'zarya', { onMap: vi.fn(), onCharacter: vi.fn() });
+    await settle();
+    root.querySelector('.scene-npc[data-npc-id="koval"]').click();
+    await settle();
+
+    const dialog = document.querySelector('.npc-dialog');
+    expect(dialog).toBeTruthy();
+    expect(dialog.querySelector('.npc-dialog-avatar .npc-dialog-portrait')).toBeTruthy();
+    expect(dialog.querySelector('.npc-dialog-name').textContent).toBe(t('npc.koval.name'));
+    expect(dialog.querySelector('.npc-dialog-role').textContent).toBe(t('ui.npc.role.blacksmith'));
+
+    const cards = [...dialog.querySelectorAll('.npc-quest-card')];
+    expect(cards).toHaveLength(4);
+    const tone = (id) => dialog.querySelector(`.npc-quest-card[data-quest-id="${id}"]`).className;
+    expect(tone('side_job')).toContain('tone-simple');
+    expect(tone('strange_spores')).toContain('tone-story');
+    expect(tone('locked_job')).toContain('tone-locked');
+    expect(tone('done_job')).toContain('tone-ready');
+
+    const sideToggle = dialog.querySelector('.npc-quest-card[data-quest-id="side_job"] .npc-quest-toggle');
+    const sideBody = dialog.querySelector('.npc-quest-card[data-quest-id="side_job"] .npc-quest-body');
+    expect(sideBody.hidden).toBe(true);
+    sideToggle.click();
+    expect(sideBody.hidden).toBe(false);
+    expect(sideToggle.getAttribute('aria-expanded')).toBe('true');
+    expect(sideBody.textContent).toContain(t('quest.wake_up.desc'));
+    const itemIcon = sideBody.querySelector('.npc-quest-item-icon');
+    expect(itemIcon).toBeTruthy();
+    expect(itemIcon.getAttribute('title')).toContain(t('item.rope.name'));
+    expect(itemIcon.dataset.tooltip).toContain(t('item.rope.name'));
+    expect(sideBody.querySelector('.npc-quest-take').textContent).toBe(t('ui.quest.take'));
+    sideBody.querySelector('.npc-quest-take').click();
+    await settle();
+    expect(api.startQuest).toHaveBeenCalledWith('side_job');
+    expect(acceptSpy).toHaveBeenCalledTimes(1);
+
+    const doneToggle = dialog.querySelector('.npc-quest-card[data-quest-id="done_job"] .npc-quest-toggle');
+    doneToggle.click();
+    const claimBtn = dialog.querySelector('.npc-quest-card[data-quest-id="done_job"] .npc-quest-claim');
+    expect(claimBtn.textContent).toBe(t('ui.quest.claim'));
+    claimBtn.click();
+    await settle();
+    expect(api.claimQuest).toHaveBeenCalledWith('done_job');
+    expect(completeSpy).toHaveBeenCalledTimes(1);
+    expect(claimBtn.classList.contains('npc-quest-action')).toBe(true);
+    acceptSpy.mockRestore();
+    completeSpy.mockRestore();
+    document.querySelector('.npc-dialog-overlay')?.remove();
   });
 
   it('shows a static scene when a location has a background but no hotspots', async () => {

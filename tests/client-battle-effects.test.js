@@ -601,3 +601,105 @@ describe('melee hit classification', () => {
     expect(effects.hits[0].meleeActor).toBe('mob_1');
   });
 });
+
+describe('v1.07 robot laser telegraph and beam classification', () => {
+  it('marks every hex in the pending line path and draws the telegraph line', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const path = [
+      { q: 3, r: 2 },
+      { q: 2, r: 2 },
+      { q: 1, r: 2 },
+    ];
+    const view = hexRender(container, {
+      map: { width: 6, height: 4, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 1, r: 2 },
+        }),
+        participant({
+          id: 'mob_1',
+          refId: 'robot_stm32',
+          hp: 46,
+          hpMax: 46,
+          hex: { q: 4, r: 2 },
+          pendingAbility: {
+            id: 'laser',
+            nameKey: 'ability.mob.laser.name',
+            targetHex: { q: 1, r: 2 },
+            resolveRound: 2,
+            shape: 'line',
+            path,
+            axis: path,
+            width: 0,
+          },
+        }),
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'laser-telegraph-test',
+      location: { id: 'rusty_factory', type: 'ruins' },
+    });
+
+    const line = container.querySelector('.laser-telegraph');
+    expect(line).toBeTruthy();
+    expect(line.getAttribute('data-participant')).toBe('mob_1');
+    for (const hex of path) {
+      const poly = container.querySelector(`.hex[data-hex="${hex.q},${hex.r}"]`);
+      expect(poly?.classList.contains('ability-danger'), `${hex.q},${hex.r}`).toBe(true);
+    }
+    view.destroy();
+  });
+
+  it('maps laser hit/miss entries to laser projectiles including the short beam', () => {
+    const shooter = participant({
+      id: 'mob_1',
+      refId: 'robot_stm32',
+      hp: 46,
+      hpMax: 46,
+      hex: { q: 4, r: 2 },
+    });
+    const target = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 2, r: 2 },
+    });
+    const effects = detectEffects(
+      { log: [], participants: [target, shooter] },
+      {
+        log: [
+          {
+            round: 2,
+            actor: 'mob_1',
+            type: 'hit',
+            text: 'laser',
+            meta: { targetId: 'player', damage: 8, abilityId: 'laser', laser: 'full' },
+            createdAt: new Date().toISOString(),
+          },
+          {
+            round: 3,
+            actor: 'mob_1',
+            type: 'miss',
+            text: 'short beam miss',
+            meta: { shot: true, targetId: 'player', laser: 'short' },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [target, shooter],
+      },
+    );
+    expect(effects.shots).toHaveLength(2);
+    expect(effects.shots[0].kind).toBe('laser');
+    expect(effects.shots[0].to).toEqual({ q: 2, r: 2 });
+    expect(effects.shots[1].kind).toBe('laser');
+    expect(effects.shots[1].to).toEqual({ q: 2, r: 2 });
+  });
+});

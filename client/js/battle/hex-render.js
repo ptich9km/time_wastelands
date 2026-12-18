@@ -70,7 +70,7 @@ import { t } from '../i18n.js';
  * @property {number} [mobLevel]
  * @property {Hex[]} [movePath]
  * @property {number} [moveSeq]
- * @property {{ id: string, nameKey: string, targetHex: Hex, radius?: number, harmless?: boolean, resolveRound?: number }} [pendingAbility]
+ * @property {{ id: string, nameKey: string, targetHex: Hex, radius?: number, harmless?: boolean, resolveRound?: number, shape?: 'circle' | 'line', path?: Hex[], axis?: Hex[], width?: number }} [pendingAbility]
  */
 
 /**
@@ -1436,13 +1436,17 @@ export function hexRender(container, params) {
         }
       }
       for (const p of participants) {
-        if (
-          p.hp > 0 &&
-          p.pendingAbility &&
-          hexDistance(p.pendingAbility.targetHex, hex) <=
-            (p.pendingAbility.radius ?? 0)
-        ) {
-          classes.push(p.pendingAbility.harmless ? 'ability-support' : 'ability-danger');
+        const pending = p.pendingAbility;
+        if (p.hp <= 0 || !pending) continue;
+        const onLine =
+          pending.shape === 'line' &&
+          Array.isArray(pending.path) &&
+          pending.path.some((cell) => cell.q === hex.q && cell.r === hex.r);
+        const inCircle =
+          pending.shape !== 'line' &&
+          hexDistance(pending.targetHex, hex) <= (pending.radius ?? 0);
+        if (onLine || inCircle) {
+          classes.push(pending.harmless ? 'ability-support' : 'ability-danger');
         }
       }
       const poly = svgEl('polygon', {
@@ -1616,6 +1620,27 @@ export function hexRender(container, params) {
     // Burning/foggy hexes get an animated effect layer above the ground but
     // under the tokens and NPC trails.
     drawAreaEffects(svg, hexes, areas, hexSize);
+
+    // v1.07: telegraphed robot lasers draw a visible beam line through the
+    // centre of their path hexes, under the tokens.
+    for (const p of participants) {
+      const pending = p.pendingAbility;
+      if (p.hp <= 0 || !pending || pending.shape !== 'line') continue;
+      const axis = pending.axis?.length ? pending.axis : pending.path ?? [];
+      if (axis.length === 0) continue;
+      const from = pixelOf(p.hex, hexSize);
+      const to = pixelOf(axis[axis.length - 1], hexSize);
+      svg.append(
+        svgEl('line', {
+          x1: from.x.toFixed(2),
+          y1: from.y.toFixed(2),
+          x2: to.x.toFixed(2),
+          y2: to.y.toFixed(2),
+          class: 'laser-telegraph',
+          'data-participant': p.id,
+        }),
+      );
+    }
 
     // v0.66: assassination stealth. Every enemy shows its perception radius;
     // the circle shrinks while the player crouches, which matches the server's

@@ -9,12 +9,30 @@ import { effectMinMultiplier, effectMultiplier } from './formulas';
 import type { BattleConfig } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob, MobAbility } from '../../schemas/mobs';
+import { buildLaserPath } from './laser';
 
 export type MobDecision =
   | { type: 'move'; to: HexCoord }
-  | { type: 'shoot'; targetId: string; zone: Zone }
+  | {
+      type: 'shoot';
+      targetId: string;
+      zone: Zone;
+      // v1.07: robot laser short beam while the full beam is cooling down.
+      maxRange?: number;
+      damageMult?: number;
+      laserShort?: boolean;
+    }
   | { type: 'heal' }
-  | { type: 'telegraph'; abilityId: string; targetId: string; targetHex: HexCoord }
+  | {
+      type: 'telegraph';
+      abilityId: string;
+      targetId: string;
+      targetHex: HexCoord;
+      shape?: 'circle' | 'line';
+      path?: HexCoord[];
+      axis?: HexCoord[];
+      width?: number;
+    }
   | { type: 'wait' };
 
 // Defaults come from mobs.json (moveAp/attackAp have schema defaults), but the
@@ -42,8 +60,11 @@ function chooseMobAbility(params: {
   hpPct: number;
   healTarget: Participant | null;
   allyCount: number;
+  // v1.07: cap active laser telegraphs from one side to avoid a laser wall.
+  activeLaserTelegraphs: number;
 }): MobAbility | null {
-  const { mob, def, distance, hasLos, hpPct, healTarget, allyCount } = params;
+  const { mob, def, distance, hasLos, hpPct, healTarget, allyCount, activeLaserTelegraphs } =
+    params;
   for (const ability of def.abilities ?? []) {
     if (hpPct > ability.belowHpPct) continue;
     if (ability.kind === 'heal_allies') {
@@ -55,7 +76,8 @@ function chooseMobAbility(params: {
     } else if (distance > ability.range) {
       continue;
     }
-    if (ability.kind === 'aimed_shot' && !hasLos) continue;
+    if ((ability.kind === 'aimed_shot' || ability.kind === 'laser') && !hasLos) continue;
+    if (ability.kind === 'laser' && activeLaserTelegraphs >= 2) continue;
     if (mob.ap < ability.apCost) continue;
     if ((mob.abilityCooldowns?.[ability.id] ?? 0) > 0) continue;
     return ability;
@@ -213,7 +235,21 @@ export function decideMobAction(params: {
     hexDistance(mob.hex, p.hex) < hexDistance(mob.hex, nearest.hex) ? p : nearest,
   );
 
-  const isRanged = weaponRange > 1;
+  // v1.07: every robot uses its laser as its ranged weapon. While the full
+  // beam is on cooldown it falls back to a short direct beam.
+  const laserAbility = (def.abilities ?? []).find((ability) => ability.kind === 'laser') ?? null;
+  const laserShortRange = laserAbility
+    ? Math.max(1, laserAbility.shortRange ?? Math.min(weaponRange, 3))
+    : 0;
+  const laserCooldown = laserAbility
+    ? mob.abilityCooldowns?.[laserAbility.id] ?? 0
+    : 0;
+  const reachRange = laserAbility
+    ? laserCooldown > 0
+      ? laserShortRange
+      : Math.max(weaponRange, laserAbility.range)
+    : weaponRange;
+  const isRanged = weaponRange > 1 || Boolean(laserAbility);
   const hasLos = hasLineOfSight({
     from: mob.hex,
     to: player.hex,
@@ -238,6 +274,14 @@ export function decideMobAction(params: {
   const allyCount = state.participants.filter(
     (p) => p.kind === 'mob' && p.hp > 0 && sideOf(p) === ownSide,
   ).length;
+  const activeLaserTelegraphs = state.participants.filter(
+    (p) =>
+      p.kind === 'mob' &&
+      p.hp > 0 &&
+      p.id !== mob.id &&
+      sideOf(p) === ownSide &&
+      p.pendingAbility?.shape === 'line',
+  ).length;
   const ability = chooseMobAbility({
     mob,
     def,
@@ -246,6 +290,7 @@ export function decideMobAction(params: {
     hpPct,
     healTarget,
     allyCount,
+    activeLaserTelegraphs,
   });
   if (ability) {
     const target = ability.kind === 'heal_allies' && healTarget
@@ -253,12 +298,37 @@ export function decideMobAction(params: {
       : ability.kind === 'rally_allies'
         ? mob
         : player;
-    return {
-      type: 'telegraph',
-      abilityId: ability.id,
-      targetId: target.id,
-      targetHex: { ...target.hex },
-    };
+    if (ability.kind === 'laser') {
+      const laserPath = buildLaserPath({
+        from: mob.hex,
+        to: target.hex,
+        range: ability.range,
+        width: ability.width,
+        pierce: ability.pierce,
+        obstacles,
+        mapWidth,
+        mapHeight,
+      });
+      if (laserPath.axis.length > 0) {
+        return {
+          type: 'telegraph',
+          abilityId: ability.id,
+          targetId: target.id,
+          targetHex: { ...target.hex },
+          shape: 'line',
+          path: laserPath.path,
+          axis: laserPath.axis,
+          width: ability.width,
+        };
+      }
+    } else {
+      return {
+        type: 'telegraph',
+        abilityId: ability.id,
+        targetId: target.id,
+        targetHex: { ...target.hex },
+      };
+    }
   }
 
   // v0.65: generated human NPCs spend one carried medkit when badly hurt.
@@ -277,14 +347,14 @@ export function decideMobAction(params: {
   if (
     isRanged &&
     profile.approach &&
-    distance < weaponRange &&
+    distance < reachRange &&
     mob.ap >= moveCost + attackCost
   ) {
     const retreat = findRetreatStep({
       from: mob.hex,
       targetHex: player.hex,
       distance,
-      weaponRange,
+      weaponRange: reachRange,
       obstacles,
       occupiedHexes,
       mapWidth,
@@ -293,22 +363,53 @@ export function decideMobAction(params: {
     if (retreat) return { type: 'move', to: retreat };
   }
 
+  // v1.07: a robot whose full laser beam is not being telegraphed fires a
+  // short direct beam when the target is close and in LOS, or closes in.
+  if (laserAbility) {
+    if (distance <= laserShortRange && hasLos) {
+      if (mob.ap < attackCost) {
+        if (profile.approach && distance < laserShortRange && mob.ap >= moveCost) {
+          const retreat = findRetreatStep({
+            from: mob.hex,
+            targetHex: player.hex,
+            distance,
+            weaponRange: reachRange,
+            obstacles,
+            occupiedHexes,
+            mapWidth,
+            mapHeight,
+          });
+          if (retreat) return { type: 'move', to: retreat };
+        }
+        return { type: 'wait' };
+      }
+      return {
+        type: 'shoot',
+        targetId: player.id,
+        zone: 'torso',
+        maxRange: laserShortRange,
+        damageMult: laserAbility.shortDamageMult,
+        laserShort: true,
+      };
+    }
+  }
+
   // 3. Normal behaviour: shoot if already in range with LOS (melee needs no LOS).
-  if (distance <= weaponRange && (!isRanged || hasLos)) {
+  if (!laserAbility && distance <= reachRange && (!isRanged || hasLos)) {
     if (mob.ap < attackCost) {
       // v0.44: no AP left to fire, but a ranged unit can still spend the
       // remainder on opening the distance instead of idling in melee.
       if (
         isRanged &&
         profile.approach &&
-        distance < weaponRange &&
+        distance < reachRange &&
         mob.ap >= moveCost
       ) {
         const retreat = findRetreatStep({
           from: mob.hex,
           targetHex: player.hex,
           distance,
-          weaponRange,
+          weaponRange: reachRange,
           obstacles,
           occupiedHexes,
           mapWidth,
@@ -322,7 +423,7 @@ export function decideMobAction(params: {
   }
 
   // 3. In range but no LOS: step to a neighbouring hex that opens the shot.
-  if (distance <= weaponRange && isRanged && !hasLos) {
+  if (distance <= reachRange && isRanged && !hasLos) {
     if (mob.ap < moveCost) return { type: 'wait' };
     const losStep = findLosStep({
       from: mob.hex,
@@ -331,7 +432,7 @@ export function decideMobAction(params: {
       occupiedHexes,
       mapWidth,
       mapHeight,
-      weaponRange,
+      weaponRange: reachRange,
     });
     return losStep ? { type: 'move', to: losStep } : { type: 'wait' };
   }
@@ -374,7 +475,7 @@ export function decideMobAction(params: {
     reachable,
     obstacles,
     occupiedHexes,
-    weaponRange,
+    weaponRange: reachRange,
     needsLos: isRanged,
     mapWidth,
     mapHeight,

@@ -170,10 +170,33 @@ describe('v0.61 interlude selection', () => {
       db,
       gameData,
       character,
-      minGapMs: 8 * 60 * 1000,
+      minGapMs: 30 * 60 * 1000,
       rng: () => 0,
     });
     expect(blocked).toBeNull();
+  });
+
+  it('gives a fresh character a 30-minute quiet period before the first random event', () => {
+    makeCharacter('old_crossing');
+    addHeat(db, 'soviet', 2);
+    const character = getCharacter(db)!;
+    const now = Date.now();
+    const early = maybeOfferInterlude({
+      db,
+      gameData,
+      character,
+      now,
+      rng: () => 0,
+    });
+    expect(early).toBeNull();
+    const later = maybeOfferInterlude({
+      db,
+      gameData,
+      character,
+      now: now + 30 * 60 * 1000 + 1000,
+      rng: () => 0,
+    });
+    expect(later).not.toBeNull();
   });
 
   it('never offers a card during an active battle', () => {

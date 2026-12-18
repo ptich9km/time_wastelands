@@ -17,6 +17,7 @@ import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
 import { renderPerks } from './perks.js';
+import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js';
 
 
 /**
@@ -440,6 +441,12 @@ export function renderCharacter(root, character, options = {}) {
           ${t(tab.labelKey)}
         </button>`).join('')}
     </div>
+    <div class="onboarding-callout char-onboarding" data-onboarding="go_location" hidden>
+      <p class="onboarding-title">${t('ui.onboarding.title')}</p>
+      <p class="onboarding-step">${t('ui.onboarding.go_location')}</p>
+      <p class="onboarding-step">${t('ui.onboarding.talk_koval')}</p>
+      <button type="button" class="btn onboarding-go-location">${t('ui.onboarding.open_location')}</button>
+    </div>
     <div class="char-tab-panel" id="char-panel-overview" data-tab-panel="overview" role="tabpanel" aria-labelledby="char-tab-overview">
       <div class="char-top">
       <div class="panel char-identity char-vitals">
@@ -548,6 +555,10 @@ export function renderCharacter(root, character, options = {}) {
     <div class="char-tab-panel" id="char-panel-equipment" data-tab-panel="equipment" role="tabpanel" aria-labelledby="char-tab-equipment"></div>
     <div class="char-tab-panel" id="char-panel-perks" data-tab-panel="perks" role="tabpanel" aria-labelledby="char-tab-perks"></div>
   `;
+  const onboardingGo = /** @type {HTMLButtonElement | null} */ (
+    el.querySelector('.onboarding-go-location')
+  );
+  onboardingGo?.addEventListener('click', () => options.onLocation?.());
   const equipmentTab = el.querySelector('[data-tab-panel="equipment"]');
   const perksPanel = el.querySelector('[data-tab-panel="perks"]');
   let perksMounted = false;
@@ -1073,6 +1084,8 @@ export function renderCharacter(root, character, options = {}) {
   })();
 
   // v0.2-C1b: active quest counter next to the other character stats.
+  // v1.08: also drives the first-steps callout and the highlighted Location
+  // nav button while the prologue talk to Koval is still unfinished.
   (async () => {
     const { status, data } = await getQuests();
     if (status !== 200 || !data) return;
@@ -1081,6 +1094,13 @@ export function renderCharacter(root, character, options = {}) {
     if (activeCount > 0 && counter) {
       counter.textContent = t('ui.quests.counter', { n: activeCount });
       counter.hidden = false;
+    }
+    const onboarding = /** @type {HTMLElement | null} */ (
+      el.querySelector('.char-onboarding')
+    );
+    if (onboarding && shouldShowStartOnboarding(character, data)) {
+      onboarding.hidden = false;
+      highlightLocationNav(true);
     }
   })();
 }

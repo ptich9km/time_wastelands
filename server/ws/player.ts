@@ -13,6 +13,7 @@ import { rejectUpgrade, resolveUpgrade } from '../auth/ws-auth';
 import { runWithCharacter } from '../db/context';
 import { getCharacter } from '../game/entities/character';
 import {
+  INTERLUDE_FIRST_DELAY_MS,
   maybeOfferInterlude,
   serializeInterlude,
 } from '../game/world/interludes';
@@ -91,15 +92,29 @@ export async function playerWebsocketPlugin(app: FastifyInstance): Promise<void>
     clients.set(characterId, room);
     send(ws, { type: 'hello', characterId });
 
+    // v1.09: do not pester a player who just logged in. The first card waits
+    // INTERLUDE_FIRST_DELAY_MS (30 minutes) per connection; later cards are
+    // also spaced by the same gap inside maybeOfferInterlude.
+    let offerWindowOpen = INTERLUDE_FIRST_DELAY_MS <= 0;
     const push = (): void => {
+      if (!offerWindowOpen) return;
       const result = offerFor(app, characterId, Date.now());
       if (!result) return;
       if (lastOffer.get(ws) === result.eventId) return;
       lastOffer.set(ws, result.eventId);
       send(ws, { type: 'interlude', offer: result.offer });
     };
-    // An immediate check makes the first card land without waiting a tick.
-    push();
+    let firstOfferTimer: ReturnType<typeof setTimeout> | null = null;
+    if (offerWindowOpen) {
+      push();
+    } else {
+      firstOfferTimer = setTimeout(() => {
+        firstOfferTimer = null;
+        offerWindowOpen = true;
+        push();
+      }, INTERLUDE_FIRST_DELAY_MS);
+      firstOfferTimer.unref?.();
+    }
     const tick = setInterval(push, PLAYER_TICK_MS);
     const keepalive = setInterval(() => {
       if (ws.readyState === WebSocket.OPEN) ws.ping();
@@ -124,6 +139,7 @@ export async function playerWebsocketPlugin(app: FastifyInstance): Promise<void>
     ws.on('close', () => {
       clearInterval(tick);
       clearInterval(keepalive);
+      if (firstOfferTimer) clearTimeout(firstOfferTimer);
       const set = clients.get(characterId);
       set?.delete(ws);
       if (set && set.size === 0) clients.delete(characterId);

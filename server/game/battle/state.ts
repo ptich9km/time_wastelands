@@ -152,6 +152,13 @@ export const PendingAbilitySchema = z.object({
   resolveRound: z.number().int().min(0),
   // Support actions are telegraphed too, but their area is not dangerous.
   harmless: z.boolean().default(false),
+  // v1.07: laser telegraphs use a line instead of a radius. `path` is every
+  // hex the beam will hit (including width), `axis` is the centre line drawn
+  // by the client.
+  shape: z.enum(['circle', 'line']).default('circle'),
+  path: z.array(HexCoordSchema).default([]),
+  axis: z.array(HexCoordSchema).default([]),
+  width: z.number().int().min(0).max(2).default(0),
 });
 export type PendingAbility = z.infer<typeof PendingAbilitySchema>;
 

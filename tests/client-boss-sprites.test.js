@@ -69,6 +69,7 @@ describe('boss sprite manifest', () => {
       'robot_annihilator',
       'spore_leviathan',
       'spore_god',
+      'hive_matriarch',
     ]);
     for (const mobId of BOSS_IDS) {
       expect(bossArt(mobId), mobId).toBeTruthy();

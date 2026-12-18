@@ -1936,7 +1936,28 @@
         "damageType": "energy"
       },
       "ai": "pack",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 2,
+          "damageMult": 0.9,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 2,
+          "shortDamageMult": 0.55,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": false
+        }
+      ],
       "moveAp": 5,
       "attackAp": 8,
       "xp": 0,
@@ -2003,7 +2024,28 @@
         "damageType": "energy"
       },
       "ai": "skirmisher",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 3,
+          "damageMult": 0.85,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": true,
+          "markTarget": false
+        }
+      ],
       "moveAp": 4,
       "attackAp": 10,
       "xp": 0,
@@ -2070,7 +2112,28 @@
         "damageType": "energy"
       },
       "ai": "pack",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 4,
+          "cooldown": 2,
+          "damageMult": 0.8,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 2,
+          "shortDamageMult": 0.55,
+          "width": 1,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": false
+        }
+      ],
       "moveAp": 4,
       "attackAp": 8,
       "xp": 0,
@@ -2137,7 +2200,28 @@
         "damageType": "energy"
       },
       "ai": "support",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 3,
+          "damageMult": 0.65,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 4,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": true
+        }
+      ],
       "moveAp": 4,
       "attackAp": 9,
       "xp": 0,
@@ -2204,7 +2288,28 @@
         "damageType": "energy"
       },
       "ai": "skirmisher",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 8,
+          "cooldown": 4,
+          "damageMult": 1.0,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": false
+        }
+      ],
       "moveAp": 4,
       "attackAp": 10,
       "xp": 0,
@@ -2271,7 +2376,28 @@
         "damageType": "energy"
       },
       "ai": "brute",
-      "abilities": [],
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 4,
+          "damageMult": 1.05,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.55,
+          "width": 1,
+          "chargeRounds": 2,
+          "pierce": false,
+          "markTarget": false
+        }
+      ],
       "moveAp": 3,
       "attackAp": 12,
       "xp": 0,
@@ -2718,6 +2844,26 @@
             "kind": "bleed",
             "ttlRounds": 2
           }
+        },
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 4,
+          "damageMult": 1.0,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 1,
+          "chargeRounds": 2,
+          "pierce": false,
+          "markTarget": false
         }
       ],
       "moveAp": 4,
@@ -3109,6 +3255,26 @@
             "kind": "bleed",
             "ttlRounds": 2
           }
+        },
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 6,
+          "cooldown": 4,
+          "damageMult": 1.05,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 1,
+          "chargeRounds": 2,
+          "pierce": false,
+          "markTarget": false
         }
       ],
       "moveAp": 4,
@@ -3532,6 +3698,26 @@
             "kind": "bleed",
             "ttlRounds": 2
           }
+        },
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 7,
+          "cooldown": 4,
+          "damageMult": 1.1,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 1,
+          "chargeRounds": 2,
+          "pierce": false,
+          "markTarget": false
         }
       ],
       "moveAp": 4,
@@ -3985,6 +4171,26 @@
           "telegraph": true,
           "belowHpPct": 100,
           "phase": 0
+        },
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 7,
+          "cooldown": 4,
+          "damageMult": 1.1,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 4,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": true,
+          "markTarget": false
         }
       ],
       "moveAp": 4,
@@ -4307,6 +4513,26 @@
             "kind": "bleed",
             "ttlRounds": 2
           }
+        },
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 3,
+          "damageMult": 0.85,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": false
         }
       ],
       "moveAp": 4,
@@ -4527,6 +4753,26 @@
           "telegraph": true,
           "belowHpPct": 100,
           "phase": 0
+        },
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 3,
+          "damageMult": 0.85,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": false
         }
       ],
       "moveAp": 4,
@@ -4698,6 +4944,414 @@
         "xpMult": 2,
         "rareChanceBonus": 0.15
       }
+    },
+    {
+      "id": "rad_slug",
+      "nameKey": "mob.rad_slug.name",
+      "descriptionKey": "mob.rad_slug.desc",
+      "level": 3,
+      "hp": 46,
+      "stats": {
+        "str": 8,
+        "agi": 5,
+        "int": 4,
+        "end": 11,
+        "per": 6,
+        "intel": 4
+      },
+      "attack": {
+        "min": 6,
+        "max": 10,
+        "pen": 10,
+        "range": 1,
+        "damageType": "radiation"
+      },
+      "ai": "aggressive",
+      "abilities": [],
+      "moveAp": 3,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "chemicals",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "spore_antidote",
+            "weight": 20,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        2,
+        4
+      ],
+      "tags": [
+        "spore",
+        "mutant",
+        "radiation"
+      ]
+    },
+    {
+      "id": "tunnel_worm",
+      "nameKey": "mob.tunnel_worm.name",
+      "descriptionKey": "mob.tunnel_worm.desc",
+      "level": 4,
+      "hp": 70,
+      "stats": {
+        "str": 13,
+        "agi": 4,
+        "int": 3,
+        "end": 13,
+        "per": 5,
+        "intel": 3
+      },
+      "attack": {
+        "min": 9,
+        "max": 15,
+        "pen": 15,
+        "range": 1
+      },
+      "ai": "brute",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "sulfur",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "medkit",
+            "weight": 12,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "tags": [
+        "animal",
+        "worm",
+        "burrow"
+      ]
+    },
+    {
+      "id": "scrap_drone",
+      "nameKey": "mob.scrap_drone.name",
+      "descriptionKey": "mob.scrap_drone.desc",
+      "level": 4,
+      "hp": 42,
+      "stats": {
+        "str": 6,
+        "agi": 18,
+        "int": 14,
+        "end": 8,
+        "per": 14,
+        "intel": 14
+      },
+      "attack": {
+        "min": 6,
+        "max": 11,
+        "pen": 20,
+        "range": 4,
+        "damageType": "energy"
+      },
+      "ai": "skirmisher",
+      "abilities": [
+        {
+          "id": "laser",
+          "nameKey": "ability.mob.laser.name",
+          "descriptionKey": "ability.mob.laser.desc",
+          "kind": "laser",
+          "apCost": 8,
+          "range": 5,
+          "cooldown": 3,
+          "damageMult": 0.85,
+          "radius": 0,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "shortRange": 3,
+          "shortDamageMult": 0.5,
+          "width": 0,
+          "chargeRounds": 1,
+          "pierce": false,
+          "markTarget": false
+        }
+      ],
+      "moveAp": 5,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "electronics",
+            "weight": 25,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "ammo_energy",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        3,
+        5
+      ],
+      "tags": [
+        "robot",
+        "construct",
+        "drone",
+        "flying"
+      ]
+    },
+    {
+      "id": "ghoul_stalker",
+      "nameKey": "mob.ghoul_stalker.name",
+      "descriptionKey": "mob.ghoul_stalker.desc",
+      "level": 5,
+      "hp": 78,
+      "stats": {
+        "str": 16,
+        "agi": 16,
+        "int": 5,
+        "end": 12,
+        "per": 10,
+        "intel": 4
+      },
+      "attack": {
+        "min": 11,
+        "max": 17,
+        "pen": 20,
+        "range": 1
+      },
+      "ai": "pack",
+      "abilities": [],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "scrap_metal",
+            "weight": 1,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "bandage",
+            "weight": 30,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "medkit",
+            "weight": 15,
+            "qty": [
+              1,
+              1
+            ]
+          },
+          {
+            "itemId": "army_tag",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        4,
+        6
+      ],
+      "tags": [
+        "mutant",
+        "undead",
+        "humanoid"
+      ]
+    },
+    {
+      "id": "hive_matriarch",
+      "nameKey": "mob.hive_matriarch.name",
+      "descriptionKey": "mob.hive_matriarch.desc",
+      "level": 13,
+      "hp": 560,
+      "stats": {
+        "str": 24,
+        "agi": 12,
+        "int": 14,
+        "end": 24,
+        "per": 16,
+        "intel": 14
+      },
+      "attack": {
+        "min": 38,
+        "max": 58,
+        "pen": 40,
+        "range": 2
+      },
+      "ai": "brute",
+      "abilities": [
+        {
+          "id": "brood_call",
+          "nameKey": "ability.mob.brood_call.name",
+          "descriptionKey": "ability.mob.brood_call.desc",
+          "kind": "rally_allies",
+          "apCost": 6,
+          "range": 1,
+          "cooldown": 3,
+          "damageMult": 1.0,
+          "radius": 3,
+          "telegraph": true,
+          "belowHpPct": 100,
+          "phase": 0,
+          "apBonus": 3,
+          "buffTtl": 2
+        },
+        {
+          "id": "brood_charge",
+          "nameKey": "ability.mob.brood_charge.name",
+          "descriptionKey": "ability.mob.brood_charge.desc",
+          "kind": "slam",
+          "apCost": 8,
+          "range": 3,
+          "cooldown": 3,
+          "damageMult": 1.25,
+          "radius": 1,
+          "telegraph": true,
+          "belowHpPct": 60,
+          "phase": 2,
+          "effect": {
+            "kind": "poison",
+            "ttlRounds": 2
+          }
+        }
+      ],
+      "moveAp": 4,
+      "attackAp": 8,
+      "xp": 0,
+      "loot": {
+        "guaranteed": [
+          {
+            "itemId": "army_tag",
+            "weight": 1,
+            "qty": [
+              12,
+              24
+            ]
+          }
+        ],
+        "rare": [
+          {
+            "itemId": "rare_crystal",
+            "weight": 15,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "ammo_medium",
+            "weight": 25,
+            "qty": [
+              1,
+              2
+            ]
+          },
+          {
+            "itemId": "spore_antidote",
+            "weight": 20,
+            "qty": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      "spawnLevelRange": [
+        12,
+        15
+      ],
+      "tags": [
+        "insect",
+        "mutant",
+        "boss_candidate"
+      ]
     }
   ]
 }

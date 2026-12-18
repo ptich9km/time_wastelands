@@ -494,7 +494,7 @@ function guideArt(name, className, fallback) {
  * @param {QuestObjective} objective
  * @returns {HTMLElement}
  */
-function objectiveIcon(objective) {
+export function objectiveIcon(objective) {
   if (objective.type === 'talk') {
     return npcPortrait(objective.targetId, '💬', 'quest-objective-icon');
   }

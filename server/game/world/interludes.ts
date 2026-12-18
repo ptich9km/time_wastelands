@@ -56,10 +56,12 @@ import {
   type PlayerEvent,
 } from '../../db/interlude-repo';
 
-/** Minimum gap between two cards for one character. */
-export const INTERLUDE_MIN_GAP_MS = 8 * 60 * 1000;
-/** Hard cap per rolling hour; keeps the world from becoming a popup queue. */
-export const INTERLUDE_MAX_PER_HOUR = 3;
+/** Minimum gap between two cards for one character: 30 minutes. */
+export const INTERLUDE_MIN_GAP_MS = 30 * 60 * 1000;
+/** First card waits 30 minutes after a fresh character / login session starts. */
+export const INTERLUDE_FIRST_DELAY_MS = 30 * 60 * 1000;
+/** Hard cap per rolling hour; 30-minute spacing already limits it to two. */
+export const INTERLUDE_MAX_PER_HOUR = 2;
 
 export type InterludeContext = {
   now: number;
@@ -364,13 +366,18 @@ function pickOwnedLocationForOffer(
   return eligible[0]?.locationId ?? null;
 }
 
+function parseDbTime(value: string): number {
+  const normalized = value.includes('T') ? value : `${value.replace(' ', 'T')}Z`;
+  return Date.parse(normalized);
+}
+
 export interface MaybeOfferOptions {
   db: Database.Database;
   gameData: GameData;
   character: Character;
   now?: number;
   rng?: () => number;
-  /** Tests shorten the global gap; production keeps 8 minutes. */
+  /** Tests shorten the global gap; production keeps 30 minutes. */
   minGapMs?: number;
   /** `true` ignores the cooldowns and limits (admin/MCP only). */
   force?: boolean;
@@ -408,6 +415,11 @@ export function maybeOfferInterlude(
     if (last.last_at) {
       const stamp = Date.parse(last.last_at);
       if (Number.isFinite(stamp) && now - stamp < minGapMs) return null;
+    } else {
+      // A brand-new character (and any save without a previous card) gets a
+      // quiet grace period before the first random event; tests pass 0.
+      const born = parseDbTime(character.created_at);
+      if (Number.isFinite(born) && now - born < minGapMs) return null;
     }
   }
 

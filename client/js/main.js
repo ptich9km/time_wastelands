@@ -24,6 +24,7 @@ import { renderAuth } from './screens/auth.js';
 import { renderCharacterSelect } from './screens/character-select.js';
 import { renderCharacterCreate } from './screens/character-create.js';
 import { renderCharacter } from './screens/character.js';
+import { clearOnboardingNav } from './screens/onboarding.js';
 import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
 
@@ -249,6 +250,7 @@ function navGroupForScreen(name) {
 function syncGameNav() {
   const nav = document.getElementById('game-nav');
   if (!nav) return;
+  clearOnboardingNav();
   const hidden = !character || tabLocked || RAIL_HIDDEN.has(screen);
   nav.hidden = hidden;
   if (hidden) return;
