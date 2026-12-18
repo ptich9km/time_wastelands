@@ -13,6 +13,7 @@ OUT = ROOT / "client" / "assets" / "cursors" / "gather"
 SOURCES = {
     "wild_mushroom": ROOT / "client/assets/icons/loot/wild_mushroom.png",
     "wild_herbs": ROOT / "client/assets/icons/loot/wild_herbs.png",
+    "wood": ROOT / "client/assets/icons/loot/wood.png",
     "crate": ROOT / "client/assets/obstacles/crate_metal.png",
 }
 S = 4  # supersampling

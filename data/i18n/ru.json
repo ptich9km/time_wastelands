@@ -4784,7 +4784,7 @@
   "ui.bank.section.bank": "Банк",
   "ui.bank.section.inventory": "Инвентарь",
   "ui.bank.hint": "Выберите предмет, чтобы сдать его в банк или забрать.",
-  "ui.inventory.hint.double_click_equip": "Двойной клик по предмету — надеть.",
+  "ui.inventory.hint.double_click_equip": "Двойной клик по предмету или перетащите его в подходящий слот — надеть.",
   "ui.bank.hint.double_click": "Двойной клик по предмету — сразу сдать его в банк или забрать обратно.",
   "item.psi_l6_acolyte_head.name": "Капюшон «Послушник»",
   "item.psi_l6_acolyte_head.desc": "Элемент профессионального сета «Послушник». Слабее боевого, но усиливает профессию «Псионик».",
@@ -5712,7 +5712,7 @@
   "ui.helper.hotkeys.ground": "Выстрел по пустой клетке (по земле)",
   "ui.helper.hotkeys.end_turn": "Завершить ход: первый E включает подтверждение, второй E в течение 2,5 с завершает ход",
   "ui.helper.hotkeys.reload": "Перезарядить оружие",
-  "ui.helper.hotkeys.quickbar": "Быстрые слоты: оружие, аптечка, способности",
+  "ui.helper.hotkeys.quickbar": "Быстрые слоты 1–6: оружие, аптечка, способности, 6 — завершить ход",
   "ui.helper.hotkeys.cancel_mode": "Отменить режим прицеливания или выбора",
   "ui.helper.hotkeys.tactical_mode": "Включить или выключить тактический режим на панели команд",
   "ui.helper.hotkeys.plan_remove": "Убрать последнее действие из тактического плана",
@@ -6220,5 +6220,7 @@
   "ui.npc.role.stalker": "Следопыт",
   "ui.npc.role.assassin": "Связной убийц",
   "ui.npc.role.robot": "Городской робот-помощник «Интеграл-М»",
-  "ui.npc.role.default": "Житель пустошей"
+  "ui.npc.role.default": "Житель пустошей",
+  "ui.inventory.error.wrong_slot": "Эта вещь не подходит к этому слоту.",
+  "battle.log.forage_gathered": "Собрано: {item} ×{qty}"
 }

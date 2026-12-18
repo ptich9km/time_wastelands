@@ -102,6 +102,41 @@ describe('procedural battle effect layer', () => {
     expect(patch.querySelector('.battle-forage-glow')).not.toBeNull();
   });
 
+  it('draws a wood bundle forage prop on the battlefield', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+
+    const view = hexRender(container, {
+      map: { width: 5, height: 5, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+      ],
+      areas: [],
+      forageables: [
+        { id: 'forage_wood', hex: { q: 3, r: 2 }, itemId: 'wood', qty: 2, gathered: false },
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'wood-forage-test',
+      location: { id: 'pine_forest', type: 'waste' },
+    });
+
+    const patch = container.querySelector('.battle-forage[data-forage-id="forage_wood"]');
+    expect(patch).not.toBeNull();
+    expect(patch.querySelector('.battle-forage-sprite')?.getAttribute('href')).toBe(
+      '/assets/forage/wood.png',
+    );
+    expect(patch.querySelector('.battle-forage-marker')?.textContent).toBe('🪵');
+    view.destroy();
+  });
+
   it('sizes the damage layer to the full wide field', () => {
     const container = document.createElement('div');
     document.body.append(container);
@@ -566,6 +601,38 @@ describe('damage attribution', () => {
   });
 });
 
+
+describe('melee miss classification', () => {
+  it('marks a missed rat bite as melee so it never plays a gunshot', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+    });
+    const mob = participant({ id: 'mob_1', hex: { q: 1, r: 1 } });
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      {
+        log: [
+          {
+            round: 1,
+            actor: 'mob_1',
+            type: 'miss',
+            text: 'rat misses',
+            meta: { shot: true, targetId: 'player', melee: true },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [player, mob],
+      },
+    );
+    expect(effects.shots).toHaveLength(1);
+    expect(effects.shots[0].kind).toBe('melee');
+  });
+});
 
 describe('melee hit classification', () => {
   it('marks an impact with meta.melee and keeps its actor', () => {

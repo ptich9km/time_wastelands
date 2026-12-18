@@ -37,6 +37,8 @@ function imageWithFallbacks(sources, fallbackText, className) {
   const img = document.createElement('img');
   img.className = className;
   img.alt = '';
+  // v1.11: icons must never start a native browser image drag.
+  img.draggable = false;
   let index = 0;
   img.addEventListener('error', () => {
     index += 1;

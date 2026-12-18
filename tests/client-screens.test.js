@@ -2624,6 +2624,70 @@ describe('location arena entry', () => {
   });
 
 
+  it('equips an item dragged from the inventory onto its matching character slot', async () => {
+    const jacket = {
+      inventoryId: 9,
+      qty: 1,
+      equippedSlot: null,
+      item: {
+        id: 'leather_jacket',
+        nameKey: 'item.leather_jacket.name',
+        type: 'armor',
+        slot: 'jacket',
+        price: 80,
+        weight: 3,
+      },
+    };
+    api.getInventory.mockResolvedValue({
+      status: 200,
+      data: { equipped: {}, items: [jacket] },
+    });
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    api.equipItem.mockResolvedValue({
+      status: 200,
+      data: {
+        equipped: { jacket: { inventoryId: 9 } },
+        inventory: [{ ...jacket, equippedSlot: 'jacket' }],
+      },
+    });
+    renderCharacter(root, CHARACTER, {});
+    await settle();
+    await settle();
+
+    const card = root.querySelector('.inv-item[data-inventory-id="9"]');
+    expect(card).toBeTruthy();
+    expect(card.draggable).toBe(true);
+    const icon = card.querySelector('img');
+    if (icon) expect(icon.draggable).toBe(false);
+
+    const data = {};
+    const dataTransfer = {
+      effectAllowed: '',
+      dropEffect: '',
+      setData(kind, value) { data[kind] = value; },
+      getData(kind) { return data[kind] ?? ''; },
+    };
+    const dragstart = new Event('dragstart', { bubbles: true, cancelable: true });
+    Object.defineProperty(dragstart, 'dataTransfer', { value: dataTransfer });
+    card.dispatchEvent(dragstart);
+    expect(document.body.classList.contains('is-dragging-item')).toBe(true);
+    const slot = root.querySelector('.char-doll-slot[data-slot="jacket"]');
+    expect(slot).toBeTruthy();
+    expect(slot.classList.contains('drag-compatible')).toBe(true);
+
+    const dragover = new Event('dragover', { bubbles: true, cancelable: true });
+    Object.defineProperty(dragover, 'dataTransfer', { value: dataTransfer });
+    slot.dispatchEvent(dragover);
+    expect(slot.classList.contains('drag-over')).toBe(true);
+
+    const drop = new Event('drop', { bubbles: true, cancelable: true });
+    Object.defineProperty(drop, 'dataTransfer', { value: dataTransfer });
+    slot.dispatchEvent(drop);
+    await settle();
+    expect(api.equipItem).toHaveBeenCalledWith(9);
+    expect(document.body.classList.contains('is-dragging-item')).toBe(false);
+  });
+
   it('renders the NPC conversation window with colour-coded expandable quests and sounds', async () => {
     api.getLocation.mockResolvedValue({
       status: 200,
@@ -3105,12 +3169,30 @@ describe('location arena entry', () => {
             nameKey: 'profession.stalker.name',
             descriptionKey: 'profession.stalker.desc',
             effects: [{ type: 'hit_bonus_flat', value: 3 }],
+            ability: {
+              id: 'sneak',
+              nameKey: 'ability.sneak.name',
+              descriptionKey: 'ability.sneak.desc',
+              iconImage: '/assets/icons/abilities/sneak.png',
+              costAp: 4,
+              costPsi: 0,
+              cooldownRounds: 4,
+            },
           },
           {
             professionId: 'medic',
             nameKey: 'profession.medic.name',
             descriptionKey: 'profession.medic.desc',
             effects: [{ type: 'max_hp_flat', value: 10 }],
+            ability: {
+              id: 'restore',
+              nameKey: 'ability.restore.name',
+              descriptionKey: 'ability.restore.desc',
+              iconImage: '/assets/icons/abilities/restore.png',
+              costAp: 6,
+              costPsi: 0,
+              cooldownRounds: 3,
+            },
           },
           {
             professionId: 'engineer',
@@ -3150,6 +3232,18 @@ describe('location arena entry', () => {
     const currentBtn = document.querySelector('.profession-card.current .profession-choose-btn');
     expect(currentBtn.textContent).toBe(t('ui.profession.current_card'));
     expect(currentBtn.disabled).toBe(true);
+
+    const medicCard = [...document.querySelectorAll('.profession-card')].find(
+      (card) => card.textContent.includes(t('profession.medic.name')),
+    );
+    const abilityIcon = medicCard.querySelector('.profession-card-ability');
+    expect(abilityIcon).toBeTruthy();
+    expect(abilityIcon.querySelector('img').getAttribute('src')).toBe(
+      '/assets/icons/abilities/restore.png',
+    );
+    expect(abilityIcon.title).toContain(t('ability.restore.name'));
+    expect(abilityIcon.title).toContain(t('ability.restore.desc'));
+    expect(abilityIcon.dataset.tooltip).toContain(t('ability.restore.name'));
 
     const engineerCard = [...document.querySelectorAll('.profession-card')].find(
       (card) => card.textContent.includes(t('profession.engineer.name')),

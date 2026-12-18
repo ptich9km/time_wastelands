@@ -1612,7 +1612,7 @@ export function hexRender(container, params) {
         class: 'battle-forage-marker',
         'font-size': size * 0.32,
       });
-      marker.textContent = '✿';
+      marker.textContent = patch.itemId === 'wood' ? '🪵' : '✿';
       g.append(image, marker);
       svg.append(g);
     }
@@ -2570,6 +2570,24 @@ export function hexRender(container, params) {
       }
       container.scrollLeft = targetLeft;
       container.scrollTop = targetTop;
+    },
+    /**
+     * v1.13: the hex centre in viewport (client) pixels plus the rendered hex
+     * width, used to anchor the attack zone picker next to the target token.
+     * @param {Hex} hex
+     * @returns {{ x: number, y: number, size: number } | null}
+     */
+    clientPoint(hex) {
+      if (!bounds) return null;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width || !rect.height) return null;
+      const point = pixelOf(hex, currentHexSize);
+      const scale = rect.width / bounds.width;
+      return {
+        x: rect.left + (point.x - bounds.left) * scale,
+        y: rect.top + (point.y - bounds.top) * scale,
+        size: currentHexSize * scale,
+      };
     },
     /**
      * @param {Hex} hex

@@ -4784,7 +4784,7 @@
   "ui.bank.section.bank": "Bank",
   "ui.bank.section.inventory": "Inventory",
   "ui.bank.hint": "Pick an item to deposit it into the bank or take it back.",
-  "ui.inventory.hint.double_click_equip": "Double-click an item to equip it.",
+  "ui.inventory.hint.double_click_equip": "Double-click an item or drag it onto its slot to equip it.",
   "ui.bank.hint.double_click": "Double-click an item to deposit it into the bank or take it back.",
   "item.psi_l6_acolyte_head.name": "Hood “Acolyte”",
   "item.psi_l6_acolyte_head.desc": "Part of the Acolyte profession set. Weaker than combat gear, but it empowers the Psionik profession.",
@@ -5712,7 +5712,7 @@
   "ui.helper.hotkeys.ground": "Shoot an empty hex (ground shot)",
   "ui.helper.hotkeys.end_turn": "End turn: first E arms confirmation, second E within 2.5 s ends the turn",
   "ui.helper.hotkeys.reload": "Reload the weapon",
-  "ui.helper.hotkeys.quickbar": "Quick slots: weapon, medkit, abilities",
+  "ui.helper.hotkeys.quickbar": "Quick slots 1–6: weapon, medkit, abilities, 6 — end turn",
   "ui.helper.hotkeys.cancel_mode": "Cancel aim or selection mode",
   "ui.helper.hotkeys.tactical_mode": "Toggle tactical mode from the command bar",
   "ui.helper.hotkeys.plan_remove": "Remove the last tactical plan step",
@@ -6220,5 +6220,7 @@
   "ui.npc.role.stalker": "Stalker and trail guide",
   "ui.npc.role.assassin": "Assassin contact",
   "ui.npc.role.robot": "City helper robot «Integral-M»",
-  "ui.npc.role.default": "Wasteland resident"
+  "ui.npc.role.default": "Wasteland resident",
+  "ui.inventory.error.wrong_slot": "This item does not fit that slot.",
+  "battle.log.forage_gathered": "Gathered: {item} ×{qty}"
 }

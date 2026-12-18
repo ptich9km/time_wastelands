@@ -1,5 +1,6 @@
-// v0.70: wild mushroom patches on the battlefield. Gathering is a normal AP
-// action (like opening a mine crate) and grants the ingredient immediately.
+// v0.70: wild forage patches on the battlefield. Gathering is a normal AP
+// action (like opening a mine crate) and grants the resource immediately.
+// v1.14: besides mushrooms and herbs a battlefield can spawn a wood bundle.
 
 import type { BattleState, HexCoord } from './state';
 import { hexKey } from './hex';
@@ -43,11 +44,21 @@ export function rollBattleForage(
     const hex = pickForageHex(state, rng, taken);
     if (!hex) break;
     taken.add(hexKey(hex));
-    const qty = rng() < 0.25 ? 2 : 1;
+    const itemRoll = rng();
+    const itemId =
+      itemRoll < 0.45 ? 'wild_mushroom' : itemRoll < 0.85 ? 'wood' : 'wild_herbs';
+    const qty =
+      itemId === 'wood'
+        ? rng() < 0.35
+          ? 3
+          : 2
+        : rng() < 0.25
+          ? 2
+          : 1;
     forageables.push({
       id: `forage_${forageables.length + 1}`,
       hex,
-      itemId: rng() < 0.2 ? 'wild_herbs' : 'wild_mushroom',
+      itemId,
       qty,
       gathered: false,
     });

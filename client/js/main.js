@@ -25,6 +25,7 @@ import { renderCharacterSelect } from './screens/character-select.js';
 import { renderCharacterCreate } from './screens/character-create.js';
 import { renderCharacter } from './screens/character.js';
 import { clearOnboardingNav } from './screens/onboarding.js';
+import { installDragDropGuard } from './item-drag.js';
 import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
 
@@ -938,6 +939,7 @@ function renderMusicButton() {
 }
 
 async function init() {
+  installDragDropGuard();
   installThemedTooltips();
   // v0.58: global out-of-battle shortcuts. The context is read per keypress so
   // the handler always sees the current screen, tab lock and open dialog.

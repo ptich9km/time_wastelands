@@ -27,10 +27,12 @@ describe('gather cursor state', () => {
     expect(gatherCursorKey('wild_mushroom')).toBe('wild_mushroom');
     expect(gatherCursorKey('wild_herbs')).toBe('wild_herbs');
     expect(gatherCursorKey('crate')).toBe('crate');
+    expect(gatherCursorKey('wood')).toBe('wood');
     expect(gatherCursorKey('unknown_food')).toBe('wild_mushroom');
     expect(gatherCursorUrl('wild_herbs', 'far')).toBe(
       '/assets/cursors/gather/wild_herbs_far.png',
     );
+    expect(gatherCursorUrl('wood', 'ready', 0)).toContain('wood_ready_0.png');
     expect(gatherCursorUrl('crate', 'blocked')).toBe(
       '/assets/cursors/gather/crate_blocked.png',
     );

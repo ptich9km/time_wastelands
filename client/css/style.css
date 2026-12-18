@@ -16111,3 +16111,54 @@ body .shop-screen .shop-offer-row .shop-icon {
 .npc-dialog .npc-quest-progress {
   margin: 0;
 }
+
+
+/* v1.11: drag-to-equip feedback; the global guard stops the browser from
+   navigating to a dropped icon or file. */
+.inv-item.is-draggable {
+  cursor: grab;
+}
+.inv-item.is-dragging {
+  opacity: 0.45;
+}
+body.is-dragging-item .equip-slot.drag-compatible {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 2px rgba(201, 162, 39, 0.55), 0 0 12px rgba(201, 162, 39, 0.35);
+}
+body.is-dragging-item .equip-slot.drag-over {
+  border-color: #ffe08a !important;
+  background: rgba(201, 162, 39, 0.18) !important;
+  box-shadow: 0 0 0 3px rgba(255, 224, 138, 0.75), 0 0 16px rgba(201, 162, 39, 0.6);
+}
+body.is-dragging-item .equip-slot {
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+}
+
+
+/* v1.16: signature active-ability icon on each profession card. */
+.profession-card-ability {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  margin-left: auto;
+  padding: 2px;
+  border: 1px solid rgba(201, 162, 39, 0.4);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, 0.28);
+  cursor: help;
+}
+.profession-card-ability:hover,
+.profession-card-ability:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(201, 162, 39, 0.35);
+}
+img.profession-card-ability-icon {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}

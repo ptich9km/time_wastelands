@@ -964,14 +964,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
         ['aim', 'aim'],
       ],
     },
-    {
-      label: 'ui.battle.group.turn',
-      items: [
-        ['tactical', 'tactical'],
-        ['flee', 'flee'],
-        ['end_turn', 'end_turn'],
-      ],
-    },
   ];
   el.innerHTML = `
     <div class="battle-layout">
@@ -1021,6 +1013,21 @@ export async function renderBattleMap(container, battleId, options = {}) {
             </div>
             <p class="battle-weapon-card-ap"></p>
           </div>
+          <!-- v1.13: body-zone picker floats beside the clicked opponent, not
+               in the bottom command panel where it covered the field. -->
+          <div class="battle-zones" hidden>
+            <div class="battle-zone-list">
+              ${ZONES.map(
+                (zone) =>
+                  `<button class="btn btn-secondary battle-zone-btn" type="button" data-zone="${zone}" title="${t(
+                    `ui.battle.zone.${zone}`,
+                  )}" aria-label="${t(`ui.battle.zone.${zone}`)}"><img class="battle-zone-art" src="/assets/icons/actions/zone_${zone}.png" alt=""><span class="battle-zone-label">${t(
+                    `ui.battle.zone.${zone}`,
+                  )}</span></button>`,
+              ).join('')}
+            </div>
+            <button class="btn battle-zone-cancel" type="button" data-zone="cancel" title="${t('ui.battle.button.close')}" aria-label="${t('ui.battle.button.close')}">×</button>
+          </div>
         </div>
         <div class="battle-actions panel">
           <div class="battle-quickbar">
@@ -1069,18 +1076,6 @@ export async function renderBattleMap(container, battleId, options = {}) {
             ).join('')}
           </div>
           <p class="battle-hint"></p>
-          <div class="battle-zones" hidden>
-            <p class="battle-angle-preview"></p>
-            <p class="battle-burst-preview" hidden></p>
-            <p class="battle-dodge-preview" hidden></p>
-            ${ZONES.map(
-              (zone) =>
-                `<button class="btn btn-secondary battle-zone-btn" data-zone="${zone}">${t(
-                  `ui.battle.zone.${zone}`,
-                )}</button>`,
-            ).join('')}
-            <button class="btn battle-zone-cancel" data-zone="cancel">${t('ui.battle.button.close')}</button>
-          </div>
           <div class="battle-items" hidden></div>
           <p class="battle-error" hidden></p>
         </div>
@@ -1113,6 +1108,8 @@ export async function renderBattleMap(container, battleId, options = {}) {
             <select class="battle-ammo-select"></select>
           </label>
           <div class="battle-character-actions">
+            <button class="battle-mute-btn battle-card-tool battle-card-tactical" type="button" data-action="tactical" title="${t('ui.battle.button.tactical')}" aria-label="${t('ui.battle.button.tactical')}"><img class="battle-mute-icon" src="/assets/icons/ui/battle_tactical.png" alt=""></button>
+            <button class="battle-mute-btn battle-card-tool battle-card-flee" type="button" data-action="flee" title="${t('ui.battle.button.flee')}" aria-label="${t('ui.battle.button.flee')}"><img class="battle-mute-icon" src="/assets/icons/ui/battle_flee.png" alt=""></button>
             <button class="battle-mute-btn" type="button" title="${t('ui.battle.button.mute')}"><img class="battle-mute-icon" alt=""></button>
             <button class="btn btn-secondary battle-skip-btn" hidden><img class="ui-icon" src="/assets/icons/ui/skip_turn.png" alt="">${t('ui.battle.button.skip')}</button>
             <button class="btn btn-secondary battle-abandon-btn"><img class="ui-icon" src="/assets/icons/ui/leave_battle.png" alt="">${t('ui.battle.button.abandon')}</button>
@@ -1686,6 +1683,43 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     }
   }
 
+  /** v1.13: anchors the four-zone picker next to the pending target token. */
+  function positionZonePicker() {
+    if (zonesEl.hidden || !mapShell || !ui.state) return;
+    const target = ui.pendingTarget
+      ? ui.state.participants.find((p) => p.id === ui.pendingTarget && p.hp > 0)
+      : null;
+    if (!target) return;
+    const point = ui.mapView?.clientPoint?.(target.hex);
+    const shellRect = mapShell.getBoundingClientRect();
+    const pickerWidth = zonesEl.offsetWidth || 52;
+    const pickerHeight = zonesEl.offsetHeight || 214;
+    const margin = 8;
+    if (!point || shellRect.width <= 0 || shellRect.height <= 0) {
+      zonesEl.style.left = `${Math.max(margin, Math.round((shellRect.width - pickerWidth) / 2))}px`;
+      zonesEl.style.top = `${margin}px`;
+      return;
+    }
+    const targetX = point.x - shellRect.left;
+    const targetY = point.y - shellRect.top;
+    // Prefer the right side of the token; flip left when the viewport edge is close.
+    let left = targetX + point.size * 0.72 + 6;
+    if (left + pickerWidth > shellRect.width - margin) {
+      left = targetX - point.size * 0.72 - pickerWidth - 6;
+    }
+    left = Math.min(
+      Math.max(margin, left),
+      Math.max(margin, shellRect.width - pickerWidth - margin),
+    );
+    let top = targetY - pickerHeight / 2;
+    top = Math.min(
+      Math.max(margin, top),
+      Math.max(margin, shellRect.height - pickerHeight - margin),
+    );
+    zonesEl.style.left = `${Math.round(left)}px`;
+    zonesEl.style.top = `${Math.round(top)}px`;
+  }
+
   /** @param {string} error */
   function showError(error) {
     const key = `battle.error.${error || 'invalid_action'}`;
@@ -1857,7 +1891,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       (row) =>
         row.item?.type === 'consumable' && (row.item.effect?.heal ?? 0) > 0,
     );
-    const abilities = abilityData.available ? abilityData.abilities.slice(0, 4) : [];
+    const abilities = abilityData.available ? abilityData.abilities.slice(0, 3) : [];
     const slots = [
       {
         icon: weaponInfo?.item
@@ -1894,7 +1928,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
           }
         },
       },
-      ...abilities.map((ability) => {
+      ...[0, 1, 2].map((slotIndex) => {
+        const ability = abilities[slotIndex];
+        if (!ability) return null;
         const cooldown = player?.abilityCooldowns?.[ability.id] ?? 0;
         let icon;
         if (ability.iconImage) {
@@ -1920,6 +1956,21 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
           action: () => activateAbility(ability),
         };
       }),
+      {
+        icon: (() => {
+          const img = document.createElement('img');
+          img.className = 'battle-quick-icon-img';
+          img.src = '/assets/icons/ui/battle_endturn.png';
+          img.alt = '';
+          return img;
+        })(),
+        name: t('ui.battle.button.end_turn'),
+        meta: '',
+        enabled: active,
+        action: () => {
+          void doAction({ type: 'endTurn' });
+        },
+      },
     ];
     quickSlots.forEach((button, index) => {
       const slot = slots[index];
@@ -1967,6 +2018,10 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       } else {
         void openItems();
       }
+      return;
+    }
+    if (index === 6) {
+      void doAction({ type: 'endTurn' });
       return;
     }
     const ability = abilityData.abilities[index - 3];
@@ -2188,11 +2243,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       }
     };
     for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
-      buttonsEl.querySelectorAll('.battle-btn')
+      el.querySelectorAll('.battle-btn, .battle-card-tool')
     )) {
       const action = btn.dataset.action;
       btn.disabled = !availability[action ?? ''];
-      btn.classList.toggle('active', action === ui.mode);
+      btn.classList.toggle('active', action === 'tactical' ? ui.tactical : action === ui.mode);
       const cost = costFor(action ?? '');
       const badge = btn.querySelector('.battle-btn-cost');
       if (badge) badge.textContent = cost > 0 ? `[${cost}]` : '';
@@ -2200,6 +2255,15 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         // v0.65: keep the stance effect hint on enabled buttons; the updater
         // used to strip every title right after the initial render.
         btn.title = t(`ui.battle.stance_hint.${action.slice(7)}`);
+      } else if (action === 'tactical') {
+        btn.title = t(
+          ui.tactical ? 'ui.battle.button.tactical_off' : 'ui.battle.button.tactical',
+        );
+        btn.setAttribute('aria-pressed', String(ui.tactical));
+      } else if (action === 'flee') {
+        btn.title = btn.disabled
+          ? t('ui.battle.button.disabled')
+          : t('ui.battle.button.flee');
       } else if (action === 'shoot' && playerArmBroken) {
         btn.title = t('battle.error.arm_broken');
       } else if (action === 'flare') {
@@ -2386,6 +2450,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       current.id !== 'player' &&
       Boolean(current.disconnectedAt)
     );
+    positionZonePicker();
   }
 
   /** @param {BattleStateData} state */
@@ -3850,6 +3915,12 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   };
   mapWrap.addEventListener('pointerup', endPan);
   mapWrap.addEventListener('pointercancel', endPan);
+  // Keep the floating attack picker pinned to the target while the board pans.
+  mapWrap.addEventListener('scroll', () => positionZonePicker(), { passive: true });
+  window.addEventListener('resize', () => {
+    if (!el.isConnected) return;
+    positionZonePicker();
+  });
   mapWrap.addEventListener(
     'wheel',
     (event) => {
@@ -3883,6 +3954,34 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     if (!ammoSelect.value) return;
     void doAction({ type: 'selectAmmo', itemId: ammoSelect.value });
   });
+
+  /** @param {HTMLButtonElement} button */
+  function toggleTactical(button) {
+    ui.tactical = !ui.tactical;
+    if (!ui.tactical) clearPlan();
+    button.classList.toggle('active', ui.tactical);
+    // v0.85: update only the label span; replacing textContent used to
+    // destroy the button icon and the AP cost badge, then change width.
+    const label = button.querySelector('.battle-btn-label');
+    if (label) {
+      label.textContent = ui.tactical
+        ? t('ui.battle.button.tactical_off')
+        : t('ui.battle.button.tactical');
+    }
+    renderPlan();
+    redraw();
+  }
+
+  for (const btn of /** @type {NodeListOf<HTMLButtonElement>} */ (
+    el.querySelectorAll('.battle-card-tool')
+  )) {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      const action = btn.dataset.action;
+      if (action === 'tactical') toggleTactical(btn);
+      else if (action === 'flee') void doAction({ type: 'flee' });
+    });
+  }
 
   buttonsEl.addEventListener('click', (event) => {
     const btn = /** @type {HTMLButtonElement | null} */ (
@@ -3944,22 +4043,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       case 'ability':
         openAbilities();
         break;
-      case 'tactical': {
-        ui.tactical = !ui.tactical;
-        if (!ui.tactical) clearPlan();
-        btn.classList.toggle('active', ui.tactical);
-        // v0.85: update only the label span; replacing textContent used to
-        // destroy the button icon and the AP cost badge, then change width.
-        const label = btn.querySelector('.battle-btn-label');
-        if (label) {
-          label.textContent = ui.tactical
-            ? t('ui.battle.button.tactical_off')
-            : t('ui.battle.button.tactical');
-        }
-        renderPlan();
-        redraw();
+      case 'tactical':
+        toggleTactical(/** @type {HTMLButtonElement} */ (btn));
         break;
-      }
       case 'flee':
         doAction({ type: 'flee' });
         break;

@@ -15,6 +15,14 @@ import {
 import { setById, setPreviewLines } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
+import {
+  ITEM_DRAG_MIME,
+  clearDraggedItem,
+  equipSlotForItem,
+  getDraggedItem,
+  parseDraggedItem,
+  setDraggedItem,
+} from '../item-drag.js';
 
 
 /**
@@ -27,6 +35,7 @@ import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-fil
  * @property {number} [level]
  * @property {number} [armorLevel]
  * @property {string} [setId]
+ * @property {string} [slot]
  * @property {number} price
  * @property {number} weight
  * @property {string} [icon]
@@ -109,6 +118,9 @@ import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-fil
  * @property {(state: InventoryState) => void} [onChanged]
  * @property {() => void} [onCharacter]
  */
+
+/** @type {(() => void) | null} */
+let activeDragCleanup = null;
 
 /** @type {Record<string, string>} */
 const RARITY_COLORS = {
@@ -887,6 +899,7 @@ function mountInventory(host, options, embedded) {
     for (const slot of SLOT_ORDER) {
       const cell = document.createElement('div');
       cell.className = 'equip-slot';
+      cell.dataset.slot = slot;
       const label = document.createElement('span');
       label.className = 'equip-slot-label';
       label.textContent = t(`ui.inventory.slot.${slot}`);
@@ -983,6 +996,33 @@ function mountInventory(host, options, embedded) {
       card.addEventListener('dblclick', () => {
         void equipFromGrid(entry);
       });
+      // v1.11: drag the card onto its matching equipment slot.
+      const dragSlot = equipSlotForItem(entry.item);
+      if (dragSlot) {
+        card.draggable = true;
+        card.classList.add('is-draggable');
+        card.addEventListener('dragstart', (event) => {
+          setDraggedItem({
+            inventoryId: entry.inventoryId,
+            slot: dragSlot,
+            nameKey: entry.item?.nameKey,
+          });
+          card.classList.add('is-dragging');
+          if (event.dataTransfer) {
+            event.dataTransfer.effectAllowed = 'move';
+            event.dataTransfer.setData(
+              ITEM_DRAG_MIME,
+              JSON.stringify({ inventoryId: entry.inventoryId, slot: dragSlot }),
+            );
+            event.dataTransfer.setData(
+              'text/plain',
+              t(entry.item?.nameKey ?? entry.itemId ?? ''),
+            );
+          }
+          hideGameTooltip(card);
+        });
+        card.addEventListener('dragend', () => clearDraggedItem());
+      }
       grid.append(card);
     }
 
@@ -1041,6 +1081,57 @@ function mountInventory(host, options, embedded) {
     state = data;
     renderAll();
   }
+
+  // v1.11: delegated drop targets for both the character paper doll and the
+  // legacy standalone equipment slots. Cleared when another inventory mounts
+  // or when the host leaves the DOM.
+  if (activeDragCleanup) activeDragCleanup();
+  /** @param {DragEvent} event */
+  const onDragOverSlot = (event) => {
+    if (!wrap.isConnected) return;
+    const drag = getDraggedItem();
+    const target = event.target instanceof Element ? event.target : null;
+    const slotEl = /** @type {HTMLElement | null} */ (
+      target ? target.closest('.equip-slot[data-slot]') : null
+    );
+    for (const node of document.querySelectorAll('.equip-slot.drag-over')) {
+      if (node !== slotEl) node.classList.remove('drag-over');
+    }
+    if (!drag || !slotEl || slotEl.dataset.slot !== drag.slot) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+    slotEl.classList.add('drag-over');
+  };
+  /** @param {DragEvent} event */
+  const onDropOnSlot = (event) => {
+    if (!wrap.isConnected) return;
+    const drag = parseDraggedItem(event.dataTransfer);
+    if (!drag) return;
+    const target = event.target instanceof Element ? event.target : null;
+    const slotEl = /** @type {HTMLElement | null} */ (
+      target ? target.closest('.equip-slot[data-slot]') : null
+    );
+    event.preventDefault();
+    if (!slotEl) {
+      clearDraggedItem();
+      return;
+    }
+    if (slotEl.dataset.slot !== drag.slot) {
+      errorEl.textContent = t('ui.inventory.error.wrong_slot');
+      clearDraggedItem();
+      return;
+    }
+    const entry = itemByInventoryId(drag.inventoryId);
+    clearDraggedItem();
+    if (entry) void equipFromGrid(entry);
+  };
+  document.addEventListener('dragover', onDragOverSlot);
+  document.addEventListener('drop', onDropOnSlot);
+  activeDragCleanup = () => {
+    document.removeEventListener('dragover', onDragOverSlot);
+    document.removeEventListener('drop', onDropOnSlot);
+    activeDragCleanup = null;
+  };
 
   refresh();
   return { refresh };

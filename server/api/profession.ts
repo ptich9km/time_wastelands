@@ -40,6 +40,32 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(404).send({ error: 'no_character' });
     }
     const professions = app.gameData.professions.professions;
+    const abilities = app.gameData.abilities.abilities;
+    const abilityFor = (professionId: string) => {
+      const own = abilities.find(
+        (ability) => ability.source === 'profession' && ability.profession === professionId,
+      );
+      // Psionik has no single profession ability; show the first psi power as
+      // the card's signature icon.
+      const picked =
+        own ??
+        (professionId === 'psionik'
+          ? abilities.find((ability) => ability.source === 'psi')
+          : undefined);
+      return picked
+        ? {
+            id: picked.id,
+            nameKey: picked.nameKey,
+            descriptionKey: picked.descriptionKey,
+            icon: picked.icon,
+            ...(picked.iconImage ? { iconImage: picked.iconImage } : {}),
+            costAp: picked.costAp,
+            costPsi: picked.costPsi,
+            cooldownRounds: picked.cooldownRounds,
+            unlockLevel: picked.unlockLevel,
+          }
+        : null;
+    };
     const changeCost = character.profession
       ? getProfessionChangeCost(
           character.level,
@@ -54,6 +80,7 @@ export async function professionRoutes(app: FastifyInstance): Promise<void> {
         descriptionKey: profession.descriptionKey,
         minLevel: profession.minLevel,
         effects: profession.effects,
+        ability: abilityFor(profession.id),
       })),
       current: character.profession,
       rank: getProfessionRankView(

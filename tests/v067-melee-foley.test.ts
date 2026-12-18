@@ -65,6 +65,43 @@ describe('v0.67 melee attack logging', () => {
     expect(attack?.meta?.melee).toBe(true);
   });
 
+  it('marks a missed pipe-rat bite with meta.melee too', () => {
+    const character = createCharacter(db, {
+      name: 'Свидетель',
+      startLocationId: 'zarya',
+      items: gameData.items.items,
+      newGame: true,
+    });
+    const started = startBattle({
+      db,
+      gameData,
+      character,
+      mobIds: ['pipe_rat'],
+      lang: 'ru',
+      maxMobs: 5,
+    });
+    if (!started.ok) throw new Error(started.error);
+    const state = started.state;
+    const player = state.participants.find((p) => p.kind === 'player')!;
+    const mob = state.participants.find((p) => p.kind === 'mob')!;
+    state.map.obstacles = [];
+    player.hex = { q: mob.hex.q - 1, r: mob.hex.r };
+    state.phase = 'enemy_turn';
+    const after = runEnemyTurn({
+      state,
+      config: gameData.battleConfig,
+      items: gameData.items.items,
+      mobs: gameData.mobs.mobs,
+      rng: () => 0.999,
+      lang: 'ru',
+    }).newState;
+    const miss = after.log.find(
+      (entry) => entry.actor === mob.id && entry.type === 'miss',
+    );
+    expect(miss, 'a high roll should make the rat miss').toBeTruthy();
+    expect(miss?.meta?.melee).toBe(true);
+  });
+
   it('marks the player melee hit with meta.melee too', () => {
     const character = createCharacter(db, {
       name: 'Дубинщик',

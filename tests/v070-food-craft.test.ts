@@ -15,6 +15,8 @@ import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import { startBattle, processBattleAction } from '../server/game/battle/service';
 import { rollFoodDrops } from '../server/game/battle/food-loot';
+import { rollBattleForage } from '../server/game/battle/forage';
+import type { BattleState } from '../server/game/battle/state';
 import { applyFoodBuff } from '../server/game/entities/food-buffs';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
@@ -185,6 +187,19 @@ describe('v0.70 wasteland food', () => {
     const animalDrops = rollFoodDrops(animal, () => 0);
     expect(animalDrops.some((drop) => drop.itemId === 'raw_meat')).toBe(true);
     expect(animalDrops.some((drop) => drop.itemId === 'mushroom_stew')).toBe(false);
+  });
+
+  it('spawns a wood bundle on the battlefield that can be gathered for wood', () => {
+    const state = {
+      map: { width: 4, height: 4, obstacles: [] },
+      participants: [],
+      crates: [],
+      forageables: [],
+    } as unknown as BattleState;
+    rollBattleForage(state, () => 0.5, 1);
+    const spawned = state.forageables ?? [];
+    expect(spawned).toHaveLength(1);
+    expect(spawned[0]).toMatchObject({ itemId: 'wood', qty: 2, gathered: false });
   });
 
   it('a mushroom patch spawns on the battlefield and can be gathered for AP', () => {

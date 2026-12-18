@@ -447,9 +447,7 @@ describe('battle attack UX', () => {
     await renderBattleMap(container, 'battle-1');
     await new Promise((resolve) => setTimeout(resolve, 0));
 
-    const tacticalBtn = [...container.querySelectorAll('.battle-btn')].find(
-      (btn) => btn.dataset.action === 'tactical',
-    );
+    const tacticalBtn = container.querySelector('.battle-card-tool[data-action="tactical"]');
     tacticalBtn.click();
 
     const aimBtn = [...container.querySelectorAll('.battle-btn')].find(
@@ -462,9 +460,8 @@ describe('battle attack UX', () => {
     expect(container.querySelectorAll('.battle-plan-chip')).toHaveLength(0);
 
     aimBtn.click();
-    const endTurnBtn = [...container.querySelectorAll('.battle-btn')].find(
-      (btn) => btn.dataset.action === 'end_turn',
-    );
+    const endTurnBtn = container.querySelector('.battle-quick-slot[data-quick-slot="6"]');
+    expect(endTurnBtn.title).toContain('ui.battle.button.end_turn');
     endTurnBtn.click();
     await new Promise((resolve) => setTimeout(resolve, 0));
 
@@ -494,8 +491,14 @@ describe('battle attack UX', () => {
     expect(container.querySelector('.battle-map-shell > .battle-weapon-hud')).toBeTruthy();
     expect(container.querySelector('.battle-weapon-card-name')).toBeTruthy();
     expect(container.querySelectorAll('.battle-quick-slot')).toHaveLength(6);
+    expect(container.querySelector('.battle-quick-slot[data-quick-slot="6"]').title).toContain(
+      'ui.battle.button.end_turn',
+    );
     expect(container.querySelector('.battle-ammo-select')).toBeTruthy();
-    expect(container.querySelectorAll('.battle-group')).toHaveLength(4);
+    expect(container.querySelectorAll('.battle-group')).toHaveLength(3);
+    expect(container.querySelector('.battle-group[data-group="ui.battle.group.turn"]')).toBeNull();
+    expect(container.querySelector('.battle-card-tool[data-action="tactical"]')).toBeTruthy();
+    expect(container.querySelector('.battle-card-tool[data-action="flee"]')).toBeTruthy();
     expect(container.querySelectorAll('.battle-btn-cost').length).toBeGreaterThan(0);
 
     // Mute and abandon live in the character card, not in a header strip.
@@ -767,6 +770,46 @@ describe('battle attack UX', () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.sent).toHaveLength(2);
     expect(zones.hidden).toBe(true);
+  });
+
+  it('floats the compact four-zone picker beside the clicked opponent with body-part art', async () => {
+    const { renderBattleMap } = await import('../client/js/screens/battle-map.js');
+    const container = document.createElement('div');
+    document.body.append(container);
+    mocks.initialState = makeState(21, 20);
+
+    await renderBattleMap(container, 'battle-1');
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    mocks.hex.onHexClick({ q: 1, r: 0 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    const zones = container.querySelector('.battle-zones');
+    expect(zones).toBeTruthy();
+    expect(zones.hidden).toBe(false);
+    // The picker is anchored to the battlefield shell, not the bottom panel.
+    expect(zones.closest('.battle-map-shell')).toBeTruthy();
+    expect(zones.closest('.battle-actions')).toBeNull();
+    expect(zones.style.left).not.toBe('');
+    expect(zones.style.top).not.toBe('');
+    expect(zones.querySelector('.battle-zone-list')).toBeTruthy();
+
+    const buttons = [...zones.querySelectorAll('.battle-zone-btn')];
+    expect(buttons.map((btn) => btn.dataset.zone)).toEqual([
+      'head',
+      'torso',
+      'arms',
+      'legs',
+    ]);
+    for (const zone of ['head', 'torso', 'arms', 'legs']) {
+      const button = zones.querySelector(`.battle-zone-btn[data-zone="${zone}"]`);
+      expect(button.querySelector('.battle-zone-art')?.getAttribute('src')).toBe(
+        `/assets/icons/actions/zone_${zone}.png`,
+      );
+      expect(button.getAttribute('aria-label')).toBe(`ui.battle.zone.${zone}`);
+      expect(button.textContent).toContain(`ui.battle.zone.${zone}`);
+    }
+    expect(zones.querySelector('.battle-zone-cancel')).toBeTruthy();
   });
 
   it('shows a magazine upgrade once, not twice', async () => {

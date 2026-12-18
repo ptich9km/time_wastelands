@@ -1617,6 +1617,7 @@ export function applyAction(params: {
             push('miss', t('battle.log.shoot_miss', lang, { target: targetName }), actorId, {
               shot: true,
               targetId: target.id,
+              ...(weapon.weaponCategory === 'melee' ? { melee: true } : {}),
             });
             continue;
           }
@@ -1858,6 +1859,7 @@ export function applyAction(params: {
             push('miss', t('battle.log.shoot_miss', lang, { target: targetName }), actorId, {
               shot: true,
               targetId: target.id,
+              ...(weapon.weaponCategory === 'melee' ? { melee: true } : {}),
             });
           }
         }
@@ -1897,9 +1899,10 @@ export function applyAction(params: {
 
         if (rng() * 100 >= chance) {
           push('miss', t('battle.log.shoot_miss', lang, { target: targetName }), actorId, {
-        shot: true,
-        targetId: target.id,
-      });
+            shot: true,
+            targetId: target.id,
+            ...(weapon.weaponCategory === 'melee' ? { melee: true } : {}),
+          });
           continue;
         }
 
@@ -2701,7 +2704,7 @@ export function applyAction(params: {
       const item = items.find((entry) => entry.id === patch.itemId);
       push(
         'info',
-        t('battle.log.mushroom_gathered', lang, {
+        t('battle.log.forage_gathered', lang, {
           item: item ? t(item.nameKey, lang) : patch.itemId,
           qty: patch.qty,
         }),
@@ -3391,6 +3394,7 @@ export function runEnemyTurn(params: {
             shot: true,
             targetId: target.id,
             ...(decision.laserShort ? { laser: 'short' } : {}),
+            ...(mobMelee ? { melee: true } : {}),
           });
           continue;
         }

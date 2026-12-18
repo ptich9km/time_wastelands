@@ -5,7 +5,7 @@
 
 export const GATHER_CURSOR_HOTSPOT = '2 2';
 export const GATHER_CURSOR_FRAME_MS = 140;
-export const GATHER_CURSOR_KEYS = ['wild_mushroom', 'wild_herbs', 'crate'];
+export const GATHER_CURSOR_KEYS = ['wild_mushroom', 'wild_herbs', 'wood', 'crate'];
 
 /**
  * @typedef {'far' | 'blocked' | 'ready' | null} GatherCursorMode
@@ -33,6 +33,7 @@ export function gatherCursorState(input) {
 export function gatherCursorKey(itemId) {
   if (itemId === 'crate') return 'crate';
   if (itemId === 'wild_herbs') return 'wild_herbs';
+  if (itemId === 'wood') return 'wood';
   return 'wild_mushroom';
 }
 

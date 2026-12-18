@@ -34,13 +34,77 @@ const EFFECTS = {
  */
 
 /**
+ * @typedef {object} ProfessionAbility
+ * @property {string} id
+ * @property {string} nameKey
+ * @property {string} descriptionKey
+ * @property {string} [icon]
+ * @property {string} [iconImage]
+ * @property {number} [costAp]
+ * @property {number} [costPsi]
+ * @property {number} [cooldownRounds]
+ */
+
+/**
  * @typedef {object} ProfessionRow
  * @property {string} professionId
  * @property {string} nameKey
  * @property {string} descriptionKey
  * @property {number} [minLevel]
  * @property {ProfessionEffect[]} [effects]
+ * @property {ProfessionAbility | null} [ability]
  */
+
+/** Fallback when an older API reply or a test fixture omits `ability`. */
+/** @type {Record<string, string>} */
+const PROFESSION_ABILITY_IDS = {
+  stalker: 'sneak',
+  engineer: 'trench',
+  trader: 'double_medkit',
+  medic: 'restore',
+  mercenary: 'one_shot_one_death',
+  scavenger: 'run',
+  psionik: 'pyrokinesis',
+};
+
+/**
+ * @param {ProfessionRow} profession
+ * @returns {ProfessionAbility | null}
+ */
+function professionAbility(profession) {
+  if (profession.ability) return profession.ability;
+  const id = PROFESSION_ABILITY_IDS[profession.professionId];
+  if (!id) return null;
+  return {
+    id,
+    nameKey: `ability.${id}.name`,
+    descriptionKey: `ability.${id}.desc`,
+    iconImage: `/assets/icons/abilities/${id}.png`,
+  };
+}
+
+/**
+ * @param {ProfessionAbility} ability
+ * @returns {string}
+ */
+function abilityTooltipText(ability) {
+  const name = t(ability.nameKey);
+  const desc = t(ability.descriptionKey);
+  const meta = [];
+  if ((ability.costAp ?? 0) > 0 || (ability.costPsi ?? 0) > 0) {
+    meta.push(
+      t('ui.battle.abilities.cost', {
+        ap: ability.costAp ?? 0,
+        psi: ability.costPsi ?? 0,
+      }),
+    );
+  }
+  const cooldown = ability.cooldownRounds ?? 0;
+  if (cooldown > 0) {
+    meta.push(t('ui.battle.abilities.cooldown', { n: cooldown }));
+  }
+  return [name, desc, meta.join(' · ')].filter(Boolean).join('\n');
+}
 
 /**
  * @param {ProfessionEffect} effect
@@ -88,6 +152,23 @@ function buildCard(profession, onChoose, currentId, playerLevel) {
   name.className = 'profession-card-name';
   name.textContent = t(profession.nameKey);
   head.append(icon, name);
+  const ability = professionAbility(profession);
+  if (ability) {
+    const abilityBox = document.createElement('span');
+    abilityBox.className = 'profession-card-ability';
+    abilityBox.dataset.abilityId = ability.id;
+    const tip = abilityTooltipText(ability);
+    abilityBox.dataset.tooltip = tip;
+    abilityBox.title = tip;
+    abilityBox.setAttribute('aria-label', t(ability.nameKey));
+    const img = document.createElement('img');
+    img.className = 'profession-card-ability-icon';
+    img.src = ability.iconImage ?? `/assets/icons/abilities/${ability.id}.png`;
+    img.alt = '';
+    img.draggable = false;
+    abilityBox.append(img);
+    head.append(abilityBox);
+  }
 
   const desc = document.createElement('p');
   desc.className = 'profession-card-desc';
