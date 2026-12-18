@@ -351,6 +351,107 @@ describe('world map 360×360', () => {
     TRAVEL_TIME_MS.road = oldRoad;
   });
 
+  it('opens a compact vertical context menu on right-click and auto-travels', async () => {
+    const oldRoad = TRAVEL_TIME_MS.road;
+    TRAVEL_TIME_MS.road = 0;
+    mocks.travel.mockImplementation(async (to) => ({
+      status: 200,
+      data: { toLocationId: to, character: { location_id: to } },
+    }));
+    mocks.getWorld.mockResolvedValue({
+      status: 200,
+      data: {
+        size: { width: 360, height: 360 },
+        bounds: { minX: -179, minY: -179, maxX: 180, maxY: 180 },
+        current: 'zarya',
+        visible: ['zarya', 'ash_road', 'old_crossing'],
+        locations: [
+          location('zarya', -100, -100, [{ to: 'ash_road', type: 'road' }], { type: 'city' }),
+          location('ash_road', 0, 0, [
+            { to: 'zarya', type: 'road' },
+            { to: 'old_crossing', type: 'road' },
+          ]),
+          location('old_crossing', 100, 100, [{ to: 'ash_road', type: 'road' }]),
+        ],
+      },
+    });
+    const onTraveled = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled });
+    await settle();
+
+    const menu = root.querySelector('.map-context-menu');
+    expect(menu.hidden).toBe(true);
+    const marker = root.querySelector('[data-location-id="old_crossing"]');
+    const event = new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: 320,
+      clientY: 240,
+    });
+    marker.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    expect(menu.hidden).toBe(false);
+    expect(menu.querySelector('.map-context-title').textContent)
+      .toBe('location.old_crossing.name');
+    const items = [...menu.querySelectorAll('.map-context-item')];
+    expect(items.map((btn) => btn.dataset.action)).toEqual(['travel', 'auto', 'close']);
+    expect(items.map((btn) => btn.textContent)).toEqual([
+      'ui.map.button.travel',
+      'ui.map.button.auto',
+      'ui.map.button.close',
+    ]);
+    expect(items[0].disabled).toBe(true); // not adjacent
+    expect(items[1].disabled).toBe(false);
+    expect(menu.style.left).toBe('320px');
+    expect(menu.style.top).toBe('240px');
+
+    items[1].click();
+    expect(menu.hidden).toBe(true);
+    for (let i = 0; i < 40 && mocks.travel.mock.calls.length < 2; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    await settle();
+    expect(mocks.travel.mock.calls.map((call) => call[0])).toEqual([
+      'ash_road',
+      'old_crossing',
+    ]);
+    expect(onTraveled).toHaveBeenCalledTimes(1);
+    TRAVEL_TIME_MS.road = oldRoad;
+  });
+
+  it('travels or closes from the right-click menu on an adjacent place', async () => {
+    const oldRoad = TRAVEL_TIME_MS.road;
+    TRAVEL_TIME_MS.road = 0;
+    mocks.travel.mockImplementation(async (to) => ({
+      status: 200,
+      data: { toLocationId: to, character: { location_id: to } },
+    }));
+    const onTraveled = vi.fn();
+    const root = document.getElementById('root');
+    renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled });
+    await settle();
+
+    const row = root.querySelector('.map-place[data-place-id="ash_road"]');
+    row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    const menu = root.querySelector('.map-context-menu');
+    expect(menu.hidden).toBe(false);
+    expect(menu.querySelector('[data-action="travel"]').disabled).toBe(false);
+    menu.querySelector('[data-action="close"]').click();
+    expect(menu.hidden).toBe(true);
+    expect(mocks.travel).not.toHaveBeenCalled();
+
+    root.querySelector('.map-location[data-location-id="ash_road"]')
+      .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
+    root.querySelector('.map-context-menu [data-action="travel"]').click();
+    for (let i = 0; i < 40 && onTraveled.mock.calls.length === 0; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    expect(mocks.travel.mock.calls.map((call) => call[0])).toEqual(['ash_road']);
+    expect(onTraveled).toHaveBeenCalledWith({ toLocationId: 'ash_road', character: { location_id: 'ash_road' } });
+    TRAVEL_TIME_MS.road = oldRoad;
+  });
+
   it('filters the place list by search', async () => {
     const root = document.getElementById('root');
     renderMap(root, { onCharacter: vi.fn(), onLocation: vi.fn(), onTraveled: vi.fn() });

@@ -196,6 +196,7 @@ const CHILD_TABLES = [
   'character_home_city',
   'character_city_contribution',
   'character_city_history',
+  'agent_bounties',
 ] as const;
 
 /** Deletes the character and every row scoped to it, in one transaction. */

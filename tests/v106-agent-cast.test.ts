@@ -1,6 +1,6 @@
-// v1.06: the default world cast is 250 simulated players, older saves top up
-// to the same count without replacing existing agents, and every bot stays
-// alive at full health after a world tick.
+// v1.18: the default world cast is 125 simulated players (10 producers, 40
+// miners, 75 killers), older saves top up to the same count without replacing
+// existing agents, and every bot stays alive at full health after a world tick.
 
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -37,8 +37,8 @@ afterEach(() => {
 });
 
 describe('v1.06 default agent cast', () => {
-  it('seeds 250 bots with localised names and all three archetypes', () => {
-    expect(AGENT_COUNT).toBe(250);
+  it('seeds 125 bots with 10 producers, 40 miners and 75 killers', () => {
+    expect(AGENT_COUNT).toBe(125);
     const dicts = loadI18n(DATA_DIR);
     for (let i = 0; i < AGENT_COUNT; i += 1) {
       expect(dicts.ru[`agent.${i}.name` as keyof typeof dicts.ru], `ru ${i}`).toBeTruthy();
@@ -46,10 +46,10 @@ describe('v1.06 default agent cast', () => {
     }
     ensureAgents(db, gameData, () => 0.5);
     const agents = listAgents(db);
-    expect(agents).toHaveLength(250);
-    expect(new Set(agents.map((agent) => agent.archetype))).toEqual(
-      new Set(['producer', 'miner', 'killer']),
-    );
+    expect(agents).toHaveLength(125);
+    const counts = { producer: 0, miner: 0, killer: 0 };
+    for (const agent of agents) counts[agent.archetype] += 1;
+    expect(counts).toEqual({ producer: 10, miner: 40, killer: 75 });
     expect(agents.every((agent) => agent.hp === agent.hpMax && agent.deadAt === null)).toBe(true);
   });
 
@@ -69,14 +69,14 @@ describe('v1.06 default agent cast', () => {
     saveAgent(db, first);
     ensureAgents(db, gameData, () => 0.5);
     const after = listAgents(db);
-    expect(after).toHaveLength(250);
+    expect(after).toHaveLength(125);
     const kept = after.find((agent) => agent.id === first.id)!;
     expect(kept.level).toBe(11);
     expect(kept.wealth).toBe(4321);
-    expect(new Set(after.map((agent) => agent.nameKey)).size).toBe(250);
+    expect(new Set(after.map((agent) => agent.nameKey)).size).toBe(125);
   });
 
-  it('keeps all 250 bots whole after a due tick', () => {
+  it('keeps all 125 bots whole after a due tick', () => {
     ensureAgents(db, gameData, () => 0.5);
     const first = listAgents(db)[0]!;
     first.hp = 1;
@@ -84,7 +84,7 @@ describe('v1.06 default agent cast', () => {
     ensureAgentTick(db, gameData, 1_000, () => 0.9);
     ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, () => 0.9);
     const agents = listAgents(db);
-    expect(agents).toHaveLength(250);
+    expect(agents).toHaveLength(125);
     for (const agent of agents) {
       expect(agent.deadAt).toBeNull();
       expect(agent.hp).toBe(agent.hpMax);

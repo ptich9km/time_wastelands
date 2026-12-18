@@ -110,11 +110,16 @@ function hexKey(h: HexCoord): string {
 /**
  * v0.65: generated online-simulation NPCs (location stubs, world agents,
  * faction patrols) above level 3 carry one medkit for the AI self-heal.
+ * v1.19: world agents always carry medkits (scaled by level), even at low
+ * levels, because the cast starts at levels 1-3 and needs its kit in battle.
  * Ordinary data mobs and bosses keep their scripted abilities only.
  */
-function usesMedkits(mob: Mob): boolean {
-  if (mob.level < 4) return false;
-  return mob.tags.some((tag) => tag === 'stub' || tag === 'agent' || tag === 'patrol');
+function medkitChargesFor(mob: Mob): number {
+  if (mob.tags.includes('agent')) {
+    return Math.min(3, 1 + Math.floor(mob.level / 7));
+  }
+  if (mob.level < 4) return 0;
+  return mob.tags.some((tag) => tag === 'stub' || tag === 'patrol') ? 1 : 0;
 }
 
 /**
@@ -213,7 +218,9 @@ export function buildMobParticipant(
     radiationResist: resist.radiation,
     ...(effective.tags.includes('human') ? { isHuman: true } : {}),
     ...patrolSkin,
-    ...(usesMedkits(effective) ? { medkitCharges: 1 } : {}),
+    ...(medkitChargesFor(effective) > 0
+      ? { medkitCharges: medkitChargesFor(effective) }
+      : {}),
     ...(options.elite && !options.golden ? { isElite: true } : {}),
     ...(options.golden ? { isGolden: true } : {}),
   };

@@ -460,6 +460,12 @@ export function renderMap(root, options) {
   // background must be explained without opening a collapsed legend.
   const legendBar = document.createElement('div');
   legendBar.className = 'map-legend-bar';
+  // Right-click menu on map markers and place-list rows: compact vertical
+  // actions that do not scroll away with the sidebar list.
+  const contextMenu = document.createElement('div');
+  contextMenu.className = 'map-context-menu';
+  contextMenu.hidden = true;
+  contextMenu.setAttribute('role', 'menu');
 
   const gridWrap = document.createElement('div');
   gridWrap.className = 'map-grid-wrap';
@@ -576,7 +582,7 @@ export function renderMap(root, options) {
   center.append(errorEl, progressEl, gridWrap, legendBar);
 
   layout.append(sidebar, center);
-  wrap.append(layout);
+  wrap.append(layout, contextMenu);
   root.replaceChildren(wrap);
 
   /**
@@ -1285,6 +1291,10 @@ export function renderMap(root, options) {
           row.append(badge);
         }
         row.addEventListener('click', () => setSelected(loc.id));
+        row.addEventListener('contextmenu', (event) => {
+          event.preventDefault();
+          openContextMenu(loc.id, event.clientX, event.clientY);
+        });
         placeList.append(row);
       }
     }
@@ -1355,6 +1365,104 @@ export function renderMap(root, options) {
       autoRunning = false;
       if (selectedId !== data.current) renderPanel();
     }
+
+    function closeContextMenu() {
+      if (contextMenu.hidden) return;
+      contextMenu.hidden = true;
+      contextMenu.replaceChildren();
+      contextMenu.removeAttribute('data-location-id');
+    }
+
+    /**
+     * @param {string} id
+     * @param {number} x
+     * @param {number} y
+     */
+    function openContextMenu(id, x, y) {
+      const loc = byId.get(id);
+      if (!loc) return;
+      setSelected(id);
+      const isCurrent = id === data.current;
+      const path = routePath.length > 0 ? routePath : [data.current];
+      const canTravel = !isCurrent && adjacent.has(id) && !traveling && !autoRunning;
+      const canAuto = !isCurrent && path.length > 1 && !traveling && !autoRunning;
+      contextMenu.replaceChildren();
+      contextMenu.dataset.locationId = id;
+      const title = document.createElement('span');
+      title.className = 'map-context-title';
+      title.textContent = t(loc.nameKey ?? '');
+      contextMenu.append(title);
+      /** @type {Array<{ action: string, labelKey: string, enabled: boolean, run: () => void }>} */
+      const items = [
+        {
+          action: 'travel',
+          labelKey: 'ui.map.button.travel',
+          enabled: canTravel,
+          run: async () => {
+            if (traveling || autoRunning) return;
+            const result = await travelStep(loc.id, false);
+            if (!result || result.status !== 200) return;
+            options.onTraveled(result.data);
+          },
+        },
+        {
+          action: 'auto',
+          labelKey: 'ui.map.button.auto',
+          enabled: canAuto,
+          run: () => {
+            if (traveling || autoRunning) return;
+            void startAutoRoute();
+          },
+        },
+        {
+          action: 'close',
+          labelKey: 'ui.map.button.close',
+          enabled: true,
+          run: () => {},
+        },
+      ];
+      let firstEnabled = null;
+      for (const item of items) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'map-context-item';
+        button.dataset.action = item.action;
+        button.setAttribute('role', 'menuitem');
+        button.textContent = t(item.labelKey);
+        button.disabled = !item.enabled;
+        if (item.enabled && !firstEnabled) firstEnabled = button;
+        button.addEventListener('click', () => {
+          if (button.disabled) return;
+          closeContextMenu();
+          item.run();
+        });
+        contextMenu.append(button);
+      }
+      contextMenu.hidden = false;
+      const width = 150;
+      const height = 132;
+      const viewportW = typeof window === 'undefined' ? 1024 : window.innerWidth || 1024;
+      const viewportH = typeof window === 'undefined' ? 768 : window.innerHeight || 768;
+      const left = Math.max(4, Math.min(x, viewportW - width - 4));
+      const top = Math.max(4, Math.min(y, viewportH - height - 4));
+      contextMenu.style.left = `${left}px`;
+      contextMenu.style.top = `${top}px`;
+      firstEnabled?.focus();
+    }
+
+    wrap.addEventListener('pointerdown', (event) => {
+      if (contextMenu.hidden) return;
+      if (contextMenu.contains(/** @type {Node} */ (event.target))) return;
+      closeContextMenu();
+    }, true);
+    wrap.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !contextMenu.hidden) {
+        event.preventDefault();
+        closeContextMenu();
+      }
+    });
+    gridWrap.addEventListener('scroll', closeContextMenu, { passive: true });
+    placeList.addEventListener('scroll', closeContextMenu, { passive: true });
 
     search.addEventListener('input', refreshList);
     filter.addEventListener('change', refreshList);
@@ -1514,6 +1622,10 @@ export function renderMap(root, options) {
           return;
         }
         setSelected(loc.id);
+      });
+      cell.addEventListener('contextmenu', (event) => {
+        event.preventDefault();
+        openContextMenu(loc.id, event.clientX, event.clientY);
       });
       if (loc.id === data.current) cell.classList.add('current');
       if (adjacent.has(loc.id)) cell.classList.add('reachable');

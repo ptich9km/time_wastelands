@@ -755,3 +755,27 @@ CREATE TABLE IF NOT EXISTS player_stats (
   battles_lost INTEGER NOT NULL DEFAULT 0,
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+
+-- v1.19: guild bounty contracts issued against a character.
+CREATE TABLE IF NOT EXISTS agent_bounties (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  agent_id INTEGER NOT NULL,
+  guild_id TEXT NOT NULL,
+  reward INTEGER NOT NULL CHECK (reward > 0),
+  status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active', 'killed', 'expired', 'failed')),
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  resolved_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_bounties_character ON agent_bounties(character_id, status);
+CREATE INDEX IF NOT EXISTS idx_agent_bounties_agent ON agent_bounties(agent_id, status);
+
+-- v1.19: rolling AI-pressure metric events (last 24 hours).
+CREATE TABLE IF NOT EXISTS agent_metric_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  key TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agent_metric_events_key_time ON agent_metric_events(key, created_at);

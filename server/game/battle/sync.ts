@@ -79,6 +79,9 @@ import {
 } from './resources';
 import { rollFoodDrops } from './food-loot';
 import { markAgentOutlaw, recordPlayerMurders } from '../entities/outlaw';
+import { addHostHeat } from '../world/agent-heat';
+import { recordMetricEvent } from '../world/agent-metrics';
+import { resolveBountyKilled } from '../world/agent-bounty';
 import {
   recordCityCrimeDefense,
   recordCityHostileAction,
@@ -1166,6 +1169,56 @@ function syncAfterBattleInternal(
         psi_current: player?.psi ?? current.psi_current,
       });
 
+      // v1.19: killing bots raises host heat and fulfils an active guild
+      // bounty contract with an extra money reward.
+      {
+        const victoryNow = Date.now();
+        const killedAgentIds = [
+          ...new Set(
+            state.participants
+              .filter(
+                (participant) =>
+                  participant.kind === 'mob' &&
+                  sideOf(participant) === 'enemy' &&
+                  participant.hp <= 0 &&
+                  participant.refId?.startsWith('agent_'),
+              )
+              .map((participant) =>
+                Number(participant.refId!.slice('agent_'.length)),
+              )
+              .filter((id) => Number.isInteger(id) && id > 0),
+          ),
+        ];
+        let bountyBonus = 0;
+        for (const agentId of killedAgentIds) {
+          recordMetricEvent(db, 'agent_killed', victoryNow);
+          addHostHeat(db, current.id, 8, victoryNow);
+          const bounty = resolveBountyKilled(
+            db,
+            current.id,
+            agentId,
+            victoryNow,
+            current.name,
+          );
+          if (bounty) {
+            bountyBonus += bounty.reward;
+            log(t('battle.log.bounty_paid', lang, { reward: bounty.reward }));
+          }
+        }
+        if (state.context.factionVictimId) {
+          addHostHeat(db, current.id, 3, victoryNow);
+        }
+        if (bountyBonus > 0) {
+          const fresh = getCharacter(db, current.id);
+          if (fresh) {
+            character = updateCharacter(db, {
+              id: current.id,
+              money: fresh.money + bountyBonus,
+            });
+          }
+        }
+      }
+
       // v0.2-C2b-fix: room progression is part of the battle outcome. The run
       // advances (or completes on the boss room) inside the same transaction,
       // so the client no longer has to hint the cleared room.
@@ -1213,6 +1266,11 @@ function syncAfterBattleInternal(
     } else if (state.status === 'defeat') {
       const moneyLost = current.money - Math.floor(current.money * 0.9);
       rewards.moneyLost = moneyLost;
+      // v1.19: dying to bots cools host heat and feeds the death gauge.
+      if (state.participants.some((participant) => participant.refId?.startsWith('agent_'))) {
+        recordMetricEvent(db, 'player_death');
+        addHostHeat(db, current.id, -30);
+      }
       // v0.6: a failed operation sends the squad back to its own enlistment
       // office, not to the world start city.
       const missionOffice = state.context.missionId

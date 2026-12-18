@@ -7,6 +7,8 @@ import { getVisibleLocations } from '../db/world-repo';
 import { listMineBosses } from '../db/mine-boss-repo';
 import { ensureMineBossTick } from '../game/world/mine-boss-tick';
 import { ensureAgentTick } from '../game/world/agents';
+import { getAgentMetrics } from '../game/world/agent-metrics';
+import { issueGuildBountyIfNeeded } from '../game/world/agent-bounty';
 import {
   bubbleForLocation,
   ensureStrategyTick,
@@ -47,6 +49,7 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
 
     ensureMineBossTick(app.db, dungeons);
     ensureAgentTick(app.db, app.gameData);
+    issueGuildBountyIfNeeded(app.db, app.gameData, character);
     ensureStrategyTick(
       app.db,
       app.gameData,
@@ -128,6 +131,10 @@ export async function feedRoutes(app: FastifyInstance): Promise<void> {
       battles,
       events: listFeedEvents(app.db, 40),
       strategy: getStrategySnapshot(app.db, app.gameData, visible),
+      agentMetrics: getAgentMetrics(app.db, app.gameData, {
+        now: Date.now(),
+        characterId: character.id,
+      }),
     };
   });
 }

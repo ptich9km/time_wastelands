@@ -9,10 +9,14 @@ import { getActiveMissionRun } from '../game/entities/mission';
 import { getAgent, saveAgent } from '../db/agent-repo';
 import {
   ADVANCED_LEVEL,
+  agentBattlePack,
   agentOffersForMode,
   agentToMob,
   ensureAgentTraderStock,
 } from '../game/world/agents';
+import { getHostHeat } from '../game/world/agent-heat';
+import { getAgentMetrics } from '../game/world/agent-metrics';
+import { getActiveBountyForAgent } from '../game/world/agent-bounty';
 import { agentNearbyRole, agentTradeMode } from '../game/world/nearby-roles';
 import {
   playerResourceSellItems,
@@ -28,6 +32,15 @@ import { isSafeZoneLocation } from '../game/world/safe-zone';
 import { isAgentOutlaw } from '../game/entities/outlaw';
 
 export async function agentRoutes(app: FastifyInstance): Promise<void> {
+  // v1.19: pressure telemetry for the chronicle / debug clients.
+  app.get('/api/agents/metrics', async () => {
+    const character = getCharacter(app.db);
+    return getAgentMetrics(app.db, app.gameData, {
+      now: Date.now(),
+      characterId: character?.id,
+    });
+  });
+
   app.post<{ Params: { id: string }; Body: unknown; Querystring: { lang?: string } }>(
     '/api/agents/:id/attack',
     async (req, reply) => {
@@ -60,11 +73,13 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
 
       const body = (req.body ?? {}) as { lang?: unknown };
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const heat = getHostHeat(app.db, character.id).value;
+      const pack = agentBattlePack(app.db, agent, heat);
       const battle = buildBattleState(
         app.db,
         app.gameData.world,
         character,
-        [agentToMob(agent, app.gameData.items.items)],
+        pack.map((entry) => agentToMob(entry, app.gameData.items.items)),
         lang,
         app.gameData.items.items,
         [],
@@ -84,11 +99,14 @@ export async function agentRoutes(app: FastifyInstance): Promise<void> {
       const outlaw = isAgentOutlaw(agent);
       if (agent.factionId && !outlaw) battle.context.factionVictimId = agent.factionId;
       createBattle(app.db, battle);
+      const bounty = getActiveBountyForAgent(app.db, character.id, agent.id);
       return reply.status(201).send({
         battleId: battle.id,
         agentId: agent.id,
         factionId: agent.factionId,
         outlaw,
+        allyIds: pack.slice(1).map((entry) => entry.id),
+        bounty: Boolean(bounty),
       });
     },
   );

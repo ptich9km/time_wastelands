@@ -26,11 +26,15 @@ import {
 } from '../game/entities/faction';
 import { getHeat } from '../game/entities/faction-front';
 import {
+  agentBattlePack,
   agentToMob,
   ensureAgentTick,
   getLocationAgents,
   rollAgentAmbush,
 } from '../game/world/agents';
+import { getHostHeat, heatAmbushMultiplier } from '../game/world/agent-heat';
+import { getActiveBounty, getActiveBountyForAgent, issueGuildBountyIfNeeded } from '../game/world/agent-bounty';
+import { recordMetricEvent } from '../game/world/agent-metrics';
 import {
   bubbleForLocation,
   ensureStrategyTick,
@@ -323,9 +327,14 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         isLan: false,
       };
     });
+    // v1.19: high host heat brings a guild bounty hunter to the location.
+    const pressureNow = Date.now();
+    issueGuildBountyIfNeeded(app.db, app.gameData, character, pressureNow);
+    const activeBounty = getActiveBounty(app.db, character.id, pressureNow);
     // v0.33: simulated players are part of the same nearby list.
     const agents = getLocationAgents(app.db, loc.id).map((agent) => {
       const faction = agent.factionId ? getFaction(agent.factionId) : null;
+      const bounty = getActiveBountyForAgent(app.db, character.id, agent.id, pressureNow);
       return {
         id: agent.id,
         nameKey: agent.nameKey,
@@ -344,6 +353,8 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         isAgent: true,
         advanced: agent.level >= 10,
         outlaw: isAgentOutlaw(agent),
+        bounty: Boolean(bounty),
+        bountyReward: bounty?.reward ?? null,
       };
     });
     // v0.5-fix: the current character is part of "Players nearby" as well. The
@@ -527,6 +538,16 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       activeBattles,
       strategy: getLocationStrategy(app.db, loc.id),
       city: getCityProsperityView(app.db, app.gameData, loc),
+      hostHeat: getHostHeat(app.db, character.id, pressureNow).value,
+      activeBounty: activeBounty
+        ? {
+            id: activeBounty.id,
+            agentId: activeBounty.agentId,
+            guildId: activeBounty.guildId,
+            reward: activeBounty.reward,
+            expiresAt: activeBounty.expiresAt,
+          }
+        : null,
     };
   });
 
@@ -933,6 +954,19 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
     }
 
     // v0.33: a hostile simulated killer may jump the player on arrival.
+    // v1.19: host heat raises the chance, guild bounty hunters are dispatched
+    // first, and same-location killers/miners coordinate as a pack.
+    const pressureNow = Date.now();
+    let heat = getHostHeat(app.db, character.id, pressureNow).value;
+    if (!forcedEncounterFactionId && !targetIsSafe) {
+      issueGuildBountyIfNeeded(
+        app.db,
+        app.gameData,
+        { ...character, location_id: targetId },
+        pressureNow,
+      );
+      heat = getHostHeat(app.db, character.id, pressureNow).value;
+    }
     const agentAmbush =
       forcedEncounterFactionId || targetIsSafe
         ? null
@@ -941,15 +975,16 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
             targetId,
             Math.random,
             character.id,
-            encounterModifiers.raiderMultiplier,
+            encounterModifiers.raiderMultiplier * heatAmbushMultiplier(heat),
           );
     if (agentAmbush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';
+      const pack = agentBattlePack(app.db, agentAmbush, heat);
       const battle = buildBattleState(
         app.db,
         world,
         { ...character, location_id: targetId },
-        [agentToMob(agentAmbush, app.gameData.items.items)],
+        pack.map((entry) => agentToMob(entry, app.gameData.items.items)),
         lang,
         app.gameData.items.items,
         [],
@@ -966,6 +1001,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
       );
       if (agentAmbush.factionId) battle.context.factionVictimId = agentAmbush.factionId;
       createBattle(app.db, battle);
+      recordMetricEvent(app.db, 'ambush', pressureNow);
+      if (pack.length > 1) recordMetricEvent(app.db, 'pack_ambush', pressureNow);
+      const bounty = getActiveBountyForAgent(app.db, character.id, agentAmbush.id, pressureNow);
       return {
         character: updated,
         fromLocationId: character.location_id,
@@ -975,6 +1013,9 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
           agentId: agentAmbush.id,
           nameKey: agentAmbush.nameKey,
           factionId: agentAmbush.factionId,
+          allyIds: pack.slice(1).map((entry) => entry.id),
+          count: pack.length,
+          bounty: Boolean(bounty),
         },
       };
     }

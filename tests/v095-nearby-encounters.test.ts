@@ -13,6 +13,7 @@ import { listAgents, saveAgent } from '../server/db/agent-repo';
 import { ensureAgentTick, rollAgentAmbush } from '../server/game/world/agents';
 import { addReputation } from '../server/db/faction-repo';
 import { markCharacterOutlaw } from '../server/game/entities/outlaw';
+import { MINER_BUY_PRICE_MULT, MINER_SELL_PRICE_MULT } from '../server/game/world/nearby-trade';
 import {
   agentNearbyRole,
   agentTradeMode,
@@ -345,7 +346,7 @@ describe('v0.95 nearby trade', () => {
     for (const offer of minerBody.offers) {
       const item = gameData.items.items.find((entry) => entry.id === offer.itemId)!;
       expect(item.tags).toContain('resource');
-      expect(offer.price).toBe(Math.max(1, Math.round(item.price * 0.8)));
+      expect(offer.price).toBe(Math.max(1, Math.round(item.price * MINER_SELL_PRICE_MULT)));
     }
     const sellRow = addItem(db, 'scrap_metal', 2);
     const before = getCharacter(db)!.money;
@@ -356,7 +357,7 @@ describe('v0.95 nearby trade', () => {
     });
     expect(sold.statusCode).toBe(200);
     const scrap = gameData.items.items.find((entry) => entry.id === 'scrap_metal')!;
-    expect(sold.json().price).toBe(Math.max(1, Math.round(scrap.price * 0.65)));
+    expect(sold.json().price).toBe(Math.max(1, Math.round(scrap.price * MINER_BUY_PRICE_MULT)));
     expect(getCharacter(db)!.money).toBe(before + sold.json().price);
     await app.close();
   });
@@ -415,7 +416,7 @@ describe('v0.95 nearby trade', () => {
     const resourceItem = gameData.items.items.find(
       (entry) => entry.id === resourceOffer.itemId,
     )!;
-    expect(resourceOffer.price).toBe(Math.max(1, Math.round(resourceItem.price * 0.8)));
+    expect(resourceOffer.price).toBe(Math.max(1, Math.round(resourceItem.price * MINER_SELL_PRICE_MULT)));
     const row = addItem(db, 'scrap_metal', 2);
     const before = getCharacter(db)!.money;
     const sold = await tradeApp.inject({
@@ -425,7 +426,7 @@ describe('v0.95 nearby trade', () => {
     });
     expect(sold.statusCode).toBe(200);
     const scrap = gameData.items.items.find((entry) => entry.id === 'scrap_metal')!;
-    expect(sold.json().price).toBe(Math.max(1, Math.round(scrap.price * 0.65)) * 2);
+    expect(sold.json().price).toBe(Math.max(1, Math.round(scrap.price * MINER_BUY_PRICE_MULT)) * 2);
     expect(getCharacter(db)!.money).toBe(before + sold.json().price);
     await tradeApp.close();
   });

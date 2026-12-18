@@ -32,6 +32,8 @@ import { buildCityPanel } from './city-panel.js';
  * @property {boolean} [isAgent]
  * @property {boolean} [advanced]
  * @property {boolean} [outlaw]
+ * @property {boolean} [bounty]
+ * @property {number | null} [bountyReward]
  * @property {string} [factionId]
  * @property {string} [factionNameKey]
  * @property {string} [archetype]
@@ -396,6 +398,15 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
     outlaw.textContent = t('ui.location.players.outlaw_short');
     line.append(outlaw);
   }
+  if (actor.bounty) {
+    const bounty = document.createElement('span');
+    bounty.className = 'actor-bounty-label';
+    bounty.textContent = t('ui.location.players.bounty_short');
+    bounty.dataset.tooltip = t('ui.location.players.bounty', {
+      reward: actor.bountyReward ?? 0,
+    });
+    line.append(bounty);
+  }
   const meta = document.createElement('span');
   meta.className = 'actor-meta nearby-meta';
   meta.textContent = t('ui.location.players.meta', { level: actor.level ?? 0 });
@@ -427,6 +438,9 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   if (actor.profession) tooltip.push(t(`profession.${actor.profession}.name`));
   if (role) tooltip.push(`${t(roleLabelKey(role))} — ${t(roleHintKey(role))}`);
   if (actor.outlaw) tooltip.push(t('ui.location.players.outlaw'));
+  if (actor.bounty) {
+    tooltip.push(t('ui.location.players.bounty', { reward: actor.bountyReward ?? 0 }));
+  }
   tooltip.push(
     `${t('ui.location.players.meta', { level: actor.level ?? 0 })} · ${status}`,
   );

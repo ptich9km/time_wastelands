@@ -4,7 +4,7 @@
 // /api/location/:id, /api/feed).
 //
 // Env:
-//   AGENT_BENCH_COUNTS=250,500       bot counts to test
+//   AGENT_BENCH_COUNTS=125,250       bot counts to test
 //   AGENT_BENCH_TICKS=30             simulated one-minute ticks per count
 //   AGENT_BENCH_DIR=.tools           temp DB directory (removed afterwards)
 
@@ -169,6 +169,6 @@ async function bench(N: number, ticks: number) {
   for (const f of [file, `${file}-wal`, `${file}-shm`]) if (fs.existsSync(f)) fs.unlinkSync(f);
 }
 
-const counts = (process.env.AGENT_BENCH_COUNTS ?? '250,500').split(',').map(Number);
+const counts = (process.env.AGENT_BENCH_COUNTS ?? '125,250').split(',').map(Number);
 const ticks = Number(process.env.AGENT_BENCH_TICKS ?? 30);
 for (const n of counts) await bench(n, ticks);

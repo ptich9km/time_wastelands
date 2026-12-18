@@ -16,6 +16,7 @@ import { addReputation } from '../server/db/faction-repo';
 import { listAgents, getAgent, saveAgent } from '../server/db/agent-repo';
 import {
   AGENT_COUNT,
+  AGENT_RESPAWN_MS,
   AGENT_TICK_MS,
   agentPower,
   agentToMob,
@@ -116,7 +117,7 @@ describe('v0.33 simulated economy', () => {
 });
 
 describe('v0.33 real battle against an agent', () => {
-  it('revives a defeated agent at full health without losing level or gear', () => {
+  it('keeps a defeated agent dead for two hours before reviving at full health', () => {
     ensureAgentTick(db, gameData, 1_000, steady);
     const agent = listAgents(db)[0];
     agent.hp = 5;
@@ -124,7 +125,17 @@ describe('v0.33 real battle against an agent', () => {
     const state = {
       participants: [{ kind: 'mob', refId: `agent_${agent.id}`, hp: 0 }],
     } as unknown as BattleState;
-    markAgentsDeadForBattle(db, state, steady);
+    const deathAt = 1_000 + AGENT_TICK_MS + 1;
+    markAgentsDeadForBattle(db, state, steady, deathAt);
+    const dead = getAgent(db, agent.id)!;
+    expect(dead.deadAt).toBe(new Date(deathAt).toISOString());
+    expect(Date.parse(dead.respawnAt!)).toBe(deathAt + AGENT_RESPAWN_MS);
+    expect(dead.hp).toBe(0);
+    // One minute later the bot is still dead (no instant revive).
+    ensureAgentTick(db, gameData, deathAt + AGENT_TICK_MS + 1, steady);
+    expect(getAgent(db, agent.id)!.deadAt).not.toBeNull();
+    // After the full two-hour timer it returns at full health with its level.
+    ensureAgentTick(db, gameData, deathAt + AGENT_RESPAWN_MS + 1, steady);
     const revived = getAgent(db, agent.id)!;
     expect(revived.deadAt).toBeNull();
     expect(revived.respawnAt).toBeNull();

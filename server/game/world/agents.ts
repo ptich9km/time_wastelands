@@ -38,14 +38,19 @@ import { getFactionStrategy, saveFactionStrategy } from '../../db/strategy-repo'
 import { effectiveControllerId } from './control';
 import { isEventOnlyItem } from '../economy/shop-offers';
 import { minimumShopBuyPrice } from '../economy/shop';
+import { getShopState, increaseInflation, restockIfNeeded, setShopStock } from '../../db/shop-repo';
 import { t } from '../../i18n';
 import { agentTradeMode, type AgentTradeMode } from './nearby-roles';
 import {
+  MINER_SELL_PRICE_MULT,
   isAmmoItem,
   isMedicineItem,
   isResourceItem,
   type NearbyTradeOffer,
 } from './nearby-trade';
+import { heatPackBonus } from './agent-heat';
+import { pruneMetricEvents, recordMetricEvent } from './agent-metrics';
+import { expireBounties, isBountyHunterFor } from './agent-bounty';
 
 export const AGENT_TICK_MS = 60_000;
 // v0.34: an agent above this level counts as "advanced" — red dot in the nearby
@@ -53,13 +58,25 @@ export const AGENT_TICK_MS = 60_000;
 export const ADVANCED_LEVEL = 10;
 // v0.45: levelUp already allows level 22; the old cap of 20 made 21-22 dead.
 export const AGENT_LEVEL_CAP = 22;
-export const AGENT_COUNT = 250;
+export const AGENT_COUNT = 125;
 const META_KEY = 'world_agents_tick_at';
 const HOSTILE_REPUTATION = -20;
 const AMBUSH_CHANCE = 0.35;
 const AMBUSH_COOLDOWN_MS = 30 * 60 * 1000;
+export const AGENT_RESPAWN_MS = 2 * 60 * 60 * 1000;
 const KILLER_AGGRESSION_THRESHOLD = 50;
 const AGENT_STOCK_LIMIT = 60;
+export const AGENT_LOT_MARKUP = 1.15;
+const PRESSURE_SHOP_ITEMS = [
+  'medkit',
+  'bandage',
+  'ammo_light',
+  'ammo_medium',
+  'scrap_metal',
+  'polymer',
+  'resin',
+  'coal',
+];
 // v1.04perf: with hundreds of simulated traders the market would grow without
 // bound (stale unfilled agent buy orders and old bot-sold lots). Agent-only
 // rows older than this horizon are pruned on the world tick; player orders
@@ -87,6 +104,7 @@ export const AGENT_FEED_LIMITS: Record<string, number> = {
   agent_order: 2,
   agent_respawn: 3,
   agent_wipe: 2,
+  agent_buy: 2,
 };
 type AgentFeedBudget = Record<string, number>;
 
@@ -107,13 +125,14 @@ function recordAgentFeed(
 
 const NAME_KEYS = Array.from({ length: AGENT_COUNT }, (_, i) => `agent.${i}.name`);
 const PROFESSIONS = ['scavenger', 'mercenary', 'stalker', 'medic', 'engineer', 'trader'];
-// v1.06: 94 producers, 78 miners, 78 killers (the former 6/5/5 ratio at 250
-// bots). A market needs sellers, the wastes need hunters, and a few killers
-// keep the roads honest. The first 16 slots keep the original cast order.
+// v1.18: 10 producers, 40 miners, 75 killers (the default cast of 125 bots).
+// A market still needs sellers, the wastes need hunters, and the killer-heavy
+// cast keeps the roads active while the smaller producer count protects the
+// player economy.
 const ARCHETYPES: AgentArchetype[] = [
-  ...Array<AgentArchetype>(94).fill('producer'),
-  ...Array<AgentArchetype>(78).fill('miner'),
-  ...Array<AgentArchetype>(78).fill('killer'),
+  ...Array<AgentArchetype>(10).fill('producer'),
+  ...Array<AgentArchetype>(40).fill('miner'),
+  ...Array<AgentArchetype>(75).fill('killer'),
 ];
 
 /** Mulberry32: the world tick must not consume the shared battle RNG. */
@@ -415,8 +434,8 @@ function levelUp(agent: WorldAgent): boolean {
 }
 
 /**
- * v1.04fix: world agents are never left wounded or dead. A defeated bot comes
- * back to its home city at full health without losing level, gear or wealth.
+ * v1.19: a defeated bot stays dead for AGENT_RESPAWN_MS (2 hours), then comes
+ * back in its home city at full health without losing level, gear or wealth.
  */
 export function reviveAgentFull(agent: WorldAgent): void {
   agent.deadAt = null;
@@ -426,6 +445,53 @@ export function reviveAgentFull(agent: WorldAgent): void {
   agent.hpMax = Math.max(1, agent.hpMax || hpFor(agent.level));
   agent.hp = agent.hpMax;
   agent.stamina = 100;
+}
+
+type ArmorZone = 'head' | 'torso' | 'arms' | 'legs';
+
+export interface AgentArmorSelection {
+  head: string | null;
+  torso: string | null;
+  arms: string | null;
+  legs: string | null;
+}
+
+/**
+ * v1.19: deterministic best-in-slot armor from the same allowed pool as the
+ * weapon. Agents do not store equipped rows, so the battle definition derives
+ * their protection from gearTier/level just like actorToMob does for stubs.
+ */
+export function agentArmor(agent: WorldAgent, items: Item[] = []): AgentArmorSelection {
+  const candidates = items.filter(
+    (item) =>
+      item.type === 'armor' &&
+      ((item as { level?: number }).level ?? 1) <= agent.gearTier &&
+      agentCanOwnItem(agent, item),
+  );
+  const pick = (zone: ArmorZone): string | null => {
+    let best: { id: string; value: number; level: number; price: number } | null = null;
+    for (const item of candidates) {
+      if (item.type !== 'armor') continue;
+      const value = item.armor[zone] ?? 0;
+      if (value <= 0) continue;
+      const level = (item as { level?: number }).level ?? 1;
+      if (
+        !best ||
+        value > best.value ||
+        (value === best.value &&
+          (level > best.level || (level === best.level && item.price < best.price)))
+      ) {
+        best = { id: item.id, value, level, price: item.price };
+      }
+    }
+    return best?.id ?? null;
+  };
+  return {
+    head: pick('head'),
+    torso: pick('torso'),
+    arms: pick('arms'),
+    legs: pick('legs'),
+  };
 }
 
 function sellProduced(
@@ -511,13 +577,68 @@ function sellProduced(
       sellerId: -1,
       sellerName: agentDisplayName(agent.nameKey),
       qty: 1,
-      price: item.price,
+      price: Math.max(1, Math.ceil(item.price * AGENT_LOT_MARKUP)),
     });
     agent.wealth += Math.floor(item.price * 0.4);
   }
   recordAgentFeed(db, feed, 'agent_sale', {
     nameKey: agent.nameKey,
     itemId: item.id,
+    itemNameKey: item.nameKey,
+    locationId: agent.homeId,
+    locationNameKey: `location.${agent.homeId}.name`,
+  });
+  return true;
+}
+
+/**
+ * v1.19: economic pressure — a producer buys one unit of NPC shop stock
+ * (medicine, ammo or a crafting resource) and marks that shelf as scarcer.
+ * Player-supplied stock is never touched.
+ */
+export function pressureShopStock(
+  db: Database.Database,
+  gameData: GameData,
+  agent: WorldAgent,
+  rng: () => number,
+  now: number = Date.now(),
+  feed?: AgentFeedBudget,
+): boolean {
+  const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
+  if (!shop) return false;
+  restockIfNeeded(db, shop, now, rng);
+  const rows = new Map(getShopState(db, shop.id).map((row) => [row.itemId, row]));
+  const itemById = new Map(gameData.items.items.map((item) => [item.id, item]));
+  const available: string[] = [];
+  for (const itemId of PRESSURE_SHOP_ITEMS) {
+    const item = itemById.get(itemId);
+    if (!item || !agentCanOwnItem(agent, item)) continue;
+    if (agent.wealth < item.price) continue;
+    const row = rows.get(itemId);
+    if (!row) continue;
+    const npcStock = row.stock - row.playerStock;
+    if (npcStock <= 0) continue;
+    available.push(itemId);
+  }
+  if (available.length === 0) return false;
+  const itemId = available[Math.floor(rng() * available.length)] ?? available[0]!;
+  const item = itemById.get(itemId)!;
+  const row = rows.get(itemId)!;
+  const nextStock = Math.max(0, row.stock - 1);
+  setShopStock(
+    db,
+    shop.id,
+    itemId,
+    nextStock,
+    Math.min(row.playerStock, nextStock),
+  );
+  increaseInflation(db, shop.id, itemId, 1);
+  addAgentItem(db, agent.id, itemId, 1);
+  agent.wealth = Math.max(0, agent.wealth - item.price);
+  recordMetricEvent(db, 'economic_pressure', now);
+  recordAgentFeed(db, feed, 'agent_buy', {
+    nameKey: agent.nameKey,
+    itemId,
     itemNameKey: item.nameKey,
     locationId: agent.homeId,
     locationNameKey: `location.${agent.homeId}.name`,
@@ -576,6 +697,7 @@ function buyCheapLots(
     bought += 1;
     totals.set(row.item_id, Math.max(0, total - 1));
   }
+  if (bought > 0) recordMetricEvent(db, 'economic_pressure');
   return bought > 0;
 }
 
@@ -661,35 +783,115 @@ function simulateFight(
   // never wounds or kills the bot.
 }
 
+/** BFS next step from `fromId` toward `toId`; null when unreachable/same. */
+function nextStepToward(
+  gameData: GameData,
+  fromId: string,
+  toId: string,
+): string | null {
+  if (fromId === toId) return null;
+  const byId = new Map(gameData.world.locations.map((loc) => [loc.id, loc]));
+  const queue: Array<{ id: string; first: string | null }> = [{ id: fromId, first: null }];
+  const seen = new Set([fromId]);
+  while (queue.length > 0) {
+    const node = queue.shift()!;
+    const location = byId.get(node.id);
+    if (!location) continue;
+    for (const edge of location.connections) {
+      if (seen.has(edge.to)) continue;
+      const first = node.first ?? edge.to;
+      if (edge.to === toId) return first;
+      seen.add(edge.to);
+      queue.push({ id: edge.to, first });
+    }
+  }
+  return null;
+}
+
+const minerWorkplaceCache = new WeakMap<GameData, Map<string, string>>();
+
+/** Deterministic nearest mine for a miner's home city, so a crew gathers there. */
+function minerWorkplaceId(agent: WorldAgent, gameData: GameData): string | null {
+  const cache = minerWorkplaceCache.get(gameData) ?? new Map<string, string>();
+  minerWorkplaceCache.set(gameData, cache);
+  const cached = cache.get(agent.homeId);
+  if (cached) return cached;
+  const byId = new Map(gameData.world.locations.map((loc) => [loc.id, loc]));
+  const mines = gameData.world.locations
+    .filter((loc) => loc.type === 'mine')
+    .map((loc) => loc.id)
+    .sort();
+  if (mines.length === 0) return null;
+  const queue: string[] = [agent.homeId];
+  const distance = new Map<string, number>([[agent.homeId, 0]]);
+  let best: { id: string; distance: number } | null = null;
+  while (queue.length > 0) {
+    const id = queue.shift()!;
+    const currentDistance = distance.get(id) ?? 0;
+    if (best && currentDistance > best.distance) break;
+    const location = byId.get(id);
+    if (!location) continue;
+    if (location.type === 'mine') {
+      if (
+        !best ||
+        currentDistance < best.distance ||
+        (currentDistance === best.distance && id < best.id)
+      ) {
+        best = { id, distance: currentDistance };
+      }
+    }
+    for (const edge of location.connections) {
+      if (distance.has(edge.to)) continue;
+      distance.set(edge.to, currentDistance + 1);
+      queue.push(edge.to);
+    }
+  }
+  if (!best) return null;
+  cache.set(agent.homeId, best.id);
+  return best.id;
+}
+
+/** Moves one step on the road graph; returns the new location id or null. */
 function moveAgent(
   db: Database.Database,
   gameData: GameData,
   agent: WorldAgent,
   rng: () => number,
   feed?: AgentFeedBudget,
-): void {
+): string | null {
   const current = gameData.world.locations.find((entry) => entry.id === agent.locationId);
-  if (!current || current.connections.length === 0) return;
-  // Non-miners must not walk into a mine: inside a mine the movement roll was
-  // skipped entirely, so producers and killers that wandered in were trapped
-  // there forever and the cities looked empty of simulated players.
-  const destinations = current.connections.filter((edge) => {
-    if (agent.archetype === 'miner') return true;
-    const destination = gameData.world.locations.find((entry) => entry.id === edge.to);
-    return Boolean(destination && destination.type !== 'mine');
-  });
-  if (destinations.length === 0) return;
-  const edge = destinations[Math.floor(rng() * destinations.length)];
-  if (!edge) return;
-  agent.locationId = edge.to;
+  if (!current || current.connections.length === 0) return null;
+  let destinationId: string | null = null;
+  if (agent.archetype === 'miner') {
+    const workplace = minerWorkplaceId(agent, gameData);
+    if (workplace && agent.locationId !== workplace) {
+      destinationId = nextStepToward(gameData, agent.locationId, workplace);
+    }
+  }
+  if (!destinationId) {
+    // Non-miners must not walk into a mine: inside a mine the movement roll was
+    // skipped entirely, so producers and killers that wandered in were trapped
+    // there forever and the cities looked empty of simulated players.
+    const destinations = current.connections.filter((edge) => {
+      if (agent.archetype === 'miner') return true;
+      const destination = gameData.world.locations.find((entry) => entry.id === edge.to);
+      return Boolean(destination && destination.type !== 'mine');
+    });
+    if (destinations.length === 0) return null;
+    const edge = destinations[Math.floor(rng() * destinations.length)];
+    destinationId = edge?.to ?? null;
+  }
+  if (!destinationId) return null;
+  agent.locationId = destinationId;
   agent.stamina = Math.max(0, agent.stamina - 15);
   recordAgentFeed(db, feed, 'agent_move', {
     nameKey: agent.nameKey,
     fromLocationId: current.id,
     fromLocationNameKey: `location.${current.id}.name`,
-    locationId: edge.to,
-    locationNameKey: `location.${edge.to}.name`,
+    locationId: destinationId,
+    locationNameKey: `location.${destinationId}.name`,
   });
+  return destinationId;
 }
 
 /** v0.45: a killer takes up to two real units from the victim's stock. */
@@ -723,6 +925,12 @@ function tickAgent(
   feed?: AgentFeedBudget,
 ): void {
   if (agent.deadAt) {
+    const respawnAt = agent.respawnAt
+      ? Date.parse(agent.respawnAt)
+      : Date.parse(agent.deadAt) + AGENT_RESPAWN_MS;
+    if (Number.isFinite(respawnAt) && now < respawnAt) {
+      return;
+    }
     reviveAgentFull(agent);
     recordAgentFeed(db, feed, 'agent_respawn', {
       nameKey: agent.nameKey,
@@ -784,6 +992,9 @@ function tickAgent(
   if (agent.archetype === 'producer' && inCity) {
     // Not every minute: a producer restocks its counter now and then.
     if (rng() < 0.08) sellProduced(db, gameData, agent, rng, feed);
+    // v1.19: producers also buy NPC stock (medicine, ammo, resources), creating
+    // real scarcity on the player's shelf.
+    else if (rng() < 0.12) pressureShopStock(db, gameData, agent, rng, now, feed);
     // Advanced producers buy cheap/overfilled lots into real stock.
     // biome-ignore lint/suspicious/noDuplicateElseIf: each branch consumes a fresh rng() roll; the conditions are not equivalent.
     else if (isAdvancedAgent(agent) && rng() < 0.08) {
@@ -837,7 +1048,27 @@ function tickAgent(
   // instead of walking out between the panel render and the attack click.
   // Other archetypes may move out of a mine (and never into one via moveAgent).
   if ((location.type !== 'mine' || agent.archetype !== 'miner') && rng() < 0.2) {
-    moveAgent(db, gameData, agent, rng, feed);
+    const oldLocationId = location.id;
+    const movedTo = moveAgent(db, gameData, agent, rng, feed);
+    // v1.19: killers travel in pairs/packs. When a killer moves, one ally from
+    // the old location may follow to the same destination.
+    if (movedTo && agent.archetype === 'killer' && rng() < 0.5) {
+      const mate = listAliveAgentsInLocation(db, oldLocationId).find(
+        (entry) => entry.id !== agent.id && entry.archetype === 'killer',
+      );
+      if (mate) {
+        mate.locationId = movedTo;
+        mate.stamina = Math.max(0, mate.stamina - 15);
+        saveAgent(db, mate);
+        recordAgentFeed(db, feed, 'agent_move', {
+          nameKey: mate.nameKey,
+          fromLocationId: oldLocationId,
+          fromLocationNameKey: `location.${oldLocationId}.name`,
+          locationId: movedTo,
+          locationNameKey: `location.${movedTo}.name`,
+        });
+      }
+    }
   }
   if (wipeAgentIfCapped(agent)) {
     recordAgentFeed(db, feed, 'agent_wipe', {
@@ -874,6 +1105,8 @@ export function ensureAgentTick(
       'DELETE FROM agent_items WHERE agent_id NOT IN (SELECT id FROM world_agents)',
     ).run();
     pruneAgentMarket(db, now);
+    pruneMetricEvents(db, now);
+    expireBounties(db, now);
     const feed: AgentFeedBudget = {};
     for (const agent of listAgents(db)) tickAgent(db, gameData, agent, now, random, feed);
     metaSet(db, META_KEY, String(now));
@@ -910,6 +1143,7 @@ function agentWeapon(agent: WorldAgent, items: Item[]): Item | null {
 /** Battle definition for an agent. The engine resolves mobs by `refId`. */
 export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
   const weapon = agentWeapon(agent, items);
+  const armor = agentArmor(agent, items);
   const weaponDamage =
     weapon && weapon.type === 'weapon'
       ? weapon.damage
@@ -922,6 +1156,10 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
       ? `ammo_${weapon.ammoType}`
       : 'ammo_light';
   const ammoQty = 2 + Math.floor(agent.level / 4);
+  const medkitQty = 1 + Math.floor(agent.level / 7);
+  const armorLoot = [...new Set([armor.head, armor.torso, armor.arms, armor.legs])]
+    .filter((id): id is string => Boolean(id))
+    .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] }));
   const tag = agent.factionId ? `faction:${agent.factionId}` : 'neutral';
   return {
     id: `agent_${agent.id}`,
@@ -941,7 +1179,7 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
     abilities: [],
     equipment: {
       weaponId: weapon?.id ?? null,
-      armor: { head: null, torso: null, arms: null, legs: null },
+      armor,
     },
     stats: {
       str: 5 + Math.floor(agent.level / 2),
@@ -974,7 +1212,8 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
           ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }]
           : []),
         { itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty + 1] as [number, number] },
-        { itemId: 'medkit', weight: 1, qty: [1, 1] as [number, number] },
+        ...armorLoot,
+        { itemId: 'medkit', weight: 1, qty: [medkitQty, medkitQty] as [number, number] },
       ],
       rare: [],
     },
@@ -1045,7 +1284,7 @@ export function agentMinerOffers(
     if (!agentCanOwnItem(agent, item)) continue;
     offers.push({
       itemId: item.id,
-      price: Math.max(1, Math.round(item.price * 0.8)),
+      price: Math.max(1, Math.round(item.price * MINER_SELL_PRICE_MULT)),
       qty: row.qty,
     });
   }
@@ -1109,32 +1348,64 @@ export function getAgentMobs(db: Database.Database, items: Item[]): Mob[] {
     .map((agent) => agentToMob(agent, items));
 }
 
-/** Marks agents killed in a real battle; the world tick revives them later. */
+/**
+ * v1.19: agents killed in a real battle stay dead for AGENT_RESPAWN_MS (2 h).
+ * The world tick revives them only after respawn_at has passed.
+ */
 export function markAgentsDeadForBattle(
   db: Database.Database,
   state: BattleState,
   _rng: () => number = Math.random,
+  now: number = Date.now(),
 ): void {
   for (const participant of state.participants) {
     if (!participant.refId?.startsWith('agent_') || participant.hp > 0) continue;
     const id = Number(participant.refId.slice('agent_'.length));
     const agent = getAgent(db, id);
     if (!agent) continue;
-    // v1.04fix: a defeated bot is revived at full HP instead of staying dead.
-    reviveAgentFull(agent);
-    addFeedEvent(db, 'agent_respawn', {
+    if (agent.deadAt) continue;
+    agent.deadAt = new Date(now).toISOString();
+    agent.respawnAt = new Date(now + AGENT_RESPAWN_MS).toISOString();
+    agent.hp = 0;
+    addFeedEvent(db, 'agent_death', {
       nameKey: agent.nameKey,
-      locationId: agent.homeId,
-      locationNameKey: `location.${agent.homeId}.name`,
+      locationId: agent.locationId,
+      locationNameKey: `location.${agent.locationId}.name`,
     });
     saveAgent(db, agent);
   }
 }
 
 /**
+ * v1.19: same-location coordination. Miners at a mine defend each other as a
+ * crew (up to 2 helpers); killers fight in packs (2 members, or 3 at high
+ * host heat). The returned pack always starts with the selected leader.
+ */
+export function agentBattlePack(
+  db: Database.Database,
+  leader: WorldAgent,
+  heat = 0,
+): WorldAgent[] {
+  const pack: WorldAgent[] = [leader];
+  const mates = listAliveAgentsInLocation(db, leader.locationId).filter(
+    (entry) => entry.id !== leader.id,
+  );
+  if (leader.archetype === 'miner') {
+    pack.push(...mates.filter((entry) => entry.archetype === 'miner').slice(0, 2));
+  } else if (leader.archetype === 'killer') {
+    const maxTotal = Math.min(3, 2 + heatPackBonus(heat));
+    pack.push(
+      ...mates.filter((entry) => entry.archetype === 'killer').slice(0, maxTotal - 1),
+    );
+  }
+  return pack;
+}
+
+/**
  * A hostile killer may jump the player on arrival at a location. v0.45 keeps
  * only the per-agent/per-character cooldown: like TZ and X4, a corsair does not
  * check the player's level, so a level 1 character can meet a level 20 hunter.
+ * v1.19: active guild bounty hunters are always hostile and preferred.
  */
 export function rollAgentAmbush(
   db: Database.Database,
@@ -1146,16 +1417,23 @@ export function rollAgentAmbush(
   const now = Date.now();
   const killers = listAliveAgentsInLocation(db, locationId).filter((agent) => {
     if (agent.archetype !== 'killer') return false;
+    const bountyHunter =
+      characterId !== undefined && isBountyHunterFor(db, agent.id, characterId, now);
     const hostile =
-      agent.factionId === null
+      bountyHunter ||
+      (agent.factionId === null
         ? agent.aggression >= KILLER_AGGRESSION_THRESHOLD
-        : getReputation(db, agent.factionId) < HOSTILE_REPUTATION;
+        : getReputation(db, agent.factionId) < HOSTILE_REPUTATION);
     return hostile && !ambushOnCooldown(db, agent.id, characterId, now);
   });
   if (killers.length === 0) return null;
   const chance = Math.min(0.95, AMBUSH_CHANCE * Math.max(1, chanceMultiplier));
   if (rng() >= chance) return null;
-  const picked = killers[Math.floor(rng() * killers.length)] ?? killers[0];
+  const bountyHunters = characterId === undefined
+    ? []
+    : killers.filter((agent) => isBountyHunterFor(db, agent.id, characterId, now));
+  const pool = bountyHunters.length > 0 ? bountyHunters : killers;
+  const picked = pool[Math.floor(rng() * pool.length)] ?? pool[0];
   metaSet(db, ambushCooldownKey(picked.id, characterId), String(now));
   return picked;
 }

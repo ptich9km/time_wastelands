@@ -1,5 +1,6 @@
-// v0.95: nearby trader/miner trade offers. Traders sell ammo and medicine,
-// miners buy and sell resource stacks at a better price than the shop counter.
+// v0.95: nearby trader/miner trade offers. Traders sell ammo and medicine at
+// a markup; v1.19 miners apply economic pressure: resource sales cost more
+// than the base price and buyback is lower.
 // Actors use a lightweight per-window stock in `meta`; world agents use their
 // real `agent_items` rows (see agents.ts).
 
@@ -18,8 +19,8 @@ export const ACTOR_TRADE_WINDOW_MS = 15 * 60 * 1000;
 export const ACTOR_TRADER_ITEMS = ['medkit', 'bandage', 'ammo_light', 'ammo_medium'];
 export const ACTOR_MINER_ITEMS = ['scrap_metal', 'wood', 'polymer', 'sulfur'];
 export const TRADER_MARKUP = 1.5;
-export const MINER_SELL_PRICE_MULT = 0.8;
-export const MINER_BUY_PRICE_MULT = 0.65;
+export const MINER_SELL_PRICE_MULT = 1.15;
+export const MINER_BUY_PRICE_MULT = 0.6;
 
 export interface NearbyTradeOffer {
   itemId: string;

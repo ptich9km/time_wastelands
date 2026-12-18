@@ -280,7 +280,7 @@ describe('v0.72 murderer/outlaw marking', () => {
     ensureAgentTick(db, gameData, 1000 + AGENT_TICK_MS + 1, () => 0.1);
     const after = getAgent(db, killer.id)!;
     expect(isAgentOutlaw(after, 1000 + AGENT_TICK_MS + 1)).toBe(true);
-    // 250 bots revive one by one on this tick; read enough of the chronicle
+    // 125 bots revive one by one on this tick; read enough of the chronicle
     // window to keep the earlier kill entry in view.
     expect(listFeedEvents(db, 200).some((event) => event.kind === 'agent_kill')).toBe(true);
   });

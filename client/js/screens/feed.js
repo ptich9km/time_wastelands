@@ -165,6 +165,44 @@ function feedText(entry) {
       : '';
     return name ? t('ui.feed.agent_respawn', { name, location }) : null;
   }
+  if (entry.kind === 'agent_buy') {
+    const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
+    const item = typeof payload.itemNameKey === 'string' ? t(payload.itemNameKey) : '';
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : '';
+    return name && item ? t('ui.feed.agent_buy', { name, item, location }) : null;
+  }
+  if (entry.kind === 'bounty_issued') {
+    const target = typeof payload.characterName === 'string' && payload.characterName
+      ? payload.characterName
+      : t('ui.feed.unknown_player');
+    const hunter = typeof payload.hunterNameKey === 'string'
+      ? t(payload.hunterNameKey)
+      : t('ui.feed.unknown_target');
+    const location = typeof payload.locationNameKey === 'string'
+      ? t(payload.locationNameKey)
+      : t('ui.feed.unknown_location');
+    return t('ui.feed.bounty_issued', {
+      target,
+      hunter,
+      location,
+      reward: payload.reward ?? 0,
+    });
+  }
+  if (entry.kind === 'bounty_killed') {
+    const target = typeof payload.characterName === 'string' && payload.characterName
+      ? payload.characterName
+      : t('ui.feed.unknown_player');
+    const hunter = typeof payload.hunterNameKey === 'string'
+      ? t(payload.hunterNameKey)
+      : t('ui.feed.unknown_target');
+    return t('ui.feed.bounty_killed', {
+      target,
+      hunter,
+      reward: payload.reward ?? 0,
+    });
+  }
   if (entry.kind === 'agent_order') {
     const name = typeof payload.nameKey === 'string' ? t(payload.nameKey) : '';
     const item = typeof payload.itemNameKey === 'string' ? t(payload.itemNameKey) : '';
@@ -332,6 +370,59 @@ function paint(body, data) {
     strategyBlock = factions.block;
   }
 
+  const ai = section(t('ui.feed.ai.title'), 'ui.feed.empty.ai');
+  const metrics = data.agentMetrics;
+  if (metrics) {
+    const hour = metrics.hour ?? {};
+    const agents = metrics.agents ?? {};
+    const market = metrics.market ?? {};
+    const heat = metrics.heat ?? {};
+    const bounties = metrics.bounties ?? {};
+    addRow(
+      ai.body,
+      'tone-danger',
+      t('ui.feed.ai.ambushes', { n: hour.ambushes ?? 0 }),
+      `${t('ui.feed.ai.deaths', { n: hour.playerDeaths ?? 0 })} · ${t('ui.feed.ai.kills', { n: hour.agentsKilled ?? 0 })}`,
+    );
+    addRow(
+      ai.body,
+      'tone-mystery',
+      t('ui.feed.ai.hunters', {
+        n: bounties.active ?? 0,
+        alive: agents.alive ?? 0,
+        total: agents.total ?? 0,
+      }),
+      t('ui.feed.ai.bounties', {
+        issued: hour.bountiesIssued ?? 0,
+        killed: hour.bountiesKilled ?? 0,
+      }),
+    );
+    addRow(
+      ai.body,
+      'tone-loot',
+      t('ui.feed.ai.economy', { n: hour.economicActions ?? 0 }),
+      t('ui.feed.ai.market', {
+        lots: market.agentLots ?? 0,
+        orders: market.agentOrders ?? 0,
+        price: market.avgResourceLotPrice ?? 0,
+      }),
+    );
+    addRow(
+      ai.body,
+      'tone-calm',
+      t('ui.feed.ai.heat', {
+        heat: heat.character ?? 0,
+        level: agents.avgLevel ?? 0,
+      }),
+      t('ui.feed.ai.mix', {
+        producers: agents.producers ?? 0,
+        miners: agents.miners ?? 0,
+        killers: agents.killers ?? 0,
+      }),
+    );
+  }
+  if (ai.body.childElementCount === 0) ai.body.append(ai.empty);
+
   const bosses = section(t('ui.feed.bosses'), 'ui.feed.empty.bosses');
   for (const boss of data.bosses ?? []) {
     const bossName = boss.bossNameKey ? ` · ${t(boss.bossNameKey)}` : '';
@@ -401,6 +492,7 @@ function paint(body, data) {
 
   body.append(
     world.block,
+    ai.block,
     ...(strategyBlock ? [strategyBlock] : []),
     bosses.block,
     caravans.block,
