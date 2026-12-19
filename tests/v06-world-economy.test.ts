@@ -121,7 +121,7 @@ describe('v0.6-LAN3 world and economy', () => {
     expect(early.statusCode).toBe(400);
     expect(early.json().error).toBe('destination');
 
-    updateCharacter(app.db, { id: 1, location_id: 'pepel' });
+    updateCharacter(app.db, { id: 1, location_id: 'soviet_base' });
     const before = getCharacter(app.db)!.money;
     const claim = await app.inject({
       method: 'POST',

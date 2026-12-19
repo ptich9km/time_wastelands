@@ -8,6 +8,7 @@ import {
   addHeat,
   heatEncounterChance,
 } from './faction-front';
+import { activeCharacterId } from '../../db/context';
 import {
   addReputation,
   getContract,
@@ -206,8 +207,26 @@ export function recordFactionAttack(
   // v0.31: the victim now hunts the character harder, and every faction whose
   // contract targets the victim earns a front token for the kill.
   addHeat(db, victim.id, 1);
+  // v1.47: a character's own faction also pays a front token for every kill of
+  // a hostile faction (non-own, non-ally), not only for its one contract target.
+  // Example: Soviet kills of Europe used to pay only China (Europe is China's
+  // contract target) while the Soviet card stayed at 0.
+  const characterRow = db
+    .prepare('SELECT faction_id FROM characters WHERE id = ?')
+    .get(activeCharacterId(db)) as { faction_id: string | null } | undefined;
+  const ownFaction = characterRow?.faction_id
+    ? getTerritorialFaction(characterRow.faction_id)
+    : null;
+  const ownIsHostileToVictim =
+    ownFaction !== null &&
+    ownFaction.id !== victim.id &&
+    ownFaction.allyId !== victim.id &&
+    victim.allyId !== ownFaction.id;
   for (const faction of FACTIONS) {
-    if (faction.contract.targetFactionId === victim.id) {
+    if (
+      faction.contract.targetFactionId === victim.id ||
+      (ownIsHostileToVictim && ownFaction !== null && faction.id === ownFaction.id)
+    ) {
       addFrontTokens(db, faction.id, 1);
     }
   }
@@ -273,11 +292,14 @@ export function rollRoadEncounter(
   heat: Record<string, number> = {},
   location?: { levelRange: [number, number] },
   chanceMultiplier = 1,
+  characterFactionId: string | null = null,
 ): RoadEncounter | null {
   const totalHeat = FACTIONS.reduce((sum, faction) => sum + (heat[faction.id] ?? 0), 0);
   // v0.31: heat raises the chance a patrol is waiting and weights the pick
   // toward the faction that hunts the character hardest.
   // v0.95: outlaw / weight-debuff characters meet raiders twice as often.
+  // v1.48: a faction member never meets their own faction or its ally on the
+  // road; heat weights only hostile candidate patrols.
   const chance = Math.min(
     0.95,
     heatEncounterChance(ROAD_ENCOUNTER_CHANCE, totalHeat) *
@@ -288,10 +310,22 @@ export function rollRoadEncounter(
   if (location && location.levelRange[1] >= 13 && rng() < 0.35) {
     return stalkerEncounter();
   }
-  const weights = FACTIONS.map((faction) => 1 + (heat[faction.id] ?? 0));
+  const ownFaction = characterFactionId
+    ? getTerritorialFaction(characterFactionId)
+    : null;
+  const candidates = FACTIONS.filter((faction) => {
+    if (!ownFaction) return true;
+    return (
+      faction.id !== ownFaction.id &&
+      faction.allyId !== ownFaction.id &&
+      ownFaction.allyId !== faction.id
+    );
+  });
+  if (candidates.length === 0) return null;
+  const weights = candidates.map((faction) => 1 + (heat[faction.id] ?? 0));
   const total = weights.reduce((sum, value) => sum + value, 0);
   let roll = rng() * total;
-  let index = FACTIONS.length - 1;
+  let index = candidates.length - 1;
   for (let i = 0; i < weights.length; i += 1) {
     roll -= weights[i];
     if (roll < 0) {
@@ -299,7 +333,7 @@ export function rollRoadEncounter(
       break;
     }
   }
-  return toRoadEncounter(FACTIONS[index] ?? FACTIONS[0]);
+  return toRoadEncounter(candidates[index] ?? candidates[0]);
 }
 
 /** Assassin contracts force the next road encounter onto their target. */

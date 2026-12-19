@@ -606,18 +606,30 @@ body:has(.battle-screen) .battle-map-svg {
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 12px;
   background: rgba(12, 9, 8, 0.88);
   animation: result-fade 0.5s ease-out;
 }
 
 .battle-result-card {
-  width: min(560px, 90vw);
-  padding: 30px 34px;
+  display: flex;
+  flex-direction: column;
+  width: min(600px, 94vw);
+  max-height: calc(100dvh - 24px);
+  padding: 22px 28px 18px;
   text-align: center;
+  overflow: hidden;
   background: var(--panel);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+}
+
+.battle-result-details {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding-right: 2px;
 }
 
 .battle-result-icon { font-size: 40px; line-height: 1; }
@@ -633,24 +645,57 @@ body:has(.battle-screen) .battle-map-svg {
 .result-fled .battle-result-title { color: var(--text); }
 
 .battle-result-section {
-  margin: 12px 0;
-  padding: 12px 0;
+  margin: 8px 0;
+  padding: 8px 0;
   border-top: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 13px;
+  line-height: 1.45;
 }
 
-.battle-result-section p { margin: 4px 0; }
+.battle-result-section p { margin: 3px 0; }
 
 .battle-result-loot-title { color: var(--accent); }
 
+.battle-result-loot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2px 14px;
+  margin-top: 6px;
+  text-align: left;
+}
+
 .battle-result-loot-row {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
+}
+
+.battle-result-loot-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.battle-result-loot-qty {
+  flex: 0 0 auto;
+  margin-left: auto;
+  opacity: 0.8;
+}
+
+.battle-result-overflow {
+  margin-top: 8px;
+  color: #e8a15b;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: left;
+}
+
+@media (max-width: 520px) {
+  .battle-result-loot-grid { grid-template-columns: 1fr; }
 }
 
 .battle-result-loot-icon { font-size: 18px; }
@@ -675,7 +720,9 @@ body:has(.battle-screen) .battle-map-svg {
 .battle-result-overlay.defeat-pending .battle-result-return { display: none; }
 
 .battle-result-return {
-  margin-top: 18px;
+  flex: 0 0 auto;
+  align-self: center;
+  margin-top: 14px;
   padding: 12px 28px;
   font-size: 15px;
 }
@@ -687,6 +734,7 @@ body:has(.battle-screen) .battle-map-svg {
 
 /* Stage 10c-3: sprite overlays must not steal hex hover/click events. */
 .obstacle-sprite,
+.battle-map-svg .participant,
 .battle-map-svg .mob-icon,
 .battle-map-svg .mob-sprite,
 .battle-map-svg .player-sprite,

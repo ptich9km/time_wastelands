@@ -36,7 +36,12 @@ import type { LevelTable } from '../../schemas/level_table';
 import type { XpConfig } from '../../schemas/battle_config';
 import type { PerkBonuses } from '../entities/perk';
 import type { ProfessionBonuses } from '../entities/profession';
-import { FACTIONS, getFaction, isGuildFaction } from '../entities/faction';
+import {
+  FACTIONS,
+  getFaction,
+  getTerritorialFaction,
+  isGuildFaction,
+} from '../entities/faction';
 import {
   grantProfessionPoints,
   maxProfessionPoints,
@@ -57,6 +62,7 @@ export type ContractReason =
   | 'guild_member'
   | 'guild_rank'
   | 'own_faction'
+  | 'foreign_faction'
   | 'not_repairable';
 
 export interface ContractView {
@@ -229,10 +235,48 @@ function reputationGate(
   return null;
 }
 
+/** v1.44: own faction plus its declared ally are friendly; all others hostile. */
+export function sameOrAlliedFaction(a: string | null, b: string | null): boolean {
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const fa = getTerritorialFaction(a);
+  const fb = getTerritorialFaction(b);
+  if (!fa || !fb) return false;
+  return fa.allyId === fb.id || fb.allyId === fa.id;
+}
+
+/**
+ * v1.44: a faction member must not be offered contracts that work for a
+ * foreign territorial faction or deliver goods into its cities.
+ */
+export function contractFactionBlocked(
+  character: Character,
+  contract: Contract,
+  world?: WorldFile,
+): boolean {
+  const ownId = character.faction_id;
+  if (!ownId || !getTerritorialFaction(ownId)) return false;
+  if (contract.factionId) {
+    const employer = getTerritorialFaction(contract.factionId);
+    if (employer && !sameOrAlliedFaction(ownId, employer.id)) return true;
+  }
+  if (world && contract.destinationId) {
+    const destination = world.locations.find(
+      (location) => location.id === contract.destinationId,
+    );
+    const controller = destination?.controllingFaction ?? null;
+    if (controller && !sameOrAlliedFaction(ownId, controller)) return true;
+  }
+  return false;
+}
+
 function ownFactionGate(character: Character, contract: Contract): ContractReason | null {
+  const target = contract.forcedEncounterFactionId;
   if (
-    contract.forcedEncounterFactionId &&
-    character.faction_id === contract.forcedEncounterFactionId
+    target &&
+    character.faction_id &&
+    (character.faction_id === target ||
+      sameOrAlliedFaction(character.faction_id, target))
   ) {
     return 'own_faction';
   }
@@ -250,6 +294,7 @@ export function getContractBoard(
   character: Character,
   contracts: Contract[],
   ranks: ProfessionRank[] = [],
+  world?: WorldFile,
 ): ContractView[] {
   const active = getActiveContract(db);
   const rankLadder = sortedRanks(ranks);
@@ -257,6 +302,10 @@ export function getContractBoard(
     .filter((contract) => {
       const row = getContractRow(db, contract.id);
       if (row?.status === 'active') return true;
+      // v1.43: each city shows only its own board; active contracts remain
+      // visible everywhere so the player can still find and claim them.
+      if (contract.locationId !== character.location_id) return false;
+      if (contractFactionBlocked(character, contract, world)) return false;
       if (!contract.repairFactionId) return true;
       const rep = getReputation(db, contract.repairFactionId);
       return rep < 0;
@@ -348,6 +397,9 @@ export function acceptContract(
 ): ContractResult {
   if (character.location_id !== contract.locationId) return { ok: false, error: 'location' };
   if (character.level < contract.minLevel) return { ok: false, error: 'level' };
+  if (contractFactionBlocked(character, contract, deps.world)) {
+    return { ok: false, error: 'foreign_faction' };
+  }
   if (getActiveContract(db)) return { ok: false, error: 'other_active' };
   const row = getContractRow(db, contract.id);
   if (row?.cooldownUntil && Date.parse(row.cooldownUntil) > now) {
@@ -445,6 +497,7 @@ export function claimContract(
     const blocked = professionGate(current, contract, rank)
       ?? reputationGate(db, contract)
       ?? ownFactionGate(current, contract)
+      ?? (contractFactionBlocked(current, contract, deps.world) ? 'foreign_faction' : null)
       ?? repairGate(db, contract);
     if (blocked) return { ok: false, error: blocked };
 

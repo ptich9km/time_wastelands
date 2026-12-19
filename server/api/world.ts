@@ -1032,6 +1032,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
             getHeat(app.db),
             target,
             encounterModifiers.raiderMultiplier,
+            character.faction_id,
           ),
     };
   });

@@ -235,6 +235,30 @@ describe('v0.95 mass fight encounters', () => {
         forcedEncounter: false,
       }),
     ).toBe(0);
+    // v1.48: being an outlaw does not turn your own faction or ally against you.
+    for (const controllerId of ['soviet', 'china']) {
+      expect(
+        territoryMassFightChance({
+          characterFactionId: 'soviet',
+          controllerId,
+          outlaw: true,
+          location: { type: 'camp' },
+          targetIsSafe: false,
+          forcedEncounter: false,
+        }),
+        controllerId,
+      ).toBe(0);
+    }
+    expect(
+      territoryMassFightChance({
+        characterFactionId: 'soviet',
+        controllerId: 'europe',
+        outlaw: true,
+        location: { type: 'camp' },
+        targetIsSafe: false,
+        forcedEncounter: false,
+      }),
+    ).toBeGreaterThan(0);
     expect(
       territoryMassFightChance({
         characterFactionId: null,

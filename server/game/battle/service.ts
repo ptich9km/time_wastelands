@@ -321,21 +321,6 @@ export interface ProcessActionParams {
   rng?: () => number;
 }
 
-/** v0.55: mission objective completion checked after the whole turn resolved. */
-function missionObjectiveMet(state: BattleState): boolean {
-  const objective = state.context.missionObjective ?? 'eliminate';
-  // v0.85: only assassinate ends on a non-clear condition. Eliminate and
-  // survive both finish only when the last wave is cleared, which the engine
-  // already handles through checkBattleEnd.
-  if (objective !== 'assassinate') return false;
-  const target = state.participants.find(
-    (participant) =>
-      participant.kind === 'mob' &&
-      participant.refId === state.context.missionObjectiveTarget,
-  );
-  return Boolean(target && target.hp <= 0);
-}
-
 export function processBattleAction(params: ProcessActionParams): ProcessActionResult {
   const { db, gameData, state, action, lang } = params;
   const rng = params.rng ?? Math.random;
@@ -508,26 +493,6 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     });
     finalState = enemyTurn.newState;
     logEntries.push(...enemyTurn.logEntries);
-  }
-
-  if (finalState.status === 'active' && missionObjectiveMet(finalState)) {
-    finalState = {
-      ...finalState,
-      status: 'victory',
-      result: 'victory',
-      phase: 'finished',
-      log: [
-        ...finalState.log,
-        {
-          round: finalState.round,
-          actor: 'system',
-          type: 'system',
-          text: t('battle.log.mission_objective', lang),
-          createdAt: new Date().toISOString(),
-        },
-      ],
-    };
-    logEntries.push(finalState.log[finalState.log.length - 1]!);
   }
 
   // v0.54: a cleared mission wave extends the field and spawns the next room

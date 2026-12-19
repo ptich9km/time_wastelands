@@ -47,12 +47,8 @@ describe('v0.4 sprite assets', () => {
     }
   });
 
-  it('every elite-capable mob has an elite variant', () => {
-    const elites = data.mobs.mobs.filter(
-      (mob) => (mob as { elite?: unknown }).elite || mob.tags?.includes('elite_candidate'),
-    );
-    expect(elites.length).toBeGreaterThan(0);
-    for (const mob of elites) {
+  it('every mob has a 48x48 elite variant', () => {
+    for (const mob of data.mobs.mobs) {
       const file = clientFile(`/assets/mobs/${mob.id}_elite.png`);
       expect(fs.existsSync(file), `missing elite sprite for ${mob.id}`).toBe(true);
       expect(pngSize(file), mob.id).toEqual({ width: 48, height: 48 });

@@ -25,6 +25,12 @@ export function territoryMassFightChance(params: {
   const { characterFactionId, controllerId, outlaw, location } = params;
   if (params.targetIsSafe || params.forcedEncounter) return 0;
   if (!controllerId || location.type === 'city') return 0;
+  const ownOrAlly =
+    Boolean(characterFactionId) && !isFactionHostile(characterFactionId ?? null, controllerId);
+  // v1.48: your own faction and its allies never send an owner patrol after
+  // you, not even when you are marked an outlaw. Only a hostile controller (or
+  // a neutral outlaw) can field the territory-owner mass fight.
+  if (ownOrAlly) return 0;
   if (!outlaw && !isFactionHostile(characterFactionId ?? null, controllerId)) return 0;
   return TERRITORY_MASS_FIGHT_CHANCE;
 }

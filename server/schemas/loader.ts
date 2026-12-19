@@ -44,6 +44,7 @@ import {
   FACTION_IDS,
   GUILD_IDS,
   PATROL_MOB_IDS,
+  type TerritorialFactionDef,
 } from '../data/factions';
 import { createDungeonsFileSchema, type DungeonsFile } from './dungeons';
 import { createBlockadesFileSchema, type BlockadesFile } from './blockades';
@@ -1353,6 +1354,28 @@ export function crossValidate(data: GameData): void {
         errors.push(
           `contracts.${contract.id}: destination ${destination.id} has no contract board`,
         );
+      } else if (contract.factionId) {
+        const employer = ALL_FACTIONS.find(
+          (entry): entry is TerritorialFactionDef =>
+            entry.id === contract.factionId && entry.kind === 'territorial',
+        );
+        const controller = destination.controllingFaction
+          ? ALL_FACTIONS.find(
+              (entry): entry is TerritorialFactionDef =>
+                entry.id === destination.controllingFaction && entry.kind === 'territorial',
+            )
+          : undefined;
+        if (
+          employer &&
+          controller &&
+          employer.id !== controller.id &&
+          employer.allyId !== controller.id &&
+          controller.allyId !== employer.id
+        ) {
+          errors.push(
+            `contracts.${contract.id}: faction ${employer.id} delivers to hostile city ${destination.id} (${controller.id})`,
+          );
+        }
       }
     }
     if (contract.kind === 'kill' && !knownKillTargets.has(contract.targetId)) {

@@ -930,24 +930,9 @@ function checkBattleEnd(
     push('system', t('battle.log.defeat', lang), 'system');
     return;
   }
-  const objective = state.context.missionObjective ?? 'eliminate';
-  if (objective === 'assassinate') {
-    const target = state.participants.find(
-      (participant) =>
-        participant.kind === 'mob' &&
-        participant.refId === state.context.missionObjectiveTarget,
-    );
-    if (target && target.hp <= 0) {
-      state.status = 'victory';
-      state.result = 'victory';
-      state.phase = 'finished';
-      push('system', t('battle.log.mission_objective', lang), 'system');
-      return;
-    }
-  }
-  // v0.85: survive missions are no longer a round timer. Holding out for N
-  // rounds never finishes the operation on its own; every wave still has to
-  // be spawned and every enemy killed, exactly like an elimination mission.
+  // v1.41: operations never end while any enemy is still alive. Assassinate
+  // missions still track their target in context/UI, but like eliminate/survive
+  // they require clearing every wave; only then does the engine declare victory.
   if (!enemyAlive) {
     const wave = state.context.missionWave ?? 0;
     const total = state.context.missionWaveTotal ?? 1;

@@ -97,6 +97,7 @@ function board(app: FastifyInstance) {
     character,
     contractsFor(app),
     app.gameData.professionRanks.ranks,
+    app.gameData.world,
   ).map((view) => serialize(app, view));
 }
 
@@ -131,7 +132,10 @@ export async function contractRoutes(app: FastifyInstance): Promise<void> {
       contract,
       app.gameData.items.items,
       Date.now(),
-      { professionRanks: app.gameData.professionRanks.ranks },
+      {
+        professionRanks: app.gameData.professionRanks.ranks,
+        world: app.gameData.world,
+      },
     );
     if (!result.ok) return reply.status(400).send({ error: result.error });
     return { contracts: board(app) ?? [], character: getCharacter(app.db) };

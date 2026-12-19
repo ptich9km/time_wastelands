@@ -68,6 +68,21 @@ describe('v0.31 front tokens', () => {
     expect(getFrontTokens(db)[payee] ?? 0).toBe(0);
     expect(spendFrontTokens(db, payee, 1)).toBe(false);
   });
+
+  it('pays the character own faction for killing any hostile faction', () => {
+    db.prepare("UPDATE characters SET faction_id = 'soviet' WHERE id = 1").run();
+    // Europe is not the Soviet contract target (USA is), but it is a hostile bloc.
+    recordFactionAttack(db, 'europe');
+    expect(getFrontTokens(db).soviet).toBe(1);
+    expect(getFrontTokens(db).china).toBe(1);
+    // USA is both hostile and the Soviet contract target: still only one token.
+    recordFactionAttack(db, 'usa');
+    expect(getFrontTokens(db).soviet).toBe(2);
+    expect(getFrontTokens(db).china).toBe(1);
+    // An allied faction never pays a token.
+    recordFactionAttack(db, 'china');
+    expect(getFrontTokens(db).soviet).toBe(2);
+  });
 });
 
 describe('v0.31 faction heat', () => {
@@ -122,5 +137,18 @@ describe('v0.31 heat changes road encounters', () => {
       china: 0,
     });
     expect(encounter?.factionId).toBe('soviet');
+
+    // v1.48: own faction and ally never appear as road patrols for a member.
+    for (const value of [0, 0.2, 0.5, 0.8, 0.999]) {
+      const memberEncounter = rollRoadEncounter(
+        sequence(0.01, value),
+        {},
+        undefined,
+        1,
+        'soviet',
+      );
+      expect(memberEncounter?.factionId, String(value)).toBeDefined();
+      expect(['soviet', 'china']).not.toContain(memberEncounter?.factionId);
+    }
   });
 });

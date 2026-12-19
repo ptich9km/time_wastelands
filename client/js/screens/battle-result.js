@@ -36,6 +36,7 @@ function line(text, className = '') {
 /**
  * @typedef {object} BattleRewards
  * @property {BattleLootEntry[]} [loot]
+ * @property {BattleLootEntry[]} [overflow]
  * @property {number} [xp]
  * @property {boolean} [levelUp]
  * @property {number} [newLevel]
@@ -59,17 +60,47 @@ function lootBlock(rewards, items) {
   }
 
   const byId = new Map(items.filter(Boolean).map((item) => [item.id, item]));
+  // Compact result card: stack duplicate loot into one row per item type so
+  // five identical armour drops read as "×5", not five separate lines.
+  const totals = new Map();
   for (const reward of loot) {
-    const item = byId.get(reward.itemId);
+    totals.set(reward.itemId, (totals.get(reward.itemId) ?? 0) + reward.qty);
+  }
+  const grid = document.createElement('div');
+  grid.className = 'battle-result-loot-grid';
+  for (const [itemId, qty] of totals) {
+    const item = byId.get(itemId);
     const row = document.createElement('div');
     row.className = 'battle-result-loot-row';
     const icon = itemIcon(item, '•', 'battle-result-loot-icon item-icon');
     const name = document.createElement('span');
-    name.textContent = item?.nameKey ? t(item.nameKey) : reward.itemId;
-    const qty = document.createElement('span');
-    qty.textContent = `×${reward.qty}`;
-    row.append(icon, name, qty);
-    block.append(row);
+    name.className = 'battle-result-loot-name';
+    name.textContent = item?.nameKey ? t(item.nameKey) : itemId;
+    const qtyEl = document.createElement('span');
+    qtyEl.className = 'battle-result-loot-qty';
+    qtyEl.textContent = `×${qty}`;
+    row.append(icon, name, qtyEl);
+    grid.append(row);
+  }
+  block.append(grid);
+  const overflow = rewards?.overflow ?? [];
+  if (overflow.length > 0) {
+    const lost = new Map();
+    for (const reward of overflow) {
+      lost.set(reward.itemId, (lost.get(reward.itemId) ?? 0) + reward.qty);
+    }
+    const names = [...lost]
+      .map(([itemId, qty]) => {
+        const item = byId.get(itemId);
+        const name = item?.nameKey ? t(item.nameKey) : itemId;
+        return `${name} ×${qty}`;
+      })
+      .join(', ');
+    const note = line(
+      `${t('ui.battle.result.overflow_title')}: ${names}`,
+      'battle-result-overflow',
+    );
+    block.append(note);
   }
   return block;
 }

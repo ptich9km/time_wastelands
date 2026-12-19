@@ -1,4 +1,4 @@
-// v0.23: inventory cells. One unequipped row is one cell; a stack never takes
+﻿// v0.23: inventory cells. One unequipped row is one cell; a stack never takes
 // more than one. Without a backpack the character has five pockets that only
 // accept carried gear and consumables. A backpack adds cells and can carry
 // crafting materials, junk and recipe scrolls.
@@ -147,6 +147,54 @@ export function canFitEntries(
   return { ok: true };
 }
 
+/**
+ * v1.42: keep only battle-loot entries that still fit after reserving room
+ * for higher-priority rewards (mission completion). Reserved entries are
+ * simulated first with the exact same stack/unique rules as `canFitEntries`.
+ */
+export function filterEntriesWithReserved<T extends FitEntry>(
+  db: Database.Database,
+  entries: T[],
+  reserved: FitEntry[],
+  items: Item[],
+): T[] {
+  const byId = itemMap(items);
+  const rows = getInventory(db);
+  const backpack = getBackpackBonus(db, items);
+  const allowed = backpack !== null;
+  let usedCells = rows.filter((row) => row.equippedSlot === null).length;
+  const maxCells = POCKET_CELLS + (backpack?.cells ?? 0);
+  const stacks = new Set(
+    rows
+      .filter((row) => row.equippedSlot === null)
+      .map((row) => stackKey(row.itemId, normalizeQuality(row.quality))),
+  );
+  const tryAdd = (entry: FitEntry): FitResult => {
+    if (entry.qty <= 0) return { ok: true };
+    const item = byId.get(entry.itemId);
+    if (!item) return { ok: true };
+    const quality = normalizeQuality(entry.quality);
+    const unique = isUniqueItem(item);
+    const key = stackKey(entry.itemId, quality);
+    if (!unique && stacks.has(key)) return { ok: true };
+    if (!allowed && !POCKET_TYPES.has(item.type)) {
+      return { ok: false, error: 'needs_backpack' };
+    }
+    const cellsNeeded = unique ? Math.max(1, entry.qty) : 1;
+    if (usedCells + cellsNeeded > maxCells) {
+      return { ok: false, error: 'inventory_full' };
+    }
+    usedCells += cellsNeeded;
+    if (!unique) stacks.add(key);
+    return { ok: true };
+  };
+  for (const entry of reserved) tryAdd(entry);
+  const kept: T[] = [];
+  for (const entry of entries) {
+    if (tryAdd(entry).ok) kept.push(entry);
+  }
+  return kept;
+}
 export interface UnequipCheck {
   ok: boolean;
   error?: 'backpack_in_use';
@@ -209,3 +257,4 @@ export function isLastBackpack(
   if (!target || byId.get(target.itemId)?.type !== 'backpack') return false;
   return rows.filter((row) => byId.get(row.itemId)?.type === 'backpack').length <= 1;
 }
+

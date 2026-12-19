@@ -221,20 +221,25 @@ export function rollEncounter(params: {
 }
 
 export function applyElite(mob: Mob, isElite: boolean): Mob {
-  if (!isElite || !mob.elite) return mob;
+  if (!isElite) return mob;
+  // v1.47: elite variants are always double HP and double damage. Configs on
+  // data mobs may specify extra rewards (xpMult / rareChanceBonus); mobs without
+  // an elite block (e.g. expedition `eliteFirst` picks) use the same x2 base.
+  const hpMult = mob.elite?.hpMult ?? 2;
+  const dmgMult = mob.elite?.dmgMult ?? 2;
   return {
     ...mob,
-    hp: Math.floor(mob.hp * mob.elite.hpMult),
+    hp: Math.floor(mob.hp * hpMult),
     attack: {
       ...mob.attack,
-      min: Math.floor(mob.attack.min * mob.elite.dmgMult),
-      max: Math.floor(mob.attack.max * mob.elite.dmgMult),
+      min: Math.floor(mob.attack.min * dmgMult),
+      max: Math.floor(mob.attack.max * dmgMult),
     },
   };
 }
 
-// v0.4: golden mobs are a loot variant, not a tank: HP/damage barely move,
-// the payout (rare chance + bonusLoot + XP) is where the value sits.
+// v1.47: golden mobs are a double-strength loot variant: HP and damage x2,
+// stars of their payout (rare chance + bonusLoot + XP).
 export function applyGolden(
   mob: Mob,
   isGolden: boolean,

@@ -14,6 +14,7 @@ import {
   getMission,
   getMissionCompletions,
   getMissionCooldownUntil,
+  missionSmartRewardEntries,
 } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import { missionRoomMobIds } from '../game/battle/mission-random';
@@ -86,7 +87,13 @@ function serializeMission(
       : { type: 'eliminate' },
     rewards: {
       ...mission.rewards,
-      items: mission.rewards.items.map((entry) => serializeItemEntry(app, entry)),
+      // v1.42: show the next smart reward only, not the whole mission pool.
+      items: missionSmartRewardEntries(
+        mission,
+        character,
+        completions.get(mission.id) ?? 0,
+        app.gameData.items.items,
+      ).map((entry) => serializeItemEntry(app, entry)),
     },
     completions: completions.get(mission.id) ?? 0,
     cooldownUntil,

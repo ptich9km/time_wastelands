@@ -74,28 +74,49 @@ function killMobs(state: BattleState): BattleState {
 }
 
 describe('v0.54 mission waves', () => {
-  it('wins an assassinate mission as soon as the target dies', () => {
+  it('does not finish an assassinate mission while other enemies are alive', () => {
     const { state, runId } = startMission('pepel_convoy');
     const target = state.participants.find(
       (participant) => participant.refId === 'bandit_leader',
     )!;
-    const nextState = {
+    const targetOnlyDead = {
       ...state,
       participants: state.participants.map((participant) =>
         participant.id === target.id ? { ...participant, hp: 0 } : participant,
       ),
     };
-    const result = processBattleAction({
+    const first = processBattleAction({
       db,
       gameData,
-      state: nextState,
+      state: targetOnlyDead,
       action: { type: 'endTurn' },
       lang: 'ru',
-      rng: () => 0.9,
+      rng: () => 0.99,
     });
-    expect(result.ok).toBe(true);
-    if (!result.ok) return;
-    expect(result.state.status).toBe('victory');
+    expect(first.ok).toBe(true);
+    if (!first.ok) return;
+    expect(first.state.status).toBe('active');
+    expect(getMissionRunById(db, runId)?.status).toBe('active');
+    expect(getMissionTokens(db)).toBe(0);
+
+    // Now clear every room; the mission pays only after the final wave.
+    let current = first.state;
+    for (let wave = 0; wave < 3; wave += 1) {
+      current = killMobs(current);
+      const result = processBattleAction({
+        db,
+        gameData,
+        state: current,
+        action: { type: 'endTurn' },
+        lang: 'ru',
+        rng: () => 0.99,
+      });
+      expect(result.ok).toBe(true);
+      if (!result.ok) return;
+      current = result.state;
+      if (wave < 2) expect(current.status).toBe('active');
+    }
+    expect(current.status).toBe('victory');
     expect(getMissionRunById(db, runId)?.status).toBe('completed');
     expect(getMissionTokens(db)).toBe(20);
 

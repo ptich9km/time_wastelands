@@ -295,6 +295,48 @@ export type CompleteMissionResult =
   | { ok: true; run: MissionRun; rewards: MissionCompletion }
   | { ok: false; error: MissionError };
 
+const SMART_SPECIAL_TYPES = new Set(['weapon', 'armor', 'backpack', 'recipe']);
+
+/**
+ * v1.41 smart mission loot: consumables/ammo are granted as listed, but at
+ * most ONE major reward (weapon, armor, backpack or one-use blueprint) drops
+ * per completion. Profession-locked blueprints are filtered to the character's
+ * profession; the chosen major reward rotates with completion count so repeat
+ * runs still collect the other items from the mission's pool without dumping
+ * the whole pool at once.
+ */
+export function missionSmartRewardEntries(
+  mission: Pick<Mission, 'rewards'>,
+  character: Pick<Character, 'profession'>,
+  completedBefore: number,
+  items: Item[],
+): MissionReward['items'] {
+  const byId = new Map(items.map((item) => [item.id, item]));
+  const minor: MissionReward['items'] = [];
+  const special: MissionReward['items'] = [];
+  for (const entry of mission.rewards.items) {
+    const def = byId.get(entry.itemId);
+    if (!def || !SMART_SPECIAL_TYPES.has(def.type)) {
+      minor.push(entry);
+      continue;
+    }
+    const requiredProfession = def.requirements?.profession;
+    if (requiredProfession && requiredProfession !== character.profession) continue;
+    special.push(entry);
+  }
+  if (special.length === 0) return minor;
+  const index = Math.abs(Math.floor(completedBefore)) % special.length;
+  return [...minor, special[index]!];
+}
+
+export function isSmartSpecialItem(
+  itemId: string,
+  items: Item[],
+): boolean {
+  const def = items.find((item) => item.id === itemId);
+  return Boolean(def && SMART_SPECIAL_TYPES.has(def.type));
+}
+
 function markRun(
   db: Database.Database,
   runId: number,
@@ -342,9 +384,17 @@ export function completeMission(
         addReputation(db, change.factionId, change.amount);
       }
     }
+    const completions = getMissionCompletions(db);
+    const completedBefore = completions.get(mission.id) ?? 0;
+    const plannedEntries = missionSmartRewardEntries(
+      mission,
+      character,
+      completedBefore,
+      items,
+    );
     const granted: MissionReward['items'] = [];
     const overflow: MissionReward['items'] = [];
-    for (const entry of mission.rewards.items) {
+    for (const entry of plannedEntries) {
       const fit = canFitEntries(db, [entry], items);
       if (!fit.ok) {
         overflow.push(entry);
@@ -393,7 +443,8 @@ export function completeMission(
         reputation: mission.rewards.reputation,
         reputationChanges: missionReputationChanges(mission, mission.rewards.reputation),
         perkPoints,
-        items: mission.rewards.items,
+        items: granted,
+        ...(overflow.length > 0 ? { overflow } : {}),
       },
     };
   })();

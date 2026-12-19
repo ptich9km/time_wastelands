@@ -2122,7 +2122,16 @@ export function hexRender(container, params) {
 
   /** @param {MouseEvent} e */
   function hexFromEvent(e) {
-    const key = /** @type {any} */ (e.target)?.dataset?.hex;
+    // v1.47: tokens, crates and forage props contain child elements (sprites,
+    // shadows, HP bars, glows) that do not carry data-hex themselves. Walk up
+    // to the nearest [data-hex] ancestor so clicking any part of a token or
+    // prop selects its hex, not only the exposed polygon edge.
+    const raw = /** @type {any} */ (e.target);
+    const element = raw instanceof Element ? raw : null;
+    const carrier = element?.closest?.('[data-hex]') ?? null;
+    const key =
+      carrier?.getAttribute('data-hex') ??
+      (raw?.dataset?.hex ?? element?.dataset?.hex ?? null);
     if (!key) return null;
     const [q, r] = key.split(',').map(Number);
     return { q, r };

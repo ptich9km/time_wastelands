@@ -61,7 +61,7 @@ beforeEach(() => {
   });
   updateCharacter(db, {
     id: 1,
-    level: 4,
+    level: 10,
     money: 1000,
     profession: 'trader',
     location_id: 'zarya',
@@ -83,9 +83,9 @@ describe('v0.6 profession rank ladder', () => {
     expect(rankForPoints(999, RANKS).rank).toBe(5);
   });
 
-  it('builds 14 professional, 12 guild and 4 repair contracts', () => {
+  it('builds 14 professional, 13 guild and 4 repair contracts', () => {
     expect(CONTRACTS.filter((entry) => entry.professionId && !GUILDS.some((guild) => guild.id === entry.factionId))).toHaveLength(14);
-    expect(CONTRACTS.filter((entry) => GUILDS.some((guild) => guild.id === entry.factionId))).toHaveLength(12);
+    expect(CONTRACTS.filter((entry) => GUILDS.some((guild) => guild.id === entry.factionId))).toHaveLength(13);
     expect(CONTRACTS.filter((entry) => entry.repairFactionId)).toHaveLength(4);
     expect(CONTRACTS.filter((entry) => entry.repairTargetId).map((entry) => entry.repairTargetId)).toEqual([
       'repair_robot',
@@ -103,7 +103,7 @@ describe('v0.6 professional contracts', () => {
       professionRanks: RANKS,
     }).ok).toBe(true);
     addItem(db, 'medkit', 3);
-    moveTo('pepel');
+    moveTo('soviet_base');
     const claimed = claimContract(db, trader, {
       professionRanks: RANKS,
       items: gameData.items.items,
@@ -129,7 +129,7 @@ describe('v0.6 professional contracts', () => {
       professionRanks: RANKS,
     }).ok).toBe(true);
     addItem(db, 'medkit', 3);
-    moveTo('pepel');
+    moveTo('soviet_base');
     updateCharacter(db, { id: 1, profession: 'medic' });
     expect(claimContract(db, trader, {
       professionRanks: RANKS,

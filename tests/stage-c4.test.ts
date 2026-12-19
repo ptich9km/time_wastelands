@@ -194,9 +194,9 @@ describe('data/mobs.json (C4 content)', () => {
   });
 
   it('элитные конфиги новых мобов соответствуют ТЗ', () => {
-    expect(mob('mutated_bear').elite).toEqual({ hpMult: 1.5, dmgMult: 1.3, xpMult: 2, rareChanceBonus: 0.15 });
-    expect(mob('bandit_leader').elite).toEqual({ hpMult: 1.8, dmgMult: 1.4, xpMult: 2.5, rareChanceBonus: 0.2 });
-    expect(mob('spore_titan').elite).toEqual({ hpMult: 2, dmgMult: 1.6, xpMult: 3, rareChanceBonus: 0.3 });
+    expect(mob('mutated_bear').elite).toEqual({ hpMult: 2, dmgMult: 2, xpMult: 2, rareChanceBonus: 0.15 });
+    expect(mob('bandit_leader').elite).toEqual({ hpMult: 2, dmgMult: 2, xpMult: 2.5, rareChanceBonus: 0.2 });
+    expect(mob('spore_titan').elite).toEqual({ hpMult: 2, dmgMult: 2, xpMult: 3, rareChanceBonus: 0.3 });
   });
 
   it('атака новых мобов валидна: min <= max, range и pen в допустимых пределах', () => {

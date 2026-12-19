@@ -35,7 +35,7 @@
       "descriptionKey": "contract.zarya_caravan_pepel.desc",
       "kind": "deliver",
       "locationId": "zarya",
-      "destinationId": "pepel",
+      "destinationId": "soviet_base",
       "targetId": "scrap_metal",
       "qty": 4,
       "minLevel": 1,
@@ -68,7 +68,7 @@
       "descriptionKey": "contract.zarya_caravan_rusty.desc",
       "kind": "deliver",
       "locationId": "zarya",
-      "destinationId": "rusty_key",
+      "destinationId": "caravan_stop",
       "targetId": "polymer",
       "qty": 3,
       "minLevel": 2,
@@ -190,7 +190,7 @@
       "descriptionKey": "contract.rusty_caravan_dragon.desc",
       "kind": "deliver",
       "locationId": "rusty_key",
-      "destinationId": "caravan_stop",
+      "destinationId": "pepel",
       "targetId": "sulfur",
       "qty": 2,
       "minLevel": 2,
@@ -302,7 +302,7 @@
           }
         ]
       },
-      "destinationId": "pepel"
+      "destinationId": "soviet_base"
     },
     {
       "id": "trader_master_ammo_run",
@@ -482,7 +482,7 @@
           }
         ]
       },
-      "destinationId": "pepel"
+      "destinationId": "soviet_base"
     },
     {
       "id": "scavenger_master_polymer_run",
@@ -757,7 +757,7 @@
       "locationId": "zarya",
       "targetId": "soviet_patrol",
       "qty": 3,
-      "minLevel": 2,
+      "minLevel": 10,
       "factionId": "assassins_guild",
       "minFactionReputation": 0,
       "cooldownMinutes": 60,
@@ -782,7 +782,7 @@
       "locationId": "zarya",
       "targetId": "usa_patrol",
       "qty": 3,
-      "minLevel": 2,
+      "minLevel": 10,
       "factionId": "assassins_guild",
       "minFactionReputation": 0,
       "cooldownMinutes": 60,
@@ -807,7 +807,7 @@
       "locationId": "zarya",
       "targetId": "europe_patrol",
       "qty": 3,
-      "minLevel": 2,
+      "minLevel": 10,
       "factionId": "assassins_guild",
       "minFactionReputation": 25,
       "professionPoints": 2,
@@ -835,7 +835,7 @@
       "locationId": "zarya",
       "targetId": "china_patrol",
       "qty": 3,
-      "minLevel": 2,
+      "minLevel": 10,
       "factionId": "assassins_guild",
       "minFactionReputation": 25,
       "professionPoints": 2,
@@ -960,6 +960,124 @@
       "professionId": "engineer",
       "minProfessionRank": 1,
       "professionPoints": 2
+    },
+    {
+      "id": "soviet_base_rats",
+      "nameKey": "contract.soviet_base_rats.name",
+      "descriptionKey": "contract.soviet_base_rats.desc",
+      "kind": "kill",
+      "locationId": "soviet_base",
+      "targetId": "pipe_rat",
+      "qty": 4,
+      "minLevel": 1,
+      "factionId": "soviet",
+      "cooldownMinutes": 20,
+      "rewards": {
+        "money": 55,
+        "xp": 25,
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "soviet",
+            "amount": 6
+          }
+        ]
+      }
+    },
+    {
+      "id": "soviet_base_bandits",
+      "nameKey": "contract.soviet_base_bandits.name",
+      "descriptionKey": "contract.soviet_base_bandits.desc",
+      "kind": "kill",
+      "locationId": "soviet_base",
+      "targetId": "bandit_scout",
+      "qty": 3,
+      "minLevel": 2,
+      "factionId": "soviet",
+      "cooldownMinutes": 25,
+      "rewards": {
+        "money": 95,
+        "xp": 45,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "soviet",
+            "amount": 7
+          }
+        ]
+      }
+    },
+    {
+      "id": "soviet_base_caravan_zarya",
+      "nameKey": "contract.soviet_base_caravan_zarya.name",
+      "descriptionKey": "contract.soviet_base_caravan_zarya.desc",
+      "kind": "deliver",
+      "locationId": "soviet_base",
+      "destinationId": "zarya",
+      "targetId": "scrap_metal",
+      "qty": 4,
+      "minLevel": 1,
+      "factionId": "soviet",
+      "cooldownMinutes": 30,
+      "cargo": {
+        "itemId": "scrap_metal",
+        "qty": 4
+      },
+      "rewards": {
+        "money": 125,
+        "xp": 45,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ],
+        "reputations": [
+          {
+            "factionId": "soviet",
+            "amount": 8
+          }
+        ]
+      }
+    },
+    {
+      "id": "guild_trade_soviet_supply",
+      "nameKey": "contract.guild_trade_soviet_supply.name",
+      "descriptionKey": "contract.guild_trade_soviet_supply.desc",
+      "kind": "deliver",
+      "locationId": "zarya",
+      "targetId": "medkit",
+      "qty": 4,
+      "minLevel": 2,
+      "factionId": "traders_guild",
+      "minFactionReputation": 0,
+      "cooldownMinutes": 40,
+      "rewards": {
+        "money": 150,
+        "xp": 60,
+        "reputations": [
+          {
+            "factionId": "traders_guild",
+            "amount": 3
+          },
+          {
+            "factionId": "soviet",
+            "amount": 1
+          }
+        ],
+        "items": []
+      },
+      "destinationId": "soviet_base"
     }
   ]
 }

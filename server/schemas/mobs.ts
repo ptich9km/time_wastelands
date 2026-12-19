@@ -103,8 +103,8 @@ export const MobAbilitySchema = z.object({
 });
 
 export const EliteConfigSchema = z.object({
-  hpMult: z.number().positive().default(1.5),
-  dmgMult: z.number().positive().default(1.3),
+  hpMult: z.number().positive().default(2),
+  dmgMult: z.number().positive().default(2),
   xpMult: z.number().positive().default(2),
   rareChanceBonus: z.number().min(0).max(1).default(0.15),
 });

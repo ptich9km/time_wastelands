@@ -338,7 +338,7 @@ describe('stage 7 API', () => {
     const { state } = await res.json();
     const mob = state.participants.find((p: { kind: string }) => p.kind === 'mob');
     expect(mob.isElite).toBe(true);
-    expect(mob.hpMax).toBe(Math.floor(35 * 1.5));
+    expect(mob.hpMax).toBe(Math.floor(35 * 2));
     expect(
       state.log.some((e: { text: string }) => e.text.includes('крупнее обычного')),
     ).toBe(true);

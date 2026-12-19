@@ -3,7 +3,7 @@
     "clampMin": 5,
     "clampMax": 95,
     "zoneMods": {
-      "torso": 1.0,
+      "torso": 1,
       "arms": 0.9,
       "legs": 0.8,
       "head": 0.6
@@ -56,7 +56,7 @@
     "diminishingAfter": 50,
     "diminishingFactor": 0.5,
     "angleMult": {
-      "front": 1.0,
+      "front": 1,
       "side": 0.8,
       "back": 0.6
     }
@@ -93,7 +93,7 @@
   },
   "distance": {
     "sniper": {
-      "pointBlank": 1.0,
+      "pointBlank": 1,
       "plateauAt": 0.7
     }
   },
@@ -102,7 +102,7 @@
     "perHpBase": 1,
     "levelDiffMod": 0.1,
     "levelDiffClampMin": 0.1,
-    "levelDiffClampMax": 5.0
+    "levelDiffClampMax": 5
   },
   "healLimit": {
     "startMult": 1.2,
@@ -217,7 +217,7 @@
     }
   },
   "spawn": {
-    "encounterChanceMultiplier": 1.0,
+    "encounterChanceMultiplier": 1,
     "packMin": 3,
     "packMax": 5,
     "packSizeByLevel": [
@@ -254,8 +254,8 @@
     "eliteChance": 0.1,
     "golden": {
       "chance": 0.02,
-      "hpMult": 1.2,
-      "dmgMult": 1.1,
+      "hpMult": 2,
+      "dmgMult": 2,
       "xpMult": 2.5,
       "rareChanceBonus": 0.5,
       "guaranteedArmyTags": [

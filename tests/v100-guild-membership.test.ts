@@ -169,6 +169,7 @@ describe('v1.00 interest-circle membership', () => {
   it('opens first circle contracts to every profession and gates advanced ones by profession', () => {
     const basics = [
       'guild_trade_pepel_supply',
+      'guild_trade_soviet_supply',
       'guild_stalker_pine_scouts',
       'guild_assassin_soviet',
       'guild_assassin_usa',

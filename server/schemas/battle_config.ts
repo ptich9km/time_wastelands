@@ -390,8 +390,8 @@ export type MachineGunConfig = z.infer<typeof MachineGunConfigSchema>;
 // Runtime fallback for configs that predate the golden block (tests, old saves).
 export const DEFAULT_SPAWN_GOLDEN: SpawnGoldenConfig = {
   chance: 0.02,
-  hpMult: 1.2,
-  dmgMult: 1.1,
+  hpMult: 2,
+  dmgMult: 2,
   xpMult: 2.5,
   rareChanceBonus: 0.5,
   guaranteedArmyTags: [1, 3],
