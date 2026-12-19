@@ -12,6 +12,7 @@ import {
   parseCookies,
   registerAccount,
   sessionCookie,
+  setSessionCharacter,
   clearedSessionCookie,
   verifyCredentials,
 } from '../auth/accounts';
@@ -96,6 +97,11 @@ export async function authHook(req: FastifyRequest, reply: FastifyReply): Promis
   let chosen = characters.find((entry) => entry.id === session.characterId);
   // A single character needs no explicit selection.
   if (!chosen && characters.length === 1) chosen = characters[0];
+  // v1.28: persist the implicit single-character choice. LAN presence is keyed
+  // by sessions.character_id, so a null value hid solo-character accounts.
+  if (chosen && session.characterId !== chosen.id) {
+    setSessionCharacter(req.server.db, token, chosen.id);
+  }
   req.characterId = chosen?.id ?? null;
 }
 
@@ -151,8 +157,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(status).send({ error: result.error });
     }
     const token = createSession(app.db, result.account.id);
-    reply.header('set-cookie', sessionCookie(token, secureCookies));
     const characters = listCharacters(app.db, result.account.id);
+    if (characters.length === 1) setSessionCharacter(app.db, token, characters[0].id);
+    reply.header('set-cookie', sessionCookie(token, secureCookies));
     return reply.status(201).send({
       account: { id: result.account.id, login: result.account.login },
       characters,
@@ -177,8 +184,9 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     }
     clearLoginFailures(ip, login);
     const token = createSession(app.db, account.id);
-    reply.header('set-cookie', sessionCookie(token, secureCookies));
     const characters = listCharacters(app.db, account.id);
+    if (characters.length === 1) setSessionCharacter(app.db, token, characters[0].id);
+    reply.header('set-cookie', sessionCookie(token, secureCookies));
     return {
       account: { id: account.id, login: account.login },
       characters,
@@ -195,13 +203,16 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
 
   app.get('/api/auth/me', async (req, reply) => {
     // /api/auth/* is public in the guard, so the session is read here again.
-    const { session } = sessionOf(app, req);
+    const { token, session } = sessionOf(app, req);
     if (!session) {
       return reply.status(401).send({ error: 'unauthorized' });
     }
     const characters = listCharacters(app.db, session.account.id);
     let active = characters.find((entry) => entry.id === session.characterId);
     if (!active && characters.length === 1) active = characters[0];
+    if (active && token && session.characterId !== active.id) {
+      setSessionCharacter(app.db, token, active.id);
+    }
     return {
       account: { id: session.account.id, login: session.account.login },
       characters,

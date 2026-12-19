@@ -7,6 +7,8 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { BattleLogEntry, BattleState } from './state';
 import { buildMobParticipant } from './start';
+import { scaleMobForMission } from './mission-scale';
+import { missionRoomMobIds } from './mission-random';
 import { markMobUnaware } from './stealth';
 import { setMissionRunRoom } from '../entities/mission';
 import { t, type Lang } from '../../i18n';
@@ -42,10 +44,20 @@ export function spawnNextMissionWave(params: {
   const room = mission?.rooms[roomIndex];
   if (!mission || !room) return null;
 
-  const mobs = room.mobIds
+  const missionDelta = state.context.missionScaleDelta ?? 0;
+  const sheet = missionRoomMobIds({
+    gameData,
+    mission,
+    runId,
+    roomIndex,
+  })
     .map((mobId) => gameData.mobs.mobs.find((mob) => mob.id === mobId))
     .filter((mob): mob is NonNullable<typeof mob> => Boolean(mob));
-  if (mobs.length === 0) return null;
+  if (sheet.length === 0) return null;
+  // v1.36: each later room wave follows the same character-level scaling.
+  const mobs = missionDelta > 0
+    ? sheet.map((mob) => scaleMobForMission(mob, missionDelta))
+    : sheet;
 
   const oldWidth = state.map.width;
   const newWidth = oldWidth + MISSION_WAVE_WIDTH;

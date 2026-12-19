@@ -80,6 +80,8 @@ import { buildCityPanel } from './city-panel.js';
  * @property {(battleId: string) => void} [onBattle]
  * @property {(character: any) => void} [onCharacterUpdated]
  * @property {() => void} [onInventoryChanged]
+ * @property {(actor: NearbyActor) => Promise<{ ok: boolean, message?: string } | void> | { ok: boolean, message?: string } | void} [onInvitePlayer]
+ * @property {(actor: NearbyActor) => Promise<{ ok: boolean, message?: string } | void> | { ok: boolean, message?: string } | void} [onTradePlayer]
  * @property {number} [refreshMs]
  */
 
@@ -87,6 +89,10 @@ import { buildCityPanel } from './city-panel.js';
 let panelEl = null;
 /** @type {HTMLElement | null} */
 let tooltipEl = null;
+/** @type {HTMLElement | null} */
+let contextMenuEl = null;
+/** @type {(() => void) | null} */
+let closeMenuCleanup = null;
 let generation = 0;
 
 // v0.37-fix: the panel refreshes itself so a simulated player or a real LAN
@@ -113,6 +119,7 @@ export function disposeNearbyPanel() {
   panelEl = null;
   tooltipEl?.remove();
   tooltipEl = null;
+  closeNearbyMenu();
 }
 
 function stopNearbyRefresh() {
@@ -200,6 +207,83 @@ function startNearbyRefresh(locId) {
 
 function hideTooltip() {
   tooltipEl?.classList.remove('visible');
+}
+
+function closeNearbyMenu() {
+  contextMenuEl?.remove();
+  contextMenuEl = null;
+  closeMenuCleanup?.();
+  closeMenuCleanup = null;
+}
+
+/**
+ * Right-click menu for another real LAN player in the nearby list.
+ * @param {NearbyActor} actor
+ * @param {number} x
+ * @param {number} y
+ * @param {NearbyOptions} options
+ * @param {HTMLElement} errorEl
+ */
+function openNearbyMenu(actor, x, y, options, errorEl) {
+  closeNearbyMenu();
+  if (!actor.isLan || (!options.onInvitePlayer && !options.onTradePlayer)) return;
+  const menu = document.createElement('div');
+  menu.className = 'nearby-context-menu';
+  menu.setAttribute('role', 'menu');
+  /**
+   * @param {string} className
+   * @param {string} label
+   * @param {(actor: NearbyActor) => Promise<{ ok: boolean, message?: string } | void> | { ok: boolean, message?: string } | void} handler
+   */
+  const addItem = (className, label, handler) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.setAttribute('role', 'menuitem');
+    button.textContent = label;
+    button.addEventListener('click', async (event) => {
+      event.stopPropagation();
+      closeNearbyMenu();
+      errorEl.textContent = '';
+      const result = await handler(actor);
+      if (result && result.message) errorEl.textContent = result.message;
+    });
+    menu.append(button);
+  };
+  if (options.onInvitePlayer) {
+    addItem(
+      'nearby-context-invite',
+      t('ui.location.players.invite_party'),
+      options.onInvitePlayer,
+    );
+  }
+  if (options.onTradePlayer) {
+    addItem(
+      'nearby-context-trade',
+      t('ui.location.players.trade_offer'),
+      options.onTradePlayer,
+    );
+  }
+  menu.style.left = `${Math.max(8, Math.min(window.innerWidth - 190, x))}px`;
+  menu.style.top = `${Math.max(8, Math.min(window.innerHeight - 92, y))}px`;
+  document.body.append(menu);
+  contextMenuEl = menu;
+
+  const onPointer = (/** @type {Event} */ event) => {
+    if (contextMenuEl && event.target instanceof Node && contextMenuEl.contains(event.target)) return;
+    closeNearbyMenu();
+  };
+  const onKey = (/** @type {KeyboardEvent} */ event) => {
+    if (event.key === 'Escape') closeNearbyMenu();
+  };
+  document.addEventListener('pointerdown', onPointer, true);
+  document.addEventListener('keydown', onKey);
+  window.addEventListener('scroll', closeNearbyMenu, true);
+  closeMenuCleanup = () => {
+    document.removeEventListener('pointerdown', onPointer, true);
+    document.removeEventListener('keydown', onKey);
+    window.removeEventListener('scroll', closeNearbyMenu, true);
+  };
 }
 
 function ensureTooltip() {
@@ -441,9 +525,20 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
   if (actor.bounty) {
     tooltip.push(t('ui.location.players.bounty', { reward: actor.bountyReward ?? 0 }));
   }
+  // v1.22: nearby right-click opens a context menu with party invite / trade.
+  if (actor.isLan && (options.onInvitePlayer || options.onTradePlayer)) {
+    row.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      hideTooltip();
+      openNearbyMenu(actor, event.clientX, event.clientY, options, errorEl);
+    });
+  }
   tooltip.push(
     `${t('ui.location.players.meta', { level: actor.level ?? 0 })} · ${status}`,
   );
+  if (actor.isLan && (options.onInvitePlayer || options.onTradePlayer)) {
+    tooltip.push(t('ui.location.players.invite_hint'));
+  }
   row.dataset.tooltip = tooltip.join('\n');
   row.setAttribute('aria-label', tooltip.join('. '));
 
@@ -459,15 +554,14 @@ function buildRow(actor, loc, options, errorEl, reputationByFaction) {
       if (fighting.battle.canJoin && fighting.participant.side === 'player') {
         const help = document.createElement('button');
         help.type = 'button';
-        help.className = 'btn btn-secondary nearby-help';
+        help.className = 'nearby-icon-btn nearby-help';
+        help.title = t('ui.location.players.help');
+        help.setAttribute('aria-label', t('ui.location.players.help'));
         help.append(spriteIcon(
           ['/assets/icons/ui/help.png'],
           '🤝',
           'nearby-help-icon',
         ));
-        const helpLabel = document.createElement('span');
-        helpLabel.textContent = t('ui.location.players.help');
-        help.append(helpLabel);
         help.addEventListener('click', async () => {
           help.disabled = true;
           errorEl.textContent = '';

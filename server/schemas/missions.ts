@@ -72,6 +72,8 @@ export const MissionSchema = z
     maxLevel: z.number().int().min(1),
     // v0.6 enlistment office: military rank required to apply (0 = none).
     minRank: z.number().int().min(0).default(0),
+    // v1.37: generated missions roll hidden enemy roster/count per run.
+    randomized: z.boolean().optional(),
     // Entry fee in army tags.
     fee: z.number().int().min(0),
     // Supplies issued on acceptance and consumed by the operation.

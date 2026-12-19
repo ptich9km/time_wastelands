@@ -25,6 +25,7 @@ const QUALITY_COLORS = {
  * @property {number} [qty]
  * @property {number} [rounds]
  * @property {string | null} [equippedSlot]
+ * @property {string | null} [boundTo]
  * @property {string} [quality]
  * @property {any} [item]
  * @property {any} [baseItem]
@@ -200,7 +201,12 @@ export async function renderBank(root, options = {}) {
       el.append(qty);
     }
     const stats = itemStatsText(entry.item, entry.baseItem);
-    el.title = [itemLabel(entry), `${t('ui.bank.qty')}: ${qty}${conditionText(entry)}`, stats]
+    el.title = [
+      itemLabel(entry),
+      `${t('ui.bank.qty')}: ${qty}${conditionText(entry)}`,
+      entry.boundTo ? t('ui.inventory.detail.bound_to', { name: entry.boundTo }) : '',
+      stats,
+    ]
       .filter(Boolean)
       .join('\n');
     el.addEventListener('click', () => {
@@ -278,6 +284,12 @@ export async function renderBank(root, options = {}) {
     meta.className = 'bank-meta';
     meta.textContent = `${t('ui.bank.qty')}: ${entry.qty ?? 0}${conditionText(entry)}`;
     titleEl.append(name, meta);
+    if (entry.boundTo) {
+      const bound = document.createElement('p');
+      bound.className = 'bank-meta bank-bound';
+      bound.textContent = t('ui.inventory.detail.bound_to', { name: entry.boundTo });
+      titleEl.append(bound);
+    }
     headEl.append(icon, titleEl);
     detail.append(headEl);
 

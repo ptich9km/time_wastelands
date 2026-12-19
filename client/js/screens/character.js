@@ -13,7 +13,7 @@ import { characterPortrait, itemIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
 import { armorTotals, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
-import { setById, setPreviewLines } from '../armor-set-lines.js';
+import { setById, setPreviewEntries } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
 import { renderPerks } from './perks.js';
@@ -112,6 +112,7 @@ import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js
  * @property {string} [itemId]
  * @property {string} [quality]
  * @property {string | null} [equippedSlot]
+ * @property {string | null} [boundTo]
  * @property {{ current: number, max: number, base: number }} [condition]
  * @property {InventoryItem} item
  * @property {InventoryItem} [baseItem]
@@ -665,6 +666,13 @@ export function renderCharacter(root, character, options = {}) {
           `<div class="tooltip-desc">${escapeAttr(t(entry.item.descriptionKey))}</div>`,
         );
       }
+      if (entry.boundTo) {
+        tip.push(
+          `<div class="tooltip-line tooltip-bound">${escapeAttr(
+            t('ui.inventory.detail.bound_to', { name: entry.boundTo }),
+          )}</div>`,
+        );
+      }
       const stats = itemStatsText(entry.item, entry.baseItem);
       if (stats) {
         const tone = statBuffed(entry.item, entry.baseItem)
@@ -690,13 +698,18 @@ export function renderCharacter(root, character, options = {}) {
         const pieces = equippedItems.filter(
           (piece) => piece.setId === entry.item.setId,
         ).length;
-        for (const line of setPreviewLines(
+        for (const entry of setPreviewEntries(
           set,
           armorSets,
           pieces,
           set.items?.length ?? 5,
         )) {
-          tip.push(`<div class="tooltip-set">${escapeAttr(line)}</div>`);
+          const tone = entry.kind === 'tier'
+            ? ` set-tier-${entry.active ? 'active' : 'inactive'}`
+            : ' set-tier-summary';
+          tip.push(
+            `<div class="tooltip-set${tone}">${escapeAttr(entry.text)}</div>`,
+          );
         }
       }
       tip.push(

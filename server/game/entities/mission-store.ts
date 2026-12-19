@@ -7,6 +7,7 @@ import type { MissionStoreOffer } from '../../schemas/mission-store';
 import { getCharacter } from './character';
 import { addItem } from '../../db/inventory-repo';
 import { canFitEntries } from '../items/capacity';
+import { isUniqueItem } from '../items/unique';
 import { getMissionTokens, spendMissionTokens } from './mission-currency';
 
 export type MissionStoreError =
@@ -48,7 +49,8 @@ export function buyMissionStoreOffer(
     if (!spendMissionTokens(db, offer.price)) {
       return { ok: false, error: 'not_enough_tokens' } as const;
     }
-    addItem(db, offer.itemId, offer.qty);
+    const def = gameData.items.items.find((item) => item.id === offer.itemId);
+    addItem(db, offer.itemId, offer.qty, null, [], isUniqueItem(def));
     return { ok: true, offer, tokens: getMissionTokens(db) } as const;
   })();
 }

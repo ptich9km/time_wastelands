@@ -61,6 +61,7 @@ function serializedBank(app: FastifyInstance) {
       itemId: row.itemId,
       qty: row.qty,
       quality,
+      boundTo: row.boundTo,
       rounds: row.rounds,
       durability: row.durability,
       durabilityMax: row.durabilityMax,

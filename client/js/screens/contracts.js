@@ -144,7 +144,9 @@ export async function renderContracts(root, options = {}) {
 
   /** @type {ContractsState | null} */
   let state = null;
-  let contractTab = 'all';
+  // v1.26: open on contracts the character can accept right now; locked
+  // contracts stay visible in the "All" tab with their reason.
+  let contractTab = 'available';
   let contractSearch = '';
   let contractBusy = false;
 
@@ -555,12 +557,6 @@ export async function renderContracts(root, options = {}) {
     const scrollTop = list.scrollTop;
     list.replaceChildren();
     const contracts = state?.contracts ?? [];
-    const relevant = contracts.filter(
-      (/** @type {ContractRow} */ entry) =>
-        entry.status === 'active' ||
-        entry.status === 'cooldown' ||
-        entry.locationId === state?.locationId,
-    );
     /** @param {ContractRow} entry */
     const matchesSearch = (entry) => {
       if (!contractSearch) return true;
@@ -570,10 +566,11 @@ export async function renderContracts(root, options = {}) {
     const tabDefs = [
       { id: 'all', label: t('ui.contract.tab.all'), test: (/** @type {ContractRow} */ entry) => Boolean(entry) },
       { id: 'active', label: t('ui.contract.tab.active'), test: (/** @type {ContractRow} */ entry) => entry.status === 'active' },
-      { id: 'available', label: t('ui.contract.tab.available'), test: (/** @type {ContractRow} */ entry) => entry.status === 'available' },
+      // Only contracts whose conditions are met belong here; locked ones live in "All".
+      { id: 'available', label: t('ui.contract.tab.available'), test: (/** @type {ContractRow} */ entry) => entry.status === 'available' && entry.canAccept === true },
       { id: 'cooldown', label: t('ui.contract.tab.cooldown'), test: (/** @type {ContractRow} */ entry) => entry.status === 'cooldown' },
     ];
-    const searched = relevant.filter(matchesSearch);
+    const searched = contracts.filter(matchesSearch);
     tabsEl.replaceChildren();
     for (const tab of tabDefs) {
       const count = searched.filter(tab.test).length;

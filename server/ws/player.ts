@@ -18,10 +18,53 @@ import {
   serializeInterlude,
 } from '../game/world/interludes';
 
+export interface LobbyInvitePush {
+  lobbyId: string;
+  inviteCode: string;
+  hostName: string;
+  fromCharacterId: number;
+  fromName: string;
+  mode: 'coop' | 'pvp';
+  maxPlayers: number;
+  playersCount: number;
+}
+
+export interface TradeItemPush {
+  inventoryId: number;
+  itemId: string;
+  qty: number;
+  nameKey: string;
+  iconImage?: string | null;
+}
+
+export interface TradeSidePush {
+  characterId: number;
+  name: string;
+  items: TradeItemPush[];
+  money: number;
+  ready: boolean;
+}
+
+export interface TradeSessionPush {
+  id: string;
+  sides: TradeSidePush[];
+  expiresAt: string;
+}
+
+export interface TradeResultPush {
+  tradeId: string;
+  status: 'accepted' | 'declined' | 'expired' | 'failed';
+  byName?: string;
+  reason?: string;
+}
+
 type OutgoingMessage =
   | { type: 'hello'; characterId: number }
   | { type: 'interlude'; offer: unknown }
   | { type: 'interlude:expired'; id: number }
+  | { type: 'lobby:invite'; invite: LobbyInvitePush }
+  | { type: 'trade:update'; session: TradeSessionPush }
+  | { type: 'trade:result'; result: TradeResultPush }
   | { type: 'pong' };
 
 /** How often a connected character is checked for a new card. */
@@ -168,4 +211,12 @@ export function pushToCharacter(
   message: OutgoingMessage,
 ): void {
   for (const ws of clients.get(characterId) ?? []) send(ws, message);
+}
+
+/** True when the character has at least one open /ws/player socket. */
+export function isCharacterConnected(characterId: number): boolean {
+  for (const ws of clients.get(characterId) ?? []) {
+    if (ws.readyState === WebSocket.OPEN) return true;
+  }
+  return false;
 }

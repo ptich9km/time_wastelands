@@ -95,6 +95,8 @@ export interface LobbyViewPlayer {
 
 export interface LobbyView {
   id: string;
+  /** Short 8-character code shown to players (prefix of the full id). */
+  inviteCode: string;
   hostPlayerId: string;
   players: LobbyViewPlayer[];
   status: LobbyStatus;
@@ -164,6 +166,7 @@ export class LobbyStore {
       }));
     return {
       id: lobby.id,
+      inviteCode: lobby.id.slice(0, 8),
       hostPlayerId: lobby.hostPlayerId,
       players,
       status: lobby.status,
@@ -198,6 +201,24 @@ export function ensureLobbyStore(app: FastifyInstance): LobbyStore {
     stores.set(app.server, store);
   }
   return store;
+}
+
+/**
+ * Resolves a full lobby id or a unique invite-code prefix (at least 4 chars,
+ * case-insensitive). Returns undefined when nothing matches or the prefix is
+ * ambiguous.
+ */
+export function resolveLobbyRef(store: LobbyStore, ref: string): Lobby | undefined {
+  const raw = ref.trim();
+  if (!raw) return undefined;
+  const exact = store.lobbies.get(raw);
+  if (exact) return exact;
+  const prefix = raw.toLowerCase();
+  if (prefix.length < 4) return undefined;
+  const matches = [...store.lobbies.values()].filter((lobby) =>
+    lobby.id.toLowerCase().startsWith(prefix),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
 }
 
 interface LobbyClient {
@@ -560,7 +581,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             return;
           }
           const lobbyId = incoming.lobbyId;
-          if (typeof lobbyId !== 'string' || lobbyId.length === 0) {
+          if (typeof lobbyId !== 'string' || lobbyId.trim().length === 0) {
             error(client, 'invalid');
             return;
           }
@@ -569,7 +590,7 @@ export const lobbyWebsocketPlugin: FastifyPluginAsync<LobbyWsOptions> = async (
             error(client, 'invalid');
             return;
           }
-          const lobby = store.lobbies.get(lobbyId);
+          const lobby = resolveLobbyRef(store, lobbyId);
           if (!lobby) {
             error(client, 'not_found');
             return;

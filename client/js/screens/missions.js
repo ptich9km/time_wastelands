@@ -16,6 +16,7 @@ const MISSION_ERRORS = new Set([
   'not_found',
   'level',
   'rank',
+  'cooldown',
   'not_in_location',
   'active_battle',
   'active_mission_run',
@@ -29,6 +30,68 @@ const MISSION_ERRORS = new Set([
   'inventory_full',
   'needs_backpack',
 ]);
+
+/** @type {ReturnType<typeof setInterval> | null} */
+let cooldownTimer = null;
+
+/** @param {string} until @param {number} [now] */
+function cooldownText(until, now = Date.now()) {
+  const remaining = Date.parse(until) - now;
+  if (!Number.isFinite(remaining)) return '';
+  if (remaining <= 0) return t('ui.mission.cooldown_ready');
+  const totalSec = Math.max(1, Math.ceil(remaining / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  const time = h > 0
+    ? t('ui.mission.cooldown_time.hms', { h, m, s })
+    : m > 0
+      ? t('ui.mission.cooldown_time.ms', { m, s })
+      : t('ui.mission.cooldown_time.s', { s });
+  return t('ui.mission.cooldown_remaining', { time });
+}
+
+function stopCooldownTimer() {
+  if (cooldownTimer !== null) {
+    clearInterval(cooldownTimer);
+    cooldownTimer = null;
+  }
+}
+
+/** Stops the live cooldown countdown when leaving the missions screen. */
+export function disposeMissionsScreen() {
+  stopCooldownTimer();
+}
+
+/** @param {HTMLElement} scope */
+function startCooldownTimer(scope) {
+  stopCooldownTimer();
+  const nodes = () => [...scope.querySelectorAll('.mission-cooldown[data-cooldown-until]')];
+  const active = () =>
+    nodes().some((node) => {
+      const el = /** @type {HTMLElement} */ (node);
+      return Date.parse(el.dataset.cooldownUntil ?? '') > Date.now();
+    });
+  if (!active()) return;
+  const tick = () => {
+    if (!scope.isConnected) {
+      stopCooldownTimer();
+      return;
+    }
+    let any = false;
+    for (const node of nodes()) {
+      const el = /** @type {HTMLElement} */ (node);
+      const until = el.dataset.cooldownUntil ?? '';
+      const remaining = Date.parse(until) - Date.now();
+      el.textContent = cooldownText(until);
+      el.classList.toggle('ready', remaining <= 0);
+      if (remaining > 0) any = true;
+    }
+    if (!any) stopCooldownTimer();
+  };
+  tick();
+  cooldownTimer = setInterval(tick, 1000);
+}
 
 /** @param {string | null | undefined} code */
 function missionErrorText(code) {
@@ -125,6 +188,7 @@ function roomRow(mission, index, currentRoom, passed) {
  * @param {{ onBack?: (locationId?: string) => void, onBattle?: (battleId: string) => void, onCharacterUpdated?: (character: any) => void }} [options]
  */
 export async function renderMissions(container, options = {}) {
+  stopCooldownTimer();
   /** @type {any} */
   let payload = null;
   /** @type {any} */
@@ -247,6 +311,9 @@ export async function renderMissions(container, options = {}) {
 
     const metaParts = [
       t('ui.mission.level', { min: mission.minLevel, max: mission.maxLevel }),
+      mission.scaledToLevel
+        ? t('ui.mission.scaled_to', { level: mission.scaledToLevel })
+        : null,
       mission.minRank > 0 ? t('ui.mission.rank', { rank: mission.minRank }) : null,
       mission.fee > 0 ? t('ui.mission.fee', { fee: mission.fee }) : t('ui.mission.fee_free'),
       t('ui.mission.rooms', { count: mission.roomsCount }),
@@ -280,6 +347,11 @@ export async function renderMissions(container, options = {}) {
     }
     if (mission.completions > 0 && mission.rewards.perkPoints > 0) {
       card.append(el('p', 'mission-kit', t('ui.mission.reward.first_done')));
+    }
+    if (mission.cooldownUntil) {
+      const cooldown = el('p', 'mission-cooldown', cooldownText(mission.cooldownUntil));
+      cooldown.dataset.cooldownUntil = mission.cooldownUntil;
+      card.append(cooldown);
     }
     if (!mission.canAccept) {
       const reason = el('p', 'mission-lock-reason', missionErrorText(mission.reason));
@@ -399,6 +471,7 @@ export async function renderMissions(container, options = {}) {
     else renderList();
     missionsSection.scrollTop = scrollTop;
     renderActions();
+    startCooldownTimer(wrap);
   }
 
   async function load() {

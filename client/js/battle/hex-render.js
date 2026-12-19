@@ -124,6 +124,7 @@ import { t } from '../i18n.js';
  * @property {number} [hexSize]
  * @property {Record<string, any>} [context]
  * @property {string | number} seed
+ * @property {string | null} [localPlayerId]
  * @property {(hex: Hex, event: MouseEvent) => void} [onHexClick]
  * @property {(hex: Hex | null) => void} [onHexHover]
  */
@@ -561,17 +562,41 @@ export function hexRender(container, params) {
   // loop writes the current frame onto the live <image> node instead of
   // triggering another redraw.
   const ANIM_TICK_MS = 100;
-  const playerAnim = {
-    clip: 'idle',
-    frame: 0,
-    accum: 0,
-    base: 'idle',
-    oneShot: false,
-    facing: 1,
-    stanceFacing: 1,
-    dir: 'player',
-    dead: false,
-  };
+  /**
+   * @typedef {object} PlayerAnimState
+   * @property {string} clip
+   * @property {number} frame
+   * @property {number} accum
+   * @property {string} base
+   * @property {boolean} oneShot
+   * @property {number} facing
+   * @property {number} stanceFacing
+   * @property {string} dir
+   * @property {boolean} dead
+   */
+  // Every player participant (host and joined LAN allies) owns its own
+  // animation state; one shared state made two tokens replay each other's clips.
+  /** @type {Map<string, PlayerAnimState>} */
+  const playerAnims = new Map();
+  /** @param {string} participantId @returns {PlayerAnimState} */
+  function ensurePlayerAnim(participantId) {
+    let anim = playerAnims.get(participantId);
+    if (!anim) {
+      anim = {
+        clip: 'idle',
+        frame: 0,
+        accum: 0,
+        base: 'idle',
+        oneShot: false,
+        facing: 1,
+        stanceFacing: 1,
+        dir: 'player',
+        dead: false,
+      };
+      playerAnims.set(participantId, anim);
+    }
+    return anim;
+  }
   /** @type {ReturnType<typeof setInterval> | null} */
   let animTimer = null;
   let animLast = 0;
@@ -598,12 +623,13 @@ export function hexRender(container, params) {
       }
     }, SPRITE_FRAME_MS);
   }
-  // v0.5: the player token tweens from the previous hex to the new one. Without
-  // this the server state redraw makes every move look like a teleport.
-  /** @type {{q: number, r: number} | null} */
-  let lastPlayerHex = null;
-  /** @type {number | null} */
-  let playerMoveRaf = null;
+  // v0.5: each player token tweens from its own previous hex to the new one.
+  // One shared "lastPlayerHex" made two players animate between each other's
+  // positions on every redraw after a LAN player joined.
+  /** @type {Map<string, Hex>} */
+  const lastPlayerHexById = new Map();
+  /** @type {Map<string, number>} */
+  const playerMoveRafs = new Map();
   // v0.5: enemy-turn routes. Humanoid NPCs walk along the route; monsters are
   // placed at the destination immediately, but both leave a visible trail.
   /** @type {Map<string, number>} */
@@ -1054,25 +1080,42 @@ export function hexRender(container, params) {
     }
   }
 
-  function playerImage() {
+  /** @param {string} participantId */
+  function playerImage(participantId) {
     return /** @type {SVGImageElement | null} */ (
-      svg.querySelector('.participant.player .player-sprite')
+      svg.querySelector(
+        `.participant[data-participant="${participantId}"] .player-sprite`,
+      )
     );
   }
 
-  function applyPlayerFrame() {
-    const image = playerImage();
-    if (!image) return;
-    image.setAttribute('href', playerFrameUrl(playerAnim.clip, playerAnim.frame, playerAnim.dir));
-    if (playerAnim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+  /** @param {string} participantId */
+  function applyPlayerFrame(participantId) {
+    const anim = playerAnims.get(participantId);
+    const image = playerImage(participantId);
+    if (!anim || !image) return;
+    image.setAttribute('href', playerFrameUrl(anim.clip, anim.frame, anim.dir));
+    if (anim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
     else image.removeAttribute('transform');
   }
 
-  function stopPlayerMove() {
-    if (playerMoveRaf !== null) {
-      cancelAnimationFrame(playerMoveRaf);
-      playerMoveRaf = null;
-    }
+  /** @returns {string | null} */
+  function localPlayerId() {
+    if (current.localPlayerId) return current.localPlayerId;
+    return (current.participants ?? []).find((p) => p.kind === 'player')?.id ?? null;
+  }
+
+  /** @param {string} participantId */
+  function stopPlayerMove(participantId) {
+    const raf = playerMoveRafs.get(participantId);
+    if (raf === undefined) return;
+    cancelAnimationFrame(raf);
+    playerMoveRafs.delete(participantId);
+  }
+
+  function stopPlayerMoves() {
+    for (const raf of playerMoveRafs.values()) cancelAnimationFrame(raf);
+    playerMoveRafs.clear();
   }
 
   function stopMobMoves() {
@@ -1186,7 +1229,8 @@ export function hexRender(container, params) {
    * @param {number} duration
    */
   function animateTokenMove(group, from, to, duration) {
-    stopPlayerMove();
+    const id = /** @type {string | undefined} */ (group.dataset?.participant);
+    if (id) stopPlayerMove(id);
     if (typeof requestAnimationFrame !== 'function') return;
     group.setAttribute('transform', `translate(${from.x},${from.y})`);
     const start = performance.now();
@@ -1197,12 +1241,13 @@ export function hexRender(container, params) {
       const y = from.y + (to.y - from.y) * p;
       group.setAttribute('transform', `translate(${x},${y})`);
       if (p < 1) {
-        playerMoveRaf = requestAnimationFrame(step);
-      } else {
-        playerMoveRaf = null;
+        if (id) playerMoveRafs.set(id, requestAnimationFrame(step));
+      } else if (id) {
+        playerMoveRafs.delete(id);
       }
     };
-    playerMoveRaf = requestAnimationFrame(step);
+    const raf = requestAnimationFrame(step);
+    if (id) playerMoveRafs.set(id, raf);
   }
 
   /**
@@ -1242,46 +1287,52 @@ export function hexRender(container, params) {
     mobMoveRafs.set(id, requestAnimationFrame(step));
   }
 
-  function resetPlayerClip() {
-    if (playerAnim.dead) return;
-    playerAnim.oneShot = false;
-    playerAnim.clip = playerAnim.base;
-    playerAnim.frame = 0;
-    playerAnim.accum = 0;
-    playerAnim.facing = playerAnim.stanceFacing;
-    applyPlayerFrame();
+  /** @param {string | null} [participantId] */
+  function resetPlayerClip(participantId = null) {
+    const id = participantId ?? localPlayerId();
+    if (!id) return;
+    const anim = playerAnims.get(id);
+    if (!anim || anim.dead) return;
+    anim.oneShot = false;
+    anim.clip = anim.base;
+    anim.frame = 0;
+    anim.accum = 0;
+    anim.facing = anim.stanceFacing;
+    applyPlayerFrame(id);
   }
 
   function animTick() {
     const now = Date.now();
     const elapsed = animLast ? now - animLast : ANIM_TICK_MS;
     animLast = now;
-    const clip = playerClipFor(playerAnim.dir, playerAnim.clip);
-    playerAnim.accum += elapsed;
-    const step = 1000 / clip.fps;
-    if (playerAnim.accum < step) return;
-    playerAnim.accum = Math.min(playerAnim.accum - step, step);
-    if (playerAnim.oneShot) {
-      if (playerAnim.dead && playerAnim.frame >= clip.frames - 1) {
-        playerAnim.frame = clip.frames - 1;
-      } else {
-        playerAnim.frame += 1;
-        if (playerAnim.frame >= clip.frames) {
-          if (playerAnim.dead) {
-            playerAnim.frame = clip.frames - 1;
-          } else {
-            playerAnim.oneShot = false;
-            playerAnim.clip = playerAnim.base;
-            playerAnim.frame = 0;
-            playerAnim.accum = 0;
-            playerAnim.facing = playerAnim.stanceFacing;
+    for (const [id, anim] of playerAnims) {
+      const clip = playerClipFor(anim.dir, anim.clip);
+      anim.accum += elapsed;
+      const step = 1000 / clip.fps;
+      if (anim.accum < step) continue;
+      anim.accum = Math.min(anim.accum - step, step);
+      if (anim.oneShot) {
+        if (anim.dead && anim.frame >= clip.frames - 1) {
+          anim.frame = clip.frames - 1;
+        } else {
+          anim.frame += 1;
+          if (anim.frame >= clip.frames) {
+            if (anim.dead) {
+              anim.frame = clip.frames - 1;
+            } else {
+              anim.oneShot = false;
+              anim.clip = anim.base;
+              anim.frame = 0;
+              anim.accum = 0;
+              anim.facing = anim.stanceFacing;
+            }
           }
         }
+      } else {
+        anim.frame = (anim.frame + 1) % clip.frames;
       }
-    } else {
-      playerAnim.frame = (playerAnim.frame + 1) % clip.frames;
+      applyPlayerFrame(id);
     }
-    applyPlayerFrame();
   }
 
   function ensureAnimTimer() {
@@ -1299,15 +1350,19 @@ export function hexRender(container, params) {
   /**
    * @param {string} name
    * @param {number | null} [facingSign]
+   * @param {string | null} [participantId]
    */
-  function playPlayerClip(name, facingSign = null) {
-    if (playerAnim.dead) return;
-    playerAnim.clip = name;
-    playerAnim.frame = 0;
-    playerAnim.accum = 0;
-    playerAnim.oneShot = true;
-    if (facingSign !== null) playerAnim.facing = facingSign < 0 ? -1 : 1;
-    applyPlayerFrame();
+  function playPlayerClip(name, facingSign = null, participantId = null) {
+    const id = participantId ?? localPlayerId();
+    if (!id) return;
+    const anim = ensurePlayerAnim(id);
+    if (anim.dead) return;
+    anim.clip = name;
+    anim.frame = 0;
+    anim.accum = 0;
+    anim.oneShot = true;
+    if (facingSign !== null) anim.facing = facingSign < 0 ? -1 : 1;
+    applyPlayerFrame(id);
   }
 
   /**
@@ -1341,7 +1396,7 @@ export function hexRender(container, params) {
   function draw() {
     const { map, participants, areas = [], highlight = {}, hexSize = 28 } = current;
     currentHexSize = hexSize;
-    stopPlayerMove();
+    stopPlayerMoves();
     stopMobMoves();
 
     // Lay out all hexes and compute the bounding box.
@@ -1779,28 +1834,29 @@ export function hexRender(container, params) {
         // v1.04fix: faction skin art belongs to faction NPCs/patrols; the
         // player keeps the normal gender/armor-class sheets.
         const dir = playerSpriteDir(p.gender, p.armorClass);
-        playerAnim.base = basePlayerClip(p.position);
-        playerAnim.dir = dir;
-        playerAnim.stanceFacing = mirrorsFacing(p.facing) ? -1 : 1;
+        const anim = ensurePlayerAnim(p.id);
+        anim.base = basePlayerClip(p.position);
+        anim.dir = dir;
+        anim.stanceFacing = mirrorsFacing(p.facing) ? -1 : 1;
         const canShowDeath = playerHasDeath(dir);
         if (p.hp <= 0 && canShowDeath) {
-          playerAnim.dead = true;
-          playerAnim.oneShot = true;
-          if (playerAnim.clip !== 'death') {
-            playerAnim.clip = 'death';
-            playerAnim.frame = 0;
-            playerAnim.accum = 0;
-            playerAnim.facing = playerAnim.stanceFacing;
+          anim.dead = true;
+          anim.oneShot = true;
+          if (anim.clip !== 'death') {
+            anim.clip = 'death';
+            anim.frame = 0;
+            anim.accum = 0;
+            anim.facing = anim.stanceFacing;
           }
         } else {
-          playerAnim.dead = false;
-          if (!playerAnim.oneShot) {
-            if (playerAnim.clip !== playerAnim.base) {
-              playerAnim.clip = playerAnim.base;
-              playerAnim.frame = 0;
-              playerAnim.accum = 0;
+          anim.dead = false;
+          if (!anim.oneShot) {
+            if (anim.clip !== anim.base) {
+              anim.clip = anim.base;
+              anim.frame = 0;
+              anim.accum = 0;
             }
-            playerAnim.facing = playerAnim.stanceFacing;
+            anim.facing = anim.stanceFacing;
           }
         }
         const size = hexSize * 1.15;
@@ -1814,17 +1870,18 @@ export function hexRender(container, params) {
         });
         image.setAttribute(
           'href',
-          playerFrameUrl(playerAnim.clip, playerAnim.frame, playerAnim.dir),
+          playerFrameUrl(anim.clip, anim.frame, anim.dir),
         );
-        if (playerAnim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
+        if (anim.facing < 0) image.setAttribute('transform', 'scale(-1,1)');
         g.append(image);
         ensureAnimTimer();
 
-        const movedFrom = lastPlayerHex &&
-          (lastPlayerHex.q !== p.hex.q || lastPlayerHex.r !== p.hex.r)
-          ? lastPlayerHex
+        const previousHex = lastPlayerHexById.get(p.id);
+        const movedFrom = previousHex &&
+          (previousHex.q !== p.hex.q || previousHex.r !== p.hex.r)
+          ? previousHex
           : null;
-        lastPlayerHex = { q: p.hex.q, r: p.hex.r };
+        lastPlayerHexById.set(p.id, { q: p.hex.q, r: p.hex.r });
         if (movedFrom) {
           animateTokenMove(g, pixelOf(movedFrom, hexSize), center, PLAYER_MOVE_MS);
         }
@@ -2721,7 +2778,7 @@ export function hexRender(container, params) {
         if (controller.timer !== null) clearInterval(controller.timer);
       }
       mobControllers.clear();
-      stopPlayerMove();
+      stopPlayerMoves();
       stopMobMoves();
       svg.removeEventListener('click', onClick);
       svg.removeEventListener('mouseover', onOver);

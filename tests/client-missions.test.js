@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 // v0.6: enlistment-office screen — mission list, application and room progress.
 
-import { describe, it, expect, beforeAll, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -20,7 +20,7 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
 
 import * as api from '../client/js/api.js';
 import { setLang, t } from '../client/js/i18n.js';
-import { renderMissions } from '../client/js/screens/missions.js';
+import { disposeMissionsScreen, renderMissions } from '../client/js/screens/missions.js';
 
 const ROOT = path.resolve(__dirname, '..');
 const RU = JSON.parse(readFileSync(path.join(ROOT, 'data', 'i18n', 'ru.json'), 'utf8'));
@@ -44,6 +44,7 @@ const MISSION = {
   kit: [{ itemId: 'medkit', qty: 1 }],
   rewards: { money: 50, reputation: 10, perkPoints: 1, items: [] },
   completions: 0,
+  scaledToLevel: 4,
   canAccept: true,
 };
 
@@ -76,6 +77,10 @@ beforeEach(() => {
   });
 });
 
+afterEach(() => {
+  disposeMissionsScreen();
+});
+
 describe('missions screen', () => {
   it('lists only the missions of the current office with rewards and fee', async () => {
     api.getMissions.mockResolvedValue({
@@ -97,6 +102,7 @@ describe('missions screen', () => {
     expect(text).toContain(t('mission.clear_ash_road.name'));
     expect(text).toContain(t('ui.mission.fee', { fee: 10 }));
     expect(text).toContain(t('ui.mission.level', { min: 2, max: 4 }));
+    expect(text).toContain(t('ui.mission.scaled_to', { level: 4 }));
     expect(text).toContain(t('ui.mission.reward.money', { money: 50 }));
     expect(text).toContain(t('ui.mission.reward.perk', { points: 1 }));
     const accept = cards[0].querySelector('button');
@@ -247,5 +253,35 @@ describe('missions screen', () => {
 
     expect(api.missionNext).toHaveBeenCalled();
     expect(onBattle).toHaveBeenCalledWith('battle-1');
+  });
+
+  it('shows the remaining cooldown time on a cooling mission', async () => {
+    const cooldownUntil = new Date(Date.now() + 2 * 60 * 60_000).toISOString();
+    api.getMissions.mockResolvedValue({
+      status: 200,
+      data: {
+        officeLocationId: 'zarya',
+        missions: [
+          {
+            ...MISSION,
+            canAccept: false,
+            reason: 'cooldown',
+            cooldownUntil,
+          },
+        ],
+        run: null,
+        latestRun: null,
+      },
+    });
+    await renderMissions(root, {});
+    await settle();
+    const cooldown = root.querySelector('.mission-cooldown');
+    expect(cooldown).toBeTruthy();
+    expect(cooldown.dataset.cooldownUntil).toBe(cooldownUntil);
+    expect(cooldown.textContent).toMatch(/Откат миссии: осталось/);
+    expect(cooldown.textContent).toMatch(/\d+ ч \d+ мин \d+ с/);
+    expect(root.querySelector('.mission-lock-reason')?.textContent).toBe(
+      t('ui.mission.error.cooldown'),
+    );
   });
 });

@@ -316,6 +316,15 @@ export function openDb(dbFile: string): Database.Database {
   if (!inventoryColumns.has('quality')) {
     db.exec("ALTER TABLE inventory ADD COLUMN quality TEXT NOT NULL DEFAULT 'common'");
   }
+  if (!inventoryColumns.has('bound_to')) {
+    db.exec('ALTER TABLE inventory ADD COLUMN bound_to TEXT NULL');
+  }
+  // Existing equipped gear is already owned by the character that wears it.
+  db.exec(
+    `UPDATE inventory
+     SET bound_to = (SELECT name FROM characters WHERE characters.id = inventory.character_id)
+     WHERE equipped_slot IS NOT NULL AND bound_to IS NULL`,
+  );
 
   const bankColumns = new Set(
     (db.prepare("PRAGMA table_info('bank_items')").all() as { name: string }[]).map(
@@ -327,6 +336,9 @@ export function openDb(dbFile: string): Database.Database {
   }
   if (bankColumns.size > 0 && !bankColumns.has('upgrade_damage')) {
     db.exec('ALTER TABLE bank_items ADD COLUMN upgrade_damage INTEGER NOT NULL DEFAULT 0');
+  }
+  if (bankColumns.size > 0 && !bankColumns.has('bound_to')) {
+    db.exec('ALTER TABLE bank_items ADD COLUMN bound_to TEXT NULL');
   }
 
   const actorColumns = new Set(

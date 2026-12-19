@@ -389,6 +389,7 @@ export const BattleContextSchema = z.object({
   missionObjectiveRounds: z.number().int().min(1).optional(),
   // v0.66: assassinate operations start with unaware enemies and visible aggro
   // radii; the player may sneak to the target instead of clearing the field.
+  missionScaleDelta: z.number().int().min(0).optional(),
   missionStealth: z.boolean().optional(),
   // v0.6 economy: a won caravan battle pays the carried item once.
   caravanId: z.number().int().min(1).optional(),

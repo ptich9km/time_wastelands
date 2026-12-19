@@ -7,6 +7,16 @@ import type { Quest } from '../schemas/quests';
 import { onItemAdded } from '../game/entities/quest';
 import { activeCharacterId } from './context';
 import { normalizeQuality, type ItemQuality } from '../game/items/quality';
+import { ammoRoundCount, splitAmmoRounds } from '../game/items/ammo';
+import { isUniqueItem } from '../game/items/unique';
+import { getFoodBuffBonuses } from '../game/entities/food-buffs';
+import { getArmorSetBonuses } from '../game/entities/armor-set';
+import {
+  computeEffectiveStatTotals,
+  equippedStatBonuses,
+} from '../game/items/stat-bonuses';
+import type { ArmorSetsFile } from '../schemas/armor-sets';
+import type { StatBonusKey } from '../schemas/items';
 
 export const EQUIP_SLOTS = ['weapon', 'head', 'torso', 'jacket', 'legs', 'boots', 'backpack'] as const;
 export type EquipSlot = (typeof EQUIP_SLOTS)[number];
@@ -26,6 +36,8 @@ export interface InventoryRow {
   rounds: number;
   // v0.6: common | blue | yellow | purple, instance-only.
   quality: ItemQuality;
+  // v1.40: soulbound owner name; null while unbound.
+  boundTo: string | null;
 }
 
 export interface InventoryInstanceMeta {
@@ -37,6 +49,7 @@ export interface InventoryInstanceMeta {
   upgradeDamage?: number;
   rounds?: number;
   quality?: ItemQuality;
+  boundTo?: string | null;
 }
 
 export interface EquippedEntry {
@@ -69,11 +82,12 @@ interface Row {
   upgrade_damage: number;
   rounds: number;
   quality?: string | null;
+  bound_to?: string | null;
 }
 
 const SELECT_SQL =
   `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
    FROM inventory WHERE character_id = ? ORDER BY id`;
 
 function toRow(r: Row): InventoryRow {
@@ -90,6 +104,7 @@ function toRow(r: Row): InventoryRow {
     upgradeDamage: r.upgrade_damage,
     rounds: r.rounds ?? 0,
     quality: normalizeQuality(r.quality),
+    boundTo: r.bound_to ?? null,
   };
 }
 
@@ -120,6 +135,16 @@ export function addItem(
   // v0.6: instance quality; crafted/shop callers omit it and get common.
   quality: ItemQuality = 'common',
 ): InventoryRow {
+  // Unique gear is always one row per physical item. Callers may hand us an
+  // aggregated quantity (for example two mobs dropping the same boots);
+  // split it instead of creating a single row with qty > 1.
+  if (unique && qty > 1) {
+    const first = addItem(db, itemId, 1, equippedSlot, quests, true, quality);
+    for (let i = 1; i < qty; i += 1) {
+      addItem(db, itemId, 1, null, [], true, quality);
+    }
+    return first;
+  }
   let row: InventoryRow;
   const characterId = activeCharacterId(db);
   if (equippedSlot === null && !unique) {
@@ -134,7 +159,7 @@ export function addItem(
         db
           .prepare(
             `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                    upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+                    upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
              FROM inventory WHERE id = ?`,
           )
           .get(existing.id) as Row,
@@ -152,7 +177,7 @@ export function addItem(
     db
       .prepare(
         `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
          FROM inventory WHERE id = ?`,
       )
       .get(res.lastInsertRowid) as Row,
@@ -178,8 +203,8 @@ export function addItemInstance(
     .prepare(
       `INSERT INTO inventory
          (character_id, item_id, qty, equipped_slot, durability, durability_max,
-          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality)
-       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)`,
+          upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to)
+       VALUES (?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       characterId,
@@ -193,18 +218,85 @@ export function addItemInstance(
       meta.upgradeDamage ?? 0,
       meta.rounds ?? 0,
       normalizeQuality(meta.quality),
+      meta.boundTo ?? null,
     );
   const row = toRow(
     db
       .prepare(
         `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
          FROM inventory WHERE id = ?`,
       )
       .get(res.lastInsertRowid) as Row,
   );
   if (quests.length > 0) onItemAdded(db, itemId, qty, quests);
   return row;
+}
+
+/**
+ * Adds an item with instance metadata, merging non-unique stackable goods
+ * (consumables, materials, ammo, throwables, recipes) into an existing
+ * unequipped stack of the same quality. Unique gear (weapons, armor,
+ * backpacks) and rows with custom durability/upgrades always stay separate.
+ * Ammo merges loose rounds instead of just summing pack counts.
+ */
+export function addItemWithMeta(
+  db: Database.Database,
+  item: Item,
+  qty: number,
+  meta: InventoryInstanceMeta = {},
+  quests: Quest[] = [],
+): InventoryRow {
+  const quality = normalizeQuality(meta.quality);
+  const unique = isUniqueItem(item);
+  const hasInstanceFields =
+    meta.durability != null ||
+    meta.durabilityMax != null ||
+    (meta.upgradeAccuracy ?? 0) > 0 ||
+    (meta.upgradeMagazine ?? 0) > 0 ||
+    (meta.upgradeRange ?? 0) > 0 ||
+    (meta.upgradeDamage ?? 0) > 0;
+  if (unique || hasInstanceFields) {
+    return addItemInstance(db, item.id, qty, { ...meta, quality }, quests);
+  }
+  const characterId = activeCharacterId(db);
+  const existing = db
+    .prepare(
+      `SELECT id FROM inventory
+       WHERE character_id = ? AND item_id = ? AND equipped_slot IS NULL AND quality = ?
+       ORDER BY id LIMIT 1`,
+    )
+    .get(characterId, item.id, quality) as { id: number } | undefined;
+  if (!existing) {
+    return addItemInstance(db, item.id, qty, { ...meta, quality }, quests);
+  }
+  if (item.type === 'ammo') {
+    const roundsPerPack = item.charges;
+    const current = db
+      .prepare('SELECT id, qty, rounds FROM inventory WHERE id = ?')
+      .get(existing.id) as { id: number; qty: number; rounds: number };
+    const total =
+      ammoRoundCount(current, roundsPerPack) +
+      ammoRoundCount({ qty, rounds: meta.rounds ?? 0 }, roundsPerPack);
+    const split = splitAmmoRounds(total, roundsPerPack);
+    db.prepare('UPDATE inventory SET qty = ?, rounds = ? WHERE id = ?').run(
+      split.qty,
+      split.rounds,
+      existing.id,
+    );
+  } else {
+    db.prepare('UPDATE inventory SET qty = qty + ? WHERE id = ?').run(qty, existing.id);
+  }
+  if (quests.length > 0) onItemAdded(db, item.id, qty, quests);
+  return toRow(
+    db
+      .prepare(
+        `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
+                upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
+         FROM inventory WHERE id = ?`,
+      )
+      .get(existing.id) as Row,
+  );
 }
 
 // Decreases qty; removes the row when it reaches zero.
@@ -275,7 +367,11 @@ export function consumeItem(db: Database.Database, itemId: string, qty: number):
 }
 
 // Requirement check for weapon/armor against the character's stats.
-export function canEquip(character: Character, item: Item): EquipCheck {
+export function canEquip(
+  character: Character,
+  item: Item,
+  effectiveStats?: Partial<Record<StatBonusKey, number>>,
+): EquipCheck {
   if (item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack') {
     return { ok: false, missing: { not_equippable: true } };
   }
@@ -284,7 +380,11 @@ export function canEquip(character: Character, item: Item): EquipCheck {
   for (const key of ['level', 'str', 'agi', 'int', 'end', 'per', 'intel']) {
     const need = req[key];
     if (typeof need !== 'number') continue;
-    const have = (character as unknown as Record<string, number>)[key];
+    const raw = (character as unknown as Record<string, number>)[key];
+    const have =
+      key === 'level'
+        ? raw
+        : (effectiveStats?.[key as StatBonusKey] ?? raw);
     if (have < need) missing[key] = { need, have };
   }
   const profession = req.profession;
@@ -305,19 +405,36 @@ export function equipItem(
   db: Database.Database,
   character: Character,
   inventoryId: number,
-  gameData: { items: { items: Item[] } },
+  gameData: { items: { items: Item[] }; armorSets?: ArmorSetsFile },
 ): EquipResult {
   const row = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
        FROM inventory WHERE id = ? AND character_id = ?`,
     )
     .get(inventoryId, activeCharacterId(db)) as Row | undefined;
   if (!row) return { ok: false, error: 'not_found' };
   const item = getItemById(gameData, row.item_id);
   if (!item) return { ok: false, error: 'not_found' };
-  const check = canEquip(character, item);
+  // Effective stats include current equipment, armor sets and food; otherwise
+  // a piece that itself grants AGI could never be swapped for a pistol.
+  const equippedBefore = getEquipped(db);
+  const gear = equippedStatBonuses(equippedBefore, gameData.items.items);
+  const setBonuses = getArmorSetBonuses(db, gameData.armorSets, equippedBefore);
+  const foodBuff = getFoodBuffBonuses(
+    db,
+    character.id,
+    gameData.items.items,
+    Date.now(),
+  );
+  const { stats: effectiveStats } = computeEffectiveStatTotals(
+    character,
+    gear,
+    setBonuses.stats,
+    foodBuff.stats,
+  );
+  const check = canEquip(character, item, effectiveStats);
   if (!check.ok) {
     if ('not_equippable' in check.missing) return { ok: false, error: 'not_equippable' };
     return { ok: false, error: 'requirements_not_met', missing: check.missing as Record<string, { need: number; have: number }> };
@@ -332,12 +449,22 @@ export function equipItem(
   const characterId = activeCharacterId(db);
   const apply = db.transaction(() => {
     db.prepare(
-      'UPDATE inventory SET equipped_slot = NULL WHERE character_id = ? AND equipped_slot = ?',
-    ).run(characterId, slot);
-    db.prepare('UPDATE inventory SET equipped_slot = ? WHERE id = ?').run(slot, inventoryId);
+      `UPDATE inventory SET equipped_slot = NULL, bound_to = COALESCE(bound_to, ?)
+       WHERE character_id = ? AND equipped_slot = ?`,
+    ).run(character.name, characterId, slot);
+    db.prepare(
+      'UPDATE inventory SET equipped_slot = ?, bound_to = COALESCE(bound_to, ?) WHERE id = ?',
+    ).run(slot, character.name, inventoryId);
   });
   apply();
-  return { ok: true, row: toRow({ ...row, equipped_slot: slot }) };
+  return {
+    ok: true,
+    row: toRow({
+      ...row,
+      equipped_slot: slot,
+      bound_to: row.bound_to ?? character.name,
+    }),
+  };
 }
 
 export function unequipItem(
@@ -357,7 +484,7 @@ export function getEquipped(db: Database.Database): EquippedEntry[] {
   const rows = db
     .prepare(
       `SELECT id, item_id, qty, equipped_slot, durability, durability_max,
-              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality
+              upgrade_accuracy, upgrade_magazine, upgrade_range, upgrade_damage, rounds, quality, bound_to
        FROM inventory
        WHERE character_id = ? AND equipped_slot IS NOT NULL`,
     )

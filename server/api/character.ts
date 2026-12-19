@@ -23,8 +23,7 @@ import { getArmorSetBonuses, resolveArmorClass } from '../game/entities/armor-se
 import { getProfessionRankView } from '../game/entities/profession-rank';
 import { getEquipped } from '../db/inventory-repo';
 import { getActiveBattleForParticipant } from '../db/battle-repo';
-import { equippedStatBonuses } from '../game/items/stat-bonuses';
-import { getFoodBuffBonuses } from '../game/entities/food-buffs';
+import { getCharacterStatsView } from '../game/entities/character-stats';
 import { applyOnlineRegen } from '../game/entities/regeneration';
 import {
   collectTerritoryIncome,
@@ -101,35 +100,15 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.perks?.perks ?? [],
     );
-    const gear = equippedStatBonuses(
-      getEquipped(app.db),
-      app.gameData.items?.items ?? [],
-    );
     // v0.70: active cooked-food buff (one at a time, real-time expiry).
     const allItems = app.gameData.items?.items ?? [];
-    const foodBuff = getFoodBuffBonuses(app.db, character.id, allItems, Date.now());
-    const foodStats = foodBuff.stats;
-    const stats = {
-      str: character.str + gear.str + (setBonuses.stats.str ?? 0) + foodStats.str,
-      agi: character.agi + gear.agi + (setBonuses.stats.agi ?? 0) + foodStats.agi,
-      int: character.int + gear.int + (setBonuses.stats.int ?? 0) + foodStats.int,
-      end: character.end + gear.end + (setBonuses.stats.end ?? 0) + foodStats.end,
-      per: character.per + gear.per + (setBonuses.stats.per ?? 0) + foodStats.per,
-      intel: character.intel + gear.intel + (setBonuses.stats.intel ?? 0) + foodStats.intel,
-    };
-    const statBreakdown = Object.fromEntries(
-      (['str', 'agi', 'int', 'end', 'per', 'intel'] as const).map((key) => [
-        key,
-        {
-          base: character[key],
-          equipment: gear[key],
-          armorSet: setBonuses.stats[key] ?? 0,
-          food: foodStats[key],
-          profession: 0,
-          total: stats[key],
-        },
-      ]),
+    const statsView = getCharacterStatsView(
+      app.db,
+      character,
+      app.gameData,
+      Date.now(),
     );
+    const { gear, foodBuff, stats, statBreakdown } = statsView;
     const hpDelta = calcHpMax(stats.end) - calcHpMax(character.end);
     const apDelta = calcApMax(stats.end) - calcApMax(character.end);
     const hpBase = calcHpMax(character.end);

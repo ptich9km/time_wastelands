@@ -166,9 +166,13 @@ function requirementText(requirements) {
  * @param {any} requirements */
 function requirementsMet(character, requirements) {
   for (const [key, need] of Object.entries(requirements ?? {})) {
+    if (typeof need !== 'number') continue;
     const value = key === 'level'
       ? (character.level ?? 0)
-      : (character.statBreakdown?.[key]?.base ?? character.stats?.[key] ?? 0);
+      : (character.statBreakdown?.[key]?.total
+          ?? character.stats?.[key]
+          ?? character[key]
+          ?? 0);
     if (value < Number(need)) return false;
   }
   return true;
@@ -532,6 +536,7 @@ export function renderShop(root, shopId, options) {
   function sellableRows() {
     return inventory.filter((row) => {
       if (row.equippedSlot) return false;
+      if (row.boundTo || row.item?.tags?.includes('bound')) return false;
       const rounds = ammoRounds(row);
       return rounds === null || rounds > 0;
     });

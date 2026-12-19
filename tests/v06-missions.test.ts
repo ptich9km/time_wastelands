@@ -20,6 +20,8 @@ import {
   getActiveMissionRun,
   getMission,
   getMissionCompletions,
+  getMissionCooldownUntil,
+  MISSION_COOLDOWN_MS,
 } from '../server/game/entities/mission';
 import { syncMilitaryRanks } from '../server/game/entities/military';
 import { startBattle } from '../server/game/battle/service';
@@ -107,6 +109,29 @@ describe('missions: rules', () => {
     expect(military.rank?.rank).toBe(1);
     expect(canAcceptMission(db, getCharacter(db)!, gated, military.rank?.rank ?? 0)).toEqual({
       ok: true,
+    });
+  });
+
+  it('lets an overleveled character repeat lower-band operations to earn the missing rank', () => {
+    // Level 4, one completion (rank 1) at the Soviet base: the 4-6 band needs
+    // rank 2, so the 1-3 band must stay open as the catch-up path.
+    const character = updateCharacter(db, {
+      id: 1,
+      level: 4,
+      location_id: 'soviet_base',
+      money: 500,
+    })!;
+    expect(canAcceptMission(db, character, mission('clear_warehouse'), 1)).toEqual({ ok: true });
+    expect(canAcceptMission(db, character, mission('clear_ash_road'), 1)).toEqual({
+      ok: false,
+      error: 'rank',
+    });
+    expect(canAcceptMission(db, character, mission('clear_ash_road'), 2)).toEqual({ ok: true });
+    // Below the minimum level is still rejected.
+    const low = updateCharacter(db, { id: 1, level: 4, location_id: 'soviet_base' })!;
+    expect(canAcceptMission(db, low, mission('rescue_hostages'), 4)).toEqual({
+      ok: false,
+      error: 'level',
     });
   });
 
@@ -323,6 +348,19 @@ describe('missions: run', () => {
     expect(countItem(db, 'ammo_medium')).toBe(ammoBefore + 2);
     expect(getMissionCompletions(db).get(m.id)).toBe(1);
 
+    // v1.38: the completed mission is on a 2-hour cooldown.
+    const blocked = acceptMission(db, character, m, 2);
+    expect(blocked).toEqual({ ok: false, error: 'cooldown' });
+    const recent = getMissionCooldownUntil(db, m.id);
+    expect(recent).toBeTruthy();
+    expect(Date.parse(recent!) - Date.now()).toBeLessThanOrEqual(MISSION_COOLDOWN_MS);
+    expect(Date.parse(recent!) - Date.now()).toBeGreaterThan(MISSION_COOLDOWN_MS - 5000);
+
+    // After the 2-hour recharge the same mission can be repeated.
+    db.prepare(
+      `UPDATE character_missions SET last_completed_at = ?
+       WHERE character_id = 1 AND mission_id = ?`,
+    ).run(new Date(Date.now() - MISSION_COOLDOWN_MS - 1000).toISOString(), m.id);
     const second = acceptMission(db, character, m, 2);
     if (!second.ok) throw new Error(second.error);
     const secondDone = completeMission(db, m, second.run);
@@ -389,7 +427,7 @@ describe('missions: API', () => {
       run: unknown;
     };
     expect(body.officeLocationId).toBe('soviet_base');
-    expect(body.missions).toHaveLength(20);
+    expect(body.missions).toHaveLength(86);
     expect(body.military.totalMissions).toBe(0);
     expect(body.missions.find((m) => m.id === 'pepel_highway')!.minRank).toBe(1);
     expect(body.run).toBeNull();
@@ -433,6 +471,29 @@ describe('missions: API', () => {
     });
     expect(next.statusCode).toBe(400);
     expect((next.json() as { error: string }).error).toBe('not_in_location');
+  });
+
+  it('GET /api/missions exposes the two-hour cooldown until timestamp', async () => {
+    const completedAt = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO character_missions
+         (character_id, mission_id, completions, first_completed_at, last_completed_at)
+       VALUES (1, 'clear_warehouse', 1, ?, ?)`,
+    ).run(completedAt, completedAt);
+    const res = await app.inject({ method: 'GET', url: '/api/missions' });
+    const clear = (res.json() as {
+      missions: Array<{
+        id: string;
+        canAccept: boolean;
+        reason?: string;
+        cooldownUntil: string | null;
+      }>;
+    }).missions.find((entry) => entry.id === 'clear_warehouse')!;
+    expect(clear.canAccept).toBe(false);
+    expect(clear.reason).toBe('cooldown');
+    expect(clear.cooldownUntil).toBe(
+      new Date(Date.parse(completedAt) + MISSION_COOLDOWN_MS).toISOString(),
+    );
   });
 
   it('POST /api/missions/accept rejects an unknown mission', async () => {

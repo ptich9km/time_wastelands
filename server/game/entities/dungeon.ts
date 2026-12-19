@@ -6,6 +6,7 @@ import type Database from 'better-sqlite3';
 import type { Character } from './character';
 import type { Item } from '../../schemas/items';
 import { canFitEntries } from '../items/capacity';
+import { isUniqueItem } from '../items/unique';
 import type { Dungeon, DungeonLootEntry, DungeonRoom } from '../../schemas/dungeons';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import { addItem } from '../../db/inventory-repo';
@@ -294,7 +295,8 @@ export function completeDungeon(
         overflow.push(entry);
         continue;
       }
-      addItem(db, entry.itemId, entry.qty);
+      const def = items.find((item) => item.id === entry.itemId);
+      addItem(db, entry.itemId, entry.qty, null, [], isUniqueItem(def));
       granted.push(entry);
     }
 

@@ -27,11 +27,27 @@ import { t } from './i18n.js';
  */
 
 /**
+ * @typedef {object} ArmorSetTierEntry
+ * @property {string} text
+ * @property {number} pieces
+ * @property {boolean} active
+ */
+
+/**
+ * @typedef {object} ArmorSetPreviewEntry
+ * @property {'summary' | 'tier'} kind
+ * @property {string} text
+ * @property {number} [pieces]
+ * @property {boolean} [active]
+ */
+
+/**
  * @param {ArmorSetLike | null | undefined} set
  * @param {ArmorSetsCatalog | null | undefined} armorSets
- * @returns {string[]}
+ * @param {number} [equippedPieces]
+ * @returns {ArmorSetTierEntry[]}
  */
-export function setTierLines(set, armorSets) {
+export function setTierEntries(set, armorSets, equippedPieces = 0) {
   // Without a set there is no weight class to look up, so nothing to render.
   if (!set) return [];
   const tiers = set.tiers
@@ -47,11 +63,47 @@ export function setTierLines(set, armorSets) {
     } else if (tier.type === 'repair_discount' || tier.type === 'upgrade_discount') {
       value = `−${Math.round(tier.value * 100)}%`;
     }
-    return t('ui.set.tier', {
+    return {
+      text: t('ui.set.tier', {
+        pieces: tier.pieces,
+        effect: `${value} ${effect}`,
+      }),
       pieces: tier.pieces,
-      effect: `${value} ${effect}`,
-    });
+      active: equippedPieces >= tier.pieces,
+    };
   });
+}
+
+/**
+ * @param {ArmorSetLike | null | undefined} set
+ * @param {ArmorSetsCatalog | null | undefined} armorSets
+ * @param {number} [equippedPieces]
+ * @returns {string[]}
+ */
+export function setTierLines(set, armorSets, equippedPieces = 0) {
+  return setTierEntries(set, armorSets, equippedPieces).map((entry) => entry.text);
+}
+
+/**
+ * Preview entries with a separate summary line and active state for each tier.
+ * @param {ArmorSetLike | null | undefined} set
+ * @param {ArmorSetsCatalog | null | undefined} armorSets
+ * @param {number} equippedPieces
+ * @param {number} [totalPieces]
+ * @returns {ArmorSetPreviewEntry[]}
+ */
+export function setPreviewEntries(set, armorSets, equippedPieces, totalPieces = 5) {
+  if (!set) return [];
+  return [
+    {
+      kind: 'summary',
+      text: t('ui.craft.set_bonus.equipped', { have: equippedPieces, total: totalPieces }),
+    },
+    ...setTierEntries(set, armorSets, equippedPieces).map((entry) => ({
+      kind: /** @type {'tier'} */ ('tier'),
+      ...entry,
+    })),
+  ];
 }
 
 /**
@@ -62,11 +114,9 @@ export function setTierLines(set, armorSets) {
  * @returns {string[]}
  */
 export function setPreviewLines(set, armorSets, equippedPieces, totalPieces = 5) {
-  if (!set) return [];
-  return [
-    t('ui.craft.set_bonus.equipped', { have: equippedPieces, total: totalPieces }),
-    ...setTierLines(set, armorSets),
-  ];
+  return setPreviewEntries(set, armorSets, equippedPieces, totalPieces).map(
+    (entry) => entry.text,
+  );
 }
 
 /**

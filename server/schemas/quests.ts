@@ -36,6 +36,9 @@ export const QuestObjectiveSchema = z.object({
   targetId: IdSchema,
   count: z.number().int().min(1),
   descriptionKey: I18nKey,
+  // v1.21: hand-in fetch quests set this to remove the held items on turn-in.
+  // Craft tutorials leave it unset so the crafted gear stays with the player.
+  consume: z.boolean().optional(),
 });
 export type QuestObjective = z.infer<typeof QuestObjectiveSchema>;
 

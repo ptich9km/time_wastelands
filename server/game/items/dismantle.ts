@@ -4,6 +4,7 @@
 import type { Item } from '../../schemas/items';
 import type { InventoryRow } from '../../db/inventory-repo';
 import { vendorSellValue } from '../economy/vendor';
+import { isItemBound } from './bound';
 
 export const SALVAGE_MATERIAL_IDS = [
   'scrap_metal',
@@ -173,7 +174,7 @@ export function canDismantleItem(
   isLastBackpackRow: boolean,
 ): { ok: true } | { ok: false; error: 'equipped' | 'bound' | 'last_backpack' | 'not_dismantlable' } {
   if (row.equippedSlot !== null) return { ok: false, error: 'equipped' };
-  if (item.tags.includes('bound') || item.tags.includes('currency')) {
+  if (isItemBound(row, item) || item.tags.includes('currency')) {
     return { ok: false, error: 'bound' };
   }
   if (isLastBackpackRow) return { ok: false, error: 'last_backpack' };

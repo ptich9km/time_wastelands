@@ -323,6 +323,79 @@ describe('player movement animation', () => {
     root.remove();
     vi.unstubAllGlobals();
   });
+
+  it('keeps two player tokens on their own hexes and does not tween them between each other', () => {
+    const raf = vi.fn(() => 1);
+    vi.stubGlobal('requestAnimationFrame', raf);
+    vi.stubGlobal('cancelAnimationFrame', vi.fn());
+
+    const root = document.createElement('div');
+    document.body.append(root);
+    const host = {
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      ap: 15,
+      apMax: 15,
+      hex: { q: 1, r: 1 },
+      facing: 0,
+      position: 'stand',
+      gender: 'female',
+    };
+    const joined = {
+      id: 'player_2',
+      kind: 'player',
+      refId: '2',
+      hp: 50,
+      hpMax: 50,
+      ap: 15,
+      apMax: 15,
+      hex: { q: 2, r: 2 },
+      facing: 0,
+      position: 'stand',
+      gender: 'male',
+    };
+    const view = hexRender(root, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [host, joined],
+      localPlayerId: 'player_2',
+      seed: 'two-players-test',
+    });
+    const hostPoint = screenPoint({ q: 1, r: 1 }, 28);
+    const joinedPoint = screenPoint({ q: 2, r: 2 }, 28);
+    const hostEl = () => root.querySelector('[data-participant="player"]');
+    const joinedEl = () => root.querySelector('[data-participant="player_2"]');
+    expect(hostEl().getAttribute('transform')).toBe(`translate(${hostPoint.x},${hostPoint.y})`);
+    expect(joinedEl().getAttribute('transform')).toBe(`translate(${joinedPoint.x},${joinedPoint.y})`);
+    expect(raf).not.toHaveBeenCalled();
+
+    // Only the joined player moves; her token starts at her own old hex and the
+    // host token stays put (no cross-token tween).
+    const movedJoined = { ...joined, hex: { q: 3, r: 2 } };
+    view.update({ participants: [host, movedJoined] });
+    expect(raf).toHaveBeenCalledTimes(1);
+    expect(joinedEl().getAttribute('transform')).toBe(`translate(${joinedPoint.x},${joinedPoint.y})`);
+    expect(hostEl().getAttribute('transform')).toBe(`translate(${hostPoint.x},${hostPoint.y})`);
+
+    // A redraw without movement must not start any new tween on either token.
+    view.update({ participants: [host, movedJoined] });
+    expect(raf).toHaveBeenCalledTimes(1);
+
+    // Local-player clips target the joined player token, not the host.
+    view.playPlayerClip('shoot', -1);
+    expect(joinedEl().querySelector('.player-sprite').getAttribute('href')).toBe(
+      '/assets/player/player_shoot_1.png',
+    );
+    expect(hostEl().querySelector('.player-sprite').getAttribute('href')).toBe(
+      '/assets/player_female/player_idle_1.png',
+    );
+
+    view.destroy();
+    root.remove();
+    vi.unstubAllGlobals();
+  });
 });
 
 describe('NPC movement trail', () => {

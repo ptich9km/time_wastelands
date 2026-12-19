@@ -18,6 +18,7 @@ import type { Mission, MissionReward } from '../../schemas/missions';
 import type { Item } from '../../schemas/items';
 import { rollMilitaryQuality } from '../items/quality';
 import { canFitEntries } from '../items/capacity';
+import { isUniqueItem } from '../items/unique';
 import { getActiveRun } from './dungeon';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import { addMissionTokens } from './mission-currency';
@@ -38,6 +39,7 @@ export type MissionError =
   | 'not_found'
   | 'level'
   | 'rank'
+  | 'cooldown'
   | 'not_in_location'
   | 'active_battle'
   | 'already_in_mission'
@@ -130,6 +132,37 @@ export function hasCompletedMission(
   return row !== undefined;
 }
 
+/** v1.38: a completed operation cools down before the same mission can be taken again. */
+export const MISSION_COOLDOWN_MS = 2 * 60 * 60_000;
+
+function missionCooldownUntil(
+  db: Database.Database,
+  missionId: string,
+  now = Date.now(),
+): string | null {
+  const row = db
+    .prepare(
+      `SELECT last_completed_at FROM character_missions
+       WHERE character_id = ? AND mission_id = ?`,
+    )
+    .get(activeCharacterId(db), missionId) as
+    | { last_completed_at: string | null }
+    | undefined;
+  if (!row?.last_completed_at) return null;
+  const completedAt = Date.parse(row.last_completed_at);
+  if (!Number.isFinite(completedAt)) return null;
+  const readyAt = completedAt + MISSION_COOLDOWN_MS;
+  return readyAt > now ? new Date(readyAt).toISOString() : null;
+}
+
+export function getMissionCooldownUntil(
+  db: Database.Database,
+  missionId: string,
+  now = Date.now(),
+): string | null {
+  return missionCooldownUntil(db, missionId, now);
+}
+
 export type AcceptCheck = { ok: true } | { ok: false; error: MissionError };
 
 export function canAcceptMission(
@@ -137,15 +170,25 @@ export function canAcceptMission(
   character: Character,
   mission: Mission,
   militaryRank = 0,
+  now = Date.now(),
 ): AcceptCheck {
   if (character.location_id !== mission.officeLocationId) {
     return { ok: false, error: 'not_in_location' };
   }
-  if (character.level < mission.minLevel || character.level > mission.maxLevel) {
+  // v1.35: overleveled characters may keep running lower-band operations to
+  // earn the missing military rank for the next band. Only being below the
+  // minimum level locks a mission by level; with maxLevel locked too, a level-4
+  // private with fewer than 3 completions could not take 1-3 (too high) or 4-6
+  // (minRank 2) and the mission ladder deadlocked.
+  if (character.level < mission.minLevel) {
     return { ok: false, error: 'level' };
   }
   if (mission.minRank > 0 && militaryRank < mission.minRank) {
     return { ok: false, error: 'rank' };
+  }
+  // v1.38: two-hour cooldown per mission after a completed run.
+  if (missionCooldownUntil(db, mission.id, now)) {
+    return { ok: false, error: 'cooldown' };
   }
   if (getActiveMissionRun(db)) {
     return { ok: false, error: 'already_in_mission' };
@@ -194,7 +237,8 @@ export function acceptMission(
       updateCharacter(db, { id: current.id, money: current.money - mission.fee });
     }
     for (const entry of mission.kit) {
-      addItem(db, entry.itemId, entry.qty);
+      const def = items.find((item) => item.id === entry.itemId);
+      addItem(db, entry.itemId, entry.qty, null, [], isUniqueItem(def));
     }
     const info = db
       .prepare(

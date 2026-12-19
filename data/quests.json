@@ -293,7 +293,8 @@
           "type": "fetch",
           "targetId": "medkit",
           "count": 3,
-          "descriptionKey": "quest.medkit_for_vera.obj"
+          "descriptionKey": "quest.medkit_for_vera.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -341,7 +342,8 @@
           "type": "fetch",
           "targetId": "scrap_metal",
           "count": 5,
-          "descriptionKey": "quest.metal_for_forge.obj"
+          "descriptionKey": "quest.metal_for_forge.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -455,7 +457,8 @@
           "type": "fetch",
           "targetId": "medkit",
           "count": 5,
-          "descriptionKey": "quest.medkit_supply.obj"
+          "descriptionKey": "quest.medkit_supply.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -509,7 +512,8 @@
           "type": "fetch",
           "targetId": "spore_sample",
           "count": 3,
-          "descriptionKey": "quest.strange_spores.obj"
+          "descriptionKey": "quest.strange_spores.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -648,7 +652,8 @@
           "type": "fetch",
           "targetId": "scrap_metal",
           "count": 5,
-          "descriptionKey": "quest.soviet_iron.obj"
+          "descriptionKey": "quest.soviet_iron.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -742,7 +747,8 @@
           "type": "fetch",
           "targetId": "ammo_medium",
           "count": 2,
-          "descriptionKey": "quest.usa_supply.obj"
+          "descriptionKey": "quest.usa_supply.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -804,7 +810,8 @@
           "type": "fetch",
           "targetId": "medkit",
           "count": 3,
-          "descriptionKey": "quest.europe_medicine.obj"
+          "descriptionKey": "quest.europe_medicine.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -898,7 +905,8 @@
           "type": "fetch",
           "targetId": "scrap_metal",
           "count": 5,
-          "descriptionKey": "quest.china_steel.obj"
+          "descriptionKey": "quest.china_steel.obj",
+          "consume": true
         }
       ],
       "rewards": {
@@ -1316,7 +1324,8 @@
           "type": "fetch",
           "targetId": "electronics",
           "count": 3,
-          "descriptionKey": "quest.facility_core.obj2"
+          "descriptionKey": "quest.facility_core.obj2",
+          "consume": true
         }
       ],
       "rewards": {
@@ -1442,13 +1451,15 @@
           "type": "fetch",
           "targetId": "electronics",
           "count": 5,
-          "descriptionKey": "quest.quarry_supply.obj"
+          "descriptionKey": "quest.quarry_supply.obj",
+          "consume": true
         },
         {
           "type": "fetch",
           "targetId": "rare_crystal",
           "count": 1,
-          "descriptionKey": "quest.quarry_supply.obj2"
+          "descriptionKey": "quest.quarry_supply.obj2",
+          "consume": true
         }
       ],
       "rewards": {
@@ -1765,7 +1776,8 @@
           "type": "fetch",
           "targetId": "rare_crystal",
           "count": 1,
-          "descriptionKey": "quest.radio_deal.obj.fetch"
+          "descriptionKey": "quest.radio_deal.obj.fetch",
+          "consume": true
         }
       ],
       "rewards": {

@@ -93,7 +93,7 @@
   },
   "distance": {
     "sniper": {
-      "pointBlank": 0.1,
+      "pointBlank": 1.0,
       "plateauAt": 0.7
     }
   },

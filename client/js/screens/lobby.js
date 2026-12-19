@@ -2,7 +2,7 @@
 // connection indicator and the manual reconnect affordance. The server owns all
 // lobby state (LANa1a); this module only renders LobbyView payloads.
 
-import { getLobbies } from '../api.js';
+import { getLobbies, getLobbyNetwork, inviteLobbyPlayer } from '../api.js';
 import { t } from '../i18n.js';
 import { spriteIcon } from '../icons.js';
 import {
@@ -75,6 +75,12 @@ import {
  * @property {boolean} showCreate
  * @property {string | null} joiningId
  * @property {boolean} hadOnline
+ * @property {{ lanEnabled: boolean, port: number, urls: string[] } | null} network
+ * @property {string | null} pendingInvite
+ * @property {boolean} autoJoinAttempted
+ * @property {{ characterId: number, name: string } | null} pendingTarget
+ * @property {boolean} createAttempted
+ * @property {string} inviteFeedback
  * @property {((battleId: string) => void) | null} [onBattle]
  */
 
@@ -91,6 +97,8 @@ import {
  * @property {{ name?: string }} [character]
  * @property {(character: any) => void} [onCharacterUpdated]
  * @property {(battleId: string) => void} [onBattle]
+ * @property {string | null} [inviteId]
+ * @property {{ characterId: number, name: string } | null} [inviteTarget]
  */
 
 const KNOWN_ERRORS = new Set([
@@ -103,6 +111,11 @@ const KNOWN_ERRORS = new Set([
   'battle_already_active',
   'need_players',
   'battle_failed',
+  'not_in_lobby',
+  'invalid_target',
+  'target_offline',
+  'target_in_lobby',
+  'lobby_closed',
 ]);
 
 /** @type {LobbyState | null} */
@@ -128,6 +141,12 @@ function createState(characterName) {
     // Reconnect never restores membership (the server drops it on close), so
     // the second successful open resets the lobby view and refetches the list.
     hadOnline: false,
+    network: null,
+    pendingInvite: null,
+    autoJoinAttempted: false,
+    pendingTarget: null,
+    createAttempted: false,
+    inviteFeedback: '',
   };
 }
 
@@ -138,6 +157,10 @@ function resetLobby() {
   state.joiningId = null;
   state.showCreate = false;
   state.error = '';
+  state.pendingInvite = null;
+  state.pendingTarget = null;
+  state.createAttempted = false;
+  state.inviteFeedback = '';
 }
 
 // The WS `lobby:list` event carries full LobbyView objects while GET /api/lobby
@@ -289,6 +312,88 @@ function validName(value) {
   return name.length >= 1 && name.length <= 32 ? name : null;
 }
 
+/**
+ * Accepts a full invite URL (?lobby=<id>) or a raw lobby id / short code.
+ * @param {unknown} value
+ * @returns {string}
+ */
+export function inviteRefFromInput(value) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return '';
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const url = new URL(raw);
+      const id = url.searchParams.get('lobby');
+      if (id && id.trim()) return id.trim();
+    } catch {
+      // Not a valid URL: treat the text as a raw code below.
+    }
+  }
+  return raw.replace(/\s+/g, '');
+}
+
+/**
+ * @param {string} id
+ * @returns {string}
+ */
+export function inviteCodeOf(id) {
+  return String(id ?? '').slice(0, 8).toUpperCase();
+}
+
+/**
+ * @param {string} lobbyId
+ * @param {{ lanEnabled: boolean, urls: string[] } | null} network
+ * @returns {string}
+ */
+export function inviteLinkFor(lobbyId, network) {
+  const base =
+    network?.lanEnabled && Array.isArray(network.urls) && network.urls.length > 0
+      ? network.urls[0]
+      : '';
+  if (!base) return '';
+  return `${base.replace(/\/$/, '')}/?lobby=${encodeURIComponent(lobbyId)}`;
+}
+
+/**
+ * @param {string} text
+ * @returns {Promise<boolean>}
+ */
+async function copyToClipboard(text) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Permission denied or insecure context: fall back to execCommand.
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    return ok;
+  } catch {
+    return false;
+  }
+}
+
+function clearInviteFromUrl() {
+  try {
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has('lobby')) return;
+    url.searchParams.delete('lobby');
+    window.history.replaceState(window.history.state, '', url);
+  } catch {
+    // History may be unavailable in tests or sandboxed frames.
+  }
+}
+
 /** @returns {HTMLFormElement} */
 function buildCreateForm() {
   const st = state;
@@ -397,6 +502,131 @@ function buildJoinForm(entry) {
 }
 
 /**
+ * Join form on the lobby list: paste an invite link or the short room code.
+ * @param {LobbyState} st
+ * @param {boolean} online
+ * @returns {HTMLFormElement}
+ */
+function buildInviteJoin(st, online) {
+  const form = document.createElement('form');
+  form.className = 'lobby-create-form lobby-invite-join';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'lobby-input lobby-invite-input';
+  input.placeholder = t('ui.lobby.invite.placeholder');
+  input.title = t('ui.lobby.invite.placeholder');
+  input.setAttribute('aria-label', t('ui.lobby.invite.join_label'));
+  const joinBtn = document.createElement('button');
+  joinBtn.type = 'submit';
+  joinBtn.className = 'btn lobby-invite-join-btn';
+  joinBtn.textContent = t('ui.lobby.button.join');
+  joinBtn.title = t('ui.lobby.invite.join_hint');
+  joinBtn.disabled = !online;
+  form.append(field(t('ui.lobby.invite.join_label'), input), joinBtn);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const lobbyRef = inviteRefFromInput(input.value);
+    if (!lobbyRef) {
+      st.error = t('ui.lobby.error.invalid');
+      paint();
+      return;
+    }
+    const name = validName(st.characterName);
+    if (!name) {
+      st.error = t('ui.lobby.error.invalid');
+      paint();
+      return;
+    }
+    if (!sendMessage({ type: 'lobby:join', lobbyId: lobbyRef, name })) {
+      st.error = t('ui.lobby.error.connection_lost');
+      paint();
+      return;
+    }
+    st.error = '';
+    paint();
+  });
+  return form;
+}
+
+/**
+ * Invite block inside the waiting room: short code + LAN link + copy buttons.
+ * @param {LobbyRoom} lobby
+ * @returns {HTMLElement}
+ */
+function buildInviteBox(lobby) {
+  const st = state;
+  const box = document.createElement('div');
+  box.className = 'lobby-invite';
+  if (!st) return box;
+
+  const title = document.createElement('p');
+  title.className = 'lobby-invite-title';
+  title.textContent = t('ui.lobby.invite.title');
+
+  const status = document.createElement('span');
+  status.className = 'lobby-invite-status';
+  status.setAttribute('role', 'status');
+  /** @param {boolean} ok */
+  const showStatus = (ok) => {
+    status.textContent = t(ok ? 'ui.lobby.invite.copied' : 'ui.lobby.invite.copy_failed');
+  };
+
+  const codeRow = document.createElement('div');
+  codeRow.className = 'lobby-invite-row';
+  const codeLabel = document.createElement('span');
+  codeLabel.className = 'lobby-invite-label';
+  codeLabel.textContent = t('ui.lobby.invite.code');
+  const code = document.createElement('code');
+  code.className = 'lobby-invite-code-value';
+  code.textContent = inviteCodeOf(lobby.id);
+  code.title = t('ui.lobby.invite.code_hint');
+  const codeBtn = document.createElement('button');
+  codeBtn.type = 'button';
+  codeBtn.className = 'btn btn-secondary lobby-invite-copy-code';
+  codeBtn.textContent = t('ui.lobby.invite.copy_code');
+  codeBtn.addEventListener('click', () => {
+    void copyToClipboard(inviteCodeOf(lobby.id)).then(showStatus);
+  });
+  codeRow.append(codeLabel, code, codeBtn);
+  box.append(title, codeRow);
+
+  const link = inviteLinkFor(lobby.id, st.network);
+  if (link) {
+    const linkRow = document.createElement('div');
+    linkRow.className = 'lobby-invite-row';
+    const linkInput = document.createElement('input');
+    linkInput.type = 'text';
+    linkInput.readOnly = true;
+    linkInput.className = 'lobby-input lobby-invite-link';
+    linkInput.value = link;
+    linkInput.title = link;
+    linkInput.setAttribute('aria-label', t('ui.lobby.invite.link'));
+    linkInput.addEventListener('focus', () => linkInput.select());
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'btn lobby-invite-copy-link';
+    copyBtn.textContent = t('ui.lobby.invite.copy_link');
+    copyBtn.addEventListener('click', () => {
+      void copyToClipboard(link).then(showStatus);
+    });
+    linkRow.append(linkInput, copyBtn);
+    box.append(linkRow, status);
+  } else {
+    const warning = document.createElement('p');
+    warning.className = 'lobby-invite-warning';
+    warning.textContent = t('ui.lobby.invite.lan_disabled');
+    box.append(warning, status);
+  }
+  if (st.inviteFeedback) {
+    const feedback = document.createElement('p');
+    feedback.className = 'lobby-invite-feedback';
+    feedback.textContent = st.inviteFeedback;
+    box.append(feedback);
+  }
+  return box;
+}
+
+/**
  * @param {LobbySummary} entry
  * @param {boolean} online
  * @returns {HTMLElement}
@@ -482,7 +712,7 @@ function renderLobbyList(parent, online) {
   });
 
   toolbar.append(createBtn, refreshBtn);
-  parent.append(toolbar);
+  parent.append(toolbar, buildInviteJoin(st, online));
 
   if (st.showCreate) parent.append(buildCreateForm());
 
@@ -639,6 +869,7 @@ function renderRoom(parent, online) {
 
   if (lobby.session) room.append(renderSession(lobby.session));
   room.append(info, players, actions);
+  if (lobby.status === 'waiting') room.append(buildInviteBox(lobby));
   parent.append(room);
 }
 
@@ -762,6 +993,66 @@ async function fetchList() {
   paint();
 }
 
+async function fetchNetwork() {
+  const { status, data } = await getLobbyNetwork();
+  if (!state) return;
+  if (status === 200 && data) state.network = data;
+  paint();
+}
+
+/** @param {unknown} code @returns {string} */
+function lobbyErrorText(code) {
+  return typeof code === 'string' && KNOWN_ERRORS.has(code)
+    ? t(`ui.lobby.error.${code}`)
+    : t('ui.error.data');
+}
+
+function tryAutoJoin() {
+  const st = state;
+  if (!st || st.lobby || st.autoJoinAttempted || !st.pendingInvite) return;
+  if (!getStatus().online) return;
+  st.autoJoinAttempted = true;
+  const lobbyRef = inviteRefFromInput(st.pendingInvite);
+  const name = validName(st.characterName);
+  if (!lobbyRef || !name) return;
+  if (sendMessage({ type: 'lobby:join', lobbyId: lobbyRef, name })) {
+    st.error = '';
+  }
+}
+
+/** Right-click invite from "Players nearby": open a room first, then invite. */
+function tryCreateForTarget() {
+  const st = state;
+  if (!st || st.lobby || !st.pendingTarget || st.createAttempted) return;
+  if (!getStatus().online) return;
+  const name = validName(st.characterName);
+  if (!name) return;
+  st.createAttempted = true;
+  if (sendMessage({ type: 'lobby:create', name, maxPlayers: 5, mode: 'coop' })) {
+    st.error = '';
+  }
+}
+
+async function sendPendingTargetInvite() {
+  const st = state;
+  const target = st?.pendingTarget ?? null;
+  if (!st || !target) return;
+  st.pendingTarget = null;
+  const res = await inviteLobbyPlayer(target.characterId).catch(() => ({
+    status: 0,
+    data: null,
+  }));
+  if (!state) return;
+  if (res.status === 200) {
+    st.inviteFeedback = t('ui.lobby.invite.sent', {
+      name: target.name || t('ui.location.players.lan'),
+    });
+  } else {
+    st.inviteFeedback = lobbyErrorText(res.data?.error);
+  }
+  paint();
+}
+
 /** @param {any} event */
 function handleEvent(event) {
   if (!state || !event) return;
@@ -772,6 +1063,9 @@ function handleEvent(event) {
       state.playerId = event.lobby.hostPlayerId;
       state.showCreate = false;
       state.error = '';
+      state.pendingInvite = null;
+      clearInviteFromUrl();
+      void sendPendingTargetInvite();
       break;
     case 'lobby:joined':
       if (!event.lobby) return;
@@ -779,6 +1073,8 @@ function handleEvent(event) {
       state.playerId = event.playerId ?? null;
       state.joiningId = null;
       state.error = '';
+      state.pendingInvite = null;
+      clearInviteFromUrl();
       break;
     case 'lobby:update':
       // Only the room we belong to; other rooms are not broadcast to us.
@@ -816,9 +1112,9 @@ function handleEvent(event) {
 function handleError(payload) {
   if (!state) return;
   const code = payload?.error;
-  state.error = KNOWN_ERRORS.has(code)
-    ? t(`ui.lobby.error.${code}`)
-    : t('ui.error.data');
+  state.pendingInvite = null;
+  state.pendingTarget = null;
+  state.error = lobbyErrorText(code);
   paint();
 }
 
@@ -831,12 +1127,21 @@ function handleStatus(status) {
       resetLobby();
       state.list = [];
       fetchList();
+      fetchNetwork();
     } else {
       state.hadOnline = true;
       fetchList();
+      fetchNetwork();
     }
+    tryAutoJoin();
+    tryCreateForTarget();
   }
   paint();
+}
+
+/** True when this client is currently inside an open lobby room. */
+export function hasLobbyRoom() {
+  return Boolean(state?.lobby);
 }
 
 function subscribe() {
@@ -858,11 +1163,22 @@ export function renderLobby(root, options = {}) {
   if (!state) state = createState(characterName);
   state.characterName = characterName;
   state.onBattle = options.onBattle ?? null;
+  const inviteId = inviteRefFromInput(options.inviteId ?? '');
+  if (inviteId) {
+    state.pendingInvite = inviteId;
+    state.autoJoinAttempted = false;
+  }
+  if (options.inviteTarget) {
+    state.pendingTarget = options.inviteTarget;
+    state.createAttempted = false;
+  }
 
   ui = buildShell(root);
   subscribe();
   connectLobby();
   paint();
+  tryAutoJoin();
+  tryCreateForTarget();
 }
 
 /** Closes the socket and forgets the screen state (called when leaving). */

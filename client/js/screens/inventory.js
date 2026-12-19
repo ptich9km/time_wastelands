@@ -12,7 +12,7 @@ import {
   statDebuffed,
   statDelta,
 } from '../item-stats.js';
-import { setById, setPreviewLines } from '../armor-set-lines.js';
+import { setById, setPreviewEntries } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 import {
@@ -83,6 +83,7 @@ import {
  * @property {number} qty
  * @property {number} [rounds]
  * @property {string | null} equippedSlot
+ * @property {string | null} [boundTo]
  * @property {InventoryCondition} [condition]
  * @property {{ stat: string, perLevel: number }[]} [upgradeOptions]
  * @property {InventoryItem} item
@@ -448,6 +449,13 @@ function itemTooltipHtml(entry, state) {
       )}</div>`,
     );
   }
+  if (entry.boundTo) {
+    parts.push(
+      `<div class="tooltip-line tooltip-bound">${escapeHtml(
+        t('ui.inventory.detail.bound_to', { name: entry.boundTo }),
+      )}</div>`,
+    );
+  }
   if (item.descriptionKey) {
     parts.push(`<div class="tooltip-desc">${escapeHtml(t(item.descriptionKey))}</div>`);
   }
@@ -490,13 +498,16 @@ function itemTooltipHtml(entry, state) {
       const equippedPieces =
         state?.items?.filter((row) => row.equippedSlot && row.item?.setId === item.setId)
           .length ?? 0;
-      for (const line of setPreviewLines(
+      for (const entry of setPreviewEntries(
         set,
         state?.armorSets,
         equippedPieces,
         set.items?.length ?? 5,
       )) {
-        parts.push(`<div class="tooltip-set">${escapeHtml(line)}</div>`);
+        const tone = entry.kind === 'tier'
+          ? ` set-tier-${entry.active ? 'active' : 'inactive'}`
+          : ' set-tier-summary';
+        parts.push(`<div class="tooltip-set${tone}">${escapeHtml(entry.text)}</div>`);
       }
     }
   }
@@ -644,6 +655,12 @@ function mountInventory(host, options, embedded) {
       quality.textContent = t(`ui.quality.${entry.quality}`);
       detailEl.append(quality);
     }
+    if (entry.boundTo) {
+      const bound = document.createElement('p');
+      bound.className = 'inv-detail-bound';
+      bound.textContent = t('ui.inventory.detail.bound_to', { name: entry.boundTo });
+      detailEl.append(bound);
+    }
     if (item.setId) {
       const set = document.createElement('p');
       set.className = 'inv-detail-set-name';
@@ -654,15 +671,18 @@ function mountInventory(host, options, embedded) {
         const equippedPieces = state.items.filter(
           (row) => row.equippedSlot && row.item?.setId === item.setId,
         ).length;
-        for (const line of setPreviewLines(
+        for (const entry of setPreviewEntries(
           catalogSet,
           state.armorSets,
           equippedPieces,
           catalogSet.items?.length ?? 5,
         )) {
           const tier = document.createElement('p');
-          tier.className = 'inv-detail-set-tier';
-          tier.textContent = line;
+          const tone = entry.kind === 'tier'
+            ? ` set-tier-${entry.active ? 'active' : 'inactive'}`
+            : ' set-tier-summary';
+          tier.className = `inv-detail-set-tier${tone}`;
+          tier.textContent = entry.text;
           detailEl.append(tier);
         }
       }
@@ -816,7 +836,8 @@ function mountInventory(host, options, embedded) {
     dropLabel.className = 'sr-only';
     dropLabel.textContent = t('ui.inventory.button.drop');
     dropBtn.append(dropLabel);
-    const bound = item.tags?.includes('bound') === true;
+    const bound =
+      item.tags?.includes('bound') === true || Boolean(entry.boundTo);
     dropBtn.disabled = isEquipped || bound;
     if (isEquipped) dropBtn.title = t('ui.inventory.error.equipped');
     else if (bound) dropBtn.title = t('ui.inventory.error.bound');
@@ -852,6 +873,7 @@ function mountInventory(host, options, embedded) {
     const dismantleAvailable = state.workshop?.canDismantle !== false;
     dismantleBtn.disabled = !dismantleAvailable || !canDismantle;
     if (!dismantleAvailable) dismantleBtn.title = t('ui.inventory.error.not_in_workshop');
+    else if (bound) dismantleBtn.title = t('ui.inventory.error.bound');
     else if (!canDismantle) dismantleBtn.title = t('ui.inventory.error.not_dismantlable');
     else dismantleBtn.title = t('ui.inventory.button.dismantle');
     dismantleBtn.addEventListener('click', async () => {

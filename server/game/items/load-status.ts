@@ -6,12 +6,10 @@ import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Character } from '../entities/character';
 import type { Item } from '../../schemas/items';
-import { getEquipped, getInventory } from '../../db/inventory-repo';
+import { getInventory } from '../../db/inventory-repo';
 import { getCharacterProfessionBonuses } from '../entities/profession';
-import { getArmorSetBonuses } from '../entities/armor-set';
-import { getFoodBuffBonuses } from '../entities/food-buffs';
-import { equippedStatBonuses } from './stat-bonuses';
 import { getBackpackBonus } from './capacity';
+import { getCharacterStatsView } from '../entities/character-stats';
 import { carryCapacity, inventoryWeight, loadApPenalty } from './weight';
 
 export interface CharacterLoadStatus {
@@ -37,12 +35,10 @@ export function getCharacterLoadStatus(
     db,
     gameData.professions?.professions ?? [],
   );
-  const gear = equippedStatBonuses(getEquipped(db), items);
-  const setBonuses = getArmorSetBonuses(db, gameData.armorSets);
-  const foodBuff = getFoodBuffBonuses(db, character.id, items, now);
+  const stats = getCharacterStatsView(db, character, gameData, now).stats;
   const backpack = getBackpackBonus(db, items);
   const maxWeight = carryCapacity(
-    character.str + gear.str + (setBonuses.stats.str ?? 0) + foodBuff.stats.str,
+    stats.str,
     professionBonuses.carryCapacityMult,
     backpack?.capacityKg ?? 0,
   );

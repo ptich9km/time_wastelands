@@ -2607,6 +2607,10 @@ export function applyAction(params: {
       }
       const total = player.ammoPoolsByItem?.[ammo.id] ?? 0;
       if (total <= 0) return { ok: false, error: 'no_ammo' };
+      // Selecting the already active ammo must not act as a free reload or
+      // reset the energy heat counter. Only an actual ammo change swaps the
+      // loaded rounds.
+      if (player.ammoChoiceId === ammo.id) break;
       const capacity =
         baseWeapon.charges + (player.weaponCondition?.magazine ?? 0);
       const loaded = Math.min(capacity, total);
@@ -2617,7 +2621,6 @@ export function applyAction(params: {
       player.ammoReserve = total - loaded;
       player.ammoTotal = total;
       player.ammoChoices = buildAmmoChoices(player, items, baseWeapon.ammoType);
-      player.energyShots = 0;
       push('info', t('battle.log.ammo_select', lang, {
         ammo: t(ammo.nameKey, lang),
       }));
@@ -2659,6 +2662,11 @@ export function applyAction(params: {
       player.weaponShots = 0;
       player.weaponHits = 0;
       player.energyShots = 0;
+      // Heat belongs to the weapon that produced it; switching to another gun
+      // must not leave the -hit overheat debuff active.
+      player.effects = player.effects.filter(
+        (entry) => entry.id !== 'energy_overheat',
+      );
       push('info', t('battle.log.weapon_switch', lang, { weapon: t(weapon.nameKey, lang) }));
       break;
     }

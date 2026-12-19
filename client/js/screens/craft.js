@@ -15,6 +15,7 @@ import {
 import { t } from '../i18n.js';
 import { itemIcon, spriteIcon } from '../icons.js';
 import { armorCoverageText } from '../item-stats.js';
+import { setTierEntries } from '../armor-set-lines.js';
 import { itemCategory } from './item-filters.js';
 
 // Emoji fallbacks for the items used by recipes. Names always come from the
@@ -808,20 +809,25 @@ export function renderCraft(root, options = {}) {
     meta.textContent = `${t(`ui.armor.class.${set.weightClass}`)} · ${t('ui.craft.armor_level', {
       level: setRequiredLevel(set),
     })}`;
+    const equippedPieces = equippedSetCount(set.id);
     const equipped = document.createElement('div');
     equipped.className = 'craft-set-tooltip-equipped';
     equipped.textContent = t('ui.craft.set_bonus.equipped', {
-      have: equippedSetCount(set.id),
+      have: equippedPieces,
       total: 5,
     });
     const bonusTitle = document.createElement('div');
     bonusTitle.className = 'craft-set-tooltip-title';
     bonusTitle.textContent = t('ui.craft.set_bonus.title');
     tooltip.replaceChildren(title, meta, equipped, bonusTitle);
-    for (const line of setTierLines(set)) {
+    for (const entry of setTierEntries(
+      set,
+      { tiers: armorTiers ?? undefined },
+      equippedPieces,
+    )) {
       const row = document.createElement('div');
-      row.className = 'craft-set-tooltip-tier';
-      row.textContent = line;
+      row.className = `craft-set-tooltip-tier set-tier-${entry.active ? 'active' : 'inactive'}`;
+      row.textContent = entry.text;
       tooltip.append(row);
     }
     const hint = document.createElement('div');
@@ -976,29 +982,6 @@ export function renderCraft(root, options = {}) {
     return inventory.filter(
       (row) => row.equippedSlot && row.item?.setId === setId,
     ).length;
-  }
-
-  /**
-   * @param {CraftArmorSet} set
-   * @returns {string[]}
-   */
-  function setTierLines(set) {
-    const tiers = set.tiers ?? armorTiers?.[set.weightClass] ?? [];
-    return tiers.map((tier) => {
-      const effect = tier.type === 'stat'
-        ? t(`ui.stat.${set.stat}`)
-        : t(`ui.set.bonus.${tier.type}`);
-      let value = `+${tier.value}`;
-      if (tier.type === 'psi_damage_mult' || tier.type === 'psi_heal_mult') {
-        value = `+${Math.round((tier.value - 1) * 100)}%`;
-      } else if (tier.type === 'repair_discount' || tier.type === 'upgrade_discount') {
-        value = `−${Math.round(tier.value * 100)}%`;
-      }
-      return t('ui.set.tier', {
-        pieces: tier.pieces,
-        effect: `${value} ${effect}`,
-      });
-    });
   }
 
   function renderMoney() {

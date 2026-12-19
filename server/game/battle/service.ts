@@ -13,7 +13,9 @@ import { getCharacter } from '../entities/character';
 import { unlockedAbilities } from '../entities/ability';
 import type { DungeonMineConfig } from '../../schemas/dungeons';
 import { pickCrateHex, rollMineCrate, scaleMobForMine } from './mine';
+import { missionScaleDelta, scaleMobForMission } from './mission-scale';
 import { canFitEntries } from '../items/capacity';
+import { isUniqueItem } from '../items/unique';
 import { getBattle, getActiveBattleForParticipant, getSyncStatus, updateBattleState, createBattle } from '../../db/battle-repo';
 import { markRespawn } from '../../db/world-repo';
 import { applyElite, applyGolden, randInt } from '../world/spawn';
@@ -66,9 +68,16 @@ function mobsForEngine(
   mobs: Mob[],
   goldenConfig: ReturnType<typeof spawnConfigGolden>,
 ): Mob[] {
+  const missionDelta = state.context.missionId
+    ? (state.context.missionScaleDelta ?? 0)
+    : 0;
   return mobs.map((mob) => {
     const mine = state.context.mine;
-    const scaled = mine ? scaleMobForMine(mob, mine.depth, mine.config) : mob;
+    const missionScaled =
+      missionDelta > 0 ? scaleMobForMission(mob, missionDelta) : mob;
+    const scaled = mine
+      ? scaleMobForMine(missionScaled, mine.depth, mine.config)
+      : missionScaled;
     const flags = state.participants.filter(
       (p) => p.kind === 'mob' && p.refId === mob.id,
     );
@@ -160,11 +169,19 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   // v0.61: patrol ids are code-level (`soviet_patrol`, ...) and live outside
   // data/mobs.json. Interludes can start them, so fall back to the scaled
   // definition instead of failing with unknown_mob.
+  const missionDef = params.mission
+    ? gameData.missions?.missions.find((entry) => entry.id === params.mission!.id)
+    : undefined;
+  const missionDelta = params.mission
+    ? missionScaleDelta(missionDef, character.level)
+    : 0;
   const mobs = mobIds.map((id) => {
     const known = gameData.mobs.mobs.find((m) => m.id === id);
-    if (known) return known;
-    // Unknown ids stay undefined so the existing unknown_mob check fires.
-    return getPatrolMob(id, Math.min(22, character.level + 1)) ?? undefined;
+    const base = known ?? getPatrolMob(id, Math.min(22, character.level + 1)) ?? undefined;
+    if (!base) return undefined;
+    // v1.36: overleveled characters repeat lower-band office work; the room's
+    // monsters scale up by the band overshoot so it stays a real fight.
+    return missionDelta > 0 ? scaleMobForMission(base, missionDelta) : base;
   });
   if (mobs.some((m) => m === undefined)) {
     return { ok: false, error: 'unknown_mob' };
@@ -234,9 +251,8 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
     state.context.missionRunId = params.mission.runId;
     state.context.missionRoom = params.mission.room;
     state.context.missionId = params.mission.id;
-    const mission = gameData.missions?.missions.find(
-      (entry) => entry.id === params.mission!.id,
-    );
+    if (missionDelta > 0) state.context.missionScaleDelta = missionDelta;
+    const mission = missionDef;
     state.context.missionWave = 0;
     state.context.missionWaveTotal = Math.max(
       1,
@@ -426,7 +442,14 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       // available and the player can free a cell and try again.
       return { ok: false, error: fit.error };
     }
-    addItem(db, picked.itemId, picked.qty);
+    addItem(
+      db,
+      picked.itemId,
+      picked.qty,
+      null,
+      [],
+      isUniqueItem(gameData.items.items.find((item) => item.id === picked.itemId)),
+    );
   }
   // v0.70: eating a dish in battle also applies its persistent food buff.
   if (action.type === 'useItem') {

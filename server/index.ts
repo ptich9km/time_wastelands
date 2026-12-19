@@ -36,6 +36,7 @@ import { abilityRoutes } from './api/abilities';
 import { cityRoutes } from './api/city';
 import { leaderboardRoutes } from './api/leaderboard';
 import { lobbyRoutes } from './api/lobby';
+import { tradeRoutes } from './api/trade';
 import { authRoutes, installCharacterContext } from './api/auth';
 import { charactersRoutes } from './api/characters';
 import { battleWebsocketPlugin } from './ws/battle';
@@ -51,6 +52,7 @@ import { isLoopbackHost } from './auth/locality';
 import { startAdminConsole } from './admin/console';
 import { installActionRateLimit } from './auth/action-rate-limit';
 import { migrateLegacyMeleeUpgrades } from './game/items/migrate-upgrades';
+import { migrateDuplicateStacks, splitUniqueStacks } from './game/items/migrate-stacks';
 
 const VERSION = '0.1.0';
 const serverConfig = loadServerConfig(path.resolve('data'));
@@ -95,6 +97,14 @@ const db = openDb(dbPath);
 const migratedMeleeUpgrades = migrateLegacyMeleeUpgrades(db, data.items.items);
 if (migratedMeleeUpgrades > 0) {
   app.log.info(`База данных: ${migratedMeleeUpgrades} улучшений ближнего оружия переведены в урон`);
+}
+const mergedStacks = migrateDuplicateStacks(db, data.items.items);
+if (mergedStacks > 0) {
+  app.log.info(`База данных: ${mergedStacks} дублирующихся стопок объединены`);
+}
+const splitUnique = splitUniqueStacks(db, data.items.items);
+if (splitUnique > 0) {
+  app.log.info(`База данных: ${splitUnique} составных стопок снаряжения разделены на отдельные предметы`);
 }
 app.decorate('db', db);
 app.decorate('serverConfig', serverConfig);
@@ -174,6 +184,7 @@ await app.register(caravanRoutes);
 await app.register(craftRoutes);
 await app.register(abilityRoutes);
 await app.register(lobbyRoutes);
+await app.register(tradeRoutes);
 await app.register(lobbyWebsocketPlugin);
 await app.register(battleWebsocketPlugin);
 await app.register(playerWebsocketPlugin);

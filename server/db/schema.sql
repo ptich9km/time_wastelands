@@ -132,6 +132,9 @@ CREATE TABLE IF NOT EXISTS inventory (
   rounds INTEGER NOT NULL DEFAULT 0,
   -- v0.6: instance quality for boss/golden/military armor.
   quality TEXT NOT NULL DEFAULT 'common',
+  -- v1.40: soulbound owner. Set once the item is equipped; bound gear cannot
+  -- be traded, sold, dropped or dismantled.
+  bound_to TEXT NULL,
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );
 CREATE INDEX IF NOT EXISTS idx_inventory_character ON inventory(character_id);
@@ -253,6 +256,8 @@ CREATE TABLE IF NOT EXISTS bank_items (
   upgrade_damage INTEGER NOT NULL DEFAULT 0,
   rounds INTEGER NOT NULL DEFAULT 0,
   quality TEXT NOT NULL DEFAULT 'common',
+  -- v1.40: soulbound owner name is preserved while the item is in the bank.
+  bound_to TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   FOREIGN KEY (character_id) REFERENCES characters(id) ON DELETE CASCADE
 );

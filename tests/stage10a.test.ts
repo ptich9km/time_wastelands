@@ -80,13 +80,16 @@ describe('hitChance: PER → effectiveRange', () => {
     expect(mob.effectiveRange).toBe(player.effectiveRange);
   });
 
-  it('sniper: per 20, range 10 → плато на 0.7 × 12 = 8.4', () => {
+  it('sniper: per 20, range 10 → спад начинается на 0.7 × 12 = 8.4', () => {
     const weapon = { range: 10, spread: 20, sniper: true };
     expect(hit({ perAttacker: 20, weapon }).effectiveRange).toBe(12);
-    // At distance 8, per 0 is already past its plateau (7 → spread/100),
-    // while per 20 is still on the slope towards the plateau at 8.4.
-    expect(hit({ perAttacker: 0, weapon, distanceHexes: 8 }).distanceMod).toBeCloseTo(0.2);
-    expect(hit({ perAttacker: 20, weapon, distanceHexes: 8 }).distanceMod).toBeLessThan(0.2);
+    // At distance 8, per 0 has already started falling from full accuracy
+    // (plateau at 7), while per 20 still holds full accuracy up to 8.4.
+    expect(hit({ perAttacker: 0, weapon, distanceHexes: 8 }).distanceMod).toBeCloseTo(
+      1 - 0.8 / 3,
+    );
+    expect(hit({ perAttacker: 20, weapon, distanceHexes: 8 }).distanceMod).toBeCloseTo(1.0);
+    expect(hit({ perAttacker: 20, weapon, distanceHexes: 12 }).distanceMod).toBeCloseTo(0.2);
   });
 });
 

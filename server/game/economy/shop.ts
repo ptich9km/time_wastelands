@@ -36,6 +36,8 @@ import {
 } from '../../db/shop-repo';
 import { getCharacterPerkBonuses } from '../entities/perk';
 import { getCharacterProfessionBonuses } from '../entities/profession';
+import { getCharacterStatsView } from '../entities/character-stats';
+import { isItemBound } from '../items/bound';
 import { factionIdOfTags } from '../entities/faction';
 import { getMilitaryState } from '../entities/military';
 import { getReputation } from '../../db/faction-repo';
@@ -467,12 +469,20 @@ export type SellError =
   | 'bound'
   | 'last_backpack';
 
-function requirementsMet(character: CharacterRow, item: Item): boolean {
+function requirementsMet(
+  character: CharacterRow,
+  item: Item,
+  effectiveStats?: Partial<Record<'str' | 'agi' | 'int' | 'end' | 'per' | 'intel', number>>,
+): boolean {
   const req = item.requirements as Record<string, number | string | undefined>;
   for (const key of ['level', 'str', 'agi', 'int', 'end', 'per', 'intel']) {
     const need = req[key];
     if (typeof need !== 'number') continue;
-    const have = (character as unknown as Record<string, number>)[key];
+    const raw = (character as unknown as Record<string, number>)[key];
+    const have =
+      key === 'level'
+        ? raw
+        : (effectiveStats?.[key as 'str' | 'agi' | 'int' | 'end' | 'per' | 'intel'] ?? raw);
     if (have < need) return false;
   }
   if (typeof req.profession === 'string' && character.profession !== req.profession) {
@@ -486,10 +496,13 @@ export function canBuy(
   item: Item,
   shopState: ShopStateRow,
   price: number,
+  effectiveStats?: Partial<Record<'str' | 'agi' | 'int' | 'end' | 'per' | 'intel', number>>,
 ): { ok: true } | { ok: false; reason: 'not_enough_money' | 'out_of_stock' | 'requirements_not_met' } {
   if (shopState.stock <= 0) return { ok: false, reason: 'out_of_stock' };
   if (character.money < price) return { ok: false, reason: 'not_enough_money' };
-  if (!requirementsMet(character, item)) return { ok: false, reason: 'requirements_not_met' };
+  if (!requirementsMet(character, item, effectiveStats)) {
+    return { ok: false, reason: 'requirements_not_met' };
+  }
   return { ok: true };
 }
 
@@ -664,8 +677,10 @@ export function buyItem(
     need -= take;
   }
   if (need > 0) return { ok: false, error: 'out_of_stock' };
-  // Reuse the shared buy guard so stat/level requirements keep applying.
-  const check = canBuy(character, item, { ...effectiveState, stock: qty }, total);
+  // Reuse the shared buy guard so stat/level requirements keep applying;
+  // effective stats include equipped gear, armor sets and food buffs.
+  const effectiveStats = getCharacterStatsView(db, character, gameData).stats;
+  const check = canBuy(character, item, { ...effectiveState, stock: qty }, total, effectiveStats);
   if (!check.ok) return { ok: false, error: check.reason };
 
   const fit = canFitEntries(db, [{ itemId, qty }], gameData.items.items);
@@ -737,7 +752,7 @@ export function sellItem(
   if (row.equippedSlot !== null) return { ok: false, error: 'not_sellable' };
   const item = getItemById(gameData, row.itemId);
   if (!item) return { ok: false, error: 'not_found' };
-  if (item.tags.includes('bound')) return { ok: false, error: 'bound' };
+  if (isItemBound(row, item)) return { ok: false, error: 'bound' };
   // A spare backpack is ordinary loot, but the only one cannot be sold:
   // without it the hide/thread/rope chain soft-locks.
   if (isLastBackpack(db, gameData.items.items, inventoryId)) {

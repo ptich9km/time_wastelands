@@ -1,5 +1,5 @@
 {
-  "version": "1.2",
+  "version": "1.3",
   "missions": [
     {
       "id": "clear_warehouse",
@@ -1462,6 +1462,4049 @@
           }
         ],
         "tokens": 12
+      }
+    },
+    {
+      "id": "level_01_1",
+      "nameKey": "mission.level_01_1.name",
+      "descriptionKey": "mission.level_01_1.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 1,
+      "maxLevel": 1,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 35,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_01_1.room.1",
+          "mobIds": [
+            "pipe_rat",
+            "pipe_rat"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_1.room.2",
+          "mobIds": [
+            "pipe_rat",
+            "pipe_rat"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_1.room.3",
+          "mobIds": [
+            "ash_dog"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "ash_dog"
+      },
+      "rewards": {
+        "money": 289,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          }
+        ],
+        "tokens": 4
+      }
+    },
+    {
+      "id": "level_01_2",
+      "nameKey": "mission.level_01_2.name",
+      "descriptionKey": "mission.level_01_2.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 1,
+      "maxLevel": 1,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 40,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_01_2.room.1",
+          "mobIds": [
+            "ash_dog",
+            "ash_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_2.room.2",
+          "mobIds": [
+            "ash_dog",
+            "ash_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_2.room.3",
+          "mobIds": [
+            "pipe_rat",
+            "pipe_rat"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_2.room.4",
+          "mobIds": [
+            "ash_dog",
+            "ash_dog"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 352,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 4
+      }
+    },
+    {
+      "id": "level_01_3",
+      "nameKey": "mission.level_01_3.name",
+      "descriptionKey": "mission.level_01_3.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "old_hospital",
+      "factionId": "europe",
+      "minLevel": 1,
+      "maxLevel": 1,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 45,
+      "kit": [
+        {
+          "itemId": "ammo_light",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_01_3.room.1",
+          "mobIds": [
+            "ash_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_3.room.2",
+          "mobIds": [
+            "ash_dog",
+            "ash_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_01_3.room.3",
+          "mobIds": [
+            "ash_dog",
+            "ash_dog"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 4
+      },
+      "rewards": {
+        "money": 351,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ],
+        "tokens": 4
+      }
+    },
+    {
+      "id": "level_02_1",
+      "nameKey": "mission.level_02_1.name",
+      "descriptionKey": "mission.level_02_1.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 2,
+      "maxLevel": 2,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 50,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_02_1.room.1",
+          "mobIds": [
+            "bandit_scout",
+            "spore_youth"
+          ]
+        },
+        {
+          "nameKey": "mission.level_02_1.room.2",
+          "mobIds": [
+            "spore_youth",
+            "bandit_scout"
+          ]
+        },
+        {
+          "nameKey": "mission.level_02_1.room.3",
+          "mobIds": [
+            "spore_youth"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_youth"
+      },
+      "rewards": {
+        "money": 395,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 5
+      }
+    },
+    {
+      "id": "level_02_2",
+      "nameKey": "mission.level_02_2.name",
+      "descriptionKey": "mission.level_02_2.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 2,
+      "maxLevel": 2,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 55,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_02_2.room.1",
+          "mobIds": [
+            "spore_youth",
+            "bandit_scout"
+          ]
+        },
+        {
+          "nameKey": "mission.level_02_2.room.2",
+          "mobIds": [
+            "spore_youth",
+            "rust_digger"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 451,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ],
+        "tokens": 5
+      }
+    },
+    {
+      "id": "level_02_3",
+      "nameKey": "mission.level_02_3.name",
+      "descriptionKey": "mission.level_02_3.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 2,
+      "maxLevel": 2,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 60,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_02_3.room.1",
+          "mobIds": [
+            "spore_youth"
+          ]
+        },
+        {
+          "nameKey": "mission.level_02_3.room.2",
+          "mobIds": [
+            "rust_digger",
+            "spore_youth"
+          ]
+        },
+        {
+          "nameKey": "mission.level_02_3.room.3",
+          "mobIds": [
+            "rust_digger",
+            "bandit_scout"
+          ]
+        },
+        {
+          "nameKey": "mission.level_02_3.room.4",
+          "mobIds": [
+            "bandit_scout",
+            "rust_digger"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 3
+      },
+      "rewards": {
+        "money": 467,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 6
+      }
+    },
+    {
+      "id": "level_03_1",
+      "nameKey": "mission.level_03_1.name",
+      "descriptionKey": "mission.level_03_1.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_desert_mine",
+      "factionId": "china",
+      "minLevel": 3,
+      "maxLevel": 3,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 65,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_03_1.room.1",
+          "mobIds": [
+            "rad_slug"
+          ]
+        },
+        {
+          "nameKey": "mission.level_03_1.room.2",
+          "mobIds": [
+            "bandit_shooter"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 4
+      },
+      "rewards": {
+        "money": 520,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          },
+          {
+            "itemId": "bandage",
+            "qty": 1
+          }
+        ],
+        "tokens": 5
+      }
+    },
+    {
+      "id": "level_03_2",
+      "nameKey": "mission.level_03_2.name",
+      "descriptionKey": "mission.level_03_2.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 3,
+      "maxLevel": 3,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 70,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_03_2.room.1",
+          "mobIds": [
+            "bandit_shooter",
+            "bandit_shooter"
+          ]
+        },
+        {
+          "nameKey": "mission.level_03_2.room.2",
+          "mobIds": [
+            "rot_walker",
+            "rad_slug"
+          ]
+        },
+        {
+          "nameKey": "mission.level_03_2.room.3",
+          "mobIds": [
+            "bandit_shooter"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 554,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 1
+          }
+        ],
+        "tokens": 5
+      }
+    },
+    {
+      "id": "level_03_3",
+      "nameKey": "mission.level_03_3.name",
+      "descriptionKey": "mission.level_03_3.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_forest",
+      "factionId": "soviet",
+      "minLevel": 3,
+      "maxLevel": 3,
+      "minRank": 0,
+      "randomized": true,
+      "fee": 75,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_03_3.room.1",
+          "mobIds": [
+            "rat_elder",
+            "rat_elder"
+          ]
+        },
+        {
+          "nameKey": "mission.level_03_3.room.2",
+          "mobIds": [
+            "bandit_shooter",
+            "bandit_shooter"
+          ]
+        },
+        {
+          "nameKey": "mission.level_03_3.room.3",
+          "mobIds": [
+            "rat_elder",
+            "rad_slug"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 663,
+        "reputation": 4,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_light",
+            "qty": 2
+          },
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ],
+        "tokens": 5
+      }
+    },
+    {
+      "id": "level_04_1",
+      "nameKey": "mission.level_04_1.name",
+      "descriptionKey": "mission.level_04_1.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 4,
+      "maxLevel": 4,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 80,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_04_1.room.1",
+          "mobIds": [
+            "robot_stm32"
+          ]
+        },
+        {
+          "nameKey": "mission.level_04_1.room.2",
+          "mobIds": [
+            "robot_arduino"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "robot_arduino"
+      },
+      "rewards": {
+        "money": 713,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 1
+          }
+        ],
+        "tokens": 7
+      }
+    },
+    {
+      "id": "level_04_2",
+      "nameKey": "mission.level_04_2.name",
+      "descriptionKey": "mission.level_04_2.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "rotten_hollow",
+      "factionId": "china",
+      "minLevel": 4,
+      "maxLevel": 4,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 85,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_04_2.room.1",
+          "mobIds": [
+            "robot_repka_pi",
+            "robot_stm32"
+          ]
+        },
+        {
+          "nameKey": "mission.level_04_2.room.2",
+          "mobIds": [
+            "robot_repka_pi",
+            "spore_hound"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 5
+      },
+      "rewards": {
+        "money": 727,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ],
+        "tokens": 8
+      }
+    },
+    {
+      "id": "level_04_3",
+      "nameKey": "mission.level_04_3.name",
+      "descriptionKey": "mission.level_04_3.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 4,
+      "maxLevel": 4,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 90,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_04_3.room.1",
+          "mobIds": [
+            "scrap_drone",
+            "robot_arduino"
+          ]
+        },
+        {
+          "nameKey": "mission.level_04_3.room.2",
+          "mobIds": [
+            "robot_repka_pi"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 768,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 6
+      }
+    },
+    {
+      "id": "level_05_1",
+      "nameKey": "mission.level_05_1.name",
+      "descriptionKey": "mission.level_05_1.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 5,
+      "maxLevel": 5,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 95,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_05_1.room.1",
+          "mobIds": [
+            "plague_hound",
+            "spore_priest",
+            "plague_hound"
+          ]
+        },
+        {
+          "nameKey": "mission.level_05_1.room.2",
+          "mobIds": [
+            "ghoul_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_05_1.room.3",
+          "mobIds": [
+            "robot_raspberry_pi",
+            "plague_hound",
+            "spore_shaman"
+          ]
+        },
+        {
+          "nameKey": "mission.level_05_1.room.4",
+          "mobIds": [
+            "robot_raspberry_pi"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 887,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 1
+          }
+        ],
+        "tokens": 8
+      }
+    },
+    {
+      "id": "level_05_2",
+      "nameKey": "mission.level_05_2.name",
+      "descriptionKey": "mission.level_05_2.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 5,
+      "maxLevel": 5,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 100,
+      "kit": [
+        {
+          "itemId": "ammo_light",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_05_2.room.1",
+          "mobIds": [
+            "spore_priest",
+            "cultist",
+            "cultist"
+          ]
+        },
+        {
+          "nameKey": "mission.level_05_2.room.2",
+          "mobIds": [
+            "spore_wolf",
+            "spore_shaman",
+            "robot_orange_pi"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 911,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 2
+          }
+        ],
+        "tokens": 10
+      }
+    },
+    {
+      "id": "level_05_3",
+      "nameKey": "mission.level_05_3.name",
+      "descriptionKey": "mission.level_05_3.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_desert_mine",
+      "factionId": "china",
+      "minLevel": 5,
+      "maxLevel": 5,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 105,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_05_3.room.1",
+          "mobIds": [
+            "robot_raspberry_pi",
+            "spore_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_05_3.room.2",
+          "mobIds": [
+            "spore_shaman",
+            "spore_shaman"
+          ]
+        },
+        {
+          "nameKey": "mission.level_05_3.room.3",
+          "mobIds": [
+            "spore_shaman"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 966,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ],
+        "tokens": 10
+      }
+    },
+    {
+      "id": "level_06_1",
+      "nameKey": "mission.level_06_1.name",
+      "descriptionKey": "mission.level_06_1.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_forest",
+      "factionId": "soviet",
+      "minLevel": 6,
+      "maxLevel": 6,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 110,
+      "kit": [
+        {
+          "itemId": "bandage",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_06_1.room.1",
+          "mobIds": [
+            "spore_brute"
+          ]
+        },
+        {
+          "nameKey": "mission.level_06_1.room.2",
+          "mobIds": [
+            "rust_hulk",
+            "mutated_bear"
+          ]
+        },
+        {
+          "nameKey": "mission.level_06_1.room.3",
+          "mobIds": [
+            "mutated_bear",
+            "spore_brute",
+            "rust_hulk"
+          ]
+        },
+        {
+          "nameKey": "mission.level_06_1.room.4",
+          "mobIds": [
+            "mutated_bear",
+            "mutated_bear",
+            "robot_integral"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1084,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          },
+          {
+            "itemId": "bandage",
+            "qty": 2
+          }
+        ],
+        "tokens": 11
+      }
+    },
+    {
+      "id": "level_06_2",
+      "nameKey": "mission.level_06_2.name",
+      "descriptionKey": "mission.level_06_2.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 6,
+      "maxLevel": 6,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 115,
+      "kit": [
+        {
+          "itemId": "ammo_light",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_06_2.room.1",
+          "mobIds": [
+            "robot_integral",
+            "mutated_bear",
+            "rust_hulk"
+          ]
+        },
+        {
+          "nameKey": "mission.level_06_2.room.2",
+          "mobIds": [
+            "mutated_bear",
+            "spore_brute"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "mutated_bear"
+      },
+      "rewards": {
+        "money": 1126,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_heavy",
+            "qty": 1
+          }
+        ],
+        "tokens": 12
+      }
+    },
+    {
+      "id": "level_06_3",
+      "nameKey": "mission.level_06_3.name",
+      "descriptionKey": "mission.level_06_3.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "old_hospital",
+      "factionId": "europe",
+      "minLevel": 6,
+      "maxLevel": 6,
+      "minRank": 2,
+      "randomized": true,
+      "fee": 120,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_06_3.room.1",
+          "mobIds": [
+            "robot_integral"
+          ]
+        },
+        {
+          "nameKey": "mission.level_06_3.room.2",
+          "mobIds": [
+            "robot_integral",
+            "mutated_bear",
+            "robot_integral"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1112,
+        "reputation": 5,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 1
+          }
+        ],
+        "tokens": 11
+      }
+    },
+    {
+      "id": "level_07_1",
+      "nameKey": "mission.level_07_1.name",
+      "descriptionKey": "mission.level_07_1.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 7,
+      "maxLevel": 7,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 210,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_07_1.room.1",
+          "mobIds": [
+            "bandit_leader"
+          ]
+        },
+        {
+          "nameKey": "mission.level_07_1.room.2",
+          "mobIds": [
+            "bandit_leader",
+            "bandit_leader",
+            "bandit_leader"
+          ]
+        },
+        {
+          "nameKey": "mission.level_07_1.room.3",
+          "mobIds": [
+            "bandit_leader"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1817,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 3
+          }
+        ],
+        "tokens": 12
+      }
+    },
+    {
+      "id": "level_07_2",
+      "nameKey": "mission.level_07_2.name",
+      "descriptionKey": "mission.level_07_2.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_forest",
+      "factionId": "soviet",
+      "minLevel": 7,
+      "maxLevel": 7,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 190,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_07_2.room.1",
+          "mobIds": [
+            "bandit_leader",
+            "bandit_leader",
+            "bandit_leader"
+          ]
+        },
+        {
+          "nameKey": "mission.level_07_2.room.2",
+          "mobIds": [
+            "bandit_leader"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 5
+      },
+      "rewards": {
+        "money": 1694,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 3
+          }
+        ],
+        "tokens": 13
+      }
+    },
+    {
+      "id": "level_07_3",
+      "nameKey": "mission.level_07_3.name",
+      "descriptionKey": "mission.level_07_3.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 7,
+      "maxLevel": 7,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 135,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_07_3.room.1",
+          "mobIds": [
+            "bandit_leader"
+          ]
+        },
+        {
+          "nameKey": "mission.level_07_3.room.2",
+          "mobIds": [
+            "bandit_leader",
+            "bandit_leader",
+            "bandit_leader"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 4
+      },
+      "rewards": {
+        "money": 1335,
+        "reputation": 6,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 2
+          }
+        ],
+        "tokens": 11
+      }
+    },
+    {
+      "id": "level_08_1",
+      "nameKey": "mission.level_08_1.name",
+      "descriptionKey": "mission.level_08_1.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_desert_mine",
+      "factionId": "china",
+      "minLevel": 8,
+      "maxLevel": 8,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 140,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_08_1.room.1",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_1.room.2",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_1.room.3",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_1.room.4",
+          "mobIds": [
+            "spore_titan"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_titan"
+      },
+      "rewards": {
+        "money": 1454,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          },
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 14
+      }
+    },
+    {
+      "id": "level_08_2",
+      "nameKey": "mission.level_08_2.name",
+      "descriptionKey": "mission.level_08_2.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 8,
+      "maxLevel": 8,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 145,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_08_2.room.1",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_2.room.2",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_2.room.3",
+          "mobIds": [
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_2.room.4",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1464,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 2
+          }
+        ],
+        "tokens": 14
+      }
+    },
+    {
+      "id": "level_08_3",
+      "nameKey": "mission.level_08_3.name",
+      "descriptionKey": "mission.level_08_3.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_forest",
+      "factionId": "soviet",
+      "minLevel": 8,
+      "maxLevel": 8,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 150,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_08_3.room.1",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_3.room.2",
+          "mobIds": [
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_3.room.3",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_08_3.room.4",
+          "mobIds": [
+            "spore_titan",
+            "spore_titan",
+            "spore_titan"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 3
+      },
+      "rewards": {
+        "money": 1505,
+        "reputation": 7,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 1
+          }
+        ],
+        "tokens": 12
+      }
+    },
+    {
+      "id": "level_09_1",
+      "nameKey": "mission.level_09_1.name",
+      "descriptionKey": "mission.level_09_1.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "old_hospital",
+      "factionId": "europe",
+      "minLevel": 9,
+      "maxLevel": 9,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 190,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_09_1.room.1",
+          "mobIds": [
+            "dire_wolf",
+            "dire_wolf",
+            "spore_horror",
+            "spore_horror"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_1.room.2",
+          "mobIds": [
+            "dire_wolf",
+            "bandit_veteran",
+            "spore_horror",
+            "spore_horror"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_1.room.3",
+          "mobIds": [
+            "dire_wolf",
+            "bandit_veteran",
+            "spore_horror",
+            "spore_horror"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_1.room.4",
+          "mobIds": [
+            "bandit_veteran",
+            "spore_horror",
+            "bandit_veteran",
+            "dire_wolf"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 4
+      },
+      "rewards": {
+        "money": 1913,
+        "reputation": 7,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_heavy",
+            "qty": 3
+          }
+        ],
+        "tokens": 15
+      }
+    },
+    {
+      "id": "level_09_2",
+      "nameKey": "mission.level_09_2.name",
+      "descriptionKey": "mission.level_09_2.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "rotten_hollow",
+      "factionId": "china",
+      "minLevel": 9,
+      "maxLevel": 9,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 160,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_09_2.room.1",
+          "mobIds": [
+            "spore_horror",
+            "bandit_veteran"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_2.room.2",
+          "mobIds": [
+            "bandit_veteran",
+            "bandit_veteran",
+            "dire_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_2.room.3",
+          "mobIds": [
+            "spore_horror",
+            "bandit_veteran"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1755,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 15
+      }
+    },
+    {
+      "id": "level_09_3",
+      "nameKey": "mission.level_09_3.name",
+      "descriptionKey": "mission.level_09_3.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 9,
+      "maxLevel": 9,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 165,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_09_3.room.1",
+          "mobIds": [
+            "bandit_veteran",
+            "dire_wolf",
+            "spore_horror",
+            "bandit_veteran"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_3.room.2",
+          "mobIds": [
+            "dire_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_3.room.3",
+          "mobIds": [
+            "spore_horror",
+            "bandit_veteran"
+          ]
+        },
+        {
+          "nameKey": "mission.level_09_3.room.4",
+          "mobIds": [
+            "dire_wolf",
+            "dire_wolf",
+            "spore_horror"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1767,
+        "reputation": 7,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 1
+          }
+        ],
+        "tokens": 15
+      }
+    },
+    {
+      "id": "level_10_1",
+      "nameKey": "mission.level_10_1.name",
+      "descriptionKey": "mission.level_10_1.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 10,
+      "maxLevel": 10,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 170,
+      "kit": [
+        {
+          "itemId": "medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_10_1.room.1",
+          "mobIds": [
+            "bandit_marksman"
+          ]
+        },
+        {
+          "nameKey": "mission.level_10_1.room.2",
+          "mobIds": [
+            "bandit_marksman",
+            "robot_guardian"
+          ]
+        },
+        {
+          "nameKey": "mission.level_10_1.room.3",
+          "mobIds": [
+            "robot_guardian",
+            "robot_guardian",
+            "bandit_marksman",
+            "robot_guardian"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 1923,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_medium",
+            "qty": 3
+          }
+        ],
+        "tokens": 17
+      }
+    },
+    {
+      "id": "level_10_2",
+      "nameKey": "mission.level_10_2.name",
+      "descriptionKey": "mission.level_10_2.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 10,
+      "maxLevel": 10,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 190,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_10_2.room.1",
+          "mobIds": [
+            "robot_guardian",
+            "bandit_marksman"
+          ]
+        },
+        {
+          "nameKey": "mission.level_10_2.room.2",
+          "mobIds": [
+            "robot_guardian",
+            "bandit_marksman",
+            "robot_guardian",
+            "bandit_marksman"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 2034,
+        "reputation": 9,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 16
+      }
+    },
+    {
+      "id": "level_10_3",
+      "nameKey": "mission.level_10_3.name",
+      "descriptionKey": "mission.level_10_3.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "burned_mine",
+      "factionId": "china",
+      "minLevel": 10,
+      "maxLevel": 10,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 190,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_10_3.room.1",
+          "mobIds": [
+            "bandit_marksman",
+            "robot_guardian",
+            "robot_guardian"
+          ]
+        },
+        {
+          "nameKey": "mission.level_10_3.room.2",
+          "mobIds": [
+            "bandit_marksman"
+          ]
+        },
+        {
+          "nameKey": "mission.level_10_3.room.3",
+          "mobIds": [
+            "robot_guardian",
+            "robot_guardian",
+            "bandit_marksman"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 2082,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 1
+          }
+        ],
+        "tokens": 15
+      }
+    },
+    {
+      "id": "level_11_1",
+      "nameKey": "mission.level_11_1.name",
+      "descriptionKey": "mission.level_11_1.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_forest",
+      "factionId": "soviet",
+      "minLevel": 11,
+      "maxLevel": 11,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 185,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_11_1.room.1",
+          "mobIds": [
+            "cinder_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_11_1.room.2",
+          "mobIds": [
+            "cinder_dog",
+            "cinder_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_11_1.room.3",
+          "mobIds": [
+            "cinder_dog",
+            "cinder_dog",
+            "cinder_dog"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 3
+      },
+      "rewards": {
+        "money": 2210,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_energy",
+            "qty": 1
+          }
+        ],
+        "tokens": 19
+      }
+    },
+    {
+      "id": "level_11_2",
+      "nameKey": "mission.level_11_2.name",
+      "descriptionKey": "mission.level_11_2.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 11,
+      "maxLevel": 11,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 190,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_11_2.room.1",
+          "mobIds": [
+            "cinder_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_11_2.room.2",
+          "mobIds": [
+            "cinder_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_11_2.room.3",
+          "mobIds": [
+            "cinder_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_11_2.room.4",
+          "mobIds": [
+            "cinder_dog",
+            "cinder_dog"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 2193,
+        "reputation": 9,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 3
+          }
+        ],
+        "tokens": 19
+      }
+    },
+    {
+      "id": "level_11_3",
+      "nameKey": "mission.level_11_3.name",
+      "descriptionKey": "mission.level_11_3.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 11,
+      "maxLevel": 11,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 210,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_11_3.room.1",
+          "mobIds": [
+            "cinder_dog",
+            "cinder_dog",
+            "cinder_dog"
+          ]
+        },
+        {
+          "nameKey": "mission.level_11_3.room.2",
+          "mobIds": [
+            "cinder_dog",
+            "cinder_dog",
+            "cinder_dog"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 2353,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_medium",
+            "qty": 3
+          }
+        ],
+        "tokens": 17
+      }
+    },
+    {
+      "id": "level_12_1",
+      "nameKey": "mission.level_12_1.name",
+      "descriptionKey": "mission.level_12_1.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 12,
+      "maxLevel": 12,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 200,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_12_1.room.1",
+          "mobIds": [
+            "mutant_wolf",
+            "spore_reaper"
+          ]
+        },
+        {
+          "nameKey": "mission.level_12_1.room.2",
+          "mobIds": [
+            "mutant_wolf",
+            "mutant_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_12_1.room.3",
+          "mobIds": [
+            "spore_reaper",
+            "mutant_wolf",
+            "spore_reaper"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 3
+      },
+      "rewards": {
+        "money": 2473,
+        "reputation": 9,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 18
+      }
+    },
+    {
+      "id": "level_12_2",
+      "nameKey": "mission.level_12_2.name",
+      "descriptionKey": "mission.level_12_2.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 12,
+      "maxLevel": 12,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 205,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_12_2.room.1",
+          "mobIds": [
+            "mutant_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_12_2.room.2",
+          "mobIds": [
+            "mutant_wolf",
+            "spore_reaper",
+            "mutant_wolf",
+            "mutant_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_12_2.room.3",
+          "mobIds": [
+            "spore_reaper"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 3
+      },
+      "rewards": {
+        "money": 2513,
+        "reputation": 9,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_heavy",
+            "qty": 3
+          }
+        ],
+        "tokens": 18
+      }
+    },
+    {
+      "id": "level_12_3",
+      "nameKey": "mission.level_12_3.name",
+      "descriptionKey": "mission.level_12_3.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 12,
+      "maxLevel": 12,
+      "minRank": 3,
+      "randomized": true,
+      "fee": 210,
+      "kit": [
+        {
+          "itemId": "ammo_medium",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_12_3.room.1",
+          "mobIds": [
+            "mutant_wolf",
+            "mutant_wolf"
+          ]
+        },
+        {
+          "nameKey": "mission.level_12_3.room.2",
+          "mobIds": [
+            "mutant_wolf"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "mutant_wolf"
+      },
+      "rewards": {
+        "money": 2539,
+        "reputation": 8,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_medium",
+            "qty": 3
+          },
+          {
+            "itemId": "ammo_rail",
+            "qty": 2
+          }
+        ],
+        "tokens": 21
+      }
+    },
+    {
+      "id": "level_13_1",
+      "nameKey": "mission.level_13_1.name",
+      "descriptionKey": "mission.level_13_1.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "rotten_hollow",
+      "factionId": "china",
+      "minLevel": 13,
+      "maxLevel": 13,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 215,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_13_1.room.1",
+          "mobIds": [
+            "steel_ripper",
+            "steel_ripper"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_1.room.2",
+          "mobIds": [
+            "hive_matriarch",
+            "steel_ripper",
+            "steel_ripper",
+            "hive_matriarch"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_1.room.3",
+          "mobIds": [
+            "steel_ripper",
+            "hive_matriarch",
+            "steel_ripper",
+            "steel_ripper"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 4
+      },
+      "rewards": {
+        "money": 2711,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_rail",
+            "qty": 2
+          }
+        ],
+        "tokens": 21
+      }
+    },
+    {
+      "id": "level_13_2",
+      "nameKey": "mission.level_13_2.name",
+      "descriptionKey": "mission.level_13_2.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 13,
+      "maxLevel": 13,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 360,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 2
+        },
+        {
+          "itemId": "big_medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_13_2.room.1",
+          "mobIds": [
+            "hive_matriarch",
+            "hive_matriarch",
+            "hive_matriarch"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_2.room.2",
+          "mobIds": [
+            "hive_matriarch",
+            "hive_matriarch",
+            "steel_ripper",
+            "steel_ripper",
+            "steel_ripper"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_2.room.3",
+          "mobIds": [
+            "steel_ripper",
+            "hive_matriarch",
+            "steel_ripper"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3778,
+        "reputation": 9,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 2
+          }
+        ],
+        "tokens": 21
+      }
+    },
+    {
+      "id": "level_13_3",
+      "nameKey": "mission.level_13_3.name",
+      "descriptionKey": "mission.level_13_3.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 13,
+      "maxLevel": 13,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 225,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_13_3.room.1",
+          "mobIds": [
+            "steel_ripper",
+            "steel_ripper",
+            "hive_matriarch",
+            "steel_ripper",
+            "hive_matriarch"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_3.room.2",
+          "mobIds": [
+            "hive_matriarch"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_3.room.3",
+          "mobIds": [
+            "steel_ripper",
+            "steel_ripper",
+            "hive_matriarch"
+          ]
+        },
+        {
+          "nameKey": "mission.level_13_3.room.4",
+          "mobIds": [
+            "hive_matriarch",
+            "steel_ripper",
+            "hive_matriarch",
+            "steel_ripper",
+            "steel_ripper"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 2806,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          }
+        ],
+        "tokens": 22
+      }
+    },
+    {
+      "id": "level_14_1",
+      "nameKey": "mission.level_14_1.name",
+      "descriptionKey": "mission.level_14_1.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 14,
+      "maxLevel": 14,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 230,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_14_1.room.1",
+          "mobIds": [
+            "bandit_warlord",
+            "robot_war_machine",
+            "bandit_warlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_1.room.2",
+          "mobIds": [
+            "robot_war_machine",
+            "robot_war_machine",
+            "robot_war_machine"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_1.room.3",
+          "mobIds": [
+            "bandit_warlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_1.room.4",
+          "mobIds": [
+            "robot_war_machine"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3037,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 3
+          },
+          {
+            "itemId": "big_medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 23
+      }
+    },
+    {
+      "id": "level_14_2",
+      "nameKey": "mission.level_14_2.name",
+      "descriptionKey": "mission.level_14_2.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_desert_mine",
+      "factionId": "china",
+      "minLevel": 14,
+      "maxLevel": 14,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 250,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_14_2.room.1",
+          "mobIds": [
+            "robot_war_machine"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_2.room.2",
+          "mobIds": [
+            "robot_war_machine"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_2.room.3",
+          "mobIds": [
+            "robot_war_machine"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_2.room.4",
+          "mobIds": [
+            "bandit_warlord",
+            "bandit_warlord",
+            "robot_war_machine"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3135,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "stimpack",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_heavy",
+            "qty": 3
+          }
+        ],
+        "tokens": 22
+      }
+    },
+    {
+      "id": "level_14_3",
+      "nameKey": "mission.level_14_3.name",
+      "descriptionKey": "mission.level_14_3.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 14,
+      "maxLevel": 14,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 240,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_14_3.room.1",
+          "mobIds": [
+            "bandit_warlord",
+            "bandit_warlord",
+            "robot_war_machine",
+            "bandit_warlord",
+            "robot_war_machine"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_3.room.2",
+          "mobIds": [
+            "robot_war_machine",
+            "bandit_warlord",
+            "bandit_warlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_3.room.3",
+          "mobIds": [
+            "robot_war_machine",
+            "bandit_warlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_14_3.room.4",
+          "mobIds": [
+            "bandit_warlord",
+            "robot_war_machine"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3106,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 3
+          },
+          {
+            "itemId": "ammo_energy",
+            "qty": 3
+          }
+        ],
+        "tokens": 21
+      }
+    },
+    {
+      "id": "level_15_1",
+      "nameKey": "mission.level_15_1.name",
+      "descriptionKey": "mission.level_15_1.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 15,
+      "maxLevel": 15,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 245,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_15_1.room.1",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_1.room.2",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_1.room.3",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bear_alpha"
+      },
+      "rewards": {
+        "money": 3329,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_ap",
+            "qty": 2
+          }
+        ],
+        "tokens": 24
+      }
+    },
+    {
+      "id": "level_15_2",
+      "nameKey": "mission.level_15_2.name",
+      "descriptionKey": "mission.level_15_2.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 15,
+      "maxLevel": 15,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 250,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_15_2.room.1",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_2.room.2",
+          "mobIds": [
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_2.room.3",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3348,
+        "reputation": 10,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 23
+      }
+    },
+    {
+      "id": "level_15_3",
+      "nameKey": "mission.level_15_3.name",
+      "descriptionKey": "mission.level_15_3.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "burned_mine",
+      "factionId": "china",
+      "minLevel": 15,
+      "maxLevel": 15,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 340,
+      "kit": [
+        {
+          "itemId": "big_medkit",
+          "qty": 2
+        },
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_15_3.room.1",
+          "mobIds": [
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_3.room.2",
+          "mobIds": [
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_3.room.3",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_15_3.room.4",
+          "mobIds": [
+            "bear_alpha",
+            "bear_alpha",
+            "bear_alpha"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bear_alpha"
+      },
+      "rewards": {
+        "money": 4026,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_ap",
+            "qty": 3
+          }
+        ],
+        "tokens": 24
+      }
+    },
+    {
+      "id": "level_16_1",
+      "nameKey": "mission.level_16_1.name",
+      "descriptionKey": "mission.level_16_1.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 16,
+      "maxLevel": 16,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 260,
+      "kit": [
+        {
+          "itemId": "big_medkit",
+          "qty": 1
+        },
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_16_1.room.1",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        },
+        {
+          "nameKey": "mission.level_16_1.room.2",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        },
+        {
+          "nameKey": "mission.level_16_1.room.3",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3658,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 3
+          }
+        ],
+        "tokens": 25
+      }
+    },
+    {
+      "id": "level_16_2",
+      "nameKey": "mission.level_16_2.name",
+      "descriptionKey": "mission.level_16_2.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 16,
+      "maxLevel": 16,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 265,
+      "kit": [
+        {
+          "itemId": "big_medkit",
+          "qty": 1
+        },
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_16_2.room.1",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        },
+        {
+          "nameKey": "mission.level_16_2.room.2",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 2
+      },
+      "rewards": {
+        "money": 3669,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 3
+          },
+          {
+            "itemId": "ammo_energy",
+            "qty": 1
+          }
+        ],
+        "tokens": 25
+      }
+    },
+    {
+      "id": "level_16_3",
+      "nameKey": "mission.level_16_3.name",
+      "descriptionKey": "mission.level_16_3.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "old_hospital",
+      "factionId": "europe",
+      "minLevel": 16,
+      "maxLevel": 16,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 270,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 2
+        },
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_16_3.room.1",
+          "mobIds": [
+            "spore_colossus"
+          ]
+        },
+        {
+          "nameKey": "mission.level_16_3.room.2",
+          "mobIds": [
+            "spore_colossus"
+          ]
+        },
+        {
+          "nameKey": "mission.level_16_3.room.3",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        },
+        {
+          "nameKey": "mission.level_16_3.room.4",
+          "mobIds": [
+            "spore_colossus",
+            "spore_colossus"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 3708,
+        "reputation": 12,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 25
+      }
+    },
+    {
+      "id": "level_17_1",
+      "nameKey": "mission.level_17_1.name",
+      "descriptionKey": "mission.level_17_1.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 17,
+      "maxLevel": 17,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 275,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_17_1.room.1",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_1.room.2",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_1.room.3",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_1.room.4",
+          "mobIds": [
+            "spore_stalker"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_stalker"
+      },
+      "rewards": {
+        "money": 3999,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 1
+          },
+          {
+            "itemId": "big_medkit",
+            "qty": 3
+          }
+        ],
+        "tokens": 27
+      }
+    },
+    {
+      "id": "level_17_2",
+      "nameKey": "mission.level_17_2.name",
+      "descriptionKey": "mission.level_17_2.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 17,
+      "maxLevel": 17,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 280,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_17_2.room.1",
+          "mobIds": [
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_2.room.2",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_2.room.3",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_2.room.4",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 4007,
+        "reputation": 12,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 1
+          }
+        ],
+        "tokens": 28
+      }
+    },
+    {
+      "id": "level_17_3",
+      "nameKey": "mission.level_17_3.name",
+      "descriptionKey": "mission.level_17_3.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 17,
+      "maxLevel": 17,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 285,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 2
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_17_3.room.1",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_3.room.2",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_3.room.3",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        },
+        {
+          "nameKey": "mission.level_17_3.room.4",
+          "mobIds": [
+            "spore_stalker",
+            "spore_stalker",
+            "spore_stalker"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 4030,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 27
+      }
+    },
+    {
+      "id": "level_18_1",
+      "nameKey": "mission.level_18_1.name",
+      "descriptionKey": "mission.level_18_1.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "old_desert_mine",
+      "factionId": "china",
+      "minLevel": 18,
+      "maxLevel": 18,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 290,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_18_1.room.1",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_1.room.2",
+          "mobIds": [
+            "robot_titan",
+            "robot_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_1.room.3",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord",
+            "robot_titan",
+            "robot_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_1.room.4",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord",
+            "robot_titan",
+            "robot_titan"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 4
+      },
+      "rewards": {
+        "money": 4310,
+        "reputation": 11,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 2
+          },
+          {
+            "itemId": "ammo_ap",
+            "qty": 2
+          }
+        ],
+        "tokens": 30
+      }
+    },
+    {
+      "id": "level_18_2",
+      "nameKey": "mission.level_18_2.name",
+      "descriptionKey": "mission.level_18_2.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 18,
+      "maxLevel": 18,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 295,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_18_2.room.1",
+          "mobIds": [
+            "bandit_overlord",
+            "robot_titan",
+            "bandit_overlord",
+            "robot_titan",
+            "bandit_overlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_2.room.2",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bandit_overlord"
+      },
+      "rewards": {
+        "money": 4360,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 3
+          }
+        ],
+        "tokens": 29
+      }
+    },
+    {
+      "id": "level_18_3",
+      "nameKey": "mission.level_18_3.name",
+      "descriptionKey": "mission.level_18_3.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 18,
+      "maxLevel": 18,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 300,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_energy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_18_3.room.1",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "robot_titan",
+            "robot_titan",
+            "robot_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_3.room.2",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_3.room.3",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "bandit_overlord"
+          ]
+        },
+        {
+          "nameKey": "mission.level_18_3.room.4",
+          "mobIds": [
+            "bandit_overlord",
+            "bandit_overlord",
+            "robot_titan",
+            "bandit_overlord",
+            "bandit_overlord"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 4373,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 3
+          },
+          {
+            "itemId": "ammo_ap",
+            "qty": 2
+          }
+        ],
+        "tokens": 28
+      }
+    },
+    {
+      "id": "level_19_1",
+      "nameKey": "mission.level_19_1.name",
+      "descriptionKey": "mission.level_19_1.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 19,
+      "maxLevel": 19,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 305,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_19_1.room.1",
+          "mobIds": [
+            "dire_alpha",
+            "dire_alpha",
+            "dire_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_19_1.room.2",
+          "mobIds": [
+            "dire_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_19_1.room.3",
+          "mobIds": [
+            "dire_alpha",
+            "dire_alpha",
+            "dire_alpha"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 4687,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_ap",
+            "qty": 1
+          },
+          {
+            "itemId": "stimpack",
+            "qty": 3
+          }
+        ],
+        "tokens": 29
+      }
+    },
+    {
+      "id": "level_19_2",
+      "nameKey": "mission.level_19_2.name",
+      "descriptionKey": "mission.level_19_2.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "burned_mine",
+      "factionId": "china",
+      "minLevel": 19,
+      "maxLevel": 19,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 310,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_energy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_19_2.room.1",
+          "mobIds": [
+            "dire_alpha",
+            "dire_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_19_2.room.2",
+          "mobIds": [
+            "dire_alpha",
+            "dire_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_19_2.room.3",
+          "mobIds": [
+            "dire_alpha"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 4718,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 1
+          },
+          {
+            "itemId": "ammo_ap",
+            "qty": 1
+          }
+        ],
+        "tokens": 29
+      }
+    },
+    {
+      "id": "level_19_3",
+      "nameKey": "mission.level_19_3.name",
+      "descriptionKey": "mission.level_19_3.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 19,
+      "maxLevel": 19,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 315,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_19_3.room.1",
+          "mobIds": [
+            "dire_alpha"
+          ]
+        },
+        {
+          "nameKey": "mission.level_19_3.room.2",
+          "mobIds": [
+            "dire_alpha"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 4739,
+        "reputation": 12,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 2
+          }
+        ],
+        "tokens": 30
+      }
+    },
+    {
+      "id": "level_20_1",
+      "nameKey": "mission.level_20_1.name",
+      "descriptionKey": "mission.level_20_1.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 340,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 2
+        },
+        {
+          "itemId": "big_medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_20_1.room.1",
+          "mobIds": [
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_1.room.2",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "survive",
+        "rounds": 2
+      },
+      "rewards": {
+        "money": 5225,
+        "reputation": 12,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 1
+          }
+        ],
+        "tokens": 32
+      }
+    },
+    {
+      "id": "level_20_2",
+      "nameKey": "mission.level_20_2.name",
+      "descriptionKey": "mission.level_20_2.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "old_hospital",
+      "factionId": "europe",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 325,
+      "kit": [
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        },
+        {
+          "itemId": "ammo_energy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_20_2.room.1",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_2.room.2",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_2.room.3",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_2.room.4",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_leviathan"
+      },
+      "rewards": {
+        "money": 5124,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 3
+          },
+          {
+            "itemId": "stimpack",
+            "qty": 1
+          }
+        ],
+        "tokens": 31
+      }
+    },
+    {
+      "id": "level_20_3",
+      "nameKey": "mission.level_20_3.name",
+      "descriptionKey": "mission.level_20_3.desc",
+      "officeLocationId": "caravan_stop",
+      "battleLocationId": "rotten_hollow",
+      "factionId": "china",
+      "minLevel": 20,
+      "maxLevel": 20,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 330,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 2
+        },
+        {
+          "itemId": "ammo_energy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_20_3.room.1",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_3.room.2",
+          "mobIds": [
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_3.room.3",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_20_3.room.4",
+          "mobIds": [
+            "spore_leviathan",
+            "spore_leviathan",
+            "spore_leviathan"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "spore_leviathan"
+      },
+      "rewards": {
+        "money": 5113,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 3
+          },
+          {
+            "itemId": "ammo_rail",
+            "qty": 1
+          }
+        ],
+        "tokens": 33
+      }
+    },
+    {
+      "id": "level_21_1",
+      "nameKey": "mission.level_21_1.name",
+      "descriptionKey": "mission.level_21_1.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_forest",
+      "factionId": "soviet",
+      "minLevel": 21,
+      "maxLevel": 21,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 335,
+      "kit": [
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_21_1.room.1",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_1.room.2",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_1.room.3",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_1.room.4",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 5508,
+        "reputation": 14,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 2
+          },
+          {
+            "itemId": "big_medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 32
+      }
+    },
+    {
+      "id": "level_21_2",
+      "nameKey": "mission.level_21_2.name",
+      "descriptionKey": "mission.level_21_2.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 21,
+      "maxLevel": 21,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 340,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 2
+        },
+        {
+          "itemId": "stimpack",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_21_2.room.1",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_2.room.2",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_2.room.3",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_2.room.4",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 5473,
+        "reputation": 13,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "big_medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 34
+      }
+    },
+    {
+      "id": "level_21_3",
+      "nameKey": "mission.level_21_3.name",
+      "descriptionKey": "mission.level_21_3.desc",
+      "officeLocationId": "rusty_key",
+      "battleLocationId": "institute_9",
+      "factionId": "europe",
+      "minLevel": 21,
+      "maxLevel": 21,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 345,
+      "kit": [
+        {
+          "itemId": "big_medkit",
+          "qty": 2
+        },
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_21_3.room.1",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan",
+            "rust_titan",
+            "rust_titan"
+          ]
+        },
+        {
+          "nameKey": "mission.level_21_3.room.2",
+          "mobIds": [
+            "rust_titan",
+            "rust_titan"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 5578,
+        "reputation": 14,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_energy",
+            "qty": 2
+          },
+          {
+            "itemId": "big_medkit",
+            "qty": 2
+          }
+        ],
+        "tokens": 33
+      }
+    },
+    {
+      "id": "level_22_1",
+      "nameKey": "mission.level_22_1.name",
+      "descriptionKey": "mission.level_22_1.desc",
+      "officeLocationId": "zarya",
+      "battleLocationId": "ash_road",
+      "factionId": "soviet",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 350,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_22_1.room.1",
+          "mobIds": [
+            "robot_annihilator",
+            "robot_annihilator",
+            "bandit_apex"
+          ]
+        },
+        {
+          "nameKey": "mission.level_22_1.room.2",
+          "mobIds": [
+            "bandit_apex"
+          ]
+        },
+        {
+          "nameKey": "mission.level_22_1.room.3",
+          "mobIds": [
+            "robot_annihilator",
+            "robot_annihilator",
+            "robot_annihilator",
+            "robot_annihilator"
+          ]
+        },
+        {
+          "nameKey": "mission.level_22_1.room.4",
+          "mobIds": [
+            "bandit_apex",
+            "robot_annihilator",
+            "bandit_apex",
+            "bandit_apex"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 5899,
+        "reputation": 14,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 1
+          }
+        ],
+        "tokens": 36
+      }
+    },
+    {
+      "id": "level_22_2",
+      "nameKey": "mission.level_22_2.name",
+      "descriptionKey": "mission.level_22_2.desc",
+      "officeLocationId": "soviet_base",
+      "battleLocationId": "pine_guard",
+      "factionId": "soviet",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 355,
+      "kit": [
+        {
+          "itemId": "ammo_energy",
+          "qty": 2
+        },
+        {
+          "itemId": "ammo_rail",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_22_2.room.1",
+          "mobIds": [
+            "bandit_apex",
+            "robot_annihilator",
+            "bandit_apex",
+            "robot_annihilator",
+            "bandit_apex"
+          ]
+        },
+        {
+          "nameKey": "mission.level_22_2.room.2",
+          "mobIds": [
+            "robot_annihilator",
+            "bandit_apex"
+          ]
+        },
+        {
+          "nameKey": "mission.level_22_2.room.3",
+          "mobIds": [
+            "bandit_apex",
+            "bandit_apex",
+            "bandit_apex"
+          ]
+        }
+      ],
+      "rewards": {
+        "money": 5952,
+        "reputation": 14,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_rail",
+            "qty": 1
+          },
+          {
+            "itemId": "big_medkit",
+            "qty": 1
+          }
+        ],
+        "tokens": 34
+      }
+    },
+    {
+      "id": "level_22_3",
+      "nameKey": "mission.level_22_3.name",
+      "descriptionKey": "mission.level_22_3.desc",
+      "officeLocationId": "pepel",
+      "battleLocationId": "south_road",
+      "factionId": "usa",
+      "minLevel": 22,
+      "maxLevel": 22,
+      "minRank": 4,
+      "randomized": true,
+      "fee": 360,
+      "kit": [
+        {
+          "itemId": "ammo_heavy",
+          "qty": 1
+        },
+        {
+          "itemId": "big_medkit",
+          "qty": 1
+        }
+      ],
+      "rooms": [
+        {
+          "nameKey": "mission.level_22_3.room.1",
+          "mobIds": [
+            "bandit_apex"
+          ]
+        },
+        {
+          "nameKey": "mission.level_22_3.room.2",
+          "mobIds": [
+            "bandit_apex",
+            "bandit_apex",
+            "bandit_apex",
+            "bandit_apex",
+            "robot_annihilator"
+          ]
+        }
+      ],
+      "objective": {
+        "type": "assassinate",
+        "targetMobId": "bandit_apex"
+      },
+      "rewards": {
+        "money": 5942,
+        "reputation": 14,
+        "perkPoints": 0,
+        "items": [
+          {
+            "itemId": "ammo_heavy",
+            "qty": 2
+          }
+        ],
+        "tokens": 36
       }
     }
   ]

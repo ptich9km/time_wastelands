@@ -22,6 +22,9 @@ export type PerkCharacter = Pick<
   // v0.6: computed by the enlistment-office/psi systems, not columns.
   militaryRank?: number;
   psiUnlocked?: boolean;
+  // Effective totals (base + equipment + armor set + food), filled by the API
+  // so stat requirements respect gear bonuses.
+  effectiveStats?: Partial<Record<'str' | 'agi' | 'int' | 'end' | 'per' | 'intel', number>>;
 };
 
 export type PerkUnavailableReason =
@@ -132,7 +135,8 @@ export function getAvailablePerks(
     }
     const statsOk = STAT_KEYS.every((key) => {
       const need = req[key];
-      return need === undefined || character[key] >= need;
+      const have = character.effectiveStats?.[key] ?? character[key];
+      return need === undefined || have >= need;
     });
     if (!statsOk) {
       return { perk, isTaken: false, canTake: false, reason: 'stats' };

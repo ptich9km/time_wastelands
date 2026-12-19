@@ -198,6 +198,74 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     }
 
     const lang = resolveLang(req.query);
+    // v1.31: a host leaving a co-op battle hands the host role to a living
+    // ally instead of ending the fight for everyone; NPCs and the remaining
+    // players continue. Solo battles still use the normal abandon flow.
+    const hostParticipant =
+      state.participants.find((entry) => entry.kind === 'player' && entry.id === 'player') ??
+      state.participants.find(
+        (entry) => entry.kind === 'player' && entry.refId === String(character?.id ?? 0),
+      );
+    const remainingAllies = state.participants.filter(
+      (entry) =>
+        entry.kind === 'player' &&
+        entry.hp > 0 &&
+        entry.id !== hostParticipant?.id &&
+        (entry.side ?? 'player') !== 'enemy',
+    );
+    if (character && hostParticipant && remainingAllies.length > 0) {
+      const previousTimer = {
+        round: state.round,
+        roundDeadlineAt: state.roundDeadlineAt,
+      };
+      const order = state.turnOrder;
+      const replacement =
+        remainingAllies.find((entry) => entry.id === state.currentActorId) ??
+        [...remainingAllies].sort(
+          (a, b) => order.indexOf(a.id) - order.indexOf(b.id),
+        )[0]!;
+      const replacementCharacterId = Number(replacement.refId);
+      const now = new Date().toISOString();
+      const logEntry: BattleLogEntry = {
+        round: state.round,
+        actor: 'system',
+        type: 'info',
+        text: t('battle.log.leave', lang, { name: character.name }),
+        createdAt: now,
+      };
+      let nextState: BattleState = {
+        ...state,
+        participants: state.participants.filter(
+          (entry) => entry.id !== hostParticipant.id,
+        ),
+        turnOrder: state.turnOrder.filter((id) => id !== hostParticipant.id),
+        context: {
+          ...state.context,
+          ...(Number.isInteger(replacementCharacterId) && replacementCharacterId > 0
+            ? { hostCharacterId: replacementCharacterId }
+            : {}),
+        },
+        log: [...state.log, logEntry],
+        updatedAt: now,
+      };
+      if (nextState.currentActorId === hostParticipant.id) {
+        nextState = {
+          ...nextState,
+          currentActorId: replacement.id,
+          phase: 'player_turn',
+        };
+      }
+      nextState = stampPvpDeadline(previousTimer, nextState);
+      updateBattleState(app.db, nextState);
+      broadcastToRoom(state.id, {
+        type: 'update',
+        state: nextState,
+        logEntries: [logEntry],
+      });
+      schedulePvpTimer(app, state.id, lang);
+      return { ok: true, left: true, state: nextState };
+    }
+
     const { state: newState, rewards, rewardsByCharacterId } = abandonBattle({
       db: app.db,
       gameData: app.gameData,
@@ -338,7 +406,11 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
       (entry) => entry.kind === 'player' && entry.refId === String(character.id),
     );
     if (!participant) return reply.status(404).send({ error: 'not_in_battle' });
-    if (participant.id === 'player') {
+    if (
+      participant.id === 'player' ||
+      (state.context.hostCharacterId !== undefined &&
+        character.id === state.context.hostCharacterId)
+    ) {
       return reply.status(400).send({ error: 'host_must_abandon' });
     }
     const previousTimer = {

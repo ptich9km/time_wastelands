@@ -37,13 +37,15 @@ import {
   isLastBackpack,
   POCKET_CELLS,
 } from '../game/items/capacity';
-import { equippedStatBonuses } from '../game/items/stat-bonuses';
+import { isUniqueItem } from '../game/items/unique';
+import { isItemBound } from '../game/items/bound';
 import { normalizeQuality } from '../game/items/quality';
 import { effectiveItemForDisplay } from '../game/items/display';
 import { getArmorSetBonuses } from '../game/entities/armor-set';
+import { getCharacterStatsView } from '../game/entities/character-stats';
 import { canDismantleItem, dismantleYield } from '../game/items/dismantle';
 import { addItem } from '../db/inventory-repo';
-import { applyFoodBuff, getFoodBuffBonuses } from '../game/entities/food-buffs';
+import { applyFoodBuff } from '../game/entities/food-buffs';
 
 function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition | null {
   if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
@@ -204,6 +206,7 @@ function buildState(app: FastifyInstance) {
       rounds: row.rounds,
       quality,
       equippedSlot: row.equippedSlot,
+      boundTo: row.boundTo,
       condition,
       ...(item?.type === 'weapon'
         ? {
@@ -236,23 +239,13 @@ function buildState(app: FastifyInstance) {
   const itemById = new Map(app.gameData.items.items.map((i: Item) => [i.id, i]));
   const usedWeight = inventoryWeight(rows, itemById);
   const cells = getCapacityState(app.db, app.gameData.items.items);
-  const gear = equippedStatBonuses(
-    getEquipped(app.db),
-    app.gameData.items?.items ?? [],
-  );
-  const setBonuses = getArmorSetBonuses(app.db, app.gameData.armorSets);
-  // v0.21: the set STR bonus already feeds carry capacity in battle; the
-  // inventory must use the same total or the two screens disagree.
+  const statsView = getCharacterStatsView(app.db, character, app.gameData);
+  const setBonuses = statsView.setBonuses;
+  // v0.21/v0.70: set STR and cooked-food STR count toward carry capacity; the
+  // shared stats view is the same source the character sheet and battle use.
   const backpack = cells.backpack;
-  // v0.70: a cooked-food STR buff also raises carried weight.
-  const foodBuff = getFoodBuffBonuses(
-    app.db,
-    character.id,
-    app.gameData.items?.items ?? [],
-    Date.now(),
-  );
   const maxWeight = carryCapacity(
-    character.str + gear.str + (setBonuses.stats.str ?? 0) + foodBuff.stats.str,
+    statsView.stats.str,
     professionBonuses.carryCapacityMult,
     backpack?.capacityKg ?? 0,
   );
@@ -430,7 +423,7 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       return reply.status(400).send({ error: 'equipped' });
     }
     const item = getItemById(app.gameData, row.itemId);
-    if (item?.tags.includes('bound')) {
+    if (isItemBound(row, item)) {
       return reply.status(400).send({ error: 'bound' });
     }
     if (isLastBackpack(app.db, app.gameData.items.items, inventoryId)) {
@@ -487,7 +480,8 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
         );
         if (!fitAfter.ok) throw new Error(fitAfter.error);
         for (const entry of yieldItems) {
-          addItem(app.db, entry.itemId, entry.qty);
+          const def = getItemById(app.gameData, entry.itemId);
+          addItem(app.db, entry.itemId, entry.qty, null, [], isUniqueItem(def));
         }
       })();
     } catch (err) {

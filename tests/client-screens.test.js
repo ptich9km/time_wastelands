@@ -63,6 +63,8 @@ vi.mock('../client/js/api.js', async (importOriginal) => {
     depositBankItem: vi.fn(),
     withdrawBankItem: vi.fn(),
     useItem: vi.fn(),
+    rest: vi.fn(),
+    heal: vi.fn(),
   };
 });
 
@@ -823,6 +825,103 @@ describe('inventory filters', () => {
     expect(tiers[1]).toContain('+1');
     expect(tiers[2]).toContain('+10');
     expect(tiers[3]).toContain(t('ui.stat.agi'));
+    // With zero pieces equipped every tier is inactive (red).
+    expect(root.querySelectorAll('.inv-detail-set-tier.set-tier-inactive')).toHaveLength(3);
+    expect(root.querySelectorAll('.inv-detail-set-tier.set-tier-active')).toHaveLength(0);
+  });
+
+  it('marks active set tiers green and inactive tiers red in detail and tooltips', async () => {
+    const setItem = (inventoryId, slot, equippedSlot) => ({
+      inventoryId,
+      equippedSlot,
+      quality: 'common',
+      item: {
+        id: `scarecrow_${slot}`,
+        nameKey: 'item.scarecrow_hood.name',
+        descriptionKey: 'item.scarecrow_hood.desc',
+        type: 'armor',
+        slot,
+        setId: 'scarecrow',
+        armor: { head: 5, torso: 0, arms: 0, legs: 0 },
+        requirements: {},
+        rarity: 'common',
+        price: 10,
+        icon: '🎩',
+      },
+    });
+    const response = {
+      status: 200,
+      data: {
+        equipped: {
+          head: { inventoryId: 1 },
+          torso: { inventoryId: 2 },
+          jacket: { inventoryId: 3 },
+          legs: { inventoryId: 4 },
+        },
+        items: [
+          setItem(1, 'head', 'head'),
+          setItem(2, 'torso', 'torso'),
+          setItem(3, 'jacket', 'jacket'),
+          setItem(4, 'legs', 'legs'),
+          setItem(5, 'boots', null),
+        ],
+        armorSets: {
+          tiers: {
+            light: [
+              { pieces: 3, type: 'ap', value: 1 },
+              { pieces: 4, type: 'dodge', value: 10 },
+              { pieces: 5, type: 'stat', value: 1 },
+            ],
+            medium: [],
+            heavy: [],
+          },
+          sets: [
+            {
+              id: 'scarecrow',
+              nameKey: 'armor_set.scarecrow.name',
+              level: 1,
+              weightClass: 'light',
+              stat: 'agi',
+              items: ['p1', 'p2', 'p3', 'p4', 'p5'],
+            },
+          ],
+        },
+      },
+    };
+    api.getInventory.mockResolvedValue(response);
+    renderInventory(root, { onCharacter: vi.fn() });
+    await settle();
+
+    const tiers = [...root.querySelectorAll('.inv-detail-set-tier')];
+    expect(tiers).toHaveLength(4);
+    expect(tiers[0].textContent).toContain('4/5');
+    expect(tiers[0].classList.contains('set-tier-summary')).toBe(true);
+    expect(tiers[1].classList.contains('set-tier-active')).toBe(true);
+    expect(tiers[2].classList.contains('set-tier-active')).toBe(true);
+    expect(tiers[3].classList.contains('set-tier-inactive')).toBe(true);
+
+    const card = root.querySelector('.inv-item[data-inventory-id="5"]');
+    expect(card).toBeTruthy();
+    expect(card.dataset.itemTooltip).toContain('tooltip-set set-tier-active');
+    expect(card.dataset.itemTooltip.match(/tooltip-set set-tier-active/g)).toHaveLength(2);
+    expect(card.dataset.itemTooltip).toContain('tooltip-set set-tier-inactive');
+
+    // The paper-doll tooltip uses the same active/inactive classes.
+    api.getCharacter.mockResolvedValue({ status: 200, data: { character: CHARACTER } });
+    api.getQuests.mockResolvedValue({ status: 200, data: { active: [] } });
+    renderCharacter(root, CHARACTER, {});
+    await settle();
+    await settle();
+    const headSlot = root.querySelector('.char-doll-slot[data-slot="head"]');
+    expect(headSlot).toBeTruthy();
+    expect(headSlot.dataset.tooltipHtml).toContain('tooltip-set set-tier-active');
+    expect(headSlot.dataset.tooltipHtml).toContain('tooltip-set set-tier-inactive');
+    expect(headSlot.dataset.tooltipHtml.match(/tooltip-set set-tier-active/g)).toHaveLength(2);
+
+    const css = readFileSync(path.join(ROOT, 'client/css/style.css'), 'utf8');
+    expect(css).toMatch(/\.inv-detail-set-tier\.set-tier-active \{[\s\S]*?color: #8fd18b;/);
+    expect(css).toMatch(/\.inv-detail-set-tier\.set-tier-inactive \{[\s\S]*?color: #e08f84;/);
+    expect(css).toMatch(/\.char-stat-tooltip \.tooltip-set\.set-tier-inactive \{[\s\S]*?color: #e08f84;/);
   });
 
   it('defaults to all and filters armor, weapons, ammo and items', async () => {
@@ -2126,6 +2225,7 @@ describe('craft screen with real-time jobs', () => {
       t('ui.set.tier', { pieces: 3, effect: `+1 ${t('ui.set.bonus.ap')}` }),
     );
     expect(tooltip.textContent).toContain(t('ui.craft.set_bonus.title'));
+    expect(tooltip.querySelectorAll('.craft-set-tooltip-tier.set-tier-inactive')).toHaveLength(3);
   });
 
   it('uses the workshop tab icons from the art 31 atlas', async () => {
@@ -3150,6 +3250,52 @@ describe('location arena entry', () => {
     expect(button.getAttribute('title')).toContain(t('npc.soviet_envoy.name'));
   });
 
+  it('refreshes the enriched character after rest so city and character HP agree', async () => {
+    mockLocationPage();
+    const initial = {
+      ...CHARACTER,
+      hp_current: 60,
+      hp_max: 80,
+      hpBreakdown: { base: 65, equipment: 0, perk: 0, profession: 0, set: 10, food: 5, total: 80 },
+    };
+    const rawAfterRest = { ...CHARACTER, hp_current: 65, hp_max: 65 };
+    const enrichedAfterRest = {
+      ...initial,
+      hp_current: 80,
+      hp_max: 80,
+    };
+    api.getCharacter
+      .mockResolvedValueOnce({ status: 200, data: { character: initial } })
+      .mockResolvedValue({ status: 200, data: { character: enrichedAfterRest } });
+    api.rest.mockResolvedValue({ status: 200, data: { character: rawAfterRest } });
+    const onCharacterUpdated = vi.fn();
+    renderLocation(root, 'zarya', {
+      onMap: vi.fn(),
+      onCharacter: vi.fn(),
+      onCharacterUpdated,
+    });
+    await settle();
+    expect(root.querySelector('.location-status .bar-label').textContent).toBe(
+      t('ui.character.hp', { cur: 60, max: 80 }),
+    );
+
+    const restBtn = [...root.querySelectorAll('button')].find((button) =>
+      button.textContent.includes(t('ui.location.button.rest')));
+    expect(restBtn).toBeTruthy();
+    restBtn.click();
+    await settle();
+    await settle();
+    expect(api.rest).toHaveBeenCalledTimes(1);
+    expect(api.getCharacter.mock.calls.length).toBeGreaterThanOrEqual(2);
+    const last = onCharacterUpdated.mock.calls.at(-1)?.[0];
+    expect(last.hp_max).toBe(80);
+    expect(last.hp_current).toBe(80);
+    expect(last.hpBreakdown.total).toBe(80);
+    expect(root.querySelector('.location-status .bar-label').textContent).toBe(
+      t('ui.character.hp', { cur: 80, max: 80 }),
+    );
+  });
+
   it('opens the change modal and calls the paid change endpoint', async () => {
     mockLocationPage();
     api.getCharacter.mockResolvedValue({
@@ -3264,8 +3410,7 @@ describe('location arena entry', () => {
     await settle();
 
     expect(api.changeProfession).toHaveBeenCalledWith('medic');
-    expect(onCharacterUpdated).toHaveBeenCalledTimes(1);
-    expect(onCharacterUpdated.mock.calls[0][0].profession).toBe('medic');
+    expect(onCharacterUpdated.mock.calls.at(-1)?.[0].profession).toBe('medic');
     expect(document.querySelector('.profession-overlay')).toBeNull();
   });
 
@@ -3660,6 +3805,9 @@ describe('location arena entry', () => {
 
     const help = document.querySelector('.nearby-help');
     expect(help).toBeTruthy();
+    expect(help.classList.contains('nearby-icon-btn')).toBe(true);
+    expect(help.textContent).toBe('');
+    expect(help.getAttribute('aria-label')).toBe(t('ui.location.players.help'));
     help.click();
     await settle();
 

@@ -94,23 +94,33 @@ export function hitChance(params: HitChanceParams): HitChanceResult {
 
   // Linear distance modifier:
   //  - normal weapon: 1.0 at 1 hex → spread/100 at `effectiveRange` hexes, plateau beyond.
-  //  - sniper: `sniper.pointBlank` at 1 hex → spread/100 at `sniper.plateauAt` × effectiveRange.
+  //  - sniper (v1.32): full accuracy (`sniper.pointBlank`) up to
+  //    `sniper.plateauAt` × effectiveRange, then falls to spread/100 at
+  //    effectiveRange and stays there. This keeps snipers reliable at mid
+  //    range while preserving spread as their long-range limit.
   //  - distance 0 (same hex) → 1.0.
   const minMod = weapon.spread / 100;
   let distanceMod: number;
   if (params.distanceHexes <= 0) {
     distanceMod = 1.0;
   } else if (weapon.sniper) {
-    const plateau = params.sniperConfig.plateauAt * effectiveRange;
-    if (params.distanceHexes <= 1) {
-      distanceMod = params.sniperConfig.pointBlank;
-    } else if (params.distanceHexes >= plateau) {
+    // v1.32: a sniper keeps full accuracy through `plateauAt` of its
+    // effective range, then drops toward spread/100 at the effective range
+    // limit and stays at that plateau beyond it. The old curve started at
+    // sniper.pointBlank = 0.1 at one hex, making mid-range shots (2-5 hexes)
+    // far worse than a pistol before it ever reached spread.
+    const fullUntil = Math.max(1, params.sniperConfig.plateauAt * effectiveRange);
+    const fullMod = params.sniperConfig.pointBlank;
+    if (params.distanceHexes <= fullUntil) {
+      distanceMod = fullMod;
+    } else if (params.distanceHexes >= effectiveRange) {
       distanceMod = minMod;
     } else {
+      const span = Math.max(1e-6, effectiveRange - fullUntil);
       distanceMod =
-        params.sniperConfig.pointBlank +
-        (minMod - params.sniperConfig.pointBlank) *
-          ((params.distanceHexes - 1) / (plateau - 1));
+        fullMod +
+        (minMod - fullMod) *
+          ((params.distanceHexes - fullUntil) / span);
     }
   } else if (params.distanceHexes <= 1) {
     distanceMod = 1.0;

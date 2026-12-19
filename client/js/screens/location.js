@@ -161,6 +161,8 @@ import { shouldShowStartOnboarding } from './onboarding.js';
  * @property {() => void} [onWorkshop]
  * @property {(result: any) => void} [onTraveled]
  * @property {(battleId: string) => void} [onBattle]
+ * @property {(actor: any) => Promise<{ ok: boolean, message?: string } | void> | { ok: boolean, message?: string } | void} [onInvitePlayer]
+ * @property {(actor: any) => Promise<{ ok: boolean, message?: string } | void> | { ok: boolean, message?: string } | void} [onTradePlayer]
  */
 
 /**
@@ -792,9 +794,7 @@ export function renderLocation(root, locationId, options) {
       onBattle: options.onBattle,
       /** @param {any} updated */
       onCharacter: (updated) => {
-        character = updated;
-        options.onCharacterUpdated?.(updated);
-        renderActions();
+        void refreshLocationCharacter(updated).then(() => renderActions());
       },
     };
   }
@@ -1048,7 +1048,9 @@ export function renderLocation(root, locationId, options) {
               options.onBattle?.(res.data.battleId);
               return;
             }
-            character = res.data.character ?? character;
+          if (res.data.character) {
+            await refreshLocationCharacter(res.data.character);
+          }
             options.onCharacterUpdated?.(character);
             const loot = (res.data.loot ?? [])
               .map((/** @type {any} */ entry) => `${t(entry.nameKey)} ×${entry.qty}`)
@@ -1410,9 +1412,7 @@ export function renderLocation(root, locationId, options) {
             onContracts: () => options.onContracts?.(),
             onBattle: options.onBattle,
             onCharacter: (updated) => {
-              character = updated;
-              options.onCharacterUpdated?.(updated);
-              renderActions();
+              void refreshLocationCharacter(updated).then(() => renderActions());
             },
           });
         } else if (spot.kind === 'shop') {
@@ -1724,8 +1724,9 @@ export function renderLocation(root, locationId, options) {
         options.onBattle?.(res.data.battleId);
         return;
       }
-      character = res.data.character ?? character;
-      options.onCharacterUpdated?.(character);
+      if (res.data.character) {
+        await refreshLocationCharacter(res.data.character);
+      }
       const loot = (res.data.loot ?? [])
         .map((/** @type {any} */ entry) => `${t(entry.nameKey)} ×${entry.qty}`)
         .join(', ');
@@ -1956,6 +1957,28 @@ export function renderLocation(root, locationId, options) {
    * @param {() => Promise<any>} request
    * @param {(data: any) => void} onSuccess
    */
+  /**
+   * Mutation replies carry the raw DB character (base hp_max/current, no
+   * effective HP breakdown or set/food bonuses). Re-read the enriched view so
+   * the city HP bar and the cached character sheet show the same numbers.
+   * @param {any} fallback
+   * @returns {Promise<LocationCharacter | null>}
+   */
+  async function refreshLocationCharacter(fallback) {
+    const res = await getCharacter().catch(() => ({ status: 0, data: null }));
+    const fresh =
+      res.status === 200 && res.data?.character ? res.data.character : fallback;
+    if (fresh) {
+      character = fresh;
+      options.onCharacterUpdated?.(fresh);
+    }
+    return character;
+  }
+
+  /**
+   * @param {() => Promise<any>} request
+   * @param {(data: any) => void} onSuccess
+   */
   async function runAction(request, onSuccess) {
     if (busy) return;
     busy = true;
@@ -1972,7 +1995,10 @@ export function renderLocation(root, locationId, options) {
     }
     busy = false;
     if (status === 200 && data) {
-      character = data.character ?? character;
+      if (data.character) {
+        const refreshed = await refreshLocationCharacter(data.character);
+        character = refreshed ?? data.character;
+      }
       onSuccess(data);
     } else {
       errorEl.textContent = describeError(data);
@@ -2046,7 +2072,11 @@ export function renderLocation(root, locationId, options) {
       // tab or hold up shops, quests, travel and services.
       scheduleSceneActivities(loc);
     }
-    if (charRes.status === 200) character = charRes.data.character;
+    if (charRes.status === 200) {
+      character = charRes.data.character;
+      // Keep the shell cache on the same enriched view the city screen loaded.
+      options.onCharacterUpdated?.(character);
+    }
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     // v1.08: new-player guidance. Until wake_up is turned in, mark Koval on
     // the Zarya scene and show one plain-language hint above the actions.
@@ -2359,6 +2389,8 @@ export function renderLocation(root, locationId, options) {
     renderNearbyPanel(loc, {
       onBattle: options.onBattle,
       onOpenLocation: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+      onInvitePlayer: options.onInvitePlayer,
+      onTradePlayer: options.onTradePlayer,
       onCharacterUpdated: options.onCharacterUpdated,
       onInventoryChanged: () => {
         window.dispatchEvent(new CustomEvent('tw:inventory-changed'));

@@ -469,6 +469,84 @@ describe('v0.99 Gauss, energy and machine guns', () => {
     expect(res.newState.participants.find((entry) => entry.id === 'player')!.effects.some((effect) => effect.id === 'aim')).toBe(false);
   });
 
+  it('does not let same-ammo reselect refresh energy heat and clears overheat on switch', () => {
+    const laser = player({
+      equipment: {
+        weaponId: 'energy_pistol',
+        armor: { head: null, torso: null, arms: null, legs: null },
+      },
+      weaponCharges: 4,
+      energyShots: 4,
+      ammoChoiceId: 'ammo_energy',
+      ammoPoolsByItem: { ammo_energy: 10 },
+      ammoChoices: [
+        {
+          itemId: 'ammo_energy',
+          nameKey: 'item.ammo_energy.name',
+          ammoType: 'energy',
+          rounds: 10,
+          damageBonus: 2,
+          penBonus: 10,
+        },
+      ],
+      effects: [
+        {
+          id: 'energy_overheat',
+          kind: 'debuff',
+          ttlRounds: 2,
+          payload: { hitPenalty: 8 },
+        },
+      ],
+    });
+    const initial = makeState([laser, target({ hp: 10000 })]);
+    const reselect = shoot(initial, { type: 'selectAmmo', itemId: 'ammo_energy' }, 0.5);
+    expect(reselect.ok).toBe(true);
+    if (!reselect.ok) return;
+    const afterReselect = reselect.newState.participants.find(
+      (entry) => entry.id === 'player',
+    )!;
+    expect(afterReselect.energyShots).toBe(4);
+    expect(afterReselect.weaponCharges).toBe(4);
+    expect(
+      afterReselect.effects.some((effect) => effect.id === 'energy_overheat'),
+    ).toBe(true);
+
+    const rifleRow = {
+      id: 99,
+      itemId: 'ak47',
+      qty: 1,
+      equippedSlot: null,
+      durability: 100,
+      durabilityMax: 100,
+      upgradeAccuracy: 0,
+      upgradeMagazine: 0,
+      upgradeRange: 0,
+      upgradeDamage: 0,
+      rounds: 0,
+      quality: 'common',
+    };
+    const switched = applyAction({
+      state: reselect.newState,
+      action: { type: 'switchWeapon', itemId: 'ak47', inventoryId: 99 },
+      config,
+      items,
+      mobs,
+      inventory: [rifleRow as never],
+      rng: () => 0.5,
+      lang: 'ru',
+    });
+    expect(switched.ok).toBe(true);
+    if (!switched.ok) return;
+    const afterSwitch = switched.newState.participants.find(
+      (entry) => entry.id === 'player',
+    )!;
+    expect(afterSwitch.energyShots).toBe(0);
+    expect(
+      afterSwitch.effects.some((effect) => effect.id === 'energy_overheat'),
+    ).toBe(false);
+    expect(afterSwitch.equipment.weaponId).toBe('ak47');
+  });
+
   it('keeps energy overheat for the next turn and returns fallback magazine rounds on forced reload', () => {
     const laser = player({
       equipment: {

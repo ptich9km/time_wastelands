@@ -37,6 +37,18 @@ const CONTRACTS = [
     rewards: { money: 100, xp: 50 },
   },
   {
+    contractId: 'zarya_caravan_pepel',
+    status: 'available',
+    nameKey: 'contract.zarya_caravan_pepel.name',
+    descriptionKey: 'contract.zarya_caravan_pepel.desc',
+    locationNameKey: 'location.zarya.name',
+    locationId: 'zarya',
+    progress: 0,
+    qty: 4,
+    canAccept: true,
+    rewards: { money: 120, xp: 45 },
+  },
+  {
     contractId: 'caravan_run',
     status: 'active',
     nameKey: 'contract.caravan_run.name',
@@ -47,6 +59,20 @@ const CONTRACTS = [
     qty: 2,
     canClaim: false,
     rewards: { money: 200, items: [{ itemId: 'medkit', qty: 2 }] },
+  },
+  {
+    contractId: 'pepel_bandits',
+    status: 'available',
+    nameKey: 'contract.pepel_bandits.name',
+    descriptionKey: 'contract.pepel_bandits.desc',
+    locationNameKey: 'location.pepel.name',
+    locationId: 'pepel',
+    progress: 0,
+    qty: 3,
+    canAccept: false,
+    reason: 'location',
+    minLevel: 1,
+    rewards: { money: 90, xp: 40 },
   },
 ];
 
@@ -65,7 +91,7 @@ beforeEach(() => {
 });
 
 describe('v0.87 compact contracts board', () => {
-  it('renders tabs, filters by status and shows visible lock reasons', async () => {
+  it('opens on Available with only acceptable contracts and keeps locked ones in All', async () => {
     api.getContracts.mockResolvedValue({
       status: 200,
       data: { character: { id: 1 }, locationId: 'zarya', contracts: CONTRACTS },
@@ -75,9 +101,24 @@ describe('v0.87 compact contracts board', () => {
     await settle();
 
     expect(root.querySelector('.compact-window')).toBeTruthy();
-    expect(root.querySelectorAll('.contract-card')).toHaveLength(2);
     expect(root.querySelectorAll('.contract-tab')).toHaveLength(4);
-    expect(root.querySelector('.contract-reason').textContent).toBe(
+
+    const tabButton = (labelKey) =>
+      [...root.querySelectorAll('.contract-tab')].find((btn) =>
+        btn.textContent.startsWith(t(labelKey)));
+
+    // Default tab is Available: only the contract whose requirements are met.
+    expect(tabButton('ui.contract.tab.available').classList.contains('active')).toBe(true);
+    expect(tabButton('ui.contract.tab.available').textContent).toContain('(1)');
+    expect(tabButton('ui.contract.tab.all').textContent).toContain('(4)');
+    expect(root.querySelectorAll('.contract-card')).toHaveLength(1);
+    expect(root.textContent).toContain(t('contract.zarya_caravan_pepel.name'));
+
+    // Missing something -> contract is listed in All with the visible reason.
+    tabButton('ui.contract.tab.all').click();
+    expect(root.querySelectorAll('.contract-card')).toHaveLength(4);
+    const rats = root.querySelector('[data-contract-id="zarya_rats"]');
+    expect(rats.querySelector('.contract-reason').textContent).toBe(
       t('ui.contract.reason.level', {
         level: 5,
         location: t('location.zarya.name'),
@@ -85,9 +126,12 @@ describe('v0.87 compact contracts board', () => {
         rep: 0,
       }),
     );
+    const remote = root.querySelector('[data-contract-id="pepel_bandits"]');
+    expect(remote.querySelector('.contract-reason').textContent).toBe(
+      t('ui.contract.reason.location'),
+    );
 
-    const activeTab = [...root.querySelectorAll('.contract-tab')].find((btn) =>
-      btn.textContent.startsWith(t('ui.contract.tab.active')));
+    const activeTab = tabButton('ui.contract.tab.active');
     activeTab.click();
     expect(root.querySelectorAll('.contract-card')).toHaveLength(1);
     expect(root.textContent).toContain(t('contract.caravan_run.name'));
@@ -111,6 +155,9 @@ describe('v0.87 compact contracts board', () => {
     await renderContracts(root, {});
     await settle();
 
+    const activeTab = [...root.querySelectorAll('.contract-tab')].find((btn) =>
+      btn.textContent.startsWith(t('ui.contract.tab.active')));
+    activeTab.click();
     const abandon = root.querySelector('.contract-abandon');
     abandon.click();
     expect(api.abandonContract).not.toHaveBeenCalled();

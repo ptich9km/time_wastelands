@@ -6,6 +6,7 @@ import { getCharacter } from '../game/entities/character';
 import { getCharacterPerks, getAvailablePerks, takePerk } from '../game/entities/perk';
 import { getProfessionBonuses } from '../game/entities/profession';
 import { syncMilitaryRanks } from '../game/entities/military';
+import { getCharacterStatsView } from '../game/entities/character-stats';
 
 function serializePerks(
   app: FastifyInstance,
@@ -46,6 +47,7 @@ export async function perkRoutes(app: FastifyInstance): Promise<void> {
       ...character,
       militaryRank: military.rank?.rank ?? 0,
       psiUnlocked: character.psi_awakened === 1,
+      effectiveStats: getCharacterStatsView(app.db, character, app.gameData).stats,
     };
     return {
       available: serializePerks(app, current),
@@ -78,6 +80,7 @@ export async function perkRoutes(app: FastifyInstance): Promise<void> {
       ...character,
       militaryRank: military.rank?.rank ?? 0,
       psiUnlocked: character.psi_awakened === 1,
+      effectiveStats: getCharacterStatsView(app.db, character, app.gameData).stats,
     };
     const result = takePerk(app.db, current, perkId, app.gameData.perks.perks, getProfessionBonuses(
       character.profession,
@@ -92,6 +95,7 @@ export async function perkRoutes(app: FastifyInstance): Promise<void> {
       ...updated,
       militaryRank: military.rank?.rank ?? 0,
       psiUnlocked: updated.psi_awakened === 1,
+      effectiveStats: getCharacterStatsView(app.db, updated, app.gameData).stats,
     };
     return {
       character: updated,

@@ -13,8 +13,10 @@ import {
   getLatestMissionRun,
   getMission,
   getMissionCompletions,
+  getMissionCooldownUntil,
 } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
+import { missionRoomMobIds } from '../game/battle/mission-random';
 import { syncMilitaryRanks } from '../game/entities/military';
 import type { Lang } from '../i18n';
 import type { Mission } from '../schemas/missions';
@@ -55,6 +57,7 @@ function serializeMission(
   militaryRank: number,
 ) {
   const check = canAcceptMission(app.db, character, mission, militaryRank);
+  const cooldownUntil = getMissionCooldownUntil(app.db, mission.id);
   return {
     id: mission.id,
     nameKey: mission.nameKey,
@@ -68,6 +71,10 @@ function serializeMission(
     fee: mission.fee,
     roomsCount: mission.rooms.length,
     roomNameKeys: mission.rooms.map((room) => room.nameKey),
+    // v1.36: lower-band missions become level-appropriate via mob scaling.
+    ...(character.level > mission.maxLevel
+      ? { scaledToLevel: Math.min(22, Math.floor(character.level)) }
+      : {}),
     kit: mission.kit.map((entry) => serializeItemEntry(app, entry)),
     objective: mission.objective
       ? {
@@ -82,6 +89,7 @@ function serializeMission(
       items: mission.rewards.items.map((entry) => serializeItemEntry(app, entry)),
     },
     completions: completions.get(mission.id) ?? 0,
+    cooldownUntil,
     canAccept: check.ok,
     ...(check.ok ? {} : { reason: check.error }),
   };
@@ -301,7 +309,12 @@ export async function missionRoutes(app: FastifyInstance): Promise<void> {
         db: app.db,
         gameData: app.gameData,
         character,
-        mobIds: room.mobIds,
+        mobIds: missionRoomMobIds({
+          gameData: app.gameData,
+          mission,
+          runId: run.id,
+          roomIndex: run.currentRoom,
+        }),
         lang,
         maxMobs: 5,
         requireWeapon: true,

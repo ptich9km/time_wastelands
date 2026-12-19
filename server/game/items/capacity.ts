@@ -10,6 +10,7 @@ import type Database from 'better-sqlite3';
 import type { Item } from '../../schemas/items';
 import { getEquipped, getInventory } from '../../db/inventory-repo';
 import { normalizeQuality, QUALITY_ARMOR_MULT, type ItemQuality } from './quality';
+import { isUniqueItem } from './unique';
 
 export const POCKET_CELLS = 5;
 
@@ -96,7 +97,7 @@ function stackKey(itemId: string, quality: ItemQuality): string {
 }
 
 function isUnique(item: Item): boolean {
-  return item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
+  return isUniqueItem(item);
 }
 
 /**
@@ -128,16 +129,19 @@ export function canFitEntries(
     // removed item row here.
     if (!item) continue;
     const quality = normalizeQuality(entry.quality);
-    const unique = isUnique(item);
+    const unique = isUniqueItem(item);
     const key = stackKey(entry.itemId, quality);
     if (!unique && stacks.has(key)) continue;
     if (!allowed && !POCKET_TYPES.has(item.type)) {
       return { ok: false, error: 'needs_backpack' };
     }
-    if (usedCells >= maxCells) {
+    // Unique gear takes one cell per physical unit; a qty > 1 entry is several
+    // items even if a caller aggregated them.
+    const cellsNeeded = unique ? Math.max(1, entry.qty) : 1;
+    if (usedCells + cellsNeeded > maxCells) {
       return { ok: false, error: 'inventory_full' };
     }
-    usedCells += 1;
+    usedCells += cellsNeeded;
     if (!unique) stacks.add(key);
   }
   return { ok: true };

@@ -205,4 +205,93 @@ describe('v0.6-LAN shared battle API', () => {
     expect(skipped.json().state.round).toBe(2);
   });
 
+  it('hands the host role to a living ally when the host leaves a co-op fight', async () => {
+    const hostAccount = registerAccount(db, 'host_leave', 'secret1');
+    const guestAccount = registerAccount(db, 'guest_leave', 'secret2');
+    if (!hostAccount.ok || !guestAccount.ok) throw new Error('account');
+    const host = createCharacter(db, {
+      name: 'Хост-уходящий',
+      startLocationId: 'ash_road',
+      accountId: hostAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+    const guest = createCharacter(db, {
+      name: 'Гость-наследник',
+      startLocationId: 'ash_road',
+      accountId: guestAccount.account.id,
+      items: gameData.items.items,
+      newGame: true,
+    });
+    const hostToken = createSession(db, hostAccount.account.id);
+    setSessionCharacter(db, hostToken, host.id);
+    const guestToken = createSession(db, guestAccount.account.id);
+    setSessionCharacter(db, guestToken, guest.id);
+
+    const mob = gameData.mobs.mobs.find((entry) => entry.id === 'pipe_rat')!;
+    const battle = buildBattleState(
+      db,
+      gameData.world,
+      host,
+      [mob],
+      'ru',
+      gameData.items.items,
+      [],
+      gameData.battleConfig,
+    );
+    createBattle(db, battle);
+    const joined = await app.inject({
+      method: 'POST',
+      url: `/api/battle/${battle.id}/join`,
+      headers: { cookie: cookie(guestToken) },
+      payload: { side: 'ally', lang: 'ru' },
+    });
+    expect(joined.statusCode).toBe(200);
+
+    const abandoned = await app.inject({
+      method: 'POST',
+      url: `/api/battle/${battle.id}/abandon`,
+      headers: { cookie: cookie(hostToken) },
+    });
+    expect(abandoned.statusCode).toBe(200);
+    const leftState = abandoned.json().state;
+    expect(abandoned.json().left).toBe(true);
+    expect(leftState.status).toBe('active');
+    expect(leftState.context.hostCharacterId).toBe(guest.id);
+    expect(leftState.currentActorId).toBe('player_2');
+    expect(leftState.phase).toBe('player_turn');
+    expect(leftState.turnOrder).toEqual(['player_2', 'mob_1']);
+    expect(leftState.participants.map((p: { id: string }) => p.id)).not.toContain('player');
+    const saved = getBattle(db, battle.id)!;
+    expect(saved.status).toBe('active');
+    expect(saved.context.hostCharacterId).toBe(guest.id);
+
+    // The new host cannot use the guest-only leave endpoint; finishing alone
+    // still ends the battle through abandon.
+    const leaveAsHost = await app.inject({
+      method: 'POST',
+      url: `/api/battle/${battle.id}/leave`,
+      headers: { cookie: cookie(guestToken) },
+    });
+    expect(leaveAsHost.statusCode).toBe(400);
+    expect(leaveAsHost.json().error).toBe('host_must_abandon');
+
+    const guestEnds = await app.inject({
+      method: 'POST',
+      url: `/api/battle/${battle.id}/action`,
+      headers: { cookie: cookie(guestToken) },
+      payload: { action: { type: 'endTurn' }, lang: 'ru' },
+    });
+    expect(guestEnds.statusCode).toBe(200);
+    expect(guestEnds.json().state.status).toBe('active');
+
+    const finalAbandon = await app.inject({
+      method: 'POST',
+      url: `/api/battle/${battle.id}/abandon`,
+      headers: { cookie: cookie(guestToken) },
+    });
+    expect(finalAbandon.statusCode).toBe(200);
+    expect(finalAbandon.json().state.status).toBe('fled');
+    expect(getBattle(db, battle.id)!.status).toBe('fled');
+  });
 });

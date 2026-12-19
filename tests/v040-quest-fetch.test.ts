@@ -64,12 +64,18 @@ describe('v0.40 fetch objectives count what is held', () => {
     expect(entry?.progress).toEqual({ 0: 5 });
     expect(entry?.status).toBe('completed');
 
-    expect(claim(db, 'medkit_supply').ok).toBe(true);
+    const claimed = claim(db, 'medkit_supply');
+    expect(claimed.ok).toBe(true);
+    if (claimed.ok) {
+      expect(claimed.rewards.consumed).toEqual([{ itemId: 'medkit', qty: 5 }]);
+    }
     expect(
       getCharacterQuests(db).find((row) => row.questId === 'medkit_supply')?.status,
     ).toBe('turned_in');
-    // A holding quest does not eat the goods.
-    expect(getInventory(db).filter((row) => row.itemId === 'medkit')).toHaveLength(1);
+    // v1.21: medkit_supply is a hand-in quest (consume: true). The legacy
+    // starter kit had 2 medkits plus 4 added = 6; turning in removes 5, leaving 1.
+    const medkits = getInventory(db).filter((row) => row.itemId === 'medkit');
+    expect(medkits.reduce((sum, row) => sum + row.qty, 0)).toBe(1);
   });
 
   it('claims even when the journal was never read after the pickup', () => {

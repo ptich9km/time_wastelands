@@ -9,6 +9,7 @@ import {
   startBattle,
   getAuthMe,
   authLogout,
+  inviteLobbyPlayer,
 } from './api.js';
 import { armAudioOnGesture } from './audio.js';
 import { armMusicOnGesture, music } from './music.js';
@@ -34,7 +35,7 @@ import { renderBank } from './screens/bank.js';
 import { renderContracts } from './screens/contracts.js';
 import { renderCraft } from './screens/craft.js';
 import { renderFaction } from './screens/faction.js';
-import { renderLobby, disposeLobbyScreen } from './screens/lobby.js';
+import { renderLobby, disposeLobbyScreen, hasLobbyRoom } from './screens/lobby.js';
 import { renderFeed, disposeFeedScreen } from './screens/feed.js';
 import { renderLeaderboard } from './screens/leaderboard.js';
 import { renderQuests } from './screens/quests.js';
@@ -44,16 +45,26 @@ import { disposeNearbyPanel, renderNearbyPanel } from './screens/nearby-panel.js
 import { resetRightRail } from './screens/right-rail.js';
 import { renderBattleMap } from './screens/battle-map.js';
 import { renderDungeon } from './screens/dungeon.js';
-import { renderMissions } from './screens/missions.js';
+import { renderMissions, disposeMissionsScreen } from './screens/missions.js';
 import { renderExpeditions } from './screens/expeditions.js';
 import { renderDungeonResult } from './screens/dungeon-result.js';
 import { showTravelEncounter } from './screens/travel-encounter.js';
 import { showInterlude } from './screens/interlude.js';
 import {
   onInterlude,
+  onLobbyInvite,
+  onTradeUpdate,
+  onTradeResult,
   startPlayerEvents,
   stopPlayerEvents,
 } from './player-events.js';
+import {
+  closeTradeWindow,
+  openTradeCompose,
+  openTradeWindow,
+  showTradeToast,
+  tradeErrorText,
+} from './screens/player-trade.js';
 
 /**
  * @typedef {import('./screens/character.js').CharacterSheet & {
@@ -86,6 +97,12 @@ let character = null;
 /** @type {any} */
 let pendingInterlude = null;
 let interludeOpen = false;
+/** Consumed by the next lobby render after a nearby right-click invite. */
+/** @type {{ characterId: number, name: string } | null} */
+let pendingLobbyInviteTarget = null;
+/** Lobby id from an accepted /ws/player invitation; consumed by the next lobby render. */
+/** @type {string | null} */
+let pendingLobbyInviteId = null;
 // v0.4: logged-in account and the characters it owns.
 /** @type {Account | null} */
 let account = null;
@@ -187,8 +204,31 @@ function resumeScreen() {
   return true;
 }
 
+/** Reads a `?lobby=<id-or-code>` invite deep link from the current URL. */
+function inviteLobbyFromUrl() {
+  try {
+    const value = new URLSearchParams(window.location.search).get('lobby');
+    return value && value.trim() ? value.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 function openDefaultScreen() {
+  if (inviteLobbyFromUrl()) {
+    go('lobby');
+    return;
+  }
   if (!resumeScreen()) go('character');
+}
+
+/** After login/selection a pending LAN invite opens the lobby screen. */
+function openAfterCharacterReady() {
+  if (inviteLobbyFromUrl()) {
+    go('lobby');
+    return;
+  }
+  go('character');
 }
 
 /**
@@ -334,6 +374,7 @@ function go(next, param = null, options = {}) {
   // leaving the room, so keeping it open in the background would be a lie.
   if (screen === 'lobby' && next !== 'lobby') disposeLobbyScreen();
   if (screen === 'feed' && next !== 'feed') disposeFeedScreen();
+  if (screen === 'missions' && next !== 'missions') disposeMissionsScreen();
   if (screen) {
     scrollPositions.set(viewKey(screen, currentParam), window.scrollY);
   }
@@ -483,6 +524,8 @@ async function refreshRightRail() {
   renderNearbyPanel(loc, {
     onBattle: (battleId) => go('battle-map', battleId),
     onOpenLocation: () => go('location', loc.id),
+    onInvitePlayer: (actor) => handleNearbyInvite(actor),
+    onTradePlayer: (actor) => handleNearbyTrade(actor),
     onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
     onInventoryChanged: () => {
       window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
@@ -542,7 +585,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onCreate: () => go('create'),
       onCharacterSelected: async () => {
         await loadCharacter().catch(() => null);
-        go('character');
+        openAfterCharacterReady();
       },
       onCharactersChanged: (list) => {
         characters = list;
@@ -576,7 +619,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
             startRegenPoll();
           }
         }
-        go('character');
+        openAfterCharacterReady();
       },
     });
     return;
@@ -617,6 +660,8 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onMissions: () => go('missions'),
       onExpeditions: () => go('expeditions'),
       onBattle: (battleId) => go('battle-map', battleId),
+      onInvitePlayer: (actor) => handleNearbyInvite(actor),
+      onTradePlayer: (actor) => handleNearbyTrade(actor),
       // v0.5: the Arena is a repeatable Zarya location action, not a
       // character-screen entry and not gated by the one-time trial quest.
       onArena: () => startArenaBattle(),
@@ -715,8 +760,14 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onStateChange: (patch) => setViewState('leaderboard', patch),
     });
   } else if (screen === 'lobby') {
+    const inviteId = inviteLobbyFromUrl() ?? pendingLobbyInviteId;
+    const inviteTarget = pendingLobbyInviteTarget;
+    pendingLobbyInviteId = null;
+    pendingLobbyInviteTarget = null;
     renderLobby(root, {
       character,
+      inviteId,
+      inviteTarget,
       onCharacterUpdated: (updated) => { applyCharacterUpdate(updated); },
       onBattle: (battleId) => go('battle-map', battleId),
     });
@@ -781,11 +832,165 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
 /** @param {Character} updated */
 function applyCharacterUpdate(updated) {
   if (!updated) return;
+  // v1.34: most mutation replies return the raw DB character row (base
+  // hp_max/current, no hpBreakdown or temporary set/food bonuses). Merging
+  // that over the enriched cache left the character sheet dividing hp_current
+  // by an old larger hpBreakdown while the city bar used base hp_max. Keep the
+  // effective HP fields until a fresh GET /api/character arrives.
+  if (!updated.hpBreakdown) {
+    const keep = character;
+    character = {
+      ...keep,
+      ...updated,
+      regen: updated.regen ?? keep?.regen,
+      ...(keep
+        ? {
+            hp_current: keep.hp_current,
+            hp_max: keep.hp_max,
+            hpBreakdown: keep.hpBreakdown,
+            ap_max: keep.ap_max,
+            apBreakdown: keep.apBreakdown,
+            activeBuffs: keep.activeBuffs,
+          }
+        : {}),
+    };
+    void getCharacter()
+      .then(({ status, data }) => {
+        if (status !== 200 || !data?.character) return;
+        const fresh = {
+          ...data.character,
+          regen: data.character.regen ?? character?.regen,
+        };
+        character = fresh;
+        updateHpBars(fresh);
+      })
+      .catch(() => null);
+    return;
+  }
   character = {
     ...character,
     ...updated,
     regen: updated.regen ?? character?.regen,
   };
+}
+
+const LOBBY_INVITE_ERROR_KEYS = new Set([
+  'not_in_lobby',
+  'invalid_target',
+  'target_offline',
+  'target_in_lobby',
+  'lobby_closed',
+  'full',
+  'not_found',
+]);
+
+/** @param {unknown} code @returns {string} */
+function lobbyInviteErrorText(code) {
+  return typeof code === 'string' && LOBBY_INVITE_ERROR_KEYS.has(code)
+    ? t(`ui.lobby.error.${code}`)
+    : t('ui.error.data');
+}
+
+/**
+ * v1.22: right-click "Invite to party" from the nearby players panel.
+ * Already in a room -> REST push invite. Otherwise open the lobby, auto-create
+ * a co-op room and send the invite from the lobby screen.
+ * @param {any} actor
+ * @returns {Promise<{ ok: boolean, message?: string }>}
+ */
+async function handleNearbyInvite(actor) {
+  const targetId = Number(actor?.id);
+  if (!Number.isInteger(targetId) || targetId <= 0) {
+    return { ok: false, message: t('ui.lobby.error.invalid_target') };
+  }
+  const targetName = actor?.name ?? t('ui.location.players.lan');
+  if (screen === 'lobby' && hasLobbyRoom()) {
+    const res = await inviteLobbyPlayer(targetId).catch(() => ({ status: 0, data: null }));
+    if (res.status === 200) {
+      return { ok: true, message: t('ui.lobby.invite.sent', { name: targetName }) };
+    }
+    return { ok: false, message: lobbyInviteErrorText(res.data?.error) };
+  }
+  pendingLobbyInviteTarget = { characterId: targetId, name: targetName };
+  go('lobby');
+  return { ok: true };
+}
+
+/**
+ * v1.23: right-click "Offer trade" from the nearby players panel.
+ * @param {any} actor
+ * @returns {Promise<{ ok: boolean, message?: string }>}
+ */
+async function handleNearbyTrade(actor) {
+  const targetId = Number(actor?.id);
+  if (!Number.isInteger(targetId) || targetId <= 0) {
+    return { ok: false, message: t('ui.trade.error.invalid_target') };
+  }
+  if (!character) return { ok: false, message: t('ui.error.data') };
+  return openTradeCompose(
+    {
+      id: targetId,
+      name: actor?.name ?? t('ui.location.players.lan'),
+    },
+    character.id,
+  );
+}
+
+/**
+ * v1.22: incoming party invite pushed over /ws/player. Accept opens the lobby
+ * screen with the invite id so the normal deep-link auto-join takes over.
+ * @param {any} invite
+ */
+function showLobbyInvite(invite) {
+  if (!invite || typeof invite.lobbyId !== 'string' || !invite.lobbyId || !character) return;
+  document.querySelector('.lobby-invite-overlay')?.remove();
+  const overlay = document.createElement('div');
+  overlay.className = 'lobby-invite-overlay';
+  const card = document.createElement('div');
+  card.className = 'lobby-invite-card panel';
+  card.setAttribute('role', 'dialog');
+  card.setAttribute('aria-modal', 'true');
+  const title = document.createElement('h3');
+  title.className = 'lobby-invite-card-title';
+  title.textContent = t('ui.lobby.invite.received_title');
+  const body = document.createElement('p');
+  body.className = 'lobby-invite-card-body';
+  const fromName = invite.fromName || invite.hostName || '';
+  const modeLabel = t(`ui.lobby.create.mode.${invite.mode === 'pvp' ? 'pvp' : 'coop'}`);
+  body.textContent = t('ui.lobby.invite.received_body', { name: fromName, mode: modeLabel });
+  const error = document.createElement('p');
+  error.className = 'lobby-invite-card-error';
+  const actions = document.createElement('div');
+  actions.className = 'lobby-invite-card-actions';
+  const accept = document.createElement('button');
+  accept.type = 'button';
+  accept.className = 'btn lobby-invite-accept';
+  accept.textContent = t('ui.lobby.invite.accept');
+  const decline = document.createElement('button');
+  decline.type = 'button';
+  decline.className = 'btn btn-secondary lobby-invite-decline';
+  decline.textContent = t('ui.lobby.invite.decline');
+  decline.addEventListener('click', () => overlay.remove());
+  accept.addEventListener('click', async () => {
+    error.textContent = '';
+    accept.disabled = true;
+    const active = await Promise.resolve(getActiveBattle()).catch(() => null);
+    const inBattle =
+      screen === 'battle-map' ||
+      (active?.status === 200 && Boolean(active.data?.state?.id));
+    if (inBattle) {
+      accept.disabled = false;
+      error.textContent = t('ui.lobby.invite.battle_blocked');
+      return;
+    }
+    overlay.remove();
+    pendingLobbyInviteId = invite.lobbyId;
+    go('lobby');
+  });
+  actions.append(accept, decline);
+  card.append(title, body, error, actions);
+  overlay.append(card);
+  document.body.append(overlay);
 }
 
 function maybeShowInterlude() {
@@ -815,6 +1020,34 @@ function maybeShowInterlude() {
 onInterlude((offer) => {
   pendingInterlude = offer;
   maybeShowInterlude();
+});
+
+onLobbyInvite((invite) => {
+  showLobbyInvite(invite);
+});
+
+onTradeUpdate((session) => {
+  if (character) void openTradeWindow(session, character.id);
+});
+
+onTradeResult((result) => {
+  if (!result) return;
+  closeTradeWindow();
+  if (result.status === 'accepted') {
+    showTradeToast(
+      t('ui.trade.result.accepted', { name: result.byName ?? '' }),
+    );
+  } else if (result.status === 'declined') {
+    showTradeToast(
+      t('ui.trade.result.declined', { name: result.byName ?? '' }),
+    );
+  } else if (result.status === 'expired') {
+    showTradeToast(t('ui.trade.result.expired'), true);
+  } else if (result.status === 'failed') {
+    showTradeToast(tradeErrorText(result.reason), true);
+  }
+  void loadCharacter().catch(() => null);
+  window.dispatchEvent(new CustomEvent('tw:inventory-changed'));
 });
 
 async function loadCharacter() {

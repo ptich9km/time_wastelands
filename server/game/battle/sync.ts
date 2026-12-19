@@ -69,6 +69,7 @@ import { syncMilitaryRanks } from '../entities/military';
 import { sideOf, type BattleState, type BattleLogEntry, type Participant } from './state';
 import type { ArmorSet } from '../../schemas/armor-sets';
 import { rollQuality, type ItemQuality } from '../items/quality';
+import { isUniqueItem } from '../items/unique';
 import {
   ALL_RESOURCE_ITEM_IDS,
   RESOURCE_IDS,
@@ -167,29 +168,38 @@ function grantLoot(
 ): { granted: LootReward[]; overflow: LootReward[] } {
   const granted: LootReward[] = [];
   const overflow: LootReward[] = [];
+  const defs = new Map(items.map((item) => [item.id, item]));
   for (const reward of loot) {
-    const fit = canFitEntries(
-      db,
-      [{ itemId: reward.itemId, qty: reward.qty, quality: reward.quality }],
-      items,
-    );
-    if (!fit.ok) {
-      overflow.push(reward);
-      continue;
+    if (reward.qty <= 0) continue;
+    const rewardItem = defs.get(reward.itemId);
+    const unique = isUniqueItem(rewardItem);
+    // Equipment is one physical item per row. collectLoot aggregates equal
+    // itemIds across several defeated mobs, so split a unique stack here and
+    // check capacity for every copy instead of inserting qty > 1 in one row.
+    const units = unique
+      ? Array.from({ length: reward.qty }, () => ({ ...reward, qty: 1 }))
+      : [reward];
+    for (const unit of units) {
+      const fit = canFitEntries(
+        db,
+        [{ itemId: unit.itemId, qty: unit.qty, quality: unit.quality }],
+        items,
+      );
+      if (!fit.ok) {
+        overflow.push(unit);
+        continue;
+      }
+      addItem(
+        db,
+        unit.itemId,
+        unit.qty,
+        null,
+        quests,
+        unique,
+        unit.quality ?? 'common',
+      );
+      granted.push(unit);
     }
-    const rewardItem = items.find((item) => item.id === reward.itemId);
-    addItem(
-      db,
-      reward.itemId,
-      reward.qty,
-      null,
-      quests,
-      rewardItem?.type === 'weapon' ||
-        rewardItem?.type === 'armor' ||
-        rewardItem?.type === 'backpack',
-      reward.quality ?? 'common',
-    );
-    granted.push(reward);
   }
   return { granted, overflow };
 }
@@ -524,7 +534,8 @@ function advanceDungeonAfterVictory(
           ];
           continue;
         }
-        addItem(db, entry.itemId, entry.qty);
+        const def = items.find((item) => item.id === entry.itemId);
+        addItem(db, entry.itemId, entry.qty, null, [], isUniqueItem(def));
         rewards.loot.push({ itemId: entry.itemId, qty: entry.qty });
       }
       markDungeonBossKilled(db, run, loot);

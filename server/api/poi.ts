@@ -7,6 +7,7 @@ import { getActiveBattleForParticipant } from '../db/battle-repo';
 import { addItem } from '../db/inventory-repo';
 import { getPoi, markPoiSearched } from '../game/world/poi';
 import { canFitEntries } from '../game/items/capacity';
+import { isUniqueItem } from '../game/items/unique';
 import { startBattle } from '../game/battle/service';
 import type { Lang } from '../i18n';
 
@@ -47,7 +48,14 @@ export async function poiRoutes(app: FastifyInstance): Promise<void> {
           return reply.status(400).send({ error: fit.error });
         }
         for (const entry of poi.loot) {
-          addItem(app.db, entry.itemId, entry.qty);
+          addItem(
+            app.db,
+            entry.itemId,
+            entry.qty,
+            null,
+            [],
+            isUniqueItem(items.get(entry.itemId)),
+          );
         }
         if (!markPoiSearched(app.db, poi.id, character.id, Date.now(), poi.locationId)) {
           return reply.status(409).send({ error: 'poi_claimed' });

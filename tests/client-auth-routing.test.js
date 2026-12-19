@@ -369,4 +369,27 @@ describe('account entry routing', () => {
     expect(mocks.getCharacter).toHaveBeenCalledTimes(1);
     expect(mocks.renderCharacter).toHaveBeenCalledTimes(1);
   });
+
+  it('opens the lobby from a ?lobby= invite link after loading the character', async () => {
+    window.history.replaceState(null, '', 'http://localhost:3000/?lobby=room-123');
+    mocks.getAuthMe.mockResolvedValue({
+      status: 200,
+      data: {
+        account: { id: 1, login: 'player1' },
+        characters: [{ id: 1, name: 'First' }],
+        activeCharacterId: 1,
+      },
+    });
+    mocks.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { id: 1, name: 'First', location_id: 'zarya' } },
+    });
+
+    await import('../client/js/main.js');
+    await flush();
+
+    expect(mocks.renderLobby).toHaveBeenCalledTimes(1);
+    expect(mocks.renderLobby.mock.calls[0][1].inviteId).toBe('room-123');
+    expect(mocks.renderCharacter).not.toHaveBeenCalled();
+  });
 });

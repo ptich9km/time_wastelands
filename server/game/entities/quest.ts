@@ -6,7 +6,7 @@ import type Database from 'better-sqlite3';
 import type { Character } from './character';
 import { getCharacter } from './character';
 import { updateCharacter } from '../../db/character-repo';
-import { addItem, getEquipped, getInventory } from '../../db/inventory-repo';
+import { addItem, consumeItem, getEquipped, getInventory } from '../../db/inventory-repo';
 import { canFitEntries } from '../items/capacity';
 import { activeCharacterId } from '../../db/context';
 import { addReputation } from '../../db/faction-repo';
@@ -86,6 +86,8 @@ export interface QuestClaimDeps {
 export interface QuestClaimRewards extends QuestRewards {
   levelUp: boolean;
   newLevel?: number;
+  // v1.21: hand-in fetch items removed on turn-in, for the client report.
+  consumed?: Array<{ itemId: string; qty: number }>;
 }
 
 export type ClaimQuestError =
@@ -97,6 +99,16 @@ export type ClaimQuestError =
 export type ClaimQuestResult =
   | { ok: true; rewards: QuestClaimRewards; city?: CityContributionResult | null }
   | { ok: false; error: ClaimQuestError };
+
+/** Internal rollback signal: returns a clean error after the transaction undoes writes. */
+class ClaimAbort extends Error {
+  readonly error: ClaimQuestError;
+
+  constructor(error: ClaimQuestError) {
+    super(error);
+    this.error = error;
+  }
+}
 
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'] as const;
 interface QuestRow {
@@ -534,11 +546,11 @@ export function claimQuest(
   const apply = db.transaction((): ClaimQuestResult => {
     let row = getCharacterQuest(db, questId);
     if (!row) return { ok: false, error: 'not_completed' };
+    const objectives = resolvedObjectives(quest, row.choiceId);
     // v0.40: recompute the holding requirement at hand-in time, so the quest
     // works even if the inventory changed after the last journal read. Spending
     // the goods before turning them in cancels the readiness on purpose.
     if (row.status !== 'turned_in') {
-      const objectives = resolvedObjectives(quest, row.choiceId);
       if (objectives.some((objective) => objective.type === 'fetch')) {
         const progress = applyFetchProgress(objectives, inventoryTotals(db), row.progress);
         const completed = objectivesMet(objectives, progress);
@@ -563,6 +575,17 @@ export function claimQuest(
       return { ok: false, error: 'faction' };
     }
 
+    // v1.21: hand-in fetch items are consumed before the reward capacity check,
+    // so their freed cells can hold the reward. Throwing rolls the transaction
+    // back if the reward still does not fit.
+    const consumed: Array<{ itemId: string; qty: number }> = [];
+    for (const objective of objectives) {
+      if (objective.type !== 'fetch' || !objective.consume) continue;
+      const taken = consumeItem(db, objective.targetId, objective.count);
+      if (taken < objective.count) throw new ClaimAbort('not_completed');
+      consumed.push({ itemId: objective.targetId, qty: taken });
+    }
+
     const hasBackpack = getEquipped(db).some((entry) => entry.slot === 'backpack');
     const grantsStarterBackpack =
       !hasBackpack &&
@@ -575,7 +598,7 @@ export function claimQuest(
         : quest.rewards.items,
       deps.items ?? [],
     );
-    if (!fit.ok) return { ok: false, error: fit.error };
+    if (!fit.ok) throw new ClaimAbort(fit.error);
 
     const rewards: QuestClaimRewards = {
       xp: quest.rewards.xp,
@@ -584,6 +607,7 @@ export function claimQuest(
       items: quest.rewards.items.map((item) => ({ ...item })),
       recipes: [...(quest.rewards.recipes ?? [])],
       levelUp: false,
+      ...(consumed.length > 0 ? { consumed } : {}),
     };
 
     let newXp = current.xp + rewards.xp;
@@ -700,7 +724,12 @@ export function claimQuest(
     return { ok: true, rewards, ...(city ? { city } : {}) };
   });
 
-  return apply();
+  try {
+    return apply();
+  } catch (err) {
+    if (err instanceof ClaimAbort) return { ok: false, error: err.error };
+    throw err;
+  }
 }
 
 function warnHook(hook: string, err: unknown): void {

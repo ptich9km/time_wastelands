@@ -1506,6 +1506,21 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
   }
 
   /**
+   * v1.31: host role can move to a joined ally when the original host leaves.
+   * @param {BattleStateData | null | undefined} state
+   * @returns {boolean}
+   */
+  function isLocalHost(state) {
+    if (!state) return false;
+    const hostId = state.context?.hostCharacterId;
+    if (options.characterId !== undefined && hostId !== undefined) {
+      return Number(hostId) === Number(options.characterId);
+    }
+    const mine = playerOf(state);
+    return Boolean(mine && mine.id === 'player');
+  }
+
+  /**
    * v0.22: remember the round in which a corpse first appeared. Enemies are
    * hidden once the battle advances to a later round; the local player token
    * stays until the result overlay so a defeat still reads correctly.
@@ -2300,6 +2315,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       state.context?.dungeonId,
     ) ?? undefined;
     const participantsToRender = renderableParticipants(state);
+    const localPlayerId = player?.id ?? null;
     if (ui.mapView) {
       ui.mapView.update({
         map: state.map,
@@ -2313,6 +2329,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         backgroundUrl,
         context: state.context,
         seed: state.id,
+        localPlayerId,
       });
     } else {
       ui.mapView = hexRender(mapWrap, {
@@ -2327,6 +2344,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         backgroundUrl,
         context: state.context,
         seed: state.id,
+        localPlayerId,
         onHexClick: handleHexClick,
         /** @param {BattleHex | null} hex */
         onHexHover: (hex) => {
@@ -2440,14 +2458,14 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     abandonBtn.hidden = false;
     const mine = playerOf(ui.state);
     abandonBtn.textContent = t(
-      mine && mine.id !== 'player' ? 'ui.battle.button.leave' : 'ui.battle.button.abandon',
+      isLocalHost(ui.state) ? 'ui.battle.button.abandon' : 'ui.battle.button.leave',
     );
     const current = state.participants.find((p) => p.id === state.currentActorId);
     skipBtn.hidden = !(
       state.status === 'active' &&
-      mine?.id === 'player' &&
+      isLocalHost(state) &&
       current?.kind === 'player' &&
-      current.id !== 'player' &&
+      current.id !== mine?.id &&
       Boolean(current.disconnectedAt)
     );
     positionZonePicker();
@@ -2521,7 +2539,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       ui.mapView?.playMobClip(trigger.id, trigger.clip);
     }
     for (const moved of effects.moves) {
-      ui.mapView?.playPlayerClip('walk', mirrorsFacing(moved.facing) ? -1 : 1);
+      ui.mapView?.playPlayerClip(
+        'walk',
+        mirrorsFacing(moved.facing) ? -1 : 1,
+        moved.id,
+      );
     }
     if (effects.playerFire) {
       const player = ui.state ? playerOf(ui.state) : null;
@@ -3820,7 +3842,8 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     ui.busy = true;
     clearError();
     const mine = playerOf(ui.state);
-    if (mine && mine.id !== 'player') {
+    const isHost = isLocalHost(ui.state);
+    if (mine && !isHost) {
       const { status, data } = await postBattleLeave(battleId, getLang());
       ui.busy = false;
       if (status === 200 && data?.state) {
@@ -3833,6 +3856,11 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     const { status, data } = await postBattleAbandon(battleId, getLang());
     ui.busy = false;
     if (status === 200 && data?.state) {
+      // Host left a co-op battle and an ally took over: this client only exits.
+      if (data.state.status === 'active') {
+        leaveBattle(data.state.context?.locationId ?? ui.state?.context?.locationId);
+        return;
+      }
       // Stage 6b: abandoning shows the fled result; the return button exits.
       handleStateMessage(data.state, false);
       showFullResult(data.state, data.rewards);

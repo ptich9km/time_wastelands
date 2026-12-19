@@ -7,6 +7,11 @@
 // the normal auth hook and character context run.
 
 /** @typedef {{ id: number, templateId: string, titleKey: string, bodyKey: string, artId: string, createdAt: string, expiresAt: string, expiresInMs: number, choices: Array<{ id: string, labelKey: string, hintKey: string, available: boolean, reason: string | null }> }} InterludeOffer */
+/** @typedef {{ lobbyId: string, inviteCode: string, hostName: string, fromCharacterId: number, fromName: string, mode: 'coop' | 'pvp', maxPlayers: number, playersCount: number }} LobbyInvite */
+/** @typedef {{ inventoryId: number, itemId: string, qty: number, nameKey: string, iconImage?: string | null }} TradeItemView */
+/** @typedef {{ characterId: number, name: string, items: TradeItemView[], money: number, ready: boolean }} TradeSideView */
+/** @typedef {{ id: string, sides: TradeSideView[], expiresAt: string }} TradeSession */
+/** @typedef {{ tradeId: string, status: 'accepted' | 'declined' | 'expired' | 'failed', byName?: string, reason?: string }} TradeResult */
 
 /** @type {WebSocket | null} */
 let socket = null;
@@ -18,6 +23,15 @@ let reconnectDelay = 3000;
 let wanted = false;
 /** @type {Array<(offer: InterludeOffer) => void>} */
 const listeners = [];
+
+/** @type {Array<(invite: LobbyInvite) => void>} */
+const inviteListeners = [];
+
+/** @type {Array<(session: TradeSession) => void>} */
+const tradeUpdateListeners = [];
+
+/** @type {Array<(result: TradeResult) => void>} */
+const tradeResultListeners = [];
 
 /**
  * @param {(offer: InterludeOffer) => void} handler
@@ -32,6 +46,64 @@ export function onInterlude(handler) {
 }
 
 /**
+ * @param {(invite: LobbyInvite) => void} handler
+ * @returns {() => void} unsubscribe
+ */
+export function onLobbyInvite(handler) {
+  inviteListeners.push(handler);
+  return () => {
+    const index = inviteListeners.indexOf(handler);
+    if (index >= 0) inviteListeners.splice(index, 1);
+  };
+}
+
+/**
+ * @param {(session: TradeSession) => void} handler
+ * @returns {() => void}
+ */
+export function onTradeUpdate(handler) {
+  tradeUpdateListeners.push(handler);
+  return () => {
+    const index = tradeUpdateListeners.indexOf(handler);
+    if (index >= 0) tradeUpdateListeners.splice(index, 1);
+  };
+}
+
+/**
+ * @param {(result: TradeResult) => void} handler
+ * @returns {() => void}
+ */
+export function onTradeResult(handler) {
+  tradeResultListeners.push(handler);
+  return () => {
+    const index = tradeResultListeners.indexOf(handler);
+    if (index >= 0) tradeResultListeners.splice(index, 1);
+  };
+}
+
+/** @param {TradeSession} session */
+function emitTradeUpdate(session) {
+  for (const listener of tradeUpdateListeners) {
+    try {
+      listener(session);
+    } catch (error) {
+      console.error('[player-events] trade update listener failed', error);
+    }
+  }
+}
+
+/** @param {TradeResult} result */
+function emitTradeResult(result) {
+  for (const listener of tradeResultListeners) {
+    try {
+      listener(result);
+    } catch (error) {
+      console.error('[player-events] trade result listener failed', error);
+    }
+  }
+}
+
+/**
  * @param {InterludeOffer} offer
  */
 function emit(offer) {
@@ -40,6 +112,17 @@ function emit(offer) {
       listener(offer);
     } catch (error) {
       console.error('[player-events] listener failed', error);
+    }
+  }
+}
+
+/** @param {LobbyInvite} invite */
+function emitLobbyInvite(invite) {
+  for (const listener of inviteListeners) {
+    try {
+      listener(invite);
+    } catch (error) {
+      console.error('[player-events] invite listener failed', error);
     }
   }
 }
@@ -65,6 +148,15 @@ function connect() {
     }
     if (message?.type === 'interlude' && message.offer) {
       emit(message.offer);
+    }
+    if (message?.type === 'lobby:invite' && message.invite) {
+      emitLobbyInvite(message.invite);
+    }
+    if (message?.type === 'trade:update' && message.session) {
+      emitTradeUpdate(message.session);
+    }
+    if (message?.type === 'trade:result' && message.result) {
+      emitTradeResult(message.result);
     }
   });
   ws.addEventListener('close', () => {

@@ -1075,6 +1075,72 @@ export async function getLobbies() {
   return { status: res.status, data };
 }
 
+// v1.20: host LAN URLs for the lobby invite link.
+export async function getLobbyNetwork() {
+  const res = await fetch('/api/lobby/network');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v1.22: invite a nearby real player to the sender's open lobby room.
+/**
+ * @param {number} characterId
+ */
+export async function inviteLobbyPlayer(characterId) {
+  const res = await fetch('/api/lobby/invite', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ characterId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v1.24: shared player-to-player trade window.
+/** @param {number} toCharacterId */
+export async function openTrade(toCharacterId) {
+  const res = await fetch('/api/trade/open', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ toCharacterId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string} tradeId
+ * @param {Array<{ inventoryId: number, qty: number }>} items
+ * @param {number} money
+ */
+export async function updateTradeSelection(tradeId, items, money) {
+  const res = await fetch(`/api/trade/${encodeURIComponent(tradeId)}/selection`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ items, money }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/** @param {string} tradeId */
+export async function confirmTrade(tradeId) {
+  const res = await fetch(`/api/trade/${encodeURIComponent(tradeId)}/confirm`, {
+    method: 'POST',
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/** @param {string} tradeId */
+export async function declineTrade(tradeId) {
+  const res = await fetch(`/api/trade/${encodeURIComponent(tradeId)}/decline`, {
+    method: 'POST',
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 
 // v0.5: faction membership and faction quest givers.
 export async function getFactionState() {

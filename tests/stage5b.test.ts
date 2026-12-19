@@ -97,11 +97,26 @@ describe('hitChance', () => {
     expect(r.distanceMod).toBe(1.0);
   });
 
-  it('sniper: range 10, spread 70, distance 1 → 0.1; distance 7 → 0.7; distance 10 → 0.7 (плато)', () => {
+  it('sniper: range 10, spread 70 → 1.0 до 70% дальности, спад к 0.7 на 100%, дальше плато', () => {
     const sniper = { range: 10, spread: 70, sniper: true };
-    expect(hit({ weapon: sniper, distanceHexes: 1, coverTarget: true }).distanceMod).toBeCloseTo(0.1);
-    expect(hit({ weapon: sniper, distanceHexes: 7, coverTarget: true }).distanceMod).toBeCloseTo(0.7);
+    expect(hit({ weapon: sniper, distanceHexes: 1, coverTarget: true }).distanceMod).toBeCloseTo(1.0);
+    expect(hit({ weapon: sniper, distanceHexes: 7, coverTarget: true }).distanceMod).toBeCloseTo(1.0);
+    expect(hit({ weapon: sniper, distanceHexes: 8, coverTarget: true }).distanceMod).toBeCloseTo(0.9);
     expect(hit({ weapon: sniper, distanceHexes: 10, coverTarget: true }).distanceMod).toBeCloseTo(0.7);
+    expect(hit({ weapon: sniper, distanceHexes: 12, coverTarget: true }).distanceMod).toBeCloseTo(0.7);
+  });
+
+  it('sniper: средняя дистанция не проваливает шанс ниже обычной винтовки', () => {
+    const sniper = { range: 8, spread: 70, sniper: true };
+    const mid = hit({
+      weapon: sniper,
+      distanceHexes: 3,
+      perAttacker: 4,
+      agiTarget: 4,
+      coverTarget: true,
+    });
+    expect(mid.distanceMod).toBeCloseTo(1.0);
+    expect(mid.chance).toBeCloseTo(70); // 100 × 1 × 1.0(zone torso) × 0.7(cover) = 70
   });
 
   it('target run → positionMod учитывает enemyPenalty −30', () => {
