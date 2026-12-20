@@ -21,6 +21,10 @@
         {
           "type": "dodge_bonus_flat",
           "value": 5
+        },
+        {
+          "type": "armor_bonus_flat",
+          "value": 2
         }
       ]
     },
@@ -60,6 +64,10 @@
         {
           "type": "max_hp_flat",
           "value": 15
+        },
+        {
+          "type": "carry_capacity_mult",
+          "value": 1.1
         }
       ]
     },
@@ -90,6 +98,14 @@
         {
           "type": "ap_flat",
           "value": 3
+        },
+        {
+          "type": "crit_chance_flat",
+          "value": 8
+        },
+        {
+          "type": "hit_bonus_flat",
+          "value": 2
         }
       ]
     },
@@ -105,6 +121,10 @@
         {
           "type": "carry_capacity_mult",
           "value": 1.2
+        },
+        {
+          "type": "dodge_bonus_flat",
+          "value": 3
         }
       ]
     },

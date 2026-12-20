@@ -13,10 +13,11 @@ export interface AbilityCharacter {
   psi_awakened?: number | boolean;
 }
 
+// v1.49: psi powers (and the psi tab) require the psi_awakening quest for
+// every class. The old psionik profession bypass let a player unlock abilities
+// without doing the hermit's quest; psionik now has to awaken like everyone.
 function psiUnlocked(character: AbilityCharacter): boolean {
-  return character.profession === 'psionik' ||
-    character.psi_awakened === 1 ||
-    character.psi_awakened === true;
+  return character.psi_awakened === 1 || character.psi_awakened === true;
 }
 
 /**

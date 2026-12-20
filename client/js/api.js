@@ -37,6 +37,19 @@ export async function spendStatPoint(stat, amount = 1) {
 }
 
 /**
+ * @param {string} mode
+ */
+export async function respecCharacter(mode) {
+  const res = await fetch('/api/character/respec', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ mode }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
  * @param {string} name
  */
 export async function createCharacter(name) {
@@ -464,6 +477,19 @@ export async function dropItem(inventoryId, qty) {
 /**
  * @param {number} inventoryId
  */
+export async function discardBoundItem(inventoryId) {
+  const res = await fetch('/api/inventory/discard-bound', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {number} inventoryId
+ */
 export async function dismantleItem(inventoryId) {
   const res = await fetch('/api/inventory/dismantle', {
     method: 'POST',
@@ -841,6 +867,19 @@ export async function startQuest(questId, choiceId) {
 /**
  * @param {string} questId
  */
+export async function abandonQuest(questId) {
+  const res = await fetch('/api/quests/abandon', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ questId }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string} questId
+ */
 export async function claimQuest(questId) {
   const res = await fetch('/api/quests/claim', {
     method: 'POST',
@@ -1178,6 +1217,26 @@ export async function buyFactionBlueprint(itemId) {
 
 export async function leaveFaction() {
   const res = await fetch('/api/faction/leave', { method: 'POST' });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+// v1.51: city library one-use blueprints for level 1-6 weapons and armor.
+export async function getLibraryState() {
+  const res = await fetch('/api/library');
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {string} itemId
+ */
+export async function buyLibraryBlueprint(itemId) {
+  const res = await fetch('/api/library/blueprints/buy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ itemId }),
+  });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }

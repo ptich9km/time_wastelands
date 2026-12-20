@@ -127,6 +127,12 @@ describe('ability gating', () => {
     expect(unlockedAbilities(abilities, {
       level: 6,
       profession: 'psionik',
+      psi_awakened: 0,
+    })).toHaveLength(0);
+    expect(unlockedAbilities(abilities, {
+      level: 6,
+      profession: 'psionik',
+      psi_awakened: 1,
     }).map((ability) => ability.id)).toContain('pyrokinesis');
     expect(unlockedAbilities(abilities, {
       level: 6,
@@ -152,6 +158,7 @@ describe('ability gating', () => {
     const low = unlockedAbilities(abilities, {
       level: 9,
       profession: 'psionik',
+      psi_awakened: 1,
     }).map((ability) => ability.id);
     expect(low).not.toContain('inferno');
     expect(low).toContain('supernova');

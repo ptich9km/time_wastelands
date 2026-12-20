@@ -58,17 +58,17 @@ describe('v0.12 level 22', () => {
         config: gameData.battleConfig.xp,
         levelTable: gameData.levelTable,
       }),
-    ).toBe(8000);
+    ).toBe(5000);
     expect(
       xpToNextLevel({
         level: 21,
         config: gameData.battleConfig.xp,
         levelTable: gameData.levelTable,
       }),
-    ).toBe(125000);
+    ).toBe(60000);
   });
 
-  it('levels 21 to 22 and grants one perk point plus five free stat points', () => {
+  it('levels 21 to 22 and grants one perk point plus twelve free stat points', () => {
     const base = {
       str: 63, agi: 23, int: 40, end: 75, per: 23, intel: 17,
       hp: 425, hpMax: 425, apMax: 165, level: 21, perkPoints: 20, statPoints: 0,
@@ -77,13 +77,13 @@ describe('v0.12 level 22', () => {
     expect(result.leveled).toBe(true);
     expect(result.character.level).toBe(22);
     expect(result.character.perkPoints).toBe(21);
-    expect(result.character.statPoints).toBe(5);
+    expect(result.character.statPoints).toBe(12);
     expect(result.character.hpMax).toBe(425); // END stays player-controlled; the 5 points are unspent
   });
 
   it('rejects spending past the allocated stat cap', async () => {
     const server = await makeApp();
-    updateCharacter(server.db, { id: 1, str: 50, stat_points: 5 });
+    updateCharacter(server.db, { id: 1, str: 50, stat_points: 12 });
     const res = await server.inject({
       method: 'POST',
       url: '/api/character/stats',
@@ -139,7 +139,7 @@ describe('v0.12 high-level content', () => {
     updateCharacter(server.db, { id: 1, level: 11 });
     const res = await server.inject({ method: 'GET', url: '/api/character' });
     expect(res.statusCode).toBe(200);
-    expect(res.json().character.xpNext).toBe(8000);
+    expect(res.json().character.xpNext).toBe(5000);
     expect(res.json().character.maxLevel).toBe(22);
   });
 });

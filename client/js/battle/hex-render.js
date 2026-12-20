@@ -2129,9 +2129,10 @@ export function hexRender(container, params) {
     const raw = /** @type {any} */ (e.target);
     const element = raw instanceof Element ? raw : null;
     const carrier = element?.closest?.('[data-hex]') ?? null;
+    const elementData = /** @type {any} */ (element)?.dataset?.hex ?? null;
     const key =
       carrier?.getAttribute('data-hex') ??
-      (raw?.dataset?.hex ?? element?.dataset?.hex ?? null);
+      (raw?.dataset?.hex ?? elementData ?? null);
     if (!key) return null;
     const [q, r] = key.split(',').map(Number);
     return { q, r };

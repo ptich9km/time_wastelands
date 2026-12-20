@@ -120,23 +120,23 @@ describe('restockIfNeeded', () => {
 
   it('свежий restockedAt → ничего не меняется', () => {
     const db = openDb(':memory:');
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 1, inflation: 5, trend: 1 });
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 1, inflation: 5, trend: 1 });
     const rows = restockIfNeeded(db, ZARYA_SHOP);
-    const medkit = rows.find((r) => r.itemId === 'medkit')!;
-    expect(medkit.stock).toBe(1);
-    expect(medkit.inflation).toBe(5);
-    expect(medkit.trend).toBe(1);
+    const metal = rows.find((r) => r.itemId === 'scrap_metal')!;
+    expect(metal.stock).toBe(1);
+    expect(metal.inflation).toBe(5);
+    expect(metal.trend).toBe(1);
     db.close();
   });
 
   it('restockedAt старше 15 минут → сток/инфляция/тренд пересчитаны', () => {
     const db = openDb(':memory:');
     const stale = new Date(Date.now() - RESTOCK_MS - 60_000).toISOString();
-    upsertShopState(db, ZARYA_SHOP.id, 'medkit', { stock: 0, inflation: 42, trend: 0, restockedAt: stale });
+    upsertShopState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 0, inflation: 42, trend: 0, restockedAt: stale });
     const before = Date.now();
     const rows = restockIfNeeded(db, ZARYA_SHOP);
-    const medkit = rows.find((r) => r.itemId === 'medkit')!;
-    expect(medkit.stock).toBe(5); // baseQty
+    const medkit = rows.find((r) => r.itemId === 'scrap_metal')!;
+    expect(medkit.stock).toBe(8); // baseQty
     expect(medkit.inflation).toBe(0);
     expect(rows.filter((r) => r.trend === 1)).toHaveLength(1);
     expect(Date.parse(medkit.restockedAt)).toBeGreaterThanOrEqual(before);
@@ -147,14 +147,14 @@ describe('restockIfNeeded', () => {
 describe('buyItem / sellItem', () => {
   it('buy: успех → money −price, inventory +1, stock −1, inflation +0.5', () => {
     const db = makeDb();
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
-    const qtyBefore = getInventory(db).find((r) => r.itemId === 'medkit')?.qty ?? 0;
-    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 5 });
+    const qtyBefore = getInventory(db).find((r) => r.itemId === 'scrap_metal')?.qty ?? 0;
+    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'scrap_metal');
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.character.money).toBe(50 - 30);
-    expect(result.inventory.find((r) => r.itemId === 'medkit')?.qty).toBe(qtyBefore + 1);
-    const state = getShopState(db, ZARYA_SHOP.id).find((s) => s.itemId === 'medkit')!;
+    expect(result.character.money).toBe(50 - 8);
+    expect(result.inventory.find((r) => r.itemId === 'scrap_metal')?.qty).toBe(qtyBefore + 1);
+    const state = getShopState(db, ZARYA_SHOP.id).find((s) => s.itemId === 'scrap_metal')!;
     expect(state.stock).toBe(4);
     expect(state.inflation).toBe(0.5);
     db.close();
@@ -162,17 +162,17 @@ describe('buyItem / sellItem', () => {
 
   it('buy: stock 0 → out_of_stock', () => {
     const db = makeDb();
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 0 });
-    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 0 });
+    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'scrap_metal');
     expect(result).toEqual({ ok: false, error: 'out_of_stock' });
     db.close();
   });
 
   it('buy: money < price → not_enough_money', () => {
     const db = makeDb();
-    updateCharacter(db, { id: 1, money: 10 });
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
-    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
+    updateCharacter(db, { id: 1, money: 1 });
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 5 });
+    const result = buyItem(db, shopData, ZARYA_SHOP.id, 'scrap_metal');
     expect(result).toEqual({ ok: false, error: 'not_enough_money' });
     db.close();
   });
@@ -199,7 +199,7 @@ describe('buyItem / sellItem', () => {
   it('buy: неизвестный товар → not_found', () => {
     const db = makeDb();
     expect(buyItem(db, shopData, ZARYA_SHOP.id, 'no_such_item')).toEqual({ ok: false, error: 'not_found' });
-    expect(buyItem(db, shopData, 'no_such_shop', 'medkit')).toEqual({ ok: false, error: 'not_found' });
+    expect(buyItem(db, shopData, 'no_such_shop', 'scrap_metal')).toEqual({ ok: false, error: 'not_found' });
     db.close();
   });
 
@@ -216,41 +216,35 @@ describe('buyItem / sellItem', () => {
     db.close();
   });
 
-  it('sell: тренд → 70% (medkit 30 → 21)', () => {
+  it('sell: тренд → 70% (scrap_metal 8 → 5)', () => {
     const db = makeDb();
     for (const entry of ZARYA_SHOP.stock) {
-      freshState(db, ZARYA_SHOP.id, entry.itemId, { stock: entry.baseQty, trend: entry.itemId === 'medkit' ? 1 : 0 });
+      freshState(db, ZARYA_SHOP.id, entry.itemId, { stock: entry.baseQty, trend: entry.itemId === 'scrap_metal' ? 1 : 0 });
     }
-    const row = addItem(db, 'medkit', 1);
+    const row = addItem(db, 'scrap_metal', 1);
     const result = sellItem(db, shopData, ZARYA_SHOP.id, row.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.price).toBe(21);
+    expect(result.price).toBe(5);
     db.close();
   });
 
-  it('sell: hidden restock trend keeps the catalog and sale price aligned', () => {
+  it('sell: the restock trend stays on a visible resource and sale price matches', () => {
     const db = makeDb();
     const seeded = prepareShopStock(db, shopData, ZARYA_SHOP, Date.now());
-    const hidden = seeded.find((row) => row.itemId === 'sniper_rifle')!;
-    expect(hidden).toBeDefined();
-
-    const setTrend = (hiddenItemId: string | null) => {
-      for (const row of getShopState(db, ZARYA_SHOP.id)) {
-        upsertShopState(db, ZARYA_SHOP.id, row.itemId, {
-          stock: row.stock,
-          inflation: row.inflation,
-          trend: row.itemId === hiddenItemId ? 1 : 0,
-          restockedAt: row.restockedAt,
-        });
-      }
-    };
-
-    // A restock rolled the trend onto a row that is hidden from the catalog.
-    setTrend('sniper_rifle');
+    const visible = seeded.find((row) => row.itemId === 'scrap_metal')!;
+    expect(visible).toBeDefined();
+    for (const row of getShopState(db, ZARYA_SHOP.id)) {
+      upsertShopState(db, ZARYA_SHOP.id, row.itemId, {
+        stock: row.stock,
+        inflation: row.inflation,
+        trend: row.itemId === 'scrap_metal' ? 1 : 0,
+        restockedAt: row.restockedAt,
+      });
+    }
     const prepared = prepareShopStock(db, shopData, ZARYA_SHOP, Date.now());
     const trendRow = prepared.find((row) => row.trend === 1)!;
-    expect(trendRow.itemId).not.toBe('sniper_rifle');
+    expect(trendRow.itemId).toBe('scrap_metal');
     const item = gameData.items.items.find((entry) => entry.id === trendRow.itemId)!;
     const preparedPrice = getShopSellPrice(
       ZARYA_SHOP,
@@ -259,17 +253,7 @@ describe('buyItem / sellItem', () => {
       getShopSellContext(db, shopData),
     );
     expect(preparedPrice).toBeGreaterThan(0);
-
-    // The same hidden-trend state the sale starts from.
-    setTrend('sniper_rifle');
-    const row = addItem(
-      db,
-      item.id,
-      1,
-      null,
-      [],
-      item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack',
-    );
+    const row = addItem(db, item.id, 1);
     const result = sellItem(db, shopData, ZARYA_SHOP.id, row.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -288,13 +272,13 @@ describe('buyItem / sellItem', () => {
         ),
       },
     };
-    // Buy price 30 × 0.5 = 15; trend sell would be 21 without the cap.
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5, trend: 1 });
-    const row = addItem(db, 'medkit', 1);
+    // Buy price 8 × 0.5 = 4; trend sell would be 5 without the cap.
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 5, trend: 1 });
+    const row = addItem(db, 'scrap_metal', 1);
     const result = sellItem(db, cheap, ZARYA_SHOP.id, row.id);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    expect(result.price).toBe(15);
+    expect(result.price).toBe(4);
     db.close();
   });
 
@@ -325,7 +309,7 @@ describe('buyItem / sellItem', () => {
 
   it('sell: нет такой строки → not_found', () => {
     const db = makeDb();
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 5 });
     expect(sellItem(db, shopData, ZARYA_SHOP.id, 9999)).toEqual({ ok: false, error: 'not_found' });
     db.close();
   });
@@ -364,24 +348,21 @@ describe('stage 8 API', () => {
     });
   const get = (url: string) => fetch(`${baseUrl}${url}`);
 
-  it('GET /api/shop/:shopId: в городе → 200, расширенный сток, цены и сток', async () => {
+  it('GET /api/shop/:shopId: в городе → 200, ресурсный прилавок и лоты', async () => {
     const res = await get('/api/shop/zarya_shop');
     expect(res.status).toBe(200);
     const { shop } = await res.json();
     expect(shop.id).toBe('zarya_shop');
     expect(shop.items.length).toBeGreaterThanOrEqual(20);
-    const medkit = shop.items.find((i: { itemId: string }) => i.itemId === 'medkit');
-    expect(medkit.price).toBe(30);
-    expect(medkit.stock).toBe(5);
-    expect(medkit.type).toBe('consumable');
-    expect(medkit.tags).not.toContain('faction:soviet');
-    const weapon = shop.items.find(
-      (i: { type: string; ammoType?: string }) => i.type === 'weapon' && i.ammoType,
-    );
-    expect(weapon).toBeTruthy();
-    // v0.5-fix: weapons carry their ammo type and magazine size to the shop UI.
-    expect(weapon.charges).toBeGreaterThan(0);
-    expect(medkit.ammoType).toBeUndefined();
+    const metal = shop.items.find((i: { itemId: string }) => i.itemId === 'scrap_metal');
+    expect(metal.price).toBe(8);
+    expect(metal.stock).toBeGreaterThan(0);
+    expect(metal.type).toBe('misc');
+    expect(metal.tags).toContain('resource');
+    expect(metal.tags).not.toContain('faction:soviet');
+    // v1.51: NPCs never shelf weapons/ammo; only resource rows are NPC stock.
+    const weapon = shop.items.find((i: { type: string }) => i.type === 'weapon');
+    expect(weapon).toBeUndefined();
     expect(shop.items.filter((i: { trend: boolean }) => i.trend)).toHaveLength(1);
   });
 
@@ -390,15 +371,15 @@ describe('stage 8 API', () => {
     updateCharacter(app.db, { id: 1, money: 1000 });
     const before = getCharacter(app.db)!.money;
     const listed = await (await get('/api/shop/zarya_shop')).json();
-    const medkit = listed.shop.items.find(
-      (i: { itemId: string }) => i.itemId === 'medkit',
+    const metal = listed.shop.items.find(
+      (i: { itemId: string }) => i.itemId === 'scrap_metal',
     );
-    expect(medkit.price).toBe(45); // 30 × 1.5 event markup
+    expect(metal.price).toBe(12); // 8 × 1.5 event markup
 
-    const bought = await post('/api/shop/zarya_shop/buy', { itemId: 'medkit' });
+    const bought = await post('/api/shop/zarya_shop/buy', { itemId: 'scrap_metal' });
     expect(bought.status).toBe(200);
     const body = await bought.json();
-    expect(body.character.money).toBe(before - medkit.price);
+    expect(body.character.money).toBe(before - metal.price);
   });
 
   it('GET /api/shop/:shopId: не в городе → 400 not_in_city', async () => {
@@ -414,24 +395,25 @@ describe('stage 8 API', () => {
     expect(res.status).toBe(404);
   });
 
-  it('POST buy: 200 → money −30, stock −1; повтор при нехватке → 400', async () => {
-    const res = await post('/api/shop/zarya_shop/buy', { itemId: 'medkit' });
+  it('POST buy: 200 → money −price, stock −1; повтор при нехватке → 400', async () => {
+    const listed = await (await get('/api/shop/zarya_shop')).json();
+    const beforeStock = listed.shop.items.find((i: { itemId: string }) => i.itemId === 'scrap_metal').stock;
+    updateCharacter(app.db, { id: 1, money: 20 });
+    const res = await post('/api/shop/zarya_shop/buy', { itemId: 'scrap_metal' });
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.character.money).toBe(20);
-    expect(body.shop.items.find((i: { itemId: string }) => i.itemId === 'medkit').stock).toBe(4);
-    // The starter kit already holds medkits — the bought one stacks on top.
-    const starterMedkits = getInventory(app.db).find((r) => r.itemId === 'medkit')!.qty;
-    expect(body.inventory.find((r: { itemId: string }) => r.itemId === 'medkit').qty).toBe(starterMedkits);
+    expect(body.character.money).toBe(12);
+    expect(body.shop.items.find((i: { itemId: string }) => i.itemId === 'scrap_metal').stock).toBe(beforeStock - 1);
 
-    const again = await post('/api/shop/zarya_shop/buy', { itemId: 'medkit' });
+    updateCharacter(app.db, { id: 1, money: 1 });
+    const again = await post('/api/shop/zarya_shop/buy', { itemId: 'scrap_metal' });
     expect(again.status).toBe(400);
     expect(await again.json()).toEqual({ error: 'not_enough_money' });
   });
 
   it('POST buy: stock меньше qty → 400 out_of_stock', async () => {
     updateCharacter(app.db, { id: 1, money: 1000 });
-    const res = await post('/api/shop/zarya_shop/buy', { itemId: 'medkit', qty: 6 });
+    const res = await post('/api/shop/zarya_shop/buy', { itemId: 'scrap_metal', qty: 1000 });
     expect(res.status).toBe(400);
     expect(await res.json()).toEqual({ error: 'out_of_stock' });
   });
@@ -564,13 +546,13 @@ describe('инфляция персистентна между «перезап�
   it('inflation сохраняется в shop_state и не сбрасывается без restock', () => {
     const db = makeDb();
     updateCharacter(db, { id: 1, money: 1000 });
-    freshState(db, ZARYA_SHOP.id, 'medkit', { stock: 5 });
-    buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
-    buyItem(db, shopData, ZARYA_SHOP.id, 'medkit');
-    const state = getShopState(db, ZARYA_SHOP.id).find((s) => s.itemId === 'medkit')!;
+    freshState(db, ZARYA_SHOP.id, 'scrap_metal', { stock: 5 });
+    buyItem(db, shopData, ZARYA_SHOP.id, 'scrap_metal');
+    buyItem(db, shopData, ZARYA_SHOP.id, 'scrap_metal');
+    const state = getShopState(db, ZARYA_SHOP.id).find((s) => s.itemId === 'scrap_metal')!;
     expect(state.inflation).toBe(1);
-    // Цена учитывает инфляцию: 30 × (1 + 1/100) ≈ 30.3 → round 30.
-    expect(getPrice(30, 1.0, state.inflation)).toBe(30);
+    // Цена учитывает инфляцию: 8 × (1 + 1/100) ≈ 8.08 → round 8.
+    expect(getPrice(8, 1.0, state.inflation)).toBe(8);
     expect(getPrice(30, 1.0, 10)).toBe(33);
     db.close();
   });

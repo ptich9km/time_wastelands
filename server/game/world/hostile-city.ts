@@ -55,7 +55,11 @@ export function buildHostileCityDefenders(
   controllerId: string,
 ): HostileCityDefenders {
   const [minLevel, maxLevel] = location.levelRange;
-  const patrolLevel = Math.max(1, Math.min(22, maxLevel ?? Math.max(1, minLevel)));
+  // v1.49: cities are level 1-3 hubs, so the old upper-band scaling pinned
+  // every capital guard to level 3. Scale the welcoming committee to the
+  // intruder's level (within the world's 1-22 range), never below the band.
+  const bandLevel = Math.max(1, Math.min(22, maxLevel ?? Math.max(1, minLevel)));
+  const patrolLevel = Math.max(bandLevel, Math.min(22, character.level));
   ensureLocationActors(
     db,
     gameData.world,

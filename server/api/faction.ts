@@ -64,8 +64,9 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
   return (app.gameData.factionBlueprints?.offers ?? []).map((offer) => {
     const faction = getFaction(offer.factionId);
     const scroll = app.gameData.items.items.find((item) => item.id === offer.itemId);
-    const weapon = app.gameData.items.items.find((item) => item.id === offer.weaponId);
-    const weaponRequirements = weapon && 'requirements' in weapon ? weapon.requirements : undefined;
+    const outputId = offer.weaponId ?? offer.armorId ?? '';
+    const output = app.gameData.items.items.find((item) => item.id === outputId);
+    const requirements = output && 'requirements' in output ? output.requirements : undefined;
     const owned = tokens[offer.factionId] ?? 0;
     const standing = reputation.get(offer.factionId) ?? 0;
     const atBase = Boolean(faction && character.location_id === faction.baseLocationId);
@@ -76,40 +77,56 @@ function serializeBlueprints(app: FastifyInstance): unknown[] {
     else if (standing < offer.reputation) reason = 'reputation';
     else if (owned < offer.tokenPrice) reason = 'front_tokens';
 
-    return {
+    const base = {
       factionId: offer.factionId,
       itemId: offer.itemId,
       recipeId: offer.recipeId,
-      weaponId: offer.weaponId,
+      ...(offer.weaponId ? { weaponId: offer.weaponId } : {}),
+      ...(offer.armorId ? { armorId: offer.armorId } : {}),
       tier: offer.tier,
       tokenPrice: offer.tokenPrice,
       reputation: offer.reputation,
       nameKey: scroll?.nameKey ?? `item.${offer.itemId}.name`,
-      weaponNameKey: weapon?.nameKey ?? `item.${offer.weaponId}.name`,
-      type: weapon?.type ?? null,
-      ...(weaponRequirements ? { requirements: weaponRequirements } : {}),
-      requiredLevel: weaponRequirements?.level ?? offer.tier,
+      weaponNameKey: output?.nameKey ?? `item.${outputId}.name`,
+      outputNameKey: output?.nameKey ?? `item.${outputId}.name`,
+      type: output?.type ?? null,
+      ...(requirements ? { requirements } : {}),
+      requiredLevel: requirements?.level ?? offer.tier,
       materials: blueprintMaterials(app, offer.recipeId),
       ...(scroll?.iconImage ? { iconImage: scroll.iconImage } : {}),
-      ...(weapon?.iconImage ? { weaponIconImage: weapon.iconImage } : {}),
-      ...(weapon && weapon.type === 'weapon'
-        ? {
-            weaponCategory: weapon.weaponCategory,
-            ammoType: weapon.ammoType ?? null,
-            damage: weapon.damage,
-            burst: weapon.burst,
-            pellets: weapon.pellets ?? 1,
-            range: weapon.range,
-            apCost: weapon.apCost,
-            tags: weapon.tags,
-          }
-        : {}),
+      ...(output?.iconImage ? { weaponIconImage: output.iconImage } : {}),
+      ...(output?.iconImage ? { outputIconImage: output.iconImage } : {}),
       ownedTokens: owned,
       standing,
       atBase,
       canBuy: reason === undefined,
       ...(reason ? { reason } : {}),
     };
+    if (output?.type === 'weapon') {
+      return {
+        ...base,
+        weaponCategory: output.weaponCategory,
+        ammoType: output.ammoType ?? null,
+        damage: output.damage,
+        burst: output.burst,
+        pellets: output.pellets ?? 1,
+        range: output.range,
+        apCost: output.apCost,
+        tags: output.tags,
+      };
+    }
+    if (output?.type === 'armor') {
+      return {
+        ...base,
+        armor: output.armor,
+        energyArmor: output.energyArmor,
+        radiationProtection: output.radiationProtection,
+        armorLevel: output.level,
+        slot: output.slot,
+        tags: output.tags,
+      };
+    }
+    return base;
   });
 }
 

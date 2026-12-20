@@ -565,7 +565,10 @@ def cut_grid(path: Path, out: Path, names: list[str], cols: int, rows: int,
 def cut_rows(path: Path, out: Path, names: list[str], rows: int,
              canvas: tuple[int, int] = (CANVAS_W, CANVAS_H),
              figure_h: int = FIGURE_H, feet_y: int = FEET_Y,
-             tol: float = 45.0, max_gap: int = 12) -> dict:
+             tol: float = 45.0, max_gap: int = 12,
+             align: str = "bottom",
+             despill_fringe: bool = False,
+             row_gap: int = 4) -> dict:
     """Cut a multi-row atlas by projected row/column gaps, not fixed cells.
 
     Fixed-grid cells fail when the generated figures are not aligned to the
@@ -581,9 +584,11 @@ def cut_rows(path: Path, out: Path, names: list[str], rows: int,
     rgb = np.array(Image.open(path).convert("RGB"))
     ref = corner_median(rgb)
     clean, alpha = sheet_alpha(rgb, ref, tol)
+    if despill_fringe:
+        clean, alpha = despill_magenta(clean, alpha, fringe_only=True)
     fg = alpha > 0.5
 
-    row_runs = [r for r in merge_runs(_runs(fg.any(axis=1)), max_gap)
+    row_runs = [r for r in merge_runs(_runs(fg.any(axis=1)), row_gap)
                 if r[1] - r[0] + 1 >= 20]
     if len(row_runs) != rows:
         raise ValueError(f"expected {rows} rows, found {len(row_runs)} in {path}")
@@ -607,6 +612,7 @@ def cut_rows(path: Path, out: Path, names: list[str], rows: int,
                 clean[yy0:yy1 + 1, x0:x1 + 1],
                 alpha[yy0:yy1 + 1, x0:x1 + 1],
                 canvas, figure_h, feet_y,
+                align=align,
             )
             name = names[row_index * cols + col_index]
             file = f"{name}.png"
@@ -674,6 +680,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--tol", type=float, default=45.0)
     p.add_argument("--gap", type=int, default=12,
                    help="merge gaps up to this many pixels inside one figure")
+    p.add_argument("--row-gap", type=int, default=4,
+                   help="vertical gap allowed between separate rows")
+    p.add_argument("--align", choices=("bottom", "center"), default="bottom")
+    p.add_argument("--despill-fringe", action="store_true",
+                   help="clear only semi-transparent magenta fringe")
 
     p = sub.add_parser("cut-grid", help="cut a fixed multi-row grid cell by cell")
     p.add_argument("image", type=Path)
@@ -731,7 +742,9 @@ def main(argv: list[str] | None = None) -> int:
         names = [n.strip() for n in args.names.split(",") if n.strip()]
         cut_rows(args.image, args.out, names, args.rows,
                  (args.canvas_w, args.canvas_h), args.figure_h, args.feet_y,
-                 args.tol, args.gap)
+                 args.tol, args.gap, align=args.align,
+                 despill_fringe=getattr(args, "despill_fringe", False),
+                 row_gap=getattr(args, "row_gap", 4))
         return 0
     if args.command == "cut-grid":
         names = [n.strip() for n in args.names.split(",") if n.strip()]

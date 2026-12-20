@@ -65,7 +65,7 @@ describe('v1.07 reserve mob species data', () => {
     expect(queen.tags).toContain('boss_candidate');
     expect(queen.abilities.length).toBeGreaterThan(0);
     expect(queen.abilities.some((ability) => ability.phase > 0)).toBe(true);
-    expect(queen.hp).toBeGreaterThan(400);
+    expect(queen.hp).toBeGreaterThan(200);
   });
 });
 

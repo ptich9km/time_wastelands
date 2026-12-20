@@ -2,7 +2,7 @@
 // take/claim actions. Data comes from GET /api/quests; starting and claiming
 // re-render from the server reply.
 
-import { getQuests, startQuest, claimQuest } from '../api.js';
+import { getQuests, startQuest, claimQuest, abandonQuest } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon, npcPortrait, spriteIcon } from '../icons.js';
 
@@ -115,6 +115,7 @@ import { itemIcon, npcPortrait, spriteIcon } from '../icons.js';
  * @typedef {object} QuestCardHandlers
  * @property {(questId: string, btn: HTMLButtonElement, choiceId?: string) => void} onStart
  * @property {(questId: string, btn: HTMLButtonElement) => void} onClaim
+ * @property {(questId: string, btn: HTMLButtonElement) => void} [onAbandon]
  * @property {(locationId: string) => void} [onShowOnMap]
  */
 
@@ -152,6 +153,9 @@ const KNOWN_ERRORS = [
   'invalid_choice',
   'inventory_full',
   'needs_backpack',
+  'unavailable',
+  'already_turned_in',
+  'not_abandonable',
 ];
 
 // v0.21: one shared quest taxonomy for the log, the right-rail tracker and the
@@ -925,6 +929,29 @@ function buildCard(quest, handlers, chain = null, isNext = false, allQuests = []
     claimBtn.addEventListener('click', () => handlers.onClaim(quest.questId, claimBtn));
     actions.append(claimBtn);
   }
+  const hasPermanentGrant =
+    Boolean(quest.choice) || (quest.startRecipeNameKeys?.length ?? 0) > 0;
+  if (
+    (quest.status === 'active' || quest.status === 'completed') &&
+    handlers.onAbandon &&
+    !hasPermanentGrant
+  ) {
+    const abandonBtn = document.createElement('button');
+    abandonBtn.type = 'button';
+    abandonBtn.className = 'btn btn-secondary quest-abandon';
+    abandonBtn.textContent = t('ui.quest.abandon');
+    abandonBtn.title = t('ui.quest.abandon_hint');
+    let confirming = false;
+    abandonBtn.addEventListener('click', () => {
+      if (!confirming) {
+        confirming = true;
+        abandonBtn.textContent = t('ui.quest.abandon_confirm');
+        return;
+      }
+      handlers.onAbandon?.(quest.questId, abandonBtn);
+    });
+    actions.append(abandonBtn);
+  }
 
   if (actions.children.length > 0) body.append(actions);
   card.append(art, body);
@@ -1167,7 +1194,7 @@ export function renderQuests(root, options = {}) {
       listEl.append(
         buildCard(
           quest,
-          { onStart: start, onClaim: claim, onShowOnMap: options.onShowOnMap },
+          { onStart: start, onClaim: claim, onAbandon: abandon, onShowOnMap: options.onShowOnMap },
           chainInfo.get(quest.questId),
           nextQuestIds.has(quest.questId),
           all,
@@ -1233,6 +1260,26 @@ export function renderQuests(root, options = {}) {
         availableFilter = 'all';
       }
       activeTab = next.length > 0 ? 'available' : 'turned_in';
+      renderTabs();
+      renderList();
+      persistView();
+      options.onQuestsChanged?.();
+      return;
+    }
+    btn.disabled = false;
+    messageEl.textContent = questErrorText(res.data?.error);
+  }
+
+  /**
+   * @param {string} questId
+   * @param {HTMLButtonElement} btn
+   */
+  async function abandon(questId, btn) {
+    messageEl.textContent = '';
+    btn.disabled = true;
+    const res = await abandonQuest(questId);
+    if (res.status === 200) {
+      state = splitQuestGroups(res.data);
       renderTabs();
       renderList();
       persistView();

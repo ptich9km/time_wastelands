@@ -181,7 +181,12 @@ describe('v1.45 MMO-style loot (no smart filter)', () => {
     // also pays out its full reward list (armor + profession blueprints).
     expect(lootSpecials.some((entry) => entry.itemId === 'canvas_pants')).toBe(true);
     expect(lootSpecials.some((entry) => entry.itemId === 'caravaner_vest')).toBe(true);
-    expect(lootSpecials.filter((entry) => entry.itemId.startsWith('blueprint_')).length).toBe(4);
+    const missionBlueprints = mission.rewards.items.filter((entry) =>
+      entry.itemId.startsWith('blueprint_'),
+    ).length;
+    expect(lootSpecials.filter((entry) => entry.itemId.startsWith('blueprint_')).length).toBe(
+      missionBlueprints,
+    );
     expect(getMissionRunById(db, run.id)?.status).toBe('completed');
   });
 });

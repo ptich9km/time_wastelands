@@ -1,8 +1,8 @@
-// v0.32: faction one-use weapon blueprints paid in front tokens.
+// v0.32/v1.51: faction one-use weapon and armor blueprints paid in front tokens.
 //
-// Every faction weapon above tier 2 has a scroll + recipe pair sold at the
-// faction base. The purchase needs front tokens (earned by killing the faction
-// enemy) and a reputation gate; the scroll is consumed by the craft.
+// Every faction weapon and every faction armor piece has a scroll + recipe pair
+// sold at the faction base. The purchase needs front tokens (earned by killing
+// the faction enemy) and a reputation gate; the scroll is consumed by craft.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
@@ -49,34 +49,34 @@ afterEach(async () => {
 });
 
 describe('v0.32 blueprint data', () => {
-  it('covers every faction weapon above tier 2', () => {
-    const covered = new Set(offers.map((offer) => offer.weaponId));
+  it('covers every faction weapon and every faction armor item', () => {
+    const covered = new Set(offers.map((offer) => offer.weaponId ?? offer.armorId));
     for (const item of items) {
-      if (item.type !== 'weapon') continue;
+      if (item.type !== 'weapon' && item.type !== 'armor') continue;
       const factionTag = item.tags.find((tag) => tag.startsWith('faction:'));
       if (!factionTag) continue;
       const faction = factionTag.split(':')[1];
       if (!FACTIONS.some((entry) => entry.id === faction)) continue;
-      if ((item as { level?: number }).level! < 3) continue;
       expect(covered.has(item.id), item.id).toBe(true);
     }
-    expect(offers.length).toBeGreaterThan(100);
+    expect(offers.some((offer) => offer.armorId)).toBe(true);
+    expect(offers.length).toBeGreaterThan(200);
   });
 
-  it('pairs every offer with a scroll, a recipe and the matching weapon', () => {
+  it('pairs every offer with a scroll, a recipe and the matching output', () => {
     for (const offer of offers) {
-      expect(offer.tier).toBeGreaterThanOrEqual(3);
+      expect(offer.tier).toBeGreaterThanOrEqual(1);
       const scroll = byId.get(offer.itemId);
       expect(scroll?.type, offer.itemId).toBe('recipe');
       expect((scroll as { recipeId?: string }).recipeId, offer.itemId).toBe(offer.recipeId);
       const recipe = recipes.get(offer.recipeId);
-      expect(recipe?.output.itemId, offer.recipeId).toBe(offer.weaponId);
-      const weapon = byId.get(offer.weaponId);
-      expect(weapon?.type, offer.weaponId).toBe('weapon');
-      expect((weapon as { level?: number }).level, offer.weaponId).toBe(offer.tier);
-      expect(weapon?.tags, offer.weaponId).toContain(`faction:${offer.factionId}`);
+      const output = outputOf(offer);
+      expect(recipe?.output.itemId, offer.recipeId).toBe(output.id);
+      expect(['weapon', 'armor'], output.id).toContain(output.type);
+      expect((output as { level?: number }).level, output.id).toBe(offer.tier);
+      expect(output.tags, output.id).toContain(`faction:${offer.factionId}`);
       expect(recipe?.requirements.level, offer.recipeId).toBe(
-        (weapon as { requirements: { level: number } }).requirements.level,
+        (output as { requirements: { level: number } }).requirements.level,
       );
       expect(scroll?.requirements.level, offer.itemId).toBe(recipe?.requirements.level);
     }
@@ -101,11 +101,16 @@ describe('v0.32 blueprint data', () => {
   });
 });
 
+const outputOf = (offer: (typeof offers)[number]) =>
+  byId.get(offer.weaponId ?? offer.armorId ?? '')!;
+
 describe('v0.32 blueprint purchase', () => {
   const baseOf = (factionId: string) =>
     FACTIONS.find((faction) => faction.id === factionId)!.baseLocationId;
   const offerFor = (factionId: string, tier: number) =>
-    offers.find((offer) => offer.factionId === factionId && offer.tier === tier)!;
+    offers.find(
+      (offer) => offer.factionId === factionId && offer.tier === tier && offer.weaponId,
+    )!;
 
   it('locks the offer away from the faction base', async () => {
     const offer = offerFor('soviet', 3);
@@ -192,7 +197,7 @@ describe('v0.32 blueprint purchase', () => {
       .blueprints.find((row: { itemId: string }) => row.itemId === offer.itemId);
     expect(entry.canBuy).toBe(true);
     expect(entry.ownedTokens).toBe(offer.tokenPrice);
-    const weapon = byId.get(offer.weaponId) as {
+    const weapon = outputOf(offer) as {
       requirements: { level: number };
       type: string;
     };

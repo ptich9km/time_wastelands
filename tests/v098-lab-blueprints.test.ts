@@ -1,6 +1,6 @@
-// v0.98: Integral research laboratory — all energy, plasma and Gauss weapons
-// are sold only as one-use blueprints in the new shop department. Price is
-// army tags + reputation in an interest circle (guild).
+// v0.98/v1.51: Integral research institute — all energy, plasma and Gauss
+// weapons are sold only as one-use blueprints in the shop department. Price is
+// circle reputation + circle tokens earned through circle contracts.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
@@ -10,7 +10,8 @@ import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
 import { addItem, equipItem, getInventory } from '../server/db/inventory-repo';
-import { addReputation } from '../server/db/faction-repo';
+import { setReputation } from '../server/db/faction-repo';
+import { addFrontTokens, getFrontTokens } from '../server/game/entities/faction-front';
 import { GUILD_IDS } from '../server/game/entities/faction';
 import { labRoutes } from '../server/api/lab';
 import { labBlueprintItemIds, isLabWeapon } from '../server/game/entities/lab-blueprints';
@@ -73,7 +74,7 @@ describe('v0.98 lab blueprint data', () => {
       expect((weapon as { level?: number }).level, offer.weaponId).toBe(offer.tier);
       expect(GUILD_IDS, offer.itemId).toContain(offer.guildId);
       expect(offer.reputation, offer.itemId).toBeGreaterThan(0);
-      expect(offer.priceMoney, offer.itemId).toBeGreaterThan(0);
+      expect(offer.tokenPrice, offer.itemId).toBeGreaterThan(0);
       expect(['energy', 'plasma', 'gauss']).toContain(offer.series);
     }
   });
@@ -124,7 +125,7 @@ describe('v0.98 lab blueprint data', () => {
 });
 
 describe('v0.98 lab blueprint API', () => {
-  it('requires circle reputation and army tags and grants the scroll', async () => {
+  it('requires circle reputation and circle tokens and grants the scroll', async () => {
     const offer = offers.find((entry) => entry.weaponId === 'gauss_scout')!;
     const list = await app.inject({ method: 'GET', url: '/api/lab' });
     expect(list.statusCode).toBe(200);
@@ -138,7 +139,7 @@ describe('v0.98 lab blueprint API', () => {
       .blueprints.find((row: { itemId: string }) => row.itemId === offer.itemId);
     expect(lockedName.canBuy).toBe(false);
     expect(lockedName.reason).toBe('reputation');
-    expect(lockedName.priceMoney).toBe(offer.priceMoney);
+    expect(lockedName.tokenPrice).toBe(offer.tokenPrice);
     expect(lockedName.materials.length).toBeGreaterThan(0);
 
     const buyNoRep = await app.inject({
@@ -149,31 +150,32 @@ describe('v0.98 lab blueprint API', () => {
     expect(buyNoRep.statusCode).toBe(400);
     expect(buyNoRep.json().error).toBe('reputation');
 
-    addReputation(db, offer.guildId, offer.reputation);
-    updateCharacter(db, { id: 1, money: offer.priceMoney - 1 });
+    setReputation(db, offer.guildId, offer.reputation);
+    updateCharacter(db, { id: 1, money: 0 });
+    addFrontTokens(db, offer.guildId, offer.tokenPrice - 1);
     const poor = await app.inject({
       method: 'POST',
       url: '/api/lab/blueprints/buy',
       payload: { itemId: offer.itemId },
     });
     expect(poor.statusCode).toBe(400);
-    expect(poor.json().error).toBe('not_enough_money');
+    expect(poor.json().error).toBe('not_enough_tokens');
 
-    updateCharacter(db, { id: 1, money: offer.priceMoney + 50 });
+    addFrontTokens(db, offer.guildId, 1);
     const bought = await app.inject({
       method: 'POST',
       url: '/api/lab/blueprints/buy',
       payload: { itemId: offer.itemId },
     });
     expect(bought.statusCode).toBe(200);
-    expect(bought.json().money).toBe(50);
-    expect(getCharacter(db)?.money).toBe(50);
+    expect(bought.json().tokens[offer.guildId]).toBe(0);
+    expect(getFrontTokens(db)[offer.guildId] ?? 0).toBe(0);
     expect(getInventory(db).some((row) => row.itemId === offer.itemId)).toBe(true);
     const updated = bought
       .json()
       .blueprints.find((row: { itemId: string }) => row.itemId === offer.itemId);
     expect(updated.canBuy).toBe(false);
-    expect(updated.reason).toBe('not_enough_money');
+    expect(updated.reason).toBe('not_enough_tokens');
 
     const missing = await app.inject({
       method: 'POST',
@@ -186,8 +188,9 @@ describe('v0.98 lab blueprint API', () => {
 
   it('requires the character to stand in a city', async () => {
     const offer = offers.find((entry) => entry.weaponId === 'gauss_scout')!;
-    addReputation(db, offer.guildId, offer.reputation);
-    updateCharacter(db, { id: 1, money: offer.priceMoney + 50 });
+    setReputation(db, offer.guildId, offer.reputation);
+    addFrontTokens(db, offer.guildId, offer.tokenPrice);
+    updateCharacter(db, { id: 1, money: 0 });
     const road = gameData.world.locations.find((entry) => entry.type !== 'city')!;
     updateCharacter(db, { id: 1, location_id: road.id });
 

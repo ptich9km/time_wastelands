@@ -14,6 +14,8 @@ import {
   getMission,
   getMissionCompletions,
   getMissionCooldownUntil,
+  missionMoneyReward,
+  missionXpReward,
 } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import { missionRoomMobIds } from '../game/battle/mission-random';
@@ -67,6 +69,7 @@ function serializeMission(
     factionId: mission.factionId,
     minLevel: mission.minLevel,
     maxLevel: mission.maxLevel,
+    ...(mission.profession ? { profession: mission.profession } : {}),
     minRank: mission.minRank,
     fee: mission.fee,
     roomsCount: mission.rooms.length,
@@ -86,7 +89,9 @@ function serializeMission(
       : { type: 'eliminate' },
     rewards: {
       ...mission.rewards,
-      // v1.45: restore authored mission rewards in full (no smart-loss rotation).
+      money: missionMoneyReward(mission, character.level),
+      xp: missionXpReward(mission, character.level),
+      // v1.45: restore authored mission rewards in full (no smart-loot rotation).
       items: mission.rewards.items.map((entry) => serializeItemEntry(app, entry)),
     },
     completions: completions.get(mission.id) ?? 0,

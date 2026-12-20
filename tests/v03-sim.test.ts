@@ -13,7 +13,11 @@ import {
   applyPerkBuild,
   makeFighter,
   simulateDungeon,
+  simStatBudget,
+  simStatBuild,
+  SIM_STAT_KEYS,
 } from '../server/scripts/sim';
+import { STAT_MAX, calcHpMax, calcApMax } from '../server/game/entities/character';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -66,23 +70,24 @@ describe('legal perk builds', () => {
 });
 
 describe('makeFighter', () => {
-  it('level 6 uses the level table stats, HP/AP and perk points', () => {
+  it('level 6 uses the real stat budget, derived HP/AP and perk points', () => {
     const row = gameData.levelTable.levels.find((r) => r.level === 6)!;
     const db = openDb(':memory:');
     const fighter = makeFighter(db, 6);
     db.close();
-
-    expect(fighter.level).toBe(row.level);
-    expect(fighter.str).toBe(row.str);
-    expect(fighter.agi).toBe(row.agi);
-    expect(fighter.end).toBe(row.end);
-    expect(fighter.hp_max).toBe(row.hpMax);
-    expect(fighter.ap_max).toBe(row.apMax);
+    const build = simStatBuild(6);
+    const total = SIM_STAT_KEYS.reduce((sum, key) => sum + fighter[key], 0);
+    expect(total).toBe(simStatBudget(6));
+    for (const key of SIM_STAT_KEYS) {
+      expect(fighter[key]).toBe(build[key]);
+      expect(fighter[key]).toBeLessThanOrEqual(STAT_MAX);
+    }
+    expect(fighter.hp_max).toBe(calcHpMax(fighter.end));
+    expect(fighter.ap_max).toBe(calcApMax(fighter.end));
     expect(fighter.perk_points).toBe(row.perkPoints);
   });
 
-  it('perks are applied on top of the level base without double-counting HP', () => {
-    const row = gameData.levelTable.levels.find((r) => r.level === 6)!;
+  it('perks are applied on top of the reachable base without double-counting HP', () => {
     const db = openDb(':memory:');
     const fighter = makeFighter(db, 6);
     const applied = applyPerkBuild(db, fighter, LEGAL_PERK_BUILDS[6]);
@@ -90,8 +95,17 @@ describe('makeFighter', () => {
 
     expect(applied.bonuses.maxHpFlat).toBe(10);
     expect(applied.bonuses.apFlat).toBe(3);
-    expect(applied.fighter.hp_max).toBe(row.hpMax + 10);
-    expect(applied.fighter.ap_max).toBe(row.apMax + 3);
+    expect(applied.fighter.hp_max).toBe(fighter.hp_max + 10);
+    expect(applied.fighter.ap_max).toBe(fighter.ap_max + 3);
+  });
+
+  it('no simulated fighter exceeds the real level stat budget or STAT_MAX', () => {
+    for (let level = 1; level <= 22; level += 1) {
+      const build = simStatBuild(level);
+      const total = SIM_STAT_KEYS.reduce((sum, key) => sum + build[key], 0);
+      expect(total, `level ${level}`).toBe(simStatBudget(level));
+      for (const key of SIM_STAT_KEYS) expect(build[key], `${key}@${level}`).toBeLessThanOrEqual(STAT_MAX);
+    }
   });
 });
 

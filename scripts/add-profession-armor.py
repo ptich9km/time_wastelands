@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Add the 12 profession armor sets, their recipes and one-shot set blueprints.
+"""Add the 42 profession armor sets, their recipes and one-shot set blueprints.
 
-Idempotent: generated items start with `psi_l`/`eng_l`, recipes with
-`craft_psi_l`/`craft_eng_l`, blueprints with `blueprint_psi_l`/`blueprint_eng_l`;
-all of them are removed before the pass. Art icons are produced separately from
-`art_extraction/40-profession-armor-atlases.md`.
+Idempotent: generated items start with profession prefixes (psi_l, eng_l,
+stalker_l, merc_l, medic_l, trader_l, scav_l), recipes with craft_...,
+blueprints with blueprint_...; all of them are removed before the pass. Art
+icons are produced separately (docs: art_extraction/40 and 62).
 
 Run after changing the design table or the profession bonuses:
     py -3 scripts/add-profession-armor.py
@@ -49,6 +49,36 @@ SETS = [
     ("eng_l15_constructor", 15, 6, "heavy", "engineer", "Конструктор", "Constructor", "Шлем", "Helmet", "Куртка", "Jacket"),
     ("eng_l18_master", 18, 7, "medium", "engineer", "Мастер", "Master", "Шлем", "Helmet", "Куртка", "Jacket"),
     ("eng_l21_architect", 21, 8, "heavy", "engineer", "Архитектор", "Architect", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("stalker_l6_scout", 6, 3, "light", "stalker", "Разведчик-сталкер", "Stalker Scout", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("stalker_l9_tracker", 9, 4, "light", "stalker", "Следопыт-сталкер", "Stalker Tracker", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("stalker_l12_ranger", 12, 5, "medium", "stalker", "Рейнджер", "Ranger", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("stalker_l15_shadow", 15, 6, "medium", "stalker", "Тень сталкера", "Stalker Shadow", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("stalker_l18_nightowl", 18, 7, "light", "stalker", "Полуночник", "Nightowl", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("stalker_l21_legend", 21, 8, "medium", "stalker", "Легенда", "Legend", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("merc_l6_contractor", 6, 3, "medium", "mercenary", "Контрактник", "Contractor", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("merc_l9_legionnaire", 9, 4, "heavy", "mercenary", "Легионер", "Legionnaire", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("merc_l12_commando", 12, 5, "medium", "mercenary", "Коммандос", "Commando", "Кепка", "Cap", "Куртка", "Jacket"),
+    ("merc_l15_veteran", 15, 6, "heavy", "mercenary", "Ветеран", "Veteran", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("merc_l18_wardog", 18, 7, "medium", "mercenary", "Цепной пёс", "Wardog", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("merc_l21_warlord", 21, 8, "heavy", "mercenary", "Военачальник", "Warlord", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("medic_l6_orderly", 6, 3, "light", "medic", "Санитар", "Orderly", "Шапочка", "Cap", "Халат", "Coat"),
+    ("medic_l9_fieldmedic", 9, 4, "light", "medic", "Полевой медик", "Field Medic", "Капюшон", "Hood", "Халат", "Coat"),
+    ("medic_l12_surgeon", 12, 5, "medium", "medic", "Хирург", "Surgeon", "Капюшон", "Hood", "Халат", "Coat"),
+    ("medic_l15_rescuer", 15, 6, "medium", "medic", "Спасатель", "Rescuer", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("medic_l18_doctor", 18, 7, "light", "medic", "Врач", "Doctor", "Капюшон", "Hood", "Халат", "Coat"),
+    ("medic_l21_archmedic", 21, 8, "medium", "medic", "Архимедик", "Archmedic", "Маска", "Mask", "Халат", "Coat"),
+    ("trader_l6_peddler", 6, 3, "light", "trader", "Коробейник", "Peddler", "Шапка", "Cap", "Куртка", "Jacket"),
+    ("trader_l9_merchant", 9, 4, "medium", "trader", "Купец", "Merchant", "Шапка", "Cap", "Куртка", "Jacket"),
+    ("trader_l12_broker", 12, 5, "medium", "trader", "Брокер", "Broker", "Шляпа", "Hat", "Куртка", "Jacket"),
+    ("trader_l15_magnate", 15, 6, "light", "trader", "Магнат", "Magnate", "Шапка", "Cap", "Куртка", "Jacket"),
+    ("trader_l18_guildmaster", 18, 7, "medium", "trader", "Гильдейский мастер", "Guildmaster", "Капюшон", "Hood", "Куртка", "Jacket"),
+    ("trader_l21_baron", 21, 8, "heavy", "trader", "Барон", "Baron", "Шляпа", "Hat", "Куртка", "Jacket"),
+    ("scav_l6_ragpicker", 6, 3, "light", "scavenger", "Тряпичник", "Ragpicker", "Капюшон", "Hood", "Куртка", "Jacket"),
+    ("scav_l9_forager", 9, 4, "light", "scavenger", "Сборщик", "Forager", "Капюшон", "Hood", "Куртка", "Jacket"),
+    ("scav_l12_tinker", 12, 5, "medium", "scavenger", "Мастеровой", "Tinker", "Шлем", "Helmet", "Куртка", "Jacket"),
+    ("scav_l15_salvager", 15, 6, "medium", "scavenger", "Старьёвщик", "Salvager", "Капюшон", "Hood", "Плащ", "Cloak"),
+    ("scav_l18_junklord", 18, 7, "light", "scavenger", "Хлам-лорд", "Junklord", "Капюшон", "Hood", "Куртка", "Jacket"),
+    ("scav_l21_archscav", 21, 8, "medium", "scavenger", "Архимусорщик", "Archscav", "Шлем", "Helmet", "Куртка", "Jacket"),
 ]
 
 # Core combat set used as the 100% reference for each tier/weight.
@@ -73,8 +103,16 @@ TEMPLATE = {
     (8, "heavy"): "colossus",
 }
 
-PROFESSION_RU = {"psionik": "Псионик", "engineer": "Инженер"}
-PROFESSION_EN = {"psionik": "Psionik", "engineer": "Engineer"}
+PROFESSION_RU = {
+    "psionik": "Псионик", "engineer": "Инженер", "stalker": "Сталкер",
+    "mercenary": "Наёмник", "medic": "Медик", "trader": "Торговец",
+    "scavenger": "Мусорщик",
+}
+PROFESSION_EN = {
+    "psionik": "Psionik", "engineer": "Engineer", "stalker": "Stalker",
+    "mercenary": "Mercenary", "medic": "Medic", "trader": "Trader",
+    "scavenger": "Scavenger",
+}
 
 TIERS = {
     "psionik": [
@@ -86,6 +124,31 @@ TIERS = {
         {"pieces": 3, "type": "repair_discount", "value": 0.1},
         {"pieces": 4, "type": "armor", "value": 1},
         {"pieces": 5, "type": "upgrade_discount", "value": 0.15},
+    ],
+    "stalker": [
+        {"pieces": 3, "type": "dodge", "value": 8},
+        {"pieces": 4, "type": "ap", "value": 1},
+        {"pieces": 5, "type": "stat", "value": 1},
+    ],
+    "mercenary": [
+        {"pieces": 3, "type": "hp", "value": 15},
+        {"pieces": 4, "type": "armor", "value": 1},
+        {"pieces": 5, "type": "stat", "value": 1},
+    ],
+    "medic": [
+        {"pieces": 3, "type": "hp", "value": 10},
+        {"pieces": 4, "type": "dodge", "value": 5},
+        {"pieces": 5, "type": "stat", "value": 1},
+    ],
+    "trader": [
+        {"pieces": 3, "type": "hp", "value": 15},
+        {"pieces": 4, "type": "ap", "value": 1},
+        {"pieces": 5, "type": "stat", "value": 1},
+    ],
+    "scavenger": [
+        {"pieces": 3, "type": "ap", "value": 1},
+        {"pieces": 4, "type": "armor", "value": 1},
+        {"pieces": 5, "type": "stat", "value": 1},
     ],
 }
 
@@ -113,9 +176,11 @@ def main() -> None:
     recipes = {recipe["id"]: recipe for recipe in recipes_file["recipes"]}
     sets = {entry["id"]: entry for entry in sets_file["sets"]}
 
-    generated_prefixes = ("psi_l", "eng_l")
-    generated_recipes = ("craft_psi_l", "craft_eng_l")
-    generated_blueprints = ("blueprint_psi_l", "blueprint_eng_l")
+    generated_prefixes = (
+        "psi_l", "eng_l", "stalker_l", "merc_l", "medic_l", "trader_l", "scav_l",
+    )
+    generated_recipes = tuple(f"craft_{prefix}" for prefix in generated_prefixes)
+    generated_blueprints = tuple(f"blueprint_{prefix}" for prefix in generated_prefixes)
     mission_rewards: dict[str, list[dict]] = {mission["id"]: mission["rewards"]["items"] for mission in missions_file["missions"]}
     for items_list in mission_rewards.values():
         items_list[:] = [entry for entry in items_list if not entry["itemId"].startswith("blueprint_")]
@@ -178,6 +243,23 @@ def main() -> None:
             item["requirements"]["profession"] = profession
             item["tags"] = ["set", set_id, weight, f"profession:{profession}"]
             item["setId"] = set_id
+            if profession == "psionik":
+                energy_mult, rad_mult = 1.35, 1.15
+            elif profession == "engineer":
+                energy_mult, rad_mult = 1.05, 1.05
+            elif weight == "light":
+                energy_mult, rad_mult = 1.15, 0.9
+            elif weight == "heavy":
+                energy_mult, rad_mult = 0.7, 1.25
+            else:
+                energy_mult, rad_mult = 1.0, 1.0
+            item["energyArmor"] = {
+                zone: int(round(int(item["armor"].get(zone, 0)) * energy_mult))
+                for zone in ("head", "torso", "arms", "legs")
+            }
+            item["radiationProtection"] = max(
+                1, min(100, int(round((1 + tier * 1.2) * rad_mult)))
+            )
             items[item_id] = item
             set_items.append(item_id)
 
@@ -224,7 +306,7 @@ def main() -> None:
                 "nameKey": f"item.{blueprint_id}.name",
                 "descriptionKey": f"item.{blueprint_id}.desc",
                 "icon": "📜",
-                "iconImage": "/assets/icons/loot/scroll_blueprint.png",
+                "iconImage": f"/assets/icons/loot/scroll_{item_id}.png",
                 "price": 1,
                 "weight": 0.1,
                 "rarity": "epic",

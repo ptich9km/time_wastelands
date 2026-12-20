@@ -59,6 +59,7 @@ export type StartQuestError =
   | 'already_taken'
   | 'requirements'
   | 'faction'
+  | 'unavailable'
   | 'choice_required'
   | 'invalid_choice';
 export type StartQuestResult = { ok: true } | { ok: false; error: StartQuestError };
@@ -66,6 +67,8 @@ export type StartQuestResult = { ok: true } | { ok: false; error: StartQuestErro
 export interface StartQuestOptions {
   // v0.26: required when the quest declares a `choice`.
   choiceId?: string;
+  // v1.49: lets an interlude card start an interlude-only quest.
+  fromInterlude?: boolean;
 }
 
 import type { WorldFile } from '../../schemas/world';
@@ -331,6 +334,8 @@ export function getAvailableQuests(
   // already taken / completed rows visible so an old quest cannot silently
   // disappear from the journal; only untaken offers are hidden.
   const visibleQuests = quests.filter((quest) => {
+    // v1.49: interlude-only quests never appear in the NPC journal unless taken.
+    if (quest.interludeOnly && !rows.has(quest.id)) return false;
     if (!character.faction_id) return true;
     if (rows.has(quest.id)) return true;
     const questFaction = quest.factionId ?? quest.reputationFactionId ?? null;
@@ -381,6 +386,9 @@ export function startQuest(
   const quest = getQuest(questId, quests);
   if (!quest) return { ok: false, error: 'not_found' };
   if (getCharacterQuest(db, questId)) return { ok: false, error: 'already_taken' };
+  if (quest.interludeOnly && !options.fromInterlude) {
+    return { ok: false, error: 'unavailable' };
+  }
   // v0.5: faction quests are startable only by a member of that faction.
   // The UI already hides them, but the REST route must enforce it too.
   if (questRequiresMembership(quest) && quest.factionId && character.faction_id !== quest.factionId) {
@@ -786,6 +794,39 @@ export function onExplore(
   } catch (err) {
     warnHook('explore', err);
   }
+}
+
+
+/**
+ * v1.49: abandons an unturned quest row. Recipes/items already granted stay,
+ * progress resets so the quest can be picked up again later.
+ */
+export function abandonQuest(
+  db: Database.Database,
+  questId: string,
+  quests: Quest[] = [],
+): { ok: true } | { ok: false; error: 'not_found' | 'already_turned_in' | 'not_abandonable' } {
+  return db.transaction(() => {
+    const row = getCharacterQuest(db, questId);
+    if (!row) return { ok: false as const, error: 'not_found' as const };
+    if (row.status === 'turned_in') {
+      return { ok: false as const, error: 'already_turned_in' as const };
+    }
+    // v1.50: branching and starter-recipe quests grant permanent recipes on
+    // accept. Allowing abandon would let the player delete the row and pick a
+    // different branch to farm every recipe, so these are not abandonable.
+    const quest = getQuest(questId, quests);
+    const grantsRecipes =
+      (quest?.startRecipes?.length ?? 0) > 0 ||
+      (quest?.choice !== undefined && quest.choice !== null);
+    if (grantsRecipes || row.choiceId !== null) {
+      return { ok: false as const, error: 'not_abandonable' as const };
+    }
+    db.prepare(
+      'DELETE FROM character_quests WHERE character_id = ? AND quest_id = ?',
+    ).run(activeCharacterId(db), questId);
+    return { ok: true as const };
+  })();
 }
 
 export function onTalk(db: Database.Database, npcId: string, quests: Quest[]): void {

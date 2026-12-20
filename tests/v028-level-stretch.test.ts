@@ -35,7 +35,7 @@ function armorGate(tier: number, weightClass: 'light' | 'medium' | 'heavy'): num
 
 describe('v0.28 armour stretch', () => {
   it('gates every set item by tier and weight class', () => {
-    expect(sets.length).toBe(36);
+    expect(sets.length).toBe(78);
     for (const set of sets) {
       expect(set.level, set.id).toBeGreaterThanOrEqual(1);
       expect(set.level, set.id).toBeLessThanOrEqual(8);
@@ -76,7 +76,7 @@ describe('v0.28 armour stretch', () => {
   it('keeps exactly one core combat set per tier and weight class', () => {
     const tiers = [...new Set(sets.map((set) => set.level))].sort((a, b) => a - b);
     expect(tiers).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
-    const core = sets.filter((set) => !set.profession);
+    const core = sets.filter((set) => !set.profession && !set.faction);
     expect(core).toHaveLength(24);
     for (const tier of tiers) {
       for (const weightClass of ['light', 'medium', 'heavy'] as const) {
@@ -160,7 +160,7 @@ describe('v0.28 recipes and tiers', () => {
     // 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction gun
     // blueprints + 24 faction launcher blueprints + 13 lab energy/Gauss
     // blueprints (v0.98).
-    expect(scrolls.length).toBe(288);
+    expect(scrolls.length).toBe(617);
     for (const scroll of scrolls) {
       const recipe = recipes.get(scroll.recipeId);
       expect(recipe, scroll.id).toBeDefined();
@@ -181,23 +181,19 @@ describe('v0.28 shop tiers', () => {
     }
   });
 
-  it('seeds only tier-1 gear on the NPC counter', () => {
-    // v0.31: tiers 2+ appear only as player supply, so the base counter is
-    // tier 1 regardless of the city band.
-    const tierOne = items.find((item) => item.type === 'armor' && item.level === 1)!;
-    const tierTwo = items.find((item) => item.type === 'armor' && item.level === 2)!;
-    const tierFour = items.find((item) => item.type === 'armor' && item.level === 4)!;
-    const weaponTierTwo = items.find((item) => item.type === 'weapon' && item.level === 2)!;
+  it('v1.51: the NPC counter sells resources only, never gear or consumables', () => {
+    const armor = items.find((item) => item.type === 'armor' && item.level === 1)!;
+    const weapon = items.find((item) => item.type === 'weapon' && item.level === 2)!;
     const consumable = items.find(
       (item) => item.type === 'consumable' && tierOf(item) === 0,
     )!;
+    const resource = items.find((item) => (item.tags ?? []).includes('resource'))!;
     for (const shopId of ['zarya_shop', 'pepel_shop', 'soviet_base_shop', 'rusty_key_shop']) {
       const shop = getShop(gameData, shopId)!;
-      expect(isVisibleBaseItem(gameData, shop, tierOne), `${shopId}: tier 1`).toBe(true);
-      expect(isVisibleBaseItem(gameData, shop, tierTwo), `${shopId}: tier 2`).toBe(false);
-      expect(isVisibleBaseItem(gameData, shop, tierFour), `${shopId}: tier 4`).toBe(false);
-      expect(isVisibleBaseItem(gameData, shop, weaponTierTwo), `${shopId}: weapon`).toBe(false);
-      expect(isVisibleBaseItem(gameData, shop, consumable), `${shopId}: consumable`).toBe(true);
+      expect(isVisibleBaseItem(gameData, shop, armor), `${shopId}: armor`).toBe(false);
+      expect(isVisibleBaseItem(gameData, shop, weapon), `${shopId}: weapon`).toBe(false);
+      expect(isVisibleBaseItem(gameData, shop, consumable), `${shopId}: consumable`).toBe(false);
+      expect(isVisibleBaseItem(gameData, shop, resource), `${shopId}: resource`).toBe(true);
     }
   });
 });

@@ -448,6 +448,32 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     };
   });
 
+  // v1.49: retire bound gear without any refund (no money, no materials, no
+  // durability restoration). Only unequipped rows can be disposed.
+  app.post<{ Body: unknown }>('/api/inventory/discard-bound', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const body = (req.body ?? {}) as { inventoryId?: unknown };
+    const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const row = getInventory(app.db).find((entry) => entry.id === inventoryId);
+    if (!row) return reply.status(400).send({ error: 'not_found' });
+    if (row.equippedSlot !== null) return reply.status(400).send({ error: 'equipped' });
+    const item = getItemById(app.gameData, row.itemId);
+    if (!isItemBound(row, item)) return reply.status(400).send({ error: 'not_bound' });
+    if (isLastBackpack(app.db, app.gameData.items.items, inventoryId)) {
+      return reply.status(400).send({ error: 'last_backpack' });
+    }
+    removeItem(app.db, inventoryId, row.qty);
+    const state = buildState(app);
+    return {
+      inventory: state.items,
+      equipped: state.equipped,
+      capacity: state.capacity,
+      setBonuses: state.setBonuses,
+      destroyed: { itemId: row.itemId, qty: row.qty },
+    };
+  });
+
   // Dismantle an item into fixed salvage materials (50% of resource value,
   // never zero). Available anywhere (v0.82); the source item is consumed
   // atomically.
@@ -659,9 +685,12 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
       app.db,
       app.gameData.professions?.professions ?? [],
     ).healMult;
+    // v1.49: scale flat item healing with character level (same 6%/level curve
+    // as battle item use) so late-game medkits are not negligible.
+    const levelHealMult = 1 + 0.06 * (Math.max(1, character.level) - 1);
     const heal = healAmount > 0
       ? Math.min(
-          Math.floor((healAmount + medicineBonus) * healMult),
+          Math.floor((Math.floor(healAmount * levelHealMult) + medicineBonus) * healMult),
           hpMax - character.hp_current,
         )
       : 0;

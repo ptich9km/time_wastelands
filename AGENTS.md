@@ -1,5 +1,58 @@
 # Repository notes
 
+## Game basis / signature rules (v1.51)
+
+These are fundamental design constraints of the game, not a temporary balance
+pass. Treat future changes as violating the basis unless the user explicitly
+changes it:
+
+1. **Shops are resource markets.** NPC shop shelves stock only basic resources
+   and ingredients (plus the four basic supplies `chemicals`, `electronics`,
+   `energy_cell`, `rare_crystal`). Resource quantities on the shelf scale with
+   city prosperity (`applyCityProsperityStock`, factor `0.5 + prosperity/100`,
+   applied on each restock). NPCs never sell ready weapons, armor, backpacks,
+   medicine, ammo or throwables, and the old high-tier gear offer rotation is
+   retired (`ensureShopOffers` returns `[]`).
+2. **Gear and supplies reach shops as persistent lots.** Crafted/produced goods
+   are sold into city shops by players and by simulated AI producers/miners as
+   lots (`shop_lots`) with their own prices. Lots stay on the shelf until a
+   player or an AI bot buys them; `pruneAgentMarket` must never delete lots on a
+   timer (it still refunds stale agent buy orders). AI miners sell extracted
+   resources as lots; AI producers sell crafted gear lots and buy shelf lots.
+3. **One-use recipe distribution (all gear recipes are one-use scrolls):**
+   - **City Library** (`data/library-blueprints.json`, `/api/library`, shop
+     department `library`): character-level 1–6 weapons and armor that are not
+     faction gear or Institute technology, priced in army tags.
+   - **Faction bases** (`data/faction-blueprints.json`): every faction weapon
+     and every faction armor piece (12 faction armor sets = 4 factions ×
+     light/medium/heavy in `data/armor-sets.json`), for faction reputation +
+     front tokens (earned from enemy patrols/contracts).
+   - **Enlistment offices**: rotating one-use item/weapon blueprints for
+     operation tokens + army tags (`office-blueprints.ts`, pool excludes
+     library/faction/lab scrolls), plus the static supply store
+     (`data/mission-store.json`) selling medkits, ammo, stimulants and
+     AP/incendiary rounds.
+   - **Integral Institute** (`data/lab-blueprints.json`, `/api/lab`, shop
+     department `lab`): one-use laser/plasma/Gauss weapon blueprints for circle
+     (guild) reputation + circle tokens. Circle contracts pay circle tokens via
+     `addFrontTokens(db, guildId, ...)` in `claimContract`.
+   - Workshop training (`data/training.json`) only teaches non-gear permanent
+     recipes (ammo, consumables, explosives, materials); weapon/armor/backpack
+     recipes must not return to training. Tutorial quests may still grant starter
+     recipes as quest rewards.
+4. **Classifier invariants live in `server/schemas/loader.ts`:** shop stock must
+   be basic resources; every non-faction/non-lab 1–6 weapon/armor must be in the
+   library; every faction weapon/armor must be in faction blueprints; scroll
+   ownership (library/lab/faction/office) is exclusive; mission store items are
+   consumables or ammo.
+5. **Repair degradation stays permanent.** Repair lowers the item's overall
+   durability ceiling permanently (`repairedMaxDurability`, `repairMaxLoss` in
+   `battle.json itemCondition`). Never remove or soften this signature feature.
+6. Data pipeline: `scripts/setup-trade-basis.py` is idempotent and rebuilds the
+   resource shelves, faction armor, all missing gear scrolls/recipes and the
+   library/faction/lab/office/store catalogs; run
+   `scripts/gen-notebook-blueprints.py` afterwards for new sketches/scroll pages.
+
 ## Journal and memory
 
 - `docs/journal/YYYY-MM-DD.md` is the project memory: what changed, why, which
@@ -26,6 +79,21 @@
      the whole document; link specific files instead.
   4. If the update was only a date bump, say that in one line and do not
      fabricate changes.
+
+- Ritual **"запушь"** — commit and push the current work:
+  1. Update `docs/STATE.md` and `docs/journal/YYYY-MM-DD.md` so the work,
+     decisions and checks are recorded before committing.
+  2. Run the verification gate if code/data/tests changed since the last green
+     run: `npm run build`, `npm run validate-data`, `npm run validate-i18n`,
+     `npm run lint` and the full `npx vitest run`.
+  3. Review `git status` and `git diff --stat`; stage the intended changes only.
+     Never stage `import/`, `game.db*`, `.tools/`, `node_modules/` or
+     `.playwright-mcp/` (they are gitignored; keep it that way).
+  4. Commit with an English conventional message
+     (`<type>(<scope>): <description>`); body, if any, stays English. Do not
+     rewrite or force-push history.
+  5. Push the current branch to `origin` and report in Russian: branch, commit
+     hash, one-line summary and the checks that passed.
 
 ## Source of truth
 - `README.md` is a high-level player/launcher overview and can lag behind later systems; `specs/spec-10b.txt` is the last spec file in the repo, and the v0.2 perk work (B1a/B1b) has no spec file, so executable code and tests are the contract. Executable code wins over prose.

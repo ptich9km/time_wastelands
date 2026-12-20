@@ -11,6 +11,7 @@ export const ProfessionEffectTypeSchema = z.enum([
   'hit_bonus_flat',
   'repair_discount',
   'armor_bonus_flat',
+  'crit_chance_flat',
   'ap_flat',
   'sell_price_mult',
   'buy_price_mult',

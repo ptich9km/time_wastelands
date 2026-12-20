@@ -413,7 +413,10 @@ describe('quests REST API', () => {
     const res = await app.inject({ method: 'GET', url: '/api/quests' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.available).toHaveLength(QUESTS.length);
+    // v1.49: interlude-only radio_deal is hidden until an interlude starts it.
+    expect(body.available).toHaveLength(
+      QUESTS.filter((quest) => !quest.interludeOnly).length,
+    );
     const rat = body.available.find((quest: { questId: string }) => quest.questId === 'rat_plague');
     expect(rat.canStart).toBe(true);
     expect(body.active).toEqual([]);

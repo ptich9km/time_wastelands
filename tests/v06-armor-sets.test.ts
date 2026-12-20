@@ -53,8 +53,8 @@ function equipSet(db: Database.Database, setId: string, qualities: Array<'common
 }
 
 describe('v0.6 armor sets', () => {
-  it('has 36 sets of five armor pieces, all linked back to their set', () => {
-    expect(SETS).toHaveLength(36);
+  it('has 78 sets of five armor pieces, all linked back to their set', () => {
+    expect(SETS).toHaveLength(78);
     const setItems = new Set<string>();
     for (const set of SETS) {
       expect(set.items).toHaveLength(5);
@@ -69,7 +69,7 @@ describe('v0.6 armor sets', () => {
       }
       expect(slots.size).toBe(5);
     }
-    expect(setItems.size).toBe(180);
+    expect(setItems.size).toBe(390);
   });
 
   it('quality scales every armor zone', () => {
@@ -130,35 +130,29 @@ describe('v0.6 armor sets', () => {
     expect(rollMilitaryQuality(5)).toBe('purple');
   });
 
-  // v0.26: the catalog is shared by every workshop, so there is no per-NPC list.
-  it('teaches L2-L4 from the workshop catalog and leaves L5-L8 for scrolls', () => {
+  // v1.51: gear is never learned permanently at the workshop; every armor
+  // piece has a one-use scroll sold by the library, faction base or office.
+  it('sells every armor piece as a one-use scroll and keeps gear out of training', () => {
     const trained = new Set(
       (gameData.training?.offers ?? []).map((entry) => entry.recipeId),
     );
-    expect(trained.has('craft_scout_hood')).toBe(true);
-    expect(trained.has('craft_assault_vest')).toBe(true);
-    expect(trained.has('craft_operator_helmet')).toBe(false);
+    expect(trained.has('craft_scout_hood')).toBe(false);
+    expect(trained.has('craft_assault_vest')).toBe(false);
     const scrolls = ITEMS.filter((entry) => entry.type === 'recipe');
-    // v0.36: 60 armour scrolls + 5 high-tier weapon scrolls + 131 faction
-    // gun blueprints + 24 faction launcher blueprints; v0.98 adds 13 lab
-    // energy/plasma/Gauss blueprints (10 new scroll items).
-    expect(scrolls).toHaveLength(288);
-    // This test is about the armour tier scrolls; faction blueprints live at
-    // lower character gates, so scope the level check to armour outputs.
+    expect(scrolls).toHaveLength(617);
     const armorScrolls = scrolls.filter((scroll) => {
       if (scroll.type !== 'recipe') return false;
       const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId);
       const output = ITEMS.find((entry) => entry.id === recipe?.output.itemId);
       return output?.type === 'armor';
     });
-    // v0.38: +195 scrolls for the generated high-level armour variants.
-    expect(armorScrolls).toHaveLength(120);
+    expect(armorScrolls).toHaveLength(401);
     for (const scroll of armorScrolls) {
       if (scroll.type !== 'recipe') throw new Error('expected recipe');
       const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId)!;
       expect(recipe).toBeTruthy();
-      expect(recipe.requirements.level).toBeGreaterThanOrEqual(5);
       expect(recipe.starter).toBe(false);
+      expect(scroll.tags ?? []).toContain('one_shot');
     }
   });
 

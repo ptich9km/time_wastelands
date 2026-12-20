@@ -26,11 +26,12 @@ export const STANDING_SOFT_CAP = 10;
 export const RELATION_AT_SOFT_CAP =
   10 ** ((STANDING_SOFT_CAP * STANDING_X4_SCALE) / 10) / 1000;
 /**
- * Raw points per unit of X4 relation above the soft cap. Tuned so visible 100
- * needs ~6240 raw points (~50-100 hours of normal play), matching X4's max
- * standing grind. Visible 10/20/35/50/70 need 10/20/60/188/777 raw points.
+ * Raw progress scale above the soft cap. The old 6250 made visible 40 a
+ * 50-100 hour goal while circle labs sat at linear 40; 1500 keeps the same
+ * logarithmic shape with a realistic campaign length (visible 20 ~ 53 raw,
+ * visible 40 = 1496 raw).
  */
-export const STANDING_RELATION_POINTS = 6250;
+export const STANDING_RELATION_POINTS = 1500;
 export const MAX_STANDING_PROGRESS =
   STANDING_SOFT_CAP + (1 - RELATION_AT_SOFT_CAP) * STANDING_RELATION_POINTS;
 
@@ -52,7 +53,8 @@ function x4DisplayFromProgress(progress: number): number {
     RELATION_AT_SOFT_CAP + (progress - STANDING_SOFT_CAP) / STANDING_RELATION_POINTS;
   if (relation >= 1) return STANDING_MAX;
   const x4Standing = 10 * Math.log10(relation * 1000);
-  return clampStanding(x4Standing / STANDING_X4_SCALE);
+  // Ceil keeps every positive raw gain visible as at least a small step.
+  return clampStanding(Math.ceil(x4Standing / STANDING_X4_SCALE));
 }
 
 function x4ProgressFromDisplay(display: number): number {
@@ -65,23 +67,25 @@ function x4ProgressFromDisplay(display: number): number {
   );
 }
 
-/** Visible standing for stored raw progress. */
+/**
+ * Visible standing for stored raw progress. v1.49: guild/circle labs use the
+ * same logarithmic progression as territorial factions, so a tier-8 circle
+ * blueprint is no longer ~10x cheaper than a tier-8 faction blueprint.
+ */
 export function displayStandingFromProgress(
   progress: number,
-  factionId: string,
+  _factionId: string,
 ): number {
   if (!Number.isFinite(progress)) return 0;
-  if (!isTerritorialFaction(factionId)) return clampStanding(progress);
   return x4DisplayFromProgress(progress);
 }
 
 /** Raw progress that corresponds to an exact visible standing. */
 export function progressFromDisplayStanding(
   display: number,
-  factionId: string,
+  _factionId: string,
 ): number {
   const clamped = Math.min(STANDING_MAX, Math.max(STANDING_MIN, display));
-  if (!isTerritorialFaction(factionId)) return clamped;
   return x4ProgressFromDisplay(clamped);
 }
 
@@ -103,13 +107,20 @@ export function applyStandingDelta(
 ): StandingState {
   if (!Number.isFinite(delta) || delta === 0) return current;
   const value = clampStanding(current.value);
-  if (!isTerritorialFaction(factionId)) {
-    const next = clampStanding(value + delta);
-    return { value: next, progress: next };
-  }
   if (delta < 0) {
-    const next = clampStanding(value + delta);
-    return { value: next, progress: progressFromDisplayStanding(next, factionId) };
+    // Losing ground lowers the visible standing but scales the hidden progress
+    // proportionally instead of resetting it to the curve value of the new
+    // display, so a single political hit cannot erase hours of progress.
+    const before = clampStanding(current.value);
+    const next = clampStanding(before + delta);
+    const baseProgress = Number.isFinite(current.progress)
+      ? current.progress
+      : progressFromDisplayStanding(before, factionId);
+    const ratio = before > 0 ? Math.max(0, next) / before : 0;
+    return {
+      value: next,
+      progress: Math.max(0, Math.min(MAX_STANDING_PROGRESS, baseProgress * ratio)),
+    };
   }
   const baseProgress = Number.isFinite(current.progress)
     ? current.progress

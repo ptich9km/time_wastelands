@@ -673,7 +673,9 @@ export function applyInterludeChoice(params: {
   }
 
   if (effect.startQuest) {
-    const started = startQuest(db, character, effect.startQuest, gameData.quests.quests);
+    const started = startQuest(db, character, effect.startQuest, gameData.quests.quests, {
+      fromInterlude: true,
+    });
     report.questStarted = started.ok;
   }
 

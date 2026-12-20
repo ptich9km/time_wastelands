@@ -1,5 +1,6 @@
-// v0.6 economy: level 15+ gear is event stock; 7-14 rotates in high-level shops.
-// Offers expire into caravans; winning the caravan pays the item exactly once.
+// v1.51 trade basis: NPC shops sell basic resources only, quantity scales with
+// city prosperity, and crafted gear reaches the shelf as persistent lots from
+// players and AI producers/miners.
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import path from 'node:path';
@@ -8,24 +9,15 @@ import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
 import { createCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
-import { getShop, } from '../server/db/shop-repo';
+import { getShop, getShopState } from '../server/db/shop-repo';
 import { insertLot, listLots } from '../server/db/shop-lot-repo';
 import { addItem, equipItem, getInventory } from '../server/db/inventory-repo';
 import { setReputation } from '../server/db/faction-repo';
-import { getCharacter } from '../server/game/entities/character';
-import { startBattle } from '../server/game/battle/service';
-import { syncAfterBattle } from '../server/game/battle/sync';
-import { runWithCharacter } from '../server/db/context';
-import { buyItem, prepareShopStock } from '../server/game/economy/shop';
-import {
-  ensureShopOffers,
-  isEventOnlyItem,
-  isVisibleBaseItem,
-  listCaravans,
-} from '../server/game/economy/shop-offers';
-import { claimCaravan } from '../server/game/economy/caravans';
+import { prepareShopStock, buyItem } from '../server/game/economy/shop';
+import { ensureShopOffers, isVisibleBaseItem } from '../server/game/economy/shop-offers';
+import { ensureCityState } from '../server/game/world/city-prosperity';
+import { pruneAgentMarket } from '../server/game/world/agents';
 import { shopRoutes } from '../server/api/shop';
-import { getCaravan } from '../server/db/shop-offer-repo';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
@@ -37,7 +29,7 @@ const SHOP = getShop(gameData, 'soviet_base_shop')!;
 function makeDb(): Database.Database {
   const db = openDb(':memory:');
   const character = createCharacter(db, {
-    name: 'Караванщик',
+    name: 'Торговец',
     startLocationId: 'soviet_base',
     items: gameData.items.items,
   });
@@ -45,199 +37,92 @@ function makeDb(): Database.Database {
   equipItem(db, character, pipe.id, gameData);
   updateCharacter(db, {
     id: 1,
-    level: 10,
+    level: 22,
     location_id: 'soviet_base',
     money: 20000,
-    str: 20,
-    agi: 20,
-    int: 20,
-    end: 20,
-    per: 20,
-    intel: 20,
+    str: 50,
+    agi: 50,
+    int: 50,
+    end: 50,
+    per: 50,
+    intel: 50,
   });
-  setReputation(db, 'soviet', 100);
+  setReputation(db, 'soviet', 40);
   return db;
 }
 
-describe('v0.6 event shop offers and caravans', () => {
+describe('v1.51 resource shops and lots', () => {
   let db: Database.Database;
   beforeEach(() => {
     db = makeDb();
   });
   afterEach(() => db.close());
 
-  it('generates one tier 7-8 offer for a shop on the master tick', () => {
+  it('does not generate NPC gear offers and keeps the shelf resource-only', () => {
     const now = new Date();
-    const offers = ensureShopOffers(db, gameData, SHOP, now, () => 0);
-    expect(offers).toHaveLength(1);
-    const item = gameData.items.items.find((entry) => entry.id === offers[0].itemId)!;
-    expect(isEventOnlyItem(item)).toBe(true);
-    expect(item.type === 'weapon' || item.type === 'armor').toBe(true);
-    if (item.type === 'weapon' || item.type === 'armor') {
-      // v0.28: equipment levels are tiers 1-8; 7-8 are event stock.
-      expect(item.level).toBeGreaterThanOrEqual(7);
-    }
-    expect(new Date(offers[0].expiresAt).getTime()).toBeGreaterThan(now.getTime());
-  });
-
-  it('seeds only tier-1 gear on the NPC counter', () => {
-    const now = Date.now();
-    const states = prepareShopStock(db, gameData, SHOP, now);
-    const gear = (state: { itemId: string }) => {
-      const item = gameData.items.items.find((entry) => entry.id === state.itemId)!;
-      return item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack'
-        ? item.level
-        : null;
-    };
+    expect(ensureShopOffers(db, gameData, SHOP, now, () => 0)).toEqual([]);
+    const states = prepareShopStock(db, gameData, SHOP, now.getTime());
+    expect(states.length).toBe(SHOP.stock.length);
     for (const state of states) {
-      const tier = gear(state);
-      if (tier === null) continue;
-      if (tier >= 2) {
-        expect(state.stock, `${state.itemId} tier ${tier}`).toBe(0);
-      }
+      const item = gameData.items.items.find((entry) => entry.id === state.itemId)!;
+      expect(isVisibleBaseItem(gameData, SHOP, item), state.itemId).toBe(true);
+      expect(state.stock).toBeGreaterThan(0);
     }
-    const tierOne = states.filter((state) => gear(state) === 1);
-    expect(tierOne.length).toBeGreaterThan(10);
-    expect(tierOne.every((state) => state.stock > 0)).toBe(true);
+    const gear = gameData.items.items.find((item) => item.id === 'an94')!;
+    expect(isVisibleBaseItem(gameData, SHOP, gear)).toBe(false);
   });
 
-  it('puts a player-supplied tier-3 gun on the counter', () => {
+  it('scales NPC resource quantities with city prosperity', () => {
+    const now = Date.now();
+    ensureCityState(db, gameData, 'soviet_base', now);
+    db.prepare('UPDATE city_prosperity SET prosperity = 20 WHERE location_id = ?').run(
+      'soviet_base',
+    );
+    prepareShopStock(db, gameData, SHOP, now);
+    const low = getShopState(db, SHOP.id).find((row) => row.itemId === 'scrap_metal')!.stock;
+
+    const later = now + 16 * 60 * 1000;
+    ensureCityState(db, gameData, 'soviet_base', later);
+    db.prepare('UPDATE city_prosperity SET prosperity = 90 WHERE location_id = ?').run(
+      'soviet_base',
+    );
+    prepareShopStock(db, gameData, SHOP, later);
+    const high = getShopState(db, SHOP.id).find((row) => row.itemId === 'scrap_metal')!.stock;
+    expect(high).toBeGreaterThan(low);
+  });
+
+  it('sells crafted gear only through a lot and keeps lots until bought', () => {
     const now = Date.now();
     prepareShopStock(db, gameData, SHOP, now);
-    // v0.31: sawnoff is tier 3, so NPCs never stock it; a player sale creates
-    // the row and the shop resells it at its own price.
-    expect(buyItem(db, gameData, SHOP.id, 'sawnoff')).toEqual({
+    expect(buyItem(db, gameData, SHOP.id, 'an94')).toEqual({
       ok: false,
       error: 'out_of_stock',
     });
     insertLot(db, {
       shopId: SHOP.id,
-      itemId: 'sawnoff',
+      itemId: 'an94',
       sellerId: 1,
       sellerName: 'Сталкер',
       qty: 1,
-      // Cheapest source on purpose: the test must prove the lot is consumed.
-      price: 1,
+      price: 5000,
     });
-    expect(listLots(db, SHOP.id, 'sawnoff')).toHaveLength(1);
-    const bought = buyItem(db, gameData, SHOP.id, 'sawnoff');
+    // Lots are never swept by the old market TTL.
+    pruneAgentMarket(db, now + 24 * 60 * 60 * 1000);
+    expect(listLots(db, SHOP.id, 'an94')).toHaveLength(1);
+    const bought = buyItem(db, gameData, SHOP.id, 'an94');
     expect(bought.ok).toBe(true);
-    expect(listLots(db, SHOP.id, 'sawnoff')).toHaveLength(0);
+    expect(listLots(db, SHOP.id, 'an94')).toHaveLength(0);
+    expect(getInventory(db).some((row) => row.itemId === 'an94')).toBe(true);
   });
 
-  it('keeps level 1-2 everywhere and level 6 only inside the city band', () => {
-    const leather = gameData.items.items.find((item) => item.id === 'leather_jacket')!;
-    const ak74 = gameData.items.items.find((item) => item.id === 'ak74')!;
-    const an94 = gameData.items.items.find((item) => item.id === 'an94')!;
-    expect(isVisibleBaseItem(gameData, SHOP, leather)).toBe(true);
-    // Zarya is a level 1-5 city; its level-6 stock is no longer on the counter.
-    expect(isVisibleBaseItem(gameData, SHOP, ak74)).toBe(false);
-    expect(isVisibleBaseItem(gameData, SHOP, an94)).toBe(false);
-    const pepel = getShop(gameData, 'pepel_shop')!;
-    expect(isVisibleBaseItem(gameData, pepel, ak74)).toBe(false);
-    const starter = gameData.items.items.find((item) => item.id === 'm1911a1')!;
-    expect(isVisibleBaseItem(gameData, pepel, starter)).toBe(true);
-  });
-
-  it('does not sell event-only gear without an active offer', () => {
-    const result = buyItem(db, gameData, SHOP.id, 'an94');
-    expect(result).toEqual({ ok: false, error: 'out_of_stock' });
-  });
-
-  it('sells the offered item once and marks the offer sold', () => {
-    const now = new Date();
-    const offers = ensureShopOffers(db, gameData, SHOP, now, () => 0);
-    const offer = offers[0];
-    updateCharacter(db, {
-      id: 1, level: 22, str: 50, agi: 50, int: 50, end: 50, per: 50, intel: 50, money: 200000,
-    });
-    const result = buyItem(db, gameData, SHOP.id, offer.itemId);
-    expect(result.ok, JSON.stringify(result)).toBe(true);
-    expect(getInventory(db).some((row) => row.itemId === offer.itemId)).toBe(true);
-    const second = buyItem(db, gameData, SHOP.id, offer.itemId);
-    expect(second).toEqual({ ok: false, error: 'out_of_stock' });
-  });
-
-  it('turns an expired offer into a caravan and pays it once on claim', () => {
-    const now = new Date();
-    const offer = ensureShopOffers(db, gameData, SHOP, now, () => 0)[0];
-    const later = new Date(now.getTime() + 5 * 60 * 60 * 1000);
-    ensureShopOffers(db, gameData, SHOP, later, () => 0);
-    const probe = getCaravan(db, 1);
-    const locationId = probe?.locationId ?? 'ash_road';
-    const caravans = listCaravans(db, locationId, later);
-    expect(caravans.length).toBeGreaterThan(0);
-    const caravan = caravans.find((entry) => entry.itemId === offer.itemId)!;
-    expect(caravan).toBeTruthy();
-    expect(caravan.mobIds.length).toBeGreaterThan(0);
-
-    const claimed = claimCaravan(db, gameData.items.items, caravan.id, 1);
-    expect(claimed).toBe(offer.itemId);
-    expect(getCaravan(db, caravan.id)?.status).toBe('robbed');
-    expect(claimCaravan(db, gameData.items.items, caravan.id, 1)).toBeNull();
-  });
-
-  it('pays the caravan item through a real battle victory', () => {
-    const now = new Date();
-    const offer = ensureShopOffers(db, gameData, SHOP, now, () => 0)[0];
-    ensureShopOffers(db, gameData, SHOP, new Date(now.getTime() + 5 * 60 * 60 * 1000), () => 0);
-    const all = listCaravans(db, getCaravan(db, 1)?.locationId ?? 'ash_road', now);
-    const caravan = all.find((entry) => entry.itemId === offer.itemId)!;
-    const character = getCharacter(db)!;
-    const started = startBattle({
-      db,
-      gameData,
-      character,
-      mobIds: caravan.mobIds,
-      lang: 'ru',
-      maxMobs: 5,
-      requireWeapon: true,
-      skipLevelCheck: true,
-      caravan: {
-        id: caravan.id,
-        locationId: caravan.locationId,
-        itemId: caravan.itemId,
-      },
-    });
-    expect(started.ok).toBe(true);
-    if (!started.ok) return;
-    const state = started.state;
-    expect(state.context.caravanId).toBe(caravan.id);
-    state.status = 'victory';
-    state.result = 'victory';
-    state.phase = 'finished';
-    for (const participant of state.participants) {
-      if (participant.kind === 'mob') participant.hp = 0;
-    }
-    runWithCharacter(character.id, () =>
-      syncAfterBattle({
-        db,
-        state,
-        items: gameData.items.items,
-        mobs: gameData.mobs.mobs,
-        config: gameData.battleConfig,
-        levelTable: gameData.levelTable,
-        world: gameData.world,
-        lang: 'ru',
-        rng: () => 0,
-        perks: gameData.perks.perks,
-        professions: gameData.professions.professions,
-        quests: gameData.quests.quests,
-        dungeons: gameData.dungeons.dungeons,
-        missions: gameData.missions?.missions ?? [],
-        contracts: gameData.contracts?.contracts ?? [],
-        militaryRanks: gameData.militaryRanks?.ranks ?? [],
-      }),
-    );
-    expect(getInventory(db).some((row) => row.itemId === caravan.itemId)).toBe(true);
-    expect(getCaravan(db, caravan.id)?.status).toBe('robbed');
-  });
-
-  it('exposes event offers through the shop API and buys them', async () => {
-    const now = new Date();
-    const offer = ensureShopOffers(db, gameData, SHOP, now, () => 0)[0];
-    updateCharacter(db, {
-      id: 1, level: 22, str: 50, agi: 50, int: 50, end: 50, per: 50, intel: 50, money: 200000,
+  it('exposes resources and lot-only gear through the shop API', async () => {
+    insertLot(db, {
+      shopId: SHOP.id,
+      itemId: 'an94',
+      sellerId: 1,
+      sellerName: 'Сталкер',
+      qty: 1,
+      price: 5000,
     });
     const app = Fastify();
     app.decorate('db', db);
@@ -245,30 +130,34 @@ describe('v0.6 event shop offers and caravans', () => {
     await app.register(shopRoutes);
     const res = await app.inject({ method: 'GET', url: '/api/shop/soviet_base_shop' });
     expect(res.statusCode).toBe(200);
-    const listed = res.json().shop.items.find(
-      (item: { itemId: string }) => item.itemId === offer.itemId,
-    );
-    expect(listed?.eventOffer).toBe(true);
-    expect(listed?.stock).toBe(1);
+    const items = res.json().shop.items as Array<{ itemId: string; vendorStock?: number }>;
+    const ids = new Set(items.map((entry) => entry.itemId));
+    expect(ids.has('scrap_metal')).toBe(true);
+    expect(ids.has('an94')).toBe(true);
+    const lot = items.find((entry) => entry.itemId === 'an94') as unknown as { source: string; stock: number };
+    expect(lot.source).toBe('player');
+    expect(lot.stock).toBe(1);
     const bought = await app.inject({
       method: 'POST',
       url: '/api/shop/soviet_base_shop/buy',
-      payload: { itemId: offer.itemId },
+      payload: { itemId: 'an94' },
     });
     expect(bought.statusCode).toBe(200);
     await app.close();
   });
 
-  it('despawns an unrobbed caravan after its own timer', () => {
-    const now = new Date();
-    const offer = ensureShopOffers(db, gameData, SHOP, now, () => 0)[0];
-    const later = new Date(now.getTime() + 5 * 60 * 60 * 1000);
-    ensureShopOffers(db, gameData, SHOP, later, () => 0);
-    const probe = getCaravan(db, 1);
-    const caravan = listCaravans(db, probe?.locationId ?? 'ash_road', later).find(
-      (entry) => entry.itemId === offer.itemId,
-    )!;
-    ensureShopOffers(db, gameData, SHOP, new Date(later.getTime() + 3 * 60 * 60 * 1000), () => 0);
-    expect(getCaravan(db, caravan.id)?.status).toBe('escaped');
+  it('rejects buying non-resource NPC stock even if an old state row claims stock', () => {
+    const now = Date.now();
+    prepareShopStock(db, gameData, SHOP, now);
+    // An old save may still carry a gear row; there is no lot and no shelf.
+    db.prepare(
+      `INSERT OR REPLACE INTO shop_state
+         (shop_id, item_id, stock, player_stock, inflation, trend, restocked_at)
+       VALUES (?, 'an94', 3, 0, 0, 0, ?)`,
+    ).run(SHOP.id, new Date(now).toISOString());
+    expect(buyItem(db, gameData, SHOP.id, 'an94')).toEqual({
+      ok: false,
+      error: 'out_of_stock',
+    });
   });
 });

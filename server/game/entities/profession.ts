@@ -15,6 +15,7 @@ export interface ProfessionBonuses {
   hitBonusFlat: number;
   repairDiscount: number;
   armorBonusFlat: number;
+  critChanceFlat: number;
   apFlat: number;
   sellPriceMult: number;
   buyPriceMult: number;
@@ -28,7 +29,7 @@ export interface ProfessionBonuses {
   dodgeBonusFlat: number;
 }
 
-export type ChooseProfessionError = 'already_chosen' | 'not_found' | 'level';
+export type ChooseProfessionError = 'already_chosen' | 'not_found' | 'level' | 'psi';
 export type ChooseProfessionResult =
   | { ok: true }
   | { ok: false; error: ChooseProfessionError };
@@ -38,7 +39,8 @@ export type ChangeProfessionError =
   | 'not_found'
   | 'same_profession'
   | 'not_enough_money'
-  | 'level';
+  | 'level'
+  | 'psi';
 export type ChangeProfessionResult =
   | { ok: true }
   | { ok: false; error: ChangeProfessionError };
@@ -82,6 +84,7 @@ export function getProfessionBonuses(
     hitBonusFlat: 0,
     repairDiscount: 0,
     armorBonusFlat: 0,
+    critChanceFlat: 0,
     apFlat: 0,
     sellPriceMult: 1,
     buyPriceMult: 1,
@@ -164,7 +167,7 @@ function applyProfession(
  */
 export function chooseProfession(
   db: Database.Database,
-  character: Pick<CharacterRow, 'profession' | 'level'>,
+  character: Pick<CharacterRow, 'profession' | 'level' | 'psi_awakened'>,
   professionId: string,
   professions: Profession[],
   perks: Perk[] = [],
@@ -179,6 +182,10 @@ export function chooseProfession(
   if (character.level < profession.minLevel) {
     return { ok: false, error: 'level' };
   }
+  // v1.49: psionik requires the psi_awakening quest like every psi path.
+  if (profession.id === 'psionik' && character.psi_awakened !== 1) {
+    return { ok: false, error: 'psi' };
+  }
   return db.transaction((): ChooseProfessionResult => {
     const fresh = getCharacterRow(db);
     if (fresh?.profession !== null) {
@@ -190,6 +197,9 @@ export function chooseProfession(
     }
     if (fresh.level < freshProfession.minLevel) {
       return { ok: false, error: 'level' };
+    }
+    if (freshProfession.id === 'psionik' && fresh.psi_awakened !== 1) {
+      return { ok: false, error: 'psi' };
     }
     applyProfession(db, professionId, professions, perks, 0);
     return { ok: true };
@@ -203,7 +213,7 @@ export function chooseProfession(
  */
 export function changeProfession(
   db: Database.Database,
-  character: Pick<CharacterRow, 'profession' | 'level'>,
+  character: Pick<CharacterRow, 'profession' | 'level' | 'psi_awakened'>,
   professionId: string,
   professions: Profession[],
   perks: Perk[] = [],
@@ -222,6 +232,9 @@ export function changeProfession(
   if (character.level < profession.minLevel) {
     return { ok: false, error: 'level' };
   }
+  if (profession.id === 'psionik' && character.psi_awakened !== 1) {
+    return { ok: false, error: 'psi' };
+  }
   const fee = Math.max(0, Math.trunc(cost));
   return db.transaction((): ChangeProfessionResult => {
     const fresh = getCharacterRow(db);
@@ -237,6 +250,9 @@ export function changeProfession(
     }
     if (fresh.level < freshProfession.minLevel) {
       return { ok: false, error: 'level' };
+    }
+    if (freshProfession.id === 'psionik' && fresh.psi_awakened !== 1) {
+      return { ok: false, error: 'psi' };
     }
     if (fresh.money < fee) {
       return { ok: false, error: 'not_enough_money' };
@@ -266,6 +282,9 @@ function addEffect(
       break;
     case 'armor_bonus_flat':
       bonuses.armorBonusFlat += value;
+      break;
+    case 'crit_chance_flat':
+      bonuses.critChanceFlat += value;
       break;
     case 'ap_flat':
       bonuses.apFlat += value;

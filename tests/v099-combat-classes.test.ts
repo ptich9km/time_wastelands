@@ -159,8 +159,12 @@ describe('v0.99 data setup', () => {
       expect(gun?.type === 'weapon' ? gun.damage : undefined, id).toEqual(damage);
     }
     expect(byId.get('ammo_rail')).toMatchObject({ type: 'ammo', ammoType: 'rail', charges: 5 });
+    // v1.51: ammo is supplied by the enlistment office store, not by resource shops.
+    expect(
+      (gameData.missionStore?.offers ?? []).some((offer) => offer.itemId === 'ammo_rail'),
+    ).toBe(true);
     for (const shop of gameData.shops.shops) {
-      expect(shop.stock.some((entry) => entry.itemId === 'ammo_rail'), shop.id).toBe(true);
+      expect(shop.stock.some((entry) => entry.itemId === 'ammo_rail'), shop.id).toBe(false);
     }
 
     expect(energyFamilyOf(byId.get('energy_rifle')!)).toBe('laser');
@@ -173,7 +177,7 @@ describe('v0.99 data setup', () => {
     expect(weaponDamageComponents(byId.get('gauss_scout')!)).toEqual([{ type: 'physical', share: 1 }]);
 
     const armor = items.filter((item) => item.type === 'armor');
-    expect(armor).toHaveLength(191);
+    expect(armor).toHaveLength(401);
     for (const piece of armor) {
       expect((piece as { energyArmor?: unknown }).energyArmor, piece.id).toBeTruthy();
       expect((piece as { radiationProtection?: number }).radiationProtection, piece.id).toBeGreaterThan(0);

@@ -66,6 +66,12 @@ for (const dungeon of gameData.dungeons.dungeons) {
   }
   for (const entry of dungeon.mine?.crateLoot ?? []) obtainable.add(entry.itemId);
 }
+for (const offer of gameData.missionStore?.offers ?? []) obtainable.add(offer.itemId);
+for (const offer of [...(gameData.libraryBlueprints?.offers ?? []), ...(gameData.factionBlueprints?.offers ?? []), ...(gameData.labBlueprints?.offers ?? [])]) {
+  obtainable.add(offer.itemId);
+  const recipe = gameData.recipes.recipes.find((entry) => entry.id === offer.recipeId);
+  if (recipe) obtainable.add(recipe.output.itemId);
+}
 
 describe('v0.27 recipe sources', () => {
   it('every recipe can be learned from training, a quest or a scroll', () => {
@@ -82,7 +88,7 @@ describe('v0.27 recipe sources', () => {
     expect(orphans).toEqual([]);
   });
 
-  it('the workshop teaches the seven backpack recipes', () => {
+  it('the seven backpack recipes are one-use office blueprints', () => {
     for (const recipeId of [
       'craft_tactical_backpack',
       'craft_assault_backpack',
@@ -92,7 +98,8 @@ describe('v0.27 recipe sources', () => {
       'craft_hero_pack_motorola',
       'craft_hero_pack_zubr',
     ]) {
-      expect(trainingRecipes.has(recipeId), recipeId).toBe(true);
+      expect(trainingRecipes.has(recipeId), recipeId).toBe(false);
+      expect(scrollRecipes.has(recipeId), recipeId).toBe(true);
     }
   });
 
@@ -133,14 +140,13 @@ describe('v0.27 item sources', () => {
     expect(orphans).toEqual([]);
   });
 
-  it('the four legacy guns are sold on the common counter', () => {
+  it('the four legacy guns have one-use office blueprints and no shop shelf', () => {
     for (const weaponId of ['sawnoff', 'sniper_rifle', 'machine_gun', 'minigun']) {
+      expect(scrollRecipes.has(`craft_${weaponId}`), weaponId).toBe(true);
       const shopsSelling = gameData.shops.shops.filter((shop) =>
         shop.stock.some((entry) => entry.itemId === weaponId),
       );
-      expect(shopsSelling.length, weaponId).toBeGreaterThanOrEqual(
-        gameData.shops.shops.length,
-      );
+      expect(shopsSelling.length, weaponId).toBe(0);
     }
   });
 

@@ -1,22 +1,19 @@
-// v0.6 economy: level 15+ weapons and armor are not permanent shop stock.
-// They appear as one-unit offers on a 4-hour cadence, expire after 2-4 hours,
-// and leave on a caravan that can be intercepted. Level 1-2 gear is always
-// available through the normal restock; level 3-14 stays selective by shop.
+// v0.6/v1.51 economy: shops stock basic resources and player/bot lots. The old
+// high-tier NPC offer rotation is retired; legacy offer rows still expire into
+// interceptable caravans if a save already had them.
 
 import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { Item } from '../../schemas/items';
 import type { Shop } from '../../schemas/shops';
-import { factionIdOfTags, getFaction } from '../entities/faction';
+import { getFaction } from '../entities/faction';
 import { effectiveControllerId } from '../world/control';
 import { getFactionStrategy } from '../../db/strategy-repo';
 import {
-  getActiveOfferForItem,
   getActiveOffers,
   getExpiredCaravans,
   getExpiredOffers,
   insertCaravan,
-  insertOffer,
   listActiveCaravans,
   markCaravan,
   markOffer,
@@ -24,10 +21,6 @@ import {
   type ShopOfferRow,
 } from '../../db/shop-offer-repo';
 
-export const OFFER_INTERVAL_MS = 4 * 60 * 60 * 1000;
-const OFFER_TTL_MIN_MS = 2 * 60 * 60 * 1000;
-const OFFER_TTL_MAX_MS = 4 * 60 * 60 * 1000;
-const MAX_ACTIVE_OFFERS = 4;
 const CARAVAN_TTL_MS = 2 * 60 * 60 * 1000;
 
 export function isEventOnlyItem(item: Item): boolean {
@@ -47,27 +40,36 @@ export function isEventOnlyItem(item: Item): boolean {
  * gear. Everything above tier 1 reaches the shelf only when a player sells it
  * (`shop_state.player_stock`), which the serializer checks separately.
  */
+// v1.49: legacy models that appear in the shipped shop stock but are tagged
+// tier 7-8 (minigun has been listed in every shop since the start). They are
+// sold on the normal counter instead of the event-only rotation.
+export const ALWAYS_SHELF_ITEMS = new Set<string>();
+
+export function isAlwaysShelfItem(item: Pick<Item, 'id'>): boolean {
+  return ALWAYS_SHELF_ITEMS.has(item.id);
+}
+
+/**
+ * v1.51 trade basis: the NPC counter sells basic resources and ingredients
+ * only. Crafted weapons, armor, medicine, ammo and food enter the market as
+ * lots from players and simulated producers/miners, not from the NPC shelf.
+ */
 export function isVisibleBaseItem(
   _gameData: GameData,
   _shop: Shop,
   item: Item,
 ): boolean {
-  if (isEventOnlyItem(item)) return false;
-  if (item.type !== 'weapon' && item.type !== 'armor' && item.type !== 'backpack') {
-    return true;
-  }
-  return item.level <= 1;
+  const tags = item.tags ?? [];
+  return (
+    tags.includes('resource') ||
+    tags.includes('ingredient') ||
+    ['chemicals', 'electronics', 'energy_cell', 'rare_crystal'].includes(item.id)
+  );
 }
 
-function metaGet(db: Database.Database, key: string): string | null {
-  const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as
-    | { value: string }
-    | undefined;
-  return row?.value ?? null;
-}
-
-function metaSet(db: Database.Database, key: string, value: string): void {
-  db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(key, value);
+/** v1.51: shops no longer generate NPC high-tier gear offers. */
+export function isShopShelfGear(_item: Pick<Item, 'type'>): boolean {
+  return false;
 }
 
 function itemById(gameData: GameData, id: string): Item | undefined {
@@ -167,66 +169,17 @@ export function expireShopOffers(
 }
 
 /**
- * Lazy scenario-master tick. A shop gets at most one high-tier offer per
- * interval, and the server never has more than four active offers.
+ * v1.51: the NPC gear-offer rotation is retired. Shops stock basic resources
+ * and sell player/bot lots; there is no artificial high-tier offer shelf.
  */
 export function ensureShopOffers(
-  db: Database.Database,
-  gameData: GameData,
-  shop: Shop,
-  now = new Date(),
-  rng: () => number = Math.random,
+  _db: Database.Database,
+  _gameData: GameData,
+  _shop: Shop,
+  _now = new Date(),
+  _rng: () => number = Math.random,
 ): ShopOfferRow[] {
-  expireShopOffers(db, gameData, now);
-  let active = getActiveOffers(db, now);
-  const shopLocation = gameData.world.locations.find(
-    (entry) => entry.id === shop.locationId,
-  );
-  // A free city has no faction counter, so it must not surface a faction
-  // weapon through the offer slot either.
-  if (shopLocation?.freeCity) {
-    return active.filter((offer) => offer.shopId === shop.id);
-  }
-  if (active.length >= MAX_ACTIVE_OFFERS) {
-    return active.filter((offer) => offer.shopId === shop.id);
-  }
-
-  const key = `shop_offer_last:${shop.id}`;
-  const last = Number(metaGet(db, key) ?? 0);
-  if (Number.isFinite(last) && last > 0 && now.getTime() - last < OFFER_INTERVAL_MS) {
-    return active.filter((offer) => offer.shopId === shop.id);
-  }
-
-  const activeIds = new Set(active.map((offer) => `${offer.shopId}:${offer.itemId}`));
-  const location = gameData.world.locations.find((entry) => entry.id === shop.locationId);
-  const candidates = shop.stock
-    .map((entry) => itemById(gameData, entry.itemId))
-    .filter((item): item is Item => Boolean(item) && isEventOnlyItem(item!))
-    .filter((item) => !activeIds.has(`${shop.id}:${item.id}`));
-  if (candidates.length === 0) {
-    metaSet(db, key, String(now.getTime()));
-    return active.filter((offer) => offer.shopId === shop.id);
-  }
-
-  const faction = location ? effectiveControllerId(db, location) : null;
-  // v0.49: a faction short on supplies/scrap cannot spare high-tier stock for
-  // the offer slot. Existing offers still expire normally.
-  const controller = faction ? getFactionStrategy(db, faction) : null;
-  if (controller && (controller.supplies < 20 || controller.scrap < 10)) {
-    return active.filter((offer) => offer.shopId === shop.id);
-  }
-  const factionMatches = faction
-    ? candidates.filter((item) => factionIdOfTags(item.tags) === faction)
-    : [];
-  const pool = factionMatches.length > 0 ? factionMatches : candidates;
-  const chosen = pool[Math.min(pool.length - 1, Math.floor(rng() * pool.length))];
-  const ttl =
-    OFFER_TTL_MIN_MS +
-    Math.floor(rng() * (OFFER_TTL_MAX_MS - OFFER_TTL_MIN_MS + 1));
-  insertOffer(db, shop.id, chosen.id, now, new Date(now.getTime() + ttl));
-  metaSet(db, key, String(now.getTime()));
-  active = getActiveOffers(db, now);
-  return active.filter((offer) => offer.shopId === shop.id);
+  return [];
 }
 
 export function getShopOffers(
@@ -240,12 +193,13 @@ export function getShopOffers(
 }
 
 export function getOfferForPurchase(
-  db: Database.Database,
-  shopId: string,
-  itemId: string,
-  now = new Date(),
+  _db: Database.Database,
+  _shopId: string,
+  _itemId: string,
+  _now = new Date(),
 ): ShopOfferRow | null {
-  return getActiveOfferForItem(db, shopId, itemId, now);
+  // v1.51: retired along with the NPC gear-offer rotation.
+  return null;
 }
 
 export function listCaravans(

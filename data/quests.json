@@ -1790,7 +1790,8 @@
             "qty": 3
           }
         ]
-      }
+      },
+      "interludeOnly": true
     }
   ]
 }

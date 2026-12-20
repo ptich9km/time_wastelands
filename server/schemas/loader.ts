@@ -19,6 +19,10 @@ import {
   LabBlueprintsFileSchema,
   type LabBlueprintsFile,
 } from './lab-blueprints';
+import {
+  LibraryBlueprintsFileSchema,
+  type LibraryBlueprintsFile,
+} from './library-blueprints';
 import { PerksFileSchema, type PerksFile } from './perks';
 import { ProfessionsFileSchema, type ProfessionsFile } from './professions';
 import { AbilitiesFileSchema, type AbilitiesFile } from './abilities';
@@ -162,6 +166,8 @@ export type GameData = {
   factionBlueprints?: FactionBlueprintsFile;
   // v0.98: Integral lab blueprints for energy/plasma/Gauss weapons.
   labBlueprints?: LabBlueprintsFile;
+  // v1.51: city library one-use recipes for level 1-6 weapons and armor.
+  libraryBlueprints?: LibraryBlueprintsFile;
   perks: PerksFile;
   professions: ProfessionsFile;
   // v0.6 Spec-15: shared profession rank ladder.
@@ -348,6 +354,9 @@ export function loadGameData(
   const labBlueprints = LabBlueprintsFileSchema.parse(
     readJson(path.join(dataDir, 'lab-blueprints.json')),
   );
+  const libraryBlueprints = LibraryBlueprintsFileSchema.parse(
+    readJson(path.join(dataDir, 'library-blueprints.json')),
+  );
   const perks = PerksFileSchema.parse(readJson(path.join(dataDir, 'perks.json')));
   const professions = ProfessionsFileSchema.parse(
     readJson(path.join(dataDir, 'professions.json')),
@@ -422,6 +431,7 @@ export function loadGameData(
     ),
     mobIds: new Set(mobs.mobs.map((mob) => mob.id)),
     itemIds: new Set(items.items.map((item) => item.id)),
+    professionIds: new Set(professions.professions.map((profession) => profession.id)),
   }).parse(readJson(path.join(dataDir, 'missions.json')));
   const recipes = createRecipesFileSchema({
     itemIds: new Set(items.items.map((item) => item.id)),
@@ -442,6 +452,7 @@ export function loadGameData(
     training,
     factionBlueprints,
     labBlueprints,
+    libraryBlueprints,
     perks,
     professions,
     professionRanks,
@@ -478,6 +489,7 @@ export function loadGameData(
     training,
     factionBlueprints,
     labBlueprints,
+    libraryBlueprints,
     perks,
     professions,
     professionRanks,
@@ -655,10 +667,17 @@ export function crossValidate(data: GameData): void {
     }
   }
 
+  const itemById = new Map(data.items.items.map((item) => [item.id, item]));
   if (data.missionStore) {
     for (const offer of data.missionStore.offers) {
-      if (!itemIds.has(offer.itemId)) {
+      const item = itemById.get(offer.itemId);
+      if (!item) {
         errors.push(`missionStore.${offer.id}: неизвестный itemId ${offer.itemId}`);
+        continue;
+      }
+      // v1.51: the enlistment office sells ready supplies, not gear or scrolls.
+      if (item.type !== 'consumable' && item.type !== 'ammo') {
+        errors.push(`missionStore.${offer.id}: ${offer.itemId} не расходник и не патроны`);
       }
     }
   }
@@ -684,7 +703,6 @@ export function crossValidate(data: GameData): void {
 
   // 2a. v0.6 armor sets: five armor pieces, one per slot, and the reverse link
   // from every set item back to its set.
-  const itemById = new Map(data.items.items.map((item) => [item.id, item]));
   const setIds = new Set((data.armorSets?.sets ?? []).map((set) => set.id));
   const setProfessionIds = new Set(
     data.professions.professions.map((profession) => profession.id),
@@ -706,6 +724,13 @@ export function crossValidate(data: GameData): void {
       }
       if (item.level !== set.level) {
         errors.push(`armorSets.${set.id}: ${itemId} level ${item.level} != ${set.level}`);
+      }
+      if (set.faction) {
+        if (!FACTION_IDS.includes(set.faction)) {
+          errors.push(`armorSets.${set.id}: неизвестная фракция ${set.faction}`);
+        } else if (!(item.tags ?? []).includes(`faction:${set.faction}`)) {
+          errors.push(`armorSets.${set.id}: у ${itemId} нет тега faction:${set.faction}`);
+        }
       }
       if (set.profession !== undefined) {
         if (!setProfessionIds.has(set.profession)) {
@@ -949,8 +974,24 @@ export function crossValidate(data: GameData): void {
       errors.push(`shops.${shop.id}: locationId ${shop.locationId} не city и не camp (type=${loc.type})`);
     }
     for (const entry of shop.stock) {
-      if (!itemIds.has(entry.itemId)) {
+      const stockItem = itemById.get(entry.itemId);
+      if (!stockItem) {
         errors.push(`shops.${shop.id}.stock: неизвестный itemId ${entry.itemId}`);
+        continue;
+      }
+      // v1.51 trade basis: the NPC counter sells basic resources/ingredients
+      // only; crafted gear, medicine and ammo reach the shelf as lots from
+      // players and simulated producers/miners.
+      const tags = stockItem.tags ?? [];
+      const basicSupplyIds = new Set([
+        'chemicals', 'electronics', 'energy_cell', 'rare_crystal',
+      ]);
+      if (
+        !tags.includes('resource') &&
+        !tags.includes('ingredient') &&
+        !basicSupplyIds.has(entry.itemId)
+      ) {
+        errors.push(`shops.${shop.id}.stock: ${entry.itemId} не базовый ресурс`);
       }
     }
   }
@@ -1208,17 +1249,40 @@ export function crossValidate(data: GameData): void {
     }
   }
   // v0.26: the workshop training catalog replaces the NPC trainers.
+  // v1.51: weapon, armor and backpack recipes are one-use blueprints only;
+  // training keeps consumables, ammo, explosives and materials.
+  const trainingRecipeById = new Map(
+    data.recipes.recipes.map((recipe) => [recipe.id, recipe]),
+  );
   for (const offer of data.training?.offers ?? []) {
-    if (!recipeIds.has(offer.recipeId)) {
+    const recipe = trainingRecipeById.get(offer.recipeId);
+    if (!recipe) {
       errors.push(`training: неизвестный recipeId ${offer.recipeId}`);
+      continue;
+    }
+    const output = itemById.get(recipe.output.itemId);
+    if (output && ['weapon', 'armor', 'backpack'].includes(output.type)) {
+      errors.push(`training: ${offer.recipeId} выпускает снаряжение; нужен одноразовый чертёж`);
+    }
+    const scroll = data.items.items.find(
+      (item) => item.type === 'recipe' && item.recipeId === offer.recipeId,
+    );
+    if (scroll && (scroll.tags ?? []).includes('one_shot')) {
+      errors.push(`training: ${offer.recipeId} уже продаётся одноразовым чертежом`);
     }
   }
 
-  // v0.32: faction blueprints must point at a real scroll, recipe, weapon and
-  // faction, and the scroll must carry that recipe.
+  // v0.32/v1.51: faction blueprints must point at a real scroll, recipe,
+  // weapon or armor and faction. Every faction weapon and faction armor item
+  // must be sold at its base as a one-use blueprint.
   const blueprintItemById = new Map(data.items.items.map((item) => [item.id, item]));
   const recipeById = new Map(data.recipes.recipes.map((recipe) => [recipe.id, recipe]));
+  const factionBlueprintItemIds = new Set<string>();
+  const factionBlueprintOutputs = new Set<string>();
   for (const offer of data.factionBlueprints?.offers ?? []) {
+    factionBlueprintItemIds.add(offer.itemId);
+    const outputId = offer.weaponId ?? offer.armorId ?? '';
+    factionBlueprintOutputs.add(outputId);
     if (!FACTION_IDS.includes(offer.factionId)) {
       errors.push(`blueprints.${offer.itemId}: неизвестная фракция ${offer.factionId}`);
     }
@@ -1233,26 +1297,45 @@ export function crossValidate(data: GameData): void {
       if (scrollRecipeId !== offer.recipeId) {
         errors.push(`blueprints.${offer.itemId}: recipeId ${scrollRecipeId} != ${offer.recipeId}`);
       }
+      if (!(scroll.tags ?? []).includes(`faction:${offer.factionId}`)) {
+        errors.push(`blueprints.${offer.itemId}: у чертежа нет тега faction:${offer.factionId}`);
+      }
     }
     const recipe = recipeById.get(offer.recipeId);
     if (!recipe) {
       errors.push(`blueprints.${offer.itemId}: неизвестный рецепт ${offer.recipeId}`);
-    } else if (recipe.output.itemId !== offer.weaponId) {
+    } else if (recipe.output.itemId !== outputId) {
       errors.push(`blueprints.${offer.itemId}: рецепт собирает ${recipe.output.itemId}`);
     }
-    const weapon = blueprintItemById.get(offer.weaponId);
-    if (!weapon) {
-      errors.push(`blueprints.${offer.itemId}: неизвестное оружие ${offer.weaponId}`);
+    const output = blueprintItemById.get(outputId);
+    if (!output) {
+      errors.push(`blueprints.${offer.itemId}: неизвестный предмет ${outputId}`);
     } else {
-      if (weapon.type !== 'weapon') {
-        errors.push(`blueprints.${offer.itemId}: ${offer.weaponId} не оружие`);
+      const expectedType = offer.weaponId ? 'weapon' : 'armor';
+      if (output.type !== expectedType) {
+        errors.push(`blueprints.${offer.itemId}: ${outputId} не ${expectedType}`);
       }
-      const weaponLevel = (weapon as { level?: number }).level;
-      if (weaponLevel !== offer.tier) {
-        errors.push(`blueprints.${offer.itemId}: тир ${offer.tier} != ${weaponLevel}`);
+      const outputLevel = (output as { level?: number }).level;
+      if (outputLevel !== offer.tier) {
+        errors.push(`blueprints.${offer.itemId}: тир ${offer.tier} != ${outputLevel}`);
       }
-      if (!(weapon.tags ?? []).includes(`faction:${offer.factionId}`)) {
-        errors.push(`blueprints.${offer.itemId}: ${offer.weaponId} не фракции ${offer.factionId}`);
+      if (!(output.tags ?? []).includes(`faction:${offer.factionId}`)) {
+        errors.push(`blueprints.${offer.itemId}: ${outputId} не фракции ${offer.factionId}`);
+      }
+    }
+  }
+  if (data.factionBlueprints) {
+    for (const item of data.items.items) {
+      if (item.type !== 'weapon' && item.type !== 'armor') continue;
+      const factionTag = (item.tags ?? []).find((tag) => tag.startsWith('faction:'));
+      if (!factionTag) continue;
+      const factionId = factionTag.slice('faction:'.length);
+      if (!FACTION_IDS.includes(factionId)) {
+        errors.push(`items.${item.id}: неизвестная фракция ${factionId}`);
+        continue;
+      }
+      if (!factionBlueprintOutputs.has(item.id)) {
+        errors.push(`factionBlueprints: ${item.id} не покрыт чертежом фракции ${factionId}`);
       }
     }
   }
@@ -1331,6 +1414,83 @@ export function crossValidate(data: GameData): void {
         if (labWeaponIds.has(entry.itemId)) {
           errors.push(`labBlueprints: ${entry.itemId} не должен продаваться в магазине ${shop.id}`);
         }
+      }
+    }
+  }
+
+  // v1.51: city library blueprints cover every non-faction, non-lab weapon
+  // and armor with character gate 1-6; scroll ownership is exclusive between
+  // library, faction and lab catalogs.
+  const libraryOffers = data.libraryBlueprints?.offers ?? [];
+  const libraryItemIds = new Set<string>();
+  const libraryOutputs = new Set<string>();
+  for (const offer of libraryOffers) {
+    libraryItemIds.add(offer.itemId);
+    libraryOutputs.add(offer.outputId);
+    const scroll = blueprintItemById.get(offer.itemId);
+    if (!scroll) {
+      errors.push(`libraryBlueprints.${offer.itemId}: неизвестный предмет`);
+    } else {
+      if (scroll.type !== 'recipe') {
+        errors.push(`libraryBlueprints.${offer.itemId}: предмет не type=recipe`);
+      }
+      if ((scroll as { recipeId?: string }).recipeId !== offer.recipeId) {
+        errors.push(`libraryBlueprints.${offer.itemId}: recipeId не совпадает`);
+      }
+      if (!(scroll.tags ?? []).includes('library')) {
+        errors.push(`libraryBlueprints.${offer.itemId}: у чертежа нет тега library`);
+      }
+    }
+    const recipe = recipeById.get(offer.recipeId);
+    if (!recipe) {
+      errors.push(`libraryBlueprints.${offer.itemId}: неизвестный рецепт ${offer.recipeId}`);
+    } else if (recipe.output.itemId !== offer.outputId) {
+      errors.push(`libraryBlueprints.${offer.itemId}: рецепт собирает ${recipe.output.itemId}`);
+    }
+    const output = blueprintItemById.get(offer.outputId);
+    if (!output) {
+      errors.push(`libraryBlueprints.${offer.itemId}: неизвестный предмет ${offer.outputId}`);
+    } else {
+      if (output.type !== 'weapon' && output.type !== 'armor') {
+        errors.push(`libraryBlueprints.${offer.itemId}: ${offer.outputId} не оружие и не броня`);
+      }
+      if (offer.tier !== (output as { level?: number }).level) {
+        errors.push(`libraryBlueprints.${offer.itemId}: тир ${offer.tier} != ${(output as { level?: number }).level}`);
+      }
+      if ((output.requirements?.level ?? 1) > 6) {
+        errors.push(`libraryBlueprints.${offer.itemId}: гейт ${offer.outputId} выше 6`);
+      }
+      if ((output.tags ?? []).some((tag) => tag.startsWith('faction:'))) {
+        errors.push(`libraryBlueprints.${offer.itemId}: фракционный предмет ${offer.outputId}`);
+      }
+      if ((output as { weaponCategory?: string }).weaponCategory === 'energy' || (output.tags ?? []).includes('gauss')) {
+        errors.push(`libraryBlueprints.${offer.itemId}: лабораторное оружие ${offer.outputId}`);
+      }
+    }
+    if (factionBlueprintItemIds.has(offer.itemId) || labScrollIds.has(offer.itemId)) {
+      errors.push(`libraryBlueprints.${offer.itemId}: чертёж уже продаётся другой организацией`);
+    }
+  }
+  if (data.libraryBlueprints) {
+    for (const item of data.items.items) {
+      if (item.type !== 'weapon' && item.type !== 'armor') continue;
+      if ((item.tags ?? []).some((tag) => tag.startsWith('faction:'))) continue;
+      if (item.type === 'weapon' && (item.weaponCategory === 'energy' || (item.tags ?? []).includes('gauss'))) continue;
+      if ((item.requirements?.level ?? 1) > 6) continue;
+      if (!libraryOutputs.has(item.id)) {
+        errors.push(`libraryBlueprints: предмет ${item.id} (гейт ${item.requirements?.level ?? 1}) не покрыт библиотекой`);
+      }
+    }
+    for (const item of data.items.items) {
+      if (item.type !== 'recipe') continue;
+      const tags = item.tags ?? [];
+      if (tags.includes('library') && (tags.includes('lab') || tags.some((tag) => tag.startsWith('faction:')))) {
+        errors.push(`items.${item.id}: чертёж не может принадлежать двум организациям`);
+      }
+    }
+    for (const offer of data.factionBlueprints?.offers ?? []) {
+      if (labScrollIds.has(offer.itemId)) {
+        errors.push(`factionBlueprints.${offer.itemId}: чертёж уже принадлежит лаборатории`);
       }
     }
   }

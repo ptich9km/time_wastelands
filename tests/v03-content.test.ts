@@ -22,8 +22,11 @@ describe('combat_stim data', () => {
     expect(stim!.effect.cure).toEqual([]);
   });
 
-  it('is sold in the starting city shop', () => {
-    expect(zarya.stock.some((entry) => entry.itemId === 'combat_stim')).toBe(true);
+  it('is sold at the enlistment office supply store', () => {
+    expect(
+      (gameData.missionStore?.offers ?? []).some((offer) => offer.itemId === 'combat_stim'),
+    ).toBe(true);
+    expect(zarya.stock.some((entry) => entry.itemId === 'combat_stim')).toBe(false);
   });
 
   it('has RU and EN name/description keys', () => {

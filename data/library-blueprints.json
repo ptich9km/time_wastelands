@@ -1,0 +1,642 @@
+{
+  "version": "1.0",
+  "offers": [
+    {
+      "itemId": "recipe_canvas_pants",
+      "recipeId": "craft_canvas_pants",
+      "outputId": "canvas_pants",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_drifter_boots",
+      "recipeId": "craft_drifter_boots",
+      "outputId": "drifter_boots",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_drifter_cap",
+      "recipeId": "craft_drifter_cap",
+      "outputId": "drifter_cap",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_drifter_coat",
+      "recipeId": "craft_drifter_coat",
+      "outputId": "drifter_coat",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_drifter_trousers",
+      "recipeId": "craft_drifter_trousers",
+      "outputId": "drifter_trousers",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_drifter_vest",
+      "recipeId": "craft_drifter_vest",
+      "outputId": "drifter_vest",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_leather_jacket",
+      "recipeId": "craft_leather_jacket",
+      "outputId": "leather_jacket",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scarecrow_boots",
+      "recipeId": "craft_scarecrow_boots",
+      "outputId": "scarecrow_boots",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scarecrow_coat",
+      "recipeId": "craft_scarecrow_coat",
+      "outputId": "scarecrow_coat",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scarecrow_hood",
+      "recipeId": "craft_scarecrow_hood",
+      "outputId": "scarecrow_hood",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scarecrow_shirt",
+      "recipeId": "craft_scarecrow_shirt",
+      "outputId": "scarecrow_shirt",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scarecrow_trousers",
+      "recipeId": "craft_scarecrow_trousers",
+      "outputId": "scarecrow_trousers",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scrapper_boots",
+      "recipeId": "craft_scrapper_boots",
+      "outputId": "scrapper_boots",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scrapper_coat",
+      "recipeId": "craft_scrapper_coat",
+      "outputId": "scrapper_coat",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scrapper_helmet",
+      "recipeId": "craft_scrapper_helmet",
+      "outputId": "scrapper_helmet",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scrapper_trousers",
+      "recipeId": "craft_scrapper_trousers",
+      "outputId": "scrapper_trousers",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scrapper_vest",
+      "recipeId": "craft_scrapper_vest",
+      "outputId": "scrapper_vest",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_worn_boots",
+      "recipeId": "craft_worn_boots",
+      "outputId": "worn_boots",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_bone_pistol",
+      "recipeId": "craft_bone_pistol",
+      "outputId": "bone_pistol",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_bone_sniper",
+      "recipeId": "craft_bone_sniper",
+      "outputId": "bone_sniper",
+      "tier": 1,
+      "price": 75
+    },
+    {
+      "itemId": "recipe_hunting_knife",
+      "recipeId": "craft_hunting_knife",
+      "outputId": "hunting_knife",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_pipe_carbine",
+      "recipeId": "craft_pipe_carbine",
+      "outputId": "pipe_carbine",
+      "tier": 1,
+      "price": 45
+    },
+    {
+      "itemId": "recipe_rusty_pipe",
+      "recipeId": "craft_rusty_pipe",
+      "outputId": "rusty_pipe",
+      "tier": 1,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_scrap_hand_cannon",
+      "recipeId": "craft_scrap_hand_cannon",
+      "outputId": "scrap_hand_cannon",
+      "tier": 1,
+      "price": 60
+    },
+    {
+      "itemId": "recipe_fox_boots",
+      "recipeId": "craft_fox_boots",
+      "outputId": "fox_boots",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_fox_cloak",
+      "recipeId": "craft_fox_cloak",
+      "outputId": "fox_cloak",
+      "tier": 2,
+      "price": 35
+    },
+    {
+      "itemId": "recipe_fox_hood",
+      "recipeId": "craft_fox_hood",
+      "outputId": "fox_hood",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_fox_trousers",
+      "recipeId": "craft_fox_trousers",
+      "outputId": "fox_trousers",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_fox_vest",
+      "recipeId": "craft_fox_vest",
+      "outputId": "fox_vest",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_welder_mask",
+      "recipeId": "craft_welder_mask",
+      "outputId": "welder_mask",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_army_vest",
+      "recipeId": "craft_army_vest",
+      "outputId": "army_vest",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "recipe_nomad_boots",
+      "recipeId": "craft_nomad_boots",
+      "outputId": "nomad_boots",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_nomad_coat",
+      "recipeId": "craft_nomad_coat",
+      "outputId": "nomad_coat",
+      "tier": 2,
+      "price": 45
+    },
+    {
+      "itemId": "recipe_nomad_mask",
+      "recipeId": "craft_nomad_mask",
+      "outputId": "nomad_mask",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_nomad_trousers",
+      "recipeId": "craft_nomad_trousers",
+      "outputId": "nomad_trousers",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_nomad_vest",
+      "recipeId": "craft_nomad_vest",
+      "outputId": "nomad_vest",
+      "tier": 2,
+      "price": 40
+    },
+    {
+      "itemId": "recipe_spore_cloak",
+      "recipeId": "craft_spore_cloak",
+      "outputId": "spore_cloak",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "recipe_army_pistol",
+      "recipeId": "craft_army_pistol",
+      "outputId": "army_pistol",
+      "tier": 3,
+      "price": 150
+    },
+    {
+      "itemId": "recipe_bear_boots",
+      "recipeId": "craft_bear_boots",
+      "outputId": "bear_boots",
+      "tier": 2,
+      "price": 30
+    },
+    {
+      "itemId": "recipe_bear_coat",
+      "recipeId": "craft_bear_coat",
+      "outputId": "bear_coat",
+      "tier": 2,
+      "price": 55
+    },
+    {
+      "itemId": "recipe_bear_hood",
+      "recipeId": "craft_bear_hood",
+      "outputId": "bear_hood",
+      "tier": 2,
+      "price": 35
+    },
+    {
+      "itemId": "recipe_bear_trousers",
+      "recipeId": "craft_bear_trousers",
+      "outputId": "bear_trousers",
+      "tier": 2,
+      "price": 40
+    },
+    {
+      "itemId": "recipe_bear_vest",
+      "recipeId": "craft_bear_vest",
+      "outputId": "bear_vest",
+      "tier": 2,
+      "price": 50
+    },
+    {
+      "itemId": "recipe_combat_helmet",
+      "recipeId": "craft_combat_helmet",
+      "outputId": "combat_helmet",
+      "tier": 4,
+      "price": 150
+    },
+    {
+      "itemId": "recipe_fire_axe",
+      "recipeId": "craft_fire_axe",
+      "outputId": "fire_axe",
+      "tier": 2,
+      "price": 55
+    },
+    {
+      "itemId": "recipe_reinforced_pants",
+      "recipeId": "craft_reinforced_pants",
+      "outputId": "reinforced_pants",
+      "tier": 5,
+      "price": 175
+    },
+    {
+      "itemId": "recipe_shade_boots",
+      "recipeId": "craft_shade_boots",
+      "outputId": "shade_boots",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "recipe_shade_cloak",
+      "recipeId": "craft_shade_cloak",
+      "outputId": "shade_cloak",
+      "tier": 3,
+      "price": 70
+    },
+    {
+      "itemId": "recipe_shade_hood",
+      "recipeId": "craft_shade_hood",
+      "outputId": "shade_hood",
+      "tier": 3,
+      "price": 45
+    },
+    {
+      "itemId": "recipe_shade_trousers",
+      "recipeId": "craft_shade_trousers",
+      "outputId": "shade_trousers",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "recipe_shade_vest",
+      "recipeId": "craft_shade_vest",
+      "outputId": "shade_vest",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "recipe_caravaner_boots",
+      "recipeId": "craft_caravaner_boots",
+      "outputId": "caravaner_boots",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "recipe_caravaner_cap",
+      "recipeId": "craft_caravaner_cap",
+      "outputId": "caravaner_cap",
+      "tier": 3,
+      "price": 55
+    },
+    {
+      "itemId": "recipe_caravaner_coat",
+      "recipeId": "craft_caravaner_coat",
+      "outputId": "caravaner_coat",
+      "tier": 3,
+      "price": 90
+    },
+    {
+      "itemId": "recipe_caravaner_trousers",
+      "recipeId": "craft_caravaner_trousers",
+      "outputId": "caravaner_trousers",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "recipe_caravaner_vest",
+      "recipeId": "craft_caravaner_vest",
+      "outputId": "caravaner_vest",
+      "tier": 3,
+      "price": 80
+    },
+    {
+      "itemId": "blueprint_eng_l6_mechanic_boots",
+      "recipeId": "craft_eng_l6_mechanic_boots",
+      "outputId": "eng_l6_mechanic_boots",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_eng_l6_mechanic_head",
+      "recipeId": "craft_eng_l6_mechanic_head",
+      "outputId": "eng_l6_mechanic_head",
+      "tier": 3,
+      "price": 55
+    },
+    {
+      "itemId": "blueprint_eng_l6_mechanic_jacket",
+      "recipeId": "craft_eng_l6_mechanic_jacket",
+      "outputId": "eng_l6_mechanic_jacket",
+      "tier": 3,
+      "price": 90
+    },
+    {
+      "itemId": "blueprint_eng_l6_mechanic_legs",
+      "recipeId": "craft_eng_l6_mechanic_legs",
+      "outputId": "eng_l6_mechanic_legs",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "blueprint_eng_l6_mechanic_torso",
+      "recipeId": "craft_eng_l6_mechanic_torso",
+      "outputId": "eng_l6_mechanic_torso",
+      "tier": 3,
+      "price": 80
+    },
+    {
+      "itemId": "blueprint_medic_l6_orderly_boots",
+      "recipeId": "craft_medic_l6_orderly_boots",
+      "outputId": "medic_l6_orderly_boots",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "blueprint_medic_l6_orderly_head",
+      "recipeId": "craft_medic_l6_orderly_head",
+      "outputId": "medic_l6_orderly_head",
+      "tier": 3,
+      "price": 45
+    },
+    {
+      "itemId": "blueprint_medic_l6_orderly_jacket",
+      "recipeId": "craft_medic_l6_orderly_jacket",
+      "outputId": "medic_l6_orderly_jacket",
+      "tier": 3,
+      "price": 70
+    },
+    {
+      "itemId": "blueprint_medic_l6_orderly_legs",
+      "recipeId": "craft_medic_l6_orderly_legs",
+      "outputId": "medic_l6_orderly_legs",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_medic_l6_orderly_torso",
+      "recipeId": "craft_medic_l6_orderly_torso",
+      "outputId": "medic_l6_orderly_torso",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "blueprint_merc_l6_contractor_boots",
+      "recipeId": "craft_merc_l6_contractor_boots",
+      "outputId": "merc_l6_contractor_boots",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_merc_l6_contractor_head",
+      "recipeId": "craft_merc_l6_contractor_head",
+      "outputId": "merc_l6_contractor_head",
+      "tier": 3,
+      "price": 55
+    },
+    {
+      "itemId": "blueprint_merc_l6_contractor_jacket",
+      "recipeId": "craft_merc_l6_contractor_jacket",
+      "outputId": "merc_l6_contractor_jacket",
+      "tier": 3,
+      "price": 90
+    },
+    {
+      "itemId": "blueprint_merc_l6_contractor_legs",
+      "recipeId": "craft_merc_l6_contractor_legs",
+      "outputId": "merc_l6_contractor_legs",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "blueprint_merc_l6_contractor_torso",
+      "recipeId": "craft_merc_l6_contractor_torso",
+      "outputId": "merc_l6_contractor_torso",
+      "tier": 3,
+      "price": 80
+    },
+    {
+      "itemId": "blueprint_psi_l6_acolyte_boots",
+      "recipeId": "craft_psi_l6_acolyte_boots",
+      "outputId": "psi_l6_acolyte_boots",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "blueprint_psi_l6_acolyte_head",
+      "recipeId": "craft_psi_l6_acolyte_head",
+      "outputId": "psi_l6_acolyte_head",
+      "tier": 3,
+      "price": 45
+    },
+    {
+      "itemId": "blueprint_psi_l6_acolyte_jacket",
+      "recipeId": "craft_psi_l6_acolyte_jacket",
+      "outputId": "psi_l6_acolyte_jacket",
+      "tier": 3,
+      "price": 70
+    },
+    {
+      "itemId": "blueprint_psi_l6_acolyte_legs",
+      "recipeId": "craft_psi_l6_acolyte_legs",
+      "outputId": "psi_l6_acolyte_legs",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_psi_l6_acolyte_torso",
+      "recipeId": "craft_psi_l6_acolyte_torso",
+      "outputId": "psi_l6_acolyte_torso",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "blueprint_scav_l6_ragpicker_boots",
+      "recipeId": "craft_scav_l6_ragpicker_boots",
+      "outputId": "scav_l6_ragpicker_boots",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "blueprint_scav_l6_ragpicker_head",
+      "recipeId": "craft_scav_l6_ragpicker_head",
+      "outputId": "scav_l6_ragpicker_head",
+      "tier": 3,
+      "price": 45
+    },
+    {
+      "itemId": "blueprint_scav_l6_ragpicker_jacket",
+      "recipeId": "craft_scav_l6_ragpicker_jacket",
+      "outputId": "scav_l6_ragpicker_jacket",
+      "tier": 3,
+      "price": 70
+    },
+    {
+      "itemId": "blueprint_scav_l6_ragpicker_legs",
+      "recipeId": "craft_scav_l6_ragpicker_legs",
+      "outputId": "scav_l6_ragpicker_legs",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_scav_l6_ragpicker_torso",
+      "recipeId": "craft_scav_l6_ragpicker_torso",
+      "outputId": "scav_l6_ragpicker_torso",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "blueprint_stalker_l6_scout_boots",
+      "recipeId": "craft_stalker_l6_scout_boots",
+      "outputId": "stalker_l6_scout_boots",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "blueprint_stalker_l6_scout_head",
+      "recipeId": "craft_stalker_l6_scout_head",
+      "outputId": "stalker_l6_scout_head",
+      "tier": 3,
+      "price": 45
+    },
+    {
+      "itemId": "blueprint_stalker_l6_scout_jacket",
+      "recipeId": "craft_stalker_l6_scout_jacket",
+      "outputId": "stalker_l6_scout_jacket",
+      "tier": 3,
+      "price": 70
+    },
+    {
+      "itemId": "blueprint_stalker_l6_scout_legs",
+      "recipeId": "craft_stalker_l6_scout_legs",
+      "outputId": "stalker_l6_scout_legs",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_stalker_l6_scout_torso",
+      "recipeId": "craft_stalker_l6_scout_torso",
+      "outputId": "stalker_l6_scout_torso",
+      "tier": 3,
+      "price": 65
+    },
+    {
+      "itemId": "blueprint_trader_l6_peddler_boots",
+      "recipeId": "craft_trader_l6_peddler_boots",
+      "outputId": "trader_l6_peddler_boots",
+      "tier": 3,
+      "price": 40
+    },
+    {
+      "itemId": "blueprint_trader_l6_peddler_head",
+      "recipeId": "craft_trader_l6_peddler_head",
+      "outputId": "trader_l6_peddler_head",
+      "tier": 3,
+      "price": 45
+    },
+    {
+      "itemId": "blueprint_trader_l6_peddler_jacket",
+      "recipeId": "craft_trader_l6_peddler_jacket",
+      "outputId": "trader_l6_peddler_jacket",
+      "tier": 3,
+      "price": 70
+    },
+    {
+      "itemId": "blueprint_trader_l6_peddler_legs",
+      "recipeId": "craft_trader_l6_peddler_legs",
+      "outputId": "trader_l6_peddler_legs",
+      "tier": 3,
+      "price": 50
+    },
+    {
+      "itemId": "blueprint_trader_l6_peddler_torso",
+      "recipeId": "craft_trader_l6_peddler_torso",
+      "outputId": "trader_l6_peddler_torso",
+      "tier": 3,
+      "price": 65
+    }
+  ]
+}

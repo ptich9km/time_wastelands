@@ -7,17 +7,27 @@
 import { z } from 'zod';
 import { IdSchema } from './common';
 
-export const FactionBlueprintOfferSchema = z.object({
-  factionId: IdSchema,
-  // The scroll item the player receives (type "recipe").
-  itemId: IdSchema,
-  recipeId: IdSchema,
-  // The weapon the recipe builds; kept here so the loader can cross-check.
-  weaponId: IdSchema,
-  tier: z.number().int().min(1).max(8),
-  tokenPrice: z.number().int().min(1),
-  reputation: z.number().int().min(0),
-});
+export const FactionBlueprintOfferSchema = z
+  .object({
+    factionId: IdSchema,
+    // The scroll item the player receives (type "recipe").
+    itemId: IdSchema,
+    recipeId: IdSchema,
+    // The output the recipe builds; kept here so the loader can cross-check.
+    weaponId: IdSchema.optional(),
+    armorId: IdSchema.optional(),
+    tier: z.number().int().min(1).max(8),
+    tokenPrice: z.number().int().min(1),
+    reputation: z.number().int().min(0),
+  })
+  .superRefine((offer, ctx) => {
+    if (Boolean(offer.weaponId) === Boolean(offer.armorId)) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `blueprints.${offer.itemId}: нужен ровно один из weaponId/armorId`,
+      });
+    }
+  });
 export type FactionBlueprintOffer = z.infer<typeof FactionBlueprintOfferSchema>;
 
 export const FactionBlueprintsFileSchema = z

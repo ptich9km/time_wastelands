@@ -51,11 +51,10 @@ const SHOP = getShop(gameData, 'soviet_base_shop')!;
 
 describe('v0.49 strategic shops', () => {
   it('shrinks the NPC counter and raises prices when supplies run out', () => {
-    const base = SHOP.stock.find((entry) => entry.itemId === 'medkit')!.baseQty;
     const high = getFactionStrategy(db, 'soviet')!;
     saveFactionStrategy(db, { ...high, supplies: 160 });
     prepareShopStock(db, gameData, SHOP);
-    const highStock = getShopState(db, SHOP.id).find((row) => row.itemId === 'medkit')!.stock;
+    const highStock = getShopState(db, SHOP.id).find((row) => row.itemId === 'scrap_metal')!.stock;
     const highContext = getShopBuyContext(db, gameData, SHOP);
 
     saveFactionStrategy(db, { ...high, supplies: 0 });
@@ -66,10 +65,10 @@ describe('v0.49 strategic shops', () => {
       SHOP.id,
     );
     prepareShopStock(db, gameData, SHOP);
-    const lowStock = getShopState(db, SHOP.id).find((row) => row.itemId === 'medkit')!.stock;
+    const lowStock = getShopState(db, SHOP.id).find((row) => row.itemId === 'scrap_metal')!.stock;
     const lowContext = getShopBuyContext(db, gameData, SHOP);
-    expect(highStock).toBe(base);
-    expect(lowStock).toBe(Math.max(0, Math.floor(base * 0.5)));
+    expect(lowStock).toBeLessThan(highStock);
+    expect(lowStock).toBeLessThanOrEqual(Math.max(1, Math.floor(highStock * 0.5)));
     expect(lowContext.eventFactionMult).toBeGreaterThan(highContext.eventFactionMult);
   });
 

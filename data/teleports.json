@@ -18,7 +18,7 @@
     {
       "id": "neutral_europe",
       "from": "ash_fields",
-      "to": "dead_forest",
+      "to": "institute_9",
       "factionId": "europe",
       "fee": 25
     },
@@ -45,7 +45,7 @@
     },
     {
       "id": "europe_neutral",
-      "from": "dead_forest",
+      "from": "institute_9",
       "to": "ash_fields",
       "factionId": "europe",
       "fee": 20

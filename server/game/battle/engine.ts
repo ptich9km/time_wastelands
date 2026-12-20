@@ -976,6 +976,8 @@ export function applyAction(params: {
   armorSkillBonus?: number;
   // v0.6-LAN: which player participant is acting. Defaults to the legacy host.
   actorId?: string;
+  // v1.49: acting character level for level-scaled item healing.
+  playerLevel?: number;
 }): ActionResult {
   const { state, action, config, items, rng, lang } = params;
   const actorId = params.actorId ?? PLAYER_ID;
@@ -1622,7 +1624,7 @@ export function applyAction(params: {
             intel: player.stats.intel,
             config: config.damage,
             rng,
-            critChanceFlat: params.playerBonuses?.critChanceFlat,
+            critChanceFlat: (params.playerBonuses?.critChanceFlat ?? 0) + (params.professionBonuses?.critChanceFlat ?? 0),
           });
           if (forcedCrit) {
             player.effects = player.effects.filter(
@@ -1920,7 +1922,7 @@ export function applyAction(params: {
           intel: player.stats.intel,
           config: config.damage,
           rng,
-          critChanceFlat: params.playerBonuses?.critChanceFlat,
+          critChanceFlat: (params.playerBonuses?.critChanceFlat ?? 0) + (params.professionBonuses?.critChanceFlat ?? 0),
         });
         if (forcedCrit) {
           player.effects = player.effects.filter(
@@ -1987,6 +1989,18 @@ export function applyAction(params: {
             ttlRounds: config.machineGun.suppressionTtlRounds,
             payload: { hitPenalty: config.machineGun.suppressionHitPenalty },
           });
+        }
+        // v1.51: incendiary rounds set the target on fire on a hit.
+        if (target.hp > 0 && player.ammoChoiceId) {
+          const chosenAmmo = items.find((entry) => entry.id === player.ammoChoiceId);
+          if (chosenAmmo && (chosenAmmo.tags ?? []).includes('incendiary')) {
+            applySpecialEffect(
+              target,
+              { kind: 'burn', durationRounds: 2 },
+              'ammo_incendiary',
+              config,
+            );
+          }
         }
 
         push(
@@ -2256,9 +2270,14 @@ export function applyAction(params: {
           const psiDamageMult = ability.source === 'psi'
             ? (params.playerBonuses?.psiDamageMult ?? 1)
             : 1;
+          // v1.49: psi powers now grow with character level and intellect as
+          // well as intuition, so 8-14 base damage does not stay flat at 22.
+          const casterLevel = Math.max(1, player.level ?? 1);
+          const levelPsiMult = 1 + 0.08 * (casterLevel - 1) + 0.01 * Math.max(0, player.stats.intel);
           damage = Math.round(
             damage *
               intuitionMult *
+              levelPsiMult *
               psiDamageMult *
               (params.professionBonuses?.psiDamageMult ?? 1),
           );
@@ -2525,8 +2544,12 @@ export function applyAction(params: {
         const professionMult = params.professionBonuses?.healMult ?? 1;
         // v0.16: Double Action Medkit doubles the next consumable heal.
         const boost = Math.max(1, effectNumber(player.effects, 'healMult'));
+        // v1.49: flat medkits fell behind high-level mob damage; scale item
+        // healing with the character's level (same curve as out-of-battle use).
+        const level = Math.max(1, params.playerLevel ?? 1);
+        const levelMult = 1 + 0.06 * (level - 1);
         healed = Math.min(
-          Math.floor(healAmount * professionMult * boost),
+          Math.floor(healAmount * levelMult * professionMult * boost),
           room,
           next.healLimit.current,
         );
@@ -3688,6 +3711,12 @@ export function battleVictoryXp(params: {
       }) * variantMult,
     );
   }
+  // v1.49: an overleveled character repeating a low-band operation faces
+  // scaled monsters but receives less XP, so low missions are not the best farm.
+  const missionOvershoot = params.state.context.missionId !== undefined
+    ? Math.max(0, params.state.context.missionScaleDelta ?? 0)
+    : 0;
+  if (missionOvershoot > 0) xp = Math.round(xp / (1 + missionOvershoot));
   return xp;
 }
 

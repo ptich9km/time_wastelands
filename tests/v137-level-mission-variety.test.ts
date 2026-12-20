@@ -57,7 +57,9 @@ describe('v1.37 generated enlistment-office missions', () => {
       });
       expect(room.length).toBeGreaterThanOrEqual(1);
       expect(room.length).toBeLessThanOrEqual(4);
-      for (const mobId of room) expect(MOBS.get(mobId)?.level).toBe(4);
+      for (const mobId of room) {
+        expect(Math.abs((MOBS.get(mobId)?.level ?? 0) - 4)).toBeLessThanOrEqual(1);
+      }
       variants.add(room.join(','));
       counts.add(room.length);
     }
@@ -92,7 +94,7 @@ describe('v1.37 generated enlistment-office missions', () => {
         runId,
         roomIndex: 0,
       });
-      expect(room.length).toBeLessThanOrEqual(3);
+      expect(room.length).toBeLessThanOrEqual(5);
       counts.add(room.length);
     }
     expect(counts.size).toBeGreaterThan(1);

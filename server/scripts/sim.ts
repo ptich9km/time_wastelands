@@ -60,11 +60,44 @@ export const LEGAL_PERK_BUILDS: Readonly<Record<number, readonly string[]>> = {
   ],
 };
 
+// v1.49: every playable character must be affordable from the real rules.
+// Starting allocation (12) plus the level-up budget must be realisable, the
+// stats must respect STAT_MAX, and HP/AP must match the END formula plus perks.
+// Level-table rows are only a reference build (classic TZ values exceed both
+// the free-point budget and the stat cap at high levels).
+import { CREATION_POINTS, START_STATS, STAT_MAX, calcHpMax, calcApMax, type StatKey } from '../game/entities/character';
+import { STAT_POINTS_PER_LEVEL } from '../game/battle/formulas';
+
+export const SIM_STAT_KEYS: StatKey[] = ['str', 'agi', 'int', 'end', 'per', 'intel'];
+
+/** Total stat points a real character owns at `level`. */
+export function simStatBudget(level: number): number {
+  return CREATION_POINTS + STAT_POINTS_PER_LEVEL * Math.max(0, level - 1);
+}
+
+/** Deterministic legal stat allocation inside the real budget and STAT_MAX. */
+export function simStatBuild(level: number): Record<StatKey, number> {
+  const stats: Record<StatKey, number> = { ...START_STATS };
+  let remaining = simStatBudget(level) - CREATION_POINTS;
+  // Cycle through all stats, then put leftovers into STR/END for late game.
+  const order: StatKey[] = ['str', 'agi', 'end', 'per', 'int', 'intel'];
+  let index = 0;
+  let guard = 0;
+  while (remaining > 0 && guard < 10000) {
+    guard += 1;
+    const key = order[index % order.length]!;
+    index += 1;
+    if (stats[key] >= STAT_MAX) continue;
+    stats[key] += 1;
+    remaining -= 1;
+  }
+  return stats;
+}
+
 /** Level-appropriate starter gear; requirements are checked by equipItem. */
 function gearForLevel(level: number): string[] {
-  // v0.57: both lines now respect the real character gates. The old katana
-  // (level 16) and hitech_vest (now level 20) mappings were illegal at the
-  // levels they were used for.
+  // v1.49: fire_axe is a real shop-stocked weapon (tiers 1-6 are visible
+  // again); katana remains the high-level melee step.
   const weapon = level >= 16 ? 'katana' : level >= 4 ? 'fire_axe' : 'rusty_pipe';
   const armor =
     level >= 21
@@ -94,21 +127,21 @@ export function makeFighter(db: Database.Database, level = 1): Character {
   if (level > 1) {
     const row = gameData.levelTable.levels.find((l) => l.level === level);
     if (!row) throw new Error(`sim: no level_table row for level ${level}`);
+    const stats = simStatBuild(level);
     updateCharacter(db, {
       id: character.id,
-      level: row.level,
-      // v1.03: reference rows above level 10 exceed the schema's stat cap 50
-      // and are a build reference; clamp so high-level simulations can run.
-      str: Math.min(50, row.str),
-      agi: Math.min(50, row.agi),
-      int: Math.min(50, row.int),
-      end: Math.min(50, row.end),
-      per: Math.min(50, row.per),
-      intel: Math.min(50, row.intel),
-      hp_max: row.hpMax,
-      hp_current: row.hpMax,
-      ap_max: row.apMax,
+      level,
+      str: stats.str,
+      agi: stats.agi,
+      int: stats.int,
+      end: stats.end,
+      per: stats.per,
+      intel: stats.intel,
+      hp_max: calcHpMax(stats.end),
+      hp_current: calcHpMax(stats.end),
+      ap_max: calcApMax(stats.end),
       perk_points: row.perkPoints,
+      stat_points: 0,
     });
   }
   for (const id of gearForLevel(level)) {

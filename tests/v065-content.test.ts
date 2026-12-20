@@ -71,8 +71,8 @@ describe('v0.65 faction shops', () => {
     }
     // v0.98 audit: every faction blueprint points at its own faction weapon.
     for (const offer of gameData.factionBlueprints?.offers ?? []) {
-      const weapon = items.get(offer.weaponId);
-      expect(weapon?.tags, offer.itemId).toContain(`faction:${offer.factionId}`);
+      const output = items.get(offer.weaponId ?? offer.armorId ?? '');
+      expect(output?.tags, offer.itemId).toContain(`faction:${offer.factionId}`);
     }
     // Luger P08 and Carl Gustaf M1 are explicitly Europe's own roster.
     for (const id of ['luger_p08', 'cgm1']) {

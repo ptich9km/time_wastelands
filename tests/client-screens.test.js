@@ -346,6 +346,7 @@ describe('character screen', () => {
         ...CHARACTER,
         level: 6,
         profession: 'psionik',
+        psi_awakened: true,
         psi_current: 60,
         psi_max: 126,
       },

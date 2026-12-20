@@ -132,7 +132,7 @@
       "perkPoints": 10,
       "apMax": 105,
       "hpMax": 275,
-      "xp": 8000
+      "xp": 5000
     },
     {
       "level": 12,
@@ -145,136 +145,136 @@
       "perkPoints": 11,
       "apMax": 111,
       "hpMax": 290,
-      "xp": 11000
+      "xp": 6500
     },
     {
       "level": 13,
       "str": 39,
       "agi": 15,
       "int": 24,
-      "end": 51,
+      "end": 50,
       "per": 15,
       "intel": 9,
       "perkPoints": 12,
-      "apMax": 117,
-      "hpMax": 305,
-      "xp": 15000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 8500
     },
     {
       "level": 14,
       "str": 42,
       "agi": 16,
       "int": 26,
-      "end": 54,
+      "end": 50,
       "per": 16,
       "intel": 10,
       "perkPoints": 13,
-      "apMax": 123,
-      "hpMax": 320,
-      "xp": 20000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 11000
     },
     {
       "level": 15,
       "str": 45,
       "agi": 17,
       "int": 28,
-      "end": 57,
+      "end": 50,
       "per": 17,
       "intel": 11,
       "perkPoints": 14,
-      "apMax": 129,
-      "hpMax": 335,
-      "xp": 27000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 14000
     },
     {
       "level": 16,
       "str": 48,
       "agi": 18,
       "int": 30,
-      "end": 60,
+      "end": 50,
       "per": 18,
       "intel": 12,
       "perkPoints": 15,
-      "apMax": 135,
-      "hpMax": 350,
-      "xp": 36000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 18000
     },
     {
       "level": 17,
-      "str": 51,
+      "str": 50,
       "agi": 19,
       "int": 32,
-      "end": 63,
+      "end": 50,
       "per": 19,
       "intel": 13,
       "perkPoints": 16,
-      "apMax": 141,
-      "hpMax": 365,
-      "xp": 48000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 23000
     },
     {
       "level": 18,
-      "str": 54,
+      "str": 50,
       "agi": 20,
       "int": 34,
-      "end": 66,
+      "end": 50,
       "per": 20,
       "intel": 14,
       "perkPoints": 17,
-      "apMax": 147,
-      "hpMax": 380,
-      "xp": 62000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 30000
     },
     {
       "level": 19,
-      "str": 57,
+      "str": 50,
       "agi": 21,
       "int": 36,
-      "end": 69,
+      "end": 50,
       "per": 21,
       "intel": 15,
       "perkPoints": 18,
-      "apMax": 153,
-      "hpMax": 395,
-      "xp": 80000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 38000
     },
     {
       "level": 20,
-      "str": 60,
+      "str": 50,
       "agi": 22,
       "int": 38,
-      "end": 72,
+      "end": 50,
       "per": 22,
       "intel": 16,
       "perkPoints": 19,
-      "apMax": 159,
-      "hpMax": 410,
-      "xp": 100000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 48000
     },
     {
       "level": 21,
-      "str": 63,
+      "str": 50,
       "agi": 23,
       "int": 40,
-      "end": 75,
+      "end": 50,
       "per": 23,
       "intel": 17,
       "perkPoints": 20,
-      "apMax": 165,
-      "hpMax": 425,
-      "xp": 125000
+      "apMax": 115,
+      "hpMax": 300,
+      "xp": 60000
     },
     {
       "level": 22,
-      "str": 66,
+      "str": 50,
       "agi": 24,
       "int": 42,
-      "end": 78,
+      "end": 50,
       "per": 24,
       "intel": 18,
       "perkPoints": 21,
-      "apMax": 171,
-      "hpMax": 440
+      "apMax": 115,
+      "hpMax": 300
     }
   ]
 }

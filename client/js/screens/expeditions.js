@@ -238,7 +238,15 @@ export function renderExpeditions(root, options = {}) {
                   return;
                 }
                 setBusy(button, false);
-                message.textContent = t('ui.error.data');
+                if (result.status === 429 && result.data?.error === 'cooldown') {
+                  const until = Date.parse(result.data.cooldownUntil ?? '');
+                  const minutes = Number.isFinite(until)
+                    ? Math.max(1, Math.ceil((until - Date.now()) / 60000))
+                    : 1;
+                  message.textContent = t('ui.expeditions.error.cooldown', { minutes });
+                } else {
+                  message.textContent = t('ui.error.data');
+                }
               },
               busy,
             ),

@@ -23,6 +23,40 @@ import { getActiveRun } from './dungeon';
 import { getActiveBattleForParticipant } from '../../db/battle-repo';
 import { addMissionTokens } from './mission-currency';
 import { FACTIONS } from '../../data/factions';
+import { applyLevelUp, xpToNextLevel } from '../battle/formulas';
+import type { LevelTable } from '../../schemas/level_table';
+import type { XpConfig } from '../../schemas/battle_config';
+import type { PerkBonuses } from './perk';
+import type { ProfessionBonuses } from './profession';
+
+/**
+ * Band-based mission XP. Missions used to pay none, so an overleveled player
+ * farmed them only for the scaled mobs. The reward grows with the band and
+ * fades when a high-level character repeats a low-band operation.
+ */
+export function missionXpReward(
+  mission: Pick<Mission, 'minLevel' | 'maxLevel' | 'rooms' | 'rewards'>,
+  characterLevel = mission.minLevel,
+): number {
+  const base =
+    mission.rewards.xp && mission.rewards.xp > 0
+      ? mission.rewards.xp
+      : mission.rooms.length * (50 + mission.minLevel * 30);
+  const overshoot = Math.max(0, characterLevel - mission.maxLevel);
+  if (overshoot <= 0) return base;
+  return Math.max(1, Math.round(base / (1 + overshoot)));
+}
+
+/** Money scales gently with the band overshoot so scaled fights still pay. */
+export function missionMoneyReward(
+  mission: Pick<Mission, 'maxLevel' | 'rewards'>,
+  characterLevel = mission.maxLevel,
+): number {
+  const overshoot = Math.max(0, characterLevel - mission.maxLevel);
+  if (overshoot <= 0) return mission.rewards.money;
+  const mult = 1 + Math.min(1, overshoot * 0.1);
+  return Math.round(mission.rewards.money * mult);
+}
 
 export type MissionRunStatus = 'active' | 'completed' | 'failed';
 
@@ -38,6 +72,7 @@ export interface MissionRun {
 export type MissionError =
   | 'not_found'
   | 'level'
+  | 'profession'
   | 'rank'
   | 'cooldown'
   | 'not_in_location'
@@ -183,6 +218,9 @@ export function canAcceptMission(
   if (character.level < mission.minLevel) {
     return { ok: false, error: 'level' };
   }
+  if (mission.profession && character.profession !== mission.profession) {
+    return { ok: false, error: 'profession' };
+  }
   if (mission.minRank > 0 && militaryRank < mission.minRank) {
     return { ok: false, error: 'rank' };
   }
@@ -255,6 +293,7 @@ export function acceptMission(
 export interface MissionCompletion {
   first: boolean;
   money: number;
+  xp: number;
   tokens: number;
   reputation: number;
   /** v0.65: serving one faction cools the others down. */
@@ -311,12 +350,20 @@ function markRun(
  * Pays the mission out once. Money, reputation, items and completions repeat;
  * perk points are paid only on the first completion of the mission.
  */
+export interface MissionProgression {
+  levelTable?: LevelTable;
+  xpConfig?: XpConfig;
+  perkBonuses?: Partial<PerkBonuses>;
+  professionBonuses?: Partial<ProfessionBonuses>;
+}
+
 export function completeMission(
   db: Database.Database,
   mission: Mission,
   run: MissionRun,
   militaryRank = 0,
   items: Item[] = [],
+  progression: MissionProgression = {},
 ): CompleteMissionResult {
   return db.transaction((): CompleteMissionResult => {
     const fresh = getMissionRunById(db, run.id);
@@ -326,12 +373,78 @@ export function completeMission(
 
     const first = !hasCompletedMission(db, mission.id);
     const perkPoints = first ? mission.rewards.perkPoints : 0;
+    const money = missionMoneyReward(mission, character.level);
+    const missionXp = missionXpReward(mission, character.level);
+    const maxLevel = progression.levelTable
+      ? Math.max(...progression.levelTable.levels.map((row) => row.level))
+      : 22;
+    let payoutXp = missionXp;
+    let bonusMoney = 0;
+    let newXp = character.xp;
+    let levelable = {
+      str: character.str,
+      agi: character.agi,
+      int: character.int,
+      end: character.end,
+      per: character.per,
+      intel: character.intel,
+      hp: character.hp_current,
+      hpMax: character.hp_max,
+      apMax: character.ap_max,
+      level: character.level,
+      perkPoints: character.perk_points + perkPoints,
+      statPoints: character.stat_points,
+    };
+    if (character.level >= maxLevel) {
+      payoutXp = 0;
+      bonusMoney = Math.floor(missionXp / 10);
+    } else if (progression.levelTable && progression.xpConfig) {
+      newXp += missionXp;
+      while (
+        levelable.level < maxLevel &&
+        newXp >= xpToNextLevel({
+          level: levelable.level,
+          config: progression.xpConfig,
+          levelTable: progression.levelTable,
+        })
+      ) {
+        const need = xpToNextLevel({
+          level: levelable.level,
+          config: progression.xpConfig,
+          levelTable: progression.levelTable,
+        });
+        const up = applyLevelUp({
+          character: levelable,
+          newLevel: levelable.level + 1,
+          levelTable: progression.levelTable,
+          perkBonuses: progression.perkBonuses,
+          professionBonuses: progression.professionBonuses,
+        });
+        if (!up.leveled) break;
+        levelable = up.character;
+        newXp -= need;
+      }
+    } else {
+      newXp += missionXp;
+    }
 
-    if (mission.rewards.money > 0 || perkPoints > 0) {
+    if (money > 0 || bonusMoney > 0 || payoutXp > 0 || levelable.level > character.level) {
       updateCharacter(db, {
         id: character.id,
-        money: character.money + mission.rewards.money,
-        perk_points: character.perk_points + perkPoints,
+        money: character.money + money + bonusMoney,
+        xp: newXp,
+        level: levelable.level,
+        str: levelable.str,
+        agi: levelable.agi,
+        int: levelable.int,
+        end: levelable.end,
+        per: levelable.per,
+        intel: levelable.intel,
+        hp_current: levelable.level > character.level ? levelable.hpMax : character.hp_current,
+        hp_max: levelable.hpMax,
+        ap_max: levelable.apMax,
+        perk_points: levelable.perkPoints,
+        stat_points: levelable.statPoints,
       });
     }
     if (mission.rewards.tokens > 0) {
@@ -388,7 +501,8 @@ export function completeMission(
       run: updated,
       rewards: {
         first,
-        money: mission.rewards.money,
+        money,
+        xp: payoutXp,
         tokens: mission.rewards.tokens,
         reputation: mission.rewards.reputation,
         reputationChanges: missionReputationChanges(mission, mission.rewards.reputation),

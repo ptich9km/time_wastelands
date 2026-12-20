@@ -98,16 +98,30 @@ function pickWeighted(
   return entries[entries.length - 1];
 }
 
+/** v1.49: mine crates follow the v0.88 graded-material ladder by depth. */
+export function gradeMineCrateItem(itemId: string, depth: number, rng: () => number): string {
+  if (depth < 2) return itemId;
+  if (itemId === 'scrap_metal' && rng() < 0.45) {
+    return depth >= 5 ? 'heavy_alloy' : 'steel_ingot';
+  }
+  if (itemId === 'wood' && rng() < 0.45) return depth >= 3 ? 'coal' : 'resin';
+  if ((itemId === 'leather' || itemId === 'rat_pelt') && rng() < 0.4) {
+    return depth >= 5 ? 'leather_heavy' : 'leather_medium';
+  }
+  return itemId;
+}
+
 /** Rolls one optional crate. Returns null when the mine is quiet. */
 export function rollMineCrate(
   config: DungeonMineConfig,
   rng: () => number,
+  depth = 0,
 ): { itemId: string; qty: number } | null {
   if (config.crateChance <= 0 || rng() >= config.crateChance) return null;
   const entry = pickWeighted(config.crateLoot, rng);
   const qty =
     entry.minQty + Math.floor(rng() * (entry.maxQty - entry.minQty + 1));
-  return { itemId: entry.itemId, qty: Math.max(1, qty) };
+  return { itemId: gradeMineCrateItem(entry.itemId, depth, rng), qty: Math.max(1, qty) };
 }
 
 /**

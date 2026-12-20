@@ -31,6 +31,7 @@ import {
 } from '../game/world/territory';
 import { getRadiationProtection } from '../game/entities/radiation';
 import { xpToNextLevel } from '../game/battle/formulas';
+import { respecCharacter, respecCost, type RespecMode } from '../game/entities/respec';
 
 const REST_COOLDOWN_MS = 5 * 60 * 1000;
 
@@ -215,6 +216,7 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           damage: regenResult.radiationDamage,
         },
         military,
+        respecCost: respecCost(character.level),
         ...(character.profession
           ? {
               professionRank: getProfessionRankView(
@@ -324,6 +326,30 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       hp_current: derived.hp_current,
     });
     return { character: updated };
+  });
+
+  app.post<{ Body: unknown }>('/api/character/respec', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    if (getActiveBattleForParticipant(app.db, character.id)) {
+      return reply.status(400).send({ error: 'active_battle' });
+    }
+    const body = (req.body ?? {}) as { mode?: unknown };
+    const mode = body.mode === 'stats' || body.mode === 'perks' ? (body.mode as RespecMode) : null;
+    if (!mode) return reply.status(400).send({ error: 'invalid_mode' });
+    const result = respecCharacter(
+      app.db,
+      mode,
+      app.gameData.perks?.perks ?? [],
+      app.gameData.professions?.professions ?? [],
+    );
+    if (!result.ok) return reply.status(400).send({ error: result.error });
+    return {
+      character: result.result.character,
+      cost: result.result.cost,
+      refunded: result.result.refunded,
+      respecCost: respecCost(character.level),
+    };
   });
 
   app.post('/api/character/rest', async (_req, reply) => {

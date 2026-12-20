@@ -283,7 +283,7 @@ export function startBattle(params: StartBattleParams): StartBattleResult {
   }
   if (params.mine) {
     const rng = params.rng ?? Math.random;
-    const loot = rollMineCrate(params.mine.config, rng);
+    const loot = rollMineCrate(params.mine.config, rng, params.mine.depth);
     const hex = loot ? pickCrateHex(state, rng) : null;
     if (loot && hex) {
       state.crates = [{ id: 'crate_1', hex, ...loot, opened: false }];
@@ -410,6 +410,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     professionBonuses,
     armorSkillBonus,
     actorId,
+    playerLevel: character.level,
   });
   if (!result.ok) return result;
 
@@ -447,15 +448,34 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
     }
   }
 
-  // Stage 9 / v0.5-fix: a successful player shot grows the weapon skill.
-  // v0.6: missions are operations, not training — TZ missions never raise skills.
-  if (result.weaponCategoryHit && state.context.missionId === undefined) {
+  // v0.5-fix: a successful player shot grows the weapon skill. Missions train
+  // at half speed instead of blocking growth entirely.
+  if (result.weaponCategoryHit && actor.kind === 'player') {
+    const missionPenalty = state.context.missionId !== undefined ? 0.5 : 1;
     incrementSkill(
       db,
       getWeaponSkillType(result.weaponCategoryHit as WeaponCategory),
       gameData.battleConfig.skills.weapon,
-      playerBonuses.skillGrowthMult,
+      playerBonuses.skillGrowthMult * missionPenalty,
     );
+  }
+  // Battlefield medicine grows from using medical consumables in a fight.
+  if (action.type === 'useItem' && actor.kind === 'player') {
+    const used = gameData.items.items.find((item) => item.id === action.itemId);
+    if (
+      used?.type === 'consumable' &&
+      ((used.effect.heal ?? 0) > 0 ||
+        used.effect.cure.length > 0 ||
+        used.tags.includes('medical'))
+    ) {
+      const missionPenalty = state.context.missionId !== undefined ? 0.5 : 1;
+      incrementSkill(
+        db,
+        'medicine',
+        gameData.battleConfig.skills.medicine,
+        playerBonuses.skillGrowthMult * missionPenalty,
+      );
+    }
   }
 
   let finalState = result.newState;

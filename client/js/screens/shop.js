@@ -6,6 +6,8 @@ import {
   buyFactionBlueprint,
   buyItem,
   buyLabBlueprint,
+  buyLibraryBlueprint,
+  getLibraryState,
   cancelShopOrder,
   createShopOrder,
   getCharacter,
@@ -43,6 +45,12 @@ const SHOP_DEPARTMENTS = [
     icon: '/assets/icons/ui/compact/shop_regular.png',
   },
   {
+    id: 'library',
+    nameKey: 'ui.shop.dept.library',
+    hintKey: 'ui.shop.dept.library_hint',
+    icon: '/assets/icons/ui/compact/shop_regular.png',
+  },
+  {
     id: 'faction',
     nameKey: 'ui.shop.dept.faction',
     hintKey: 'ui.shop.dept.faction_hint',
@@ -64,7 +72,7 @@ const SHOP_DEPARTMENTS = [
 
 /** @param {any} entry */
 function offerName(entry) {
-  return t(entry.weaponNameKey ?? entry.nameKey ?? `item.${entry.itemId ?? entry.id}.name`);
+  return t(entry.outputNameKey ?? entry.weaponNameKey ?? entry.nameKey ?? `item.${entry.itemId ?? entry.id}.name`);
 }
 
 /** @param {any} iso */
@@ -296,7 +304,8 @@ export function renderShop(root, shopId, options) {
       errorEl.textContent = '';
       renderContent();
       if (tab === 'buy') {
-        if (activeDepartment === 'faction') void ensureFactionLoaded();
+        if (activeDepartment === 'library') void ensureLibraryLoaded();
+        else if (activeDepartment === 'faction') void ensureFactionLoaded();
         else if (activeDepartment === 'office') void ensureMissionsLoaded();
         else if (activeDepartment === 'lab') void ensureLabLoaded();
       }
@@ -405,6 +414,12 @@ export function renderShop(root, shopId, options) {
   let labLoading = false;
   /** @type {string | null} */
   let labError = null;
+  /** @type {any} */
+  let libraryState = null;
+  let libraryLoaded = false;
+  let libraryLoading = false;
+  /** @type {string | null} */
+  let libraryError = null;
   let deptBusy = false;
   /** @type {Map<string, string>} */
   const offerErrors = new Map();
@@ -468,13 +483,17 @@ export function renderShop(root, shopId, options) {
   async function reload() {
     errorEl.textContent = '';
     cityGainEl.textContent = '';
-    const [shopRes, charRes, invRes, factionRes, missionRes, labRes] = await Promise.all([
+    const libraryRequest = typeof getLibraryState === 'function'
+      ? getLibraryState().catch(() => null)
+      : Promise.resolve(null);
+    const [shopRes, charRes, invRes, factionRes, missionRes, labRes, libraryRes] = await Promise.all([
       getShop(shopId),
       getCharacter(),
       getInventory(),
       getFactionState().catch(() => null),
       getMissions().catch(() => null),
       getLabState().catch(() => null),
+      libraryRequest,
     ]);
     if (shopRes.status !== 200) {
       errorEl.textContent = describeError(shopRes.data);
@@ -515,6 +534,19 @@ export function renderShop(root, shopId, options) {
       labError = 'load';
       labLoaded = false;
     }
+    libraryLoading = false;
+    if (libraryRes && libraryRes.status === 200 && libraryRes.data) {
+      libraryState = libraryRes.data;
+      libraryError = null;
+      libraryLoaded = true;
+    } else if (libraryRes) {
+      libraryState = null;
+      libraryError = 'load';
+      libraryLoaded = false;
+    } else {
+      libraryLoaded = true;
+      libraryError = null;
+    }
     title.textContent = t(shop.nameKey);
     starterEl.hidden = !shop.starterWeaponId;
     starterEl.textContent = shop.starterWeaponId
@@ -527,7 +559,8 @@ export function renderShop(root, shopId, options) {
     renderContent();
     if (activeTab === 'orders') void loadOrders();
     if (activeTab === 'buy') {
-      if (activeDepartment === 'faction') void ensureFactionLoaded();
+      if (activeDepartment === 'library') void ensureLibraryLoaded();
+      else if (activeDepartment === 'faction') void ensureFactionLoaded();
       else if (activeDepartment === 'office') void ensureMissionsLoaded();
       else if (activeDepartment === 'lab') void ensureLabLoaded();
     }
@@ -694,6 +727,7 @@ export function renderShop(root, shopId, options) {
         ).length
       : 0;
     counts.set('regular', regularCount);
+    counts.set('library', libraryState?.blueprints?.length ?? 0);
     counts.set('faction', factionStock + localBlueprints);
     if (missionState) {
       counts.set('office', (missionState.store?.length ?? 0) + (missionState.blueprints?.length ?? 0));
@@ -738,7 +772,8 @@ export function renderShop(root, shopId, options) {
         errorEl.textContent = '';
         persistView();
         renderContent();
-        if (activeDepartment === 'faction') void ensureFactionLoaded();
+        if (activeDepartment === 'library') void ensureLibraryLoaded();
+        else if (activeDepartment === 'faction') void ensureFactionLoaded();
         else if (activeDepartment === 'office') void ensureMissionsLoaded();
         else if (activeDepartment === 'lab') void ensureLabLoaded();
       });
@@ -794,6 +829,24 @@ export function renderShop(root, shopId, options) {
     }
   }
 
+  async function ensureLibraryLoaded() {
+    if (libraryLoaded || libraryLoading) return;
+    if (typeof getLibraryState !== 'function') {
+      libraryLoaded = true;
+      return;
+    }
+    libraryLoading = true;
+    libraryError = null;
+    const res = await getLibraryState().catch(() => ({ status: 0, data: null }));
+    libraryLoading = false;
+    libraryLoaded = true;
+    if (res.status === 200 && res.data) libraryState = res.data;
+    else libraryError = 'load';
+    if (wrap.isConnected && activeTab === 'buy' && activeDepartment === 'library') {
+      renderContent();
+    }
+  }
+
   function renderContent() {
     syncDeptFilter();
     if (!shop || !character) {
@@ -838,7 +891,9 @@ export function renderShop(root, shopId, options) {
     hintEl.hidden = ordersTab;
     const hintText = t(
       activeTab === 'buy'
-        ? activeDepartment === 'faction'
+        ? activeDepartment === 'library'
+          ? 'ui.library.hint'
+          : activeDepartment === 'faction'
           ? 'ui.faction.blueprints.hint'
           : activeDepartment === 'office'
             ? 'ui.mission.store.hint'
@@ -854,7 +909,8 @@ export function renderShop(root, shopId, options) {
     const scrollTop = content.scrollTop;
     content.replaceChildren();
     if (activeTab === 'buy') {
-      if (activeDepartment === 'faction') renderFactionDepartment();
+      if (activeDepartment === 'library') renderLibraryDepartment();
+      else if (activeDepartment === 'faction') renderFactionDepartment();
       else if (activeDepartment === 'office') renderOfficeDepartment();
       else if (activeDepartment === 'lab') renderLabDepartment();
       else renderBuyTab(shop);
@@ -904,7 +960,7 @@ export function renderShop(root, shopId, options) {
     const map = {
       not_in_city: 'ui.lab.error.not_in_city',
       reputation: 'ui.lab.error.reputation',
-      not_enough_money: 'ui.lab.error.not_enough_money',
+      not_enough_tokens: 'ui.lab.error.not_enough_tokens',
       not_found: 'ui.lab.error.not_found',
       inventory_full: 'ui.inventory.error.inventory_full',
       needs_backpack: 'ui.inventory.error.needs_backpack',
@@ -1347,6 +1403,114 @@ export function renderShop(root, shopId, options) {
     content.append(section);
   }
 
+  /** @param {string | null | undefined} code */
+  function libraryErrorText(code) {
+    /** @type {Record<string, string>} */
+    const map = {
+      not_in_city: 'ui.library.error.not_in_city',
+      not_enough_money: 'ui.library.error.not_enough_money',
+      not_found: 'ui.library.error.not_found',
+      inventory_full: 'ui.inventory.error.inventory_full',
+      needs_backpack: 'ui.inventory.error.needs_backpack',
+    };
+    return t((code && map[code]) ?? 'ui.error.data');
+  }
+
+  function renderLibraryDepartment() {
+    const section = document.createElement('section');
+    section.className = 'shop-dept-panel shop-dept-library';
+
+    if (libraryError) {
+      const error = document.createElement('p');
+      error.className = 'inline-error';
+      error.textContent = t('ui.error.data');
+      section.append(error);
+      content.append(section);
+      return;
+    }
+    if (!libraryState) {
+      const loading = document.createElement('p');
+      loading.className = 'location-meta shop-empty';
+      loading.textContent = t('ui.shop.loading');
+      section.append(loading);
+      content.append(section);
+      return;
+    }
+
+    const offers = sortOffers((libraryState.blueprints ?? []).filter((/** @type {any} */ offer) => {
+      if (factionTier !== 'all' && String(offer.tier) !== factionTier) return false;
+      return matchesOfferSearch(offer);
+    }));
+    if (offers.length === 0) {
+      const empty = document.createElement('p');
+      empty.className = 'location-meta shop-empty';
+      empty.textContent = t(search ? 'ui.filter.empty' : 'ui.library.empty');
+      section.append(empty);
+      content.append(section);
+      return;
+    }
+
+    const table = buildShopTable([], null, true);
+    const groups = [
+      { key: 'weapon', titleKey: 'ui.library.group.weapons' },
+      { key: 'armor', titleKey: 'ui.library.group.armor' },
+    ];
+    for (const group of groups) {
+      const list = offers.filter((/** @type {any} */ offer) => offer.type === group.key);
+      if (list.length === 0) continue;
+      table.append(shopGroupTitle('/assets/icons/ui/compact/office_blueprint.png', group.titleKey));
+      for (const offer of list) {
+        const statsText = itemStatsText(offer);
+        const level = blueprintLevel(offer);
+        const lockReason = offerErrors.get(`library:${offer.itemId}`)
+          ?? (offer.canBuy ? '' : libraryErrorText(offer.reason));
+        table.append(buildOfferRow({
+          kind: 'library-blueprint',
+          iconEntry: { iconImage: offer.iconImage ?? offer.outputIconImage },
+          fallbackIcon: '📜',
+          name: offerName(offer),
+          stats: statsText,
+          badge: level ? t('ui.item.level', { level }) : '',
+          price: t('ui.library.price', { n: offer.price }),
+          stock: '1',
+          requirements: level ? t('ui.item.level', { level }) : '—',
+          rowTitle: blueprintTooltip(offer),
+          lockReason,
+          action: t('ui.shop.button.buy'),
+          buttonClass: 'library-blueprint-buy',
+          onBuy: async (btn) => {
+            if (deptBusy) return;
+            deptBusy = true;
+            errorEl.textContent = '';
+            messageEl.textContent = '';
+            btn.disabled = true;
+            const res = await buyLibraryBlueprint(offer.itemId).catch(() => ({ status: 0, data: null }));
+            deptBusy = false;
+            if (res.status === 200 && res.data) {
+              libraryState = {
+                ...libraryState,
+                money: res.data.money ?? libraryState.money,
+                blueprints: res.data.blueprints ?? libraryState.blueprints,
+              };
+              if (res.data.character) setCharacter(res.data.character);
+              offerErrors.delete(`library:${offer.itemId}`);
+              audio.playBuy();
+              messageEl.textContent = t('ui.library.bought', { name: offerName(offer) });
+              renderContent();
+              return;
+            }
+            const text = libraryErrorText(res.data?.error);
+            offerErrors.set(`library:${offer.itemId}`, text);
+            errorEl.textContent = text;
+            renderContent();
+          },
+        }));
+      }
+    }
+    section.append(table);
+    content.append(section);
+  }
+
   function renderLabDepartment() {
     const section = document.createElement('section');
     section.className = 'shop-dept-panel shop-dept-lab';
@@ -1414,7 +1578,7 @@ export function renderShop(root, shopId, options) {
           name: offerName(offer),
           badge,
           stats: statsText,
-          price: t('ui.lab.price', { n: offer.priceMoney }),
+          price: t('ui.lab.price_tokens', { n: offer.tokenPrice }),
           stock: '1',
           requirements: t('ui.lab.requirement', {
             guild: t(offer.guildNameKey ?? `faction.${offer.guildId}.name`),

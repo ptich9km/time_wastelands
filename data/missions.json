@@ -127,6 +127,38 @@
           {
             "itemId": "blueprint_eng_l6_mechanic_boots",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l6_scout_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l6_contractor_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l6_contractor_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l6_orderly_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l6_orderly_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l6_peddler_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l6_ragpicker_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l6_ragpicker_legs",
+            "qty": 1
           }
         ],
         "tokens": 12
@@ -235,6 +267,70 @@
           },
           {
             "itemId": "blueprint_eng_l12_technician_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l9_tracker_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l12_ranger_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l9_legionnaire_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l9_legionnaire_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l12_commando_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l12_commando_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l9_fieldmedic_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l9_fieldmedic_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l12_surgeon_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l12_surgeon_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l9_merchant_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l12_broker_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l9_forager_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l9_forager_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l12_tinker_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l12_tinker_legs",
             "qty": 1
           }
         ],
@@ -364,6 +460,102 @@
           },
           {
             "itemId": "blueprint_eng_l21_architect_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l15_shadow_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l18_nightowl_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l21_legend_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l15_veteran_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l15_veteran_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l18_wardog_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l18_wardog_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l21_warlord_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l21_warlord_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l15_rescuer_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l15_rescuer_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l18_doctor_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l18_doctor_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l21_archmedic_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l21_archmedic_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l15_magnate_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l18_guildmaster_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l21_baron_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l15_salvager_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l15_salvager_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l18_junklord_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l18_junklord_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l21_archscav_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l21_archscav_legs",
             "qty": 1
           }
         ],
@@ -528,6 +720,78 @@
           },
           {
             "itemId": "blueprint_eng_l12_technician_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l9_tracker_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l9_tracker_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l12_ranger_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l12_ranger_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l9_legionnaire_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l9_legionnaire_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l12_commando_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l12_commando_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l9_fieldmedic_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l12_surgeon_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l9_merchant_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l9_merchant_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l12_broker_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l12_broker_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l9_forager_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l9_forager_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l12_tinker_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l12_tinker_boots",
             "qty": 1
           }
         ],
@@ -695,6 +959,70 @@
           {
             "itemId": "blueprint_eng_l12_technician_legs",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l9_tracker_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l9_tracker_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l12_ranger_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l12_ranger_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l9_legionnaire_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l12_commando_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l9_fieldmedic_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l9_fieldmedic_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l12_surgeon_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l12_surgeon_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l9_merchant_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l9_merchant_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l12_broker_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l12_broker_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l9_forager_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l12_tinker_jacket",
+            "qty": 1
           }
         ],
         "tokens": 20
@@ -774,6 +1102,42 @@
           },
           {
             "itemId": "blueprint_eng_l6_mechanic_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l6_scout_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l6_scout_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l6_contractor_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l6_contractor_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l6_orderly_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l6_peddler_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l6_peddler_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l6_ragpicker_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l6_ragpicker_boots",
             "qty": 1
           }
         ],
@@ -887,6 +1251,114 @@
           {
             "itemId": "blueprint_eng_l21_architect_jacket",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l15_shadow_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l15_shadow_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l18_nightowl_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l18_nightowl_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l21_legend_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l21_legend_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l15_veteran_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l15_veteran_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l18_wardog_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l18_wardog_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l21_warlord_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l21_warlord_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l15_rescuer_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l18_doctor_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l21_archmedic_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l15_magnate_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l15_magnate_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l18_guildmaster_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l18_guildmaster_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l21_baron_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l21_baron_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l15_salvager_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l15_salvager_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l18_junklord_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l18_junklord_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l21_archscav_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l21_archscav_boots",
+            "qty": 1
           }
         ],
         "tokens": 35
@@ -967,6 +1439,38 @@
           },
           {
             "itemId": "blueprint_eng_l6_mechanic_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l6_scout_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l6_scout_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l6_contractor_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l6_orderly_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l6_orderly_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l6_peddler_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l6_peddler_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l6_ragpicker_jacket",
             "qty": 1
           }
         ],
@@ -1081,6 +1585,102 @@
           {
             "itemId": "blueprint_eng_l21_architect_legs",
             "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l15_shadow_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l15_shadow_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l18_nightowl_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l18_nightowl_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l21_legend_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_stalker_l21_legend_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l15_veteran_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l18_wardog_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_merc_l21_warlord_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l15_rescuer_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l15_rescuer_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l18_doctor_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l18_doctor_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l21_archmedic_head",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_medic_l21_archmedic_legs",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l15_magnate_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l15_magnate_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l18_guildmaster_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l18_guildmaster_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l21_baron_torso",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_trader_l21_baron_boots",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l15_salvager_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l18_junklord_jacket",
+            "qty": 1
+          },
+          {
+            "itemId": "blueprint_scav_l21_archscav_jacket",
+            "qty": 1
           }
         ],
         "tokens": 35
@@ -1130,7 +1730,8 @@
           }
         ],
         "tokens": 6
-      }
+      },
+      "profession": "engineer"
     },
     {
       "id": "start_medic_shift",
@@ -1172,7 +1773,8 @@
           }
         ],
         "tokens": 6
-      }
+      },
+      "profession": "medic"
     },
     {
       "id": "start_mercenary_patrol",
@@ -1214,7 +1816,8 @@
           }
         ],
         "tokens": 6
-      }
+      },
+      "profession": "mercenary"
     },
     {
       "id": "start_scavenger_ruins",
@@ -1256,7 +1859,8 @@
           }
         ],
         "tokens": 6
-      }
+      },
+      "profession": "scavenger"
     },
     {
       "id": "start_stalker_trail",
@@ -1298,7 +1902,8 @@
           }
         ],
         "tokens": 6
-      }
+      },
+      "profession": "stalker"
     },
     {
       "id": "start_trader_delivery",
@@ -1340,7 +1945,8 @@
           }
         ],
         "tokens": 6
-      }
+      },
+      "profession": "trader"
     },
     {
       "id": "pepel_sweep",
