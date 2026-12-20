@@ -68,6 +68,9 @@ import {
 
 const PLAYER_ID = 'player';
 const AIM_BONUS = 15;
+// Telegraphed attacks show their target area a turn in advance, so they hit
+// twice as hard if the victim stays inside the marked zone.
+const TELEGRAPH_DAMAGE_MULT = 2;
 
 // v0.6: inclusive integer roll for perk ranges ("1-2 damage").
 function randomBetween(min: number, max: number, rng: () => number): number {
@@ -2823,12 +2826,14 @@ export function runEnemyTurn(params: {
     const ability = (def.abilities ?? []).find((entry) => entry.id === pending.id);
     if (!ability) return;
 
-    // v1.07: a laser telegraph resolves along its line, not its stored target.
-    // Anyone on the opposing side still standing on a path hex with clear LOS
-    // is hit; stepping out of the line, losing LOS or killing the robot before
-    // the next turn turns the beam into a miss. Same-side robots are never
-    // caught by an ally's beam. A piercing beam keeps going through targets.
-    if (ability.kind === 'laser') {
+    // v1.07: a line telegraph (robot laser or bandit aimed shot) resolves
+    // along its line, not its stored target. Anyone on the opposing side still
+    // standing on a path hex with clear LOS is hit; stepping out of the line,
+    // losing LOS or killing the attacker before the next turn turns the shot
+    // into a miss. Same-side units are never caught by an ally's line attack.
+    // A piercing beam keeps going through targets.
+    if (ability.kind === 'laser' || ability.kind === 'aimed_shot') {
+      const isLaser = ability.kind === 'laser';
       const pathKeys = new Set(pending.path.map(hexKey));
       if (pathKeys.size === 0 && pending.axis.length > 0) {
         for (const hex of pending.axis) pathKeys.add(hexKey(hex));
@@ -2849,9 +2854,9 @@ export function runEnemyTurn(params: {
             mapHeight: next.map.height,
           }),
       );
+      const beamEnd =
+        pending.axis[pending.axis.length - 1] ?? pending.targetHex;
       if (caught.length === 0) {
-        const beamEnd =
-          pending.axis[pending.axis.length - 1] ?? pending.targetHex;
         push(
           'miss',
           t('battle.log.mob_ability_miss', lang, {
@@ -2861,15 +2866,17 @@ export function runEnemyTurn(params: {
           mob.id,
           {
             abilityId: ability.id,
-            laser: 'full',
+            ...(isLaser ? { laser: 'full' } : {}),
             shot: true,
             to: { ...beamEnd },
           },
         );
       } else {
-        for (const victim of caught) {
+        const abilityWeapon = findWeapon(items, mob.equipment.weaponId);
+        for (let index = 0; index < caught.length; index += 1) {
+          const victim = caught[index]!;
           if (victim.hp <= 0) continue;
-          const marked = victim.effects.some(
+          const marked = isLaser && victim.effects.some(
             (effect) => effect.kind === 'debuff' && effect.payload?.laserMark === 1,
           );
           const markMult = marked ? LASER_MARK_MULT : 1;
@@ -2877,11 +2884,15 @@ export function runEnemyTurn(params: {
             weaponDamage: {
               min: Math.max(
                 0,
-                Math.round(def.attack.min * ability.damageMult * markMult),
+                Math.round(
+                  def.attack.min * ability.damageMult * markMult * TELEGRAPH_DAMAGE_MULT,
+                ),
               ),
               max: Math.max(
                 0,
-                Math.round(def.attack.max * ability.damageMult * markMult),
+                Math.round(
+                  def.attack.max * ability.damageMult * markMult * TELEGRAPH_DAMAGE_MULT,
+                ),
               ),
             },
             ammoBonus: 0,
@@ -2889,7 +2900,13 @@ export function runEnemyTurn(params: {
           });
           const rawDamage = resolveTypedDamage({
             baseDamage: damage,
-            components: [{ type: 'energy', share: 1 }],
+            components: isLaser
+              ? [{ type: 'energy' as const, share: 1 }]
+              : def.attack.damageType
+                ? attackDamageComponents(def.attack.damageType)
+                : abilityWeapon
+                  ? weaponDamageComponents(abilityWeapon)
+                  : attackDamageComponents(undefined),
             target: victim,
             zone: 'torso',
             angle: 'front',
@@ -2904,7 +2921,9 @@ export function runEnemyTurn(params: {
                 (params.professionBonuses?.armorBonusFlat ?? 0),
             ),
             armorSkillBonus: params.armorSkillBonus ?? 0,
-            energyArmorPierce: config.energyFamilies?.laser?.armorPierce ?? 0,
+            energyArmorPierce: isLaser
+              ? config.energyFamilies?.laser?.armorPierce ?? 0
+              : 0,
           });
           const reduction = clamp(
             effectNumber(victim.effects, 'damageReduction') / 100,
@@ -2929,10 +2948,11 @@ export function runEnemyTurn(params: {
               targetId: victim.id,
               damage: finalDamage,
               abilityId: ability.id,
-              laser: 'full',
+              ...(isLaser ? { laser: 'full' } : {}),
+              ...(index === 0 ? { shot: true, to: { ...beamEnd } } : {}),
             },
           );
-          if (ability.markTarget && victim.hp > 0) {
+          if (isLaser && ability.markTarget && victim.hp > 0) {
             victim.effects = victim.effects.filter(
               (effect) => effect.id !== 'laser_mark',
             );
@@ -3042,8 +3062,8 @@ export function runEnemyTurn(params: {
 
     const damage = rollDamage({
       weaponDamage: {
-        min: Math.max(0, Math.round(def.attack.min * ability.damageMult)),
-        max: Math.max(0, Math.round(def.attack.max * ability.damageMult)),
+        min: Math.max(0, Math.round(def.attack.min * ability.damageMult * TELEGRAPH_DAMAGE_MULT)),
+        max: Math.max(0, Math.round(def.attack.max * ability.damageMult * TELEGRAPH_DAMAGE_MULT)),
       },
       ammoBonus: 0,
       rng,
@@ -3260,7 +3280,13 @@ export function runEnemyTurn(params: {
       });
 
       if (decision.type === 'wait') {
-        push('info', t('battle.log.mob_wait', lang, { mob: mobLabel }), mob.id);
+        // A mob with leftover AP after shooting or moving is not really idle;
+        // logging "waits" there spammed the battle log (e.g. 14 AP patrols
+        // spending 10 on a shot). Only report a wait when the mob could not
+        // act at all this turn.
+        if (actionCount === 0) {
+          push('info', t('battle.log.mob_wait', lang, { mob: mobLabel }), mob.id);
+        }
         break;
       }
 
@@ -3568,9 +3594,12 @@ export function runEnemyTurn(params: {
           targetHex: { ...decision.targetHex },
           targetId: decision.targetId,
           radius: ability.radius,
-          resolveRound: next.round + ability.chargeRounds,
+          // Every telegraphed attack shows its area for one enemy turn and
+          // resolves on the following enemy turn.
+          resolveRound: next.round + 1,
           harmless,
-          shape: ability.kind === 'laser' ? 'line' : 'circle',
+          shape:
+            ability.kind === 'laser' || ability.kind === 'aimed_shot' ? 'line' : 'circle',
           path: decision.path ? [...decision.path] : [],
           axis: decision.axis ? [...decision.axis] : [],
           width: decision.width ?? 0,
@@ -3601,7 +3630,7 @@ export function runEnemyTurn(params: {
             targetHex: { ...decision.targetHex },
             radius: ability.radius,
             harmless,
-            ...(ability.kind === 'laser'
+            ...(ability.kind === 'laser' || ability.kind === 'aimed_shot'
               ? {
                   shape: 'line',
                   path: decision.path ? [...decision.path] : [],

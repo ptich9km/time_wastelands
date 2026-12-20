@@ -2654,7 +2654,7 @@
           "shortRange": 3,
           "shortDamageMult": 0.55,
           "width": 1,
-          "chargeRounds": 2,
+          "chargeRounds": 1,
           "pierce": false,
           "markTarget": false
         }
@@ -3167,7 +3167,7 @@
           "shortRange": 3,
           "shortDamageMult": 0.5,
           "width": 1,
-          "chargeRounds": 2,
+          "chargeRounds": 1,
           "pierce": false,
           "markTarget": false
         }
@@ -3614,7 +3614,7 @@
           "shortRange": 3,
           "shortDamageMult": 0.5,
           "width": 1,
-          "chargeRounds": 2,
+          "chargeRounds": 1,
           "pierce": false,
           "markTarget": false
         }
@@ -4093,7 +4093,7 @@
           "shortRange": 3,
           "shortDamageMult": 0.5,
           "width": 1,
-          "chargeRounds": 2,
+          "chargeRounds": 1,
           "pierce": false,
           "markTarget": false
         }

@@ -24,7 +24,7 @@ import {
 } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
-import { itemStatsText } from '../item-stats.js';
+import { isOverLevel, itemStatsText } from '../item-stats.js';
 import { audio } from '../audio.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
@@ -1909,7 +1909,9 @@ export function renderShop(root, shopId, options) {
       const buyable =
         unlocked && entry.stock > 0 && (character?.money ?? 0) >= price && met;
       const row = document.createElement('div');
-      row.className = `shop-row${buyable ? '' : ' disabled'}${unlocked ? '' : ' locked'}`;
+      row.className = `shop-row${buyable ? '' : ' disabled'}${unlocked ? '' : ' locked'}${
+        isOverLevel(entry, character?.level ?? 0) ? ' item-over-level' : ''
+      }`;
 
       const icon = itemIcon(entry, '❓', 'shop-icon item-icon');
 

@@ -71,7 +71,7 @@ describe('level_table (stage 9)', () => {
 });
 
 describe('applyLevelUp (stage 9)', () => {
-  it('level 1 → 2: stats stay, 12 free stat points, perkPoints = 1', () => {
+  it('level 1 → 2: stats stay, 6 free stat points, perkPoints = 1', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 2, levelTable });
     expect(r.leveled).toBe(true);
     const c = r.character;
@@ -80,7 +80,7 @@ describe('applyLevelUp (stage 9)', () => {
     expect(c.apMax).toBe(21);
     expect(c.hp).toBe(65);
     expect(c.perkPoints).toBe(1);
-    expect(c.statPoints).toBe(12);
+    expect(c.statPoints).toBe(6);
   });
 
   it('level 2 → 3: stats stay, perkPoints delta is added', () => {
@@ -96,7 +96,7 @@ describe('applyLevelUp (stage 9)', () => {
     expect(c.hpMax).toBe(70);
     expect(c.apMax).toBe(23);
     expect(c.perkPoints).toBe(2);
-    expect(c.statPoints).toBe(12);
+    expect(c.statPoints).toBe(6);
   });
 
   it('preserves spent points and mission-granted bonus points', () => {
@@ -116,12 +116,12 @@ describe('applyLevelUp (stage 9)', () => {
     ).toBe(3);
   });
 
-  it('level 1 → 5 (прыжок): 48 free stat points, perkPoints = 4', () => {
+  it('level 1 → 5 (прыжок): 24 free stat points, perkPoints = 4', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 5, levelTable });
     expect(r.character.str).toBe(3);
     expect(r.character.hpMax).toBe(65);
     expect(r.character.perkPoints).toBe(4);
-    expect(r.character.statPoints).toBe(48);
+    expect(r.character.statPoints).toBe(24);
   });
 
   it('level 5 → 5: leveled false, статы не меняются', () => {

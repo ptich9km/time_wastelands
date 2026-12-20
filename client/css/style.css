@@ -16622,3 +16622,108 @@ img.profession-card-ability-icon {
   line-height: 1.5;
   text-transform: uppercase;
 }
+
+/* v1.53: light red mark on gear the current character cannot wear yet. */
+.inv-item.item-over-level::after,
+.char-doll-slot.item-over-level::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgba(190, 55, 42, 0.14);
+  box-shadow: inset 0 0 14px rgba(190, 55, 42, 0.24);
+  pointer-events: none;
+}
+
+.inv-item.item-over-level .inv-item-icon,
+.char-doll-slot.item-over-level .equip-slot-icon,
+.shop-row.item-over-level .shop-icon {
+  filter: sepia(0.35) saturate(1.5) hue-rotate(-28deg) brightness(0.96);
+}
+
+/* v1.54: active timed job stays visible even after its one-use blueprint row
+   disappears from the recipe list. */
+.craft-job-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  grid-column: 1 / -1;
+  margin-bottom: 6px;
+}
+
+.craft-job-output {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.craft-job-output-name {
+  min-width: 0;
+}
+
+.craft-job-output .craft-output-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  object-fit: contain;
+}
+
+.craft-job-hint {
+  margin: 0;
+  color: #b3a48c;
+  font-size: 12px;
+  font-style: italic;
+}
+
+/* v1.55: two tiny icon-only reset buttons beside the stats list. No modal,
+   no expanding menu, no textured button frame. */
+.char-respec {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.char-respec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.28);
+  cursor: pointer;
+}
+
+.char-respec-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: rgba(201, 162, 39, 0.1);
+}
+
+.char-respec-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.char-respec-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+.char-respec-error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 11px;
+}
+
+.char-respec-error[hidden] {
+  display: none;
+}

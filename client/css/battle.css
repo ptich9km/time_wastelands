@@ -1546,3 +1546,129 @@ body:has(.battle-screen) .battle-zones .battle-zone-cancel:hover {
   border-color: var(--accent) !important;
   color: var(--accent);
 }
+
+/* v1.52: compact battle side column. The character card stays fixed, the
+   log/participants panel takes the remaining height, and its body scrolls
+   inside the screen instead of pushing rows below the viewport. Participant
+   rows fit name, level and HP bar on one line; effect badges wrap below only
+   when the unit has active states. */
+body:has(.battle-screen) .battle-side {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-character-card {
+  flex: 0 0 auto;
+}
+
+body:has(.battle-screen) .battle-log-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-panel-body {
+  min-height: 0;
+}
+
+body:has(.battle-screen) .battle-panel-body[data-panel-body="participants"] {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+body:has(.battle-screen) .battle-panel-body[data-panel-body="participants"][hidden] {
+  display: none;
+}
+
+body:has(.battle-screen) .battle-panel-body[data-panel-body="log"] {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+body:has(.battle-screen) .battle-panel-body[data-panel-body="log"][hidden] {
+  display: none;
+}
+
+body:has(.battle-screen) .battle-log-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+body:has(.battle-screen) .battle-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participants {
+  max-height: none;
+  overflow: visible;
+  gap: 3px;
+}
+
+body:has(.battle-screen) .battle-team-head {
+  margin-bottom: 2px;
+}
+
+body:has(.battle-screen) .battle-team-title,
+body:has(.battle-screen) .battle-team-divider {
+  margin: 5px 0 3px;
+  padding-bottom: 2px;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant {
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  padding: 3px 6px;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participant-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+body:has(.battle-screen) .battle-participant-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participant-level {
+  flex: 0 0 auto;
+  margin-left: 0;
+  font-size: 10px;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant .battle-hp-bar {
+  flex: 0 0 78px;
+  width: 78px;
+  height: 12px;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant .bar-label {
+  font-size: 9px;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participant-effects {
+  flex: 1 1 100%;
+}
+
+body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participant-effects:empty {
+  display: none;
+}

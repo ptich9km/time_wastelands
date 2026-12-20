@@ -13,7 +13,7 @@ import {
 import { characterPortrait, itemIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
-import { armorTotals, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
+import { armorTotals, isOverLevel, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 import { setById, setPreviewEntries } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
@@ -268,8 +268,9 @@ function lifeBreakdownText(breakdown) {
  * @param {HTMLElement} host
  * @param {HTMLElement} root
  * @param {CharacterOptions} options
+ * @param {any} character
  */
-function bindStatButtons(host, root, options) {
+function bindStatButtons(host, root, options, character) {
   host.addEventListener('click', async (event) => {
     const button = /** @type {HTMLButtonElement | null} */ (
       event.target instanceof Element
@@ -291,7 +292,9 @@ function bindStatButtons(host, root, options) {
           errorEl.textContent =
             errorCode === 'not_enough_money'
               ? t('ui.character.respec.error.not_enough_money')
-              : t('ui.error.data');
+              : errorCode === 'active_battle'
+                ? t('ui.character.respec.error.active_battle')
+                : t('ui.error.data');
           errorEl.hidden = false;
         }
         return;
@@ -300,6 +303,9 @@ function bindStatButtons(host, root, options) {
       if (refreshed.status === 200 && refreshed.data?.character) {
         options.onCharacterUpdated?.(refreshed.data.character);
         renderCharacter(root, refreshed.data.character, options);
+      } else if (reply.data?.character) {
+        options.onCharacterUpdated?.(reply.data.character);
+        renderCharacter(root, reply.data.character, options);
       }
       return;
     }
@@ -578,8 +584,8 @@ export function renderCharacter(root, character, options = {}) {
         ${statRow('per', character.per, character.statBreakdown?.per, character.stat_points > 0)}
         ${statRow('intel', character.intel, character.statBreakdown?.intel, character.stat_points > 0)}
         <div class="char-respec">
-          <button type="button" class="char-respec-btn" data-respec="stats">${t('ui.character.respec.stats', { cost: character.respecCost ?? 50 * Math.max(1, character.level) })}</button>
-          <button type="button" class="char-respec-btn" data-respec="perks">${t('ui.character.respec.perks', { cost: character.respecCost ?? 50 * Math.max(1, character.level) })}</button>
+          <button type="button" class="char-respec-btn" data-respec="stats" aria-label="${escapeAttr(t('ui.character.respec.stats', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}" title="${escapeAttr(t('ui.character.respec.stats', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}"><img class="char-respec-icon" src="/assets/icons/buffs/stat_str.png" alt=""></button>
+          <button type="button" class="char-respec-btn" data-respec="perks" aria-label="${escapeAttr(t('ui.character.respec.perks', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}" title="${escapeAttr(t('ui.character.respec.perks', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}"><img class="char-respec-icon" src="/assets/icons/ui/nav_perks.png" alt=""></button>
           <p class="char-respec-error inline-error" hidden></p>
         </div>
       </div>
@@ -958,6 +964,7 @@ export function renderCharacter(root, character, options = {}) {
 
       if (entry) {
         cell.classList.add('filled');
+        if (isOverLevel(entry.item, character.level)) cell.classList.add('item-over-level');
         if (entry.quality) cell.dataset.quality = entry.quality;
         if (entry.item?.type) cell.dataset.itemType = entry.item.type;
         const iconWrap = document.createElement('span');
@@ -1100,7 +1107,7 @@ export function renderCharacter(root, character, options = {}) {
   root.replaceChildren(el);
   if (activeTab === 'perks') mountPerks();
   bindStatTooltips(el);
-  bindStatButtons(el, root, options);
+  bindStatButtons(el, root, options, character);
 
   // v0.5-fix: membership and standing with the faction, right below the
   // profession line. The payload also carries the reputation cap.

@@ -78,7 +78,7 @@ describe('v1.50 review fixes', () => {
     expect(after.xp).toBeGreaterThanOrEqual(0);
   });
 
-  it('grants existing saves the extra 7 stat points per level once', () => {
+  it('rolls back the v1.49 7-per-level stat grant once for existing saves', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-v150-'));
     const file = path.join(dir, 'migrate.db');
     try {
@@ -89,24 +89,55 @@ describe('v1.50 review fixes', () => {
         items: gameData.items.items,
         newGame: true,
       });
-      updateCharacter(first, { id: 1, level: 10, stat_points: 0 });
+      updateCharacter(first, { id: 1, level: 10, stat_points: 7 * 9 });
       first
-        .prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v08_migrated', '1')")
+        .prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v149_migrated', '1')")
         .run();
       first
-        .prepare("DELETE FROM meta WHERE key = 'stat_points_v149_migrated'")
+        .prepare("DELETE FROM meta WHERE key = 'stat_points_v149_rolled_back'")
+        .run();
+      first
+        .prepare("DELETE FROM meta WHERE key = 'stat_points_v152_migrated'")
         .run();
       first.close();
 
       const second = openDb(file);
       const migrated = getCharacter(second, 1)!;
-      expect(migrated.stat_points).toBe(7 * 9);
+      // Rollback removes the v1.49 top-up, then the v1.52 migration tops the
+      // character up to creation + 6 per gained level (level 10 -> 66 total;
+      // stats sum 12, so 54 free points).
+      expect(migrated.stat_points).toBe(54);
       // Reopening does not grant the top-up again.
       second.prepare('UPDATE characters SET stat_points = 999 WHERE id = 1').run();
       second.close();
       const third = openDb(file);
       expect(getCharacter(third, 1)!.stat_points).toBe(999);
       third.close();
+    } finally {
+      fs.rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
+    }
+  });
+
+  it('does not grant a stat top-up on fresh saves', () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'tw-v152-'));
+    const file = path.join(dir, 'fresh.db');
+    try {
+      const first = openDb(file);
+      createCharacter(first, {
+        name: 'Новый',
+        startLocationId: 'zarya',
+        items: gameData.items.items,
+        newGame: true,
+      });
+      updateCharacter(first, { id: 1, level: 10, stat_points: 0 });
+      first.close();
+      const second = openDb(file);
+      expect(getCharacter(second, 1)!.stat_points).toBe(0);
+      const flag = second
+        .prepare("SELECT value FROM meta WHERE key = 'stat_points_v149_migrated'")
+        .get();
+      expect(flag).toBeUndefined();
+      second.close();
     } finally {
       fs.rmSync(dir, { recursive: true, force: true });
     }

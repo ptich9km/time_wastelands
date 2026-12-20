@@ -1049,7 +1049,28 @@ export function renderCraft(root, options = {}) {
       return;
     }
 
+    // A one-use blueprint is spent as soon as a timed job starts, so the recipe
+    // card disappears from GET /api/craft. Keep the active job visible on its
+    // own banner; otherwise the player has no way to know where the item is or
+    // how to collect it.
+    const currentJob = activeJob;
+    const jobRecipeMissing = currentJob
+      ? !recipes.some((entry) => entry.recipeId === currentJob.recipeId)
+      : false;
+    if (jobRecipeMissing && currentJob) {
+      const banner = document.createElement('div');
+      banner.className = 'craft-job-banner';
+      const jobPanel = buildJobPanel(currentJob);
+      jobPanel.classList.add('craft-job-detached');
+      const hint = document.createElement('p');
+      hint.className = 'craft-job-hint';
+      hint.textContent = t('ui.craft.job.one_shot_hint');
+      banner.append(jobPanel, hint);
+      list.append(banner);
+    }
+
     if (recipes.length === 0) {
+      if (jobRecipeMissing) return;
       const empty = document.createElement('p');
       empty.className = 'location-meta';
       empty.textContent = t('ui.craft.no_recipes');
@@ -1797,6 +1818,20 @@ export function renderCraft(root, options = {}) {
     name.className = 'craft-job-name';
     name.textContent = t(job.nameKey);
 
+    const output = job.output;
+    const outputRow = document.createElement('div');
+    outputRow.className = 'craft-job-output';
+    if (output?.itemId) {
+      outputRow.append(outputSketchIcon(itemDef(output.itemId), output.itemId));
+    }
+    const outputName = document.createElement('span');
+    outputName.className = 'craft-job-output-name';
+    outputName.textContent = t('ui.craft.job.output', {
+      name: t(`item.${output?.itemId ?? ''}.name`),
+      qty: output?.qty ?? 1,
+    });
+    outputRow.append(outputName);
+
     const progress = document.createElement('div');
     progress.className = 'craft-job-progress';
     progress.setAttribute('role', 'progressbar');
@@ -1839,7 +1874,7 @@ export function renderCraft(root, options = {}) {
     };
 
     claimBtn.addEventListener('click', claim);
-    panel.append(title, name, progress, timer, claimBtn);
+    panel.append(title, name, outputRow, progress, timer, claimBtn);
     update();
     if (!job.ready) {
       jobTimer = setInterval(() => {

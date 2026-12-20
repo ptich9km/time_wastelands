@@ -96,6 +96,10 @@ export async function craftRoutes(app: FastifyInstance): Promise<void> {
       for (const input of recipe.inputs) usedItemIds.add(input.itemId);
       usedItemIds.add(recipe.output.itemId);
     }
+    // A one-use blueprint is consumed when its timed job starts, so the recipe
+    // itself leaves `visible`. Keep the job's output definition in the payload
+    // so the workbench can show what is being produced and its icon.
+    if (activeJob?.output?.itemId) usedItemIds.add(activeJob.output.itemId);
     // v0.6: the workbench needs the full output definition to explain what the
     // recipe actually produces (item level, damage, armour coverage, set, ...).
     const itemDefs = app.gameData.items.items.filter((item) => usedItemIds.has(item.id));

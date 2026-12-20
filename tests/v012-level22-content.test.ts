@@ -68,7 +68,7 @@ describe('v0.12 level 22', () => {
     ).toBe(60000);
   });
 
-  it('levels 21 to 22 and grants one perk point plus twelve free stat points', () => {
+  it('levels 21 to 22 and grants one perk point plus six free stat points', () => {
     const base = {
       str: 63, agi: 23, int: 40, end: 75, per: 23, intel: 17,
       hp: 425, hpMax: 425, apMax: 165, level: 21, perkPoints: 20, statPoints: 0,
@@ -77,7 +77,7 @@ describe('v0.12 level 22', () => {
     expect(result.leveled).toBe(true);
     expect(result.character.level).toBe(22);
     expect(result.character.perkPoints).toBe(21);
-    expect(result.character.statPoints).toBe(12);
+    expect(result.character.statPoints).toBe(6);
     expect(result.character.hpMax).toBe(425); // END stays player-controlled; the 5 points are unspent
   });
 

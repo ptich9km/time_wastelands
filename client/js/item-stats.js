@@ -41,6 +41,18 @@ export function requiredLevel(item) {
 }
 
 /**
+ * True when the character's level is below the item's required wear level.
+ * @param {ItemLike | null | undefined} item
+ * @param {number | null | undefined} characterLevel
+ * @returns {boolean}
+ */
+export function isOverLevel(item, characterLevel) {
+  const need = requiredLevel(item);
+  const level = Number(characterLevel);
+  return need > 0 && Number.isFinite(level) && level > 0 && need > level;
+}
+
+/**
  * "Голова 0 · Торс 3 · Руки 1 · Ноги 0"
  * @param {Partial<ArmorValues> | null | undefined} armor
  * @param {Partial<ArmorValues> | null | undefined} [baseArmor]

@@ -15,14 +15,19 @@ describe('start-game.sh launcher', () => {
     expect(source).toContain('exec bash "$0" "$@"');
     expect(source).not.toContain('( -t 0 &&');
 
-    const bashSyntax = spawnSync('bash', ['-n', LAUNCHER], { encoding: 'utf8' });
-    expect(bashSyntax.status, bashSyntax.stderr).toBe(0);
-
-    const viaSh = spawnSync('sh', [LAUNCHER, '--help'], {
-      cwd: ROOT,
-      encoding: 'utf8',
-    });
-    expect(viaSh.status, viaSh.stderr).toBe(0);
-    expect(viaSh.stdout).toContain('Использование: ./start-game.sh');
+    // Shell checks only run where bash/sh exist (CI/Linux); Windows checkouts
+    // still validate the LF contract and launcher text above.
+    if (spawnSync('bash', ['--version']).status === 0) {
+      const bashSyntax = spawnSync('bash', ['-n', LAUNCHER], { encoding: 'utf8' });
+      expect(bashSyntax.status, bashSyntax.stderr).toBe(0);
+    }
+    if (spawnSync('sh', ['--version']).status === 0) {
+      const viaSh = spawnSync('sh', [LAUNCHER, '--help'], {
+        cwd: ROOT,
+        encoding: 'utf8',
+      });
+      expect(viaSh.status, viaSh.stderr).toBe(0);
+      expect(viaSh.stdout).toContain('Использование: ./start-game.sh');
+    }
   });
 });

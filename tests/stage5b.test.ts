@@ -256,7 +256,7 @@ describe('xp', () => {
 describe('applyLevelUp', () => {
   const base = { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, hp: 40, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0 };
 
-  it('level 1 → 2: stats stay, 12 free points, hp восстановлен', () => {
+  it('level 1 → 2: stats stay, 6 free points, hp восстановлен', () => {
     const r = applyLevelUp({ character: base, newLevel: 2, levelTable });
     expect(r.leveled).toBe(true);
     expect(r.oldLevel).toBe(1);
@@ -265,7 +265,7 @@ describe('applyLevelUp', () => {
     expect(r.character.hpMax).toBe(65);
     expect(r.character.apMax).toBe(21);
     expect(r.character.hp).toBe(65);
-    expect(r.character.statPoints).toBe(12); // 12 free stat points per level
+    expect(r.character.statPoints).toBe(6); // 6 free stat points per level
   });
 
   it('level 5 → 5: leveled false, статы не меняются', () => {
@@ -275,11 +275,11 @@ describe('applyLevelUp', () => {
     expect(r.character).toBe(char);
   });
 
-  it('level 1 → 5 (прыжок): 48 free points, hpMax 65', () => {
+  it('level 1 → 5 (прыжок): 24 free points, hpMax 65', () => {
     const r = applyLevelUp({ character: base, newLevel: 5, levelTable });
     expect(r.character.str).toBe(3);
     expect(r.character.hpMax).toBe(65);
-    expect(r.character.statPoints).toBe(48);
+    expect(r.character.statPoints).toBe(24);
     expect(r.character.level).toBe(5);
   });
 

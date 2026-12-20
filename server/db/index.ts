@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Database from 'better-sqlite3';
 import { displayStandingFromProgress } from '../game/entities/standing';
+import { CREATION_POINTS } from '../game/entities/character';
+import { STAT_POINTS_PER_LEVEL } from '../game/battle/formulas';
 
 // Tables that carried the single-character constraints before v0.4.
 const LEGACY_TABLES = [
@@ -176,16 +178,45 @@ export function openDb(dbFile: string): Database.Database {
       db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v08_migrated', '1')").run();
     }
   }
-  // v1.49: stat points per level rose from 5 to 12. Existing saves already
-  // received the old v0.8 grant, so top up the difference once; the free pool
-  // lets players keep their current spread or respec into it.
+  // v1.52: the v1.49 7/level top-up is rolled back once for existing saves;
+  // the per-level stat grant is 6 now and no top-up is issued on new saves.
   {
     const done = db
-      .prepare("SELECT value FROM meta WHERE key = 'stat_points_v149_migrated'")
+      .prepare("SELECT value FROM meta WHERE key = 'stat_points_v149_rolled_back'")
       .get() as { value: string } | undefined;
     if (!done) {
-      db.exec('UPDATE characters SET stat_points = stat_points + 7 * MAX(0, level - 1)');
-      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v149_migrated', '1')").run();
+      const granted = db
+        .prepare("SELECT value FROM meta WHERE key = 'stat_points_v149_migrated'")
+        .get() as { value: string } | undefined;
+      if (granted) {
+        db.exec(
+          'UPDATE characters SET stat_points = MAX(0, stat_points - 7 * MAX(0, level - 1))',
+        );
+      }
+      db.prepare(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v149_rolled_back', '1')",
+      ).run();
+    }
+  }
+  // v1.52: the per-level stat grant is 6. Existing saves leveled under the old
+  // 5/level rate are topped up once to creation + 6 x (level - 1); characters
+  // already above that budget keep what they have.
+  {
+    const done = db
+      .prepare("SELECT value FROM meta WHERE key = 'stat_points_v152_migrated'")
+      .get() as { value: string } | undefined;
+    if (!done) {
+      db.exec(
+        `UPDATE characters
+            SET stat_points = stat_points
+              + (${CREATION_POINTS} + ${STAT_POINTS_PER_LEVEL} * MAX(0, level - 1))
+              - (str + agi + int + end + per + intel + stat_points)
+          WHERE str + agi + int + end + per + intel + stat_points
+              < ${CREATION_POINTS} + ${STAT_POINTS_PER_LEVEL} * MAX(0, level - 1)`,
+      );
+      db.prepare(
+        "INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v152_migrated', '1')",
+      ).run();
     }
   }
   // v0.23: existing saves predate the backpack slot. Give every character

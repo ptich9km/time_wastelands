@@ -7,6 +7,7 @@ import {
   armorCoverageText,
   damageDeltaText,
   itemStatsText,
+  isOverLevel,
   requiredLevel,
   statBuffed,
   statDebuffed,
@@ -108,7 +109,7 @@ import {
  * @property {InventoryEntry[]} items
  * @property {Record<string, { inventoryId: number }>} equipped
  * @property {any} [armorSets]
- * @property {{ money: number }} [character]
+ * @property {{ money: number, level?: number }} [character]
  * @property {InventoryCapacity} [capacity]
  * @property {{ available?: boolean, canDismantle?: boolean, repairResources?: { itemId: string, qty: number, item?: { nameKey: string } }[] }} [workshop]
  * @property {any} [setBonuses]
@@ -954,6 +955,7 @@ function mountInventory(host, options, embedded) {
   }
 
   function renderAll() {
+    const playerLevel = Number(state.character?.level ?? 0);
     // Equipment slots panel.
     slotsEl.replaceChildren();
     for (const slot of SLOT_ORDER) {
@@ -968,6 +970,7 @@ function mountInventory(host, options, embedded) {
       if (eq) {
         const entry = itemByInventoryId(eq.inventoryId);
         if (entry) {
+          if (isOverLevel(entry.item, playerLevel)) cell.classList.add('item-over-level');
           const icon = itemIcon(entry.item, '❓', 'equip-slot-icon item-icon');
           const name = document.createElement('span');
           name.className = 'equip-slot-name';
@@ -1021,6 +1024,7 @@ function mountInventory(host, options, embedded) {
       const card = document.createElement('div');
       card.className = 'inv-item';
       if (entry.equippedSlot) card.classList.add('equipped');
+      if (isOverLevel(entry.item, playerLevel)) card.classList.add('item-over-level');
       if (entry.quality) card.dataset.quality = entry.quality;
       if (entry.item?.type) card.dataset.itemType = entry.item.type;
       card.dataset.inventoryId = String(entry.inventoryId);

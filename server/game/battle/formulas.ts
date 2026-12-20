@@ -555,8 +555,8 @@ export interface LevelableCharacter {
   statPoints: number;
 }
 
-/** TZ gives distributable stat points per level; 12/level reaches the level-22 reference budget. */
-export const STAT_POINTS_PER_LEVEL = 12;
+/** Free stat points per level; 6/level gives 138 total at level 22. */
+export const STAT_POINTS_PER_LEVEL = 6;
 
 export function applyLevelUp(params: {
   character: LevelableCharacter;

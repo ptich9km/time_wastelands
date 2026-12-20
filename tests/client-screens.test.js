@@ -2130,6 +2130,29 @@ describe('craft screen with real-time jobs', () => {
     );
   });
 
+  it('keeps a one-shot timed job visible after its blueprint recipe disappears', async () => {
+    const readyJob = jobFixture({
+      recipeId: 'craft_consumed_blueprint',
+      ready: true,
+      finishesAt: new Date(Date.now() - 1000).toISOString(),
+      remainingMs: 0,
+    });
+    mockCraftLoad({ recipes: [], activeJob: readyJob });
+    renderCraft(root, { onBack: vi.fn() });
+    await settle();
+
+    const banner = root.querySelector('.craft-job-banner');
+    expect(banner).not.toBeNull();
+    expect(banner.querySelector('.craft-job-detached')).not.toBeNull();
+    expect(banner.querySelector('.craft-job-output-name').textContent).toBe(
+      t('ui.craft.job.output', { name: t('item.ammo_light.name'), qty: 2 }),
+    );
+    expect(banner.querySelector('.craft-job-hint').textContent).toBe(
+      t('ui.craft.job.one_shot_hint'),
+    );
+    expect(banner.querySelector('.craft-job .craft-btn').disabled).toBe(false);
+  });
+
   it('keeps recipes collapsed until the summary is clicked', async () => {
     mockCraftLoad({ recipes: [CRAFT_AMMO], activeJob: null });
     renderCraft(root, { onBack: vi.fn() });

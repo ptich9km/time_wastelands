@@ -201,7 +201,7 @@ describe('v0.4 starting stat allocation', () => {
     // v0.8: stats stay; the level-up grants points to spend manually.
     expect([up.character.str, up.character.agi, up.character.int, up.character.end])
       .toEqual([1, 6, 4, 1]);
-    expect(up.character.statPoints).toBe(12);
+    expect(up.character.statPoints).toBe(6);
     // The reference build still lands exactly on the table row.
     const base = applyLevelUp({
       character: { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0 },

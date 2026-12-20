@@ -150,13 +150,13 @@ describe('v1.49 progression curve, missions and cap', () => {
 });
 
 describe('v1.49 real stat budget and paid respec', () => {
-  it('reaches the level-22 stat budget with the raised per-level grant', () => {
+  it('grants six stat points per level (138 total at level 22)', () => {
     const base = {
       str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0,
       hp: 65, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0,
     };
     const result = applyLevelUp({ character: base, newLevel: 22, levelTable: gameData.levelTable });
-    expect(result.character.statPoints).toBe(12 * 21);
+    expect(result.character.statPoints).toBe(6 * 21);
     expect(STAT_MAX).toBe(50);
   });
 

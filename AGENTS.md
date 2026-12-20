@@ -52,6 +52,13 @@ changes it:
    resource shelves, faction armor, all missing gear scrolls/recipes and the
    library/faction/lab/office/store catalogs; run
    `scripts/gen-notebook-blueprints.py` afterwards for new sketches/scroll pages.
+7. **Stat growth is a signature feature: 6 free stat points per level.** A
+   character starts with `CREATION_POINTS = 12` stats at creation and gains
+   exactly `STAT_POINTS_PER_LEVEL = 6` free stat points per level (`applyLevelUp`
+   in `server/game/battle/formulas.ts`); `STAT_MAX = 50`. Total at level 22 is
+   12 + 6 × 21 = 138 points. Do not change this rate, do not reintroduce 12 or
+   5 points per level, and do not advise raising it unless the user explicitly
+   asks — 6/level is the intended balance and build-choice constraint.
 
 ## Journal and memory
 

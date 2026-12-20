@@ -91,7 +91,7 @@ describe('v0.96 leaderboard screen', () => {
     expect(rows[0].querySelector('.leaderboard-rank').textContent).toBe('#1');
     expect(rows[0].querySelector('.leaderboard-name').textContent).toBe('Альфа');
     expect(rows[0].querySelector('.leaderboard-points').textContent).toBe(
-      t('ui.leaderboard.points.experience', { n: '12,345' }),
+      t('ui.leaderboard.points.experience', { n: (12345).toLocaleString() }),
     );
     expect(rows[0].getAttribute('title')).toContain(t('ui.leaderboard.detail.kills', {
       kills: 4,

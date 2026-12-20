@@ -7,7 +7,7 @@
 import { getBank, getInventory, depositBankItem, withdrawBankItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
-import { itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
+import { isOverLevel, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 
 /** @type {Record<string, string>} */
 const QUALITY_COLORS = {
@@ -124,6 +124,7 @@ export async function renderBank(root, options = {}) {
   let selected = null;
   let bankSearch = '';
   let bankFilter = 'all';
+  let playerLevel = 0;
 
   async function load() {
     const [bankRes, invRes] = await Promise.all([getBank(), getInventory()]);
@@ -133,7 +134,10 @@ export async function renderBank(root, options = {}) {
     }
     if (invRes.status === 200) inventory = invRes.data.items ?? [];
     bank = bankRes.data.bank ?? [];
-    if (bankRes.data.character) options.onCharacterUpdated?.(bankRes.data.character);
+    if (bankRes.data.character) {
+      playerLevel = Number(bankRes.data.character.level ?? playerLevel);
+      options.onCharacterUpdated?.(bankRes.data.character);
+    }
     // Keep the selection alive across a reload, drop it when the row is gone.
     const current = selected;
     if (current?.side === 'bank') {
@@ -170,6 +174,7 @@ export async function renderBank(root, options = {}) {
     const el = document.createElement('button');
     el.type = 'button';
     el.className = 'inv-item';
+    if (isOverLevel(entry.item, playerLevel)) el.classList.add('item-over-level');
     if (entry.quality) el.dataset.quality = entry.quality;
     if (entry.item?.type) el.dataset.itemType = entry.item.type;
     el.setAttribute('aria-label', itemLabel(entry));

@@ -147,7 +147,8 @@ describe('v1.49 quest abandon UI', () => {
 });
 
 describe('v1.49 character respec buttons', () => {
-  it('renders costed stats/perks respec buttons and calls the API', async () => {
+  it('renders the respec menu and calls the API after confirmation', async () => {
+    document.querySelector('.char-respec-overlay')?.remove();
     const character = {
       id: 1, name: 'Лёша', gender: 'male', level: 5, xp: 0, xpNext: 3000,
       hp_current: 75, hp_max: 75, ap_max: 21, psi_max: 0, psi_current: 0,
@@ -163,8 +164,12 @@ describe('v1.49 character respec buttons', () => {
     await settle();
     const stats = root.querySelector('.char-respec-btn[data-respec="stats"]');
     const perks = root.querySelector('.char-respec-btn[data-respec="perks"]');
-    expect(stats?.textContent).toContain('250');
-    expect(perks?.textContent).toContain('250');
+    expect(stats).not.toBeNull();
+    expect(perks).not.toBeNull();
+    expect(stats?.title).toContain('250');
+    expect(perks?.title).toContain('250');
+    expect(stats?.querySelector('img.char-respec-icon')).not.toBeNull();
+    expect(root.querySelector('.char-respec-menu')).toBeNull();
     stats.click();
     await settle();
     expect(api.respecCharacter).toHaveBeenCalledWith('stats');

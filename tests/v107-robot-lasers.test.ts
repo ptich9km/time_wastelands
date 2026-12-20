@@ -122,7 +122,10 @@ describe('v1.07 robot laser data', () => {
     const laserOf = (id: string) => byId.get(id)!.abilities.find((a) => a.kind === 'laser')!;
     expect(laserOf('robot_stm32').pierce).toBe(true);
     expect(laserOf('robot_integral').width).toBeGreaterThan(0);
-    expect(laserOf('robot_integral').chargeRounds).toBeGreaterThan(1);
+    for (const robot of mobs.filter((entry) => entry.tags.includes('robot'))) {
+      const laser = robot.abilities.find((a) => a.kind === 'laser');
+      if (laser) expect(laser.chargeRounds, robot.id).toBe(1);
+    }
     expect(laserOf('robot_orange_pi').markTarget).toBe(true);
     expect(laserOf('robot_raspberry_pi').range).toBeGreaterThan(laserOf('robot_arduino').range);
   });
@@ -218,6 +221,40 @@ describe('v1.07 robot laser telegraph and resolution', () => {
       }
     }
     expect(lockedAgain).toBe(true);
+  });
+
+  it('keeps Integral laser visible for one turn and fires on the next', () => {
+    let state = makeState([player(), mob('robot_integral')]);
+    state = enemyTurn(state); // round 1: telegraph
+    expect(state.participants.find((p) => p.id === 'mob_1')!.pendingAbility).toMatchObject({
+      shape: 'line',
+    });
+    expect(state.participants.find((p) => p.id === 'player')!.hp).toBe(500);
+    state = enemyTurn(state); // round 2: beam fires
+    expect(state.participants.find((p) => p.id === 'mob_1')!.pendingAbility).toBeUndefined();
+    expect(state.participants.find((p) => p.id === 'player')!.hp).toBeLessThan(500);
+  });
+
+  it('aimed shot telegraphs and damages the whole line', () => {
+    const front = player({ id: 'player', hex: { q: 3, r: 2 } });
+    const back = player({ id: 'player_2', refId: '2', hex: { q: 1, r: 2 } });
+    const shooter = mob('bandit_shooter', { hex: { q: 5, r: 2 } });
+    const first = enemyTurn(makeState([front, back, shooter]));
+    const pending = first.participants.find((p) => p.id === 'mob_1')!.pendingAbility;
+    expect(pending?.shape).toBe('line');
+    expect(pending?.axis.map((h) => `${h.q},${h.r}`)).toEqual([
+      '4,2',
+      '3,2',
+      '2,2',
+      '1,2',
+      '0,2',
+    ]);
+    expect(first.participants.find((p) => p.id === 'player')!.hp).toBe(500);
+    expect(first.participants.find((p) => p.id === 'player_2')!.hp).toBe(500);
+
+    const second = enemyTurn(first);
+    expect(second.participants.find((p) => p.id === 'player')!.hp).toBeLessThan(500);
+    expect(second.participants.find((p) => p.id === 'player_2')!.hp).toBeLessThan(500);
   });
 
   it('caps active laser telegraphs from one side to two', () => {

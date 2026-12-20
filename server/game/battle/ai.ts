@@ -298,27 +298,29 @@ export function decideMobAction(params: {
       : ability.kind === 'rally_allies'
         ? mob
         : player;
-    if (ability.kind === 'laser') {
-      const laserPath = buildLaserPath({
+    if (ability.kind === 'laser' || ability.kind === 'aimed_shot') {
+      // Aimed shots use a full-range line: the telegraph and the hit area cover
+      // every hex from the shooter to the end of the shot, not just the target.
+      const linePath = buildLaserPath({
         from: mob.hex,
         to: target.hex,
         range: ability.range,
-        width: ability.width,
-        pierce: ability.pierce,
+        width: ability.kind === 'laser' ? ability.width : 0,
+        pierce: ability.kind === 'aimed_shot' ? true : ability.pierce,
         obstacles,
         mapWidth,
         mapHeight,
       });
-      if (laserPath.axis.length > 0) {
+      if (linePath.axis.length > 0) {
         return {
           type: 'telegraph',
           abilityId: ability.id,
           targetId: target.id,
           targetHex: { ...target.hex },
           shape: 'line',
-          path: laserPath.path,
-          axis: laserPath.axis,
-          width: ability.width,
+          path: linePath.path,
+          axis: linePath.axis,
+          width: ability.kind === 'laser' ? ability.width : 0,
         };
       }
     } else {

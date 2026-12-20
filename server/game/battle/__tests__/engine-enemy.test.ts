@@ -124,10 +124,10 @@ describe('runEnemyTurn: aggressive mobs', () => {
     expect(newState.healLimit.current).toBe(63); // 50 + 13
     expect(newState.phase).toBe('player_turn');
     expect(newState.currentActorId).toBe('player');
-    expect(logEntries.map((e) => e.type)).toEqual(['hit', 'info', 'system']);
+    expect(logEntries.map((e) => e.type)).toEqual(['hit', 'system']);
     expect(logEntries[0].actor).toBe('mob_1');
-    // No AP left for a second attack: the mob waits out the rest of its turn.
-    expect(logEntries[1].text).toContain('выжидает');
+    // Leftover AP after the strike must not add a misleading "waits" line.
+    expect(logEntries.some((e) => e.text.includes('выжидает'))).toBe(false);
   });
 
   it('1 моб далеко (distance 5, ap 12) → 3 move, дистанция −3', () => {
@@ -224,8 +224,13 @@ describe('runEnemyTurn: telegraphed abilities', () => {
     expect(queued.newState.phase).toBe('player_turn');
 
     const nextTurn = { ...queued.newState, phase: 'enemy_turn' as const };
-    const resolved = run(nextTurn, [0, 0, 0.99]);
+    const resolved = run(nextTurn, [0.99, 0.99, 0.99, 0.99]);
+    // Two unarmoured players would take at most 18 * 1.4 * 2 = 50 from slam.
     expect(playerOf(resolved.newState).hp).toBeLessThan(65);
+    const slamHit = resolved.logEntries.find(
+      (entry) => entry.type === 'hit' && entry.meta?.abilityId === 'slam',
+    );
+    expect(slamHit?.meta?.damage).toBe(50);
     expect(
       playerOf(resolved.newState).effects.some((e) => e.kind === 'bleed'),
     ).toBe(true);
