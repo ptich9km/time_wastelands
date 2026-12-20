@@ -15,6 +15,7 @@ import { itemIcon } from '../icons.js';
 const MISSION_ERRORS = new Set([
   'not_found',
   'level',
+  'profession',
   'rank',
   'cooldown',
   'not_in_location',

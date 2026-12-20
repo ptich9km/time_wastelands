@@ -39,13 +39,22 @@ export function missionRoomMobIds(params: {
   if (!room) return [];
   if (!mission.randomized) return [...room.mobIds];
   const level = Math.max(1, Math.min(22, mission.minLevel));
-  const pool = gameData.mobs.mobs.filter((mob) => mob.level === level);
+  // v1.49: high-level generated missions used to draw from a single exact
+  // level and felt monotonous. Allow neighbouring levels (±1 clamped), with the
+  // exact-level mobs weighted twice so the band still dominates.
+  const expanded: Mob[] = [];
+  for (const mob of gameData.mobs.mobs) {
+    if (mob.level === level) expanded.push(mob, mob);
+    else if (Math.abs(mob.level - level) === 1) expanded.push(mob);
+  }
+  const pool = expanded.length > 0 ? expanded : gameData.mobs.mobs.filter((mob) => mob.level === level);
   if (pool.length === 0) return [...room.mobIds];
+  const uniquePool = [...new Set(pool)];
   const maxMobs = Math.max(1, params.maxMobs ?? 5);
-  const singlePool = pool.length === 1;
+  const singlePool = uniquePool.length === 1;
   const maxCount = Math.min(
     maxMobs,
-    singlePool ? 3 : Math.min(4, 1 + Math.ceil(level / 7)),
+    singlePool ? 3 : Math.min(5, 2 + Math.ceil(level / 6)),
   );
   const rng = mulberry32(
     hashString(`${mission.id}|${runId}|${roomIndex}|${level}`),
@@ -59,7 +68,7 @@ export function missionRoomMobIds(params: {
   if (
     target &&
     roomIndex === mission.rooms.length - 1 &&
-    pool.some((mob) => mob.id === target)
+    uniquePool.some((mob) => mob.id === target)
   ) {
     picks.push(target);
   }

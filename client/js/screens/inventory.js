@@ -1,6 +1,6 @@
 // Stage 4b: inventory screen — equipment slots, item grid, detail panel.
 
-import { getInventory, equipItem, unequipItem, repairItem, dropItem, dismantleItem, useItem } from '../api.js';
+import { getInventory, equipItem, unequipItem, repairItem, dropItem, discardBoundItem, dismantleItem, useItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon, panelIcon } from '../icons.js';
 import {
@@ -731,6 +731,12 @@ function mountInventory(host, options, embedded) {
       note.textContent = t('ui.inventory.detail.upgrades_workshop');
       detailEl.append(note);
     }
+    if (item.type === 'weapon' || item.type === 'armor') {
+      const warning = document.createElement('p');
+      warning.className = 'inv-detail-note inv-repair-warning';
+      warning.textContent = t('ui.inventory.detail.repair_warning');
+      detailEl.append(warning);
+    }
 
     const currentInventoryId = entry.inventoryId;
     /** @param {() => Promise<any>} action */
@@ -838,6 +844,37 @@ function mountInventory(host, options, embedded) {
     dropBtn.append(dropLabel);
     const bound =
       item.tags?.includes('bound') === true || Boolean(entry.boundTo);
+    /** @type {HTMLButtonElement | null} */
+    let boundRetireBtn = null;
+    if (bound && !isEquipped) {
+      const retireBtn = document.createElement('button');
+      boundRetireBtn = retireBtn;
+      retireBtn.className = 'clean-btn inv-bound-retire';
+      retireBtn.textContent = t('ui.inventory.button.destroy_bound');
+      let confirming = false;
+      retireBtn.addEventListener('click', async () => {
+        if (!confirming) {
+          confirming = true;
+          retireBtn.textContent = t('ui.inventory.button.destroy_bound_confirm');
+          return;
+        }
+        const res = await discardBoundItem(entry.inventoryId);
+        if (res.status === 200) {
+          state = {
+            ...state,
+            items: res.data.inventory ?? state.items,
+            equipped: res.data.equipped ?? state.equipped,
+            capacity: res.data.capacity ?? state.capacity,
+            setBonuses: res.data.setBonuses ?? state.setBonuses,
+          };
+          options.onChanged?.(state);
+          renderAll();
+        } else {
+          const code = res.data?.error ?? 'not_found';
+          errorEl.textContent = t(`ui.inventory.error.${code}`);
+        }
+      });
+    }
     dropBtn.disabled = isEquipped || bound;
     if (isEquipped) dropBtn.title = t('ui.inventory.error.equipped');
     else if (bound) dropBtn.title = t('ui.inventory.error.bound');
@@ -911,6 +948,7 @@ function mountInventory(host, options, embedded) {
     const btnRow = document.createElement('div');
     btnRow.className = 'screen-buttons';
     if (equipBtn) btnRow.append(equipBtn);
+    if (boundRetireBtn) btnRow.append(boundRetireBtn);
     btnRow.append(dropRow, dismantleBtn);
     actionsMount.append(btnRow);
   }

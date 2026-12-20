@@ -8,10 +8,70 @@
       "price": 5
     },
     {
+      "id": "big_medkit_bundle",
+      "itemId": "big_medkit",
+      "qty": 1,
+      "price": 12
+    },
+    {
+      "id": "large_medkit_bundle",
+      "itemId": "large_medkit",
+      "qty": 1,
+      "price": 8
+    },
+    {
+      "id": "bandage_bundle",
+      "itemId": "bandage",
+      "qty": 5,
+      "price": 3
+    },
+    {
+      "id": "ammo_light_bundle",
+      "itemId": "ammo_light",
+      "qty": 2,
+      "price": 4
+    },
+    {
       "id": "ammo_medium_bundle",
       "itemId": "ammo_medium",
       "qty": 2,
       "price": 8
+    },
+    {
+      "id": "ammo_heavy_bundle",
+      "itemId": "ammo_heavy",
+      "qty": 2,
+      "price": 10
+    },
+    {
+      "id": "ammo_ap_bundle",
+      "itemId": "ammo_ap",
+      "qty": 1,
+      "price": 15
+    },
+    {
+      "id": "ammo_incendiary_bundle",
+      "itemId": "ammo_incendiary",
+      "qty": 1,
+      "price": 12
+    },
+    {
+      "id": "ammo_flare_bundle",
+      "itemId": "ammo_flare",
+      "qty": 3,
+      "price": 4
+    },
+    {
+      "id": "ammo_rail_bundle",
+      "itemId": "ammo_rail",
+      "qty": 1,
+      "price": 12
+    },
+    {
+      "id": "ammo_energy_bundle",
+      "itemId": "ammo_energy",
+      "qty": 1,
+      "price": 12
     },
     {
       "id": "stimpack_bundle",
@@ -24,6 +84,18 @@
       "itemId": "super_stimpack",
       "qty": 1,
       "price": 20
+    },
+    {
+      "id": "stimulant_bundle",
+      "itemId": "stimulant",
+      "qty": 1,
+      "price": 14
+    },
+    {
+      "id": "combat_stim_bundle",
+      "itemId": "combat_stim",
+      "qty": 2,
+      "price": 10
     }
   ]
 }

@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import type { QuestObjective, QuestObjectiveType } from '../schemas/quests';
 import { getCharacter } from '../game/entities/character';
 import {
+  abandonQuest,
   claimQuest,
   getAvailableQuests,
   resolvedObjectives,
@@ -264,6 +265,20 @@ export async function questRoutes(app: FastifyInstance): Promise<void> {
     // are what the quest log renders, the same shape GET /api/quests returns.
     const entries = serialize(app);
     return { quests: entries, ...group(entries) };
+  });
+
+
+  app.post<{ Body: unknown }>('/api/quests/abandon', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) {
+      return reply.status(404).send({ error: 'no_character' });
+    }
+    const body = (req.body ?? {}) as { questId?: unknown };
+    const questId = typeof body.questId === 'string' ? body.questId : '';
+    const result = abandonQuest(app.db, questId, app.gameData.quests.quests);
+    if (!result.ok) return reply.status(400).send({ error: result.error });
+    const entries = serialize(app);
+    return { ok: true, quests: entries, ...group(entries) };
   });
 
   app.post<{ Body: unknown }>('/api/quests/claim', async (req, reply) => {

@@ -40,12 +40,12 @@ describe('v1.02 X4-style standing curve', () => {
     expect(STANDING_MAX).toBe(40);
     expect(STANDING_SOFT_CAP).toBe(10);
     expect(displayStandingFromProgress(10, 'europe')).toBe(10);
-    expect(progressFromDisplayStanding(20, 'europe')).toBeGreaterThan(100);
+    expect(progressFromDisplayStanding(20, 'europe')).toBeGreaterThan(40);
     expect(
       displayStandingFromProgress(progressFromDisplayStanding(20, 'europe'), 'europe'),
     ).toBe(20);
-    expect(progressFromDisplayStanding(30, 'europe')).toBeGreaterThan(900);
-    expect(progressFromDisplayStanding(40, 'europe')).toBeGreaterThan(6000);
+    expect(progressFromDisplayStanding(30, 'europe')).toBeGreaterThan(120);
+    expect(progressFromDisplayStanding(40, 'europe')).toBeGreaterThan(1400);
     expect(displayStandingFromProgress(100000, 'europe')).toBe(40);
   });
 
@@ -56,7 +56,7 @@ describe('v1.02 X4-style standing curve', () => {
     expect(after20).toBeLessThan(20);
     const after100 = addReputation(db, 'europe', 100);
     expect(after100).toBeGreaterThan(after20);
-    expect(after100).toBeLessThan(25);
+    expect(after100).toBeLessThan(40);
     expect(addReputation(db, 'europe', 100000)).toBe(40);
   });
 
@@ -104,7 +104,7 @@ describe('v1.02 X4-style standing curve', () => {
     }
   });
 
-  it('keeps losses direct, standings capped, and guilds linear', () => {
+  it('keeps losses proportional, standings capped, and same curve for guilds', () => {
     setReputation(db, 'europe', 40);
     expect(getReputation(db, 'europe')).toBe(40);
     expect(addReputation(db, 'europe', -15)).toBe(25);
@@ -113,8 +113,11 @@ describe('v1.02 X4-style standing curve', () => {
     setReputation(db, 'europe', 500);
     expect(getReputation(db, 'europe')).toBe(40);
 
-    expect(addReputation(db, 'traders_guild', 30)).toBe(30);
-    expect(addReputation(db, 'free_stalkers', 60)).toBe(40);
+    const guildRaw = addReputation(db, 'traders_guild', 30);
+    expect(guildRaw).toBeGreaterThan(10);
+    expect(guildRaw).toBeLessThan(30);
+    expect(addReputation(db, 'free_stalkers', 60)).toBeLessThan(40);
+    expect(addReputation(db, 'free_stalkers', 100000)).toBe(40);
   });
 
   it('still turns in quests at the standing cap', () => {

@@ -51,7 +51,7 @@ describe('v1.21 hand-in fetch quests consume required items', () => {
   it('radio_deal (rare_crystal) removes the crystal on turn-in', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    expect(startQuest(db, character, 'radio_deal', QUESTS)).toEqual({ ok: true });
+    expect(startQuest(db, character, 'radio_deal', QUESTS, { fromInterlude: true })).toEqual({ ok: true });
     onTalk(db, 'broker', QUESTS);
     onKill(db, 'bandit_scout', 3, QUESTS);
     addItem(db, 'rare_crystal', 1);
@@ -110,7 +110,7 @@ describe('v1.21 hand-in fetch quests consume required items', () => {
   it('rolls back consumption when the reward does not fit', () => {
     const db = makeDb();
     const character = getCharacter(db)!;
-    expect(startQuest(db, character, 'radio_deal', QUESTS)).toEqual({ ok: true });
+    expect(startQuest(db, character, 'radio_deal', QUESTS, { fromInterlude: true })).toEqual({ ok: true });
     onTalk(db, 'broker', QUESTS);
     onKill(db, 'bandit_scout', 3, QUESTS);
 

@@ -176,6 +176,18 @@ export function openDb(dbFile: string): Database.Database {
       db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v08_migrated', '1')").run();
     }
   }
+  // v1.49: stat points per level rose from 5 to 12. Existing saves already
+  // received the old v0.8 grant, so top up the difference once; the free pool
+  // lets players keep their current spread or respec into it.
+  {
+    const done = db
+      .prepare("SELECT value FROM meta WHERE key = 'stat_points_v149_migrated'")
+      .get() as { value: string } | undefined;
+    if (!done) {
+      db.exec('UPDATE characters SET stat_points = stat_points + 7 * MAX(0, level - 1)');
+      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('stat_points_v149_migrated', '1')").run();
+    }
+  }
   // v0.23: existing saves predate the backpack slot. Give every character
   // without one the bound starter duffel so the new pocket limit cannot lock
   // an old inventory out of crafting materials.

@@ -67,6 +67,7 @@ import {
   getMissionRunById,
   isSmartSpecialItem,
   missionSmartRewardEntries,
+  type MissionProgression,
 } from '../entities/mission';
 import { syncMilitaryRanks } from '../entities/military';
 import { sideOf, type BattleState, type BattleLogEntry, type Participant } from './state';
@@ -416,6 +417,7 @@ function rollArmorSetDrops(
   mobs: Mob[],
   sets: ArmorSet[],
   rng: () => number,
+  characterProfession?: string | null,
 ): LootReward[] {
   if (sets.length === 0) return [];
   const drops: LootReward[] = [];
@@ -435,7 +437,14 @@ function rollArmorSetDrops(
     const tier = Math.min(8, Math.max(1, Math.ceil(mob.level / 3)));
     const minTier = Math.max(1, tier - 1);
     const maxTier = Math.min(8, tier + 1);
-    const pool = sets.filter((set) => set.level >= minTier && set.level <= maxTier);
+    const pool = sets.filter(
+      (set) =>
+        set.level >= minTier &&
+        set.level <= maxTier &&
+        (characterProfession === undefined ||
+          !set.profession ||
+          set.profession === characterProfession),
+    );
     if (pool.length === 0) continue;
     const set = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     const itemId = set.items[Math.floor(rng() * set.items.length)] ?? set.items[0];
@@ -458,12 +467,17 @@ export function rollRecipeDrops(
   mobs: Mob[],
   items: Item[],
   rng: () => number,
+  characterProfession?: string | null,
 ): LootReward[] {
   const scrolls = items.filter(
     (item) => item.type === 'recipe'
       && !(item.tags ?? []).includes('lab')
       && !(item.tags ?? []).some((tag) => tag.startsWith('faction:'))
-      && (item.requirements.level ?? 1) >= 5,
+      && (item.requirements.level ?? 1) >= 5
+      // v1.49: profession blueprints only drop for that profession.
+      && (characterProfession === undefined
+        ? true
+        : !item.requirements.profession || item.requirements.profession === characterProfession),
   );
   if (scrolls.length === 0) return [];
   const drops: LootReward[] = [];
@@ -662,6 +676,7 @@ function advanceMissionAfterVictory(
   rewards: BattleRewards,
   militaryRanks: MilitaryRank[],
   items: Item[],
+  progression: MissionProgression = {},
 ): void {
   const runId = state.context.missionRunId;
   if (runId === undefined) return;
@@ -689,14 +704,18 @@ function advanceMissionAfterVictory(
   }
 
   const rank = syncMilitaryRanks(db, militaryRanks).rank?.rank ?? 0;
-  const done = completeMission(db, mission, run, rank, items);
+  const done = completeMission(db, mission, run, rank, items, progression);
   if (!done.ok) return;
   log(
     t('battle.log.mission_complete', lang, {
       name: t(mission.nameKey, lang),
       money: done.rewards.money,
+      xp: done.rewards.xp,
     }),
   );
+  if (done.rewards.xp > 0) {
+    rewards.xp = (rewards.xp ?? 0) + done.rewards.xp;
+  }
   if (done.rewards.perkPoints > 0) {
     log(t('battle.log.mission_perk', lang, { points: done.rewards.perkPoints }));
   }
@@ -789,6 +808,11 @@ function syncJoinedParticipant(
       statPoints: character.stat_points,
     };
     const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
+    let capXpBonus = 0;
+    if (character.level >= maxLevel && xp > 0) {
+      capXpBonus = Math.floor(xp / 10);
+      newXp = character.xp;
+    }
     while (
       levelable.level < maxLevel &&
       newXp >= xpToNextLevel({ level: levelable.level, config: config.xp, levelTable })
@@ -818,8 +842,8 @@ function syncJoinedParticipant(
       perkBonuses.resourceQtyMult,
     );
     rewards.loot.push(
-      ...rollArmorSetDrops(state, mobs, armorSets, rng),
-      ...rollRecipeDrops(state, mobs, items, rng),
+      ...rollArmorSetDrops(state, mobs, armorSets, rng, character.profession),
+      ...rollRecipeDrops(state, mobs, items, rng, character.profession),
     );
     const streaks = loadResourceStreaks(db, character.id);
     const forced = applyResourcePity(rewards.loot, streaks);
@@ -851,6 +875,7 @@ function syncJoinedParticipant(
 
     updateCharacter(db, {
       id: character.id,
+      ...(capXpBonus > 0 ? { money: character.money + capXpBonus } : {}),
       xp: newXp,
       level: levelable.level,
       str: levelable.str,
@@ -866,8 +891,14 @@ function syncJoinedParticipant(
       stat_points: levelable.statPoints,
       psi_current: participant.psi ?? character.psi_current,
     });
-    if (participant.hp < character.hp_current && state.context.missionId === undefined) {
-      incrementSkill(db, 'armor', config.skills.armor, perkBonuses.skillGrowthMult);
+    if (participant.hp < character.hp_current) {
+      incrementSkill(
+        db,
+        'armor',
+        config.skills.armor,
+        perkBonuses.skillGrowthMult *
+          (state.context.missionId !== undefined ? 0.5 : 1),
+      );
     }
     recordPlayerMurders(db, character, state, mobs, state.context.locationId);
   } else if (state.status === 'defeat' && !isEnemy) {
@@ -1033,6 +1064,14 @@ function syncAfterBattleInternal(
       statPoints: current.stat_points,
       };
       const maxLevel = Math.max(...levelTable.levels.map((l) => l.level));
+      // v1.49: at the level cap earned XP is converted to army tags instead of
+      // disappearing into a dead counter.
+      let capXpBonus = 0;
+      if (current.level >= maxLevel && xp > 0) {
+        capXpBonus = Math.floor(xp / 10);
+        newXp = current.xp;
+        if (capXpBonus > 0) log(t('battle.log.xp_cap_money', lang, { money: capXpBonus }));
+      }
       while (
         levelable.level < maxLevel &&
         newXp >= xpToNextLevel({ level: levelable.level, config: config.xp, levelTable })
@@ -1167,8 +1206,8 @@ function syncAfterBattleInternal(
         perkBonuses.resourceQtyMult,
       );
       rewards.loot.push(
-        ...rollArmorSetDrops(state, mobs, params.armorSets ?? [], rng),
-          ...rollRecipeDrops(state, mobs, items, rng),
+        ...rollArmorSetDrops(state, mobs, params.armorSets ?? [], rng, current.profession),
+          ...rollRecipeDrops(state, mobs, items, rng, current.profession),
       );
       // Anti-dry-streak: a resource missing for three victories is forced once.
       const streaks = loadResourceStreaks(db, current.id);
@@ -1273,6 +1312,7 @@ function syncAfterBattleInternal(
 
       character = updateCharacter(db, {
         id: current.id,
+        ...(capXpBonus > 0 ? { money: current.money + capXpBonus } : {}),
         xp: newXp,
         level: levelable.level,
         str: levelable.str,
@@ -1362,6 +1402,15 @@ function syncAfterBattleInternal(
           rewards,
           params.militaryRanks ?? [],
           items,
+          {
+            levelTable,
+            xpConfig: config.xp,
+            perkBonuses,
+            professionBonuses: getCharacterProfessionBonuses(
+              db,
+              params.professions ?? [],
+            ),
+          },
         );
         syncMilitaryRanks(db, params.militaryRanks ?? []);
         if (state.context.caravanId !== undefined) {
@@ -1479,13 +1528,14 @@ function syncAfterBattleInternal(
 
     // v0.2-B3: armor is learned by taking hits — exactly one use per battle
     // in which the player lost HP, regardless of the number of hits.
-    if (
-      player &&
-      player.hp < current.hp_current &&
-      // v0.6: missions never train skills.
-      state.context.missionId === undefined
-    ) {
-      incrementSkill(db, 'armor', config.skills.armor, perkBonuses.skillGrowthMult);
+    if (player && player.hp < current.hp_current) {
+      incrementSkill(
+        db,
+        'armor',
+        config.skills.armor,
+        perkBonuses.skillGrowthMult *
+          (state.context.missionId !== undefined ? 0.5 : 1),
+      );
     }
 
     applyWear(db, player, items, config, rng);

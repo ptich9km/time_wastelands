@@ -284,20 +284,18 @@ describe('craft and trainer REST API', () => {
     const list = await app.inject({ method: 'GET', url: '/api/craft' });
     expect(list.statusCode).toBe(200);
     const training = list.json().training;
-    // v0.26 shipped 71 offers; v0.27 added the seven backpack recipes.
-    expect(training).toHaveLength(94);
+    // v1.51: training keeps only non-gear recipes; gear is one-use scrolls.
+    expect(training).toHaveLength(27);
     const ammoEntry = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light',
     );
     expect(ammoEntry).toMatchObject({ price: 25, known: false, canBuy: true });
-    const freeWeapon = training.find(
-      (entry: { recipeId: string }) => entry.recipeId === 'craft_bone_pistol',
-    );
-    expect(freeWeapon).toMatchObject({ price: 0, canBuy: true });
-    const rifleEntry = training.find(
-      (entry: { recipeId: string }) => entry.recipeId === 'craft_assault_rifle',
-    );
-    expect(rifleEntry.error).toBe('level');
+    expect(
+      training.find((entry: { recipeId: string }) => entry.recipeId === 'craft_scarecrow_coat'),
+    ).toBeUndefined();
+    expect(
+      training.find((entry: { recipeId: string }) => entry.recipeId === 'craft_assault_rifle'),
+    ).toBeUndefined();
     const knownEntryRow = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_spore_antidote',
     );

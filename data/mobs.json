@@ -64,7 +64,16 @@
         "animal",
         "rodent",
         "pack"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "scarecrow_hood",
+          "torso": "scarecrow_shirt",
+          "arms": "scarecrow_coat",
+          "legs": "scarecrow_coat"
+        }
+      }
     },
     {
       "id": "ash_dog",
@@ -129,7 +138,16 @@
         "animal",
         "dog",
         "pack"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "scarecrow_hood",
+          "torso": "scarecrow_shirt",
+          "arms": "scarecrow_coat",
+          "legs": "scarecrow_coat"
+        }
+      }
     },
     {
       "id": "spore_youth",
@@ -194,7 +212,16 @@
       "tags": [
         "spore",
         "humanoid"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "fox_vest",
+          "arms": "fox_cloak",
+          "legs": "fox_cloak"
+        }
+      }
     },
     {
       "id": "rust_digger",
@@ -258,7 +285,16 @@
       "tags": [
         "human",
         "bandit"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "drifter_cap",
+          "torso": "drifter_vest",
+          "arms": "drifter_coat",
+          "legs": "drifter_coat"
+        }
+      }
     },
     {
       "id": "rot_walker",
@@ -323,7 +359,16 @@
       "tags": [
         "spore",
         "undead"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "rat_elder",
@@ -394,7 +439,16 @@
         "animal",
         "rodent",
         "elite_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "bandit_scout",
@@ -474,7 +528,16 @@
       "tags": [
         "human",
         "bandit"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "drifter_cap",
+          "torso": "drifter_vest",
+          "arms": "drifter_coat",
+          "legs": "drifter_coat"
+        }
+      }
     },
     {
       "id": "bandit_brute",
@@ -561,7 +624,16 @@
         "human",
         "bandit",
         "elite_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "nomad_mask",
+          "torso": "nomad_vest",
+          "arms": "nomad_coat",
+          "legs": "nomad_trousers"
+        }
+      }
     },
     {
       "id": "bandit_shooter",
@@ -665,7 +737,16 @@
         "human",
         "bandit",
         "ranged"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "nomad_mask",
+          "torso": "nomad_vest",
+          "arms": "nomad_coat",
+          "legs": "nomad_trousers"
+        }
+      }
     },
     {
       "id": "spore_shooter",
@@ -731,7 +812,16 @@
         "spore",
         "humanoid",
         "ranged"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "spore_hound",
@@ -802,7 +892,16 @@
         "spore",
         "animal",
         "elite_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "spore_priest",
@@ -933,7 +1032,16 @@
         "spore",
         "humanoid",
         "elite_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "rust_hulk",
@@ -1040,7 +1148,16 @@
         "spore",
         "mutant",
         "boss_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "gray_widow",
@@ -1104,7 +1221,16 @@
       "tags": [
         "spore",
         "insect"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "cave_bat",
@@ -1167,7 +1293,16 @@
       "tags": [
         "animal",
         "flying"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "spore_wolf",
@@ -1230,7 +1365,16 @@
       "tags": [
         "animal",
         "spore"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "mutated_bear",
@@ -1308,7 +1452,16 @@
         "animal",
         "bear",
         "elite_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "marauder",
@@ -1411,7 +1564,16 @@
       "tags": [
         "human",
         "bandit"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "nomad_mask",
+          "torso": "nomad_vest",
+          "arms": "nomad_coat",
+          "legs": "nomad_trousers"
+        }
+      }
     },
     {
       "id": "cultist",
@@ -1483,7 +1645,16 @@
         "human",
         "cultist",
         "spore"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "bandit_leader",
@@ -1602,7 +1773,16 @@
         "bandit",
         "elite_candidate",
         "boss_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "caravaner_cap",
+          "torso": "caravaner_vest",
+          "arms": "caravaner_coat",
+          "legs": "caravaner_trousers"
+        }
+      }
     },
     {
       "id": "spore_shaman",
@@ -1698,7 +1878,16 @@
       "tags": [
         "spore",
         "humanoid"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "spore_brute",
@@ -1769,7 +1958,16 @@
       "tags": [
         "spore",
         "mutant"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "spore_titan",
@@ -1848,7 +2046,16 @@
         "mutant",
         "boss_candidate",
         "elite_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "scout_hood",
+          "torso": "scout_vest",
+          "arms": "scout_jacket",
+          "legs": "scout_jacket"
+        }
+      }
     },
     {
       "id": "plague_hound",
@@ -1911,7 +2118,16 @@
       "tags": [
         "animal",
         "spore"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "shade_hood",
+          "torso": "shade_vest",
+          "arms": "shade_cloak",
+          "legs": "shade_cloak"
+        }
+      }
     },
     {
       "id": "robot_arduino",
@@ -1999,7 +2215,16 @@
         "robot",
         "construct",
         "diy"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "robot_stm32",
@@ -2087,7 +2312,16 @@
         "robot",
         "construct",
         "diy"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "robot_repka_pi",
@@ -2175,7 +2409,16 @@
         "robot",
         "construct",
         "diy"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "robot_orange_pi",
@@ -2263,7 +2506,16 @@
         "robot",
         "construct",
         "diy"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "robot_raspberry_pi",
@@ -2351,7 +2603,16 @@
         "robot",
         "construct",
         "diy"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "robot_integral",
@@ -2439,7 +2700,16 @@
         "robot",
         "construct",
         "diy"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "bandit_veteran",
@@ -2533,6 +2803,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "soldier_helmet",
+          "torso": "soldier_vest",
+          "arms": "soldier_coat",
+          "legs": "soldier_trousers"
+        }
       }
     },
     {
@@ -2621,7 +2900,16 @@
         "human",
         "bandit",
         "ranged"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "soldier_helmet",
+          "torso": "soldier_vest",
+          "arms": "soldier_coat",
+          "legs": "soldier_trousers"
+        }
+      }
     },
     {
       "id": "spore_horror",
@@ -2713,7 +3001,16 @@
       "tags": [
         "spore",
         "undead"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "scout_hood",
+          "torso": "scout_vest",
+          "arms": "scout_jacket",
+          "legs": "scout_jacket"
+        }
+      }
     },
     {
       "id": "dire_wolf",
@@ -2802,7 +3099,16 @@
       "tags": [
         "animal",
         "spore"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "scout_hood",
+          "torso": "scout_vest",
+          "arms": "scout_jacket",
+          "legs": "scout_jacket"
+        }
+      }
     },
     {
       "id": "robot_guardian",
@@ -2914,14 +3220,23 @@
       "tags": [
         "robot",
         "construct"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "assault_helmet",
+          "torso": "assault_vest",
+          "arms": "assault_coat",
+          "legs": "assault_trousers"
+        }
+      }
     },
     {
       "id": "spore_reaper",
       "nameKey": "mob.spore_reaper.name",
       "descriptionKey": "mob.spore_reaper.desc",
       "level": 12,
-      "hp": 460,
+      "hp": 383,
       "stats": {
         "str": 22,
         "agi": 20,
@@ -2931,8 +3246,8 @@
         "intel": 17
       },
       "attack": {
-        "min": 36,
-        "max": 54,
+        "min": 27,
+        "max": 45,
         "pen": 39,
         "range": 1,
         "damageType": "radiation"
@@ -3013,6 +3328,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ghillie_hood",
+          "torso": "ghillie_vest",
+          "arms": "ghillie_cloak",
+          "legs": "ghillie_trousers"
+        }
       }
     },
     {
@@ -3020,7 +3344,7 @@
       "nameKey": "mob.mutant_wolf.name",
       "descriptionKey": "mob.mutant_wolf.desc",
       "level": 12,
-      "hp": 460,
+      "hp": 383,
       "stats": {
         "str": 22,
         "agi": 20,
@@ -3030,8 +3354,8 @@
         "intel": 17
       },
       "attack": {
-        "min": 36,
-        "max": 54,
+        "min": 27,
+        "max": 45,
         "pen": 39,
         "range": 1
       },
@@ -3102,14 +3426,23 @@
       "tags": [
         "animal",
         "spore"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ghillie_hood",
+          "torso": "ghillie_vest",
+          "arms": "ghillie_cloak",
+          "legs": "ghillie_trousers"
+        }
+      }
     },
     {
       "id": "bandit_warlord",
       "nameKey": "mob.bandit_warlord.name",
       "descriptionKey": "mob.bandit_warlord.desc",
       "level": 14,
-      "hp": 600,
+      "hp": 447,
       "stats": {
         "str": 24,
         "agi": 22,
@@ -3119,8 +3452,8 @@
         "intel": 19
       },
       "attack": {
-        "min": 44,
-        "max": 66,
+        "min": 25,
+        "max": 48,
         "pen": 43,
         "range": 1
       },
@@ -3213,6 +3546,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "operator_helmet",
+          "torso": "operator_vest",
+          "arms": "operator_jacket",
+          "legs": "operator_trousers"
+        }
       }
     },
     {
@@ -3220,7 +3562,7 @@
       "nameKey": "mob.robot_war_machine.name",
       "descriptionKey": "mob.robot_war_machine.desc",
       "level": 14,
-      "hp": 600,
+      "hp": 447,
       "stats": {
         "str": 24,
         "agi": 22,
@@ -3230,8 +3572,8 @@
         "intel": 19
       },
       "attack": {
-        "min": 44,
-        "max": 66,
+        "min": 25,
+        "max": 48,
         "pen": 43,
         "range": 1,
         "damageType": "energy"
@@ -3332,6 +3674,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ironclad_helmet",
+          "torso": "ironclad_vest",
+          "arms": "ironclad_coat",
+          "legs": "ironclad_trousers"
+        }
       }
     },
     {
@@ -3339,7 +3690,7 @@
       "nameKey": "mob.bear_alpha.name",
       "descriptionKey": "mob.bear_alpha.desc",
       "level": 15,
-      "hp": 670,
+      "hp": 478,
       "stats": {
         "str": 25,
         "agi": 23,
@@ -3349,8 +3700,8 @@
         "intel": 20
       },
       "attack": {
-        "min": 48,
-        "max": 72,
+        "min": 25,
+        "max": 50,
         "pen": 45,
         "range": 1
       },
@@ -3430,6 +3781,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "pathfinder_hood",
+          "torso": "pathfinder_vest",
+          "arms": "pathfinder_cloak",
+          "legs": "pathfinder_trousers"
+        }
       }
     },
     {
@@ -3437,7 +3797,7 @@
       "nameKey": "mob.spore_colossus.name",
       "descriptionKey": "mob.spore_colossus.desc",
       "level": 16,
-      "hp": 800,
+      "hp": 510,
       "stats": {
         "str": 26,
         "agi": 24,
@@ -3447,8 +3807,8 @@
         "intel": 21
       },
       "attack": {
-        "min": 52,
-        "max": 78,
+        "min": 24,
+        "max": 51,
         "pen": 47,
         "range": 1
       },
@@ -3546,6 +3906,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "pathfinder_hood",
+          "torso": "pathfinder_vest",
+          "arms": "pathfinder_cloak",
+          "legs": "pathfinder_trousers"
+        }
       }
     },
     {
@@ -3553,7 +3922,7 @@
       "nameKey": "mob.bandit_overlord.name",
       "descriptionKey": "mob.bandit_overlord.desc",
       "level": 18,
-      "hp": 1060,
+      "hp": 573,
       "stats": {
         "str": 28,
         "agi": 26,
@@ -3563,8 +3932,8 @@
         "intel": 23
       },
       "attack": {
-        "min": 60,
-        "max": 90,
+        "min": 23,
+        "max": 54,
         "pen": 51,
         "range": 3
       },
@@ -3656,6 +4025,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "centurion_helmet",
+          "torso": "centurion_vest",
+          "arms": "centurion_coat",
+          "legs": "centurion_trousers"
+        }
       }
     },
     {
@@ -3663,7 +4041,7 @@
       "nameKey": "mob.robot_titan.name",
       "descriptionKey": "mob.robot_titan.desc",
       "level": 18,
-      "hp": 1060,
+      "hp": 573,
       "stats": {
         "str": 28,
         "agi": 26,
@@ -3673,8 +4051,8 @@
         "intel": 23
       },
       "attack": {
-        "min": 60,
-        "max": 90,
+        "min": 23,
+        "max": 54,
         "pen": 51,
         "range": 1,
         "damageType": "energy"
@@ -3775,6 +4153,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "titan_helmet",
+          "torso": "titan_vest",
+          "arms": "titan_cuirass",
+          "legs": "titan_trousers"
+        }
       }
     },
     {
@@ -3782,7 +4169,7 @@
       "nameKey": "mob.dire_alpha.name",
       "descriptionKey": "mob.dire_alpha.desc",
       "level": 19,
-      "hp": 1190,
+      "hp": 605,
       "stats": {
         "str": 29,
         "agi": 27,
@@ -3792,8 +4179,8 @@
         "intel": 24
       },
       "attack": {
-        "min": 64,
-        "max": 96,
+        "min": 22,
+        "max": 56,
         "pen": 53,
         "range": 1
       },
@@ -3889,6 +4276,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ghost_hood",
+          "torso": "ghost_vest",
+          "arms": "ghost_cloak",
+          "legs": "ghost_trousers"
+        }
       }
     },
     {
@@ -3896,7 +4292,7 @@
       "nameKey": "mob.spore_leviathan.name",
       "descriptionKey": "mob.spore_leviathan.desc",
       "level": 20,
-      "hp": 1320,
+      "hp": 637,
       "stats": {
         "str": 30,
         "agi": 28,
@@ -3906,8 +4302,8 @@
         "intel": 25
       },
       "attack": {
-        "min": 68,
-        "max": 102,
+        "min": 21,
+        "max": 57,
         "pen": 55,
         "range": 1
       },
@@ -4005,6 +4401,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "phantom_hood",
+          "torso": "phantom_vest",
+          "arms": "phantom_cloak",
+          "legs": "phantom_trousers"
+        }
       }
     },
     {
@@ -4012,7 +4417,7 @@
       "nameKey": "mob.bandit_apex.name",
       "descriptionKey": "mob.bandit_apex.desc",
       "level": 22,
-      "hp": 1580,
+      "hp": 700,
       "stats": {
         "str": 32,
         "agi": 30,
@@ -4022,8 +4427,8 @@
         "intel": 27
       },
       "attack": {
-        "min": 76,
-        "max": 114,
+        "min": 20,
+        "max": 60,
         "pen": 59,
         "range": 1
       },
@@ -4115,6 +4520,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "prototype_helmet",
+          "torso": "prototype_vest",
+          "arms": "prototype_coat",
+          "legs": "prototype_trousers"
+        }
       }
     },
     {
@@ -4122,7 +4536,7 @@
       "nameKey": "mob.robot_annihilator.name",
       "descriptionKey": "mob.robot_annihilator.desc",
       "level": 22,
-      "hp": 1580,
+      "hp": 700,
       "stats": {
         "str": 32,
         "agi": 30,
@@ -4132,8 +4546,8 @@
         "intel": 27
       },
       "attack": {
-        "min": 76,
-        "max": 114,
+        "min": 20,
+        "max": 60,
         "pen": 59,
         "range": 3,
         "damageType": "energy"
@@ -4248,6 +4662,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "colossus_helmet",
+          "torso": "colossus_vest",
+          "arms": "colossus_armor",
+          "legs": "colossus_trousers"
+        }
       }
     },
     {
@@ -4255,7 +4678,7 @@
       "nameKey": "mob.spore_god.name",
       "descriptionKey": "mob.spore_god.desc",
       "level": 25,
-      "hp": 1970,
+      "hp": 700,
       "stats": {
         "str": 35,
         "agi": 33,
@@ -4265,8 +4688,8 @@
         "intel": 30
       },
       "attack": {
-        "min": 88,
-        "max": 132,
+        "min": 20,
+        "max": 60,
         "pen": 65,
         "range": 1
       },
@@ -4379,6 +4802,15 @@
         "dmgMult": 2,
         "xpMult": 3,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "phantom_hood",
+          "torso": "phantom_vest",
+          "arms": "phantom_cloak",
+          "legs": "phantom_trousers"
+        }
       }
     },
     {
@@ -4386,7 +4818,7 @@
       "nameKey": "mob.cinder_dog.name",
       "descriptionKey": "mob.cinder_dog.desc",
       "level": 11,
-      "hp": 390,
+      "hp": 352,
       "stats": {
         "str": 20,
         "agi": 22,
@@ -4396,8 +4828,8 @@
         "intel": 10
       },
       "attack": {
-        "min": 30,
-        "max": 45,
+        "min": 27,
+        "max": 44,
         "pen": 34,
         "range": 1
       },
@@ -4471,14 +4903,23 @@
         "animal",
         "dog",
         "pack"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ghillie_hood",
+          "torso": "ghillie_vest",
+          "arms": "ghillie_cloak",
+          "legs": "ghillie_trousers"
+        }
+      }
     },
     {
       "id": "steel_ripper",
       "nameKey": "mob.steel_ripper.name",
       "descriptionKey": "mob.steel_ripper.desc",
       "level": 13,
-      "hp": 540,
+      "hp": 400,
       "stats": {
         "str": 24,
         "agi": 14,
@@ -4488,8 +4929,8 @@
         "intel": 20
       },
       "attack": {
-        "min": 38,
-        "max": 58,
+        "min": 26,
+        "max": 47,
         "pen": 42,
         "range": 1,
         "damageType": "energy"
@@ -4583,14 +5024,23 @@
       "tags": [
         "robot",
         "construct"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ironclad_helmet",
+          "torso": "ironclad_vest",
+          "arms": "ironclad_coat",
+          "legs": "ironclad_trousers"
+        }
+      }
     },
     {
       "id": "spore_stalker",
       "nameKey": "mob.spore_stalker.name",
       "descriptionKey": "mob.spore_stalker.desc",
       "level": 17,
-      "hp": 920,
+      "hp": 542,
       "stats": {
         "str": 28,
         "agi": 24,
@@ -4600,8 +5050,8 @@
         "intel": 20
       },
       "attack": {
-        "min": 54,
-        "max": 82,
+        "min": 23,
+        "max": 53,
         "pen": 49,
         "range": 4,
         "damageType": "radiation"
@@ -4697,6 +5147,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "ghost_hood",
+          "torso": "ghost_vest",
+          "arms": "ghost_cloak",
+          "legs": "ghost_trousers"
+        }
       }
     },
     {
@@ -4704,7 +5163,7 @@
       "nameKey": "mob.rust_titan.name",
       "descriptionKey": "mob.rust_titan.desc",
       "level": 21,
-      "hp": 1450,
+      "hp": 668,
       "stats": {
         "str": 34,
         "agi": 18,
@@ -4714,8 +5173,8 @@
         "intel": 24
       },
       "attack": {
-        "min": 70,
-        "max": 104,
+        "min": 21,
+        "max": 59,
         "pen": 57,
         "range": 1,
         "damageType": "energy"
@@ -4830,6 +5289,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "eng_l21_architect_head",
+          "torso": "eng_l21_architect_torso",
+          "arms": "eng_l21_architect_jacket",
+          "legs": "eng_l21_architect_legs"
+        }
       }
     },
     {
@@ -4837,7 +5305,7 @@
       "nameKey": "mob.plague_wraith.name",
       "descriptionKey": "mob.plague_wraith.desc",
       "level": 24,
-      "hp": 1800,
+      "hp": 700,
       "stats": {
         "str": 34,
         "agi": 28,
@@ -4847,8 +5315,8 @@
         "intel": 28
       },
       "attack": {
-        "min": 82,
-        "max": 122,
+        "min": 20,
+        "max": 60,
         "pen": 62,
         "range": 2,
         "damageType": "radiation"
@@ -4943,6 +5411,15 @@
         "dmgMult": 2,
         "xpMult": 2,
         "rareChanceBonus": 0.15
+      },
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "phantom_hood",
+          "torso": "phantom_vest",
+          "arms": "phantom_cloak",
+          "legs": "phantom_trousers"
+        }
       }
     },
     {
@@ -5009,7 +5486,16 @@
         "spore",
         "mutant",
         "radiation"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "tunnel_worm",
@@ -5074,7 +5560,16 @@
         "animal",
         "worm",
         "burrow"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "fox_hood",
+          "torso": "spore_cloak",
+          "arms": "spore_cloak",
+          "legs": "spore_cloak"
+        }
+      }
     },
     {
       "id": "scrap_drone",
@@ -5170,7 +5665,16 @@
         "construct",
         "drone",
         "flying"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "bear_hood",
+          "torso": "bear_vest",
+          "arms": "bear_coat",
+          "legs": "bear_trousers"
+        }
+      }
     },
     {
       "id": "ghoul_stalker",
@@ -5243,14 +5747,23 @@
         "mutant",
         "undead",
         "humanoid"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "nomad_mask",
+          "torso": "nomad_vest",
+          "arms": "nomad_coat",
+          "legs": "nomad_trousers"
+        }
+      }
     },
     {
       "id": "hive_matriarch",
       "nameKey": "mob.hive_matriarch.name",
       "descriptionKey": "mob.hive_matriarch.desc",
       "level": 13,
-      "hp": 560,
+      "hp": 415,
       "stats": {
         "str": 24,
         "agi": 12,
@@ -5260,8 +5773,8 @@
         "intel": 14
       },
       "attack": {
-        "min": 38,
-        "max": 58,
+        "min": 26,
+        "max": 47,
         "pen": 40,
         "range": 2
       },
@@ -5351,7 +5864,16 @@
         "insect",
         "mutant",
         "boss_candidate"
-      ]
+      ],
+      "equipment": {
+        "weaponId": null,
+        "armor": {
+          "head": "operator_helmet",
+          "torso": "operator_vest",
+          "arms": "operator_jacket",
+          "legs": "operator_trousers"
+        }
+      }
     }
   ]
 }

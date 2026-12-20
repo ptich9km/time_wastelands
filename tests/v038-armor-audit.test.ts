@@ -60,8 +60,8 @@ describe('v0.38 armor uses the character gate, not the tier', () => {
       config: armorConfig,
     });
     expect(atTier).toBe(65);
-    expect(atGate).toBeLessThan(50);
-    expect(atGate).toBeGreaterThan(40);
+    expect(atGate).toBeLessThan(65);
+    expect(atGate).toBeGreaterThan(50);
   });
 
 });

@@ -773,6 +773,1146 @@
           "value": 0.15
         }
       ]
+    },
+    {
+      "id": "stalker_l6_scout",
+      "nameKey": "armor_set.stalker_l6_scout.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "stalker_l6_scout_head",
+        "stalker_l6_scout_torso",
+        "stalker_l6_scout_jacket",
+        "stalker_l6_scout_legs",
+        "stalker_l6_scout_boots"
+      ],
+      "profession": "stalker",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "dodge",
+          "value": 8
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "stalker_l9_tracker",
+      "nameKey": "armor_set.stalker_l9_tracker.name",
+      "level": 4,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "stalker_l9_tracker_head",
+        "stalker_l9_tracker_torso",
+        "stalker_l9_tracker_jacket",
+        "stalker_l9_tracker_legs",
+        "stalker_l9_tracker_boots"
+      ],
+      "profession": "stalker",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "dodge",
+          "value": 8
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "stalker_l12_ranger",
+      "nameKey": "armor_set.stalker_l12_ranger.name",
+      "level": 5,
+      "weightClass": "medium",
+      "stat": "intel",
+      "items": [
+        "stalker_l12_ranger_head",
+        "stalker_l12_ranger_torso",
+        "stalker_l12_ranger_jacket",
+        "stalker_l12_ranger_legs",
+        "stalker_l12_ranger_boots"
+      ],
+      "profession": "stalker",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "dodge",
+          "value": 8
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "stalker_l15_shadow",
+      "nameKey": "armor_set.stalker_l15_shadow.name",
+      "level": 6,
+      "weightClass": "medium",
+      "stat": "agi",
+      "items": [
+        "stalker_l15_shadow_head",
+        "stalker_l15_shadow_torso",
+        "stalker_l15_shadow_jacket",
+        "stalker_l15_shadow_legs",
+        "stalker_l15_shadow_boots"
+      ],
+      "profession": "stalker",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "dodge",
+          "value": 8
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "stalker_l18_nightowl",
+      "nameKey": "armor_set.stalker_l18_nightowl.name",
+      "level": 7,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "stalker_l18_nightowl_head",
+        "stalker_l18_nightowl_torso",
+        "stalker_l18_nightowl_jacket",
+        "stalker_l18_nightowl_legs",
+        "stalker_l18_nightowl_boots"
+      ],
+      "profession": "stalker",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "dodge",
+          "value": 8
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "stalker_l21_legend",
+      "nameKey": "armor_set.stalker_l21_legend.name",
+      "level": 8,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "stalker_l21_legend_head",
+        "stalker_l21_legend_torso",
+        "stalker_l21_legend_jacket",
+        "stalker_l21_legend_legs",
+        "stalker_l21_legend_boots"
+      ],
+      "profession": "stalker",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "dodge",
+          "value": 8
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merc_l6_contractor",
+      "nameKey": "armor_set.merc_l6_contractor.name",
+      "level": 3,
+      "weightClass": "medium",
+      "stat": "int",
+      "items": [
+        "merc_l6_contractor_head",
+        "merc_l6_contractor_torso",
+        "merc_l6_contractor_jacket",
+        "merc_l6_contractor_legs",
+        "merc_l6_contractor_boots"
+      ],
+      "profession": "mercenary",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merc_l9_legionnaire",
+      "nameKey": "armor_set.merc_l9_legionnaire.name",
+      "level": 4,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "merc_l9_legionnaire_head",
+        "merc_l9_legionnaire_torso",
+        "merc_l9_legionnaire_jacket",
+        "merc_l9_legionnaire_legs",
+        "merc_l9_legionnaire_boots"
+      ],
+      "profession": "mercenary",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merc_l12_commando",
+      "nameKey": "armor_set.merc_l12_commando.name",
+      "level": 5,
+      "weightClass": "medium",
+      "stat": "intel",
+      "items": [
+        "merc_l12_commando_head",
+        "merc_l12_commando_torso",
+        "merc_l12_commando_jacket",
+        "merc_l12_commando_legs",
+        "merc_l12_commando_boots"
+      ],
+      "profession": "mercenary",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merc_l15_veteran",
+      "nameKey": "armor_set.merc_l15_veteran.name",
+      "level": 6,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "merc_l15_veteran_head",
+        "merc_l15_veteran_torso",
+        "merc_l15_veteran_jacket",
+        "merc_l15_veteran_legs",
+        "merc_l15_veteran_boots"
+      ],
+      "profession": "mercenary",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merc_l18_wardog",
+      "nameKey": "armor_set.merc_l18_wardog.name",
+      "level": 7,
+      "weightClass": "medium",
+      "stat": "int",
+      "items": [
+        "merc_l18_wardog_head",
+        "merc_l18_wardog_torso",
+        "merc_l18_wardog_jacket",
+        "merc_l18_wardog_legs",
+        "merc_l18_wardog_boots"
+      ],
+      "profession": "mercenary",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "merc_l21_warlord",
+      "nameKey": "armor_set.merc_l21_warlord.name",
+      "level": 8,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "merc_l21_warlord_head",
+        "merc_l21_warlord_torso",
+        "merc_l21_warlord_jacket",
+        "merc_l21_warlord_legs",
+        "merc_l21_warlord_boots"
+      ],
+      "profession": "mercenary",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "medic_l6_orderly",
+      "nameKey": "armor_set.medic_l6_orderly.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "medic_l6_orderly_head",
+        "medic_l6_orderly_torso",
+        "medic_l6_orderly_jacket",
+        "medic_l6_orderly_legs",
+        "medic_l6_orderly_boots"
+      ],
+      "profession": "medic",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 10
+        },
+        {
+          "pieces": 4,
+          "type": "dodge",
+          "value": 5
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "medic_l9_fieldmedic",
+      "nameKey": "armor_set.medic_l9_fieldmedic.name",
+      "level": 4,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "medic_l9_fieldmedic_head",
+        "medic_l9_fieldmedic_torso",
+        "medic_l9_fieldmedic_jacket",
+        "medic_l9_fieldmedic_legs",
+        "medic_l9_fieldmedic_boots"
+      ],
+      "profession": "medic",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 10
+        },
+        {
+          "pieces": 4,
+          "type": "dodge",
+          "value": 5
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "medic_l12_surgeon",
+      "nameKey": "armor_set.medic_l12_surgeon.name",
+      "level": 5,
+      "weightClass": "medium",
+      "stat": "intel",
+      "items": [
+        "medic_l12_surgeon_head",
+        "medic_l12_surgeon_torso",
+        "medic_l12_surgeon_jacket",
+        "medic_l12_surgeon_legs",
+        "medic_l12_surgeon_boots"
+      ],
+      "profession": "medic",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 10
+        },
+        {
+          "pieces": 4,
+          "type": "dodge",
+          "value": 5
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "medic_l15_rescuer",
+      "nameKey": "armor_set.medic_l15_rescuer.name",
+      "level": 6,
+      "weightClass": "medium",
+      "stat": "agi",
+      "items": [
+        "medic_l15_rescuer_head",
+        "medic_l15_rescuer_torso",
+        "medic_l15_rescuer_jacket",
+        "medic_l15_rescuer_legs",
+        "medic_l15_rescuer_boots"
+      ],
+      "profession": "medic",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 10
+        },
+        {
+          "pieces": 4,
+          "type": "dodge",
+          "value": 5
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "medic_l18_doctor",
+      "nameKey": "armor_set.medic_l18_doctor.name",
+      "level": 7,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "medic_l18_doctor_head",
+        "medic_l18_doctor_torso",
+        "medic_l18_doctor_jacket",
+        "medic_l18_doctor_legs",
+        "medic_l18_doctor_boots"
+      ],
+      "profession": "medic",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 10
+        },
+        {
+          "pieces": 4,
+          "type": "dodge",
+          "value": 5
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "medic_l21_archmedic",
+      "nameKey": "armor_set.medic_l21_archmedic.name",
+      "level": 8,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "medic_l21_archmedic_head",
+        "medic_l21_archmedic_torso",
+        "medic_l21_archmedic_jacket",
+        "medic_l21_archmedic_legs",
+        "medic_l21_archmedic_boots"
+      ],
+      "profession": "medic",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 10
+        },
+        {
+          "pieces": 4,
+          "type": "dodge",
+          "value": 5
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "trader_l6_peddler",
+      "nameKey": "armor_set.trader_l6_peddler.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "trader_l6_peddler_head",
+        "trader_l6_peddler_torso",
+        "trader_l6_peddler_jacket",
+        "trader_l6_peddler_legs",
+        "trader_l6_peddler_boots"
+      ],
+      "profession": "trader",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "trader_l9_merchant",
+      "nameKey": "armor_set.trader_l9_merchant.name",
+      "level": 4,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "trader_l9_merchant_head",
+        "trader_l9_merchant_torso",
+        "trader_l9_merchant_jacket",
+        "trader_l9_merchant_legs",
+        "trader_l9_merchant_boots"
+      ],
+      "profession": "trader",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "trader_l12_broker",
+      "nameKey": "armor_set.trader_l12_broker.name",
+      "level": 5,
+      "weightClass": "medium",
+      "stat": "intel",
+      "items": [
+        "trader_l12_broker_head",
+        "trader_l12_broker_torso",
+        "trader_l12_broker_jacket",
+        "trader_l12_broker_legs",
+        "trader_l12_broker_boots"
+      ],
+      "profession": "trader",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "trader_l15_magnate",
+      "nameKey": "armor_set.trader_l15_magnate.name",
+      "level": 6,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "trader_l15_magnate_head",
+        "trader_l15_magnate_torso",
+        "trader_l15_magnate_jacket",
+        "trader_l15_magnate_legs",
+        "trader_l15_magnate_boots"
+      ],
+      "profession": "trader",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "trader_l18_guildmaster",
+      "nameKey": "armor_set.trader_l18_guildmaster.name",
+      "level": 7,
+      "weightClass": "medium",
+      "stat": "int",
+      "items": [
+        "trader_l18_guildmaster_head",
+        "trader_l18_guildmaster_torso",
+        "trader_l18_guildmaster_jacket",
+        "trader_l18_guildmaster_legs",
+        "trader_l18_guildmaster_boots"
+      ],
+      "profession": "trader",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "trader_l21_baron",
+      "nameKey": "armor_set.trader_l21_baron.name",
+      "level": 8,
+      "weightClass": "heavy",
+      "stat": "str",
+      "items": [
+        "trader_l21_baron_head",
+        "trader_l21_baron_torso",
+        "trader_l21_baron_jacket",
+        "trader_l21_baron_legs",
+        "trader_l21_baron_boots"
+      ],
+      "profession": "trader",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "hp",
+          "value": 15
+        },
+        {
+          "pieces": 4,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_l6_ragpicker",
+      "nameKey": "armor_set.scav_l6_ragpicker.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "scav_l6_ragpicker_head",
+        "scav_l6_ragpicker_torso",
+        "scav_l6_ragpicker_jacket",
+        "scav_l6_ragpicker_legs",
+        "scav_l6_ragpicker_boots"
+      ],
+      "profession": "scavenger",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_l9_forager",
+      "nameKey": "armor_set.scav_l9_forager.name",
+      "level": 4,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "scav_l9_forager_head",
+        "scav_l9_forager_torso",
+        "scav_l9_forager_jacket",
+        "scav_l9_forager_legs",
+        "scav_l9_forager_boots"
+      ],
+      "profession": "scavenger",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_l12_tinker",
+      "nameKey": "armor_set.scav_l12_tinker.name",
+      "level": 5,
+      "weightClass": "medium",
+      "stat": "intel",
+      "items": [
+        "scav_l12_tinker_head",
+        "scav_l12_tinker_torso",
+        "scav_l12_tinker_jacket",
+        "scav_l12_tinker_legs",
+        "scav_l12_tinker_boots"
+      ],
+      "profession": "scavenger",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_l15_salvager",
+      "nameKey": "armor_set.scav_l15_salvager.name",
+      "level": 6,
+      "weightClass": "medium",
+      "stat": "agi",
+      "items": [
+        "scav_l15_salvager_head",
+        "scav_l15_salvager_torso",
+        "scav_l15_salvager_jacket",
+        "scav_l15_salvager_legs",
+        "scav_l15_salvager_boots"
+      ],
+      "profession": "scavenger",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_l18_junklord",
+      "nameKey": "armor_set.scav_l18_junklord.name",
+      "level": 7,
+      "weightClass": "light",
+      "stat": "agi",
+      "items": [
+        "scav_l18_junklord_head",
+        "scav_l18_junklord_torso",
+        "scav_l18_junklord_jacket",
+        "scav_l18_junklord_legs",
+        "scav_l18_junklord_boots"
+      ],
+      "profession": "scavenger",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "scav_l21_archscav",
+      "nameKey": "armor_set.scav_l21_archscav.name",
+      "level": 8,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "scav_l21_archscav_head",
+        "scav_l21_archscav_torso",
+        "scav_l21_archscav_jacket",
+        "scav_l21_archscav_legs",
+        "scav_l21_archscav_boots"
+      ],
+      "profession": "scavenger",
+      "tiers": [
+        {
+          "pieces": 3,
+          "type": "ap",
+          "value": 1
+        },
+        {
+          "pieces": 4,
+          "type": "armor",
+          "value": 1
+        },
+        {
+          "pieces": 5,
+          "type": "stat",
+          "value": 1
+        }
+      ]
+    },
+    {
+      "id": "faction_soviet_light",
+      "nameKey": "armor_set.faction_soviet_light.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "faction_soviet_light_head",
+        "faction_soviet_light_torso",
+        "faction_soviet_light_jacket",
+        "faction_soviet_light_legs",
+        "faction_soviet_light_boots"
+      ],
+      "faction": "soviet"
+    },
+    {
+      "id": "faction_soviet_medium",
+      "nameKey": "armor_set.faction_soviet_medium.name",
+      "level": 4,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "faction_soviet_medium_head",
+        "faction_soviet_medium_torso",
+        "faction_soviet_medium_jacket",
+        "faction_soviet_medium_legs",
+        "faction_soviet_medium_boots"
+      ],
+      "faction": "soviet"
+    },
+    {
+      "id": "faction_soviet_heavy",
+      "nameKey": "armor_set.faction_soviet_heavy.name",
+      "level": 5,
+      "weightClass": "heavy",
+      "stat": "end",
+      "items": [
+        "faction_soviet_heavy_head",
+        "faction_soviet_heavy_torso",
+        "faction_soviet_heavy_jacket",
+        "faction_soviet_heavy_legs",
+        "faction_soviet_heavy_boots"
+      ],
+      "faction": "soviet"
+    },
+    {
+      "id": "faction_usa_light",
+      "nameKey": "armor_set.faction_usa_light.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "faction_usa_light_head",
+        "faction_usa_light_torso",
+        "faction_usa_light_jacket",
+        "faction_usa_light_legs",
+        "faction_usa_light_boots"
+      ],
+      "faction": "usa"
+    },
+    {
+      "id": "faction_usa_medium",
+      "nameKey": "armor_set.faction_usa_medium.name",
+      "level": 4,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "faction_usa_medium_head",
+        "faction_usa_medium_torso",
+        "faction_usa_medium_jacket",
+        "faction_usa_medium_legs",
+        "faction_usa_medium_boots"
+      ],
+      "faction": "usa"
+    },
+    {
+      "id": "faction_usa_heavy",
+      "nameKey": "armor_set.faction_usa_heavy.name",
+      "level": 5,
+      "weightClass": "heavy",
+      "stat": "end",
+      "items": [
+        "faction_usa_heavy_head",
+        "faction_usa_heavy_torso",
+        "faction_usa_heavy_jacket",
+        "faction_usa_heavy_legs",
+        "faction_usa_heavy_boots"
+      ],
+      "faction": "usa"
+    },
+    {
+      "id": "faction_europe_light",
+      "nameKey": "armor_set.faction_europe_light.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "faction_europe_light_head",
+        "faction_europe_light_torso",
+        "faction_europe_light_jacket",
+        "faction_europe_light_legs",
+        "faction_europe_light_boots"
+      ],
+      "faction": "europe"
+    },
+    {
+      "id": "faction_europe_medium",
+      "nameKey": "armor_set.faction_europe_medium.name",
+      "level": 4,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "faction_europe_medium_head",
+        "faction_europe_medium_torso",
+        "faction_europe_medium_jacket",
+        "faction_europe_medium_legs",
+        "faction_europe_medium_boots"
+      ],
+      "faction": "europe"
+    },
+    {
+      "id": "faction_europe_heavy",
+      "nameKey": "armor_set.faction_europe_heavy.name",
+      "level": 5,
+      "weightClass": "heavy",
+      "stat": "end",
+      "items": [
+        "faction_europe_heavy_head",
+        "faction_europe_heavy_torso",
+        "faction_europe_heavy_jacket",
+        "faction_europe_heavy_legs",
+        "faction_europe_heavy_boots"
+      ],
+      "faction": "europe"
+    },
+    {
+      "id": "faction_china_light",
+      "nameKey": "armor_set.faction_china_light.name",
+      "level": 3,
+      "weightClass": "light",
+      "stat": "per",
+      "items": [
+        "faction_china_light_head",
+        "faction_china_light_torso",
+        "faction_china_light_jacket",
+        "faction_china_light_legs",
+        "faction_china_light_boots"
+      ],
+      "faction": "china"
+    },
+    {
+      "id": "faction_china_medium",
+      "nameKey": "armor_set.faction_china_medium.name",
+      "level": 4,
+      "weightClass": "medium",
+      "stat": "end",
+      "items": [
+        "faction_china_medium_head",
+        "faction_china_medium_torso",
+        "faction_china_medium_jacket",
+        "faction_china_medium_legs",
+        "faction_china_medium_boots"
+      ],
+      "faction": "china"
+    },
+    {
+      "id": "faction_china_heavy",
+      "nameKey": "armor_set.faction_china_heavy.name",
+      "level": 5,
+      "weightClass": "heavy",
+      "stat": "end",
+      "items": [
+        "faction_china_heavy_head",
+        "faction_china_heavy_torso",
+        "faction_china_heavy_jacket",
+        "faction_china_heavy_legs",
+        "faction_china_heavy_boots"
+      ],
+      "faction": "china"
     }
   ]
 }

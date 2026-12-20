@@ -10,7 +10,9 @@ export type ArmorSetStat = z.infer<typeof ArmorSetStatSchema>;
 
 export const ArmorSetTierTypeSchema = z.enum([
   'ap', 'hp', 'dodge', 'armor', 'stat',
-  // v0.42 profession sets: all three tiers are profession effects, no AP/HP.
+  // v0.42 profession sets: psi/engineer use custom profession effects; v1.50
+  // profession sets for the other five also use custom tiers (including generic
+  // hp/ap/armor/dodge/stat effects) while locked by requirements.profession.
   'psi_max_flat', 'psi_damage_mult', 'psi_heal_mult',
   'repair_discount', 'upgrade_discount',
 ]);
@@ -73,6 +75,8 @@ export const ArmorSetSchema = z.object({
   // v0.42: profession-locked sets carry their own 3/4/5 tiers instead of the
   // class table (which is fixed to ap/dodge/stat, hp/dodge/stat, hp/armor/stat).
   profession: IdSchema.optional(),
+  // v1.51: faction-locked armor sold as one-use blueprints at faction bases.
+  faction: IdSchema.optional(),
   tiers: z.array(ArmorSetTierSchema).length(3).optional(),
 });
 

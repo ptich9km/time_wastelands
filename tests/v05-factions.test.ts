@@ -24,7 +24,7 @@ import { loadI18n, setI18n } from '../server/i18n';
 import { shopRoutes } from '../server/api/shop';
 import { factionRoutes } from '../server/api/faction';
 import { getActiveBattleForCharacter } from '../server/db/battle-repo';
-import { insertOffer } from '../server/db/shop-offer-repo';
+import { insertLot } from '../server/db/shop-lot-repo';
 
 const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
@@ -103,21 +103,27 @@ describe('v0.5 factions', () => {
     expect(state('usa').reputation).toBe(-45);
   });
 
-  it('blocks buying a locked weapon until the reputation threshold', () => {
+  it('blocks buying a locked weapon lot until the reputation threshold', () => {
     // v0.28: ppsh41 (tier 3 SMG) unlocks at character level 7.
-    updateCharacter(db, { id: 1, level: 7, str: 6 });
+    updateCharacter(db, { id: 1, level: 7, str: 6, money: 10000 });
     const shop = getShop(gameData, 'soviet_base_shop')!;
     prepareShopStock(db, gameData, shop);
-    // The rotating assortment may not pick PPSh-41; put the tested model on
-    // the counter without waiting for a restock.
-    const now = new Date();
-    insertOffer(db, shop.id, 'ppsh41', now, new Date(now.getTime() + 60 * 60_000));
+    // v1.51: gear reaches the counter as a player/bot lot; the faction rep gate
+    // still applies to any faction weapon bought from the shelf.
+    insertLot(db, {
+      shopId: shop.id,
+      itemId: 'ppsh41',
+      sellerId: 2,
+      sellerName: 'Тестер',
+      qty: 1,
+      price: 100,
+    });
     expect(buyItem(db, gameData, 'soviet_base_shop', 'ppsh41')).toEqual({
       ok: false,
       error: 'reputation_not_met',
     });
-    const starter = buyItem(db, gameData, 'soviet_base_shop', 'rusty_pipe');
-    expect(starter.ok).toBe(true);
+    const metal = buyItem(db, gameData, 'soviet_base_shop', 'scrap_metal');
+    expect(metal.ok).toBe(true);
 
     addReputation(db, 'soviet', 20);
     expect(getReputation(db, 'soviet')).toBeGreaterThanOrEqual(9);
@@ -129,8 +135,14 @@ describe('v0.5 factions', () => {
   it('serves unlocked flags and faction state from the shop API', async () => {
     const shop = getShop(gameData, 'soviet_base_shop')!;
     prepareShopStock(db, gameData, shop);
-    const now = new Date();
-    insertOffer(db, shop.id, 'ppsh41', now, new Date(now.getTime() + 60 * 60_000));
+    insertLot(db, {
+      shopId: shop.id,
+      itemId: 'ppsh41',
+      sellerId: 2,
+      sellerName: 'Тестер',
+      qty: 1,
+      price: 100,
+    });
     const app = Fastify();
     app.decorate('db', db);
     app.decorate('gameData', gameData as GameData);
@@ -139,7 +151,7 @@ describe('v0.5 factions', () => {
     const before = await app.inject({ method: 'GET', url: '/api/shop/soviet_base_shop' });
     expect(before.statusCode).toBe(200);
     const shopBefore = before.json().shop;
-    expect(shopBefore.items.find((i: { itemId: string }) => i.itemId === 'rusty_pipe').unlocked)
+    expect(shopBefore.items.find((i: { itemId: string }) => i.itemId === 'scrap_metal').unlocked)
       .toBe(true);
     expect(shopBefore.items.find((i: { itemId: string }) => i.itemId === 'ppsh41').unlocked)
       .toBe(false);
@@ -206,15 +218,19 @@ describe('v0.5 factions', () => {
     expect(encounter!.npcId).toBe('usa_patrol');
   });
 
-  it('stocks the starter weapon in every faction base shop', () => {
+  it('v1.51: faction base shops sell starter weapon blueprints, not ready guns', () => {
     for (const faction of FACTIONS) {
       const shop = gameData.shops.shops.find((entry) => entry.id === faction.shopId);
       expect(shop, faction.id).toBeDefined();
       expect(
         shop!.stock.some((entry) => entry.itemId === faction.starterWeaponId),
         faction.id,
-      ).toBe(true);
-      expect(shop!.starterWeaponId).toBe(faction.starterWeaponId);
+      ).toBe(false);
+      const offer = (gameData.factionBlueprints?.offers ?? []).find(
+        (entry) => entry.weaponId === faction.starterWeaponId,
+      );
+      expect(offer, faction.id).toBeDefined();
+      expect(offer!.factionId).toBe(faction.id);
     }
   });
 

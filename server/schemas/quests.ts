@@ -92,6 +92,8 @@ export const QuestSchema = z.object({
   reputationFactionId: IdSchema.optional(),
   // v0.6: turning this quest in unlocks the psi perk tab and abilities.
   unlocksPsi: z.boolean().default(false),
+  // v1.49: only offered/accepted through an interlude card, never the NPC list.
+  interludeOnly: z.boolean().optional(),
   requirements: QuestRequirementsSchema,
   // v0.26: recipes granted on accept, before the objectives start.
   startRecipes: z.array(IdSchema).default([]),

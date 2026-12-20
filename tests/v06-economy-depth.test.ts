@@ -28,7 +28,7 @@ const DATA_DIR = path.resolve(__dirname, '..', 'data');
 const gameData = loadGameData(DATA_DIR);
 setI18n(loadI18n(DATA_DIR));
 const SHOP = getShop(gameData, 'zarya_shop')!;
-const MEDKIT = gameData.items.items.find((item) => item.id === 'medkit')!;
+const MEDKIT = gameData.items.items.find((item) => item.id === 'rare_crystal')!;
 
 function makeDb(): Database.Database {
   const db = openDb(':memory:');
@@ -50,7 +50,7 @@ describe('v0.6 shop supply and rank discount', () => {
   afterEach(() => db.close());
 
   it('applies a 2%-per-rank military discount to the shared buy context', () => {
-    const state = getShopState(db, SHOP.id).find((entry) => entry.itemId === 'medkit')!;
+    const state = getShopState(db, SHOP.id).find((entry) => entry.itemId === 'rare_crystal')!;
     const base = getShopBuyPrice(
       SHOP,
       MEDKIT,
@@ -73,18 +73,18 @@ describe('v0.6 shop supply and rank discount', () => {
 
   it('selling creates a priced lot and cools purchase inflation', () => {
     db.prepare(
-      `UPDATE shop_state SET inflation = 5 WHERE shop_id = ? AND item_id = 'medkit'`,
+      `UPDATE shop_state SET inflation = 5 WHERE shop_id = ? AND item_id = 'rare_crystal'`,
     ).run(SHOP.id);
-    const before = listLots(db, SHOP.id, 'medkit').length;
-    const row = addItem(db, 'medkit', 1);
+    const before = listLots(db, SHOP.id, 'rare_crystal').length;
+    const row = addItem(db, 'rare_crystal', 1);
     const result = sellItem(db, gameData, SHOP.id, row.id);
     expect(result.ok).toBe(true);
 
     // v0.34: the shop keeps the goods as a lot with its own price.
-    const lots = listLots(db, SHOP.id, 'medkit');
+    const lots = listLots(db, SHOP.id, 'rare_crystal');
     expect(lots.length).toBe(before + 1);
     expect(lots[lots.length - 1]?.sellerId).toBe(1);
-    const after = getShopState(db, SHOP.id).find((entry) => entry.itemId === 'medkit')!;
+    const after = getShopState(db, SHOP.id).find((entry) => entry.itemId === 'rare_crystal')!;
     expect(after.inflation).toBe(4.5);
   });
 
@@ -108,8 +108,8 @@ describe('v0.6 shop supply and rank discount', () => {
       discountPercent: 4,
     });
     expect(shop.sell.baseMultiplier).toBeGreaterThan(0);
-    expect(shop.sell.rates.medkit).toBeGreaterThan(0);
-    expect(shop.items.find((item: { itemId: string }) => item.itemId === 'medkit'))
+    expect(shop.sell.rates.scrap_metal).toBeGreaterThan(0);
+    expect(shop.items.find((item: { itemId: string }) => item.itemId === 'rare_crystal'))
       .toHaveProperty('inflation');
     await app.close();
   });

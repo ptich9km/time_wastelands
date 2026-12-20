@@ -45,8 +45,8 @@
   "armor": {
     "formulaAbove6": {
       "mult50": 50,
-      "coef": 20,
-      "offset": 80
+      "coef": 8,
+      "offset": -36
     },
     "formulaUpTo6": {
       "cap": 80,
@@ -64,19 +64,19 @@
   "skills": {
     "weapon": {
       "pointsPerLevel": 10,
-      "curveDivisor": 4,
+      "curveDivisor": 20,
       "maxBonus": 10,
       "maxDamageBonus": 0.1
     },
     "armor": {
       "pointsPerLevel": 10,
-      "curveDivisor": 4,
+      "curveDivisor": 8,
       "bonusPerPoint": 0.5,
       "armorBonusPerLevel": 1.5
     },
     "medicine": {
       "pointsPerLevel": 10,
-      "curveDivisor": 4,
+      "curveDivisor": 8,
       "bonusPerPoint": 0.2
     },
     "cooking": {

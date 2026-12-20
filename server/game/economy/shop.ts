@@ -50,7 +50,6 @@ import { getActiveActivityByTemplate } from '../../db/activity-repo';
 import { vendorTypeMultiplier } from './vendor';
 import {
   getOfferForPurchase,
-  isEventOnlyItem,
   isVisibleBaseItem,
 } from './shop-offers';
 import { markOffer } from '../../db/shop-offer-repo';
@@ -189,10 +188,11 @@ function applyAssortment(
       ) {
         continue;
       }
-      // v0.31: NPCs seed only tier 1. Higher tiers exist on the counter only as
-      // player supply, so the NPC part is zeroed and `player_stock` survives.
-      if (item.level <= 1) continue;
-      setShopStock(db, shop.id, item.id, state.playerStock, state.playerStock);
+      // v1.51: only basic resources/ingredients stay on the NPC shelf. Any
+      // legacy gear row is zeroed on the NPC side; player lots survive.
+      if (!isVisibleBaseItem(gameData, shop, item)) {
+        setShopStock(db, shop.id, item.id, state.playerStock, state.playerStock);
+      }
     }
   });
   apply();
@@ -259,9 +259,9 @@ export function prepareShopStock(
   const restocked = needsRestock(db, shop, now);
   restockIfNeeded(db, shop, now);
   if (restocked) applyAssortment(db, gameData, shop);
+  applyCityProsperityStock(db, { world: gameData.world, items: { version: '', items: gameData.items.items } }, shop, now, restocked);
   if (restocked) applyStrategicStock(db, gameData, shop);
   ensureImportStock(db, gameData, shop, now);
-  applyCityProsperityStock(db, { world: gameData.world, items: { version: '', items: gameData.items.items } }, shop, now, restocked);
   ensureVisibleTrend(db, gameData, shop);
   return getShopState(db, shop.id);
 }
@@ -596,10 +596,10 @@ export function buyItem(
   // touching data/shops.json; those rows are valid NPC stock too.
   const stateStock = state?.stock ?? 0;
   if (!stocked && !offer && lotQty <= 0 && stateStock <= 0) {
-    return { ok: false, error: 'not_found' };
+    return { ok: false, error: 'out_of_stock' };
   }
   if (
-    (isEventOnlyItem(item) || !isVisibleBaseItem(gameData, shop, item)) &&
+    !isVisibleBaseItem(gameData, shop, item) &&
     !offer &&
     lotQty <= 0
   ) {

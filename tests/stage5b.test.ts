@@ -168,16 +168,16 @@ describe('rollDamage / rollCrit / applyCrit', () => {
 });
 
 describe('armorAbsorb', () => {
-  it('armor 100, weapon 12 → 100×50/(240−80) = 31.25', () => {
-    expect(armorAbsorb({ armorValue: 100, weaponLevel: 12, config: cfg.armor })).toBeCloseTo(31.25);
+  it('armor 100, weapon 12 → 100×50/(8×12+36) ≈ 37.88', () => {
+    expect(armorAbsorb({ armorValue: 100, weaponLevel: 12, config: cfg.armor })).toBeCloseTo(37.878788, 5);
   });
 
   it('armor 80, weapon 5 (≤6) → min(80×50/80, 80) = 50', () => {
     expect(armorAbsorb({ armorValue: 80, weaponLevel: 5, config: cfg.armor })).toBe(50);
   });
 
-  it('armor 200, weapon 12 → 62.5 × diminishing → 56.25', () => {
-    expect(armorAbsorb({ armorValue: 200, weaponLevel: 12, config: cfg.armor })).toBeCloseTo(56.25);
+  it('armor 200, weapon 12 → 75.76 × diminishing → 62.88', () => {
+    expect(armorAbsorb({ armorValue: 200, weaponLevel: 12, config: cfg.armor })).toBeCloseTo(62.878788, 5);
   });
 
   it('armor 1000, weapon 12 → clamp 80 × diminishing → 65', () => {
@@ -256,7 +256,7 @@ describe('xp', () => {
 describe('applyLevelUp', () => {
   const base = { str: 3, agi: 3, int: 3, end: 3, per: 0, intel: 0, hp: 40, hpMax: 65, apMax: 21, level: 1, perkPoints: 0, statPoints: 0 };
 
-  it('level 1 → 2: stats stay, 5 free points, hp восстановлен', () => {
+  it('level 1 → 2: stats stay, 12 free points, hp восстановлен', () => {
     const r = applyLevelUp({ character: base, newLevel: 2, levelTable });
     expect(r.leveled).toBe(true);
     expect(r.oldLevel).toBe(1);
@@ -265,7 +265,7 @@ describe('applyLevelUp', () => {
     expect(r.character.hpMax).toBe(65);
     expect(r.character.apMax).toBe(21);
     expect(r.character.hp).toBe(65);
-    expect(r.character.statPoints).toBe(5); // восстановлен до hpMax
+    expect(r.character.statPoints).toBe(12); // 12 free stat points per level
   });
 
   it('level 5 → 5: leveled false, статы не меняются', () => {
@@ -275,11 +275,11 @@ describe('applyLevelUp', () => {
     expect(r.character).toBe(char);
   });
 
-  it('level 1 → 5 (прыжок): 20 free points, hpMax 65', () => {
+  it('level 1 → 5 (прыжок): 48 free points, hpMax 65', () => {
     const r = applyLevelUp({ character: base, newLevel: 5, levelTable });
     expect(r.character.str).toBe(3);
     expect(r.character.hpMax).toBe(65);
-    expect(r.character.statPoints).toBe(20);
+    expect(r.character.statPoints).toBe(48);
     expect(r.character.level).toBe(5);
   });
 

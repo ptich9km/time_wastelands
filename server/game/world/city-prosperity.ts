@@ -577,6 +577,21 @@ export function applyCityProsperityStock(
   const byItem = new Map(states.map((row) => [row.itemId, row]));
   const baseIds = new Set(shop.stock.map((entry) => entry.itemId));
   const stamp = new Date(now).toISOString();
+  // v1.51: basic resource quantities on the shelf scale with city prosperity.
+  // A rich city stocks up to ~1.5x the base batch; a poor one about half.
+  if (restocked) {
+    const factor = 0.5 + state.prosperity / 100;
+    for (const entry of shop.stock) {
+      const item = gameData.items.items.find((row) => row.id === entry.itemId);
+      if (!item) continue;
+      const tags = item.tags ?? [];
+      if (!tags.includes('resource') && !tags.includes('ingredient')) continue;
+      const row = byItem.get(entry.itemId);
+      if (!row) continue;
+      const qty = Math.max(1, Math.round(entry.baseQty * factor));
+      setShopStock(db, shop.id, entry.itemId, row.playerStock + qty, row.playerStock);
+    }
+  }
   for (const good of CITY_PROSPERITY_GOODS) {
     if (baseIds.has(good.itemId)) continue;
     const unlocked = state.prosperity >= good.minProsperity;

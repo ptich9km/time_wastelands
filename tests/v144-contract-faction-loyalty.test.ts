@@ -9,7 +9,7 @@ import { loadI18n, setI18n } from '../server/i18n';
 import { openDb } from '../server/db';
 import { createCharacter, getCharacter } from '../server/game/entities/character';
 import { updateCharacter } from '../server/db/character-repo';
-import { addGuildMembership, addReputation } from '../server/db/faction-repo';
+import { addGuildMembership, setReputation } from '../server/db/faction-repo';
 import {
   acceptContract,
   contractFactionBlocked,
@@ -152,7 +152,7 @@ describe('v1.44 contract faction loyalty', () => {
     const { db } = setup('soviet');
     updateCharacter(db, { id: 1, level: 10, profession: 'mercenary' });
     addGuildMembership(db, 'assassins_guild');
-    addReputation(db, 'assassins_guild', 25);
+    setReputation(db, 'assassins_guild', 25);
     const contracts = getAllContracts(db, getCharacter(db), gameData);
     const next = new Map(
       getContractBoard(db, getCharacter(db)!, contracts, RANKS, gameData.world).map(

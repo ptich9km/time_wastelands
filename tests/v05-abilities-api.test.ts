@@ -47,7 +47,7 @@ describe('v0.5 psi ability API', () => {
   });
 
   it('exposes the psi abilities unlocked at the current level', async () => {
-    updateCharacter(db, { id: 1, profession: 'psionik', level: 7, psi_current: 21 });
+    updateCharacter(db, { id: 1, profession: 'psionik', level: 7, psi_current: 21, psi_awakened: 1 });
     const res = await app.inject({ method: 'GET', url: '/api/abilities' });
     const body = res.json();
     expect(body.available).toBe(true);

@@ -24,6 +24,8 @@ vi.mock('../client/js/api.js', () => ({
   getFactionState: vi.fn(),
   getLabState: vi.fn(),
   buyLabBlueprint: vi.fn(),
+  getLibraryState: vi.fn(),
+  buyLibraryBlueprint: vi.fn(),
   joinFaction: vi.fn(),
   leaveFaction: vi.fn(),
   buyFactionBlueprint: vi.fn(),
@@ -247,7 +249,7 @@ const LAB_STATE = {
       recipeId: 'craft_plasma_carbine',
       weaponId: 'plasma_carbine',
       tier: 3,
-      priceMoney: 1300,
+      tokenPrice: 8,
       guildId: 'diy_guild',
       guildNameKey: 'faction.diy_guild.name',
       guildIcon: '🛠',
@@ -263,7 +265,6 @@ const LAB_STATE = {
         { itemId: 'energy_cell', qty: 1, nameKey: 'item.energy_cell.name' },
         { itemId: 'electronics', qty: 2, nameKey: 'item.electronics.name' },
       ],
-      tokenPrice: 0,
       standing: 25,
       canBuy: true,
       damage: { min: 15, max: 23 },
@@ -279,7 +280,7 @@ const LAB_STATE = {
       recipeId: 'craft_gauss_scout',
       weaponId: 'gauss_scout',
       tier: 3,
-      priceMoney: 1500,
+      tokenPrice: 8,
       guildId: 'free_stalkers',
       guildNameKey: 'faction.free_stalkers.name',
       guildIcon: '🧭',
@@ -295,7 +296,6 @@ const LAB_STATE = {
         { itemId: 'rare_crystal', qty: 1, nameKey: 'item.rare_crystal.name' },
         { itemId: 'steel_ingot', qty: 4, nameKey: 'item.steel_ingot.name' },
       ],
-      tokenPrice: 0,
       standing: 15,
       canBuy: false,
       reason: 'reputation',
@@ -312,7 +312,7 @@ const LAB_STATE = {
       recipeId: 'craft_energy_pistol',
       weaponId: 'energy_pistol',
       tier: 2,
-      priceMoney: 700,
+      tokenPrice: 2,
       guildId: 'diy_guild',
       guildNameKey: 'faction.diy_guild.name',
       guildIcon: '🛠',
@@ -328,7 +328,6 @@ const LAB_STATE = {
         { itemId: 'energy_cell', qty: 1, nameKey: 'item.energy_cell.name' },
         { itemId: 'electronics', qty: 1, nameKey: 'item.electronics.name' },
       ],
-      tokenPrice: 0,
       standing: 25,
       canBuy: true,
       damage: { min: 9, max: 15 },
@@ -394,6 +393,10 @@ beforeEach(() => {
   api.getShopLots.mockResolvedValue({ status: 200, data: { lots: [] } });
   api.getMissions.mockResolvedValue({ status: 200, data: MISSIONS });
   api.getLabState.mockResolvedValue({ status: 200, data: LAB_STATE });
+  api.getLibraryState.mockResolvedValue({
+    status: 200,
+    data: { money: 100, blueprints: [] },
+  });
   document.body.innerHTML = '<div id="root"></div>';
 });
 
@@ -496,11 +499,12 @@ describe('v0.97 unified shop departments', () => {
     await settle();
 
     const depts = [...root.querySelectorAll('.shop-dept-btn')];
-    expect(depts.map((btn) => btn.dataset.dept)).toEqual(['regular', 'faction', 'office', 'lab']);
+    expect(depts.map((btn) => btn.dataset.dept)).toEqual(['regular', 'library', 'faction', 'office', 'lab']);
     expect(depts[0].textContent).toContain(t('ui.shop.dept.regular'));
-    expect(depts[1].textContent).toContain(t('ui.shop.dept.faction'));
-    expect(depts[2].textContent).toContain(t('ui.shop.dept.office'));
-    expect(depts[3].textContent).toContain(t('ui.shop.dept.lab'));
+    expect(depts[1].textContent).toContain(t('ui.shop.dept.library'));
+    expect(depts[2].textContent).toContain(t('ui.shop.dept.faction'));
+    expect(depts[3].textContent).toContain(t('ui.shop.dept.office'));
+    expect(depts[4].textContent).toContain(t('ui.shop.dept.lab'));
     expect(root.querySelector('.shop-dept-panel')).toBeNull();
     expect(root.textContent).toContain(t('item.medkit.name'));
 
@@ -764,7 +768,7 @@ describe('v0.98 Integral lab shop department', () => {
     expect(rows[0].querySelector('.shop-icon')?.getAttribute('src')).toBe(
       '/assets/icons/loot/scroll_energy_pistol.png',
     );
-    expect(rows[0].textContent).toContain(t('ui.lab.price', { n: 700 }));
+    expect(rows[0].textContent).toContain(t('ui.lab.price_tokens', { n: 2 }));
     expect(rows[0].querySelector('.shop-requirements')?.classList.contains('met')).toBe(true);
     // Gauss scout needs 20 free-stalker rep; 15 is shown red.
     const scoutRow = rows.find((row) => row.textContent?.includes(t('item.gauss_scout.name')));
@@ -788,6 +792,7 @@ describe('v0.98 Integral lab shop department', () => {
       data: {
         itemId: 'recipe_energy_pistol',
         money: 4300,
+        tokens: { diy_guild: 0, free_stalkers: 0 },
         character: { ...CHARACTER, money: 4300 },
         guilds: LAB_STATE.guilds,
         blueprints: LAB_STATE.blueprints,
@@ -798,6 +803,62 @@ describe('v0.98 Integral lab shop department', () => {
     expect(api.buyLabBlueprint).toHaveBeenCalledWith('recipe_energy_pistol');
     expect(root.querySelector('.shop-message').textContent).toBe(
       t('ui.lab.bought', { name: t('item.energy_pistol.name') }),
+    );
+  });
+});
+
+describe('v1.51 city library shop department', () => {
+  it('lists level 1-6 weapon/armor blueprints and buys one for army tags', async () => {
+    const libraryOffer = {
+      itemId: 'recipe_scarecrow_coat',
+      recipeId: 'craft_scarecrow_coat',
+      outputId: 'scarecrow_coat',
+      tier: 1,
+      price: 30,
+      nameKey: 'item.recipe_scarecrow_coat.name',
+      outputNameKey: 'item.scarecrow_coat.name',
+      type: 'armor',
+      requiredLevel: 1,
+      requirements: { level: 1 },
+      armor: { head: 0, torso: 3, arms: 0, legs: 0 },
+      armorLevel: 1,
+      slot: 'jacket',
+      materials: [],
+      iconImage: '/assets/icons/loot/scroll_scarecrow_coat.png',
+      canBuy: true,
+    };
+    api.getLibraryState.mockResolvedValueOnce({
+      status: 200,
+      data: { money: 100, blueprints: [libraryOffer] },
+    });
+    const root = document.getElementById('root');
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+    root.querySelector('.shop-dept-btn[data-dept="library"]').click();
+    await settle();
+    const panel = root.querySelector('.shop-dept-library');
+    expect(panel).toBeTruthy();
+    const rows = [...panel.querySelectorAll('.shop-offer-row[data-offer-kind="library-blueprint"]')];
+    expect(rows).toHaveLength(1);
+    expect(rows[0].textContent).toContain(t('item.scarecrow_coat.name'));
+    expect(rows[0].textContent).toContain(t('ui.library.price', { n: 30 }));
+    expect(rows[0].querySelector('.shop-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/loot/scroll_scarecrow_coat.png',
+    );
+    api.buyLibraryBlueprint.mockResolvedValue({
+      status: 200,
+      data: {
+        itemId: 'recipe_scarecrow_coat',
+        money: 70,
+        character: { ...CHARACTER, money: 70 },
+        blueprints: [{ ...libraryOffer, canBuy: false, reason: 'not_enough_money' }],
+      },
+    });
+    rows[0].querySelector('.library-blueprint-buy').click();
+    await settle();
+    expect(api.buyLibraryBlueprint).toHaveBeenCalledWith('recipe_scarecrow_coat');
+    expect(root.querySelector('.shop-message').textContent).toBe(
+      t('ui.library.bought', { name: t('item.scarecrow_coat.name') }),
     );
   });
 });

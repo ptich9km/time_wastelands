@@ -15,6 +15,8 @@ import {
   getMissionCompletions,
   getMissionCooldownUntil,
   missionSmartRewardEntries,
+  missionMoneyReward,
+  missionXpReward,
 } from '../game/entities/mission';
 import { startBattle, type StartBattleError } from '../game/battle/service';
 import { missionRoomMobIds } from '../game/battle/mission-random';
@@ -68,6 +70,7 @@ function serializeMission(
     factionId: mission.factionId,
     minLevel: mission.minLevel,
     maxLevel: mission.maxLevel,
+    ...(mission.profession ? { profession: mission.profession } : {}),
     minRank: mission.minRank,
     fee: mission.fee,
     roomsCount: mission.rooms.length,
@@ -87,6 +90,8 @@ function serializeMission(
       : { type: 'eliminate' },
     rewards: {
       ...mission.rewards,
+      money: missionMoneyReward(mission, character.level),
+      xp: missionXpReward(mission, character.level),
       // v1.42: show the next smart reward only, not the whole mission pool.
       items: missionSmartRewardEntries(
         mission,

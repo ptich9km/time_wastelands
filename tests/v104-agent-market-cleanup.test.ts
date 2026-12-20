@@ -106,7 +106,7 @@ describe('v1.04perf agent market pruning', () => {
     });
 
     const pruned = pruneAgentMarket(db, now);
-    expect(pruned).toEqual({ orders: 1, lots: 1 });
+    expect(pruned).toEqual({ orders: 1, lots: 0 });
 
     const orderIds = listOrders(db, shopId).map((order) => order.id);
     expect(orderIds).toContain(freshAgentOrder);
@@ -116,7 +116,8 @@ describe('v1.04perf agent market pruning', () => {
     const lotIds = listLots(db, shopId).map((lot) => lot.id);
     expect(lotIds).toContain(freshAgentLot);
     expect(lotIds).toContain(stalePlayerLot);
-    expect(lotIds).not.toContain(staleAgentLot);
+    // v1.51: lots stay until purchased by a player or a bot, never TTL-swept.
+    expect(lotIds).toContain(staleAgentLot);
 
     // Remaining escrow (2 × 10) is refunded to the agent.
     expect(listAgents(db).find((entry) => entry.id === agent.id)!.wealth).toBe(520);

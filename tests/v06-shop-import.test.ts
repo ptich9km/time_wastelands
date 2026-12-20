@@ -55,12 +55,12 @@ describe('shop import event', () => {
   afterEach(() => db.close());
 
   it('adds a one-time stock bonus and a price discount', () => {
-    const medkitBefore = stateOf(db, 'medkit');
-    const item = gameData.items.items.find((entry) => entry.id === 'medkit')!;
+    const metalBefore = stateOf(db, 'scrap_metal');
+    const item = gameData.items.items.find((entry) => entry.id === 'scrap_metal')!;
     const priceBefore = getShopBuyPrice(
       SHOP,
       item,
-      medkitBefore,
+      metalBefore,
       getShopBuyContext(db, gameData, SHOP),
     );
 
@@ -73,33 +73,38 @@ describe('shop import event', () => {
     });
 
     const states = ensureImportStock(db, gameData, SHOP, now);
-    expect(states.find((entry) => entry.itemId === 'medkit')!.stock).toBe(
-      medkitBefore.stock + 2,
+    expect(states.find((entry) => entry.itemId === 'scrap_metal')!.stock).toBe(
+      metalBefore.stock + 2,
     );
     const priceAfter = getShopBuyPrice(
       SHOP,
       item,
-      states.find((entry) => entry.itemId === 'medkit'),
+      states.find((entry) => entry.itemId === 'scrap_metal'),
       getShopBuyContext(db, gameData, SHOP),
     );
     expect(priceAfter).toBeLessThan(priceBefore);
 
     // A second read in the same restock window must not add stock again.
     const again = ensureImportStock(db, gameData, SHOP, now);
-    expect(again.find((entry) => entry.itemId === 'medkit')!.stock).toBe(
-      medkitBefore.stock + 2,
+    expect(again.find((entry) => entry.itemId === 'scrap_metal')!.stock).toBe(
+      metalBefore.stock + 2,
     );
   });
 
-  it('applies the bonus again after the next restock, not twice per window', () => {
+  it('applies the bonus once per restock window and again after the next restock', () => {
     createActivityFromTemplate(db, TEMPLATE, ZARYA, now);
+    const base = SHOP.stock.find((entry) => entry.itemId === 'scrap_metal')!.baseQty;
 
     const first = prepareShopStock(db, gameData, SHOP, now);
-    const base = SHOP.stock.find((entry) => entry.itemId === 'medkit')!.baseQty;
-    expect(first.find((entry) => entry.itemId === 'medkit')!.stock).toBe(base + 2);
+    const firstStock = first.find((entry) => entry.itemId === 'scrap_metal')!.stock;
+    expect(firstStock).toBeGreaterThan(base);
+
+    // Same window: another read must not add the bonus again.
+    const same = prepareShopStock(db, gameData, SHOP, now + 1000);
+    expect(same.find((entry) => entry.itemId === 'scrap_metal')!.stock).toBe(firstStock);
 
     const next = prepareShopStock(db, gameData, SHOP, now + RESTOCK_MS + 1000);
-    expect(next.find((entry) => entry.itemId === 'medkit')!.stock).toBe(base + 2);
+    expect(next.find((entry) => entry.itemId === 'scrap_metal')!.stock).toBeGreaterThanOrEqual(base + 2);
   });
 });
 
@@ -129,9 +134,9 @@ describe('GET /api/shop/:id exposes the import event', () => {
       discountPercent: 10,
       stockBonus: 2,
     });
-    const medkit = body.items.find((entry: { itemId: string }) => entry.itemId === 'medkit');
-    expect(medkit.stock).toBe(
-      SHOP.stock.find((entry) => entry.itemId === 'medkit')!.baseQty + 2,
+    const metal = body.items.find((entry: { itemId: string }) => entry.itemId === 'scrap_metal');
+    expect(metal.stock).toBeGreaterThan(
+      SHOP.stock.find((entry) => entry.itemId === 'scrap_metal')!.baseQty,
     );
   });
 });

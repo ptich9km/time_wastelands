@@ -192,10 +192,10 @@ describe('skills entity (v0.2-B3/B4)', () => {
     expect(incrementSkill(db, 'armor', config.skills.armor))
       .toMatchObject({ value: 1, uses: 0 });
     expect(getSkill(db, 'armor')).toBe(1);
-    // 1..3 still cost one use each, 4 costs two: four more uses reach 4 with 1/2.
+    // With curveDivisor 8 the first eight points cost one use each.
     for (let i = 0; i < 4; i++) incrementSkill(db, 'armor', config.skills.armor);
-    expect(getSkill(db, 'armor')).toBe(4);
-    expect(skillUsesForNext(4, config.skills.armor)).toBe(2);
+    expect(getSkill(db, 'armor')).toBe(5);
+    expect(skillUsesForNext(8, config.skills.armor)).toBe(2);
   });
 
   it('incrementSkill: на капе уровня рост останавливается', () => {
@@ -223,7 +223,7 @@ describe('skills entity (v0.2-B3/B4)', () => {
   it('конфиг: уровень ×10 очков, кривая 1 + value/4, оружие +10/+10%', () => {
     expect(config.skills.weapon).toMatchObject({
       pointsPerLevel: 10,
-      curveDivisor: 4,
+      curveDivisor: 20,
       maxBonus: 10,
       maxDamageBonus: 0.1,
     });
@@ -329,7 +329,7 @@ describe('armor skill (v0.2-B3)', () => {
         lang: 'ru',
       });
     }
-    expect(getSkill(db, 'armor')).toBe(7);
+    expect(getSkill(db, 'armor')).toBe(9);
     expect(getSkillUses(db, 'armor')).toBe(0);
   });
 
@@ -429,7 +429,7 @@ describe('medicine skill (v0.2-B4)', () => {
       const { status } = await useMedkit();
       expect(status).toBe(200);
     }
-    expect(getSkill(app.db, 'medicine')).toBe(7);
+    expect(getSkill(app.db, 'medicine')).toBe(9);
     expect(getSkillUses(app.db, 'medicine')).toBe(0);
   });
 

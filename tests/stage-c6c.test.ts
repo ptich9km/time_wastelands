@@ -70,7 +70,7 @@ describe('C6c: recipes content', () => {
     expect(RECIPES.length).toBeGreaterThanOrEqual(19);
     // v0.32: 131 faction blueprint recipes joined the table.
     // v0.38: +234 recipes for the generated high-level variants.
-    expect(RECIPES.length).toBe(411);
+    expect(RECIPES.length).toBe(657);
     expect(NEW_RECIPES.length).toBeGreaterThanOrEqual(24);
     for (const id of ORIGINAL_IDS) {
       expect(RECIPE_BY_ID.has(id)).toBe(true);
@@ -137,11 +137,17 @@ describe('C6c: recipes content', () => {
         for (const id of option.recipeIds) questRecipes.add(id);
       }
     }
+    const scrollRecipes = new Set(
+      gameData.items.items
+        .filter((item) => item.type === 'recipe')
+        .map((item) => (item as { recipeId?: string }).recipeId ?? ''),
+    );
     for (const recipe of RECIPES.filter((entry) => entry.requirements.level === 1)) {
       // v0.70: cooking recipes unlock automatically from the cooking skill.
       if (recipe.requirements.cooking !== undefined) continue;
+      // v1.51: gear recipes are taught by one-use blueprints (library etc.).
       expect(
-        training.has(recipe.id) || questRecipes.has(recipe.id),
+        training.has(recipe.id) || questRecipes.has(recipe.id) || scrollRecipes.has(recipe.id),
         `${recipe.id} is level 1 but nothing teaches it`,
       ).toBe(true);
     }

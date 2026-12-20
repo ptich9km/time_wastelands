@@ -5,8 +5,8 @@
 `AGENTS.md` (там детальные контракты и история решений) и не замена тестам:
 исполняемый код и тесты — главный источник истины.
 
-Последняя сверка с деревом: **2026-12-18, v1.01 контракты кружков и карта**
-(214 тест-файлов, 1995 тестов, 5933 ключа i18n RU/EN).
+Последняя сверка с деревом: **2026-12-20, v1.51 базис торговли и одноразовые рецепты**
+(248 тест-файлов, 2190 тестов, 8317 ключей i18n RU/EN).
 
 ## Стек и запуск
 
@@ -75,7 +75,7 @@ client/index.html
 
 ### API, WebSocket, авторизация
 
-- `server/api/*.ts` — REST по доменам:
+- `server/api/*.ts` — REST по доменам (в v1.51 добавлен `library.ts` — городская библиотека чертежей; `lab.ts` — Институт, `shop.ts` — ресурсный прилавок и лоты):
   - персонаж/аккаунт: `auth.ts`, `characters.ts`, `character.ts`, `inventory.ts`,
     `bank.ts`, `profession.ts`, `perks.ts`, `skills.ts`, `abilities.ts`;
   - мир: `world.ts`, `location` через `world.ts`, `city.ts`, `actor.ts`,
@@ -123,7 +123,7 @@ client/index.html
   `profession.ts`, `skills.ts`, `ability.ts`, `mission.ts`, `mission-store.ts`,
   `office-blueprints.ts`, `lab-blueprints.ts`, `craft.ts`, `cooking.ts`, `dungeon.ts`, `faction.ts`,
   `faction-front.ts`, `armor-set.ts`, `outlaw.ts`, `regeneration.ts`,
-  `radiation.ts`, `psi.ts`, `location-actor.ts`, `military.ts` и др.
+  `radiation.ts`, `psi.ts`, `respec.ts`, `location-actor.ts`, `military.ts` и др.
 - **`items/`** — предметы и инвентарь: `condition.ts` (износ/апгрейды),
   `ammo.ts`, `capacity.ts`, `weight.ts`, `stat-bonuses.ts`, `display.ts`,
   `dismantle.ts`, `quality.ts`, `load-status.ts`, `migrate-upgrades.ts`.
@@ -204,9 +204,9 @@ client/index.html
 
 ## Тесты и проверки
 
-- `tests/` — ~204 файла серверных и клиентских тестов; плюс тесты рядом с
+- `tests/` — 247 файлов серверных и клиентских тестов; плюс тесты рядом с
   кодом (`server/game/battle/__tests__/`, `server/schemas/__tests__/`).
-  Всего на 2026-12-18: 214 тест-файлов / 1995 тестов.
+  Всего на 2026-12-20: 246 тест-файлов / 2180 тестов.
 - Серверные тесты самодостаточны: Fastify на порту 0, SQLite `:memory:`.
 - Клиентские DOM-тесты используют `// @vitest-environment jsdom`.
 - Основные команды:
@@ -270,6 +270,6 @@ npm run lint
 - `docs/journal/YYYY-MM-DD.md` — что менялось и почему.
 - `docs/server-config.md`, `docs/server-admin.md`, `docs/testing-mcp.md`,
   `docs/world-simulation.md`, `docs/economy-plan.md`,
-  `docs/profession-armor-sets.md`, `docs/art-reserve.md`.
+  `docs/profession-armor-sets.md`, `art_extraction/62-profession-armor-7-professions.md`, `docs/art-reserve.md`.
 - `art_extraction/01-pipeline.md` … `60-compact-ui-icons.md` — арт-пайплайн
   и контракты по конкретным атласам.

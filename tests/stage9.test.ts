@@ -71,7 +71,7 @@ describe('level_table (stage 9)', () => {
 });
 
 describe('applyLevelUp (stage 9)', () => {
-  it('level 1 → 2: stats stay, 5 free stat points, perkPoints = 1', () => {
+  it('level 1 → 2: stats stay, 12 free stat points, perkPoints = 1', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 2, levelTable });
     expect(r.leveled).toBe(true);
     const c = r.character;
@@ -80,7 +80,7 @@ describe('applyLevelUp (stage 9)', () => {
     expect(c.apMax).toBe(21);
     expect(c.hp).toBe(65);
     expect(c.perkPoints).toBe(1);
-    expect(c.statPoints).toBe(5);
+    expect(c.statPoints).toBe(12);
   });
 
   it('level 2 → 3: stats stay, perkPoints delta is added', () => {
@@ -96,7 +96,7 @@ describe('applyLevelUp (stage 9)', () => {
     expect(c.hpMax).toBe(70);
     expect(c.apMax).toBe(23);
     expect(c.perkPoints).toBe(2);
-    expect(c.statPoints).toBe(5);
+    expect(c.statPoints).toBe(12);
   });
 
   it('preserves spent points and mission-granted bonus points', () => {
@@ -116,12 +116,12 @@ describe('applyLevelUp (stage 9)', () => {
     ).toBe(3);
   });
 
-  it('level 1 → 5 (прыжок): 20 free stat points, perkPoints = 4', () => {
+  it('level 1 → 5 (прыжок): 48 free stat points, perkPoints = 4', () => {
     const r = applyLevelUp({ character: BASE_CHAR, newLevel: 5, levelTable });
     expect(r.character.str).toBe(3);
     expect(r.character.hpMax).toBe(65);
     expect(r.character.perkPoints).toBe(4);
-    expect(r.character.statPoints).toBe(20);
+    expect(r.character.statPoints).toBe(48);
   });
 
   it('level 5 → 5: leveled false, статы не меняются', () => {
@@ -168,13 +168,13 @@ describe('weapon skills', () => {
     expect(row.uses).toBe(0);
   });
 
-  it('10 успешных атак → value 7: кривая дорожает по ходу', () => {
+  it('10 успешных атак → value 10: кривая дорожает по ходу', () => {
     for (let i = 0; i < 10; i++) {
       incrementSkill(db, 'weapon_light', gameData.battleConfig.skills.weapon);
     }
     const row = getAllSkills(db).find((r) => r.skillType === 'weapon_light')!;
-    // Costs 1,1,1,1,2,2,2,2,3,3: ten hits buy seven points.
-    expect(row.value).toBe(7);
+    // With curveDivisor 20 the first ten points cost one use each.
+    expect(row.value).toBe(10);
     expect(row.uses).toBe(0);
   });
 
@@ -186,13 +186,15 @@ describe('weapon skills', () => {
 
   it('Swift Learner: множитель роста сокращает цену очка', () => {
     const cfg = gameData.battleConfig.skills.weapon;
-    db.prepare("UPDATE skills SET value = 8 WHERE skill_type = 'weapon_light'").run();
-    // At value 8 the base cost is 3 uses; Swift Learner I+II (×1.56) needs 2.
-    expect(skillUsesForNext(8, cfg)).toBe(3);
-    for (let i = 0; i < 2; i++) {
+    // Raise level so the cap is above the probe value, then set value 60:
+    // base cost 1+floor(60/20)=4 uses; Swift Learner I+II (×1.56) rounds to 3.
+    db.prepare("UPDATE characters SET level = 10 WHERE id = 1").run();
+    db.prepare("UPDATE skills SET value = 60 WHERE skill_type = 'weapon_light'").run();
+    expect(skillUsesForNext(60, cfg)).toBe(4);
+    for (let i = 0; i < 3; i++) {
       incrementSkill(db, 'weapon_light', cfg, 1.56);
     }
-    expect(getSkill(db, 'weapon_light')).toBe(9);
+    expect(getSkill(db, 'weapon_light')).toBe(61);
   });
 
   it('skillBonus: доля капа, а не абсолютное значение', () => {
@@ -205,7 +207,7 @@ describe('weapon skills', () => {
     expect(skillBonus(10, 10, cfg)).toBe(1); // same 10 points at level 10 → 10%
     expect(skillBonus(100, 10, cfg)).toBe(10);
     expect(skillUsesForNext(0, cfg)).toBe(1);
-    expect(skillUsesForNext(100, cfg)).toBe(26);
+    expect(skillUsesForNext(100, cfg)).toBe(6);
   });
 });
 
@@ -336,7 +338,7 @@ describe('stage 9 API', () => {
     expect(skills.every((r) => r.uses === 0)).toBe(true);
   });
 
-  it('10 попаданий подряд → value 7 (кривая дорожает)', async () => {
+  it('10 попаданий подряд → value 10', async () => {
     for (let i = 0; i < 10; i++) {
       const battleId = await startBattle();
       setupShot(battleId, 1);
@@ -350,7 +352,7 @@ describe('stage 9 API', () => {
       vi.restoreAllMocks();
     }
     const row = getAllSkills(app.db).find((r) => r.skillType === 'weapon_melee')!;
-    expect(row.value).toBe(7);
+    expect(row.value).toBe(10);
     expect(row.uses).toBe(0);
   });
 });

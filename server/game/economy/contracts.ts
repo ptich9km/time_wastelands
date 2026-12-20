@@ -48,6 +48,7 @@ import {
   rankForPoints,
   sortedRanks,
 } from '../entities/profession-rank';
+import { addFrontTokens } from '../entities/faction-front';
 
 export type ContractStatus = 'available' | 'active' | 'cooldown';
 export type ContractReason =
@@ -86,6 +87,7 @@ export interface ContractRewards {
   levelUp: boolean;
   newLevel?: number;
   reputations: ContractReputation[];
+  guildTokens?: number;
   items: Array<{ itemId: string; qty: number }>;
   professionPoints: number;
   professionRank: number | null;
@@ -587,6 +589,16 @@ export function claimContract(
 
     for (const reputation of rewards.reputations) {
       addReputation(db, reputation.factionId, reputation.amount);
+    }
+    // v1.51: circle (guild) contracts pay circle tokens alongside reputation.
+    // These tokens are the second currency of the Integral Institute blueprints.
+    const guildTokenFaction = contract.factionId
+      ? getFaction(contract.factionId)
+      : null;
+    if (guildTokenFaction?.kind === 'guild') {
+      const tokenAmount = contract.professionId ? 2 : 1;
+      addFrontTokens(db, guildTokenFaction.id, tokenAmount);
+      rewards.guildTokens = tokenAmount;
     }
 
     if (contract.repairFactionId) {

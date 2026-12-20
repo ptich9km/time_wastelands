@@ -5,6 +5,7 @@ import { getCharacter } from '../game/entities/character';
 import { getGuild, getFactionStates } from '../game/entities/faction';
 import { getReputation } from '../db/faction-repo';
 import { getInventory } from '../db/inventory-repo';
+import { getFrontTokens } from '../game/entities/faction-front';
 import {
   labBlueprintBuy,
   labBlueprintOffers,
@@ -36,17 +37,18 @@ function serializeLabBlueprints(app: FastifyInstance): unknown[] {
       (entry) => entry.id === character.location_id,
     );
 
+    const ownedTokens = getFrontTokens(app.db)[offer.guildId] ?? 0;
     let reason: string | undefined;
     if (location?.type !== 'city') reason = 'not_in_city';
     else if (standing < offer.reputation) reason = 'reputation';
-    else if (character.money < offer.priceMoney) reason = 'not_enough_money';
+    else if (ownedTokens < offer.tokenPrice) reason = 'not_enough_tokens';
 
     return {
       itemId: offer.itemId,
       recipeId: offer.recipeId,
       weaponId: offer.weaponId,
       tier: offer.tier,
-      priceMoney: offer.priceMoney,
+      tokenPrice: offer.tokenPrice,
       guildId: offer.guildId,
       guildNameKey: guild?.nameKey ?? `faction.${offer.guildId}.name`,
       guildIcon: guild?.icon ?? '🎓',
@@ -54,6 +56,8 @@ function serializeLabBlueprints(app: FastifyInstance): unknown[] {
       series: offer.series,
       nameKey: scroll?.nameKey ?? `item.${offer.itemId}.name`,
       weaponNameKey: weapon?.nameKey ?? `item.${offer.weaponId}.name`,
+      outputNameKey: weapon?.nameKey ?? `item.${offer.weaponId}.name`,
+      outputIconImage: weapon?.iconImage,
       type: weapon?.type ?? null,
       ...(weaponRequirements ? { requirements: weaponRequirements } : {}),
       requiredLevel: weaponRequirements?.level ?? offer.tier,
@@ -73,6 +77,7 @@ function serializeLabBlueprints(app: FastifyInstance): unknown[] {
           }
         : {}),
       standing,
+      ownedTokens,
       canBuy: reason === undefined,
       ...(reason ? { reason } : {}),
     };
@@ -85,6 +90,12 @@ export async function labRoutes(app: FastifyInstance): Promise<void> {
     if (!character) return reply.status(404).send({ error: 'no_character' });
     return {
       money: character.money,
+      frontTokens: getFrontTokens(app.db),
+      tokens: Object.fromEntries(
+        getFactionStates(app.db)
+          .filter((faction) => faction.kind === 'guild')
+          .map((faction) => [faction.id, getFrontTokens(app.db)[faction.id] ?? 0]),
+      ),
       guilds: getFactionStates(app.db).filter((faction) => faction.kind === 'guild'),
       blueprints: serializeLabBlueprints(app),
     };
@@ -103,6 +114,11 @@ export async function labRoutes(app: FastifyInstance): Promise<void> {
     return {
       itemId: result.offer.itemId,
       money: result.money,
+      tokens: Object.fromEntries(
+        getFactionStates(app.db)
+          .filter((faction) => faction.kind === 'guild')
+          .map((faction) => [faction.id, result.tokens[faction.id] ?? 0]),
+      ),
       character: getCharacter(app.db),
       inventory: getInventory(app.db),
       guilds: getFactionStates(app.db).filter((faction) => faction.kind === 'guild'),

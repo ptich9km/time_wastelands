@@ -2,6 +2,7 @@
 // bonuses and the one-shot set blueprint that unlocks five recipes.
 
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
@@ -20,7 +21,8 @@ import { getArmorSetBonuses } from '../server/game/entities/armor-set';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 
-const DATA_DIR = path.resolve(__dirname, '..', 'data');
+const ROOT = path.resolve(__dirname, '..');
+const DATA_DIR = path.resolve(ROOT, 'data');
 const gameData = loadGameData(DATA_DIR);
 setI18n(loadI18n(DATA_DIR));
 const ARMOR_SETS = gameData.armorSets!;
@@ -55,11 +57,28 @@ function equipSet(db: Database.Database, setId: string) {
 }
 
 describe('v0.42 profession armor', () => {
-  it('ships 12 profession sets with five profession-locked pieces each', () => {
+  it('ships 42 profession sets with five profession-locked pieces each', () => {
     const professionSets = SETS.filter((set) => set.profession);
-    expect(professionSets).toHaveLength(12);
-    expect(professionSets.filter((set) => set.profession === 'psionik')).toHaveLength(6);
-    expect(professionSets.filter((set) => set.profession === 'engineer')).toHaveLength(6);
+    expect(professionSets).toHaveLength(42);
+    for (const professionId of [
+      'psionik',
+      'engineer',
+      'stalker',
+      'mercenary',
+      'medic',
+      'trader',
+      'scavenger',
+    ]) {
+      expect(
+        professionSets.filter((set) => set.profession === professionId),
+        professionId,
+      ).toHaveLength(6);
+    }
+    for (const set of professionSets) {
+      for (const itemId of set.items) {
+        expect(fs.existsSync(path.join(ROOT, 'client/assets/icons/equipment', `${itemId}.png`)), itemId).toBe(true);
+      }
+    }
     for (const set of professionSets) {
       expect(set.items).toHaveLength(5);
       expect(set.tiers).toHaveLength(3);

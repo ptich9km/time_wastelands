@@ -322,9 +322,9 @@ function metaSet(db: Database.Database, key: string, value: string): void {
 }
 
 /**
- * v1.04perf: prune stale simulated-market rows. Agent buy orders refund their
- * remaining escrow to the agent; agent-sold lots (`seller_id = -1`) simply
- * expire. Real character orders/lots stay untouched.
+ * v1.04perf/v1.51: prune stale simulated-market buy orders (refunding their
+ * remaining escrow to the agent). Spawned lots — bot or player — are never
+ * deleted on a timer: they remain until purchased.
  */
 export function pruneAgentMarket(
   db: Database.Database,
@@ -350,10 +350,9 @@ export function pruneAgentMarket(
       'DELETE FROM shop_buy_orders WHERE buyer_agent_id IS NOT NULL AND created_at < ?',
     )
     .run(cutoff).changes;
-  const lots = db
-    .prepare('DELETE FROM shop_lots WHERE seller_id = -1 AND created_at < ?')
-    .run(cutoff).changes;
-  return { orders, lots };
+  // v1.51: lots stay on the shelf until a player or a bot buys them. Only
+  // unfilled agent buy orders expire and refund their escrow.
+  return { orders, lots: 0 };
 }
 
 /**
@@ -385,10 +384,19 @@ export function ensureAgents(
       if (used.has(nameKey)) continue;
       const home = homes[i % homes.length];
       const [min, max] = home.levelRange;
-      const level = Math.max(
-        1,
-        Math.min(22, min + Math.floor(rng() * Math.max(1, max - min + 1))),
-      );
+      // v1.49: the cast used to start almost entirely at levels 1-3. Now a
+      // deterministic slice starts in mid/high bands (established players and
+      // killers), so the world has visible progression instead of a flat start.
+      const slot = (i * 7 + 3) % 20;
+      let level: number;
+      if (slot < 12) {
+        level = Math.max(1, Math.min(22, min + Math.floor(rng() * Math.max(1, max - min + 1))));
+      } else if (slot < 17) {
+        level = 4 + Math.floor(rng() * 8);
+      } else {
+        level = 11 + Math.floor(rng() * 12);
+      }
+      level = Math.max(1, Math.min(22, level));
       const archetype = ARCHETYPES[i % ARCHETYPES.length];
       // v0.46: some killers are outlaws (no faction). They ignore the player's
       // level and reputation, like TZ corsairs; faction killers still need a
@@ -422,8 +430,12 @@ export function ensureAgents(
 
 function levelUp(agent: WorldAgent): boolean {
   let leveled = false;
-  while (agent.level < 22 && agent.xp >= 600 * agent.level) {
-    agent.xp -= 600 * agent.level;
+  // v1.49: faster per-zone progression so bots reach advanced tiers within a
+  // play session instead of idling at their starting level for hours.
+  while (agent.level < 22) {
+    const threshold = 250 * agent.level;
+    if (agent.xp < threshold) break;
+    agent.xp -= threshold;
     agent.level += 1;
     agent.gearTier = Math.min(8, Math.max(1, Math.ceil(agent.level / 3)));
     agent.hpMax = hpFor(agent.level);
@@ -646,7 +658,12 @@ export function pressureShopStock(
   return true;
 }
 
-/** v0.34: an advanced producer posts a buy contract for a crafting resource. */
+function buyerRoll(agentId: number, lotId: number): number {
+  const x = Math.imul(agentId + 17, 2654435761) ^ Math.imul(lotId + 31, 40503);
+  return ((x >>> 0) % 1000) / 1000;
+}
+
+/** v0.34/v1.51: agents buy shelf lots (player/bot goods) into their stock. */
 function buyCheapLots(
   db: Database.Database,
   gameData: GameData,
@@ -683,9 +700,24 @@ function buyCheapLots(
     if (!agentCanOwnItem(agent, item)) continue;
     if (countAgentItems(db, agent.id) >= AGENT_STOCK_LIMIT) break;
     const total = totals.get(row.item_id) ?? 0;
-    const cheap = row.price <= Math.ceil(item.price * 0.7);
+    // v1.51: bots are a real demand side for shelf lots. Miners buy medicine,
+    // ammo and tools; producers buy resources and consumables; killers buy
+    // weapons, armor and combat supplies. They accept a modest markup so
+    // player-made goods actually sell, but never overpay wildly.
+    const tags = item.tags ?? [];
+    const isResource = tags.includes('resource') || tags.includes('ingredient');
+    const isGear = item.type === 'weapon' || item.type === 'armor' || item.type === 'backpack';
+    const isSupply = item.type === 'consumable' || item.type === 'ammo' || item.type === 'throwable';
+    const wanted =
+      (agent.archetype === 'producer' && (isResource || isSupply)) ||
+      (agent.archetype === 'miner' && (isResource || item.type === 'consumable' || item.type === 'ammo')) ||
+      (agent.archetype === 'killer' && (isGear || isSupply));
+    if (!wanted) continue;
+    const maxPrice = Math.ceil(item.price * (isGear ? 1.25 : 1.15));
+    if (row.price > maxPrice) continue;
+    const cheap = row.price <= Math.ceil(item.price * 0.8);
     const overfilled = total >= 5;
-    if (!cheap && !overfilled) continue;
+    if (!cheap && !overfilled && buyerRoll(agent.id, row.id) > 0.45) continue;
     if (spent + row.price > budget) continue;
     if (agent.wealth < row.price) break;
 
@@ -758,29 +790,29 @@ function simulateFight(
   if (!mob) return;
   const mobPower = mob.level * 10 + 10;
   const p = agentPower(agent) / (agentPower(agent) + mobPower);
-  if (rng() < p) {
-    agent.xp += mob.level * 20;
+  const won = rng() < p;
+  const gainedXp = won ? mob.level * 35 + 15 : Math.max(5, mob.level * 10);
+  agent.xp += gainedXp;
+  if (won) {
     agent.wealth += 10 + mob.level * 3;
-    if (agent.archetype === 'miner') {
-      // v0.45: mining is the explicit resource faucet for the bot economy.
-      if (countAgentItems(db, agent.id) < AGENT_STOCK_LIMIT) {
-        const resource = RESOURCE_IDS[Math.floor(rng() * RESOURCE_IDS.length)] ?? RESOURCE_IDS[0];
-        addAgentItem(db, agent.id, resource, 1 + Math.floor(rng() * 2));
-      }
-    }
     if (agent.archetype === 'killer') agent.aggression = Math.min(100, agent.aggression + 3);
-    if (levelUp(agent)) {
-      recordAgentFeed(db, feed, 'agent_levelup', {
-        nameKey: agent.nameKey,
-        level: agent.level,
-        locationId: agent.locationId,
-        locationNameKey: `location.${agent.locationId}.name`,
-      });
-    }
-    return;
   }
-  // v1.04fix: simulated fights happen off-screen; a loss is abstract and
-  // never wounds or kills the bot.
+  if (agent.archetype === 'miner') {
+    // v0.45/v1.49: mining is the explicit resource faucet for the bot economy,
+    // and a miner still extracts something even when the local pack wins.
+    if (countAgentItems(db, agent.id) < AGENT_STOCK_LIMIT) {
+      const resource = RESOURCE_IDS[Math.floor(rng() * RESOURCE_IDS.length)] ?? RESOURCE_IDS[0];
+      addAgentItem(db, agent.id, resource, won ? 1 + Math.floor(rng() * 2) : 1);
+    }
+  }
+  if (levelUp(agent)) {
+    recordAgentFeed(db, feed, 'agent_levelup', {
+      nameKey: agent.nameKey,
+      level: agent.level,
+      locationId: agent.locationId,
+      locationNameKey: `location.${agent.locationId}.name`,
+    });
+  }
 }
 
 /** BFS next step from `fromId` toward `toId`; null when unreachable/same. */
@@ -817,11 +849,20 @@ function minerWorkplaceId(agent: WorldAgent, gameData: GameData): string | null 
   const cached = cache.get(agent.homeId);
   if (cached) return cached;
   const byId = new Map(gameData.world.locations.map((loc) => [loc.id, loc]));
+  // v1.49: only mines with a real encounter table are workplaces; the old
+  // nearest-mine rule sent 40 miners to empty rooms where simulateFight
+  // returned immediately. Fall back to a spawnable location when no mine has
+  // mobs (partial test fixtures).
   const mines = gameData.world.locations
-    .filter((loc) => loc.type === 'mine')
+    .filter((loc) => loc.type === 'mine' && (loc.spawnTable?.length ?? 0) > 0)
     .map((loc) => loc.id)
     .sort();
-  if (mines.length === 0) return null;
+  const fallback = gameData.world.locations
+    .filter((loc) => (loc.spawnTable?.length ?? 0) > 0)
+    .map((loc) => loc.id)
+    .sort();
+  const workplaces = mines.length > 0 ? mines : fallback;
+  if (workplaces.length === 0) return null;
   const queue: string[] = [agent.homeId];
   const distance = new Map<string, number>([[agent.homeId, 0]]);
   let best: { id: string; distance: number } | null = null;
@@ -831,7 +872,7 @@ function minerWorkplaceId(agent: WorldAgent, gameData: GameData): string | null 
     if (best && currentDistance > best.distance) break;
     const location = byId.get(id);
     if (!location) continue;
-    if (location.type === 'mine') {
+    if (workplaces.includes(id)) {
       if (
         !best ||
         currentDistance < best.distance ||
@@ -862,7 +903,7 @@ function moveAgent(
   const current = gameData.world.locations.find((entry) => entry.id === agent.locationId);
   if (!current || current.connections.length === 0) return null;
   let destinationId: string | null = null;
-  if (agent.archetype === 'miner') {
+  if (agent.archetype === 'miner' && current.type !== 'mine') {
     const workplace = minerWorkplaceId(agent, gameData);
     if (workplace && agent.locationId !== workplace) {
       destinationId = nextStepToward(gameData, agent.locationId, workplace);
@@ -914,6 +955,57 @@ function lootAgentStock(
       addAgentItem(db, killer.id, row.itemId, 1);
     }
   }
+}
+
+/**
+ * v1.51: a miner periodically sells one extracted resource unit to the home
+ * city shop as a persistent lot (bought later by players or other bots).
+ */
+function sellMinedLot(
+  db: Database.Database,
+  gameData: GameData,
+  agent: WorldAgent,
+  rng: () => number,
+  feed?: AgentFeedBudget,
+): boolean {
+  const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
+  if (!shop) return false;
+  const rows = db
+    .prepare(
+      `SELECT item_id, qty FROM agent_items
+       WHERE agent_id = ? AND qty > 0 ORDER BY item_id`,
+    )
+    .all(agent.id) as { item_id: string; qty: number }[];
+  const candidates = rows.filter((row) => {
+    const item = gameData.items.items.find((entry) => entry.id === row.item_id);
+    if (!item) return false;
+    const tags = item.tags ?? [];
+    return tags.includes('resource') || tags.includes('ingredient');
+  });
+  if (candidates.length === 0) return false;
+  const picked = candidates[Math.floor(rng() * candidates.length)] ?? candidates[0]!;
+  const item = gameData.items.items.find((entry) => entry.id === picked.item_id);
+  if (!item) return false;
+  if (takeAgentItem(db, agent.id, item.id, 1) <= 0) return false;
+  // Miners sell raw resources at a small markup so crafting stays profitable.
+  const price = Math.max(1, Math.ceil(item.price * 1.05));
+  insertLot(db, {
+    shopId: shop.id,
+    itemId: item.id,
+    sellerId: -1,
+    sellerName: agentDisplayName(agent.nameKey),
+    qty: 1,
+    price,
+  });
+  agent.wealth += Math.max(1, Math.floor(price * 0.4));
+  recordAgentFeed(db, feed, 'agent_sale', {
+    nameKey: agent.nameKey,
+    itemId: item.id,
+    itemNameKey: item.nameKey,
+    locationId: agent.homeId,
+    locationNameKey: `location.${agent.homeId}.name`,
+  });
+  return true;
 }
 
 function tickAgent(
@@ -989,15 +1081,27 @@ function tickAgent(
     return;
   }
 
+  // v1.49: miners without a workplace walk toward their mine immediately
+  // instead of waiting for the random 20% wander roll.
+  if (agent.archetype === 'miner' && location.type !== 'mine') {
+    const workplace = minerWorkplaceId(agent, gameData);
+    if (workplace && agent.locationId !== workplace) {
+      moveAgent(db, gameData, agent, rng, feed);
+      agent.lastTickAt = new Date(now).toISOString();
+      saveAgent(db, agent);
+      return;
+    }
+  }
+
   if (agent.archetype === 'producer' && inCity) {
     // Not every minute: a producer restocks its counter now and then.
     if (rng() < 0.08) sellProduced(db, gameData, agent, rng, feed);
     // v1.19: producers also buy NPC stock (medicine, ammo, resources), creating
     // real scarcity on the player's shelf.
     else if (rng() < 0.12) pressureShopStock(db, gameData, agent, rng, now, feed);
-    // Advanced producers buy cheap/overfilled lots into real stock.
+    // v1.51: all producers buy shelf lots; advanced ones also post orders.
     // biome-ignore lint/suspicious/noDuplicateElseIf: each branch consumes a fresh rng() roll; the conditions are not equivalent.
-    else if (isAdvancedAgent(agent) && rng() < 0.08) {
+    else if (rng() < 0.08) {
       buyCheapLots(db, gameData, agent);
     }
     // Advanced producers also buy resources through contracts.
@@ -1006,6 +1110,8 @@ function tickAgent(
     }
   } else if (agent.archetype === 'miner') {
     simulateFight(db, gameData, agent, location, now, rng, feed);
+    if (rng() < 0.25) sellMinedLot(db, gameData, agent, rng, feed);
+    if (inCity && rng() < 0.06) buyCheapLots(db, gameData, agent);
   } else if (agent.archetype === 'killer') {
     const victims = listAliveAgentsInLocation(db, agent.locationId).filter((entry) =>
       canAgentAttackAgent(agent, entry),
@@ -1042,6 +1148,7 @@ function tickAgent(
     } else {
       simulateFight(db, gameData, agent, location, now, rng, feed);
     }
+    if (inCity && rng() < 0.06) buyCheapLots(db, gameData, agent);
   }
 
   // Miners hold their workplace; in a mine the local cast is a stable target

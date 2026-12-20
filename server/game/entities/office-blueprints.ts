@@ -18,6 +18,7 @@ import { canFitEntries } from '../items/capacity';
 import { getMissionTokens, spendMissionTokens } from './mission-currency';
 import { isMissionOffice } from './mission-store';
 import { labBlueprintItemIds } from './lab-blueprints';
+import { libraryBlueprintItemIds } from './library-blueprints';
 
 export const OFFICE_BLUEPRINT_MIN_MINUTES = 120;
 export const OFFICE_BLUEPRINT_MAX_MINUTES = 240;
@@ -80,10 +81,12 @@ export function officeBlueprintTier(gameData: GameData, itemId: string): number 
 /** One-use scrolls the faction bases and the Integral lab do not sell. */
 export function officeBlueprintPool(gameData: GameData): string[] {
   const labIds = labBlueprintItemIds(gameData);
+  const libraryIds = libraryBlueprintItemIds(gameData);
   return gameData.items.items
     .filter((item) => {
       if (item.type !== 'recipe') return false;
       if (labIds.has(item.id) || item.tags.includes('lab')) return false;
+      if (libraryIds.has(item.id) || item.tags.includes('library')) return false;
       return !item.tags.some((tag) => tag.startsWith('faction:'));
     })
     .map((item) => item.id);

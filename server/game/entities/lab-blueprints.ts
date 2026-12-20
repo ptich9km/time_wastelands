@@ -7,17 +7,20 @@
 import type Database from 'better-sqlite3';
 import type { GameData } from '../../schemas/loader';
 import type { LabBlueprintOffer } from '../../schemas/lab-blueprints';
-import { getCharacter, updateCharacter } from '../../db/character-repo';
-import { activeCharacterId } from '../../db/context';
+import { getCharacter } from '../../db/character-repo';
 import { getReputation } from '../../db/faction-repo';
 import { addItem } from '../../db/inventory-repo';
 import { canFitEntries } from '../items/capacity';
+import {
+  getFrontTokens,
+  spendFrontTokens,
+} from './faction-front';
 
 export type LabBlueprintError =
   | 'not_found'
   | 'not_in_city'
   | 'reputation'
-  | 'not_enough_money'
+  | 'not_enough_tokens'
   | 'inventory_full'
   | 'needs_backpack';
 
@@ -59,7 +62,7 @@ export function labBlueprintBuy(
   db: Database.Database,
   gameData: GameData,
   itemId: string,
-): { ok: true; offer: LabBlueprintOffer; money: number; character: ReturnType<typeof getCharacter> }
+): { ok: true; offer: LabBlueprintOffer; tokens: Record<string, number>; money: number; character: ReturnType<typeof getCharacter> }
   | { ok: false; error: LabBlueprintError } {
   const offer = labBlueprintOffers(gameData).find((row) => row.itemId === itemId);
   if (!offer) return { ok: false, error: 'not_found' };
@@ -72,8 +75,8 @@ export function labBlueprintBuy(
   if (getReputation(db, offer.guildId) < offer.reputation) {
     return { ok: false, error: 'reputation' };
   }
-  if (character.money < offer.priceMoney) {
-    return { ok: false, error: 'not_enough_money' };
+  if ((getFrontTokens(db)[offer.guildId] ?? 0) < offer.tokenPrice) {
+    return { ok: false, error: 'not_enough_tokens' };
   }
   const fit = canFitEntries(db, [{ itemId: offer.itemId, qty: 1 }], gameData.items.items);
   if (!fit.ok) return { ok: false, error: fit.error };
@@ -84,18 +87,15 @@ export function labBlueprintBuy(
     if (getReputation(db, offer.guildId) < offer.reputation) {
       return { ok: false, error: 'reputation' } as const;
     }
-    if (current.money < offer.priceMoney) {
-      return { ok: false, error: 'not_enough_money' } as const;
+    if (!spendFrontTokens(db, offer.guildId, offer.tokenPrice)) {
+      return { ok: false, error: 'not_enough_tokens' } as const;
     }
-    updateCharacter(db, {
-      id: activeCharacterId(db),
-      money: current.money - offer.priceMoney,
-    });
     addItem(db, offer.itemId, 1, null, [], false);
     const fresh = getCharacter(db);
     return {
       ok: true,
       offer,
+      tokens: getFrontTokens(db),
       money: fresh?.money ?? 0,
       character: fresh,
     } as const;

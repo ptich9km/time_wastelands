@@ -1,8 +1,8 @@
 // v0.98: Integral research laboratory blueprint catalog.
 //
 // Energy, plasma and Gauss weapons are not tied to a territorial faction.
-// Their one-use blueprints are sold only in the lab shop tab for army tags
-// plus reputation in an interest circle (guild).
+// Their one-use blueprints are sold only in the Institute shop tab for circle
+// reputation plus circle tokens earned through circle contracts.
 
 import { z } from 'zod';
 import { IdSchema } from './common';
@@ -12,7 +12,7 @@ export const LabBlueprintOfferSchema = z.object({
   recipeId: IdSchema,
   weaponId: IdSchema,
   tier: z.number().int().min(1).max(8),
-  priceMoney: z.number().int().min(1),
+  tokenPrice: z.number().int().min(1),
   guildId: IdSchema,
   reputation: z.number().int().min(0).max(40),
   series: z.enum(['energy', 'plasma', 'gauss']),

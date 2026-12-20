@@ -79,9 +79,9 @@ describe('v0.5 new-game chain', () => {
 });
 
 describe('v0.5 prehistoric workshop chain', () => {
-  // v0.26: the four weapon recipes are free offers in the workshop catalog,
-  // available in every city (the NPC trainers are gone).
-  it('the workshop training catalog offers the four level-1 weapon recipes for free', () => {
+  // v1.49: the branching workshop_weapon quest is the only source of the
+  // chosen level-1 weapon recipe; it is no longer duplicated in the catalog.
+  it('the workshop training catalog does not duplicate the four weapon choice recipes', () => {
     const offers = gameData.training?.offers ?? [];
     for (const recipeId of [
       'craft_bone_pistol',
@@ -89,7 +89,7 @@ describe('v0.5 prehistoric workshop chain', () => {
       'craft_scrap_hand_cannon',
       'craft_bone_sniper',
     ]) {
-      expect(offers.find((entry) => entry.recipeId === recipeId)?.price, recipeId).toBe(0);
+      expect(offers.find((entry) => entry.recipeId === recipeId), recipeId).toBeUndefined();
     }
   });
 

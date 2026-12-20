@@ -245,7 +245,8 @@ describe('v0.33 real battle against an agent', () => {
     agent.stamina = 10;
     saveAgent(db, agent);
     ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, steady);
-    expect(getAgent(db, agent.id)!.locationId).toBe('billy_bounce_mine');
+    const after = getAgent(db, agent.id)!;
+    expect(gameData.world.locations.find((loc) => loc.id === after.locationId)?.type).toBe('mine');
   });
 
   it('returns a stranded non-miner from a mine to its home city', () => {

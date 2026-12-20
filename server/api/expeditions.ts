@@ -28,6 +28,19 @@ import type { GameData } from '../schemas/loader';
 import type { Character } from '../game/entities/character';
 import type { Location } from '../schemas/world';
 
+export const EXPEDITION_COOLDOWN_MS = 30 * 60 * 1000;
+
+function metaGet(db: import('better-sqlite3').Database, key: string): string | null {
+  const row = db.prepare('SELECT value FROM meta WHERE key = ?').get(key) as
+    | { value: string }
+    | undefined;
+  return row?.value ?? null;
+}
+
+function metaSet(db: import('better-sqlite3').Database, key: string, value: string): void {
+  db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run(key, value);
+}
+
 function resolveLang(body: unknown, query: unknown): Lang {
   const fromBody = (body as { lang?: unknown } | undefined)?.lang;
   const fromQuery = (query as { lang?: unknown } | undefined)?.lang;
@@ -86,6 +99,11 @@ export async function expeditionRoutes(app: FastifyInstance): Promise<void> {
           }).map((offer) => serializeExpeditionOffer(offer, location!, config))
         : [];
     const run = getActiveExpeditionRun(app.db, character.id);
+    const cooldownUntilRaw = Number(metaGet(app.db, `expedition_cooldown:${character.id}`) ?? 0);
+    const cooldownUntil =
+      Number.isFinite(cooldownUntilRaw) && cooldownUntilRaw > Date.now()
+        ? new Date(cooldownUntilRaw).toISOString()
+        : null;
     return {
       offers,
       run: run ? runView(run, app.gameData) : null,
@@ -93,6 +111,7 @@ export async function expeditionRoutes(app: FastifyInstance): Promise<void> {
       reason: eligible ? null : 'location',
       locationId: character.location_id,
       minDanger: EXPEDITION_MIN_DANGER,
+      cooldownUntil,
     };
   });
 
@@ -121,6 +140,14 @@ export async function expeditionRoutes(app: FastifyInstance): Promise<void> {
       }
       if (getActiveMissionRun(app.db)) {
         return reply.status(400).send({ error: 'active_mission_run' });
+      }
+      // v1.49: one expedition per 30 minutes closes the infinite re-run farm.
+      const cooldownUntilRaw = Number(metaGet(app.db, `expedition_cooldown:${character.id}`) ?? 0);
+      if (Number.isFinite(cooldownUntilRaw) && cooldownUntilRaw > Date.now()) {
+        return reply.status(429).send({
+          error: 'cooldown',
+          availableAt: new Date(cooldownUntilRaw).toISOString(),
+        });
       }
       const body = (req.body ?? {}) as { offerId?: unknown };
       const offerId = typeof body.offerId === 'string' ? body.offerId : '';
@@ -172,6 +199,7 @@ export async function expeditionRoutes(app: FastifyInstance): Promise<void> {
         failExpeditionRun(app.db, run.id);
         return reply.status(400).send({ error: started.error });
       }
+      metaSet(app.db, `expedition_cooldown:${character.id}`, String(Date.now() + EXPEDITION_COOLDOWN_MS));
       return reply.status(201).send({
         run: runView(run, app.gameData),
         battle: started.state,

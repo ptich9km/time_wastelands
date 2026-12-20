@@ -16,6 +16,8 @@ export type MissionItemEntry = z.infer<typeof MissionItemEntrySchema>;
 
 export const MissionRewardSchema = z.object({
   money: z.number().int().min(0).default(0),
+  // v1.49: mission payout XP (band-scaled when omitted, see missionXpReward).
+  xp: z.number().int().min(0).default(0),
   // v0.55: separate operation currency, spent at the mission quartermaster.
   tokens: z.number().int().min(0).default(0),
   reputation: z.number().int().min(0).default(0),
@@ -74,6 +76,8 @@ export const MissionSchema = z
     minRank: z.number().int().min(0).default(0),
     // v1.37: generated missions roll hidden enemy roster/count per run.
     randomized: z.boolean().optional(),
+    // v1.49: profession starter operations require that chosen profession.
+    profession: IdSchema.optional(),
     // Entry fee in army tags.
     fee: z.number().int().min(0),
     // Supplies issued on acceptance and consumed by the operation.
@@ -119,6 +123,7 @@ export interface MissionRefs {
   cityIds: Set<string>;
   mobIds: Set<string>;
   itemIds: Set<string>;
+  professionIds?: Set<string>;
 }
 
 function checkItemRefs(
@@ -179,6 +184,13 @@ export function createMissionsFileSchema(refs: MissionRefs) {
             path: ['missions', i, 'objective', 'targetMobId'],
           });
         }
+      }
+      if (mission.profession && refs.professionIds && !refs.professionIds.has(mission.profession)) {
+        ctx.addIssue({
+          code: 'custom',
+          message: `mission.${mission.id}: неизвестная профессия ${mission.profession}`,
+          path: ['missions', i, 'profession'],
+        });
       }
       checkItemRefs(
         ctx,

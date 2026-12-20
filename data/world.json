@@ -1833,7 +1833,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "pipe_rat",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "ash_dog",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_youth",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 1,
@@ -1891,7 +1910,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_youth",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "rust_digger",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rot_walker",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 1,
@@ -1949,7 +1987,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "rot_walker",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "bandit_shooter",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rad_slug",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2007,7 +2064,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2065,7 +2141,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_wolf",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_shaman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2119,7 +2214,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_brute",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "robot_integral",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_horror",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2177,7 +2291,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "rot_walker",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "bandit_shooter",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rad_slug",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2235,7 +2368,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2293,7 +2445,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_brute",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "robot_integral",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_horror",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2351,7 +2522,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "rot_walker",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "bandit_shooter",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rad_slug",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2409,7 +2599,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2467,7 +2676,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2525,7 +2753,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_wolf",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_shaman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2579,7 +2826,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_horror",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "dire_wolf",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bandit_marksman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2637,7 +2903,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "rot_walker",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "bandit_shooter",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "rad_slug",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 2,
@@ -2695,7 +2980,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2753,7 +3057,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_wolf",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_shaman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2807,7 +3130,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_brute",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "robot_integral",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_horror",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2865,7 +3207,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -2988,7 +3349,26 @@
           "type": "road"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_horror",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "dire_wolf",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bandit_marksman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3042,7 +3422,26 @@
           "type": "road"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3100,7 +3499,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_wolf",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_shaman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3235,7 +3653,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_wolf",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_shaman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3293,7 +3730,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_horror",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "dire_wolf",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bandit_marksman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3422,7 +3878,14 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_priest",
+          "weight": 12,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3480,7 +3943,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_wolf",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "cultist",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_shaman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3538,7 +4020,26 @@
           "type": "road"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_horror",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "dire_wolf",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "bandit_marksman",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3596,7 +4097,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_shooter",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "gray_widow",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "cave_bat",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,
@@ -3654,7 +4174,26 @@
           "type": "plain"
         }
       ],
-      "spawnTable": [],
+      "spawnTable": [
+        {
+          "mobId": "spore_brute",
+          "weight": 40,
+          "min": 1,
+          "max": 2
+        },
+        {
+          "mobId": "robot_integral",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        },
+        {
+          "mobId": "spore_horror",
+          "weight": 25,
+          "min": 1,
+          "max": 1
+        }
+      ],
       "cover": true,
       "radiation": {
         "min": 3,

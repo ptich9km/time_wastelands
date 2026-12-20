@@ -36,13 +36,6 @@ const ROSTER: Record<string, string[]> = {
 
 const GATES = [6, 8, 10, 12, 14, 16, 19, 22];
 
-const SHOP_BY_FACTION: Record<string, string[]> = {
-  soviet: ['soviet_base_shop'],
-  usa: ['pepel_shop'],
-  europe: ['rusty_key_shop'],
-  china: ['caravan_shop'],
-};
-
 function pngHeader(png: Buffer) {
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
@@ -173,36 +166,35 @@ describe('v0.36 real launcher roster', () => {
     }
   });
 
-  it('stocks tier 1-2 only in the owning faction shops', () => {
+  it('v1.51: launchers are never on an NPC shelf; tier 1-2 are blueprints too', () => {
     for (const [faction, ids] of Object.entries(ROSTER)) {
-      for (const id of ids.slice(0, 2)) {
-        for (const shopId of SHOP_BY_FACTION[faction]) {
-          expect(stock.get(shopId)?.has(id), `${id}@${shopId}`).toBe(true);
-        }
+      for (const id of ids) {
         for (const [shopId, entries] of stock) {
-          if (SHOP_BY_FACTION[faction].includes(shopId)) continue;
           expect(entries.has(id), `${id}@${shopId}`).toBe(false);
         }
+      }
+      for (const id of ids.slice(0, 2)) {
+        const offer = offers.find((entry) => entry.weaponId === id);
+        expect(offer, id).toBeDefined();
+        expect(offer!.factionId).toBe(faction);
       }
     }
   });
 
-  it('sells tiers 3-8 as one-use faction blueprints', () => {
+  it('sells every launcher tier as one-use faction blueprints', () => {
     for (const [faction, ids] of Object.entries(ROSTER)) {
-      for (const [index, id] of ids.slice(2).entries()) {
-        const tier = index + 3;
+      for (const [index, id] of ids.entries()) {
+        const tier = index + 1;
         const offer = offers.find((entry) => entry.weaponId === id);
         expect(offer, id).toBeDefined();
         expect(offer!.factionId).toBe(faction);
         expect(offer!.tier).toBe(tier);
-        expect(offer!.itemId).toBe(`recipe_${id}`);
-        expect(offer!.recipeId).toBe(`craft_${id}`);
-        const scroll = byId.get(`recipe_${id}`);
+        expect(offer!.recipeId).toContain(id);
+        const scroll = byId.get(offer!.itemId);
         expect(scroll, `${id} scroll`).toBeDefined();
-        expect((scroll as { recipeId?: string }).recipeId).toBe(`craft_${id}`);
+        expect((scroll as { recipeId?: string }).recipeId).toBe(offer!.recipeId);
         expect(scroll!.requirements?.level).toBe(byId.get(id)!.requirements?.level);
-        expect(recipes.has(`craft_${id}`), `${id} recipe`).toBe(true);
-        expect(stock.get(SHOP_BY_FACTION[faction][0])?.has(id), `${id} base stock`).toBe(false);
+        expect(recipes.has(offer!.recipeId), `${id} recipe`).toBe(true);
       }
     }
   });

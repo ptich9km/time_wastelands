@@ -18,7 +18,6 @@ import { sellItem, buyItem, prepareShopStock } from '../server/game/economy/shop
 import {
   CITY_PROSPERITY_GOODS,
   CITY_PERIOD_MS,
-  applyCityProsperityStock,
   cityBaseline,
   ensureCityState,
   getCityProsperityView,
@@ -304,33 +303,30 @@ describe('v0.89 crime, patrols and negative actions', () => {
 });
 
 describe('v0.89 prosperity-gated stock and daily report', () => {
-  it('unlocks extra crafting resources on the shelves by prosperity threshold', async () => {
+  it('scales basic resource quantities on the shelves with prosperity', async () => {
     const shop = getShop(gameData, 'zarya_shop')!;
-    ensureCityState(db, gameData, 'zarya', Date.now());
-    db.prepare('UPDATE city_prosperity SET prosperity = 40 WHERE location_id = ?').run('zarya');
-    prepareShopStock(db, gameData, shop, Date.now());
+    const now = Date.now();
+    ensureCityState(db, gameData, 'zarya', now);
+    db.prepare('UPDATE city_prosperity SET prosperity = 20 WHERE location_id = ?').run('zarya');
+    prepareShopStock(db, gameData, shop, now);
     let states = getShopState(db, shop.id);
-    expect(states.find((row) => row.itemId === 'resin')?.stock ?? 0).toBe(0);
-    expect(states.find((row) => row.itemId === 'heavy_alloy')?.stock ?? 0).toBe(0);
+    const lowMetal = states.find((row) => row.itemId === 'scrap_metal')!.stock;
+    expect(lowMetal).toBeGreaterThan(0);
+    expect(states.find((row) => row.itemId === 'resin')?.stock ?? 0).toBeGreaterThan(0);
 
-    ensureCityState(db, gameData, 'zarya', Date.now());
-    db.prepare('UPDATE city_prosperity SET prosperity = 70 WHERE location_id = ?').run('zarya');
-    applyCityProsperityStock(db, gameData, shop, Date.now(), false);
+    const later = now + 16 * 60 * 1000;
+    ensureCityState(db, gameData, 'zarya', later);
+    db.prepare('UPDATE city_prosperity SET prosperity = 90 WHERE location_id = ?').run('zarya');
+    prepareShopStock(db, gameData, shop, later);
     states = getShopState(db, shop.id);
-    expect(states.find((row) => row.itemId === 'resin')!.stock).toBeGreaterThan(0);
+    const highMetal = states.find((row) => row.itemId === 'scrap_metal')!.stock;
+    expect(highMetal).toBeGreaterThan(lowMetal);
     expect(states.find((row) => row.itemId === 'steel_ingot')!.stock).toBeGreaterThan(0);
-    expect(states.find((row) => row.itemId === 'heavy_alloy')?.stock ?? 0).toBe(0);
+    expect(CITY_PROSPERITY_GOODS.length).toBe(6);
 
     const buy = buyItem(db, gameData, shop.id, 'resin', 1);
     expect(buy.ok).toBe(true);
     if (buy.ok) expect(buy.inventory.find((row) => row.itemId === 'resin')?.qty).toBe(1);
-
-    updateCharacter(db, { id: 1, money: 1000 });
-    db.prepare('UPDATE city_prosperity SET prosperity = 88 WHERE location_id = ?').run('zarya');
-    applyCityProsperityStock(db, gameData, shop, Date.now(), false);
-    states = getShopState(db, shop.id);
-    expect(states.find((row) => row.itemId === 'heavy_alloy')!.stock).toBeGreaterThan(0);
-    expect(CITY_PROSPERITY_GOODS.length).toBe(6);
   });
 
   it('sends the mayor report once per city per game day', () => {

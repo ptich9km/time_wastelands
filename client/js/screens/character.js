@@ -6,6 +6,7 @@ import {
   getCharacter,
   getQuests,
   spendStatPoint,
+  respecCharacter,
   getFactionState,
   unequipItem,
 } from '../api.js';
@@ -68,6 +69,7 @@ import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js
  * @property {number} perk_points
  * @property {number} stat_points
  * @property {string | null} [profession]
+ * @property {number} [respecCost]
  * @property {boolean} [psi_awakened]
  * @property {string | null} [faction_id]
  * @property {string | null} [armorClass]
@@ -271,10 +273,36 @@ function bindStatButtons(host, root, options) {
   host.addEventListener('click', async (event) => {
     const button = /** @type {HTMLButtonElement | null} */ (
       event.target instanceof Element
-        ? event.target.closest('.stat-add')
+        ? event.target.closest('.stat-add, .char-respec-btn')
         : null
     );
     if (!button) return;
+    const respec = button.dataset.respec;
+    if (respec === 'stats' || respec === 'perks') {
+      button.disabled = true;
+      const reply = await respecCharacter(respec).catch(() => ({ status: 0, data: null }));
+      if (reply.status !== 200) {
+        button.disabled = false;
+        const errorEl = /** @type {HTMLElement | null} */ (
+          host.querySelector('.char-respec-error')
+        );
+        const errorCode = typeof reply.data?.error === 'string' ? reply.data.error : 'error';
+        if (errorEl) {
+          errorEl.textContent =
+            errorCode === 'not_enough_money'
+              ? t('ui.character.respec.error.not_enough_money')
+              : t('ui.error.data');
+          errorEl.hidden = false;
+        }
+        return;
+      }
+      const refreshed = await getCharacter().catch(() => ({ status: 0, data: null }));
+      if (refreshed.status === 200 && refreshed.data?.character) {
+        options.onCharacterUpdated?.(refreshed.data.character);
+        renderCharacter(root, refreshed.data.character, options);
+      }
+      return;
+    }
     button.disabled = true;
     const res = await spendStatPoint(button.dataset.stat ?? '').catch(() => ({
       status: 0,
@@ -412,8 +440,7 @@ export function renderCharacter(root, character, options = {}) {
     : 0;
   const psiMax = character.psi_max ?? 0;
   const psiCurrent = character.psi_current ?? 0;
-  const showPsi =
-    (character.profession === 'psionik' || character.psi_awakened) && psiMax > 0;
+  const showPsi = Boolean(character.psi_awakened) && psiMax > 0;
   const psiPct = psiMax > 0
     ? Math.max(0, Math.min(100, Math.round((psiCurrent / psiMax) * 100)))
     : 0;
@@ -550,6 +577,11 @@ export function renderCharacter(root, character, options = {}) {
         ${statRow('end', character.end, character.statBreakdown?.end, character.stat_points > 0)}
         ${statRow('per', character.per, character.statBreakdown?.per, character.stat_points > 0)}
         ${statRow('intel', character.intel, character.statBreakdown?.intel, character.stat_points > 0)}
+        <div class="char-respec">
+          <button type="button" class="char-respec-btn" data-respec="stats">${t('ui.character.respec.stats', { cost: character.respecCost ?? 50 * Math.max(1, character.level) })}</button>
+          <button type="button" class="char-respec-btn" data-respec="perks">${t('ui.character.respec.perks', { cost: character.respecCost ?? 50 * Math.max(1, character.level) })}</button>
+          <p class="char-respec-error inline-error" hidden></p>
+        </div>
       </div>
       </div>
     </div>

@@ -132,10 +132,10 @@ function shop(id: string) {
 }
 
 describe('data/items.json (C5 content)', () => {
-  it('валиден и содержит 757 предметов', () => {
+  it('валиден и содержит 1299 предметов', () => {
     // v0.32: +131 faction blueprint scrolls.
     // v0.38: +234 one-use scrolls for the generated high-level variants.
-    expect(ITEMS.length).toBe(757);
+    expect(ITEMS.length).toBe(1299);
     expect(() => crossValidate(gameData)).not.toThrow();
   });
 
@@ -280,30 +280,25 @@ describe('data/shops.json (C5 stock)', () => {
     }
   });
 
-  it('rusty_key_shop содержит новые предметы и расширенный оружейный сток', () => {
+  it('v1.51: магазины продают только базовые ресурсы и ингредиенты', () => {
+    for (const s of SHOPS) {
+      for (const entry of s.stock) {
+        const stockItem = item(entry.itemId);
+        const basic =
+          (stockItem.tags ?? []).includes('resource') ||
+          (stockItem.tags ?? []).includes('ingredient') ||
+          ['chemicals', 'electronics', 'energy_cell', 'rare_crystal'].includes(stockItem.id);
+        expect(basic, `${s.id}: ${stockItem.id}`).toBe(true);
+      }
+      expect(s.stock.length).toBeGreaterThanOrEqual(5);
+    }
     const stock = new Set(shop('rusty_key_shop').stock.map((e) => e.itemId));
-    for (const id of [
-      'combat_helmet',
-      'reinforced_pants',
-      'stalker_cloak',
-      'combat_shotgun',
-      'large_medkit',
-      'ammo_energy',
-      'rare_crystal',
-    ]) {
+    for (const id of ['rare_crystal', 'energy_cell', 'scrap_metal', 'steel_ingot']) {
       expect(stock.has(id), id).toBe(true);
     }
-    // v0.98: energy/plasma/Gauss weapons are sold only as lab blueprints.
     expect(stock.has('plasma_pistol')).toBe(false);
-    expect(shop('rusty_key_shop').stock.length).toBeGreaterThanOrEqual(5);
-  });
-
-  it('caravan_shop содержит новые предметы', () => {
-    const stock = new Set(shop('caravan_shop').stock.map((e) => e.itemId));
-    for (const id of ['combat_helmet', 'large_medkit', 'ammo_ap']) {
-      expect(stock.has(id), id).toBe(true);
-    }
-    expect(shop('caravan_shop').stock.length).toBeGreaterThanOrEqual(3);
+    expect(stock.has('combat_shotgun')).toBe(false);
+    expect(stock.has('large_medkit')).toBe(false);
   });
 
   it('у магазинов нет дубликатов itemId', () => {

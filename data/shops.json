@@ -8,421 +8,44 @@
       "multiplier": 1,
       "stock": [
         {
-          "itemId": "ammo_rocket",
-          "baseQty": 3
+          "itemId": "scrap_metal",
+          "baseQty": 8
         },
         {
-          "itemId": "hunting_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "medkit",
+          "itemId": "polymer",
           "baseQty": 5
         },
         {
-          "itemId": "grenade_f1",
-          "baseQty": 3
+          "itemId": "wood",
+          "baseQty": 7
         },
         {
-          "itemId": "smoke_grenade",
-          "baseQty": 3
+          "itemId": "sulfur",
+          "baseQty": 4
         },
         {
-          "itemId": "flashbang",
-          "baseQty": 2
-        },
-        {
-          "itemId": "molotov",
-          "baseQty": 2
-        },
-        {
-          "itemId": "throwing_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "flare_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ammo_flare",
+          "itemId": "plant_fiber",
           "baseQty": 5
         },
         {
-          "itemId": "chemicals",
+          "itemId": "leather",
           "baseQty": 4
         },
         {
-          "itemId": "combat_stim",
+          "itemId": "resin",
           "baseQty": 4
         },
         {
-          "itemId": "bandage",
-          "baseQty": 10
-        },
-        {
-          "itemId": "ammo_light",
-          "baseQty": 5
-        },
-        {
-          "itemId": "ammo_medium",
-          "baseQty": 3
-        },
-        {
-          "itemId": "rusty_pipe",
-          "baseQty": 2
-        },
-        {
-          "itemId": "fire_axe",
-          "baseQty": 1
-        },
-        {
-          "itemId": "leather_jacket",
-          "baseQty": 3
-        },
-        {
-          "itemId": "canvas_pants",
-          "baseQty": 3
-        },
-        {
-          "itemId": "worn_boots",
-          "baseQty": 3
-        },
-        {
-          "itemId": "welder_mask",
-          "baseQty": 1
-        },
-        {
-          "itemId": "bone_pistol",
-          "baseQty": 2
-        },
-        {
-          "itemId": "pipe_carbine",
-          "baseQty": 2
-        },
-        {
-          "itemId": "scrap_hand_cannon",
-          "baseQty": 2
-        },
-        {
-          "itemId": "bone_sniper",
-          "baseQty": 2
-        },
-        {
-          "itemId": "psi_kit_crude",
-          "baseQty": 4
-        },
-        {
-          "itemId": "psi_kit_fine",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sawnoff",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sniper_rifle",
-          "baseQty": 1
-        },
-        {
-          "itemId": "machine_gun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "minigun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "big_medkit",
-          "baseQty": 2
-        },
-        {
-          "itemId": "stimulant",
-          "baseQty": 2
-        },
-        {
-          "itemId": "ammo_rail",
-          "baseQty": 3
-        }
-      ]
-    },
-    {
-      "id": "pepel_shop",
-      "nameKey": "shop.pepel.name",
-      "locationId": "pepel",
-      "multiplier": 0.9,
-      "stock": [
-        {
-          "itemId": "ammo_rocket",
-          "baseQty": 3
-        },
-        {
-          "itemId": "fire_axe",
-          "baseQty": 1
-        },
-        {
-          "itemId": "welder_mask",
-          "baseQty": 2
-        },
-        {
-          "itemId": "canvas_pants",
-          "baseQty": 3
-        },
-        {
-          "itemId": "worn_boots",
-          "baseQty": 3
-        },
-        {
-          "itemId": "medkit",
-          "baseQty": 3
-        },
-        {
-          "itemId": "chemicals",
-          "baseQty": 4
-        },
-        {
-          "itemId": "spore_antidote",
-          "baseQty": 2
-        },
-        {
-          "itemId": "ammo_heavy",
-          "baseQty": 2
-        },
-        {
-          "itemId": "m1911a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m9",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m17",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m45a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sw_model10",
-          "baseQty": 1
-        },
-        {
-          "itemId": "colt_python",
-          "baseQty": 1
-        },
-        {
-          "itemId": "desert_eagle",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mk23",
-          "baseQty": 1
-        },
-        {
-          "itemId": "thompson",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m3_grease",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mac10",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ro635",
-          "baseQty": 1
-        },
-        {
-          "itemId": "vector",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m1_garand",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m1_carbine",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m14",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m16a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m16a4",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m4a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mk18",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mk12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "acr",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m14_ebr",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m1903a4",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m21",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m24",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m110",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m82a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "bar",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m60",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m249",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m240",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "model1897",
-          "baseQty": 1
-        },
-        {
-          "itemId": "remington870",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mossberg590",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rusty_pipe",
-          "baseQty": 2
-        },
-        {
-          "itemId": "hunting_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "leather_jacket",
-          "baseQty": 3
-        },
-        {
-          "itemId": "bone_pistol",
-          "baseQty": 2
-        },
-        {
-          "itemId": "pipe_carbine",
-          "baseQty": 2
-        },
-        {
-          "itemId": "scrap_hand_cannon",
-          "baseQty": 2
-        },
-        {
-          "itemId": "bone_sniper",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sawnoff",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sniper_rifle",
-          "baseQty": 1
-        },
-        {
-          "itemId": "machine_gun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "minigun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "big_medkit",
-          "baseQty": 2
-        },
-        {
-          "itemId": "stimulant",
-          "baseQty": 2
-        },
-        {
-          "itemId": "m9a1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m20",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ammo_rail",
-          "baseQty": 3
-        }
-      ],
-      "starterWeaponId": "m1911a1"
-    },
-    {
-      "id": "rusty_key_shop",
-      "nameKey": "shop.rusty_key.name",
-      "locationId": "rusty_key",
-      "multiplier": 1.1,
-      "stock": [
-        {
-          "itemId": "ammo_rocket",
-          "baseQty": 3
-        },
-        {
-          "itemId": "medkit",
+          "itemId": "coal",
           "baseQty": 4
         },
         {
           "itemId": "chemicals",
-          "baseQty": 4
+          "baseQty": 3
         },
         {
-          "itemId": "ammo_medium",
-          "baseQty": 4
-        },
-        {
-          "itemId": "ammo_energy",
-          "baseQty": 4
+          "itemId": "electronics",
+          "baseQty": 2
         },
         {
           "itemId": "energy_cell",
@@ -433,259 +56,262 @@
           "baseQty": 1
         },
         {
-          "itemId": "combat_helmet",
-          "baseQty": 2
-        },
-        {
-          "itemId": "reinforced_pants",
-          "baseQty": 2
-        },
-        {
-          "itemId": "stalker_cloak",
-          "baseQty": 1
-        },
-        {
-          "itemId": "combat_shotgun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "large_medkit",
-          "baseQty": 3
-        },
-        {
-          "itemId": "luger_p08",
-          "baseQty": 1
-        },
-        {
-          "itemId": "p38",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ppk",
-          "baseQty": 1
-        },
-        {
-          "itemId": "hi_power",
-          "baseQty": 1
-        },
-        {
-          "itemId": "cz75",
-          "baseQty": 1
-        },
-        {
-          "itemId": "glock17",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m92fs",
-          "baseQty": 1
-        },
-        {
-          "itemId": "p226",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mp40",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sten",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mp5",
-          "baseQty": 1
-        },
-        {
-          "itemId": "scorpion_evo",
-          "baseQty": 1
-        },
-        {
-          "itemId": "p90",
-          "baseQty": 1
-        },
-        {
-          "itemId": "kar98k",
-          "baseQty": 1
-        },
-        {
-          "itemId": "lee_enfield",
-          "baseQty": 1
-        },
-        {
-          "itemId": "stg44",
-          "baseQty": 1
-        },
-        {
-          "itemId": "fn_fal",
-          "baseQty": 1
-        },
-        {
-          "itemId": "g3",
-          "baseQty": 1
-        },
-        {
-          "itemId": "famas",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aug",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sg550",
-          "baseQty": 1
-        },
-        {
-          "itemId": "hk416",
-          "baseQty": 1
-        },
-        {
-          "itemId": "bren2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "lee_enfield_t",
-          "baseQty": 1
-        },
-        {
-          "itemId": "fr_f2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "psg1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "trg42",
-          "baseQty": 1
-        },
-        {
-          "itemId": "awm",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mg42",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mg3",
-          "baseQty": 1
-        },
-        {
-          "itemId": "fn_mag",
-          "baseQty": 1
-        },
-        {
-          "itemId": "minimi",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ameli",
-          "baseQty": 1
-        },
-        {
-          "itemId": "auto5",
-          "baseQty": 1
-        },
-        {
-          "itemId": "spas12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "m4_benelli",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rusty_pipe",
-          "baseQty": 2
-        },
-        {
-          "itemId": "hunting_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "fire_axe",
-          "baseQty": 1
-        },
-        {
-          "itemId": "leather_jacket",
-          "baseQty": 3
-        },
-        {
-          "itemId": "canvas_pants",
-          "baseQty": 3
-        },
-        {
-          "itemId": "worn_boots",
-          "baseQty": 3
-        },
-        {
-          "itemId": "welder_mask",
-          "baseQty": 1
-        },
-        {
-          "itemId": "bone_pistol",
-          "baseQty": 2
-        },
-        {
-          "itemId": "pipe_carbine",
-          "baseQty": 2
-        },
-        {
-          "itemId": "scrap_hand_cannon",
-          "baseQty": 2
-        },
-        {
-          "itemId": "bone_sniper",
-          "baseQty": 2
-        },
-        {
-          "itemId": "psi_kit_crude",
+          "itemId": "wild_mushroom",
           "baseQty": 4
         },
         {
-          "itemId": "psi_kit_fine",
-          "baseQty": 2
+          "itemId": "wasteland_berries",
+          "baseQty": 4
         },
         {
-          "itemId": "sawnoff",
-          "baseQty": 2
+          "itemId": "edible_roots",
+          "baseQty": 4
         },
         {
-          "itemId": "sniper_rifle",
-          "baseQty": 1
-        },
-        {
-          "itemId": "machine_gun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "minigun",
-          "baseQty": 1
-        },
-        {
-          "itemId": "big_medkit",
-          "baseQty": 2
-        },
-        {
-          "itemId": "stimulant",
-          "baseQty": 2
-        },
-        {
-          "itemId": "cgm1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pf44",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ammo_rail",
+          "itemId": "wild_herbs",
           "baseQty": 3
+        },
+        {
+          "itemId": "mutant_egg",
+          "baseQty": 2
+        },
+        {
+          "itemId": "raw_meat",
+          "baseQty": 3
+        },
+        {
+          "itemId": "fat_grubs",
+          "baseQty": 3
+        },
+        {
+          "itemId": "clean_water",
+          "baseQty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "baseQty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "baseQty": 1
+        },
+        {
+          "itemId": "heavy_alloy",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_heavy",
+          "baseQty": 1
         }
-      ],
-      "starterWeaponId": "luger_p08"
+      ]
+    },
+    {
+      "id": "pepel_shop",
+      "nameKey": "shop.pepel.name",
+      "locationId": "pepel",
+      "multiplier": 0.9,
+      "stock": [
+        {
+          "itemId": "scrap_metal",
+          "baseQty": 8
+        },
+        {
+          "itemId": "polymer",
+          "baseQty": 5
+        },
+        {
+          "itemId": "wood",
+          "baseQty": 7
+        },
+        {
+          "itemId": "sulfur",
+          "baseQty": 4
+        },
+        {
+          "itemId": "plant_fiber",
+          "baseQty": 5
+        },
+        {
+          "itemId": "leather",
+          "baseQty": 4
+        },
+        {
+          "itemId": "resin",
+          "baseQty": 4
+        },
+        {
+          "itemId": "coal",
+          "baseQty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "baseQty": 3
+        },
+        {
+          "itemId": "electronics",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "baseQty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "baseQty": 1
+        },
+        {
+          "itemId": "wild_mushroom",
+          "baseQty": 4
+        },
+        {
+          "itemId": "wasteland_berries",
+          "baseQty": 4
+        },
+        {
+          "itemId": "edible_roots",
+          "baseQty": 4
+        },
+        {
+          "itemId": "wild_herbs",
+          "baseQty": 3
+        },
+        {
+          "itemId": "mutant_egg",
+          "baseQty": 2
+        },
+        {
+          "itemId": "raw_meat",
+          "baseQty": 3
+        },
+        {
+          "itemId": "fat_grubs",
+          "baseQty": 3
+        },
+        {
+          "itemId": "clean_water",
+          "baseQty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "baseQty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "baseQty": 1
+        },
+        {
+          "itemId": "heavy_alloy",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_heavy",
+          "baseQty": 1
+        }
+      ]
+    },
+    {
+      "id": "rusty_key_shop",
+      "nameKey": "shop.rusty_key.name",
+      "locationId": "rusty_key",
+      "multiplier": 1.1,
+      "stock": [
+        {
+          "itemId": "scrap_metal",
+          "baseQty": 8
+        },
+        {
+          "itemId": "polymer",
+          "baseQty": 5
+        },
+        {
+          "itemId": "wood",
+          "baseQty": 7
+        },
+        {
+          "itemId": "sulfur",
+          "baseQty": 4
+        },
+        {
+          "itemId": "plant_fiber",
+          "baseQty": 5
+        },
+        {
+          "itemId": "leather",
+          "baseQty": 4
+        },
+        {
+          "itemId": "resin",
+          "baseQty": 4
+        },
+        {
+          "itemId": "coal",
+          "baseQty": 4
+        },
+        {
+          "itemId": "chemicals",
+          "baseQty": 3
+        },
+        {
+          "itemId": "electronics",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "baseQty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "baseQty": 1
+        },
+        {
+          "itemId": "wild_mushroom",
+          "baseQty": 4
+        },
+        {
+          "itemId": "wasteland_berries",
+          "baseQty": 4
+        },
+        {
+          "itemId": "edible_roots",
+          "baseQty": 4
+        },
+        {
+          "itemId": "wild_herbs",
+          "baseQty": 3
+        },
+        {
+          "itemId": "mutant_egg",
+          "baseQty": 2
+        },
+        {
+          "itemId": "raw_meat",
+          "baseQty": 3
+        },
+        {
+          "itemId": "fat_grubs",
+          "baseQty": 3
+        },
+        {
+          "itemId": "clean_water",
+          "baseQty": 4
+        },
+        {
+          "itemId": "leather_medium",
+          "baseQty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "baseQty": 1
+        },
+        {
+          "itemId": "heavy_alloy",
+          "baseQty": 1
+        },
+        {
+          "itemId": "leather_heavy",
+          "baseQty": 1
+        }
+      ]
     },
     {
       "id": "caravan_shop",
@@ -694,259 +320,102 @@
       "multiplier": 1,
       "stock": [
         {
-          "itemId": "ammo_rocket",
-          "baseQty": 3
+          "itemId": "scrap_metal",
+          "baseQty": 8
         },
         {
-          "itemId": "medkit",
-          "baseQty": 3
+          "itemId": "polymer",
+          "baseQty": 5
+        },
+        {
+          "itemId": "wood",
+          "baseQty": 7
+        },
+        {
+          "itemId": "sulfur",
+          "baseQty": 4
+        },
+        {
+          "itemId": "plant_fiber",
+          "baseQty": 5
+        },
+        {
+          "itemId": "leather",
+          "baseQty": 4
+        },
+        {
+          "itemId": "resin",
+          "baseQty": 4
+        },
+        {
+          "itemId": "coal",
+          "baseQty": 4
         },
         {
           "itemId": "chemicals",
+          "baseQty": 3
+        },
+        {
+          "itemId": "electronics",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "baseQty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "baseQty": 1
+        },
+        {
+          "itemId": "wild_mushroom",
           "baseQty": 4
         },
         {
-          "itemId": "ammo_light",
+          "itemId": "wasteland_berries",
           "baseQty": 4
         },
         {
-          "itemId": "combat_helmet",
-          "baseQty": 1
+          "itemId": "edible_roots",
+          "baseQty": 4
         },
         {
-          "itemId": "large_medkit",
-          "baseQty": 2
-        },
-        {
-          "itemId": "ammo_ap",
-          "baseQty": 2
-        },
-        {
-          "itemId": "type54",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type59",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type64_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type77",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qsz92",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qsz92g",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type80",
-          "baseQty": 1
-        },
-        {
-          "itemId": "np22",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type64_smg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type79_smg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type85_smg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type05",
-          "baseQty": 1
-        },
-        {
-          "itemId": "csls2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type56",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type56_1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type56_2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type63",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type81",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qbz95",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qbz95_1",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qbz03",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qbz191",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type97",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type79_sniper",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type85_sniper",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qbu88",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qbu10",
-          "baseQty": 1
-        },
-        {
-          "itemId": "cslr4",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type53",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type56_lmg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type67",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type80_mg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "qjy88",
-          "baseQty": 1
-        },
-        {
-          "itemId": "norinco982",
-          "baseQty": 1
-        },
-        {
-          "itemId": "hp9",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type97_2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rusty_pipe",
-          "baseQty": 2
-        },
-        {
-          "itemId": "hunting_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "fire_axe",
-          "baseQty": 1
-        },
-        {
-          "itemId": "leather_jacket",
+          "itemId": "wild_herbs",
           "baseQty": 3
         },
         {
-          "itemId": "canvas_pants",
+          "itemId": "mutant_egg",
+          "baseQty": 2
+        },
+        {
+          "itemId": "raw_meat",
           "baseQty": 3
         },
         {
-          "itemId": "worn_boots",
+          "itemId": "fat_grubs",
           "baseQty": 3
         },
         {
-          "itemId": "welder_mask",
+          "itemId": "clean_water",
+          "baseQty": 4
+        },
+        {
+          "itemId": "leather_medium",
           "baseQty": 1
         },
         {
-          "itemId": "bone_pistol",
-          "baseQty": 2
-        },
-        {
-          "itemId": "pipe_carbine",
-          "baseQty": 2
-        },
-        {
-          "itemId": "scrap_hand_cannon",
-          "baseQty": 2
-        },
-        {
-          "itemId": "bone_sniper",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sawnoff",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sniper_rifle",
+          "itemId": "steel_ingot",
           "baseQty": 1
         },
         {
-          "itemId": "machine_gun",
+          "itemId": "heavy_alloy",
           "baseQty": 1
         },
         {
-          "itemId": "minigun",
+          "itemId": "leather_heavy",
           "baseQty": 1
-        },
-        {
-          "itemId": "big_medkit",
-          "baseQty": 2
-        },
-        {
-          "itemId": "stimulant",
-          "baseQty": 2
-        },
-        {
-          "itemId": "type56_rpg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "type69_rpg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ammo_rail",
-          "baseQty": 3
         }
-      ],
-      "starterWeaponId": "type54"
+      ]
     },
     {
       "id": "soviet_base_shop",
@@ -955,287 +424,102 @@
       "multiplier": 1,
       "stock": [
         {
-          "itemId": "ammo_rocket",
-          "baseQty": 3
+          "itemId": "scrap_metal",
+          "baseQty": 8
         },
         {
-          "itemId": "hunting_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "medkit",
+          "itemId": "polymer",
           "baseQty": 5
         },
         {
-          "itemId": "grenade_f1",
-          "baseQty": 3
+          "itemId": "wood",
+          "baseQty": 7
         },
         {
-          "itemId": "smoke_grenade",
-          "baseQty": 3
+          "itemId": "sulfur",
+          "baseQty": 4
         },
         {
-          "itemId": "flashbang",
-          "baseQty": 2
-        },
-        {
-          "itemId": "molotov",
-          "baseQty": 2
-        },
-        {
-          "itemId": "throwing_knife",
-          "baseQty": 2
-        },
-        {
-          "itemId": "flare_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ammo_flare",
+          "itemId": "plant_fiber",
           "baseQty": 5
+        },
+        {
+          "itemId": "leather",
+          "baseQty": 4
+        },
+        {
+          "itemId": "resin",
+          "baseQty": 4
+        },
+        {
+          "itemId": "coal",
+          "baseQty": 4
         },
         {
           "itemId": "chemicals",
+          "baseQty": 3
+        },
+        {
+          "itemId": "electronics",
+          "baseQty": 2
+        },
+        {
+          "itemId": "energy_cell",
+          "baseQty": 2
+        },
+        {
+          "itemId": "rare_crystal",
+          "baseQty": 1
+        },
+        {
+          "itemId": "wild_mushroom",
           "baseQty": 4
         },
         {
-          "itemId": "combat_stim",
+          "itemId": "wasteland_berries",
           "baseQty": 4
         },
         {
-          "itemId": "bandage",
-          "baseQty": 10
+          "itemId": "edible_roots",
+          "baseQty": 4
         },
         {
-          "itemId": "ammo_light",
-          "baseQty": 5
-        },
-        {
-          "itemId": "ammo_medium",
+          "itemId": "wild_herbs",
           "baseQty": 3
         },
         {
-          "itemId": "nagant_1895",
-          "baseQty": 1
-        },
-        {
-          "itemId": "tt_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pm_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pps43",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ppsh41",
-          "baseQty": 1
-        },
-        {
-          "itemId": "toz34",
-          "baseQty": 1
-        },
-        {
-          "itemId": "psm_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aps_pistol",
-          "baseQty": 1
-        },
-        {
-          "itemId": "gsh18",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pya",
-          "baseQty": 1
-        },
-        {
-          "itemId": "lebedev_pl15",
-          "baseQty": 1
-        },
-        {
-          "itemId": "bizon",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pp2000",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sr2m",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ak47",
-          "baseQty": 1
-        },
-        {
-          "itemId": "akm",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ak74",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aks74u",
-          "baseQty": 1
-        },
-        {
-          "itemId": "sks",
-          "baseQty": 1
-        },
-        {
-          "itemId": "svt40",
-          "baseQty": 1
-        },
-        {
-          "itemId": "an94",
-          "baseQty": 1
-        },
-        {
-          "itemId": "aek971",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ak12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "a545",
-          "baseQty": 1
-        },
-        {
-          "itemId": "mosin",
-          "baseQty": 1
-        },
-        {
-          "itemId": "svd",
-          "baseQty": 1
-        },
-        {
-          "itemId": "svds",
-          "baseQty": 1
-        },
-        {
-          "itemId": "vss",
-          "baseQty": 1
-        },
-        {
-          "itemId": "osv96",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rpk",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pkm",
-          "baseQty": 1
-        },
-        {
-          "itemId": "pecheneg",
-          "baseQty": 1
-        },
-        {
-          "itemId": "kord",
-          "baseQty": 1
-        },
-        {
-          "itemId": "nsv",
-          "baseQty": 1
-        },
-        {
-          "itemId": "saiga12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "vepr12",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rusty_pipe",
+          "itemId": "mutant_egg",
           "baseQty": 2
         },
         {
-          "itemId": "fire_axe",
-          "baseQty": 1
-        },
-        {
-          "itemId": "leather_jacket",
+          "itemId": "raw_meat",
           "baseQty": 3
         },
         {
-          "itemId": "canvas_pants",
+          "itemId": "fat_grubs",
           "baseQty": 3
         },
         {
-          "itemId": "worn_boots",
-          "baseQty": 3
+          "itemId": "clean_water",
+          "baseQty": 4
         },
         {
-          "itemId": "welder_mask",
+          "itemId": "leather_medium",
           "baseQty": 1
         },
         {
-          "itemId": "bone_pistol",
-          "baseQty": 2
-        },
-        {
-          "itemId": "pipe_carbine",
-          "baseQty": 2
-        },
-        {
-          "itemId": "scrap_hand_cannon",
-          "baseQty": 2
-        },
-        {
-          "itemId": "bone_sniper",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sawnoff",
-          "baseQty": 2
-        },
-        {
-          "itemId": "sniper_rifle",
+          "itemId": "steel_ingot",
           "baseQty": 1
         },
         {
-          "itemId": "machine_gun",
+          "itemId": "heavy_alloy",
           "baseQty": 1
         },
         {
-          "itemId": "minigun",
+          "itemId": "leather_heavy",
           "baseQty": 1
-        },
-        {
-          "itemId": "big_medkit",
-          "baseQty": 2
-        },
-        {
-          "itemId": "stimulant",
-          "baseQty": 2
-        },
-        {
-          "itemId": "rpg2",
-          "baseQty": 1
-        },
-        {
-          "itemId": "rpg7",
-          "baseQty": 1
-        },
-        {
-          "itemId": "ammo_rail",
-          "baseQty": 3
         }
-      ],
-      "starterWeaponId": "nagant_1895"
+      ]
     }
   ]
 }
