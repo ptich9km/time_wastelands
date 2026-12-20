@@ -1,6 +1,6 @@
-// v1.41: missions use smart loot: minor supplies are granted as listed, but
-// only one major reward (weapon / armor / backpack / one-use blueprint) per
-// completion, profession-appropriate, and only one special battle drop.
+﻿// v1.45: MMO-style loot restored. Missions pay their full authored reward list,
+// and battle drops are dungeon-raid RNG: duplicates and already-owned pieces
+// are normal, and mission completion no longer suppresses mob special drops.
 
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
@@ -15,7 +15,6 @@ import {
   acceptMission,
   completeMission,
   getMissionRunById,
-  missionSmartRewardEntries,
 } from '../server/game/entities/mission';
 import { buildBattleState } from '../server/game/battle/start';
 import { syncAfterBattle } from '../server/game/battle/sync';
@@ -30,7 +29,7 @@ const SPECIAL_TYPES = new Set(['weapon', 'armor', 'backpack', 'recipe']);
 function makeDb(profession: string | null = null): Database.Database {
   const db = openDb(':memory:');
   createCharacter(db, {
-    name: 'Смарт',
+    name: 'Loot',
     startLocationId: 'soviet_base',
     items: ITEMS,
     newGame: true,
@@ -43,6 +42,7 @@ function makeDb(profession: string | null = null): Database.Database {
     location_id: 'soviet_base',
     money: 1000,
   });
+  addItem(db, 'canvas_backpack', 1, 'backpack', [], true);
   return db;
 }
 
@@ -53,8 +53,47 @@ function specialEntries(entries: Array<{ itemId: string }>) {
   });
 }
 
-describe('v1.41 smart mission loot', () => {
-  it('grants only one major reward from clear_ash_road and keeps supplies', () => {
+function syncMobs(db: Database.Database, mobIds: string[]) {
+  const character = getCharacter(db)!;
+  const mobs = mobIds.map((id) => gameData.mobs.mobs.find((mob) => mob.id === id)!);
+  const state = buildBattleState(
+    db,
+    gameData.world,
+    character,
+    mobs,
+    'ru',
+    ITEMS,
+    mobs.map(() => false),
+    gameData.battleConfig,
+  );
+  const victory = {
+    ...state,
+    participants: state.participants.map((participant) =>
+      participant.kind === 'mob' ? { ...participant, hp: 0 } : participant,
+    ),
+    status: 'victory' as const,
+    phase: 'finished' as const,
+  };
+  return syncAfterBattle({
+    db,
+    state: victory,
+    items: ITEMS,
+    mobs: gameData.mobs.mobs,
+    config: gameData.battleConfig,
+    levelTable: gameData.levelTable,
+    world: gameData.world,
+    lang: 'ru',
+    rng: () => 0.99,
+    perks: gameData.perks.perks,
+    professions: gameData.professions.professions,
+    quests: gameData.quests.quests,
+    missions: gameData.missions!.missions,
+    armorSets: gameData.armorSets?.sets ?? [],
+  });
+}
+
+describe('v1.45 MMO-style loot (no smart filter)', () => {
+  it('grants all authored items of clear_ash_road on completion', () => {
     const db = makeDb();
     addItem(db, 'rusty_pipe', 1, 'weapon', [], true);
     const mission = gameData.missions!.missions.find((entry) => entry.id === 'clear_ash_road')!;
@@ -65,51 +104,30 @@ describe('v1.41 smart mission loot', () => {
     expect(done.ok).toBe(true);
     if (!done.ok) return;
 
-    const specials = specialEntries(done.rewards.items);
-    expect(specials).toHaveLength(1);
-    expect(specials[0]!.itemId).toBe('caravaner_vest');
-    expect(done.rewards.items.map((entry) => entry.itemId)).toEqual([
-      'medkit',
-      'ammo_medium',
-      'caravaner_vest',
-    ]);
+    expect(done.rewards.items).toEqual(mission.rewards.items);
     const inventory = getInventory(db);
-    expect(inventory.filter((row) => row.itemId.startsWith('blueprint_'))).toHaveLength(0);
-    expect(inventory.find((row) => row.itemId === 'caravaner_vest')?.qty).toBe(1);
-    expect(inventory.filter((row) => row.itemId === 'ammo_medium')).toHaveLength(1);
-  });
-
-  it('filters profession blueprints and rotates the chosen major reward per completion', () => {
-    const mission = gameData.missions!.missions.find((entry) => entry.id === 'rescue_hostages')!;
-    const psionik = { profession: 'psionik' } as const;
-    const picks = [0, 1, 2, 3].map((completedBefore) =>
-      specialEntries(missionSmartRewardEntries(mission, psionik, completedBefore, ITEMS)),
-    );
-    for (const pick of picks) expect(pick).toHaveLength(1);
-    expect(new Set(picks.map((pick) => pick[0]!.itemId)).size).toBeGreaterThan(1);
-    for (const pick of picks) {
-      expect(pick[0]!.itemId).not.toContain('_eng_');
-      if (pick[0]!.itemId.startsWith('blueprint_')) {
-        expect(pick[0]!.itemId).toContain('_psi_');
-      }
-    }
-    const noProfession = missionSmartRewardEntries(
-      mission,
-      { profession: null },
-      0,
-      ITEMS,
-    );
-    expect(SPECIAL_TYPES.has(BY_ID.get(specialEntries(noProfession)[0]!.itemId)!.type)).toBe(true);
-    for (const entry of specialEntries(noProfession)) {
-      expect(BY_ID.get(entry.itemId)!.requirements?.profession).toBeUndefined();
+    for (const entry of mission.rewards.items) {
+      const rows = inventory.filter((row) => row.itemId === entry.itemId);
+      expect(rows.length, entry.itemId).toBeGreaterThan(0);
     }
   });
 
-  it('suppresses special mob drops when the mission completion pays a major reward', () => {
+  it('allows duplicate gear drops across battles, including already owned pieces', () => {
+    const db = makeDb();
+    syncMobs(db, ['bandit_scout', 'bandit_scout']);
+    const count = () =>
+      getInventory(db)
+        .filter((row) => row.itemId === 'worn_boots')
+        .reduce((sum, row) => sum + row.qty, 0);
+    expect(count()).toBe(2);
+    syncMobs(db, ['bandit_scout', 'bandit_scout']);
+    expect(count()).toBe(4);
+  });
+
+  it('keeps mob special drops during mission completion instead of suppressing them', () => {
     const db = makeDb();
     const mission = gameData.missions!.missions.find((entry) => entry.id === 'clear_ash_road')!;
     const character = getCharacter(db)!;
-    // Final room already reached: the mission will pay out in this sync.
     db.prepare(
       `INSERT INTO mission_runs (character_id, mission_id, current_room, status)
        VALUES (?, ?, ?, 'active')`,
@@ -159,13 +177,11 @@ describe('v1.41 smart mission loot', () => {
       armorSets: gameData.armorSets?.sets ?? [],
     });
     const lootSpecials = specialEntries(result.rewards.loot);
-    expect(lootSpecials).toHaveLength(1);
-    expect(lootSpecials[0]!.itemId).toBe('caravaner_vest');
-    expect(result.rewards.loot.some((entry) => entry.itemId === 'canvas_pants')).toBe(false);
+    // Battle drops still include the brutes' canvas_pants while the mission
+    // also pays out its full reward list (armor + profession blueprints).
+    expect(lootSpecials.some((entry) => entry.itemId === 'canvas_pants')).toBe(true);
+    expect(lootSpecials.some((entry) => entry.itemId === 'caravaner_vest')).toBe(true);
+    expect(lootSpecials.filter((entry) => entry.itemId.startsWith('blueprint_')).length).toBe(4);
     expect(getMissionRunById(db, run.id)?.status).toBe('completed');
-    const inventorySpecials = specialEntries(
-      getInventory(db).map((row) => ({ itemId: row.itemId })),
-    );
-    expect(inventorySpecials).toHaveLength(1);
   });
 });

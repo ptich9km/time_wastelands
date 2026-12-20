@@ -36,7 +36,7 @@ function rowsByItem(db: Database.Database, itemId: string) {
 }
 
 describe('unique equipment stacks', () => {
-  it('keeps one special drop from two defeated mobs instead of duplicating gear', () => {
+  it('keeps one unique row per defeated mob (two scouts drop two boots)', () => {
     const db = makeDb();
     const scout = gameData.mobs.mobs.find((mob) => mob.id === 'bandit_scout')!;
     const lootScout = {
@@ -77,7 +77,7 @@ describe('unique equipment stacks', () => {
       rng: () => 0.99,
     });
     const boots = rowsByItem(db, 'worn_boots');
-    expect(boots).toHaveLength(1);
+    expect(boots).toHaveLength(2);
     expect(boots.every((row) => row.qty === 1)).toBe(true);
   });
 

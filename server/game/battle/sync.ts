@@ -63,15 +63,12 @@ import {
   completeMission,
   failMissionRun,
   getMission,
-  getMissionCompletions,
   getMissionRunById,
-  isSmartSpecialItem,
-  missionSmartRewardEntries,
 } from '../entities/mission';
 import { syncMilitaryRanks } from '../entities/military';
 import { sideOf, type BattleState, type BattleLogEntry, type Participant } from './state';
 import type { ArmorSet } from '../../schemas/armor-sets';
-import { QUALITY_RANK, rollQuality, type ItemQuality } from '../items/quality';
+import { rollQuality, type ItemQuality } from '../items/quality';
 import { isUniqueItem } from '../items/unique';
 import {
   ALL_RESOURCE_ITEM_IDS,
@@ -489,65 +486,14 @@ export function rollRecipeDrops(
     if (pool.length === 0) continue;
     const entry = pool[Math.floor(rng() * pool.length)] ?? pool[0];
     drops.push({ itemId: entry.id, qty: 1 });
-    // v1.41: at most one blueprint/recipe scroll per battle. Rolling every mob
-    // independently could otherwise fill the result with several scrolls.
-    break;
   }
   return drops;
-}
-
-const SMART_BATTLE_LOOT_TYPES = new Set(['weapon', 'armor', 'backpack', 'recipe']);
-
-function filterBattleSpecialLoot(
-  db: Database.Database,
-  loot: LootReward[],
-  items: Item[],
-  suppressSpecial: boolean,
-): LootReward[] {
-  const byId = new Map(items.map((item) => [item.id, item]));
-  const owned = new Map<string, number>();
-  for (const row of getInventory(db)) {
-    const rank = QUALITY_RANK[row.quality ?? 'common'] ?? 0;
-    owned.set(row.itemId, Math.max(owned.get(row.itemId) ?? -1, rank));
-  }
-  const regular: LootReward[] = [];
-  const special: LootReward[] = [];
-  for (const reward of loot) {
-    const def = byId.get(reward.itemId);
-    if (def && SMART_BATTLE_LOOT_TYPES.has(def.type)) special.push(reward);
-    else regular.push(reward);
-  }
-  if (suppressSpecial || special.length === 0) return regular;
-  // Smart loot: never offer an equipment/blueprint the character already owns
-  // at the same or better quality, and keep at most one best special drop.
-  const fresh = special.filter((reward) => {
-    const rank = QUALITY_RANK[reward.quality ?? 'common'] ?? 0;
-    const ownedRank = owned.get(reward.itemId);
-    return ownedRank === undefined || rank > ownedRank;
-  });
-  if (fresh.length === 0) return regular;
-  let best = fresh[0]!;
-  for (const candidate of fresh.slice(1)) {
-    const bestDef = byId.get(best.itemId);
-    const candidateDef = byId.get(candidate.itemId);
-    const bestQ = QUALITY_RANK[best.quality ?? 'common'] ?? 0;
-    const candidateQ = QUALITY_RANK[candidate.quality ?? 'common'] ?? 0;
-    if (
-      candidateQ > bestQ ||
-      (candidateQ === bestQ && (candidateDef?.price ?? 0) > (bestDef?.price ?? 0))
-    ) {
-      best = candidate;
-    }
-  }
-  return [...regular, { ...best, qty: 1 }];
 }
 
 function missionBattleRewardPlan(
   db: Database.Database,
   state: BattleState,
   missions: Mission[],
-  items: Item[],
-  character: Character,
 ): Array<{ itemId: string; qty: number }> {
   const runId = state.context.missionRunId;
   if (runId === undefined || !state.context.missionId) return [];
@@ -556,17 +502,7 @@ function missionBattleRewardPlan(
   const mission = getMission(run.missionId, missions);
   if (!mission) return [];
   if (run.currentRoom < mission.rooms.length - 1) return [];
-  const row = db
-    .prepare(
-      'SELECT completions FROM character_missions WHERE character_id = ? AND mission_id = ?',
-    )
-    .get(character.id, mission.id) as { completions: number } | undefined;
-  return missionSmartRewardEntries(
-    mission,
-    character,
-    row?.completions ?? 0,
-    items,
-  );
+  return mission.rewards.items.map((entry) => ({ itemId: entry.itemId, qty: entry.qty }));
 }
 
 /**
@@ -746,7 +682,6 @@ function syncJoinedParticipant(
   quests: Quest[],
   contracts: Contract[],
   armorSets: ArmorSet[],
-  suppressMissionSpecial = false,
 ): BattleRewards {
   const character = getCharacter(db, Number(participant.refId));
   if (!character) return emptyRewards();
@@ -825,7 +760,6 @@ function syncJoinedParticipant(
     const forced = applyResourcePity(rewards.loot, streaks);
     if (forced.length > 0) rewards.loot.push(...forced);
     saveResourceStreaks(db, character.id, streaks);
-    rewards.loot = filterBattleSpecialLoot(db, rewards.loot, items, suppressMissionSpecial);
     {
       const result = grantLoot(db, rewards.loot, items, quests);
       rewards.loot = result.granted;
@@ -984,7 +918,6 @@ function syncAfterBattleInternal(
 
     let character = current;
     const rewards = emptyRewards();
-    let suppressMissionSpecial = false;
     // v0.5-fix: Swift Learner also speeds armor training, so the bonus is
     // resolved once for the whole outcome pipeline.
     const perkBonuses = getCharacterPerkBonuses(db, params.perks ?? []);
@@ -1177,23 +1110,8 @@ function syncAfterBattleInternal(
       saveResourceStreaks(db, current.id, streaks);
       const missionPlan =
         state.context.missionId !== undefined
-          ? missionBattleRewardPlan(
-              db,
-              state,
-              params.missions ?? [],
-              items,
-              character,
-            )
+          ? missionBattleRewardPlan(db, state, params.missions ?? [])
           : [];
-      suppressMissionSpecial = missionPlan.some((entry) =>
-        isSmartSpecialItem(entry.itemId, items),
-      );
-      rewards.loot = filterBattleSpecialLoot(
-        db,
-        rewards.loot,
-        items,
-        suppressMissionSpecial,
-      );
       if (missionPlan.length > 0) {
         // Reserve room for mission rewards so a full backpack cannot swallow
         // the promised reward in favour of ordinary battle loot.
@@ -1516,7 +1434,6 @@ function syncAfterBattleInternal(
           params.quests ?? [],
           params.contracts ?? [],
           params.armorSets ?? [],
-          suppressMissionSpecial,
         );
       });
     }

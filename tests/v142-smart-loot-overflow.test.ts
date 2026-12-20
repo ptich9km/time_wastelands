@@ -1,6 +1,6 @@
-﻿// v1.42: general smart loot (owned gear is not dropped again, one special
-// drop per battle) and mission-reward reservation so a full backpack cannot
-// swallow the promised mission item.
+﻿// v1.45: MMO-style battle drops (duplicates and owned gear are allowed) and
+// mission-reward reservation so a full backpack cannot swallow the promised
+// mission item.
 
 import { describe, it, expect } from 'vitest';
 import path from 'node:path';
@@ -82,17 +82,17 @@ function syncMobs(
   });
 }
 
-describe('v1.42 smart loot and mission reward overflow', () => {
-  it('drops at most one boot from a scout pair and none while one is owned', () => {
+describe('v1.45 MMO loot drops and mission reward overflow', () => {
+  it('drops boots from every defeated scout and again on later runs', () => {
     const db = makeDb();
     syncMobs(db, ['bandit_scout', 'bandit_scout']);
     const count = () =>
       getInventory(db)
         .filter((row) => row.itemId === 'worn_boots')
         .reduce((sum, row) => sum + row.qty, 0);
-    expect(count()).toBe(1);
+    expect(count()).toBe(2);
     syncMobs(db, ['bandit_scout', 'bandit_scout']);
-    expect(count()).toBe(1);
+    expect(count()).toBe(4);
   });
 
   it('reserves backpack room for the mission reward when battle loot would fill it', () => {
