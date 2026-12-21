@@ -108,6 +108,10 @@
     {
       "recipeId": "craft_throwing_knife",
       "price": 40
+    },
+    {
+      "recipeId": "craft_hologram_barrier",
+      "price": 10
     }
   ]
 }

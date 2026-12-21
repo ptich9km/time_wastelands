@@ -12,6 +12,7 @@ import type { Perk } from '../../schemas/perks';
 import { getEquipped } from '../../db/inventory-repo';
 import { QUALITY_ARMOR_MULT, normalizeQuality, type ItemQuality } from '../items/quality';
 import { getCharacterPerks, getPerkBonuses } from './perk';
+import { armorPlateRadiationProtection } from '../items/armor-plates';
 
 /** Fallback for the 131 legacy armor rows that predate the explicit field. */
 export function armorRadiationProtection(
@@ -35,7 +36,15 @@ export function getRadiationProtection(
   let gear = 0;
   for (const row of getEquipped(db)) {
     const item = byId.get(row.itemId);
-    if (item) gear += armorRadiationProtection(item, row.quality);
+    if (!item) continue;
+    gear += armorRadiationProtection(item, row.quality);
+    if (item.type === 'armor') {
+      gear += armorPlateRadiationProtection({
+        accuracy: row.upgradeAccuracy,
+        magazine: row.upgradeMagazine,
+        range: row.upgradeRange,
+      });
+    }
   }
   const taken = getCharacterPerks(db);
   const perk = getPerkBonuses(taken, perks).radiationResist;

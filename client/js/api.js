@@ -516,12 +516,29 @@ export async function repairItem(inventoryId) {
 /**
  * @param {number} inventoryId
  * @param {string} stat
+ * @param {string} [variant]
  */
-export async function upgradeItem(inventoryId, stat) {
+export async function upgradeItem(inventoryId, stat, variant) {
   const res = await fetch('/api/inventory/upgrade', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ inventoryId, stat }),
+    body: JSON.stringify({ inventoryId, stat, ...(variant ? { variant } : {}) }),
+  });
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
+/**
+ * @param {number} inventoryId
+ * @param {number} slot
+ * @param {string | null} material
+ * @param {string | null} zone
+ */
+export async function setArmorPlate(inventoryId, slot, material, zone) {
+  const res = await fetch('/api/inventory/armor-plates', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ inventoryId, slot, material, zone }),
   });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };

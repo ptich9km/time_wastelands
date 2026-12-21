@@ -66,6 +66,9 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {number} [radius]
  * @property {number} resolveRound
  * @property {boolean} [harmless]
+ * @property {boolean} [explosive]
+ * @property {string} [source]
+ * @property {string} [itemId]
  * @property {'circle' | 'line'} [shape]
  * @property {BattleHex[]} [path]
  * @property {BattleHex[]} [axis]
@@ -112,6 +115,7 @@ import { statBuffed, statDebuffed } from '../item-stats.js';
  * @property {number} [psiMax]
  * @property {Record<string, number>} [abilityCooldowns]
  * @property {BattlePendingAbility} [pendingAbility]
+ * @property {BattlePendingAbility[]} [pendingAbilities]
  * @property {number} [bossPhase]
  * @property {string} [armorClass]
  * @property {number} [setArmorFlat]
@@ -454,12 +458,19 @@ function renderParticipants(listEl, participants, currentActorId = null) {
       offline.textContent = t('ui.battle.participant.offline');
       badges.push(offline);
     }
-    if (p.pendingAbility) {
+    const pendingList =
+      Array.isArray(p.pendingAbilities) && p.pendingAbilities.length > 0
+        ? p.pendingAbilities
+        : p.pendingAbility
+          ? [p.pendingAbility]
+          : [];
+    for (const pending of pendingList) {
       const intent = document.createElement('span');
       intent.className = 'battle-intent-badge';
-      intent.classList.toggle('support', Boolean(p.pendingAbility.harmless));
-      intent.textContent = `${p.pendingAbility.harmless ? '✚' : '⚠'} ${t(p.pendingAbility.nameKey)}`;
-      intent.title = t('ui.battle.intent', { ability: t(p.pendingAbility.nameKey) });
+      if (pending.harmless) intent.classList.add('support');
+      if (pending.explosive) intent.classList.add('explosive');
+      intent.textContent = `${pending.harmless ? '✚' : pending.explosive ? '✹' : '⚠'} ${t(pending.nameKey)}`;
+      intent.title = t('ui.battle.intent', { ability: t(pending.nameKey) });
       badges.push(intent);
     }
     for (const effect of p.effects ?? []) {
@@ -809,15 +820,22 @@ export function detectEffects(previous, next, options = {}) {
         : null;
       const to = meta.to ?? target?.hex ?? null;
       if (shooter && to) {
-        const kind = meta.throw
-          ? 'grenade'
-          : meta.laser
-            ? 'laser'
-            : meta.flare
-              ? 'flare'
-              : meta.melee
-                ? 'melee'
-                : weaponKindFor(shooter) || 'bullet';
+        const projectile =
+          typeof meta.projectile === 'string' &&
+          ['grenade', 'molotov', 'rocket'].includes(meta.projectile)
+            ? meta.projectile
+            : null;
+        const kind = projectile
+          ? projectile
+          : meta.throw
+            ? 'grenade'
+            : meta.laser
+              ? 'laser'
+              : meta.flare
+                ? 'flare'
+                : meta.melee
+                  ? 'melee'
+                  : weaponKindFor(shooter) || 'bullet';
         effects.shots.push({
           from: shooter.hex,
           to,
@@ -2594,7 +2612,7 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
         heardShooters.add(shot.actor);
         // A rat bite or a knife swing is not a firearm; the hit sound below
         // owns the impact.
-        if (shot.kind !== 'melee') {
+        if (shot.kind !== 'melee' && shot.kind !== 'grenade' && shot.kind !== 'molotov') {
           audio.playWeaponFire(shotSfxInfo(shot.kind));
         }
         ui.mapView?.playHumanClip?.(shot.actor, 'shoot');
@@ -3534,9 +3552,14 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     itemsEl.replaceChildren();
     const title = document.createElement('p');
     title.className = 'battle-side-title';
-    title.textContent = t('ui.battle.items.throw_confirm_title', {
-      item: t(item.nameKey ?? item.itemId),
-    });
+    title.textContent = t(
+      item.barrier
+        ? 'ui.battle.items.barrier_confirm_title'
+        : 'ui.battle.items.throw_confirm_title',
+      {
+        item: t(item.nameKey ?? item.itemId),
+      },
+    );
     const coords = document.createElement('p');
     coords.className = 'location-meta';
     coords.textContent = t('ui.battle.items.throw_confirm_hex', {
@@ -3545,7 +3568,9 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
     });
     const confirm = document.createElement('button');
     confirm.className = 'btn btn-secondary battle-item-btn';
-    confirm.textContent = t('ui.battle.items.throw_confirm');
+    confirm.textContent = t(
+      item.barrier ? 'ui.battle.items.barrier_confirm' : 'ui.battle.items.throw_confirm',
+    );
     confirm.addEventListener('click', confirmThrow);
     const cancel = document.createElement('button');
     cancel.className = 'btn battle-item-close';
@@ -3585,13 +3610,15 @@ const planClearEl = /** @type {HTMLButtonElement} */ (el.querySelector('.battle-
       const btn = document.createElement('button');
       btn.className = 'btn btn-secondary battle-item-btn';
       btn.textContent = `${t(row.item.nameKey)} ×${row.qty}`;
+      if (row.item.descriptionKey) btn.title = t(row.item.descriptionKey);
       btn.addEventListener('click', () => {
         itemsEl.hidden = true;
         ui.throwItem = {
           itemId: row.itemId,
           inventoryId: row.inventoryId,
           nameKey: row.item.nameKey,
-          radius: row.item.effect?.radius ?? 1,
+          barrier: Boolean(row.item.barrier),
+          radius: row.item.barrier ? 0 : (row.item.effect?.radius ?? 1),
         };
         ui.throwTarget = null;
         void enterMode('throw', row.itemId);

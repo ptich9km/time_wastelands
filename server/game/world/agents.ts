@@ -50,6 +50,7 @@ import {
   type NearbyTradeOffer,
 } from './nearby-trade';
 import { heatPackBonus } from './agent-heat';
+import { deriveMobMunitions } from '../battle/mob-munitions';
 import { pruneMetricEvents, recordMetricEvent } from './agent-metrics';
 import { expireBounties, isBountyHunterFor } from './agent-bounty';
 
@@ -1336,10 +1337,15 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
       : 'ammo_light';
   const ammoQty = 2 + Math.floor(agent.level / 4);
   const medkitQty = 1 + Math.floor(agent.level / 7);
+  const tag = agent.factionId ? `faction:${agent.factionId}` : 'neutral';
+  const munitions = deriveMobMunitions({
+    level: agent.level,
+    tags: ['human', 'agent', `archetype:${agent.archetype}`, tag],
+    weapon,
+  });
   const armorLoot = [...new Set([armor.head, armor.torso, armor.arms, armor.legs])]
     .filter((id): id is string => Boolean(id))
     .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] }));
-  const tag = agent.factionId ? `faction:${agent.factionId}` : 'neutral';
   const role =
     agent.archetype === 'killer'
       ? 'brute'
@@ -1365,6 +1371,7 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
           ? 'coward'
           : 'skirmisher',
     abilities: [],
+    ...(munitions ? { munitions } : {}),
     equipment: {
       weaponId: weapon?.id ?? null,
       armor,

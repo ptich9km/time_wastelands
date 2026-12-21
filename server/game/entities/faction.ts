@@ -19,6 +19,10 @@ import {
 import type { Mob } from '../../schemas/mobs';
 import { npcEndForLevel, npcRoleFromMob, withNpcEndAndHp } from './npc-stats';
 import {
+  deriveMobMunitions,
+  patrolLauncherIdForLevel,
+} from '../battle/mob-munitions';
+import {
   ALL_FACTIONS,
   FACTIONS,
   FACTION_IDS,
@@ -88,6 +92,19 @@ export function scalePatrolMob(mob: Mob, level: number): Mob {
     },
     tags: [...mob.tags, 'scaled'],
   };
+  const launcher = patrolLauncherIdForLevel(mob.id, target);
+  if (launcher) {
+    scaled.equipment = {
+      weaponId: launcher.id,
+      armor: { head: null, torso: null, arms: null, legs: null },
+    };
+  }
+  const munitions = deriveMobMunitions({
+    level: target,
+    tags: scaled.tags,
+    launcher: Boolean(launcher),
+  });
+  if (munitions) scaled.munitions = munitions;
   return withNpcEndAndHp(
     scaled,
     npcEndForLevel(target, npcRoleFromMob(mob)),

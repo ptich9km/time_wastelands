@@ -86,7 +86,8 @@ import {
  * @property {string | null} equippedSlot
  * @property {string | null} [boundTo]
  * @property {InventoryCondition} [condition]
- * @property {{ stat: string, perLevel: number }[]} [upgradeOptions]
+ * @property {{ stat: string, variant?: string, level?: number, perLevel: number, unit?: string, titleKey?: string, conditionKey?: string }[]} [upgradeOptions]
+ * @property {{ slot: number, material: string | null, zone: string | null, code: number, physical: number, energy: number, radiation: number, poisonResist: number }[]} [armorPlates]
  * @property {InventoryItem} item
  * @property {InventoryItem} [baseItem]
  */
@@ -411,23 +412,69 @@ function conditionLines(entry) {
   const lines = [
     t('ui.inventory.detail.durability', { cur: c.current, max: c.max, base: c.base }),
   ];
-  const accuracyPerLevel =
-    entry.upgradeOptions?.find((option) => option.stat === 'accuracy')?.perLevel ?? 2;
-  const damagePerLevel =
-    entry.upgradeOptions?.find((option) => option.stat === 'damage')?.perLevel ?? 10;
+  /** @type {Record<string, number>} */
+  const conditionValues = {
+    accuracy: c.accuracy,
+    magazine: c.magazine,
+    range: c.range,
+    damage: c.damage ?? 0,
+  };
   /** @type {string[]} */
   const upgrades = [];
-  if (c.accuracy > 0) {
-    upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * accuracyPerLevel}%`);
-  }
-  if ((c.damage ?? 0) > 0) {
-    upgrades.push(
-      `${t('ui.inventory.upgrade.damage')} +${(c.damage ?? 0) * damagePerLevel}%`,
+  const seen = new Set();
+  for (const option of entry.upgradeOptions ?? []) {
+    const key = option.conditionKey ?? option.stat;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const level =
+      typeof option.level === 'number'
+        ? option.level
+        : conditionValues[key] ?? 0;
+    if (level <= 0) continue;
+    const perLevel = option.perLevel ?? 0;
+    const value =
+      (option.unit ?? (key === 'accuracy' || key === 'damage' ? 'percent' : 'flat')) === 'percent'
+        ? `+${level * perLevel}%`
+        : `+${level * perLevel}`;
+    const label = t(
+      option.titleKey ??
+        (key === 'accuracy'
+          ? 'ui.inventory.upgrade.accuracy'
+          : key === 'magazine'
+            ? 'ui.inventory.upgrade.magazine'
+            : key === 'range'
+              ? 'ui.inventory.upgrade.range'
+              : 'ui.inventory.upgrade.damage'),
     );
+    upgrades.push(`${label} ${value}`);
   }
-  if (c.magazine > 0) upgrades.push(`${t('ui.inventory.upgrade.magazine')} +${c.magazine}`);
-  if (c.range > 0) upgrades.push(`${t('ui.inventory.upgrade.range')} +${c.range}`);
+  if (upgrades.length === 0 && entry.item?.type === 'weapon') {
+    // Legacy/mock weapon rows without upgradeOptions still show raw levels.
+    if (c.accuracy > 0) upgrades.push(`${t('ui.inventory.upgrade.accuracy')} +${c.accuracy * 2}%`);
+    if ((c.damage ?? 0) > 0) upgrades.push(`${t('ui.inventory.upgrade.damage')} +${(c.damage ?? 0) * 10}%`);
+    if (c.magazine > 0) upgrades.push(`${t('ui.inventory.upgrade.magazine')} +${c.magazine}`);
+    if (c.range > 0) upgrades.push(`${t('ui.inventory.upgrade.range')} +${c.range}`);
+  }
   if (upgrades.length > 0) lines.push(`${t('ui.inventory.detail.upgrades')}: ${upgrades.join(', ')}`);
+  if (entry.item?.type === 'armor' && Array.isArray(entry.armorPlates)) {
+    for (const plate of entry.armorPlates) {
+      if (!plate.material || !plate.zone) continue;
+      const zone = t(`ui.armor_plate.zone.${plate.zone}`);
+      if (plate.material === 'asbestos') {
+        lines.push(t('ui.inventory.plate.asbestos', { value: plate.physical, zone }));
+      } else if (plate.material === 'titanium') {
+        lines.push(t('ui.inventory.plate.titanium', { value: plate.energy, zone }));
+      } else if (plate.material === 'lead') {
+        lines.push(
+          t('ui.inventory.plate.lead', {
+            value: plate.radiation,
+            poison: plate.poisonResist,
+            zone,
+          }),
+        );
+      }
+    }
+  }
   return lines;
 }
 

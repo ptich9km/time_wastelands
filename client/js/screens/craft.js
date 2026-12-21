@@ -10,6 +10,7 @@ import {
   craftItem,
   claimCraft,
   upgradeItem,
+  setArmorPlate,
   trainRecipe,
 } from '../api.js';
 import { t } from '../i18n.js';
@@ -43,6 +44,10 @@ const UPGRADE_SLOTS = {
   },
 };
 const UPGRADE_SLOT_ORDER = ['damage', 'accuracy', 'range', 'magazine'];
+
+// v1.70: torso armor uses three plate slots instead of weapon attachments.
+const PLATE_MATERIALS = ['asbestos', 'titanium', 'lead'];
+const PLATE_ZONES = ['head', 'arms', 'torso', 'legs'];
 
 /**
  * @typedef {object} CraftRequirements
@@ -165,11 +170,16 @@ const UPGRADE_SLOT_ORDER = ['damage', 'accuracy', 'range', 'magazine'];
 /**
  * @typedef {object} CraftUpgradeOption
  * @property {string} stat
+ * @property {string} [variant]
  * @property {number} level
  * @property {number} maxLevel
  * @property {number} price
  * @property {number} perLevel
  * @property {string} unit
+ * @property {string} [titleKey]
+ * @property {string} [partKey]
+ * @property {string} [part]
+ * @property {number} [order]
  * @property {CraftUpgradeResource[]} [resources]
  */
 
@@ -181,6 +191,8 @@ const UPGRADE_SLOT_ORDER = ['damage', 'accuracy', 'range', 'magazine'];
  * @property {CraftItemDef} [item]
  * @property {string | null} [equippedSlot]
  * @property {CraftUpgradeOption[]} [upgradeOptions]
+ * @property {{ slot: number, material: string | null, zone: string | null, code: number, physical: number, energy: number, radiation: number, poisonResist: number }[]} [armorPlates]
+ * @property {{ slot: number, price: number, resources: CraftUpgradeResource[], canUpgrade: boolean }[]} [armorPlateCosts]
  */
 
 /**
@@ -421,6 +433,8 @@ const UPGRADE_ERRORS = new Set([
   'not_upgradable',
   'max_level',
   'invalid_upgrade',
+  'invalid_plate',
+  'variant_locked',
   'not_enough_money',
   'missing_resources',
 ]);
@@ -453,6 +467,21 @@ function upgradeErrorText(code, data) {
 function formatUpgradeValue(option, level) {
   const value = Math.max(0, level) * option.perLevel;
   return option.unit === 'percent' ? `+${value}%` : `+${value}`;
+}
+
+/**
+ * Resolve the slot icon, part caption and title. The server sends these per
+ * option because lasers/plasma use different names for the same stat column.
+ * @param {CraftUpgradeOption} option
+ */
+function upgradeOptionMeta(option) {
+  const fallback = UPGRADE_SLOTS[option.stat];
+  return {
+    part: option.part ?? fallback?.part ?? 'muzzle',
+    partKey:
+      option.partKey ?? fallback?.partKey ?? `ui.inventory.upgrade.${option.stat}`,
+    titleKey: option.titleKey ?? `ui.inventory.upgrade.${option.stat}`,
+  };
 }
 
 /**
@@ -1375,7 +1404,11 @@ export function renderCraft(root, options = {}) {
     list.append(hint);
 
     const weapons = inventory.filter(
-      (entry) => entry.item?.type === 'weapon' && entry.upgradeOptions?.length,
+      (entry) =>
+        (entry.item?.type === 'weapon' && entry.upgradeOptions?.length) ||
+        (entry.item?.type === 'armor' &&
+          entry.item?.slot === 'torso' &&
+          Array.isArray(entry.armorPlates)),
     );
     if (weapons.length === 0) {
       const empty = document.createElement('p');
@@ -1427,6 +1460,7 @@ export function renderCraft(root, options = {}) {
    * @returns {HTMLElement}
    */
   function buildUpgradeSchematic(entry) {
+    if (entry.item?.type === 'armor') return buildArmorPlateSchematic(entry);
     const card = document.createElement('div');
     card.className = 'craft-card upgrade-card';
     card.dataset.inventoryId = String(entry.inventoryId);
@@ -1445,16 +1479,224 @@ export function renderCraft(root, options = {}) {
     caption.textContent = t('ui.craft.upgrade.schematic');
     figure.append(icon, name, caption);
 
-    const options = [...(entry.upgradeOptions ?? [])].sort(
-      (a, b) =>
-        UPGRADE_SLOT_ORDER.indexOf(a.stat) - UPGRADE_SLOT_ORDER.indexOf(b.stat),
-    );
+    const options = [...(entry.upgradeOptions ?? [])].sort((a, b) => {
+      if (typeof a.order === 'number' && typeof b.order === 'number') {
+        return a.order - b.order;
+      }
+      return (
+        UPGRADE_SLOT_ORDER.indexOf(a.stat) - UPGRADE_SLOT_ORDER.indexOf(b.stat)
+      );
+    });
     const slots = document.createElement('div');
     slots.className = 'upgrade-slots';
     for (const option of options) slots.append(buildUpgradeSlot(entry, option));
     schematic.append(figure, slots);
     card.append(schematic);
     return card;
+  }
+
+  /**
+   * @param {CraftInventoryRow} entry
+   */
+  function buildArmorPlateSchematic(entry) {
+    const card = document.createElement('div');
+    card.className = 'craft-card upgrade-card armor-plate-card';
+    card.dataset.inventoryId = String(entry.inventoryId);
+    const schematic = document.createElement('div');
+    schematic.className = 'upgrade-schematic armor-plate-schematic';
+
+    const figure = document.createElement('div');
+    figure.className = 'upgrade-schematic-weapon';
+    const icon = itemIcon(entry.item, '❓', 'upgrade-schematic-icon item-icon');
+    const name = document.createElement('h3');
+    name.className = 'craft-card-name upgrade-schematic-name';
+    name.textContent = t(entry.item?.nameKey ?? '');
+    const caption = document.createElement('p');
+    caption.className = 'upgrade-schematic-caption';
+    caption.textContent = t('ui.craft.upgrade.armor_schematic');
+    figure.append(icon, name, caption);
+
+    const slots = document.createElement('div');
+    slots.className = 'upgrade-slots armor-plate-slots';
+    const plates = entry.armorPlates ?? [];
+    const costs = entry.armorPlateCosts ?? [];
+    for (let slotIndex = 0; slotIndex < 3; slotIndex += 1) {
+      const plate =
+        plates.find((item) => item.slot === slotIndex) ?? {
+          slot: slotIndex,
+          material: null,
+          zone: null,
+          code: 0,
+          physical: 0,
+          energy: 0,
+          radiation: 0,
+          poisonResist: 0,
+        };
+      const cost = costs.find((item) => item.slot === slotIndex) ?? null;
+      slots.append(buildArmorPlateSlot(entry, plate, cost));
+    }
+    schematic.append(figure, slots);
+    card.append(schematic);
+    return card;
+  }
+
+  /**
+   * @param {CraftInventoryRow} entry
+   * @param {{ slot: number, material: string | null, zone: string | null, physical: number, energy: number, radiation: number, poisonResist: number }} plate
+   * @param {{ price: number, resources?: CraftUpgradeResource[] } | null} cost
+   */
+  function buildArmorPlateSlot(entry, plate, cost) {
+    const slotIndex = plate.slot;
+    const slot = document.createElement('div');
+    slot.className = `upgrade-slot armor-plate-slot${plate.material ? '' : ' empty'}`;
+    slot.dataset.slot = String(slotIndex);
+    if (plate.material) slot.dataset.material = plate.material;
+    if (plate.zone) slot.dataset.zone = plate.zone;
+
+    const icon = plate.material
+      ? spriteIcon(
+          [`/assets/icons/plates/${plate.material}.png`, entry.item?.iconImage],
+          '🛡️',
+          'upgrade-slot-icon armor-plate-icon item-icon',
+        )
+      : itemIcon(entry.item, '🛡️', 'upgrade-slot-icon armor-plate-icon item-icon');
+
+    const head = document.createElement('div');
+    head.className = 'upgrade-slot-head';
+    const title = document.createElement('span');
+    title.className = 'upgrade-slot-title';
+    title.textContent = t('ui.armor_plate.slot', { n: slotIndex + 1 });
+    const part = document.createElement('span');
+    part.className = 'upgrade-slot-part armor-plate-status';
+    part.textContent = plate.material && plate.zone
+      ? `${t(`ui.armor_plate.material.${plate.material}`)} — ${t(`ui.armor_plate.zone.${plate.zone}`)}`
+      : t('ui.armor_plate.empty');
+    head.append(title, part);
+
+    const bonus = document.createElement('span');
+    bonus.className = 'upgrade-summary armor-plate-bonus';
+    if (plate.material === 'asbestos') {
+      bonus.textContent = t('ui.armor_plate.bonus.asbestos', { value: plate.physical });
+    } else if (plate.material === 'titanium') {
+      bonus.textContent = t('ui.armor_plate.bonus.titanium', { value: plate.energy });
+    } else if (plate.material === 'lead') {
+      bonus.textContent = t('ui.armor_plate.bonus.lead', {
+        value: plate.radiation,
+        poison: plate.poisonResist,
+      });
+    } else {
+      bonus.textContent = t('ui.armor_plate.bonus.empty');
+    }
+
+    const controls = document.createElement('div');
+    controls.className = 'armor-plate-controls';
+    const materialSelect = document.createElement('select');
+    materialSelect.className = 'plate-material-select';
+    materialSelect.setAttribute('aria-label', t('ui.armor_plate.material.label'));
+    const emptyMaterial = document.createElement('option');
+    emptyMaterial.value = '';
+    emptyMaterial.textContent = t('ui.armor_plate.material.none');
+    materialSelect.append(emptyMaterial);
+    for (const material of PLATE_MATERIALS) {
+      const option = document.createElement('option');
+      option.value = material;
+      option.textContent = t(`ui.armor_plate.material.${material}`);
+      materialSelect.append(option);
+    }
+    materialSelect.value = plate.material ?? '';
+
+    const zoneSelect = document.createElement('select');
+    zoneSelect.className = 'plate-zone-select';
+    zoneSelect.setAttribute('aria-label', t('ui.armor_plate.zone.label'));
+    const emptyZone = document.createElement('option');
+    emptyZone.value = '';
+    emptyZone.textContent = t('ui.armor_plate.zone.none');
+    zoneSelect.append(emptyZone);
+    for (const zone of PLATE_ZONES) {
+      const option = document.createElement('option');
+      option.value = zone;
+      option.textContent = t(`ui.armor_plate.zone.${zone}`);
+      zoneSelect.append(option);
+    }
+    zoneSelect.value = plate.zone ?? '';
+
+    const costLine = document.createElement('span');
+    costLine.className = 'upgrade-cost armor-plate-cost';
+    const refreshCost = () => {
+      if (!materialSelect.value) {
+        costLine.textContent = t('ui.armor_plate.free_clear');
+        costLine.classList.remove('missing');
+      } else if (!zoneSelect.value) {
+        costLine.textContent = t('ui.armor_plate.choose_zone');
+        costLine.classList.remove('missing');
+      } else if (cost) {
+        const missing = cost.resources?.some((resource) => resource.have < resource.need);
+        costLine.classList.toggle('missing', Boolean(missing));
+        costLine.textContent = missing
+          ? t('ui.craft.upgrade.missing_resources_title', {
+              resources: (cost.resources ?? [])
+                .filter((resource) => resource.have < resource.need)
+                .map((resource) => `${t(`item.${resource.itemId}.name`)} ${resource.have}/${resource.need}`)
+                .join(', '),
+            })
+          : t('ui.craft.upgrade.cost', { price: cost.price });
+      } else {
+        costLine.textContent = '';
+      }
+    };
+    materialSelect.addEventListener('change', refreshCost);
+    zoneSelect.addEventListener('change', refreshCost);
+    refreshCost();
+    controls.append(materialSelect, zoneSelect);
+
+    const btn = document.createElement('button');
+    btn.className = 'btn craft-btn upgrade-btn plate-btn';
+    btn.type = 'button';
+    btn.textContent = t('ui.armor_plate.apply');
+    btn.disabled = busy || !inCity;
+    if (!inCity) btn.title = t('ui.craft.upgrade.city_only');
+    btn.addEventListener('click', () => {
+      void applyPlate(entry, slotIndex, materialSelect.value || null, zoneSelect.value || null);
+    });
+
+    slot.append(icon, head, bonus, controls, costLine, btn);
+    return slot;
+  }
+
+  /**
+   * @param {CraftInventoryRow} entry
+   * @param {number} slot
+   * @param {string | null} material
+   * @param {string | null} zone
+   */
+  async function applyPlate(entry, slot, material, zone) {
+    if (busy) return;
+    busy = true;
+    errorEl.textContent = '';
+    notice = '';
+    let status = 0;
+    let data = null;
+    try {
+      ({ status, data } = await setArmorPlate(entry.inventoryId, slot, material, zone));
+    } catch (err) {
+      console.error(err);
+    }
+    if (status === 200 && data) {
+      character = data.character ?? character;
+      inventory = data.inventory ?? inventory;
+      options.onCharacterUpdated?.(character);
+      notice = material && zone
+        ? t('ui.armor_plate.saved', {
+            slot: slot + 1,
+            material: t(`ui.armor_plate.material.${material}`),
+            zone: t(`ui.armor_plate.zone.${zone}`),
+          })
+        : t('ui.armor_plate.cleared', { slot: slot + 1 });
+    } else {
+      errorEl.textContent = upgradeErrorText(data?.error, data);
+    }
+    busy = false;
+    render();
   }
 
   // v0.26: workshop training tab — the old NPC trainer list, now one catalog
@@ -1663,17 +1905,18 @@ export function renderCraft(root, options = {}) {
     const resourceText = missingResources
       .map((resource) => `${t(`item.${resource.itemId}.name`)} ${resource.have}/${resource.need}`)
       .join(', ');
-    const meta = UPGRADE_SLOTS[option.stat];
+    const meta = upgradeOptionMeta(option);
     // The slot previews the quality being installed: level 0 shows quality I,
     // level 1 quality II, and a maxed level 2/3 slot shows quality III.
     const quality = Math.min(3, Math.max(1, option.level + 1));
     const qualityRoman = ['I', 'II', 'III'][quality - 1];
 
     const slot = document.createElement('div');
-    slot.className = `upgrade-slot upgrade-slot-${option.stat}${maxed ? ' maxed' : ''}`;
+    slot.className = `upgrade-slot upgrade-slot-${option.stat}${option.variant ? ` upgrade-slot-${option.variant}` : ''}${maxed ? ' maxed' : ''}`;
     slot.dataset.stat = option.stat;
+    if (option.variant) slot.dataset.variant = option.variant;
 
-    const partId = meta?.part ?? 'muzzle';
+    const partId = meta.part;
     const icon = spriteIcon(
       [
         `/assets/icons/upgrades/${partId}_${quality}.png`,
@@ -1686,10 +1929,10 @@ export function renderCraft(root, options = {}) {
     head.className = 'upgrade-slot-head';
     const title = document.createElement('span');
     title.className = 'upgrade-slot-title';
-    title.textContent = t(`ui.inventory.upgrade.${option.stat}`);
+    title.textContent = t(meta.titleKey);
     const part = document.createElement('span');
     part.className = 'upgrade-slot-part';
-    part.textContent = t(meta?.partKey ?? `ui.inventory.upgrade.${option.stat}`);
+    part.textContent = t(meta.partKey);
     const qualityLabel = document.createElement('span');
     qualityLabel.className = 'upgrade-slot-quality';
     qualityLabel.textContent = t('ui.craft.upgrade.quality', { quality: qualityRoman });
@@ -1779,7 +2022,9 @@ export function renderCraft(root, options = {}) {
     let status = 0;
     let data = null;
     try {
-      ({ status, data } = await upgradeItem(entry.inventoryId, option.stat));
+      ({ status, data } = option.variant
+        ? await upgradeItem(entry.inventoryId, option.stat, option.variant)
+        : await upgradeItem(entry.inventoryId, option.stat));
     } catch (err) {
       console.error(err);
     }
@@ -1790,7 +2035,7 @@ export function renderCraft(root, options = {}) {
       options.onCharacterUpdated?.(character);
       notice = t('ui.craft.upgrade.done', {
         name: t(entry.item?.nameKey ?? ''),
-        stat: t(`ui.inventory.upgrade.${option.stat}`),
+        stat: t(upgradeOptionMeta(option).titleKey),
         value: formatUpgradeValue(option, data.level ?? option.level + 1),
       });
     } else {

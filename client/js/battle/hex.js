@@ -6,7 +6,7 @@
  * @typedef {{ q: number, r: number }} Hex
  * @typedef {{ x: number, y: number, z: number }} Cube
  * @typedef {{ x: number, y: number }} Point
- * @typedef {{ hex: Hex, blocksLos?: boolean, blocksMove?: boolean, blocksMelee?: boolean }} Obstacle
+ * @typedef {{ hex: Hex, type?: string, blocksLos?: boolean, blocksMove?: boolean, blocksMelee?: boolean, blocksProjectile?: boolean }} Obstacle
  */
 
 /**
@@ -241,6 +241,45 @@ export function hasLineOfSight({ from, to, obstacles, mapWidth, mapHeight }) {
     return false;
   }
   const blocking = new Set(obstacles.filter((o) => o.blocksLos).map((o) => hexKey(o.hex)));
+  for (const hex of lineHexes(from, to)) {
+    if (!inBounds(hex, mapWidth, mapHeight)) return false;
+    if (blocking.has(hexKey(hex))) return false;
+  }
+  return true;
+}
+
+const PROJECTILE_BLOCKING_TYPES = new Set([
+  'wall',
+  'small_building',
+  'barricade',
+  'holo_barrier',
+]);
+
+/**
+ * @param {Obstacle} obstacle
+ * @returns {boolean}
+ */
+export function obstacleBlocksProjectile(obstacle) {
+  if (typeof obstacle.blocksProjectile === 'boolean') {
+    return obstacle.blocksProjectile;
+  }
+  return PROJECTILE_BLOCKING_TYPES.has(obstacle.type ?? '');
+}
+
+/**
+ * v1.70: path for rockets and thrown items. Low obstacles can be flown over;
+ * walls, buildings, barricades and holographic barriers stop the projectile.
+ * @param {{ from: Hex, to: Hex, obstacles: Obstacle[], mapWidth: number, mapHeight: number }} params
+ * @returns {boolean}
+ */
+export function hasProjectilePath({ from, to, obstacles, mapWidth, mapHeight }) {
+  if (hexEquals(from, to)) return true;
+  if (!inBounds(from, mapWidth, mapHeight) || !inBounds(to, mapWidth, mapHeight)) {
+    return false;
+  }
+  const blocking = new Set(
+    obstacles.filter(obstacleBlocksProjectile).map((o) => hexKey(o.hex)),
+  );
   for (const hex of lineHexes(from, to)) {
     if (!inBounds(hex, mapWidth, mapHeight)) return false;
     if (blocking.has(hexKey(hex))) return false;

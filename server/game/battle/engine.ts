@@ -20,10 +20,18 @@ import {
   xpForKill,
 } from './formulas';
 import type { ArmorAngle } from './formulas';
-import { canMoveTo, hasLineOfSight, hasMeleePath, reachableHexes } from './los';
+import { canMoveTo, hasLineOfSight, hasMeleePath, hasProjectilePath, reachableHexes } from './los';
 import { decideMobAction, mobAttackAp, mobMoveAp } from './ai';
 import { detectionRadius } from './stealth';
 import { LASER_MARK_MULT } from './laser';
+import {
+  MOB_EXPLOSIVE_RADIUS,
+  MOB_GRENADE_COOLDOWN,
+  MOB_ROCKET_COOLDOWN,
+  isLauncherItem,
+  mobExplosiveActionCost,
+  mobRocketReloadCost,
+} from './mob-munitions';
 import { hexDistance, hexEquals, hexKey, hexNeighbors, type HexCoord } from './hex';
 import {
   attackDamageComponents,
@@ -39,7 +47,7 @@ import type {
   Effect,
   Participant,
 } from './state';
-import { sideOf } from './state';
+import { pendingAbilitiesOf, sideOf } from './state';
 import type { Action, ActionResult, ActionError, Zone } from './actions';
 import type { ApCosts, BattleConfig } from '../../schemas/battle_config';
 import { spawnConfigGolden } from '../../schemas/battle_config';
@@ -69,8 +77,10 @@ import {
 const PLAYER_ID = 'player';
 const AIM_BONUS = 15;
 // Telegraphed attacks show their target area a turn in advance, so they hit
-// twice as hard if the victim stays inside the marked zone.
+// twice as hard if the victim stays inside the marked zone. Telegraphed
+// healing uses the same doubled support multiplier.
 const TELEGRAPH_DAMAGE_MULT = 2;
+const TELEGRAPH_HEAL_MULT = 2;
 
 // v0.6: inclusive integer roll for perk ranges ("1-2 damage").
 function randomBetween(min: number, max: number, rng: () => number): number {
@@ -514,7 +524,11 @@ function resolveTypedDamage(params: {
     remaining -= raw;
     if (raw <= 0) continue;
     if (component.type === 'radiation') {
-      const absorb = radiationAbsorbPercent(params.target);
+      // v1.70: lead plates on the vest protect their chosen hit zone.
+      const zoneResist = params.target.radiationResistByZone?.[params.zone];
+      const absorb = zoneResist !== undefined
+        ? Math.max(0, Math.min(100, Math.round(zoneResist)))
+        : radiationAbsorbPercent(params.target);
       total += Math.max(0, raw * (1 - absorb / 100));
       continue;
     }
@@ -1056,11 +1070,10 @@ export function applyAction(params: {
       if (distance > item.range) return { ok: false, error: 'out_of_range' };
       if (player.ap < item.apCost) return { ok: false, error: 'not_enough_ap' };
 
-      const effectKind = item.effect?.kind;
-      const requiresLos = effectKind !== 'smoke' && effectKind !== 'flash';
+      // v1.70: thrown items fly over low cover (rock, crate, tree, bush) but
+      // stop at walls, buildings, barricades and holographic barriers.
       if (
-        requiresLos &&
-        !hasLineOfSight({
+        !hasProjectilePath({
           from: player.hex,
           to,
           obstacles: next.map.obstacles,
@@ -1069,6 +1082,42 @@ export function applyAction(params: {
         })
       ) {
         return { ok: false, error: 'no_line_of_sight' };
+      }
+
+      // v1.70 player-only deployable holographic barrier: choose an empty hex,
+      // pay the throw AP and raise a temporary blocking obstacle there.
+      if (item.barrier) {
+        if (
+          next.participants.some((entry) => entry.hp > 0 && hexEquals(entry.hex, to)) ||
+          next.map.obstacles.some((entry) => hexEquals(entry.hex, to))
+        ) {
+          return { ok: false, error: 'occupied' };
+        }
+        player.ap -= item.apCost;
+        next.map.obstacles.push({
+          hex: { ...to },
+          type: item.barrier.type,
+          blocksLos: true,
+          blocksMove: true,
+          blocksMelee: true,
+          blocksProjectile: true,
+          image: '/assets/obstacles/holo_barrier.png',
+          ttlRounds: item.barrier.ttlRounds,
+        });
+        push(
+          'info',
+          t('battle.log.barrier_deploy', lang, { item: t(item.nameKey, lang) }),
+          actorId,
+          {
+            throw: true,
+            barrier: true,
+            itemId: item.id,
+            from: { ...player.hex },
+            to: { ...to },
+            obstacleType: item.barrier.type,
+          },
+        );
+        break;
       }
 
       player.ap -= item.apCost;
@@ -1379,13 +1428,21 @@ export function applyAction(params: {
         if (distance > effectiveWeaponRange(player, weapon.range + perkRange)) {
           return { ok: false, error: 'out_of_range' };
         }
-        const los = hasLineOfSight({
-          from: player.hex,
-          to: groundTo,
-          obstacles: next.map.obstacles,
-          mapWidth: next.map.width,
-          mapHeight: next.map.height,
-        });
+        const los = rocket
+          ? hasProjectilePath({
+              from: player.hex,
+              to: groundTo,
+              obstacles: next.map.obstacles,
+              mapWidth: next.map.width,
+              mapHeight: next.map.height,
+            })
+          : hasLineOfSight({
+              from: player.hex,
+              to: groundTo,
+              obstacles: next.map.obstacles,
+              mapWidth: next.map.width,
+              mapHeight: next.map.height,
+            });
         if (!los) return { ok: false, error: 'no_line_of_sight' };
         if (
           weapon.charges !== undefined &&
@@ -1479,13 +1536,21 @@ export function applyAction(params: {
       if (distance > effectiveWeaponRange(player, weapon.range + perkRange)) {
         return { ok: false, error: 'out_of_range' };
       }
-      const los = hasLineOfSight({
-        from: player.hex,
-        to: target.hex,
-        obstacles: next.map.obstacles,
-        mapWidth: next.map.width,
-        mapHeight: next.map.height,
-      });
+      const los = rocket
+        ? hasProjectilePath({
+            from: player.hex,
+            to: target.hex,
+            obstacles: next.map.obstacles,
+            mapWidth: next.map.width,
+            mapHeight: next.map.height,
+          })
+        : hasLineOfSight({
+            from: player.hex,
+            to: target.hex,
+            obstacles: next.map.obstacles,
+            mapWidth: next.map.width,
+            mapHeight: next.map.height,
+          });
       if (!los) return { ok: false, error: 'no_line_of_sight' };
 
       // v0.5: a critically worn firearm can jam. The action and AP are spent,
@@ -1510,7 +1575,7 @@ export function applyAction(params: {
       const shotWeapon = perkRange > 0 ? { ...weapon, range: weapon.range + perkRange } : weapon;
       const shotSkillBonus =
         (params.weaponSkillBonus ?? 0) +
-        weaponAccuracyBonus(player.weaponCondition, config.itemCondition);
+        weaponAccuracyBonus(player.weaponCondition, config.itemCondition, weapon);
       const attackerHitBonusFlat =
         (params.playerBonuses?.hitBonusFlat ?? 0) +
         (params.playerBonuses?.weaponHit?.[weapon.weaponCategory] ?? 0);
@@ -2810,19 +2875,236 @@ export function runEnemyTurn(params: {
     next.log.push(entry);
   };
 
-  const defaultPlayerTarget = (): Participant | undefined =>
-    next.participants.find(
-      (p) => p.kind === 'player' && sideOf(p) === 'player' && p.hp > 0,
-    );
-
   function resolvePendingMobAbility(
     mob: Participant,
     def: Mob,
-    target: Participant | undefined,
+    pending: NonNullable<Participant['pendingAbility']>,
     mobLabel: string,
   ): void {
-    const pending = mob.pendingAbility;
-    if (!pending) return;
+    const mobSide = sideOf(mob);
+
+    // v1.66: NPC thrown explosives and rocket launchers resolve as an area
+    // telegraph: everyone on the opposing side inside the marked area takes
+    // damage (the caster's own team is never hurt), and finite ammo is spent.
+    if (pending.explosive && pending.itemId) {
+      const item = items.find((entry) => entry.id === pending.itemId);
+      if (!item || (item.type !== 'weapon' && item.type !== 'throwable')) return;
+      // v1.70: holographic barrier deployables are player-only; NPCs never use them.
+      if (item.type === 'throwable' && item.barrier) return;
+      const source = pending.source === 'rocket' ? 'rocket' : 'throwable';
+      const munitions = mob.munitions;
+      if (!munitions) return;
+      if (
+        !hasProjectilePath({
+          from: mob.hex,
+          to: pending.targetHex,
+          obstacles: next.map.obstacles,
+          mapWidth: next.map.width,
+          mapHeight: next.map.height,
+        })
+      ) {
+        push(
+          'miss',
+          t('battle.log.mob_ability_miss', lang, {
+            mob: mobLabel,
+            ability: t(item.nameKey, lang),
+          }),
+          mob.id,
+        );
+        return;
+      }
+      const infinite = munitions.infinite === true;
+      if (!infinite) {
+        if (source === 'rocket') {
+          if (munitions.rockets <= 0) return;
+          mob.munitions = { ...munitions, rockets: munitions.rockets - 1 };
+        } else {
+          const have = munitions.throwables?.[item.id] ?? 0;
+          if (have <= 0) return;
+          const throwables = { ...(munitions.throwables ?? {}) };
+          if (have <= 1) delete throwables[item.id];
+          else throwables[item.id] = have - 1;
+          mob.munitions = { ...munitions, throwables };
+        }
+      }
+      const center = { ...pending.targetHex };
+      const radius = Math.max(1, pending.radius || MOB_EXPLOSIVE_RADIUS);
+      const projectileKind =
+        source === 'rocket'
+          ? 'rocket'
+          : item.type === 'throwable' && item.effect?.kind === 'burn'
+            ? 'molotov'
+            : 'grenade';
+      push(
+        'info',
+        t(
+          source === 'rocket'
+            ? 'battle.log.mob_explosive_rocket'
+            : 'battle.log.mob_explosive_throw',
+          lang,
+          {
+            mob: mobLabel,
+            item: t(item.nameKey, lang),
+            q: center.q,
+            r: center.r,
+          },
+        ),
+        mob.id,
+        {
+          ...(source === 'rocket' ? { shot: true } : { throw: true }),
+          projectile: projectileKind,
+          from: { ...mob.hex },
+          to: { ...center },
+          itemId: item.id,
+          blast: { center: { ...center }, radius, kind: source === 'rocket' ? 'rocket' : 'grenade' },
+        },
+      );
+
+      const isRocket = source === 'rocket';
+      const weapon = isRocket ? findWeapon(items, mob.equipment.weaponId) : null;
+      const damageRange = isRocket
+        ? { min: def.attack.min, max: def.attack.max }
+        : item.type === 'throwable'
+          ? item.damage
+          : { min: 0, max: 0 };
+      const neighborMult = isRocket
+        ? config.specialWeapons.rocketBlast.neighborDamageMult
+        : item.type === 'throwable'
+          ? item.blast?.neighborDamageMult ?? 0.5
+          : 0.5;
+      const penetration = isRocket
+        ? def.attack.pen
+        : item.type === 'throwable'
+          ? item.pen ?? 0
+          : 0;
+      const armorLevel = isRocket
+        ? weapon
+          ? weaponArmorLevel(weapon)
+          : def.level
+        : weaponArmorLevel(item);
+      const components = isRocket
+        ? def.attack.damageType
+          ? attackDamageComponents(def.attack.damageType)
+          : weapon
+            ? weaponDamageComponents(weapon)
+            : attackDamageComponents(undefined)
+        : attackDamageComponents(undefined);
+      const caught = next.participants.filter(
+        (p) =>
+          p.hp > 0 &&
+          sideOf(p) !== mobSide &&
+          hexDistance(p.hex, center) <= radius,
+      );
+      let hitCount = 0;
+      for (const victim of caught) {
+        if (victim.hp <= 0) continue;
+        if (damageRange.max > 0) {
+          const distance = hexDistance(center, victim.hex);
+          const distanceMult = distance === 0 ? 1 : neighborMult;
+          const rolled = rollDamage({
+            weaponDamage: {
+              min: Math.max(
+                0,
+                Math.round(damageRange.min * distanceMult * TELEGRAPH_DAMAGE_MULT),
+              ),
+              max: Math.max(
+                0,
+                Math.round(damageRange.max * distanceMult * TELEGRAPH_DAMAGE_MULT),
+              ),
+            },
+            ammoBonus: 0,
+            rng,
+          });
+          const rawDamage = resolveTypedDamage({
+            baseDamage: rolled,
+            components,
+            target: victim,
+            zone: 'torso',
+            angle: 'front',
+            items,
+            config,
+            rng,
+            weaponLevel: armorLevel,
+            pen: penetration,
+            armorBonusFlat: targetArmorFlat(
+              victim,
+              (params.playerBonuses?.armorBonusFlat ?? 0) +
+                (params.professionBonuses?.armorBonusFlat ?? 0),
+            ),
+            armorSkillBonus: params.armorSkillBonus ?? 0,
+          });
+          const reduction = clamp(effectNumber(victim.effects, 'damageReduction') / 100, 0, 0.9);
+          const finalDamage = Math.max(0, Math.round(rawDamage * (1 - reduction)));
+          const zoneResult = applyZoneDamage(victim, 'torso', finalDamage, {
+            breakChance: 0,
+            rng,
+          });
+          Object.assign(victim, zoneResult.newParticipant);
+          push(
+            'hit',
+            t('battle.log.explosion_hit', lang, {
+              target: participantLabel(victim, lang),
+              dmg: finalDamage,
+            }),
+            mob.id,
+            {
+              targetId: victim.id,
+              damage: finalDamage,
+              itemId: item.id,
+              center: { ...center },
+            },
+          );
+          hitCount += 1;
+          if (victim.hp === 0) {
+            push(
+              'death',
+              t('battle.log.explosion_death', lang, {
+                target: participantLabel(victim, lang),
+              }),
+              'system',
+              { targetId: victim.id },
+            );
+            checkBattleEnd(next, push, lang);
+          }
+        }
+      }
+      if (item.type === 'throwable' && item.effect) {
+        const spec: SpecialEffectSpec = {
+          kind: item.effect.kind,
+          durationRounds: item.effect.durationRounds,
+          radius: item.effect.radius,
+          damagePerRound: item.effect.damagePerRound,
+        };
+        if (item.effect.kind === 'smoke' || item.effect.kind === 'burn') {
+          applyAreaEffect(next, spec, center, item.id, config);
+          if (item.effect.kind === 'burn') {
+            for (const victim of caught) {
+              if (victim.hp <= 0) continue;
+              applySpecialEffect(victim, spec, item.id, config);
+            }
+          }
+        } else {
+          const effectRadius = Math.max(0, item.effect.radius ?? 0);
+          for (const victim of caught) {
+            if (victim.hp <= 0) continue;
+            if (hexDistance(center, victim.hex) > effectRadius) continue;
+            applySpecialEffect(victim, spec, item.id, config);
+          }
+        }
+      }
+      if (hitCount === 0 && caught.length === 0) {
+        push(
+          'miss',
+          t('battle.log.mob_ability_miss', lang, {
+            mob: mobLabel,
+            ability: t(item.nameKey, lang),
+          }),
+          mob.id,
+        );
+      }
+      return;
+    }
+
     const ability = (def.abilities ?? []).find((entry) => entry.id === pending.id);
     if (!ability) return;
 
@@ -2838,12 +3120,11 @@ export function runEnemyTurn(params: {
       if (pathKeys.size === 0 && pending.axis.length > 0) {
         for (const hex of pending.axis) pathKeys.add(hexKey(hex));
       }
-      const robotSide = sideOf(mob);
       const caught = next.participants.filter(
         (p) =>
           p.id !== mob.id &&
           p.hp > 0 &&
-          sideOf(p) !== robotSide &&
+          sideOf(p) !== mobSide &&
           pathKeys.has(hexKey(p.hex)) &&
           hexDistance(mob.hex, p.hex) <= ability.range &&
           hasLineOfSight({
@@ -2987,18 +3268,17 @@ export function runEnemyTurn(params: {
       return;
     }
 
-    if (!target || target.hp <= 0) return;
-
     if (ability.kind === 'heal_allies') {
+      const healAmount = Math.max(0, Math.round(ability.heal * TELEGRAPH_HEAL_MULT));
       const allies = next.participants.filter(
         (p) =>
-          p.id === pending.targetId &&
-          p.kind === 'mob' &&
           p.hp > 0 &&
-          p.hp < p.hpMax,
+          p.hp < p.hpMax &&
+          sideOf(p) === mobSide &&
+          hexDistance(p.hex, pending.targetHex) <= pending.radius,
       );
       for (const ally of allies) {
-        const healed = Math.min(ability.heal, ally.hpMax - ally.hp);
+        const healed = Math.min(healAmount, ally.hpMax - ally.hp);
         if (healed <= 0) continue;
         ally.hp += healed;
         push(
@@ -3019,8 +3299,8 @@ export function runEnemyTurn(params: {
     if (ability.kind === 'rally_allies') {
       const allies = next.participants.filter(
         (p) =>
-          p.kind === 'mob' &&
           p.hp > 0 &&
+          sideOf(p) === mobSide &&
           hexDistance(p.hex, pending.targetHex) <= pending.radius,
       );
       const effectId = `mob_ability_${ability.id}`;
@@ -3046,9 +3326,16 @@ export function runEnemyTurn(params: {
       return;
     }
 
-    const caught = sideOf(target) === 'player' &&
-      hexDistance(target.hex, pending.targetHex) <= pending.radius;
-    if (!caught) {
+    // v1.65: area telegraphs affect every opposing participant inside the
+    // marked area, not only the originally targeted participant. Members of
+    // the caster's own team are excluded from damage.
+    const caught = next.participants.filter(
+      (p) =>
+        p.hp > 0 &&
+        sideOf(p) !== mobSide &&
+        hexDistance(p.hex, pending.targetHex) <= pending.radius,
+    );
+    if (caught.length === 0) {
       push(
         'miss',
         t('battle.log.mob_ability_miss', lang, {
@@ -3060,69 +3347,80 @@ export function runEnemyTurn(params: {
       return;
     }
 
-    const damage = rollDamage({
-      weaponDamage: {
-        min: Math.max(0, Math.round(def.attack.min * ability.damageMult * TELEGRAPH_DAMAGE_MULT)),
-        max: Math.max(0, Math.round(def.attack.max * ability.damageMult * TELEGRAPH_DAMAGE_MULT)),
-      },
-      ammoBonus: 0,
-      rng,
-    });
     const abilityWeapon = findWeapon(items, mob.equipment.weaponId);
-    const rawDamage = resolveTypedDamage({
-      baseDamage: damage,
-      components: def.attack.damageType
-        ? attackDamageComponents(def.attack.damageType)
-        : abilityWeapon
-          ? weaponDamageComponents(abilityWeapon)
-          : attackDamageComponents(undefined),
-      target,
-      zone: 'torso',
-      angle: 'front',
-      items,
-      config,
-      rng,
-      weaponLevel: mob.mobLevel ?? def.level,
-      pen: def.attack.pen,
-      armorBonusFlat: targetArmorFlat(
-        target,
-        (params.playerBonuses?.armorBonusFlat ?? 0) +
-          (params.professionBonuses?.armorBonusFlat ?? 0),
-      ),
-      armorSkillBonus: params.armorSkillBonus ?? 0,
-    });
-    const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
-    const finalDamage = Math.max(0, Math.round(rawDamage * (1 - reduction)));
-    const zoneResult = applyZoneDamage(target, 'torso', finalDamage, {
-      breakChance: LIMB_BREAK_CHANCE,
-      rng,
-    });
-    Object.assign(target, zoneResult.newParticipant);
-    push(
-      'hit',
-      t('battle.log.mob_ability_hit', lang, {
-        mob: mobLabel,
-        ability: t(ability.nameKey, lang),
-        dmg: finalDamage,
-      }),
-      mob.id,
-      { targetId: target.id, damage: finalDamage, abilityId: ability.id },
-    );
-    if (ability.effect) {
-      applySpecialEffect(
-        target,
-        {
-          kind: ability.effect.kind,
-          durationRounds: ability.effect.ttlRounds,
-          stunRounds: ability.effect.kind === 'stun' ? ability.effect.ttlRounds : undefined,
+    for (const victim of caught) {
+      if (victim.hp <= 0) continue;
+      const damage = rollDamage({
+        weaponDamage: {
+          min: Math.max(0, Math.round(def.attack.min * ability.damageMult * TELEGRAPH_DAMAGE_MULT)),
+          max: Math.max(0, Math.round(def.attack.max * ability.damageMult * TELEGRAPH_DAMAGE_MULT)),
         },
-        `mob_ability_${ability.id}`,
+        ammoBonus: 0,
+        rng,
+      });
+      const rawDamage = resolveTypedDamage({
+        baseDamage: damage,
+        components: def.attack.damageType
+          ? attackDamageComponents(def.attack.damageType)
+          : abilityWeapon
+            ? weaponDamageComponents(abilityWeapon)
+            : attackDamageComponents(undefined),
+        target: victim,
+        zone: 'torso',
+        angle: 'front',
+        items,
         config,
+        rng,
+        weaponLevel: mob.mobLevel ?? def.level,
+        pen: def.attack.pen,
+        armorBonusFlat: targetArmorFlat(
+          victim,
+          (params.playerBonuses?.armorBonusFlat ?? 0) +
+            (params.professionBonuses?.armorBonusFlat ?? 0),
+        ),
+        armorSkillBonus: params.armorSkillBonus ?? 0,
+      });
+      const reduction = clamp(effectNumber(victim.effects, 'damageReduction') / 100, 0, 0.9);
+      const finalDamage = Math.max(0, Math.round(rawDamage * (1 - reduction)));
+      const zoneResult = applyZoneDamage(victim, 'torso', finalDamage, {
+        breakChance: LIMB_BREAK_CHANCE,
+        rng,
+      });
+      Object.assign(victim, zoneResult.newParticipant);
+      push(
+        'hit',
+        t('battle.log.mob_ability_hit', lang, {
+          mob: mobLabel,
+          ability: t(ability.nameKey, lang),
+          dmg: finalDamage,
+        }),
+        mob.id,
+        { targetId: victim.id, damage: finalDamage, abilityId: ability.id },
       );
-    }
-    if (target.hp === 0) {
-      push('death', t('battle.log.player_died', lang), 'system');
-      checkBattleEnd(next, push, lang);
+      if (ability.effect && victim.hp > 0) {
+        applySpecialEffect(
+          victim,
+          {
+            kind: ability.effect.kind,
+            durationRounds: ability.effect.ttlRounds,
+            stunRounds: ability.effect.kind === 'stun' ? ability.effect.ttlRounds : undefined,
+          },
+          `mob_ability_${ability.id}`,
+          config,
+        );
+      }
+      if (victim.hp === 0) {
+        push(
+          'death',
+          victim.kind === 'player'
+            ? t('battle.log.player_died', lang)
+            : t('battle.log.shoot_death', lang, {
+                target: participantLabel(victim, lang),
+              }),
+          'system',
+        );
+        checkBattleEnd(next, push, lang);
+      }
     }
   }
 
@@ -3196,25 +3494,34 @@ export function runEnemyTurn(params: {
     // spec-12: a flare flash or an explicit stun effect skips the turn. The
     // effect is consumed here and expires during the normal end-of-round tick.
     if (isStunned(mob.effects)) {
-      if (mob.pendingAbility) {
+      if (pendingAbilitiesOf(mob).length > 0) {
         mob.pendingAbility = undefined;
+        mob.pendingAbilities = undefined;
         push('info', t('battle.log.mob_ability_interrupted', lang, { mob: mobLabel }), mob.id);
       }
       push('info', t('battle.log.mob_stunned', lang, { mob: mobLabel }), mob.id);
       continue;
     }
 
-    // A telegraphed action resolves on the following enemy turn. The mob does
-    // not take a normal action on the turn it is resolving.
-    if (mob.pendingAbility) {
-      if (mob.pendingAbility.resolveRound <= next.round) {
-        const pendingTarget = mob.pendingAbility.targetId
-          ? next.participants.find(
-              (p) => p.id === mob.pendingAbility!.targetId && p.hp > 0,
-            )
-          : defaultPlayerTarget();
-        resolvePendingMobAbility(mob, def!, pendingTarget, mobLabel);
-        mob.pendingAbility = undefined;
+    // Telegraphed actions resolve on the following enemy turn. A mob may have
+    // planned two throws / launcher shots in one turn; all due telegraphs are
+    // resolved in order and the mob does not act normally this turn.
+    const pendingList = pendingAbilitiesOf(mob);
+    if (pendingList.length > 0) {
+      const due = pendingList.filter((pending) => pending.resolveRound <= next.round);
+      for (const pending of due) {
+        resolvePendingMobAbility(mob, def!, pending, mobLabel);
+        if (next.status !== 'active') break;
+      }
+      if (due.length > 0) {
+        const remaining = pendingList.filter((pending) => pending.resolveRound > next.round);
+        if (remaining.length > 0) {
+          mob.pendingAbilities = remaining;
+          mob.pendingAbility = remaining[0];
+        } else {
+          mob.pendingAbility = undefined;
+          mob.pendingAbilities = undefined;
+        }
         if (next.status !== 'active') break;
       }
       continue;
@@ -3340,6 +3647,114 @@ export function runEnemyTurn(params: {
         continue;
       }
 
+      if (decision.type === 'explosive') {
+        const item = items.find((entry) => entry.id === decision.itemId);
+        if (!item || (item.type !== 'weapon' && item.type !== 'throwable')) break;
+        if (item.type === 'throwable' && item.barrier) break;
+        const secondItem = decision.second
+          ? items.find((entry) => entry.id === decision.second!.itemId)
+          : null;
+        if (decision.second && !secondItem) break;
+        if (secondItem && secondItem.type !== 'weapon' && secondItem.type !== 'throwable') break;
+        if (secondItem?.type === 'throwable' && secondItem.barrier) break;
+        const munitions = mob.munitions;
+        if (!munitions) break;
+        const infinite = munitions.infinite === true;
+        const required = new Map<string, number>();
+        required.set(item.id, (required.get(item.id) ?? 0) + 1);
+        if (decision.second) {
+          required.set(decision.second.itemId, (required.get(decision.second.itemId) ?? 0) + 1);
+        }
+        if (!infinite) {
+          if (decision.source === 'rocket') {
+            if (munitions.rockets < (decision.second ? 2 : 1)) break;
+          } else {
+            let ok = true;
+            for (const [itemId, count] of required) {
+              if ((munitions.throwables?.[itemId] ?? 0) < count) {
+                ok = false;
+                break;
+              }
+            }
+            if (!ok) break;
+          }
+        }
+        const cost1 = mobExplosiveActionCost(
+          decision.source,
+          item,
+          config,
+          attackCost,
+        );
+        const cost2 = decision.second && secondItem
+          ? mobExplosiveActionCost(decision.source, secondItem, config, attackCost)
+          : 0;
+        const reload = decision.source === 'rocket' && decision.second
+          ? mobRocketReloadCost(config)
+          : 0;
+        const totalCost = cost1 + reload + cost2;
+        if (mob.ap < totalCost) break;
+        const target = next.participants.find(
+          (p) =>
+            p.id === decision.targetId &&
+            sideOf(p) === targetSide &&
+            p.hp > 0,
+        );
+        if (!target) break;
+        mob.ap -= totalCost;
+        const makePending = (
+          pendingItem: NonNullable<typeof item>,
+          targetHex: HexCoord,
+        ): NonNullable<Participant['pendingAbility']> => ({
+          id: `mob_${decision.source}_${pendingItem.id}`,
+          nameKey: pendingItem.nameKey,
+          targetHex: { ...targetHex },
+          targetId: target.id,
+          radius: MOB_EXPLOSIVE_RADIUS,
+          resolveRound: next.round + 1,
+          harmless: false,
+          explosive: true,
+          source: decision.source,
+          itemId: pendingItem.id,
+          shape: 'circle',
+          path: [],
+          axis: [],
+          width: 0,
+        });
+        const pendingList: NonNullable<Participant['pendingAbility']>[] = [
+          makePending(item, decision.targetHex),
+        ];
+        if (decision.second && secondItem) {
+          pendingList.push(makePending(secondItem, decision.second.targetHex));
+        }
+        mob.pendingAbilities = pendingList;
+        mob.pendingAbility = pendingList[0];
+        const cooldownKey = decision.source === 'rocket' ? 'mob_rocket' : 'mob_throw';
+        const cooldown =
+          decision.source === 'rocket' ? MOB_ROCKET_COOLDOWN : MOB_GRENADE_COOLDOWN;
+        mob.abilityCooldowns = {
+          ...(mob.abilityCooldowns ?? {}),
+          [cooldownKey]: cooldown,
+        };
+        for (const pending of pendingList) {
+          push(
+            'info',
+            t('battle.log.mob_telegraph', lang, {
+              mob: mobLabel,
+              ability: t(pending.nameKey, lang),
+            }),
+            mob.id,
+            {
+              itemId: pending.itemId,
+              explosive: true,
+              source: decision.source,
+              targetHex: { ...pending.targetHex },
+              radius: MOB_EXPLOSIVE_RADIUS,
+            },
+          );
+        }
+        break;
+      }
+
       if (decision.type === 'shoot') {
         const target = next.participants.find(
           (p) => p.id === decision.targetId && sideOf(p) === targetSide && p.hp > 0,
@@ -3347,6 +3762,10 @@ export function runEnemyTurn(params: {
         if (!target) break;
         if (mob.ap < attackCost) break;
         if (!def) break;
+        const weaponCell = findWeapon(items, mob.equipment.weaponId);
+        // v1.66: NPCs never fire launchers as direct shots; the AI queues a
+        // yellow explosive telegraph instead.
+        if (isLauncherItem(weaponCell)) break;
         // v1.07: a short laser beam only reaches its shortRange and needs LOS.
         if (
           decision.maxRange !== undefined &&
@@ -3368,22 +3787,15 @@ export function runEnemyTurn(params: {
         }
         mob.ap -= attackCost;
 
-        // v0.52: generated actors and patrols carry a real weapon id, so a mob
-        // with a launcher fires an area rocket like the player does. Data-only
-        // mobs have no weaponId and keep their single-target attack.
-        const mobWeapon = findWeapon(items, mob.equipment.weaponId);
-        const mobRocket =
-          mobWeapon?.tags?.includes('rocket') === true ||
-          mobWeapon?.tags?.includes('launcher') === true;
         // v0.67: a bite/claw is not a gunshot. The client uses this flag to
         // play the melee swipe instead of a firearm sample.
+        const mobWeapon = weaponCell;
         const mobMelee = decision.laserShort
           ? false
           : mobWeapon
             ? mobWeapon.weaponCategory === 'melee'
             : def.attack.range <= 1;
         const beamDamageScale = decision.damageMult ?? 1;
-        let rocketHitHex: HexCoord | null = null;
 
         const distance = hexDistance(mob.hex, target.hex);
         // v0.2-A3: mobs also bypass dodge on a back hit; the same angle is
@@ -3495,7 +3907,6 @@ export function runEnemyTurn(params: {
           rng,
         });
         Object.assign(target, zoneResult.newParticipant);
-        if (mobRocket) rocketHitHex = { ...target.hex };
         push(
           crit ? 'crit' : 'hit',
           t(crit ? 'battle.log.mob_shoot_crit' : 'battle.log.mob_shoot_hit', lang, {
@@ -3509,15 +3920,6 @@ export function runEnemyTurn(params: {
             damage: finalDamage,
             ...(decision.laserShort ? { laser: 'short' } : {}),
             ...(mobMelee ? { melee: true } : {}),
-            ...(mobRocket
-              ? {
-                  blast: {
-                    center: { ...target.hex },
-                    radius: config.specialWeapons.rocketBlast.radius,
-                    kind: 'rocket',
-                  },
-                }
-              : {}),
           },
         );
         const targetName = target.characterName ?? target.id;
@@ -3551,34 +3953,6 @@ export function runEnemyTurn(params: {
           }
         }
         }
-        // v0.52: one blast per shoot action, centred on the last hex that was
-        // actually hit. The direct target is skipped because it already took
-        // the normal shot damage, exactly like the player's rocket path.
-        if (mobRocket && rocketHitHex && mobWeapon) {
-          const blastDamage = rollDamage({
-            weaponDamage: { min: def.attack.min, max: def.attack.max },
-            ammoBonus: 0,
-            rng,
-          });
-          applyRocketBlast({
-            state: next,
-            center: rocketHitHex,
-            baseDamage: blastDamage,
-            item: { level: weaponArmorLevel(mobWeapon), pen: mobWeapon.pen },
-            items,
-            config,
-            rng,
-            lang,
-            push,
-            armorSkillBonus: params.armorSkillBonus,
-            skipId: target.id,
-            includeCenter: false,
-          });
-          if (next.status !== 'active') {
-            battleEnded = true;
-            break;
-          }
-        }
         if (battleEnded) break;
         continue;
       }
@@ -3603,7 +3977,10 @@ export function runEnemyTurn(params: {
           path: decision.path ? [...decision.path] : [],
           axis: decision.axis ? [...decision.axis] : [],
           width: decision.width ?? 0,
+          explosive: false,
+          source: 'ability',
         };
+        mob.pendingAbilities = [mob.pendingAbility];
         // Lasers start their cooldown when the beam resolves, not while it is
         // being aimed; this keeps the short-beam phase after the shot.
         if (ability.kind !== 'laser') {
@@ -3789,12 +4166,12 @@ export function battleHighlight(params: {
 
   let range: number;
   let melee = false;
-  let ignoreLos = false;
+  let projectile = false;
   if (action === 'throw') {
     const item = params.itemId ? items.find((entry) => entry.id === params.itemId) : undefined;
     if (!item || item.type !== 'throwable') return { los: [] };
     range = item.range;
-    ignoreLos = item.effect?.kind === 'smoke' || item.effect?.kind === 'flash';
+    projectile = true;
   } else {
     const baseWeapon = findWeapon(items, player.equipment.weaponId);
     if (!baseWeapon) return { los: [] };
@@ -3805,6 +4182,10 @@ export function battleHighlight(params: {
     const perkRange = params.playerBonuses?.weaponRange?.[weapon.weaponCategory] ?? 0;
     range = effectiveWeaponRange(player, weapon.range + perkRange);
     melee = weapon.range === 1;
+    projectile =
+      action === 'shoot' &&
+      (weapon.tags?.includes('launcher') === true ||
+        weapon.tags?.includes('rocket') === true);
   }
 
   const los: string[] = [];
@@ -3821,17 +4202,24 @@ export function battleHighlight(params: {
             mapHeight: state.map.height,
           })
         : true;
-      if (
-        pathOk &&
-        (ignoreLos ||
-          hasLineOfSight({
-            from: player.hex,
-            to,
-            obstacles: state.map.obstacles,
-            mapWidth: state.map.width,
-            mapHeight: state.map.height,
-          }))
-      ) {
+      const sightOk =
+        melee ||
+        (projectile
+          ? hasProjectilePath({
+              from: player.hex,
+              to,
+              obstacles: state.map.obstacles,
+              mapWidth: state.map.width,
+              mapHeight: state.map.height,
+            })
+          : hasLineOfSight({
+              from: player.hex,
+              to,
+              obstacles: state.map.obstacles,
+              mapWidth: state.map.width,
+              mapHeight: state.map.height,
+            }));
+      if (pathOk && sightOk) {
         los.push(hexKey(to));
       }
     }

@@ -5,6 +5,11 @@
 import type Database from 'better-sqlite3';
 import type { Location, WorldFile } from '../../schemas/world';
 import { npcEndForLevel, npcHpBonus } from './npc-stats';
+import {
+  MOB_LAUNCHER_MIN_LEVEL,
+  deriveMobMunitions,
+  isLauncherItem,
+} from '../battle/mob-munitions';
 import type { Mob } from '../../schemas/mobs';
 import type { Item } from '../../schemas/items';
 import type { Character } from './character';
@@ -229,9 +234,22 @@ function pickActorEquipment(
   const fallback = items.find(
     (item) => item.type === 'weapon' && fitsActor(item),
   );
-  const weapon = weaponPool.length > 0
-    ? weaponPool[Math.floor(rng() * weaponPool.length)]
-    : fallback;
+  const actorStr = 5 + Math.floor(level / 2);
+  const launcherPool = affordableWeapons.filter(
+    (item) =>
+      isLauncherItem(item) &&
+      (item.requirements.str ?? 0) <= actorStr &&
+      (factionId === 'neutral' || item.tags.includes(`faction:${factionId}`)),
+  );
+  const useLauncher =
+    level >= MOB_LAUNCHER_MIN_LEVEL &&
+    launcherPool.length > 0 &&
+    rng() < (level >= 14 ? 0.3 : 0.18);
+  const weapon = useLauncher
+    ? launcherPool[Math.floor(rng() * launcherPool.length)]
+    : weaponPool.length > 0
+      ? weaponPool[Math.floor(rng() * weaponPool.length)]
+      : fallback;
   const armor = { head: null, torso: null, arms: null, legs: null } as ActorEquipment['armor'];
   const used = new Set<string>();
   // v0.6: stubs are people, not mannequins. Torso armour is guaranteed when
@@ -655,6 +673,12 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
   // medkits scale with their level and are part of the guaranteed loot.
   const ammoQty = 1 + Math.floor(level / 5);
   const medkitQty = 1 + Math.floor(level / 7);
+  const launcher = isLauncherItem(weapon);
+  const munitions = deriveMobMunitions({
+    level,
+    tags: ['human', 'faction_npc', 'stub', `archetype:${actor.archetype}`],
+    weapon,
+  });
   const lootEntries = [
     { itemId: 'army_tag', weight: 1, qty: [1, 2] as [number, number] },
     ...(weapon ? [{ itemId: weapon.id, weight: 1, qty: [1, 1] as [number, number] }] : []),
@@ -662,7 +686,9 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
       .map((slot) => actor.equipment.armor[slot])
       .filter((id): id is string => Boolean(id))
       .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] })),
-    { itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty] as [number, number] },
+    ...(launcher
+      ? []
+      : [{ itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty] as [number, number] }]),
     { itemId: 'medkit', weight: 1, qty: [medkitQty, medkitQty] as [number, number] },
   ];
   const role = actor.archetype === 'corsair' ? 'fragile' : 'normal';
@@ -678,6 +704,7 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     // pieces and applies zone absorption/penetration.
     ai: 'skirmisher',
     abilities: [],
+    ...(munitions ? { munitions } : {}),
     equipment: {
       weaponId: actor.equipment.weaponId,
       armor: {

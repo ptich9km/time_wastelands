@@ -329,7 +329,7 @@ function saveResourceStreaks(
   }
 }
 
-function collectLoot(
+export function collectLoot(
   state: BattleState,
   mobs: Mob[],
   rng: () => number,
@@ -366,6 +366,16 @@ function collectLoot(
           : 0;
       const chance = Math.min(1, rare.weight / 100 + bonus);
       if (rng() < chance) add(rare.itemId, rollLootQty(rare, rng));
+    }
+    // v1.66: leftover NPC grenades/molotovs and rocket rounds drop from dead
+    // finite-ammo NPCs. Boss infinite ammo is never added to loot.
+    if (participant.munitions && participant.munitions.infinite !== true) {
+      for (const [itemId, qty] of Object.entries(participant.munitions.throwables ?? {})) {
+        if (qty > 0) add(itemId, qty);
+      }
+      if (participant.munitions.rockets > 0) {
+        add('ammo_rocket', participant.munitions.rockets);
+      }
     }
     // v0.4: golden-only table, rolled independently of the mob's own rares.
     if (isGolden) {

@@ -186,6 +186,12 @@ export const ThrowableItemSchema = BaseItem.extend({
     radius: z.number().int().min(0).max(1).default(0),
     damagePerRound: z.number().int().min(0).optional(),
   }).optional(),
+  // v1.70: player-only deployable holographic barrier. The throw places a
+  // temporary obstacle on the chosen empty hex instead of exploding.
+  barrier: z.object({
+    type: z.literal('holo_barrier').default('holo_barrier'),
+    ttlRounds: z.number().int().min(1).max(10).default(3),
+  }).optional(),
 });
 
 export const MiscItemSchema = BaseItem.extend({

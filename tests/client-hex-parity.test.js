@@ -112,6 +112,41 @@ describe('line of sight parity', () => {
       }
     }
   });
+
+  it('hasProjectilePath (v1.70) matches for every pair over mixed cover', () => {
+    const projectileMaps = [
+      {
+        width: 7,
+        height: 7,
+        obstacles: [
+          { ...obstacle(3, 1), type: 'rock', blocksProjectile: false },
+          { ...obstacle(3, 2), type: 'crate', blocksProjectile: false },
+          { ...obstacle(3, 3), type: 'barricade', blocksProjectile: true },
+          { ...obstacle(3, 4), type: 'wall', blocksProjectile: true },
+          { ...obstacle(3, 5), type: 'holo_barrier', blocksProjectile: true },
+        ],
+      },
+      ...maps,
+    ];
+    for (const map of projectileMaps) {
+      for (let q = 0; q < map.width; q++) {
+        for (let r = 0; r < map.height; r++) {
+          const from = { q: 1, r };
+          const to = { q: 5, r: (r + 1) % map.height };
+          const params = {
+            from,
+            to,
+            obstacles: map.obstacles,
+            mapWidth: map.width,
+            mapHeight: map.height,
+          };
+          expect(client.hasProjectilePath(params)).toBe(
+            serverLos.hasProjectilePath(params),
+          );
+        }
+      }
+    }
+  });
 });
 
 describe('armor angle parity', () => {

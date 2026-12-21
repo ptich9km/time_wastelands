@@ -326,6 +326,100 @@ describe('procedural battle effect layer', () => {
     view.destroy();
   });
 
+  it('uses a yellow explosive telegraph with a highlighted epicenter', () => {
+    const container = document.createElement('div');
+    document.body.append(container);
+    const view = hexRender(container, {
+      map: { width: 4, height: 3, obstacles: [] },
+      participants: [
+        participant({
+          id: 'player',
+          kind: 'player',
+          refId: '1',
+          hp: 50,
+          hpMax: 50,
+          hex: { q: 0, r: 1 },
+        }),
+        participant({
+          id: 'mob_1',
+          refId: 'marauder',
+          hp: 60,
+          hpMax: 60,
+          hex: { q: 2, r: 1 },
+          pendingAbility: {
+            id: 'mob_throw_grenade_f1',
+            nameKey: 'item.grenade_f1.name',
+            targetHex: { q: 0, r: 1 },
+            radius: 1,
+            resolveRound: 3,
+            explosive: true,
+            source: 'throwable',
+            itemId: 'grenade_f1',
+          },
+        }),
+      ],
+      currentActorId: 'player',
+      hexSize: 28,
+      seed: 'explosive-telegraph-test',
+      location: { id: 'zarya', type: 'waste' },
+    });
+    expect(container.querySelectorAll('.hex.ability-danger-explosive').length).toBeGreaterThan(0);
+    expect(container.querySelectorAll('.hex.ability-danger')).toHaveLength(0);
+    const epicenter = container.querySelector('.hex.ability-epicenter');
+    expect(epicenter).toBeTruthy();
+    expect(epicenter?.getAttribute('data-hex')).toBe('0,1');
+    view.destroy();
+  });
+
+  it('maps NPC projectile metadata to grenade/molotov animation and blast', () => {
+    const shooter = participant({
+      id: 'mob_1',
+      refId: 'marauder',
+      hp: 60,
+      hpMax: 60,
+      hex: { q: 4, r: 2 },
+    });
+    const target = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 2, r: 2 },
+    });
+    const effects = detectEffects(
+      { log: [], participants: [target, shooter] },
+      {
+        log: [
+          {
+            round: 2,
+            actor: 'mob_1',
+            type: 'info',
+            text: 'Вы бросаете Молотов в гекс (2,2).',
+            meta: {
+              throw: true,
+              projectile: 'molotov',
+              to: { q: 2, r: 2 },
+              blast: { center: { q: 2, r: 2 }, radius: 1, kind: 'grenade' },
+            },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [target, shooter],
+      },
+    );
+    expect(effects.shots).toHaveLength(1);
+    expect(effects.shots[0]).toMatchObject({
+      kind: 'molotov',
+      explode: true,
+      actor: 'mob_1',
+    });
+    expect(effects.blasts[0]).toMatchObject({
+      center: { q: 2, r: 2 },
+      radius: 1,
+    });
+  });
+
   it('draws projectiles, ground marks and one-hex blast overlays', () => {
     const container = document.createElement('div');
     document.body.append(container);

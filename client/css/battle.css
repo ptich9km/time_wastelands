@@ -116,6 +116,24 @@ body:has(.battle-screen) .battle-map-svg {
   animation: ability-danger 0.9s ease-in-out infinite;
 }
 
+/* v1.66: NPC grenades and rocket launchers use a yellow explosive telegraph,
+   with the centre hex highlighted as the blast epicenter. */
+@keyframes ability-danger-explosive {
+  0%, 100% { fill: #a08124; fill-opacity: 0.34; stroke: #d9ad3a; stroke-width: 2; }
+  50% { fill: #d9ad3a; fill-opacity: 0.58; stroke: #ffe08a; stroke-width: 3; }
+}
+.battle-map-svg .hex.ability-danger-explosive {
+  animation: ability-danger-explosive 0.9s ease-in-out infinite;
+}
+@keyframes ability-epicenter {
+  0%, 100% { fill: #e39a2b; fill-opacity: 0.72; stroke: #fff0b0; stroke-width: 4; }
+  50% { fill: #ffc44d; fill-opacity: 0.9; stroke: #ffffff; stroke-width: 5; }
+}
+.battle-map-svg .hex.ability-danger-explosive.ability-epicenter {
+  animation: ability-epicenter 0.72s ease-in-out infinite;
+  filter: drop-shadow(0 0 5px rgba(255, 190, 70, 0.8));
+}
+
 /* v1.07: robot laser telegraph line drawn through the affected hex centres. */
 .laser-telegraph {
   fill: none;
@@ -888,6 +906,12 @@ body:has(.battle-screen) .battle-map-svg {
   border-color: #5f9e62;
   color: #b7e6a8;
   background: rgba(47, 90, 54, 0.55);
+}
+
+.battle-intent-badge.explosive {
+  border-color: #d9ad3a;
+  color: #ffe39a;
+  background: rgba(116, 86, 20, 0.62);
 }
 
 /* v0.66: stealth aggro radius on assassination missions. The ring is an
@@ -1671,4 +1695,29 @@ body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participa
 
 body:has(.battle-screen) .battle-log-panel .battle-participant .battle-participant-effects:empty {
   display: none;
+}
+
+
+/* v1.66: NPC grenade/rocket telegraph and molotov blast palette. */
+.fx-blast-molotov .fx-blast-cell {
+  fill: #ff7a2a;
+  fill-opacity: 0.5;
+}
+
+/* v1.70: deployed holographic barrier glows cyan and pulses softly. */
+.battle-map-svg .obstacle-holo_barrier {
+  filter: drop-shadow(0 0 5px rgba(90, 230, 255, 0.75));
+}
+.battle-map-svg .hex.obstacle-holo_barrier {
+  fill: rgba(60, 210, 255, 0.16);
+  stroke: rgba(120, 240, 255, 0.55);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .battle-map-svg .obstacle-holo_barrier {
+    animation: holo-barrier-pulse 1.8s ease-in-out infinite;
+  }
+}
+@keyframes holo-barrier-pulse {
+  0%, 100% { opacity: 0.86; }
+  50% { opacity: 1; }
 }

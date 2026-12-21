@@ -152,6 +152,11 @@ export const PendingAbilitySchema = z.object({
   resolveRound: z.number().int().min(0),
   // Support actions are telegraphed too, but their area is not dangerous.
   harmless: z.boolean().default(false),
+  // v1.66: NPC grenades and rocket launchers use the same telegraph flow with
+  // a yellow explosive area and a highlighted epicenter.
+  explosive: z.boolean().default(false),
+  source: z.enum(['ability', 'rocket', 'throwable']).default('ability'),
+  itemId: z.string().optional(),
   // v1.07: laser telegraphs use a line instead of a radius. `path` is every
   // hex the beam will hit (including width), `axis` is the centre line drawn
   // by the client.
@@ -161,6 +166,14 @@ export const PendingAbilitySchema = z.object({
   width: z.number().int().min(0).max(2).default(0),
 });
 export type PendingAbility = z.infer<typeof PendingAbilitySchema>;
+
+// v1.66: per-participant finite munitions for NPC launchers and throwables.
+export const ParticipantMunitionsSchema = z.object({
+  throwables: z.record(z.string(), z.number().int().min(0)).default({}),
+  rockets: z.number().int().min(0).default(0),
+  infinite: z.boolean().default(false),
+});
+export type ParticipantMunitions = z.infer<typeof ParticipantMunitionsSchema>;
 
 export const ParticipantSchema = z.object({
   id: z.string(), // unique within the battle: "player" | "mob_1" | "mob_2"
@@ -186,6 +199,8 @@ export const ParticipantSchema = z.object({
   weaponCharges: z.number().int().min(0).optional(),
   // v0.65: generated human NPCs carry one medkit they may use below 40% HP.
   medkitCharges: z.number().int().min(0).optional(),
+  // v1.66: remaining NPC grenades/molotovs and rocket rounds; bosses may be infinite.
+  munitions: ParticipantMunitionsSchema.optional(),
   // v0.66: assassination stealth. Unaware mobs skip their turn until a player
   // enters their perception radius; crouching halves that radius.
   aware: z.boolean().optional(),
@@ -210,6 +225,15 @@ export const ParticipantSchema = z.object({
   // v0.99: flat energy/radiation resistance from the participant (tags, level, skills).
   energyResistFlat: z.number().int().min(0).optional(),
   radiationResist: z.number().int().min(0).max(100).optional(),
+  // v1.70: lead armor plates protect a specific hit zone from radiation.
+  radiationResistByZone: z
+    .object({
+      head: z.number().int().min(0).max(100),
+      torso: z.number().int().min(0).max(100),
+      arms: z.number().int().min(0).max(100),
+      legs: z.number().int().min(0).max(100),
+    })
+    .optional(),
   // v0.6: equipped armor weight, used by the light/medium/heavy player atlases.
   armorClass: z.enum(['light', 'medium', 'heavy']).optional(),
   armorQuality: z
@@ -255,6 +279,8 @@ export const ParticipantSchema = z.object({
   psiMax: z.number().int().min(0).optional(),
   abilityCooldowns: z.record(z.string(), z.number().int().min(0)).optional(),
   pendingAbility: PendingAbilitySchema.optional(),
+  // v1.67: an NPC may plan two throws or two launcher shots in one turn.
+  pendingAbilities: z.array(PendingAbilitySchema).optional(),
   // Highest boss phase already announced; used once per transition.
   bossPhase: z.number().int().min(0).max(9).optional(),
   // v0.5: consecutive energy shots without a reload, used for overheat.
@@ -294,14 +320,26 @@ export const ParticipantSchema = z.object({
 });
 export type Participant = z.infer<typeof ParticipantSchema>;
 
+/** Pending telegraphs for a participant, including pre-v1.67 single saves. */
+export function pendingAbilitiesOf(participant: Participant): PendingAbility[] {
+  if (Array.isArray(participant.pendingAbilities) && participant.pendingAbilities.length > 0) {
+    return participant.pendingAbilities;
+  }
+  return participant.pendingAbility ? [participant.pendingAbility] : [];
+}
+
 export const ObstacleSchema = z.object({
   hex: HexCoordSchema,
   type: z.enum([
     'wall', 'rock', 'tree', 'crate', 'barricade', 'small_building', 'bush',
+    'holo_barrier',
   ]),
   blocksLos: z.boolean(),
   blocksMove: z.boolean(),
   blocksMelee: z.boolean(),
+  // v1.70: rockets and thrown items fly over low cover (rock, crate, tree,
+  // bush) but stop at walls, buildings, barricades and holographic barriers.
+  blocksProjectile: z.boolean().optional(),
   image: z.string().min(1).optional(),
   // v0.16: dynamic obstacles (psi barricade) expire at the end of a round.
   // Static map obstacles leave it unset and never expire.

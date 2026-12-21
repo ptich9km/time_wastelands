@@ -15,6 +15,7 @@ import {
   getEquipped,
   setItemCondition,
   setItemUpgrade,
+  setItemArmorPlate,
   EQUIP_SLOTS,
   type EquipSlot,
   type InventoryRow,
@@ -46,6 +47,21 @@ import { getCharacterStatsView } from '../game/entities/character-stats';
 import { canDismantleItem, dismantleYield } from '../game/items/dismantle';
 import { addItem } from '../db/inventory-repo';
 import { applyFoodBuff } from '../game/entities/food-buffs';
+import {
+  specialVariantState,
+  upgradeSpecsFor,
+  type UpgradeColumn,
+  type UpgradeVariant,
+} from '../game/items/upgrades';
+import {
+  ARMOR_PLATE_SLOTS,
+  armorPlateBonusFor,
+  armorPlateCodesFromCondition,
+  armorPlatesFromCondition,
+  encodeArmorPlate,
+  isArmorPlateMaterial,
+  isArmorPlateZone,
+} from '../game/items/armor-plates';
 
 function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition | null {
   if (!item || (item.type !== 'weapon' && item.type !== 'armor')) return null;
@@ -63,12 +79,18 @@ function conditionOf(row: InventoryRow, item: Item | undefined): ItemCondition |
 }
 
 interface UpgradeOption {
-  stat: 'accuracy' | 'magazine' | 'range' | 'damage';
+  stat: 'accuracy' | 'magazine' | 'range' | 'damage' | 'special';
+  variant?: UpgradeVariant;
   level: number;
   maxLevel: number;
   price: number;
   perLevel: number;
   unit: 'percent' | 'flat';
+  titleKey: string;
+  partKey: string;
+  part: string;
+  order: number;
+  conditionKey: UpgradeColumn;
   resources: Array<{ itemId: string; need: number; have: number }>;
   canUpgrade: boolean;
 }
@@ -80,6 +102,25 @@ interface UpgradeConfig {
   rangeMaxLevel: number;
   rangePerLevel: number;
   damagePerLevel: number;
+}
+
+function upgradeLevelFromRow(row: InventoryRow, column: UpgradeColumn): number {
+  if (column === 'accuracy') return row.upgradeAccuracy;
+  if (column === 'magazine') return row.upgradeMagazine;
+  if (column === 'range') return row.upgradeRange;
+  return row.upgradeDamage;
+}
+
+function upgradePerLevel(
+  cfg: UpgradeConfig,
+  stat: UpgradeOption['stat'],
+  variant?: UpgradeVariant,
+): number {
+  if (stat === 'accuracy') return cfg.accuracyPerLevel;
+  if (stat === 'magazine') return cfg.magazinePerLevel;
+  if (stat === 'range') return cfg.rangePerLevel;
+  if (stat === 'damage') return cfg.damagePerLevel;
+  return variant === 'range' ? cfg.rangePerLevel : cfg.damagePerLevel;
 }
 
 function upgradeOptionsFor(
@@ -97,55 +138,91 @@ function upgradeOptionsFor(
     have: resourceHave.get(cost.itemId) ?? 0,
   }));
   const canUpgrade = resources.every((resource) => resource.have >= resource.need);
-  // v0.78: melee weapons are sharpened/reinforced for damage instead of
-  // getting aim, magazine or range upgrades.
-  if (item.weaponCategory === 'melee') {
-    return [
-      {
-        stat: 'damage',
-        level: row.upgradeDamage,
+  const specs = upgradeSpecsFor(item);
+  const special = specialVariantState({
+    accuracy: row.upgradeAccuracy,
+    damage: row.upgradeDamage,
+  });
+  const chosenSpecial =
+    special.damage > 0 ? 'damage' : special.range > 0 ? 'range' : null;
+  return specs
+    .filter((spec) => {
+      if (spec.stat !== 'special') return true;
+      // Once a lens / accelerator / accumulator variant is chosen, the other
+      // one disappears: only one variant can be upgraded for all three levels.
+      return chosenSpecial === null || chosenSpecial === spec.variant;
+    })
+    .map((spec) => {
+      const level = upgradeLevelFromRow(row, spec.column);
+      return {
+        stat: spec.stat,
+        ...(spec.variant ? { variant: spec.variant } : {}),
+        level,
         maxLevel: cfg.maxLevel,
-        price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeDamage) * (1 - discount))),
-        perLevel: cfg.damagePerLevel,
-        unit: 'percent',
+        price: Math.max(1, Math.floor(upgradeCost(item, level) * (1 - discount))),
+        perLevel: upgradePerLevel(cfg, spec.stat, spec.variant),
+        unit: spec.unit,
+        titleKey: spec.titleKey,
+        partKey: spec.partKey,
+        part: spec.part,
+        order: spec.order,
+        conditionKey: spec.column,
         resources,
         canUpgrade,
-      },
-    ];
-  }
-  const options: UpgradeOption[] = [
-    {
-      stat: 'accuracy',
-      level: row.upgradeAccuracy,
-      maxLevel: cfg.maxLevel,
-      price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeAccuracy) * (1 - discount))),
-      perLevel: cfg.accuracyPerLevel,
-      unit: 'percent',
+      };
+    });
+}
+
+function armorPlateView(row: InventoryRow) {
+  const plates = armorPlatesFromCondition({
+    accuracy: row.upgradeAccuracy,
+    magazine: row.upgradeMagazine,
+    range: row.upgradeRange,
+  });
+  return Array.from({ length: ARMOR_PLATE_SLOTS }, (_, slot) => {
+    const plate = plates[slot] ?? null;
+    if (!plate) {
+      return {
+        slot,
+        material: null,
+        zone: null,
+        code: 0,
+        physical: 0,
+        energy: 0,
+        radiation: 0,
+        poisonResist: 0,
+      };
+    }
+    return {
+      slot,
+      material: plate.material,
+      zone: plate.zone,
+      code: plate.code,
+      ...armorPlateBonusFor(plate),
+    };
+  });
+}
+
+function armorPlateCostsFor(
+  item: Item,
+  app: FastifyInstance,
+  resourceCosts: Array<{ itemId: string; qty: number }>,
+  resourceHave: Map<string, number>,
+) {
+  const discount = upgradeDiscount(app);
+  return Array.from({ length: ARMOR_PLATE_SLOTS }, (_, slot) => {
+    const resources = resourceCosts.map((cost) => ({
+      itemId: cost.itemId,
+      need: cost.qty,
+      have: resourceHave.get(cost.itemId) ?? 0,
+    }));
+    return {
+      slot,
+      price: Math.max(1, Math.floor(upgradeCost(item, slot) * (1 - discount))),
       resources,
-      canUpgrade,
-    },
-    {
-      stat: 'magazine',
-      level: row.upgradeMagazine,
-      maxLevel: cfg.maxLevel,
-      price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeMagazine) * (1 - discount))),
-      perLevel: cfg.magazinePerLevel,
-      unit: 'flat',
-      resources,
-      canUpgrade,
-    },
-    {
-      stat: 'range',
-      level: row.upgradeRange,
-      maxLevel: cfg.rangeMaxLevel,
-      price: Math.max(1, Math.floor(upgradeCost(item, row.upgradeRange) * (1 - discount))),
-      perLevel: cfg.rangePerLevel,
-      unit: 'flat',
-      resources,
-      canUpgrade,
-    },
-  ];
-  return options;
+      canUpgrade: resources.every((resource) => resource.have >= resource.need),
+    };
+  });
 }
 
 function buildState(app: FastifyInstance) {
@@ -215,6 +292,17 @@ function buildState(app: FastifyInstance) {
               item,
               upgradeCfg,
               upgradeDiscount(app),
+              upgradeResourceCosts,
+              upgradeResourceHave,
+            ),
+          }
+        : {}),
+      ...(item?.type === 'armor' && item.slot === 'torso'
+        ? {
+            armorPlates: armorPlateView(row),
+            armorPlateCosts: armorPlateCostsFor(
+              item,
+              app,
               upgradeResourceCosts,
               upgradeResourceHave,
             ),
@@ -582,33 +670,54 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     if (!character) return reply.status(404).send({ error: 'no_character' });
     const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
     if (location?.type !== 'city') return reply.status(400).send({ error: 'not_in_city' });
-    const body = (req.body ?? {}) as { inventoryId?: unknown; stat?: unknown };
+    const body = (req.body ?? {}) as {
+      inventoryId?: unknown;
+      stat?: unknown;
+      variant?: unknown;
+    };
     const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
     const stat = body.stat;
-    if (stat !== 'accuracy' && stat !== 'magazine' && stat !== 'range' && stat !== 'damage') {
+    const variant =
+      body.variant === 'damage' || body.variant === 'range'
+        ? body.variant
+        : undefined;
+    if (
+      stat !== 'accuracy' &&
+      stat !== 'magazine' &&
+      stat !== 'range' &&
+      stat !== 'damage' &&
+      stat !== 'special'
+    ) {
       return reply.status(400).send({ error: 'invalid_upgrade' });
     }
     const found = findInventoryItem(app, inventoryId);
     if (!found) return reply.status(400).send({ error: 'not_found' });
     const { row, item } = found;
     if (item.type !== 'weapon') return reply.status(400).send({ error: 'not_upgradable' });
-    if (item.weaponCategory === 'melee' && stat !== 'damage') {
-      return reply.status(400).send({ error: 'not_upgradable' });
-    }
-    if (item.weaponCategory !== 'melee' && stat === 'damage') {
+    const specs = upgradeSpecsFor(item);
+    const spec = specs.find(
+      (entry) =>
+        entry.stat === stat &&
+        (entry.variant ?? undefined) === (stat === 'special' ? variant : undefined),
+    );
+    if (!spec) {
+      if (stat === 'special' && !variant) {
+        return reply.status(400).send({ error: 'invalid_upgrade' });
+      }
       return reply.status(400).send({ error: 'not_upgradable' });
     }
     const cfg = app.gameData.battleConfig.itemCondition.upgrades;
-    const currentLevel =
-      stat === 'accuracy'
-        ? row.upgradeAccuracy
-        : stat === 'magazine'
-          ? row.upgradeMagazine
-          : stat === 'damage'
-            ? row.upgradeDamage
-            : row.upgradeRange;
-    const maxLevel = stat === 'range' ? cfg.rangeMaxLevel : cfg.maxLevel;
+    const currentLevel = upgradeLevelFromRow(row, spec.column);
+    const maxLevel = cfg.maxLevel;
     if (currentLevel >= maxLevel) return reply.status(400).send({ error: 'max_level' });
+    if (spec.stat === 'special' && spec.variant) {
+      const other = specs.find(
+        (entry) => entry.stat === 'special' && entry.variant !== spec.variant,
+      );
+      if (other && upgradeLevelFromRow(row, other.column) > 0) {
+        return reply.status(400).send({ error: 'variant_locked' });
+      }
+    }
     const price = discountedUpgradeCost(item, currentLevel, app);
     if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
     const resourceCosts = app.gameData.battleConfig.itemCondition.upgradeResources;
@@ -619,11 +728,106 @@ export async function inventoryRoutes(app: FastifyInstance): Promise<void> {
     const apply = app.db.transaction(() => {
       updateCharacter(app.db, { id: character.id, money: character.money - price });
       for (const cost of resourceCosts) consumeItem(app.db, cost.itemId, cost.qty);
-      setItemUpgrade(app.db, inventoryId, stat, currentLevel + 1);
+      setItemUpgrade(app.db, inventoryId, spec.column, currentLevel + 1);
     });
     apply();
     const state = buildState(app);
-    return { character: getCharacter(app.db), inventory: state.items, equipped: state.equipped, price, stat, level: currentLevel + 1 };
+    return {
+      character: getCharacter(app.db),
+      inventory: state.items,
+      equipped: state.equipped,
+      price,
+      stat: spec.stat,
+      ...(spec.variant ? { variant: spec.variant } : {}),
+      level: currentLevel + 1,
+    };
+  });
+
+  // v1.70: torso armor (vest) has three armor plate slots. Each slot picks a
+  // material plate (asbestos/titanium/lead) and a coverage zone.
+  app.post<{ Body: unknown }>('/api/inventory/armor-plates', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const location = app.gameData.world.locations.find((l) => l.id === character.location_id);
+    if (location?.type !== 'city') return reply.status(400).send({ error: 'not_in_city' });
+    const body = (req.body ?? {}) as {
+      inventoryId?: unknown;
+      slot?: unknown;
+      material?: unknown;
+      zone?: unknown;
+    };
+    const inventoryId = typeof body.inventoryId === 'number' ? body.inventoryId : NaN;
+    const slot = body.slot;
+    if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 0 || slot >= ARMOR_PLATE_SLOTS) {
+      return reply.status(400).send({ error: 'invalid_plate' });
+    }
+    const material = body.material;
+    const zone = body.zone;
+    const clearing = material === null || material === undefined || material === '';
+    if (clearing) {
+      if (zone !== null && zone !== undefined && zone !== '') {
+        return reply.status(400).send({ error: 'invalid_plate' });
+      }
+    } else if (!isArmorPlateMaterial(material) || !isArmorPlateZone(zone)) {
+      return reply.status(400).send({ error: 'invalid_plate' });
+    }
+    const found = findInventoryItem(app, inventoryId);
+    if (!found) return reply.status(400).send({ error: 'not_found' });
+    const { row, item } = found;
+    if (item.type !== 'armor' || item.slot !== 'torso') {
+      return reply.status(400).send({ error: 'not_upgradable' });
+    }
+    const codes = armorPlateCodesFromCondition({
+      accuracy: row.upgradeAccuracy,
+      magazine: row.upgradeMagazine,
+      range: row.upgradeRange,
+    });
+    const nextCode = clearing
+      ? 0
+      : encodeArmorPlate(
+          material as Parameters<typeof encodeArmorPlate>[0],
+          zone as Parameters<typeof encodeArmorPlate>[1],
+        );
+    if (codes[slot] === nextCode) {
+      const state = buildState(app);
+      return {
+        character: getCharacter(app.db),
+        inventory: state.items,
+        equipped: state.equipped,
+        price: 0,
+        slot,
+        material: clearing ? null : material,
+        zone: clearing ? null : zone,
+      };
+    }
+    let price = 0;
+    const resourceCosts = app.gameData.battleConfig.itemCondition.upgradeResources;
+    if (!clearing) {
+      price = discountedUpgradeCost(item, slot, app);
+      if (character.money < price) return reply.status(400).send({ error: 'not_enough_money' });
+      const missing = missingResources(app, resourceCosts);
+      if (Object.keys(missing).length > 0) {
+        return reply.status(400).send({ error: 'missing_resources', missing });
+      }
+    }
+    const apply = app.db.transaction(() => {
+      if (!clearing) {
+        updateCharacter(app.db, { id: character.id, money: character.money - price });
+        for (const cost of resourceCosts) consumeItem(app.db, cost.itemId, cost.qty);
+      }
+      setItemArmorPlate(app.db, inventoryId, slot, nextCode);
+    });
+    apply();
+    const state = buildState(app);
+    return {
+      character: getCharacter(app.db),
+      inventory: state.items,
+      equipped: state.equipped,
+      price,
+      slot,
+      material: clearing ? null : material,
+      zone: clearing ? null : zone,
+    };
   });
 
   // Out-of-battle consumable use (stage 06b-fix): healing items only.

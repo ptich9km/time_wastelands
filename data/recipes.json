@@ -21975,6 +21975,30 @@
       },
       "craftTime": 120,
       "starter": false
+    },
+    {
+      "id": "craft_hologram_barrier",
+      "nameKey": "recipe.craft_hologram_barrier.name",
+      "descriptionKey": "recipe.craft_hologram_barrier.desc",
+      "requirements": {
+        "level": 2
+      },
+      "inputs": [
+        {
+          "itemId": "scrap_metal",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        }
+      ],
+      "output": {
+        "itemId": "hologram_barrier",
+        "qty": 1
+      },
+      "craftTime": 0,
+      "starter": false
     }
   ]
 }

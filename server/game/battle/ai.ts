@@ -2,14 +2,22 @@
 // The engine applies the decisions inside runEnemyTurn.
 
 import { hexDistance, hexKey, hexNeighbors, type HexCoord } from './hex';
-import { hasLineOfSight, reachableHexes } from './los';
-import { sideOf, type BattleState, type Obstacle, type Participant } from './state';
+import { hasLineOfSight, hasProjectilePath, reachableHexes } from './los';
+import { pendingAbilitiesOf, sideOf, type BattleState, type Obstacle, type Participant } from './state';
 import type { Zone } from './actions';
 import { effectMinMultiplier, effectMultiplier } from './formulas';
 import type { BattleConfig } from '../../schemas/battle_config';
 import type { Item } from '../../schemas/items';
 import type { Mob, MobAbility } from '../../schemas/mobs';
 import { buildLaserPath } from './laser';
+import {
+  MOB_EXPLOSIVE_MAX_ACTIVE_PER_SIDE,
+  MOB_EXPLOSIVE_MIN_DISTANCE,
+  MOB_EXPLOSIVE_MIN_ROUND,
+  isLauncherItem,
+  mobExplosiveActionCost,
+  mobRocketReloadCost,
+} from './mob-munitions';
 
 export type MobDecision =
   | { type: 'move'; to: HexCoord }
@@ -23,6 +31,15 @@ export type MobDecision =
       laserShort?: boolean;
     }
   | { type: 'heal' }
+  | {
+      type: 'explosive';
+      source: 'rocket' | 'throwable';
+      itemId: string;
+      targetId: string;
+      targetHex: HexCoord;
+      // v1.67: second planned throw/launcher shot with a spread target hex.
+      second?: { itemId: string; targetHex: HexCoord };
+    }
   | {
       type: 'telegraph';
       abilityId: string;
@@ -227,10 +244,9 @@ export function decideMobAction(params: {
   // v0.21: friendly NPCs target the enemy side, hostile mobs the player side.
   targetSide?: 'player' | 'enemy';
 }): MobDecision {
-  const { mob, state, mobs, config, rng } = params;
+  const { mob, state, mobs, config, rng, items } = params;
   const targetSide = params.targetSide ?? 'player';
   const ownSide = sideOf(mob);
-  void params.items;
   if (mob.hp <= 0) return { type: 'wait' };
 
   const def = mobDefOf(mob, mobs);
@@ -272,8 +288,23 @@ export function decideMobAction(params: {
       ? laserShortRange
       : Math.max(weaponRange, laserAbility.range)
     : weaponRange;
+  const weaponItem =
+    mob.equipment.weaponId
+      ? items.find(
+          (entry) => entry.type === 'weapon' && entry.id === mob.equipment.weaponId,
+        )
+      : undefined;
+  const launcherMob = isLauncherItem(weaponItem);
   const isRanged = weaponRange > 1 || Boolean(laserAbility);
   const hasLos = hasLineOfSight({
+    from: mob.hex,
+    to: player.hex,
+    obstacles,
+    mapWidth,
+    mapHeight,
+  });
+  // v1.70: explosives can lob over rocks/crates even when normal LOS is blocked.
+  const hasProjectile = hasProjectilePath({
     from: mob.hex,
     to: player.hex,
     obstacles,
@@ -366,6 +397,143 @@ export function decideMobAction(params: {
     return { type: 'heal' };
   }
 
+  // v1.66: NPC explosives are tactical telegraphs, not an opening volley.
+  // Round 1 is reserved for positioning/normal attacks; after that a side may
+  // keep at most one active explosive telegraph in flight and each seller has
+  // a cooldown between throws/shots.
+  if (
+    state.round >= MOB_EXPLOSIVE_MIN_ROUND &&
+    mob.munitions &&
+    hasProjectile &&
+    distance >= MOB_EXPLOSIVE_MIN_DISTANCE &&
+    pendingAbilitiesOf(mob).length === 0
+  ) {
+    const activeExplosive = state.participants.filter(
+      (p) =>
+        p.kind === 'mob' &&
+        p.hp > 0 &&
+        p.id !== mob.id &&
+        sideOf(p) === ownSide &&
+        pendingAbilitiesOf(p).some((pending) => pending.explosive === true),
+    ).length;
+    if (activeExplosive < MOB_EXPLOSIVE_MAX_ACTIVE_PER_SIDE) {
+      /** @param {HexCoord} firstHex @param {number} range */
+      const spreadHex = (firstHex: HexCoord, range: number): HexCoord | null => {
+        const candidates = hexNeighbors(firstHex).filter(
+          (nb) =>
+            nb.q >= 0 &&
+            nb.r >= 0 &&
+            nb.q < mapWidth &&
+            nb.r < mapHeight &&
+            hexDistance(mob.hex, nb) <= range &&
+            (nb.q !== firstHex.q || nb.r !== firstHex.r) &&
+            hasProjectilePath({
+              from: mob.hex,
+              to: nb,
+              obstacles,
+              mapWidth,
+              mapHeight,
+            }),
+        );
+        if (candidates.length === 0) return null;
+        return (
+          [...candidates].sort(
+            (a, b) =>
+              hexDistance(mob.hex, b) - hexDistance(mob.hex, a) ||
+              hexKey(a).localeCompare(hexKey(b)),
+          )[0] ?? null
+        );
+      };
+      const infinite = mob.munitions.infinite === true;
+      const targetHex = { ...player.hex };
+
+      // Double rocket plan: shot + reload + shot (one rocket per tube).
+      if (
+        launcherMob &&
+        weaponItem &&
+        weaponItem.type === 'weapon' &&
+        (infinite || mob.munitions.rockets > 0) &&
+        (mob.abilityCooldowns?.mob_rocket ?? 0) <= 0
+      ) {
+        const range = Math.max(1, weaponItem.range ?? 1);
+        const shotCost = mobExplosiveActionCost('rocket', weaponItem, config, attackCost);
+        if (distance <= range && mob.ap >= shotCost) {
+          const doubleCost = shotCost * 2 + mobRocketReloadCost(config);
+          const canDoubleAmmo = infinite || mob.munitions.rockets >= 2;
+          const secondHex =
+            canDoubleAmmo && mob.ap >= doubleCost ? spreadHex(targetHex, range) : null;
+          return {
+            type: 'explosive',
+            source: 'rocket',
+            itemId: weaponItem.id,
+            targetId: player.id,
+            targetHex,
+            ...(secondHex
+              ? { second: { itemId: weaponItem.id, targetHex: secondHex } }
+              : {}),
+          };
+        }
+      }
+
+      // Throwable plan: single or double when there are at least two charges
+      // and enough AP (each throw uses its own apCost).
+      if ((mob.abilityCooldowns?.mob_throw ?? 0) <= 0) {
+        const entries: Array<{ item: Item & { type: 'throwable' }; available: number }> = [];
+        for (const [itemId, qty] of Object.entries(mob.munitions.throwables ?? {})) {
+          if (qty <= 0) continue;
+          const throwItem = items.find(
+            (entry) => entry.type === 'throwable' && entry.id === itemId,
+          );
+          if (!throwItem || throwItem.type !== 'throwable') continue;
+          // v1.70: holographic barrier deployables are player-only.
+          if (throwItem.barrier) continue;
+          if (distance > Math.max(1, throwItem.range ?? 1)) continue;
+          entries.push({ item: throwItem, available: infinite ? 2 : qty });
+        }
+        /** @type {{ first: { item: Item & { type: 'throwable' } }; second?: { item: Item & { type: 'throwable' } }; targetHex: HexCoord; secondHex?: HexCoord } | null} */
+        let single = null;
+        /** @type {{ first: { item: Item & { type: 'throwable' } }; second: { item: Item & { type: 'throwable' } }; targetHex: HexCoord; secondHex: HexCoord } | null} */
+        let double = null;
+        for (const first of entries) {
+          const cost1 = mobExplosiveActionCost('throwable', first.item, config, attackCost);
+          if (mob.ap < cost1) continue;
+          if (!single) single = { first, targetHex };
+          for (const second of entries) {
+            const firstLeft = first === second ? first.available - 1 : first.available;
+            if (firstLeft < 1) continue;
+            if (second.available < (first === second ? 2 : 1)) continue;
+            const cost2 = mobExplosiveActionCost('throwable', second.item, config, attackCost);
+            if (mob.ap < cost1 + cost2) continue;
+            const secondHex = spreadHex(targetHex, Math.max(1, second.item.range ?? 1));
+            if (!secondHex) continue;
+            double = { first, second, targetHex, secondHex };
+            break;
+          }
+          if (double) break;
+        }
+        if (double) {
+          return {
+            type: 'explosive',
+            source: 'throwable',
+            itemId: double.first.item.id,
+            targetId: player.id,
+            targetHex,
+            second: { itemId: double.second.item.id, targetHex: double.secondHex },
+          };
+        }
+        if (single) {
+          return {
+            type: 'explosive',
+            source: 'throwable',
+            itemId: single.first.item.id,
+            targetId: player.id,
+            targetHex,
+          };
+        }
+      }
+    }
+  }
+
   // 3. Ranged mobs try to keep the player out of melee range: step away and
   // still shoot, but only when the AP pool covers both actions. Without this
   // a marauder stands in melee and fires point-blank forever.
@@ -420,7 +588,8 @@ export function decideMobAction(params: {
   }
 
   // 3. Normal behaviour: shoot if already in range with LOS (melee needs no LOS).
-  if (!laserAbility && distance <= reachRange && (!isRanged || hasLos)) {
+  // Launcher owners never fire a direct shot: their damage is telegraphed.
+  if (!laserAbility && !launcherMob && distance <= reachRange && (!isRanged || hasLos)) {
     if (mob.ap < attackCost) {
       // v0.44: no AP left to fire, but a ranged unit can still spend the
       // remainder on opening the distance instead of idling in melee.

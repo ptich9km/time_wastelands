@@ -12,7 +12,7 @@
  */
 
 /**
- * @typedef {'bullet' | 'shotgun' | 'sniper' | 'gauss' | 'laser' | 'plasma' | 'flare' | 'rocket' | 'grenade' | 'melee'} EffectKind
+ * @typedef {'bullet' | 'shotgun' | 'sniper' | 'gauss' | 'laser' | 'plasma' | 'flare' | 'rocket' | 'grenade' | 'molotov' | 'melee'} EffectKind
  */
 
 /** @type {Record<EffectKind, EffectProfile>} */
@@ -80,6 +80,13 @@ export const EFFECT_PROFILES = {
     color: '#b8c46a',
     label: 'grenade',
   },
+  molotov: {
+    duration: 560,
+    arc: 0.34,
+    explosive: true,
+    color: '#ff7a2a',
+    label: 'molotov',
+  },
   melee: {
     duration: 170,
     arc: 0,
@@ -102,6 +109,7 @@ export const IMPACT_DECALS = {
   flare: 'scorch_mark',
   rocket: 'explosion_crater',
   grenade: 'slag_pile',
+  molotov: 'burn_scorch',
   melee: 'blood_splatter',
 };
 

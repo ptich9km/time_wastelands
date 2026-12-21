@@ -246,11 +246,33 @@ describe('runEnemyTurn: telegraphed abilities', () => {
     expect(mobOf(resolved.newState).pendingAbility).toBeUndefined();
   });
 
-  it('resolves a support heal on the wounded ally', () => {
+  it('doubles aimed-shot telegraph damage along the line', () => {
+    const shooter = mobFixture('mob_1', 'bandit_shooter', { q: 4, r: 3 });
+    const state = makeState([playerFixture(), shooter]);
+    const queued = run(state, [0]);
+    expect(mobOf(queued.newState).pendingAbility).toMatchObject({
+      id: 'aimed_shot',
+      shape: 'line',
+    });
+
+    const resolved = run(
+      { ...queued.newState, phase: 'enemy_turn' as const },
+      [0, 0],
+    );
+    // bandit_shooter 5..10 * aimed_shot 1.5 * telegraph 2 = 15..30, min roll 15.
+    expect(playerOf(resolved.newState).hp).toBe(65 - 15);
+    const hit = resolved.logEntries.find(
+      (entry) => entry.type === 'hit' && entry.meta?.abilityId === 'aimed_shot',
+    );
+    expect(hit?.meta?.damage).toBe(15);
+  });
+
+  it('resolves a doubled support heal on the wounded ally', () => {
     const healer = mobFixture('mob_1', 'spore_priest', { q: 5, r: 3 });
     const wounded = mobFixture('mob_2', 'bandit_scout', { q: 5, r: 4 }, {
       hp: 10,
-      hpMax: 30,
+      hpMax: 60,
+      effects: [{ id: 'test_stun', kind: 'stun', ttlRounds: 5 }],
     });
     const state = makeState([playerFixture(), healer, wounded]);
     const queued = run(state, [0]);
@@ -263,8 +285,103 @@ describe('runEnemyTurn: telegraphed abilities', () => {
     const nextTurn = { ...queued.newState, phase: 'enemy_turn' as const };
     const resolved = run(nextTurn, [0]);
     const healed = resolved.newState.participants.find((p) => p.id === 'mob_2')!;
-    expect(healed.hp).toBe(26);
-    expect(resolved.logEntries.some((entry) => entry.type === 'heal')).toBe(true);
+    // spore_mend base heal 16, doubled by the telegraph support multiplier.
+    expect(healed.hp).toBe(42);
+    const healLog = resolved.logEntries.find(
+      (entry) => entry.type === 'heal' && entry.meta?.targetId === 'mob_2',
+    );
+    expect(healLog?.meta?.healing).toBe(32);
+  });
+
+  it('heals every allied unit in the marked area and never enemies or distant allies', () => {
+    const healer = mobFixture('mob_1', 'spore_priest', { q: 5, r: 3 });
+    const stunned = { effects: [{ id: 'test_stun', kind: 'stun' as const, ttlRounds: 5 }] };
+    const nearA = mobFixture('mob_2', 'bandit_scout', { q: 5, r: 4 }, {
+      hp: 10,
+      hpMax: 60,
+      ...stunned,
+    });
+    const nearB = mobFixture('mob_3', 'bandit_scout', { q: 4, r: 4 }, {
+      hp: 20,
+      hpMax: 60,
+      ...stunned,
+    });
+    const farAlly = mobFixture('mob_4', 'bandit_scout', { q: 9, r: 9 }, {
+      hp: 10,
+      hpMax: 60,
+      ...stunned,
+    });
+    const player = playerFixture({ hp: 10, hex: { q: 5, r: 2 } });
+    const queued = run(makeState([player, healer, nearA, nearB, farAlly]), [0]);
+    expect(mobOf(queued.newState).pendingAbility).toMatchObject({
+      id: 'spore_mend',
+      targetHex: { q: 5, r: 4 },
+      radius: 2,
+    });
+
+    const resolved = run(
+      { ...queued.newState, phase: 'enemy_turn' as const },
+      [0],
+    );
+    const byId = new Map(resolved.newState.participants.map((p) => [p.id, p]));
+    expect(byId.get('mob_2')!.hp).toBe(42);
+    expect(byId.get('mob_3')!.hp).toBe(52);
+    expect(byId.get('mob_4')!.hp).toBe(10);
+    expect(byId.get('player')!.hp).toBe(10);
+    const healedIds = resolved.logEntries
+      .filter((entry) => entry.type === 'heal')
+      .map((entry) => entry.meta?.targetId);
+    expect(healedIds).toEqual(expect.arrayContaining(['mob_2', 'mob_3']));
+    expect(healedIds).not.toContain('mob_4');
+    expect(healedIds).not.toContain('player');
+  });
+
+  it('applies slam damage to every enemy-side participant in the area and skips caster allies', () => {
+    const hulk = mobFixture('mob_1', 'rust_hulk', { q: 3, r: 3 }, { hp: 40, hpMax: 90 });
+    const player = playerFixture({ hp: 65, hex: { q: 1, r: 3 } });
+    const ally = playerFixture({
+      id: 'player_2',
+      refId: '2',
+      characterName: 'Ally',
+      hp: 65,
+      hex: { q: 2, r: 3 },
+    });
+    const farPlayer = playerFixture({
+      id: 'player_3',
+      refId: '3',
+      characterName: 'Far',
+      hp: 65,
+      hex: { q: 6, r: 6 },
+    });
+    const casterAlly = mobFixture('mob_2', 'bandit_scout', { q: 2, r: 4 }, {
+      hp: 30,
+      effects: [{ id: 'test_stun', kind: 'stun' as const, ttlRounds: 5 }],
+    });
+    const queued = run(makeState([player, ally, farPlayer, hulk, casterAlly]), [0]);
+    expect(mobOf(queued.newState).pendingAbility).toMatchObject({
+      id: 'slam',
+      targetHex: { q: 2, r: 3 },
+      radius: 1,
+    });
+
+    const resolved = run(
+      { ...queued.newState, phase: 'enemy_turn' as const },
+      Array(12).fill(0.99),
+    );
+    const byId = new Map(resolved.newState.participants.map((p) => [p.id, p]));
+    expect(byId.get('player')!.hp).toBeLessThan(65);
+    expect(byId.get('player_2')!.hp).toBeLessThan(65);
+    expect(byId.get('player_3')!.hp).toBe(65);
+    expect(byId.get('mob_2')!.hp).toBe(30);
+    const hitIds = resolved.logEntries
+      .filter((entry) => entry.type === 'hit' && entry.meta?.abilityId === 'slam')
+      .map((entry) => entry.meta?.targetId);
+    expect(hitIds).toEqual(expect.arrayContaining(['player', 'player_2']));
+    expect(hitIds).not.toContain('mob_2');
+    expect(hitIds).not.toContain('player_3');
+    // The slam effect applies to every victim caught in the area.
+    expect(byId.get('player')!.effects.some((e) => e.kind === 'bleed')).toBe(true);
+    expect(byId.get('player_2')!.effects.some((e) => e.kind === 'bleed')).toBe(true);
   });
 
   it('resolves a war cry as an AP buff for nearby allies', () => {
@@ -428,23 +545,37 @@ describe('runEnemyTurn: mob rocket blast (v0.52)', () => {
     armor: { head: null, torso: null, arms: null, legs: null },
   };
 
-  it('a mob with a launcher also damages the hexes around its target', () => {
-    // Player at (2,3), the rocket mob at range 2, and a friendly mob standing
-    // next to the player: the blast must hit the neighbour, not only the target.
+  it('a mob with a launcher queues a yellow explosive telegraph and spares allies', () => {
     const shooter = mobFixture('mob_1', 'cultist', { q: 4, r: 3 }, {
-      ap: 8,
-      apMax: 8,
+      ap: 20,
+      apMax: 20,
       equipment: launcher,
+      munitions: { throwables: {}, rockets: 1, infinite: false },
     });
     const neighbour = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, { ap: 0, apMax: 8 });
     const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), shooter, neighbour]);
-    state.turnOrder = ['mob_1', 'mob_2'];
+    state.round = 2;
+    state.turnOrder = ['mob_1'];
     const neighbourHpBefore = neighbour.hp;
 
-    const { newState, logEntries } = run(state, [0.1, 0.5, 0.1, 0.5]);
+    const queued = run(state, [0.1, 0.5, 0.1, 0.5]);
+    expect(mobOf(queued.newState, 'mob_1').pendingAbility).toMatchObject({
+      explosive: true,
+      source: 'rocket',
+      itemId: 'rpg7',
+      radius: 1,
+      targetHex: { q: 2, r: 3 },
+    });
+    expect(queued.logEntries.some((entry) => entry.meta?.explosive === true)).toBe(true);
 
-    expect(logEntries.some((entry) => entry.meta?.blast)).toBe(true);
-    expect(mobOf(newState, 'mob_2').hp).toBeLessThan(neighbourHpBefore);
+    const resolved = run(
+      { ...queued.newState, phase: 'enemy_turn' as const },
+      [0.1, 0.5, 0.1, 0.5, 0.99],
+    );
+    expect(resolved.logEntries.some((entry) => entry.meta?.blast)).toBe(true);
+    expect(playerOf(resolved.newState).hp).toBeLessThan(65);
+    expect(mobOf(resolved.newState, 'mob_2').hp).toBe(neighbourHpBefore);
+    expect(mobOf(resolved.newState, 'mob_1').munitions?.rockets).toBe(0);
   });
 
   it('a mob without a launcher stays single-target', () => {

@@ -70,7 +70,8 @@ import { t } from '../i18n.js';
  * @property {number} [mobLevel]
  * @property {Hex[]} [movePath]
  * @property {number} [moveSeq]
- * @property {{ id: string, nameKey: string, targetHex: Hex, radius?: number, harmless?: boolean, resolveRound?: number, shape?: 'circle' | 'line', path?: Hex[], axis?: Hex[], width?: number }} [pendingAbility]
+ * @property {{ id: string, nameKey: string, targetHex: Hex, radius?: number, harmless?: boolean, explosive?: boolean, source?: string, itemId?: string, resolveRound?: number, shape?: 'circle' | 'line', path?: Hex[], axis?: Hex[], width?: number }} [pendingAbility]
+ * @property {Array<{ id: string, nameKey: string, targetHex: Hex, radius?: number, harmless?: boolean, explosive?: boolean, source?: string, itemId?: string, resolveRound?: number, shape?: 'circle' | 'line', path?: Hex[], axis?: Hex[], width?: number }>} [pendingAbilities]
  */
 
 /**
@@ -1491,17 +1492,39 @@ export function hexRender(container, params) {
         }
       }
       for (const p of participants) {
-        const pending = p.pendingAbility;
-        if (p.hp <= 0 || !pending) continue;
-        const onLine =
-          pending.shape === 'line' &&
-          Array.isArray(pending.path) &&
-          pending.path.some((cell) => cell.q === hex.q && cell.r === hex.r);
-        const inCircle =
-          pending.shape !== 'line' &&
-          hexDistance(pending.targetHex, hex) <= (pending.radius ?? 0);
-        if (onLine || inCircle) {
-          classes.push(pending.harmless ? 'ability-support' : 'ability-danger');
+        if (p.hp <= 0) continue;
+        const pendingList =
+          Array.isArray(p.pendingAbilities) && p.pendingAbilities.length > 0
+            ? p.pendingAbilities
+            : p.pendingAbility
+              ? [p.pendingAbility]
+              : [];
+        for (const pending of pendingList) {
+          const onLine =
+            pending.shape === 'line' &&
+            Array.isArray(pending.path) &&
+            pending.path.some((cell) => cell.q === hex.q && cell.r === hex.r);
+          const inCircle =
+            pending.shape !== 'line' &&
+            hexDistance(pending.targetHex, hex) <= (pending.radius ?? 0);
+          if (onLine || inCircle) {
+            const explosive = pending.explosive === true;
+            classes.push(
+              pending.harmless
+                ? 'ability-support'
+                : explosive
+                  ? 'ability-danger-explosive'
+                  : 'ability-danger',
+            );
+            if (
+              explosive &&
+              pending.targetHex &&
+              pending.targetHex.q === hex.q &&
+              pending.targetHex.r === hex.r
+            ) {
+              classes.push('ability-epicenter');
+            }
+          }
         }
       }
       const poly = svgEl('polygon', {
@@ -1574,7 +1597,13 @@ export function hexRender(container, params) {
       if (!center) continue;
       const size = hexSize * 1.2;
       svg.append(
-        svgSprite([obstacle.image], 'obstacle-sprite', center.x - size / 2, center.y - size / 2, size),
+        svgSprite(
+          [obstacle.image],
+          `obstacle-sprite obstacle-${obstacle.type}`,
+          center.x - size / 2,
+          center.y - size / 2,
+          size,
+        ),
       );
     }
 
@@ -1679,22 +1708,30 @@ export function hexRender(container, params) {
     // v1.07: telegraphed robot lasers draw a visible beam line through the
     // centre of their path hexes, under the tokens.
     for (const p of participants) {
-      const pending = p.pendingAbility;
-      if (p.hp <= 0 || !pending || pending.shape !== 'line') continue;
-      const axis = pending.axis?.length ? pending.axis : pending.path ?? [];
-      if (axis.length === 0) continue;
-      const from = pixelOf(p.hex, hexSize);
-      const to = pixelOf(axis[axis.length - 1], hexSize);
-      svg.append(
-        svgEl('line', {
-          x1: from.x.toFixed(2),
-          y1: from.y.toFixed(2),
-          x2: to.x.toFixed(2),
-          y2: to.y.toFixed(2),
-          class: 'laser-telegraph',
-          'data-participant': p.id,
-        }),
-      );
+      if (p.hp <= 0) continue;
+      const pendingList =
+        Array.isArray(p.pendingAbilities) && p.pendingAbilities.length > 0
+          ? p.pendingAbilities
+          : p.pendingAbility
+            ? [p.pendingAbility]
+            : [];
+      for (const pending of pendingList) {
+        if (pending.shape !== 'line') continue;
+        const axis = pending.axis?.length ? pending.axis : pending.path ?? [];
+        if (axis.length === 0) continue;
+        const from = pixelOf(p.hex, hexSize);
+        const to = pixelOf(axis[axis.length - 1], hexSize);
+        svg.append(
+          svgEl('line', {
+            x1: from.x.toFixed(2),
+            y1: from.y.toFixed(2),
+            x2: to.x.toFixed(2),
+            y2: to.y.toFixed(2),
+            class: 'laser-telegraph',
+            'data-participant': p.id,
+          }),
+        );
+      }
     }
 
     // v0.66: assassination stealth. Every enemy shows its perception radius;
@@ -2457,6 +2494,10 @@ export function hexRender(container, params) {
     } else if (kind === 'grenade') {
       g.append(svgEl('circle', { r: 4, fill: color, stroke: '#3b4a25', 'stroke-width': 1 }));
       g.append(svgEl('rect', { x: -1.5, y: -7, width: 3, height: 4, fill: '#8a7a55' }));
+    } else if (kind === 'molotov') {
+      g.append(svgEl('rect', { x: -5, y: -2, width: 10, height: 3, rx: 1, fill: color, stroke: '#5a2a12', 'stroke-width': 1 }));
+      g.append(svgEl('rect', { x: 4, y: -1.5, width: 4, height: 2, fill: '#5a2a12' }));
+      g.append(svgEl('circle', { cx: 10, cy: 0, r: 3.2, fill: '#ffd15a', class: 'fx-glow-orb' }));
     } else if (kind === 'plasma' || kind === 'flare') {
       g.append(svgEl('circle', { r: 5, fill: color, class: 'fx-glow-orb' }));
       g.append(svgEl('circle', { r: 2.5, fill: '#fff6d8' }));
@@ -2567,7 +2608,7 @@ export function hexRender(container, params) {
       const y = from.y + (to.y - from.y) * t - Math.sin(Math.PI * t) * arc;
       const projectile = g.querySelector('.fx-projectile');
       if (projectile) {
-        const spin = kind === 'grenade' ? t * 720 : 0;
+        const spin = kind === 'grenade' ? t * 720 : kind === 'molotov' ? t * 260 : 0;
         projectile.setAttribute(
           'transform',
           `translate(${x},${y}) rotate(${angle + spin})`,

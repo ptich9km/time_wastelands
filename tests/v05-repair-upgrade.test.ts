@@ -96,7 +96,7 @@ describe('v0.5 repair and upgrade API', () => {
       unit: 'percent',
     });
     expect(weapon.upgradeOptions[0].price).toBeGreaterThan(0);
-    expect(weapon.upgradeOptions.find((o) => o.stat === 'range')?.maxLevel).toBe(2);
+    expect(weapon.upgradeOptions.find((o) => o.stat === 'range')?.maxLevel).toBe(3);
   });
 
   it('upgrades accuracy and magazine on a firearm', async () => {

@@ -60,6 +60,48 @@ export function hasLineOfSight(params: {
   return true;
 }
 
+
+// v1.70: projectile path for rockets and thrown items. Low obstacles (rocks,
+// crates, trees, bushes) can be flown over; walls, buildings, barricades and
+// holographic barriers stop the projectile.
+const PROJECTILE_BLOCKING_TYPES = new Set([
+  'wall',
+  'small_building',
+  'barricade',
+  'holo_barrier',
+]);
+
+export function obstacleBlocksProjectile(obstacle: Obstacle): boolean {
+  if (typeof obstacle.blocksProjectile === 'boolean') {
+    return obstacle.blocksProjectile;
+  }
+  return PROJECTILE_BLOCKING_TYPES.has(obstacle.type);
+}
+
+export function hasProjectilePath(params: {
+  from: HexCoord;
+  to: HexCoord;
+  obstacles: Obstacle[];
+  mapWidth: number;
+  mapHeight: number;
+}): boolean {
+  const { from, to, obstacles, mapWidth, mapHeight } = params;
+  if (hexEquals(from, to)) return true;
+  if (!inBounds(from, mapWidth, mapHeight) || !inBounds(to, mapWidth, mapHeight)) {
+    return false;
+  }
+  const blocking = new Set(
+    obstacles
+      .filter(obstacleBlocksProjectile)
+      .map((obstacle) => hexKey(obstacle.hex)),
+  );
+  for (const hex of lineHexes(from, to)) {
+    if (!inBounds(hex, mapWidth, mapHeight)) return false;
+    if (blocking.has(hexKey(hex))) return false;
+  }
+  return true;
+}
+
 type MeleePathParams = {
   from: HexCoord;
   to: HexCoord;

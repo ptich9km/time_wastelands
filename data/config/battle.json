@@ -144,7 +144,7 @@
       "maxLevel": 3,
       "accuracyPerLevel": 2,
       "magazinePerLevel": 1,
-      "rangeMaxLevel": 2,
+      "rangeMaxLevel": 3,
       "rangePerLevel": 1,
       "damagePerLevel": 10
     }

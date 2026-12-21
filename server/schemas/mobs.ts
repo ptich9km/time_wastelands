@@ -54,6 +54,15 @@ export const MobEquipmentSchema = z.object({
 
 // v0.5 battle depth: telegraphed mob actions. The engine resolves the queued
 // action on the following enemy turn; the player can move out or interrupt it.
+// v1.66: finite NPC munitions for launchers and thrown explosives. Bosses may
+// have infinite munitions, and those never drop as loot.
+export const MobMunitionsSchema = z.object({
+  throwables: z.record(z.string(), z.number().int().min(0)).default({}),
+  rockets: z.number().int().min(0).default(0),
+  infinite: z.boolean().default(false),
+});
+export type MobMunitions = z.infer<typeof MobMunitionsSchema>;
+
 export const MobAbilityKindSchema = z.enum([
   'slam',
   'aimed_shot',
@@ -129,6 +138,8 @@ export const MobSchema = z.object({
   equipment: MobEquipmentSchema.optional(),
   ai: AIProfileSchema,
   abilities: z.array(MobAbilitySchema).default([]),
+  // v1.66: grenades/molotov/finite rocket ammo for NPC launchers.
+  munitions: MobMunitionsSchema.optional(),
   moveAp: z.number().int().min(1).default(4),
   attackAp: z.number().int().min(1).default(8),
   // Kept for compatibility; in v2.0 XP is computed from mob HP.

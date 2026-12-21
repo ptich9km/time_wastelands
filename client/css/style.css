@@ -5017,7 +5017,7 @@ img.profession-card-icon {
 
 .upgrade-slots {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
   gap: 12px;
   align-items: stretch;
 }
@@ -17705,4 +17705,44 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
   .perks-screen .perk-detail {
     position: static;
   }
+}
+
+/* v1.70: armor plate schematic controls (torso armor / vest). */
+.armor-plate-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+}
+
+.armor-plate-controls select {
+  width: 100%;
+  padding: 4px 6px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: inherit;
+  font: inherit;
+  font-size: 12px;
+}
+
+.armor-plate-controls select:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.armor-plate-slot.empty {
+  border-style: dashed;
+  opacity: 0.86;
+}
+
+.armor-plate-icon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  image-rendering: auto;
+}
+
+.armor-plate-bonus {
+  min-height: 15px;
 }

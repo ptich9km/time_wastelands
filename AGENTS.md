@@ -77,6 +77,63 @@ changes it:
    `hit` with `meta.damage: 0`, keeps HP unchanged, and the client shows a
    floating `0` with the hit animation. Do not restore a minimum of 1.
 
+10. **Telegraph area basics (v1.65).** Every damaging telegraph multiplies
+    damage ×2 (`TELEGRAPH_DAMAGE_MULT`) and healing telegraphs multiply heal
+    ×2 (`TELEGRAPH_HEAL_MULT`). Circle and line telegraphs affect every
+    opposing-side participant inside the marked area (and apply ability
+    effects to each victim); the caster's own side is never damaged. Heal and
+    rally telegraphs affect every same-side teammate inside the area (never
+    enemies). Do not collapse area telegraphs back to the single pending target.
+
+11. **NPC explosives and finite munitions (v1.66).** Human NPCs from level 4
+    carry grenades (molotov from level 8); launcher owners carry a few finite
+    rockets. Only `boss_candidate` mobs may set `munitions.infinite`, and
+    infinite ammo never enters loot. NPC grenades/rockets are yellow explosive
+    telegraphs (`explosive: true`, radius 1 / 3×3, highlighted epicenter),
+    never immediate shots; they cannot start on round 1, respect cooldown 3
+    and one active explosive telegraph per side. Resolution damages every
+    opposing-side participant in the area ×2 at the center / neighbor mult on
+    adjacent hexes, spares the caster's own team, and spends one munition.
+    Remaining finite ammo drops via `collectLoot`. An NPC may plan two throws
+    or two launcher shots in one turn (`pendingAbilities`) when it has two
+    charges (or infinite boss ammo) and enough AP: throws pay both `apCost`s;
+    two rockets pay shot + `apCosts.reloadHeavy` + shot (one rocket per tube).
+    The second target hex must be a different, spread hex (`spreadHex`), never
+    the same center.
+
+12. **Weapon upgrades are family-specific (v1.70), projectiles arc over low
+    cover, and torso armor gets plates.**
+    - Weapon slots (`server/game/items/upgrades.ts`), all max level 3: melee
+      only damage; firearms (pistols/automatics/snipers/shotguns/MGs/Gauss/flare)
+      extra magazine + scope (range) + muzzle device (accuracy); lasers extra
+      battery + scope + lens for damage OR range (one lens variant is locked
+      for all 3 levels); plasma extra battery + scope + accelerator (range) OR
+      accumulator (damage) (one variant locked for all 3 levels); launchers
+      only scope. Energy range variants live in `condition.accuracy`, energy
+      damage variants in `condition.damage`; `weaponAccuracyBonus` must receive
+      the weapon so energy range never becomes hit chance. `rangeMaxLevel` is 3.
+    - `hasProjectilePath` (`los.ts` + client `hex.js`) is used for thrown items,
+      rocket shots/highlights and NPC explosive targeting/resolution. Low cover
+      (rock, crate, tree, bush) is flown over; wall, small_building, barricade
+      and `holo_barrier` stop projectiles. Normal shots still use LOS.
+    - `hologram_barrier` is a player-only thrown item (price 20, craft recipe
+      1 scrap_metal + 1 polymer = 20 base value, taught in training). It places
+      obstacle type `holo_barrier` on an empty hex within range 2 for 3 rounds:
+      blocks movement, LOS, melee and projectiles; occupied hexes reject with
+      `occupied`. NPC AI and pending-explosive resolution must skip it.
+    - Torso-slot armor (the vest/"жилет") has 3 plate slots (`armor-plates.ts`),
+      each choosing a material and a coverage zone (head/arms/torso/legs):
+      asbestos = +8 physical armor in the zone; titanium = +8 energy armor
+      (laser/plasma) in the zone; lead = +10% radiation protection in the zone
+      and +1 poison/infection resistance. Plate codes are stored in the three
+      legacy upgrade columns of armor rows (`upgrade_accuracy/magazine/range`
+      = slots 0..2, code `1 + materialIndex*4 + zoneIndex`), preserving bank,
+      trade and lot serialization. `POST /api/inventory/armor-plates` requires
+      a city; installing/changing costs `upgradeCost(item, slot)` plus
+      `upgradeResources`, clearing is free. `Participant.radiationResistByZone`
+      carries zone protection into typed radiation damage; `getRadiationProtection`
+      and `effectiveItemForDisplay` include the plates.
+
 ## Journal and memory
 
 - `docs/journal/YYYY-MM-DD.md` is the project memory: what changed, why, which

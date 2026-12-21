@@ -262,7 +262,7 @@ describe('v0.26 workshop training tab', () => {
       expect(res.statusCode, locationId).toBe(200);
       const training = res.json().training;
       // v0.27: 71 offers + the seven backpack recipes that had no source.
-      expect(training.length, locationId).toBe(27);
+      expect(training.length, locationId).toBe(28);
       expect(
         training.find((entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light')
           ?.price,

@@ -37878,6 +37878,41 @@
         "legs": 9
       },
       "radiationProtection": 9
+    },
+    {
+      "id": "hologram_barrier",
+      "type": "throwable",
+      "slot": "thrown",
+      "weaponCategory": "thrown",
+      "nameKey": "item.hologram_barrier.name",
+      "descriptionKey": "item.hologram_barrier.desc",
+      "icon": "🛡️",
+      "iconImage": "/assets/icons/equipment/hologram_barrier.png",
+      "price": 20,
+      "weight": 0.4,
+      "level": 2,
+      "damage": {
+        "min": 0,
+        "max": 0
+      },
+      "range": 2,
+      "apCost": 8,
+      "pen": 0,
+      "requirements": {
+        "level": 2
+      },
+      "rarity": "uncommon",
+      "durability": 100,
+      "tags": [
+        "thrown",
+        "barrier",
+        "hologram",
+        "player_only"
+      ],
+      "barrier": {
+        "type": "holo_barrier",
+        "ttlRounds": 3
+      }
     }
   ]
 }

@@ -20,8 +20,10 @@ import { initialZoneHp } from './formulas';
 import { applyElite, applyGolden } from '../world/spawn';
 import { hexNeighbors } from './hex';
 import { ammoRoundCount } from '../items/ammo';
+import { deriveMobMunitions } from './mob-munitions';
 import { qualityArmor, type ItemQuality } from '../items/quality';
 import { armorConditionValue } from '../items/condition';
+import { armorPlateBonuses, armorPlatesFromCondition } from '../items/armor-plates';
 import { armorRadiationProtection } from '../entities/radiation';
 import { getCharacterPerks, getPerkBonuses } from '../entities/perk';
 import type { Perk } from '../../schemas/perks';
@@ -94,13 +96,13 @@ const MOB_SPAWNS: HexCoord[] = [
 ];
 
 const OBSTACLE_TYPES: Array<Omit<Obstacle, 'hex'>> = [
-  { type: 'wall', blocksLos: true, blocksMove: true, blocksMelee: true, image: '/assets/obstacles/wall_slab.png' },
-  { type: 'tree', blocksLos: true, blocksMove: true, blocksMelee: true, image: '/assets/obstacles/dead_pine.png' },
-  { type: 'rock', blocksLos: true, blocksMove: true, blocksMelee: true, image: '/assets/obstacles/boulder.png' },
-  { type: 'small_building', blocksLos: true, blocksMove: true, blocksMelee: true, image: '/assets/obstacles/wall_factory.png' },
-  { type: 'barricade', blocksLos: false, blocksMove: true, blocksMelee: true, image: '/assets/obstacles/palisade.png' },
-  { type: 'crate', blocksLos: false, blocksMove: true, blocksMelee: false, image: '/assets/obstacles/crate_wood.png' },
-  { type: 'bush', blocksLos: false, blocksMove: false, blocksMelee: false, image: '/assets/obstacles/spore_tree.png' },
+  { type: 'wall', blocksLos: true, blocksMove: true, blocksMelee: true, blocksProjectile: true, image: '/assets/obstacles/wall_slab.png' },
+  { type: 'tree', blocksLos: true, blocksMove: true, blocksMelee: true, blocksProjectile: false, image: '/assets/obstacles/dead_pine.png' },
+  { type: 'rock', blocksLos: true, blocksMove: true, blocksMelee: true, blocksProjectile: false, image: '/assets/obstacles/boulder.png' },
+  { type: 'small_building', blocksLos: true, blocksMove: true, blocksMelee: true, blocksProjectile: true, image: '/assets/obstacles/wall_factory.png' },
+  { type: 'barricade', blocksLos: false, blocksMove: true, blocksMelee: true, blocksProjectile: true, image: '/assets/obstacles/palisade.png' },
+  { type: 'crate', blocksLos: false, blocksMove: true, blocksMelee: false, blocksProjectile: false, image: '/assets/obstacles/crate_wood.png' },
+  { type: 'bush', blocksLos: false, blocksMove: false, blocksMelee: false, blocksProjectile: false, image: '/assets/obstacles/spore_tree.png' },
 ];
 
 function hexKey(h: HexCoord): string {
@@ -188,6 +190,11 @@ export function buildMobParticipant(
       : {};
   const hpMax = mobNpcHpMax(effective);
   const apMax = mobNpcApMax(effective);
+  const munitions = deriveMobMunitions({
+    level: effective.level,
+    tags: effective.tags,
+    explicit: effective.munitions,
+  });
   return {
     id,
     kind: 'mob',
@@ -223,6 +230,7 @@ export function buildMobParticipant(
     ...(medkitChargesFor(effective) > 0
       ? { medkitCharges: medkitChargesFor(effective) }
       : {}),
+    ...(munitions ? { munitions } : {}),
     ...(options.elite && !options.golden ? { isElite: true } : {}),
     ...(options.golden ? { isGolden: true } : {}),
   };
@@ -401,6 +409,8 @@ interface PlayerEquipmentState {
   armorValue: Record<'head' | 'torso' | 'arms' | 'legs', number>;
   energyArmorValue: Record<'head' | 'torso' | 'arms' | 'legs', number>;
   radiationResist: number;
+  plateRadiationByZone: Record<'head' | 'torso' | 'arms' | 'legs', number>;
+  platePoisonResist: number;
   armorInventoryIdsByZone: Record<'head' | 'torso' | 'arms' | 'legs', number[]>;
 }
 
@@ -442,6 +452,8 @@ function playerEquipment(
   const armorBest = new Map<string, { entry: EquippedEntry; item: Item; value: number }>();
   const armorValue = { head: 0, torso: 0, arms: 0, legs: 0 };
   const energyArmorValue = { head: 0, torso: 0, arms: 0, legs: 0 };
+  const plateRadiationByZone = { head: 0, torso: 0, arms: 0, legs: 0 };
+  let platePoisonResist = 0;
   let radiationResist = 0;
   const armorInventoryIdsByZone = { head: [] as number[], torso: [] as number[], arms: [] as number[], legs: [] as number[] };
   for (const entry of armorEntries) {
@@ -451,6 +463,8 @@ function playerEquipment(
     const energyArmor = qualityArmor(item.energyArmor ?? item.armor, entry.quality);
     const condition = rowCondition(entry, item);
     radiationResist += armorRadiationProtection(item, entry.quality);
+    const plateBonus = armorPlateBonuses(armorPlatesFromCondition(condition));
+    platePoisonResist += plateBonus.poisonResist;
     for (const zone of ['head', 'torso', 'arms', 'legs'] as const) {
       const value = armor[zone];
       if (value > 0) {
@@ -460,14 +474,15 @@ function playerEquipment(
         }
         armorInventoryIdsByZone[zone].push(entry.inventoryId);
       }
-      armorValue[zone] += armorConditionValue(
-        item,
-        zone,
-        condition,
-        config.itemCondition,
-        entry.quality,
-        'physical',
-      );
+      armorValue[zone] +=
+        armorConditionValue(
+          item,
+          zone,
+          condition,
+          config.itemCondition,
+          entry.quality,
+          'physical',
+        ) + plateBonus.physical[zone];
       const energyValue = energyArmor[zone];
       if (energyValue > 0) {
         energyArmorValue[zone] += armorConditionValue(
@@ -479,6 +494,8 @@ function playerEquipment(
           'energy',
         );
       }
+      energyArmorValue[zone] += plateBonus.energy[zone];
+      plateRadiationByZone[zone] += plateBonus.radiation[zone];
     }
   }
   const armorRows = {
@@ -602,6 +619,8 @@ function playerEquipment(
     armorValue,
     energyArmorValue,
     radiationResist: Math.min(100, Math.round(radiationResist)),
+    plateRadiationByZone,
+    platePoisonResist,
     armorInventoryIdsByZone,
   };
 }
@@ -680,6 +699,21 @@ export function buildPlayerParticipant(
     getCharacterPerks(db, character.id),
     defaultPerks(),
   ).radiationResist;
+  const baseRadiation = equippedState.radiationResist + radiationPerk;
+  const plateRadiationTotal =
+    equippedState.plateRadiationByZone.head +
+    equippedState.plateRadiationByZone.torso +
+    equippedState.plateRadiationByZone.arms +
+    equippedState.plateRadiationByZone.legs;
+  const hasZoneRadiationPlates = plateRadiationTotal > 0;
+  const radiationResistByZone = hasZoneRadiationPlates
+    ? {
+        head: Math.min(100, Math.round(baseRadiation + equippedState.plateRadiationByZone.head)),
+        torso: Math.min(100, Math.round(baseRadiation + equippedState.plateRadiationByZone.torso)),
+        arms: Math.min(100, Math.round(baseRadiation + equippedState.plateRadiationByZone.arms)),
+        legs: Math.min(100, Math.round(baseRadiation + equippedState.plateRadiationByZone.legs)),
+      }
+    : undefined;
 
   return {
     id: options.id,
@@ -692,8 +726,10 @@ export function buildPlayerParticipant(
     ap: apMax,
     apMax,
     setArmorFlat: setBonuses.armorFlat || undefined,
-    radiationResist: Math.min(100, Math.round(equippedState.radiationResist + radiationPerk)),
-    setPoisonResist: setBonuses.poisonResist || undefined,
+    radiationResist: Math.min(100, Math.round(baseRadiation + plateRadiationTotal)),
+    ...(radiationResistByZone ? { radiationResistByZone } : {}),
+    setPoisonResist:
+      setBonuses.poisonResist + equippedState.platePoisonResist || undefined,
     setDodgeFlat: setBonuses.dodgeFlat || undefined,
     armorBonusFlat: options.armorBonusFlat || undefined,
     armorQuality: equippedState.armorQuality,
@@ -741,6 +777,11 @@ function buildAllyParticipant(
   const resist = mobResistances(mob);
   const hpMax = mobNpcHpMax(mob);
   const apMax = mobNpcApMax(mob);
+  const munitions = deriveMobMunitions({
+    level: mob.level,
+    tags: mob.tags,
+    explicit: mob.munitions,
+  });
   return {
     id,
     kind: 'mob',
@@ -770,6 +811,7 @@ function buildAllyParticipant(
     mobNameKey: mob.nameKey,
     energyResistFlat: resist.energy,
     radiationResist: resist.radiation,
+    ...(munitions ? { munitions } : {}),
     ...(mob.tags.includes('human') ? { isHuman: true, gender: 'male' as const } : {}),
   };
 }

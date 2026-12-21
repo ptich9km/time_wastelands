@@ -514,6 +514,23 @@ export function setItemCondition(
   ).run(durability, durabilityMax, inventoryId, activeCharacterId(db));
 }
 
+// v1.70: armor plate slots 0..2 reuse the legacy accuracy/magazine/range
+// columns as encoded plate codes (see game/items/armor-plates.ts).
+export function setItemArmorPlate(
+  db: Database.Database,
+  inventoryId: number,
+  slot: number,
+  code: number,
+): boolean {
+  const columns = ['upgrade_accuracy', 'upgrade_magazine', 'upgrade_range'] as const;
+  const column = columns[slot];
+  if (!column) return false;
+  db.prepare(
+    `UPDATE inventory SET ${column} = ? WHERE id = ? AND character_id = ?`,
+  ).run(Math.max(0, Math.floor(code)), inventoryId, activeCharacterId(db));
+  return true;
+}
+
 export function setItemUpgrade(
   db: Database.Database,
   inventoryId: number,

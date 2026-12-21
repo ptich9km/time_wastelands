@@ -285,7 +285,7 @@ describe('craft and trainer REST API', () => {
     expect(list.statusCode).toBe(200);
     const training = list.json().training;
     // v1.51: training keeps only non-gear recipes; gear is one-use scrolls.
-    expect(training).toHaveLength(27);
+    expect(training).toHaveLength(28);
     const ammoEntry = training.find(
       (entry: { recipeId: string }) => entry.recipeId === 'craft_ammo_light',
     );

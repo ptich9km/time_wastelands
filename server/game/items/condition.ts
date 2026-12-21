@@ -6,6 +6,7 @@
 import type { ItemConditionConfig } from '../../schemas/battle_config';
 import type { ArmorItem, Item, WeaponItem } from '../../schemas/items';
 import { QUALITY_ARMOR_MULT, qualityArmor, normalizeQuality, type ItemQuality } from './quality';
+import { specialVariantState, weaponUpgradeFamily } from './upgrades';
 
 export interface ItemCondition {
   current: number;
@@ -46,11 +47,26 @@ export function effectiveWeapon(
   config: ItemConditionConfig,
 ): WeaponItem {
   if (!condition) return weapon;
+  const family = weaponUpgradeFamily(weapon);
   const critical = isCriticalCondition(condition, config);
-  // Melee upgrades sharpen/reinforce the weapon: each level adds a percentage
-  // to both damage bounds (v0.78).
+  // v1.70: family-specific slots. Melee sharpening and the energy damage
+  // lens/accumulator both live in `damage`; the energy range lens/accelerator
+  // lives in `accuracy`. Firearms use `accuracy` as muzzle accuracy.
+  const damageLevel =
+    family === 'melee' || family === 'laser' || family === 'plasma'
+      ? Math.max(0, condition.damage)
+      : 0;
+  const specialRangeLevel =
+    family === 'laser' || family === 'plasma'
+      ? specialVariantState(condition).range
+      : 0;
+  const magazineLevel =
+    family === 'firearm' || family === 'laser' || family === 'plasma'
+      ? Math.max(0, condition.magazine)
+      : 0;
+  const scopeLevel = family === 'melee' ? 0 : Math.max(0, condition.range);
   const damageUpgradeMult =
-    1 + (condition.damage * config.upgrades.damagePerLevel) / 100;
+    1 + (damageLevel * config.upgrades.damagePerLevel) / 100;
   const damageMult = (critical ? config.criticalDamageMult : 1) * damageUpgradeMult;
   const spreadMult = critical ? config.criticalSpreadMult : 1;
   const rangeDelta = critical ? config.criticalRangePenalty : 0;
@@ -61,17 +77,30 @@ export function effectiveWeapon(
       max: Math.max(1, Math.round(weapon.damage.max * damageMult)),
     },
     spread: clamp(Math.round(weapon.spread * spreadMult), 0, 100),
-    range: Math.max(1, weapon.range + condition.range - rangeDelta),
+    range: Math.max(
+      1,
+      weapon.range +
+        scopeLevel * config.upgrades.rangePerLevel +
+        specialRangeLevel * config.upgrades.rangePerLevel -
+        rangeDelta,
+    ),
     charges:
-      weapon.charges !== undefined ? weapon.charges + condition.magazine : undefined,
+      weapon.charges !== undefined
+        ? weapon.charges + magazineLevel * config.upgrades.magazinePerLevel
+        : undefined,
   };
 }
 
 export function weaponAccuracyBonus(
   condition: ItemCondition | undefined,
   config: ItemConditionConfig,
+  weapon?: Pick<WeaponItem, 'weaponCategory' | 'tags'>,
 ): number {
   if (!condition) return 0;
+  // Without a weapon argument assume a firearm (legacy callers/tests). Energy
+  // weapons store their range-boost variant in `accuracy`, so it must never
+  // leak into hit chance.
+  if (weapon && weaponUpgradeFamily(weapon) !== 'firearm') return 0;
   return condition.accuracy * config.upgrades.accuracyPerLevel;
 }
 
