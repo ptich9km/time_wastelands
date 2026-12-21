@@ -1,6 +1,7 @@
 // v0.2-A3: a shot in the back disables the target's dodge (agility).
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -62,8 +63,8 @@ function mobFixture(over: Partial<Participant> = {}): Participant {
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex: { q: 3, r: 3 },
     position: 'stand',
     facing: 0,

@@ -4,6 +4,7 @@
 
 import type Database from 'better-sqlite3';
 import type { Location, WorldFile } from '../../schemas/world';
+import { npcEndForLevel, npcHpBonus } from './npc-stats';
 import type { Mob } from '../../schemas/mobs';
 import type { Item } from '../../schemas/items';
 import type { Character } from './character';
@@ -664,12 +665,15 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
     { itemId: ammoId, weight: 1, qty: [ammoQty, ammoQty] as [number, number] },
     { itemId: 'medkit', weight: 1, qty: [medkitQty, medkitQty] as [number, number] },
   ];
+  const role = actor.archetype === 'corsair' ? 'fragile' : 'normal';
+  const end = npcEndForLevel(level, role);
   return {
     id: `actor_${actor.id}`,
     nameKey: actor.nameKey,
     descriptionKey: faction?.nameKey ?? 'ui.faction.neutral',
     level,
     hp: actor.hp,
+    hpBonus: npcHpBonus(actor.hp, end),
     // v0.5-fix: armour is no longer folded into HP; the engine sees the real
     // pieces and applies zone absorption/penetration.
     ai: 'skirmisher',
@@ -687,7 +691,7 @@ export function actorToMob(actor: LocationActor, items: Item[] = []): Mob {
       str: 5 + Math.floor(level / 2),
       agi: 4 + Math.floor(level / 2),
       int: 3 + Math.floor(level / 3),
-      end: 4 + Math.floor(level / 2),
+      end,
       per: 4 + Math.floor(level / 2),
       intel: 2 + Math.floor(level / 3),
     },

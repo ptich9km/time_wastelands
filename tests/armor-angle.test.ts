@@ -1,6 +1,7 @@
 // v0.2-A2: armor angle — facing, getArmorAngle and angle-scaled armorAbsorb.
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -56,8 +57,8 @@ function mobFixture(over: Partial<Participant> = {}): Participant {
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex: { q: 3, r: 3 },
     position: 'stand',
     facing: 0,
@@ -93,7 +94,7 @@ function act(state: BattleState, action: Action, rngValues: number[] = [0]) {
   return applyAction({ state, action, config, items, mobs, rng, lang: 'ru' });
 }
 
-function runEnemy(state: BattleState, rngValues: number[] = [0, 0.99, 0.99, 0.99]) {
+function runEnemy(state: BattleState, rngValues: number[] = [0, 0, 0, 0.99, 0.99, 0, 0.99]) {
   let i = 0;
   const rng = () => (i < rngValues.length ? rngValues[i++] : 0.99);
   return runEnemyTurn({ state, config, items, mobs, rng, lang: 'ru' });

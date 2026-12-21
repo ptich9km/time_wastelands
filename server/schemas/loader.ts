@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { calcHpMax } from '../game/entities/derived-formulas';
 import path from 'node:path';
 import { WorldFileSchema, type WorldFile } from './world';
 import { ItemsFileSchema, type ItemsFile } from './items';
@@ -698,6 +699,18 @@ export function crossValidate(data: GameData): void {
       if (!itemIds.has(entry.itemId)) {
         errors.push(`mobs.${mob.id}.loot: неизвестный itemId ${entry.itemId}`);
       }
+    }
+  }
+
+  // v1.57: NPC stats derive HP (calcHpMax(end) + hpBonus) and AP; the data
+  // roster must carry a consistent hpBonus so old HP readings are preserved.
+  for (const mob of data.mobs.mobs) {
+    if (mob.hpBonus === undefined) {
+      errors.push(`mobs.${mob.id}: нет hpBonus (HP должен выводиться из stats.end)`);
+    } else if (mob.hp !== calcHpMax(mob.stats.end) + mob.hpBonus) {
+      errors.push(
+        `mobs.${mob.id}: hp ${mob.hp} != calcHpMax(${mob.stats.end}) + hpBonus ${mob.hpBonus}`,
+      );
     }
   }
 

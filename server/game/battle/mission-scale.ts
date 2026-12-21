@@ -5,6 +5,7 @@
 
 import type { Mob } from '../../schemas/mobs';
 import type { Mission } from '../../schemas/missions';
+import { npcEndForLevel, npcRoleFromMob, withNpcEndAndHp } from '../entities/npc-stats';
 
 export const MAX_MISSION_MOB_LEVEL = 22;
 const STAT_CAP = 50;
@@ -40,15 +41,14 @@ export function scaleMobForMission(mob: Mob, delta: number): Mob {
   const stat = (value: number) => Math.min(STAT_CAP, Math.round(value * mult));
   const attack = (value: number) =>
     Math.max(0, Math.round(value * mult ** 0.9));
-  return {
+  const scaled: Mob = {
     ...mob,
     level: target,
-    hp: Math.max(1, Math.round(mob.hp * mult ** 1.15)),
     stats: {
       str: stat(mob.stats.str),
       agi: stat(mob.stats.agi),
       int: stat(mob.stats.int),
-      end: stat(mob.stats.end),
+      end: mob.stats.end,
       per: stat(mob.stats.per),
       intel: stat(mob.stats.intel),
     },
@@ -59,4 +59,9 @@ export function scaleMobForMission(mob: Mob, delta: number): Mob {
       pen: Math.min(100, mob.attack.pen + Math.round((target - mob.level) * 1.5)),
     },
   };
+  return withNpcEndAndHp(
+    scaled,
+    npcEndForLevel(target, npcRoleFromMob(mob)),
+    Math.max(1, Math.round(mob.hp * mult ** 1.15)),
+  );
 }

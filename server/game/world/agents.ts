@@ -21,6 +21,7 @@ import {
   type AgentArchetype,
   type WorldAgent,
 } from '../../db/agent-repo';
+import { npcEndForLevel, npcHpBonus } from '../entities/npc-stats';
 import { bestOrder, insertLot, insertOrder, takeFromLot, takeFromOrder } from '../../db/shop-lot-repo';
 import { addItem } from '../../db/inventory-repo';
 import {
@@ -1268,6 +1269,14 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
     .filter((id): id is string => Boolean(id))
     .map((itemId) => ({ itemId, weight: 1, qty: [1, 1] as [number, number] }));
   const tag = agent.factionId ? `faction:${agent.factionId}` : 'neutral';
+  const role =
+    agent.archetype === 'killer'
+      ? 'brute'
+      : agent.archetype === 'producer'
+        ? 'fragile'
+        : 'normal';
+  const end = npcEndForLevel(agent.level, role);
+  const hp = Math.max(1, agent.hpMax || agent.hp || hpFor(agent.level));
   return {
     id: `agent_${agent.id}`,
     nameKey: agent.nameKey,
@@ -1276,7 +1285,8 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
     // v1.04fix: a wounded world agent used to enter battle with its current
     // HP as the battle maximum (a level 17 killer with 44/220 HP became a
     // 44 HP pushover). Battle participants always start at the agent's max HP.
-    hp: Math.max(1, agent.hpMax || agent.hp || hpFor(agent.level)),
+    hp,
+    hpBonus: npcHpBonus(hp, end),
     ai:
       agent.archetype === 'killer'
         ? 'aggressive'
@@ -1292,7 +1302,7 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
       str: 5 + Math.floor(agent.level / 2),
       agi: 4 + Math.floor(agent.level / 2),
       int: 3 + Math.floor(agent.level / 3),
-      end: 4 + Math.floor(agent.level / 2),
+      end,
       per: 4 + Math.floor(agent.level / 2),
       intel: 2 + Math.floor(agent.level / 3),
     },

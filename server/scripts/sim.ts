@@ -94,28 +94,34 @@ export function simStatBuild(level: number): Record<StatKey, number> {
   return stats;
 }
 
-/** Level-appropriate starter gear; requirements are checked by equipItem. */
-function gearForLevel(level: number): string[] {
-  // v1.49: fire_axe is a real shop-stocked weapon (tiers 1-6 are visible
-  // again); katana remains the high-level melee step.
-  const weapon = level >= 16 ? 'katana' : level >= 4 ? 'fire_axe' : 'rusty_pipe';
-  const armor =
-    level >= 21
-      ? 'prototype_vest'
-      : level >= 18
-        ? 'centurion_vest'
-        : level >= 15
-          ? 'raider_vest'
-          : level >= 12
-            ? 'operator_vest'
-            : level >= 9
-              ? 'soldier_vest'
-              : level >= 6
-                ? 'caravaner_vest'
-                : level >= 3
-                  ? 'nomad_vest'
-                  : 'leather_jacket';
-  return [weapon, armor];
+/**
+ * Level-appropriate starter gear; requirements are checked by equipItem.
+ * v1.57: the sim now equips one full five-piece armor set (the same set bonuses
+ * as a real player), not a single vest, and picks a melee weapon the stat
+ * build can actually wield.
+ */
+function armorSetForLevel(level: number): string {
+  if (level >= 21) return 'prototype';
+  if (level >= 18) return 'centurion';
+  if (level >= 15) return 'raider';
+  if (level >= 12) return 'operator';
+  if (level >= 9) return 'soldier';
+  if (level >= 6) return 'caravaner';
+  if (level >= 3) return 'nomad';
+  return 'drifter';
+}
+
+function gearForLevel(level: number, stats: Record<StatKey, number>): string[] {
+  const weapon =
+    level >= 16 && stats.agi >= 8
+      ? 'katana'
+      : level >= 4 && stats.str >= 7
+        ? 'fire_axe'
+        : 'rusty_pipe';
+  const setId = armorSetForLevel(level);
+  const set = gameData.armorSets?.sets.find((entry) => entry.id === setId);
+  if (!set) throw new Error(`sim: armor set ${setId} not found`);
+  return [weapon, ...set.items];
 }
 
 export function makeFighter(db: Database.Database, level = 1): Character {
@@ -144,10 +150,22 @@ export function makeFighter(db: Database.Database, level = 1): Character {
       stat_points: 0,
     });
   }
-  for (const id of gearForLevel(level)) {
-    let row = getInventory(db).find((r) => r.itemId === id);
-    if (!row) row = addItem(db, id, 1);
-    const equipped = equipItem(db, getCharacter(db)!, row.id, { items: gameData.items });
+  const current = getCharacter(db)!;
+  const stats = {
+    str: current.str,
+    agi: current.agi,
+    int: current.int,
+    end: current.end,
+    per: current.per,
+    intel: current.intel,
+  };
+  for (const id of gearForLevel(level, stats)) {
+    let row = getInventory(db).find((r) => r.itemId === id && r.equippedSlot === null);
+    if (!row) row = addItem(db, id, 1, null, [], true);
+    const equipped = equipItem(db, getCharacter(db)!, row.id, {
+      items: gameData.items,
+      armorSets: gameData.armorSets,
+    });
     if (!equipped.ok) throw new Error(`sim: cannot equip ${id}: ${equipped.error}`);
   }
   return getCharacter(db)!;
@@ -374,6 +392,11 @@ function runBattle(
     mobs.map(() => false),
     config,
     playerBonuses?.initiativeBonusFlat ?? 0,
+    [],
+    undefined,
+    undefined,
+    undefined,
+    gameData.armorSets,
   );
 
   // 200 actions is a generous guard against a stalled fight; normal fights
@@ -463,7 +486,12 @@ export function simulateDungeon(
       const state = runBattle(db, resolveMobs(room.mobIds), playerBonuses);
       totalRounds += state.round;
       const player = playerOf(state);
-      updateCharacter(db, { id: fighter.id, hp_current: Math.max(0, player.hp) });
+      updateCharacter(db, {
+        id: fighter.id,
+        // The persisted row cap excludes temporary armor-set HP bonuses, so
+        // clamp the carried effective HP to the base maximum.
+        hp_current: Math.min(fighter.hp_max, Math.max(0, player.hp)),
+      });
       if (state.status !== 'victory') {
         survived = false;
         break;

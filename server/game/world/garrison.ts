@@ -3,6 +3,7 @@
 // (captain + guards) and applies the capture back to `location_strategy`.
 
 import type Database from 'better-sqlite3';
+import { npcHpBonus } from '../entities/npc-stats';
 import type { GameData } from '../../schemas/loader';
 import type { Location } from '../../schemas/world';
 import type { Mob } from '../../schemas/mobs';
@@ -84,6 +85,7 @@ export function buildGarrisonMobs(
       descriptionKey: 'ui.garrison.desc',
       level,
       hp,
+      hpBonus: npcHpBonus(hp, base.stats.end),
       ai: captain ? 'aggressive' : 'skirmisher',
       abilities: [],
       tags: [

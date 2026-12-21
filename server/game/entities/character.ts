@@ -142,13 +142,8 @@ export function normalizeCreationStats(input: unknown): StatsResult {
   return { ok: true, stats };
 }
 
-export function calcHpMax(end: number): number {
-  return 50 + 5 * end;
-}
-
-export function calcApMax(end: number): number {
-  return 15 + 2 * end;
-}
+import { calcApMax, calcHpMax } from './derived-formulas';
+export { calcApMax, calcHpMax };
 
 // v0.2-B1a-fix: hp_max/ap_max are stored in the characters row already
 // including perk bonuses, so the UI, the API and the battle see one value.

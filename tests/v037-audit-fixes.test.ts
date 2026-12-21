@@ -2,6 +2,7 @@
 // that turned out to be real. Each case names the audit item it pins.
 
 import { beforeAll, describe, expect, it, afterEach } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
@@ -66,8 +67,8 @@ function mob(id: string, mobId: string, hex: { q: number; r: number }): Particip
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex,
     position: 'stand',
     facing: 3,

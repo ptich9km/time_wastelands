@@ -416,16 +416,16 @@ describe('engine zone integration', () => {
     player.zoneHp.arms.hp = 1;
     const mob = mobFixture({ hex: { q: 2, r: 3 } });
     const state = makeState([player, mob], 'enemy_turn');
-    const cfg = structuredClone(config);
-    cfg.ai.pack.preferZone = 'arms';
     const res = runEnemyTurn({
       state,
-      config: cfg,
+      config,
       items,
       mobs,
+      // 0.85 -> arms zone from the smart NPC aim distribution, then hit/min
+      // damage/non-crit; leftover rolls miss the follow-up attack.
       rng: (() => {
         let i = 0;
-        const values = [0, 0, 0.99, 0.99];
+        const values = [0.85, 0, 0, 0.99, 0.99, 0, 0, 0.99];
         return () => (i < values.length ? values[i++] : 0.99);
       })(),
       lang: 'ru',

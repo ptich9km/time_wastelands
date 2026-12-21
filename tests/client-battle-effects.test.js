@@ -532,6 +532,37 @@ describe('phantom damage suppression', () => {
     expect(effects.hits).toHaveLength(0);
   });
 
+  it('shows a hit with 0 damage when armor fully absorbed the attack', () => {
+    const player = participant({
+      id: 'player',
+      kind: 'player',
+      refId: '1',
+      hp: 50,
+      hpMax: 50,
+      hex: { q: 0, r: 1 },
+    });
+    const mob = participant({ id: 'mob_1', hex: { q: 1, r: 1 } });
+    const effects = detectEffects(
+      { log: [], participants: [player, mob] },
+      {
+        log: [
+          {
+            round: 1,
+            actor: 'mob_1',
+            type: 'hit',
+            text: 'bite 0 damage',
+            meta: { targetId: 'player', damage: 0, melee: true },
+            createdAt: new Date().toISOString(),
+          },
+        ],
+        participants: [player, mob],
+      },
+    );
+    expect(effects.hits).toHaveLength(1);
+    expect(effects.hits[0].damage).toBe(0);
+    expect(effects.hits[0].participant.id).toBe('player');
+  });
+
   it('keeps a real hit that carries targetId and damage', () => {
     const player = participant({
       id: 'player',

@@ -17,6 +17,7 @@ import {
   setContract,
 } from '../../db/faction-repo';
 import type { Mob } from '../../schemas/mobs';
+import { npcEndForLevel, npcRoleFromMob, withNpcEndAndHp } from './npc-stats';
 import {
   ALL_FACTIONS,
   FACTIONS,
@@ -57,15 +58,14 @@ export function scalePatrolMob(mob: Mob, level: number): Mob {
   const target = Math.max(1, Math.min(22, Math.round(level)));
   if (target <= mob.level) return mob;
   const mult = target / Math.max(1, mob.level);
-  return {
+  const scaled: Mob = {
     ...mob,
     level: target,
-    hp: Math.round(mob.hp * mult ** 1.15),
     stats: {
       str: Math.round(mob.stats.str * mult),
       agi: Math.round(mob.stats.agi * mult),
       int: Math.round(mob.stats.int * mult),
-      end: Math.round(mob.stats.end * mult),
+      end: mob.stats.end,
       per: Math.round(mob.stats.per * mult),
       intel: Math.round(mob.stats.intel * mult),
     },
@@ -88,6 +88,11 @@ export function scalePatrolMob(mob: Mob, level: number): Mob {
     },
     tags: [...mob.tags, 'scaled'],
   };
+  return withNpcEndAndHp(
+    scaled,
+    npcEndForLevel(target, npcRoleFromMob(mob)),
+    Math.round(mob.hp * mult ** 1.15),
+  );
 }
 
 export function getPatrolMob(id: string, level?: number): Mob | null {

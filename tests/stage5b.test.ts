@@ -199,8 +199,9 @@ describe('damageAfterArmor', () => {
   it('base 100, absorb 80 → 20', () => {
     expect(damageAfterArmor({ damage: 100, absorb: 80, config: cfg.damage })).toBe(20);
   });
-  it('base 1, absorb 80 → minDamage 1 (не 0)', () => {
-    expect(damageAfterArmor({ damage: 1, absorb: 80, config: cfg.damage })).toBe(1);
+  it('base 1, absorb 80 → minDamage 0 (броня гасит удар полностью)', () => {
+    expect(cfg.damage.minDamage).toBe(0);
+    expect(damageAfterArmor({ damage: 1, absorb: 80, config: cfg.damage })).toBe(0);
   });
 });
 

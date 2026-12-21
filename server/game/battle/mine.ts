@@ -9,6 +9,7 @@ import type {
   DungeonRoom,
 } from '../../schemas/dungeons';
 import type { BattleState, HexCoord } from './state';
+import { npcEndForLevel, npcRoleFromMob, withNpcEndAndHp } from '../entities/npc-stats';
 import { hexKey } from './hex';
 
 const STAT_CAP = 50;
@@ -29,15 +30,15 @@ export function scaleMobForMine(
   const statBonus = Math.floor(levelBonus * config.statPerLevel);
   const stat = (value: number) => Math.min(STAT_CAP, value + statBonus);
   const min = Math.max(0, Math.round(mob.attack.min * damageMult));
-  return {
+  const targetLevel = Math.min(50, mob.level + levelBonus);
+  const scaled: Mob = {
     ...mob,
-    level: Math.min(50, mob.level + levelBonus),
-    hp: Math.max(1, Math.round(mob.hp * hpMult)),
+    level: targetLevel,
     stats: {
       str: stat(mob.stats.str),
       agi: stat(mob.stats.agi),
       int: stat(mob.stats.int),
-      end: stat(mob.stats.end),
+      end: mob.stats.end,
       per: stat(mob.stats.per),
       intel: stat(mob.stats.intel),
     },
@@ -48,6 +49,11 @@ export function scaleMobForMine(
       pen: Math.min(100, mob.attack.pen + Math.floor(levelBonus * config.damagePerLevel * 20)),
     },
   };
+  return withNpcEndAndHp(
+    scaled,
+    npcEndForLevel(targetLevel, npcRoleFromMob(mob)),
+    Math.max(1, Math.round(mob.hp * hpMult)),
+  );
 }
 
 export interface MinePackScale {

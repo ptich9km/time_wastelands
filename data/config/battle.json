@@ -40,7 +40,7 @@
     "critChanceBase": 5,
     "critChancePerIntel": 0.5,
     "critMultiplier": 1.5,
-    "minDamage": 1
+    "minDamage": 0
   },
   "armor": {
     "formulaAbove6": {

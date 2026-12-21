@@ -2,6 +2,7 @@
 // the battle engine, and the simulation can run with a perk build.
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { openDb } from '../server/db';
@@ -65,8 +66,8 @@ function mobFixture(id: string, mobId: string, hex: { q: number; r: number }): P
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex,
     position: 'stand',
     facing: 3,
@@ -151,7 +152,7 @@ describe('armor_bonus_flat', () => {
         config,
         items,
         mobs,
-        rng: rngFrom([0, 0, 0.99, 0.99]),
+        rng: rngFrom([0, 0, 0, 0.99, 0.99, 0, 0.99]),
         lang: 'ru',
         playerBonuses: { ...ZERO, armorBonusFlat },
       });

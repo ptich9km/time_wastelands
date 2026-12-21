@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import type Database from 'better-sqlite3';
 import { calcApMax, calcHpMax, type Character } from '../entities/character';
+import { mobNpcApMax, mobNpcHpMax } from '../entities/npc-stats';
 import { psiMaxFor } from '../entities/psi';
 import { getEquipped, getInventory, type EquippedEntry } from '../../db/inventory-repo';
 import type { Mob } from '../../schemas/mobs';
@@ -185,18 +186,20 @@ export function buildMobParticipant(
             effective.level >= 12 ? 'heavy' : effective.level >= 6 ? 'medium' : 'light',
         }
       : {};
+  const hpMax = mobNpcHpMax(effective);
+  const apMax = mobNpcApMax(effective);
   return {
     id,
     kind: 'mob',
     refId: effective.id,
     ...(effective.spriteId ? { spriteId: effective.spriteId } : {}),
     stats: { ...effective.stats },
-    hp: effective.hp,
-    hpMax: effective.hp,
-    zoneHp: initialZoneHp(effective.hp),
-    // Stage 5e: a mob's AP pool is one move + one attack.
-    ap: effective.moveAp + effective.attackAp,
-    apMax: effective.moveAp + effective.attackAp,
+    hp: hpMax,
+    hpMax,
+    zoneHp: initialZoneHp(hpMax),
+    // v1.57: the AP pool is derived from END exactly like the player's.
+    ap: apMax,
+    apMax,
     hex,
     position: 'stand',
     // Mobs spawn to the east and look west, toward the player.
@@ -736,6 +739,8 @@ function buildAllyParticipant(
   hex: HexCoord,
 ): Participant {
   const resist = mobResistances(mob);
+  const hpMax = mobNpcHpMax(mob);
+  const apMax = mobNpcApMax(mob);
   return {
     id,
     kind: 'mob',
@@ -743,11 +748,11 @@ function buildAllyParticipant(
     refId: mob.id,
     ...(mob.spriteId ? { spriteId: mob.spriteId } : {}),
     stats: { ...mob.stats },
-    hp: mob.hp,
-    hpMax: mob.hp,
-    zoneHp: initialZoneHp(mob.hp),
-    ap: mob.moveAp + mob.attackAp,
-    apMax: mob.moveAp + mob.attackAp,
+    hp: hpMax,
+    hpMax,
+    zoneHp: initialZoneHp(hpMax),
+    ap: apMax,
+    apMax,
     hex: { ...hex },
     position: 'stand',
     facing: 0,

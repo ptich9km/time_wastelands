@@ -120,6 +120,9 @@ export const MobSchema = z.object({
   spriteId: IdSchema.optional(),
   level: z.number().int().min(1).max(50),
   hp: z.number().int().min(1),
+  // v1.57: flat HP bonus so hpMax === calcHpMax(stats.end) + hpBonus.
+  // Optional for hand-built test fixtures; loaded data always carries it.
+  hpBonus: z.number().int().optional(),
   stats: MobStatsSchema,
   attack: MobAttackSchema,
   // v0.5-fix: real armour for human actors; regular mobs omit this.

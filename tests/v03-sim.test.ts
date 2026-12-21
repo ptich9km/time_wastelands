@@ -5,6 +5,8 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import path from 'node:path';
 import { openDb } from '../server/db';
+import { getEquipped } from '../server/db/inventory-repo';
+import { getArmorSetBonuses } from '../server/game/entities/armor-set';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import {
@@ -85,6 +87,24 @@ describe('makeFighter', () => {
     expect(fighter.hp_max).toBe(calcHpMax(fighter.end));
     expect(fighter.ap_max).toBe(calcApMax(fighter.end));
     expect(fighter.perk_points).toBe(row.perkPoints);
+  });
+
+  it('equips one full five-piece armor set at every level and activates set bonuses', () => {
+    for (const level of [1, 3, 4, 6, 9, 12, 15, 18, 21, 22]) {
+      const db = openDb(':memory:');
+      const fighter = makeFighter(db, level);
+      const equipped = getEquipped(db);
+      const armorRows = equipped.filter((row) => {
+        const item = gameData.items.items.find((entry) => entry.id === row.itemId);
+        return item?.type === 'armor';
+      });
+      expect(armorRows, `level ${level}`).toHaveLength(5);
+      const bonuses = getArmorSetBonuses(db, gameData.armorSets, equipped);
+      expect(bonuses.active, `level ${level}`).toHaveLength(1);
+      expect(bonuses.active[0]!.pieces, `level ${level}`).toBe(5);
+      expect(fighter.level, `level ${level}`).toBe(level);
+      db.close();
+    }
   });
 
   it('perks are applied on top of the reachable base without double-counting HP', () => {

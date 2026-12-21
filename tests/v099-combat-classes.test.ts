@@ -281,7 +281,8 @@ describe('v0.99 damage types and armor', () => {
     expect(run(0)).toBeGreaterThan(0);
     expect(run(80)).toBeLessThan(run(0));
     expect(run(100)).toBeLessThanOrEqual(run(80));
-    expect(run(100)).toBeGreaterThanOrEqual(1);
+    // v1.58: 100% radiation resistance fully absorbs the hit (0 damage allowed).
+    expect(run(100)).toBeGreaterThanOrEqual(0);
   });
 });
 

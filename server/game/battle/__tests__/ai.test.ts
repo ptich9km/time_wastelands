@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { mobNpcApMax } from '../../entities/npc-stats';
 import path from 'node:path';
-import { decideMobAction, findBestMoveHex } from '../ai';
+import { chooseNpcAimZone, decideMobAction, findBestMoveHex, NPC_AIM_WEIGHTS } from '../ai';
 import { actorToMob } from '../../entities/location-actor';
 import type { BattleState, Obstacle, Participant } from '../state';
 import { initialZoneHp } from '../formulas';
@@ -58,8 +59,8 @@ function mobFixture(
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex,
     position: 'stand',
     facing: 0,
@@ -175,8 +176,8 @@ describe('decideMobAction: aggressive', () => {
       hp: def.hp,
       hpMax: def.hp,
       zoneHp: initialZoneHp(def.hp),
-      ap: def.moveAp + def.attackAp,
-      apMax: def.moveAp + def.attackAp,
+      ap: mobNpcApMax(def),
+      apMax: mobNpcApMax(def),
       hex: { q: 4, r: 3 },
       position: 'stand',
       facing: 0,
@@ -229,8 +230,8 @@ describe('decideMobAction: aggressive', () => {
       hp: 20,
       hpMax: 60,
       zoneHp: initialZoneHp(60),
-      ap: def.moveAp + def.attackAp,
-      apMax: def.moveAp + def.attackAp,
+      ap: mobNpcApMax(def),
+      apMax: mobNpcApMax(def),
       hex: { q: 4, r: 3 },
       position: 'stand',
       facing: 0,
@@ -465,5 +466,47 @@ describe('findBestMoveHex', () => {
         needsLos: true,
       }),
     ).toBeNull();
+  });
+});
+
+
+describe('v1.57 smart NPC aim zone', () => {
+  it('uses the 65/15/10/10 torso/legs/arms/head distribution', () => {
+    expect(NPC_AIM_WEIGHTS).toEqual([
+      { zone: 'torso', weight: 0.65 },
+      { zone: 'legs', weight: 0.15 },
+      { zone: 'arms', weight: 0.1 },
+      { zone: 'head', weight: 0.1 },
+    ]);
+    const counts: Record<string, number> = { torso: 0, legs: 0, arms: 0, head: 0 };
+    const total = 10_000;
+    for (let i = 0; i < total; i += 1) {
+      const zone = chooseNpcAimZone(() => (i + 0.5) / total);
+      counts[zone] += 1;
+    }
+    expect(counts).toEqual({ torso: 6500, legs: 1500, arms: 1000, head: 1000 });
+    expect(chooseNpcAimZone(() => 0)).toBe('torso');
+    expect(chooseNpcAimZone(() => 0.65)).toBe('legs');
+    expect(chooseNpcAimZone(() => 0.8)).toBe('arms');
+    expect(chooseNpcAimZone(() => 0.9)).toBe('head');
+    expect(chooseNpcAimZone(() => 1)).toBe('head');
+  });
+
+  it('passes the chosen zone into the shoot decision', () => {
+    const mob = mobFixture('pipe_rat', { q: 2, r: 3 });
+    const state = makeState([playerFixture(), mob]);
+    const zoneFor = (roll: number) =>
+      decideMobAction({
+        mob,
+        state,
+        items,
+        mobs,
+        config,
+        rng: () => roll,
+      });
+    expect(zoneFor(0.1)).toMatchObject({ type: 'shoot', zone: 'torso' });
+    expect(zoneFor(0.7)).toMatchObject({ type: 'shoot', zone: 'legs' });
+    expect(zoneFor(0.85)).toMatchObject({ type: 'shoot', zone: 'arms' });
+    expect(zoneFor(0.95)).toMatchObject({ type: 'shoot', zone: 'head' });
   });
 });

@@ -691,6 +691,27 @@ export function detectEffects(previous, next, options = {}) {
         melee: Boolean(meleeEntry),
         meleeActor: meleeEntry?.actor ?? null,
       });
+    } else {
+      // v1.58: armor can fully absorb a hit — the log still records a hit with
+      // damage 0 while HP stays unchanged; show the 0 / hit animation.
+      const zeroEntry = fresh.find(
+        (entry) =>
+          (entry.type === 'hit' || entry.type === 'crit') &&
+          entry.meta?.targetId === p.id &&
+          entry.meta?.damage === 0,
+      );
+      if (zeroEntry) {
+        effects.hits.push({
+          participant: p,
+          crit: zeroEntry.type === 'crit',
+          explosion: isExplosionEntry(zeroEntry),
+          flare: isFlareEntry(zeroEntry),
+          burn: false,
+          damage: 0,
+          melee: zeroEntry.meta?.melee === true,
+          meleeActor: zeroEntry.meta?.melee === true ? (zeroEntry.actor ?? null) : null,
+        });
+      }
     }
     if (old.hp > 0 && p.hp <= 0) effects.deaths.push(p);
     if (p.hp > old.hp) effects.heals.push(p);

@@ -7,6 +7,8 @@
 
 import type { Mob } from '../schemas/mobs';
 
+import { npcEndForLevel, npcHpBonus } from '../game/entities/npc-stats';
+
 export interface FactionContract {
   targetFactionId: string;
   count: number;
@@ -181,13 +183,15 @@ function patrolMob(
   descriptionKey: string,
   pen: number,
 ): Mob {
+  const end = npcEndForLevel(4, 'normal');
   return {
     id,
     nameKey,
     descriptionKey,
     level: 4,
     hp: 70,
-    stats: { str: 6, agi: 5, int: 4, end: 5, per: 6, intel: 3 },
+    hpBonus: npcHpBonus(70, end),
+    stats: { str: 6, agi: 5, int: 4, end, per: 6, intel: 3 },
     attack: { min: 9, max: 15, pen, range: 6 },
     ai: 'aggressive',
     abilities: [],
@@ -211,6 +215,7 @@ export const PATROL_MOBS: Record<string, Mob> = {
       'stalker_ally', 'mob.stalker_ally.name', 'mob.stalker_ally.desc', 22,
     ),
     hp: 65,
+    hpBonus: npcHpBonus(65, npcEndForLevel(4, 'normal')),
     level: 4,
     tags: ['human', 'faction_npc', 'ally'],
   },

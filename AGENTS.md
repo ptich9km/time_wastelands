@@ -59,6 +59,23 @@ changes it:
    12 + 6 × 21 = 138 points. Do not change this rate, do not reintroduce 12 or
    5 points per level, and do not advise raising it unless the user explicitly
    asks — 6/level is the intended balance and build-choice constraint.
+8. **NPCs use the player stat system (v1.57).** Every NPC (data mobs, generated
+   actors, agents, patrols and their scaled/elite/golden variants) derives
+   `hpMax = calcHpMax(stats.end) + hpBonus` and `apMax = calcApMax(stats.end)`
+   (`server/game/entities/npc-stats.ts`). `hpBonus` is a flat per-NPC value so
+   all pre-v1.57 HP readings stay unchanged; END is chosen by level band and
+   role (`npcEndForLevel`: 1/2/3/4/5/6/7 per band, bosses/brutes +1, fragile
+   pack -1, capped 1..8). `moveAp`/`attackAp` are action costs only, not the
+   AP pool; NPCs may perform multiple actions per turn while AP lasts. Do not
+   revert HP/AP to explicit `moveAp + attackAp` pools. NPC aim-zone choice is
+   weighted by `chooseNpcAimZone(rng)` in `server/game/battle/ai.ts`: torso
+   65%, legs 15%, arms 10%, head 10% (it consumes the battle RNG and replaces
+   the old fixed `preferZone`).
+
+9. **Armor can fully absorb a hit (v1.58).** `damage.minDamage` is 0; final
+   damage after armor/penetration may be 0. A 0-damage hit is still logged as
+   `hit` with `meta.damage: 0`, keeps HP unchanged, and the client shows a
+   floating `0` with the hit animation. Do not restore a minimum of 1.
 
 ## Journal and memory
 

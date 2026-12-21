@@ -2,6 +2,7 @@
 // short beam fallback, piercing STM32, laser mark and active-telegraph cap.
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import { runEnemyTurn } from '../server/game/battle/engine';
 import type { BattleState, Participant } from '../server/game/battle/state';
@@ -52,8 +53,8 @@ function mob(id: string, over: Partial<Participant> = {}): Participant {
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex: { q: 4, r: 2 },
     position: 'stand',
     facing: 3,

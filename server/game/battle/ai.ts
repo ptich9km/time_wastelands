@@ -35,6 +35,30 @@ export type MobDecision =
     }
   | { type: 'wait' };
 
+/**
+ * v1.57: smart NPC aim-zone choice. Torso is the default (65%); legs 15%,
+ * arms 10%, head 10%. The caller passes the battle RNG so outcomes stay
+ * deterministic in tests and replayable from the engine stream.
+ */
+export const NPC_AIM_WEIGHTS: ReadonlyArray<{ zone: Zone; weight: number }> = [
+  { zone: 'torso', weight: 0.65 },
+  { zone: 'legs', weight: 0.15 },
+  { zone: 'arms', weight: 0.1 },
+  { zone: 'head', weight: 0.1 },
+];
+
+export function chooseNpcAimZone(rng: () => number): Zone {
+  let roll = rng();
+  if (!Number.isFinite(roll) || roll < 0) roll = 0;
+  if (roll >= 1) roll = 0.999999;
+  let cumulative = 0;
+  for (const entry of NPC_AIM_WEIGHTS) {
+    cumulative += entry.weight;
+    if (roll < cumulative) return entry.zone;
+  }
+  return 'torso';
+}
+
 // Defaults come from mobs.json (moveAp/attackAp have schema defaults), but the
 // engine keeps hard fallbacks for hand-built states in tests.
 export function mobMoveAp(def: Mob | null, mob?: Participant): number {
@@ -207,7 +231,6 @@ export function decideMobAction(params: {
   const targetSide = params.targetSide ?? 'player';
   const ownSide = sideOf(mob);
   void params.items;
-  void rng;
   if (mob.hp <= 0) return { type: 'wait' };
 
   const def = mobDefOf(mob, mobs);
@@ -388,7 +411,7 @@ export function decideMobAction(params: {
       return {
         type: 'shoot',
         targetId: player.id,
-        zone: 'torso',
+        zone: chooseNpcAimZone(rng),
         maxRange: laserShortRange,
         damageMult: laserAbility.shortDamageMult,
         laserShort: true,
@@ -421,7 +444,7 @@ export function decideMobAction(params: {
       }
       return { type: 'wait' };
     }
-    return { type: 'shoot', targetId: player.id, zone: profile.preferZone };
+    return { type: 'shoot', targetId: player.id, zone: chooseNpcAimZone(rng) };
   }
 
   // 3. In range but no LOS: step to a neighbouring hex that opens the shot.

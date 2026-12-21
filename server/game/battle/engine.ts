@@ -744,7 +744,7 @@ function applyExplosionDamage(params: {
   // v0.51: psionic/profession damage reduction protects against every damage
   // source, not only mob shots. Player shots and explosions use this helper.
   const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
-  finalDamage = Math.max(1, Math.round(finalDamage * (1 - reduction)));
+  finalDamage = Math.max(0, Math.round(finalDamage * (1 - reduction)));
   const zoneResult = applyZoneDamage(target, 'torso', finalDamage, {
     breakChance: 0,
     rng: params.rng,
@@ -1676,7 +1676,7 @@ export function applyAction(params: {
               energyArmorPierce: laserArmorPierce(config, weapon),
             });
             const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
-            finalDamage = Math.max(1, Math.round(finalDamage * (1 - reduction)));
+            finalDamage = Math.max(0, Math.round(finalDamage * (1 - reduction)));
             const zoneResult = applyZoneDamage(target, zone, finalDamage, {
               breakChance,
               rng,
@@ -1818,7 +1818,7 @@ export function applyAction(params: {
                   0,
                   0.9,
                 );
-                finalDamage = Math.max(1, Math.round(finalDamage * (1 - reduction)));
+                finalDamage = Math.max(0, Math.round(finalDamage * (1 - reduction)));
                 const zoneResult = applyZoneDamage(splashTarget, 'torso', finalDamage, {
                   breakChance,
                   rng,
@@ -1973,7 +1973,7 @@ export function applyAction(params: {
         // v0.51: shields and entrenchment reduce incoming player fire too.
         // Before this, damageReduction was read only in the two mob branches.
         const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
-        finalDamage = Math.max(1, Math.round(finalDamage * (1 - reduction)));
+        finalDamage = Math.max(0, Math.round(finalDamage * (1 - reduction)));
         // A broken zone does not stop the burst: the next shots hit the same zone.
         const zoneResult = applyZoneDamage(target, zone, finalDamage, {
           breakChance: LIMB_BREAK_CHANCE,
@@ -2930,7 +2930,7 @@ export function runEnemyTurn(params: {
             0,
             0.9,
           );
-          const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
+          const finalDamage = Math.max(0, Math.round(rawDamage * (1 - reduction)));
           const zoneResult = applyZoneDamage(victim, 'torso', finalDamage, {
             breakChance: LIMB_BREAK_CHANCE,
             rng,
@@ -3092,7 +3092,7 @@ export function runEnemyTurn(params: {
       armorSkillBonus: params.armorSkillBonus ?? 0,
     });
     const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
-    const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
+    const finalDamage = Math.max(0, Math.round(rawDamage * (1 - reduction)));
     const zoneResult = applyZoneDamage(target, 'torso', finalDamage, {
       breakChance: LIMB_BREAK_CHANCE,
       rng,
@@ -3489,7 +3489,7 @@ export function runEnemyTurn(params: {
           armorSkillBonus: params.armorSkillBonus ?? 0,
         });
         const reduction = clamp(effectNumber(target.effects, 'damageReduction') / 100, 0, 0.9);
-        const finalDamage = Math.max(1, Math.round(rawDamage * (1 - reduction)));
+        const finalDamage = Math.max(0, Math.round(rawDamage * (1 - reduction)));
         const zoneResult = applyZoneDamage(target, decision.zone, finalDamage, {
           breakChance: LIMB_BREAK_CHANCE,
           rng,

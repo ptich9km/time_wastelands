@@ -1,6 +1,7 @@
 // v0.2-A4: burst fire — several shots per attack, spread and early stop.
 
 import { describe, it, expect, beforeAll } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import { loadGameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
@@ -64,8 +65,8 @@ function mobFixture(over: Partial<Participant> = {}): Participant {
     hp: 500,
     hpMax: 500,
     zoneHp: initialZoneHp(500),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex: { q: 2, r: 3 },
     position: 'stand',
     facing: 3,

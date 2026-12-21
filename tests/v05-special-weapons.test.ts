@@ -1,6 +1,7 @@
 // v0.5 spec-12: thrown weapons, blast damage, flare effects and energy heat.
 
 import { beforeAll, describe, expect, it } from 'vitest';
+import { mobNpcApMax } from '../server/game/entities/npc-stats';
 import path from 'node:path';
 import { applyAction, runEnemyTurn } from '../server/game/battle/engine';
 import type { Action } from '../server/game/battle/actions';
@@ -56,8 +57,8 @@ function mob(id: string, mobId: string, hex: { q: number; r: number }, hp?: numb
     hp: maxHp,
     hpMax: maxHp,
     zoneHp: initialZoneHp(maxHp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex,
     position: 'stand',
     facing: 0,

@@ -1,6 +1,7 @@
 // Stage 7: mob spawn / encounter rolls for world travel.
 
 import type { Location } from '../../schemas/world';
+import { withNpcHp } from '../entities/npc-stats';
 import type { Mob } from '../../schemas/mobs';
 import type { SpawnConfig, SpawnGoldenConfig } from '../../schemas/battle_config';
 import { spawnConfigGolden } from '../../schemas/battle_config';
@@ -227,15 +228,17 @@ export function applyElite(mob: Mob, isElite: boolean): Mob {
   // an elite block (e.g. expedition `eliteFirst` picks) use the same x2 base.
   const hpMult = mob.elite?.hpMult ?? 2;
   const dmgMult = mob.elite?.dmgMult ?? 2;
-  return {
-    ...mob,
-    hp: Math.floor(mob.hp * hpMult),
-    attack: {
-      ...mob.attack,
-      min: Math.floor(mob.attack.min * dmgMult),
-      max: Math.floor(mob.attack.max * dmgMult),
+  return withNpcHp(
+    {
+      ...mob,
+      attack: {
+        ...mob.attack,
+        min: Math.floor(mob.attack.min * dmgMult),
+        max: Math.floor(mob.attack.max * dmgMult),
+      },
     },
-  };
+    Math.floor(mob.hp * hpMult),
+  );
 }
 
 // v1.47: golden mobs are a double-strength loot variant: HP and damage x2,
@@ -246,13 +249,15 @@ export function applyGolden(
   golden: SpawnGoldenConfig,
 ): Mob {
   if (!isGolden) return mob;
-  return {
-    ...mob,
-    hp: Math.max(1, Math.round(mob.hp * golden.hpMult)),
-    attack: {
-      ...mob.attack,
-      min: Math.max(0, Math.floor(mob.attack.min * golden.dmgMult)),
-      max: Math.max(0, Math.floor(mob.attack.max * golden.dmgMult)),
+  return withNpcHp(
+    {
+      ...mob,
+      attack: {
+        ...mob.attack,
+        min: Math.max(0, Math.floor(mob.attack.min * golden.dmgMult)),
+        max: Math.max(0, Math.floor(mob.attack.max * golden.dmgMult)),
+      },
     },
-  };
+    Math.max(1, Math.round(mob.hp * golden.hpMult)),
+  );
 }

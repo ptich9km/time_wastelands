@@ -37,7 +37,7 @@ export const DamageConfigSchema = z.object({
   critChanceBase: z.number().min(0).max(100),
   critChancePerIntel: z.number().min(0),
   critMultiplier: z.number().positive(),
-  minDamage: z.number().int().min(1),
+  minDamage: z.number().int().min(0),
 });
 
 export const ArmorConfigSchema = z.object({

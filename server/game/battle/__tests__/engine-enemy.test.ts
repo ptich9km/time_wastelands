@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { mobNpcApMax } from '../../entities/npc-stats';
 import path from 'node:path';
 import { runEnemyTurn } from '../engine';
 import { decideMobAction } from '../ai';
@@ -58,8 +59,8 @@ function mobFixture(
     hp: def.hp,
     hpMax: def.hp,
     zoneHp: initialZoneHp(def.hp),
-    ap: def.moveAp + def.attackAp,
-    apMax: def.moveAp + def.attackAp,
+    ap: mobNpcApMax(def),
+    apMax: mobNpcApMax(def),
     hex,
     position: 'stand',
     facing: 0,
@@ -112,10 +113,10 @@ const wall = (q: number, r: number): Obstacle => ({
 });
 
 describe('runEnemyTurn: aggressive mobs', () => {
-  it('1 моб в упор, ap 12 → 1 shoot, игрок теряет HP, раунд +1, ОД восстановлены, healLimit +13', () => {
+  it('1 моб в упор, ap 17 → 2 атаки (hit + miss), игрок теряет HP, раунд +1, ОД восстановлены, healLimit +13', () => {
     const state = makeState([playerFixture(), mobFixture('mob_1', 'pipe_rat', { q: 2, r: 3 })]);
     state.round = 1;
-    const { newState, logEntries } = run(state, [0, 0, 0.99, 0.99]);
+    const { newState, logEntries } = run(state, [0, 0, 0, 0.99, 0.99, 0, 0.99]);
 
     expect(playerOf(newState).hp).toBe(61); // pipe_rat 4..8, min roll = 4
     expect(newState.round).toBe(2);
@@ -124,18 +125,19 @@ describe('runEnemyTurn: aggressive mobs', () => {
     expect(newState.healLimit.current).toBe(63); // 50 + 13
     expect(newState.phase).toBe('player_turn');
     expect(newState.currentActorId).toBe('player');
-    expect(logEntries.map((e) => e.type)).toEqual(['hit', 'system']);
+    // v1.57: 17 AP = 15 + 2*END covers two 8-AP attacks; the second one misses on rng 0.99.
+    expect(logEntries.map((e) => e.type)).toEqual(['hit', 'miss', 'system']);
     expect(logEntries[0].actor).toBe('mob_1');
     // Leftover AP after the strike must not add a misleading "waits" line.
     expect(logEntries.some((e) => e.text.includes('выжидает'))).toBe(false);
   });
 
-  it('1 моб далеко (distance 5, ap 12) → 3 move, дистанция −3', () => {
+  it('1 моб далеко (distance 5, ap 17) → 4 move, дистанция −4', () => {
     const state = makeState([playerFixture(), mobFixture('mob_1', 'pipe_rat', { q: 6, r: 3 })]);
     const { newState, logEntries } = run(state);
 
-    expect(mobOf(newState).hex).toEqual({ q: 3, r: 3 }); // 6→5→4→3
-    expect(logEntries.filter((e) => e.type === 'info')).toHaveLength(3);
+    expect(mobOf(newState).hex).toEqual({ q: 2, r: 3 }); // 6→5→4→3→2 (4 moves × 4 AP = 16 ≤ 17)
+    expect(logEntries.filter((e) => e.type === 'info')).toHaveLength(4);
     expect(logEntries.filter((e) => e.type === 'hit')).toHaveLength(0);
   });
 
@@ -154,17 +156,24 @@ describe('runEnemyTurn: aggressive mobs', () => {
     expect(logEntries.filter((e) => e.type === 'info')).toHaveLength(1);
   });
 
-  it('2 моба в упор → 2 shoot, урон от обоих', () => {
+  it('2 моба в упор → оба атакуют (мультидействия за счёт ОД)', () => {
     const state = makeState([
       playerFixture(),
       mobFixture('mob_1', 'pipe_rat', { q: 2, r: 3 }),
       mobFixture('mob_2', 'ash_dog', { q: 2, r: 4 }),
     ]);
     state.turnOrder = ['player', 'mob_1', 'mob_2'];
-    const { newState, logEntries } = run(state, [0, 0, 0.99, 0.99, 0, 0, 0.99, 0.99]);
+    const rngValues = Array.from({ length: 4 }, () => [0, 0, 0, 0.99]).flat();
+    const { newState, logEntries } = run(state, rngValues);
 
     expect(playerOf(newState).hp).toBeLessThan(65);
-    expect(logEntries.filter((e) => e.type === 'hit')).toHaveLength(2);
+    const attackers = new Set(
+      logEntries
+        .filter((entry) => ['hit', 'crit', 'miss'].includes(entry.type))
+        .map((entry) => entry.actor),
+    );
+    expect(attackers.has('mob_1')).toBe(true);
+    expect(attackers.has('mob_2')).toBe(true);
   });
 
   it('не стреляет сквозь стену (нет LOS, мало ОД до выстрела)', () => {
@@ -449,5 +458,37 @@ describe('runEnemyTurn: mob rocket blast (v0.52)', () => {
 
     expect(logEntries.some((entry) => entry.meta?.blast)).toBe(false);
     expect(mobOf(newState, 'mob_2').hp).toBe(neighbourHpBefore);
+  });
+});
+
+
+describe('v1.58 zero damage after armor', () => {
+  it('logs a hit with damage 0 and leaves HP unchanged when armor fully absorbs it', () => {
+    const ashDog = mobs.find((m) => m.id === 'ash_dog')!;
+    const zeroMob = {
+      ...ashDog,
+      attack: { ...ashDog.attack, min: 1, max: 1, pen: 0 },
+    };
+    const state = makeState([
+      playerFixture({ armorBonusFlat: 500 }),
+      mobFixture('mob_1', 'ash_dog', { q: 2, r: 3 }, { ap: 8, apMax: 8 }),
+    ]);
+    const result = runEnemyTurn({
+      state,
+      config,
+      items,
+      mobs: [zeroMob],
+      // zone torso, hit, min damage 1, non-crit, no penetration
+      rng: (() => {
+        let i = 0;
+        const values = [0, 0, 0, 0.99, 0.99];
+        return () => (i < values.length ? values[i++] : 0.99);
+      })(),
+      lang: 'ru',
+    });
+    expect(playerOf(result.newState).hp).toBe(65);
+    const hit = result.logEntries.find((entry) => entry.type === 'hit');
+    expect(hit).toBeTruthy();
+    expect(hit!.meta?.damage).toBe(0);
   });
 });
