@@ -1203,12 +1203,27 @@ describe('perks screen', () => {
     expect(root.querySelectorAll('.perk-node')).toHaveLength(1);
     expect(root.querySelector('.perks-points').textContent).toContain('1');
 
+    expect(root.querySelector('.perks-screen').dataset.branch).toBe('combat');
+    expect(
+      root.querySelector('.perk-tree-frame').style.getPropertyValue('--perk-branch-bg'),
+    ).toContain('/assets/perks/bg_combat.png');
     clickBranch('survival');
+    expect(root.querySelector('.perks-screen').dataset.branch).toBe('survival');
+    expect(
+      root.querySelector('.perk-tree-frame').style.getPropertyValue('--perk-branch-bg'),
+    ).toContain('/assets/perks/bg_survival.png');
     const tough = perkNodeByName('perk.tough_skin.name');
     expect(tough.classList.contains('available')).toBe(true);
+    expect(tough.querySelector('.perk-node-icon-img')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/compact/branch_survival.png',
+    );
     tough.click();
     expect(root.querySelector('.perk-detail-title').textContent).toBe(
       t('perk.tough_skin.name'),
+    );
+    expect(root.querySelector('.perk-detail').dataset.status).toBe('available');
+    expect(root.querySelector('.perk-detail-icon-img')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/compact/branch_survival.png',
     );
     const takeBtn = root.querySelector('.perk-detail .perk-take');
     expect(takeBtn.disabled).toBe(false);
@@ -1232,6 +1247,10 @@ describe('perks screen', () => {
     expect(root.querySelector('.perks-points').textContent).toContain('0');
     const taken = perkNodeByName('perk.tough_skin.name');
     expect(taken.classList.contains('taken')).toBe(true);
+    expect(taken.querySelector('.perk-node-icon-img')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/compact/branch_survival.png',
+    );
+    expect(root.querySelector('.perk-detail').dataset.status).toBe('taken');
     expect(root.querySelector('.perk-detail .perk-take').disabled).toBe(true);
   });
 
@@ -1248,6 +1267,10 @@ describe('perks screen', () => {
     expect(tooltip).toBeTruthy();
     expect(tooltip.textContent).toContain(t('perk.quick_hands.name'));
     expect(tooltip.textContent).toContain(t('perk.quick_hands.desc'));
+    expect(tooltip.dataset.status).toBe('locked');
+    expect(tooltip.querySelector('.perk-tooltip-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/compact/branch_combat.png',
+    );
     node.dispatchEvent(new MouseEvent('mouseleave', { bubbles: true }));
     expect(document.querySelector('.perk-hover-tooltip')).toBeNull();
   });
@@ -1342,10 +1365,35 @@ describe('perks screen', () => {
     expect(root.querySelectorAll('.perk-link').length).toBeGreaterThan(0);
     expect(root.querySelector('.perks-error').textContent).toBe('');
 
+    for (const branch of ['combat', 'survival', 'social', 'military', 'psi']) {
+      clickBranch(branch);
+      const frame = root.querySelector('.perk-tree-frame');
+      expect(frame.style.getPropertyValue('--perk-branch-bg')).toContain(
+        `/assets/perks/bg_${branch}.png`,
+      );
+      const icons = [...root.querySelectorAll('.perk-node-icon-img')];
+      expect(icons.length).toBe(root.querySelectorAll('.perk-node').length);
+      for (const icon of icons) {
+        expect(icon.getAttribute('src')).toMatch(/^\/assets\/icons\//);
+      }
+    }
+
+    clickBranch('survival');
+    expect(
+      perkNodeByName('perk.tough_skin.name').querySelector('.perk-node-icon-img')?.getAttribute('src'),
+    ).toBe('/assets/icons/perks/heart.png');
+    clickBranch('combat');
+    for (const icon of root.querySelectorAll('.perk-node-icon-img')) {
+      expect(icon.getAttribute('src')).toMatch(/^\/assets\/icons\/(perks|ui|guide|loot)\//);
+    }
+
     clickBranch('social');
     const swift = perkNodeByName('perk.swift_learner.name');
     expect(swift).toBeTruthy();
     expect(swift.querySelector('.perk-node-rank').textContent).toBe('I/3');
+    expect(swift.querySelector('.perk-node-icon-img')?.getAttribute('src')).toBe(
+      '/assets/icons/perks/book.png',
+    );
     expect(root.querySelectorAll('.perk-node')).toHaveLength(9);
 
     clickBranch('military');

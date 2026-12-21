@@ -17239,3 +17239,470 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+
+/* v1.64: WoW-inspired talent board. Each branch paints its development
+   direction behind the tree; perk cards become square icon tiles with a
+   colored frame once taken, dimmed icons while still locked or available. */
+.perks-screen {
+  --perk-accent: var(--accent);
+  --perk-accent-soft: rgba(201, 162, 39, 0.18);
+}
+
+.perks-screen[data-branch='combat'] {
+  --perk-accent: #e0784f;
+  --perk-accent-soft: rgba(224, 120, 79, 0.2);
+}
+
+.perks-screen[data-branch='survival'] {
+  --perk-accent: #7bc47a;
+  --perk-accent-soft: rgba(123, 196, 122, 0.2);
+}
+
+.perks-screen[data-branch='social'] {
+  --perk-accent: #d9b95c;
+  --perk-accent-soft: rgba(217, 185, 92, 0.2);
+}
+
+.perks-screen[data-branch='military'] {
+  --perk-accent: #79a4d6;
+  --perk-accent-soft: rgba(121, 164, 214, 0.2);
+}
+
+.perks-screen[data-branch='psi'] {
+  --perk-accent: #5cc9c1;
+  --perk-accent-soft: rgba(92, 201, 193, 0.2);
+}
+
+.perk-tab[data-branch='combat'] { --tab-accent: #e0784f; }
+.perk-tab[data-branch='survival'] { --tab-accent: #7bc47a; }
+.perk-tab[data-branch='social'] { --tab-accent: #d9b95c; }
+.perk-tab[data-branch='military'] { --tab-accent: #79a4d6; }
+.perk-tab[data-branch='psi'] { --tab-accent: #5cc9c1; }
+
+.perks-screen .perk-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 6px;
+}
+
+.perks-screen .perk-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 11px;
+  background: linear-gradient(180deg, #2d251d, #1b1612);
+  border: 1px solid #4a3c2a;
+  border-bottom: 2px solid #3a2f24;
+  border-radius: 6px 6px 3px 3px;
+  color: #bcae98;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+
+.perks-screen .perk-tab:hover {
+  border-color: var(--tab-accent, var(--accent));
+  color: #f1e4cc;
+}
+
+.perks-screen .perk-tab.active {
+  border-color: var(--tab-accent, var(--accent));
+  border-bottom-color: var(--tab-accent, var(--accent));
+  background: linear-gradient(180deg, #3a2e22, #211a14);
+  color: #fbf1dc;
+  box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3), inset 0 -2px 0 var(--tab-accent, var(--accent));
+}
+
+.perks-screen .perk-tab-icon {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: contain;
+  image-rendering: auto;
+  transition: filter 0.15s ease;
+}
+
+.perks-screen .perk-tab:not(.active) .perk-tab-icon {
+  filter: grayscale(0.65) brightness(0.78);
+  opacity: 0.85;
+}
+
+.perks-screen .perk-tab.active .perk-tab-icon {
+  filter: none;
+}
+
+.perks-screen .perk-tab-count {
+  padding-left: 4px;
+  color: #9b8f80;
+  font-size: 10px;
+}
+
+.perks-screen .perk-tree-frame {
+  position: relative;
+  border: 1px solid #50412e;
+  border-radius: 6px;
+  background-color: #14110e;
+  background-image:
+    linear-gradient(180deg, rgba(10, 8, 7, 0.5) 0%, rgba(10, 8, 7, 0.68) 100%),
+    var(--perk-branch-bg, none);
+  background-position: center;
+  background-size: cover;
+  box-shadow:
+    inset 0 0 42px rgba(0, 0, 0, 0.62),
+    0 2px 12px rgba(0, 0, 0, 0.32);
+}
+
+.perks-screen .perk-tree {
+  position: relative;
+  margin: 0 auto;
+}
+
+.perks-screen .perk-tier-line {
+  stroke: rgba(255, 238, 205, 0.09);
+  stroke-width: 1;
+  stroke-dasharray: 3 9;
+}
+
+.perks-screen .perk-link {
+  fill: none;
+  stroke: #40372f;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.perks-screen .perk-link.taken {
+  stroke: #7fbf7a;
+}
+
+.perks-screen .perk-link.available {
+  stroke: var(--perk-accent);
+}
+
+.perks-screen .perk-link.partial {
+  stroke: #91a577;
+}
+
+.perks-screen .perk-link.locked {
+  stroke: #453c34;
+  opacity: 0.65;
+}
+
+.perks-screen .perk-link.active {
+  stroke-width: 3.5;
+  opacity: 1;
+  filter: drop-shadow(0 0 4px var(--perk-accent));
+}
+
+.perks-screen .perk-node {
+  position: absolute;
+  z-index: 1;
+  width: 90px;
+  height: 100px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 5px 4px 3px;
+  box-sizing: border-box;
+  background: linear-gradient(180deg, rgba(31, 25, 20, 0.78), rgba(16, 13, 11, 0.86));
+  border: 1px solid rgba(92, 74, 51, 0.55);
+  border-radius: 6px;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 2px 7px rgba(0, 0, 0, 0.42);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease,
+    transform 0.15s ease,
+    opacity 0.15s ease;
+}
+
+.perks-screen .perk-node:hover,
+.perks-screen .perk-node:focus-visible {
+  border-color: var(--perk-accent);
+  outline: none;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 10px var(--perk-accent-soft);
+}
+
+.perks-screen .perk-node.selected {
+  outline: 2px solid var(--perk-accent);
+  outline-offset: 1px;
+}
+
+.perks-screen .perk-node-icon {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  font-size: 0;
+  line-height: 1;
+  background: radial-gradient(circle at 35% 30%, #3a2f25 0%, #17120e 76%);
+  border: 3px solid #4a3c2c;
+  border-radius: 6px;
+  box-shadow: inset 0 0 9px rgba(0, 0, 0, 0.7);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.perks-screen .perk-node-icon-img {
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  box-sizing: border-box;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: grayscale(0.72) brightness(0.8);
+  opacity: 0.9;
+  transition: filter 0.2s ease, opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.perks-screen .perk-node.available .perk-node-icon {
+  border-color: var(--perk-accent);
+  box-shadow:
+    inset 0 0 9px rgba(0, 0, 0, 0.65),
+    0 0 12px var(--perk-accent-soft);
+}
+
+.perks-screen .perk-node.available .perk-node-icon-img {
+  filter: grayscale(0.62) brightness(0.86);
+  opacity: 0.94;
+}
+
+.perks-screen .perk-node.partial .perk-node-icon {
+  border-color: #9ab07a;
+}
+
+.perks-screen .perk-node.partial .perk-node-icon-img {
+  filter: grayscale(0.35) brightness(0.9);
+  opacity: 1;
+}
+
+.perks-screen .perk-node.taken .perk-node-icon {
+  border-color: #c9a227;
+  box-shadow:
+    inset 0 0 8px rgba(0, 0, 0, 0.55),
+    0 0 10px rgba(201, 162, 39, 0.28);
+}
+
+.perks-screen .perk-node.taken .perk-node-icon-img {
+  filter: none;
+  opacity: 1;
+}
+
+.perks-screen .perk-node.locked {
+  opacity: 0.9;
+}
+
+.perks-screen .perk-node.locked .perk-node-icon {
+  border-color: #3c342d;
+}
+
+.perks-screen .perk-node.locked .perk-node-icon-img {
+  filter: grayscale(1) brightness(0.52);
+  opacity: 0.72;
+}
+
+.perks-screen .perk-node-name {
+  width: 100%;
+  min-height: 20px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #cfc0a6;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.8px;
+  line-height: 1.12;
+  text-align: center;
+  text-shadow: 0 1px 2px #000;
+}
+
+.perks-screen .perk-node.taken .perk-node-name {
+  color: #efe2c8;
+}
+
+.perks-screen .perk-node.available .perk-node-name {
+  color: #f1d68f;
+}
+
+.perks-screen .perk-node.locked .perk-node-name {
+  color: #9b8f80;
+}
+
+.perks-screen .perk-node-rank {
+  position: absolute;
+  z-index: 2;
+  top: 48px;
+  right: 8px;
+  padding: 0 3px;
+  border: 1px solid #6b5738;
+  border-radius: 2px;
+  background: #15110e;
+  color: #f0d48a;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8.5px;
+  line-height: 1.35;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+.perks-screen .perk-gate {
+  position: relative;
+  z-index: 2;
+  margin: 2px 6px 8px;
+  background: rgba(18, 15, 12, 0.86);
+  border-color: rgba(201, 162, 39, 0.35);
+}
+
+.perks-screen .perk-detail {
+  position: sticky;
+  top: 20px;
+  border: 1px solid #50412e;
+  border-left: 3px solid var(--perk-accent);
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(32, 26, 20, 0.97), rgba(18, 15, 12, 0.98));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+}
+
+.perks-screen .perk-detail-icon {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 0;
+  font-size: 0;
+  background: radial-gradient(circle at 35% 30%, #3a2f25 0%, #17120e 78%);
+  border: 3px solid #4a3c2c;
+  border-radius: 6px;
+  box-shadow: inset 0 0 9px rgba(0, 0, 0, 0.7);
+}
+
+.perks-screen .perk-detail-icon-img {
+  width: 100%;
+  height: 100%;
+  padding: 3px;
+  box-sizing: border-box;
+  object-fit: contain;
+  image-rendering: auto;
+  filter: grayscale(0.7) brightness(0.78);
+  opacity: 0.92;
+}
+
+.perks-screen .perk-detail[data-status='partial'] .perk-detail-icon {
+  border-color: #9ab07a;
+}
+
+.perks-screen .perk-detail[data-status='partial'] .perk-detail-icon-img {
+  filter: grayscale(0.3) brightness(0.9);
+  opacity: 1;
+}
+
+.perks-screen .perk-detail[data-status='available'] .perk-detail-icon {
+  border-color: var(--perk-accent);
+  box-shadow: inset 0 0 9px rgba(0, 0, 0, 0.65), 0 0 12px var(--perk-accent-soft);
+}
+
+.perks-screen .perk-detail[data-status='available'] .perk-detail-icon-img {
+  filter: grayscale(0.55) brightness(0.88);
+  opacity: 0.96;
+}
+
+.perks-screen .perk-detail[data-status='taken'] .perk-detail-icon {
+  border-color: #c9a227;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, 0.55), 0 0 10px rgba(201, 162, 39, 0.28);
+}
+
+.perks-screen .perk-detail[data-status='taken'] .perk-detail-icon-img {
+  filter: none;
+  opacity: 1;
+}
+
+.perks-screen .perk-detail[data-status='locked'] .perk-detail-icon {
+  border-color: #3c342d;
+}
+
+.perks-screen .perk-detail[data-status='locked'] .perk-detail-icon-img {
+  filter: grayscale(1) brightness(0.52);
+  opacity: 0.75;
+}
+
+.perks-screen .perk-detail-title {
+  color: var(--perk-accent);
+}
+
+.perks-screen .perk-detail-status.taken {
+  color: #7fbf7a;
+}
+
+.perks-screen .perk-detail-status.available {
+  color: var(--perk-accent);
+}
+
+.perk-hover-tooltip {
+  border-left-color: var(--perk-accent, var(--accent));
+}
+
+.perk-tooltip-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.perk-tooltip-icon {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  padding: 2px;
+  box-sizing: border-box;
+  object-fit: contain;
+  image-rendering: auto;
+  background: radial-gradient(circle at 35% 30%, #3a2f25 0%, #17120e 78%);
+  border: 2px solid #4a3c2c;
+  border-radius: 5px;
+  filter: grayscale(0.7) brightness(0.8);
+  opacity: 0.92;
+}
+
+.perk-hover-tooltip[data-status='partial'] .perk-tooltip-icon {
+  border-color: #9ab07a;
+  filter: grayscale(0.3) brightness(0.9);
+  opacity: 1;
+}
+
+.perk-hover-tooltip[data-status='available'] .perk-tooltip-icon {
+  border-color: var(--perk-accent, var(--accent));
+  filter: grayscale(0.55) brightness(0.88);
+  opacity: 0.96;
+}
+
+.perk-hover-tooltip[data-status='taken'] .perk-tooltip-icon {
+  border-color: #c9a227;
+  filter: none;
+  opacity: 1;
+}
+
+.perk-hover-tooltip[data-status='locked'] .perk-tooltip-icon {
+  border-color: #3c342d;
+  filter: grayscale(1) brightness(0.52);
+  opacity: 0.75;
+}
+
+.perks-screen .perk-tooltip-title {
+  color: var(--perk-accent, var(--accent));
+}
+
+@media (max-width: 900px) {
+  .perks-screen .perk-detail {
+    position: static;
+  }
+}

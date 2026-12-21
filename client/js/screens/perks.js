@@ -76,14 +76,6 @@ import { t } from '../i18n.js';
 /** @type {string[]} */
 const BRANCHES = ['combat', 'survival', 'social', 'military', 'psi'];
 /** @type {Record<string, string>} */
-const BRANCH_ICONS = {
-  combat: '⚔️',
-  survival: '🛡️',
-  social: '💬',
-  military: '🎖️',
-  psi: '🧠',
-};
-/** @type {Record<string, string>} */
 const BRANCH_ART = {
   combat: '/assets/icons/ui/compact/branch_combat.png',
   survival: '/assets/icons/ui/compact/branch_survival.png',
@@ -91,60 +83,85 @@ const BRANCH_ART = {
   military: '/assets/icons/ui/compact/branch_military.png',
   psi: '/assets/icons/ui/compact/branch_psi.png',
 };
+/** @type {Record<string, string>} */
+const BRANCH_ACCENTS = {
+  combat: '#e0784f',
+  survival: '#7bc47a',
+  social: '#d9b95c',
+  military: '#79a4d6',
+  psi: '#5cc9c1',
+};
+/** @type {Record<string, string>} */
+const BRANCH_BACKGROUNDS = {
+  combat: '/assets/perks/bg_combat.png',
+  survival: '/assets/perks/bg_survival.png',
+  social: '/assets/perks/bg_social.png',
+  military: '/assets/perks/bg_military.png',
+  psi: '/assets/perks/bg_psi.png',
+};
 /** @type {string[]} */
 /** @type {Array<'str'|'agi'|'int'|'end'|'per'|'intel'>} */
 const STAT_KEYS = ['str', 'agi', 'int', 'end', 'per', 'intel'];
 const KNOWN_ERRORS = ['no_points', 'taken', 'requirements', 'not_found'];
 const ROMAN = ['I', 'II', 'III', 'IV', 'V'];
 
-const NODE_W = 88;
-const NODE_H = 92;
-const COL_GAP = 18;
-const ROW_GAP = 34;
+const NODE_W = 90;
+const NODE_H = 100;
+const COL_GAP = 20;
+const ROW_GAP = 28;
 const ROW_COUNT = 4;
 
+/** Perk icon files cut from the generated 4x4 atlas. */
+const PERK_ICON_BASE = '/assets/icons/perks';
 /** @type {Record<string, string>} */
-const EFFECT_ICONS = {
-  max_hp_flat: '❤️',
-  ap_flat: '⚡',
-  hit_bonus_flat: '🎯',
-  damage_mult: '💥',
-  crit_chance_flat: '✴️',
-  dodge_bonus_flat: '💨',
-  armor_bonus_flat: '🛡️',
-  sell_price_mult: '💰',
-  buy_price_mult: '💰',
-  xp_bonus_mult: '📈',
-  initiative_bonus_flat: '🏁',
-  skill_growth_mult: '📚',
-  weapon_damage_bonus: '🔫',
-  weapon_hit_bonus: '🎯',
-  weapon_range_bonus: '📏',
-  golden_chance_bonus: '✨',
-  monster_damage_mult: '☠️',
-  mine_resource_mult: '⛏️',
-  regen_mult: '💚',
-  poison_resist_flat: '🧪',
-  poison_immune: '🧪',
-  death_keep_ratio: '🎒',
-  psi_heal_mult: '🧠',
-  psi_damage_mult: '🧠',
-  melee_max_damage: '🪓',
-  encounter_size_mult: '👥',
-  resource_qty_mult: '📦',
-  firearm_damage_mult: '💢',
+const EFFECT_ICON_FILES = {
+  damage_mult: 'crossed_swords',
+  weapon_damage_bonus: 'rifle',
+  firearm_damage_mult: 'rifle',
+  weapon_range_bonus: 'rifle',
+  melee_max_damage: 'axe',
+  hit_bonus_flat: 'crosshair',
+  weapon_hit_bonus: 'crosshair',
+  crit_chance_flat: 'burst',
+  ap_flat: 'lightning',
+  initiative_bonus_flat: 'lightning',
+  armor_bonus_flat: 'shield',
+  max_hp_flat: 'heart',
+  regen_mult: 'medkit',
+  dodge_bonus_flat: 'boot',
+  sell_price_mult: 'coin',
+  buy_price_mult: 'coin',
+  skill_growth_mult: 'book',
+  xp_bonus_mult: 'book',
+  psi_heal_mult: 'psi',
+  psi_damage_mult: 'psi',
+  death_keep_ratio: 'backpack',
+  mine_resource_mult: 'pickaxe',
+  resource_qty_mult: 'pickaxe',
+};
+/** Effects that reuse an existing thematic icon. */
+/** @type {Record<string, string>} */
+const EFFECT_ICON_URLS = {
+  poison_resist_flat: '/assets/icons/loot/chemicals.png',
+  poison_immune: '/assets/icons/loot/filter_cartridge.png',
+  radiation_resist: '/assets/icons/ui/stats/radiation.png',
+  encounter_size_mult: '/assets/icons/ui/guide/mech_travel.png',
+  golden_chance_bonus: '/assets/icons/ui/leaderboard/trophy.png',
+  monster_damage_mult: '/assets/icons/ui/guide/contract_kill.png',
 };
 
 /**
  * @param {PerkRow} perk
  * @returns {string}
  */
-function perkIcon(perk) {
-  return (
-    EFFECT_ICONS[perk.effects?.[0]?.type ?? ''] ??
-    BRANCH_ICONS[perk.branch] ??
-    '•'
-  );
+function perkIconUrl(perk) {
+  for (const effect of perk.effects ?? []) {
+    const file = EFFECT_ICON_FILES[effect.type];
+    if (file) return `${PERK_ICON_BASE}/${file}.png`;
+    const existing = EFFECT_ICON_URLS[effect.type];
+    if (existing) return existing;
+  }
+  return BRANCH_ART[perk.branch] ?? BRANCH_ART.combat;
 }
 
 /**
@@ -335,9 +352,15 @@ function buildNode(group, position, selectedId, onSelect, onHover) {
     `${t(group.active.nameKey)} — ${t(`ui.perks.status.${group.status}`)}`,
   );
 
+  node.dataset.branch = group.branch;
   const icon = document.createElement('span');
   icon.className = 'perk-node-icon';
-  icon.textContent = perkIcon(group.active);
+  const iconImg = document.createElement('img');
+  iconImg.className = 'perk-node-icon-img';
+  iconImg.src = perkIconUrl(group.active);
+  iconImg.alt = '';
+  iconImg.draggable = false;
+  icon.append(iconImg);
   const name = document.createElement('span');
   name.className = 'perk-node-name';
   name.textContent = t(group.base.nameKey);
@@ -405,6 +428,7 @@ function highlightPath(tree, groupsById, groupId) {
 function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
   detail.replaceChildren();
   if (!group) {
+    delete detail.dataset.status;
     const empty = document.createElement('p');
     empty.className = 'perk-detail-empty';
     empty.textContent = t('ui.perks.detail.select');
@@ -412,11 +436,17 @@ function renderDetail(detail, group, nameById, onTake, rankNames = new Map()) {
     return;
   }
   const active = group.active;
+  detail.dataset.status = group.status;
   const head = document.createElement('div');
   head.className = 'perk-detail-head';
   const icon = document.createElement('span');
   icon.className = 'perk-detail-icon';
-  icon.textContent = perkIcon(active);
+  const detailImg = document.createElement('img');
+  detailImg.className = 'perk-detail-icon-img';
+  detailImg.src = perkIconUrl(active);
+  detailImg.alt = '';
+  detailImg.draggable = false;
+  icon.append(detailImg);
   const heading = document.createElement('div');
   const title = document.createElement('h3');
   title.className = 'perk-detail-title';
@@ -574,6 +604,7 @@ export function renderPerks(root, options = {}) {
 
   function renderTabs() {
     tabs.replaceChildren();
+    wrap.dataset.branch = activeBranch;
     const built = buildGroups(state?.available ?? []);
     groups = built.groups;
     groupsById = built.byId;
@@ -618,6 +649,11 @@ export function renderPerks(root, options = {}) {
   function renderTree() {
     hideTooltip();
     treeFrame.replaceChildren();
+    treeFrame.dataset.branch = activeBranch;
+    treeFrame.style.setProperty(
+      '--perk-branch-bg',
+      `url("${BRANCH_BACKGROUNDS[activeBranch] ?? BRANCH_ART[activeBranch]}")`,
+    );
     const branchGroups = groups.filter((group) => group.branch === activeBranch);
     const tree = document.createElement('div');
     tree.className = 'perk-tree';
@@ -670,7 +706,17 @@ export function renderPerks(root, options = {}) {
     const tip = document.createElement('div');
     tip.className = 'perk-hover-tooltip';
     tip.setAttribute('role', 'tooltip');
+    tip.dataset.status = group.status;
+    tip.dataset.branch = group.branch;
+    tip.style.setProperty('--perk-accent', BRANCH_ACCENTS[group.branch] ?? '#c9a227');
 
+    const head = document.createElement('div');
+    head.className = 'perk-tooltip-head';
+    const icon = document.createElement('img');
+    icon.className = 'perk-tooltip-icon';
+    icon.src = perkIconUrl(active);
+    icon.alt = '';
+    const heading = document.createElement('div');
     const title = document.createElement('strong');
     title.className = 'perk-tooltip-title';
     title.textContent = t(active.nameKey);
@@ -679,6 +725,8 @@ export function renderPerks(root, options = {}) {
     meta.textContent = `${t(`ui.perk.branch.${group.branch}`)} · ${t('ui.perks.tier', {
       tier: group.base.tier,
     })}`;
+    heading.append(title, meta);
+    head.append(icon, heading);
     const desc = document.createElement('p');
     desc.className = 'perk-tooltip-desc';
     desc.textContent = t(active.descriptionKey);
@@ -688,7 +736,7 @@ export function renderPerks(root, options = {}) {
     const status = document.createElement('span');
     status.className = `perk-tooltip-status ${group.status}`;
     status.textContent = t(`ui.perks.status.${group.status}`);
-    tip.append(title, meta, desc, req, status);
+    tip.append(head, desc, req, status);
     document.body.append(tip);
 
     const rect = anchor.getBoundingClientRect();
