@@ -7,7 +7,7 @@
 import { getBank, getInventory, depositBankItem, withdrawBankItem } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
-import { isOverLevel, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
+import { armorStatsHtml, isOverLevel, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
 
 /** @type {Record<string, string>} */
 const QUALITY_COLORS = {
@@ -298,14 +298,22 @@ export async function renderBank(root, options = {}) {
     headEl.append(icon, titleEl);
     detail.append(headEl);
 
-    const stats = itemStatsText(entry.item, entry.baseItem);
-    if (stats) {
-      const statsEl = document.createElement('p');
-      statsEl.className = 'bank-meta bank-stats';
-      if (statBuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-buffed');
-      else if (statDebuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-debuffed');
-      statsEl.textContent = stats;
+    const armorHtml = armorStatsHtml(entry.item, entry.baseItem);
+    if (armorHtml) {
+      const statsEl = document.createElement('div');
+      statsEl.className = 'bank-meta bank-stats bank-stats--armor';
+      statsEl.innerHTML = armorHtml;
       detail.append(statsEl);
+    } else {
+      const stats = itemStatsText(entry.item, entry.baseItem);
+      if (stats) {
+        const statsEl = document.createElement('p');
+        statsEl.className = 'bank-meta bank-stats';
+        if (statBuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-buffed');
+        else if (statDebuffed(entry.item, entry.baseItem)) statsEl.classList.add('stat-debuffed');
+        statsEl.textContent = stats;
+        detail.append(statsEl);
+      }
     }
 
     const controls = document.createElement('div');

@@ -4629,6 +4629,109 @@ img.profession-card-icon {
   color: #2c2923;
 }
 
+/* Compact armor protection widget: zone/type icons with type-colored values. */
+.armor-stat-block {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 6px;
+  border: 1px solid #5a4d3a;
+  border-radius: 3px;
+  background: rgba(27, 23, 19, 0.94);
+  color: #e8dcc8;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.2;
+  vertical-align: middle;
+}
+
+.armor-stat-block.stat-buffed {
+  border-color: #7fd18b;
+}
+
+.armor-stat-block.stat-debuffed {
+  border-color: #d97a6c;
+}
+
+.armor-stat-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 18px;
+}
+
+.armor-stat-type {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  flex: none;
+}
+
+.armor-stat-type-icon,
+.armor-stat-zone-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex: none;
+  image-rendering: auto;
+}
+
+.armor-stat-zone-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.armor-stat-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+
+.armor-stat-value {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 1ch;
+  text-align: center;
+}
+
+.armor-stat-value.is-zero {
+  opacity: 0.5;
+}
+
+.armor-stat-value--physical {
+  color: #ffffff;
+}
+
+.armor-stat-value--energy {
+  color: #5cb8ff;
+}
+
+.armor-stat-value--radiation {
+  color: #6fe083;
+}
+
+.armor-stat-delta {
+  margin-left: 1px;
+  font-size: 9px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.inv-detail-armor {
+  margin: 6px 0;
+}
+
+.inv-detail-armor .armor-stat-block,
+.craft-output-stats .armor-stat-block {
+  max-width: 100%;
+}
+
+.char-stat-tooltip .armor-stat-block {
+  margin: 3px 0;
+}
+
 .craft-output-desc {
   margin: 0;
   font-size: 12px;
@@ -16726,4 +16829,413 @@ img.profession-card-ability-icon {
 
 .char-respec-error[hidden] {
   display: none;
+}
+
+
+/* v1.61: desktop vendor cards. Each row is a self-contained item card:
+   large item icon on the left, name/stats in the middle, price and
+   requirements as icon+amount chips underneath, buy button on the right.
+   Inspired by classic MMO vendor windows instead of a cramped spreadsheet. */
+body .shop-screen .shop-table {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+  align-items: start;
+  columns: auto;
+  column-gap: 8px;
+}
+
+body .shop-screen .shop-table > .shop-group-title,
+body .shop-screen .shop-table > .shop-blueprint-category {
+  grid-column: 1 / -1;
+}
+
+body .shop-screen .shop-table > .shop-group-title {
+  margin-top: 2px;
+  padding: 3px 7px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 3px;
+  background: rgba(201, 162, 39, 0.07);
+  color: #e2c46a;
+}
+
+body .shop-screen .shop-table .shop-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  grid-template-areas:
+    "icon name action"
+    "icon meta action";
+  align-items: center;
+  gap: 2px 10px;
+  min-height: 60px;
+  margin-bottom: 0;
+  padding: 7px 9px;
+  break-inside: auto;
+  background: linear-gradient(180deg, rgba(57, 47, 37, 0.84), rgba(31, 26, 21, 0.95));
+  border: 1px solid #473a2a;
+  border-left: 3px solid #6b5738;
+  border-radius: 4px;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+body .shop-screen .shop-table .shop-row:hover {
+  border-color: #8d7248;
+  border-left-color: #c9a227;
+  background: linear-gradient(180deg, rgba(67, 55, 42, 0.92), rgba(35, 29, 23, 0.98));
+}
+
+body .shop-screen .shop-table .shop-row.disabled {
+  opacity: 1;
+  border-left-color: #5a3a34;
+}
+
+body .shop-screen .shop-table .shop-row.disabled .shop-icon {
+  opacity: 0.55;
+}
+
+body .shop-screen .shop-table .shop-row.locked {
+  border-left-color: #7d3a34;
+}
+
+body .shop-screen .shop-table .shop-row.item-over-level .shop-icon {
+  border-color: #a83232;
+}
+
+body .shop-screen .shop-table .shop-row .shop-icon {
+  grid-area: icon;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  width: 48px;
+  height: 48px;
+  padding: 3px;
+  font-size: 28px;
+  line-height: 1;
+  object-fit: contain;
+  image-rendering: auto;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid #4b3d2b;
+  border-radius: 4px;
+}
+
+body .shop-screen .shop-table .shop-row .shop-name {
+  grid-area: name;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: end;
+  gap: 2px 6px;
+  min-width: 0;
+  overflow: visible;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.shop-name-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+body .shop-screen .shop-table .shop-row .shop-name .shop-item-stats {
+  flex-basis: 100%;
+  margin-top: 0;
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.3;
+  opacity: 0.82;
+}
+
+body .shop-screen .shop-table .shop-row .shop-name .shop-item-stats--armor {
+  overflow: visible;
+  white-space: normal;
+}
+
+body .shop-screen .shop-table .shop-row .shop-name .shop-made-by,
+body .shop-screen .shop-table .shop-row .shop-name .shop-lock-reason {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+body .shop-screen .shop-table .shop-row .shop-name .shop-lock-reason {
+  color: #e09a7d;
+}
+
+body .shop-screen .shop-table .shop-row .shop-name .shop-ammo {
+  display: inline-block;
+  margin-top: 0;
+  font-size: 10px;
+  opacity: 0.75;
+}
+
+body .shop-screen .shop-table .shop-row .shop-row-meta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-self: start;
+  gap: 4px 8px;
+  min-width: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+body .shop-screen .shop-table .shop-row .shop-price {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  padding: 1px 5px;
+  overflow: visible;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  font-weight: 700;
+  text-overflow: clip;
+  white-space: nowrap;
+  color: #f0cf70;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(201, 162, 39, 0.22);
+  border-radius: 3px;
+}
+
+body .shop-screen .shop-table .shop-row .shop-price .shop-base-price,
+body .shop-screen .shop-table .shop-row .shop-price .shop-inflation {
+  margin-left: 0;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.shop-cost {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.shop-currency-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: auto;
+  vertical-align: middle;
+}
+
+.shop-cost-amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-cost--money .shop-cost-amount {
+  color: #f0cf70;
+}
+
+.shop-cost--front .shop-cost-amount,
+.shop-cost--operation .shop-cost-amount {
+  color: #f3d27a;
+}
+
+.shop-cost--reputation .shop-currency-icon {
+  width: 17px;
+  height: 17px;
+}
+
+.shop-cost-text {
+  white-space: normal;
+}
+
+body .shop-screen .shop-table .shop-row .shop-requirements {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  padding: 1px 5px;
+  overflow: visible;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-overflow: clip;
+  white-space: normal;
+  color: #c9c0b2;
+  background: rgba(0, 0, 0, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+body .shop-screen .shop-table .shop-row .shop-requirements.met {
+  color: #7fbf7a;
+  border-color: rgba(127, 191, 122, 0.3);
+}
+
+body .shop-screen .shop-table .shop-row .shop-requirements.unmet {
+  color: #d46a5a;
+  border-color: rgba(212, 106, 90, 0.3);
+}
+
+body .shop-screen .shop-table .shop-row .shop-stock {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  overflow: visible;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  white-space: nowrap;
+  color: #a99c86;
+}
+
+body .shop-screen .shop-table .shop-row .shop-stock::before {
+  content: '×';
+  opacity: 0.7;
+}
+
+body .shop-screen .shop-table .shop-row .shop-stock--unlimited::before {
+  content: '';
+}
+
+body .shop-screen .shop-table .shop-row .shop-row-actions {
+  grid-area: action;
+  display: flex;
+  align-items: center;
+  align-self: center;
+  justify-self: end;
+  gap: 4px;
+}
+
+body .shop-screen .shop-table .shop-row .shop-qty-input {
+  width: 44px;
+  min-height: 30px;
+  padding: 2px 4px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  text-align: center;
+}
+
+body .shop-screen .shop-table .shop-row .shop-buy-btn,
+body .shop-screen .shop-table .shop-row .shop-sell-btn {
+  min-width: 82px;
+  min-height: 30px;
+  padding: 2px 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+body .shop-screen .shop-table .shop-row .shop-lots-btn {
+  margin-left: 2px;
+  padding: 1px 6px;
+  font-size: 10px;
+}
+
+body .shop-screen .shop-table .shop-row .shop-lots-list {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 1120px) {
+  body .shop-screen .shop-table {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1366px) {
+  body .shop-screen .shop-table {
+    display: grid;
+    columns: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  body .shop-screen .shop-table .shop-row,
+  body .shop-screen .shop-table .shop-row-sell {
+    grid-template-columns: 48px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "icon name action"
+      "icon meta action";
+    gap: 2px 10px;
+    padding: 7px 9px;
+    break-inside: auto;
+    margin-bottom: 0;
+  }
+
+  body .shop-screen .shop-table .shop-row .shop-buy-btn,
+  body .shop-screen .shop-table .shop-row .shop-sell-btn,
+  body .shop-screen .shop-table .shop-offer-row .shop-buy-btn {
+    min-width: 82px;
+    padding: 2px 8px;
+  }
+}
+
+.shop-wallet-money {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shop-wallet-icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: auto;
+}
+
+/* v1.63: readable lot ladder — each seller's actual asking price is shown
+   with the currency icon instead of a wall of identical numbers. */
+body .shop-screen .shop-table .shop-row .shop-lots-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+  padding: 5px 6px;
+  border: 1px solid rgba(201, 162, 39, 0.2);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.shop-lot-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.18);
+  font-size: 11px;
+}
+
+.shop-lot-row.is-best {
+  border-color: rgba(201, 162, 39, 0.45);
+  background: rgba(201, 162, 39, 0.08);
+}
+
+.shop-lot-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 62px;
+  font-weight: 700;
+  color: #f0cf70;
+}
+
+.shop-lot-price .shop-currency-icon {
+  width: 16px;
+  height: 16px;
+}
+
+.shop-lot-qty {
+  min-width: 26px;
+  color: #a99c86;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-lot-seller {
+  margin-left: auto;
+  overflow: hidden;
+  color: #c9c0b2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

@@ -40,7 +40,13 @@ function serializeItem(
   offer: ShopOfferRow | undefined,
   reputation: Map<string, number>,
   buyContext: ShopBuyContext,
-  lots?: { qty: number; bestPrice: number; sellers: number; sellerName: string | null },
+  lots?: {
+    qty: number;
+    bestPrice: number;
+    sellers: number;
+    sellerName: string | null;
+    tiers: { price: number; qty: number }[];
+  },
 ) {
   const item = app.gameData.items.items.find((i) => i.id === itemId);
   if (!item) return null;
@@ -50,6 +56,36 @@ function serializeItem(
     !factionId ||
     requiredRep === 0 ||
     (reputation.get(factionId) ?? 0) >= requiredRep;
+  // v1.63: the displayed price must be the cheapest source the buyer can
+  // actually pay for. NPC stock only counts when the NPC shelf really has the
+  // item; previously a lot-only item could advertise a theoretical discounted
+  // NPC price while buyItem() charged the lot price.
+  const npcPrice = getShopBuyPrice(shop, item, state, buyContext);
+  const visibleNpcStock = offer
+    ? 1
+    : (state?.stock ?? 0) > 0 && isVisibleBaseItem(app.gameData, shop, item)
+      ? (state?.stock ?? 0)
+      : 0;
+  const lotQty = lots?.qty ?? 0;
+  const lotAvailable = lotQty > 0;
+  const npcAvailable = visibleNpcStock > 0;
+  const availablePrices = [
+    ...(npcAvailable ? [npcPrice] : []),
+    ...(lotAvailable && lots ? [lots.bestPrice] : []),
+  ];
+  const cheapestPrice = availablePrices.length > 0 ? Math.min(...availablePrices) : npcPrice;
+  const cheapestIsLot = Boolean(
+    lotAvailable && lots && (!npcAvailable || lots.bestPrice <= npcPrice),
+  );
+  /** @type {Array<{ price: number; qty: number }>} */
+  const priceTiers = (lots?.tiers ?? []).map((tier) => ({ ...tier }));
+  if (npcAvailable) {
+    const npcQty = offer ? 1 : visibleNpcStock;
+    const sameTier = priceTiers.find((tier) => tier.price === npcPrice);
+    if (sameTier) sameTier.qty += npcQty;
+    else priceTiers.push({ price: npcPrice, qty: npcQty });
+  }
+  priceTiers.sort((a, b) => a.price - b.price);
   return {
     itemId: item.id,
     nameKey: item.nameKey,
@@ -62,19 +98,13 @@ function serializeItem(
     factionId: factionId ?? null,
     requiredRep,
     unlocked,
-    // v0.34: the buyer sees the best available price: the cheapest lot or the
-    // NPC price. The full lot list is a separate endpoint.
-    price: Math.min(
-      getShopBuyPrice(shop, item, state, buyContext),
-      lots && lots.qty > 0 ? lots.bestPrice : Number.POSITIVE_INFINITY,
-    ),
-    stock: offer ? 1 : (state?.stock ?? 0) + (lots?.qty ?? 0),
-    source: lots && lots.qty > 0 ? 'player' : 'shop',
-    lotQty: lots?.qty ?? 0,
+    price: cheapestPrice,
+    priceTiers,
+    stock: offer ? 1 : visibleNpcStock + lotQty,
+    source: cheapestIsLot ? 'player' : 'shop',
+    lotQty,
     lotSellers: lots?.sellers ?? 0,
-    ...(lots && lots.qty > 0 && lots.sellerName
-      ? { sellerName: lots.sellerName }
-      : {}),
+    ...(cheapestIsLot && lots?.sellerName ? { sellerName: lots.sellerName } : {}),
     inflation: Math.round((state?.inflation ?? 0) * 10) / 10,
     trend: state?.trend === 1,
     ...(offer ? { eventOffer: true, expiresAt: offer.expiresAt } : {}),
@@ -136,8 +166,23 @@ function serializeShop(
   // v0.34: player/AI lots with their own prices.
   const lotsByItem = lotSummary(app.db, shop.id);
   const firstLotSeller = new Map<string, string | null>();
+  /** @type {Map<string, Array<{ price: number; qty: number }>>} */
+  const lotTiersByItem = new Map();
   for (const lot of listLots(app.db, shop.id)) {
     if (!firstLotSeller.has(lot.itemId)) firstLotSeller.set(lot.itemId, lot.sellerName);
+    /** @type {Array<{ price: number; qty: number }>} */
+    const tiers = /** @type {any} */ (lotTiersByItem.get(lot.itemId) ?? []);
+    /** @type {{ price: number; qty: number } | undefined} */
+    let same = /** @type {{ price: number; qty: number } | null} */ (null);
+    for (const tier of tiers) {
+      if (tier.price === lot.price) {
+        same = tier;
+        break;
+      }
+    }
+    if (same) same.qty += lot.qty;
+    else tiers.push({ price: lot.price, qty: lot.qty });
+    lotTiersByItem.set(lot.itemId, tiers);
   }
   const lotInfo = (itemId: string) => {
     const summary = lotsByItem.get(itemId);
@@ -145,6 +190,7 @@ function serializeShop(
     return {
       ...summary,
       sellerName: firstLotSeller.get(itemId) ?? null,
+      tiers: lotTiersByItem.get(itemId) ?? [],
     };
   };
   // Exact quotes for stocked items (stock saturation + trend + perks), and a
@@ -263,6 +309,7 @@ export async function shopRoutes(app: FastifyInstance): Promise<void> {
         character: result.character,
         inventory: result.inventory,
         shop: serializeShop(app, resolved.shop, states, offers),
+        total: result.total,
       };
     },
   );

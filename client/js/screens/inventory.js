@@ -4,7 +4,7 @@ import { getInventory, equipItem, unequipItem, repairItem, dropItem, discardBoun
 import { t } from '../i18n.js';
 import { itemIcon, panelIcon } from '../icons.js';
 import {
-  armorCoverageText,
+  armorStatsHtml,
   damageDeltaText,
   itemStatsText,
   isOverLevel,
@@ -313,10 +313,13 @@ function detailStatNodes(item, baseItem = null) {
   }
   if (item.type === 'armor') {
     push(t('ui.inventory.detail.armor_level', { level: requiredLevel(item) }));
-    push(
-      armorCoverageText(item.armor, baseItem?.armor),
-      statBuffed(item, baseItem) ? 1 : statDebuffed(item, baseItem) ? -1 : 0,
-    );
+    const armorHtml = armorStatsHtml(item, baseItem);
+    if (armorHtml) {
+      const block = document.createElement('div');
+      block.className = 'inv-detail-stat inv-detail-armor';
+      block.innerHTML = armorHtml;
+      nodes.push(block);
+    }
   }
   if (item.type === 'backpack' && item.backpack) {
     push(t('ui.item.level', { level: item.level ?? 0 }));
@@ -470,14 +473,23 @@ function itemTooltipHtml(entry, state) {
       )}</div>`,
     );
   }
-  const stats = itemStatsText(item, entry.baseItem ?? null);
-  if (stats) {
-    const tone = statBuffed(item, entry.baseItem)
-      ? ' stat-buffed'
-      : statDebuffed(item, entry.baseItem)
-        ? ' stat-debuffed'
-        : '';
-    parts.push(`<div class="tooltip-line${tone}">${escapeHtml(stats)}</div>`);
+  if (item.type === 'armor' && item.armor) {
+    parts.push(
+      `<div class="tooltip-line">${escapeHtml(
+        t('ui.item.level', { level: requiredLevel(item) }),
+      )}</div>`,
+    );
+    parts.push(armorStatsHtml(item, entry.baseItem ?? null));
+  } else {
+    const stats = itemStatsText(item, entry.baseItem ?? null);
+    if (stats) {
+      const tone = statBuffed(item, entry.baseItem)
+        ? ' stat-buffed'
+        : statDebuffed(item, entry.baseItem)
+          ? ' stat-debuffed'
+          : '';
+      parts.push(`<div class="tooltip-line${tone}">${escapeHtml(stats)}</div>`);
+    }
   }
   const rounds = ammoRounds(entry);
   if (rounds !== null) {

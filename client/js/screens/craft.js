@@ -14,7 +14,7 @@ import {
 } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon, spriteIcon } from '../icons.js';
-import { armorCoverageText } from '../item-stats.js';
+import { armorStatsHtml } from '../item-stats.js';
 import { setTierEntries } from '../armor-set-lines.js';
 import { itemCategory } from './item-filters.js';
 
@@ -920,7 +920,6 @@ export function renderCraft(root, options = {}) {
       }
     }
     if (item?.type === 'armor' && item.armor) {
-      stats.push(armorCoverageText(item.armor));
       if (item.setId) {
         stats.push(t('ui.craft.set', { name: t(`armor_set.${item.setId}.name`) }));
       }
@@ -1972,7 +1971,8 @@ export function renderCraft(root, options = {}) {
     panel.append(head);
 
     const stats = outputStatTexts(item);
-    if (stats.length > 0) {
+    const armorHtml = armorStatsHtml(item);
+    if (stats.length > 0 || armorHtml) {
       const statList = document.createElement('div');
       statList.className = 'craft-output-stats';
       for (const text of stats) {
@@ -1981,6 +1981,7 @@ export function renderCraft(root, options = {}) {
         stat.textContent = text;
         statList.append(stat);
       }
+      if (armorHtml) statList.insertAdjacentHTML('beforeend', armorHtml);
       panel.append(statList);
     }
 

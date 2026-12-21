@@ -567,7 +567,13 @@ function transferInstanceToBuyer(
 }
 
 export type BuyResult =
-  | { ok: true; character: CharacterRow; inventory: InventoryRow[]; shopState: ShopStateRow[] }
+  | {
+      ok: true;
+      character: CharacterRow;
+      inventory: InventoryRow[];
+      shopState: ShopStateRow[];
+      total: number;
+    }
   | { ok: false; error: BuyError };
 
 export function buyItem(
@@ -723,6 +729,7 @@ export function buyItem(
     character: getCharacter(db)!,
     inventory: getInventory(db),
     shopState: getShopState(db, shopId),
+    total,
   };
 }
 

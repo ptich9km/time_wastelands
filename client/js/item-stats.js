@@ -67,6 +67,95 @@ export function armorCoverageText(armor, baseArmor = null) {
     .join(' · ');
 }
 
+/** Small icons for hit zones and protection types. */
+export const STAT_ICON_BASE = '/assets/icons/ui/stats';
+
+/**
+ * @param {'head'|'torso'|'arms'|'legs'|'physical'|'energy'|'radiation'} key
+ * @returns {string}
+ */
+export function statIconUrl(key) {
+  return `${STAT_ICON_BASE}/${key}.png`;
+}
+
+/**
+ * @param {unknown} value
+ * @returns {string}
+ */
+function escapeStatHtml(value) {
+  return String(value)
+    .replaceAll('&', '&amp;')
+    .replaceAll('"', '&quot;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;');
+}
+
+/**
+ * Compact armor protection block: one row per damage type, a small icon per
+ * hit zone and the value colored by type (physical white, energy blue,
+ * radiation green). Used by item cards, tooltips and recipe scrolls.
+ * @param {ItemLike | null | undefined} item
+ * @param {ItemLike | null | undefined} [baseItem]
+ * @returns {string}
+ */
+export function armorStatsHtml(item, baseItem = null) {
+  if (item?.type !== 'armor' || !item.armor) return '';
+  /**
+   * @param {'physical'|'energy'|'radiation'} kind
+   * @param {Partial<ArmorValues> | null | undefined} armor
+   * @param {Partial<ArmorValues> | null | undefined} baseArmor
+   */
+  const row = (kind, armor, baseArmor) => {
+    const label = t(`ui.item.protection.${kind}`);
+    const cells = ARMOR_ZONES.map((zone) => {
+      const value = armor?.[zone] ?? 0;
+      const zoneLabel = t(`ui.battle.zone.${zone}`);
+      const delta = statDelta(value, baseArmor?.[zone]).trim();
+      const deltaHtml = delta
+        ? `<small class="armor-stat-delta">${escapeStatHtml(delta)}</small>`
+        : '';
+      return (
+        `<span class="armor-stat-cell" title="${escapeStatHtml(zoneLabel)}">` +
+        `<img class="armor-stat-zone-icon" src="${statIconUrl(zone)}" alt="${escapeStatHtml(zoneLabel)}" />` +
+        `<span class="armor-stat-value armor-stat-value--${kind}${value === 0 ? ' is-zero' : ''}">${value}</span>` +
+        `${deltaHtml}</span>`
+      );
+    }).join('');
+    return (
+      `<div class="armor-stat-row armor-stat-row--${kind}" title="${escapeStatHtml(label)}">` +
+      `<span class="armor-stat-type"><img class="armor-stat-type-icon" src="${statIconUrl(kind)}" alt="${escapeStatHtml(label)}" /></span>` +
+      `${cells}</div>`
+    );
+  };
+  const rows = [row('physical', item.armor, baseItem?.armor)];
+  if (item.energyArmor) rows.push(row('energy', item.energyArmor, baseItem?.energyArmor));
+  if (item.radiationProtection !== undefined) {
+    const value = item.radiationProtection;
+    const label = t('ui.item.protection.radiation');
+    const delta = statDelta(value, baseItem?.radiationProtection).trim();
+    const deltaHtml = delta
+      ? `<small class="armor-stat-delta">${escapeStatHtml(delta)}</small>`
+      : '';
+    rows.push(
+      `<div class="armor-stat-row armor-stat-row--radiation" title="${escapeStatHtml(label)}">` +
+      `<span class="armor-stat-type"><img class="armor-stat-type-icon" src="${statIconUrl('radiation')}" alt="${escapeStatHtml(label)}" /></span>` +
+      `<span class="armor-stat-cell">` +
+      `<span class="armor-stat-value armor-stat-value--radiation${value === 0 ? ' is-zero' : ''}">${value}%</span>` +
+      `${deltaHtml}</span></div>`,
+    );
+  }
+  const tone = statBuffed(item, baseItem)
+    ? ' stat-buffed'
+    : statDebuffed(item, baseItem)
+      ? ' stat-debuffed'
+      : '';
+  const label = t('ui.item.armor_stats');
+  return (
+    `<div class="armor-stat-block${tone}" role="group" aria-label="${escapeStatHtml(label)}">` +
+    `${rows.join('')}</div>`
+  );
+}
+
 /**
  * Compact signed delta for a single stat: " (+1)", " (-2)", or "".
  * @param {number} value

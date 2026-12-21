@@ -13,7 +13,7 @@ import {
 import { characterPortrait, itemIcon } from '../icons.js';
 import { professionIconHtml } from '../profession-icons.js';
 import { playerFrameUrl, playerSpriteDir } from '../battle/player-sprites.js';
-import { armorTotals, isOverLevel, itemStatsText, statBuffed, statDebuffed } from '../item-stats.js';
+import { armorStatsHtml, armorTotals, isOverLevel, itemStatsText, requiredLevel, statBuffed, statDebuffed } from '../item-stats.js';
 import { setById, setPreviewEntries } from '../armor-set-lines.js';
 import { hideGameTooltip, scheduleGameTooltip } from '../tooltip.js';
 import { renderInventoryPanel } from './inventory.js';
@@ -711,14 +711,23 @@ export function renderCharacter(root, character, options = {}) {
           )}</div>`,
         );
       }
-      const stats = itemStatsText(entry.item, entry.baseItem);
-      if (stats) {
-        const tone = statBuffed(entry.item, entry.baseItem)
-          ? ' stat-buffed'
-          : statDebuffed(entry.item, entry.baseItem)
-            ? ' stat-debuffed'
-            : '';
-        tip.push(`<div class="tooltip-line${tone}">${escapeAttr(stats)}</div>`);
+      if (entry.item?.type === 'armor' && entry.item.armor) {
+        tip.push(
+          `<div class="tooltip-line">${escapeAttr(
+            t('ui.item.level', { level: requiredLevel(entry.item) }),
+          )}</div>`,
+        );
+        tip.push(armorStatsHtml(entry.item, entry.baseItem));
+      } else {
+        const stats = itemStatsText(entry.item, entry.baseItem);
+        if (stats) {
+          const tone = statBuffed(entry.item, entry.baseItem)
+            ? ' stat-buffed'
+            : statDebuffed(entry.item, entry.baseItem)
+              ? ' stat-debuffed'
+              : '';
+          tip.push(`<div class="tooltip-line${tone}">${escapeAttr(stats)}</div>`);
+        }
       }
       if (entry.condition) {
         tip.push(

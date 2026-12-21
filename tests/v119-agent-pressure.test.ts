@@ -16,10 +16,13 @@ import { loadGameData, type GameData } from '../server/schemas/loader';
 import { loadI18n, setI18n } from '../server/i18n';
 import {
   AGENT_LOT_MARKUP,
+  AGENT_LOT_PRICE_MAX_MULT,
+  AGENT_LOT_PRICE_MIN_MULT,
   AGENT_RESPAWN_MS,
   AGENT_TICK_MS,
   agentArmor,
   agentBattlePack,
+  agentLotPrice,
   agentMinerOffers,
   agentToMob,
   ensureAgents,
@@ -240,7 +243,16 @@ describe('v1.19 economic pressure', () => {
     expect(producer).toBeTruthy();
     if (producedLot) {
       const item = gameData.items.items.find((entry) => entry.id === producedLot.item_id)!;
-      expect(producedLot.price).toBe(Math.max(1, Math.ceil(item.price * AGENT_LOT_MARKUP)));
+      expect(producedLot.price).toBeGreaterThanOrEqual(
+        Math.max(1, Math.round(item.price * AGENT_LOT_PRICE_MIN_MULT)),
+      );
+      expect(producedLot.price).toBeLessThanOrEqual(
+        Math.max(1, Math.round(item.price * AGENT_LOT_PRICE_MAX_MULT)),
+      );
+      const seedPrices = new Set(
+        [1, 2, 3, 7, 11].map((agentId) => agentLotPrice(item.price, `${agentId}:${item.id}:0`)),
+      );
+      expect(seedPrices.size).toBeGreaterThan(1);
     }
   });
 });

@@ -484,9 +484,20 @@ describe('character screen', () => {
     const helmet = [...root.querySelectorAll('.char-doll-slot')].find(
       (slot) => slot.textContent.includes(t('item.welder_mask.name')),
     );
-    expect(helmet.dataset.tooltipHtml).toContain(
-      t('ui.item.armor_coverage', { head: 4, torso: 0, arms: 0, legs: 0 }),
-    );
+    const helmetTip = document.createElement('div');
+    helmetTip.innerHTML = helmet.dataset.tooltipHtml;
+    const headBlock = helmetTip.querySelector('.armor-stat-block');
+    expect(headBlock).not.toBeNull();
+    expect(headBlock.getAttribute('aria-label')).toBe(t('ui.item.armor_stats'));
+    expect(helmetTip.querySelector('.armor-stat-row--physical')).not.toBeNull();
+    expect(
+      [...helmetTip.querySelectorAll('.armor-stat-row--physical .armor-stat-value')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['4', '0', '0', '0']);
+    expect(
+      helmetTip.querySelector('.armor-stat-zone-icon[src="/assets/icons/ui/stats/head.png"]'),
+    ).not.toBeNull();
     expect(helmet.dataset.tooltipHtml).toContain(
       t('ui.inventory.detail.price', { price: 120 }),
     );
@@ -947,11 +958,21 @@ describe('inventory filters', () => {
     root.querySelector('.inv-item').click();
     const detail = root.querySelector('.inv-detail').textContent;
     expect(detail).toContain(t('ui.inventory.detail.armor_level', { level: 3 }));
-    expect(detail).toContain(t('ui.item.armor_coverage', {
-      head: 0, torso: 7, arms: 2, legs: 0,
-    }));
     expect(detail).toContain(t('ui.inventory.detail.price', { price: 280 }));
     expect(detail).not.toContain('0/7/2/0');
+    expect(detail).not.toContain(t('ui.item.armor_coverage', {
+      head: 0, torso: 7, arms: 2, legs: 0,
+    }));
+    const armorBlock = root.querySelector('.inv-detail-armor .armor-stat-block');
+    expect(armorBlock).not.toBeNull();
+    expect(
+      [...armorBlock.querySelectorAll('.armor-stat-row--physical .armor-stat-value')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['0', '7', '2', '0']);
+    expect(
+      armorBlock.querySelector('.armor-stat-zone-icon[src="/assets/icons/ui/stats/torso.png"]'),
+    ).not.toBeNull();
 
     click(t('ui.filter.weapon'));
     expect(root.querySelectorAll('.inv-item')).toHaveLength(1);
@@ -1438,13 +1459,22 @@ describe('shop screen', () => {
     await settle();
 
     expect(root.querySelector('.shop-screen')).not.toBeNull();
-    expect(root.querySelectorAll('.shop-row')).toHaveLength(2);
+    expect(root.querySelectorAll('.shop-row')).toHaveLength(1);
     expect(root.textContent).toContain(t('item.medkit.name'));
     expect(root.querySelector('.location-meta').textContent).toContain('100');
 
     const buyRow = [...root.querySelectorAll('.shop-row')].find(
       (row) => row.querySelector('.shop-name')?.textContent === t('item.medkit.name'),
     );
+    expect(buyRow.querySelector('.shop-icon')).not.toBeNull();
+    expect(
+      buyRow.querySelector('.shop-price .shop-cost--money .shop-currency-icon')?.getAttribute('src'),
+    ).toBe('/assets/icons/ui/stat_money.png');
+    expect(buyRow.querySelector('.shop-price .shop-cost--money .shop-cost-amount')?.textContent).toBe('30');
+    expect(buyRow.querySelector('.shop-row-meta .shop-stock')?.textContent).toBe('5');
+    expect(
+      root.querySelector('.shop-wallet-icon')?.getAttribute('src'),
+    ).toBe('/assets/icons/ui/stat_money.png');
     const buyBtn = buyRow.querySelector('button');
     expect(buyBtn.disabled).toBe(false);
 
@@ -1462,6 +1492,127 @@ describe('shop screen', () => {
     expect(api.buyItem).toHaveBeenCalledWith('zarya_shop', 'medkit');
     expect(root.querySelector('.location-meta').textContent).toContain('70');
     expect(root.querySelector('.shop-stock').textContent).toBe('4');
+  });
+
+  it('shows each lot with its own currency price in a readable ladder', async () => {
+    api.getShop.mockResolvedValue(shopResponse({
+      ...SHOP,
+      items: [
+        {
+          itemId: 'bone_pistol',
+          nameKey: 'item.bone_pistol.name',
+          type: 'weapon',
+          price: 108,
+          priceTiers: [
+            { price: 108, qty: 1 },
+            { price: 111, qty: 1 },
+            { price: 115, qty: 1 },
+            { price: 120, qty: 1 },
+          ],
+          stock: 4,
+          lotQty: 4,
+          lotSellers: 4,
+          sellerName: 'Голодный Волк',
+          source: 'player',
+          trend: false,
+          rarity: 'common',
+          requirements: {},
+          icon: '🔫',
+          iconImage: '/assets/icons/equipment/bone_pistol.png',
+        },
+      ],
+    }));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 1000 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+    api.getShopLots.mockResolvedValue({
+      status: 200,
+      data: {
+        itemId: 'bone_pistol',
+        lots: [
+          { id: 1, qty: 1, price: 108, sellerName: 'Голодный Волк' },
+          { id: 2, qty: 1, price: 111, sellerName: 'Гром' },
+          { id: 3, qty: 1, price: 115, sellerName: 'Ржавый' },
+          { id: 4, qty: 1, price: 120, sellerName: 'Тёмный Клык' },
+        ],
+      },
+    });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+    expect(root.querySelector('.shop-price .shop-cost-amount')?.textContent).toBe('108');
+    expect(root.textContent).toContain(t('ui.shop.made_by', { name: 'Голодный Волк' }));
+
+    root.querySelector('.shop-lots-btn').click();
+    await settle();
+    const rows = [...root.querySelectorAll('.shop-lot-row')];
+    expect(rows).toHaveLength(4);
+    expect(rows.map((row) => row.querySelector('.shop-cost-amount')?.textContent)).toEqual([
+      '108', '111', '115', '120',
+    ]);
+    expect(rows.map((row) => row.querySelector('.shop-lot-seller')?.textContent)).toEqual([
+      'Голодный Волк', 'Гром', 'Ржавый', 'Тёмный Клык',
+    ]);
+    expect(rows[0].classList.contains('is-best')).toBe(true);
+    expect(
+      rows[0].querySelector('.shop-currency-icon')?.getAttribute('src'),
+    ).toBe('/assets/icons/ui/stat_money.png');
+    expect(rows.map((row) => row.querySelector('.shop-lot-qty')?.textContent)).toEqual([
+      '×1', '×1', '×1', '×1',
+    ]);
+  });
+
+  it('totals mixed lot price tiers for a multi-unit purchase', async () => {
+    api.getShop.mockResolvedValue(shopResponse({
+      ...SHOP,
+      items: [
+        {
+          ...SHOP.items[0],
+          price: 108,
+          stock: 4,
+          priceTiers: [
+            { price: 108, qty: 1 },
+            { price: 111, qty: 1 },
+            { price: 115, qty: 1 },
+            { price: 120, qty: 1 },
+          ],
+        },
+      ],
+    }));
+    api.getCharacter.mockResolvedValue({
+      status: 200,
+      data: { character: { ...CHARACTER, money: 1000 } },
+    });
+    api.getInventory.mockResolvedValue({ status: 200, data: { items: [] } });
+    api.buyItem.mockResolvedValue({
+      status: 200,
+      data: {
+        character: { ...CHARACTER, money: 546 },
+        inventory: [],
+        shop: { ...SHOP, items: [{ ...SHOP.items[0], stock: 0 }] },
+        total: 454,
+      },
+    });
+
+    renderShop(root, 'zarya_shop', { onBack: vi.fn() });
+    await settle();
+    const qtyInput = root.querySelector('.shop-qty-input');
+    qtyInput.value = '4';
+    qtyInput.dispatchEvent(new Event('input'));
+    const buyBtn = root.querySelector('.shop-buy-btn');
+    expect(buyBtn.textContent).toBe(
+      t('ui.shop.button.buy_qty', { n: 4, total: 454 }),
+    );
+    buyBtn.click();
+    await settle();
+    expect(api.buyItem).toHaveBeenCalledWith('zarya_shop', 'medkit', 4);
+    expect(root.querySelector('.location-meta').textContent).toContain('546');
+    expect(root.querySelector('.shop-money-delta')?.textContent).toBe('-454');
+    expect(root.querySelector('.location-action-message').textContent).toBe(
+      t('ui.shop.bought', { item: t('item.medkit.name'), price: 454 }),
+    );
   });
 
   it('shows the import event banner and discount', async () => {
@@ -1683,12 +1834,15 @@ describe('shop screen', () => {
     renderShop(root, 'zarya_shop', { onBack: vi.fn() });
     await settle();
 
-    const stats = root.querySelector('.shop-item-stats').textContent;
-    expect(stats).toBe(
-      `${t('ui.item.level', { level: 1 })} · ${t('ui.item.armor_coverage', {
-        head: 4, torso: 0, arms: 0, legs: 0,
-      })}`,
-    );
+    const statsLine = root.querySelector('.shop-item-stats');
+    expect(statsLine.classList.contains('shop-item-stats--armor')).toBe(true);
+    expect(statsLine.textContent).not.toContain(t('ui.battle.zone.head'));
+    expect(statsLine.querySelector('.armor-stat-block')).not.toBeNull();
+    expect(
+      [...statsLine.querySelectorAll('.armor-stat-row--physical .armor-stat-value')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['4', '0', '0', '0']);
   });
 
   it('locks faction weapons behind reputation in the faction department', async () => {
@@ -2038,6 +2192,8 @@ describe('craft screen with real-time jobs', () => {
           slot: 'torso',
           level: 3,
           armor: { head: 0, torso: 12, arms: 4, legs: 0 },
+          energyArmor: { head: 0, torso: 13, arms: 5, legs: 0 },
+          radiationProtection: 22,
           setId: 'bear',
         },
       ],
@@ -2086,6 +2242,27 @@ describe('craft screen with real-time jobs', () => {
     expect(root.querySelector('.craft-requirement').textContent).toContain(
       t('ui.craft.req_level', { level: 7 }),
     );
+    // v1.59: the notebook sheet shows the compact icon block instead of a
+    // long word list, with all three protection types.
+    const output = root.querySelector('.craft-output');
+    expect(output.textContent).not.toContain(
+      t('ui.item.armor_coverage', { head: 0, torso: 12, arms: 4, legs: 0 }),
+    );
+    expect(output.querySelectorAll('.armor-stat-row')).toHaveLength(3);
+    expect(
+      [...output.querySelectorAll('.armor-stat-row--physical .armor-stat-value')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['0', '12', '4', '0']);
+    expect(
+      [...output.querySelectorAll('.armor-stat-row--energy .armor-stat-value')].map(
+        (node) => node.textContent,
+      ),
+    ).toEqual(['0', '13', '5', '0']);
+    expect(
+      output.querySelector('.armor-stat-row--radiation .armor-stat-value').textContent,
+    ).toBe('22%');
+    expect(output.querySelector('.armor-stat-zone-icon[src="/assets/icons/ui/stats/legs.png"]')).not.toBeNull();
   });
 
   it('starts a timed job and shows the countdown panel', async () => {

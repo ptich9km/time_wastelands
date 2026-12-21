@@ -24,7 +24,7 @@ import {
 } from '../api.js';
 import { t } from '../i18n.js';
 import { itemIcon } from '../icons.js';
-import { isOverLevel, itemStatsText } from '../item-stats.js';
+import { armorStatsHtml, isOverLevel, itemStatsText } from '../item-stats.js';
 import { audio } from '../audio.js';
 import { matchesItemFilter, itemCategory, renderItemFilterBar } from './item-filters.js';
 
@@ -155,6 +155,79 @@ const FACTION_PREFIX = 'faction:';
 function itemFaction(entry) {
   const tag = (entry.tags ?? []).find((/** @type {any} */ value) => value.startsWith(FACTION_PREFIX));
   return tag ? tag.slice(FACTION_PREFIX.length) : null;
+}
+
+/** Icons for currencies and requirements shown next to their amounts. */
+/** @type {Record<string, string>} */
+const COST_ICONS = {
+  money: '/assets/icons/ui/stat_money.png',
+  operation: '/assets/icons/ui/leaderboard/banner.png',
+  front: '/assets/icons/ui/compact/faction_tokens.png',
+  reputation: '/assets/icons/ui/leaderboard/shield.png',
+  timer: '/assets/icons/ui/leaderboard/timer.png',
+};
+
+/**
+ * @typedef {{ kind: string, amount?: number | string, text?: string, title?: string }} CostPart
+ */
+
+/**
+ * Renders a compact row of currency/requirement chips. Non-text chips show a
+ * small icon followed by the amount (army tags, badges, reputation, time).
+ * @param {CostPart[]} parts
+ * @param {string} className
+ * @returns {HTMLElement}
+ */
+function buildCostLine(parts, className) {
+  const line = document.createElement('span');
+  line.className = className;
+  for (const part of parts) {
+    if (part.kind === 'text') {
+      const text = document.createElement('span');
+      text.className = 'shop-cost-text';
+      text.textContent = part.text ?? '';
+      if (part.title) text.title = part.title;
+      line.append(text);
+      continue;
+    }
+    const chip = document.createElement('span');
+    chip.className = `shop-cost shop-cost--${part.kind}`;
+    if (part.title) chip.title = part.title;
+    const icon = document.createElement('img');
+    icon.className = 'shop-currency-icon';
+    icon.src = COST_ICONS[part.kind] ?? '';
+    icon.alt = '';
+    const amount = document.createElement('span');
+    amount.className = 'shop-cost-amount';
+    amount.textContent = part.text ?? String(part.amount ?? '');
+    chip.append(icon, amount);
+    line.append(chip);
+  }
+  return line;
+}
+
+/**
+ * Total cost of `qty` units across the available price tiers (cheapest first).
+ * Used by the buy button so a multi-unit order over varied lots does not show
+ * a misleading qty × cheapest price.
+ * @param {any} entry
+ * @param {number} qty
+ * @returns {number}
+ */
+function totalForQty(entry, qty) {
+  const tiers = Array.isArray(entry?.priceTiers) ? entry.priceTiers : null;
+  if (!tiers || tiers.length === 0) return qty * Number(entry?.price ?? 0);
+  let remaining = qty;
+  let total = 0;
+  for (const tier of tiers) {
+    if (remaining <= 0) break;
+    const take = Math.min(remaining, Number(tier?.qty ?? 0));
+    if (take <= 0) continue;
+    total += take * Number(tier?.price ?? entry.price ?? 0);
+    remaining -= take;
+  }
+  if (remaining > 0) total += remaining * Number(entry?.price ?? 0);
+  return total;
 }
 
 /** @param {any} requirements */
@@ -447,8 +520,13 @@ export function renderShop(root, shopId, options) {
   /** @param {any} value
  * @param {any} [delta] */
   function updateMoney(value, delta = 0) {
+    const walletIcon = document.createElement('img');
+    walletIcon.className = 'shop-wallet-icon';
+    walletIcon.src = COST_ICONS.money;
+    walletIcon.alt = '';
     moneyEl.replaceChildren(
-      document.createTextNode(`🪖 ${t('ui.character.money', { money: value })}`),
+      walletIcon,
+      document.createTextNode(` ${t('ui.character.money', { money: value })}`),
     );
     if (!delta) return;
     const chip = document.createElement('span');
@@ -1007,10 +1085,14 @@ export function renderShop(root, shopId, options) {
    *   name: string,
    *   badge?: string,
    *   stats?: string,
+   *   statsHtml?: string,
    *   price?: string,
+   *   priceParts?: CostPart[],
+   *   priceExtras?: HTMLElement[],
    *   priceSub?: string,
    *   stock?: string,
    *   requirements?: string,
+   *   requirementsParts?: CostPart[],
    *   requirementsMet?: boolean,
    *   lockReason?: string,
    *   action?: string,
@@ -1033,17 +1115,25 @@ export function renderShop(root, shopId, options) {
     );
     const name = document.createElement('span');
     name.className = 'shop-name';
-    name.textContent = opts.name;
+    const nameTitle = document.createElement('span');
+    nameTitle.className = 'shop-name-title';
+    nameTitle.textContent = opts.name;
+    name.append(nameTitle);
     if (opts.badge) {
       const badge = document.createElement('span');
       badge.className = 'shop-offer-badge';
       badge.textContent = opts.badge;
       name.append(' ', badge);
     }
-    if (opts.stats) {
+    if (opts.statsHtml || opts.stats) {
       const stats = document.createElement('span');
       stats.className = 'shop-item-stats';
-      stats.textContent = opts.stats;
+      if (opts.statsHtml) {
+        stats.classList.add('shop-item-stats--armor');
+        stats.innerHTML = opts.statsHtml;
+      } else {
+        stats.textContent = opts.stats ?? '';
+      }
       name.append(stats);
     }
     if (opts.lockReason) {
@@ -1053,9 +1143,14 @@ export function renderShop(root, shopId, options) {
       name.append(reason);
     }
 
-    const price = document.createElement('span');
-    price.className = 'shop-price';
-    price.textContent = opts.price ?? '—';
+    const price = opts.priceParts && opts.priceParts.length > 0
+      ? buildCostLine(opts.priceParts, 'shop-price')
+      : document.createElement('span');
+    if (!opts.priceParts || opts.priceParts.length === 0) {
+      price.className = 'shop-price';
+      price.textContent = opts.price ?? '—';
+    }
+    if (opts.priceExtras) price.append(...opts.priceExtras);
     if (opts.priceSub) {
       const sub = document.createElement('span');
       sub.className = 'shop-base-price';
@@ -1063,18 +1158,31 @@ export function renderShop(root, shopId, options) {
       price.append(' ', sub);
     }
 
-    const stock = document.createElement('span');
-    stock.className = 'shop-stock';
-    stock.textContent = opts.stock ?? '—';
+    const meta = document.createElement('div');
+    meta.className = 'shop-row-meta';
+    meta.append(price);
 
-    const req = document.createElement('span');
-    const reqState = opts.requirementsMet === true
-      ? ' met'
-      : opts.requirementsMet === false
-        ? ' unmet'
-        : '';
-    req.className = `shop-requirements${reqState}`;
-    req.textContent = opts.requirements || '—';
+    if (opts.stock !== undefined) {
+      const stock = document.createElement('span');
+      stock.className = `shop-stock${opts.stock === '∞' ? ' shop-stock--unlimited' : ''}`;
+      stock.textContent = opts.stock;
+      stock.title = t('ui.shop.column.stock');
+      meta.append(stock);
+    }
+
+    const reqParts = opts.requirementsParts && opts.requirementsParts.length > 0
+      ? opts.requirementsParts
+      : opts.requirements
+        ? [{ kind: 'text', text: opts.requirements }]
+        : [];
+    if (reqParts.length > 0) {
+      const reqState = opts.requirementsMet === true
+        ? ' met'
+        : opts.requirementsMet === false
+          ? ' unmet'
+          : '';
+      meta.append(buildCostLine(reqParts, `shop-requirements${reqState}`));
+    }
 
     const actions = document.createElement('div');
     actions.className = 'shop-row-actions';
@@ -1090,7 +1198,7 @@ export function renderShop(root, shopId, options) {
     });
     actions.append(buy);
 
-    row.append(icon, name, price, stock, req, actions);
+    row.append(icon, name, meta, actions);
     return row;
   }
 
@@ -1192,9 +1300,21 @@ export function renderShop(root, shopId, options) {
             name: offerName(offer),
             badge,
             stats: statsText,
-            price: t('ui.faction.blueprints.price', { n: offer.tokenPrice }),
+            statsHtml: armorStatsHtml(offer),
+            priceParts: [{
+              kind: 'front',
+              amount: offer.tokenPrice,
+              title: t('ui.faction.blueprints.price', { n: offer.tokenPrice }),
+            }],
             stock: '1',
-            requirements: t('ui.faction.blueprints.rep', { n: offer.reputation }),
+            requirementsParts: [{
+              kind: 'reputation',
+              amount: offer.reputation,
+              title: t('ui.faction.blueprints.rep_balance', {
+                n: offer.reputation,
+                have: offer.standing ?? 0,
+              }),
+            }],
             requirementsMet: repMet,
             rowTitle: blueprintTooltip(offer),
             lockReason,
@@ -1302,9 +1422,12 @@ export function renderShop(root, shopId, options) {
           iconEntry: offer,
           fallbackIcon: '📦',
           name: `${t(offer.nameKey)} ×${offer.qty}`,
-          price: t('ui.mission.store.price', { n: offer.price }),
+          priceParts: [{
+            kind: 'operation',
+            amount: offer.price,
+            title: t('ui.mission.store.price', { n: offer.price }),
+          }],
           stock: '∞',
-          requirements: t('ui.mission.store.title'),
           rowTitle: title,
           lockReason,
           action: t('ui.mission.store.buy'),
@@ -1362,12 +1485,24 @@ export function renderShop(root, shopId, options) {
           fallbackIcon: '📜',
           name: t(offer.nameKey),
           badge,
-          price: t('ui.mission.blueprints.price_short', {
-            money: offer.priceMoney,
-            tokens: offer.priceTokens,
-          }),
+          priceParts: [
+            {
+              kind: 'money',
+              amount: offer.priceMoney,
+              title: t('ui.character.money', { money: offer.priceMoney }),
+            },
+            {
+              kind: 'operation',
+              amount: offer.priceTokens,
+              title: t('ui.mission.tokens', { n: offer.priceTokens }),
+            },
+          ],
           stock: '1',
-          requirements: expiry ? t('ui.mission.blueprints.expires', { time: expiry }) : '—',
+          requirementsParts: expiry ? [{
+            kind: 'timer',
+            text: expiry,
+            title: t('ui.mission.blueprints.expires', { time: expiry }),
+          }] : [],
           rowTitle: blueprintTooltip(offer, output),
           lockReason,
           action: t('ui.shop.button.buy'),
@@ -1470,10 +1605,14 @@ export function renderShop(root, shopId, options) {
           fallbackIcon: '📜',
           name: offerName(offer),
           stats: statsText,
+          statsHtml: armorStatsHtml(offer),
           badge: level ? t('ui.item.level', { level }) : '',
-          price: t('ui.library.price', { n: offer.price }),
+          priceParts: [{
+            kind: 'money',
+            amount: offer.price,
+            title: t('ui.library.price', { n: offer.price }),
+          }],
           stock: '1',
-          requirements: level ? t('ui.item.level', { level }) : '—',
           rowTitle: blueprintTooltip(offer),
           lockReason,
           action: t('ui.shop.button.buy'),
@@ -1578,12 +1717,21 @@ export function renderShop(root, shopId, options) {
           name: offerName(offer),
           badge,
           stats: statsText,
-          price: t('ui.lab.price_tokens', { n: offer.tokenPrice }),
+          statsHtml: armorStatsHtml(offer),
+          priceParts: [{
+            kind: 'front',
+            amount: offer.tokenPrice,
+            title: t('ui.lab.price_tokens', { n: offer.tokenPrice }),
+          }],
           stock: '1',
-          requirements: t('ui.lab.requirement', {
-            guild: t(offer.guildNameKey ?? `faction.${offer.guildId}.name`),
-            n: offer.reputation,
-          }),
+          requirementsParts: [{
+            kind: 'reputation',
+            amount: offer.reputation,
+            title: t('ui.lab.requirement', {
+              guild: t(offer.guildNameKey ?? `faction.${offer.guildId}.name`),
+              n: offer.reputation,
+            }),
+          }],
           requirementsMet: repMet,
           rowTitle: blueprintTooltip(offer),
           lockReason,
@@ -1876,25 +2024,11 @@ export function renderShop(root, shopId, options) {
   /**
    * @param {any[]} entries
    * @param {HTMLElement | null} [existing]
-   * @param {boolean} [withHeader]
+   * @param {boolean} [_withHeader]
    */
-  function buildShopTable(entries, existing = null, withHeader = true) {
+  function buildShopTable(entries, existing = null, _withHeader = true) {
     const table = existing ?? document.createElement('div');
     table.className = 'shop-table';
-
-    if (withHeader) {
-      const header = document.createElement('div');
-      header.className = 'shop-row shop-row-head';
-      header.innerHTML = `
-        <span></span>
-        <span>${t('ui.shop.column.item')}</span>
-        <span>${t('ui.shop.column.price')}</span>
-        <span>${t('ui.shop.column.stock')}</span>
-        <span>${t('ui.shop.column.requirements')}</span>
-        <span>${t('ui.shop.column.action')}</span>
-      `;
-      table.append(header);
-    }
 
     for (const entry of entries) {
       const met = requirementsMet(
@@ -1918,7 +2052,10 @@ export function renderShop(root, shopId, options) {
       const name = document.createElement('span');
       name.className = 'shop-name';
       name.style.color = RARITY_COLORS[entry.rarity ?? ''] ?? RARITY_COLORS.common;
-      name.textContent = t(entry.nameKey ?? `item.${entry.itemId}.name`);
+      const nameTitle = document.createElement('span');
+      nameTitle.className = 'shop-name-title';
+      nameTitle.textContent = t(entry.nameKey ?? `item.${entry.itemId}.name`);
+      name.append(nameTitle);
       const factionTag = itemFaction(entry);
       if (factionTag) {
         const badge = document.createElement('span');
@@ -1958,10 +2095,16 @@ export function renderShop(root, shopId, options) {
         name.append(pack);
       }
       const stats = itemStatsText(entry);
-      if (stats) {
+      const statsHtml = armorStatsHtml(entry);
+      if (statsHtml || stats) {
         const line = document.createElement('span');
         line.className = 'shop-item-stats';
-        line.textContent = stats;
+        if (statsHtml) {
+          line.classList.add('shop-item-stats--armor');
+          line.innerHTML = statsHtml;
+        } else {
+          line.textContent = stats;
+        }
         name.append(line);
       }
       name.title = [
@@ -2007,14 +2150,28 @@ export function renderShop(root, shopId, options) {
           const box = document.createElement('div');
           box.className = 'shop-lots-list';
           if (res.status === 200 && res.data) {
-            for (const lot of res.data.lots ?? []) {
+            const lots = /** @type {any[]} */ (res.data.lots ?? []);
+            lots.forEach((lot, index) => {
               const line = document.createElement('div');
-              line.className = 'shop-lot-row';
-              line.textContent = `${lot.qty} × ${lot.price} · ${t('ui.shop.lots.seller', {
-                name: lot.sellerName ?? t('ui.shop.lots.shop'),
-              })}`;
+              line.className = `shop-lot-row${index === 0 ? ' is-best' : ''}`;
+              const price = buildCostLine([
+                {
+                  kind: 'money',
+                  amount: lot.price,
+                  title: t('ui.character.money', { money: lot.price }),
+                },
+              ], 'shop-lot-price');
+              const qtyEl = document.createElement('span');
+              qtyEl.className = 'shop-lot-qty';
+              qtyEl.textContent = `×${lot.qty}`;
+              const sellerName = lot.sellerName ?? t('ui.shop.lots.shop');
+              const seller = document.createElement('span');
+              seller.className = 'shop-lot-seller';
+              seller.textContent = sellerName;
+              seller.title = t('ui.shop.lots.seller', { name: sellerName });
+              line.append(price, qtyEl, seller);
               box.append(line);
-            }
+            });
           }
           if (box.children.length === 0) {
             box.textContent = t('ui.shop.lots.empty');
@@ -2025,35 +2182,49 @@ export function renderShop(root, shopId, options) {
         name.append(' ', lotsBtn);
       }
 
-      const priceEl = document.createElement('span');
-      priceEl.className = 'shop-price';
-      priceEl.textContent = String(entry.price);
+      const priceEl = buildCostLine([
+        {
+          kind: 'money',
+          amount: entry.price,
+          title: `${t(entry.nameKey ?? `item.${entry.itemId}.name`)} — ${entry.price}`,
+        },
+      ], 'shop-price');
       if (entry.basePrice !== undefined && entry.basePrice !== entry.price) {
         const base = document.createElement('span');
         base.className = 'shop-base-price';
         base.textContent = t('ui.shop.base_price', { price: entry.basePrice });
-        priceEl.append(' ', base);
+        priceEl.append(base);
       }
       if (entry.inflation > 0) {
         const inflation = document.createElement('span');
         inflation.className = 'shop-inflation';
         inflation.textContent = t('ui.shop.inflation', { percent: entry.inflation });
-        priceEl.append(' ', inflation);
+        priceEl.append(inflation);
       }
 
       const stock = document.createElement('span');
       stock.className = 'shop-stock';
       stock.textContent = String(entry.stock);
+      stock.title = t('ui.shop.column.stock');
 
-      const req = document.createElement('span');
-      req.className = `shop-requirements${met ? '' : ' unmet'}`;
-      const requirementParts = [];
+      const meta = document.createElement('div');
+      meta.className = 'shop-row-meta';
+      meta.append(priceEl, stock);
+
+      /** @type {CostPart[]} */
+      const reqParts = [];
       if (!unlocked) {
-        requirementParts.push(t('ui.shop.department.locked', { rep: entry.requiredRep ?? 0 }));
+        reqParts.push({
+          kind: 'reputation',
+          amount: entry.requiredRep ?? 0,
+          title: t('ui.shop.department.locked', { rep: entry.requiredRep ?? 0 }),
+        });
       }
       const baseRequirement = requirementText(entry.requirements);
-      if (baseRequirement) requirementParts.push(baseRequirement);
-      req.textContent = requirementParts.join(' · ') || '—';
+      if (baseRequirement) reqParts.push({ kind: 'text', text: baseRequirement });
+      if (reqParts.length > 0) {
+        meta.append(buildCostLine(reqParts, `shop-requirements${met && unlocked ? '' : ' unmet'}`));
+      }
 
       const actions = document.createElement('div');
       actions.className = 'shop-row-actions';
@@ -2065,7 +2236,7 @@ export function renderShop(root, shopId, options) {
       buyBtn.title = `${t(entry.nameKey ?? `item.${entry.itemId}.name`)} — ${entry.price}`;
       let busy = false;
       const syncBuyButton = () => {
-        const total = qty * price;
+        const total = totalForQty(entry, qty);
         buyBtn.textContent = qty > 1
           ? t('ui.shop.button.buy_qty', { n: qty, total })
           : t('ui.shop.button.buy');
@@ -2100,13 +2271,14 @@ export function renderShop(root, shopId, options) {
         messageEl.textContent = '';
         cityGainEl.textContent = '';
         syncBuyButton();
-        const total = qty * price;
+        const estimate = totalForQty(entry, qty);
         const res = qty === 1
           ? await buyItem(shopId, entry.itemId).catch(() => ({ status: 0, data: null }))
           : await buyItem(shopId, entry.itemId, qty).catch(() => ({ status: 0, data: null }));
         busy = false;
         if (res.status === 200) {
           const updated = res.data.character;
+          const total = typeof res.data.total === 'number' ? res.data.total : estimate;
           character = updated;
           options.onCharacterUpdated?.(updated);
           shop = res.data.shop;
@@ -2126,7 +2298,7 @@ export function renderShop(root, shopId, options) {
       });
       actions.append(buyBtn);
 
-      row.append(icon, name, priceEl, stock, req, actions);
+      row.append(icon, name, meta, actions);
       table.append(row);
     }
     return table;
@@ -2154,15 +2326,6 @@ export function renderShop(root, shopId, options) {
 
     const table = document.createElement('div');
     table.className = 'shop-table';
-    const header = document.createElement('div');
-    header.className = 'shop-row shop-row-head shop-row-sell';
-    header.innerHTML = `
-      <span></span>
-      <span>${t('ui.shop.column.item')}</span>
-      <span>${t('ui.shop.column.income')}</span>
-      <span>${t('ui.shop.column.action')}</span>
-    `;
-    table.append(header);
     for (const item of sellable) {
       const row = /** @type {any} */ (item._row);
       const isTrend = trendIds.has(item.id);
@@ -2184,10 +2347,13 @@ export function renderShop(root, shopId, options) {
       const name = document.createElement('span');
       name.className = 'shop-name';
       name.style.color = RARITY_COLORS[item.rarity ?? ''] ?? RARITY_COLORS.common;
-      name.textContent =
+      const nameTitle = document.createElement('span');
+      nameTitle.className = 'shop-name-title';
+      nameTitle.textContent =
         rounds === null
           ? `${t(item.nameKey ?? `item.${item.id}.name`)} ×${row.qty}`
           : `${t(item.nameKey ?? `item.${item.id}.name`)} ×${rounds}`;
+      name.append(nameTitle);
       if (isTrend) {
         const badge = document.createElement('span');
         badge.className = 'shop-trend';
@@ -2195,22 +2361,31 @@ export function renderShop(root, shopId, options) {
         name.append(' ', badge);
       }
       const stats = itemStatsText(item);
-      if (stats) {
+      const statsHtml = armorStatsHtml(item);
+      if (statsHtml || stats) {
         const line = document.createElement('span');
         line.className = 'shop-item-stats';
-        line.textContent = stats;
+        if (statsHtml) {
+          line.classList.add('shop-item-stats--armor');
+          line.innerHTML = statsHtml;
+        } else {
+          line.textContent = stats;
+        }
         name.append(line);
       }
 
-      const priceEl = document.createElement('span');
-      priceEl.className = 'shop-price';
-      priceEl.textContent = String(price);
+      const priceEl = buildCostLine([
+        { kind: 'money', amount: price, title: t('ui.shop.sold', { price }) },
+      ], 'shop-price');
       if (partialPack) {
         const perRound = document.createElement('span');
         perRound.className = 'shop-base-price';
         perRound.textContent = t('ui.shop.per_round');
-        priceEl.append(' ', perRound);
+        priceEl.append(perRound);
       }
+      const meta = document.createElement('div');
+      meta.className = 'shop-row-meta';
+      meta.append(priceEl);
 
       const actions = document.createElement('div');
       actions.className = 'shop-row-actions';
@@ -2284,7 +2459,7 @@ export function renderShop(root, shopId, options) {
       });
       actions.append(sellBtn);
 
-      rowEl.append(icon, name, priceEl, actions);
+      rowEl.append(icon, name, meta, actions);
       table.append(rowEl);
     }
     content.append(table);

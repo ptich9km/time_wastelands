@@ -68,6 +68,44 @@ export const AGENT_RESPAWN_MS = 2 * 60 * 60 * 1000;
 const KILLER_AGGRESSION_THRESHOLD = 50;
 const AGENT_STOCK_LIMIT = 60;
 export const AGENT_LOT_MARKUP = 1.15;
+/** Producer shelf lots vary per seller/time between these multipliers. */
+export const AGENT_LOT_PRICE_MIN_MULT = 1.0;
+export const AGENT_LOT_PRICE_MAX_MULT = 1.3;
+const AGENT_LOTS_PRICED_KEY = 'agent_lots_priced_v163';
+
+function lotPriceUnit(seed: string): number {
+  let hash = 2166136261;
+  for (let i = 0; i < seed.length; i += 1) {
+    hash ^= seed.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return (hash >>> 0) / 4294967295;
+}
+
+/**
+ * Deterministic price for one seller's lot. Different agents and ticks get
+ * different asking prices so the shop shows a readable ladder instead of a
+ * row of identical lots.
+ */
+export function variedLotPrice(
+  basePrice: number,
+  seed: string,
+  minMult: number,
+  maxMult: number,
+): number {
+  const unit = lotPriceUnit(seed);
+  const multiplier = minMult + (maxMult - minMult) * unit;
+  return Math.max(1, Math.round(basePrice * multiplier));
+}
+
+export function agentLotPrice(basePrice: number, seed: string): number {
+  return variedLotPrice(
+    basePrice,
+    seed,
+    AGENT_LOT_PRICE_MIN_MULT,
+    AGENT_LOT_PRICE_MAX_MULT,
+  );
+}
 const PRESSURE_SHOP_ITEMS = [
   'medkit',
   'bandage',
@@ -513,6 +551,7 @@ function sellProduced(
   agent: WorldAgent,
   rng: () => number,
   feed?: AgentFeedBudget,
+  now = Date.now(),
 ): boolean {
   const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
   if (!shop) return false;
@@ -590,7 +629,10 @@ function sellProduced(
       sellerId: -1,
       sellerName: agentDisplayName(agent.nameKey),
       qty: 1,
-      price: Math.max(1, Math.ceil(item.price * AGENT_LOT_MARKUP)),
+      price: agentLotPrice(
+        item.price,
+        `${agent.id}:${item.id}:${Math.floor(now / AGENT_TICK_MS)}`,
+      ),
     });
     agent.wealth += Math.floor(item.price * 0.4);
   }
@@ -968,6 +1010,7 @@ function sellMinedLot(
   agent: WorldAgent,
   rng: () => number,
   feed?: AgentFeedBudget,
+  now = Date.now(),
 ): boolean {
   const shop = gameData.shops.shops.find((entry) => entry.locationId === agent.homeId);
   if (!shop) return false;
@@ -988,8 +1031,14 @@ function sellMinedLot(
   const item = gameData.items.items.find((entry) => entry.id === picked.item_id);
   if (!item) return false;
   if (takeAgentItem(db, agent.id, item.id, 1) <= 0) return false;
-  // Miners sell raw resources at a small markup so crafting stays profitable.
-  const price = Math.max(1, Math.ceil(item.price * 1.05));
+  // Miners sell raw resources at a small markup so crafting stays profitable;
+  // each seller asks a slightly different price.
+  const price = variedLotPrice(
+    item.price,
+    `miner:${agent.id}:${item.id}:${Math.floor(now / AGENT_TICK_MS)}`,
+    1,
+    1.15,
+  );
   insertLot(db, {
     shopId: shop.id,
     itemId: item.id,
@@ -1096,7 +1145,7 @@ function tickAgent(
 
   if (agent.archetype === 'producer' && inCity) {
     // Not every minute: a producer restocks its counter now and then.
-    if (rng() < 0.08) sellProduced(db, gameData, agent, rng, feed);
+    if (rng() < 0.08) sellProduced(db, gameData, agent, rng, feed, now);
     // v1.19: producers also buy NPC stock (medicine, ammo, resources), creating
     // real scarcity on the player's shelf.
     else if (rng() < 0.12) pressureShopStock(db, gameData, agent, rng, now, feed);
@@ -1111,7 +1160,7 @@ function tickAgent(
     }
   } else if (agent.archetype === 'miner') {
     simulateFight(db, gameData, agent, location, now, rng, feed);
-    if (rng() < 0.25) sellMinedLot(db, gameData, agent, rng, feed);
+    if (rng() < 0.25) sellMinedLot(db, gameData, agent, rng, feed, now);
     if (inCity && rng() < 0.06) buyCheapLots(db, gameData, agent);
   } else if (agent.archetype === 'killer') {
     const victims = listAliveAgentsInLocation(db, agent.locationId).filter((entry) =>
@@ -1208,6 +1257,28 @@ export function ensureAgentTick(
   const apply = db.transaction(() => {
     // Cleanup: older ticks could leak the service `gm_backpack` into a shop as
     // a producer lot. Service items are not part of the simulated economy.
+    if (!metaGet(db, AGENT_LOTS_PRICED_KEY)) {
+      // One-time normalization for old saves whose bot lots all shared one
+      // base price: give each bot lot its own asking price.
+      const legacyRows = db
+        .prepare(
+          "SELECT id, item_id, seller_name FROM shop_lots WHERE seller_id = -1",
+        )
+        .all() as { id: number; item_id: string; seller_name: string | null }[];
+      const updatePrice = db.prepare('UPDATE shop_lots SET price = ? WHERE id = ?');
+      for (const row of legacyRows) {
+        const item = gameData.items.items.find((entry) => entry.id === row.item_id);
+        if (!item) continue;
+        const tags = item.tags ?? [];
+        const isResource = tags.includes('resource') || tags.includes('ingredient');
+        const seed = `legacy:${row.id}:${row.seller_name ?? ''}:${row.item_id}`;
+        const nextPrice = isResource
+          ? variedLotPrice(item.price, seed, 1, 1.15)
+          : agentLotPrice(item.price, seed);
+        updatePrice.run(nextPrice, row.id);
+      }
+      metaSet(db, AGENT_LOTS_PRICED_KEY, '1');
+    }
     db.prepare("DELETE FROM shop_lots WHERE item_id = 'gm_backpack'").run();
     db.prepare(
       'DELETE FROM agent_items WHERE agent_id NOT IN (SELECT id FROM world_agents)',

@@ -526,6 +526,16 @@ describe('v0.97 unified shop departments', () => {
     const req = factionRow.querySelector('.shop-requirements');
     expect(req?.classList.contains('met')).toBe(true);
     expect(req?.classList.contains('unmet')).toBe(false);
+    expect(req.querySelector('.shop-cost--reputation .shop-currency-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/leaderboard/shield.png',
+    );
+    expect(req.querySelector('.shop-cost--reputation .shop-cost-amount')?.textContent).toBe('10');
+    const factionPrice = factionRow.querySelector('.shop-price');
+    expect(factionPrice.querySelector('.shop-cost--front .shop-currency-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/compact/faction_tokens.png',
+    );
+    expect(factionPrice.querySelector('.shop-cost--front .shop-cost-amount')?.textContent).toBe('3');
+    expect(factionRow.querySelector('.shop-icon')?.getAttribute('src')).toBeTruthy();
     const factionTitle = factionRow.getAttribute('title');
     expect(factionTitle).toContain(t('item.ak47.name'));
     expect(factionTitle).toContain(t('ui.item.damage', { min: 11, max: 18 }));
@@ -584,6 +594,13 @@ describe('v0.97 unified shop departments', () => {
     expect(blueRow.querySelector('.shop-offer-badge')?.textContent).toContain(
       t('ui.item.level', { level: 11 }),
     );
+    const bluePrice = blueRow.querySelector('.shop-price');
+    expect(bluePrice.querySelector('.shop-cost--money .shop-cost-amount')?.textContent).toBe('120');
+    expect(bluePrice.querySelector('.shop-cost--operation .shop-cost-amount')?.textContent).toBe('6');
+    expect(bluePrice.querySelector('.shop-cost--operation .shop-currency-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/leaderboard/banner.png',
+    );
+    expect(storeRow.querySelector('.shop-price .shop-cost--operation .shop-cost-amount')?.textContent).toBe('3');
 
     api.missionStoreBuy.mockResolvedValue({
       status: 200,
@@ -768,7 +785,14 @@ describe('v0.98 Integral lab shop department', () => {
     expect(rows[0].querySelector('.shop-icon')?.getAttribute('src')).toBe(
       '/assets/icons/loot/scroll_energy_pistol.png',
     );
-    expect(rows[0].textContent).toContain(t('ui.lab.price_tokens', { n: 2 }));
+    const labPrice = rows[0].querySelector('.shop-price');
+    expect(labPrice.querySelector('.shop-cost--front .shop-currency-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/compact/faction_tokens.png',
+    );
+    expect(labPrice.querySelector('.shop-cost--front .shop-cost-amount')?.textContent).toBe('2');
+    expect(labPrice.querySelector('.shop-cost--front')?.getAttribute('title')).toBe(
+      t('ui.lab.price_tokens', { n: 2 }),
+    );
     expect(rows[0].querySelector('.shop-requirements')?.classList.contains('met')).toBe(true);
     // Gauss scout needs 20 free-stalker rep; 15 is shown red.
     const scoutRow = rows.find((row) => row.textContent?.includes(t('item.gauss_scout.name')));
@@ -841,7 +865,11 @@ describe('v1.51 city library shop department', () => {
     const rows = [...panel.querySelectorAll('.shop-offer-row[data-offer-kind="library-blueprint"]')];
     expect(rows).toHaveLength(1);
     expect(rows[0].textContent).toContain(t('item.scarecrow_coat.name'));
-    expect(rows[0].textContent).toContain(t('ui.library.price', { n: 30 }));
+    const libraryPrice = rows[0].querySelector('.shop-price');
+    expect(libraryPrice.querySelector('.shop-cost--money .shop-currency-icon')?.getAttribute('src')).toBe(
+      '/assets/icons/ui/stat_money.png',
+    );
+    expect(libraryPrice.querySelector('.shop-cost--money .shop-cost-amount')?.textContent).toBe('30');
     expect(rows[0].querySelector('.shop-icon')?.getAttribute('src')).toBe(
       '/assets/icons/loot/scroll_scarecrow_coat.png',
     );
@@ -904,8 +932,9 @@ describe('v0.97 compact UI art and styles', () => {
     expect(CSS).toMatch(/\.shop-department-tabs \{[\s\S]*?display: flex;/);
     expect(CSS).toMatch(/\.shop-content \{[\s\S]*?height: 56vh;/);
     expect(CSS).toMatch(/\.shop-group-title \{[\s\S]*?display: flex;/);
-    expect(CSS).toMatch(/body \.shop-screen \.shop-table \{[\s\S]*?columns: 2;/);
-    expect(CSS).toMatch(/body \.shop-screen \.shop-table \.shop-row \{[\s\S]*?break-inside: avoid;/);
+    expect(CSS).toMatch(/body \.shop-screen \.shop-table \{[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+    expect(CSS).toMatch(/body \.shop-screen \.shop-table \.shop-row \{[\s\S]*?grid-template-columns: 48px minmax\(0, 1fr\) auto;/);
+    expect(CSS).toMatch(/\.shop-currency-icon \{[\s\S]*?width: 18px;/);
     expect(CSS).toMatch(/\.shop-requirements\.met \{[\s\S]*?color: #7fbf7a;/);
     expect(CSS).toMatch(/\.shop-requirements\.unmet \{[\s\S]*?color: #d46a5a;/);
     expect(CSS).toMatch(/\.shop-blueprint-category \{[\s\S]*?border-top: 1px solid/);
