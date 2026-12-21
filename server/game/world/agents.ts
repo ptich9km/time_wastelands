@@ -468,6 +468,24 @@ export function ensureAgents(
   apply();
 }
 
+function grantAgentXp(
+  db: Database.Database,
+  agent: WorldAgent,
+  amount: number,
+  feed?: AgentFeedBudget,
+): void {
+  if (amount <= 0) return;
+  agent.xp += amount;
+  if (levelUp(agent)) {
+    recordAgentFeed(db, feed, 'agent_levelup', {
+      nameKey: agent.nameKey,
+      level: agent.level,
+      locationId: agent.locationId,
+      locationNameKey: `location.${agent.locationId}.name`,
+    });
+  }
+}
+
 function levelUp(agent: WorldAgent): boolean {
   let leveled = false;
   // v1.49: faster per-zone progression so bots reach advanced tiers within a
@@ -1145,19 +1163,30 @@ function tickAgent(
   }
 
   if (agent.archetype === 'producer' && inCity) {
+    // v1.71: producers gain trade experience while working in the city, like
+    // miners/killers gain combat XP. Sales are the main progression path.
+    grantAgentXp(db, agent, 3, feed);
     // Not every minute: a producer restocks its counter now and then.
-    if (rng() < 0.08) sellProduced(db, gameData, agent, rng, feed, now);
+    if (rng() < 0.08) {
+      if (sellProduced(db, gameData, agent, rng, feed, now)) {
+        grantAgentXp(db, agent, 40 + Math.min(4, agent.gearTier) * 10, feed);
+      }
+    }
     // v1.19: producers also buy NPC stock (medicine, ammo, resources), creating
     // real scarcity on the player's shelf.
-    else if (rng() < 0.12) pressureShopStock(db, gameData, agent, rng, now, feed);
+    else if (rng() < 0.12) {
+      if (pressureShopStock(db, gameData, agent, rng, now, feed)) {
+        grantAgentXp(db, agent, 12, feed);
+      }
+    }
     // v1.51: all producers buy shelf lots; advanced ones also post orders.
     // biome-ignore lint/suspicious/noDuplicateElseIf: each branch consumes a fresh rng() roll; the conditions are not equivalent.
     else if (rng() < 0.08) {
-      buyCheapLots(db, gameData, agent);
+      if (buyCheapLots(db, gameData, agent)) grantAgentXp(db, agent, 10, feed);
     }
     // Advanced producers also buy resources through contracts.
     else if (isAdvancedAgent(agent) && rng() < 0.05) {
-      postAgentOrder(db, gameData, agent, rng, feed);
+      if (postAgentOrder(db, gameData, agent, rng, feed)) grantAgentXp(db, agent, 15, feed);
     }
   } else if (agent.archetype === 'miner') {
     simulateFight(db, gameData, agent, location, now, rng, feed);
