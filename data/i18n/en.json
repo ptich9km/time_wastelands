@@ -8473,5 +8473,6 @@
   "item.recipe_rpg_inter.name": "Чертёж: Export RPG-7",
   "item.recipe_rpg_inter.desc": "An international RPG-7: anyone who acquires one can carry it.",
   "item.recipe_javelin_inter.name": "Чертёж: Export Javelin",
-  "item.recipe_javelin_inter.desc": "An international FGM-148: a homing missile in anyone hands."
+  "item.recipe_javelin_inter.desc": "An international FGM-148: a homing missile in anyone hands.",
+  "ui.character.parental_control.button": "Parental control"
 }

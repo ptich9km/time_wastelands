@@ -8473,5 +8473,6 @@
   "item.recipe_rpg_inter.name": "Чертёж: Экспортный РПГ-7",
   "item.recipe_rpg_inter.desc": "РПГ-7 международного образца: несёт любой, кто его достал.",
   "item.recipe_javelin_inter.name": "Чертёж: Экспортный Javelin",
-  "item.recipe_javelin_inter.desc": "FGM-148 международного образца: самонаводящаяся ракета в любых руках."
+  "item.recipe_javelin_inter.desc": "FGM-148 международного образца: самонаводящаяся ракета в любых руках.",
+  "ui.character.parental_control.button": "Родительский контроль"
 }

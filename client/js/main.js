@@ -29,6 +29,7 @@ import { clearOnboardingNav } from './screens/onboarding.js';
 import { installDragDropGuard } from './item-drag.js';
 import { renderMap } from './screens/map.js';
 import { renderLocation } from './screens/location.js';
+import { renderParentalControl } from './screens/parental-control/index.js';
 
 import { renderShop } from './screens/shop.js';
 import { renderBank } from './screens/bank.js';
@@ -83,7 +84,8 @@ import {
  * @typedef {'auth' | 'select' | 'create' | 'character' | 'map' | 'location'
  *   | 'inventory' | 'shop' | 'bank' | 'contracts' | 'craft' | 'dungeon'
  *   | 'dungeon-result' | 'missions' | 'faction' | 'quests'
- *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard'} ScreenName
+ *   | 'lobby' | 'battle-map' | 'feed' | 'expeditions' | 'leaderboard'
+ *   | 'parental_control'} ScreenName
  */
 
 const rootEl = document.getElementById('screen-root');
@@ -811,11 +813,29 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
         go('missions');
       },
     });
+  } else if (screen === 'parental_control') {
+    renderParentalControl(root, {
+      character,
+      onBack: () => go('character'),
+      onCharacterUpdated: (next) => {
+        if (next && typeof next === 'object') {
+          const prev = /** @type {any} */ (character ?? {});
+          const nn = /** @type {any} */ (next);
+          character = /** @type {any} */ ({
+            ...prev,
+            ...nn,
+            parental_control: nn.parental_control ?? prev.parental_control,
+            difficulty_level: nn.difficulty_level ?? prev.difficulty_level,
+          });
+        }
+      },
+    });
   } else {
     renderCharacter(root, character, {
       onOpenMap: () => go('map'),
       onLocation: () => go('location', character?.location_id ?? null),
       onOpenQuests: () => go('quests'),
+      onOpenSettings: () => go('parental_control'),
       initialState: getViewState('character'),
       onStateChange: (patch) => setViewState('character', patch),
       // v0.8: stat-point spending re-renders the sheet from a fresh GET; the

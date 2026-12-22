@@ -166,6 +166,12 @@ export function openDb(dbFile: string): Database.Database {
   if (!characterColumns.has('outlaw_until')) {
     db.exec('ALTER TABLE characters ADD COLUMN outlaw_until TEXT NULL');
   }
+  if (!characterColumns.has('parental_control')) {
+    db.exec('ALTER TABLE characters ADD COLUMN parental_control INTEGER NOT NULL DEFAULT 0 CHECK (parental_control IN (0, 1))');
+  }
+  if (!characterColumns.has('difficulty_level')) {
+    db.exec('ALTER TABLE characters ADD COLUMN difficulty_level TEXT NULL');
+  }
   if (!characterColumns.has('perk_points')) {
     db.exec('ALTER TABLE characters ADD COLUMN perk_points INTEGER NOT NULL DEFAULT 0');
   }

@@ -102,7 +102,6 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       app.gameData.perks?.perks ?? [],
     );
     // v0.70: active cooked-food buff (one at a time, real-time expiry).
-    const allItems = app.gameData.items?.items ?? [];
     const statsView = getCharacterStatsView(
       app.db,
       character,
@@ -210,6 +209,8 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
           psiPerMinute: regenResult.psiPerMinute,
           lastAt: character.last_regen_at,
         },
+        parental_control: character.parental_control ?? 0,
+        difficulty_level: character.difficulty_level,
         radiation: {
           range: regenResult.radiationRange ?? null,
           protection: regenResult.radiationProtection,
@@ -422,5 +423,37 @@ export async function characterRoutes(app: FastifyInstance): Promise<void> {
       money: character.money - cost,
     });
     return { character: updated, cost };
+  });
+
+  // v1.x: parental control toggle and difficulty selection
+  app.post('/api/character/parental-control', async (req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    const body = (req.body ?? {}) as { parental_control?: number; difficulty_level?: string };
+    const { parental_control, difficulty_level } = body;
+    if (parental_control !== undefined && typeof parental_control === 'number' && [0, 1].includes(parental_control)) {
+      const updated = updateCharacter(app.db, {
+        id: character.id,
+        parental_control,
+      });
+      return { character: { ...updated, parental_control } };
+    }
+    if (difficulty_level !== undefined && typeof difficulty_level === 'string') {
+      const updated = updateCharacter(app.db, {
+        id: character.id,
+        difficulty_level,
+      });
+      return { character: { ...updated, difficulty_level } };
+    }
+    return reply.status(400).send({ error: 'invalid_parameters' });
+  });
+
+  app.post('/api/character/parental-control/status', async (_req, reply) => {
+    const character = getCharacter(app.db);
+    if (!character) return reply.status(404).send({ error: 'no_character' });
+    return {
+      parental_control: character.parental_control ?? 0,
+      difficulty_level: character.difficulty_level,
+    };
   });
 }

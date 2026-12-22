@@ -17746,3 +17746,51 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
 .armor-plate-bonus {
   min-height: 15px;
 }
+
+/* v1.x: parental control settings screen */
+.parental-control-screen {
+  max-width: 760px;
+  margin: 0 auto;
+}
+.pc-header {
+  margin-bottom: 14px;
+}
+.pc-subtitle {
+  color: #b8b2a8;
+  margin-top: 4px;
+}
+.pc-body {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 12px;
+}
+.pc-card {
+  background: rgba(20, 20, 20, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 14px;
+}
+.pc-card-title {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+.pc-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 8px 0;
+}
+.pc-label select {
+  max-width: 220px;
+}
+.pc-note {
+  margin-top: 10px;
+  color: #b8b2a8;
+  font-size: 12px;
+}
+.pc-footer {
+  margin-top: 14px;
+}
+.pc-error {
+  margin: 8px 0;
+}

@@ -71,6 +71,12 @@ CREATE TABLE IF NOT EXISTS characters (
   last_regen_at TEXT NULL,
   -- v0.72: ISO timestamp until which the character is marked as a murderer.
   outlaw_until TEXT NULL,
+  -- v1.x: parental control mode. When enabled, educational mini-games appear
+  -- before location transitions and battles, and restrict access to certain features.
+  parental_control INTEGER NOT NULL DEFAULT 0 CHECK (parental_control IN (0, 1)),
+  -- v1.x: current difficulty level for parental control mini-games.
+  -- Format: grade_semester (e.g., "1_1" = 1st grade 1st semester, "5_2" = 5th grade 2nd semester)
+  difficulty_level TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   CHECK (str >= 1 AND str <= 50),
