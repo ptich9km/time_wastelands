@@ -139,7 +139,7 @@ describe('v0.6 armor sets', () => {
     expect(trained.has('craft_scout_hood')).toBe(false);
     expect(trained.has('craft_assault_vest')).toBe(false);
     const scrolls = ITEMS.filter((entry) => entry.type === 'recipe');
-    expect(scrolls).toHaveLength(617);
+    expect(scrolls).toHaveLength(619);
     const armorScrolls = scrolls.filter((scroll) => {
       if (scroll.type !== 'recipe') return false;
       const recipe = gameData.recipes.recipes.find((entry) => entry.id === scroll.recipeId);

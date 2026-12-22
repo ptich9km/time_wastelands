@@ -144,6 +144,12 @@ export function openDb(dbFile: string): Database.Database {
   if (worldAgentColumns.size > 0 && !worldAgentColumns.has('outlaw_until')) {
     db.exec('ALTER TABLE world_agents ADD COLUMN outlaw_until TEXT NULL');
   }
+  // v1.72: role is added to old saves; the seed pass in ensureAgents only
+  // writes roles for rows it creates, so the migration backfills existing rows
+  // too (everyone starts as a civilian until the role seed runs).
+  if (worldAgentColumns.size > 0 && !worldAgentColumns.has('role')) {
+    db.exec("ALTER TABLE world_agents ADD COLUMN role TEXT NOT NULL DEFAULT 'civilian'");
+  }
   const characterColumns = new Set(
     (db.prepare("PRAGMA table_info('characters')").all() as { name: string }[]).map((c) => c.name),
   );

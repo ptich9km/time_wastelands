@@ -353,7 +353,32 @@ describe('v1.66 NPC explosive AI timing', () => {
 });
 
 describe('v1.66 NPC explosive telegraph resolution', () => {
-  it('throws a grenade at round 2+, damages opposing units in the 3x3 area, spares allies and spends ammo', () => {
+  it('skips the throw when a squadmate stands in the blast', () => {
+    // v1.72: a grenade hurts everyone in the area, so the AI refuses to throw
+    // when a teammate would be caught. The caster falls back to a normal turn.
+    const thrower = mobFixture('mob_1', 'bandit_scout', { q: 4, r: 3 }, {
+      ap: 8,
+      apMax: 8,
+      munitions: { throwables: { grenade_f1: 2 }, rockets: 0, infinite: false },
+    });
+    const casterAlly = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, {
+      hp: 100,
+      effects: [{ id: 'test_stun', kind: 'stun', ttlRounds: 5 }],
+    });
+    const state = makeState([playerFixture(), thrower, casterAlly]);
+    state.turnOrder = ['mob_1', 'mob_2'];
+    const queued = run(state, [0]);
+    const pending = queued.newState.participants.find((p) => p.id === 'mob_1')!
+      .pendingAbility;
+    expect(pending).toBeUndefined();
+    expect(
+      queued.newState.participants.find((p) => p.id === 'mob_1')!.munitions?.throwables
+        .grenade_f1,
+    ).toBe(2);
+  });
+
+  it('throws a grenade at round 2+ and damages everyone in the 3x3 area', () => {
+    // v1.72: a clear landing area — the squad sits out of the blast.
     const thrower = mobFixture('mob_1', 'bandit_scout', { q: 4, r: 3 }, {
       // 8 AP buys exactly one throw, isolating the single-area check.
       ap: 8,
@@ -374,7 +399,8 @@ describe('v1.66 NPC explosive telegraph resolution', () => {
       hp: 200,
       hex: { q: 8, r: 8 },
     });
-    const casterAlly = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, {
+    // The squadmate waits far from the impact hex so the throw is allowed.
+    const casterAlly = mobFixture('mob_2', 'cultist', { q: 6, r: 6 }, {
       hp: 100,
       effects: [{ id: 'test_stun', kind: 'stun', ttlRounds: 5 }],
     });

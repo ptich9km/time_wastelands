@@ -93,7 +93,7 @@ describe('v0.48 garrison squad', () => {
 });
 
 describe('v0.48 garrison assault', () => {
-  it('starts a real battle with the strategic squad', async () => {
+  it('starts a real siege battle with the garrison wave', async () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/location/soviet_base/garrison/attack',
@@ -103,7 +103,10 @@ describe('v0.48 garrison assault', () => {
     const body = res.json();
     expect(body.locationId).toBe('soviet_base');
     expect(body.controllerId).toBe('soviet');
-    expect(body.squad).toHaveLength(6);
+    // v1.72: a city siege is a chain of rooms starting with the garrison wave.
+    expect(body.siege).toMatchObject({ room: 0 });
+    expect(body.siege.rooms).toBeGreaterThanOrEqual(2);
+    expect(body.squad.length).toBeGreaterThan(0);
     expect(body.battleId).toBeTruthy();
   });
 
@@ -159,18 +162,21 @@ describe('v0.48 garrison assault', () => {
     expect(res.json().error).toBe('no_faction');
   });
 
-  it('rejects a garrison assault inside the central safe zone', async () => {
+  it('allows a city siege inside a city safe zone', async () => {
+    // v1.72: cities are safe zones for ordinary attacks, but the siege route
+    // is the sanctioned exception. Zarya has no garrison in a fresh save, so
+    // the route answers no_garrison instead of safe_zone.
     updateCharacter(db, { id: 1, location_id: 'zarya' });
     const res = await app.inject({
       method: 'POST',
       url: '/api/location/zarya/garrison/attack',
       payload: {},
     });
-    expect(res.statusCode).toBe(400);
-    expect(res.json().error).toBe('safe_zone');
+    expect(res.statusCode).toBe(201);
+    expect(res.json().siege).toBeTruthy();
   });
 
-  it('applies the capture through the host sync pipeline', async () => {
+  it('applies the capture through the host sync pipeline after the final room', async () => {
     const started = await app.inject({
       method: 'POST',
       url: '/api/location/soviet_base/garrison/attack',
@@ -178,6 +184,8 @@ describe('v0.48 garrison assault', () => {
     });
     expect(started.statusCode, started.body).toBe(201);
     const state = getBattle(db, started.json().battleId)!;
+    // v1.72: a city falls only in the final room; jump straight to it.
+    state.context.siegeRoom = (state.context.siegeRooms ?? 1) - 1;
     state.status = 'victory';
     for (const participant of state.participants) {
       if (participant.kind === 'mob') participant.hp = 0;

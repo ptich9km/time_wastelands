@@ -19,7 +19,13 @@ import { loadI18n, setI18n } from '../i18n';
 import { createCharacter } from '../game/entities/character';
 import { insertAgent, listAgents } from '../db/agent-repo';
 import { addAgentItem } from '../db/agent-item-repo';
-import { ensureAgents, ensureAgentTick, AGENT_TICK_MS } from '../game/world/agents';
+import {
+  ensureAgents,
+  ensureAgentTick,
+  AGENT_TICK_MS,
+  seededAgentFaction,
+  seededAgentRole,
+} from '../game/world/agents';
 import { installCharacterContext } from '../api/auth';
 import { worldRoutes } from '../api/world';
 import { feedRoutes } from '../api/feed';
@@ -55,21 +61,23 @@ async function bench(N: number, ticks: number) {
       const home = cities[i % cities.length]!;
       const archetype = ARCH[i % ARCH.length]! as 'producer' | 'miner' | 'killer';
       const level = 1 + (i % 22); // stress: all level bands
-      const outlaw = archetype === 'killer' && i % 2 === 0;
+      const role = seededAgentRole(i, archetype);
+      const factionId = seededAgentFaction(role, home.controllingFaction);
       const id = insertAgent(db, {
         nameKey: `agent.${i % 16}.name`,
         profession: PROF[i % PROF.length]!,
         archetype,
+        role,
         level,
         xp: 0,
         hp: 40 + level * 10,
         hpMax: 40 + level * 10,
         locationId: home.id,
         homeId: home.id,
-        factionId: outlaw ? null : home.controllingFaction ?? null,
+        factionId,
         wealth: level * 40,
         gearTier: Math.min(8, Math.max(1, Math.ceil(level / 3))),
-        aggression: outlaw ? 70 : archetype === 'killer' ? 40 : 5,
+        aggression: role === 'guard' || archetype === 'killer' ? 40 : 5,
         stamina: 100,
         deadAt: null,
         respawnAt: null,

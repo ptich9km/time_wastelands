@@ -43,6 +43,7 @@ type WeaponItem = Extract<Item, { type: 'weapon' }>;
 import type { Mob } from '../../schemas/mobs';
 import { syncAfterBattle, type BattleRewards } from './sync';
 import { garrisonMobsForState } from '../world/garrison';
+import { siegeMobsForState } from '../world/siege';
 import { spawnNextMissionWave } from './waves';
 import { alertStealthMobs, markStealthEnemies } from './stealth';
 import { rollBattleForage } from './forage';
@@ -354,6 +355,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
       ...getActorMobs(db, gameData.items.items),
       ...getAgentMobs(db, gameData.items.items),
       ...garrisonMobsForState(state, gameData),
+      ...siegeMobsForState(db, state, gameData),
     ],
     spawnConfigGolden(gameData.battleConfig.spawn),
   );
@@ -553,6 +555,7 @@ export function processBattleAction(params: ProcessActionParams): ProcessActionR
         ...getActorMobs(db, gameData.items.items),
         ...getAgentMobs(db, gameData.items.items),
         ...garrisonMobsForState(finalState, gameData),
+        ...siegeMobsForState(db, finalState, gameData),
       ],
       config: gameData.battleConfig,
       levelTable: gameData.levelTable,

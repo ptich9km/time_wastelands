@@ -4,11 +4,15 @@ import type Database from 'better-sqlite3';
 
 export type AgentArchetype = 'producer' | 'miner' | 'killer';
 
+/** v1.72: social role used by the world simulation and the city siege. */
+export type AgentRole = 'trader' | 'veteran' | 'guard' | 'civilian' | 'patrol';
+
 export interface WorldAgent {
   id: number;
   nameKey: string;
   profession: string;
   archetype: AgentArchetype;
+  role: AgentRole;
   level: number;
   xp: number;
   hp: number;
@@ -31,6 +35,7 @@ interface AgentRow {
   name_key: string;
   profession: string;
   archetype: AgentArchetype;
+  role: AgentRole;
   level: number;
   xp: number;
   hp: number;
@@ -54,6 +59,7 @@ function toAgent(row: AgentRow): WorldAgent {
     nameKey: row.name_key,
     profession: row.profession,
     archetype: row.archetype,
+    role: row.role ?? 'civilian',
     level: row.level,
     xp: row.xp,
     hp: row.hp,
@@ -103,15 +109,16 @@ export function insertAgent(
   const info = db
     .prepare(
       `INSERT INTO world_agents
-         (name_key, profession, archetype, level, xp, hp, hp_max, location_id, home_id,
+         (name_key, profession, archetype, role, level, xp, hp, hp_max, location_id, home_id,
           faction_id, wealth, gear_tier, aggression, stamina, dead_at, respawn_at, last_tick_at,
           outlaw_until)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     )
     .run(
       agent.nameKey,
       agent.profession,
       agent.archetype,
+      agent.role ?? 'civilian',
       agent.level,
       agent.xp,
       agent.hp,
@@ -135,7 +142,7 @@ export function saveAgent(db: Database.Database, agent: WorldAgent): void {
   db.prepare(
     `UPDATE world_agents SET
        level = ?, xp = ?, hp = ?, hp_max = ?, location_id = ?, faction_id = ?,
-       wealth = ?, gear_tier = ?, aggression = ?, stamina = ?, dead_at = ?,
+       role = ?, wealth = ?, gear_tier = ?, aggression = ?, stamina = ?, dead_at = ?,
        respawn_at = ?, last_tick_at = ?, outlaw_until = ?
      WHERE id = ?`,
   ).run(
@@ -145,6 +152,7 @@ export function saveAgent(db: Database.Database, agent: WorldAgent): void {
     agent.hpMax,
     agent.locationId,
     agent.factionId,
+    agent.role ?? 'civilian',
     agent.wealth,
     agent.gearTier,
     agent.aggression,

@@ -350,6 +350,18 @@
                 "itemId": "rare_crystal",
                 "qty": 1
               }
+            ],
+            "chance": 20,
+            "chanceEffects": [
+              {
+                "battle": {
+                  "mobIds": [
+                    "bandit_scout",
+                    "bandit_brute"
+                  ],
+                  "packSize": 2
+                }
+              }
             ]
           }
         },
@@ -387,6 +399,18 @@
               {
                 "itemId": "army_tag",
                 "qty": 1
+              }
+            ],
+            "chance": 50,
+            "chanceEffects": [
+              {
+                "battle": {
+                  "mobIds": [
+                    "marauder",
+                    "bandit_brute"
+                  ],
+                  "packSize": 2
+                }
               }
             ]
           }

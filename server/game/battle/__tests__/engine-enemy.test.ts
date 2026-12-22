@@ -552,7 +552,8 @@ describe('runEnemyTurn: mob rocket blast (v0.52)', () => {
       equipment: launcher,
       munitions: { throwables: {}, rockets: 1, infinite: false },
     });
-    const neighbour = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, { ap: 0, apMax: 8 });
+    // v1.72: the ally stands OUTSIDE the blast, so the shot is allowed.
+    const neighbour = mobFixture('mob_2', 'cultist', { q: 5, r: 3 }, { ap: 0, apMax: 8 });
     const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), shooter, neighbour]);
     state.round = 2;
     state.turnOrder = ['mob_1'];
@@ -576,6 +577,44 @@ describe('runEnemyTurn: mob rocket blast (v0.52)', () => {
     expect(playerOf(resolved.newState).hp).toBeLessThan(65);
     expect(mobOf(resolved.newState, 'mob_2').hp).toBe(neighbourHpBefore);
     expect(mobOf(resolved.newState, 'mob_1').munitions?.rockets).toBe(0);
+  });
+
+  it('refuses a rocket when a teammate stands in the blast', () => {
+    // v1.72: explosives hurt allies now. A soldier does not shell its squad:
+    // with the ally inside the blast the launcher shot is skipped.
+    const shooter = mobFixture('mob_1', 'cultist', { q: 4, r: 3 }, {
+      ap: 20,
+      apMax: 20,
+      equipment: launcher,
+      munitions: { throwables: {}, rockets: 1, infinite: false },
+    });
+    const allyInBlast = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, { ap: 0, apMax: 8 });
+    const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), shooter, allyInBlast]);
+    state.round = 2;
+    state.turnOrder = ['mob_1'];
+
+    const queued = run(state, [0.1, 0.5, 0.1, 0.5]);
+    expect(mobOf(queued.newState, 'mob_1').pendingAbility).toBeUndefined();
+    expect(queued.logEntries.some((entry) => entry.meta?.explosive === true)).toBe(false);
+    // The rocket is still in the tube for a later, clean turn.
+    expect(mobOf(queued.newState, 'mob_1').munitions?.rockets).toBe(1);
+  });
+
+  it('refuses a grenade when a teammate stands in the blast', () => {
+    // v1.72: the same ally-safety rule applies to thrown explosives.
+    const thrower = mobFixture('mob_1', 'cultist', { q: 4, r: 4 }, {
+      ap: 20,
+      apMax: 20,
+      munitions: { throwables: { grenade_f1: 1 }, rockets: 0, infinite: false },
+    });
+    const allyInBlast = mobFixture('mob_2', 'cultist', { q: 3, r: 3 }, { ap: 0, apMax: 8 });
+    const state = makeState([playerFixture({ hex: { q: 2, r: 3 } }), thrower, allyInBlast]);
+    state.round = 2;
+    state.turnOrder = ['mob_1'];
+    const queued = run(state, [0.1, 0.5, 0.1, 0.5]);
+    expect(mobOf(queued.newState, 'mob_1').pendingAbility).toBeUndefined();
+    expect(queued.logEntries.some((entry) => entry.meta?.throw === true)).toBe(false);
+    expect(mobOf(queued.newState, 'mob_1').munitions?.throwables?.grenade_f1).toBe(1);
   });
 
   it('a mob without a launcher stays single-target', () => {

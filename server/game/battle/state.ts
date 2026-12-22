@@ -465,6 +465,12 @@ export const BattleContextSchema = z.object({
   garrisonLocationId: z.string().optional(),
   garrisonControllerId: z.string().optional(),
   garrisonStrength: z.number().int().min(1).optional(),
+  // v1.72: city siege. The city's whole population defends it in a chain of
+  // rooms, so the battle stores the run/room instead of a single garrison
+  // squad. Older garrison battles keep working without these fields.
+  siegeRunId: z.number().int().min(1).optional(),
+  siegeRoom: z.number().int().min(0).optional(),
+  siegeRooms: z.number().int().min(1).optional(),
   // v0.6-LAN: owner of the battle row and the shared mode. Older saves omit
   // both; single-player code treats the first player as the host.
   hostCharacterId: z.number().int().positive().optional(),

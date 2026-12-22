@@ -53,7 +53,8 @@ const steady = () => 0.9;
 describe('v0.33 agent cast', () => {
   it('seeds a persistent cast with tiers matching their level', () => {
     ensureAgentTick(db, gameData, 1_000, steady);
-    const agents = listAgents(db);
+    // v1.72: the tick seeds the base cast plus the 64 faction patrols.
+    const agents = listAgents(db).filter((agent) => agent.role !== 'patrol');
     expect(agents).toHaveLength(AGENT_COUNT);
     const archetypes = new Set(agents.map((agent) => agent.archetype));
     expect(archetypes).toEqual(new Set(['producer', 'miner', 'killer']));
@@ -266,12 +267,13 @@ describe('v0.33 hostile agents', () => {
     const killer = listAgents(db).find(
       (agent) => agent.archetype === 'killer' && agent.factionId !== null,
     )!;
-    // Keep outlaws out of this assertion: they ignore reputation by design.
+    // v1.72: civilians never ambush by reputation, so keep only the faction
+    // bots of this location alive and make the pick unambiguous.
     for (const other of listAgents(db)) {
       if (
-        other.archetype === 'killer' &&
         other.id !== killer.id &&
-        other.locationId === killer.locationId
+        other.locationId === killer.locationId &&
+        (other.archetype === 'killer' || other.role === 'patrol')
       ) {
         other.deadAt = new Date().toISOString();
         saveAgent(db, other);

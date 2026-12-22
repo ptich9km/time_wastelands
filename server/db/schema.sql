@@ -428,9 +428,29 @@ CREATE TABLE IF NOT EXISTS world_agents (
   respawn_at TEXT NULL,
   last_tick_at TEXT NULL,
   -- v0.72: ISO timestamp until which the simulated player is an outlaw.
-  outlaw_until TEXT NULL
+  outlaw_until TEXT NULL,
+  -- v1.72: social role. Faction bots are a deliberate minority (traders,
+  -- veterans, guards); everyone else is a civilian neutral. Patrol bots belong
+  -- to a faction garrison group and defend its territory.
+  role TEXT NOT NULL DEFAULT 'civilian'
 );
 CREATE INDEX IF NOT EXISTS idx_world_agents_location ON world_agents(location_id);
+
+-- v1.72: city siege. A siege is a chain of rooms (like a mission) that a
+-- faction or a player runs against a captured city garrison. The city's whole
+-- civil population joins the defence, so the run records the room index and
+-- the defending faction between battles.
+CREATE TABLE IF NOT EXISTS siege_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  character_id INTEGER NOT NULL,
+  location_id TEXT NOT NULL,
+  controller_id TEXT NULL,
+  current_room INTEGER NOT NULL DEFAULT 0,
+  rooms INTEGER NOT NULL DEFAULT 1,
+  status TEXT NOT NULL DEFAULT 'active',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_siege_runs_character ON siege_runs(character_id, status);
 CREATE INDEX IF NOT EXISTS idx_world_agents_dead ON world_agents(dead_at);
 
 -- v0.45: real stock owned by a simulated player. Production consumes inputs,

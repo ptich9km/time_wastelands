@@ -7208,7 +7208,7 @@
         "min": 20,
         "max": 30
       },
-      "range": 3,
+      "range": 4,
       "apCost": 8,
       "pen": 25,
       "requirements": {
@@ -7237,7 +7237,7 @@
         "min": 0,
         "max": 0
       },
-      "range": 3,
+      "range": 4,
       "apCost": 8,
       "pen": 0,
       "effect": {
@@ -7271,7 +7271,7 @@
         "min": 0,
         "max": 0
       },
-      "range": 3,
+      "range": 4,
       "apCost": 8,
       "pen": 0,
       "effect": {
@@ -7305,7 +7305,7 @@
         "min": 10,
         "max": 18
       },
-      "range": 2,
+      "range": 3,
       "apCost": 8,
       "pen": 10,
       "effect": {
@@ -16589,7 +16589,7 @@
         "min": 24,
         "max": 36
       },
-      "range": 4,
+      "range": 7,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16630,7 +16630,7 @@
         "min": 30,
         "max": 45
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16671,7 +16671,7 @@
         "min": 36,
         "max": 54
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16712,7 +16712,7 @@
         "min": 40,
         "max": 60
       },
-      "range": 5,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16753,7 +16753,7 @@
         "min": 52,
         "max": 78
       },
-      "range": 6,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16794,7 +16794,7 @@
         "min": 66,
         "max": 96
       },
-      "range": 6,
+      "range": 10,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16835,7 +16835,7 @@
         "min": 84,
         "max": 120
       },
-      "range": 7,
+      "range": 11,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16876,7 +16876,7 @@
         "min": 104,
         "max": 150
       },
-      "range": 6,
+      "range": 12,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16917,7 +16917,7 @@
         "min": 24,
         "max": 36
       },
-      "range": 4,
+      "range": 7,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16958,7 +16958,7 @@
         "min": 30,
         "max": 45
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -16999,7 +16999,7 @@
         "min": 36,
         "max": 54
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17040,7 +17040,7 @@
         "min": 40,
         "max": 60
       },
-      "range": 5,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17081,7 +17081,7 @@
         "min": 52,
         "max": 78
       },
-      "range": 6,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17122,7 +17122,7 @@
         "min": 66,
         "max": 96
       },
-      "range": 6,
+      "range": 10,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17163,7 +17163,7 @@
         "min": 84,
         "max": 120
       },
-      "range": 7,
+      "range": 11,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17204,7 +17204,7 @@
         "min": 104,
         "max": 150
       },
-      "range": 6,
+      "range": 12,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17245,7 +17245,7 @@
         "min": 24,
         "max": 36
       },
-      "range": 4,
+      "range": 7,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17286,7 +17286,7 @@
         "min": 30,
         "max": 45
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17327,7 +17327,7 @@
         "min": 36,
         "max": 54
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17368,7 +17368,7 @@
         "min": 40,
         "max": 60
       },
-      "range": 5,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17409,7 +17409,7 @@
         "min": 52,
         "max": 78
       },
-      "range": 6,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17450,7 +17450,7 @@
         "min": 66,
         "max": 96
       },
-      "range": 6,
+      "range": 10,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17491,7 +17491,7 @@
         "min": 84,
         "max": 120
       },
-      "range": 7,
+      "range": 11,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17532,7 +17532,7 @@
         "min": 104,
         "max": 150
       },
-      "range": 6,
+      "range": 12,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17573,7 +17573,7 @@
         "min": 24,
         "max": 36
       },
-      "range": 4,
+      "range": 7,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17614,7 +17614,7 @@
         "min": 30,
         "max": 45
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17655,7 +17655,7 @@
         "min": 36,
         "max": 54
       },
-      "range": 5,
+      "range": 8,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17696,7 +17696,7 @@
         "min": 40,
         "max": 60
       },
-      "range": 5,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17737,7 +17737,7 @@
         "min": 52,
         "max": 78
       },
-      "range": 6,
+      "range": 9,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17778,7 +17778,7 @@
         "min": 66,
         "max": 96
       },
-      "range": 6,
+      "range": 10,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17819,7 +17819,7 @@
         "min": 84,
         "max": 120
       },
-      "range": 7,
+      "range": 11,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -17860,7 +17860,7 @@
         "min": 104,
         "max": 150
       },
-      "range": 6,
+      "range": 12,
       "spread": 45,
       "sniper": false,
       "apCost": 15,
@@ -37913,6 +37913,128 @@
         "type": "holo_barrier",
         "ttlRounds": 3
       }
+    },
+    {
+      "id": "rpg_inter",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.rpg_inter.name",
+      "descriptionKey": "item.rpg_inter.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/rpg_inter.png",
+      "price": 2600,
+      "weight": 6.5,
+      "level": 2,
+      "damage": {
+        "min": 30,
+        "max": 45
+      },
+      "range": 8,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 40,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 8,
+        "str": 7
+      },
+      "rarity": "uncommon",
+      "durability": 95,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "international"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "javelin_inter",
+      "type": "weapon",
+      "slot": "weapon",
+      "weaponCategory": "heavy",
+      "handsRequired": 2,
+      "nameKey": "item.javelin_inter.name",
+      "descriptionKey": "item.javelin_inter.desc",
+      "icon": "🚀",
+      "iconImage": "/assets/icons/equipment/javelin_inter.png",
+      "price": 26000,
+      "weight": 11,
+      "level": 7,
+      "damage": {
+        "min": 84,
+        "max": 120
+      },
+      "range": 11,
+      "spread": 45,
+      "sniper": false,
+      "apCost": 15,
+      "reloadAp": 7,
+      "pen": 85,
+      "charges": 1,
+      "ammoType": "rocket",
+      "burst": 1,
+      "requirements": {
+        "level": 19,
+        "str": 11
+      },
+      "rarity": "epic",
+      "durability": 120,
+      "tags": [
+        "firearm",
+        "heavy",
+        "rocket",
+        "launcher",
+        "international"
+      ],
+      "factionRep": 0
+    },
+    {
+      "id": "recipe_rpg_inter",
+      "type": "recipe",
+      "recipeId": "craft_rpg_inter",
+      "nameKey": "item.recipe_rpg_inter.name",
+      "descriptionKey": "item.recipe_rpg_inter.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 8
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_rpg_inter.png"
+    },
+    {
+      "id": "recipe_javelin_inter",
+      "type": "recipe",
+      "recipeId": "craft_javelin_inter",
+      "nameKey": "item.recipe_javelin_inter.name",
+      "descriptionKey": "item.recipe_javelin_inter.desc",
+      "icon": "📜",
+      "price": 1,
+      "weight": 0.1,
+      "rarity": "rare",
+      "requirements": {
+        "level": 19
+      },
+      "durability": 1,
+      "tags": [
+        "recipe",
+        "one_shot"
+      ],
+      "iconImage": "/assets/icons/loot/scroll_javelin_inter.png"
     }
   ]
 }

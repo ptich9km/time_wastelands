@@ -103,7 +103,7 @@ describe('v0.45 agent stock and production', () => {
 });
 
 describe('v0.45 faction and ambush safety', () => {
-  it('does not let an agent attack its own faction', () => {
+  it('does not let an agent attack its own faction and keeps civilians peaceful', () => {
     ensureAgentTick(db, gameData, 1_000, steady);
     const agents = listAgents(db);
     const first = agents.find((agent) => agent.factionId !== null)!;
@@ -113,6 +113,12 @@ describe('v0.45 faction and ambush safety', () => {
     expect(canAgentAttackAgent(first, first)).toBe(false);
     expect(canAgentAttackAgent(first, own)).toBe(false);
     expect(canAgentAttackAgent(first, foreign)).toBe(true);
+    // v1.72: two civilians never fight each other.
+    const civilianA = agents.find((agent) => agent.role === 'civilian')!;
+    const civilianB = agents.find(
+      (agent) => agent.role === 'civilian' && agent.id !== civilianA.id,
+    )!;
+    expect(canAgentAttackAgent(civilianA, civilianB)).toBe(false);
   });
 
   it('lets a high-level killer ambush a low-level character but keeps a cooldown', () => {
@@ -126,22 +132,23 @@ describe('v0.45 faction and ambush safety', () => {
     // unambiguous; other killers may otherwise pick the same character.
     for (const other of listAgents(db)) {
       if (
-        other.archetype === 'killer' &&
         other.id !== killer.id &&
-        other.locationId === killer.locationId
+        other.locationId === killer.locationId &&
+        (other.archetype === 'killer' || other.role === 'patrol')
       ) {
         other.deadAt = new Date().toISOString();
         saveAgent(db, other);
       }
     }
     addReputation(db, killer.factionId!, -40);
-    // No level band: a level-20 killer may jump a level-1 character.
-    const first = rollAgentAmbush(db, killer.locationId, () => 0, 1);
+    // v1.72: the level rule compares the leader with the player. A level-20
+    // leader may strike a level-1 character even without a pack.
+    const first = rollAgentAmbush(db, killer.locationId, () => 0, 1, 1, 1);
     expect(first).not.toBeNull();
     // ...but the same agent/character pair is cooled down.
-    expect(rollAgentAmbush(db, killer.locationId, () => 0, 1)).toBeNull();
+    expect(rollAgentAmbush(db, killer.locationId, () => 0, 1, 1, 1)).toBeNull();
     // A different character is not blocked by that pair's cooldown.
-    expect(rollAgentAmbush(db, killer.locationId, () => 0, 2)).not.toBeNull();
+    expect(rollAgentAmbush(db, killer.locationId, () => 0, 2, 1, 1)).not.toBeNull();
   });
 
   it('lets an outlaw ambush without reputation or a level check', () => {
@@ -152,7 +159,7 @@ describe('v0.45 faction and ambush safety', () => {
     expect(outlaw.aggression).toBeGreaterThanOrEqual(50);
     outlaw.level = 20;
     saveAgent(db, outlaw);
-    expect(rollAgentAmbush(db, outlaw.locationId, () => 0, 77)).not.toBeNull();
+    expect(rollAgentAmbush(db, outlaw.locationId, () => 0, 77, 1, 20)).not.toBeNull();
   });
 
   it('regenerates a wounded agent in a city', () => {

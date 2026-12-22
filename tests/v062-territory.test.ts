@@ -150,6 +150,8 @@ describe('v0.62 territory capture', () => {
     });
     expect(started.statusCode, started.body).toBe(201);
     const state = getBattle(db, started.json().battleId)!;
+    // v1.72: the city is taken only in the final siege room.
+    state.context.siegeRoom = (state.context.siegeRooms ?? 1) - 1;
     state.status = 'victory';
     for (const participant of state.participants) {
       if (participant.kind === 'mob') participant.hp = 0;

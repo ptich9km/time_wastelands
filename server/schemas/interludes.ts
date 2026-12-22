@@ -46,10 +46,26 @@ export const InterludeBattleSchema = z
     message: 'battle: нужен mobIds или patrolFaction',
   });
 
-export const InterludeEffectSchema = z
+export type InterludeBattle = z.infer<typeof InterludeBattleSchema>;
+
+export interface InterludeEffect {
+  money?: number;
+  resourcePercent?: number;
+  consumeItem?: string;
+  reputation?: { faction: string; amount: number };
+  heat?: number;
+  items: { itemId: string; qty: number }[];
+  openPoi: boolean;
+  loseOwnedLocation: boolean;
+  startQuest?: string;
+  battle?: InterludeBattle;
+  chance?: number;
+  chanceEffects: InterludeEffect[];
+}
+
+export const InterludeEffectSchema: z.ZodType<InterludeEffect> = z
   .object({
     money: z.number().int().optional(),
-    /** Share of every carried resource stack the world takes. */
     resourcePercent: z.number().min(0).max(100).optional(),
     /** A held item the answer spends before the effects apply. */
     consumeItem: IdSchema.optional(),
@@ -76,6 +92,13 @@ export const InterludeEffectSchema = z
     /** v0.65: the answer opens a real quest journal entry (radio follow-up). */
     startQuest: IdSchema.optional(),
     battle: InterludeBattleSchema.optional(),
+    /**
+     * v1.72: a surprise rider on the answer. The roll happens once on pick and
+     * adds the nested effects on a hit. The chance is never shown to the player
+     * — the card keeps its hidden weight.
+     */
+    chance: z.number().min(0).max(100).optional(),
+    chanceEffects: z.array(z.lazy(() => InterludeEffectSchema)).max(2).default([]),
   })
   .prefault({});
 
@@ -167,5 +190,4 @@ export type InterludeTemplate = z.infer<typeof InterludeTemplateSchema>;
 export type InterludeChoice = z.infer<typeof InterludeChoiceSchema>;
 export type InterludeConditions = z.infer<typeof InterludeConditionsSchema>;
 export type InterludeRequirement = z.infer<typeof InterludeRequirementSchema>;
-export type InterludeEffect = z.infer<typeof InterludeEffectSchema>;
 export type InterludesFile = z.infer<typeof InterludesFileSchema>;

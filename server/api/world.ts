@@ -82,6 +82,7 @@ import {
   agentTradeMode,
 } from '../game/world/nearby-roles';
 import { getEncounterModifiers } from '../game/world/encounter-modifiers';
+import { getActiveSiegeRun } from '../db/siege-repo';
 import {
   banditMonsterMassFightChance,
   buildTerritoryMassFightMobs,
@@ -143,6 +144,13 @@ function toMapLocation(
     activeControllerId,
     garrison: strategy?.garrison ?? 0,
     unrest: strategy?.unrest ?? 0,
+    // v1.72: an active city siege. The location screen offers the next room
+    // after a won wave and shows the room counter.
+    siege: (() => {
+      const run = getActiveSiegeRun(app.db);
+      if (!run || run.locationId !== loc.id) return null;
+      return { runId: run.id, room: run.currentRoom, rooms: run.rooms };
+    })(),
     freeCity: loc.freeCity,
     factionBase: loc.factionBase ?? null,
     contractBoard: loc.contractBoard,
@@ -399,8 +407,19 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
         (participant) =>
           participant.kind === 'player' && participant.refId === String(character.id),
       );
+      // v1.72: city sieges are visible as such and joinable even though the
+      // city is a safe zone; that is the one sanctioned fight in a town.
+      const siege = battle.context.siegeRunId !== undefined
+        ? {
+            runId: battle.context.siegeRunId,
+            room: battle.context.siegeRoom ?? 0,
+            rooms: battle.context.siegeRooms ?? 1,
+          }
+        : null;
       return {
         id: battle.id,
+        kind: siege ? 'siege' : 'battle',
+        siege,
         hostName:
           battle.participants.find(
             (participant) =>
@@ -976,6 +995,7 @@ export async function worldRoutes(app: FastifyInstance): Promise<void> {
             Math.random,
             character.id,
             encounterModifiers.raiderMultiplier * heatAmbushMultiplier(heat),
+            character.level,
           );
     if (agentAmbush && !getActiveBattleForParticipant(app.db, character.id)) {
       const lang: Lang = (body.lang ?? req.query.lang) === 'en' ? 'en' : 'ru';

@@ -142,7 +142,18 @@ export function pickLauncherForLevel(
     options.factionId && options.factionId !== 'neutral'
       ? candidates.filter((item) => item.tags.includes(`faction:${options.factionId}`))
       : [];
-  const pool = factionCandidates.length > 0 ? factionCandidates : candidates;
+  // v1.72: a factionless owner never gets a faction-tagged launcher. The
+  // international copies are the neutral supply line.
+  const international = candidates.filter((item) => item.tags.includes('international'));
+  const pool =
+    factionCandidates.length > 0
+      ? factionCandidates
+      : international.length > 0
+        ? international
+        : candidates.filter((item) => !item.tags.some((tag) => tag.startsWith('faction:')));
+  if (pool.length === 0) {
+    return factionCandidates[0] ?? null;
+  }
   return (
     [...pool].sort(
       (a, b) =>

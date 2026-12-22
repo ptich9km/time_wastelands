@@ -307,6 +307,23 @@ export async function attackGarrison(locationId) {
   return { status: res.status, data };
 }
 
+/**
+ * v1.72: opens the next city-siege room after a won wave.
+ * @param {string} locationId
+ */
+export async function nextSiegeRoom(locationId) {
+  const res = await fetch(
+    `/api/location/${encodeURIComponent(locationId)}/garrison/next`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    },
+  );
+  const data = await res.json().catch(() => null);
+  return { status: res.status, data };
+}
+
 // Stage 5d: battle actions and highlight sets.
 /**
  * @param {string | number} id

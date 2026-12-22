@@ -14,10 +14,33 @@ import {
   MOB_EXPLOSIVE_MAX_ACTIVE_PER_SIDE,
   MOB_EXPLOSIVE_MIN_DISTANCE,
   MOB_EXPLOSIVE_MIN_ROUND,
+  MOB_EXPLOSIVE_RADIUS,
   isLauncherItem,
   mobExplosiveActionCost,
   mobRocketReloadCost,
 } from './mob-munitions';
+
+/**
+ * v1.72: true when a blast centred on `center` would also catch a living bot of
+ * the caster's own side. NPC explosives now hurt teammates (the engine no
+ * longer filters them out), so the AI has to check the landing area before it
+ * fires or throws: a soldier does not shell its own squad.
+ */
+function blastHitsAllies(
+  state: BattleState,
+  mob: Participant,
+  center: HexCoord,
+  radius: number,
+): boolean {
+  const ownSide = sideOf(mob);
+  return state.participants.some(
+    (p) =>
+      p.id !== mob.id &&
+      p.hp > 0 &&
+      sideOf(p) === ownSide &&
+      hexDistance(p.hex, center) <= radius,
+  );
+}
 
 export type MobDecision =
   | { type: 'move'; to: HexCoord }
@@ -417,6 +440,11 @@ export function decideMobAction(params: {
         pendingAbilitiesOf(p).some((pending) => pending.explosive === true),
     ).length;
     if (activeExplosive < MOB_EXPLOSIVE_MAX_ACTIVE_PER_SIDE) {
+      // v1.72: never aim an explosive where a teammate stands in the blast.
+      // The engine no longer filters teammates out of explosions, so the AI
+      // has to choose a clean landing area or skip explosives this turn.
+      const explosiveOk = (center: HexCoord, radius: number): boolean =>
+        !blastHitsAllies(state, mob, center, radius);
       /** @param {HexCoord} firstHex @param {number} range */
       const spreadHex = (firstHex: HexCoord, range: number): HexCoord | null => {
         const candidates = hexNeighbors(firstHex).filter(
@@ -427,6 +455,8 @@ export function decideMobAction(params: {
             nb.r < mapHeight &&
             hexDistance(mob.hex, nb) <= range &&
             (nb.q !== firstHex.q || nb.r !== firstHex.r) &&
+            // v1.72: the second blast must not catch a teammate either.
+            explosiveOk(nb, MOB_EXPLOSIVE_RADIUS) &&
             hasProjectilePath({
               from: mob.hex,
               to: nb,
@@ -446,9 +476,11 @@ export function decideMobAction(params: {
       };
       const infinite = mob.munitions.infinite === true;
       const targetHex = { ...player.hex };
+      const targetClear = explosiveOk(targetHex, MOB_EXPLOSIVE_RADIUS);
 
       // Double rocket plan: shot + reload + shot (one rocket per tube).
       if (
+        targetClear &&
         launcherMob &&
         weaponItem &&
         weaponItem.type === 'weapon' &&
@@ -477,7 +509,7 @@ export function decideMobAction(params: {
 
       // Throwable plan: single or double when there are at least two charges
       // and enough AP (each throw uses its own apCost).
-      if ((mob.abilityCooldowns?.mob_throw ?? 0) <= 0) {
+      if (targetClear && (mob.abilityCooldowns?.mob_throw ?? 0) <= 0) {
         const entries: Array<{ item: Item & { type: 'throwable' }; available: number }> = [];
         for (const [itemId, qty] of Object.entries(mob.munitions.throwables ?? {})) {
           if (qty <= 0) continue;

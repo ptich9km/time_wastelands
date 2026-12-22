@@ -29,6 +29,7 @@ import { canFitEntries, filterEntriesWithReserved } from '../items/capacity';
 import { getSyncStatus, markSynced } from '../../db/battle-repo';
 import { contextCharacterId, runWithCharacter } from '../../db/context';
 import { applyGarrisonDefeat, applyGarrisonVictory } from '../world/garrison';
+import { advanceSiegeRoom, finishSiegeRun } from '../../db/siege-repo';
 import { recordCapture } from '../world/territory';
 import {
   advanceExpeditionRun,
@@ -1066,13 +1067,34 @@ function syncAfterBattleInternal(
         );
       }
       if (state.context.garrisonLocationId) {
+        const siegeRunId = state.context.siegeRunId;
+        let settleCapture = true;
+        if (siegeRunId !== undefined) {
+          const siegeRoom = state.context.siegeRoom ?? 0;
+          const siegeRooms = state.context.siegeRooms ?? 1;
+          if (siegeRoom < siegeRooms - 1) {
+            // Not the final room: the city holds. The run advances, and the
+            // capture is settled only after the last wave. Loot, XP and HP
+            // still settle normally below.
+            advanceSiegeRoom(db, siegeRunId);
+            settleCapture = false;
+            log(
+              t('ui.siege.room_cleared', lang, {
+                room: siegeRoom + 1,
+                total: siegeRooms,
+              }),
+            );
+          } else {
+            // Final room: mark the run completed before the capture pipeline
+            // so a repeated sync cannot pay twice.
+            finishSiegeRun(db, siegeRunId, 'completed');
+            log(t('ui.siege.captain_done', lang));
+          }
+        }
         const previousController = state.context.garrisonControllerId ?? null;
-        const captured = applyGarrisonVictory(
-          db,
-          world,
-          state,
-          character.faction_id ?? null,
-        );
+        const captured = settleCapture
+          ? applyGarrisonVictory(db, world, state, character.faction_id ?? null)
+          : null;
         // v0.89: a captured mine/resource site or city damages the previous
         // controller's prosperity.
         if (
@@ -1392,6 +1414,11 @@ function syncAfterBattleInternal(
       }
       if (state.context.garrisonLocationId) {
         applyGarrisonDefeat(db, world, state);
+        // v1.72: a lost siege ends the run; the run is retried from scratch.
+        if (state.context.siegeRunId !== undefined) {
+          finishSiegeRun(db, state.context.siegeRunId, 'failed');
+          log(t('ui.siege.failed', lang));
+        }
       }
       if (state.context.expeditionRunId !== undefined) {
         failExpeditionRun(db, state.context.expeditionRunId);

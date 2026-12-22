@@ -162,9 +162,9 @@ describe('v0.95 raider encounter modifiers', () => {
     )!;
     for (const other of listAgents(db)) {
       if (
-        other.archetype === 'killer' &&
         other.id !== killer.id &&
-        other.locationId === killer.locationId
+        other.locationId === killer.locationId &&
+        (other.archetype === 'killer' || other.role === 'patrol')
       ) {
         other.deadAt = new Date().toISOString();
         saveAgent(db, other);

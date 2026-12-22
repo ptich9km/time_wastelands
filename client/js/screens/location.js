@@ -18,6 +18,7 @@ import {
   enterDungeon,
   attackCaravan,
   attackGarrison,
+  nextSiegeRoom,
   joinBattle,
   searchPoi,
   getActivities,
@@ -110,6 +111,7 @@ import { shouldShowStartOnboarding } from './onboarding.js';
  * @property {string | null} [controllingFaction]
  * @property {string | null} [activeControllerId]
  * @property {number} [garrison]
+ * @property {{ runId: number, room: number, rooms: number } | null} [siege]
  * @property {boolean} [isCurrent]
  * @property {boolean} [freeCity]
  * @property {CaravanView[]} [caravans]
@@ -951,6 +953,59 @@ export function renderLocation(root, locationId, options) {
     document.body.append(overlay);
   }
 
+  // v1.72: sieging a city is a chain of fights against the whole population,
+  // so the button opens a confirmation instead of starting the war on a stray
+  // click. The dialog mirrors the teleport modal.
+  function askSiegeConfirmation() {
+    const overlay = document.createElement('div');
+    overlay.className = 'npc-dialog-overlay siege-confirm-overlay';
+    const dialog = document.createElement('div');
+    dialog.className = 'npc-dialog siege-confirm-dialog';
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    const title = document.createElement('h3');
+    title.className = 'npc-dialog-title';
+    title.textContent = t('ui.siege.confirm_title');
+    const question = document.createElement('p');
+    question.className = 'npc-dialog-line';
+    question.textContent = t('ui.siege.confirm_question');
+    const modalError = document.createElement('p');
+    modalError.className = 'inline-error';
+    const actions = document.createElement('div');
+    actions.className = 'npc-dialog-actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'btn btn-secondary siege-confirm-cancel';
+    cancel.textContent = t('ui.siege.confirm_cancel');
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'btn btn-danger siege-confirm-go';
+    go.textContent = t('ui.siege.confirm_yes');
+    const close = () => overlay.remove();
+    cancel.addEventListener('click', close);
+    go.addEventListener('click', async () => {
+      go.disabled = true;
+      cancel.disabled = true;
+      modalError.textContent = '';
+      const started = await attackLocalGarrison(true);
+      if (started) {
+        close();
+        return;
+      }
+      go.disabled = false;
+      cancel.disabled = false;
+      modalError.textContent = errorEl.textContent || t('ui.siege.failed');
+    });
+    actions.append(cancel, go);
+    dialog.append(title, question, modalError, actions);
+    overlay.append(dialog);
+    overlay.addEventListener('click', (event) => {
+      if (event.target === overlay) close();
+    });
+    document.body.append(overlay);
+    go.focus?.();
+  }
+
   function renderActions() {
     actionsEl.replaceChildren();
     stripEl?.replaceChildren();
@@ -1098,32 +1153,6 @@ export function renderLocation(root, locationId, options) {
     const fullHp = me.hp_current >= me.hp_max;
     /** @type {HTMLButtonElement[]} */
     let recoveryActions = [];
-
-    // v0.48: the local strategic garrison can be assaulted. The button is
-    // shown even for a hostile high-level garrison; the server decides whether
-    // the character has a valid faction and available battle slot.
-    const garrisonController =
-      loc.activeControllerId ?? loc.controllingFaction;
-    if (
-      loc.isCurrent &&
-      options.onBattle &&
-      Number(loc.garrison) > 0
-    ) {
-      const sameFaction =
-        Boolean(garrisonController) && me.faction_id === garrisonController;
-      const garrisonBtn = makeButton(
-        garrisonController
-          ? t('ui.location.button.garrison')
-          : t('ui.location.button.claim'),
-        busy || sameFaction,
-        () => attackLocalGarrison(),
-        'garrison',
-      );
-      if (sameFaction) garrisonBtn.title = t('ui.location.error.own_faction');
-      garrisonBtn.classList.remove('btn-secondary');
-      garrisonBtn.classList.add('btn-danger', 'garrison-open-btn');
-      placeAction(garrisonBtn);
-    }
 
     if (loc.type === 'city') {
       // Recovery services stay visible (the texture/disabled treatment is
@@ -1355,6 +1384,49 @@ export function renderLocation(root, locationId, options) {
     }
 
     if (fullHp) recoveryActions.forEach(placeAction);
+
+    // v1.72: the city siege lives at the end of the action strip and asks for
+    // confirmation, so a stray click cannot start a war against a whole city.
+    // It is shown for cities only; a road garrison keeps the old single battle.
+    const garrisonController =
+      loc.activeControllerId ?? loc.controllingFaction;
+    if (loc.isCurrent && options.onBattle && loc.siege) {
+      // An active run: offer the next wave instead of a fresh siege.
+      const siegeBtn = makeButton(
+        t('ui.siege.room', {
+          room: Number(loc.siege.room) + 1,
+          total: Number(loc.siege.rooms),
+        }),
+        busy,
+        () => continueSiege(),
+        'garrison',
+      );
+      siegeBtn.classList.add('garrison-open-btn', 'btn-danger');
+      placeAction(siegeBtn);
+    } else if (
+      loc.isCurrent &&
+      options.onBattle &&
+      Number(loc.garrison) > 0
+    ) {
+      const sameFaction =
+        Boolean(garrisonController) && me.faction_id === garrisonController;
+      const isCity = loc.type === 'city';
+      const garrisonBtn = makeButton(
+        isCity
+          ? t('ui.siege.button')
+          : garrisonController
+            ? t('ui.location.button.garrison')
+            : t('ui.location.button.claim'),
+        busy || sameFaction,
+        () => (isCity ? askSiegeConfirmation() : attackLocalGarrison()),
+        isCity ? 'garrison' : 'garrison',
+      );
+      if (sameFaction) garrisonBtn.title = t('ui.location.error.own_faction');
+      garrisonBtn.classList.add('garrison-open-btn');
+      if (isCity) garrisonBtn.classList.add('btn-danger');
+      placeAction(garrisonBtn);
+    }
+
     if (stripEl) {
       stripEl.hidden = stripEl.children.length === 0;
       stageEl?.classList.toggle('has-actions', stripEl.children.length > 0);
@@ -2006,9 +2078,29 @@ export function renderLocation(root, locationId, options) {
     renderActions();
   }
 
-  async function attackLocalGarrison() {
+  async function continueSiege() {
     const loc = currentLoc;
-    if (busy || !options.onBattle || !loc) return;
+    if (busy || !options.onBattle || !loc) return false;
+    busy = true;
+    errorEl.textContent = '';
+    renderActions();
+    const { status, data } = await nextSiegeRoom(loc.id).catch(() => ({
+      status: 0,
+      data: null,
+    }));
+    busy = false;
+    if (status === 201 && data?.battleId) {
+      options.onBattle(data.battleId);
+      return true;
+    }
+    errorEl.textContent = describeError(data);
+    renderActions();
+    return false;
+  }
+
+  async function attackLocalGarrison(confirm = false) {
+    const loc = currentLoc;
+    if (busy || !options.onBattle || !loc) return false;
     busy = true;
     errorEl.textContent = '';
     messageEl.textContent = '';
@@ -2020,10 +2112,11 @@ export function renderLocation(root, locationId, options) {
     busy = false;
     if (status === 201 && data?.battleId) {
       options.onBattle(data.battleId);
-      return;
+      return true;
     }
     errorEl.textContent = describeError(data);
     renderActions();
+    return false;
   }
 
   (async () => {
@@ -2255,9 +2348,17 @@ export function renderLocation(root, locationId, options) {
         panel.className = 'panel location-battle';
         const hostLine = document.createElement('p');
         hostLine.className = 'location-battle-host';
-        hostLine.textContent = t('ui.location.battle.host', {
+        // v1.72: a city siege is shown as such and can be joined by other LAN
+        // players on either side.
+        const siegeLabel = battle.kind === 'siege' && battle.siege
+          ? `${t('ui.siege.button')} · ${t('ui.siege.room', {
+              room: Number(battle.siege.room) + 1,
+              total: Number(battle.siege.rooms),
+            })} · `
+          : '';
+        hostLine.textContent = `${siegeLabel}${t('ui.location.battle.host', {
           name: battle.hostName || '—',
-        });
+        })}`;
         const roster = document.createElement('div');
         roster.className = 'location-battle-roster';
         for (const participant of battle.participants) {

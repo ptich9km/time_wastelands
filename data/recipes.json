@@ -21999,6 +21999,60 @@
       },
       "craftTime": 0,
       "starter": false
+    },
+    {
+      "id": "craft_rpg_inter",
+      "nameKey": "recipe.craft_rpg_inter.name",
+      "descriptionKey": "recipe.craft_rpg_inter.desc",
+      "requirements": {
+        "level": 8
+      },
+      "inputs": [
+        {
+          "itemId": "heavy_alloy",
+          "qty": 1
+        },
+        {
+          "itemId": "steel_ingot",
+          "qty": 1
+        },
+        {
+          "itemId": "polymer",
+          "qty": 1
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "rpg_inter",
+        "qty": 1
+      },
+      "craftTime": 0
+    },
+    {
+      "id": "craft_javelin_inter",
+      "nameKey": "recipe.craft_javelin_inter.name",
+      "descriptionKey": "recipe.craft_javelin_inter.desc",
+      "requirements": {
+        "level": 19
+      },
+      "inputs": [
+        {
+          "itemId": "heavy_alloy",
+          "qty": 13
+        },
+        {
+          "itemId": "scrap_metal",
+          "qty": 2
+        }
+      ],
+      "output": {
+        "itemId": "javelin_inter",
+        "qty": 1
+      },
+      "craftTime": 0
     }
   ]
 }

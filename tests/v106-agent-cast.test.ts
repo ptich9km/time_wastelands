@@ -83,8 +83,11 @@ describe('v1.06 default agent cast', () => {
     saveAgent(db, first);
     ensureAgentTick(db, gameData, 1_000, () => 0.9);
     ensureAgentTick(db, gameData, 1_000 + AGENT_TICK_MS + 1, () => 0.9);
+    // v1.72: the tick also seeds the 64 faction patrols; the original cast
+    // stays at AGENT_COUNT non-patrol bots.
     const agents = listAgents(db);
-    expect(agents).toHaveLength(125);
+    expect(agents.filter((agent) => agent.role !== 'patrol')).toHaveLength(125);
+    expect(agents.filter((agent) => agent.role === 'patrol')).toHaveLength(64);
     for (const agent of agents) {
       expect(agent.deadAt).toBeNull();
       expect(agent.hp).toBe(agent.hpMax);

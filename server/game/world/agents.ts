@@ -19,6 +19,7 @@ import {
   listAliveAgentsInLocation,
   saveAgent,
   type AgentArchetype,
+  type AgentRole,
   type WorldAgent,
 } from '../../db/agent-repo';
 import { npcEndForLevel, npcHpBonus } from '../entities/npc-stats';
@@ -51,6 +52,7 @@ import {
 } from './nearby-trade';
 import { heatPackBonus } from './agent-heat';
 import { deriveMobMunitions } from '../battle/mob-munitions';
+import { MOB_LAUNCHER_MIN_LEVEL, pickLauncherForLevel } from '../battle/mob-munitions';
 import { pruneMetricEvents, recordMetricEvent } from './agent-metrics';
 import { expireBounties, isBountyHunterFor } from './agent-bounty';
 
@@ -60,7 +62,15 @@ export const AGENT_TICK_MS = 60_000;
 export const ADVANCED_LEVEL = 10;
 // v0.45: levelUp already allows level 22; the old cap of 20 made 21-22 dead.
 export const AGENT_LEVEL_CAP = 22;
-export const AGENT_COUNT = 125;
+  export const AGENT_COUNT = 125;
+// v1.72: 64 faction patrol bots (4 factions x 4 groups x 4 bots). They guard
+// faction territory, one group per location; the first group of every faction
+// stays in its capital or one step away so it is always close enough to
+// reinforce a city siege.
+export const FACTION_PATROL_TOTAL = 64;
+const FACTION_PATROL_GROUPS = 4;
+const FACTION_PATROL_GROUP_SIZE = 4;
+const FACTION_PATROL_IDS = ['soviet', 'usa', 'europe', 'china'];
 const META_KEY = 'world_agents_tick_at';
 const HOSTILE_REPUTATION = -20;
 const AMBUSH_CHANCE = 0.35;
@@ -175,6 +185,50 @@ const ARCHETYPES: AgentArchetype[] = [
   ...Array<AgentArchetype>(75).fill('killer'),
 ];
 
+// v1.72: the cast is 10% faction loyalists and 90% civilians. A civilian has
+// no faction and does not fight other civilians; the loyalist minority holds
+// the faction towns (traders, veterans, guards). Twelve citizen slots plus the
+// producer archetype make the 13 faction bots out of 125.
+export const FACTION_CITIZEN_SLOTS = 13;
+
+/**
+ * Role for the i-th seeded bot. Producers are always faction traders because
+ * they supply the faction shelf. The killer block (index 50..124) donates
+ * three faction veterans. Everyone else is a civilian.
+ */
+export function seededAgentRole(index: number, archetype: AgentArchetype): AgentRole {
+  if (archetype === 'producer') return 'trader';
+  if (archetype === 'killer') {
+    // Killer block starts at index 50 (10 producers + 40 miners). The first
+    // three killers are faction veterans; everyone else is a civilian corsar.
+    const killerSlot = index - KILLER_BLOCK_START;
+    if (killerSlot >= 0 && killerSlot < FACTION_VETERAN_SLOTS) return 'veteran';
+  }
+  return 'civilian';
+}
+
+/** Index of the first killer archetype in the seeded cast. */
+export const KILLER_BLOCK_START = 50;
+/** Three faction killers out of the killer block. */
+export const FACTION_VETERAN_SLOTS = 3;
+
+/**
+ * Faction bots keep a controller; civilians stay factionless. A faction citizen
+ * whose home city is neutral (zarya) cannot belong to anyone, so it borrows the
+ * nearest faction from the faction city ring instead of becoming a civilian:
+ * the city itself stays neutral, the person is still a faction member working
+ * there.
+ */
+export function seededAgentFaction(
+  role: AgentRole,
+  homeController: string | null | undefined,
+  fallbackFactions: string[] = [],
+): string | null {
+  if (role === 'civilian' || role === 'patrol') return null;
+  if (homeController) return homeController;
+  return fallbackFactions[0] ?? null;
+}
+
 /** Mulberry32: the world tick must not consume the shared battle RNG. */
 function tickRng(seed: number): () => number {
   let state = seed >>> 0;
@@ -232,6 +286,9 @@ export function agentCanOwnItem(agent: WorldAgent, item: Item): boolean {
 /** Faction members do not attack their own; neutrals may still fight neutrals. */
 export function canAgentAttackAgent(attacker: WorldAgent, target: WorldAgent): boolean {
   if (attacker.id === target.id) return false;
+  // v1.72: civilians are not at war with each other. They only turn on faction
+  // bots and on the player; otherwise 90% neutral cast would fight itself.
+  if (attacker.role === 'civilian' && target.role === 'civilian') return false;
   if (attacker.factionId !== null && target.factionId === attacker.factionId) {
     return false;
   }
@@ -418,6 +475,11 @@ export function ensureAgents(
   const used = new Set(usedRows.map((row) => row.name_key));
   const cities = gameData.world.locations.filter((location) => location.type === 'city');
   const homes = cities.length > 0 ? cities : gameData.world.locations.slice(0, 1);
+  // Faction citizens in the neutral city borrow the first territorial faction
+  // from the faction-city ring, so the 13-slot faction minority stays intact.
+  const factionRing = cities
+    .map((location) => location.controllingFaction)
+    .filter((id): id is string => Boolean(id));
   const apply = db.transaction(() => {
     for (let i = 0; i < AGENT_COUNT; i += 1) {
       const nameKey = NAME_KEYS[i];
@@ -438,24 +500,30 @@ export function ensureAgents(
       }
       level = Math.max(1, Math.min(22, level));
       const archetype = ARCHETYPES[i % ARCHETYPES.length];
-      // v0.46: some killers are outlaws (no faction). They ignore the player's
-      // level and reputation, like TZ corsairs; faction killers still need a
-      // hostile standing.
-      const outlaw = archetype === 'killer' && i % 2 === 0;
+      // v1.72: the old cast gave almost everyone the home city faction. Roles
+      // now decide loyalty: only the 13 faction citizens belong to a faction,
+      // everyone else is a neutral civilian (and civilians do not hunt each
+      // other). The old outlaw/aggression split is gone with it.
+      const role = seededAgentRole(i, archetype);
+      const factionId = seededAgentFaction(role, home.controllingFaction, factionRing);
       const agentId = insertAgent(db, {
         nameKey,
         profession: PROFESSIONS[i % PROFESSIONS.length],
         archetype,
+        role,
         level,
         xp: 0,
         hp: hpFor(level),
         hpMax: hpFor(level),
         locationId: home.id,
         homeId: home.id,
-        factionId: outlaw ? null : home.controllingFaction ?? null,
+        factionId,
         wealth: level * 40,
         gearTier: Math.min(8, Math.max(1, Math.ceil(level / 3))),
-        aggression: outlaw ? 70 : archetype === 'killer' ? 40 : 5,
+        // Civilians are peaceful with each other, but a civilian killer is
+        // still a corsair: it jumps the player once its aggression is high
+        // enough (killed bots gain aggression), and guards stay defensive.
+        aggression: archetype === 'killer' ? KILLER_AGGRESSION_THRESHOLD + 20 : role === 'guard' ? 30 : 5,
         stamina: 100,
         deadAt: null,
         respawnAt: null,
@@ -463,6 +531,101 @@ export function ensureAgents(
         outlawUntil: null,
       });
       seedAgentStock(db, agentId, archetype);
+    }
+  });
+  apply();
+}
+
+/**
+ * v1.72: seeds the 64 faction patrol bots. Each faction owns four groups of
+ * four bots. Group 0 sits in the faction capital, group 1 in a location one
+ * step away, and the remaining groups guard neighbouring faction territory.
+ * Patrol names reuse the agent name slots with a suffix so the i18n keys stay
+ * bounded.
+ */
+export function ensureFactionPatrols(
+  db: Database.Database,
+  gameData: GameData,
+  rng: () => number = Math.random,
+): void {
+  const existing = db
+    .prepare("SELECT COUNT(*) AS c FROM world_agents WHERE role = 'patrol'")
+    .get() as { c: number } | undefined;
+  if ((existing?.c ?? 0) >= FACTION_PATROL_TOTAL) return;
+
+  const byId = new Map(gameData.world.locations.map((loc) => [loc.id, loc]));
+  const homesByFaction = new Map<string, string[]>();
+  for (const factionId of FACTION_PATROL_IDS) {
+    const base = gameData.world.locations.find((loc) => loc.factionBase === factionId);
+    if (!base) continue;
+    // Distance map from the capital; group g gets the g-th nearest location.
+    const distance = new Map<string, number>([[base.id, 0]]);
+    const queue: string[] = [base.id];
+    while (queue.length > 0) {
+      const id = queue.shift()!;
+      const current = byId.get(id);
+      if (!current) continue;
+      for (const edge of current.connections) {
+        if (distance.has(edge.to)) continue;
+        distance.set(edge.to, (distance.get(id) ?? 0) + 1);
+        queue.push(edge.to);
+      }
+    }
+    const sorted = [...distance.entries()]
+      .filter(([id]) => id === base.id || byId.get(id)?.controllingFaction === factionId)
+      .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
+      .map(([id]) => id);
+    homesByFaction.set(factionId, sorted.length > 0 ? sorted : [base.id]);
+  }
+
+  const usedRows = db
+    .prepare("SELECT name_key FROM world_agents WHERE role = 'patrol'")
+    .all() as { name_key: string }[];
+  const used = new Set(usedRows.map((row) => row.name_key));
+  const apply = db.transaction(() => {
+    let slot = 0;
+    for (const factionId of FACTION_PATROL_IDS) {
+      const homes = homesByFaction.get(factionId) ?? [];
+      for (let group = 0; group < FACTION_PATROL_GROUPS; group += 1) {
+        const homeId = homes[group % homes.length];
+        const home = byId.get(homeId);
+        if (!home) continue;
+        for (let member = 0; member < FACTION_PATROL_GROUP_SIZE; member += 1) {
+          slot += 1;
+          const nameKey = `agent.patrol_${slot}.name`;
+          if (used.has(nameKey)) continue;
+          const [min, max] = home.levelRange;
+          // Patrol levels spread from the home band; the group leader (member
+          // 0) is a little stronger so a group always has a captain.
+          const base = Math.max(1, Math.min(22, Math.round((min + max) / 2)));
+          const level = Math.max(
+            1,
+            Math.min(22, base + (member === 0 ? 2 : 0) + Math.floor(rng() * 3) - 1),
+          );
+          const agentId = insertAgent(db, {
+            nameKey,
+            profession: 'mercenary',
+            archetype: 'killer',
+            role: 'patrol',
+            level,
+            xp: 0,
+            hp: hpFor(level),
+            hpMax: hpFor(level),
+            locationId: home.id,
+            homeId: home.id,
+            factionId,
+            wealth: level * 40,
+            gearTier: Math.min(8, Math.max(1, Math.ceil(level / 3))),
+            aggression: 40,
+            stamina: 100,
+            deadAt: null,
+            respawnAt: null,
+            lastTickAt: null,
+            outlawUntil: null,
+          });
+          seedAgentStock(db, agentId, 'killer');
+        }
+      }
     }
   });
   apply();
@@ -1284,6 +1447,7 @@ export function ensureAgentTick(
   // engine made travel/encounter tests non-deterministic.
   const random = rng ?? tickRng(now);
   ensureAgents(db, gameData, random);
+  ensureFactionPatrols(db, gameData, random);
   const apply = db.transaction(() => {
     // Cleanup: older ticks could leak the service `gm_backpack` into a shop as
     // a producer lot. Service items are not part of the simulated economy.
@@ -1339,6 +1503,19 @@ function agentWeapon(agent: WorldAgent, items: Item[]): Item | null {
       agentCanOwnItem(agent, item),
   );
   if (candidates.length === 0) return null;
+  // v1.72: roughly a fifth of high-level fighters carry a launcher. The roll is
+  // deterministic per agent so the same bot always shows the same gun.
+  if (agent.level >= MOB_LAUNCHER_MIN_LEVEL) {
+    const seed = (agent.id * 2654435761) >>> 0;
+    const launcherChance = agent.role === 'patrol' ? 0.35 : 0.18;
+    if ((seed % 1000) / 1000 < launcherChance) {
+      const launcher = pickLauncherForLevel(items, agent.level, {
+        factionId: null,
+        maxStr: agentStatsFor(agent).str,
+      });
+      if (launcher) return launcher;
+    }
+  }
   // Deterministic best allowed weapon: prefer the highest tier, then damage.
   return [...candidates].sort((a, b) => {
     const tierA = (a as { level?: number }).level ?? 1;
@@ -1347,6 +1524,27 @@ function agentWeapon(agent: WorldAgent, items: Item[]): Item | null {
     const damageB = b.type === 'weapon' ? b.damage.min + b.damage.max : 0;
     return tierB - tierA || damageB - damageA || a.id.localeCompare(b.id);
   })[0]!;
+}
+
+/** Shared agent stats block so weapon and mob builders stay in sync. */
+function agentStatsFor(agent: WorldAgent): {
+  str: number;
+  agi: number;
+  int: number;
+  end: number;
+  per: number;
+  intel: number;
+} {
+  const role =
+    agent.archetype === 'killer' ? 'brute' : agent.archetype === 'producer' ? 'fragile' : 'normal';
+  return {
+    str: 5 + Math.floor(agent.level / 2),
+    agi: 4 + Math.floor(agent.level / 2),
+    int: 3 + Math.floor(agent.level / 3),
+    end: npcEndForLevel(agent.level, role),
+    per: 4 + Math.floor(agent.level / 2),
+    intel: 2 + Math.floor(agent.level / 3),
+  };
 }
 
 /** Battle definition for an agent. The engine resolves mobs by `refId`. */
@@ -1364,7 +1562,11 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
     weapon && weapon.type === 'weapon' && weapon.ammoType
       ? `ammo_${weapon.ammoType}`
       : 'ammo_light';
-  const ammoQty = 2 + Math.floor(agent.level / 4);
+  // v1.72: a launcher fires rockets, so its guaranteed loot is the rocket
+  // round it actually spent, not a light cartridge.
+  const roundsPerPack = weapon && weapon.type === 'weapon' ? weapon.charges ?? 1 : 1;
+  const ammoQty = (2 + Math.floor(agent.level / 4)) * roundsPerPack;
+  const stats = agentStatsFor(agent);
   const medkitQty = 1 + Math.floor(agent.level / 7);
   const tag = agent.factionId ? `faction:${agent.factionId}` : 'neutral';
   const munitions = deriveMobMunitions({
@@ -1405,14 +1607,7 @@ export function agentToMob(agent: WorldAgent, items: Item[] = []): Mob {
       weaponId: weapon?.id ?? null,
       armor,
     },
-    stats: {
-      str: 5 + Math.floor(agent.level / 2),
-      agi: 4 + Math.floor(agent.level / 2),
-      int: 3 + Math.floor(agent.level / 3),
-      end,
-      per: 4 + Math.floor(agent.level / 2),
-      intel: 2 + Math.floor(agent.level / 3),
-    },
+    stats,
     attack: {
       min: weaponDamage.min,
       max: weaponDamage.max,
@@ -1614,6 +1809,17 @@ export function agentBattlePack(
   const mates = listAliveAgentsInLocation(db, leader.locationId).filter(
     (entry) => entry.id !== leader.id,
   );
+  if (leader.role === 'patrol') {
+    // A patrol group always fights whole: the leader plus every other living
+    // patrol member from the same faction.
+    pack.push(
+      ...mates.filter(
+        (entry) =>
+          entry.role === 'patrol' && entry.factionId === leader.factionId,
+      ),
+    );
+    return pack;
+  }
   if (leader.archetype === 'miner') {
     pack.push(...mates.filter((entry) => entry.archetype === 'miner').slice(0, 2));
   } else if (leader.archetype === 'killer') {
@@ -1625,11 +1831,20 @@ export function agentBattlePack(
   return pack;
 }
 
+/** Pack size used by the v1.72 ambush level rule (checks the leader only). */
+export function agentAmbushPackSize(db: Database.Database, leader: WorldAgent): number {
+  return agentBattlePack(db, leader, 0).length;
+}
+
 /**
- * A hostile killer may jump the player on arrival at a location. v0.45 keeps
- * only the per-agent/per-character cooldown: like TZ and X4, a corsair does not
- * check the player's level, so a level 1 character can meet a level 20 hunter.
- * v1.19: active guild bounty hunters are always hostile and preferred.
+ * A hostile killer may jump the player on arrival at a location. v1.19: guild
+ * bounty hunters are always hostile and preferred.
+ *
+ * v1.72 level rule: a leader at or above the player's level may strike alone
+ * (a lone corsar, killer or bandit is a real threat). A weaker leader only
+ * attacks with a pack of at least two. The comparison uses the leader level,
+ * not the average, so the captain decides. `characterLevel` is optional so
+ * old call sites keep the old behaviour; production travel passes it.
  */
 export function rollAgentAmbush(
   db: Database.Database,
@@ -1637,10 +1852,11 @@ export function rollAgentAmbush(
   rng: () => number = Math.random,
   characterId?: number,
   chanceMultiplier = 1,
+  characterLevel?: number,
 ): WorldAgent | null {
   const now = Date.now();
   const killers = listAliveAgentsInLocation(db, locationId).filter((agent) => {
-    if (agent.archetype !== 'killer') return false;
+    if (agent.archetype !== 'killer' && agent.role !== 'patrol') return false;
     const bountyHunter =
       characterId !== undefined && isBountyHunterFor(db, agent.id, characterId, now);
     const hostile =
@@ -1657,6 +1873,18 @@ export function rollAgentAmbush(
     ? []
     : killers.filter((agent) => isBountyHunterFor(db, agent.id, characterId, now));
   const pool = bountyHunters.length > 0 ? bountyHunters : killers;
+  // The level rule is only enforced when the caller knows the player level; a
+  // weaker leader without a mate never starts the fight on its own.
+  if (characterLevel !== undefined) {
+    const eligible = pool.filter((leader) => {
+      if (leader.level >= characterLevel) return true;
+      return agentAmbushPackSize(db, leader) >= 2;
+    });
+    if (eligible.length === 0) return null;
+    const picked = eligible[Math.floor(rng() * eligible.length)] ?? eligible[0]!;
+    metaSet(db, ambushCooldownKey(picked.id, characterId), String(now));
+    return picked;
+  }
   const picked = pool[Math.floor(rng() * pool.length)] ?? pool[0];
   metaSet(db, ambushCooldownKey(picked.id, characterId), String(now));
   return picked;

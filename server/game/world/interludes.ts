@@ -565,8 +565,11 @@ export function applyInterludeChoice(params: {
   event: PlayerEvent;
   choiceId: string;
   now?: number;
+  /** Injected so tests can force or forbid the hidden chance rider. */
+  rng?: () => number;
 }): { ok: true; resolution: InterludeResolution } | { ok: false; error: InterludeChoiceError } {
   const { db, gameData, event, choiceId } = params;
+  const rng = params.rng ?? Math.random;
   const now = params.now ?? Date.now();
   const nowIso = new Date(now).toISOString();
   const character = getCharacter(db, params.character.id);
@@ -679,6 +682,45 @@ export function applyInterludeChoice(params: {
     report.questStarted = started.ok;
   }
 
+  // v1.72: a hidden rider on the answer. Pick one chance effect and apply its
+  // plain fields; the roll is not surfaced to the player by design.
+  let riderBattle: { mobIds: string[]; packSize: number } | null = null;
+  if (effect.chance !== undefined && effect.chanceEffects.length > 0) {
+    if (rng() * 100 < effect.chance) {
+      const rider = effect.chanceEffects[0]!;
+      if (rider.money) {
+        const fresh = getCharacter(db, character.id);
+        if (fresh) {
+          updateCharacter(db, { id: fresh.id, money: Math.max(0, fresh.money + rider.money) });
+        }
+      }
+      if (rider.items.length > 0) {
+        const fit = canFitEntries(db, rider.items, gameData.items.items);
+        if (fit.ok) {
+          for (const entry of rider.items) {
+            const item = gameData.items.items.find((c) => c.id === entry.itemId);
+            const unique =
+              item?.type === 'weapon' || item?.type === 'armor' || item?.type === 'backpack';
+            addItem(db, entry.itemId, entry.qty, null, [], Boolean(unique));
+            report.items.push(entry);
+          }
+        }
+      }
+      if (rider.reputation) {
+        const factionId = resolveFactionRef(rider.reputation.faction, context);
+        if (factionId) {
+          addReputation(db, factionId, rider.reputation.amount);
+          report.reputation.push({ factionId, amount: rider.reputation.amount });
+        }
+      }
+      if (rider.heat) {
+        const factionId = context.controllerId ?? context.ownTerritorialFactionId;
+        if (factionId) addHeat(db, factionId, rider.heat);
+      }
+      riderBattle = battleSpecForChoice(rider, context);
+    }
+  }
+
   const resolved = resolveInterlude(
     db,
     event.id,
@@ -695,7 +737,8 @@ export function applyInterludeChoice(params: {
       choice,
       resultKey: `interlude.${template.id}.${choice.id}.result`,
       report,
-      battle,
+      // v1.72: the hidden rider may turn the answer into a fight.
+      battle: riderBattle ?? battle,
     },
   };
 }

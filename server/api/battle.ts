@@ -292,7 +292,12 @@ export async function battleRoutes(app: FastifyInstance): Promise<void> {
     if (character.location_id !== state.context.locationId) {
       return reply.status(400).send({ error: 'not_in_location' });
     }
-    if (isSafeZoneLocation(app.gameData, state.context.locationId)) {
+    if (
+      isSafeZoneLocation(app.gameData, state.context.locationId) &&
+      // v1.72: a city siege is the sanctioned fight in a safe zone. A second
+      // player may join either side while the city is under siege.
+      state.context.siegeRunId === undefined
+    ) {
       return reply.status(400).send({ error: 'safe_zone' });
     }
     const existing = state.participants.find(

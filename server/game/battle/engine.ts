@@ -2989,11 +2989,12 @@ export function runEnemyTurn(params: {
             ? weaponDamageComponents(weapon)
             : attackDamageComponents(undefined)
         : attackDamageComponents(undefined);
+      // v1.72: explosives do not pick sides. A grenade, a molotov or a rocket
+      // damages everyone inside the blast, the thrower's allies included — the
+      // same rule the player already lives with. The AI decides where to aim;
+      // the engine no longer filters teammates out.
       const caught = next.participants.filter(
-        (p) =>
-          p.hp > 0 &&
-          sideOf(p) !== mobSide &&
-          hexDistance(p.hex, center) <= radius,
+        (p) => p.hp > 0 && hexDistance(p.hex, center) <= radius,
       );
       let hitCount = 0;
       for (const victim of caught) {
@@ -3327,8 +3328,12 @@ export function runEnemyTurn(params: {
     }
 
     // v1.65: area telegraphs affect every opposing participant inside the
-    // marked area, not only the originally targeted participant. Members of
-    // the caster's own team are excluded from damage.
+    // marked area, not only the originally targeted participant.
+    // v1.72 lore: a telegraph is a long, deliberate wind-up. The caster's own
+    // team sees the marked zone, steps out of it, and the shot lands only on
+    // enemies — unlike a grenade or a rocket, which blast everyone. Support
+    // telegraphs heal allies only: healing nanites follow the biometric tag of
+    // their own side and ignore the enemy.
     const caught = next.participants.filter(
       (p) =>
         p.hp > 0 &&
