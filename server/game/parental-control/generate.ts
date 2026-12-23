@@ -6,9 +6,9 @@
 
 import { randomInt } from 'node:crypto';
 import { difficultySpec, type DifficultyKey, type DifficultySpec, type MathOp } from './difficulty';
-import { WORD_BANK, connectWordsForLength, wordsForLength, type WordEntry } from './words';
+import { WORD_BANK, connectWordsForLength, wordsForLength } from './words';
 
-export const MATH_GAMES = ['snake', 'pyramid', 'house'] as const;
+export const MATH_GAMES = ['snake', 'number_snake', 'pyramid', 'house'] as const;
 export const RUSSIAN_GAMES = ['word_from_picture', 'ugly_word', 'connect_correct'] as const;
 export const GAME_TYPES = [...MATH_GAMES, ...RUSSIAN_GAMES] as const;
 export type GameType = (typeof GAME_TYPES)[number];
@@ -55,12 +55,26 @@ interface SnakeTask {
   tiles: number[];
   prompt: string;
 }
+interface NumberSnakeTask {
+  type: 'number_snake';
+  titleKey: string;
+  /** Shuffled 1..10; the player drags them into ascending or descending order. */
+  tiles: number[];
+  prompt: string;
+}
+/** One example of the pyramid: `left op right = result` with exactly one
+ * blank — an addend, a subtrahend or the answer. */
+interface PyramidRoom {
+  left: number | null;
+  op: '+' | '-';
+  right: number | null;
+  result: number | null;
+}
 interface PyramidTask {
   type: 'pyramid';
   titleKey: string;
-  bottom: number[];
-  op: '+' | '-';
-  topLength: number;
+  /** Rows of examples: 1 / 2 / 4 (grade 1: 1 / 1 / 2) — the pyramid layout. */
+  rows: PyramidRoom[][];
   prompt: string;
 }
 interface HouseTask {
@@ -74,7 +88,8 @@ interface WordPictureTask {
   titleKey: string;
   pictureKey: string;
   wordLength: number;
-  options: string[];
+  /** Exactly the word's own letters, shuffled; no decoy letters. */
+  letters: string[];
   prompt: string;
 }
 interface UglyWordTask {
@@ -89,7 +104,8 @@ interface UglyWordTask {
 interface ConnectTask {
   type: 'connect_correct';
   titleKey: string;
-  left: string[];
+  /** First halves with the word picture; the player drags `right` onto them. */
+  left: Array<{ text: string; pictureKey: string }>;
   right: string[];
   wordCount: number;
   prompt: string;
@@ -97,6 +113,7 @@ interface ConnectTask {
 
 export type ChallengePayload =
   | SnakeTask
+  | NumberSnakeTask
   | PyramidTask
   | HouseTask
   | WordPictureTask
@@ -189,31 +206,75 @@ function generateSnake(rng: Rng, spec: DifficultySpec): GeneratedChallenge {
   };
 }
 
-function generatePyramid(rng: Rng, spec: DifficultySpec): GeneratedChallenge {
-  const op: '+' | '-' = spec.grade >= 3 && rng() < 0.35 ? '-' : '+';
-  for (let attempt = 0; attempt < 60; attempt++) {
-    const ceiling = Math.max(1, Math.floor(spec.maxNumber / (spec.grade >= 4 ? 4 : 2)));
-    const bottom = Array.from({ length: 3 }, () => randInt(rng, op === '-' ? 1 : 0, ceiling));
-    const top: number[] = [];
-    for (let i = 0; i < 2; i++) {
-      const [a, b] = op === '-' ? [Math.max(bottom[i], bottom[i + 1]), Math.min(bottom[i], bottom[i + 1])] : [bottom[i], bottom[i + 1]];
-      top.push(op === '-' ? a - b : a + b);
-    }
-    if (!uniqueNumbers([...bottom, ...top])) continue;
-    return {
-      gameType: 'pyramid',
-      difficulty: spec.key,
-      payload: { type: 'pyramid', titleKey: 'ui.pc.game.pyramid', bottom, op, topLength: top.length, prompt: 'ui.pc.prompt.pyramid' },
-      signature: `pyramid:${op}:${bottom.join(',')}`,
-      answer: top,
-    };
+function generateNumberSnake(rng: Rng, spec: DifficultySpec): GeneratedChallenge {
+  // The v1.75 assignment: ten cells with the numbers 1..10, the player drags
+  // them into a snake that reads 1-10 or 10-1. Numbers stay identical across
+  // grades, so only the starting shuffle varies.
+  const values = Array.from({ length: 10 }, (_, i) => i + 1);
+  const isOrdered = (list: number[]): boolean =>
+    list.every((value, i) => i === 0 || list[i - 1] < value);
+  let tiles = shuffle(rng, values);
+  for (let attempt = 0; attempt < 20 && (isOrdered(tiles) || isOrdered([...tiles].reverse())); attempt++) {
+    tiles = shuffle(rng, values); // never hand out a board that is already solved
   }
+  return {
+    gameType: 'number_snake',
+    difficulty: spec.key,
+    payload: {
+      type: 'number_snake',
+      titleKey: 'ui.pc.game.number_snake',
+      tiles,
+      prompt: 'ui.pc.prompt.number_snake',
+    },
+    signature: `number_snake:${tiles.join(',')}`,
+    answer: { anyOf: [values, [...values].reverse()] },
+  };
+}
+
+function generatePyramid(rng: Rng, spec: DifficultySpec): GeneratedChallenge {
+  // The v1.75 assignment: a pyramid of examples — one on the top row, two in
+  // the middle, four at the bottom. Grade 1 keeps a lighter 4-example shape
+  // (1 / 1 / 2). Every example misses exactly one value (an addend, a
+  // subtrahend or the answer); the kid fills every blank.
+  const op: '+' | '-' = spec.grade >= 3 && rng() < 0.35 ? '-' : '+';
+  const layout = spec.grade === 1 ? [1, 1, 2] : [1, 2, 4];
+  const rows: PyramidRoom[][] = layout.map((count) =>
+    Array.from({ length: count }, () => {
+      let left: number;
+      let right: number;
+      let result: number;
+      if (op === '+') {
+        left = randInt(rng, 0, spec.maxSum);
+        right = randInt(rng, 0, spec.maxSum - left);
+        result = left + right;
+      } else {
+        left = randInt(rng, 1, Math.max(1, spec.maxNumber));
+        right = randInt(rng, 0, left);
+        result = left - right;
+      }
+      const blank = pick(rng, ['left', 'right', 'result'] as const);
+      return {
+        left: blank === 'left' ? null : left,
+        op,
+        right: blank === 'right' ? null : right,
+        result: blank === 'result' ? null : result,
+      };
+    }),
+  );
+  // Row-major flat answer key: exactly the seven blank values, computed from
+  // the two visible numbers (`??` would return a visible value, not the blank).
+  const blankValue = (room: PyramidRoom): number => {
+    if (room.left === null) return room.op === '+' ? (room.result as number) - (room.right as number) : (room.result as number) + (room.right as number);
+    if (room.right === null) return room.op === '+' ? (room.result as number) - (room.left as number) : (room.left as number) - (room.result as number);
+    return room.op === '+' ? (room.left as number) + (room.right as number) : (room.left as number) - (room.right as number);
+  };
+  const answer = rows.flat().map(blankValue);
   return {
     gameType: 'pyramid',
     difficulty: spec.key,
-    payload: { type: 'pyramid', titleKey: 'ui.pc.game.pyramid', bottom: [1, 2, 3], op: '+', topLength: 2, prompt: 'ui.pc.prompt.pyramid' },
-    signature: 'pyramid:+:1,2,3',
-    answer: [3, 5],
+    payload: { type: 'pyramid', titleKey: 'ui.pc.game.pyramid', rows, prompt: 'ui.pc.prompt.pyramid' },
+    signature: `pyramid:${op}:${rows.flat().map((room) => `${room.left ?? '?'}${room.op}${room.right ?? '?'}=${room.result ?? '?'}`).join('|')}`,
+    answer,
   };
 }
 
@@ -263,20 +324,20 @@ function generateHouse(rng: Rng, spec: DifficultySpec): GeneratedChallenge {
   };
 }
 
-function distinctDistractors(rng: Rng, word: string, pool: WordEntry[], count: number): string[] {
-  const candidates = shuffle(rng, pool.filter((entry) => entry.word.length === word.length && entry.word !== word));
-  return candidates.slice(0, count).map((entry) => entry.word);
-}
-
 function generateWordFromPicture(rng: Rng, spec: DifficultySpec): GeneratedChallenge {
   const pool = wordsForLength(spec.wordLength[0], spec.wordLength[1]);
   const entry = pick(rng, pool.length ? pool : WORD_BANK);
-  const distractors = distinctDistractors(rng, entry.word, WORD_BANK as unknown as WordEntry[], 3);
-  const options = shuffle(rng, [entry.word, ...distractors]);
+  const chars = [...entry.word];
+  // The v1.75 design: only the word's own letters are dealt (no decoys),
+  // shuffled; a board that already spells the word would be a free win.
+  let letters = shuffle(rng, chars);
+  for (let attempt = 0; attempt < 20 && letters.join('') === entry.word; attempt++) {
+    letters = shuffle(rng, chars);
+  }
   return {
     gameType: 'word_from_picture',
     difficulty: spec.key,
-    payload: { type: 'word_from_picture', titleKey: 'ui.pc.game.word_from_picture', pictureKey: entry.pictureKey, wordLength: entry.word.length, options, prompt: 'ui.pc.prompt.word_from_picture' },
+    payload: { type: 'word_from_picture', titleKey: 'ui.pc.game.word_from_picture', pictureKey: entry.pictureKey, wordLength: entry.word.length, letters, prompt: 'ui.pc.prompt.word_from_picture' },
     signature: `word_from_picture:${entry.word}`,
     answer: { word: entry.word },
   };
@@ -306,11 +367,11 @@ function generateConnectCorrect(rng: Rng, spec: DifficultySpec): GeneratedChalle
   const count = Math.min(randInt(rng, spec.connectPairs[0], spec.connectPairs[1]), pool.length, 6);
   for (let attempt = 0; attempt < 40; attempt++) {
     const entries = shuffle(rng, pool).slice(0, count);
-    const left = entries.map((entry) => entry.split[0]);
+    const left = entries.map((entry) => ({ text: entry.split[0], pictureKey: entry.pictureKey }));
     const rightParts = entries.map((entry) => entry.split[1]);
     const rightOrder = shuffle(rng, rightParts.map((part, index) => ({ part, index })));
     const right = rightOrder.map((entry) => entry.part);
-    if (!uniqueNumbers(left.map((s) => s.length)) || new Set(right).size !== right.length) continue;
+    if (!uniqueNumbers(left.map((s) => s.text.length)) || new Set(right).size !== right.length) continue;
     // answer[i] = index in `right` whose part belongs to left[i]
     const answer = entries.map((_, i) => rightOrder.findIndex((entry) => entry.index === i));
     return {
@@ -328,7 +389,7 @@ function generateConnectCorrect(rng: Rng, spec: DifficultySpec): GeneratedChalle
   return {
     gameType: 'connect_correct',
     difficulty: spec.key,
-    payload: { type: 'connect_correct', titleKey: 'ui.pc.game.connect_correct', left: entries.map((e) => e.split[0]), right, wordCount: 3, prompt: 'ui.pc.prompt.connect_correct' },
+    payload: { type: 'connect_correct', titleKey: 'ui.pc.game.connect_correct', left: entries.map((entry) => ({ text: entry.split[0], pictureKey: entry.pictureKey })), right, wordCount: 3, prompt: 'ui.pc.prompt.connect_correct' },
     signature: `connect_correct:${entries.map((e) => e.word).join(',')}`,
     answer,
   };
@@ -360,6 +421,7 @@ export function generateChallenge(options: {
 function generateForType(rng: Rng, spec: DifficultySpec, gameType: GameType): GeneratedChallenge {
   switch (gameType) {
     case 'snake': return generateSnake(rng, spec);
+    case 'number_snake': return generateNumberSnake(rng, spec);
     case 'pyramid': return generatePyramid(rng, spec);
     case 'house': return generateHouse(rng, spec);
     case 'word_from_picture': return generateWordFromPicture(rng, spec);
@@ -369,6 +431,11 @@ function generateForType(rng: Rng, spec: DifficultySpec, gameType: GameType): Ge
 }
 
 export function verifyChallengeAnswer(expected: unknown, answer: unknown): boolean {
+  // Alternative answer keys (number_snake accepts 1..10 and 10..1).
+  if (expected && typeof expected === 'object' && Array.isArray((expected as Record<string, unknown>).anyOf)) {
+    return ((expected as Record<string, unknown>).anyOf as unknown[])
+      .some((candidate) => verifyChallengeAnswer(candidate, answer));
+  }
   if (Array.isArray(expected)) {
     if (!Array.isArray(answer) || answer.length !== expected.length) return false;
     return expected.every((value, i) => {

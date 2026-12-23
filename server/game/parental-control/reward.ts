@@ -11,7 +11,8 @@ export interface ParentalReward {
 
 const BASE_RESOURCES = ['scrap_metal', 'polymer', 'wood', 'sulfur', 'thread'] as const;
 
-const WEAPON_CHANCE = 0.15;
+const WEAPON_CHANCE = 0.02;
+const ARMOR_CHANCE = 0.1;
 
 function levelOf(item: Item): number {
   return item.requirements?.level ?? 1;
@@ -61,20 +62,29 @@ export function grantParentalReward(
     reward.overflow = true;
   }
 
-  // Gear reward: a clothing part of (player level - 1); rarely a weapon.
+  // Gear gift is rare (v1.75): 2% of solved tasks gift a weapon, another 10%
+  // an armor piece; every other solution pays only the resources above. Gear
+  // stays level appropriate: closest to (player level - 1). No armor-to-weapon
+  // fallback — each band keeps its own chance.
   const targetLevel = Math.max(1, characterLevel - 1);
   const gate = (item: Item) => levelOf(item) <= targetLevel + 1;
-  const armorPool = items.filter((i) => i.type === 'armor' && gate(i));
-  const weaponPool = items.filter((i) => i.type === 'weapon' && gate(i));
-  const wantWeapon = weaponPool.length > 0 && rng() < WEAPON_CHANCE;
-  const basePool = wantWeapon ? weaponPool : armorPool.length ? armorPool : weaponPool;
+  const roll = rng();
+  const wantWeapon = roll < WEAPON_CHANCE;
+  const wantArmor = !wantWeapon && roll < WEAPON_CHANCE + ARMOR_CHANCE;
+  const basePool = wantWeapon
+    ? items.filter((i) => i.type === 'weapon' && gate(i))
+    : wantArmor
+      ? items.filter((i) => i.type === 'armor' && gate(i))
+      : [];
   const pool = closestByLevel(basePool, targetLevel);
-  if (pool.length && canFitEntries(db, [{ itemId: pool[0].id, qty: 1 }], items).ok) {
-    const pick = pool[Math.floor(rng() * pool.length)];
-    addItem(db, pick.id, 1, null, [], true);
-    reward.item = serializeItem(pick, 1);
-  } else if (pool.length) {
-    reward.overflow = true;
+  if (pool.length) {
+    if (canFitEntries(db, [{ itemId: pool[0].id, qty: 1 }], items).ok) {
+      const gift = pool[Math.floor(rng() * pool.length)];
+      addItem(db, gift.id, 1, null, [], true);
+      reward.item = serializeItem(gift, 1);
+    } else {
+      reward.overflow = true;
+    }
   }
   return reward;
 }

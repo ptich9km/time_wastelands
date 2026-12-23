@@ -105,6 +105,15 @@ async function answer(
   return { statusCode: res.statusCode, body: res.json() };
 }
 
+/** Converts a stored answer key into what a player would actually submit
+ * (number snake stores { anyOf: [asc, desc] }, the kid drags one of them). */
+function playerAnswerFor(key: unknown): unknown {
+  if (key && typeof key === 'object' && Array.isArray((key as { anyOf?: unknown[] }).anyOf)) {
+    return (key as { anyOf: unknown[] }).anyOf[0];
+  }
+  return key;
+}
+
 describe('v1.73 parental-control settings', () => {
   it('stores settings on the account and exposes them via status', async () => {
     const { app, cookie } = await makeApp();
@@ -366,7 +375,7 @@ describe('v1.73 gated route challenge flow', () => {
     const row = (app.db as Database.Database)
       .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
       .get(challenge.token) as { answer_json: string };
-    const correct = JSON.parse(row.answer_json);
+    const correct = playerAnswerFor(JSON.parse(row.answer_json));
 
     const solved = await answer(app, cookie, challenge.token, correct);
     expect(solved.statusCode).toBe(200);
@@ -408,7 +417,7 @@ describe('v1.73 gated route challenge flow', () => {
     const row = (app.db as Database.Database)
       .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
       .get(challenge.token) as { answer_json: string };
-    const correct = JSON.parse(row.answer_json);
+    const correct = playerAnswerFor(JSON.parse(row.answer_json));
 
     const wrong = await answer(app, cookie, challenge.token, null);
     expect(wrong.statusCode).toBe(400);
@@ -423,8 +432,9 @@ describe('v1.73 gated route challenge flow', () => {
     const row = (app.db as Database.Database)
       .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
       .get(challenge.token) as { answer_json: string };
-    await answer(app, cookie, challenge.token, JSON.parse(row.answer_json));
-    const replay = await answer(app, cookie, challenge.token, JSON.parse(row.answer_json));
+    const correct = playerAnswerFor(JSON.parse(row.answer_json));
+    await answer(app, cookie, challenge.token, correct);
+    const replay = await answer(app, cookie, challenge.token, correct);
     expect(replay.statusCode).toBe(400);
   });
 
@@ -476,11 +486,12 @@ describe('v1.73 store rules', () => {
     const row = db
       .prepare('SELECT answer_json FROM parental_control_challenges WHERE token = ?')
       .get(challenge.token) as { answer_json: string };
-    const wrongAccount = verifyChallenge(db, 8, 3, challenge.token, JSON.parse(row.answer_json));
+    const correct = playerAnswerFor(JSON.parse(row.answer_json));
+    const wrongAccount = verifyChallenge(db, 8, 3, challenge.token, correct);
     expect(wrongAccount.ok).toBe(false);
-    const wrongCharacter = verifyChallenge(db, 7, 4, challenge.token, JSON.parse(row.answer_json));
+    const wrongCharacter = verifyChallenge(db, 7, 4, challenge.token, correct);
     expect(wrongCharacter.ok).toBe(false);
-    const right = verifyChallenge(db, 7, 3, challenge.token, JSON.parse(row.answer_json));
+    const right = verifyChallenge(db, 7, 3, challenge.token, correct);
     expect(right.ok).toBe(true);
     expect(right.passToken).toBeTruthy();
     expect(isPassValid(db, 7, 3, right.passToken!)).toBe(true);
@@ -527,7 +538,7 @@ describe('v1.73 legacy zero-account mode', () => {
     const solved = await app.inject({
       method: 'POST',
       url: '/api/parental-control/answer',
-      body: { token: challenge.token, answer: JSON.parse(row.answer_json) },
+      body: { token: challenge.token, answer: playerAnswerFor(JSON.parse(row.answer_json)) },
     });
     expect(solved.statusCode).toBe(200);
     const passToken = solved.json().passToken as string;

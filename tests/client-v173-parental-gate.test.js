@@ -50,6 +50,74 @@ const SNAKE_CHALLENGE = {
   },
 };
 
+const NUMBER_SNAKE_CHALLENGE = {
+  token: 'challenge-token-2',
+  gameType: 'number_snake',
+  difficulty: '1_1',
+  payload: {
+    type: 'number_snake',
+    titleKey: 'ui.pc.game.number_snake',
+    // Dealt row: every pair is swapped, so five tap-swaps build 1..10.
+    tiles: [2, 1, 4, 3, 6, 5, 8, 7, 10, 9],
+    prompt: 'ui.pc.prompt.number_snake',
+  },
+};
+
+const WORD_PICTURE_CHALLENGE = {
+  token: 'challenge-token-3',
+  gameType: 'word_from_picture',
+  difficulty: '1_1',
+  payload: {
+    type: 'word_from_picture',
+    titleKey: 'ui.pc.game.word_from_picture',
+    pictureKey: 'house',
+    wordLength: 3,
+    letters: ['Т', 'О', 'К'], // dealt shuffled; the picture word is КОТ
+    prompt: 'ui.pc.prompt.word_from_picture',
+  },
+};
+
+const PYRAMID_CHALLENGE = {
+  token: 'challenge-token-4',
+  gameType: 'pyramid',
+  difficulty: '1_1',
+  payload: {
+    type: 'pyramid',
+    titleKey: 'ui.pc.game.pyramid',
+    rows: [
+      [{ left: 2, op: '+', right: 3, result: null }],
+      [
+        { left: 4, op: '+', right: null, result: 7 },
+        { left: null, op: '+', right: 2, result: 6 },
+      ],
+      [
+        { left: 5, op: '-', right: 2, result: null },
+        { left: 6, op: '-', right: null, result: 4 },
+        { left: null, op: '-', right: 3, result: 3 },
+        { left: 9, op: '-', right: 4, result: null },
+      ],
+    ],
+    prompt: 'ui.pc.prompt.pyramid',
+  },
+};
+
+const CONNECT_CHALLENGE = {
+  token: 'challenge-token-5',
+  gameType: 'connect_correct',
+  difficulty: '1_1',
+  payload: {
+    type: 'connect_correct',
+    titleKey: 'ui.pc.game.connect_correct',
+    left: [
+      { text: 'КО', pictureKey: 'cat' },
+      { text: 'ДО', pictureKey: 'house' },
+    ],
+    right: ['М', 'Т'], // shuffled: КОТ needs Т, ДОМ needs М
+    wordCount: 2,
+    prompt: 'ui.pc.prompt.connect_correct',
+  },
+};
+
 function overlayCard() {
   return /** @type {HTMLElement | null} */ (document.querySelector('.pc-overlay .pc-gate-card'));
 }
@@ -163,6 +231,205 @@ describe('v1.73 client parental gate', () => {
     expect(answerCalls).toHaveLength(2);
     expect(answerCalls[0][1].body).toBe(JSON.stringify({ token: 'challenge-token-1', answer: [7, 3] }));
     expect(answerCalls[1][1].body).toBe(JSON.stringify({ token: 'challenge-token-1', answer: [3, 7] }));
+  });
+
+  it('solves the number snake by swapping pairs and submits the sorted row', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, NUMBER_SNAKE_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-3', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    const board = document.querySelector('.pc-snake-board');
+    expect(board, 'number snake board rendered').toBeTruthy();
+    expect(board?.querySelectorAll('.pc-snake-cell')).toHaveLength(10);
+    // The head/tail markers sit on the first and the last cell.
+    expect(board?.querySelector('.pc-snake-head')?.textContent).toBe('2');
+    expect(board?.querySelector('.pc-snake-tail')?.textContent).toBe('9');
+
+    // Tap-to-swap: tap the first cell, then its neighbour, five times.
+    for (const [left, right] of [['2', '1'], ['4', '3'], ['6', '5'], ['8', '7'], ['10', '9']]) {
+      findButton(left)?.click();
+      findButton(right)?.click();
+    }
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-2',
+      answer: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+    }));
+  });
+
+  it('solves word from picture by dragging letters into the cells', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, WORD_PICTURE_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-4', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    // The old choose-a-word quiz is gone: cells start empty and the only
+    // interactive cards are the word's own letters.
+    const slots = [...document.querySelectorAll('.pc-word-slot')];
+    expect(slots, 'cells under the picture').toHaveLength(3);
+    expect(slots.every((slot) => slot.textContent === '?')).toBe(true);
+    const chips = [...document.querySelectorAll('.pc-letter-chip')];
+    expect(chips.map((chip) => chip.textContent)).toEqual(['Т', 'О', 'К']);
+    // Exactly the word's letters — nothing else is on the table.
+
+    // Tap-to-place: letter chip first, then the target cell.
+    const place = (/** @type {string} */ letter, /** @type {number} */ slot) => {
+      const chip = /** @type {HTMLButtonElement} */ ([...document.querySelectorAll('.pc-letter-chip')]
+        .find((el) => el.textContent === letter));
+      chip?.click();
+      /** @type {HTMLElement} */ (document.querySelectorAll('.pc-word-slot')[slot]).click();
+    };
+    place('К', 0);
+    place('О', 1);
+    place('Т', 2);
+    expect(document.querySelectorAll('.pc-word-slot.pc-filled')).toHaveLength(3);
+
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-3',
+      answer: { word: 'КОТ' },
+    }));
+  });
+
+  it('solves the pyramid of examples row by row with the keypad', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, PYRAMID_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-5', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    // Pyramid layout: three rows with 1 / 2 / 4 examples, seven blanks total.
+    const rows = [...document.querySelectorAll('.pc-pyramid-row')];
+    expect(rows.map((row) => row.querySelectorAll('.pc-pyramid-room').length)).toEqual([1, 2, 4]);
+    expect(document.querySelectorAll('.pc-room-answer')).toHaveLength(7);
+
+    // Fill the blanks in order: the keypad auto-advances after every digit.
+    for (const digit of ['5', '3', '4', '5', '2', '3', '5']) {
+      findButton(digit)?.click();
+    }
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-4',
+      answer: [5, 3, 4, 5, 2, 3, 5],
+    }));
+  });
+
+  it('keeps focus inside a multi-digit blank until the width is typed', async () => {
+    // 7 + 5 = 12: the answer is two digits wide, so the first digit press
+    // must stay in the cell (v1.75 regression: focus used to jump after the
+    // first digit and slide the second digit into the next example).
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, {
+        token: 'challenge-token-multi',
+        gameType: 'pyramid',
+        difficulty: '3_1',
+        payload: {
+          type: 'pyramid',
+          titleKey: 'ui.pc.game.pyramid',
+          rows: [[{ left: 7, op: '+', right: 5, result: null }]],
+          prompt: 'ui.pc.prompt.pyramid',
+        },
+      }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-M', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    const blanks = [...document.querySelectorAll('.pc-room-answer')];
+    expect(blanks).toHaveLength(1);
+
+    findButton('1')?.click();
+    expect(blanks[0].textContent).toBe('1');
+    // Still focused on the only cell, nothing else got the digit.
+    expect(blanks[0].classList.contains('pc-focused')).toBe(true);
+
+    findButton('2')?.click();
+    expect(blanks[0].textContent).toBe('12');
+
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-multi',
+      answer: [12],
+    }));
+  });
+
+  it('solves connect the right word over picture columns', async () => {
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(403, { error: 'parental_control_required' }))
+      .mockResolvedValueOnce(jsonResponse(200, CONNECT_CHALLENGE))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, passToken: 'PASS-6', reward: { resources: [], item: null, overflow: true } }))
+      .mockResolvedValueOnce(jsonResponse(200, { ok: true, attacked: true }));
+
+    const promise = gatedFetch('/api/faction/attack', { method: 'POST' });
+    await flush();
+
+    // Two picture columns: left halves with pictures, bare second halves.
+    expect(document.querySelectorAll('.pc-pair-col')).toHaveLength(2);
+    const leftCards = [...document.querySelectorAll('.pc-pair-col:first-child .pc-pair-card')];
+    expect(leftCards).toHaveLength(2);
+    expect(leftCards[0].querySelector('.pc-pair-picture svg')).toBeTruthy();
+    expect(leftCards[0].querySelector('.pc-pair-half')?.textContent).toBe('КО');
+    const rightCards = [...document.querySelectorAll('.pc-pair-right')];
+    expect(rightCards.map((chip) => chip.textContent)).toEqual(['М', 'Т']);
+
+    // Tap the left half, then its second half: КО+Т, ДО+М.
+    findButton('КО')?.click();
+    findButton('Т')?.click();
+    findButton('ДО')?.click();
+    findButton('М')?.click();
+    findButton('ui.pc.overlay.check')?.click();
+    await flush();
+    findButton('ui.pc.reward.continue')?.click();
+
+    const res = await promise;
+    expect(res.status).toBe(200);
+    const answerCalls = fetchMock.mock.calls.filter(([path]) => path === '/api/parental-control/answer');
+    expect(answerCalls).toHaveLength(1);
+    expect(answerCalls[0][1].body).toBe(JSON.stringify({
+      token: 'challenge-token-5',
+      answer: [1, 0],
+    }));
   });
 
   it('does not open the gate for an unrelated 403', async () => {

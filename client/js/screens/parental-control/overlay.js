@@ -86,7 +86,12 @@ function flashError(errorEl, message) {
 /* ------------------------------------------------------------------ */
 
 /** @param {(digit: number) => void} onDigit @param {() => void} onBackspace @returns {HTMLElement} */
-function buildKeypad(onDigit, onBackspace) {
+/**
+ * @param {(digit: number) => void} onDigit
+ * @param {() => void} onBackspace
+ * @param {(() => void) | undefined} [onNext]
+ */
+function buildKeypad(onDigit, onBackspace, onNext = undefined) {
   const pad = document.createElement('div');
   pad.className = 'pc-keypad';
   for (let digit = 1; digit <= 9; digit += 1) {
@@ -109,6 +114,16 @@ function buildKeypad(onDigit, onBackspace) {
   paintSymbol(back, '⌫', '#ff9a8a');
   back.addEventListener('click', () => onBackspace());
   pad.append(back);
+  // Optional "next cell" key: lets the kid move on before the cell is full
+  // (e.g. a single-digit answer inside a wider capacity).
+  if (onNext) {
+    const next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'pc-key';
+    paintSymbol(next, '→', '#f7d154');
+    next.addEventListener('click', () => onNext());
+    pad.append(next);
+  }
   return pad;
 }
 
@@ -191,50 +206,274 @@ function renderSnake(card, payload, ctx) {
   ctx.setCollector(() => picked.slice());
 }
 
-/** Пирамидка: fill the top cells from the bottom pair. */
+/** Floating copy of a cell that follows the pointer during a drag. */
+/** @param {HTMLElement} cell @param {number} x @param {number} y @returns {HTMLElement} */
+function makeDragGhost(cell, x, y) {
+  const ghost = /** @type {HTMLElement} */ (cell.cloneNode(true));
+  ghost.className = 'pc-sym pc-tile pc-drag-ghost';
+  ghost.style.left = `${x}px`;
+  ghost.style.top = `${y}px`;
+  document.body.append(ghost);
+  return ghost;
+}
+
+/** Цифровая змейка: drag the ten number cells into 1-10 or 10-1 order. */
+/** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
+function renderNumberSnake(card, payload, ctx) {
+  const hint = document.createElement('p');
+  hint.className = 'pc-task-hint';
+  hint.textContent = t('ui.pc.game.number_snake_hint');
+  card.append(hint);
+
+  /** @type {number[]} */
+  const order = payload.tiles.map((/** @type {number} */ value) => Number(value));
+  const board = document.createElement('div');
+  board.className = 'pc-snake-board';
+  card.append(board);
+
+  // One stable color per value so cells do not flicker between re-renders.
+  /** @type {Map<number, string>} */
+  const colors = new Map();
+  /** @param {number} value @returns {string} */
+  const colorFor = (value) => {
+    if (!colors.has(value)) colors.set(value, randomSymbolColor());
+    return /** @type {string} */ (colors.get(value));
+  };
+
+  /** @type {{ index: number } | null} */
+  let selected = null;
+  let suppressClick = false;
+
+  function render() {
+    board.replaceChildren();
+    order.forEach((value, index) => {
+      const cell = document.createElement('button');
+      cell.type = 'button';
+      paintSymbol(cell, String(value), colorFor(value));
+      cell.classList.add('pc-tile', 'pc-snake-cell');
+      if (index === 0) cell.classList.add('pc-snake-head');
+      if (index === order.length - 1) cell.classList.add('pc-snake-tail');
+      cell.addEventListener('pointerdown', (event) => startDrag(event, index));
+      cell.addEventListener('click', () => tapCell(cell, index));
+      board.append(cell);
+    });
+  }
+
+  /** Tap-to-swap fallback: first tap selects a cell, the second swaps the pair. */
+  /** @param {HTMLElement} cell @param {number} index */
+  function tapCell(cell, index) {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (selected && selected.index === index) {
+      selected = null;
+      render();
+      return;
+    }
+    if (selected) {
+      const a = selected.index;
+      [order[a], order[index]] = [order[index], order[a]];
+      selected = null;
+      render();
+      return;
+    }
+    selected = { index };
+    cell.classList.add('pc-picked');
+  }
+
+  /** @returns {HTMLElement[]} */
+  const cells = () => /** @type {HTMLElement[]} */ ([...board.children]);
+
+  /** Visual slot (index in the current DOM) closest to the pointer. */
+  /** @param {number} x @param {number} y @returns {number | null} */
+  function slotAt(x, y) {
+    let best = null;
+    let bestDist = Infinity;
+    cells().forEach((el, index) => {
+      const rect = el.getBoundingClientRect();
+      const dist = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = index;
+      }
+    });
+    return best;
+  }
+
+  /** @param {number | null} slot */
+  function highlight(slot) {
+    cells().forEach((el, index) => {
+      el.classList.toggle('pc-drop-target', slot !== null && index === slot);
+    });
+  }
+
+  /** @param {PointerEvent} event @param {number} fromIndex */
+  function startDrag(event, fromIndex) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const cell = /** @type {HTMLElement} */ (event.currentTarget);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let dragging = false;
+    let cancelled = false;
+    /** @type {HTMLElement | null} */
+    let ghost = null;
+    /** @type {number | null} */
+    let targetSlot = null;
+
+    /** @param {PointerEvent} moveEvent */
+    const move = (moveEvent) => {
+      if (cancelled) return;
+      if (!dragging) {
+        if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
+        dragging = true;
+        suppressClick = true;
+        selected = null;
+        cell.classList.add('pc-dragging');
+        ghost = makeDragGhost(cell, moveEvent.clientX, moveEvent.clientY);
+        try { cell.setPointerCapture(moveEvent.pointerId); } catch { /* older engines */ }
+      }
+      if (ghost) {
+        ghost.style.left = `${moveEvent.clientX}px`;
+        ghost.style.top = `${moveEvent.clientY}px`;
+      }
+      targetSlot = slotAt(moveEvent.clientX, moveEvent.clientY);
+      highlight(targetSlot);
+      moveEvent.preventDefault();
+    };
+
+    /** @param {PointerEvent} upEvent */
+    const finish = (upEvent) => {
+      cell.removeEventListener('pointermove', move);
+      cell.removeEventListener('pointerup', finish);
+      cell.removeEventListener('pointercancel', cancel);
+      cell.classList.remove('pc-dragging');
+      highlight(null);
+      ghost?.remove();
+      ghost = null;
+      if (cancelled || !dragging) return;
+      const slot = targetSlot ?? slotAt(upEvent.clientX, upEvent.clientY);
+      if (slot !== null && slot !== fromIndex) {
+        // Reorder around the dragged tile: dropping onto a later slot lands
+        // right after it once the source is removed from the row.
+        const insert = slot > fromIndex ? slot - 1 : slot;
+        const [moved] = order.splice(fromIndex, 1);
+        order.splice(insert, 0, moved);
+        render();
+      }
+    };
+
+    const cancel = () => {
+      cancelled = true;
+      finish(/** @type {PointerEvent} */ (/** @type {unknown} */ (null)));
+    };
+
+    cell.addEventListener('pointermove', move);
+    cell.addEventListener('pointerup', finish);
+    cell.addEventListener('pointercancel', cancel);
+  }
+
+  render();
+  ctx.setCollector(() => order.map(Number));
+}
+
+/** Пирамидка: rows of examples (1 / 2 / 4, grade 1: 1 / 1 / 2); every
+ * example misses one value — an addend, a subtrahend or the answer. The kid
+ * fills all blanks with the keypad so each example becomes correct. */
 /** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
 function renderPyramid(card, payload, ctx) {
+  /** @type {any[]} */
+  const rooms = payload.rows.flat();
   /** @type {(number | null)[]} */
-  const answers = Array.from({ length: payload.topLength }, () => null);
-  /** @type {HTMLElement[]} */
-  const cells = [];
+  const answers = rooms.map(() => null);
+  /** @type {(HTMLElement | null)[]} */
+  const cells = /** @type {(HTMLElement | null)[]} */ (rooms.map(() => null));
   let focused = 0;
 
-  const topRow = document.createElement('div');
-  topRow.className = 'pc-input-row';
-  for (let i = 0; i < payload.topLength; i += 1) {
-    const cell = document.createElement('div');
-    cell.className = 'pc-room-answer';
-    cell.textContent = '?';
-    cell.addEventListener('click', () => focusCell(i));
-    cells.push(cell);
-    topRow.append(cell);
-  }
-  const bottomRow = document.createElement('div');
-  bottomRow.className = 'pc-input-row';
-  for (const value of payload.bottom) {
-    const tile = document.createElement('span');
-    paintSymbol(tile, String(value));
-    tile.classList.add('pc-static');
-    bottomRow.append(tile);
-  }
-  card.append(topRow, bottomRow);
+  const pyramid = document.createElement('div');
+  pyramid.className = 'pc-pyramid';
+  let index = 0; // running flat index, row-major — matches the answer key
+  payload.rows.forEach((/** @type {any[]} */ row) => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'pc-pyramid-row';
+    row.forEach((/** @type {any} */ room) => {
+      const myIndex = index;
+      index += 1;
+      const roomEl = document.createElement('div');
+      roomEl.className = 'pc-pyramid-room';
+      const opText = room.op === '*' ? '×' : room.op === '/' ? '÷' : room.op;
+      /** @param {number | null} value @param {HTMLElement} el */
+      const side = (value, el) => {
+        if (value !== null && value !== undefined) {
+          paintSymbol(el, String(value));
+          el.classList.add('pc-static');
+        } else {
+          el.className = 'pc-room-answer';
+          el.textContent = '?';
+          el.addEventListener('click', () => focusCell(myIndex));
+          cells[myIndex] = el;
+        }
+        roomEl.append(el);
+      };
+      side(room.left, document.createElement('span'));
+      const op = document.createElement('span');
+      op.className = 'pc-step-chip pc-static';
+      op.style.color = '#c9b98f';
+      op.textContent = opText;
+      roomEl.append(op);
+      side(room.right, document.createElement('span'));
+      roomEl.append(document.createTextNode('='));
+      side(room.result, document.createElement('span'));
+      rowEl.append(roomEl);
+    });
+    pyramid.append(rowEl);
+  });
+  card.append(pyramid);
 
-  /** @param {number} index */
-  function focusCell(index) {
-    focused = index;
-    cells.forEach((cell, i) => { cell.classList.toggle('pc-focused', i === index); });
+  /** Digit capacity per blank: how many digits this cell can hold, derived
+   * from the visible numbers of its example (one blank per room):
+   * "+" answer ≤ left+right, a missing side ≤ result, "-" any blank ≤ left.
+   * Focus auto-advances only when the typed value fills this width, so
+   * multi-digit entries are not cut after the first digit. */
+  const capacities = rooms.map((room) => {
+    let bound;
+    if (room.left === null || room.right === null) bound = room.result;
+    else if (room.result === null) bound = room.op === '+' ? room.left + room.right : room.left;
+    else bound = room.op === '+' ? room.left + room.right : room.left;
+    return Math.max(1, String(Math.max(0, Number(bound))).length);
+  });
+
+  /** @param {number} cellIndex */
+  function focusCell(cellIndex) {
+    focused = cellIndex;
+    cells.forEach((cell, i) => { cell?.classList.toggle('pc-focused', i === cellIndex); });
+  }
+  /** Moves focus to the next empty cell (stays on the last one at the end). */
+  function focusNextEmpty() {
+    const next = answers.indexOf(null);
+    if (next >= 0 && next !== focused) focusCell(next);
   }
   focusCell(0);
 
   card.append(buildKeypad((digit) => {
-    answers[focused] = digit;
-    cells[focused].textContent = String(digit);
-    const next = answers.indexOf(null);
-    if (next >= 0) focusCell(next);
+    const capacity = capacities[focused] ?? 1;
+    const current = typeof answers[focused] === 'number' ? /** @type {number} */ (answers[focused]) : 0;
+    // An empty cell contributes no digits — only the actually typed value
+    // counts, otherwise a blank would look like "0" (1 digit) and the first
+    // keypress in a one-digit cell would be swallowed.
+    const typed = answers[focused] === null ? '' : String(current);
+    // The cell is full — extra digits are ignored instead of sliding into
+    // the next example.
+    if (typed.length >= capacity) return;
+    answers[focused] = current * 10 + digit;
+    /** @type {HTMLElement} */ (cells[focused]).textContent = String(answers[focused]);
+    if (String(answers[focused]).length >= capacity) focusNextEmpty();
   }, () => {
-    answers[focused] = null;
-    cells[focused].textContent = '?';
+    const current = typeof answers[focused] === 'number' ? Math.floor(/** @type {number} */ (answers[focused]) / 10) : null;
+    answers[focused] = current;
+    /** @type {HTMLElement} */ (cells[focused]).textContent = current === null ? '?' : String(current);
+  }, () => {
+    focusNextEmpty();
   }));
 
   ctx.setCollector(() => (answers.includes(null) ? null : answers.slice()));
@@ -320,7 +559,9 @@ function renderHouse(card, payload, ctx) {
   ctx.setCollector(() => (answers.includes(null) ? null : answers.slice()));
 }
 
-/** Слово по картинке: choose the right word under the picture. */
+/** Слово по картинке: drag the word's own letters into the cells under the
+ * picture. No decoy letters; the word is solved when every cell is filled in
+ * the right order. */
 /** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
 function renderWordFromPicture(card, payload, ctx) {
   const picture = document.createElement('div');
@@ -328,25 +569,305 @@ function renderWordFromPicture(card, payload, ctx) {
   picture.innerHTML = pictureSvg(payload.pictureKey);
   card.append(picture);
 
-  const options = document.createElement('div');
-  options.className = 'pc-sym-row';
-  /** @type {string | null} */
-  let chosen = null;
-  for (const word of payload.options) {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    paintSymbol(btn, word);
-    btn.classList.add('pc-tile');
-    btn.addEventListener('click', () => {
-      chosen = word;
-      for (const other of /** @type {HTMLButtonElement[]} */ ([...options.children])) {
-        other.classList.toggle('pc-picked', other === btn);
+  const hint = document.createElement('p');
+  hint.className = 'pc-task-hint';
+  hint.textContent = t('ui.pc.game.word_from_picture_hint');
+  card.append(hint);
+
+  // Dealt cards: exactly the word's letters, shuffled by the server.
+  /** @type {string[]} */
+  const bank = payload.letters.map(String);
+  /** @type {(number | null)[]} */
+  const slotSource = Array.from({ length: payload.wordLength }, () => null);
+
+  const slotsRow = document.createElement('div');
+  slotsRow.className = 'pc-word-slots';
+  const bankRow = document.createElement('div');
+  bankRow.className = 'pc-sym-row';
+  card.append(slotsRow, bankRow);
+
+  // One stable color per letter so chips do not flicker between re-renders.
+  /** @type {Map<string, string>} */
+  const colors = new Map();
+  /** @param {string} letter @returns {string} */
+  const colorFor = (letter) => {
+    if (!colors.has(letter)) colors.set(letter, randomSymbolColor());
+    return /** @type {string} */ (colors.get(letter));
+  };
+
+  /** @type {{ kind: 'bank' | 'slot', index: number } | null} */
+  let selected = null;
+  let suppressClick = false;
+
+  /** @returns {HTMLElement[]} */
+  const slotEls = () => /** @type {HTMLElement[]} */ ([...slotsRow.children]);
+
+  /** @param {number} slotIndex @returns {string | null} */
+  const slotLetter = (slotIndex) => {
+    const source = slotSource[slotIndex];
+    return source === null ? null : bank[source];
+  };
+
+  /** @param {number} bankIndex @returns {boolean} */
+  const onBoard = (bankIndex) => slotSource.some((source) => source === bankIndex);
+
+  function render() {
+    slotsRow.replaceChildren();
+    slotSource.forEach((_, slotIndex) => {
+      const cell = document.createElement('div');
+      cell.className = 'pc-word-slot';
+      const letter = slotLetter(slotIndex);
+      if (letter !== null) {
+        cell.classList.add('pc-filled');
+        cell.textContent = letter;
+        cell.style.color = colorFor(letter);
+      } else {
+        cell.textContent = '?';
+      }
+      if (selected && selected.kind === 'slot' && selected.index === slotIndex) {
+        cell.classList.add('pc-picked');
+      }
+      cell.addEventListener('pointerdown', (event) => startSlotDrag(event, slotIndex));
+      cell.addEventListener('click', () => tapSlot(slotIndex));
+      slotsRow.append(cell);
+    });
+    bankRow.replaceChildren();
+    bank.forEach((letter, bankIndex) => {
+      if (onBoard(bankIndex)) return; // already dragged onto the board
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      paintSymbol(chip, letter, colorFor(letter));
+      chip.classList.add('pc-tile', 'pc-letter-chip');
+      if (selected && selected.kind === 'bank' && selected.index === bankIndex) {
+        chip.classList.add('pc-picked');
+      }
+      chip.addEventListener('pointerdown', (event) => startBankDrag(event, bankIndex));
+      chip.addEventListener('click', () => tapBank(bankIndex));
+      bankRow.append(chip);
+    });
+  }
+
+  /** @param {number} bankIndex @param {number} slotIndex */
+  function placeBankToSlot(bankIndex, slotIndex) {
+    // The displaced letter returns to the bank automatically: nothing else
+    // references its bank index after this assignment.
+    slotSource[slotIndex] = bankIndex;
+  }
+
+  /** Tap fallback: tap a letter, then a cell — or two cells to swap. */
+  /** @param {number} slotIndex */
+  function tapSlot(slotIndex) {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (selected && selected.kind === 'slot' && selected.index === slotIndex) {
+      selected = null;
+      render();
+      return;
+    }
+    if (selected && selected.kind === 'bank') {
+      placeBankToSlot(selected.index, slotIndex);
+      selected = null;
+      render();
+      return;
+    }
+    if (selected && selected.kind === 'slot') {
+      const from = selected.index;
+      [slotSource[from], slotSource[slotIndex]] = [slotSource[slotIndex], slotSource[from]];
+      selected = null;
+      render();
+      return;
+    }
+    selected = { kind: 'slot', index: slotIndex };
+    render();
+  }
+
+  /** @param {number} bankIndex */
+  function tapBank(bankIndex) {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (selected && selected.kind === 'bank' && selected.index === bankIndex) {
+      selected = null;
+      render();
+      return;
+    }
+    if (selected && selected.kind === 'slot') {
+      // A tapped letter replaces the cell content; the old one goes back.
+      slotSource[selected.index] = bankIndex;
+      selected = null;
+      render();
+      return;
+    }
+    selected = { kind: 'bank', index: bankIndex };
+    render();
+  }
+
+  /** @param {number} x @param {number} y @returns {number | null} */
+  function nearestSlot(x, y) {
+    let best = null;
+    let bestDist = Infinity;
+    slotEls().forEach((el, index) => {
+      const rect = el.getBoundingClientRect();
+      const dist = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = index;
       }
     });
-    options.append(btn);
+    return best;
   }
-  card.append(options);
-  ctx.setCollector(() => (chosen ? { word: chosen } : null));
+
+  /** @param {number | null} slot */
+  function highlightSlots(slot) {
+    slotEls().forEach((el, index) => {
+      el.classList.toggle('pc-drop-target', slot !== null && index === slot);
+    });
+  }
+
+  /** @param {HTMLElement} el @param {number} x @param {number} y @returns {boolean} */
+  function inside(el, x, y) {
+    const rect = el.getBoundingClientRect();
+    return x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom;
+  }
+
+  /** @param {PointerEvent} event @param {number} fromBank */
+  function startBankDrag(event, fromBank) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const chip = /** @type {HTMLElement} */ (event.currentTarget);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let dragging = false;
+    let cancelled = false;
+    /** @type {HTMLElement | null} */
+    let ghost = null;
+    /** @type {number | null} */
+    let targetSlot = null;
+
+    /** @param {PointerEvent} moveEvent */
+    const move = (moveEvent) => {
+      if (cancelled) return;
+      if (!dragging) {
+        if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
+        dragging = true;
+        suppressClick = true;
+        selected = null;
+        chip.classList.add('pc-dragging');
+        ghost = makeDragGhost(chip, moveEvent.clientX, moveEvent.clientY);
+        try { chip.setPointerCapture(moveEvent.pointerId); } catch { /* older engines */ }
+      }
+      if (ghost) {
+        ghost.style.left = `${moveEvent.clientX}px`;
+        ghost.style.top = `${moveEvent.clientY}px`;
+      }
+      targetSlot = nearestSlot(moveEvent.clientX, moveEvent.clientY);
+      highlightSlots(targetSlot);
+      moveEvent.preventDefault();
+    };
+
+    /** @param {PointerEvent} upEvent */
+    const finish = (upEvent) => {
+      chip.removeEventListener('pointermove', move);
+      chip.removeEventListener('pointerup', finish);
+      chip.removeEventListener('pointercancel', cancel);
+      chip.classList.remove('pc-dragging');
+      highlightSlots(null);
+      ghost?.remove();
+      ghost = null;
+      if (cancelled || !dragging) return;
+      const slot = targetSlot ?? nearestSlot(upEvent.clientX, upEvent.clientY);
+      if (slot !== null) {
+        placeBankToSlot(fromBank, slot);
+        render();
+      }
+    };
+
+    const cancel = () => {
+      cancelled = true;
+      finish(/** @type {PointerEvent} */ (/** @type {unknown} */ (null)));
+    };
+
+    chip.addEventListener('pointermove', move);
+    chip.addEventListener('pointerup', finish);
+    chip.addEventListener('pointercancel', cancel);
+  }
+
+  /** @param {PointerEvent} event @param {number} fromSlot */
+  function startSlotDrag(event, fromSlot) {
+    if (slotLetter(fromSlot) === null) return; // an empty cell has nothing to drag
+    if (event.button !== undefined && event.button !== 0) return;
+    const cell = /** @type {HTMLElement} */ (event.currentTarget);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let dragging = false;
+    let cancelled = false;
+    /** @type {HTMLElement | null} */
+    let ghost = null;
+    /** @type {number | null} */
+    let targetSlot = null;
+
+    /** @param {PointerEvent} moveEvent */
+    const move = (moveEvent) => {
+      if (cancelled) return;
+      if (!dragging) {
+        if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
+        dragging = true;
+        suppressClick = true;
+        selected = null;
+        cell.classList.add('pc-dragging');
+        ghost = makeDragGhost(cell, moveEvent.clientX, moveEvent.clientY);
+        try { cell.setPointerCapture(moveEvent.pointerId); } catch { /* older engines */ }
+      }
+      if (ghost) {
+        ghost.style.left = `${moveEvent.clientX}px`;
+        ghost.style.top = `${moveEvent.clientY}px`;
+      }
+      targetSlot = nearestSlot(moveEvent.clientX, moveEvent.clientY);
+      highlightSlots(targetSlot);
+      moveEvent.preventDefault();
+    };
+
+    /** @param {PointerEvent} upEvent */
+    const finish = (upEvent) => {
+      cell.removeEventListener('pointermove', move);
+      cell.removeEventListener('pointerup', finish);
+      cell.removeEventListener('pointercancel', cancel);
+      cell.classList.remove('pc-dragging');
+      highlightSlots(null);
+      ghost?.remove();
+      ghost = null;
+      if (cancelled || !dragging) return;
+      // Dropping over the card area returns the letter to the bank.
+      if (inside(bankRow, upEvent.clientX, upEvent.clientY)) {
+        slotSource[fromSlot] = null;
+        render();
+        return;
+      }
+      const slot = targetSlot ?? nearestSlot(upEvent.clientX, upEvent.clientY);
+      if (slot !== null && slot !== fromSlot) {
+        // Move or swap: whichever letter was in the target cell takes the
+        // freed source cell, so nothing is ever lost.
+        [slotSource[fromSlot], slotSource[slot]] = [slotSource[slot], slotSource[fromSlot]];
+        render();
+      }
+    };
+
+    const cancel = () => {
+      cancelled = true;
+      finish(/** @type {PointerEvent} */ (/** @type {unknown} */ (null)));
+    };
+
+    cell.addEventListener('pointermove', move);
+    cell.addEventListener('pointerup', finish);
+    cell.addEventListener('pointercancel', cancel);
+  }
+
+  render();
+  ctx.setCollector(() => (slotSource.includes(null) ? null : {
+    word: slotSource.map((source) => bank[/** @type {number} */ (source)]).join(''),
+  }));
 }
 
 /** Некрасивое слово: rebuild the correct word from letter tiles. */
@@ -413,75 +934,212 @@ function renderUglyWord(card, payload, ctx) {
   ctx.setCollector(() => (built.length === payload.wordLength ? { word: built.join('') } : null));
 }
 
-/** Соедини верное слово: pair left syllables with right endings. */
+/** Соедини верное слово: two columns of picture cards. The left card shows
+ * the word picture and its first syllable, the right column holds the second
+ * syllables (shuffled). The kid drags a second half onto its first half —
+ * or taps both in turn — to assemble whole words. */
 /** @param {HTMLElement} card @param {any} payload @param {PcTaskCtx} ctx */
 function renderConnectCorrect(card, payload, ctx) {
-  /** @type {(number | null)[]} */
-  const mapping = payload.left.map(() => null); // left index -> right index
-  /** @type {HTMLButtonElement[]} */
-  const leftEls = [];
-  /** @type {HTMLButtonElement[]} */
-  const rightEls = [];
-  /** @type {number | null} */
-  let pickedLeft = null;
-
   const hint = document.createElement('p');
   hint.className = 'pc-task-hint';
   hint.textContent = t('ui.pc.game.connect_hint');
   card.append(hint);
 
-  const list = document.createElement('div');
-  payload.left.forEach((/** @type {string} */ leftWord, /** @type {number} */ index) => {
-    const row = document.createElement('div');
-    row.className = 'pc-pair-row';
-    const leftBtn = document.createElement('button');
-    leftBtn.type = 'button';
-    leftBtn.className = 'pc-pair-word';
-    leftBtn.style.color = randomSymbolColor();
-    leftBtn.textContent = leftWord;
-    leftBtn.addEventListener('click', () => {
-      pickedLeft = index;
-      leftEls.forEach((el, i) => { el.classList.toggle('pc-picked', i === index); });
-    });
-    const arrow = document.createElement('span');
-    arrow.className = 'pc-pair-arrow';
-    arrow.textContent = '— ?';
-    const rightBtn = document.createElement('button');
-    rightBtn.type = 'button';
-    rightBtn.className = 'pc-pair-word';
-    rightBtn.style.color = randomSymbolColor();
-    rightBtn.textContent = payload.right[index];
-    rightBtn.addEventListener('click', () => {
-      if (pickedLeft === null) return;
-      // Detach this right part from any previous pair first.
-      mapping.forEach((value, i) => { if (value === index) mapping[i] = null; });
-      mapping[pickedLeft] = index;
-      pickedLeft = null;
-      leftEls.forEach((el) => { el.classList.remove('pc-picked'); });
-      refreshPairs();
-    });
-    leftEls[index] = leftBtn;
-    rightEls[index] = rightBtn;
-    row.append(leftBtn, arrow, rightBtn);
-    list.append(row);
-  });
-  card.append(list);
+  /** @type {(number | null)[]} */
+  const mapping = payload.left.map(() => null); // left index -> right index
+  /** @type {number | null} */
+  let pickedLeft = null;
+  let suppressClick = false;
 
-  function refreshPairs() {
-    const usedRight = new Set(mapping.filter((v) => v !== null));
-    rightEls.forEach((el, i) => { el.classList.toggle('pc-used', usedRight.has(i)); });
-    payload.left.forEach((/** @type {string} */ _, /** @type {number} */ i) => {
-      const target = mapping[i];
-      const arrow = /** @type {HTMLElement} */ (leftEls[i].nextElementSibling);
-      arrow.textContent = target === null ? '— ?' : `— ${payload.right[/** @type {number} */ (target)]}`;
+  const board = document.createElement('div');
+  board.className = 'pc-pair-board';
+  const leftCol = document.createElement('div');
+  leftCol.className = 'pc-pair-col';
+  const rightCol = document.createElement('div');
+  rightCol.className = 'pc-pair-col';
+  const lines = /** @type {SVGSVGElement} */ (document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
+  lines.setAttribute('class', 'pc-pair-lines');
+  board.append(leftCol, rightCol, lines);
+  card.append(board);
+
+  /** @type {HTMLElement[]} */
+  const leftEls = [];
+  /** @type {HTMLElement[]} */
+  const rightEls = [];
+
+  payload.left.forEach((/** @type {any} */ entry, /** @type {number} */ index) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'pc-pair-card';
+    const picture = document.createElement('span');
+    picture.className = 'pc-pair-picture';
+    picture.innerHTML = pictureSvg(entry.pictureKey);
+    item.append(picture);
+    const half = document.createElement('span');
+    half.className = 'pc-pair-half';
+    half.textContent = entry.text;
+    item.append(half);
+    item.addEventListener('pointerdown', (event) => startDrag(event, 'left', index));
+    item.addEventListener('click', () => tapLeft(index));
+    leftCol.append(item);
+    leftEls[index] = item;
+  });
+
+  payload.right.forEach((/** @type {string} */ part, /** @type {number} */ index) => {
+    const chip = document.createElement('button');
+    chip.type = 'button';
+    chip.className = 'pc-pair-card pc-pair-right';
+    const half = document.createElement('span');
+    half.className = 'pc-pair-half';
+    half.textContent = part;
+    chip.append(half);
+    chip.addEventListener('pointerdown', (event) => startDrag(event, 'right', index));
+    chip.addEventListener('click', () => tapRight(index));
+    rightCol.append(chip);
+    rightEls[index] = chip;
+  });
+
+  /** @param {number} leftIndex @param {number} rightIndex */
+  function connect(leftIndex, rightIndex) {
+    // Detach this right half from any previous pair first.
+    mapping.forEach((value, i) => { if (value === rightIndex) mapping[i] = null; });
+    mapping[leftIndex] = rightIndex;
+    pickedLeft = null;
+    render();
+  }
+
+  function render() {
+    leftEls.forEach((el, i) => {
+      el.classList.toggle('pc-picked', pickedLeft === i);
+      el.classList.toggle('pc-connected', mapping[i] !== null);
+    });
+    rightEls.forEach((el, i) => {
+      el.classList.toggle('pc-used', mapping.includes(i));
+    });
+    drawLines();
+  }
+
+  /** Connection lines between the paired halves, over the columns. */
+  function drawLines() {
+    lines.replaceChildren();
+    const boardRect = board.getBoundingClientRect();
+    mapping.forEach((rightIndex, leftIndex) => {
+      if (rightIndex === null) return;
+      const from = leftEls[leftIndex].getBoundingClientRect();
+      const to = rightEls[/** @type {number} */ (rightIndex)].getBoundingClientRect();
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', String(from.right - boardRect.left));
+      line.setAttribute('y1', String(from.top + from.height / 2 - boardRect.top));
+      line.setAttribute('x2', String(to.left - boardRect.left));
+      line.setAttribute('y2', String(to.top + to.height / 2 - boardRect.top));
+      lines.append(line);
     });
   }
 
+  /** Tap fallback: tap a left half, then its second half. */
+  /** @param {number} index */
+  function tapLeft(index) {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    pickedLeft = pickedLeft === index ? null : index;
+    render();
+  }
+
+  /** @param {number} index */
+  function tapRight(index) {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
+    if (pickedLeft === null) return;
+    connect(pickedLeft, index);
+  }
+
+  /** Nearest counterpart card (dragged from `kind`, dropped on the other column). */
+  /** @param {'left' | 'right'} kind @param {number} x @param {number} y @returns {number | null} */
+  function nearestCard(kind, x, y) {
+    const els = kind === 'left' ? rightEls : leftEls;
+    let best = null;
+    let bestDist = Infinity;
+    els.forEach((el, index) => {
+      const rect = el.getBoundingClientRect();
+      const dist = Math.hypot(x - (rect.left + rect.width / 2), y - (rect.top + rect.height / 2));
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = index;
+      }
+    });
+    // Ignore releases far outside the columns so a stray drop does not pair.
+    return bestDist <= 280 ? best : null;
+  }
+
+  /** @param {PointerEvent} event @param {'left' | 'right'} kind @param {number} fromIndex */
+  function startDrag(event, kind, fromIndex) {
+    if (event.button !== undefined && event.button !== 0) return;
+    const el = /** @type {HTMLElement} */ (event.currentTarget);
+    const startX = event.clientX;
+    const startY = event.clientY;
+    let dragging = false;
+    let cancelled = false;
+    /** @type {HTMLElement | null} */
+    let ghost = null;
+    /** @type {number | null} */
+    let target = null;
+
+    /** @param {PointerEvent} moveEvent */
+    const move = (moveEvent) => {
+      if (cancelled) return;
+      if (!dragging) {
+        if (Math.hypot(moveEvent.clientX - startX, moveEvent.clientY - startY) < 8) return;
+        dragging = true;
+        suppressClick = true;
+        pickedLeft = null;
+        el.classList.add('pc-dragging');
+        ghost = makeDragGhost(el, moveEvent.clientX, moveEvent.clientY);
+        try { el.setPointerCapture(moveEvent.pointerId); } catch { /* older engines */ }
+      }
+      if (ghost) {
+        ghost.style.left = `${moveEvent.clientX}px`;
+        ghost.style.top = `${moveEvent.clientY}px`;
+      }
+      target = nearestCard(kind, moveEvent.clientX, moveEvent.clientY);
+      moveEvent.preventDefault();
+    };
+
+    /** @param {PointerEvent} upEvent */
+    const finish = (upEvent) => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', finish);
+      el.removeEventListener('pointercancel', cancel);
+      el.classList.remove('pc-dragging');
+      ghost?.remove();
+      ghost = null;
+      if (cancelled || !dragging) return;
+      const drop = target ?? nearestCard(kind, upEvent.clientX, upEvent.clientY);
+      if (drop === null) return;
+      if (kind === 'right') connect(drop, fromIndex);
+      else connect(fromIndex, drop);
+    };
+
+    const cancel = () => {
+      cancelled = true;
+      finish(/** @type {PointerEvent} */ (/** @type {unknown} */ (null)));
+    };
+
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerup', finish);
+    el.addEventListener('pointercancel', cancel);
+  }
+
+  render();
   ctx.setCollector(() => (mapping.includes(null) ? null : mapping.slice()));
 }
 
 const RENDERERS = /** @type {Record<string, (card: HTMLElement, payload: any, ctx: PcTaskCtx) => void>} */ ({
   snake: renderSnake,
+  number_snake: renderNumberSnake,
   pyramid: renderPyramid,
   house: renderHouse,
   word_from_picture: renderWordFromPicture,
@@ -737,6 +1395,9 @@ function injectStyles() {
       align-items: center; margin: 8px 0; font-size: 40px; font-weight: 800;
     }
     .pc-room { display: flex; gap: 8px; align-items: center; justify-content: center; }
+    .pc-pyramid { margin: 8px 0; }
+    .pc-pyramid-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; align-items: center; margin: 10px 0; }
+    .pc-pyramid-room { display: flex; gap: 6px; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; }
     .pc-room-answer {
       min-width: 96px; min-height: 64px; font-size: 40px; font-weight: 800;
       border: 2px dashed #6d5a3e; border-radius: 10px; background: #12121a;
@@ -772,15 +1433,52 @@ function injectStyles() {
     .pc-reward-chip img { width: 48px; height: 48px; }
     .pc-reward-chip .pc-reward-name { font-size: 17px; font-weight: 600; }
     .pc-reward-chip .pc-reward-qty { font-size: 22px; font-weight: 800; color: #f7d154; }
-    .pc-pair-row { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px 0; font-size: 30px; font-weight: 700; }
-    .pc-pair-word {
-      min-width: 120px; padding: 8px 10px; border-radius: 10px;
+    .pc-pair-board { position: relative; display: flex; gap: 34px; justify-content: center; align-items: flex-start; margin: 12px 0; }
+    .pc-pair-col { display: flex; flex-direction: column; gap: 12px; }
+    .pc-pair-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 10px 18px; border-radius: 12px;
       border: 2px solid #6d5a3e; background: #242430; cursor: pointer;
+      color: #f2ecdf; font-size: 38px; font-weight: 800; line-height: 1;
+      touch-action: none; user-select: none; -webkit-user-select: none;
     }
-    .pc-pair-word.pc-picked { outline: 3px solid #f7d154; }
-    .pc-pair-word.pc-used { opacity: 0.45; pointer-events: none; }
-    .pc-pair-arrow { color: #8f8f9f; font-size: 24px; min-width: 40px; }
+    .pc-pair-card.pc-picked { outline: 3px solid #f7d154; }
+    .pc-pair-card.pc-connected { border-color: #9fd45f; }
+    .pc-pair-card.pc-used { opacity: 0.45; }
+    .pc-pair-card.pc-dragging { opacity: 0.35; }
+    .pc-pair-picture { width: 64px; height: 64px; display: inline-flex; flex: none; }
+    .pc-pair-picture svg { width: 100%; height: 100%; }
+    .pc-pair-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .pc-pair-lines line { stroke: #f7d154; stroke-width: 4; stroke-linecap: round; }
     .pc-snake-flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
+    .pc-snake-board {
+      display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+      max-width: 500px; margin: 12px auto; touch-action: none;
+    }
+    .pc-snake-cell { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .pc-snake-cell.pc-snake-head { border-color: #9fd45f; box-shadow: 0 0 14px rgba(159, 212, 95, 0.35); }
+    .pc-snake-cell.pc-snake-tail { border-style: dashed; }
+    .pc-snake-cell.pc-drop-target { outline: 4px solid #f7d154; outline-offset: 2px; }
+    .pc-snake-cell.pc-dragging { opacity: 0.35; }
+    .pc-drag-ghost {
+      position: fixed; z-index: 10001; pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.06);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.6); opacity: 0.92;
+    }
+    .pc-word-slots { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 12px 0 4px; min-height: 76px; }
+    .pc-word-slot {
+      min-width: 72px; min-height: 76px; padding: 4px 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 44px; font-weight: 800; line-height: 1;
+      border: 2px dashed #6d5a3e; border-radius: 12px;
+      background: #12121a; color: #8f8f9f; cursor: pointer;
+      touch-action: none; user-select: none; -webkit-user-select: none;
+    }
+    .pc-word-slot.pc-filled { border-style: solid; color: #fff; }
+    .pc-word-slot.pc-picked { border-color: #f7d154; border-style: solid; }
+    .pc-word-slot.pc-drop-target { outline: 4px solid #f7d154; outline-offset: 2px; }
+    .pc-word-slot.pc-dragging { opacity: 0.35; }
+    .pc-letter-chip { touch-action: none; user-select: none; -webkit-user-select: none; }
   `;
   document.head.appendChild(style);
 }
