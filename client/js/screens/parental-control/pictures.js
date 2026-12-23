@@ -169,6 +169,39 @@ export function pictureSvg(key) {
   return `<svg viewBox="0 0 100 100" role="img" aria-hidden="true" class="pc-picture-svg"><g ${STROKE} fill="none">${inner}</g></svg>`;
 }
 
+/** Keys that have a real painted sprite (cut from the generated Soviet-style
+ * atlases, docs art_extraction/65). Unknown keys fall back to the SVG. */
+const WORD_ART = new Set([
+  'ball', 'juice', 'soup', 'onion', 'beetle', 'whale', 'sword', 'flower',
+  'clock', 'cheese', 'honey', 'crayfish', 'umbrella', 'cake', 'rose', 'snake',
+  'toad', 'duck', 'goose', 'melon', 'skirt', 'soap', 'cloud', 'zebra',
+  'sled', 'pumpkin', 'plum', 'watermelon', 'doll', 'hare', 'banana', 'giraffe',
+  'boar', 'nest', 'stone', 'rocket', 'envelope', 'paper', 'cucumber', 'swamp',
+  'space', 'swing', 'crown', 'ship', 'train', 'tomato', 'drum', 'desert',
+]);
+
+/** True when a painted PNG sprite exists for the key. */
+/** @param {string} key @returns {boolean} */
+export function hasPaintedPicture(key) {
+  return WORD_ART.has(key);
+}
+
+/** URL of the painted sprite for a word-bank key. */
+/** @param {string} key @returns {string} */
+export function paintedPictureUrl(key) {
+  return `/assets/parental/words/${encodeURIComponent(key)}.png`;
+}
+
+/** Renders the picture for a key: the painted sprite when available, the
+ * inline SVG otherwise. Both fill their container. */
+/** @param {string} key @returns {string} */
+export function pictureHtml(key) {
+  if (WORD_ART.has(key)) {
+    return `<img src="${paintedPictureUrl(key)}" alt="" aria-hidden="true" class="pc-picture-img" draggable="false"/>`;
+  }
+  return pictureSvg(key);
+}
+
 /** True when the key has a dedicated drawing (fallback is the gift box). */
 /** @param {string} key @returns {boolean} */
 export function hasDedicatedPicture(key) {

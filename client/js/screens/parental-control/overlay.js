@@ -5,7 +5,7 @@
 // original request is then retried with the X-Parental-Pass header.
 
 import { t } from '../../i18n.js';
-import { pictureSvg } from './pictures.js';
+import { pictureHtml } from './pictures.js';
 
 let stylesInjected = false;
 /** @type {Promise<string | null> | null} */
@@ -251,6 +251,9 @@ function renderNumberSnake(card, payload, ctx) {
       cell.type = 'button';
       paintSymbol(cell, String(value), colorFor(value));
       cell.classList.add('pc-tile', 'pc-snake-cell');
+      // Painted Soviet-style blank tile under the digit (art 65); the text
+      // stays so tests and screen readers keep the value.
+      cell.style.backgroundImage = "url('/assets/parental/tiles/tile_blank.png')";
       if (index === 0) cell.classList.add('pc-snake-head');
       if (index === order.length - 1) cell.classList.add('pc-snake-tail');
       cell.addEventListener('pointerdown', (event) => startDrag(event, index));
@@ -566,7 +569,7 @@ function renderHouse(card, payload, ctx) {
 function renderWordFromPicture(card, payload, ctx) {
   const picture = document.createElement('div');
   picture.className = 'pc-picture';
-  picture.innerHTML = pictureSvg(payload.pictureKey);
+  picture.innerHTML = pictureHtml(payload.pictureKey);
   card.append(picture);
 
   const hint = document.createElement('p');
@@ -875,7 +878,7 @@ function renderWordFromPicture(card, payload, ctx) {
 function renderUglyWord(card, payload, ctx) {
   const picture = document.createElement('div');
   picture.className = 'pc-picture';
-  picture.innerHTML = pictureSvg(payload.pictureKey);
+  picture.innerHTML = pictureHtml(payload.pictureKey);
   card.append(picture);
 
   const broken = document.createElement('div');
@@ -973,7 +976,7 @@ function renderConnectCorrect(card, payload, ctx) {
     item.className = 'pc-pair-card';
     const picture = document.createElement('span');
     picture.className = 'pc-pair-picture';
-    picture.innerHTML = pictureSvg(entry.pictureKey);
+    picture.innerHTML = pictureHtml(entry.pictureKey);
     item.append(picture);
     const half = document.createElement('span');
     half.className = 'pc-pair-half';
@@ -1375,6 +1378,7 @@ function injectStyles() {
     .pc-task-hint { font-size: 19px; color: #c9b98f; margin: 6px 0 14px; }
     .pc-picture { width: 170px; height: 170px; margin: 4px auto 12px; }
     .pc-picture-svg { width: 100%; height: 100%; }
+    .pc-picture-img { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; user-select: none; }
     .pc-sym-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 10px 0; }
     .pc-sym {
       min-width: 72px; min-height: 72px; padding: 8px 12px;
@@ -1448,6 +1452,7 @@ function injectStyles() {
     .pc-pair-card.pc-dragging { opacity: 0.35; }
     .pc-pair-picture { width: 64px; height: 64px; display: inline-flex; flex: none; }
     .pc-pair-picture svg { width: 100%; height: 100%; }
+    .pc-pair-picture .pc-picture-img { width: 100%; height: 100%; object-fit: contain; }
     .pc-pair-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
     .pc-pair-lines line { stroke: #f7d154; stroke-width: 4; stroke-linecap: round; }
     .pc-snake-flow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; justify-content: center; }
@@ -1455,7 +1460,7 @@ function injectStyles() {
       display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
       max-width: 500px; margin: 12px auto; touch-action: none;
     }
-    .pc-snake-cell { touch-action: none; user-select: none; -webkit-user-select: none; }
+    .pc-snake-cell { touch-action: none; user-select: none; -webkit-user-select: none; background-size: 100% 100%; background-repeat: no-repeat; }
     .pc-snake-cell.pc-snake-head { border-color: #9fd45f; box-shadow: 0 0 14px rgba(159, 212, 95, 0.35); }
     .pc-snake-cell.pc-snake-tail { border-style: dashed; }
     .pc-snake-cell.pc-drop-target { outline: 4px solid #f7d154; outline-offset: 2px; }

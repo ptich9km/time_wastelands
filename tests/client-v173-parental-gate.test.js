@@ -249,6 +249,9 @@ describe('v1.73 client parental gate', () => {
     // The head/tail markers sit on the first and the last cell.
     expect(board?.querySelector('.pc-snake-head')?.textContent).toBe('2');
     expect(board?.querySelector('.pc-snake-tail')?.textContent).toBe('9');
+    // Every cell paints the blank wooden tile art under its digit.
+    const firstCell = /** @type {HTMLElement} */ (board?.querySelector('.pc-snake-cell'));
+    expect(firstCell?.style.backgroundImage).toContain('/assets/parental/tiles/tile_blank.png');
 
     // Tap-to-swap: tap the first cell, then its neighbour, five times.
     for (const [left, right] of [['2', '1'], ['4', '3'], ['6', '5'], ['8', '7'], ['10', '9']]) {
