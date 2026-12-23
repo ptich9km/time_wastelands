@@ -15,6 +15,8 @@ import { shopRoutes } from './api/shop';
 import { factionRoutes } from './api/faction';
 import { labRoutes } from './api/lab';
 import { libraryRoutes } from './api/library';
+import { parentalControlRoutes } from './api/parental-control';
+import { installParentalControlGuard } from './game/parental-control/guard';
 import { actorRoutes } from './api/actor';
 import { agentRoutes } from './api/agents';
 import { garrisonRoutes } from './api/garrison';
@@ -78,6 +80,7 @@ const app = Fastify(fastifyOptions(serverConfig));
 // `req.characterId` before the wrapper runs.
 installCharacterContext(app);
 installActionRateLimit(app);
+installParentalControlGuard(app);
 
 let data: GameData;
 try {
@@ -165,6 +168,7 @@ await app.register(cityRoutes);
 await app.register(factionRoutes);
 await app.register(labRoutes);
 await app.register(libraryRoutes);
+await app.register(parentalControlRoutes);
 await app.register(leaderboardRoutes);
 await app.register(actorRoutes);
 await app.register(agentRoutes);

@@ -5790,6 +5790,24 @@ body[data-screen='select'] .select-screen {
   margin-left: auto;
 }
 
+/* v1.74: discreet account settings entry (parental control behind a PIN).
+   Deliberately plain and small: it must not invite a child to click it. */
+.select-settings-btn {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 4px;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 4px 8px;
+}
+
+.select-settings-btn:hover {
+  color: rgba(255, 255, 255, 0.85);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
 .select-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -17793,4 +17811,48 @@ body .shop-screen .shop-table .shop-row .shop-lots-list {
 }
 .pc-error {
   margin: 8px 0;
+}
+/* v1.74: inline PIN inputs on the settings screen. */
+.pc-pin-row {
+  margin-top: 8px;
+}
+.pc-pin-row[hidden] {
+  display: none;
+}
+/* PIN modal in front of the settings entry. */
+.pc-pin-overlay {
+  align-items: center;
+  background: rgba(0, 0, 0, 0.78);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  position: fixed;
+  z-index: 1200;
+}
+.pc-pin-card {
+  max-width: 360px;
+  padding: 18px;
+}
+.pc-pin-title {
+  font-size: 18px;
+  font-weight: 700;
+}
+.pc-pin-hint {
+  color: #b8b2a8;
+  font-size: 13px;
+}
+.pc-pin-input {
+  font-size: 20px;
+  letter-spacing: 4px;
+  margin: 10px 0;
+  width: 100%;
+}
+.pc-pin-error {
+  color: #e06c5a;
+}
+.pc-pin-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 6px;
 }

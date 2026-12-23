@@ -144,7 +144,6 @@ import { highlightLocationNav, shouldShowStartOnboarding } from './onboarding.js
  * @property {() => void} [onOpenPerks]
  * @property {() => void} [onOpenFaction]
  * @property {() => void} [onOpenLobby]
- * @property {() => void} [onOpenSettings]
  * @property {(character: any) => void} [onCharacterUpdated]
  * @property {{ tab?: string, perkBranch?: string }} [initialState]
  * @property {(patch: { tab?: string, perkBranch?: string }) => void} [onStateChange]
@@ -587,7 +586,6 @@ export function renderCharacter(root, character, options = {}) {
         <div class="char-respec">
           <button type="button" class="char-respec-btn" data-respec="stats" aria-label="${escapeAttr(t('ui.character.respec.stats', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}" title="${escapeAttr(t('ui.character.respec.stats', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}"><img class="char-respec-icon" src="/assets/icons/buffs/stat_str.png" alt=""></button>
           <button type="button" class="char-respec-btn" data-respec="perks" aria-label="${escapeAttr(t('ui.character.respec.perks', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}" title="${escapeAttr(t('ui.character.respec.perks', { cost: character.respecCost ?? 50 * Math.max(1, character.level) }))}"><img class="char-respec-icon" src="/assets/icons/ui/nav_perks.png" alt=""></button>
-          <button type="button" class="char-respec-btn char-settings-btn" data-open-settings="1" aria-label="${escapeAttr(t('ui.character.parental_control.button'))}" title="${escapeAttr(t('ui.character.parental_control.button'))}">⚙</button>
           <p class="char-respec-error inline-error" hidden></p>
         </div>
       </div>
@@ -600,9 +598,8 @@ export function renderCharacter(root, character, options = {}) {
     el.querySelector('.onboarding-go-location')
   );
   onboardingGo?.addEventListener('click', () => options.onLocation?.());
-  el.querySelector('[data-open-settings="1"]')?.addEventListener('click', () => {
-    options.onOpenSettings?.();
-  });
+  // v1.74: the parental-control settings entry moved to the character-select
+  // (account) screen behind a PIN — no visible affordance inside the game.
   const equipmentTab = el.querySelector('[data-tab-panel="equipment"]');
   const perksPanel = el.querySelector('[data-tab-panel="perks"]');
   let perksMounted = false;

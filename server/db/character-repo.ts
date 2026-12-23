@@ -126,16 +126,32 @@ export function insertCharacter(
   c: InsertCharacterInput,
   accountId: number | null,
 ): CharacterRow {
+  // v1.74: every new character inherits the account-wide parental control
+  // setting and difficulty, so a gated account gates all of its characters.
+  let inherited: { parental_control: number; difficulty_level: string | null } = {
+    parental_control: 0,
+    difficulty_level: null,
+  };
+  if (accountId) {
+    const row = db
+      .prepare('SELECT parental_control, difficulty_level FROM accounts WHERE id = ?')
+      .get(accountId) as { parental_control: number; difficulty_level: string | null } | undefined;
+    if (row) {
+      inherited = { parental_control: row.parental_control, difficulty_level: row.difficulty_level };
+    }
+  }
   const res = db
     .prepare(
       `INSERT INTO characters
          (account_id, name, str, agi, int, "end", per, intel,
-          hp_current, hp_max, ap_max, money, location_id, gender, portrait)
+          hp_current, hp_max, ap_max, money, location_id, gender, portrait,
+          parental_control, difficulty_level)
        VALUES
          (@account_id, @name, @str, @agi, @int, @end, @per, @intel,
-          @hp_current, @hp_max, @ap_max, @money, @location_id, @gender, @portrait)`,
+          @hp_current, @hp_max, @ap_max, @money, @location_id, @gender, @portrait,
+          @parental_control, @difficulty_level)`,
     )
-    .run({ ...c, end: c.end, account_id: accountId });
+    .run({ ...c, end: c.end, account_id: accountId, ...inherited });
   return getCharacter(db, Number(res.lastInsertRowid))!;
 }
 

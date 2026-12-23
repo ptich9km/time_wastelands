@@ -1,5 +1,25 @@
 // fetch wrapper for the server API.
 
+/**
+ * fetch() wrapper for gated endpoints: on 403 parental_control_required it
+ * runs the blocking mini-game overlay (lazy import — no static cycle with
+ * overlay -> i18n) and retries once with the X-Parental-Pass pass header.
+ * @param {string} path
+ * @param {RequestInit} [init]
+ * @returns {Promise<Response>}
+ */
+export async function gatedFetch(path, init = {}) {
+  const res = await fetch(path, init);
+  if (res.status !== 403) return res;
+  const data = await res.clone().json().catch(() => null);
+  if (data?.error !== 'parental_control_required') return res;
+  const { resolveParentalGate } = await import('./screens/parental-control/overlay.js');
+  const pass = await resolveParentalGate();
+  if (!pass) return fetch(path, init);
+  const headers = { ...(init.headers ?? {}), 'X-Parental-Pass': pass };
+  return fetch(path, { ...init, headers });
+}
+
 export async function getHealth() {
   const res = await fetch('/health');
   if (!res.ok) throw new Error(`GET /health: ${res.status}`);
@@ -218,7 +238,7 @@ export async function getCityReport() {
  * @param {string} lang
  */
 export async function searchPoi(poiId, lang) {
-  const res = await fetch(`/api/pois/${encodeURIComponent(poiId)}/search`, {
+  const res = await gatedFetch(`/api/pois/${encodeURIComponent(poiId)}/search`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -237,7 +257,7 @@ export async function getTeleports() {
  * @param {string} routeId
  */
 export async function teleport(routeId) {
-  const res = await fetch('/api/teleport', {
+  const res = await gatedFetch('/api/teleport', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ routeId }),
@@ -252,7 +272,7 @@ export async function teleport(routeId) {
  */
 export async function travel(to, lang) {
   const query = lang ? `?lang=${encodeURIComponent(lang)}` : '';
-  const res = await fetch(`/api/travel${query}`, {
+  const res = await gatedFetch(`/api/travel${query}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ to, lang }),
@@ -281,7 +301,7 @@ export async function getActiveBattle() {
  * @param {string[]} mobIds
  */
 export async function startBattle(mobIds) {
-  const res = await fetch('/api/battle/start', {
+  const res = await gatedFetch('/api/battle/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ mobIds }),
@@ -295,7 +315,7 @@ export async function startBattle(mobIds) {
  * @param {string} locationId
  */
 export async function attackGarrison(locationId) {
-  const res = await fetch(
+  const res = await gatedFetch(
     `/api/location/${encodeURIComponent(locationId)}/garrison/attack`,
     {
       method: 'POST',
@@ -312,7 +332,7 @@ export async function attackGarrison(locationId) {
  * @param {string} locationId
  */
 export async function nextSiegeRoom(locationId) {
-  const res = await fetch(
+  const res = await gatedFetch(
     `/api/location/${encodeURIComponent(locationId)}/garrison/next`,
     {
       method: 'POST',
@@ -331,7 +351,7 @@ export async function nextSiegeRoom(locationId) {
  * @param {string} lang
  */
 export async function joinBattle(id, side, lang) {
-  const res = await fetch(`/api/battle/${id}/join`, {
+  const res = await gatedFetch(`/api/battle/${id}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ side, lang }),
@@ -620,7 +640,7 @@ export async function sellItem(shopId, inventoryId, qty = 1) {
  * @param {string} lang
  */
 export async function attackFactionNpc(npcId, lang) {
-  const res = await fetch('/api/faction/attack', {
+  const res = await gatedFetch('/api/faction/attack', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ npcId, lang }),
@@ -764,7 +784,7 @@ export async function cancelShopOrder(shopId, orderId) {
  * @param {string} lang
  */
 export async function attackWorldAgent(agentId, lang) {
-  const res = await fetch(`/api/agents/${encodeURIComponent(agentId)}/attack`, {
+  const res = await gatedFetch(`/api/agents/${encodeURIComponent(agentId)}/attack`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -778,7 +798,7 @@ export async function attackWorldAgent(agentId, lang) {
  * @param {string} lang
  */
 export async function attackLocationActor(actorId, lang) {
-  const res = await fetch(`/api/actors/${encodeURIComponent(actorId)}/attack`, {
+  const res = await gatedFetch(`/api/actors/${encodeURIComponent(actorId)}/attack`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -793,7 +813,7 @@ export async function attackLocationActor(actorId, lang) {
  * @param {string} lang
  */
 export async function attackCaravan(caravanId, lang) {
-  const res = await fetch(`/api/caravans/${encodeURIComponent(caravanId)}/attack`, {
+  const res = await gatedFetch(`/api/caravans/${encodeURIComponent(caravanId)}/attack`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -943,7 +963,7 @@ export async function getDungeonCurrent() {
  * @param {string} dungeonId
  */
 export async function enterDungeon(dungeonId) {
-  const res = await fetch('/api/dungeon/enter', {
+  const res = await gatedFetch('/api/dungeon/enter', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ dungeonId }),
@@ -956,7 +976,7 @@ export async function enterDungeon(dungeonId) {
  * @param {string} lang
  */
 export async function dungeonNext(lang) {
-  const res = await fetch('/api/dungeon/next', {
+  const res = await gatedFetch('/api/dungeon/next', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -966,7 +986,7 @@ export async function dungeonNext(lang) {
 }
 
 export async function dungeonExit() {
-  const res = await fetch('/api/dungeon/exit', { method: 'POST' });
+  const res = await gatedFetch('/api/dungeon/exit', { method: 'POST' });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
@@ -976,7 +996,7 @@ export async function dungeonExit() {
  * @param {string} lang
  */
 export async function dungeonMove(room, lang) {
-  const res = await fetch('/api/dungeon/move', {
+  const res = await gatedFetch('/api/dungeon/move', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ room, lang }),
@@ -986,7 +1006,7 @@ export async function dungeonMove(room, lang) {
 }
 
 export async function dungeonRetreat() {
-  const res = await fetch('/api/dungeon/retreat', { method: 'POST' });
+  const res = await gatedFetch('/api/dungeon/retreat', { method: 'POST' });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
@@ -1003,7 +1023,7 @@ export async function getActivities() {
  * @param {string} lang
  */
 export async function joinActivity(id, lang) {
-  const res = await fetch(`/api/activities/${id}/join`, {
+  const res = await gatedFetch(`/api/activities/${id}/join`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -1072,7 +1092,7 @@ export async function missionBlueprintBuy(offerId) {
  * @param {string} missionId
  */
 export async function missionAccept(missionId) {
-  const res = await fetch('/api/missions/accept', {
+  const res = await gatedFetch('/api/missions/accept', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ missionId }),
@@ -1085,7 +1105,7 @@ export async function missionAccept(missionId) {
  * @param {string} lang
  */
 export async function missionNext(lang) {
-  const res = await fetch('/api/missions/next', {
+  const res = await gatedFetch('/api/missions/next', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),
@@ -1095,7 +1115,7 @@ export async function missionNext(lang) {
 }
 
 export async function missionExit() {
-  const res = await fetch('/api/missions/exit', { method: 'POST' });
+  const res = await gatedFetch('/api/missions/exit', { method: 'POST' });
   const data = await res.json().catch(() => null);
   return { status: res.status, data };
 }
@@ -1413,7 +1433,7 @@ export async function getExpeditions() {
  * @param {string} lang
  */
 export async function startExpedition(offerId, lang) {
-  const res = await fetch('/api/expeditions/start', {
+  const res = await gatedFetch('/api/expeditions/start', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ offerId, lang }),
@@ -1425,7 +1445,7 @@ export async function startExpedition(offerId, lang) {
  * @param {string} lang
  */
 export async function nextExpeditionRoom(lang) {
-  const res = await fetch('/api/expeditions/next', {
+  const res = await gatedFetch('/api/expeditions/next', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ lang }),

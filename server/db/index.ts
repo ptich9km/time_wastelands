@@ -138,6 +138,54 @@ export function openDb(dbFile: string): Database.Database {
   if (accountColumns.size > 0 && !accountColumns.has('banned')) {
     db.exec('ALTER TABLE accounts ADD COLUMN banned INTEGER NOT NULL DEFAULT 0');
   }
+  // v1.x: parental control moved from characters to accounts so all characters
+  // of one login share the enabled flag and difficulty. Old per-character
+  // settings are migrated once into the owning account.
+  if (accountColumns.size > 0 && !accountColumns.has('parental_control')) {
+    db.exec('ALTER TABLE accounts ADD COLUMN parental_control INTEGER NOT NULL DEFAULT 0 CHECK (parental_control IN (0, 1))');
+  }
+  if (accountColumns.size > 0 && !accountColumns.has('difficulty_level')) {
+    db.exec('ALTER TABLE accounts ADD COLUMN difficulty_level TEXT NULL');
+  }
+  // v1.74: PIN protecting the parental-control settings (scrypt hash + salt).
+  if (accountColumns.size > 0 && !accountColumns.has('pc_pin_hash')) {
+    db.exec('ALTER TABLE accounts ADD COLUMN pc_pin_hash TEXT NULL');
+  }
+  if (accountColumns.size > 0 && !accountColumns.has('pc_pin_salt')) {
+    db.exec('ALTER TABLE accounts ADD COLUMN pc_pin_salt TEXT NULL');
+  }
+  {
+    const done = db
+      .prepare("SELECT value FROM meta WHERE key = 'pc_account_migrated'")
+      .get() as { value: string } | undefined;
+    if (!done) {
+      const grown = db
+        .prepare(
+          `UPDATE accounts SET parental_control = 1
+           WHERE EXISTS (
+             SELECT 1 FROM characters c
+             WHERE c.account_id = accounts.id AND c.parental_control = 1
+           )`,
+        )
+        .run().changes;
+      const diff = db
+        .prepare(
+          `UPDATE accounts SET difficulty_level = (
+             SELECT c.difficulty_level FROM characters c
+             WHERE c.account_id = accounts.id AND c.difficulty_level IS NOT NULL
+             ORDER BY c.id LIMIT 1
+           )
+           WHERE difficulty_level IS NULL AND EXISTS (
+             SELECT 1 FROM characters c
+             WHERE c.account_id = accounts.id AND c.difficulty_level IS NOT NULL
+           )`,
+        )
+        .run().changes;
+      void grown;
+      void diff;
+      db.prepare("INSERT OR REPLACE INTO meta (key, value) VALUES ('pc_account_migrated', '1')").run();
+    }
+  }
   const worldAgentColumns = new Set(
     (db.prepare("PRAGMA table_info('world_agents')").all() as { name: string }[]).map((c) => c.name),
   );

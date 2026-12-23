@@ -94,6 +94,7 @@ function characterCard(entry, options) {
  * @property {(character: any, characterId: number) => void} [onCharacterSelected]
  * @property {() => void} [onLogout]
  * @property {() => void} [onCreate]
+ * @property {() => void} [onOpenSettings]
  * @property {(characters: SelectCharacterRow[]) => void} [onCharactersChanged]
  */
 
@@ -129,7 +130,20 @@ export function renderCharacterSelect(root, options = {}) {
     options.onLogout?.();
   });
 
-  header.append(title, account, logoutBtn);
+  // v1.74: discreet account-settings entry (parental control). The button is
+  // small and unlabeled except for a neutral tooltip; the PIN modal in
+  // main.js gates what happens next.
+  const settingsBtn = document.createElement('button');
+  settingsBtn.type = 'button';
+  settingsBtn.className = 'select-settings-btn';
+  settingsBtn.textContent = '⚙';
+  settingsBtn.setAttribute('aria-label', t('ui.select.settings_button'));
+  settingsBtn.setAttribute('title', t('ui.select.settings_button'));
+  settingsBtn.addEventListener('click', () => {
+    options.onOpenSettings?.();
+  });
+
+  header.append(title, account, settingsBtn, logoutBtn);
 
   const message = document.createElement('p');
   message.className = 'select-message';

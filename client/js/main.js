@@ -23,6 +23,7 @@ import {
 } from './hotkeys.js';
 import { renderAuth } from './screens/auth.js';
 import { renderCharacterSelect } from './screens/character-select.js';
+import { openParentalPinGate } from './screens/parental-control/pin-modal.js';
 import { renderCharacterCreate } from './screens/character-create.js';
 import { renderCharacter } from './screens/character.js';
 import { clearOnboardingNav } from './screens/onboarding.js';
@@ -99,6 +100,10 @@ let character = null;
 /** @type {any} */
 let pendingInterlude = null;
 let interludeOpen = false;
+// v1.74: PIN verified by the pin modal on the character-select screen; the
+// settings screen reuses it for its PIN-protected saves. Page memory only.
+/** @type {string} */
+let pcSettingsPin = '';
 /** Consumed by the next lobby render after a nearby right-click invite. */
 /** @type {{ characterId: number, name: string } | null} */
 let pendingLobbyInviteTarget = null;
@@ -585,6 +590,14 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       account,
       characters,
       onCreate: () => go('create'),
+      onOpenSettings: () => {
+        void openParentalPinGate().then((pin) => {
+          if (pin !== null) {
+            pcSettingsPin = pin;
+            go('parental_control');
+          }
+        });
+      },
       onCharacterSelected: async () => {
         await loadCharacter().catch(() => null);
         openAfterCharacterReady();
@@ -816,6 +829,7 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
   } else if (screen === 'parental_control') {
     renderParentalControl(root, {
       character,
+      pin: pcSettingsPin,
       onBack: () => go('character'),
       onCharacterUpdated: (next) => {
         if (next && typeof next === 'object') {
@@ -835,7 +849,6 @@ function renderCurrent() {  // A blocked tab shows only the lock overlay; the fi
       onOpenMap: () => go('map'),
       onLocation: () => go('location', character?.location_id ?? null),
       onOpenQuests: () => go('quests'),
-      onOpenSettings: () => go('parental_control'),
       initialState: getViewState('character'),
       onStateChange: (patch) => setViewState('character', patch),
       // v0.8: stat-point spending re-renders the sheet from a fresh GET; the

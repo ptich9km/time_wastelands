@@ -13,7 +13,14 @@ CREATE TABLE IF NOT EXISTS accounts (
   salt TEXT NOT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   last_login_at TEXT NULL,
-  banned INTEGER NOT NULL DEFAULT 0
+  banned INTEGER NOT NULL DEFAULT 0,
+  -- v1.x: parental control is an account-wide setting, shared by all characters.
+  parental_control INTEGER NOT NULL DEFAULT 0 CHECK (parental_control IN (0, 1)),
+  difficulty_level TEXT NULL,
+  -- v1.74: PIN protecting the parental-control settings; the parent sets it
+  -- when enabling the gate, children cannot change settings without it.
+  pc_pin_hash TEXT NULL,
+  pc_pin_salt TEXT NULL
 );
 
 -- v0.4: one row per logged-in browser. `character_id` is the selected character;
@@ -71,11 +78,9 @@ CREATE TABLE IF NOT EXISTS characters (
   last_regen_at TEXT NULL,
   -- v0.72: ISO timestamp until which the character is marked as a murderer.
   outlaw_until TEXT NULL,
-  -- v1.x: parental control mode. When enabled, educational mini-games appear
-  -- before location transitions and battles, and restrict access to certain features.
+  -- v1.x: legacy per-character copy of the account-wide parental control
+  -- setting (kept for old saves and tests; accounts own the active setting).
   parental_control INTEGER NOT NULL DEFAULT 0 CHECK (parental_control IN (0, 1)),
-  -- v1.x: current difficulty level for parental control mini-games.
-  -- Format: grade_semester (e.g., "1_1" = 1st grade 1st semester, "5_2" = 5th grade 2nd semester)
   difficulty_level TEXT NULL,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -810,3 +815,39 @@ CREATE TABLE IF NOT EXISTS agent_metric_events (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_agent_metric_events_key_time ON agent_metric_events(key, created_at);
+
+-- v1.x: server-authoritative parental control gate. Challenges are issued per
+-- character (answer verified server-side), passes are single-use cookies, and
+-- recent task signatures prevent the same puzzle from repeating often.
+CREATE TABLE IF NOT EXISTS parental_control_challenges (
+  token TEXT PRIMARY KEY,
+  account_id INTEGER NOT NULL,
+  character_id INTEGER NOT NULL,
+  difficulty TEXT NOT NULL,
+  game_type TEXT NOT NULL,
+  signature TEXT NOT NULL,
+  payload_json TEXT NOT NULL,
+  answer_json TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  solved_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pc_challenges_character ON parental_control_challenges(character_id, created_at);
+
+CREATE TABLE IF NOT EXISTS parental_control_passes (
+  token TEXT PRIMARY KEY,
+  account_id INTEGER NOT NULL,
+  character_id INTEGER NOT NULL,
+  challenge_token TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  used_at TEXT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pc_passes_account ON parental_control_passes(account_id, used_at);
+
+CREATE TABLE IF NOT EXISTS parental_control_history (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account_id INTEGER NOT NULL,
+  game_type TEXT NOT NULL,
+  signature TEXT NOT NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_pc_history_account ON parental_control_history(account_id, id);
